@@ -15,6 +15,13 @@ settled questions.
 - **A course she cannot lie is questioned in the middle of a tack too.**
 - **Our own boat hoisted in is rubbed off the chart,** and the masthead's "ago" counts from when a thing was last seen again (the user read a bearing to the cutter as her course).
 - **The master corrects her place by the bearing of the friends' light, and of any one mark on the shore** (the user: "fine, and also from shore sightings"). To be built.
+## 2026-12-25 (T227, C1: the chart of the bay, and the week's choice by place)
+
+- **The week's choice is by place, then by what is done there** (the user, who was offered a dozen things at places he had never seen on a chart). The numbers keep their
+  places every morning: 1 to 6 west to east, 7 the offing. Decided here.
+- **A place out of reach stays on the chart, with the master's reason,** and nothing is offered there.
+- **A district is measured to the harbour it is named for** (Le Légué for Saint-Brieuc, the cape for Fréhel), and not to its lookout post, which for Saint-Quay is seven miles off. The hours are to the station off it. Decided here.
+- **The day's choice may be typed outright** ("raid erquy") and is read by a small reader of its own: it is the game's control, as the numbers were, and not an order at sea.
 
 ## 2026-12-25 (T219, T220: the user's playtest of mission 2's opening)
 

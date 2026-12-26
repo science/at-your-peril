@@ -29,6 +29,14 @@ export const DISTRICTS: readonly District[] = [
   { id: "saint-cast", name: "Saint-Cast", post: "saint-cast", batteries: [], harbours: ["saint-cast"], off: { lat: 48.69, lon: -2.22 } },
 ];
 
+/** Where each battery stands, by its id: a place's id (T227; Bréhat's and Saint-Quay's are named for the place itself). */
+export const BATTERY_PLACES: Readonly<Record<string, string>> = {
+  brehat: "brehat", "saint-quay": "saint-quay", roselier: "roselier", erquy: "cap-erquy", "la-latte": "fort-la-latte",
+};
+
+/** The cove below the Cap d'Erquy, where the passengers were landed and will be taken off: the raid level's cove under the cape. */
+export const COVE_AT: LatLon = { lat: 48.6388, lon: -2.4842 };
+
 /** Where the ship may be at the end of a day: the offing, out of sight of every post, or off a district. */
 export type Station = "offing" | DistrictId;
 
@@ -54,13 +62,21 @@ const FREE_KN: Record<number, number> = { 0: 0, 1: 2, 2: 3, 3: 4.5, 4: 6, 5: 7, 
 /** Six points off the wind is as close as she lies; to windward of that she makes good this share of her speed, tacking. */
 const CLOSE = 67.5, TO_WINDWARD = 0.4;
 
-/** The master's reckoning of a passage's hours in the day's wind: free, at her speed; to windward, by tacking. */
-export function passageHours(from: Station, to: Station, w: DayWeather): number {
-  if (from === to) return 0;
+/** The master's reckoning of a passage in the day's wind: its miles and hours, and whether she must beat to windward for it. */
+export interface Passage { nm: number; course: number; hours: number; beating: boolean }
+
+/** A passage by the master's reckoning: free, at her speed; to windward, by tacking. */
+export function passage(from: Station, to: Station, w: DayWeather): Passage {
+  if (from === to) return { nm: 0, course: 0, hours: 0, beating: false };
   const { nm, course } = passageLine(stationAt(from), stationAt(to));
-  const off = Math.abs(((course - w.from + 540) % 360) - 180);
-  const kn = FREE_KN[Math.max(0, Math.min(6, w.force))]! * (off < CLOSE ? TO_WINDWARD : 1);
-  return nm / kn;
+  const off = Math.abs(((course - w.from + 540) % 360) - 180), beating = off < CLOSE;
+  const kn = FREE_KN[Math.max(0, Math.min(6, w.force))]! * (beating ? TO_WINDWARD : 1);
+  return { nm, course, hours: nm / kn, beating };
+}
+
+/** The hours alone of a passage. */
+export function passageHours(from: Station, to: Station, w: DayWeather): number {
+  return passage(from, to, w).hours;
 }
 
 /** The hours of a winter's day's passage: from the morning's choice at eight to the light going at about half past four. */

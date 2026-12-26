@@ -637,6 +637,20 @@ be quicker. Not tried.
   at any station, rate or hour: it was a one-pixel pale line at 0.7, lost on the dusk sky, the lit sails and the white band, and
   under the names. It has a dark edge and stands over the names. The browser test measures it on white and on black.
 
+### T227, C1: the chart of the whole bay, and the week's choice by place (2026-12-25; plan `the-council.md`)
+
+- **The sheet's contents** are `weekChart(week)` in `src/exercise/week-chart.ts`, pure: the six places west to east (`ChartPlace`: its number, miles
+  from the cove and from her, the master's hours, `reach` or his reason, the marks printed there, the facts known with their source and day, the things to be done), the ship,
+  the cove, her track, what was told of no place in particular, and `apart`, what is offered that is not at a place. **For C2 on:** "call the officers to council" goes in `apart`, after
+  the offing and the blow; it is numbered after the places, and typing it is read in `week-said.ts`. `Fact` has the source each man would give.
+- **Nothing hidden is in it,** nor can be worked out from it: `test/exercise/week-chart.test.ts`, "what is never on it", changes the attention, the
+  patrols, the warships, the unseen vessels, the seed and the days to come, and the chart must be the same. Anything added to the chart is held to it.
+- **Kept for it in the week:** `Known.about` (the district a fisherman named) and `DayLog.met` (the craft or the corvette the evening's report told of). Older weeks
+  have neither, and load.
+- **The terminal** (`src/cli/week-flow.ts`): a place by number or name, then the thing; `back`; or the choice outright, read by `src/cli/week-said.ts` (the game's control,
+  not the order parser). The numbers are fixed: 1 to 6 the places, 7 the offing, 8 the blow at anchor when it is offered. `weekOpen(flow)` says where it stands, for the page.
+- **Careers of `play.ts career` kept in the middle of a week** had the old list's numbers in `flow.json`: they are taken up from the career's save (`brought` in `play-career.ts`).
+
 ### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)
 
 - **What was tried and found:** `docs/review/landing-words.md`.

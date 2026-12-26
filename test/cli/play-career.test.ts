@@ -99,8 +99,9 @@ describe("the career at the command line (T78)", () => {
     mkdirSync(join(root, "games", "career-pell"), { recursive: true });
     const c0 = newCareer("Pell"), week = createWeek(5);
     store.save({ ...c0, path: ["a-particular-service"], service: { part: "week", landed: "landed", week } });
-    const morning = await run("new", "pell");
-    const k = morning.match(/(\d+)\. Raid the battery on the Cap d'Erquy/)![1]!;
+    expect(await run("new", "pell")).toMatch(/4\. Erquy,/);
+    const there = await run("say", "pell", "4");
+    const k = there.match(/(\d+)\. Raid the battery on the Cap d'Erquy/)![1]!;
     const out = await run("say", "pell", k, "2");
     const c = store.load()!;
     expect(out).toMatch(/HMS Pelican/);
@@ -110,6 +111,21 @@ describe("the career at the command line (T78)", () => {
     expect(log.header.seed).toBe(careerDaySeed(c, "raid-night"));
     expect(log.header.raid).toMatchObject({ ship: "Pelican", day: 1, orders: "service" });
   }, 600_000);
+
+  // T227: the week's choice went from one numbered list to places; a career kept in the middle of a week before then has the old numbers in it.
+  it("a week kept with the old numbers typed is taken up from the career's save, and no day of it is lost", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-career-")), dir = join(root, "games", "career-pell");
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, OPTS)).join("\n");
+    mkdirSync(dir, { recursive: true });
+    const store = careerStore("pell", dir), week = createWeek(5);
+    const open = { ...newCareer("Pell"), path: ["a-particular-service" as const], service: { part: "week" as const, landed: "landed" as const, week } };
+    writeFileSync(join(dir, "flow.json"), JSON.stringify({ flow: { open, lines: ["1", "1"] } }));
+    store.save({ ...open, service: { ...open.service, week: { ...week, day: 3 } } });
+    expect(await run("look", "pell")).toMatch(/day 3 of/);
+    expect(await run("say", "pell", "7")).toMatch(/day 4 of/);
+    expect(await run("look", "pell")).toMatch(/day 4 of/);
+    expect(store.load()!.service!.week!.day).toBe(4);
+  });
 
   it("the landing's nights (T178 part 2): a career waiting at the 28th begins it, the night refused is written, and quit goes on to the 29th", async () => {
     const root = mkdtempSync(join(tmpdir(), "ayp-play-nights-"));

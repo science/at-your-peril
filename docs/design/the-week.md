@@ -214,7 +214,8 @@ The morning report gives the new items, and the choices that rest on them (a tem
 ### 9. The day: the morning's choice, and how it is done (`src/exercise/week.ts`, `src/cli/week-flow.ts`)
 
 Each morning at eight is a scene (`scenes.ts`): the first lieutenant's report of the ship, the master's of the
-weather and the passages, the news; then the choices, numbered:
+weather and the passages, the news; then the choices (by place on the chart of the bay since T227, and no longer one
+numbered list: `the-council.md`, C1; `week-chart.ts`):
 - lie in the offing (rest: wounded mend, repairs, the attention drifts);
 - show herself off a district (a feint: seen, noise without a fight);
 - look into a harbour (learn what lies there; be seen);

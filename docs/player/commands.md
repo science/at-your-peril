@@ -1346,15 +1346,21 @@ THE WEEK BEFORE THE PICKUP
 npm start the-week   six days after the passengers are landed, a choice each morning.
 
 Each morning at eight the master gives the wind and the first lieutenant the ship and the news.
-Then type the number of the day's choice:
+Then the chart of the bay, its six places west to east: how far each lies from the cove, the
+master's hours to it in this wind, what the chart prints there and what has been learned since.
+  4, or erquy               look at a place: all that is known there, and what may be done
+  back                      the whole chart again
+  raid erquy, look into binic, show her off brehat, lie in the offing
+                            the day's choice given outright
+What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen at noon; the smoke goes up and the alarm runs along the coast
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party at dawn: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
-Only what she can reach by the evening is offered. On a day blowing onto the land the master
-questions standing in: 1 to stand in all the same, 2 to keep the sea.
+A place she cannot reach by the evening is listed with the master's reason. On a day blowing onto
+the land he questions standing in: 1 to stand in all the same, 2 to keep the sea.
 
 Each day is left to the officers and reported that evening; in a career the raid on Erquy and the
 blow at anchor are sailed by you, as levels. What the French know of you is never given as a

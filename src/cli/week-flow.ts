@@ -1,16 +1,19 @@
 /**
  * The week at the terminal (docs/design/the-week.md, model 9; WK9): a state machine like the career flow, fed the
  * lines typed and handing back lines to print. Each morning at eight the master's and the first lieutenant's
- * report and the day's choices, numbered; the day's choice is the game's control, not an order through the parser
- * (Decided here, 7). On a day blowing onto the land the master questions standing in. Every day is left to the
- * officers and reported that evening until the episodes are built (WK7). The seventh morning, the week's report.
+ * report and the chart of the bay (week-chart.ts; the-council.md, C1): a place is chosen, and then what is done there, or
+ * the day's choice is typed outright (week-said.ts). It is the game's control, not an order through the parser
+ * (Decided here, 7). The sheet's page is told the same by `weekOpen`, and sends back what would be typed. On a day
+ * blowing onto the land the master questions standing in. The day is left to the officers and reported that evening, or
+ * in the career played as a level (`inHand`). The seventh morning, the week's report.
  */
 import { numberWords } from "../core/words.ts";
 import { wrap } from "../exercise/intro.ts";
-import { districtOf } from "../exercise/week-bay.ts";
-import { place } from "../coast/places.ts";
+import type { DistrictId } from "../exercise/week-bay.ts";
+import { weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
+import { readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type Week } from "../exercise/week.ts";
-import { BATTERY_NAMES, dayName, morningChoices, morningReport, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
+import { BATTERY_NAMES, dayName, morningReport, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
 import type { InHand } from "../exercise/service.ts";
 
@@ -19,6 +22,8 @@ export const WEEK_LEVEL = "the-week";
 
 export interface WeekFlow {
   week: Week;
+  /** The place on the chart that is being looked at, if one is (T227): a number typed is one of what may be done there. */
+  at?: DistrictId;
   /** A choice the master has questioned, waiting on the captain's word. */
   questioned?: Choice;
   /**
@@ -30,19 +35,6 @@ export interface WeekFlow {
   play?: { choice: InHand; night: boolean };
 }
 
-/** A choice as it is offered in the morning. */
-export function choiceLabel(week: Week, c: Choice): string {
-  if (c.kind === "offing") return "Lie in the offing, out of sight of the land.";
-  if (c.kind === "anchorage") return "Ride out the blow at anchor in the cove, under the land.";
-  if (c.kind === "show") return `Show her off ${districtOf(c.district).name}.`;
-  if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
-  if (c.kind === "raid") return `Raid ${BATTERY_NAMES[c.battery] ?? c.battery}.`;
-  const t = week.temptations.find((x) => x.id === c.temptation)!, harbour = place(t.harbour).name;
-  if (t.kind === "convoy") return `Go after the convoy in ${harbour} (a corvette guards it, and the orders forbid her).`;
-  return `Cut out the ${t.kind === "privateer" ? "privateer lugger" : "gun-boat"} in ${harbour}.`;
-}
-
-const FOOTER = (n: number) => `(Choose 1 to ${n}; quit to leave the week.)`;
 const MENU: FlowResult["then"] = { menu: true };
 
 /** Paragraphs wrapped for the terminal, a blank line between them. */
@@ -53,13 +45,87 @@ const firstMorning = (days: number) => `First lieutenant: We have ${numberWords(
   + "Lying in the offing, nobody sees us. Showing her off a place, we stand in by day to be seen, and the coast there is roused: well away from the cove it draws their eyes off it, and near the cove it brings them. "
   + "Looking into a harbour, we go close enough to see what lies there. A raid lands a party at dawn to blow up a battery, and may cost us men.";
 
+/** The bay on the morning's chart, place by place: how it lies, the hours to it, what is printed there and the last thing learned. */
+function placeLines(p: ChartPlace): string[] {
+  const last = p.known.at(-1)!;
+  return [
+    ...wrap(`${p.n}. ${p.name}, ${p.fromCove.words}: ${p.reach ? `${p.hoursWords}.` : `out of reach today. ${p.why}`}`, "     ", "  "),
+    ...[p.known[0]!.words, ...(last.date ? [`${last.date}: ${last.words}`] : [])].flatMap((w) => wrap(w, "       ", "     ")),
+  ];
+}
+
+const footer = (c: WeekChart) => {
+  const at = (kind: string) => c.places.length + 1 + c.apart.findIndex((t) => t.choice.kind === kind);
+  const anchor = c.apart.some((t) => t.choice.kind === "anchorage") ? `, ${at("anchorage")} to ride out the blow` : "";
+  return wrap(`(A place, by its number or its name, or ${at("offing")} to lie in the offing${anchor}; quit to leave the week.)`);
+};
+
+/** The chart of the bay in words, and what is offered on it. What is apart from the places is numbered after them. */
+function chartLines(c: WeekChart): string[] {
+  return [
+    ...paras([`The chart of the bay is on the table. She lies ${c.ship.words}; the cove is under the Cap d'Erquy, and she goes back to it on ${c.cove.pickup}. From west to east, the miles from the cove, and the master's hours from where she lies:`]),
+    "", ...c.places.flatMap(placeLines), "", ...(c.told.length ? [...c.told.flatMap((f) => wrap(`${f.date}: ${f.words}`)), ""] : []), ...c.apart.flatMap((t, i) => wrap(`${c.places.length + i + 1}. ${t.label}`, "     ", "  ")), "", ...footer(c),
+  ];
+}
+
 function morningLines(week: Week): string[] {
-  const cs = morningChoices(week);
   return [
     "", `THE MORNING OF ${dayName(week.day, true, week.first).toUpperCase()}  (day ${week.day} of ${weekDays(week)})`, "",
-    ...paras(morningReport(week)), ...(week.day === 1 ? ["", ...paras([firstMorning(weekDays(week))])] : []), "", "What are your orders for the day, sir?",
-    ...cs.flatMap((c, i) => wrap(`${i + 1}. ${choiceLabel(week, c)}`, "     ", "  ")), "", FOOTER(cs.length),
+    ...paras(morningReport(week)), ...(week.day === 1 ? ["", ...paras([firstMorning(weekDays(week))])] : []), "", "What are your orders for the day, sir?", "",
+    ...chartLines(weekChart(week)),
   ];
+}
+
+/** Where a fact comes from, before it. */
+const source = (f: Fact) => (f.from === "chart" ? "By the chart" : f.date!);
+
+/** One place looked at on the chart: all that is known of it, and what may be done there today. */
+function thereLines(p: ChartPlace, why?: string): string[] {
+  const doing = p.things.map((t) => t.label);
+  return [
+    "", ...wrap(`${p.name.toUpperCase()}, ${p.fromCove.words}: ${p.reach ? `${p.hoursWords}.` : "out of reach today."}`), "",
+    ...p.known.flatMap((f) => wrap(`- ${source(f)}: ${f.words}`, "    ", "  ")), ...(p.unseen ? wrap(`- ${p.unseen}`, "    ", "  ") : []), "",
+    ...(why ? [...wrap(why), ""] : []),
+    ...(p.reach
+      ? ["What is to be done there, sir?", ...[...doing, "Back to the chart of the bay."].flatMap((l, i) => wrap(`${i + 1}. ${l}`, "     ", "  ")), ""]
+      : [...wrap(p.why!), "", "(Another place, by its number or its name; back for the chart.)"]),
+  ];
+}
+
+/** The question that waits on the captain's word before the day is begun, and its answers: the master's on a lee shore, or by day or by night. */
+function questionOf(flow: WeekFlow): { words: string[]; answers: string[] } | null {
+  if (flow.asking) return {
+    words: [`First lieutenant: ${capital(BATTERY_NAMES[flow.asking.battery] ?? flow.asking.battery)}, sir: by day or by night?`],
+    answers: ["By day: the party lands in daylight under the guns, and sees what it is about.", "By night: the party lands in the dark, unseen if all goes well, and finds its way as it can."],
+  };
+  if (flow.questioned) return { words: ["Master: With the wind where it is, sir, I'd keep her off the land today."], answers: ["Stand in all the same.", "Keep the sea."] };
+  return null;
+}
+const questionLines = (q: NonNullable<ReturnType<typeof questionOf>>) => ["", ...q.words.flatMap((w) => wrap(w)), ...q.answers.flatMap((a, i) => wrap(`${i + 1}. ${a}`, "     ", "  ")), ""];
+
+/** Where the week stands, for the sheet's own page (scene-server.ts): what lies on the table, and the lines that may be sent back, each as if it were typed. */
+export interface WeekAt {
+  /** The morning, and the question if one is asked: a page that is behind it is told so. */
+  key: string;
+  chart: WeekChart;
+  /** Said on the first morning: what each kind of day is for. */
+  first?: string;
+  question?: { words: string[]; answers: string[] };
+  /** The day before, as it was reported in the evening. */
+  evening?: { date: string; words: string };
+  says: string[];
+}
+
+/** The chart as it lies open; null when the week is over. */
+export function weekOpen(flow: WeekFlow): WeekAt | null {
+  const { week } = flow;
+  if (week.day > weekDays(week) || flow.play) return null;
+  const chart = weekChart(week), question = questionOf(flow), last = week.log.at(-1);
+  return {
+    key: `${week.day}${flow.asking ? " asking" : flow.questioned ? " questioned" : ""}`, chart, ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question } : {}),
+    ...(last ? { evening: { date: dayName(last.day, false, week.first), words: last.words } } : {}),
+    says: question ? question.answers.map((_, i) => String(i + 1)) : [...chart.places.flatMap((p) => p.things), ...chart.apart].map((t) => t.label),
+  };
 }
 
 /** A new week from its seed, on its first morning. */
@@ -88,23 +154,52 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
   if (flow.asking) {
-    const c = flow.asking;
-    if (line !== "1" && line !== "2") return { lines: ["(1 to go in by day, 2 to go in tonight.)"] };
+    const c = flow.asking, night = /^(2|(by |at )?night|tonight)$/.test(line);
+    if (line === "back") { delete flow.asking; return back(flow, weekChart(flow.week)); }
+    if (!night && !/^(1|(by )?day)$/.test(line)) return { lines: ["(1 to go in by day, 2 to go in tonight; back for the chart.)"] };
     delete flow.asking;
-    flow.play = { choice: c, night: line === "2" };
-    return { lines: [], then: { level: line === "2" ? "raid-night" : "raid", service: true } };
+    flow.play = { choice: c, night };
+    return { lines: [], then: { level: night ? "raid-night" : "raid", service: true } };
   }
   if (flow.questioned) {
     if (line === "1") return choose(flow, flow.questioned);
     if (line === "2") return doDay(flow, { kind: "offing" });
-    return { lines: ["(1 to stand in all the same, 2 to keep the sea.)"] };
+    if (line === "back") { delete flow.questioned; return back(flow, weekChart(flow.week)); }
+    return { lines: ["(1 to stand in all the same, 2 to keep the sea; back for the chart.)"] };
   }
-  const cs = morningChoices(flow.week), k = Number(line);
-  if (!Number.isInteger(k) || k < 1 || k > cs.length) return { lines: [FOOTER(cs.length)] };
-  const c = cs[k - 1]!;
+  const chart = weekChart(flow.week), n = chart.places.length, k = /^\d+$/.test(line) ? Number(line) : 0;
+  const there = flow.at && chart.places.find((p) => p.id === flow.at);
+  if (there) {
+    if (k >= 1 && k <= there.things.length) return ordered(flow, there.things[k - 1]!.choice);
+    if (k === there.things.length + 1) return back(flow, chart);
+    if (k || /^\d/.test(line)) return { lines: [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] };
+  }
+  if (line === "back" || line === "chart") return back(flow, chart);
+  if (k >= 1 && k <= n) return lookAt(flow, chart.places[k - 1]!);
+  if (k > n && k <= n + chart.apart.length) return ordered(flow, chart.apart[k - n - 1]!.choice);
+  const read = readWeek(chart, line);
+  if (!read) return { lines: there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart) };
+  return "place" in read ? lookAt(flow, read.place, read.why) : ordered(flow, read.thing.choice);
+}
+
+/** The whole chart again. */
+function back(flow: WeekFlow, chart: WeekChart): FlowResult {
+  delete flow.at;
+  return { lines: ["", ...chartLines(chart)] };
+}
+
+/** A place looked at. One she cannot reach is told of and not gone into: a number typed next is still a place's. */
+function lookAt(flow: WeekFlow, p: ChartPlace, why?: string): FlowResult {
+  if (p.reach) flow.at = p.id; else delete flow.at;
+  return { lines: thereLines(p, why) };
+}
+
+/** The day's choice given: on a day blowing onto the land the master questions it first. */
+function ordered(flow: WeekFlow, c: Choice): FlowResult {
+  delete flow.at;
   if (c.kind !== "offing" && isLeeShore(flow.week.weather[flow.week.day - 1]!.from)) {
     flow.questioned = c;
-    return { lines: ["", ...wrap("Master: With the wind where it is, sir, I'd keep her off the land today."), "  1. Stand in all the same.", "  2. Keep the sea.", ""] };
+    return { lines: questionLines(questionOf(flow)!) };
   }
   return choose(flow, c);
 }
@@ -119,10 +214,7 @@ function choose(flow: WeekFlow, c: Choice): FlowResult {
     return { lines: [], then: { level: "anchorage", service: true } };
   }
   flow.asking = c;
-  const name = BATTERY_NAMES[c.battery] ?? c.battery;
-  return { lines: ["", ...wrap(`First lieutenant: ${capital(name)}, sir: by day or by night?`),
-    ...wrap("1. By day: the party lands in daylight under the guns, and sees what it is about.", "     ", "  "),
-    ...wrap("2. By night: the party lands in the dark, unseen if all goes well, and finds its way as it can.", "     ", "  "), ""] };
+  return { lines: questionLines(questionOf(flow)!) };
 }
 
 const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;

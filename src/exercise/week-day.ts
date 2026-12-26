@@ -10,7 +10,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
 import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
 import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
-import { dayEpoch, isLeeShore, type Choice, type DayLog, type DayWeather, type Outcome, type Temptation, type Week } from "./week.ts";
+import { dayEpoch, isLeeShore, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 
 export type { Choice } from "./week.ts";
@@ -48,6 +48,9 @@ export function temptationWords(t: Temptation): string {
   return t.kind === "privateer" ? "a privateer lugger at anchor" : t.kind === "gun-boat" ? "a gun-boat at her moorings" : "a convoy of coasters at anchor, with a corvette of sixteen guns to guard them";
 }
 
+/** What is seen in a harbour where nothing lies that is worth a day. */
+export const QUIET_HARBOUR = "fishing boats and a coaster or two, nothing armed";
+
 /** A fisherman is stopped and questioned on a day she looks into a harbour this often (ESTIMATE). */
 const FISHERMAN = 0.5;
 
@@ -55,12 +58,12 @@ const FISHERMAN = 0.5;
  * What a fisherman says (model 8): where the soldiers have gone, by the most roused district, in words; or that he
  * has seen none, when the coast is at its ordinary watch.
  */
-function fishermansWord(week: Week): string {
+function fishermansWord(week: Week): Pick<Known, "text" | "about"> {
   const most = DISTRICTS.reduce((a, d) => (week.attention[d.id] > week.attention[a.id] ? d : a), DISTRICTS[0]!);
-  if (week.attention[most.id] - REST < 0.1) return "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was.";
+  if (week.attention[most.id] - REST < 0.1) return { text: "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was." };
   const at = DISTRICTS.indexOf(most), brieuc = DISTRICTS.findIndex((d) => d.id === "saint-brieuc");
   const where = at === brieuc ? `there are soldiers about ${most.name}` : `soldiers marched out of Saint-Brieuc yesterday, going ${at < brieuc ? "west" : "east"} toward ${most.name}`;
-  return `A fisherman we stopped says ${where}, sir.`;
+  return { text: `A fisherman we stopped says ${where}, sir.`, about: most.id };
 }
 
 /** A cutting out left to the officers carries her this often at the ordinary watch (ESTIMATES), before the attention and the patrols. */
@@ -104,7 +107,7 @@ function costWords(wounded: number, killed: number): string {
 export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words: string } {
   if (!morningChoices(week).some((c) => JSON.stringify(c) === JSON.stringify(choice))) throw new Error(`not offered this morning: ${JSON.stringify(choice)}`);
   const rng = diceOf(week), att = week.attention;
-  let outcome: Outcome, said: string;
+  let outcome: Outcome, said: string, met: DayLog["met"];
   if (choice.kind === "anchorage") {
     const roll = rng.next();
     outcome = roll < LOSES_ANCHOR ? "lost-anchor" : roll < LOSES_ANCHOR + DRAGS ? "dragged" : "rode-it-out";
@@ -128,6 +131,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       // Met by the officers, the corvette is kept away from: an even fight, and the orders forbid it (model 5).
       raise(att, d.id, "seen-by-day");
       outcome = "avoided";
+      met = { corvette: true };
       said = `A French corvette was off ${d.name}, sir, sixteen guns or so, out of Saint-Malo by her look: we kept away from her, as the orders say, and did nothing there.`;
     } else if (choice.kind === "show") {
       raise(att, d.id, "seen-by-day");
@@ -136,7 +140,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       said = `We stood in off ${d.name} at noon, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off before the light went.`;
     } else if (choice.kind === "look") {
       const fisherman = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
-      if (fisherman) week.known.push({ day: week.day, how: "fisherman", text: fisherman });
+      if (fisherman) week.known.push({ day: week.day, how: "fisherman", ...fisherman });
       const there = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
       if (there && there.known === undefined) {
         there.known = week.day;
@@ -145,8 +149,8 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "looked";
-      const lies = there ? `${temptationWords(there)}${there.known! < week.day ? ", still there" : ""}` : "fishing boats and a coaster or two, nothing armed";
-      said = `We looked into ${place(choice.harbour).name} at noon, sir: ${lies}. They saw us, and the smoke went up on ${post}.${fisherman ? ` ${fisherman}` : ""}`;
+      const lies = there ? `${temptationWords(there)}${there.known! < week.day ? ", still there" : ""}` : QUIET_HARBOUR;
+      said = `We looked into ${place(choice.harbour).name} at noon, sir: ${lies}. They saw us, and the smoke went up on ${post}.${fisherman ? ` ${fisherman.text}` : ""}`;
     } else if (choice.kind === "take") {
       const t = week.temptations.find((x) => x.id === choice.temptation)!, harbour = place(t.harbour).name;
       if (t.kind === "convoy") {
@@ -184,19 +188,22 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       said = carried
         ? `We landed the party under ${name} at dawn, sir, and carried it: the guns spiked and the magazine blown. ${costWords(wounded, killed)}`
         : `We tried ${name} at dawn, sir, and were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}`;
-      if (patrols.length) said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`;
+      if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`; }
     }
-    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
+    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") {
+      met = { patrols: [...patrols] };
+      said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
+    }
   }
-  return endDay(week, choice, "reported", outcome, said);
+  return endDay(week, choice, "reported", outcome, said, met);
 }
 
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. */
-export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string): { outcome: Outcome; words: string } {
+export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met?: DayLog["met"]): { outcome: Outcome; words: string } {
   quietDay(week.attention, "district" in choice ? [choice.district] : []);
   week.station = "district" in choice ? choice.district : "offing";
   const words = `${reporter(week)}: ${said}`;
-  week.log.push({ day: week.day, choice, how, outcome, words });
+  week.log.push({ day: week.day, choice, how, outcome, words, ...(met ? { met } : {}) });
   stepWarship(week, "district" in choice ? choice.district : undefined);
   week.day++;
   setPatrols(week);
@@ -333,8 +340,8 @@ export function dayName(day: number, year = false, first?: number): string {
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ""}`;
 }
 
-/** A day done, in a few words for the week's end: "showed her off Bréhat", "destroyed Fort-la-Latte". */
-function dayDone(log: DayLog, week: Week): string {
+/** A day done, in a few words, for the week's end and the chart: "showed her off Bréhat", "destroyed Fort-la-Latte". */
+export function dayDone(log: DayLog, week: Week): string {
   const c = log.choice;
   if (c.kind === "offing") return log.outcome === "repaired" ? "lay in the offing while the carpenter stopped the hole the rock had made" : "lay in the offing";
   if (c.kind === "anchorage") {

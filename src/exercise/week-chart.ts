@@ -1,0 +1,196 @@
+/**
+ * The chart of the whole bay (docs/design/the-council.md, part 1; T227, C1): what the sheet on the cabin table shows on a
+ * morning of the week, from the week alone. The terminal (src/cli/week-flow.ts) and the sheet's page both draw this.
+ *
+ * It holds what the captain can know: the printed chart, the master's reckoning in this morning's wind, and what his own
+ * ship has done, seen or been told, each fact with where it came from and its day. The French attention, a vessel
+ * nobody has seen, the warships at sea and the weather to come are never in it, nor anything worked out from them
+ * (test/exercise/week-chart.test.ts holds it to that).
+ */
+import type { LatLon } from "../core/geo.ts";
+import { compassWords } from "../core/angles.ts";
+import { numberWords } from "../core/words.ts";
+import { place } from "../coast/places.ts";
+import { beaufortName } from "../weather/beaufort.ts";
+import { BATTERY_PLACES, COVE_AT, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
+import { BATTERY_NAMES, dayDone, dayName, morningChoices, morningReport, QUIET_HARBOUR, temptationWords } from "./week-day.ts";
+import { patrolWords } from "./week-patrols.ts";
+import { weekDays, type Choice, type DayLog, type Week } from "./week.ts";
+
+/** Something known of a place, and its source, so that the captain can weigh it (the-council.md, Decided 1): the printed chart, our own eyes, or what a fisherman or a paper told us. */
+export interface Fact {
+  from: "chart" | "seen" | "fisherman" | "papers";
+  /** The day it was learned, and its date; none for what the chart prints. */
+  day?: number;
+  date?: string;
+  words: string;
+}
+
+/** Something that may be done, as it is offered; typed as its label, it is chosen. */
+export interface Thing { choice: Choice; label: string }
+
+/** What the chart prints at one spot of a district: a lookout post, a battery, a harbour, or more than one of them. */
+export interface Mark { id: string; name: string; at: LatLon; post?: true; harbour?: true; battery?: string; destroyed?: true }
+
+export interface Bearing { miles: number; bearing: number; words: string }
+
+export interface ChartPlace {
+  /** Its number, west to east: the same every morning. */
+  n: number;
+  id: DistrictId;
+  name: string;
+  at: LatLon;
+  marks: Mark[];
+  fromCove: Bearing;
+  /** From where she lies to the station off it: what the hours are for. */
+  fromShip: Bearing;
+  hours: number;
+  hoursWords: string;
+  /** Whether she can be off it by the evening; if not, the master's reason. */
+  reach: boolean;
+  why?: string;
+  known: Fact[];
+  /** Its harbours that nobody has looked into, in a sentence; none when there are none. */
+  unseen?: string;
+  things: Thing[];
+}
+
+export interface WeekChart {
+  day: number;
+  days: number;
+  date: string;
+  wind: { from: number; force: number; words: string };
+  /** What the master and the first lieutenant report at eight. */
+  report: string[];
+  ship: { at: LatLon; station: Station; words: string };
+  cove: { at: LatLon; pickup: string };
+  places: ChartPlace[];
+  /**
+   * What may be done that is not at a place: the offing, and the blow ridden out in the cove. "Call the officers to
+   * council" (the-council.md, Decided 2) belongs here, after these: they are numbered after the places.
+   */
+  apart: Thing[];
+  /** What was told that names no place. */
+  told: Fact[];
+  /** Where she lay at the end of each day done. */
+  track: { day: number; date: string; station: Station; at: LatLon }[];
+}
+
+const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+const listed = (xs: readonly string[], and = "and") => (xs.length < 2 ? (xs[0] ?? "") : xs.length === 2 ? `${xs[0]} ${and} ${xs[1]}` : `${xs.slice(0, -1).join(", ")}, ${and} ${xs.at(-1)}`);
+
+/** A choice as it is offered in the morning. */
+export function choiceLabel(week: Week, c: Choice): string {
+  if (c.kind === "offing") return "Lie in the offing, out of sight of the land.";
+  if (c.kind === "anchorage") return "Ride out the blow at anchor in the cove, under the land.";
+  if (c.kind === "show") return `Show her off ${districtOf(c.district).name}.`;
+  if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
+  if (c.kind === "raid") return `Raid ${BATTERY_NAMES[c.battery] ?? c.battery}.`;
+  const t = week.temptations.find((x) => x.id === c.temptation)!, harbour = place(t.harbour).name;
+  if (t.kind === "convoy") return `Go after the convoy in ${harbour} (a corvette guards it, and the orders forbid her).`;
+  return `Cut out the ${t.kind === "privateer" ? "privateer lugger" : "gun-boat"} in ${harbour}.`;
+}
+
+/** The master's hours to the half hour: "about four hours", "about seven and a half hours". */
+export function hoursWords(h: number): string {
+  if (h === 0) return "she lies off it now";
+  const halves = Math.max(1, Math.round(h * 2)), whole = Math.floor(halves / 2);
+  if (halves === 1) return "about half an hour";
+  if (whole === 1) return halves % 2 ? "about an hour and a half" : "about an hour";
+  return `about ${numberWords(whole)}${halves % 2 ? " and a half" : ""} hours`;
+}
+
+/** Why she cannot be off a place by the evening, as the master says it. */
+function whyNot(p: Passage): string {
+  const hours = capital(hoursWords(p.hours)), late = "the light would be gone before we were off it";
+  return p.beating ? `Master: ${hours}' beating to windward, sir: ${late}.` : `Master: ${hours}, sir, with no more wind than this: ${late}.`;
+}
+
+/** How far one place lies from another, and which way: "24 miles west-northwest of the cove". */
+function bearingFrom(a: LatLon, b: LatLon, name: string): Bearing {
+  const { nm, course } = passageLine(a, b), miles = Math.round(nm);
+  return { miles: nm, bearing: course, words: miles < 1 ? `close to ${name}` : `${miles} mile${miles === 1 ? "" : "s"} ${compassWords(course)} of ${name}` };
+}
+
+function marksOf(week: Week, d: District): Mark[] {
+  const out: Mark[] = [];
+  const mark = (id: string): Mark => {
+    let m = out.find((x) => x.id === id);
+    if (!m) { const { name, lat, lon } = place(id); out.push((m = { id, name, at: { lat, lon } })); }
+    return m;
+  };
+  mark(d.post).post = true;
+  for (const b of d.batteries) { const m = mark(BATTERY_PLACES[b]!); m.battery = b; if (week.targets[b] === "destroyed") m.destroyed = true; }
+  for (const h of d.harbours) mark(h).harbour = true;
+  return out;
+}
+
+/** The place a district is measured to and written at: the harbour it is named for or comes to, else its headland. */
+const seatOf = (d: District) => place(d.harbours[0] ?? d.post);
+
+/** What the chart prints of a district, in a sentence. Post and battery on one headland are said together. */
+function printed(d: District): string {
+  const post = place(d.post).name, on = post === d.name ? "" : ` on ${post}`, harbours = d.harbours.map((h) => place(h).name);
+  const beside = d.batteries.filter((b) => BATTERY_PLACES[b] === d.post).length > 0, apart = d.batteries.filter((b) => BATTERY_PLACES[b] !== d.post).map((b) => place(BATTERY_PLACES[b]!));
+  const parts = [
+    ...(beside && on ? [`a lookout post and a battery${on}`] : [`a lookout post${on}`, ...(beside ? ["a battery"] : [])]),
+    ...apart.map((b) => (b.kind === "fort" ? `the guns of ${b.name}` : `a battery at ${b.name}`)),
+    ...(harbours.length === 1 && harbours[0] === d.name ? ["a harbour"] : harbours.length ? [`the harbour${harbours.length > 1 ? "s" : ""} of ${listed(harbours)}`] : []),
+  ];
+  return `${capital(on && parts.length === 2 ? parts.join(", and ") : listed(parts))}.`;
+}
+
+/** What was seen in a harbour on a day she looked into it: the vessel found there, unless she had been cut out by then. */
+function sawIn(week: Week, log: DayLog, harbour: string): string {
+  const t = week.temptations.find((x) => x.harbour === harbour && x.known !== undefined && x.known <= log.day);
+  const cutOut = t && week.log.some((l) => l.day < log.day && l.outcome === "taken" && l.choice.kind === "take" && l.choice.temptation === t.id);
+  return t && !cutOut ? temptationWords(t) : QUIET_HARBOUR;
+}
+
+/** A day's doings in a district, as the ship herself knows them. */
+function doneThere(week: Week, l: DayLog): string {
+  const c = l.choice, saw = c.kind === "look" && l.outcome === "looked" ? `: ${sawIn(week, l, c.harbour)}` : "";
+  const craft = l.met?.patrols?.length ? ` ${capital(patrolWords(l.met.patrols))} ${c.kind === "raid" ? "lay under the battery" : "came out"}.` : "";
+  return `We ${dayDone(l, week)}${saw}.${craft}`;
+}
+
+function knownOf(week: Week, d: District): Fact[] {
+  const dated = (day: number) => ({ day, date: dayName(day, false, week.first) });
+  const done = week.log.filter((l) => "district" in l.choice && l.choice.district === d.id).map((l): Fact => ({ from: "seen", ...dated(l.day), words: doneThere(week, l) }));
+  const told = week.known.filter((k) => k.how !== "looked" && k.about === d.id).map((k): Fact => ({ from: k.how as "fisherman" | "papers", ...dated(k.day), words: k.text }));
+  return [{ from: "chart", words: printed(d) }, ...[...done, ...told].sort((a, b) => a.day! - b.day!)];
+}
+
+function unseenOf(week: Week, d: District): string | undefined {
+  const seen = (h: string) => week.log.some((l) => l.choice.kind === "look" && l.choice.harbour === h && l.outcome === "looked");
+  const not = d.harbours.filter((h) => !seen(h)).map((h) => place(h).name);
+  if (!not.length) return undefined;
+  return not.length > 1 ? `Neither ${listed(not, "nor")} has been looked into yet.` : `${not[0]} has not been looked into yet.`;
+}
+
+/** The sheet as it lies on the table this morning. */
+export function weekChart(week: Week): WeekChart {
+  const today = week.weather[week.day - 1]!, here = stationAt(week.station), offered = morningChoices(week);
+  const thing = (choice: Choice): Thing => ({ choice, label: choiceLabel(week, choice) });
+  const places = DISTRICTS.map((d, i): ChartPlace => {
+    const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d);
+    return {
+      n: i + 1, id: d.id, name: d.name, at: { lat, lon }, marks: marksOf(week, d),
+      fromCove: bearingFrom(COVE_AT, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
+      hours: p.hours, hoursWords: `${hoursWords(p.hours)}${p.beating ? ", beating to windward" : ""}`, reach, ...(reach ? {} : { why: whyNot(p) }),
+      known: knownOf(week, d), ...(unseen ? { unseen } : {}),
+      things: offered.filter((c) => "district" in c && c.district === d.id).map(thing),
+    };
+  });
+  return {
+    day: week.day, days: weekDays(week), date: dayName(week.day, true, week.first),
+    wind: { from: today.from, force: today.force, words: `${compassWords(today.from)}, a ${beaufortName(today.force)}` },
+    report: morningReport(week),
+    ship: { at: here, station: week.station, words: week.station === "offing" ? "in the offing" : `off ${districtOf(week.station).name}` },
+    cove: { at: COVE_AT, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
+    places,
+    apart: offered.filter((c) => !("district" in c)).map(thing),
+    told: week.known.filter((k) => k.how !== "looked" && !k.about).map((k) => ({ from: k.how as "fisherman" | "papers", day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
+    track: week.log.map((l) => { const station: Station = "district" in l.choice ? l.choice.district : "offing"; return { day: l.day, date: dayName(l.day, false, week.first), station, at: stationAt(station) }; }),
+  };
+}

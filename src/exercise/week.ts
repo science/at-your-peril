@@ -63,6 +63,8 @@ export interface Known {
   day: number;
   how: "looked" | "fisherman" | "papers";
   text: string;
+  /** The district the news is of, when it names one (T227: so the chart can put it there; older weeks have none). */
+  about?: DistrictId;
 }
 
 /** How a day went, in a word: for the log and the week's report. */
@@ -78,6 +80,8 @@ export interface DayLog {
   how: "reported" | "in-hand";
   outcome: Outcome;
   words: string;
+  /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
+  met?: { patrols?: PatrolKind[]; corvette?: true };
 }
 
 export interface Week {

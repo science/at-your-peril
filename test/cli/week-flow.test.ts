@@ -1,11 +1,14 @@
 /**
- * The week played at the terminal (docs/design/the-week.md, model 9; WK9): each morning's report and numbered
- * choices, the evening's report, the master's question on a lee-shore day, and the week's end.
+ * The week played at the terminal (docs/design/the-week.md, model 9; WK9; chosen by place since T227,
+ * the-council.md, C1): each morning's report and the bay place by place, what is known and may be done at each, the
+ * evening's report, the master's question on a lee-shore day, and the week's end.
  */
 import { describe, expect, it } from "vitest";
-import { openWeek, weekLine } from "../../src/cli/week-flow.ts";
+import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
 
 const text = (ls: string[]) => ls.join("\n");
+/** The offing, the first of what is offered apart from the places. */
+const OFFING = "7";
 
 /** A week opened at a seed with every day a moderate westerly. */
 function westerly(seed = 1) {
@@ -15,22 +18,69 @@ function westerly(seed = 1) {
 }
 
 describe("the week at the terminal", () => {
-  it("opens on the first morning: the date, the master and the first lieutenant, and the choices numbered", () => {
+  it("opens on the first morning: the date, the master and the first lieutenant, and the bay place by place", () => {
     const { lines } = westerly();
     expect(text(lines)).toMatch(/The Pelican lies in the offing at first light/);
     expect(text(lines)).toMatch(/THE MORNING OF WEDNESDAY 30 NOVEMBER 1796 {2}\(day 1 of 6\)/);
     expect(text(lines)).toMatch(/Master: The wind's/);
     expect(text(lines)).toMatch(/What are your orders for the day, sir\?/);
-    expect(text(lines)).toMatch(/ {2}1\. Lie in the offing, out of sight of the land\./);
-    expect(text(lines)).toMatch(/\d+\. Show her off Bréhat\./);
-    expect(text(lines)).toMatch(/\d+\. Raid the battery on the Pointe du Roselier\./);
-    expect(text(lines)).toMatch(/\(Choose 1 to \d+; quit to leave the week\.\)/);
+    const said = text(lines).replace(/\s+/g, " ");
+    expect(said).toMatch(/She lies in the offing; .*the night of Tuesday 6 December/);
+    expect(said).toMatch(/1\. Bréhat, 24 miles northwest by west of the cove: about seven and a half hours, beating to windward\. .*2\. Saint-Quay.*3\. Saint-Brieuc.*4\. Erquy, 1 mile east-southeast of the cove: about four hours\..*5\. Fréhel.*6\. Saint-Cast/);
+    expect(said).toMatch(/7\. Lie in the offing, out of sight of the land\./);
+    expect(said, "what may be done at a place is not in the list").not.toMatch(/\d\. (Show|Look|Raid)/);
+    expect(lines.length, "a screen or so, the opening and the first morning's words with it").toBeLessThan(60);
+  });
+
+  it("a place chosen by number or name shows what is known there and what may be done, with a way back", () => {
+    const { flow } = westerly();
+    const said = text(weekLine(flow, "4").lines).replace(/\s+/g, " ");
+    expect(said).toMatch(/ERQUY.*By the chart: A lookout post and a battery on the Cap d'Erquy.*Neither Erquy nor Dahouët has been looked into yet\./);
+    expect(said).toMatch(/1\. Show her off Erquy\. 2\. Look into Erquy\. 3\. Look into Dahouët\. 4\. Raid the battery on the Cap d'Erquy\. 5\. Back to the chart/);
+    expect(text(weekLine(flow, "5").lines)).toMatch(/1\. Bréhat/);
+    expect(text(weekLine(flow, "erquy").lines)).toMatch(/ERQUY/);
+    expect(text(weekLine(flow, "binic").lines), "from one place to another").toMatch(/SAINT-QUAY/);
+    expect(text(weekLine(flow, "back").lines)).toMatch(/1\. Bréhat/);
+    expect(flow.week.day).toBe(1);
+    weekLine(flow, "4");
+    expect(text(weekLine(flow, "3").lines).replace(/\s+/g, " ")).toMatch(/THE EVENING .*We looked into Dahouët at noon/);
+    expect(flow.week.day).toBe(2);
+  });
+
+  it("takes the day's choice typed outright, from the chart or from another place", () => {
+    const { flow } = westerly();
+    expect(text(weekLine(flow, "look into binic").lines)).toMatch(/We looked into Binic at noon/);
+    weekLine(flow, "1");
+    expect(text(weekLine(flow, "lie in the offing").lines)).toMatch(/A quiet day in the offing/);
+  });
+
+  it("lists a place she cannot reach with the master's reason, and offers nothing there", () => {
+    const { flow } = westerly();
+    flow.week.station = "saint-cast";
+    flow.week.weather[0] = { from: 270, force: 6 };
+    const morning = text(weekLine(flow, "back").lines).replace(/\s+/g, " ");
+    expect(morning).toMatch(/1\. Bréhat, 24 miles northwest by west of the cove: out of reach today\. Master: About eleven and a half hours' beating to windward, sir/);
+    for (const l of ["1", "raid brehat"]) expect(text(weekLine(flow, l).lines), l).toMatch(/Master: About eleven/);
+    expect(flow.week.day).toBe(1);
+    // Still at the chart: a number is a place's.
+    expect(text(weekLine(flow, "6").lines)).toMatch(/SAINT-CAST/);
+  });
+
+  it("tells the sheet's page where the week stands: the chart, the question asked, and the evening before", () => {
+    const { flow } = westerly();
+    expect(weekOpen(flow)).toMatchObject({ key: "1", chart: { day: 1 }, says: expect.arrayContaining(["Raid the battery on the Cap d'Erquy."]) });
+    expect(weekOpen(flow)!.evening).toBeUndefined();
+    flow.week.weather[0] = { from: 0, force: 6, blow: true };
+    weekLine(flow, "raid fort-la-latte");
+    expect(weekOpen(flow)).toMatchObject({ key: "1 questioned", question: { words: [expect.stringMatching(/^Master: With the wind where it is/)], answers: ["Stand in all the same.", "Keep the sea."] }, says: ["1", "2"] });
+    weekLine(flow, "2");
+    expect(weekOpen(flow)).toMatchObject({ key: "2", evening: { date: "Wednesday 30 November", words: expect.stringMatching(/A quiet day/) } });
   });
 
   it("a choice is reported that evening, and the next morning follows", () => {
     const { flow, lines } = westerly();
     expect(text(lines).replace(/\s+/g, " ")).toMatch(/First lieutenant: We have six days before the pickup, sir.* Showing her off a place, we stand in by day to be seen/);
-    const r = weekLine(flow, "1");
+    const r = weekLine(flow, OFFING);
     expect(text(r.lines), "said once").not.toMatch(/Showing her off a place/);
     expect(text(r.lines)).toMatch(/THE EVENING/);
     expect(text(r.lines)).toMatch(/First lieutenant: A quiet day in the offing/);
@@ -40,15 +90,14 @@ describe("the week at the terminal", () => {
 
   it("asks again for a number it cannot take, and the day does not pass", () => {
     const { flow } = westerly();
-    const r = weekLine(flow, "the battery");
-    expect(text(r.lines)).toMatch(/\(Choose 1 to \d+; quit to leave the week\.\)/);
+    for (const l of ["the battery", "9", "0", ""]) expect(text(weekLine(flow, l).lines), l).toMatch(/^\(A place, by its number or its name, or 7 to lie in the offing/);
     expect(flow.week.day).toBe(1);
   });
 
   it("on a day blowing onto the land the master questions standing in; keeping the sea is the offing", () => {
     const { flow } = westerly();
     flow.week.weather[0] = { from: 0, force: 6, blow: true };
-    const q = weekLine(flow, "2");
+    const q = weekLine(flow, "show her off brehat");
     expect(text(q.lines)).toMatch(/Master: With the wind where it is, sir, I'd keep her off the land today\./);
     expect(flow.week.day).toBe(1);
     const r = weekLine(flow, "2");
@@ -59,15 +108,24 @@ describe("the week at the terminal", () => {
   it("on such a day, the captain's word stands: she goes in", () => {
     const { flow } = westerly();
     flow.week.weather[0] = { from: 0, force: 6, blow: true };
-    weekLine(flow, "2");
+    weekLine(flow, "show her off brehat");
     const r = weekLine(flow, "1");
     expect(text(r.lines)).toMatch(/We stood in off Bréhat/);
   });
 
+  it("the master's question may be answered by going back to the chart", () => {
+    const { flow } = westerly();
+    flow.week.weather[0] = { from: 0, force: 6, blow: true };
+    weekLine(flow, "raid erquy");
+    expect(text(weekLine(flow, "back").lines)).toMatch(/1\. Bréhat/);
+    expect(flow.questioned).toBeUndefined();
+    expect(flow.week.day).toBe(1);
+  });
+
   it("ends on the seventh morning with the week's report, and goes back to the menu", () => {
     const { flow } = westerly();
-    let r = weekLine(flow, "1");
-    for (let i = 0; i < 5; i++) r = weekLine(flow, "1");
+    let r = weekLine(flow, OFFING);
+    for (let i = 0; i < 5; i++) r = weekLine(flow, OFFING);
     expect(text(r.lines)).toMatch(/THE WEEK'S END/);
     expect(text(r.lines)).toMatch(/The morning of Tuesday 6 December 1796: the week is done\./);
     expect(r.then).toEqual({ menu: true });

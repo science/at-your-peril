@@ -12,7 +12,18 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 
 At eight o'clock the master gives you the wind, and the first lieutenant gives you the ship and the
 news. On the first morning he also says what each kind of day is for. Then he asks for your orders for the
-day, as a numbered list. Type the number. The choices are:
+day, and the chart of the bay is laid on the table.
+
+The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay, Saint-Brieuc, Erquy, Fréhel and
+Saint-Cast. For each it gives how far it lies from the cove and which way, the master's hours to it in this
+morning's wind, the lookout post, battery and harbours the chart prints there, and the last thing you have
+learned of it, with the day.
+
+- **Type a place's number or its name** (`4`, or `erquy`) to see all that is known there and the few things that
+  may be done there today, numbered. Type the number of the thing. `back` lays the whole chart out again.
+- **Or give the day's choice outright:** `raid erquy`, `look into binic`, `show her off bréhat`, `lie in the offing`.
+
+What may be done in a day:
 
 - **Lie in the offing**, out of sight of the land. No one sees her. The wounded mend, one man in two
   a day, and the coast settles.
@@ -26,18 +37,18 @@ day, as a numbered list. Type the number. The choices are:
   gun-boat at her moorings. A convoy guarded by a corvette is offered too, but your orders forbid you
   to engage a ship of the corvette's force, and the officers will not try it.
 
-Only the districts she can reach by the time the light goes are offered. The master reckons each
-passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
+A place she cannot reach by the time the light goes stays on the chart, with the master's reason, and nothing is
+offered there. The master reckons each passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
 makes good less than half of it. A strong westerly can keep her from the western end of the bay all
 day.
 
 On a day when the wind blows onto the land, the master questions any order to stand in: "With the
-wind where it is, sir, I'd keep her off the land today." Type 1 to stand in all the same, or 2 to keep
-the sea.
+wind where it is, sir, I'd keep her off the land today." Type 1 to stand in all the same, 2 to keep
+the sea, or `back` for the chart.
 
 On some weeks one day brings a westerly gale along the coast instead. That morning the master says so:
 "It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." The
-morning's list then offers **Ride out the blow at anchor in the cove**. Left to the officers, she
+morning then offers, after the places, **Ride out the blow at anchor in the cove**. Left to the officers, she
 mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. In your
 career you sail that day yourself, as the anchorage level, with the day's wind (see
 [anchoring.md](anchoring.md)). If she is wrecked there, the day is offered to you again.
@@ -60,7 +71,7 @@ your people, and marines lent by the admiral and lost cost you his good opinion.
 
 The coast has a watch in every district. Every time she is seen, every raid and every vessel taken
 makes them more watchful there, and a little less so far away: the troops go to the noise. Quiet days
-let it settle again. You are never told how watchful they are as a number. You learn it as a captain
+let it settle again. You are never told how watchful they are as a number. The chart shows only what you have seen or been told, never what the French are doing unseen. You learn it as a captain
 would: from fishermen, from the smoke on the headlands, and from more patrol craft where they are
 roused. Armed craft lying under a battery make a raid on it harder. When the whole coast is roused, a
 French corvette comes out of Saint-Malo to look for you, and your officers keep away from her.

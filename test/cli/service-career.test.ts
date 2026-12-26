@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { openCareer, flowLine } from "../../src/cli/career-flow.ts";
+import { openCareer, flowLine, type CareerFlow } from "../../src/cli/career-flow.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
@@ -49,7 +49,7 @@ describe("mission 2 in the career", () => {
     const next = openCareer(careerStore("hale", dir));
     expect(next.then).toBeUndefined();
     expect(next.lines.join(" ")).toMatch(/lies in the offing at first light/);
-    expect(next.lines.join(" ")).toMatch(/1\. Lie in the offing/);
+    expect(next.lines.join(" ")).toMatch(/1\. Bréhat.* 7\. Lie in the offing/);
   });
 
   it("keeps each day of the week in the career, so it is taken up again where it was left", () => {
@@ -60,7 +60,7 @@ describe("mission 2 in the career", () => {
     execute(r.session, "wait 1");
     r.career!.quit();
     const { flow } = openCareer(careerStore("hale", dir));
-    flowLine(flow, "1");
+    flowLine(flow, "lie in the offing");
     expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(2);
     const again = openCareer(careerStore("hale", dir));
     expect(again.lines.join(" ")).toMatch(/Second day|day 2|the second morning/i);
@@ -76,9 +76,7 @@ describe("mission 2 in the career", () => {
     const { flow } = openCareer(careerStore("hale", dir));
     let out: string[] = [];
     for (let i = 0; i < 12 && careerStore("hale", dir).load()!.service!.part !== "pickup"; i++) {
-      const res = flowLine(flow, "1");
-      out = [...out, ...res.lines];
-      if (res.lines.some((l) => /\(Choose 1 or 2/.test(l))) out = [...out, ...flowLine(flow, "1").lines];
+      out = [...out, ...flowLine(flow, "lie in the offing").lines];
     }
     const c = careerStore("hale", dir).load()!;
     expect(c.service!.part).toBe("pickup");
@@ -140,10 +138,15 @@ function atWeek(dir: string): void {
   r.career!.quit();
 }
 
-/** The number of the morning's choice whose words match, from the lines shown. */
+/** The number of what is offered whose words match, from the lines shown. */
 function choiceNumber(lines: string[], words: RegExp): string | null {
   const m = lines.join("\n").match(new RegExp(`(\\d)\\. ${words.source}`));
   return m ? m[1]! : null;
+}
+/** Erquy chosen on the chart, and the raid on its battery (T227). */
+function raidErquy(o: { flow: CareerFlow; lines: string[] }) {
+  const there = flowLine(o.flow, choiceNumber(o.lines, /Erquy,/)!);
+  return flowLine(o.flow, choiceNumber(there.lines, /Raid the battery on the Cap d'Erquy/)!);
 }
 
 describe("the raid on Erquy from the week's morning (J3)", () => {
@@ -151,9 +154,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atWeek(dir);
     const o = openCareer(careerStore("hale", dir));
-    const k = choiceNumber(o.lines, /Raid the battery on the Cap d'Erquy/);
-    expect(k).not.toBeNull();
-    const asked = flowLine(o.flow, k!);
+    const asked = raidErquy(o);
     expect(asked.lines.join(" ")).toMatch(/by day or by night/i);
     const r = flowLine(o.flow, "2");
     expect(r.then).toEqual({ level: "raid-night", service: true });
@@ -164,7 +165,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atWeek(dir);
     const o = openCareer(careerStore("hale", dir));
-    flowLine(o.flow, choiceNumber(o.lines, /Raid the battery on the Cap d'Erquy/)!);
+    raidErquy(o);
     flowLine(o.flow, "1");
     const r = startLevel("raid", { seed: 2, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
     if ("error" in r) throw new Error(r.error);
@@ -190,7 +191,7 @@ describe("the raid from the week is the career's day (J6)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atWeek(dir);
     const o = openCareer(careerStore("hale", dir));
-    flowLine(o.flow, choiceNumber(o.lines, /Raid the battery on the Cap d'Erquy/)!);
+    raidErquy(o);
     flowLine(o.flow, "2");
     const c = careerStore("hale", dir).load()!, week = c.service!.week!;
     const r = startLevel("raid-night", { seed: 99, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
