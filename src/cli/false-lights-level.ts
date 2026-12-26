@@ -21,7 +21,7 @@ import { sparesBelow } from "../crew/bending.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { Rng } from "../core/rng.ts";
 import { risings } from "../core/sky.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { rangeTo, type Pt } from "../core/relative.ts";
 import type { Meaning, NightShip } from "../orders/night-fleet.ts";
 import type { NightHunter } from "../orders/night-hunter.ts";
@@ -31,7 +31,7 @@ import type { LevelOrders } from "../orders/level-orders.ts";
 export const NIGHT_START = 10 * 3600;
 /** Open water, some thirty miles west of Ushant's latitude: nothing under her but the soundings. */
 const ORIGIN = { lat: 47.9, lon: -5.3 };
-/** The 17th's sky under the 16th's date: the moon rises at ten minutes to eight and not at twenty-five past six. */
+/** The 17th's sky under the 16th's date: the moon rises at about twenty minutes to eight and not at twenty-five past six. */
 const EPOCH = Date.UTC(1796, 11, 17, 8, 21);
 const COURSE = 225;
 
@@ -76,9 +76,9 @@ export function falseLightsLevel(seed = 1): World {
   me.lights = "darkened";
   world.people = [...PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(role === "surgeon" ? { french: "poor" as const } : french ? { french } : {}) })),
     { role: "signal-midshipman", name: "Mr Thomas Hext", short: "Mr Hext" }];
-  const apollo = lie(APOLLO), brig = lie(ALBATROSS), speed = 5 * 0.514;
+  const apollo = lie(APOLLO), brig = lie(ALBATROSS), speed = 4.5 * KNOT;
   const add = (id: string, name: string, cls: ShipClass, p: Pt) => {
-    const v = addVessel(world, { id, cls, name, preset: "topsails", heading: COURSE, speedKn: 5, x: p.x, y: p.y, weatherliness: cls === ALBATROSS ? brig : apollo });
+    const v = addVessel(world, { id, cls, name, preset: id === "corvette" ? "topsails" : "close-reefed topsails", heading: COURSE, speedKn: 4.5, x: p.x, y: p.y, weatherliness: cls === ALBATROSS ? brig : apollo });
     v.nation = "french";
     v.lights = "shown";
     showColours(v, "own");
@@ -145,10 +145,10 @@ function nightOrders(_world: World): LevelOrders {
     from: "Captain Sir Edward Pellew, of the Indefatigable, by word of mouth at dusk",
     lines: [
       "They are out of Brest, and coming down on us in the dark before this easterly wind: a flagship, ten sail that matter to you, and a corvette. Their admiral carries three lanterns, and steers for the present south-west. He turns the fleet, or holds it, by night signals: a rocket, or two lanterns hoisted together, and a number of guns after it. What the numbers mean we do not know. You will find out by watching what the ships do.",
-      "A captain in the dark obeys the last plain signal that seems to come from where he thinks his admiral is. Make their signals back to them, from the right place, and send as many of them as you can the wrong way before the moon is up, at ten minutes to eight. One gun more, put in on the tail of a signal of his own, is a different number.",
+      "A captain in the dark obeys the last plain signal that seems to come from where he thinks his admiral is. Make their signals back to them, from the right place, and send as many of them as you can the wrong way before the moon is up, at about twenty minutes to eight. One gun more, put in on the tail of a signal of his own, is a different number.",
       "Every gun and every light shows you to all who are near. He has a corvette in the middle of the fleet, with two lights one over the other, to make his signals good, and she will come to where a false one was made. Make it, and be somewhere else.",
-      "You have eight rockets, powder for as many guns as you like, and three casks that will carry a lantern. Your midshipman keeps the slate, and has named every one of them by her light. Hereof fail not.",
       "(A prototype: this level is in no menu and no career, and counts for nothing. What does the slate say? Who would take us for the admiral? Put us between them and their admiral. Send up a rocket and fire two guns. Make their signal to turn to starboard. Fire another gun. Put a cask over with a lantern. Next runs on to the next report. The rest is by the orders you know.)",
+      "You have eight rockets, powder for as many guns as you like, and three casks that will carry a lantern. Your midshipman keeps the slate, and has named every one of them by her light. Hereof you are not to fail, as you will answer the contrary at your peril.",
     ],
   };
 }

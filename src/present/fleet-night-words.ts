@@ -3,7 +3,7 @@
  * officers' voices (docs/references/period-language.md); and the slate as Mr Hext reads it. An order that would do what
  * an officer speaks of is in brackets.
  */
-import { compassWords, describeRelative } from "../core/angles.ts";
+import { compassWords, describeRelative, norm180 } from "../core/angles.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import type { Meaning } from "../orders/night-fleet.ts";
 import type { Astray } from "../orders/night-fleet-watch.ts";
@@ -55,9 +55,17 @@ function ended(d: Record<string, unknown>): string {
   const near = nearest === null ? "The corvette never came looking for us." : nearest < 0.3 ? `The corvette was within ${guess(Math.max(0.1, Math.round(nearest * 10) / 10))} of us at one time, sir, and I should not care to have her nearer.` : nearest < 1 ? `The corvette came within ${guess(Math.round(nearest * 10) / 10)} of us.` : "The corvette hunted for us, and never came within a mile.";
   if (d.why === "taken") return `She has the better of us, sir. We can neither fight her nor run, and there are two of the line coming down to the guns. ${astray.length ? `${cap(numberWords(astray.length))} of them ${astray.length === 1 ? "is" : "are"} out of company for it.` : "Their fleet stands on together."} (The night is ended: the Pelican is taken.)`;
   const lying = astray.filter((a) => a.hove), going = astray.filter((a) => !a.hove);
-  const each = going.map((a) => `the ${a.name}, ${guess(Math.max(1, Math.round(a.nm * 2) / 2))} ${compassWords(a.bearing)} of him and standing to ${toward(a.course)}`);
-  const out = !astray.length ? "Every one of them is in company with their admiral" : `${cap(numberWords(company))} of the ten ${company === 1 ? "is" : "are"} in company with their admiral, and ${numberWords(astray.length)} ${astray.length === 1 ? "is" : "are"} not: ${[...each, ...lying.map((a) => `the ${a.name}, lying to by herself ${guess(Math.max(1, Math.round(a.nm * 2) / 2))} ${compassWords(a.bearing)} of him`)].join("; ")}`;
-  return `There is the moon, sir, and we may see what we have done. ${out}. ${sent ? near : "We have made no signal, and they have done nothing tonight but what he told them."} It's light enough now for them to see us: I should haul our wind. (The night's work is done. Quit, or sail on as you like.)`;
+  // Those that lie together and go together, told together.
+  const bands: Astray[][] = [];
+  for (const a of [...going].sort((x, y) => y.nm - x.nm)) {
+    const with_ = bands.find((b) => Math.abs(norm180(b[0]!.bearing - a.bearing)) < 35 && Math.abs(b[0]!.nm - a.nm) < 2 && Math.abs(norm180(b[0]!.course - a.course)) < 40);
+    if (with_) with_.push(a); else bands.push([a]);
+  }
+  const far = (nm: number) => guess(Math.max(1, Math.round(nm * 2) / 2));
+  const each = bands.map((b) => `${ships(b.map((a) => a.name), 10)}, ${far(b[0]!.nm)} ${compassWords(b[0]!.bearing)} of him and standing${b.length > 1 ? " together" : ""} to ${toward(b[0]!.course)}`);
+  const out = !astray.length ? "Every one of them is in company with their admiral" : `${cap(numberWords(company))} of the ten ${company === 1 ? "is" : "are"} in company with their admiral, and ${numberWords(astray.length)} ${astray.length === 1 ? "is" : "are"} not: ${[...each, ...lying.map((a) => `the ${a.name}, lying to by herself, ${far(a.nm)} ${compassWords(a.bearing)} of him`)].join("; ")}`;
+  const k = Number(d.killed), w = Number(d.wounded), cost = k + w === 0 ? "" : ` It has cost us ${k ? `${numberWords(k)} killed` : ""}${k && w ? " and " : ""}${w ? `${numberWords(w)} wounded` : ""}.`;
+  return `There is the moon, sir, and we may see what we have done. ${out}. ${sent ? near : "We have made no signal, and they have done nothing tonight but what he told them."}${cost} It's light enough now for them to see us: I should haul our wind. (The night's work is done. Quit, or sail on as you like.)`;
 }
 
 export function fleetNightWords(d: Record<string, unknown>): string {
@@ -71,10 +79,11 @@ export function fleetNightWords(d: Record<string, unknown>): string {
       const who = d.names as string[], one = who.length === 1;
       return `${cap(ships(who))}, sir${one ? `, ${where}` : ""}: ${one ? "a second light, and a gun. She doesn't believe it, or she doesn't know whom to believe, and she is asking." : "second lights, and a gun from each. They don't believe it, or they don't know whom to believe, and they are asking."} (make their signal to hold their course)`;
     }
-    case "between-there": return `She is ${d.name ? `between the ${d.name} and their admiral` : "as well placed as I can put her"}, sir, and I'll keep her so.`;
+    case "between-there": return `She is ${d.name ? `between the ${d.name} and their admiral` : Number(d.n) > 1 ? `where ${numberWords(Number(d.n))} of them have us and him on much the same bearing` : "as well placed as I can put her, but none of them has us and him on one bearing from here"}, sir, and I'll keep her so.`;
     case "between-lost": return `I've lost the ${d.name}'s light, sir. We're steering as we were.`;
     case "alarm": return `The ${d.name} is burning a blue light, sir, ${where}, ${range} off. She has seen us, and doesn't like a ship with no light so near her: the corvette will have the place from that.`;
     case "leaves-us": return `The corvette has ceased firing and hauled off, sir, ${where}. She has the fleet to look to, and it's going away from her.`;
+    case "lost-us": return `She has lost us, sir. The corvette has ceased firing: ${where}, ${range} off, and casting about for us where we were.`;
     case "spoken": return `The corvette has gone close under the ${possessive(d.name)} stern, sir, ${where}. She'll have told her where to go.`;
     case "believers": {
       const names = d.names as string[];

@@ -52,6 +52,8 @@ export interface NightHunter {
   cheated: number;
   /** She has spoken to us and been satisfied, till this time. */
   satisfied?: number;
+  /** When she last saw a false signal made near enough to see by whom. */
+  sawIt?: number;
   hail?: { t: number; answered?: boolean };
   seenAt?: number;
   last?: Pt & { t: number; heading: number };
@@ -73,7 +75,9 @@ const FINDS = 2.2, HOLDS = 5;
 const FIGHTS = [600, 900] as const, LEAVES_US = 900;
 /** She allows him so much of the fleet's own way since he made it. ESTIMATE. */
 const HE_GOES = 0.6;
+/** A false signal made within this of her (m), she saw who made it, and remembers so long (s); then she takes an answer so much less often. ESTIMATES. */
 /** She makes out a brig at four cables or so by the flash of her guns, for so long after it (s), so far off (m). ESTIMATE. */
+const SAW_IT_MADE = 5 * CABLE, SAW_IT_FOR = 1200, HALF_BELIEVED = 1 / 5;
 const FLASH_SHOWS = 0.8 * NAUTICAL_MILE, FLASH_LASTS = 20;
 /** A guess at a range by a flash: this share of the truth. ESTIMATE, as our own people guess. */
 const GUESS = [0.75, 1.3] as const;
@@ -141,6 +145,9 @@ function falseSignal(world: World, v: Vessel, c: NightHunter, h: NightShip["hear
   const d = rangeTo(v.ship, h) * dice.range(GUESS[0], GUESS[1]);
   c.mark = { ...along(v.ship, h.bearing, d), t: world.t };
   c.falses++;
+  // Whoever satisfied her a while ago satisfies her no longer; and what she saw made under her eyes no French will explain.
+  delete c.satisfied;
+  if (h.makers.includes(ours(world).id) && rangeTo(v.ship, h) < SAW_IT_MADE) c.sawIt = world.t;
   delete c.points; delete c.after; delete c.cask;
   if (c.phase !== "chasing" && c.phase !== "hailing") turnTo(world, c, "hunting");
   if (c.falses >= DARK_AFTER) v.lights = "darkened";
@@ -334,6 +341,7 @@ export function watchTheFight(world: World): void {
   }
   c.mark = { ...(c.last ?? v.ship), t: world.t };
   c.nextLook = world.t;
+  (world.nightFleet!.watch.shown ??= []).push({ t: world.t, id: v.id, why: "lost-us" });
   beginSearch(world, v, c);
 }
 
@@ -342,7 +350,7 @@ export function answerCorvette(world: World): { how: "fluent" | "poor"; who: str
   const v = corvette(world), c = v && hunterOf(v), who = speaker(world);
   if (!v || !c?.hail || c.hail.answered !== undefined) return "not hailed";
   if (!who) return "none";
-  c.hail.answered = rngOf(world, v).next() < SATISFIED[who.french];
+  c.hail.answered = rngOf(world, v).next() < SATISFIED[who.french] * (world.t - (c.sawIt ?? -Infinity) < SAW_IT_FOR ? HALF_BELIEVED : 1);
   return { how: who.french, who: who.short };
 }
 

@@ -47,7 +47,7 @@ export interface NightFleet {
   casks: Cask[];
   casksLeft: number;
   /** The captain's order to lie between a ship named, or as many as may be, and their admiral: the course the master last steered for it, and whether he has said she is there. */
-  between?: { target?: string; heading?: number; sail?: string; there?: true; next: number; spot?: Pt & { t: number } };
+  between?: { target?: string; heading?: number; sail?: string; there?: true; lying?: true; masters?: true; captains?: true; next: number; spot?: Pt & { t: number } };
   /** The last blue light burnt for a stranger close aboard: where the stranger was, and when. */
   alarm?: Pt & { t: number; by: string };
   /** The game time the moon rises, which ends it. */
@@ -128,7 +128,8 @@ const BY_THE_REST = 0.35;
 const MISCOUNTS = 0.04, MISSES_LANTERNS = 0.12;
 /** A doubt lasts so long (s). */
 export const DOUBT_S = 420;
-const EASY = "topsails", LESS = "reefed topsails", MORE = "plain sail";
+/** What they carry: deep with troops and stores, and keeping together in the dark. ESTIMATE. */
+const EASY = "close-reefed topsails", MORE = "topsails";
 
 const rad = (d: number) => (d * Math.PI) / 180;
 export const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Math.sin(rad(deg)), y: p.y + m * Math.cos(rad(deg)) });
@@ -402,7 +403,7 @@ function station(world: World, v: Vessel, c: NightShip): void {
   const to = { x: c.flag.x + c.place.x, y: c.flag.y + c.place.y }, off = rangeTo(v.ship, to), rel = norm180(bearingTo(v.ship, to) - c.course);
   const ahead = off * Math.cos(rad(rel)), side = off * Math.sin(rad(rel));
   const room = Math.max(1.5 * CABLE, c.flag.sure * 0.5);
-  carry(world, v, c, ahead > room ? MORE : ahead < -room ? LESS : EASY);
+  carry(world, v, c, ahead > room ? MORE : EASY);
   const h = c.course + (Math.abs(side) > room ? Math.sign(side) * Math.min(15, Math.abs(side) / 40) : 0);
   steer(world, v, c, clearOf(world, v, h) ?? sailable(world, v, h));
 }

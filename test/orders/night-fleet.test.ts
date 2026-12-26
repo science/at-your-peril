@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { falseLightsLevel } from "../../src/cli/false-lights-level.ts";
 import { keptWorld } from "../support/kept.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
-import { flagship, followers, makeSignal, nightShipOf, setRight } from "../../src/orders/night-fleet.ts";
+import { along, flagship, followers, makeSignal, nightShipOf, setRight } from "../../src/orders/night-fleet.ts";
 import { addGuns, caskOver, counterfeit, keepBetween } from "../../src/orders/night-signals.ts";
+import { wouldBelieve } from "../../src/orders/night-fleet-watch.ts";
 import { corvette, hunterOf } from "../../src/orders/night-hunter.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
@@ -165,6 +166,43 @@ describe("the master working her in between a ship and her admiral", () => {
     expect(Math.abs(norm180(bearingTo(g, me) - bearingTo(g, f)))).toBeLessThan(22);
     issueOrder(w, { kind: "steer", heading: 180 });
     run(w, 60);
+    expect(w.nightFleet!.between).toBeUndefined();
+  });
+});
+
+describe("as many as may be", () => {
+  it("is a place from which some of them would take us for him, reached, and the master says how many", () => {
+    for (const seed of [1, 4]) {
+      const w = quiet(falseLightsLevel(seed));
+      expect(keepBetween(w).ok).toBe(true);
+      const e = run(w, 2400, (x) => x.some((y) => y.data?.what === "between-there")).find((y) => y.data?.what === "between-there");
+      expect(Number(e?.data?.n)).toBeGreaterThanOrEqual(2);
+      expect(wouldBelieve(w, ours(w).ship).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
+
+describe("the corvette, once satisfied", () => {
+  it("is satisfied no longer when another false signal comes from where we are", () => {
+    const w = opening(), c = hunterOf(corvette(w))!;
+    nightShipOf(flagship(w))!.plan = [];
+    c.satisfied = w.t + 1200;
+    between(w, "widow", 0.3);
+    counterfeit(w, { call: "rocket", guns: 2 });
+    run(w, 90);
+    expect(c.satisfied).toBeUndefined();
+  });
+});
+
+describe("the master's word and the captain's", () => {
+  it("lies by when their place is astern of her, and a course ordered inside the wind takes her from him all the same", () => {
+    const w = quiet(opening()), f = flagship(w).ship, me = ours(w).ship;
+    Object.assign(me, along(f, 225, 2500)); // well ahead of their admiral
+    expect(keepBetween(w, "parson").ok).toBe(true);
+    run(w, 180);
+    expect(w.nightFleet!.between!.lying).toBe(true);
+    expect(me.u).toBeLessThan(2);
+    issueOrder(w, { kind: "steer", heading: 80 });
     expect(w.nightFleet!.between).toBeUndefined();
   });
 });

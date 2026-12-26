@@ -10,7 +10,7 @@ import { runTo } from "../src/time/controller.ts";
 import { ours, type GameEvent } from "../src/orders/world.ts";
 import { describeEvent } from "../src/present/text.ts";
 import { eventSpeaker, SPEAKER_NAMES } from "../src/present/speaker.ts";
-import { betterPlace, tally, weSee, wouldBelieve } from "../src/orders/night-fleet-watch.ts";
+import { tally, weSee, wouldBelieve } from "../src/orders/night-fleet-watch.ts";
 import { flagship, followers, nightShipOf } from "../src/orders/night-fleet.ts";
 import { corvette, hunterOf } from "../src/orders/night-hunter.ts";
 import { bearingTo, rangeTo } from "../src/core/relative.ts";
@@ -42,16 +42,10 @@ function shadow(h: Hand): void {
   steer(h, a.course + (d > 5000 ? Math.max(-30, Math.min(30, norm180(bearingTo(me, a) - a.course) / 3)) : 0));
 }
 
-/** Toward the place the first lieutenant names when asked who would be taken in; along with them when we are there. */
+/** The master told to work her in between them and their admiral, and left to it; how many would be taken in from here. */
 function toPlace(h: Hand): number {
-  const w = W(h), me = ours(w).ship, n = wouldBelieve(w, me).length;
-  if (h.note.asked !== undefined && now(h) - h.note.asked < 120) return n;
-  h.note.asked = now(h);
-  const p = betterPlace(w), a = N(h).watch.admiral;
-  sail(h, "plain sail");
-  if (p && p.n > n) { const far = p.nm * 1852, lead = far / 3.7; steer(h, bearingTo(me, { x: me.x + far * Math.sin(p.bearing / 57.3) + lead * a.speed * Math.sin(a.course / 57.3), y: me.y + far * Math.cos(p.bearing / 57.3) + lead * a.speed * Math.cos(a.course / 57.3) })); }
-  else { sail(h, "topsails"); steer(h, a.course); }
-  return n;
+  if (!N(h).between) { h.say("put us between them and their admiral"); delete h.note.steering; delete h.note.sail; }
+  return wouldBelieve(W(h), ours(W(h)).ship).length;
 }
 
 /** The corvette told of, coming at us: dark, away from her by the quarter that takes us off. True while he runs. */
@@ -150,7 +144,7 @@ const PLANS: Record<string, Plan> = {
   },
 };
 
-interface Night { seed: number; plan: string; astray: number; led: number; end: string; nearest: number; sent: number; decide: number; longest: number; hours: number }
+interface Night { seed: number; plan: string; astray: number; led: number; end: string; nearest: number; sent: number; decide: number; longest: number; hours: number; hurt: number }
 function clock(t: number): string { const m = Math.floor(t / 60) + 480; return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 
 export function playNight(plan: string, seed: number, verbose = false): Night {
@@ -172,7 +166,7 @@ export function playNight(plan: string, seed: number, verbose = false): Night {
     if (!n.ended) PLANS[plan]!(h);
   }
   const t = tally(w);
-  return { seed, plan, astray: t.astray.length, led: t.astray.filter((a) => a.led).length, end: n.ended?.why ?? "none", nearest: t.nearest ?? Infinity, sent: n.sent, decide, longest: longest / 60, hours: (w.t - from) / 3600 };
+  return { seed, plan, astray: t.astray.length, led: t.astray.filter((a) => a.led).length, end: n.ended?.why ?? "none", nearest: t.nearest ?? Infinity, sent: n.sent, decide, longest: longest / 60, hours: (w.t - from) / 3600, hurt: t.killed + t.wounded };
 }
 
 export const PLAN_NAMES = Object.keys(PLANS);
@@ -185,9 +179,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (let seed = a!; seed <= (b ?? a!); seed++) {
       const r = playNight(plan, seed, verbose);
       nights.push(r);
-      if (verbose || at >= 0) console.log(`${plan}, seed ${seed}: ${r.end === "taken" ? "TAKEN; " : ""}${r.astray} of 10 out of company; corvette's nearest ${r.nearest === Infinity ? "never hunted" : `${(r.nearest * 10).toFixed(1)} cables`}; ${r.sent} signals; ${r.decide} moments to decide on, longest quiet ${Math.round(r.longest)} min`);
+      if (verbose || at >= 0) console.log(`${plan}, seed ${seed}: ${r.end === "taken" ? "TAKEN; " : ""}${r.astray} of 10 out of company; corvette's nearest ${r.nearest === Infinity ? "never hunted" : `${(r.nearest * 10).toFixed(1)} cables`}; ${r.sent} signals; ${r.hurt} killed and wounded; ${r.decide} moments to decide on, longest quiet ${Math.round(r.longest)} min`);
     }
     const mean = (f: (r: Night) => number) => nights.reduce((x, r) => x + f(r), 0) / nights.length, counts = nights.map((r) => r.astray).sort((x, y) => x - y);
-    console.log(`== ${plan}, ${nights.length} nights: ${mean((r) => r.astray).toFixed(1)} of 10 out of company (${counts[0]} to ${counts.at(-1)}); taken ${nights.filter((r) => r.end === "taken").length}; the corvette within three cables ${nights.filter((r) => r.nearest < 0.3).length}; ${mean((r) => r.sent).toFixed(1)} signals, ${mean((r) => r.decide).toFixed(1)} moments to decide on, longest quiet ${Math.round(mean((r) => r.longest))} min\n`);
+    console.log(`== ${plan}, ${nights.length} nights: ${mean((r) => r.astray).toFixed(1)} of 10 out of company (${counts[0]} to ${counts.at(-1)}); taken ${nights.filter((r) => r.end === "taken").length}; the corvette within three cables ${nights.filter((r) => r.nearest < 0.3).length}; ${mean((r) => r.sent).toFixed(1)} signals, ${mean((r) => r.hurt).toFixed(1)} killed and wounded (most ${Math.max(...nights.map((r) => r.hurt))}), ${mean((r) => r.decide).toFixed(1)} moments to decide on, longest quiet ${Math.round(mean((r) => r.longest))} min\n`);
   }
 }

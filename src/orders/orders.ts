@@ -64,6 +64,15 @@ import { enforce } from "./rulings.ts";
  * Give an order to a ship: ours unless another is named. The captain's own sail orders and the
  * master's standing order to carry sail are ours alone; another ship's commander gives his own.
  */
+/** What the captain may order without taking her out of the master's hands there: the sail he orders then stands. */
+const NOT_THE_HELM: readonly OrderSpec["kind"][] = ["quarters", "guns", "colours", "cease-fire", "pumps", "sweeps", "repair", "bend", "hook-on", "recall-boat", "signal-gun", "repel-boarders"];
+function endsBetween(world: World, kind: OrderSpec["kind"]): void {
+  const n = world.nightFleet!;
+  if (n.between!.masters || NOT_THE_HELM.includes(kind)) return;
+  if (kind === "make-sail" || kind === "carry-sail" || kind === "handle-sail") n.between!.captains = true;
+  else delete n.between;
+}
+
 export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world)): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
   v.ordered = (v.ordered ?? 0) + 1;
@@ -78,6 +87,8 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     order.status = "completed";
     return order;
   }
+  // Any order for the helm takes her from the master where he works her in between the French and their admiral (night-signals.ts).
+  if (mine && world.nightFleet?.between) endsBetween(world, spec.kind);
   if (spec.kind === "repel-boarders") {
     // At once, alongside the orders in force, as the drum is.
     repelBoarders(world, v);
