@@ -1,0 +1,25 @@
+/**
+ * A game played by a captain who knows nothing of the sea (T218): he asks "what do I do now?", does what the first
+ * lieutenant says in brackets, says yes to his officers, and waits. One player, for the test that each night of
+ * mission 2 is won by the officers' own guidance (test/cli/plain-captain.test.ts) and for the golden check, which
+ * plays a whole night on the coast this way (golden.ts).
+ */
+import type { Session } from "../src/cli/session.ts";
+
+/** Play on until the day is ended, 150 turns are played, or fourteen hours are gone. `say` types a line and gives what was printed. */
+export function doAsTold(s: Session, say: (line: string) => string): void {
+  const w = s.clock.world, t0 = w.t;
+  let last = "";
+  for (let i = 0; i < 150 && !s.dayEnded && w.t - t0 < 14 * 3600; i++) {
+    const q = w.officers.inquiry;
+    if (q) {
+      // The one question whose right answer is no: "shall we risk it, or come back tomorrow?".
+      say(q.kind === "surf-counsel" ? "come back tomorrow" : "yes");
+      if (!s.dayEnded && !w.officers.inquiry) say("next 10");
+      continue;
+    }
+    const told = [...say("what do I do now?").matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; then ")[0]!.split(";")[0]!.trim();
+    if (told && told !== last && told !== "next") { last = told; say(told); } else last = "";
+    if (!s.dayEnded && !w.officers.inquiry) say("next 20");
+  }
+}

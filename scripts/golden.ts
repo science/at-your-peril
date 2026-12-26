@@ -9,6 +9,7 @@
  *   ./scripts/test.sh golden check    play them again; fail and say where a scenario differs
  *   ./scripts/test.sh golden          only print the hashes
  *
+ * Beside the scenarios, two whole nights on the coast are played to their end (PLAYED below).
  * Scenario names after the mode play only those; `-v` prints every line; `--no-names` prints the officers by
  * their posts alone, as before they were named (T49), so a baseline saved before then checks the rest. The baseline
  * (`.golden/baseline.json`, gitignored) belongs to the checkout it was saved in. A hash that
@@ -22,6 +23,7 @@ import { SCENARIOS } from "../src/cli/scenarios.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { snapshot } from "../src/inspect/frame.ts";
 import { perceive } from "../src/present/view.ts";
+import { doAsTold } from "./plain-captain.ts";
 
 /** One scenario played through: where the clock ended, the hash, and every line typed and printed. */
 export interface GoldenRun { name: string; t: number; hash: string; lines: string[] }
@@ -43,6 +45,16 @@ const SCRIPTS: Record<string, string[]> = {
     "boarders away", "wait 5", "cast off", "wait 2", "beat the retreat", "status"],
 };
 
+/**
+ * Whole nights on the coast, beside the scenarios: the landing and the pickup played to their end by a captain who does
+ * as his officers tell him (plain-captain.ts). The fixed orders above leave the master's pilotage, the lead, the boats
+ * and the lantern mostly unplayed; these use all of them.
+ */
+export const PLAYED: Record<string, { scenario: string; seed: number; night?: number }> = {
+  "landing-played": { scenario: "landing", seed: 1, night: 29 },
+  "pickup-played": { scenario: "pickup", seed: 2 },
+};
+
 /** The frame is hashed on every twentieth half-second step, and on any step with an event. */
 const HASH_EVERY_STEPS = 20;
 const STEP_S = 0.5;
@@ -51,9 +63,10 @@ const MAX_WAITS = 12;
 
 /** Play one scenario through its list of orders. Par is not measured: it is not part of play. */
 export function goldenRun(name: string, seed = 1, o: { names?: boolean; hash?: boolean } = {}): GoldenRun {
-  const scenario = SCENARIOS[name];
-  if (!scenario) throw new Error(`No scenario "${name}". There are: ${Object.keys(SCENARIOS).join(", ")}.`);
-  const session = createSession(scenario.create(seed, { par: false }), { scenario: name, seed });
+  const played = PLAYED[name], scenario = SCENARIOS[played?.scenario ?? name];
+  if (!scenario) throw new Error(`No scenario "${name}". There are: ${[...Object.keys(SCENARIOS), ...Object.keys(PLAYED)].join(", ")}.`);
+  if (played) seed = played.seed;
+  const session = createSession(scenario.create(seed, { par: false, ...(played?.night ? { night: played.night } : {}) }), { scenario: played?.scenario ?? name, seed, ...(played?.night ? { night: played.night } : {}) });
   if (o.names === false) session.naming = null;
   const hash = createHash("sha1");
   // The frames hashed: what the golden check compares, and the costliest part of a run; a test of the printed lines alone leaves it out.
@@ -72,7 +85,8 @@ export function goldenRun(name: string, seed = 1, o: { names?: boolean; hash?: b
   };
   // A question from an officer would stop every wait after it: answer no, and go on.
   const answer = (printed: string[]): void => { if (printed.some((x) => x.startsWith("⚑") && x.includes("yes; no"))) type("no"); };
-  for (const line of SCRIPTS[name] ?? [...TRIAL, ...COMMON]) {
+  if (played) doAsTold(session, (line) => type(line).join("\n"));
+  else for (const line of SCRIPTS[name] ?? [...TRIAL, ...COMMON]) {
     const minutes = /^wait (\d+)$/.exec(line);
     if (!minutes) { answer(type(line)); continue; }
     // A wait is cut short by every report that stops the clock: wait again until the time is served.
@@ -116,7 +130,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const verbose = args.includes("-v"), named = !args.includes("--no-names");
   const words = args.filter((a) => a !== "-v" && a !== "--no-names");
   const mode = words[0] === "save" || words[0] === "check" ? words.shift() : "print";
-  const names = words.length ? words : Object.keys(SCENARIOS);
+  const names = words.length ? words : [...Object.keys(SCENARIOS), ...Object.keys(PLAYED)];
   const runs = names.map((name) => {
     const r = goldenRun(name, 1, { names: named });
     console.log(`${r.name} t=${r.t} ${r.hash}`);

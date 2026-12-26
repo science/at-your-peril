@@ -4,27 +4,15 @@
  * each night has to be won by the officers' own guidance, and a night too rough has to end and come round again.
  */
 import { describe, expect, it } from "vitest";
+import { doAsTold } from "../../scripts/plain-captain.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute } from "../../src/cli/session.ts";
 
 function play(level: "landing" | "pickup", seed: number, night?: number) {
   const r = startLevel(level, { seed, autoPause: "normal", station: null, save: null, replay: null, damage: null, ...(night ? { night } : {}), par: false } as Parameters<typeof startLevel>[1]);
   if ("error" in r) throw new Error(r.error);
-  const s = r.session, w = s.clock.world, t0 = w.t, lines: string[] = [];
-  const say = (line: string) => { const said = execute(s, line).join("\n"); lines.push(`> ${line}`, said); return said; };
-  let last = "";
-  for (let i = 0; i < 150 && !s.dayEnded && w.t - t0 < 14 * 3600; i++) {
-    const q = w.officers.inquiry;
-    if (q) {
-      // The one question whose right answer is no: "shall we risk it, or come back tomorrow?".
-      say(q.kind === "surf-counsel" ? "come back tomorrow" : "yes");
-      if (!s.dayEnded && !w.officers.inquiry) say("next 10");
-      continue;
-    }
-    const told = [...say("what do I do now?").matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; then ")[0]!.split(";")[0]!.trim();
-    if (told && told !== last && told !== "next") { last = told; say(told); } else last = "";
-    if (!s.dayEnded && !w.officers.inquiry) say("next 20");
-  }
+  const s = r.session, w = s.clock.world, lines: string[] = [];
+  doAsTold(s, (line) => { const said = execute(s, line).join("\n"); lines.push(`> ${line}`, said); return said; });
   return { s, w, lines };
 }
 
