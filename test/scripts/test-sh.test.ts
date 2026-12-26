@@ -320,21 +320,23 @@ describe("the gate: what each kind of run asks for", () => {
     expect(sh(["--gate-needs", "smoke"], { env: { SMOKE_WORKERS: "6" } }).out).toContain("2-6");
   });
 
-  it("the full suite asks for the type check and at least four workers, up to six tenths of the cores", () => {
-    expect(needs()).toMatch(/^--mb 1024 --cores 1 --workers \d+-\d+ --mb-each 350 --label the full suite$/);
+  it("the full suite goes first, and asks for the type check and at least four workers, up to six tenths of the cores", () => {
+    expect(needs()).toMatch(/^--first --mb 1024 --cores 1 --workers \d+-\d+ --mb-each 350 --label the full suite$/);
     expect(needs("all")).toBe(needs());
     expect(needs("unit")).toMatch(/^--mb 384 --cores 1 --workers \d+-\d+ --mb-each 350 --label every test$/);
   });
 
   it("an area run asks for one worker at least and takes what is free", () => {
     expect(needs("test/orders")).toMatch(/^--mb 384 --cores 1 --workers 1-\d+ --mb-each 350 --label tests test\/orders$/);
+    // Files named one by one: no more workers than files.
+    expect(needs("test/core/angles.test.ts")).toMatch(/--workers 1-1 /);
     expect(needs("files", "a.test.ts")).toMatch(/^--mb 384 --cores 1 --workers 1-\d+ --mb-each 350 --label files a.test.ts$/);
     expect(needs("trials")).toMatch(/--workers 1-\d+ .*--label the trials' tests$/);
     expect(needs("command")).toMatch(/--workers 1-\d+ .*--label the order parser's tests$/);
   });
 
   it("the type check alone, a browser test and a one-process tool each ask for a fixed amount", () => {
-    expect(needs("typecheck")).toBe("--mb 1024 --cores 1 --label the type check");
+    expect(needs("typecheck")).toBe("--mb 768 --cores 1 --label the type check");
     expect(needs("deck")).toBe("--mb 2304 --cores 3 --label the deck's browser test");
     expect(needs("viz")).toBe("--mb 2304 --cores 3 --label the god view's browser test");
     for (const tool of ["golden", "bench", "profile", "keeper", "ways", "stages", "balance"]) expect(needs(tool, "x")).toBe(`--mb 640 --cores 1 --label ${tool} x`);
@@ -359,7 +361,7 @@ describe("the gate: what each kind of run asks for", () => {
       while (!existsSync(join(dir, "gate", "holders")) || !readdirSync(join(dir, "gate", "holders")).length) if (Date.now() - held > 5000) throw new Error("the holder never took the gate");
       const r = sh(["typecheck"], { env: { TSC: tsc, ...gate } });
       holder.kill();
-      expect(r.lines[0]).toMatch(/^gate: the type check waits for 1024 MB and 1 core; held now: a table \(1024 MB, 1 core/);
+      expect(r.lines[0]).toMatch(/^gate: the type check waits for 768 MB and 1 core; held now: a table \(1024 MB, 1 core/);
       expect(r.lines[1]).toMatch(/^gate: the type check starts after waiting \d+ s$/);
       expect(r.out).toContain("Types: no errors");
       expect(r.status).toBe(0);

@@ -7,7 +7,7 @@
   "testFiles": "./scripts/test.sh files {files}",
   "suiteLock": "/tmp/ayp-suite.lock",
   "failPattern": "^\\s*(?:×\\s*)?FAIL\\s+(\\S+)",
-  "batch": { "landings": 3, "waitMinutes": 30 },
+  "batch": { "landings": 3, "waitMinutes": 5 },
   "link": ["node_modules", "credentials"],
   "untested": ["docs/design/**", "docs/references/**", "docs/review/**", "CLAUDE.md"],
   "hotFiles": {

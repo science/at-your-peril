@@ -97,7 +97,7 @@ gate_needs() {
     if [ $# -eq 0 ]; then echo ""; elif [ $# -eq 1 ]; then echo " $first"; else echo " $first and $(( $# - 1 )) more"; fi
   }
   case "$mode" in
-    all) printf '%s\n' --mb 1024 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite" ;;
+    all) printf '%s\n' --first --mb 1024 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite" ;;
     heap)
       if [ $# -le 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each "$each" --label "the full suite, its heap measured"
       else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "heap$(rest "${@:2}")"; fi ;;
@@ -106,7 +106,7 @@ gate_needs() {
       local files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4; [ "$files" -ge 1 ] || files=1
       printf '%s\n' --mb 1024 --cores 1 --workers "1-$files" --mb-each "$each" --label "check$(rest "${@:2}")" ;;
     smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each "$each" --label "the smoke set" ;;
-    typecheck) printf '%s\n' --mb 1024 --cores 1 --label "the type check" ;;
+    typecheck) printf '%s\n' --mb 768 --cores 1 --label "the type check" ;;
     viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
     deck) printf '%s\n' --mb 2304 --cores 3 --label "the deck's browser test" ;;
     escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
@@ -118,6 +118,8 @@ gate_needs() {
     command) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "the order parser's tests" ;;
     live | live-model) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "the order parser's tests, live" ;;
     *) # The patterns as they were typed: a folder's name alone ("orders") says less than its path.
+      # Test files named one by one need no more workers than there are files; a folder may use what there is.
+      local named=$# a; for a in "$@"; do [ -f "$a" ] || named=$most; done; [ "$named" -ge "$most" ] || most=$named
       if [ $# -eq 1 ]; then printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "tests $1"
       else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "tests $1 and $(( $# - 1 )) more"; fi ;;
   esac
@@ -197,17 +199,21 @@ quiet() {
 }
 
 # The type check, of the game and of the two pages (the god view, the deck): all, whatever the first finds.
-# Incremental: each checkout keeps what tsc learnt last time in .tsbuildinfo/ (gitignored), so a
-# check after a small edit re-reads only what the edit can reach: about 4 s and 0.8 GB with nothing
-# changed against 15 s and 1.1 GB cold (decisions.md, 2026-12-17). tsc is called directly, not
-# through npx, which holds a second node process of about 90 MB for each call. TSC names another
-# compiler, for test/scripts/test-sh.test.ts.
+# By TypeScript 7, whose checker is a native program (`typescript7` in package.json, beside the old one): 3.4 s cold
+# and 1.3 s with nothing changed, against 33 s and 7 s for TypeScript 5.9 on the same loaded machine, in half the memory
+# (decisions.md, 2026-12-25). Where it is not installed yet, the old one serves.
+# Incremental: each checkout keeps what tsc learnt last time in .tsbuildinfo/ (gitignored); the names end in 7, for the
+# two compilers cannot read each other's. tsc is called directly, not through npx, which holds a second node process of
+# about 90 MB for each call. TSC names another compiler, for test/scripts/test-sh.test.ts.
 typecheck() {
-  local status=0 tsc="${TSC:-node_modules/.bin/tsc}" info=.tsbuildinfo
+  local status=0 tsc="${TSC:-}" info=.tsbuildinfo of=""
+  if [ -z "$tsc" ]; then
+    if [ -x node_modules/typescript7/bin/tsc ]; then tsc=node_modules/typescript7/bin/tsc of=7; else tsc=node_modules/.bin/tsc; fi
+  fi
   mkdir -p "$info"
-  "$tsc" --noEmit --incremental --tsBuildInfoFile "$info/game.tsbuildinfo" || status=1
-  "$tsc" -p tools/viz --incremental --tsBuildInfoFile "$info/viz.tsbuildinfo" || status=1
-  "$tsc" -p tools/deck --incremental --tsBuildInfoFile "$info/deck.tsbuildinfo" || status=1
+  "$tsc" --noEmit --incremental --tsBuildInfoFile "$info/game$of.tsbuildinfo" || status=1
+  "$tsc" -p tools/viz --incremental --tsBuildInfoFile "$info/viz$of.tsbuildinfo" || status=1
+  "$tsc" -p tools/deck --incremental --tsBuildInfoFile "$info/deck$of.tsbuildinfo" || status=1
   if [ "$status" -eq 0 ]; then echo "Types: no errors"; else echo "Types: errors, above"; fi
   return "$status"
 }

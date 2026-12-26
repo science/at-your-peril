@@ -607,7 +607,7 @@ function past(on: boolean): void {
   p.firstElementChild!.replaceChildren(...[...(frame.log ?? []), ...inOrder(frame).now.map((words) => ({ who: "", words }))].map((l) => el("p", l.who === frame.speaker || !l.who ? "" : "me", l.words)));
   p.scrollTop = p.scrollHeight; p.focus();
 }
-$("back").onclick = () => past($("past").hidden);
+$("back").onclick = () => past($("past").hidden !== false);
 
 /** While a button of its own has the keys, Enter is that button's, and no other says that it is; but a thing already looked at has done with it. */
 const spent = (at: Element | null) => at?.getAttribute("aria-pressed") === "true" || !!looked && (at?.parentElement?.dataset.id === looked);

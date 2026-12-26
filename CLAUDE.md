@@ -569,8 +569,8 @@ directly when it covers the case):
    save` before and `golden check` after.
 3. **Before landing:** your own tests and the smoke set, `./scripts/test.sh smoke` (the type check and the 42 files
    in `test/smoke.txt` that most often caught another session's breakage; about a minute;
-   `docs/review/smoke-set.md`). Run your area's folders too: the tests of the modules you changed, not only the
-   files you wrote. Then `coord land -m "..."`. It runs the smoke set again, puts your branch on the `staging`
+   `docs/review/smoke-set.md`). Run the test files your change touches, not whole folders: staging runs everything, and folders
+   run by hand by several sessions were most of the machine's load (2026-12-25). Then `coord land -m "..."`. It runs the smoke set again, puts your branch on the `staging`
    branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
    lock, for several landings at a time. When it is green, `main` moves up to it and your work has landed. Do not
    run the whole suite yourself before landing, and do not wrap `coord land` in `flock`: coord takes the lock for

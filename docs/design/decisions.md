@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-25, night (why development is slow: the user's question)
+
+- **The queue was slower than the tests.** Over the last 40 landings a round of the suite took 8 minutes at the median, and the wait from one verdict to the next round 33: the runner held a batch for up to 30 minutes in the hope of three
+  landings, with two in it on average. It now holds one for 5 (`.coord.json`). `coord staging run` starts a round at once.
+- **The type check is TypeScript 7's** (`typescript7`, beside the old compiler until every branch has synced): on the same loaded machine 3.4 s cold against 33 s, 1.3 s with nothing changed against 7 s, at 0.74 GB against 1.5 GB. It runs in
+  every `check`, about 350 times a day. It found two faults of typing the old one had passed.
+- **The suite on staging goes first at the gate** (`gate.sh --first`). It asks for five cores at once, and runs of three and four workers counted as small jobs and passed it: it waited ten minutes that evening, and every landing with it.
+  While it waits, others have only what is kept for checks. Test files named one by one are given no more workers than there are files.
+- **The suite's own work is about 2,500 s; under load it costs 5,000 to 8,000,** for the cores are shared with the same tests run by hand. So the whole of an area is not run again before a landing: the tests that touch the change, the smoke
+  set, and then staging, whose job the rest is.
+
 ## 2026-12-25 (T225 to T227: the user's playtest of the landing and the week)
 
 - **False information never costs the captain badly** (the user). A rule for the whole game, and a deliberate departure from history: "we never punish the captain badly with false information". A thing told him may be false, and it

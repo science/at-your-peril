@@ -222,6 +222,33 @@ describe("the gate for heavy jobs", () => {
     await c.done;
   });
 
+  it("while the job all the others wait for is waiting, a small job has only what is kept for small jobs, and a large one waits behind it", async () => {
+    // 2,048 MB and 4 cores, with 512 MB and one core more kept for small jobs. The night of 2026-12-25: runs of three and four
+    // workers, each small enough to pass, kept the suite on staging waiting ten minutes, and every landing with it.
+    const g = gate(2048, 4), kept = { GATE_SMALL_MB: "512", GATE_SMALL_CORES: "1", GATE_LARGE_MB: "1024" };
+    const a = g.hold("a", ["--mb", "1024", "--cores", "3", "--label", "a folder of tests"], kept);
+    await until(() => g.started("a"));
+    const b = g.hold("b", ["--mb", "1536", "--cores", "1", "--label", "a table"], kept);
+    await until(() => /waits/.test(b.out()));
+    const suite = g.hold("suite", ["--first", "--mb", "1024", "--cores", "4", "--label", "the suite"], kept);
+    await until(() => /waits/.test(suite.out()));
+    // Another folder would fit in the core that is free, and is not to have it; it is given one worker of what is kept.
+    const next = g.hold("next", ["--mb", "256", "--cores", "0", "--workers", "1-3", "--mb-each", "128", "--label", "another folder"], kept);
+    await until(() => g.started("next"));
+    expect(next.out()).toContain("workers=1");
+    const more = g.hold("more", ["--mb", "256", "--cores", "2", "--label", "a third folder"], kept);
+    await until(() => /the suite waits first/.test(more.out()));
+    // The first folder ends: the suite has its place, before the table that has waited longer.
+    g.letGo("a");
+    await a.done;
+    await until(() => g.started("suite"));
+    expect(g.started("b")).toBe(false);
+    expect(g.started("more")).toBe(false);
+    for (const n of ["suite", "next", "more", "b"]) g.letGo(n);
+    expect(await b.done).toBe(0);
+    expect(await more.done).toBe(0);
+  });
+
   it("keeps part of the budget for small jobs: a small job starts beside a large one that took all it may", async () => {
     // 2,048 MB and 2 cores, of which 512 MB is kept for small jobs, who may also take one core more than there are.
     const g = gate(2048, 2);
