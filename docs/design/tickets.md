@@ -2939,6 +2939,28 @@ The user: "I think we're ready to move onto the secret-landing mission and playt
 
 **The user's budgets, the same day:** $10 in all for Jev, $20 in all for generated pictures; worked within without asking, and reported after.
 
+### T234. Weighed, and lying head to wind: the master offers to cast her (found in T223 and T232, 2026-12-25)
+
+The anchor comes up and she lies head to wind under bare poles. A bare "weigh anchor", or sail ordered alone while she is in irons, brings no offer: she gathers sternway, or lies there, till a course is given. The master is to say that she will not pay off of
+herself, and offer to cast her on the better tack, naming it and why (the land, the wind, the course last wanted). A course given does it already (T232). *Not started.*
+
+### T235. At the pickup the surf is judged too soon (found in T224, 2026-12-25)
+
+The officers judge the surf by daylight, more than three hours before the boat could go in. They are to judge it when it matters, and to say what they expect if asked before. *Not started.*
+
+### T236. Boats in heavy weather, beyond the raids (found in T233, 2026-12-25)
+
+A raid left to chance in force 6 sends nobody, for no boat could land. Cutting out a vessel uses boats too and has no such rule. *Not started; small.*
+
+### T237. The scene page in the type check (found in T227, 2026-12-25)
+
+`./scripts/test.sh typecheck` does not read `tools/scene`, which has three older errors of typing. With TypeScript 7 it would cost about a second. *Not started; small.*
+
+### T238. The other batteries of the bay, to be played (the user's playtest, 2026-12-25)
+
+Only Erquy's can be played by hand; Fort-la-Latte, the Roselier, Bréhat and Saint-Quay are left to chance, and the game now says so. Each wants its ground, its battery and a way in. To be weighed after the cutter game is judged, for a landing taken in by hand
+would be a part of each. *Waits on the user.*
+
 ### T219. The Jersey scenes in paintings, and mission 2's opening written again (the user's playtest, 2026-12-25)
 
 The user, playing it: the introductions tell and do not show; the words break our own rules; what cannot be known yet is declared; the nephew's request is not clear, and the obvious answer to it is missing; the captain should be able
