@@ -1404,7 +1404,12 @@ function readMakeOf(text: string, ctx: ParseContext, frames: readonly string[] =
   const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? (sighted ? ctx.sighted : undefined);
   for (const f of frames) {
     // A frame with no name in it ("what is the range?") is asked of the vessel in hand alone.
-    if (f.includes("*")) for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
+    // The names are put in plain words only when what was said fits the frame round them: every line comes through here.
+    const star = f.indexOf("*"), before = f.slice(0, star), after = f.slice(star + 1);
+    if (star >= 0 && said.length >= before.length + after.length && said.startsWith(before) && said.endsWith(after)) {
+      const named = said.slice(before.length, said.length - after.length);
+      for (const [name, id] of Object.entries(names)) if (normalise(name).text.replace(/^the /, "") === named) return id;
+    }
     if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
   }
   return null;

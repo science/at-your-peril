@@ -1131,6 +1131,7 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
         rest = text;
         atStart = f.whole === true;
       } else {
+        if (!text.includes(phrase)) continue; // nearly every phrase: no pattern is made for it
         const m = new RegExp(`(?:^|\\s)${escape(phrase)}(?=\\s|$)`).exec(text);
         if (!m) continue;
         if (!f.shared) matched.add(f.verb);
