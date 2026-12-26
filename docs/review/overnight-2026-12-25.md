@@ -138,7 +138,9 @@ its week had done for the passengers. It was bored by the evenings (four looks i
 What is left is for you to decide:
 
 1. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
-2. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
+2. **Should the pickup be harder when the week has roused Erquy?** The officers warn of it all week, and it is not true: the pickup never looks at what the week did. The approved plan says that it should, and the piece was listed as not built. All three
+   newcomers found the pickup quiet. A prototype is being made as a level by itself, with the soldiers of `cliff-path`. Recommended: yes, once you have played it.
+3. **Is it enough that the count tells you at Gorey what became of the gold?** The player wanted to know. He now says it in one paragraph, and it turns on your week: noise far from the cove emptied the road
    for them, no noise left the soldiers searching every cart, and noise at Erquy put soldiers over their heads. A talk with them on the way home, in your own words, would be the larger thing. Recommended: play it first.
 
 ### The Jersey scenes, with the captain's own words (on `main`)
