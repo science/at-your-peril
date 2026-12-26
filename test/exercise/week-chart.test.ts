@@ -61,12 +61,12 @@ describe("the chart of the bay on the first morning", () => {
 });
 
 describe("a place she cannot reach by the evening", () => {
-  it("stays on the chart with nothing to do there, and the master's reason", () => {
+  it("stays on the chart with the master's reason, and nothing to do there today but stand for it through the night (T227)", () => {
     const w = westerly();
     w.station = "saint-cast";
     w.weather[0] = { from: 270, force: 6 };
     const p = at(weekChart(w), "brehat");
-    expect(p).toMatchObject({ reach: false, things: [] });
+    expect(p).toMatchObject({ reach: false, things: [{ choice: { kind: "stand", district: "brehat" } }] });
     expect(p.why).toMatch(/^Master: About eleven and a half hours' beating to windward, sir/);
   });
 

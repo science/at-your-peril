@@ -94,11 +94,11 @@ describe("what the captain learns", () => {
     expect(told).toBeLessThan(40);
   });
 
-  it("the coast at its ordinary watch: the fisherman has seen no soldiers", () => {
+  it("the coast at its ordinary watch: the fisherman has seen no soldiers, unless he says what is not so (week-stand.test.ts)", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const w = westerly(seed);
       const r = reportDay(w, { kind: "look", district: "saint-quay", harbour: "binic" });
-      if (/fisherman/.test(r.words)) expect(r.words).toMatch(/no soldiers/);
+      if (/fisherman/.test(r.words) && !w.known.some((k) => k.false)) expect(r.words).toMatch(/no soldiers/);
     }
     expect(REST).toBe(0.2);
   });

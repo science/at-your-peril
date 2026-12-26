@@ -55,7 +55,7 @@ describe("the week at the terminal", () => {
     expect(text(weekLine(flow, "lie in the offing").lines)).toMatch(/A quiet day in the offing/);
   });
 
-  it("lists a place she cannot reach with the master's reason, and offers nothing there", () => {
+  it("lists a place she cannot reach with the master's reason, and offers only to stand for it through the night (T227)", () => {
     const { flow } = westerly();
     flow.week.station = "saint-cast";
     flow.week.weather[0] = { from: 270, force: 6 };
@@ -63,8 +63,8 @@ describe("the week at the terminal", () => {
     expect(morning).toMatch(/1\. Bréhat, 24 miles northwest by west of the cove: out of reach today\. Master: About eleven and a half hours' beating to windward, sir/);
     for (const l of ["1", "raid brehat"]) expect(text(weekLine(flow, l).lines), l).toMatch(/Master: About eleven/);
     expect(flow.week.day).toBe(1);
-    // Still at the chart: a number is a place's.
-    expect(text(weekLine(flow, "6").lines)).toMatch(/SAINT-CAST/);
+    expect(text(weekLine(flow, "1").lines), "a number is now one of what may be done there").toMatch(/We kept the sea all day/);
+    expect(flow.week.station).toBe("brehat");
   });
 
   it("tells the sheet's page where the week stands: the chart, the question asked, and the evening before", () => {

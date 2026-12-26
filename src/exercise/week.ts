@@ -41,6 +41,8 @@ export type Choice =
   /** A westerly blow's day ridden out at anchor in the cove under the land (J4). */
   | { kind: "anchorage" }
   | { kind: "show"; district: DistrictId }
+  /** A place out of reach today, stood for through the day and the night out of sight of the land, to be off it at daylight (T227). */
+  | { kind: "stand"; district: DistrictId }
   | { kind: "look"; district: DistrictId; harbour: string }
   | { kind: "raid"; district: DistrictId; battery: string }
   | { kind: "take"; district: DistrictId; temptation: string };
@@ -61,15 +63,20 @@ export interface Temptation {
 /** Something the captain has learned (model 8): the day, the way it came, and its words. */
 export interface Known {
   day: number;
-  how: "looked" | "fisherman" | "papers";
+  /** `pilot`: what Renouf had heard in Gorey (council-facts.ts). */
+  how: "looked" | "fisherman" | "papers" | "pilot";
   text: string;
   /** The district the news is of, when it names one (T227: so the chart can put it there; older weeks have none). */
   about?: DistrictId;
+  /** The harbour the pilot spoke of. */
+  harbour?: string;
+  /** It is not so. Kept so that nothing the captain is told costs him badly (the-council.md, Decided 1); never shown, nor hinted at. */
+  false?: true;
 }
 
 /** How a day went, in a word: for the log and the week's report. */
 export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed"
-  | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea"
+  | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea" | "stood"
   /** The day spent with the carpenter after she was holed on a rock at the landing (J7 1). */
   | "repaired";
 

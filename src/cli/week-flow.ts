@@ -91,8 +91,8 @@ function thereLines(p: ChartPlace, why?: string): string[] {
   return [
     "", ...wrap(`${p.name.toUpperCase()}, ${p.fromCove.words}: ${p.reach ? `${p.hoursWords}.` : "out of reach today."}`), "",
     ...p.known.flatMap((f) => wrap(`- ${source(f)}: ${f.words}`, "    ", "  ")), ...(p.unseen ? wrap(`- ${p.unseen}`, "    ", "  ") : []), "",
-    ...(why ? [...wrap(why), ""] : []),
-    ...(p.reach
+    ...(why ? [...wrap(why), ""] : []), ...(p.why && doing.length ? [...wrap(p.why), ""] : []),
+    ...(doing.length
       ? ["What is to be done there, sir?", ...[...doing, "Back to the chart of the bay."].flatMap((l, i) => wrap(`${i + 1}. ${l}`, "     ", "  ")), ""]
       : [...wrap(p.why!), "", "(Another place, by its number or its name; back for the chart.)"]),
   ];
@@ -234,9 +234,9 @@ function back(flow: WeekFlow, chart: WeekChart): FlowResult {
   return { lines: ["", ...chartLines(chart)] };
 }
 
-/** A place looked at. One she cannot reach is told of and not gone into: a number typed next is still a place's. */
+/** A place looked at. One where nothing can be done is told of and not gone into: a number typed next is still a place's. */
 function lookAt(flow: WeekFlow, p: ChartPlace, why?: string): FlowResult {
-  if (p.reach) flow.at = p.id; else delete flow.at;
+  if (p.things.length) flow.at = p.id; else delete flow.at;
   return { lines: thereLines(p, why) };
 }
 

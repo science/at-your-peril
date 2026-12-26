@@ -25,14 +25,14 @@ describe("the morning's choices", () => {
     expect(has(cs, { kind: "raid", district: "saint-brieuc", battery: "roselier" })).toBe(true);
   });
 
-  it("offers nothing out of reach by the evening, and no raid on a battery already destroyed", () => {
+  it("offers nothing to do at a place out of reach by the evening but to stand for it (T227), and no raid on a battery already destroyed", () => {
     const w = westerly();
     w.station = "saint-cast";
     w.weather[0] = { from: 270, force: 6 };
     w.targets.brehat = "destroyed";
     w.targets.roselier = "destroyed";
     const cs = morningChoices(w);
-    expect(cs.some((c) => "district" in c && c.district === "brehat")).toBe(false);
+    expect(cs.filter((c) => "district" in c && c.district === "brehat")).toEqual([{ kind: "stand", district: "brehat" }]);
     expect(has(cs, { kind: "raid", district: "saint-brieuc", battery: "roselier" })).toBe(false);
     expect(has(cs, { kind: "show", district: "saint-brieuc" })).toBe(true);
   });

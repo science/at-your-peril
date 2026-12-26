@@ -8,9 +8,9 @@ import { compassWords } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
-import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
+import { DISTRICTS, districtOf, passageHours, reachable, type District, type DistrictId } from "./week-bay.ts";
 import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
-import { dayEpoch, isLeeShore, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
+import { dayEpoch, isLeeShore, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 
 export type { Choice } from "./week.ts";
@@ -28,13 +28,25 @@ export function morningChoices(week: Week): Choice[] {
   if (shelters(today)) out.push({ kind: "anchorage" });
   const reach = reachable(week.station, today);
   for (const d of DISTRICTS) {
-    if (!reach.includes(d.id)) continue;
+    if (!reach.includes(d.id)) {
+      if (canStandFor(week, d.id)) out.push({ kind: "stand", district: d.id });
+      continue;
+    }
     out.push({ kind: "show", district: d.id });
     for (const harbour of d.harbours) out.push({ kind: "look", district: d.id, harbour });
     for (const battery of d.batteries) if (week.targets[battery] === "standing") out.push({ kind: "raid", district: d.id, battery });
     for (const t of week.temptations) if (t.district === d.id && t.known !== undefined && t.state === "there") out.push({ kind: "take", district: d.id, temptation: t.id });
   }
   return out;
+}
+
+/** From eight in the morning to six the next, while it is still dark: as long a passage as she can make and not be seen at the end of it. */
+export const STAND_HOURS = 22;
+
+/** Whether a place out of reach by the evening can be reached by daylight tomorrow: not onto a lee shore in the dark, nor on the last morning. */
+function canStandFor(week: Week, d: DistrictId): boolean {
+  const today = week.weather[week.day - 1]!;
+  return week.day < weekDays(week) && !isLeeShore(today.from) && passageHours(week.station, d, today) <= STAND_HOURS;
 }
 
 /** The wind in which no boat can land a party on this coast: a raid is not to be made in it (T233). */
@@ -64,9 +76,24 @@ const FISHERMAN = 0.5;
 function fishermansWord(week: Week): Pick<Known, "text" | "about"> {
   const most = DISTRICTS.reduce((a, d) => (week.attention[d.id] > week.attention[a.id] ? d : a), DISTRICTS[0]!);
   if (week.attention[most.id] - REST < 0.1) return { text: "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was." };
+  return soldiersAt(most);
+}
+
+/** The word that there are soldiers in a district, as a fisherman gives it. */
+function soldiersAt(most: District): Pick<Known, "text" | "about"> {
   const at = DISTRICTS.indexOf(most), brieuc = DISTRICTS.findIndex((d) => d.id === "saint-brieuc");
   const where = at === brieuc ? `there are soldiers about ${most.name}` : `soldiers marched out of Saint-Brieuc yesterday, going ${at < brieuc ? "west" : "east"} toward ${most.name}`;
   return { text: `A fisherman we stopped says ${where}, sir.`, about: most.id };
+}
+
+/**
+ * What he says when it is not so (the-council.md, Decided 1): soldiers, on a coast that has seen none, this often (ESTIMATE). He never
+ * calls a coast quiet that is roused, for that might cost men: what he says can only keep the captain from a place he might have gone to.
+ */
+const INVENTS = 0.3;
+function invented(rng: Rng, here: DistrictId): Pick<Known, "text" | "about"> {
+  const elsewhere = DISTRICTS.filter((d) => d.id !== here && d.id !== "erquy");
+  return soldiersAt(elsewhere[Math.floor(rng.next() * elsewhere.length)]!);
 }
 
 /** A cutting out left to the officers carries her this often at the ordinary watch (ESTIMATES), before the attention and the patrols. */
@@ -121,6 +148,9 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
         : "We rode out the blow at anchor in the cove, sir, but the best bower's cable parted in the worst of it: the anchor's lost, and she rode to the small bower.";
     return endDay(week, choice, "reported", outcome, said);
   }
+  if (choice.kind === "stand") {
+    return endDay(week, choice, "reported", "stood", `We kept the sea all day, sir, and stood for ${districtOf(choice.district).name} out of sight of the land: nobody saw us. We shall stand on through the night, and be off it at daylight.`);
+  }
   if (choice.kind === "offing") {
     let mended = 0;
     for (let i = 0; i < week.wounded; i++) if (rng.chance(0.5, "week: a wounded man mends")) mended++;
@@ -142,8 +172,9 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       outcome = "seen";
       said = `We stood in off ${d.name} at noon, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off before the light went.`;
     } else if (choice.kind === "look") {
-      const fisherman = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
-      if (fisherman) week.known.push({ day: week.day, how: "fisherman", ...fisherman });
+      const says = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
+      const untrue = !!says && !says.about && rng.chance(INVENTS, "week: he says what is not so"), fisherman = untrue ? invented(rng, choice.district) : says;
+      if (fisherman) week.known.push({ day: week.day, how: "fisherman", ...fisherman, ...(untrue ? { false: true as const } : {}) });
       const there = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
       if (there && there.known === undefined) {
         there.known = week.day;
@@ -210,11 +241,13 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
 
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. */
 export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met?: DayLog["met"], led?: DayLog["led"]): { outcome: Outcome; words: string } {
-  quietDay(week.attention, "district" in choice ? [choice.district] : []);
+  // Standing for a place in the offing, she has been nowhere that anyone saw.
+  const seen = "district" in choice && choice.kind !== "stand" ? choice.district : undefined;
+  quietDay(week.attention, seen ? [seen] : []);
   week.station = "district" in choice ? choice.district : "offing";
   const words = `${reporter(week)}: ${said}`;
   week.log.push({ day: week.day, choice, how, outcome, words, ...(met ? { met } : {}), ...(led ? { led } : {}) });
-  stepWarship(week, "district" in choice ? choice.district : undefined);
+  stepWarship(week, seen);
   week.day++;
   setPatrols(week);
   return { outcome, words };
@@ -361,6 +394,7 @@ export function dayDone(log: DayLog, week: Week): string {
     return "rode out the blow at anchor in the cove";
   }
   const d = districtOf(c.district);
+  if (c.kind === "stand") return `stood for ${d.name} through the day and the night`;
   if (log.outcome === "avoided") return c.kind === "take" && week.temptations.find((t) => t.id === c.temptation)?.kind === "convoy"
     ? `left the convoy in ${place(week.temptations.find((t) => t.id === c.temptation)!.harbour).name} alone, under the corvette's guns`
     : `kept away from the corvette off ${d.name}`;

@@ -19,7 +19,7 @@ import { weekDays, type Choice, type DayLog, type Week } from "./week.ts";
 
 /** Something known of a place, and its source, so that the captain can weigh it (the-council.md, Decided 1): the printed chart, our own eyes, or what a fisherman or a paper told us. */
 export interface Fact {
-  from: "chart" | "seen" | "fisherman" | "papers";
+  from: "chart" | "seen" | "fisherman" | "papers" | "pilot";
   /** The day it was learned, and its date; none for what the chart prints. */
   day?: number;
   date?: string;
@@ -88,6 +88,7 @@ const listed = (xs: readonly string[], and = "and") => (xs.length < 2 ? (xs[0] ?
 export function choiceLabel(week: Week, c: Choice): string {
   if (c.kind === "offing") return "Lie in the offing, out of sight of the land.";
   if (c.kind === "anchorage") return "Ride out the blow at anchor in the cove, under the land.";
+  if (c.kind === "stand") return `Stand for ${districtOf(c.district).name} all day and all night, and be off it at daylight tomorrow.`;
   if (c.kind === "show") return `Show her off ${districtOf(c.district).name}.`;
   if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
   if (c.kind === "raid") return `Raid ${BATTERY_NAMES[c.battery] ?? c.battery}.`;
@@ -171,8 +172,8 @@ function doneThere(week: Week, l: DayLog): string {
 
 function knownOf(week: Week, d: District): Fact[] {
   const dated = (day: number) => ({ day, date: dayName(day, false, week.first) });
-  const done = week.log.filter((l) => "district" in l.choice && l.choice.district === d.id).map((l): Fact => ({ from: "seen", ...dated(l.day), words: doneThere(week, l) }));
-  const told = week.known.filter((k) => k.how !== "looked" && k.about === d.id).map((k): Fact => ({ from: k.how as "fisherman" | "papers", ...dated(k.day), words: k.text }));
+  const done = week.log.filter((l) => "district" in l.choice && l.choice.kind !== "stand" && l.choice.district === d.id).map((l): Fact => ({ from: "seen", ...dated(l.day), words: doneThere(week, l) }));
+  const told = week.known.filter((k) => k.how !== "looked" && k.about === d.id).map((k): Fact => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, ...dated(k.day), words: k.text }));
   return [{ from: "chart", words: printed(d) }, ...[...done, ...told].sort((a, b) => a.day! - b.day!)];
 }
 
@@ -206,7 +207,7 @@ export function weekChart(week: Week): WeekChart {
     cove: { at: COVE_AT, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
     places,
     apart: offered.filter((c) => !("district" in c)).map(thing),
-    told: week.known.filter((k) => k.how !== "looked" && !k.about).map((k) => ({ from: k.how as "fisherman" | "papers", day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
+    told: week.known.filter((k) => k.how !== "looked" && !k.about).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
     track: week.log.map((l) => { const station: Station = "district" in l.choice ? l.choice.district : "offing"; return { day: l.day, date: dayName(l.day, false, week.first), station, at: stationAt(station) }; }),
   };
 }
