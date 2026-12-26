@@ -38,6 +38,9 @@ it once after the rebase, because where both sides changed the same lines both v
   **The questions.** `notBitten` and `snubbingAnswer` (`src/orders/anchor-watch.ts`), `bitesIn` (`lay-back.ts`: the slack left over her drift).
   **The journal.** `gameHeader` (`session.ts`) makes the command log's header and the start record's `game`; `layGame` (`journal-replay.ts`) lays
   the game from it by `startLevel`. A journal without it is replayed as before, so the user's of this UAT still plays the 29th.
+  **Weighed with an order waiting,** she is got under way for it (or given topsails to heave to under) if she rode under bare poles
+  (`sailFor` in `anchors.ts`). **Not covered:** "weigh anchor" with nothing after it. She comes free head to wind under bare poles, the master
+  does not offer to cast her, and sail set then fills aback until a course is given (the user's play, 2026-12-25).
   Tests: `test/anchoring/lay-back.test.ts`, `sail-at-anchor.test.ts`, `test/cli/journal-replay.test.ts`.
 - **Being built 2026-12-10 (the chart table, `the-chart-table.md`; worktree `captains-view`):**
   **CT2, the captain's station (built).** `src/orders/cabin.ts`: `CabinState` on `World.cabin`

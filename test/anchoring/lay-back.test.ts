@@ -122,6 +122,17 @@ describe("lay her back on her cable", () => {
     expect(p.a.out).toBeCloseTo(want, 0);
   });
 
+  it("next runs on until she is brought up, with no question of what to wait for", () => {
+    const p = justLetGo();
+    p.say("lay her back on her cable");
+    let said = p.say("next");
+    for (let i = 0; i < 3 && !/Brought up/.test(said); i++) said += p.say("next");
+    expect(said).toMatch(/Brought up in \w+(?:-\w+)? fathoms/);
+    expect(said).not.toMatch(/Shall I|until what|run on/i);
+    expect(p.v.layingBack).toBeUndefined();
+    expect(p.w.t).toBeLessThan(45 * 60);
+  });
+
   it("is refused by a guard that takes no ship but one at anchor", () => {
     const w = sloopOnTheAnchorage();
     expect(layBack(w, ours(w))).toEqual({ ok: false, why: "not anchored" });
