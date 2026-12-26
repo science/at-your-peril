@@ -6,7 +6,8 @@
  */
 import { knowTheFrenchIn } from "../support/briefed.ts";
 import { describe, expect, it } from "vitest";
-import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { TRIM_GROUPS } from "../../src/ship/types.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -52,6 +53,22 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     run(w, 60);
     expect(ours(w).crew.station).toMatchObject({ vessel: "vigilante" });
     expect(ours(w).crew.station?.dodge).toBeUndefined();
+  });
+
+  it("with little way on her, her sails eased to keep his station, he fills them to turn; with way enough he leaves them (T222)", () => {
+    // Left eased, a frigate at under two knots lay with her stern to the enemy's broadside for three such turns and was beaten.
+    for (const [kn, filled] of [[1.7, true], [6, false]] as const) {
+      const w = scene(), me = ours(w);
+      const s = createSession(w, { autoPause: "off" });
+      issueOrder(w, { kind: "keep-station", target: "vigilante", name: "Vigilante", mode: "close", until: 2 * CABLE, engage: true });
+      run(w, 5);
+      for (const g of TRIM_GROUPS) Object.assign(me.ship.trim[g], { mode: "eased", ease: 0.95 });
+      me.ship.u = kn * KNOT;
+      offer(w, Math.round((me.ship.heading + 270) % 360));
+      execute(s, "yes");
+      run(w, 5);
+      expect(TRIM_GROUPS.every((g) => me.ship.trim[g].mode === (filled ? "auto" : "eased")), `${kn} knots`).toBe(true);
+    }
   });
 
   it("hove to, with nothing else in hand, he turns for the minute and heaves her to again (T83, career-peer-1 09:43)", () => {

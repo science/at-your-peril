@@ -158,9 +158,9 @@ export interface StationTask extends StationOrder {
   view: { point: { x: number; y: number } | null; want: number };
   /**
    * Turning away from a rake, at the captain's yes to his offer (ticket T20): he steers this heading, the sail as it
-   * is, until `until` (s), and then takes up the station again.
+   * is, until `until` (s), and then takes up the station again. `judged`: he has seen whether she has the way to turn.
    */
-  dodge?: { heading: number; until: number };
+  dodge?: { heading: number; until: number; judged?: true };
 }
 
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
@@ -215,6 +215,9 @@ function closeEnd(from: number, quarter: boolean): number {
   return quarter ? (Math.abs(from) >= QUARTER_END ? from : side * QUARTER_END) : side * BEAM_END;
 }
 
+/** Under this way (kn) she comes round slowly, and he fills her sails to turn. */
+const TURNS_WELL_KN = 4;
+
 /** How long (s) he holds the turn away from a rake before he takes up the station again: the minute the offer spoke of. */
 export const DODGE_S = 60;
 
@@ -238,8 +241,13 @@ export function endStation(crew: CrewState, ship: ShipState, keep = false): void
 /** One step of keeping station. */
 export function stepStation(crew: CrewState, task: StationTask, ship: ShipState, cls: ShipClass, env: Env, dt: number): CrewEvent[] {
   const watch = crew.watch, reck = reckoningOf(watch, task.vessel), est = reck.est, now = watch.t;
-  // Turning away from a rake (ticket T20): the heading he was told, the sail as it is; then the station again.
+  // Turning away from a rake (ticket T20): the heading he was told, the sail as it is; then the station again. With
+  // little way on her he fills what he had spilled or eased for the station: she turns by the way she has (T222).
   if (task.dodge && now < task.dodge.until) {
+    if (!task.dodge.judged) {
+      task.dodge.judged = true;
+      if (ship.u < TURNS_WELL_KN * KNOT) release(ship, task.keeper);
+    }
     steerCourse(crew, task.dodge.heading, env);
     task.view = { point: null, want: ship.u };
     return [];

@@ -136,6 +136,18 @@ The user's own decisions on it are in `the-council.md`, "Decided". These were de
 - **"Make fast the bower cable" stops the veering** and holds what is out (decided here).
 - **A journal's start record holds the whole command-log header,** so a replay lays the same night, not only the same level and seed.
 
+## 2026-12-25 (T222: the master keeps slow speeds; the user's UAT)
+
+- **The master slows her by easing every sail alike** (decided here): the yards checked in and the sheets eased, each by the same share of the way to where the sail lifts. In a ship with no mizzen he does nothing else. In a frigate he keeps his
+  table's ladder of whole sails spilled, which holds her a little closer, and eases her where the ladder has no step for the speed, close-hauled, and wherever a step has let her head go from her course.
+- **Why not the ladder for the brig.** A set of whole sails spilled is in balance at one speed only. The pull of what is left turning her stays the same as she slows, and the rudder's grip falls as the square of her way. Come to with less way on
+  than the set was tried at, the wheel goes hard over and her head goes all the same. A frigate spills her mizzen topsail, a small part of her drive; a brig has two masts, and either is half of it.
+- **Realism:** no force on a sail or the hull was changed, no speed is held by anything but the sails, and no sail table was made again. What is new is a way to brace (`TrimMode` "eased"). Our research note has the period's practice for
+  three-masters (the mizzen topsail shivered or backed); it has nothing for how a brig's master did it, and this is reasoned from her balance, not taken from a source.
+- **Shortening sail for a speed he leaves the driver unreefed.** To reef it takes it off her for two minutes and a half, and with nothing abaft her masts she falls off with the wheel hard over.
+- **He says it takes time, and reports.** Asked a speed three quarters of a knot or more from what she has, he says he will tell the captain, and does ("She's down to four knots, sir"). It does not stop the game: it is a routine report.
+- **That he cannot hold her so slow he says only of what he has seen:** eased as far as he will, settled a minute, and still half a knot too fast. He adds what would serve: heave to. Before, he said it of his table's slowest step, true or not.
+
 ## 2026-12-25 (T218: mission 2 for a captain who knows nothing of the sea)
 
 - **The first lieutenant's reminder ends with the order that does it,** in brackets, in words the game reads. A captain who asks "what do I do now?" and types that finishes both nights.

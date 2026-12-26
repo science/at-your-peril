@@ -11,9 +11,10 @@ import { createCrew, makeSail, stepCrew, type CrewState } from "../../src/crew/m
 import { askAnew, createKeeper, keepSpeed, MUCH_HELM, STATION_LADDER, type KeepLimits, type SpeedKeeper, type SpillState, type SpillStep } from "../../src/crew/speed-keeper.ts";
 import { tabledPlans } from "../../src/orders/judgement.ts";
 import { stepShip, type Env, type Telemetry } from "../../src/sailing/step.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createShip, presetArea, presetSet } from "../../src/ship/ship.ts";
-import type { ShipState } from "../../src/ship/types.ts";
+import { TRIM_GROUPS, type ShipState } from "../../src/ship/types.ts";
 
 const DT = 0.5;
 const env = (kn: number): Env => ({ wind: { dir: 0, speed: knots(kn) }, waveHeight: 0, current: { east: 0, north: 0 } });
@@ -544,6 +545,27 @@ describe("where his table's ladder has only a step or two, he eases her (T222)",
     run(LADDERS, 240);
     expect(r.keeper.easing).toBeNull();
     expect(r.keeper.state).not.toBeNull();
+  });
+});
+
+describe("eased a little, and too slow all the same (T222)", () => {
+  it("he fills her sails altogether, and with that not enough he makes more sail", () => {
+    // Keeping station the speed wanted creeps up on him, with no new order to look at the sail for. Eased by a trifle, which
+    // is worth less than a word to the braces, he once held her so for twenty minutes, half a knot too slow, and set nothing.
+    const e = env(8), heading = 112.5, rng = new Rng(1), limits: KeepLimits = { ceiling: "all plain sail", floor: "close-reefed topsails", windKn: 8, topKn: 10, plans: tabledPlans(ALBATROSS, 8, heading, (p) => ["topsails", "plain sail", "all plain sail"].includes(p))! };
+    const full = limits.plans!.find((p) => p.preset === "topsails")!.speedKn;
+    const ship = createShip(ALBATROSS, { name: "Test", preset: "topsails", heading, speed: full * KNOT }), crew = createCrew({ closeHauledTwa: 68, madeGoodTwa: 72 }, { kind: "course", heading }), keeper = createKeeper();
+    const events: CrewEvent[] = [];
+    const run = (wantKn: number, seconds: number) => {
+      for (let t = 0; t < seconds; t += DT) { events.push(...keepSpeed(keeper, crew, ship, ALBATROSS, e, wantKn * KNOT, DT, limits)); stepCrew(crew, ship, e, DT, rng); stepShip(ship, ALBATROSS, e, DT, rng); }
+    };
+    run(full - 0.6, 300);
+    expect(keeper.easing!.share).toBeGreaterThan(0);
+    Object.assign(keeper.easing!, { share: 0.07 });
+    for (const g of TRIM_GROUPS) Object.assign(ship.trim[g], { mode: "eased", ease: 0.07 });
+    events.length = 0;
+    run(full + 0.6, 400);
+    expect(events).toContainEqual(expect.objectContaining({ type: "SailForSpeed", more: true }));
   });
 });
 

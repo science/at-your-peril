@@ -23,10 +23,10 @@ import type { ShipClass } from "../../src/ship/types.ts";
 const FROM = 45, WIND = 16, FRESH = 21;
 const NAMES = ["", "one", "two", "three", "four", "five"];
 
-/** Plain sail in the game's own gusty wind, settled five minutes, `off` degrees off the wind (+: it is on her starboard side); then each speed asked, ten minutes apart. */
-function slowDown(cls: ShipClass, off: number, speeds: number[], kn = WIND, seed = 1) {
+/** Plain sail (or `preset`) in the game's own gusty wind, settled five minutes, `off` degrees off the wind (+: it is on her starboard side); then each speed asked, ten minutes apart. */
+function slowDown(cls: ShipClass, off: number, speeds: number[], kn = WIND, seed = 1, preset = "plain sail") {
   const course = (FROM - off + 360) % 360;
-  const s = createSession(createWorld({ cls, name: "Test", preset: "plain sail", heading: course, speedKn: 5, wind: { from: FROM, kn }, seed, weatherliness: estimateWeatherliness(cls, "plain sail", kn) }), { autoPause: "off", seed });
+  const s = createSession(createWorld({ cls, name: "Test", preset, heading: course, speedKn: 5, wind: { from: FROM, kn }, seed, weatherliness: estimateWeatherliness(cls, "plain sail", kn) }), { autoPause: "off", seed });
   const w = s.clock.world, v = ours(w);
   const run = (seconds: number, each: (t: number, events: GameEvent[]) => void) => { const t0 = w.t; while (w.t - t0 < seconds) { const e = stepWorld(w) ?? []; each(w.t - t0, e); } };
   execute(s, `set course ${course}`);
@@ -78,6 +78,18 @@ describe("at the top of force 5, when a jib let shiver would split", () => {
       }
       expect(rms(all[2]!.later, 3), "three knots: held").toBeLessThan(0.5);
       expect(all[2]!.events.some((e) => e.type === "SailSplit")).toBe(false);
+    });
+  }
+});
+
+describe("asked for more again, the sheets let fly to slow her", () => {
+  // Let fly, the fore-and-aft sails leave her only two thirds of her speed or so, with every yard full. He kept them flying till
+  // nine tenths of it was asked, and she lay between the two, three quarters of a knot too slow, and nobody spoke.
+  for (const seed of [1, 2]) {
+    it(`the albatross, the wind a point abaft her beam (seed ${seed}): four knots, then five, and she makes five`, () => {
+      const five = slowDown(ALBATROSS, 105, [4, 5, 3], 13, seed, "topsails")[1]!;
+      expect(five.near).toBeLessThan(240);
+      expect(rms(five.later, 5)).toBeLessThan(0.5);
     });
   }
 });

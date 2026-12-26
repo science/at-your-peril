@@ -285,9 +285,10 @@ export interface SpeedKeeper {
    * with his rule of thumb for it (`EASED`). `deepFor`: how long she has been eased so far that her canvas shakes (s).
    * `stuckFor`: how long she has been eased all she will go, settled, and still plainly too fast (s). `asleep`: the
    * groups with a sail that would split if it shivered, eased no further than `EASE_ASLEEP`. `lee`: the side her
-   * sheets are on (1: to larboard). Null: he works by his table's ladder, or his fixed one.
+   * sheets are on (1: to larboard). `flownGave`: the share of her speed she was making with the sheets flying and every
+   * yard full, when that was found too little. Null: he works by his table's ladder, or his fixed one.
    */
-  easing: { share: number; flown: boolean; knack: number; deepFor: number; stuckFor: number; asleep: TrimGroupId[]; lee: number } | null;
+  easing: { share: number; flown: boolean; knack: number; deepFor: number; stuckFor: number; asleep: TrimGroupId[]; lee: number; flownGave?: number } | null;
   /**
    * What he chose between his table's ladder and easing her for: the plan in hand (null: sails set by name) and the
    * point of sail (deg). He chooses again when either changes, and when another speed is asked. Null: not yet chosen.
@@ -452,7 +453,7 @@ function byTable(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClas
     // The plan suits while its ladder has a step for the speed (K4): then spilled canvas is no reason to shorten sail.
     // Not so while the hands are still making that sail: he does not have canvas set to shiver it, and takes the work
     // over for the plan the speed needs.
-    const first = firstChoice(k, crew, ship, cls, limits, table, toKnots(planFor), working || !(ladder !== null && suits(k, ladder, toKnots(planFor))), true);
+    const first = firstChoice(k, crew, ship, cls, limits, table, toKnots(planFor), working || !(ladder !== null && suits(k, ladder, toKnots(planFor))), limits.windKn >= EASE_DEEP_WIND);
     if (first.length) return first;
   }
   // The wind he feels against the wind his table is read for, as she has had time to answer it. A gust or a lull is no
@@ -521,9 +522,14 @@ function byEasing(k: SpeedKeeper, ease: NonNullable<SpeedKeeper["easing"]>, crew
   // The wind abaft the beam, and much way to be taken off her: the fore-and-aft sheets fly. (Not in a wind that would split them.)
   const left = wantKn / Math.max(0.1, ease.knack * fullKn), atMost = k.pinnedSince !== null && k.t - k.pinnedSince >= k.settle && ease.share >= EASE_MOST - EASE_NEAR_MOST;
   const abaft = Math.abs(twa) >= (ease.flown || atMost ? ABAFT_KEPT : ABAFT); // near the beam only when he has eased all he can and it will not do
-  const fly = abaft && FORE_AFT.some(shivers) && left < (ease.flown ? FILL_OVER : FLY_UNDER);
+  // Flying, they leave her no more than this of her speed with every yard full: asked for more, he takes the sheets in
+  // again, and does not let them fly for that much another time.
+  const flownLeaves = FLOWN_ABEAM + (FLOWN - FLOWN_ABEAM) * Math.max(0, Math.min(1, (Math.abs(twa) - 90) / (FLOWN_BY - 90)));
+  if (ease.flown && !k.pending && wantKn > ease.knack * flownLeaves * fullKn + 2 * SLACK_KN) ease.flownGave = ease.knack * flownLeaves;
+  const enough = wantKn < (ease.flownGave ?? Infinity) * fullKn;
+  const fly = abaft && FORE_AFT.some(shivers) && enough && left < (ease.flown ? FILL_OVER : FLY_UNDER);
   const rule = fly ? EASED_FLOWN : abaft ? EASED_ABAFT : EASED;
-  const most = !TRIM_GROUPS.some(shivers) ? EASE_ASLEEP : fly ? EASE_MOST_FLOWN : EASE_MOST, full = fullKn * (fly ? FLOWN_ABEAM + (FLOWN - FLOWN_ABEAM) * Math.max(0, Math.min(1, (Math.abs(twa) - 90) / (FLOWN_BY - 90))) : 1);
+  const most = !TRIM_GROUPS.some(shivers) ? EASE_ASLEEP : fly ? EASE_MOST_FLOWN : EASE_MOST, full = fullKn * (fly ? flownLeaves : 1);
   const gives = (share: number) => Math.max(0.1, ease.knack * full * leftWhenEased(share, rule));
   // Not turning. (Not judged by the helm alone, as by the ladder: eased too far she carries much of it for want of way, and that he must see.)
   const steady = Math.abs(ship.rudder) < MUCH_HELM || Math.abs(ship.r) < STEADY_YAW;
@@ -538,7 +544,8 @@ function byEasing(k: SpeedKeeper, ease: NonNullable<SpeedKeeper["easing"]>, crew
   const far = Math.abs(wantKn - soon) > FAR_KN;
   const aim = wantKn + Math.max(-BOOST_KN, Math.min(BOOST_KN, (far ? 1 : EASE_BOOST) * (wantKn - soon)));
   const share = Math.min(most, easeFor(aim / Math.max(0.1, ease.knack * full), rule));
-  if (inForce === null || ease.share > most || (Math.abs(gives(share) - gives(ease.share)) > NEARER_KN && (far || k.t - k.changedAt >= k.settle * k.pace))) {
+  // (To fill them altogether is worth a word however little it gives: it is the end of his easing, and next he must make sail.)
+  if (inForce === null || ease.share > most || (((share === 0 && ease.share > 0) || Math.abs(gives(share) - gives(ease.share)) > NEARER_KN) && (far || k.t - k.changedAt >= k.settle * k.pace))) {
     if (ease.flown !== fly) { ease.flown = fly; ease.knack = 1; } // what he had learned was of the other way
     ease.asleep = TRIM_GROUPS.filter((g) => !shivers(g));
     k.pending = { rung: 0, at: k.t + k.hands, share };
@@ -658,9 +665,9 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
   const change = errKn > 0 ? "less" : "more";
   if (table && end && change === "less") {
     // Eased as far as he will ease her and still too fast. If whole sails can come in (a minute or two's work), the
-    // plan that goes slower, after half a minute.
+    // plan that goes slower, after half a minute (in light airs after the full wait: she will want that sail again).
     const less = slowerPlan(k, cls, ship, table.filter((p) => noReefing(cls, ship, p.preset, true)), toKnots(planFor), end.leastKn, canvasInHand(crew, ship, cls, table));
-    if (pinned < PINNED_FAR) return [];
+    if (pinned < (limits.windKn < EASE_DEEP_WIND ? PINNED : PINNED_FAR)) return [];
     if (less) return shift(k, crew, ship, cls, limits, less.preset, false);
     // Only a reef would go slower, or nothing he may carry. A reef is a quarter of an hour's work, in which the hands
     // can do nothing else, and as long again to shake out. He says how slow he can hold her and keep her handy; a reef
@@ -877,7 +884,7 @@ function heels(most: string, limits: KeepLimits): CrewEvent {
  * Given a speed, his first look at the sail: if the plan in hand gives too little for it, or so
  * much that half his canvas would be shaking to hold it, he orders the plan his table gives, at
  * once, in place of whatever the hands were at. `anyDriver`: to go slower he counts topsails as whole sails taken in,
- * whatever reef the driver has (`noReefing`); not in a chase, where a brig that comes up under topsails alone comes up slowly.
+ * whatever reef the driver has (`noReefing`); not in light airs nor in a chase, where a brig under topsails alone comes up slowly.
  */
 function firstChoice(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass, limits: KeepLimits, table: readonly PlanSpeed[], wantKn: number, shorten = true, anyDriver = false): CrewEvent[] {
   const c = choose(cls, ship, table, wantKn, anyDriver && shorten);

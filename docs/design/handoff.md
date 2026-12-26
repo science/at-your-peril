@@ -842,6 +842,27 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
 - **Not done:** `./scripts/test.sh` does not type-check `tools/scene`; `npx tsc -p tools/scene` has three errors of its own in `src/main.ts`, there before this.
 - **Careers of `play.ts career` kept in the middle of a week** had the old list's numbers in `flow.json`: they are taken up from the career's save (`brought` in `play-career.ts`).
 
+### T222: the master keeps slow speeds (2026-12-25)
+
+The user, in the brig at night with 16 knots of wind: ordered 4, 3 and 2 knots, "the speed doesn't seem to go down as expected". It was a fault, on every point of sail and not only close-hauled.
+
+- **What was wrong** (`src/crew/speed-keeper.ts` as it was). (1) A step of his table's ladder is balanced at its own steady speed only. From 9.6 knots on NE he shivered everything, then filled to "main mast aback, head sheets flying" while already
+  slower than that step holds her: helm hard over, her head into the wind, sternway, and round again. (2) Nothing saw it: a step was given up for much helm only on a steady course, and a ship going off her course is not on one. (3) Close-hauled he
+  used his fixed ladder, whose rungs leave the brig's fore and jibs drawing alone: she bore away 40 degrees and more. (4) The ladders have gaps (plain sail 5.0 to 1.6 knots), and he could not take in sail across one, for the brig's "topsails" carry a reef in the
+  boom mainsail and he counted that as topmen's work.
+- **What was built.** `TrimMode` "eased" with `TrimState.ease` (`src/ship/types.ts`), `easedBrace` (`src/sailing/trim.ts`), read in `stepShip`. In the keeper, `byTable` chooses between `byLadder` and `byEasing`. `EASED`, `EASED_ABAFT` and `EASED_FLOWN` are his rule
+  for the speed left by the share eased, and `Easing.knack` is what he learns on top of it. Abaft the beam sheets cannot spill, so under about three quarters of her speed they are let fly and the yards do the rest. `goesFromHerCourse` is the check that was missing.
+- **Taking the sheets in again:** a fore-and-aft sail let fly abaft the beam may be left with its brace read on the weather side (the same line, from the other end), and hauled in from there it went through the wind and stopped her. The keeper reads it to leeward first (`gather`). Let fly they leave her only 60 to 80 hundredths of her speed, so asked for more than that he takes them in (`easing.flownGave`); before, the brig brought down to four knots and then asked for five lay at four and a quarter. Fills by other
+  hands ("fill the sails" after "spill the sails") still go through the wind: found and not mended.
+- **The words:** `SpeedTask.tell`, `speedMade` and the event `SpeedMade` (`src/crew/master.ts`), significance 1 and routine. `isSpilled` (`src/ship/ship.ts`) is what "fill the sails" goes by.
+- **To measure:** `./scripts/test.sh keeper --class albatross --wind 16 337 315 293` (forward of the beam) and `113 135 157` (abaft it) shows the old fault. Held to 0.88 and 0.91 knots rms with 35 degrees of helm before; the after figures are in the ticket. `test/crew/slow-speeds.test.ts` holds it.
+- **Limits he keeps while easing** (each was a fault met in a played game). Sails that would split if left shivering in this wind, the jib in the top of force 5, are eased only to where they sleep (`EASE_ASLEEP`, `Easing.asleep`) and the rest go on; before, one such sail held them all there
+  and she ran on at 7 to 9 knots asked for 4. Under 11 knots of wind (`EASE_DEEP_WIND`) he does not take in sail because she is deeply eased, for he will want it again: he was left behind by a chasse-marée he was keeping station on. In a chase the reef in the brig's driver
+  still counts, or she comes up under topsails alone and too slowly to grapple. Eased by a trifle and too slow all the same, he fills altogether and makes sail.
+- **Turning from a rake** (`stepStation`, `src/crew/station.ts`): under four knots he first fills what he had eased for the station. Eased, the Apollo made such turns at 1.7 knots under the *Circe*'s guns and was beaten.
+- **Scripted games moved.** Every ship's track moves with the keeper, and two games in `first-command-strategies.test.ts` depended on them: the warning shot's scene is now placed on our beam, not sailed to at a chosen seed, and the brig-first plan passes over a day on which the lugger turns to fight or retakes the prize. How often each plan wins under the new keeper has not been surveyed.
+- **Left:** well before the wind she cannot be held much under three knots (2.8 the brig, 3 to 3½ the frigates), for the yards cannot be braced to spill; he says so, and a reef then takes a little more off. Other ships' masters have no table and still work the fixed ladder.
+
 ### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)
 
 - **What was tried and found:** `docs/review/landing-words.md`.

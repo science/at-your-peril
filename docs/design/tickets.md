@@ -3072,6 +3072,35 @@ The user, playing the landing on the deck page. The page's drawing only: nothing
 5. "She was 10 meters off and I couldn't see her at all, so it seems like she was not being drawn at all." The cutter by night, black
    on black water. A boat or a mark is a dim shape close to, by starlight only, and is gone where the watch lose her.
 
+### T222. The master keeps slow speeds (the user, 2026-12-25)
+
+The user, in the UAT of mission 2 (the *Pelican*, the night of the 28th, wind WNW 16 knots): "I have ordered 4 knots, 3 knots, 2 knots and the speed doesn't seem to go down as expected - am I just being impatient or is there a problem with sailing these speeds?"
+
+**Built 2026-12-25.** There was a problem. In the brig the master slowed her with sets of whole sails spilled, and they took away her balance: her head went from her course with the wheel hard over. He now eases every sail alike, says that it will take a few minutes, and reports when
+she is down to it. The cause and what was built are in the handoff log, "T222".
+
+Before and after, the landing level, ten minutes at each speed asked (rms is how far her speed was from the one asked, in knots, after the first four minutes; "off" is the most her head went from her course):
+
+- **NE, before:** 4 knots: rms 2.33, 146° off, sternway of 2 knots. 3 knots: 1.75, 180° off, sternway. 2 knots: 2.12, 148° off, sternway. The wheel hard over (35°) throughout.
+- **NE, after:** 4 knots within half a knot in 100 s, rms 0.37, 3° off, 6° of helm. 3 knots: 24 s, 0.19, 5° off, 9°. 2 knots: 53 s, 0.06, 5° off, 15°.
+- **N, before:** 4, 3 and 2 knots: rms 0.60, 1.01, 1.50; 48°, 59°, 37° off; 35° of helm.
+- **N, after:** 99 s, 19 s, 35 s; rms 0.28, 0.16, 0.16; 13°, 8°, 19° off; 7°, 9°, 19° of helm.
+- **SW, the user's, 67° off the wind, before:** rms 0.54, 0.87, 1.75; 50°, 59°, 72° off; 35° of helm.
+- **SW, after:** 112 s, at once, 26 s; rms 0.38, 0.16, 0.14; 3°, 5°, 5° off; 9°, 10°, 13° of helm.
+
+The after figures were taken before the keeper's last changes, which touch jibs that would split, sheets let fly and a greater speed then asked, light airs, chases, a dodge and a speed wanted greater than she has; `test/crew/slow-speeds.test.ts` passes on the code as landed.
+
+The keeper's bench, before and after, on the code as landed (seeds 1 and 2; how near she was held, rms; the most helm; the mean time to come within a quarter of a knot; steps of speed never come to so near):
+
+- **Albatross, 13 knots of wind:** 0.38 kn, 35°, 86 s, none of 20; now 0.27 kn, 6°, 72 s, none.
+- **Albatross, 16 knots, the wind abaft the beam:** 0.91 kn, 35°, 75 s, 2 of 30; now 0.27 kn, 14°, 68 s, none.
+- **Albatross, 16 knots, the wind forward of the beam:** 0.88 kn, 35°, 76 s, 2 of 30; now 0.27 kn, 15°, 75 s, none.
+- **Apollo, 13 knots:** 0.22 kn, 30°, 150 s, none of 20; now 0.22 kn, 30°, 149 s, **1**.
+- **Apollo, 16 knots, the wind forward of the beam:** 0.35 kn, 35°, 134 s, 2 of 30; now 0.29 kn, 35°, 136 s, **3**.
+- **Thames, 13 knots:** 0.20 kn, 26°, 111 s; now 0.20 kn, 26°, 115 s; none of 20 either way.
+
+**Left:** the Apollo's one step more in each not come to within the quarter knot; the frigates still carry much helm on their ladders; and how often each plan of the first command and the sham fight is won under the new keeper has not been surveyed.
+
 ### T224. A tidal current at the cove (the user's playtest, 2026-12-25)
 
 The user chose: "Realistic (Recommended): Runs along the shore, strongest at mid-tide, slack near high and low water, weaker close in. It swings you at anchor, pushes the cutter sideways, and puts the master's reckoning out. Renouf knows it; without him you find out."

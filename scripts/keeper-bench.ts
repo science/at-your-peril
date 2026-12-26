@@ -12,6 +12,9 @@
  *   ./scripts/test.sh keeper --speeds 1,1.4,0.8,1.2,0.6   these five speeds asked instead (light airs, where she
  *                                               cannot make the usual ones; keep the same speeds before and after)
  *
+ * The brig in force 5 is `--class albatross --wind 16`, with courses 337 315 293 (the wind forward of the beam) and
+ * 113 135 157 (abaft it): where T222's fault showed, her head going from her course on a set of whole sails spilled.
+ *
  * She starts in the hoy scenario under topsails. Five speeds are asked five minutes apart: four
  * knots, five, three and a half, four and a half, three. For each it prints when she first came
  * within a quarter knot, how far she ran past it, how well she held it from two and a half minutes
