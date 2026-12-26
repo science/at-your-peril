@@ -7,7 +7,8 @@
 import { OFFING_NM, seawardCourse } from "./pilotage.ts";
 import { bearingWords, offWords } from "./bearing-words.ts";
 import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
-import { orderedPlace, servicePlace, standInPoint } from "./level-orders.ts";
+import { nearerPoint, STAND_IN_WHOLE } from "./light-search.ts";
+import { orderedPlace, servicePlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
 import { enemyOf } from "./gun-reports.ts";
@@ -231,9 +232,6 @@ export function nearWhy(world: World): string {
   return doubtMargin(world) > 3 * CABLE ? "I'd not swear to her place within a mile, with the land to leeward" : "she must have room to leeward to get out again";
 }
 
-/** Farther than this (m) from the place, "take us in" is to the place itself; nearer, half the distance left. */
-const STAND_IN_WHOLE = 2 * NAUTICAL_MILE;
-
 /**
  * "Take us in closer" (T218): from far off, make for the place the orders name; off it already, half as near again, or as
  * near as the master will lie with room to leeward, and when that is no nearer than she is, he says so.
@@ -243,9 +241,9 @@ function standIn(world: World): OrderSpec | string {
   if (!place) return "Stand in to what, sir? Give me a course, or a place to make for.";
   const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y);
   if (d > STAND_IN_WHOLE) return { kind: "make-for", target: place.id, name: place.name };
-  const p = standInPoint(world, place, d / 2), near = Math.hypot(p.x - place.x, p.y - place.y);
-  if (d - near < CABLE) return `She's as near as I'd lay her, sir: ${place.name} bears ${bearingWords(world, at, place)}, and ${nearWhy(world)}. The boat can pull that.`;
-  const nm = Math.max(0.05, Math.round((near / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Math.atan2(p.x - place.x, p.y - place.y) * 180) / Math.PI));
+  const p = nearerPoint(world, place);
+  if (!p) return `She's as near as I'd lay her, sir: ${place.name} bears ${bearingWords(world, at, place)}, and ${nearWhy(world)}. The boat can pull that.`;
+  const near = Math.hypot(p.x - place.x, p.y - place.y), nm = Math.max(0.05, Math.round((near / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Math.atan2(p.x - place.x, p.y - place.y) * 180) / Math.PI));
   return { kind: "make-for", target: place.id, name: `${offWords({ bearing, nm })} of ${place.name}`, off: { bearing, nm } };
 }
 

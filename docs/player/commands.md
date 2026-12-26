@@ -1311,12 +1311,11 @@ doubt of where he reckons her; out past twenty. Yours calls till stopped; at anc
                              she has been in deep water
   what water have we?        (or how deep is it here?): the last cast, or one got; at anchor at once
   what does she draw?        (or her draught): the master gives it, fore and aft
-  when is high water?        (or how is the tide?): the tide making or ebbing, and his
-                             reckoning of the next high and low water, within half an hour
+  when is high water?        (or how is the tide?): his reckoning, within half an hour
+  how is the tide setting?   what he has found of a stream that no sailing directions give
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got
   are we aground?            and where she is fast, and what water she wants
   when will she float?       the time the flood will lift her, by his tables
-Read by the plain phrasings above; Jev and Claude learn them at the next re-record.
 
 The master wants a fathom under her keel, by every cast and the chart where he reckons her:
   "Shoal water ahead, sir"                             he proposes the alteration that clears it
@@ -1327,6 +1326,7 @@ The master wants a fathom under her keel, by every cast and the chart where he r
   "No bottom with the hand line, sir, where..."       not where he reckons her: the deep-sea lead?
   "We'll lose the water here before long, sir"         lying still on a falling tide
   "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
+  "There's a stream setting us to the eastward, sir"   found by the land, the lead or her anchor
 Told no of a shoal, he asks again only within a cable. Still or past ten fathoms: calls on a change.
 
 Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
@@ -1431,7 +1431,9 @@ evening, four passengers aboard. Your written orders are printed at the start; o
 again, and status gives your aim of the moment. Left twenty minutes with nothing done toward it,
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
 and the boat is back. Hove to she goes ahead up to a knot: stand in, come to an anchor a mile off
-(have the cables bent first; heave to there and the master offers it) and send the boat in. Ask
+(have the cables bent first; heave to there and the master offers it) and send the boat in. The
+tide runs along that shore, east on the flood and west on the ebb, up to a knot and a half: hove to
+she is carried with it, at anchor she is not. The master tells you when he has found it. Ask
 the master "where is the cove?", or "make for the cove": he steers for it by his reckoning, which
 starts a mile or two out; at five fathoms at low water with no sight of it he stands back the way
 she came. Find her place by the lead, the land and the light, and give him it: "take a departure:

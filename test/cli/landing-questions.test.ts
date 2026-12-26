@@ -105,16 +105,19 @@ describe("standing in", () => {
 });
 
 describe("waiting", () => {
-  // The officers' first questions on the coast (the cables, the surf) answered, the wait goes on.
+  // The officers' first questions on the coast answered, the wait goes on. The tide runs along this shore since T224: hove to
+  // she is a mile and a half to the eastward in the hour, so to wait here she anchors, as the master offers.
   const lie = (s: Session, line: string): string => {
     let a = say(s, line);
-    for (let i = 0; i < 8 && world(s).officers.inquiry; i++) a += say(s, "no");
+    for (let i = 0; i < 8 && world(s).officers.inquiry; i++) a += say(s, /anchor-to-wait|cables-unbent/.test(world(s).officers.inquiry!.kind) ? "yes" : "no");
     return a;
   };
   it.each(["wait for the light", "wait for the signal", "stop here and wait for the light", "wait until we see the light"])("%s: hove to, and on till it shows", (line) => {
     const s = off(1400);
     say(s, "steer north");
-    const a = lie(s, line);
+    let a = lie(s, line);
+    // His reckoning put right by the lead stops the clock on the way; told again, he goes on watching.
+    for (let i = 0; i < 6 && world(s).lanterns![0]!.watch?.reported === undefined; i++) a += lie(s, line);
     expect(a).toMatch(/heave to/i);
     expect(world(s).lanterns![0]!.watch?.reported).toBe(3);
   }, 60_000);

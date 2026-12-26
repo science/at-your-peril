@@ -1,6 +1,6 @@
 /**
  * The landing's acceptance test (docs/design/night-and-boats.md, demo script): the level played through the REPL
- * as a player would type it. The light goes, the ship is darkened and stands in, comes to an anchor a mile off, the
+ * as a player would type it. The ship stands in, is darkened and comes to an anchor off it, the light goes, the
  * light on the shore is answered, the cutter lands the four passengers, and the level ends "landed unseen"; she weighs
  * and stands out (T178 part 1, the user's design: "sail in, drop anchor and then put the cutter in the water").
  */
@@ -34,20 +34,25 @@ describe("the landing, the demo script", () => {
     // 1. Hove to three miles off the cove at four in the evening, on the offshore tack, the four passengers aboard.
     expect(ours(w()).ship.y).toBeCloseTo(3 * NAUTICAL_MILE, -1);
     expect(ours(w()).ship.u).toBeLessThan(1);
-    // 2. The light goes.
-    waitFor(s, /Officer of the watch: The light's going, sir\./, log);
-    // 3. Darken ship, and the cables bent.
-    expect(say(s, "darken ship", log).join("\n")).toMatch(/Darken ship, aye aye, sir/);
+    // 2. The cables bent, darkened, and she makes for the cove at once. She used to lie where she was till the light went, and
+    // then steer south; but the tide runs along this shore (T224), and waiting hove to she was carried a mile and more to the
+    // eastward, and came to her anchor three miles along the shore from the cove. Nor will a compass course serve in that
+    // water. So the master takes her in, finds the stream by the land and says so, and allows for it.
     say(s, "have the cables bent", log);
-    // 4. As the light goes she stands in to a mile off the cove, in sixteen fathoms, and comes to an anchor (T178 part 1:
-    // hove to at six points she forereaches a knot and more, and would be on the beach before the boat was back). The
-    // master, unsure of her place, sounds his way in if he is going too fast for the lead (T206).
+    expect(say(s, "darken ship", log).join("\n")).toMatch(/Darken ship, aye aye, sir/);
+    expect(ours(w()).lights).toBe("darkened");
     expect(say(s, "where is the cove?", log).join("\n")).toMatch(/Master: The cove bears south.*, by account, sir\./);
-    expect(say(s, "steer south", log).join("\n")).toMatch(/Aye aye, sir/);
-    for (let i = 0; i < 40 && ours(w()).ship.y > NAUTICAL_MILE; i++) say(s, w().officers.inquiry?.kind === "sound-in" ? "yes" : "wait 2", log);
-    expect(ours(w()).ship.y).toBeLessThan(NAUTICAL_MILE + 300);
-    expect(say(s, "come to an anchor", log).join("\n")).toMatch(/aye aye, sir/i);
-    waitFor(s, /Brought up in/, log, 15, 2);
+    expect(say(s, "make for the cove", log).join("\n")).toMatch(/Make for the cove, aye aye, sir/);
+    waitFor(s, /Master: There's a stream setting us to the eastward, sir, .*\./, log, 15, 2);
+    expect(say(s, "how is the tide setting?", log).join("\n")).toMatch(/Master: The tide's making, sir.* it sets to the eastward, sir, .*It should turn at high water, or somewhat after\./);
+    // 3. He sounds his way in, the captain saying yes to what he asks. Under her topsails she loses ground to the flood, and he
+    // asks to bring her to an anchor there, off the cove: hove to she would not lie.
+    const broughtUp = () => log.some((l) => /Brought up in/.test(l));
+    for (let i = 0; i < 60 && !broughtUp(); i++) say(s, w().officers.inquiry ? "yes" : "wait 2", log);
+    expect(broughtUp(), log.slice(-40).join("\n")).toBe(true);
+    expect(Math.hypot(ours(w()).ship.x, ours(w()).ship.y)).toBeLessThan(2.5 * NAUTICAL_MILE);
+    // 4. The light goes.
+    waitFor(s, /Officer of the watch: The light's going, sir\./, log);
     // 5. At half past five, as was settled at Jersey (T206), the light on the shore: three flashes.
     waitFor(s, /Officer of the watch: A light on the shore, sir, .*\. Three flashes\./, log);
     // 6. Answered with one light.

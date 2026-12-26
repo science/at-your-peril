@@ -713,7 +713,7 @@ const FRAMES: Frame[] = [
       "what is the set of the tide", "what's the set of the tide", "what is the current doing", "what's the current doing", "what is the stream doing", "what is the current", "what's the current",
       "is there a current", "is there a current here", "is there any current", "is there a stream", "is there a stream here", "is there a tide running", "is there a set here",
       "how strong is the current", "how strong is the stream", "how strong is the tide", "how fast is the tide running", "how fast is the current",
-      "are we being set", "is the tide setting us", "are we being carried along the shore", "is the tide carrying us", "is the current carrying us", "are we drifting along the shore"],
+      "are we being set", "are we being set along the shore", "is the tide setting us", "are we being carried along the shore", "is the tide carrying us", "is the current carrying us", "are we drifting along the shore"],
     read: nothing({ kind: "ask", about: "tide" }),
   },
   {

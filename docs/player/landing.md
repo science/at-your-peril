@@ -147,6 +147,14 @@ A way to play it:
    her place from the soundings on the chart and give it him, or take her in yourself. The watch
    reports the land when it is made out ("Land in sight, sir, ..."): by day at once, three miles off;
    on a dark night only close in, about a kilometre off, "a dark shore against the sky".
+   **The tide runs along this shore:** to the east while it rises, to the west while it falls, strongest half way
+   between, hardly at all in the cove itself. At the landing it runs up to a knot and a half, at the pickup about half that. No
+   sailing directions tell of it, so the master does not know it when the night begins, and his reckoning is out by whatever
+   it has carried you. He finds it once he has something that stands still to judge by: the land in sight, a light on the shore,
+   the lead on the bottom while she lies still, or her own anchor. Then he says so ("There's a stream setting us to the
+   eastward, sir, about a knot and a half"), allows for it, and says when it has turned. `how is the tide setting?` has what he knows.
+   Hove to you go with it, a mile or more in an hour; to wait in one place, come to an anchor. If their light is late and you can lie
+   no closer, the first lieutenant offers to look for it along the shore.
 3. At half past five, or soon after you come within sight of it, the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`. A lantern over the side carries about two and a half miles
    on a clear night, less than their light does, and only toward where their light last bore. If

@@ -112,6 +112,10 @@ describe("the master unsure of her place, standing in", () => {
     const s = createSession(landingLevel(2, 28), { scenario: "landing", seed: 2, autoPause: "off" }), w = world(s);
     w.officers.silenced.push("surf-counsel", "cables-unbent", "could-carry-more", "anchor-to-wait");
     nearerThanHeThinks(s);
+    // Which question gives way is the matter here, and she must be brought to where the nearer danger is: in still water, as
+    // it was made. With the stream along the shore (T224) she is carried to the east point, and strikes with his first
+    // question unanswered seven minutes, two miles and a half nearer than he thinks.
+    delete w.coast!.streams; delete w.coast!.streamsUncharted;
     say(s, "make for the cove");
     let said = "";
     for (let i = 0; i < 40 && !/setting down/.test(said) && !ours(w).ship.aground; i++) said += `\n${say(s, "wait 1")}`;

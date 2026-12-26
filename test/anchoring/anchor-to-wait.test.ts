@@ -61,6 +61,9 @@ describe("the master's offer to anchor (T178 part 3)", () => {
   it("is made too when he heaves her to of himself, at the end of 'make for the cove' (T187, 6)", () => {
     // Measured over ten games: the water is within his cable in six of them; seed 4 on the 29th is one, in 23 fathoms.
     const s = createSession(landingLevel(4, 29), { scenario: "landing", seed: 4, autoPause: "off" }), w = s.clock.world, log: string[] = [];
+    // In still water: the offer is tested here, and not the beat to windward. With the stream along the shore (T224) she
+    // makes nothing to the westward till it slackens, and he offers the anchor before then as she loses ground.
+    delete w.coast!.streams; delete w.coast!.streamsUncharted;
     execute(s, "have the cables bent");
     execute(s, "make for the cove");
     for (let i = 0; i < 90 && w.officers.inquiry?.kind !== "anchor-to-wait"; i++) {

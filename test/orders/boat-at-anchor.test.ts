@@ -22,6 +22,7 @@ const run = (w: World, seconds: number, until?: (es: GameEvent[]) => boolean) =>
 describe("a boat coming back to her at anchor in a stream", () => {
   it("is told as kept off by the tide, not by way the captain could take off", () => {
     const w = landingLevel(3), v = ours(w);
+    delete w.coast!.streams; // the current below is this test's own, not the shore's added to it (T224)
     expect(hoistOut(w).ok).toBe(true);
     run(w, 600, (es) => es.some((e) => e.type === "BoatHoistedOut"));
     tackleOf(v)[0]!.bent = true;

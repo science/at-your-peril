@@ -4,12 +4,16 @@
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
-import { NAUTICAL_MILE, KNOT } from "../../src/core/units.ts";
+import { CABLE, NAUTICAL_MILE, KNOT } from "../../src/core/units.ts";
 import { streamAt } from "../../src/coast/streams.ts";
 import { doubtOf, reckonedOf } from "../../src/orders/dead-reckoning.ts";
 import { setAllowed, tideSetAnswer, watchTheSet } from "../../src/orders/tide-set.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
+import { partyOf, sendToLand } from "../../src/orders/landing.ts";
+import { lateLight } from "../../src/orders/landing-aims.ts";
+import { markSearched } from "../../src/orders/light-search.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
 const HOUR = 3600;
@@ -153,5 +157,75 @@ describe("'how is the tide setting?'", () => {
     expect(tideSetAnswer(w)).toMatch(/to the eastward, sir, .*knot/);
     expect(tideSetAnswer(w)).toMatch(/turn/);
     expect(tideSetAnswer(w)).not.toMatch(/undefined|NaN/);
+  });
+});
+
+describe("hove to in a stream he knows of", () => {
+  it("he says how far it will carry her in the hour, once; and nothing at anchor", () => {
+    const hove = (w: World) => { w.officers.hoveByOrder = true; ours(w).crew.manoeuvre = { kind: "heave-to" } as NonNullable<ReturnType<typeof ours>["crew"]["manoeuvre"]>; };
+    const w = at(8 * HOUR);
+    watch(w, 30, land);
+    hove(w);
+    const said = watch(w, 30, nothing);
+    expect(said.map((e) => e.type)).toEqual(["SetHoveTo"]);
+    expect(describeEvent(said[0]!, w)).toMatch(/She'll not lie here hove to, sir: the stream will carry us a mile( and a half)? to the eastward in the hour/);
+    const a = at(8 * HOUR);
+    watch(a, 30, land);
+    hove(a);
+    ours(a).crew.moored = true;
+    expect(watch(a, 5, nothing)).toEqual([]);
+  });
+});
+
+describe("their light late, and no standing closer (light-search.ts)", () => {
+  /** Dark, an hour after their light was due, and the master as near the cove as he will lie, by his reckoning at (x, y). */
+  function late(x: number, y: number): World {
+    const w = landingLevel(1, 29);
+    w.t = w.lanterns![0]!.from + HOUR;
+    w.sky = { dark: true, moonUp: false } as World["sky"];
+    ours(w).order = null;
+    Object.assign(ours(w).ship, { x: x + 3000, y }); // two miles along the shore from where he has her
+    w.reckoned = { ...w.reckoned!, x, y, doubt: { t: w.t, base: 2.5 * NAUTICAL_MILE, run: 0, by: { kind: "start" } } };
+    w.tideSet = { first: 90 };
+    markSearched(w);
+    return w;
+  }
+  const where = (w: World) => { w.t += 60; markSearched(w); return lateLight(w, w.lanterns![0]!.from)!; };
+
+  it("he offers to look along the shore, against the stream that carried her; then the other way; then farther", () => {
+    const w = late(1200, 1600);
+    expect(where(w)).toMatch(/setting us to the eastward.*along the shore to the westward.*\(make for two miles northwest of the cove\)$/);
+    w.reckoned!.x = -2600; markSearched(w); w.reckoned!.x = -1200;
+    expect(where(w)).toMatch(/to the eastward, and look for it there\? \(make for two miles northeast of the cove\)$/);
+    w.reckoned!.x = 2700; markSearched(w); w.reckoned!.x = 1200;
+    expect(where(w)).toMatch(/\(make for three and a half miles west-northwest of the cove\)$/);
+  });
+
+  it("with room to stand closer, he offers that first", () => {
+    const w = late(500, 3400);
+    w.reckoned!.doubt!.base = 200;
+    expect(where(w)).toMatch(/\(take us closer to the land\)$/);
+  });
+});
+
+describe("the cutter pulling in across the stream", () => {
+  it("her officer keeps the cove on its line, her head laid off up into the stream: never a cable off it, where she used to be set two", () => {
+    const w = landingLevel(1, 29);
+    w.officers.enabled = false;
+    w.t = 14 * HOUR; // ten in the evening, the ebb running a knot and a half to the westward
+    Object.assign(ours(w).ship, { x: 0, y: 1700 });
+    expect(hoistOut(w).ok).toBe(true);
+    for (let i = 0; i < HOUR && !stepWorld(w).some((e) => e.type === "BoatHoistedOut"); i++);
+    expect(sendToLand(w, "land", "first-cutter", "passengers", "cove")).toMatchObject({ ok: true });
+    const boat = w.ships[1]!.ship, party = partyOf(w, "passengers")!;
+    for (let i = 0; i < 2 * HOUR && party.where !== "boat"; i++) stepWorld(w);
+    const from = { x: boat.x, y: boat.y }, to = { x: 0, y: -400 }, long = Math.hypot(to.x - from.x, to.y - from.y);
+    let off = 0;
+    for (let i = 0; i < 2 * HOUR && party.where === "boat"; i++) {
+      stepWorld(w);
+      off = Math.max(off, Math.abs((boat.x - from.x) * (to.y - from.y) - (boat.y - from.y) * (to.x - from.x)) / long);
+    }
+    expect(party.where).toBe("ashore");
+    expect(off).toBeLessThan(CABLE);
   });
 });

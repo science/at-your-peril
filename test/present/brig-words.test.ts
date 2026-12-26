@@ -34,7 +34,7 @@ describe("the brig's officers name her boom mainsail", () => {
     // The landing's brig, put on a reach with the wind forward of the beam, so that her yards will lie aback.
     const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "off" });
     execute(s, "steer south by west");
-    execute(s, "wait 3");
+    execute(s, "wait 5"); // the tack done and her steady: in the stream along the shore (T224) she is some seconds longer about it
     const said = carryOutDeck(s.clock.world, { kind: "trim-sail", work: "stop" }).join("\n");
     expect(said).toMatch(/Lay all aback, aye aye, sir\. The main topsail aback, and spill the rest!/);
     expect(said).not.toMatch(/mizzen/);
@@ -43,7 +43,7 @@ describe("the brig's officers name her boom mainsail", () => {
   it("backing the topsails, the master names only her main topsail; her mizzen, she has none (T90, the agent's UAT)", () => {
     const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "off" });
     execute(s, "steer south by west");
-    execute(s, "wait 3");
+    execute(s, "wait 5"); // the tack done and her steady: in the stream along the shore (T224) she is some seconds longer about it
     const said = execute(s, "back the topsails").join("\n");
     expect(said).toMatch(/Back the main topsail, aye aye, sir/);
     expect(said).not.toMatch(/mizzen/);

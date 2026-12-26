@@ -39,6 +39,15 @@ No new kind of intent, but Jev should be taught:
 
 Until then Jev's nearest verbs for these are `ask_anchor` and `veer_cable`; the lexicon reads the plain forms offline.
 
+### How the tide sets (T224, 2026-12-25)
+
+No new intent: `{ kind: "ask", about: "tide" }` now answers both the tide's turns and, on a coast whose streams no directions
+give, how it sets as the master has found it. The lexicon reads the plain forms ("how is the tide setting?", "is there a current
+here?", "are we being set along the shore?"). Jev's verb `ask_tide` (`src/command/jev.ts`) is to say so: "Ask the master when high or
+low water is, whether the tide is making or ebbing, and which way and how fast the tide or current is setting the ship: 'when is
+high water?', 'how is the tide setting?', 'is there a current?'." Lines for its half of the fixture (group `ask-tide`): "is the
+water carrying us off", "why do we keep ending up east of where we want to be", "do we have to worry about currents tonight".
+
 ## Done
 
 ### The re-record of 2026-12-25 (T218, scenes-16 worktree)

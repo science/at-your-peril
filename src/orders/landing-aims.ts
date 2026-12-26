@@ -50,7 +50,7 @@ const LATE = 1500;
 /** What the first lieutenant makes of a light that is late (T218: anchored where it could not be seen, she waited for it all night). Null before that. */
 export function lateLight(world: World, from: number): string | null {
   if (world.t < from + LATE || ours(world).order?.spec.kind === "make-for") return null;
-  return "we should have seen it by now if we lay where we think. Shall we stand in closer? (take us closer to the land)";
+  return world.tideSet?.along?.say ?? "we should have seen it by now if we lay where we think. Shall we stand in closer? (take us closer to the land)";
 }
 
 /** Overdue this long (s), the boat is spoken of again (T218: said once at eleven, and nothing more till daylight). */

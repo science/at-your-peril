@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
@@ -560,6 +561,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.by === "anchor") return `There's a stream running past us ${way}, sir, ${rate}.`;
       return `There's a stream setting us ${way}, sir, ${rate}.`;
     }
+    case "SetHoveTo": return `She'll not lie here hove to, sir: the stream will carry us ${orderedDistanceWords(Number(d.kn))} ${setTowards(Number(d.toward))} in the hour.`;
     case "FixedByLand": {
       const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
       return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;

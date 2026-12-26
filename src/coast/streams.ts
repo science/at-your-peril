@@ -85,8 +85,8 @@ function springsRise(k: TideConstants): number {
 
 /** How hard the tide is making (+) or falling (-) at a moment by the tables, as a share of its greatest rate in a mean spring tide; 0 with no tide. */
 export function tideRun(world: Streamed, pt: Pt, t: number = world.t): number {
-  const tide = world.coast?.tide;
-  return tide ? (tideHeight(world, t + HALF, pt) - tideHeight(world, t - HALF, pt)) / (2 * HALF) / springsRise(tide.constants) : 0;
+  const tide = world.coast?.tide, most = springsRiseOf(world);
+  return tide && most > 0 ? (tideHeight(world, t + HALF, pt) - tideHeight(world, t - HALF, pt)) / (2 * HALF) / most : 0; // a tide with no terms neither rises nor runs
 }
 
 /** The greatest rate of rise in a mean spring tide on this coast (m/s), by the tables: 0 with no tide. */
@@ -100,6 +100,7 @@ export function streamAt(world: Streamed, pt: Pt, t: number = world.t): Current 
   if (depth <= 0) return { east: 0, north: 0 };
   const shoal = Math.min(1, depth / SLACK_DEPTH);
   const unit = springsRise(tide.constants);
+  if (!(unit > 0)) return { east: 0, north: 0 }; // a tide that never moves
   const range = (tide.constants.terms.M2?.H ?? 0) + (tide.constants.terms.S2?.H ?? 0);
   // The point in the coast's own plane, where the zones are placed.
   const p = coastPoint(world, pt);

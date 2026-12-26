@@ -41,6 +41,14 @@ export interface SetWatch {
   known?: SetKnown;
   /** How far she lay from where he reckoned her at the last step (m): the measure of his error, kept to lay his course by it. */
   off?: Pt;
+  /** He has said that she will not lie where she is hove to. */
+  hoveTold?: true;
+  /** The way it set when he first found it (deg true): that way it had been carrying her, unknown to him. */
+  first?: number;
+  /** Their light due and not seen: how far along the shore from the place she has been, by his reckoning (m; light-search.ts). */
+  searched?: { lo: number; hi: number };
+  /** Where the first lieutenant would look for it along the shore, as he last thought it out; null, nowhere, or she can stand closer in. */
+  along?: { t: number; say: string | null };
   /** What he last told the captain: when, and the way it set (deg true). */
   told?: { t: number; toward: number };
 }
@@ -107,21 +115,33 @@ function judged(world: World, true_: Current, by: Means): Current {
 /** After each step: he looks for a set by what stands still, allows for what he finds, and tells the captain of it once. */
 export function watchTheSet(world: World, dt: number): GameEvent[] {
   if (!findsTheSet(world) || dt <= 0) return [];
-  const w = (world.tideSet ??= {}), by = meansNow(world);
-  if (!by) { delete w.look; return []; }
+  const w = (world.tideSet ??= {}), by = meansNow(world), said = hoveToInIt(world, w);
+  if (!by) { delete w.look; return said; }
   if (w.look?.by !== by) w.look = { since: world.t, by, east: 0, north: 0, allowedEast: 0, allowedNorth: 0 };
   const l = w.look!, s = streamAt(world, ours(world).ship), a = setAllowed(world);
   l.east += s.east * dt; l.north += s.north * dt;
   l.allowedEast += a.east * dt; l.allowedNorth += a.north * dt;
   const lasted = world.t - l.since;
-  if (lasted < LOOKS[by].s || (lasted < MOST_LOOK && Math.hypot(l.east - l.allowedEast, l.north - l.allowedNorth) < LOOKS[by].m)) return [];
+  if (lasted < LOOKS[by].s || (lasted < MOST_LOOK && Math.hypot(l.east - l.allowedEast, l.north - l.allowedNorth) < LOOKS[by].m)) return said;
   const found = judged(world, { east: l.east / lasted, north: l.north / lasted }, by);
   // What it carried her while he looked goes into the reckoning now; at anchor it carried her nowhere.
   if (by !== "anchor") shiftReckoned(world, found.east * lasted - l.allowedEast, found.north * lasted - l.allowedNorth);
   setLearned(world, l.since);
   w.known = { t: world.t - lasted / 2, east: found.east, north: found.north, by };
+  if (knots(found) >= SET_WORTH_TELLING) w.first ??= toward(found);
   delete w.look;
-  return told(world, w, found, by);
+  return [...said, ...told(world, w, found, by)];
+}
+
+/** Hove to by order in a stream he knows of that would carry her this far in the hour (kn), he says so, once a night. ESTIMATE. */
+const CARRIES_HER = 0.75;
+function hoveToInIt(world: World, w: SetWatch): GameEvent[] {
+  const v = ours(world);
+  if (w.hoveTold || !w.known || !world.officers.hoveByOrder || v.crew.manoeuvre?.kind !== "heave-to" || v.crew.moored || v.comingTo) return [];
+  const a = setAllowed(world), kn = knots(a);
+  if (kn < CARRIES_HER) return [];
+  w.hoveTold = true;
+  return [{ t: world.t, type: "SetHoveTo", significance: 1, data: { kn, toward: toward(a) } }];
 }
 
 /** Told once when it is worth it, and once more when it has turned. */
@@ -131,7 +151,7 @@ function told(world: World, w: SetWatch, found: Current, by: Means): GameEvent[]
   const turned = !!w.told && Math.cos(rad(deg - w.told.toward)) < 0;
   if (w.told && !turned) return [];
   w.told = { t: world.t, toward: deg };
-  return [{ t: world.t, type: "SetNoticed", significance: turned ? 1 : 2, data: { kn, toward: deg, by, ...(turned ? { turned: true } : {}) } }];
+  return [{ t: world.t, type: "SetNoticed", significance: 1, data: { kn, toward: deg, by, ...(turned ? { turned: true } : {}) } }];
 }
 
 /**

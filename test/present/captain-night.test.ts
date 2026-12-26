@@ -78,9 +78,10 @@ describe("the captain's frame at night", () => {
   it("names the friends' light once our watch has counted its flashes, and not before", () => {
     const w = landingLevel(1);
     runTo(w, 20);
-    ours(w).ship.y = 1852;
+    const lie = () => { ours(w).ship.x = 0; ours(w).ship.y = 1852; }; // where the stream has not carried her (T224)
+    lie();
     while (!lanternLit(w.lanterns![0]!, w.t)) stepWorld(w);
-    ours(w).ship.y = 1852;
+    lie();
     const lantern = w.lanterns![0]!;
     delete lantern.watch;
     expect(captainFrame(w).lights!.find((x) => x.kind === "lantern")!.name).toBe("a light");
@@ -101,9 +102,10 @@ describe("the captain's frame at night", () => {
   it("shows the lantern ashore while it flashes, within its range", () => {
     const w = landingLevel(1);
     runTo(w, 20);
-    ours(w).ship.y = 1852; // a mile off the cove
+    const lie = () => { ours(w).ship.x = 0; ours(w).ship.y = 1852; }; // a mile off the cove, where the stream has not carried her (T224)
+    lie();
     while (!lanternLit(w.lanterns![0]!, w.t)) stepWorld(w);
-    ours(w).ship.y = 1852;
+    lie();
     const l = captainFrame(w).lights!.find((x) => x.kind === "lantern")!;
     expect(l.height).toBe(12);
     expect(l.dy).toBeLessThan(-2000);

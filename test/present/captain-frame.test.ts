@@ -152,7 +152,8 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     const w = landingLevel(1), l = w.lanterns![0]!, me = ours(w).ship;
     // A mile north of it, and its first group of flashes about to begin.
     me.x = l.x; me.y = l.y + NAUTICAL_MILE; l.from = w.t + 5;
-    while (l.watch?.reported === undefined) stepWorld(w);
+    // Held there till it shows: hove to, the stream along the shore would carry her a mile to the eastward first (T224).
+    while (l.watch?.reported === undefined) { me.x = l.x; me.y = l.y + NAUTICAL_MILE; stepWorld(w); }
     // The bearing the watch reported, from where she lay then.
     const then = (Math.atan2(l.x - me.x, l.y - me.y) * 180) / Math.PI;
     run(w, 60);

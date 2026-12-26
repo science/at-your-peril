@@ -29,7 +29,8 @@ describe("the master's doubt of his reckoning", () => {
     const w = landingLevel(3), was = doubtOf(w);
     for (let i = 0; i < 2 * 3600 * 2; i++) stepWorld(w); // two hours of half-second steps
     expect(doubtOf(w)).toBeGreaterThan(was + 0.2 * NAUTICAL_MILE);
-    expect(doubtWords(w)).toMatch(/^No fix since we lost Jersey, sir: I'd not swear to her within (two and a half|three) miles\.$/);
+    // Half a mile more since T224: a stream runs along this shore that no directions give him, and his doubt owns to it.
+    expect(doubtWords(w)).toMatch(/^No fix since we lost Jersey, sir: I'd not swear to her within (three|three and a half) miles\.$/);
   });
 
   it("shrinks to a cable or two after a position given from the chart", () => {

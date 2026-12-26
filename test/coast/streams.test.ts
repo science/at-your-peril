@@ -45,6 +45,14 @@ function moments(w: ReturnType<typeof bay>): { rising: number; high: number; fal
   return { rising, high, falling };
 }
 
+describe("a tide that never moves", () => {
+  it("runs no stream, not one that is no number at all", () => {
+    const w = bay([OPEN]);
+    w.coast.tide = { port: "test", constants: { z0: 7.9, terms: {} }, minutes: 0, ratio: 1, z0: 7.9 };
+    expect(streamAt(w, { x: 0, y: 5000 })).toEqual({ east: 0, north: 0 });
+  });
+});
+
 describe("the tide's streams (the-coast.md, CS4)", () => {
   it("is the world's current where there is no coast", () => {
     const open = { origin: TEST_ORIGIN, t: 0, current: { east: 0.3, north: -0.1 } };

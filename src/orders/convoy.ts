@@ -22,7 +22,8 @@ import { slip, tackleOf } from "./anchors.ts";
 import { takePrize } from "./prizes.ts";
 import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
-import { bearingTo, rangeTo } from "../core/relative.ts";
+import { bearingTo, headingToMake, rangeTo } from "../core/relative.ts";
+import { streamAt } from "../coast/streams.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -1222,7 +1223,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
           cv.state = "escaped";
           out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name, ...(c.stranger ? { seaward: true } : {}) }));
         } else {
-          const heading = lyingHeading(w, v, fogHeading(w, v));
+          // The anchorage's coaster is of this shore: her master allows for its stream, as he did standing in (coaster.ts; T224).
+          const to = fogHeading(w, v), heading = lyingHeading(w, v, c.stranger ? headingToMake(to, Math.max(v.ship.u, KNOT), streamAt(w, v.ship)) : to);
           castOutOfIrons(w, v, heading);
           if (!v.crew.manoeuvre) issueOrder(w, { kind: "steer", heading }, v);
         }
@@ -1256,7 +1258,14 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   // The gale blown out no longer closes the anchorage's day of itself: the first lieutenant offers to (T109).
   else if (w.t >= c.endsAt) {
     c.ended = "fog";
-    // Whatever was not taken or struck is lost in the fog; the anchorage's stranger is where she is (no fog there).
+    // Whatever was not taken or struck is lost in the fog; the anchorage's stranger is where she is (no fog there), or, standing
+    // out and lost to us in the dark, away: the stream along that shore may have kept her short of her offing (T224).
+    if (c.stranger) for (const x of c.vessels) {
+      const v = vesselOf(w, x.id), seen = v && sightOf(w, us, v);
+      if (!v || x.state !== "running" || (seen && seen.lost === undefined)) continue;
+      x.state = "escaped";
+      out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name, seaward: true }));
+    }
     if (!c.stranger) for (const x of c.vessels) if (x.role === "merchant" && x.state !== "taken" && x.state !== "struck") x.state = "escaped";
   }
   if (c.ended) out.push(ev(w, "ConvoyEnded", 3, { how: c.ended, ...n, ...(c.takenBy ? { by: c.takenBy } : {}) }));

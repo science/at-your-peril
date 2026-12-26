@@ -29,6 +29,17 @@ settled questions.
 - **A district is measured to the harbour it is named for** (Le Légué for Saint-Brieuc, the cape for Fréhel), and not to its lookout post, which for Saint-Quay is seven miles off. The hours are to the station off it. Decided here.
 - **The sheet is a page of the scenes, not of the deck** (`/scene/week.html`): there is no world at sea on these mornings for the deck to show. The page holds nothing: it sends back a line the game offers, and the game answers with where it stands. Decided here.
 - **The day's choice may be typed outright** ("raid erquy") and is read by a small reader of its own: it is the game's control, as the numbers were, and not an order at sea.
+## 2026-12-25 (T224: the tide runs along the cove's shore)
+
+- **A realistic stream at the cove** (the user): along the shore, strongest at mid-tide, slack near high and low water, weaker close in. It swings her at anchor, sets the cutter, and puts the master's reckoning out; Renouf knows it, and without him you find out.
+- **The figures are SHOM's and the old Pilot's** for the shore between Erquy and Cape Frehel (`docs/references/the-coast.md`, "The stream off an open shore looking north"): 1.8 knots in the offing at mean springs, 1.5 along the shore, 0.2 in the cove; east on the flood, west on the ebb. The landing's nights are moderate springs, the pickup's neaps.
+- **Every level in that bay has it,** the anchorage too: it is one shore, and no level was found that needed its old still water.
+- **The master does not know it when the night begins** (`Coast.streamsUncharted`). He finds it when he has something that stands still to judge by: the land, a light ashore, the lead with little way on, or her own anchor (decided here). He says so once, and once each time it turns. It does not stop the clock.
+- **Having found it he allows for it by his tide tables,** in the reckoning and in the course he lays. How it lags the tide, and how it slackens inshore, he does not know: that stays his error (decided here).
+- **His doubt owns to a stream he does not know:** two knots at springs, by how far the tide has risen or fallen since he was last sure of her; half a knot once he has found it (decided here). At anchor it does not grow.
+- **"Make for the cove" is steered by his reckoning all the way.** The route used to be fixed where the order was given, so a stream could not carry her off it.
+- **A boat's officer lays off for the stream** when he pulls for the shore or for a ship at anchor. For a ship adrift he does not, because she goes with the water as he does.
+- **Their light late, and no standing closer, the first lieutenant offers to look for it along the shore,** first against the stream that carried her (decided here).
 
 ## 2026-12-25 (T219, T220: the user's playtest of mission 2's opening)
 

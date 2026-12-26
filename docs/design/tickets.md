@@ -3005,6 +3005,14 @@ The user, playing the landing on the deck page. The page's drawing only: nothing
 5. "She was 10 meters off and I couldn't see her at all, so it seems like she was not being drawn at all." The cutter by night, black
    on black water. A boat or a mark is a dim shape close to, by starlight only, and is gone where the watch lose her.
 
+### T224. A tidal current at the cove (the user's playtest, 2026-12-25)
+
+The user chose: "Realistic (Recommended): Runs along the shore, strongest at mid-tide, slack near high and low water, weaker close in. It swings you at anchor, pushes the cutter sideways, and puts the master's reckoning out. Renouf knows it; without him you find out."
+
+- **Built 2026-12-25:** the stream, the master finding it and allowing for it, his doubt made honest, the boat's officer laying off for it, the search along the shore for a light that is late, "how is the tide setting?" (handoff log, "T224").
+- **Left for Renouf's session:** what he says of it at sea, and giving the master his knowledge.
+- **Found, not mended:** the officers' counsel on the pickup's surf is given when she comes within two miles by daylight, by the surf there is then, three hours and more before the boat could go. In one run (night 8, seed 1, before the mends) that sent a captain home from a night that was fit by eight.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
