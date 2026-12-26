@@ -47,12 +47,13 @@ export function watchLightsReach(world: World, events: readonly GameEvent[]): Ga
     if (w?.reported === undefined || w.at === undefined) continue;
     if (w.at === world.t) {
       const first = events.some((e) => e.type === "ShoreLight" && e.data?.id === l.id && !e.data.again), late = world.t - Math.max(l.from, l.looked ?? l.from) >= GROUP_EVERY;
-      const raised = w.lost || (first && late), off = reckonedOff(world, l);
+      // Covered by its people with somebody about (a lugger, a lantern on the cliff), it was late for no fault of the reckoning.
+      const raised = l.hushed === undefined && (w.lost || (first && late)), off = reckonedOff(world, l);
       delete w.lost;
       if (!raised || world.pilot || off >= WELL_INSIDE * LANTERN_RANGE || !clearAir(world, l)) continue;
       widenDoubt(world, LANTERN_RANGE - off);
       said.push({ t: world.t, type: "DistanceDoubted", significance: 1, data: { off } });
-    } else if (!w.lost && world.t - w.at > lostAfter() && l.answered === undefined && l.met === undefined && lightsShow(lightNow(world))) {
+    } else if (!w.lost && world.t - Math.max(w.at, l.hushed ?? 0) > lostAfter() && l.answered === undefined && l.met === undefined && lightsShow(lightNow(world))) {
       w.lost = true;
       said.push({ t: world.t, type: "LightLost", significance: makingFor(world) ? 1 : 2, data: { words: lostWords(world, l) } });
     }

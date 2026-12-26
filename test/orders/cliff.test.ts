@@ -86,6 +86,34 @@ describe("the boat on the sand", () => {
   }, 120_000);
 });
 
+describe("on her way in", () => {
+  it("does not stop for a lantern far off along the cliff, and lies in one place for one that is near", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [];
+    run(w, (x) => x.lanterns![0]!.watch?.reported !== undefined, 1);
+    const s = createSession(w, { scenario: "cliff-path", seed: 1, autoPause: "off" });
+    execute(s, "answer with one light");
+    execute(s, "land the passengers at the cove");
+    const boat = () => w.ships.find((v) => v.officer?.kind === "boat" && v.officer.landing)!;
+    run(w, () => boat()?.ship.y < 200, 1);
+    w.cliff!.parties = [party({ x: -1200, y: -400, to: -1201, pace: 0.0001 })];
+    run(w, () => false, 0.05);
+    expect(w.cliff!.sand?.close).toBeUndefined();
+    w.cliff!.parties = [party({ x: 0, y: -700, to: 1, pace: 0.0001 })];
+    run(w, (x) => x.cliff!.sand?.close?.at !== undefined, 1);
+    const at = { ...boat().ship };
+    run(w, () => false, 0.4);
+    expect(Math.hypot(boat().ship.x - at.x, boat().ship.y - at.y)).toBeLessThan(60);
+  }, 120_000);
+  it("the master does not doubt his place when their light was only covered from a lantern", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [party({ x: 300, y: -700, to: -900, from: 900 })];
+    const events = run(w, (x) => x.lanterns![0]!.watch?.reported !== undefined, 2);
+    expect(w.t - w.lanterns![0]!.from).toBeGreaterThan(600);
+    expect(events.map((e) => e.type)).not.toContain("DistanceDoubted");
+  }, 120_000);
+});
+
 describe("the lights and the jolly boat", () => {
   it("a light toward the beach may bring the round down to look", () => {
     const down = Array.from({ length: 12 }, (_, i) => {

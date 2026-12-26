@@ -1297,7 +1297,7 @@ const SAIL_WORD = /\b(?:sail|sails|canvas|topsails?|courses|reef(?:ed|s)?|plain|
 /** The words of a session command, without the commas and stops a player types ("very well, carry on."). */
 const sessionWords = (cmd: string, rest: string[]) => [cmd, ...rest].join(" ").replace(/[,.!?;:]/g, "").replace(/\s+/g, " ").trim();
 const STATUS_WORDS = ["status report", "report", "sitrep", "ship's state", "state of the ship"];
-const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on", "keep going", "go on", "let's go", "carry on as you are", "carry on as we are"]);
+const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on", "keep going", "go on", "let's go", "carry on as you are", "carry on as we are", "leave her to it", "leave them to it", "leave him to it", "leave her be"]);
 
 /**
  * An officer's either-or question answered by naming one of its choices (the agent's UAT, 2026-12-19, the

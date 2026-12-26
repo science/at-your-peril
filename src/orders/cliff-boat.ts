@@ -5,7 +5,7 @@
  * The officer has four people to land, and does not leave the beach without doing it unless he is called off or driven off.
  * - They go over the bow one at a time, three minutes each. He makes one flash to seaward from a dark lantern when she takes
  *   the sand, and two when the last is out of her.
- * - A lantern in his own sight: everyone lies down by the boat, and nothing is done till it has been out of sight five
+ * - A lantern in his own sight and near him: everyone lies down by the boat, and nothing is done till it has been out of sight five
  *   minutes. The points shut in the path on either side, so the ship sees one long before he does.
  * - Three lights from the ship, danger: the same, till one light, or for twenty-five minutes.
  * - One light, come off: she shoves off with whoever is still in her. Those ashore go up with their friends.
@@ -23,6 +23,8 @@ import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** Out of sight this long, a lantern is past (s). Told to lie close, he does it at most so long (s). ESTIMATES. */
 const PAST = 300, WARNED_S = 1500;
+/** A lantern so near is his concern (m): a boat at work is made out from the cliff at 250 at the most, and he allows for being wrong. Farther off he goes on with his work. ESTIMATE. */
+const NEAR_HIM = 700;
 /** Men on the sand without a light are made out so near (m). To get her off the sand, everyone at her sides (s). ESTIMATES. */
 const MEN_SEEN = 80, SHOVE_S = 45;
 
@@ -48,7 +50,7 @@ export function boatOnCliffNight(world: World, boat: Vessel, o: BoatOfficer): bo
     if (n.shown.count === 1) callOff(world, b, "called"); else if (n.shown.count === 3) b.warned = world.t;
   }
   if (b.warned !== undefined && world.t - b.warned > WARNED_S) delete b.warned;
-  const lantern = n.parties.some((p) => { const f = lanternOf(world, p); return f && lightClarity(world, eye, f) > 0; });
+  const lantern = n.parties.some((p) => { const f = lanternOf(world, p); return f && dist(p, s) < NEAR_HIM && lightClarity(world, eye, f) > 0; });
   if (n.parties.some((p) => p.sawBoat)) callOff(world, b, "seen");
   else if (n.parties.some((p) => p.doing === "down" && dist(p, s) < (p.dark ? MEN_SEEN : 4 * MEN_SEEN))) callOff(world, b, "coming");
   if (lantern || b.warned !== undefined) { b.close ??= { since: world.t, last: world.t }; b.close.last = world.t; }
@@ -61,7 +63,8 @@ export function boatOnCliffNight(world: World, boat: Vessel, o: BoatOfficer): bo
   if (!b.close) { if (onSand) putAshore(world, boat, l); return false; }
   // Lying close: on the sand, nothing is done; on the water, she lies on her oars where she is.
   if (onSand) { if (l.until !== undefined) l.until += DT; return false; }
-  pull(world, boat, o, s, 0);
+  const at = (b.close.at ??= { x: s.x, y: s.y });
+  pull(world, boat, o, at, dist(at, s));
   return true;
 }
 

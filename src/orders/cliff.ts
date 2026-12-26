@@ -85,8 +85,8 @@ export interface CliffNight {
 }
 /** What the boat's officer has in his head on the beach (cliff-boat.ts). */
 export interface CliffSand {
-  /** Lying close since, and when he last had cause to. */
-  close?: { since: number; last: number };
+  /** Lying close since, when he last had cause to, and where she lies on her oars if she is not on the sand. */
+  close?: { since: number; last: number; at?: Pt };
   /** Told by three lights to lie close: when. */
   warned?: number;
   /** Coming off with whoever is in her: since when. */
