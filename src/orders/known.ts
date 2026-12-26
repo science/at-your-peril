@@ -172,8 +172,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       // Our own boats (T24) and our prizes (T27) are known by name, and not hailed as a sail.
       const own = ourBoat(target.id) || (ours && !!world.convoy?.vessels.some((c) => c.id === target.id && c.state === "taken"));
       if (first || own || kind === "mark") {
-        // A vessel the level's briefing names is a stranger all the same when first seen (T144).
-        const stranger = ours && !own && !!world.briefing?.strangers.includes(target.id);
+        // A vessel the level's briefing names is a stranger all the same when first seen (T144), and so is the patrol lugger.
+        const stranger = ours && !own && (!!world.briefing?.strangers.includes(target.id) || target.id === world.patrol?.id);
         k = book.list[target.id] = record(world, v, target, kind, by, own || (first && !stranger));
         if (ours) giveTag(book, k);
       } else {

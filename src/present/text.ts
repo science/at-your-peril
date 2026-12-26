@@ -543,7 +543,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
-    case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! Her course will touch it.`;
+    case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! ${d.object === world.patrol?.id ? "She'll be into us" : "Her course will touch it"}.`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
       const vessel = world.ships.find((v) => v.id === d.object);
@@ -1055,6 +1055,8 @@ function listSections(ids: string[]): string {
 /** An object's name; on the working-up board, one outside the trial in hand is named by its station. */
 function objectName(world: World, id: unknown): string {
   const o = world.objects.find((x) => x.id === id);
+  if (!o && id === world.patrol?.id) return "the lugger"; // nobody has read her name
+  if (!o && id === world.patrol?.id) return "the lugger"; // nobody has read her name
   if (!o) return world.ships.find((v) => v.id === id)?.ship.name ?? String(id);
   const sid = stationOf(o.id), ex = trialInHand(world);
   if (!world.board || !sid || (ex && exerciseObjects(ex).includes(o.id))) return o.name;

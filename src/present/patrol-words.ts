@@ -31,7 +31,7 @@ export function patrolWords(d: Record<string, unknown>): string {
     case "lights-gone": return d.near ? `The lugger's lights are gone, sir, ${where}. She has put them out, or the point has shut her in: I can't tell which.` : `I've lost the lugger's lights, sir. They were ${where}.`;
     case "drawn-off": return `The lugger's lights are out of sight, sir, ${where}.`;
     case "altered": return `The lugger has altered, sir: she's heading straight for us, ${range} off.`;
-    case "by": return `The lugger's gone by, sir, and is drawing away ${where}. She was ${guess(Number(d.nearest))} off at the nearest${d.altered ? ", and came our way for a time, but I don't think she made us out." : ", and never altered: she has not seen us."}`;
+    case "by": return `The lugger's gone by, sir, and is drawing away ${where}. She was ${guess(Number(d.nearest))} off at the nearest${d.altered ? `, and came our way for a time, ${d.answered ? "and went on" : "but I don't think she made us out"}.` : d.answered ? "." : ", and never altered: she has not seen us."}${d.answered ? " She has had our answer, and lets us be." : ""}`;
     case "passing": return passing(d);
     case "challenge": return `The lugger's hove to ${where}, sir, and showing a light, once and twice and once again. That's the night's signal, and we haven't the answer. Any light might bring her closer to ask; none, and she'll know us. (show two lights${d.riding ? "; or slip the cable" : ""}; or beat to quarters)`;
     case "hail": return `She's hailing us in French, sir, ${where}, close to: what ship, and where from? (hail her in French; or beat to quarters)`;
@@ -52,6 +52,7 @@ export function patrolWords(d: Record<string, unknown>): string {
 function passing(d: Record<string, unknown>): string {
   const n = Number(d.minutes), when = n <= 2 ? "in a minute or two" : `in ${n < 8 ? numberWords(n) : `about ${numberWords(Math.round(n / 5) * 5)}`} minutes`;
   const lights = d.lights ? " And we've our lights showing. (darken ship)" : "";
+  if (d.answered && d.band !== "clear") return `The lugger will come by us again, sir, ${when}. She has had our answer, sir, and should let us be: it's the boat I'd keep out of her way.`;
   switch (d.band) {
     case "aboard": return `If the lugger holds on she'll be right on top of us, sir, ${when}. ${d.riding ? "We lie still, or we slip and get out of her road, and she may see our canvas against the sky. (slip the cable)" : "Shall we bear out of her road?"}${lights}`;
     case "close": return `The lugger will pass within two or three cables of us, sir, ${d.side === "inshore" ? "and inside us, with the open sea behind us" : "to seaward, and we've the land at our back"}, ${when}.${d.side === "inshore" ? " She'd see us plain enough from there, I think." : d.riding && d.sails === false ? " I think she'd make us out at that, dark as we are." : " She'd see our sails."}${lights}`;

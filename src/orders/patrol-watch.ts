@@ -15,7 +15,7 @@ import { stepPatrolCounsel } from "./patrol-counsel.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { knownOf } from "./known.ts";
-import { patrolVessel } from "./patrol.ts";
+import { patrolOf, patrolVessel } from "./patrol.ts";
 import { ours, rngOf, type GameEvent, type World } from "./world.ts";
 
 export interface PatrolWatch {
@@ -99,6 +99,7 @@ function watchHer(world: World): GameEvent[] {
   const x = (v.ship.x - me.ship.x) * now.guess, y = (v.ship.y - me.ship.y) * now.guess, e = a.east - b.east, no = a.north - b.north, sp2 = e * e + no * no;
   const soon = sp2 > 0.1 ? -(x * e + y * no) / sp2 : -1, cpa = Math.hypot(x + e * Math.max(0, soon), y + no * Math.max(0, soon));
   const rel = relOf(world, v.ship), range = guessed(r * now.guess);
+  const answered = patrolOf(v)?.satisfied ? { answered: true } : {}; // she bid us good night: our people heard it
   if (!now.reported) {
     if (t - now.since < MAKES_HER) return events;
     now.reported = true;
@@ -125,14 +126,14 @@ function watchHer(world: World): GameEvent[] {
     if (t - w.judging.since >= JUDGES_IN && (nearer || (band !== w.passing!.band && t - w.passing!.t > JUDGE_AGAIN)) && !(w.altered !== undefined && t - w.altered < 120)) {
       w.passing = { band, t };
       const seaward = y + no * soon > 0;
-      tell(band === "clear" ? 1 : 2, "first-lieutenant", { what: "passing", stop: band === "aboard" || band === "close", band, minutes: Math.max(1, Math.round(soon / 60)), side: seaward ? "seaward" : "inshore", lights: me.lights !== "darkened", riding: !!me.crew.moored, sails: vesselTarget(me).night?.bare === undefined });
+      tell(band === "clear" ? 1 : 2, "first-lieutenant", { what: "passing", stop: band === "aboard" || band === "close", band, minutes: Math.max(1, Math.round(soon / 60)), side: seaward ? "seaward" : "inshore", lights: me.lights !== "darkened", riding: !!me.crew.moored, sails: vesselTarget(me).night?.bare === undefined, ...answered });
     }
   }
   now.nearest = Math.min(now.nearest, r);
   if (!now.by && r > now.nearest + 1.5 * CABLE && soon <= 0 && r > 2 * CABLE && now.nearest < 1.5 * NAUTICAL_MILE) {
     now.by = true;
     delete w.passing;
-    tell(2, "officer-of-the-watch", { what: "by", stop: false, rel, range, nearest: guessed(now.nearest * now.guess), ...(w.altered !== undefined && t - w.altered < 2400 ? { altered: true } : {}) });
+    tell(2, "officer-of-the-watch", { what: "by", stop: false, rel, range, nearest: guessed(now.nearest * now.guess), ...(w.altered !== undefined && t - w.altered < 2400 ? { altered: true } : {}), ...answered });
   }
   if (now.by && soon > 60) delete now.by, now.nearest = r;
   return events;

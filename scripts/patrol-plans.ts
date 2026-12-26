@@ -74,6 +74,12 @@ function settlesIn(h: Hand, plan: string): boolean {
     if (heard(h, "by") || heard(h, "drawn-off")) h.note.gone = t(h);
     if (!h.note.gone && t(h) - h.note.off < 3600) return false;
   }
+  // Told on his way in that she will pass close, he goes back to seaward till she has gone by.
+  if (/gives her the road/.test(plan) && h.note.bound && !h.note.there && h.told.some((e) => e.type === "NightPatrol" && e.data!.what === "passing" && /aboard|close/.test(String(e.data!.band)))) {
+    h.say("make for the outer berth");
+    h.note.off = t(h); h.note.bound = h.note.gone = 0;
+    return false;
+  }
   if (!h.note.bound) { h.say(`make for ${b.name}`); h.note.bound = t(h); }
   if (h.note.bound && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) {
     if (!/leads her off/.test(plan)) h.say("come to an anchor");
@@ -107,6 +113,9 @@ const PLANS: Record<string, Plan> = {
   /** The same, but run straight in under sail as soon as he has the choice, not waiting to see the lugger go by. */
   "nothing, straight in": land,
   "nothing, closer in, straight in": land,
+  /** The same, going back to seaward when he is told on his way in that she will pass close; the boat warned. */
+  "warns the boat, gives her the road": (h) => { land(h); warn(h); },
+  "warns the boat, closer in, gives her the road": (h) => { land(h); warn(h); },
   /** The same from the inner berth, and from the outer. */
   "nothing, closer in": land,
   "nothing, further out": land,

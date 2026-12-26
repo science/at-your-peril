@@ -11,6 +11,7 @@ import { berthCosts, nightFacts } from "../../src/orders/patrol-counsel.ts";
 import { friendsAgain, settle, SETTLES_S, WATCHMAN_SURE } from "../../src/orders/patrol-shore.ts";
 import { patrolStep } from "../../src/orders/patrol-aims.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { knownOf, nameOf } from "../../src/orders/known.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
 
 const CLEAR = { wind: { from: 230, kn: 9 }, overcast: false }, THICK = { ...CLEAR, overcast: true };
@@ -51,6 +52,28 @@ describe("the night drawn", () => {
   it("covered, lets through less of the stars' light", () => {
     const a = dark(clear()), b = dark(thick());
     expect(lightNow(b)).toBeLessThan(lightNow(a) / 3);
+  });
+});
+
+describe("the lugger in sight as the night begins", () => {
+  it("is the lugger, for nobody has read her name", () => {
+    const w = clear(), me = ours(w).ship;
+    Object.assign(patrolVessel(w)!.ship, { x: me.x - 2500, y: me.y - 1500 });
+    run(w, 30);
+    expect(nameOf(w, knownOf(ours(w), "patrol")!)).toBe("the lugger");
+    expect(describeEvent({ t: w.t, type: "CloseQuarters", significance: 3, data: { object: "patrol", inSeconds: 60 } }, w)).toMatch(/The lugger close aboard, .*, sir! She'll be into us\.$/);
+  });
+});
+
+describe("the lugger once she has had our answer", () => {
+  it("is said to know us, and not to have missed us", () => {
+    const w = anchored(), v = patrolVessel(w)!, c = patrolOf(v)!, me = ours(w).ship;
+    c.satisfied = true;
+    Object.assign(v.ship, { x: me.x - 3000, y: me.y + 350, heading: 90 });
+    const passing = run(w, 1500).filter((e) => e.type === "NightPatrol" && e.data!.what === "passing" && e.data!.band !== "clear")[0]!;
+    expect(describeEvent(passing, w)).toMatch(/She has had our answer, sir, and should let us be: it's the boat I'd keep out of her way\./);
+    const by = { ...passing, data: { who: "officer-of-the-watch", what: "by", rel: 90, range: 0.5, nearest: 0.3, answered: true } };
+    expect(describeEvent(by, w)).toMatch(/The lugger's gone by, sir, .* at the nearest\. She has had our answer, and lets us be\.$/);
   });
 });
 
