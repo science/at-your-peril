@@ -64,6 +64,7 @@ import type { Channel } from "./channel.ts";
 import { stepSights } from "./marks.ts";
 import type { CliffNight } from "./cliff.ts";
 import { stepCliffNight } from "./cliff-watch.ts";
+import { stepGuide } from "./channel-lead.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
 import type { Sortie } from "./sortie.ts";
 import { stepSortie } from "./sortie-watch.ts";
@@ -818,7 +819,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The lantern signal from the shore: the flashes counted and the light reported (night-and-boats.md, model 5).
   if (!world.forecast && world.lanterns) { events.push(...watchLanterns(world)); events.push(...watchLightsReach(world, events)); }
   // The angle between two marks that the captain waits for (the-pilots-channel.md, PC3).
-  if (!world.forecast && world.channel) events.push(...stepSights(world));
+  if (!world.forecast && world.channel) events.push(...stepSights(world), ...stepGuide(world));
   // A night with a patrol lugger about: the friends, and what our watch makes of her (the-patrol-lugger.md).
   if (!world.forecast && world.patrol) events.push(...stepPatrolNight(world));
   // The lanterns on the cliff path while the boat is in (the-cliff-path.md).

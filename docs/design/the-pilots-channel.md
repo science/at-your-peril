@@ -170,6 +170,18 @@ What play changed:
   To advise it would be false. What makes her quick is the short cable, and he veers no more than thirteen or fourteen fathoms there as it is.
 - **The tide is told as time left,** in the aim at each stage in the pool and going out: "There is water on the bar for about two hours and three quarters yet."
 
+**PC7 (2026-12-26).** `src/orders/channel-lead.ts`, its words `src/present/channel-words.ts`, tests `test/orders/channel-lead.test.ts`.
+
+- **The master suggests the jolly boat** once the passengers have gone in. She takes about half an hour to get to the bar, so that is the time to send her.
+- **A second light is left on the white rock by the friends,** steady, while hers shows. Their first light, in the cove, shows only in groups of flashes ten minutes apart, which nobody could steer by.
+- **"How do the lights stand?"** says whether they are opposite each other, or both to one side, and which way that sends her. The master calls it of himself when she is 28 metres off the line.
+- **The pilot in the boat says nothing aboard,** and what he took from the master goes back to the master.
+- **She is a place and a light, and no vessel.** Nothing can run into her. The master speaks when the ship comes up on her.
+
+A scripted captain who knew only the answers to "how do the lights stand?" took her out by the sweeps on twelve nights (seeds 1 to 12) each way: **with the boat at the bar all twelve were out,** at about three minutes past seven,
+never more than 71 metres off the line; **with the boat leading all twelve were out,** at about twelve minutes past, never more than 64 metres off. (Without her, a captain who knew the ship's true place got out on eleven.) The nights were begun at anchor in the pool.
+Under sail she has not been measured.
+
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
 ## Not verified

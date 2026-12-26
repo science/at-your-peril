@@ -1,0 +1,137 @@
+/**
+ * The jolly boat in the pilot's channel (docs/design/the-pilots-channel.md, PC7; the user, 2026-12-26: "put out the jolly boat with a
+ * hooded bullseye lantern pointing towards the ship"). By night the marks on the land cannot be seen. The pilot goes in her, with a
+ * pole to sound by and a dark lantern, which shows on one side only, and that side to the ship:
+ *
+ * - to **lie at the bar** as a mark. The friends have left a lantern on the white rock, astern. She is on the line when the two are
+ *   opposite each other; off it, both lie to one side of her, and that is the side to go to.
+ * - or to **lead**, two hundred yards ahead, sounding as she goes. She pulls at two and a half knots and no more.
+ *
+ * She comes back when she is called, or of herself once the ship is over the bar. The pilot being in her, he says nothing aboard.
+ * She is a place and a light and no vessel: nothing can run into her. She is hailed clear instead. Figures marked ESTIMATE are decided here.
+ */
+import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
+import { norm180 } from "../core/angles.ts";
+import { KNOT } from "../core/units.ts";
+import { barLeft, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
+import { LANTERN_RANGE } from "./clarity.ts";
+import { noticed } from "./findings.ts";
+import { onErrand } from "./landing.ts";
+import type { Seen } from "./officers.ts";
+import { DT, ours, type GameEvent, type World } from "./world.ts";
+
+/** She lies just outside the bar (m along the line), so that the ship has a mark ahead of her all the way over it. */
+export const LIES_AT = -2020;
+/** Ahead of the ship when she leads (m): two hundred yards. */
+const LEADS_BY = 183;
+/** Four oars and a man sounding (m/s). ESTIMATE: two and a half knots. */
+const PULLS = 2.5 * KNOT;
+/** To lower her, with her crew, the pilot, the pole and the lantern (s). ESTIMATE. */
+const LOWERED_IN = 240;
+/** Near enough to throw her a line (m), and way enough off the ship for her to take it (m/s). ESTIMATES. */
+const HOOKS_ON = 45, HOOKS_AT = 2 * KNOT;
+/** The two lights open by so much ground (m to one side), the master speaks of it: as the pilot does of the marks. */
+const OPEN = 28;
+/** He lets the turning of her head be seen to before he speaks of the boat (s). ESTIMATE. */
+const OFFERS_AFTER = 120;
+/** The friends' lantern on the white rock (m along the line), and the lights' heights above the water (m). */
+const ASTERN_AT = 610, ASTERN_HIGH = 14, BOAT_HIGH = 2;
+
+export type GuideAnswer = { ok: true; minutes: number } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
+
+/** The jolly boat sent: to lie at the bar, or to lead. Away already, she does the other instead. */
+export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
+  const c = world.channel, me = ours(world).ship;
+  if (!c) return { ok: false, why: "no channel" };
+  if (channelStage(world) === "offing") return { ok: false, why: "not in it" };
+  const g = c.guide, along = byTheLine(me).along;
+  const pull = (from: number) => Math.max(1, Math.round((from - (want === "lie" ? LIES_AT : along - LEADS_BY)) / PULLS / 60));
+  if (g && g.stage !== "alongside") {
+    if (g.want === want && g.stage !== "coming") return { ok: false, why: "at it" };
+    g.want = want;
+    if (g.stage !== "lowering") g.stage = "going";
+    return { ok: true, minutes: pull(byTheLine(g).along) };
+  }
+  if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
+  c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + LOWERED_IN };
+  return { ok: true, minutes: Math.round(LOWERED_IN / 60) + pull(along) };
+}
+
+/** Called back to the ship. False if she is not away. */
+export function recallGuide(world: World): boolean {
+  const g = world.channel?.guide;
+  if (!g || g.stage === "alongside") return false;
+  g.stage = "coming";
+  return true;
+}
+
+/** The lights of the way out: hers while she lies or leads, and the friends' on the white rock astern while hers shows. */
+export function channelLights(world: World): { id: string; name: string; x: number; y: number; height: number; range: number }[] {
+  const g = world.channel?.guide;
+  if (!g || !lightsOut(world)) return [];
+  return [
+    { id: "jolly-boat", name: "the jolly boat's light", x: g.x, y: g.y, height: BOAT_HIGH, range: LANTERN_RANGE },
+    { id: "astern", name: "the friends' light on the white rock", ...onTheLine(ASTERN_AT), height: ASTERN_HIGH, range: LANTERN_RANGE },
+  ];
+}
+
+/** Which side of the ship the two lights lie, as she points; and which way she must go to have them opposite. Null with the lights not shown. */
+export function lightsLie(world: World): { off: number; hand: "larboard" | "starboard"; toward: "west" | "east" } | null {
+  if (!lightsOut(world)) return null;
+  const me = ours(world).ship, off = byTheLine(me).off, west = off > 0;
+  // The line lies square off the way in: to the west of her, W by S.
+  const square = world.channel!.line + (west ? 90 : -90);
+  return { off, hand: norm180(square - me.heading) < 0 ? "larboard" : "starboard", toward: west ? "west" : "east" };
+}
+
+/** The master's: the boat suggested at anchor, with the passengers gone in; and the lights called when they open. */
+export function guideChecks(world: World): Seen[] {
+  const c = world.channel, v = ours(world);
+  if (!c || v.ship.aground) return [];
+  const gone = onErrand(world, "land") || world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
+  if (v.crew.moored) return !c.guide && gone && channelStage(world) === "pool" && barLeft(world)
+    ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, proposal: { kind: "guide", want: "lie" } })] : [];
+  const l = channelStage(world) === "offing" ? null : lightsLie(world);
+  return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward } })] : [];
+}
+
+/** One step of the jolly boat. */
+export function stepGuide(world: World): GameEvent[] {
+  const g = world.channel?.guide;
+  if (!g || g.stage === "alongside") return [];
+  const me = ours(world).ship, tell = (what: string, significance: 1 | 2): GameEvent[] => [{ t: world.t, type: "JollyBoat", significance, data: { what } }];
+  if (g.stage === "lowering") {
+    g.x = me.x; g.y = me.y;
+    if (world.t >= g.ready!) { g.stage = "going"; delete g.ready; }
+    return [];
+  }
+  const away = () => Math.hypot(me.x - g.x, me.y - g.y), along = byTheLine(me).along;
+  // Over the bar with the ship past her, or nearly, her work is done.
+  if (g.stage !== "coming" && along <= OUT) g.stage = "coming";
+  if (g.stage === "coming") {
+    if (away() <= HOOKS_ON) {
+      if (me.u > HOOKS_AT) return g.waits ? [] : ((g.waits = true), tell("way-on", 2));
+      g.stage = "alongside"; delete g.waits;
+      return tell("back", 2);
+    }
+    pullTo(g, me);
+    return [];
+  }
+  const ahead = Math.max(LIES_AT, along - LEADS_BY), goal = onTheLine(g.want === "lie" ? LIES_AT : ahead), there = pullTo(g, goal);
+  if (g.stage === "going" && there) {
+    g.stage = g.want === "lie" ? "lying" : "leading";
+    return tell(g.stage, 2);
+  }
+  // Stopped at the bar, she lies for the ship to pass her.
+  if (g.stage === "leading" && along - LEADS_BY > LIES_AT && away() < LEADS_BY / 3 && !g.waits) { g.waits = true; return tell("close", 2); }
+  if (g.waits && away() > LEADS_BY / 2) delete g.waits;
+  return [];
+}
+
+/** A step's pull towards a place; true when she is there. */
+function pullTo(g: Guide, to: { x: number; y: number }): boolean {
+  const d = Math.hypot(to.x - g.x, to.y - g.y), step = PULLS * DT;
+  if (d <= step) { g.x = to.x; g.y = to.y; return true; }
+  g.x += ((to.x - g.x) / d) * step; g.y += ((to.y - g.y) / d) * step;
+  return false;
+}

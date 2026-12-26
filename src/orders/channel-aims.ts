@@ -2,14 +2,11 @@
 import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { barLeft, barWater, channelStage } from "./channel.ts";
+import { barLeft, barWater, channelStage, OUT, pilotAway } from "./channel.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
 import { ours, type World } from "./world.ts";
-
-/** This far to seaward of the pool (m) she is out, and clear of the sands. */
-const OUT = -2100;
 
 /** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
 function withTide(world: World, step: LevelStep | null): LevelStep | null {
@@ -23,6 +20,7 @@ export function channelStep(world: World): LevelStep | null {
   const me = ours(world), stage = channelStage(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? aboutTimeWords(bar.until) : "";
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
+    if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight." };
     if (me.ship.aground) return { aim: "She is on the sand, and the ebb is leaving her: get her off, or wait for the next tide." };
     return {

@@ -369,4 +369,16 @@ not the way out. The master offers to get the sweeps out and turn her head to no
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
 The aim, in `status`, says how long there is water on the bar yet.
 
-The marks cannot be made out once the light goes. Going out you have none of this.
+**Going out in the dark.** The marks cannot be made out once the light goes. The master suggests the jolly
+boat: the pilot goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
+the bar. The friends leave a second light on the white rock, astern of you. When the two lights are opposite
+each other, you are on the line. When both lie to one side of you, go to that side. "How do the lights
+stand?" says how they are, and the master calls it when they open. She takes about half an hour to pull
+down to the bar, so send her while the passengers are going in.
+
+She can lead instead: "have the jolly boat lead us out". She keeps two hundred yards ahead, but she pulls at
+only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is
+nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside.
+
+Or do without her, and go out by compass, north by west. It saves nothing but the wait, and nobody is
+feeling the way.

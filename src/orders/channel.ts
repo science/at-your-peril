@@ -32,10 +32,24 @@ export interface Channel {
   bar: { dries: number; along: number };
   /** What the captain has measured of the marks (marks.ts). */
   sights?: Sights;
+  /** The jolly boat, once she has been sent (channel-lead.ts). */
+  guide?: Guide;
+}
+
+/** The jolly boat with the pilot and a dark lantern: what she is about, where she is (m), when she is lowered (game time), and a hail made and not yet answered. */
+export interface Guide {
+  stage: "alongside" | "lowering" | "going" | "lying" | "leading" | "coming";
+  want: "lie" | "lead";
+  x: number;
+  y: number;
+  ready?: number;
+  waits?: true;
 }
 
 export type ChannelStage = "offing" | "line" | "pool";
 
+/** This far to seaward of the pool (m) she is out, and clear of the sands. */
+export const OUT = -2100;
 /** She is on the line's ground from here to seaward of the bar to the head of the pool (m along it), so far to either side (m). */
 const MOUTH = -1950, POOL_FROM = -170, HEAD = 300, WIDE = 150;
 /** Standing for it, from this far out (m). */
@@ -58,6 +72,11 @@ export function channelStage(world: World): ChannelStage | null {
   if (along >= POOL_FROM && along <= HEAD && Math.abs(off) <= WIDE + 50) return "pool";
   return along >= MOUTH && along < POOL_FROM && Math.abs(off) <= WIDE ? "line" : "offing";
 }
+
+/** The pilot is in the jolly boat, and not to be asked. */
+export const pilotAway = (world: World): boolean => (world.channel?.guide?.stage ?? "alongside") !== "alongside";
+/** The jolly boat shows her light, and the friends theirs. */
+export const lightsOut = (world: World): boolean => { const g = world.channel?.guide; return g?.stage === "lying" || g?.stage === "leading"; };
 
 /** The marks on the land can be made out. */
 export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX;

@@ -218,6 +218,8 @@ export type DeckIntent =
   /** The jolly boat sent along the shore to draw off whoever is on the cliff (the-cliff-path.md; the prototype level alone): to which side, and whether she is to lie there till she is shown a light. */
   /** The marks on the land measured by the captain (marks.ts): a bearing, the angle between two, an angle waited for, or how the marks of the line stand. */
   | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line"; of?: string; and?: string; deg?: number }
+  /** The jolly boat in the pilot's channel with a dark lantern: to lie at the bar as a mark, or to lead the ship; or how the two lights stand (channel-lead.ts). */
+  | { kind: "guide"; want: "lie" | "lead" }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
@@ -306,7 +308,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, "night-signal": true, "draw-off": true, measure: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, "night-signal": true, "draw-off": true, measure: true, guide: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

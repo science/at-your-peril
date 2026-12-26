@@ -57,7 +57,7 @@ import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
-import { chartOnDeck } from "../orders/channel.ts";
+import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
 import { sweepsOut, turnsAtAnchor } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
@@ -386,7 +386,7 @@ function onEvent(s: Session, e: GameEvent): void {
   // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever).
   if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world)) s.pending.push(...nightOver(s));
   // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
-  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
+  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", channelStage(s.clock.world) === "pool" ? "(The passengers are landed, and it counts. She has still to be got out, before the bar shuts.)" : "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
@@ -1024,8 +1024,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
       // With a pilot aboard, how the tide sets is his to say (T219).
-      if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
-      if (compiled.ask === "pilot") return [...deckSaid, world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
+      if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot && !pilotAway(world) ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
+      if (compiled.ask === "pilot") return [...deckSaid, pilotAway(world) ? spoken("master", "The pilot's in the jolly boat, sir, and out of hail.") : world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
       // The ground under her and the sky (T91): from the lead, the chart, his tables and his almanac.
       if (compiled.ask === "aground") return [...deckSaid, spoken("master", agroundAnswer(world, ours(world)))];
@@ -1205,6 +1205,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   // Yes to his offer to take the leadsman out of the chains at anchor (the agent's UAT, 2026-12-19): the order on deck,
   // and not asked again while she rides there.
+  if (specs.length === 1 && specs[0]!.kind === "guide") return drain(s, carryOutDeck(world, { kind: "guide", want: specs[0]!.want }));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
   if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
   // Yes to yawing and firing beyond the guns' best work (T107 part 3): held until the range changes band.
@@ -1929,7 +1930,7 @@ function cutterOut(world: World): string[] {
  * where she is reckoned, near at hand and further on, and of those as good the nearest to her head. The pilot's to say, with one aboard.
  */
 function deepWaterAnswer(world: World): string {
-  const who = world.pilot ? "pilot" as const : "master" as const, sir = world.pilot ? "Captain" : "sir", head = ours(world).ship.heading;
+  const his = !!world.pilot && !pilotAway(world), who = his ? "pilot" as const : "master" as const, sir = his ? "Captain" : "sir", head = ours(world).ship.heading;
   if (!world.coast) return spoken("master", "There's deep water all round us, sir.");
   const all = Array.from({ length: 16 }, (_, i) => ({ h: i * 22.5, water: waterAlong(world, i * 22.5) })), most = Math.max(...all.map((x) => x.water));
   const good = all.filter((x) => x.water >= 0.95 * most).sort((a, b) => Math.abs(norm180(a.h - head)) - Math.abs(norm180(b.h - head)));
@@ -2282,7 +2283,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "hail-boat": return "Aye aye, sir.";
     case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";
-    case "leadsman-out": case "sound-in": case "darken": return "Aye aye, sir.";
+    case "leadsman-out": case "sound-in": case "darken": case "guide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
     case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";

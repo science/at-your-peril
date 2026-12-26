@@ -9,6 +9,8 @@ import { patrolVessel } from "../orders/patrol.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
+import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
+import { guideWords, lightsWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -662,6 +664,8 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
 
 /** The answer to "away the cutter" or "recall the cutter". */
 function boatAnswer(world: World, what: "away" | "recall" | "possess", id: string, vessel?: string, named?: string): string[] {
+  // In the pilot's channel, away with a lantern (channel-lead.ts): called back by the light shown her.
+  if (what === "recall" && id === "jolly-boat" && recallGuide(world)) return ["A light to the jolly boat, aye aye, sir: she's to come back to us."];
   const name = boatName(ours(world).cls, id);
   const makingSail = officerOf(world, id)?.duty === "making-sail";
   // In a level with prizes to take she goes only to a vessel named (the user's UAT, 2026-12-10).
@@ -1020,7 +1024,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "guide" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -1193,6 +1197,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
+  if (order.kind === "guide") return [guideWords(order.want, sendGuide(world, order.want))];
   if (order.kind === "measure") return [measureAnswer(world, order)];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
@@ -1781,6 +1786,9 @@ function cliffLight(world: World, count: number): string | null {
 
 /** The marks on the land measured (marks.ts). A place that is no mark in sight is answered from the reckoning, as "where is it?" is. */
 function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>): string {
+  // By night it is the two lights that he goes by (channel-lead.ts).
+  const lights = o.what === "line" ? lightsLie(world) : null;
+  if (lights) return lightsWords(lights);
   if (o.what === "line") return world.channel ? marksStand(world) : "I've no marks here to bring in line, sir.";
   const a = o.of ? markOf(world, o.of) : null, b = o.and ? markOf(world, o.and) : null;
   if (o.what === "bearing") return a ? takeBearing(world, a) : whereAnswer(world, o.of ?? "land");

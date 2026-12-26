@@ -1091,7 +1091,7 @@ function drawLabels(f: PovFrame): void {
     // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
     for (const l of lightLabels(f.lights ?? [], f.things)) {
       const at = offsetToScene(l.light.dx, l.light.dy), d = Math.hypot(l.light.dx, l.light.dy);
-      const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || "a light", dx: l.light.dx, dy: l.light.dy } : undefined;
+      const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || (/light/i.test(l.name) ? "" : "a light"), dx: l.light.dx, dy: l.light.dy } : undefined;
       place(l.key, at[0], at[1] + l.light.height + 3, at[2], `${esc(capital(l.name))}${l.words ? ` <small>${l.words}</small>` : ""}`, "light", d, edge);
     }
     // The signals: each by its name while it shows and a little after, and at the edge when it is out of the picture.

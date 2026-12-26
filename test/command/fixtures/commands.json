@@ -6743,6 +6743,51 @@
       "model": []
     },
     {
+      "id": "guide-lie",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the jolly boat to the bar with a lantern",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guide",
+          "want": "lie"
+        }
+      },
+      "lexicon": [
+        "send the jolly boat to the bar with a lantern",
+        "send the jolly boat to lie at the bar with a light",
+        "have the jolly boat lie in the channel",
+        "put the jolly boat out as a mark",
+        "send the pilot in the jolly boat to the bar",
+        "station the jolly boat at the end of the channel"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "guide-lead",
+      "section": "deck",
+      "status": "active",
+      "canonical": "have the jolly boat lead us out",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "guide",
+          "want": "lead"
+        }
+      },
+      "lexicon": [
+        "have the jolly boat lead us out",
+        "let the jolly boat lead us",
+        "send the jolly boat to guide us out",
+        "send the pilot ahead in the jolly boat to lead us",
+        "tell the jolly boat to light us out"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "call-west",
       "section": "deck",
       "status": "active",

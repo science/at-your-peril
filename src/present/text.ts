@@ -4,6 +4,8 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { pilotAway } from "../orders/channel.ts";
+import { jollyWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { sortieWords } from "./sortie-words.ts";
 import { cliffEndWords, cliffReport, cliffWords } from "./cliff-words.ts";
@@ -611,6 +613,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `${d.how === "light" ? "Their light" : cap(String(d.mark))} bears ${compassWords(Number(d.bearing))}, sir${d.how === "light" ? ", and there's but one place it can be" : ""}: ${moved}. How far off it we are, one bearing won't tell me.`;
     }
     case "MarksApart": return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
+    case "JollyBoat": return jollyWords(String(d.what));
     case "MarksLost": return `I can't make out ${d.a} and ${d.b} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
     case "LightLost": return String(d.words);
@@ -1187,7 +1190,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar", "turn-her-out": "her head turned to the way out",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar", "turn-her-out": "her head turned to the way out", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1316,6 +1319,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "deep-sea-lead": { const ask = f.hove ? "Shall I get a cast of the deep-sea lead?" : "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
     case "sound-in": { const ask = "Shall I shorten sail and sound our way in?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
+    case "guide": return ["Shall I send her?", "Shall I send the jolly boat?"];
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
@@ -1473,7 +1477,7 @@ const STAYING_AGAINST: Record<string, string> = { way: ", with so little way on 
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {
   const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
   // With a pilot aboard his matters are said by him, in his own way (T219).
-  if (world.pilot && PILOTS_MATTERS.has(q.kind)) return pilotWords(q.kind, f, q.proposal);
+  if (world.pilot && !pilotAway(world) && PILOTS_MATTERS.has(q.kind)) return pilotWords(q.kind, f, q.proposal);
   const [ask] = asks(q.proposal, f, roleOf(q.kind));
   const end = (said: string) => (ask ? `${said} ${ask}` : said);
   switch (q.kind) {
@@ -1739,6 +1743,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("She'll not answer her helm in this, sir.");
     case "sails-drawing":
       return end("The sails are doing the work now, sir.");
+    case "jolly-offered":
+      return end("We'll have no marks to go out by, sir, in the dark. The pilot would go in the jolly boat with a pole and a dark lantern, and lie at the bar; and the friends have a lantern to leave on the white rock. With the one light ahead and the other astern, we'd have the line.");
+    case "lights-open":
+      return `The lights are opening, sir: they both lie to ${f.hand}. She wants to go to the ${f.toward}.`;
     case "turn-her-out":
       return end(`She lies with her head the wrong way for going out, sir, and it takes ten minutes and more to turn her. I'd sooner have it done than be about it when the ebb makes.`);
     case "out-ranged":

@@ -103,6 +103,9 @@ describe("the pilot's channel, played", () => {
     expect(played.said).toMatch(/passengers landed, all four/);
     expect(played.said).toMatch(/turn her head to N by W/);
     expect(played.at).toBeLessThan(18.6);
+    // Landed is not done: she is in the pool yet, with the tide to beat.
+    expect(played.said).not.toMatch(/night's work is done|ten hundred/);
+    expect(played.said).toMatch(/She has still to be got out/);
     say(s, "wait 1");
     expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel, north by west, before the bar shuts/);
   }, 120_000);
@@ -131,4 +134,41 @@ describe("the pilot's channel, played", () => {
     expect(s.clock.world.t).toBeLessThan(barWater(s.clock.world)?.until ?? Infinity);
     expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);
   }, 120_000);
+});
+
+/**
+ * Out between the two lights: the jolly boat sent while the passengers go in, and the captain steering by nothing but what is
+ * told him of the lights. He goes a little to the side the master names, and back to N by W when they are opposite.
+ */
+describe("the way out between the lights (PC7)", () => {
+  const byLights = keptGame(() => inside().s, (s) => {
+    let said = say(s, "darken ship") + say(s, "hoist out the cutter") + say(s, "out sweeps") + say(s, "steer north by west");
+    for (let i = 0; i < 90 && !/A light on the shore/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    said += say(s, "answer with one light") + say(s, "land the passengers at the cove") + say(s, "wait 5") + say(s, "send the jolly boat to the bar with a lantern");
+    for (let i = 0; i < 90 && !/The cutter's back/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    said += say(s, "hoist in the cutter") + say(s, "wait 4");
+    for (let i = 0; i < 40 && !/jolly boat's light/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    said += say(s, "weigh anchor");
+    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
+    let widest = 0, last = "";
+    for (let i = 0; i < 120 && line(s).along > -2110 && !me(s).ship.aground; i++) {
+      const lights = say(s, "how do the lights stand?"), to = /to the west/.test(lights) ? "steer NW by N" : /to the east/.test(lights) ? "steer N by E" : "steer N by W";
+      if (to !== last) said += say(s, (last = to));
+      said += `\n${say(s, "wait 1")}`;
+      if (!me(s).ship.aground) widest = Math.max(widest, Math.abs(line(s).off));
+    }
+    return { said, widest, at: hour(s), out: line(s).along };
+  });
+
+  it("she goes out by the sweeps between them, never near the edge, and picks up the jolly boat", () => {
+    const { s, played } = byLights();
+    expect(played.said).not.toMatch(/taken the ground/);
+    expect(played.out).toBeLessThan(-2100);
+    expect(played.widest).toBeLessThan(60);
+    expect(played.at).toBeLessThan(19.6);
+    let said = played.said + say(s, "in sweeps");
+    for (let i = 0; i < 15 && !/jolly boat's alongside/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(/jolly boat's alongside/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);
+  }, 180_000);
 });

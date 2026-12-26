@@ -43,6 +43,7 @@ import { numberWords } from "./brief.ts";
 import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
 import { nightSeen, type NightSeen } from "./night-seen.ts";
+import { channelLights } from "../orders/channel-lead.ts";
 import { cliffLights } from "../orders/cliff-watch.ts";
 import { knownByName, nameOf, tagShown, type Known } from "../orders/known.ts";
 
@@ -355,6 +356,8 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "l
   }
   // Lanterns on the cliff path, a few feet apart where there are two or three together (cliff.ts); the jolly boat's blue light.
   if (world.cliff) for (const p of cliffLights(world)) look("lantern", p.x, p.y, p.height, null, p.range);
+  // The jolly boat's at the bar and the friends' on the white rock, that we go out between (channel-lead.ts): known for what they are.
+  for (const l of channelLights(world)) look("lantern", l.x, l.y, l.height, { id: l.id, name: l.name });
   // The friends' lantern is theirs once our watch has counted its signal: the flashes the orders said to look for.
   const lightsSeen: NonNullable<PovFrame["lightsSeen"]> = [];
   for (const l of world.lanterns ?? []) {

@@ -678,6 +678,18 @@ function readDrawOff(said: string): DeckIntent | null {
 }
 
 /**
+ * The jolly boat in the pilot's channel (the-pilots-channel.md, PC7): "send the jolly boat to the bar with a lantern", "send the pilot
+ * ahead in the jolly boat with a light", "have the jolly boat lie in the channel"; and "have the jolly boat lead us out". Named, and
+ * with the bar, the channel, a lantern or the leading said, for she is sent on other errands too.
+ */
+const JOLLY = "(?:jolly[ -]?boat|pilot(?: (?:ahead|down|off|away))? in (?:the )?(?:jolly[ -]?boat|boat))";
+const GUIDE_LEADS = new RegExp(`^(?:have|let|send|get|tell|order|put|bid) (?:the )?${JOLLY} (?:to )?(?:lead|guide|show|light|go ahead of|pull ahead of|take)(?: us)?(?: (?:way|out|ahead|down|through|the|of|channel|by|with|a|lantern|light|dark))*$`);
+const GUIDE_LIES = new RegExp(`^(?:have|let|send|get|tell|order|put|bid|lay|station|post) (?:the )?${JOLLY}(?= .*\\b(?:bar|channel|lantern|light|mark)\\b)(?: (?:to|at|on|in|down|off|out|ahead|away|lie|wait|anchor|as|for|with|and|show|showing|the|a|an|us|bar|channel|mouth|of|end|dark|lantern|light|mark|pole|line))+$`);
+function readGuide(said: string): DeckIntent | null {
+  return GUIDE_LEADS.test(said) ? { kind: "guide", want: "lead" } : GUIDE_LIES.test(said) ? { kind: "guide", want: "lie" } : null;
+}
+
+/**
  * The marks on the land measured (the-pilots-channel.md, PC3): "what does the spire bear?", "take a bearing of the tree", "what is
  * the angle between the spire and the tree?", "tell me when they are 84 degrees apart", "how do the marks stand?". Only of the
  * places that the orders name, so a question about anything else goes on to its own frame.
@@ -686,7 +698,7 @@ const BEARING_OF = [/^(?:what|how) (?:does|do) (.+) bear(?: now)?$/, /^(?:take|g
 const ANGLE_OF = /^(?:(?:what(?:'s| is)|measure|take|give me|get|read) )?(?:sextant )?angle (?:between|from|of) (.+?) (?:and|to) (.+)$/;
 const WHEN_APART = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (.+?) and (.+?) (?:are|is|come to|stand|make|reach|get to) (\d+(?:\.\d+)?)(?: degrees?)?(?: apart)?$/;
 const WHEN_ANGLE = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when angle (?:between|from) (.+?) (?:and|to) (.+?) (?:is|comes to|reaches|makes|gets to) (\d+(?:\.\d+)?)(?: degrees?)?$/;
-const MARKS_STAND = /^(?:how (?:do|are) (?:marks|leading marks) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
+const MARKS_STAND = /^(?:how (?:do|are) (?:marks|leading marks|lights|(?:2|two) lights) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
 /** What a player may call a mark besides the last word of its name. */
 const MARK_WORDS: Record<string, string> = { church: "spire", steeple: "spire", "church spire": "spire", ruin: "spire", ruins: "spire", windmill: "mill", trees: "tree" };
 function placeIn(words: string, ctx: ParseContext): string | null {
@@ -1720,6 +1732,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (night) return night;
   const measured = readMeasure(said, ctx);
   if (measured) return measured;
+  const guided = readGuide(said);
+  if (guided) return guided;
   const drawn = readDrawOff(said);
   if (drawn) return drawn;
   const shown = readShowLight(said);

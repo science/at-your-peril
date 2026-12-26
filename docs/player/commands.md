@@ -1648,6 +1648,14 @@ the nearer goes out to the right, go to the right. Call it to the master:
   more to the west              six degrees; "a good deal more to the west" is twelve
   steady so                     hold her there
 
+By night the marks are not seen. At anchor in the pool, or with little way on:
+  send the jolly boat to the bar with a lantern
+                                the pilot goes in her, and lies there as a mark to steer for
+  have the jolly boat lead us out
+                                she keeps two hundred yards ahead, at two knots and a half
+  how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
+                                line; both to one side of you, go to that side
+
 A tide across the line carries her off it though her head points straight along it. Point her up
 into the tide until the marks stay in one. If the master says that she will not lie so near
 the wind, say "yes" to the nearest course that he offers, or she keeps the old one.

@@ -282,6 +282,9 @@ export const FINDINGS = {
   "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
+  // And his of the way out by night (channel-lead.ts): the jolly boat suggested, once; and the two lights called each time they open.
+  "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
+  "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 

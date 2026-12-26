@@ -18,8 +18,11 @@ type Facts = Record<string, string>;
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const away = (f: Facts) => `${rangeWords(byEye(Number(f.nm)))} ${compassWords(Number(f.bearing))} of us`;
 
-/** "a hundred", "a hundred and forty": past what `numberWords` says in words. */
-const hundreds = (n: number): string => (n < 100 ? numberWords(n) : `${n < 200 ? "a" : numberWords(Math.floor(n / 100))} hundred${n % 100 ? ` and ${numberWords(n % 100)}` : ""}`);
+/** "a hundred", "a hundred and forty", "a thousand and twenty", "twelve hundred": past what `numberWords` says in words. */
+const hundreds = (n: number): string => {
+  const h = Math.floor(n / 100), rest = n % 100 ? ` and ${numberWords(n % 100)}` : "";
+  return h === 0 ? numberWords(n) : `${h === 1 ? "a hundred" : h === 10 ? "a thousand" : `${numberWords(h)} hundred`}${rest}`;
+};
 
 /** What he would have done about a danger, put to the captain. */
 function hisAsk(p: OrderSpec | null | undefined, f: Facts): string {

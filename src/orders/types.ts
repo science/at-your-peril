@@ -149,6 +149,8 @@ export type OrderSpec =
   | { kind: "call-for-light" }
   /** Every light in the ship out (T218, surf-counsel.ts): the first lieutenant's offer, carried out as "darken ship". */
   | { kind: "darken" }
+  /** The jolly boat sent down the pilot's channel with a dark lantern (channel-lead.ts): the master's suggestion. */
+  | { kind: "guide"; want: "lie" | "lead" }
   /** Two lights shown to the friends ashore, for tomorrow night, before this one is left (T225, night-signal.ts). */
   | { kind: "tell-tomorrow" }
   /** The landing left for another night (surf-counsel.ts): the master's question on a fair one. */

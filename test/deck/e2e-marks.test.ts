@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
-import { PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { chartOf } from "../../src/orders/chart.ts";
 import { ours } from "../../src/orders/world.ts";
 import { deckBrowser, deckPage, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
@@ -86,4 +86,35 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     expect(await page.evaluate(() => !document.getElementById("below")!.hidden)).toBe(false);
     expect(errors).toEqual([]);
   }, 40 * SLOW);
+});
+
+describe.skipIf(!RUN)("the way out by night, between two lights (PC7)", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+  beforeAll(async () => {
+    const w = pilotsLevel(1), me = ours(w);
+    Object.assign(me.ship, onTheLine(-900, 40), { heading: PILOTS_LINE + 180, u: 1, v: 0 });
+    me.lights = "darkened";
+    w.t = 10.4 * 3600;
+    w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2020) };
+    server = await startVizServer(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: false }), { port: 0, deckDir: PAGE, liveHz: 10 });
+    browser = await deckBrowser();
+    page = await deckPage(browser, errors);
+    await page.goto(`${server.url}deck/${VIEW}`);
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __deck?: DeckHandle }).__deck;
+      return !!d && d.connected && d.framesIn > 0 && d.renders > 5;
+    }, undefined, { timeout: 30 * SLOW });
+  }, 60 * SLOW);
+  afterAll(async () => { await browser?.close(); await server?.close(); });
+
+  it("the jolly boat's light is ahead and the friends' astern, each by its name", async () => {
+    for (const [yaw, name, file] of [[0, "The jolly boat's light", "m6-ahead"], [180, "The friends' light on the white rock", "m7-astern"]] as const) {
+      await page.evaluate((y: number) => { const d = (window as unknown as { __deck: Deck }).__deck; d.look.yaw = y; }, yaw);
+      await page.waitForFunction((n: string) => document.getElementById("labels")!.innerText.toLowerCase().includes(n.toLowerCase()), name, { timeout: 15 * SLOW });
+      if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${file}.png`) }); }
+    }
+    expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).not.toMatch(/(?:light|rock) a light/i);
+    expect(errors).toEqual([]);
+  }, 60 * SLOW);
 });
