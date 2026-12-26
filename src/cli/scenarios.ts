@@ -137,8 +137,8 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     hidden: true,
     describe: "The landing, with a patrol about.\n"
-      + "HMS Pelican, 18, brig-sloop, at an anchor off the cove at seven in the evening, the 29th of November, no moon; darkened, her sails furled, "
-      + "the passengers aboard. An armed lugger keeps this shore by night. Land them, and be here, unseen, when the boat comes off. "
+      + "HMS Pelican, 18, brig-sloop, hove to three miles off the shore at half past five in the evening, the 29th of November, no moon, the light going; darkened, "
+      + "the passengers aboard. An armed lugger keeps this shore by night. Choose where the ship is to lie, land them, and be there, unseen, when the boat comes off. "
       + "help patrol for the lugger and the lights.",
     create: (seed?: number) => patrolLevel(seed ?? 1),
   },

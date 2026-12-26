@@ -5,7 +5,8 @@
  *   npx tsx scripts/patrol-plans.ts [plan...] [--seeds 1-24] [-v]
  */
 import { createSession, execute, type Session } from "../src/cli/session.ts";
-import { patrolLevel } from "../src/cli/patrol-level.ts";
+import { BERTHS, patrolLevel } from "../src/cli/patrol-level.ts";
+import { norm180, norm360 } from "../src/core/angles.ts";
 import { runTo } from "../src/time/controller.ts";
 import { ours, type GameEvent } from "../src/orders/world.ts";
 import { describeEvent } from "../src/present/text.ts";
@@ -53,13 +54,48 @@ function comesBack(h: Hand): void {
   if (boatIn(h) && (heard(h, "boat-light") || (h.note.lies && !about(h) && t(h) - (h.note.lit ?? 0) > 900))) { h.say("show one light"); h.note.lit = t(h); }
 }
 
+/** Which berth a plan is played from: the inner, the outer, or else the middle one. */
+const berthOf = (plan: string) => BERTHS[/closer in/.test(plan) ? 2 : /further out|leads her off/.test(plan) ? 0 : 1]!;
+/** To his berth so as to be there as it grows quite dark, and to an anchor; or, leading her off, hove to on it. */
+function settlesIn(h: Hand, plan: string): boolean {
+  const w = h.s.clock.world, b = berthOf(plan);
+  if (h.note.lying) return true;
+  if (!h.note.bound) { h.say(`make for ${b.name}`); h.note.bound = t(h); }
+  if (h.note.bound && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) {
+    if (!/leads her off/.test(plan)) h.say("come to an anchor");
+    h.note.there = t(h);
+  }
+  if (ours(w).crew.moored || (h.note.there && /leads her off/.test(plan))) h.note.lying = t(h);
+  return false;
+}
+/** The coast roused with the passengers aboard: out of sight till near two, and in again to the same berth for the friends' second hour. */
+function triesAgain(h: Hand, plan: string): boolean {
+  const w = h.s.clock.world, n = w.patrol!, AT = 18 * 3600;
+  if (!h.note.again) {
+    if (!n.roused || boatIn(h) || w.shoreParties![0]!.where !== "ship") return false;
+    h.note.again = t(h);
+    if (ours(w).crew.moored) h.say("slip the cable");
+    h.say("stand out to sea");
+    return true;
+  }
+  if (!h.note.halted && ours(w).ship.y > 9500) { h.say("heave to"); h.note.halted = t(h); }
+  if (!h.note.in && t(h) > AT - 5400) { h.say(`make for ${berthOf(plan).name}`); h.note.in = t(h); }
+  if (h.note.in && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) h.say("come to an anchor");
+  if (h.note.in && h.told.some((e) => e.type === "ShoreLight") && !h.note.sent2) { h.say("answer with one light"); h.say("land the passengers at the cove"); h.note.sent2 = t(h); }
+  if (h.note.sent2) warn(h);
+  return true;
+}
+
 const PLANS: Record<string, Plan> = {
   /** Lies at his anchor, dark, and does nothing whatever he is told. */
   nothing: land,
-  /** The same, lying a third of a mile closer in, had he chosen that berth before dark. */
+  /** The same from the inner berth, and from the outer. */
   "nothing, closer in": land,
+  "nothing, further out": land,
   /** The same, but tells the boat by lantern when the lugger is about, and when she has gone. */
   "warns the boat": (h) => { land(h); warn(h); },
+  "warns the boat, closer in": (h) => { land(h); warn(h); },
+  "warns the boat, further out": (h) => { land(h); warn(h); },
   /** Keeps the boat alongside till the lugger has been seen and has gone by, or an hour has passed without her; then as "warns the boat". */
   "waits for her to pass": (h) => {
     if (h.told.some((e) => e.type === "ShoreLight")) h.note.light ??= t(h);
@@ -89,6 +125,28 @@ const PLANS: Record<string, Plan> = {
     if (h.note.dark && !h.note.back && t(h) - h.note.dark > 1200) { h.note.back = t(h); }
     comesBack(h);
   },
+  /**
+   * A better way of it: never anchored, hove to at the outer berth. When the lugger is about and the boat away, he shows his
+   * lights and stands off on the reach that takes him most to seaward, so that the way home is a reach too; darkens while she
+   * is still a mile and three quarters off; stands square off his track a quarter of an hour; and goes back, dark, giving her a wide berth.
+   */
+  "leads her off": (h) => {
+    const w = h.s.clock.world, me = ours(w).ship, wind = w.wind.meanDir;
+    if (heard(h, "boat-light")) h.say("show one light");
+    if (!h.note.led || h.note.home) land(h);
+    if (boatIn(h) && about(h) && !h.note.led && !h.note.dark && judged(h) < 3.2 && judged(h) > 1.2) {
+      const reach = [90, -90].map((d) => norm360(wind + d)).reduce((a, b) => (Math.cos((b * Math.PI) / 180) > Math.cos((a * Math.PI) / 180) ? b : a));
+      h.note.course = Math.round(reach);
+      h.say("show lights"); h.say("set plain sail"); h.say(`steer ${h.note.course}`); h.note.led = t(h); h.note.home = 0;
+    }
+    if (h.note.led && !h.note.dark && (judged(h) < 1.75 && t(h) - h.note.led > 300 || t(h) - h.note.led > 2400)) {
+      const v = patrolVessel(w)!.ship, side = Math.sign(norm180(h.note.course! - (Math.atan2(v.x - me.x, v.y - me.y) * 180) / Math.PI)) || 1;
+      const off = [90 * side, 60 * side].map((d) => norm360(h.note.course! + d)).find((c) => Math.abs(norm180(c - wind)) > 70) ?? norm360(h.note.course! - 90 * side);
+      h.say("darken ship"); h.say(`steer ${Math.round(off)}`); h.note.dark = t(h);
+    }
+    if (h.note.dark && !h.note.home && t(h) - h.note.dark > 900) { h.say("make for the outer berth"); h.note.home = t(h); }
+    if (h.note.home && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) { h.note.led = 0; h.note.dark = 0; h.note.home = 0; if (boatIn(h)) h.say("show one light"); }
+  },
   /** Lies dark, warns the boat, and brazens it out when she is challenged. */
   "warns and bluffs": (h) => {
     PLANS["warns the boat"]!(h);
@@ -109,7 +167,7 @@ interface Night { seed: number; plan: string; end: string; landed: boolean; home
 function clock(t: number): string { const m = Math.round(t / 60) + 480; return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 
 export function playNight(plan: string, seed: number, verbose = false): Night {
-  const s = createSession(plan.endsWith("closer in") ? patrolLevel(seed, { x: 100, y: 850 }) : patrolLevel(seed), { scenario: "landing-patrol", seed, autoPause: "normal" }), w = s.clock.world, from = w.t;
+  const s = createSession(patrolLevel(seed), { scenario: "landing-patrol", seed, autoPause: "normal" }), w = s.clock.world, from = w.t;
   const h: Hand = { s, told: [], note: {}, say: (line) => { const out = execute(s, line); if (verbose) console.log(`${clock(w.t)} > ${line}\n        ${out.filter(Boolean).join(" | ").slice(0, 300)}`); } };
   let told = 0, decide = 0, longest = 0, lastTold = w.t, phase = "";
   const day = 23 * 3600;
@@ -125,9 +183,10 @@ export function playNight(plan: string, seed: number, verbose = false): Night {
       const now = `${c.phase}${o ? ` / boat ${o.landing?.stage ?? o.duty}${o.night?.close ? " close" : ""}${o.night?.waiting ? " waiting" : ""}` : ""}`;
       if (now !== phase) { phase = now; console.log(`${clock(w.t)}   [${now}; lugger ${Math.round(v.ship.x)},${Math.round(v.ship.y)} ${(v.ship.u * 1.944).toFixed(1)} kn; ship ${Math.round(ours(w).ship.x)},${Math.round(ours(w).ship.y)}${b ? `; boat ${Math.round(b.ship.x)},${Math.round(b.ship.y)}` : ""}]`); }
     }
-    PLANS[plan]!(h);
-    // Roused with the passengers aboard and the boat in: there is no landing tonight, and the night is over.
-    if (w.patrol!.roused && !errandBoat(w) && w.shoreParties![0]!.where === "ship") break;
+    const again = plan.endsWith(", again at two"), way = plan.replace(", again at two", "");
+    if (!(again && triesAgain(h, way)) && settlesIn(h, way)) PLANS[way]!(h);
+    // Roused with the passengers aboard and the boat in: the first hour is lost, and the plans but the last sort end there.
+    if (!again && w.patrol!.roused && !errandBoat(w) && w.shoreParties![0]!.where === "ship") break;
   }
   const n = w.patrol!, p = w.shoreParties![0]!, landed = p.where === "ashore";
   const home = !errandBoat(w) && !n.taken;
@@ -135,7 +194,7 @@ export function playNight(plan: string, seed: number, verbose = false): Night {
   return { seed, plan, end, landed, home, seen: n.shipSeen !== undefined, roused: !!n.roused, taken: !!n.taken, overtaken: !!n.landed?.overtaken, nearest: n.nearest ?? Infinity, hours: (w.t - from) / 3600, told, decide, longest: longest / 60 };
 }
 
-export const PLAN_NAMES = Object.keys(PLANS);
+export const PLAN_NAMES = [...Object.keys(PLANS), "nothing, closer in, again at two", "warns the boat, again at two", "warns the boat, further out, again at two"];
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2), at = args.indexOf("--seeds"), verbose = args.includes("-v");

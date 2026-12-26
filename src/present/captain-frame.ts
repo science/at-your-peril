@@ -331,7 +331,7 @@ const REMEMBER_LIGHT = 30 * 60;
 /** The sky, and the lights the deck sees by night, in a level on a real date; nothing otherwise. */
 function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "lightsSeen"> {
   if (world.epoch === undefined) return {};
-  const ms = momentOf(world), s = skyLight(world.origin, ms), sun = skyPlace("sun", ms, world.origin);
+  const ms = momentOf(world), s = skyLight(world.origin, ms, world.overcast), sun = skyPlace("sun", ms, world.origin);
   const sky = { lux: s.lux, sun: { bearing: sun.bearing, altitude: s.sun }, moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction } };
   const at = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
   const lights: NonNullable<PovFrame["lights"]> = [];

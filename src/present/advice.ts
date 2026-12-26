@@ -6,6 +6,8 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
+import { berthCosts, choosingBerth, nightFacts } from "../orders/patrol-counsel.ts";
+import { berthsWords } from "./patrol-words.ts";
 import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import { withinWords } from "../core/words.ts";
@@ -94,6 +96,8 @@ function coveAdvice(world: World): string | null {
 /** With the level's aim in hand: the raid not yet sent, or the anchorage not yet reached. Null with none. */
 function aimAdvice(world: World): string | null {
   const v = ours(world);
+  // The night with the patrol lugger: what each berth costs, while the choice of one is before him.
+  if (choosingBerth(world)) return berthsWords(berthCosts(world), nightFacts(world));
   const cove = coveAdvice(world);
   if (cove) return cove;
   const raid = world.raidLevel;

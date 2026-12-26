@@ -3,7 +3,7 @@
  * what each does of what he can see, and nothing of what he cannot.
  */
 import { describe, expect, it } from "vitest";
-import { patrolLevel } from "../../src/cli/patrol-level.ts";
+import { patrolAtAnchor } from "../../src/cli/patrol-level.ts";
 import { keptWorld } from "../support/kept.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { patrolOf, patrolVessel, type PatrolPhase } from "../../src/orders/patrol.ts";
@@ -15,7 +15,7 @@ import { GROUP_EVERY, lanternLit, showLight } from "../../src/orders/lanterns.ts
 import { describeEvent } from "../../src/present/text.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 
-const opening = keptWorld(() => patrolLevel(1));
+const opening = keptWorld(() => patrolAtAnchor(1));
 
 function run(w: World, seconds: number, until: (es: GameEvent[]) => boolean = () => false): GameEvent[] {
   const all: GameEvent[] = [], end = w.t + seconds;
@@ -177,7 +177,7 @@ describe("the boat's officer on the lugger's night", () => {
 describe("the friends ashore", () => {
   it("see our one light from where they show theirs", () => {
     for (const seed of [1, 43]) {
-      const w = patrolLevel(seed), l = w.lanterns![0]!;
+      const w = patrolAtAnchor(seed), l = w.lanterns![0]!;
       run(w, 1200, () => l.watch?.reported !== undefined);
       expect(showLight(w, 1), `seed ${seed}`).toEqual({ shown: true });
       expect(l.answered).toBeDefined();

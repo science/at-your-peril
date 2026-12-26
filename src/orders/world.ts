@@ -254,6 +254,8 @@ export interface World {
   lanterns?: Lantern[];
   /** Close sight by night (night-sight.ts): the land behind a dark ship hides her, furled sails show less, the land shuts in a light. Set by the patrol lugger's level alone. */
   closeSight?: true;
+  /** The night's sky covered: a fifth of the stars' light comes through (weather/light.ts, OVERCAST), and nothing is seen so far. Set by the patrol lugger's level alone. */
+  overcast?: true;
   /** The patrol lugger's night (patrol.ts): what she, the friends ashore, our boat and our watch share of it. Her level alone. */
   patrol?: PatrolNight;
   /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */

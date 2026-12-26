@@ -10,6 +10,8 @@ import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity, seeing, vesselTarget } from "./clarity.ts";
 import { friendsByNight, watchAshore } from "./patrol-boat.ts";
 import { errandBoat } from "./landing.ts";
+import { friendsAgain, stepWatchHouse } from "./patrol-shore.ts";
+import { stepPatrolCounsel } from "./patrol-counsel.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { knownOf } from "./known.ts";
@@ -60,8 +62,9 @@ const guessed = (m: number) => (m >= 1.25 * NAUTICAL_MILE ? Math.round((2 * m) /
 export function stepPatrolNight(world: World): GameEvent[] {
   if (Math.floor(world.t) !== world.t) return [];
   friendsByNight(world);
+  friendsAgain(world);
   watchAshore(world);
-  return watchHer(world);
+  return [...stepWatchHouse(world), ...watchHer(world), ...stepPatrolCounsel(world)];
 }
 
 function watchHer(world: World): GameEvent[] {

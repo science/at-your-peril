@@ -160,9 +160,9 @@ function drawTemptations(rng: Rng): Temptation[] {
 }
 
 /** The season's wind in the mouth of the Channel in late November: from the west-south-west. */
-const MEAN_FROM = 247.5;
+export const MEAN_FROM = 247.5;
 /** Two points: a day's ordinary shift. */
-const TWO_POINTS = 22.5;
+export const TWO_POINTS = 22.5;
 
 /** Whether a wind from here blows onto this coast (the bay of Saint-Brieuc faces north): north-west to north-east. */
 export function isLeeShore(from: number): boolean {

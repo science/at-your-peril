@@ -203,7 +203,7 @@ export function lightNow(world: World): number {
   const { lat, lon } = world.origin;
   const kept = LIGHT.get(world);
   if (kept && kept.ms === ms && kept.lat === lat && kept.lon === lon) return kept.lux;
-  const lux = luxAt(world.origin, ms);
+  const lux = luxAt(world.origin, ms, world.overcast);
   LIGHT.set(world, { ms, lat, lon, lux });
   return lux;
 }

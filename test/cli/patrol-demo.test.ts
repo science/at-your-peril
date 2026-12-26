@@ -3,7 +3,7 @@
  * the code of lights to the boat, the count's answer to her hail, and one night through to its end.
  */
 import { describe, expect, it } from "vitest";
-import { patrolLevel } from "../../src/cli/patrol-level.ts";
+import { patrolAtAnchor } from "../../src/cli/patrol-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { keptGame } from "../support/kept.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -11,7 +11,7 @@ import { patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
 import { errandBoat, partyOf } from "../../src/orders/landing.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
-const fresh = (seed: number) => () => createSession(patrolLevel(seed), { scenario: "landing-patrol", seed, autoPause: "normal" });
+const fresh = (seed: number) => () => createSession(patrolAtAnchor(seed), { scenario: "landing-patrol", seed, autoPause: "normal" });
 const say = (s: Session, l: string) => execute(s, l).join("\n");
 /** "next" until `until` is read, or the night is `most` stops long; all that was read. */
 function on(s: Session, until: RegExp, most = 25): string {

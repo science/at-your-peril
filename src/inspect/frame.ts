@@ -991,7 +991,7 @@ function raidFrame(world: World): RaidFrame {
 /** The sky as the page draws it (model 10). The band: day with the sun up, twilight until civil twilight's end,
  * moonlit while the moon gives the most of what light there is, else dark. */
 function skyFrame(world: World): SkyFrame {
-  const s = skyLight(world.origin, momentOf(world));
+  const s = skyLight(world.origin, momentOf(world), world.overcast);
   const band = s.sun > 0 ? "day" : s.lux >= DAYLIGHT_LUX ? "twilight" : s.moon.altitude > 0 && s.lux > 0.01 ? "moonlit" : "dark";
   return {
     lux: s.lux, band,

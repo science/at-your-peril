@@ -28,6 +28,7 @@ import { eyeOf, LANTERN_RANGE, lightClarity, seeing, vesselTarget } from "./clar
 import { AIM_ARC, lanternLit } from "./lanterns.ts";
 import { knownOf } from "./known.ts";
 import { issueOrder } from "./orders.ts";
+import { settle, SETTLES_S } from "./patrol-shore.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
 
 export type PatrolPhase = "beat" | "looking-in" | "lying-by" | "going-to-look" | "challenging" | "hailing" | "after-boat" | "searching" | "shadowing" | "running";
@@ -66,7 +67,16 @@ export interface PatrolNight {
   /** The lugger's id. */
   id: string;
   /** He has given the alarm: when, what for, and when the soldiers reach the beach. */
-  roused?: { t: number; by: "ship" | "boat"; soldiers: number };
+  roused?: { t: number; by: "ship" | "boat" | "shore"; soldiers: number; counselled?: true };
+  /** An alarm that has died down: when it was given, whether soldiers are left on the beach, and whether the friends have come down again since (patrol-shore.ts). */
+  before?: { t: number; guard: boolean; again?: true };
+  /** The hour the friends will show their light again if the beach was not clear at the first (game s), agreed beforehand. */
+  second?: number;
+  /** The watch-house on the point (patrol-shore.ts). */
+  house?: import("./patrol-shore.ts").WatchHouse;
+  /** The places the orders give her to lie in, and whether the officers have told what each would cost (patrol-counsel.ts). */
+  berths?: import("./patrol-counsel.ts").Berth[];
+  berthsTold?: true;
   /** His challenge, or his hail, waiting for our answer: when it was made, and the answer he has seen or heard. */
   challenge?: { t: number; how: "lights" | "hail"; answer?: { t: number; good: boolean } };
   /** The lights shown over the side or from the boat, the last few. */
@@ -297,6 +307,8 @@ export function commandPatrol(world: World, v: Vessel): Said[] {
   c.nextLook = world.t + LOOK_S;
   const said: Said[] = [], dice = rngOf(world, v);
   const seen = look(world, v, c);
+  // The alarm given from the shore: he makes for the cove, as after his own.
+  if (n.roused?.by === "shore" && (c.phase === "beat" || c.phase === "looking-in" || c.phase === "lying-by")) turnTo(world, c, "shadowing");
   // Fired on, he runs for it, and gives the alarm.
   if (world.lastGun && world.t - world.lastGun.t <= LOOK_S && dist(world.lastGun, v.ship) < 2 * NAUTICAL_MILE && c.phase !== "running") {
     said.push(...giveAlarm(world, v, "ship"));
@@ -351,6 +363,8 @@ export function commandPatrol(world: World, v: Vessel): Said[] {
       carry(world, v, c, ALL);
       if (last > 90 && dist(v.ship, q!) < 2 * CABLE || last > 1200) { search(world, v, c); break; }
       if (q!.what === "hull" && last <= LOOK_S && dist(v.ship, q!) <= CHALLENGE_AT) {
+        // He has had one alarm of an enemy off this shore tonight, and asks no questions of a strange hull.
+        if (n.before) { said.push(...giveAlarm(world, v, "ship")); turnTo(world, c, "shadowing"); break; }
         turnTo(world, c, "challenging");
         c.until = world.t + ANSWER_WITHIN;
         n.challenge = { t: world.t, how: "lights" };
@@ -413,6 +427,8 @@ export function commandPatrol(world: World, v: Vessel): Said[] {
       break;
     }
     case "shadowing": {
+      // Nothing seen of her for so long, he takes her to be gone, and goes back to his beat.
+      if (world.t - Math.max(q?.t ?? 0, c.since) > SETTLES_S) { settle(world); resume(world, v, c); break; }
       lit(v);
       carry(world, v, c, ALL);
       // Off the cove, or off the sloop while he has her: near enough to see a boat go by, and out of her shot.

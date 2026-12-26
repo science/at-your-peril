@@ -4,11 +4,15 @@
  */
 import { describeRelative } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { aboutTimeWords } from "../core/clock.ts";
+import type { BerthCost, NightFacts } from "../orders/patrol-counsel.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A range by guess (nm), as said: "two miles and a half", "a mile", "six cables". */
 function guess(nm: number): string {
+  if (nm >= 1.25 && nm < 2) return "a mile and a half";
   if (nm >= 1.25) return `${numberWords(Math.floor(nm))} mile${Math.floor(nm) === 1 ? "" : "s"}${nm % 1 ? " and a half" : ""}`;
   const cables = Math.round(nm * 10);
   return cables >= 9 ? "a mile" : cables === 5 ? "half a mile" : `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;
@@ -33,6 +37,10 @@ export function patrolWords(d: Record<string, unknown>): string {
     case "hail": return `She's hailing us in French, sir, ${where}, close to: what ship, and where from? (hail her in French; or beat to quarters)`;
     case "satisfied": return "She has taken it, sir. They bid us good night, and tell us to show a light another time. She's filling, and lighting her lanterns.";
     case "alarm": return `A gun, sir, ${where}! And a blue light, and there go two rockets. ${d.by === "boat" ? "They've seen the boat." : "They've seen us."} Every soul on this coast will be awake.`;
+    case "shore-alarm": return `A musket, sir, ${where}, and they've put fire to something by ${d.name}: there's a blaze going up. They've made us out from the shore, and every soul on this coast will be awake.`;
+    case "berths": return berthsWords(d.costs as BerthCost[], d.night as NightFacts);
+    case "berths-boat": return boatsBerth(d.costs as BerthCost[], d.night as NightFacts);
+    case "left-to-do": return leftToDo(d);
     case "boat-taken": return `Musketry, sir, ${where}, and shouting. It's the lugger, and I'm afraid she has our boat.`;
     case "boat-seen": return `Our boat, sir, ${where}: Mr Lisle's coming off.`;
     case "boat-light": return `A lantern, sir, low on the water, ${where}, and gone again. That's the ${d.name}, looking for us. (show one light)`;
@@ -52,3 +60,43 @@ function passing(d: Record<string, unknown>): string {
   }
 }
 
+
+const fathoms = (m: number) => numberWords(Math.round(m / 1.8288));
+/** Cables under a mile, miles and quarters over it. */
+function far(nm: number): string {
+  if (nm < 0.95) return guess(nm);
+  const q = Math.round(nm * 4), whole = Math.floor(q / 4), part = ["", " and a quarter", " and a half", " and three quarters"][q % 4];
+  return whole === 1 ? `a mile${part}` : `${numberWords(whole)} miles${part}`;
+}
+/** A boat's pull, to five minutes: "a quarter of an hour's pull". */
+const pullWords = (min: number) => { const m = Math.max(5, Math.round(min / 5) * 5); return m === 15 ? "a quarter of an hour's" : m === 30 ? "half an hour's" : m === 45 ? "three quarters of an hour's" : `${numberWords(m)} minutes'`; };
+const short = (b: BerthCost) => b.name.replace(/ berth$/, "");
+const ROAD = { outside: "lies outside the lugger's road", in: "lies square in the lugger's road", inside: "lies inside the lugger's road" };
+
+/** The master on the berths: what each has of water, room and company, and where he would lie, for the ship's sake. */
+export function berthsWords(costs: BerthCost[], night: NightFacts): string {
+  const each = costs.map((b) => `${cap(short(b))}, ${far(b.off)} off the shore, ${ROAD[b.road]}, with ${pullWords(b.pull)} pull to the beach${b.road === "outside" ? ", across her road both ways" : ""}.`);
+  const best = costs.reduce((a, b) => (b.off > a.off ? b : a)), least = costs.reduce((a, b) => (b.off < a.off ? b : a));
+  const water = `There's water enough in them all: ${fathoms(least.low)} fathoms in ${short(least)} at the bottom of the ebb.`;
+  const why = night.onshore ? `But the wind's on the land: if we had to run from ${short(least)} we'd be clawing off with a point on either hand. I'd lie in ${short(best)}` : `I'd lie in ${short(best)}, for the sea room`;
+  return `There are ${numberWords(costs.length)} berths on the chart, sir. ${each.join(" ")} ${water} ${why}.`;
+}
+
+/** The first lieutenant on the berths: how far she shows on such a night, what the watch-house can see, and where he would lie, for the boat's sake. */
+export function boatsBerth(costs: BerthCost[], night: NightFacts): string {
+  const sail = guess(night.sail / NAUTICAL_MILE), bare = guess(night.bare / NAUTICAL_MILE), near = costs.reduce((a, b) => (b.off < a.off ? b : a)), house = near.house;
+  const sky = `${night.overcast ? "It's thick overhead, sir" : "It will be a clear night, sir, all stars"}, and quite dark by ${hour(night.dark).replace(/ in the .*| o'clock.*/, "")}. After that a ship under topsails won't show beyond ${sail}, nor beyond ${bare} with everything furled`;
+  const shore = !house ? "" : ` ${cap(house.name)} is ${guess(house.m / NAUTICAL_MILE)} from ${near.name}: ${house.bare ? "they'd see us there, furled or not" : house.sail ? "they'd see our topsails coming in, though not the ship once she's furled" : "they'd not see us there in the dark"}.`;
+  return `${sky}.${shore} I'd lie in ${short(near)}, for the boat's sake: the lugger can take the boat, and she can't take us. (${costs.map((b) => `make for ${b.name}`).join("; ")})`;
+}
+
+/** The alarm given: what is still open to the captain. */
+function leftToDo(d: Record<string, unknown>): string {
+  if (d.left === "laden") return `Mr Lisle will have seen that, sir. He'll not put them ashore into it: he'll bring them back to where he left us, and one light will show him the way. The lugger may see it as well. (show one light)`;
+  if (d.left === "ashore") return `They're ashore, sir, and it's the ${d.name} I'm thinking of now. There'll be soldiers on that beach in half an hour. One light will call her off. (show one light)`;
+  const go = d.riding ? "slip the cable; then stand out to sea" : "stand out to sea";
+  return d.again !== undefined
+    ? `There's no landing them while the coast's awake, sir. We could get out of sight of it, and come in again for ${hour(Number(d.again))}: if the beach is quiet by then their friends will show the light once more. (${go})`
+    : `There'll be no landing them tonight now, sir. We had best be out of sight of the land by daylight. (${go}; or come back tomorrow)`;
+}
+const hour = (t: number) => aboutTimeWords(t).replace(/^about /, "");
