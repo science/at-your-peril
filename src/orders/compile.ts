@@ -94,6 +94,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "tack": case "wear": case "heave-to": case "refit": return { kind: i.kind };
     case "stand-out": {
       const heading = seawardCourse(world, ours(world));
+      // The night's work over, he means to go home: that needs no land to stand off from.
+      if (heading === null && world.service?.ended) return { kind: "steer", heading: Math.round(ours(world).ship.heading), distanceNm: OFFING_NM, seaward: true };
       return heading === null ? NO_LAND_BY : { kind: "steer", heading, distanceNm: OFFING_NM, seaward: true };
     }
     case "stand-in": return standIn(world);

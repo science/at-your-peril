@@ -653,7 +653,7 @@ export function watchService(world: World): Said[] {
     sv.ended = how;
     // Their light seen, and no word given them to go home (T225): they waited for a boat till it was near day.
     if (how === "not-landed" && !toldTomorrow(world) && (world.lanterns ?? []).some((l) => l.party === sv.party && l.watch?.reported !== undefined)) sv.unsignalled = true;
-    return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "", ...(ours(world).ship.aground ? { fast: true } : {}) } }];
+    return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "", ...(how === "not-landed" && party?.where !== "ship" && out ? { out: true } : {}), ...(ours(world).ship.aground ? { fast: true } : {}) } }];
   }
   return [];
 }

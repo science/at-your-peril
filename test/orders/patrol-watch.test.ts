@@ -65,6 +65,17 @@ describe("the lugger turning back", () => {
     v.crew.helm.order = { kind: "course", heading: 130 };
     expect(described(run(w, 200), "altered", w)).toMatch(/heading straight for us/);
   });
+  it("gone by, she is not said to be about to pass us, for our swinging at our anchor", () => {
+    const w = anchored(), v = lugger(w, -900, 900, 90);
+    const es = run(w, 1500, (x) => !!said(x, "by"));
+    expect(said(es, "by")).toBeDefined();
+    const me = ours(w).ship, dx = v.ship.x - me.x, dy = v.ship.y - me.y;
+    // Her head put a little inward, so that she would be nearest in three minutes or so.
+    v.crew.helm.order = { kind: "course", heading: (Math.atan2(dx, dy) * 180) / Math.PI + 113 };
+    const after = run(w, 240);
+    expect(said(after, "passing")).toBeUndefined();
+    expect(said(after, "by")).toBeUndefined();
+  });
   it("is not said of what the deck cannot see", () => {
     const w = anchored(), v = lugger(w, -1500, 900, 270);
     run(w, 90);

@@ -875,7 +875,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `${cap(String(d.party))} are ashore, sir, and the boat is back; but the coast is up${d.overtaken ? ", and I don't like their chances with soldiers on that beach" : ". They had a fair start of the soldiers"}.`
       : d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: ${d.lit ? "landed, with our lights showing to all the coast" : d.spoken ? "landed, and the coast is quiet" : "landed unseen"}${d.met === false ? ", but no one met them on the beach" : ""}.${d.spoken === "answered" ? " The lugger stopped us, and took our answer." : d.spoken ? " The lugger challenged us, and lost us before she had an answer." : ""}`
-      : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
+      : d.how === "boat-out" || d.out ? `Day's breaking, sir, and the boat is not back. ${cap(String(d.party))} went in her, and we've no word of them.`
       // The pickup (mission-2-joined.md, J5).
       : d.how === "taken-off" ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are aboard, sir, and the boat is back: taken off.`
       : d.how === "left-ashore" ? `Day's breaking, sir, and ${d.party} are still ashore. We must stand off before we're seen.`
@@ -1335,7 +1335,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "pumps": if (f.take) { const ask = takeFromGunsAsk(Number(f.take), Number(f.pairs ?? 0), Number(f.madeUp ?? 0)); return [ask, `Shall I take ${countWords(Number(f.take))} from the after guns' crews?`]; } {
       const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
     case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];
-    case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
+    case "hook-on": { const ask = f.tide === "yes" ? "Shall I wait until it eases?" : "Shall I wait until the way is off her?"; return [ask, ask]; }
     case "recall-boat": { const ask = f.hail === "yes" ? "Shall I hail her alongside?" : "Shall I make her recall?"; return [ask, ask]; }
     case "back-sails": {
       const ask = p.when === "shiver" ? `Shall I shiver ${f.many ? "them" : "it"} instead?` : `Shall I take in ${p.name} first?`;
@@ -1725,7 +1725,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.why === "no-men") return end(`The ${f.name ?? "boat"} has no prize crew left in her, sir: recalled, she can take more men.`);
       return end(`The ${f.name ?? "boat"} has finished her course and lies waiting for our signal, sir.`);
     case "hook-on-with-way":
-      return end(`We've ${knotsWords(Number(f.way))} of way on, sir: she may be stove against the side as we hook on.`);
+      return end(`${f.tide === "yes" ? `The tide's running past us at ${knotsWords(Number(f.way))}` : `We've ${knotsWords(Number(f.way))} of way on`}, sir: she may be stove against the side as we hook on.`);
     case "nothing-aback":
       return end(NOTHING_ABACK);
     case "stalled":

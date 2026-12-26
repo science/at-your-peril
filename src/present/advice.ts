@@ -8,7 +8,10 @@
  */
 import { cliffStep } from "../orders/cliff-aims.ts";
 import { berthCosts, choosingBerth, nightFacts } from "../orders/patrol-counsel.ts";
-import { berthsWords } from "./patrol-words.ts";
+import { berthsWords, boatAwayAdvice } from "./patrol-words.ts";
+import { boatsHome } from "../orders/patrol-watch.ts";
+import { errandBoat } from "../orders/landing.ts";
+import { answerReminder, lastSeenLantern } from "../orders/lanterns.ts";
 import { sortieAdvice } from "./sortie-words.ts";
 import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
@@ -78,7 +81,13 @@ function makingAt(world: World, t: number): boolean | null {
  */
 function coveAdvice(world: World): string | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove"), lantern = world.lanterns?.[0];
-  if (!cove || !lantern || lantern.answered !== undefined || world.service?.ended) return null;
+  if (!cove || !lantern || world.service?.ended) return null;
+  // The night with the lugger, and the boat away: where the boat will look for the ship is what matters.
+  const home = world.patrol && errandBoat(world) ? boatsHome(world) : null;
+  if (home) return boatAwayAdvice(home);
+  if (lantern.answered !== undefined || errandBoat(world)) return null;
+  // Their light seen: there is nothing to stand in for.
+  if (lastSeenLantern(world)) return answerReminder(world);
   const v = ours(world), r = reckonedOf(world), off = Math.hypot(cove.x - r.x, cove.y - r.y);
   const where = `the cove bears ${bearingWords(world, r, cove)} by my reckoning`;
   const hour = eveningHour(lantern.from).hour, making = lantern.from > world.t ? makingAt(world, lantern.from) : null; // an hour gone by is no use to him

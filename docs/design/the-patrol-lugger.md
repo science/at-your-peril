@@ -145,6 +145,19 @@ A fresh agent that had read only the help and the guide played seed 43 (told in 
 
 The minute, the 45 degrees and the ten seconds are ESTIMATES of what a watch would want before he spoke. The dull last part of the night, once she is satisfied, is left for the user (question 1).
 
+## A second newcomer, and the boat that did not come back
+
+A second fresh agent played seeds 43 and 5 on the mended game, 2026-12-26. On seed 43 it refused the anchor, lay hove to with the boat away, drifted ten miles and lost the boat to the lugger out of its sight. It never learned why, and could not end the night. Mended, with none of the lugger's odds or times touched (`test/cli/boat-not-back.test.ts`):
+
+1. **What nobody aboard can know is not said.** The alarm given, or the boat taken, too far off to hear is marked so (`roused.unheard`, `taken.seen`). The aim no longer says "The boat is taken", and at daybreak the first lieutenant has no word of the passengers, where he used to say that they were ashore. That line is the plain landing's too.
+2. **Carried off the place where the boat will look for the ship,** he says so again at one mile, two, four and eight, and what would serve. This stops the clock.
+3. **Long overdue,** she is asked after every forty minutes, as on the plain landing.
+4. **The advice with the boat away** is to lie where she will look for us, or to work back there; and with the friends' light seen, it is about the answer. It was always "stand in until we have their light".
+5. **The night ends** by standing out to sea once it is day, however far off the land is.
+6. **Smaller things.** Gone by, she is not said to be about to pass us because we swing at our anchor. A vessel lost for half an hour is not reckoned to a place thirty miles off. The lugger is not named before anyone knows her name. At an anchor, hooking on the boat, it is the tide that runs past us and not our way. "Will the lugger see us?" is understood.
+
+Left for the user: it asked most of all to see its boat's fate and be able to change it (question 1), and it found the waiting dull.
+
 ## Sources, and what was not found
 
 - John Wilkinson, *The Narrative of a Blockade-Runner* (1877, on 1863; [Gutenberg 21977](https://www.gutenberg.org/files/21977/21977-h/21977-h.htm)): blockaders "plainly visible to us", while his own ship was
@@ -174,4 +187,4 @@ The minute, the 45 degrees and the ten seconds are ESTIMATES of what a watch wou
 
 ## Where it is in the code
 
-The handoff log has the entry. Tests: `test/orders/night-sight.test.ts`, `test/orders/patrol.test.ts`, `test/orders/patrol-dusk.test.ts`, `test/cli/patrol-demo.test.ts` (the demo script).
+The handoff log has the entry. Tests: `test/orders/night-sight.test.ts`, `test/orders/patrol.test.ts`, `test/orders/patrol-dusk.test.ts`, `test/cli/patrol-demo.test.ts` (the demo script), `test/orders/patrol-watch.test.ts`, `test/cli/boat-not-back.test.ts`.

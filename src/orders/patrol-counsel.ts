@@ -87,7 +87,7 @@ export function stepPatrolCounsel(world: World): GameEvent[] {
     ];
   }
   const r = n.roused;
-  if (r && !r.counselled && t - r.t >= COUNSEL_AFTER && !n.taken && !world.service?.ended) {
+  if (r && !r.unheard && !r.counselled && t - r.t >= COUNSEL_AFTER && !n.taken && !world.service?.ended) {
     r.counselled = true;
     const p = world.shoreParties?.find((x) => x.id === world.service?.party), boat = errandBoat(world);
     // The boat away: off the beach, if our deck has seen her or her lantern; else in, and whether they are out of her is not known.

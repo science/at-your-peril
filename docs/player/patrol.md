@@ -44,6 +44,10 @@ searches for, some ten minutes or a quarter of an hour. Then she lights up again
 Your watch tells you when she turns back toward you, as soon as she is steady on her new course, if they have her in sight. Her range is their guess in
 the dark. With her coming at you, `what would you advise?` tells you what the master would do about her.
 
+Your boat will look for you where she left you. Move, or drift, and the first lieutenant tells you at a mile, and again as
+it grows; `make for the outer berth` (or whichever is nearest) takes you back. `will the lugger see us?` is answered by how
+far off she might make you out.
+
 The watch-house on the east point has a man who looks out to sea every few minutes. If he keeps a ship in sight for three minutes he
 fires a musket and lights a fire, and the coast is roused.
 

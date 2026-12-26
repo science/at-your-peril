@@ -48,9 +48,22 @@ export function patrolWords(d: Record<string, unknown>): string {
     case "boat-seen": return `Our boat, sir, ${where}: Mr Lisle's coming off.`;
     case "boat-light": return `A lantern, sir, low on the water, ${where}, and gone again. That's the ${d.name}, looking for us. (show one light)`;
     case "shifted": return `We're off the place where we put the ${d.name} in the water, sir. That's where she'll look for us, unless we show her a light when she comes.`;
+    case "set-off": return `We're ${guess(Math.hypot(Number(d.dx), Number(d.dy)) / NAUTICAL_MILE)} off the place where we put the ${d.name} in the water, sir: it bears ${compassWords(ways(d))}. She'll not find us here. Shall we work back to it? (${backTo(d.berth)})`;
     default: return "";
   }
 }
+
+const ways = (d: Record<string, unknown>) => (Math.atan2(Number(d.dx), Number(d.dy)) * 180) / Math.PI;
+const backTo = (berth: unknown) => (berth ? `make for ${berth}` : "take us closer to the land");
+
+/** What the master would do with the boat away on her errand, and the lugger not upon us. */
+export function boatAwayAdvice(h: { name: string; dx: number; dy: number; off: number; berth?: string }): string {
+  if (h.off < 0.3 * NAUTICAL_MILE) return "I'd lie where we are, sir, and dark: this is where she'll look for us. Three lights would tell her to lie close, if the lugger comes near her. (show three lights)";
+  return `I'd work back to where we put the ${h.name} in the water, sir: it bears ${compassWords(ways(h))}, ${guess(h.off / NAUTICAL_MILE)} off, and she'll look for us there. (${backTo(h.berth)})`;
+}
+
+/** Whether the lugger might make us out, darkened: how far off, under sail and furled. */
+export const luggerSees = (night: NightFacts): string => `The lugger might make us out at about ${guess(night.sail / NAUTICAL_MILE)} under sail, or ${guess(night.bare / NAUTICAL_MILE)} with the sails furled; showing a light, from as far as she can see one.`;
 
 /** What a light to the boat would do, she being away and the lugger seen. */
 const lantern = (d: Record<string, unknown>) => !d.boat ? "" : d.between ? " I'd show the boat no lantern, sir: the lugger lies between, and would see it first." : " Three lights would tell the boat to lie close. (show three lights)";

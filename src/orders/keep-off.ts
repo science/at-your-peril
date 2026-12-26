@@ -80,6 +80,11 @@ function boardOff(world: World, seaward: number): OrderSpec {
   return { kind: "full-and-by", tack: angleDiff(wind - close, seaward) <= angleDiff(wind + close, seaward) ? "starboard" : "larboard" };
 }
 
+/** Our answer seen, or a boat away or in the water: she is to lie where the boat left her, and he does not work her back. */
+export function letsHerLie(world: World): boolean {
+  return !!ours(world).cls.boats?.some((b) => boatVessel(world, b.id)) || (world.lanterns ?? []).some((l) => l.answered !== undefined);
+}
+
 /** Each step: set off her place, he fills and works her up to it again. */
 export function keepHerOff(world: World): GameEvent[] {
   const k = world.keepOff, me = ours(world), m = me.crew.manoeuvre;
@@ -100,7 +105,7 @@ export function keepHerOff(world: World): GameEvent[] {
   }
   if (!m?.done || !knowsTheSet(world) || world.officers.inquiry || me.quarters || set < SET_OFF) return [];
   // The boat's work begins with our light seen ashore, and not with theirs seen: till then she must lie near enough for a lantern to carry.
-  if (me.cls.boats?.some((b) => boatVessel(world, b.id)) || (world.lanterns ?? []).some((l) => l.answered !== undefined)) return [];
+  if (letsHerLie(world)) return [];
   if (beats && outside < OUTSIDE) works(world, { ...k, told: true }, boardOff(world, seaward), "off");
   else works(world, { ...k, told: true }, k.spec, "in");
   return k.told ? [] : [{ t: world.t, type: "WorksBack", significance: 1, data: { name: k.spec.name, off: set, toward: bearing(k, r) } }];

@@ -67,7 +67,7 @@ export interface PatrolNight {
   /** The lugger's id. */
   id: string;
   /** He has given the alarm: when, what for, and when the soldiers reach the beach. */
-  roused?: { t: number; by: "ship" | "boat" | "shore"; soldiers: number; counselled?: true };
+  roused?: { t: number; by: "ship" | "boat" | "shore"; soldiers: number; counselled?: true; /** Given too far off for us to have heard or seen it: nobody aboard knows. */ unheard?: true };
   /** An alarm that has died down: when it was given, whether soldiers are left on the beach, whether the friends have come down again since, and whether they were roused then too and are gone for good (patrol-shore.ts). */
   before?: { t: number; guard: boolean; again?: true; over?: true };
   /** The hour the friends will show their light again if the beach was not clear at the first (game s), agreed beforehand. */
@@ -82,7 +82,7 @@ export interface PatrolNight {
   /** The lights shown over the side or from the boat, the last few. */
   shown: Shown[];
   /** The boat taken by him: when, and whether the passengers were in her. */
-  taken?: { t: number; boat: string; laden: boolean };
+  taken?: { t: number; boat: string; laden: boolean; /** Our people saw or heard it. */ seen?: true };
   /** For the measure: how near the lugger passed the ship at the nearest (m), and when he first made out our ship and our boat. */
   nearest?: number;
   shipSeen?: number;
@@ -270,7 +270,9 @@ function giveAlarm(world: World, v: Vessel, by: "ship" | "boat"): Said[] {
   n.roused = { t: world.t, by, soldiers: world.t + between(rngOf(world, v), SOLDIERS_S) };
   delete n.challenge;
   lit(v);
-  return dist(v.ship, ours(world).ship) < GUN_HEARD
+  const heard = dist(v.ship, ours(world).ship) < GUN_HEARD;
+  if (!heard) n.roused.unheard = true;
+  return heard
     ? [{ type: "NightPatrol", significance: 3, data: { what: "alarm", who: "officer-of-the-watch", rel: relOf(world, v.ship), by } }] : [];
 }
 
@@ -467,6 +469,7 @@ function takeBoat(world: World, v: Vessel, b: Vessel): Said[] {
   if (o) o.wrecked = world.t; // she is out of our hands
   const near = dist(b.ship, me.ship) < SHOTS_HEARD;
   if (o && near) o.wreckTold = world.t;
+  if (near) n.taken.seen = true;
   return [
     ...(near ? [{ type: "NightPatrol", significance: 3 as const, data: { what: "boat-taken", who: "officer-of-the-watch", rel: relOf(world, b.ship) } }] : []),
     ...giveAlarm(world, v, "boat"),

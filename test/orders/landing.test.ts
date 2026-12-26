@@ -444,7 +444,7 @@ describe("the level's service (T87, the agent's UAT)", () => {
     w.sky = { dark: false, moonUp: false };
     const said = watchService(w);
     expect(said).toEqual([{ type: "ServiceEnded", significance: 2, data: { how: "boat-out", party: "the passengers" } }]);
-    expect(describeEvent({ t: w.t, ...said[0]! }, w)).toContain("Day's breaking, sir. The passengers are ashore, but the boat is not back.");
+    expect(describeEvent({ t: w.t, ...said[0]! }, w)).toContain("Day's breaking, sir, and the boat is not back. The passengers went in her, and we've no word of them.");
   });
 
   it("their friends' light is shown no more once they are ashore with them", () => {

@@ -23,6 +23,8 @@ import { madeForPoint } from "../orders/orders.ts";
 import { ours, type World } from "../orders/world.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { timeWords } from "../exercise/orders.ts";
+import { nightFacts } from "../orders/patrol-counsel.ts";
+import { luggerSees } from "./patrol-words.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -46,7 +48,7 @@ export function taskAnswer(world: World): string | null {
 function asDuty(aim: string): string {
   const done = /^Done: (.+?)\.(?: (.+))?$/.exec(aim);
   if (done) return `${cap(done[1]!)}, sir.${done[2] ? ` We're to ${low(done[2]).replace(/\.$/, "")}.` : ""}`;
-  if (/^(?:No|There)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
+  if (/^(?:No|There|The|It)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
   return `We're to ${low(aim).replace(/\.$/, "")}, sir.`;
 }
 
@@ -121,7 +123,8 @@ export function hiddenAnswer(world: World): string {
   const far = land ? `${cap(bearingWords(world, { x: 0, y: 0 }, { x: Math.sin((land.deg * Math.PI) / 180) * land.m, y: Math.cos((land.deg * Math.PI) / 180) * land.m }))} is the nearest land. ` : "";
   if (world.sky?.moonUp) return `We're darkened, sir, but the moon's up. ${far}A sharp eye ashore might make out our sails within a mile or two.`;
   if (land && land.m < 4 * CABLE) return `We're darkened, sir, and there's no moon. ${far}They'll hardly see us, but we're near enough to be heard.`;
-  return `We're darkened, sir, and there's no moon: nobody on the shore will make us out. ${far}`.trim();
+  const lugger = world.patrol && !world.service?.ended ? luggerSees(nightFacts(world)) : "";
+  return `We're darkened, sir, and there's no moon: nobody on the shore will make us out. ${far}${lugger}`.trim();
 }
 
 /** How near the place in the orders the master will lie. */

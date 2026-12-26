@@ -1888,7 +1888,7 @@ const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonigh
 function nightOver(s: Session): string[] {
   const sv = s.clock.world.service!;
   const boat = errandBoat(s.clock.world), left = boat ? `, and the ${boatName(ours(s.clock.world).cls, boat.id)} is not back` : "";
-  const how = sv.ended === "landed" ? "the passengers are ashore" : sv.ended === "taken-off" ? "the passengers are aboard" : sv.how === "take-off" ? "they are still ashore" : "the landing was not made";
+  const how = sv.ended === "landed" ? "the passengers are ashore" : sv.ended === "taken-off" ? "the passengers are aboard" : sv.how === "take-off" ? "they are still ashore" : boat ? "the passengers went in the boat" : "the landing was not made";
   closeInquiry(s.clock.world);
   s.dayEnded = true;
   pause(s.clock);

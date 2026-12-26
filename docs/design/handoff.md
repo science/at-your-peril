@@ -93,6 +93,7 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
   **Found:** a lantern shown to the boat from the outer berth is seen by the lugger first, for she is between (the watch now says so). The boat's pickup is what undoes drawing her off. Slipping leaves her under bare poles, and "stand out to sea" sets no sail.
   Of 24 nights "nothing, further out" lands unseen on 16, the inner on 4 (22 when the level put her there).
   Tests: `test/orders/night-sight.test.ts`, `patrol.test.ts`, `test/cli/patrol-demo.test.ts`.
+  After a second newcomer (same day): the boat taken unseen is not told, the drift off her meeting place is (`boatsHome`, `shiftWarning` in `patrol-watch.ts`), advice with the boat away (`boatAwayAdvice`), `stand out to sea` ends a night that is over with no land near (`compile.ts`). Found: `coveAdvice` had been written for the hours before the light, and answered in every hour after it.
 - **Built 2026-12-26 (what a light says by coming and going; the landing at seeds 6 and 8):**
   **Raised and lost.** `src/orders/light-lost.ts`, stepped after `watchLanterns`. A light first seen after a signal of it was missed, or seen again after it was lost, with his reckoning under three quarters of
   its reach from it in clear air: `DistanceDoubted`, his doubt widened to the light's reach (`widenDoubt`), her place left where it was. Unanswered and unseen for two signals and a minute, in the dark: `LightLost`

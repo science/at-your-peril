@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { patrolVessel } from "../orders/patrol.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
@@ -148,11 +149,16 @@ function sailOf(world: World, id: string): string {
   return plan ? `She is under ${plan}, sir.` : "Her sails are being worked, sir: she is between one plan and another.";
 }
 
+/** A vessel lost sight of longer than this (s): he no longer reckons where she would be. */
+const RECKONS_HER = 1800;
+
 function makeOf(world: World, id: string): string {
   const me = ours(world), { ship } = me;
   const seen = perceive(world).marks.find((m) => m.id === id), k = knownOf(me, id);
   const fixed = world.objects.some((o) => o.id === id && !o.motion);
-  const said0 = capital(seen?.name ?? (k ? nameOf(world, k) : trackedVessel(world, id)?.name ?? "she"));
+  // Never sighted, the patrol lugger is what the orders call her: nobody has told him her name.
+  const unmet = patrolVessel(world)?.id === id ? "the lugger" : trackedVessel(world, id)?.name;
+  const said0 = capital(seen?.name ?? (k ? nameOf(world, k) : unmet ?? "she"));
   // Her state first, if she has struck (T154): "Vigilante has struck, sir. She bears ..."
   const vessel = fixed ? undefined : world.ships.find((x) => x.id === id && x !== me);
   const lead = vessel ? struckLead(world, vessel, said0) : null;
@@ -185,7 +191,7 @@ function makeOf(world: World, id: string): string {
   const here = reckonedOf(world);
   if (fixed) return `${away}. By my reckoning it bears ${reckoned(k.last.x - here.x, k.last.y - here.y)}.`;
   const last = `${away}: last seen bearing ${compassName(k.last.bearing)}, ${rangeWords(byEye(k.last.range / NAUTICAL_MILE))} off, ${agoWords(world.t - k.last.t)}.`;
-  if (!k.figure || k.figure.speedKn < 0.75) return last;
+  if (!k.figure || k.figure.speedKn < 0.75 || world.t - k.figure.t > RECKONS_HER) return last;
   const run = k.figure.speedKn * KNOT * (world.t - k.figure.t), c = (k.figure.course * Math.PI) / 180;
   return `${last} On the course and speed I had for her she would bear ${reckoned(k.last.x + Math.sin(c) * run - here.x, k.last.y + Math.cos(c) * run - here.y, "about ")} now.`;
 }

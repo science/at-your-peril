@@ -1070,7 +1070,7 @@ export function askHookOn(world: World, boat: string): boolean {
   hookOnWhen(me.boats, "way-off");
   if (!o.enabled || o.silenced.includes("hook-on-with-way")) return false;
   o.inquiry = {
-    ...ofKind("hook-on-with-way"), facts: { way: way.toFixed(2) }, proposal: { kind: "hook-on", boat, when: "way-off" },
+    ...ofKind("hook-on-with-way"), facts: { way: way.toFixed(2), ...(lyingFast(me) ? { tide: "yes" } : {}) }, proposal: { kind: "hook-on", boat, when: "way-off" },
     at: world.t, matter: `hoist in ${boat}`, orders: [{ kind: "hook-on", boat, when: "now" }],
   };
   return true;

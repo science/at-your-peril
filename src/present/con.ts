@@ -4,6 +4,7 @@
  * your intentions?". The words are the period's: the helm (conning is directing it), the sails,
  * and the ship for both together.
  */
+import { letsHerLie } from "../orders/keep-off.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { compassName } from "../core/angles.ts";
@@ -61,7 +62,7 @@ function aims(world: World, con: Con, brief = false): string[] {
     return out;
   }
   if (con.sailWork === "keep-off" && world.keepOff) {
-    out.push(`keep her off ${world.keepOff.spec.name}, and work her back as the stream sets her away`);
+    out.push(letsHerLie(world) ? "let her lie as she is while there's the boat to wait for" : `keep her off ${world.keepOff.spec.name}, and work her back as the stream sets her away`);
     return out;
   }
   if (con.helmWork === "under-way" && crew.underWay) {

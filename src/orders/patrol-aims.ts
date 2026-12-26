@@ -7,6 +7,7 @@ import { eveningHour } from "../core/clock.ts";
 import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import type { LevelStep } from "./level-orders.ts";
+import { coastUp } from "./patrol-watch.ts";
 import { ours, type World } from "./world.ts";
 
 /** He speaks of closing the land again so long before the friends' second hour (s), and gives them up so long after it. ESTIMATES. */
@@ -18,9 +19,12 @@ export function patrolStep(world: World): LevelStep | null {
   const n = world.patrol, sv = world.service;
   if (!n) return landingStep(world);
   if (sv?.ended) return landingStep(world);
-  if (n.taken) return { aim: "The boat is taken. Get the ship clear of the land before daylight." };
+  // Taken, or the coast roused, where nobody aboard could see or hear it: they wait for her still.
+  if (n.taken?.seen) return { aim: "The boat is taken. Get the ship clear of the land before daylight." };
   const party = world.shoreParties?.find((p) => p.id === sv?.party), lantern = world.lanterns?.[0], me = ours(world);
-  if (onErrand(world, "land")) return { aim: n.roused ? "The coast is up: get the boat back, and get clear." : "Keep the ship unseen, and be where the boat can find you when she comes off." };
+  const away = onErrand(world, "land") ? landingStep(world) : null, up = coastUp(n);
+  if (away?.remind && !up) return away; // long overdue
+  if (away) return { aim: up ? "The coast is up: get the boat back, and get clear." : "Keep the ship unseen, and be where the boat can find you when she comes off." };
   // The alarm given with the passengers still aboard: the friends' second hour is left. Whether the coast has gone quiet, and
   // whether they will come, nobody aboard can know: the aim is the same either way.
   if (party?.where === "ship" && (n.roused || (n.before && (n.before.over || !n.before.again || lantern?.watch?.reported === undefined)))) return secondHour(world);
