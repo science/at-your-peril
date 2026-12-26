@@ -667,7 +667,8 @@ const TO_SIDE = "(?: (?:to|off|toward|towards|along (?:shore|coast) to|round to)
 const DRAW_OFF = [
   new RegExp(`^(?:draw|lead|lure|tempt|entice) (?:them|him|soldiers|lanterns|patrol|french|it)(?: (?:off|away))?(?:${TO_SIDE})?$`),
   new RegExp(`^(?:make|create|cause|begin|start) (?:a |the )?(?:diversion|noise|distraction|false alarm|show)(?:${TO_SIDE})?$`),
-  new RegExp(`^send (?:the )?jolly[ -]?boat(?: (?:away|along (?:the )?(?:shore|coast)|in))?(?:${TO_SIDE})?(?: (?:and|to) .*)?$`),
+  // The jolly boat goes to prizes too: only to a point named, or to make a noise, is this order meant.
+  new RegExp(`^send (?:the )?jolly[ -]?boat(?: (?:away|along (?:the )?(?:shore|coast)|in))?(?=.*\\b(?:point|(?:east|west)ward|noise|diversion|draw|lure)\\b)(?:${TO_SIDE})?(?: (?:and|to) .*)?$`),
 ];
 const WAITS_THERE = /\b(?:wait|lie|ready|until|till|stand by)\b/;
 function readDrawOff(said: string): DeckIntent | null {
