@@ -131,7 +131,7 @@ Play "A swell after wind" two or three times, then "A heavy swell". No human bei
 4. **What does losing the cutter cost?** Recommended: the boat, the night, and the people the sea took, by name; the mission goes on by another night if there is one.
 5. **How much is the player told?** Brand counts the seas aloud. Recommended: in full on the first night, and less as Mr Lisle has done it oftener.
 6. **The landing force by boat ("level 3").** Recommended: let how the boats come in decide how many men arrive, how wet, and whether they are expected; and no fight on foot in the first person.
-7. **The ship meanwhile:** a patrol lugger along the shore. A prototype is being built tonight, as a level by itself.
+7. **The ship meanwhile:** a patrol lugger along the shore. It is built, as a level by itself: see "The patrol lugger" below.
 
 ### Mission 2's closing scenes, told again
 
