@@ -3,13 +3,15 @@
  * answers from, and put away at any time. What was settled is on the chart from then on, and gone on with at a word on any later morning.
  */
 import { wrap } from "../exercise/intro.ts";
-import { begin, frameOf, play as playSaid, typedSaying, type Play, type Said } from "../exercise/lightbox.ts";
+import { begin, frameOf, play as playSaid, sayingsOf, typedSaying, type Heard, type Play, type Said } from "../exercise/lightbox.ts";
 import { heardIn, keptLine, readIn } from "../exercise/own-words.ts";
 import type { Ask } from "../core/questions.ts";
 import { companyOf } from "../exercise/council-facts.ts";
 import { agreeNext, planStands, type Stands } from "../exercise/council-plans.ts";
 import { councilClosed, councilOf, type Council } from "../exercise/council.ts";
 import { doing, standsReport } from "../exercise/council-words.ts";
+import { weekChart } from "../exercise/week-chart.ts";
+import { readWeek } from "./week-said.ts";
 import { firstLieutenantAway, type Choice } from "../exercise/week-day.ts";
 import type { Week } from "../exercise/week.ts";
 import type { SceneAt } from "./scene-server.ts";
@@ -46,12 +48,36 @@ export function callCouncil(flow: WeekFlow): string[] {
   return ["", `${council.book.title.toUpperCase()}  (${council.book.place})`, ...playLines(play)];
 }
 
+const same = (a: Choice, b: Choice) => JSON.stringify(a) === JSON.stringify(b);
+/** Whether she will be back at the cove when she is wanted, asked in any of the ways that anybody would ask it. */
+const HOME = /^(and |but )?(shall|will|would|can|could|how long|how far|how many|how soon|are|do|have|is|when)\b.*\b(back|return|reach|get to|be at|be off|time for|to the cove)\b/, COVE = /\b(cove|in time|tomorrow|pickup|passengers|the 6th|for them)\b/;
+/**
+ * A line that needs nobody to read it (a playtest, 2026-12-26): what the ship is to do today, in the words of the chart ("we'll go in tonight and blow up the battery at Saint-Brieuc"), whether or not it is on the list before him; a man asked what
+ * he says; whether she will be back in time; or some words of a choice that are in no other. What to say for it, or what is told him if it cannot be done; null, if it is none of these. A doubt or a question is never taken for an order.
+ */
+function plainly(flow: WeekFlow, said: string): { say: Said[] } | { told: string } | null {
+  const st = flow.sitting!, p = st.play, line = said.trim().replace(/^"([\s\S]*?)"?$/, "$1").trim(), low = line.toLowerCase(), f = frameOf(p), asks = line.endsWith("?"), exact = typedSaying(p, line); if (exact) return { say: [exact] };
+  if (HOME.test(low) && COVE.test(low)) return { say: [{ words: line, act: "home" }] };
+  const names = companyOf(flow.career ?? null, flow.week).sitters.map((s) => s.name).filter((n) => low.includes(n.toLowerCase())), man = names.length === 1 ? f.says.flatMap((s, i) => (s.words.endsWith("?") && s.words.includes(names[0]!) ? [i + 1] : [])) : [];
+  if (man.length === 1) return { say: [man[0]!] };
+  if (!asks && !/\b(not|never|but|if|unless|what|why|who|how|don't|won't|wouldn't|can't)\b/.test(low)) {
+    const read = readWeek(weekChart(flow.week), line, flow.week, true);
+    if (read && "thing" in read) {
+      const { choice } = read.thing, id = Object.entries(st.council.plans).find(([k, { plan }]) => same(k.startsWith("plan-") ? planStands(flow.week, plan).today : plan.aims[0]!, choice))?.[0], act = id?.replace(/^plan-/, "take-");
+      if (act) { const heard = { words: line, act }; if (f.own) return { say: [heard] }; const on = p.book.moments[p.at]!.says!.filter((s) => sayingsOf(p).some((y) => y.words === s.words)).findIndex((s) => s.act === "advise" || s.act === "again"); if (on >= 0) return { say: [on + 1, heard] }; }
+    } else if (read && (read.why ?? read.place.why)) return { told: (read.why ?? read.place.why)! };
+  }
+  const part = typedSaying(p, line, true); return part && (f.says[part - 1]!.words.endsWith("?") || (!asks && !names.some((n) => low.replace(/[.!]$/, "") === n.toLowerCase()))) ? { say: [part] } : null;
+}
+
 /** One line typed while they sit. `over`: they have gone, and the chart is before him again. */
 export function councilLine(flow: WeekFlow, said: string): { lines: string[]; over?: true } {
-  const st = flow.sitting!, heard = frameOf(st.play).own ? heardIn(said.trim()) : null, line = said.trim().toLowerCase(), k = /^\d+$/.test(line) ? Number(line) : typedSaying(st.play, line, true), n = frameOf(st.play).says.length;
+  const st = flow.sitting!, heard = heardIn(said.trim()), line = said.trim().toLowerCase(), n = frameOf(st.play).says.length;
   if (/^(leave|back|chart|skip|break( it)? off)$/.test(line)) { delete flow.sitting; return { lines: ["", "(You break it off, and nothing is settled.)"], over: true }; }
-  if (!heard && (k < 1 || k > n)) return { lines: [`(Choose 1 to ${n}; leave to break it off.)`] };
-  const it = heard ?? k; st.play = playSaid(st.play, [it]); st.said.push(it);
+  const it = heard ? { say: [heard] } : /^\d+$/.test(line) ? { say: [Number(line)] } : plainly(flow, said), choose = `(Choose 1 to ${n}; leave to break it off.)`;
+  if (it && "told" in it) return { lines: ["", ...wrap(it.told), "", choose] };
+  if (!it || (typeof it.say[0] === "number" && (it.say[0] < 1 || it.say[0] > n))) return { lines: [choose] };
+  st.play = playSaid(st.play, it.say); st.said.push(...it.say);
   const lines = playLines(st.play, flow.own);
   if (!st.play.end) return { lines };
   councilClosed(flow.week, st.council, st.play);
@@ -66,7 +92,9 @@ export function councilLine(flow: WeekFlow, said: string): { lines: string[]; ov
  */
 export async function councilHeard(flow: WeekFlow, line: string, ask: Ask): Promise<string | null | undefined> {
   const st = flow.sitting, it = line.trim(); if (!st || !flow.own || !frameOf(st.play).own || !it || heardIn(it) || /^(\d+|quit|leave|back|chart|skip|break( it)? off)$/i.test(it) || typedSaying(st.play, it)) return undefined;
-  const heard = await readIn(st.play, it.replace(/^"([\s\S]*?)"?$/, "$1"), ask, flow.career?.seed ?? flow.week.seed); return heard && keptLine(heard);
+  const words = it.replace(/^"([\s\S]*?)"?$/, "$1"), self = plainly(flow, words), aside = self && "say" in self && self.say.find((s) => typeof s !== "number" && s.act === "home"); if (aside) return keptLine(aside as Heard);
+  // Whoever is asked is asked first; if nobody answers, what is plain enough is taken as it stands.
+  const heard = await readIn(st.play, words, ask, flow.career?.seed ?? flow.week.seed); return heard ? keptLine(heard) : self ? undefined : null;
 }
 /** What is said when they could not be read. */
 export const UNREAD = "(That could not be read just now, and nothing has been said. Say it again, or choose one by its number.)";

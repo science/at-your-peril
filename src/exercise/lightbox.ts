@@ -64,6 +64,8 @@ export interface Moment {
   enters?: readonly Change[];
   says?: readonly Saying[];
   own?: Own;
+  /** What he may ask here besides, in plain words that the terminal reads by itself (council-flow.ts): it is written nowhere, and whoever reads his own words is not told of it. Each is answered, and the moment waits. */
+  asides?: readonly string[];
   /** The first of these that fits is what follows. A moment with nothing to say and nothing to follow is the end. */
   next?: readonly { to: string; when?: When }[];
 }
@@ -166,6 +168,7 @@ export function ownOf(p: Play): Own | null { const own = p.end ? undefined : p.b
 
 /** He says his own words, which have been read. What was meant is done; if nobody could tell, or nobody foresaw it, he is answered and nothing else comes of it. */
 export function hear(p: Play, h: Heard): Play {
+  if (h.act && !p.end && p.book.moments[p.at]!.asides?.includes(h.act)) return said(p, { act: h.act, words: h.words }, true);
   const own = ownOf(p); if (!own) return p;
   if (h.act && own.means.some((m) => m.act === h.act)) return said(p, { act: h.act, words: h.words }, true);
   const { checked: _c, ...was } = p, check = own.means.find((m) => m.act === h.seems)?.check; if (check) return { ...was, answer: check, waits: true, checked: h.seems! };
@@ -251,6 +254,7 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
       for (const s of m.says ?? []) if (!o.means.some((x) => x.act === s.act)) out.add(`${id}: ${s.act} is written there, and may not be said in other words`);
       if (!o.unsure.length || o.unsure.at(-1)!.when) out.add(`${id}: he has nothing to say to what he cannot make out`); if (!o.beside.length || o.beside.at(-1)!.when) out.add(`${id}: he has nothing to say to what nobody foresaw`);
     }
+    for (const a of m.asides ?? []) if (!book.acts[a]?.stays) out.add(`${id}: ${a} is asked by the way, and does not leave him where he was`);
     for (const n of m.next ?? []) { asks(n.when, id); if (!book.moments[n.to]) out.add(`${id}: there is no moment ${n.to}`); }
   }
   for (const [id, a] of Object.entries(book.acts)) { for (const l of [...a.answers, ...(a.again ? [a.again] : [])]) line(l, id); for (const c of a.changes ?? []) change(c, id); for (const c of a.effects ?? []) asks(c.when, id); }
@@ -266,6 +270,7 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
     const m = book.moments[p.at]!, says = sayingsOf(p); if (!says.length) out.add(`${p.at}: there is nothing to say`); if (!p.waits && !frameOf(p).lines.length) out.add(`${p.at}: nothing is told`);
     (m.says ?? []).forEach((s, i) => { if (holds(p, s.when)) { been.sayings.add(`${p.at} ${i + 1}`); been.acts.add(s.act); if (!book.acts[s.act]!.answers.some((a) => holds(p, a.when))) out.add(`${p.at}: ${s.act} is not answered`); } });
     says.forEach((_, i) => { try { go(say(p, i + 1), deep + 1); } catch { out.add(`${p.at}: nothing follows its number ${i + 1}`); } });
+    for (const a of m.asides ?? []) { been.acts.add(a); if (!book.acts[a]!.answers.some((l) => holds(p, l.when))) out.add(`${p.at}: ${a} is not answered`); }
     for (const x of ownOf(p)?.means ?? []) { been.acts.add(x.act); if (!book.acts[x.act]!.answers.some((a) => holds(p, a.when))) out.add(`${p.at}: ${x.act} is not answered`); try { go(hear(p, { words: "-", act: x.act }), deep + 1); } catch { out.add(`${p.at}: nothing follows ${x.act}`); } }
   };
   const ways = Object.entries(book.facts).reduce<Record<string, string>[]>((all, [f, of]) => all.flatMap((w) => of.map((v) => ({ ...w, [f]: v }))), [{}]);

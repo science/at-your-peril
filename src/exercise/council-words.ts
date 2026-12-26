@@ -12,7 +12,7 @@ import { isFar, type Objection, type Plan, type Stands } from "./council-plans.t
 import type { Line, Own } from "./lightbox.ts";
 import { districtOf, passage, type DistrictId } from "./week-bay.ts";
 import { hoursWords, type ChartPlace, type WeekChart } from "./week-chart.ts";
-import { BATTERY_NAMES, dayName, EARLIEST, homeward, LATEST, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
+import { BATTERY_NAMES, dayName, DUSK, EARLIEST, homeward, LATEST, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { isLeeShore, weekDays, type Week } from "./week.ts";
 
 /** The moods a man is painted in at the table (tools/scene/cards.json, "breakfast-..."). */
@@ -517,6 +517,16 @@ export function decision(x: Ctx, mine: readonly { plan: Plan; stands: Stands }[]
 export function takes(x: Ctx, plan: Plan, stands: Stands): string {
   const a = plan.aims[0]!, now = stands.today, waits = stands.state === "wait", how = !waits ? doing(x.week, a) : now.kind === "stand" ? `stand for ${placeName(a)} tonight` : `${doing(x.week, a)} when the weather lets us`;
   return `We'll do as ${plan.name} says, and ${how}.`;
+}
+
+/** Whether she will be back at the cove when she is wanted, from wherever she may go today; and what is said if he asks it twice. */
+export function backInTime(x: Ctx): { first: Line; again: Line } {
+  const { week } = x, m = oneOf(x, "master", "order", "french").name, last = week.day === weekDays(week), left = weekDays(week) - week.day, says = (words: string, mood: string): Line => ({ words, shows: face(m, mood) });
+  const from = x.chart.places.filter((p) => p.reach).map((p) => ({ name: p.name, ...homeward(week, p.id, DUSK), night: homeward(week, p.id, LATEST).late })).sort((a, b) => b.hours - a.hours), late = from.filter((p) => p.late), night = from.filter((p) => p.night).map((p) => p.name), far = from[0], here = homeward(week, week.station, DUSK), again = (fact: string) => says(`"As I said, sir," says ${m}. "${fact}"`, "plain"), names = (xs: readonly string[]) => list(xs).replace(/ and ([^,]*)$/, " or $1");
+  const back = (h: number) => (h ? `${hoursWords(h)} back to the cove` : "no distance at all");
+  if (!last) return { again: again(`${cap(hoursWords(here.hours))} from where we lie, and I'll speak in time.`), first: says(`"We've ${left === 1 ? "tomorrow" : `${numberWords(left)} days more`} before I need swear to that, sir," says ${m}. "As the wind is, it's ${back(here.hours)} from where we lie${far && far.hours > here.hours ? `, and ${hoursWords(far.hours)} from ${far.name}` : ""}. I'll speak in time, if it comes to be a near thing."`, "dividers") };
+  if (late.length) return { again: again(`Not from ${names(late.map((p) => p.name))}.`), first: says(`"Not from ${names(late.map((p) => p.name))}, sir, with this wind: it's ${hoursWords(late[0]!.hours)} back, and we're wanted there by dusk tomorrow," says ${m}. "${late.length < from.length ? "From any other place that I can have you off today, I'll answer for it." : "From out here I'll answer for it, if we don't go in."}"`, "doubtful") };
+  return { again: again("Yes, by dusk tomorrow."), first: says(`"Yes, sir, by dusk tomorrow, from any place that I can have you off today," says ${m}. "${far?.hours ? `The longest of them is ${far.name}, and that's ${back(far.hours)}.` : `It's ${back(here.hours)}.`}${night.length ? ` But not from ${names(night)}, if we've boats ashore there until the morning.` : ""}"`, "dividers") };
 }
 
 /** How it is taken by him whose plan it was, or by the first lieutenant when it was the captain's own. */

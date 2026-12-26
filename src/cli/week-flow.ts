@@ -149,32 +149,31 @@ function raidWays(flow: WeekFlow, c: Choice): { way: "play" | "settle" | "chance
 /** Whether it blows too hard today for boats. */
 const blows = (flow: WeekFlow): boolean => flow.week.weather[flow.week.day - 1]!.force >= NO_LANDING_FORCE;
 
-/** Asked plainly, outside the story (the user, 2026-12-25: "I think we can engage in metagaming here"). */
+/** How it is to be done. Of the raid that can be played it is asked plainly, outside the story (the user, 2026-12-25: "I think we can engage in metagaming here"). */
 function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>): string[] {
-  if (c.kind === "take") {
-    const { force } = flow.week.weather[flow.week.day - 1]!, t = flow.week.temptations.find((x) => x.id === c.temptation)!;
-    return [
-      `(Outside the story) How is the ${t.kind === "privateer" ? "privateer" : "gun-boat"} in ${place(t.harbour).name} to be cut out?`,
-      "It can't be played yet, and what comes of it is left to chance. But the way it is done is yours to settle: who goes, at what hour, how far they pull, and what they do if she is awake. Each of these changes the odds, for the reason that your officers will give you, and once in the night you will have something to decide.",
-      ...(blows(flow) ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can cut a vessel out on this coast: she will come away again with nobody sent and nobody hurt.`] : []),
-    ];
+  const { force } = flow.week.weather[flow.week.day - 1]!, played = !!flow.inHand?.(c), erquy = BATTERY_NAMES.erquy!, who = firstLieutenantAway(flow.week) ? "Master" : "First lieutenant";
+  // What cannot be played is spoken of by the officers, and nothing breaks in upon it (a playtest, 2026-12-26): that the plan tells on what comes of it is in the help.
+  if (settles(c)) {
+    const t = c.kind === "take" ? flow.week.temptations.find((x) => x.id === c.temptation)! : undefined, what = t ? `The ${t.kind === "privateer" ? "privateer" : "gun-boat"} in ${place(t.harbour).name}` : capital(BATTERY_NAMES[(c as { battery: string }).battery] ?? "The battery");
+    if (blows(flow)) return [`Master: It's blowing a ${beaufortName(force)}, sir, and no boat can ${t ? "cut a vessel out" : "land a party"} on this coast in that. I'll take you in to look at it, if you wish; but you'd come away again with nobody sent and nobody hurt.`];
+    return [canSettle(flow) ? `${who}: ${what}, sir, tonight. Will you settle with us how it's to be done?` : `${who}: ${what}, sir, tonight. There's no lieutenant on his legs to settle it with, and the master's mate must have ${t ? "the boats" : "the party"}. Is it to be done?`];
   }
-  const { force } = flow.week.weather[flow.week.day - 1]!, played = !!flow.inHand?.(c), erquy = BATTERY_NAMES.erquy!;
+  if (c.kind !== "raid") return [];
   return [
     `(Outside the story) How is the raid on ${BATTERY_NAMES[c.battery] ?? c.battery} to be done?`,
     ...(played ? [] : [flow.inHand ? `It can't be played yet: only the raid on ${erquy} can.` : `It can't be played from the week by itself. In your career the raid on ${erquy} can.`]),
-    ...(settles(c) && force < NO_LANDING_FORCE ? ["What comes of it is left to chance, but the way it is done is yours to settle: where they land, at what hour, who is left to mind the boats, and what is done to the guns. Each of these changes the odds, for the reason that your officers will give you, and once in the night you will have something to decide."] : []),
     ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast, or cut a vessel out: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),
   ];
 }
 
 /** Before the evening's report of a raid left to chance: who led it, and that it was not one he played. */
 function chanceNote(flow: WeekFlow, l: DayLog): string | undefined {
-  if (l.choice.kind === "take" && l.night) return `(Left to chance: ${l.led === "master's-mate" ? "the master's mate" : `your ${l.led!.replace("-", " ")}, ${(flow.career?.people ?? PELICAN_PEOPLE).find((p) => p.role === l.led)?.short},`} led the boats in, ${l.night.settled ? "by the plan that you had settled" : "in his own way"}. You were aboard your ship.)`;
+  // What he settled himself, he has just seen; what he left to them, he is told who did.
+  const did = l.night ?? l.raid, his = l.led === "master's-mate" ? "The master's mate" : `Your ${l.led?.replace("-", " ")}, ${(flow.career?.people ?? PELICAN_PEOPLE).find((p) => p.role === l.led)?.short},`;
+  if (did) return did.settled ? undefined : `(${his} led ${l.night ? "the boats in" : `the raid on ${BATTERY_NAMES[(l.choice as { battery: string }).battery]}`}, in his own way. You were aboard your ship.)`;
   if (l.choice.kind !== "raid" || l.how !== "reported") return undefined;
   const raid = `the raid on ${BATTERY_NAMES[l.choice.battery] ?? l.choice.battery}`;
-  if (!l.led) return `(Left to chance: no party was landed, and ${raid} was not made.)`;
-  if (l.raid) return `(Left to chance: ${l.led === "master's-mate" ? "the master's mate" : `your ${l.led.replace("-", " ")}, ${(flow.career?.people ?? PELICAN_PEOPLE).find((p) => p.role === l.led)?.short},`} led ${raid}, ${l.raid.settled ? "by the plan that you had settled" : "in his own way"}. You were aboard your ship.)`;
+  if (!l.led) return isStormed(l.choice.battery) ? undefined : `(Left to chance: no party was landed, and ${raid} was not made.)`;
   return `(Left to chance: ${l.led === "first-lieutenant" ? `your first lieutenant${flow.firstLieutenant ? `, ${flow.firstLieutenant},` : ""}` : "the master's mate"} led ${raid}. You were not ashore.)`;
 }
 
@@ -252,7 +251,7 @@ function doDay(flow: WeekFlow, c: Choice, settled?: Settled): FlowResult {
 
 /** A line, with the captain's own words at the council read first, by whoever is asked: for the week played by itself (the career does the same, career-flow.ts). */
 export async function weekSaid(flow: WeekFlow, line: string, ask: Ask): Promise<FlowResult> {
-  const heard = await councilHeard(flow, line, ask); return heard === null ? { lines: wrap(UNREAD) } : weekLine(flow, heard ?? line);
+  const heard = await councilHeard(flow, line, ask); return heard === null ? { lines: wrap(UNREAD), unread: true } : weekLine(flow, heard ?? line);
 }
 
 /** One line typed during the week. */
@@ -299,7 +298,7 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   if (extra?.choice) { goOn(flow.week); return ordered(flow, extra.choice); }
   if (extra || /\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: canCall(flow.week) ? callCouncil(flow) : wrap("(The officers have gone to their duties. They can be called again tomorrow; and whatever was settled, you may choose any other thing on the chart.)") }; }
   if (/^(go|go on|carry on|as (we )?settled|as before|the plan)\b/.test(line)) { const go = more.find((t) => t.choice); if (go) goOn(flow.week); return go ? ordered(flow, go.choice!) : { lines: ["(Nothing has been settled to go on with. Type council to call the officers.)"] }; }
-  const read = readWeek(chart, line);
+  const read = readWeek(chart, line, flow.week);
   if (!read) return { lines: there ? [`(Choose 1 to ${there.things.length + 1}, or another place by its name.)`] : footer(chart, canCall(flow.week)) };
   return "place" in read ? lookAt(flow, read.place, read.why) : ordered(flow, read.thing.choice);
 }

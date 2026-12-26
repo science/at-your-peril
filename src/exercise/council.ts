@@ -132,6 +132,9 @@ export function councilOf(week: Week, company: Company): Council {
   act("leave", at("said leave", () => [W.veryGood(x)]));
   moments.settled = { shows: "breakfast-after", lines: at("settled", () => [W.settledLine(x)]) }; moments.left = { shows: "breakfast-after", lines: at("left", () => [W.leftLine(x)]) };
 
+  // Asked at any time, and answered by the master's reckoning: whether she will be back at the cove when she is wanted.
+  const home = W.backInTime(x); acts.home = { answers: [home.first], stays: true, again: home.again };
+  for (const m of Object.values(moments)) if (m.says) m.asides = ["home"];
   const book: Book = {
     id: "breakfast", title: "The officers at breakfast", place: `The ${company.ship}'s cabin, ${chart.date}`, enter: "Sit down with them", leave: "Go on deck",
     opens: "breakfast-table", with: "first-lieutenant", names: { captain: "Darrow", ship: company.ship }, gallery: {}, facts: {}, trials: [{ words: `The morning of ${chart.date}`, facts: {} }],

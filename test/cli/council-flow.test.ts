@@ -27,12 +27,12 @@ describe("calling the officers to council", () => {
     for (const by of ["8", "council", "call the officers", "Call the officers to council, to consider your options."]) { const f = week(), r = text(weekLine(f, by).lines); expect(r, by).toMatch(/THE OFFICERS AT BREAKFAST.*table was made for two.*1\. What of Bréhat\?/); expect(f.sitting).toBeTruthy(); }
   });
   it("is played by its numbers, and may be broken off, with nothing settled and nothing lost", () => {
-    const f = week(); weekLine(f, "council"); expect(text(weekLine(f, "1").lines)).toMatch(/Mr Penhallow/); expect(text(weekLine(f, "raid brehat").lines)).toMatch(/Choose 1 to/);
+    const f = week(); weekLine(f, "council"); expect(text(weekLine(f, "1").lines)).toMatch(/Mr Penhallow/); expect(text(weekLine(f, "tack ship").lines)).toMatch(/Choose 1 to/);
     expect(text(weekLine(f, "leave").lines)).toMatch(/nothing is settled.*chart of the bay is on the table/); expect(f.week.plan).toBeUndefined(); expect(f.week.council).toBeUndefined(); expect(text(weekLine(f, "council").lines)).toMatch(/made for two/);
   });
   it("settles a plan, which is gone on with at a word", () => {
     const f = week(), end = text(settle(f).lines); expect(end).toMatch(/Settled: go in against the battery at .*\. Type go for that/); expect(f.week.plan).toMatchObject({ by: "order" });
-    expect(text(weekLine(f, "chart").lines)).toMatch(/8\. Go on with what was settled: go in against the battery/); expect(text(weekLine(f, "go").lines)).toMatch(/How is the raid on the battery at .* to be done/);
+    expect(text(weekLine(f, "chart").lines)).toMatch(/8\. Go on with what was settled: go in against the battery/); expect(text(weekLine(f, "go").lines)).toMatch(/The battery at .*, sir, tonight/);
   });
   it("is held once in a morning, and again on the next, when the plan is reported on with the wind", () => {
     const f = week(); settle(f); expect(text(weekLine(f, "council").lines)).toMatch(/gone to their duties/); expect(weekOpen(f)!.council).toBeUndefined();

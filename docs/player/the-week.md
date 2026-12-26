@@ -51,6 +51,8 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
   would that cost us, Mr Ashby?", "I'll think about it". They are sent to Jev, a service that reads them, so they need a key for it (see
   [Orders](orders.md)); without one, choose by the numbers. If it is not certain that you have decided, you are asked.
 - **Or type a choice as it is printed,** or a part of it that is in no other, such as the name of a place. This needs no key.
+- **Or give the order in the chart's words,** at any time while they sit: "look into Binic", "we'll go in tonight and raid the battery at Saint-Brieuc". This needs no key either.
+- **Ask whether you will be back in time:** "shall we be back at the cove by tomorrow night?" The master answers from the wind he has.
 - **What you order of yourself is what is done,** though they are against it. If she has looked into that harbour already, you are told what was there before you settle it.
 
 What you settle is a plan for the week. `go` goes on with it. On each later morning they tell you whether it still stands, must wait
@@ -94,8 +96,8 @@ career you sail that day yourself, as the anchorage level, with the day's wind (
 
 ## Cutting out a vessel: settle how it is done
 
-This cannot be played yet. The game says so, outside the story, and that what comes of it is left to chance. The way it is done is yours, though, and
-changes the odds. You may leave all of it to your officers, or have them down to the cabin and settle four things:
+The game cannot let you play this yet, and what comes of it is left to the dice. The way it is done is yours, though, and
+changes the odds. The first lieutenant asks you for it. You may leave all of it to your officers, or have them down to the cabin and settle four things:
 
 - **Who leads.** The first lieutenant does it better; if he is hit, you have lost him for the pickup as well.
 - **The hour.** Early, the place is awake. Late, it is asleep; but the master gives the hours of the tide, and a vessel is brought out easily on the ebb and hardly on the
@@ -111,10 +113,11 @@ In force 6 or more no boats are sent. Until the boats have gone, `leave` puts it
 
 ## A raid: play it, or leave it to chance
 
-Choosing a raid never settles it. The game asks you, outside the story, how it is to be done:
+Choosing a raid never settles it. Of the battery on the Cap d'Erquy the game asks you, outside the story, how it is to be done; of any other, the first lieutenant asks
+whether you will settle it with him:
 
 - **Play it yourself**, by day or by night. She stands in, and you command the raid as a level. For now only the battery
-  on the Cap d'Erquy can be played, and only in your career. For any other battery the game says so.
+  on the Cap d'Erquy can be played, and only in your career.
 - **Leave it to chance.** Your first lieutenant leads the party, the dice decide, and you hear of it that evening. The
   report says who led it, so that you can tell it from one you played.
 - **Settle how it is done,** on any battery but Erquy's. What comes of it is still left to chance, but the plan is yours and changes the odds: see below.

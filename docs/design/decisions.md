@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-26 (the council reads plain orders, and a night that is settled is asked about in the story; `the-council.md`, "A third player's diary")
+
+- **An order in plain words is taken at the council without a key,** if it names its place and could be done today. Anything short of an order (a question, a doubt, a man's name) settles nothing.
+- **A line that nothing was made of is not kept.** What comes after it is read against the list that he was last shown.
+- **Only Erquy's raid is asked about outside the story** (from the player's diary; the user is told, since he asked on 2026-12-25 for the game to say what is left to chance). Of the others the first lieutenant asks, and the evening says who led when it was left to them. The help says that the dice decide.
+
 ## 2026-12-26 (the captain's order stands, and she must get back to the cove; `the-council.md`, "A second player's diary")
 
 - **What the captain orders of himself at the council is done that day,** whatever anybody said against it. He may be told, asked and warned; he is never given another man's plan in place of it.

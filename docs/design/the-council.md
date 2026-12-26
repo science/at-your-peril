@@ -187,6 +187,18 @@ A second newcomer played the mission blind, with nothing to read his own words. 
 
 One line that Jev was sent last time has changed. `test/command/own-words.test.ts` looks the record up by the old line until the next paid asking, and says so.
 
+## A third player's diary (2026-12-26)
+
+A third newcomer played the week with nothing to read his own words. What he found, and what was done (`test/cli/week-third.test.ts`):
+
+- **A number was taken from a list that he had not been shown.** A line that nobody could read was kept among the career's lines by the tool that plays it a step at a time, and when the career was come to again by those lines it was taken for a choice. A line that nothing was made of is no longer kept (`FlowResult.unread`), so
+  a number always means the list last printed.
+- **What he orders in plain words is read without a key** (`plainly`, `council-flow.ts`), in the words that the chart takes, with what goes before an order left off ("we'll go in tonight and"). An order counts only if it names its place and could be done today. A question, a doubt or a man's name never settles a plan. With a key Jev is
+  asked first, and this stands if there is no answer.
+- **"Shall we be back at the cove in time?"** is answered by the master from his own reckoning, at any point of the council, and the choices stay as they were (`Moment.asides`; `backInTime`, `council-words.ts`). It is not among the things told to Jev, whose record would otherwise have to be asked for again.
+- **A vessel that cannot be cut out** is answered by the first lieutenant, of the harbour that was named: she was under sail and not at anchor, or nobody has looked, or it is a coaster (`noneToTake`, `week-said.ts`). So is a landing to burn a lookout post.
+- **"(Outside the story) It can't be played yet"** broke in as a raid began. For every night that is settled in the cabin the first lieutenant now asks, in the story. Erquy, which can be played or left to chance, asks outside it as before.
+
 ## The people at the table
 
 For whoever makes the portraits. No two of them may be mistaken for each other by candlelight, half turned away, or as a dark shape against the stern windows; so each has an outline, a colouring and a way of sitting that nobody else has. The short form of each is in

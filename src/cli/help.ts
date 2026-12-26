@@ -1370,7 +1370,8 @@ master's hours to it in this wind, what the chart prints there and what has been
                             the day's choice given outright
   council                   call the officers to breakfast: each says what he knows and from whom,
                             two or three put plans to you, and you settle one, your own or none
-                            (by number, or with a key for Jev in your own words)
+                            (by number; in the chart's words, look into binic; or with a key for
+                            Jev in your own). Ask there: shall we be back at the cove in time?
   go                        go on with what was settled; each morning they say if it still stands
 The game prints the address of the chart itself: press a place on it, then what is to be done.
 What may be done:
@@ -1383,11 +1384,10 @@ What may be done:
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
   Stand for a place         one she cannot reach by dark: all day and all night, off it at daylight
 On a day blowing onto the land the master questions standing in: 1 to do it, 2 to keep the sea.
-Any raid asks first, outside the story, how it is to be done:
-  1. Play it                by day or by night; in a career, the battery on the Cap d'Erquy only
+A raid on the battery on the Cap d'Erquy asks first, outside the story, how it is to be done:
+  1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
-A raid on any other battery, or a vessel cut out, can't be played yet: what comes of it is left to
-chance, but how it is done is yours.
+A raid on any other battery, or a vessel cut out, isn't played: the dice decide, by your plan.
   1. Settle it              a battery: where they land, the hour (mind the tide), who stays with
                             the boats, and whether the guns are spiked or burst. A vessel: who
                             leads, the hour, how far they pull, what they do if she is awake.

@@ -13,7 +13,7 @@ function week(change: (w: Week) => void = () => {}): Week {
 }
 /** What is read of a line: the choice in short, or the place it opens, with why. */
 function read(line: string, w = week()): string | null {
-  const s = readWeek(weekChart(w), line);
+  const s = readWeek(weekChart(w), line, w);
   if (!s) return null;
   if ("place" in s) return `at ${s.place.id}${s.why ? `: ${s.why}` : ""}`;
   return Object.values(s.thing.choice).join(" ");
@@ -26,7 +26,7 @@ describe("a line typed at the chart of the bay", () => {
       x.weather[0] = { from: 270, force: 6, blow: true };
     });
     const c = weekChart(w);
-    for (const t of [...c.apart, ...c.places.flatMap((p) => p.things)]) expect(readWeek(c, t.label)).toEqual({ thing: t });
+    for (const t of [...c.apart, ...c.places.flatMap((p) => p.things)]) expect(readWeek(c, t.label, w)).toEqual({ thing: t });
   });
 
   it("opens a place by its name, with or without its accents, and by what is marked in it", () => {

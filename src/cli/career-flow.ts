@@ -37,6 +37,8 @@ export interface FlowResult {
   then?: { level: string; service?: true } | { menu: true };
   /** The line as it is to be kept, if the flow may be come to again by its lines (play-career.ts): his own words in a scene, with how they were read. */
   kept?: string;
+  /** Nothing was made of the line, and it is not to be kept: typed again when the flow is come to by its lines, it might be taken for something. */
+  unread?: true;
 }
 
 type Stage =
@@ -317,10 +319,10 @@ export async function flowSaid(f: CareerFlow, line: string, ask: Ask = askNobody
     if (printed) return flowLine(f, String(printed));
     // Opened with a quotation mark, it is speech whatever it is: so a page sends it, and "quit" said to a man on the page does not leave the game.
     const heard = await readIn(st.play, line.trim().replace(/^"([\s\S]*?)"?$/, "$1"), ask, f.career!.seed ?? 0);
-    return heard ? { ...bookSaid(f, st, heard), kept: keptLine(heard) } : { lines: wrap(`(That could not be read just now, and nothing has been said. Say it again, or choose ${upTo(frameOf(st.play).says.length)}.)`) };
+    return heard ? { ...bookSaid(f, st, heard), kept: keptLine(heard) } : { lines: wrap(`(That could not be read just now, and nothing has been said. Say it again, or choose ${upTo(frameOf(st.play).says.length)}.)`), unread: true };
   }
   const council = st.kind === "week" ? await councilHeard(st.flow, line, ask) : undefined;
-  if (council !== undefined) return council === null ? { lines: wrap(UNREAD) } : { ...flowLine(f, council), kept: council };
+  if (council !== undefined) return council === null ? { lines: wrap(UNREAD), unread: true } : { ...flowLine(f, council), kept: council };
   if (st.kind !== "evening" || isPapers(f, line)) return flowLine(f, line);
   return eveningOn(f, await playEvening(st.evening, typed(st.evening, line), ask));
 }
