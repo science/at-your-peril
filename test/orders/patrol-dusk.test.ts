@@ -1,0 +1,149 @@
+/**
+ * The night with the patrol lugger from its beginning at dusk (docs/design/the-patrol-lugger.md): the wind and the sky drawn,
+ * the berths and what each costs, the watch-house on the point, and what is left to do when the coast has been roused.
+ */
+import { describe, expect, it } from "vitest";
+import { BERTHS, drawPatrolNight, patrolAtAnchor, patrolLevel } from "../../src/cli/patrol-level.ts";
+import { keptWorld } from "../support/kept.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
+import { berthCosts, nightFacts } from "../../src/orders/patrol-counsel.ts";
+import { friendsAgain, settle, SETTLES_S, WATCHMAN_SURE } from "../../src/orders/patrol-shore.ts";
+import { patrolStep } from "../../src/orders/patrol-aims.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { lightNow } from "../../src/orders/clarity.ts";
+
+const CLEAR = { wind: { from: 230, kn: 9 }, overcast: false }, THICK = { ...CLEAR, overcast: true };
+const clear = keptWorld(() => patrolLevel(1, CLEAR)), thick = keptWorld(() => patrolLevel(1, THICK)), anchored = keptWorld(() => patrolAtAnchor(1));
+
+function run(w: World, seconds: number, until: (es: GameEvent[]) => boolean = () => false): GameEvent[] {
+  const all: GameEvent[] = [], end = w.t + seconds;
+  while (w.t < end) {
+    const es = stepWorld(w);
+    all.push(...es);
+    if (until(es)) break;
+  }
+  return all;
+}
+const said = (es: GameEvent[], what: string) => es.find((e) => e.type === "NightPatrol" && e.data!.what === what);
+/** Quite dark, the lugger far away along the shore, and nobody but the watch-house to see. */
+function dark(w: World): World {
+  w.t = 11 * 3600;
+  w.lanterns = [];
+  Object.assign(patrolVessel(w)!.ship, { x: -15000, y: 2000 });
+  return w;
+}
+
+describe("the night drawn", () => {
+  const nights = Array.from({ length: 200 }, (_, i) => drawPatrolNight(i + 1));
+
+  it("is the season's: mostly from the west, onto the shore on some nights, clear on about half", () => {
+    const ashore = nights.filter((n) => n.wind.from >= 292 || n.wind.from <= 67).length, covered = nights.filter((n) => n.overcast).length;
+    expect(ashore).toBeGreaterThan(10);
+    expect(ashore).toBeLessThan(45);
+    expect(covered).toBeGreaterThan(75);
+    expect(covered).toBeLessThan(125);
+    for (const n of nights) expect(n.wind.kn).toBeLessThan(17);
+  });
+
+  it("is the same night for the same seed", () => expect(drawPatrolNight(7)).toEqual(drawPatrolNight(7)));
+
+  it("covered, lets through less of the stars' light", () => {
+    const a = dark(clear()), b = dark(thick());
+    expect(lightNow(b)).toBeLessThan(lightNow(a) / 3);
+  });
+});
+
+describe("the berths", () => {
+  it("are told at the start, the master for the ship and the first lieutenant for the boat, with the orders that go to them", () => {
+    const w = clear(), es = run(w, 5), words = (what: string) => describeEvent(said(es, what)!, w)!;
+    expect(ours(w).crew.moored).toBeFalsy();
+    expect(words("berths")).toMatch(/The outer, a mile and three quarters off the shore, lies outside the lugger's road.*The middle.*square in the lugger's road.*The inner.*inside the lugger's road.*I'd lie in the outer/);
+    expect(words("berths-boat")).toMatch(/clear night.*topsails won't show beyond six cables.*coming in, though not the ship once she's furled.*I'd lie in the inner.*\(make for the outer berth; make for the middle berth; make for the inner berth\)/);
+  });
+
+  it("cost what the coast, the tide and the sky make them cost", () => {
+    const [outer, middle, inner] = berthCosts(clear()) as [ReturnType<typeof berthCosts>[0], ReturnType<typeof berthCosts>[0], ReturnType<typeof berthCosts>[0]];
+    expect([outer.road, middle.road, inner.road]).toEqual(["outside", "in", "inside"]);
+    expect(outer.pull).toBeGreaterThan(2 * inner.pull);
+    expect(inner.low).toBeLessThan(inner.water);
+    expect([inner.house!.sail, inner.house!.bare, outer.house!.sail]).toEqual([true, false, false]);
+    expect(berthCosts(thick())[2]!.house!.sail).toBe(false);
+  });
+
+  it("the wind on the land is a reason of the master's against the inner", () => {
+    const w = patrolLevel(1, { wind: { from: 340, kn: 9 }, overcast: false });
+    expect(nightFacts(w).onshore).toBe(true);
+    expect(describeEvent(said(run(w, 5), "berths")!, w)).toMatch(/the wind's on the land.*clawing off with a point on either hand/);
+  });
+
+  it("the choice is the aim till she lies somewhere", () => expect(patrolStep(clear())!.aim).toMatch(/Choose where she is to lie while the boat is in/));
+});
+
+describe("the watch-house on the point", () => {
+  const off = (w: World, m: number) => Object.assign(ours(w).ship, { x: w.patrol!.house!.x - m, y: w.patrol!.house!.y + 500 });
+
+  it("rouses the coast for a ship under sail kept in sight on a clear night, and our deck sees the fire", () => {
+    const w = dark(clear());
+    off(w, 600);
+    const es = run(w, WATCHMAN_SURE + 60, (x) => !!said(x, "shore-alarm"));
+    expect(w.patrol!.roused).toMatchObject({ by: "shore" });
+    expect(describeEvent(said(es, "shore-alarm")!, w)).toMatch(/A musket, sir, .*put fire to something by the watch-house on the east point/);
+  });
+
+  it("sees nothing of her there on a covered night, nor of a ship furled in the inner berth on a clear one", () => {
+    const w = dark(thick());
+    off(w, 600);
+    run(w, WATCHMAN_SURE + 60);
+    expect(w.patrol!.roused).toBeUndefined();
+    const a = anchored(), inner = BERTHS[2]!;
+    a.patrol!.house = { ...clear().patrol!.house! };
+    Object.assign(ours(a).ship, { x: inner.x, y: inner.y });
+    dark(a);
+    run(a, 5);
+    expect(a.patrol!.house.since).toBeUndefined();
+  });
+});
+
+describe("the coast roused", () => {
+  const roused = (w: World) => { w.patrol!.roused = { t: w.t, by: "ship", soldiers: w.t + 3000 }; return w; };
+
+  it("the first lieutenant says what is left: out of sight, and in again for the friends' second hour", () => {
+    const w = roused(dark(clear())), es = run(w, 40, (x) => !!said(x, "left-to-do"));
+    expect(describeEvent(said(es, "left-to-do")!, w)).toMatch(/no landing them while the coast's awake.*come in again for two o'clock in the morning.*\(stand out to sea\)/);
+    expect(patrolStep(w)!.aim).toMatch(/Keep out of sight of it, and be off the cove again, dark, by two/);
+  });
+
+  it("the lugger gives it up when she has seen nothing for an hour and a half, and asks no questions of a strange hull after", () => {
+    const w = roused(dark(clear())), v = patrolVessel(w)!, c = patrolOf(v)!;
+    Object.assign(c, { phase: "shadowing", since: w.t - SETTLES_S - 1, nextLook: 0 });
+    run(w, 5);
+    expect(w.patrol!.roused).toBeUndefined();
+    expect(w.patrol!.before).toBeDefined();
+    expect(c.phase).toBe("beat");
+    Object.assign(v.ship, { x: ours(w).ship.x + 450, y: ours(w).ship.y });
+    const es = run(w, 600, (x) => !!said(x, "alarm") || !!said(x, "challenge"));
+    expect(said(es, "alarm")).toBeDefined();
+    expect(said(es, "challenge")).toBeUndefined();
+  });
+
+  it("the friends show their light again at two if there is no guard on the beach, once, and what the aim says does not tell which", () => {
+    const again = (guard: boolean) => {
+      const w = roused(clear());
+      w.lanterns![0]!.met = w.t;
+      settle(w);
+      w.patrol!.before!.guard = guard;
+      friendsAgain(w);
+      return w;
+    };
+    const free = again(false), watched = again(true);
+    expect(free.lanterns![0]).toMatchObject({ from: 18 * 3600 });
+    expect(free.lanterns![0]!.met).toBeUndefined();
+    expect(watched.lanterns![0]!.met).toBeDefined();
+    expect(patrolStep(free)).toEqual(patrolStep(watched));
+    roused(free);
+    settle(free);
+    expect(free.patrol!.before).toMatchObject({ over: true });
+    expect(patrolStep(free)!.aim).toMatch(/no landing tonight/);
+  });
+});

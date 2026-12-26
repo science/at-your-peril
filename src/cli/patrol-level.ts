@@ -9,6 +9,7 @@
  * with the nights kept on which it blows on to the shore, which the week leaves out; and the sky clear or covered.
  * `patrolAtAnchor` is the first form of it, at an anchor at seven in a light wind off the land, for the tests.
  */
+import { SURF_RUN } from "../orders/landing.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
 import { addVessel, createWorld, ours, seedFor, stepWorld, type World } from "../orders/world.ts";
@@ -83,6 +84,7 @@ export function patrolLevel(seed = 1, night: PatrolNightDrawn = drawPatrolNight(
   Object.assign(me.ship, off);
   world.t = PATROL_START;
   settleNight(world, seed, LIGHT_FROM);
+  if (world.sea.waveHeight < SURF_RUN) world.service!.surfTold = true; // no surf on the beach to speak of
   shipPilot(world); // for a night in a berth close under the land they would send one: he has the streams by heart
   Object.assign(world.patrol!, { berths: BERTHS.map((b) => ({ ...b })), house: { ...HOUSE }, second: SECOND });
   world.levelOrders = patrolOrders(world, [...COVE_PLACES, ...BERTHS.map((b) => ({ ...b, anchor: true }))]);

@@ -308,7 +308,7 @@ export function commandPatrol(world: World, v: Vessel): Said[] {
   const said: Said[] = [], dice = rngOf(world, v);
   const seen = look(world, v, c);
   // The alarm given from the shore: he makes for the cove, as after his own.
-  if (n.roused?.by === "shore" && (c.phase === "beat" || c.phase === "looking-in" || c.phase === "lying-by")) turnTo(world, c, "shadowing");
+  if (n.roused?.by === "shore" && c.phase !== "after-boat" && c.phase !== "running" && c.phase !== "shadowing" && c.phase !== "searching") turnTo(world, c, "shadowing");
   // Fired on, he runs for it, and gives the alarm.
   if (world.lastGun && world.t - world.lastGun.t <= LOOK_S && dist(world.lastGun, v.ship) < 2 * NAUTICAL_MILE && c.phase !== "running") {
     said.push(...giveAlarm(world, v, "ship"));

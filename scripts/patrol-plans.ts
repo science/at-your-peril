@@ -57,19 +57,29 @@ function comesBack(h: Hand): void {
 
 /** Which berth a plan is played from: the inner, the outer, or else the middle one. */
 const berthOf = (plan: string) => BERTHS[/closer in/.test(plan) ? 2 : /further out/.test(plan) ? 0 : 1]!;
+/** Put about by the master for shoaling water, or by anything else short of the berth, he stands off ten minutes and makes for it again. */
+function goesOn(h: Hand, name: string): void {
+  const o = ours(h.s.clock.world).order;
+  if (h.note.there || ours(h.s.clock.world).crew.moored || (o?.spec.kind === "make-for" && o.status === "active")) { h.note.idle = 0; return; }
+  h.note.idle ||= t(h);
+  if (h.note.bound && t(h) - h.note.idle > 600) { h.say(`make for ${name}`); h.note.idle = 0; }
+}
 /** To his berth so as to be there as it grows quite dark, and to an anchor; or, leading her off, hove to on it. */
 function settlesIn(h: Hand, plan: string): boolean {
   const w = h.s.clock.world, night = nightFacts(w), b = plan === "reads the night" ? BERTHS[night.overcast && !night.onshore ? 2 : 0]! : berthOf(plan);
   if (h.note.lying) return true;
-  if (plan === "reads the night" && b.id === "inner-berth" && !h.note.bound) {
+  // To the middle or the inner berth he crosses the lugger's road: he lies off at the outer till she has gone by, or an hour has passed.
+  if (b.id !== "outer-berth" && !/straight in/.test(plan) && !h.note.bound) {
     if (!h.note.off) { h.say("make for the outer berth"); h.note.off = t(h); }
-    if (!(heard(h, "by") || heard(h, "drawn-off") || t(h) - h.note.off > 3600)) return false;
+    if (heard(h, "by") || heard(h, "drawn-off")) h.note.gone = t(h);
+    if (!h.note.gone && t(h) - h.note.off < 3600) return false;
   }
   if (!h.note.bound) { h.say(`make for ${b.name}`); h.note.bound = t(h); }
   if (h.note.bound && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) {
     if (!/leads her off/.test(plan)) h.say("come to an anchor");
     h.note.there = t(h);
   }
+  goesOn(h, b.name);
   if (ours(w).crew.moored || (h.note.there && /leads her off/.test(plan))) h.note.lying = t(h);
   return false;
 }
@@ -94,6 +104,9 @@ function triesAgain(h: Hand, plan: string): boolean {
 const PLANS: Record<string, Plan> = {
   /** Lies at his anchor, dark, and does nothing whatever he is told. */
   nothing: land,
+  /** The same, but run straight in under sail as soon as he has the choice, not waiting to see the lugger go by. */
+  "nothing, straight in": land,
+  "nothing, closer in, straight in": land,
   /** The same from the inner berth, and from the outer. */
   "nothing, closer in": land,
   "nothing, further out": land,
@@ -156,8 +169,7 @@ const PLANS: Record<string, Plan> = {
     if (h.note.home && arrived) { h.say("come to an anchor"); if (!about(h)) h.say("show one light"); }
   },
   /**
-   * Chooses by what he is told: the inner berth on a covered night with the wind off the land, the outer on any other. For the
-   * inner he lies off at the outer first, till the lugger has gone by or an hour has passed, and runs in behind her. The boat warned.
+   * Chooses by what he is told: the inner berth on a covered night with the wind off the land, the outer on any other. The boat warned.
    */
   "reads the night": (h) => { land(h); warn(h); },
   /** Lies dark, warns the boat, and brazens it out when she is challenged. */

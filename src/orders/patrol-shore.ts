@@ -3,9 +3,9 @@
  * night again"): the watch kept from the point, and the coast going quiet again after an alarm.
  *
  * - **The watch-house on the point:** the parish's coast guard, five men by the regulation of 1756, one of them out of
- *   doors (particular-service.md, "The garde-côtes militia"). He looks to sea, by the one rule of sight (clarity.ts), and
- *   what he sees must stay in his sight awhile before he makes up his mind that a ship is there which has no business to
- *   be. Then a musket and a fire: the coast is roused. A light at sea is nothing to him: fishermen show them, and the lugger.
+ *   doors (particular-service.md, "The garde-côtes militia"). He looks out to sea every few minutes, by the one rule of
+ *   sight (clarity.ts), and what he sees must stay in his sight awhile before he makes up his mind that a ship is there which
+ *   has no business to be. Then a musket and a fire: the coast is roused. A light at sea is nothing to him: fishermen show them, and the lugger.
  * - **The coast quiet again:** the lugger, having seen nothing of the ship for an hour and a half, goes back to her beat;
  *   the soldiers go up from the beach, or leave a guard on it till daylight, one night in two. The friends come down again
  *   at the hour agreed for it if the beach is clear.
@@ -20,11 +20,13 @@ import { SOLDIERS_S } from "./patrol.ts";
 import { Rng } from "../core/rng.ts";
 import { ours, seedFor, type GameEvent, type World } from "./world.ts";
 
-/** A watch-house on the shore: where it stands and its man's eye above the water (m); since when he has had the ship in sight. */
-export interface WatchHouse extends Pt { name: string; eye: number; since?: number }
+/** A watch-house on the shore: where it stands and its man's eye above the water (m); when he next looks out, and since when he has had the ship in sight. */
+export interface WatchHouse extends Pt { name: string; eye: number; looks?: number; since?: number }
 
 /** He has her in sight this long before he calls the others out (s). ESTIMATE. */
 export const WATCHMAN_SURE = 180;
+/** Four hours at a door in November, he looks out this often (s), drawn each time. ESTIMATE. */
+export const LOOKS_OUT = [120, 600] as const;
 /** The lugger gives up looking for a ship she has not seen for so long (s). ESTIMATE. */
 export const SETTLES_S = 5400;
 /** The soldiers leave a guard on the beach till daylight, so often. ESTIMATE. */
@@ -34,7 +36,8 @@ const GUARD = 1 / 2;
 export function stepWatchHouse(world: World): GameEvent[] {
   const n = world.patrol!, h = n.house, me = ours(world);
   if (!h || n.roused) return [];
-  if (seeingFrom(world, h, vesselTarget(me)).hull <= 0) { delete h.since; return []; }
+  if (h.since === undefined && world.t < (h.looks ??= world.t)) return [];
+  if (seeingFrom(world, h, vesselTarget(me)).hull <= 0) { delete h.since; h.looks = world.t + new Rng(seedFor(world.rng, `patrol:looks:${Math.round(world.t)}`)).range(...LOOKS_OUT); return []; }
   h.since ??= world.t;
   if (world.t - h.since < WATCHMAN_SURE) return [];
   const dice = new Rng(seedFor(world.rng, `patrol:house:${Math.round(world.t)}`));

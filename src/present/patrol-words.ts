@@ -89,7 +89,7 @@ export function boatsBerth(costs: BerthCost[], night: NightFacts): string {
   const shore = !house ? "" : ` ${cap(house.name)} is ${guess(house.m / NAUTICAL_MILE)} from ${near.name}: ${house.bare ? "they'd see us there, furled or not" : house.sail ? "they'd see our topsails coming in, though not the ship once she's furled" : "they'd not see us there in the dark"}.`;
   // A berth beyond the watch-house's sight by less than she may overrun it by, coming to: two cables and a half.
   const scant = costs.filter((b) => b.house && !b.house.sail && b.house.m < night.sail + 0.25 * NAUTICAL_MILE && b !== near).map((b) => ` ${cap(short(b))} is ${guess(b.house!.m / NAUTICAL_MILE)} from it, which leaves us little to spare if we overrun it with sail set.`).join("");
-  return `${sky}.${shore}${scant} I'd lie in ${short(near)}, for the boat's sake: the lugger can take the boat, and she can't take us. (${costs.map((b) => `make for ${b.name}`).join("; ")})`;
+  return `${sky}.${shore}${scant} I'd lie in ${short(near)}, for the boat's sake: the lugger can take the boat, and she can't take us. But whichever it is, I'd see her go by before we crossed her road with sail set. (${costs.map((b) => `make for ${b.name}`).join("; ")})`;
 }
 
 /** The alarm given: what is still open to the captain. */

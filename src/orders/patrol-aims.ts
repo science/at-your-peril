@@ -4,12 +4,15 @@ import { bearingWords } from "./bearing-words.ts";
 import { choosingBerth } from "./patrol-counsel.ts";
 import { onErrand } from "./landing.ts";
 import { eveningHour } from "../core/clock.ts";
+import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
 
 /** He speaks of closing the land again so long before the friends' second hour (s), and gives them up so long after it. ESTIMATES. */
 const CLOSE_AGAIN = 4500, GIVES_UP = 3600;
+/** This far from the cove she is out of sight of anything on that shore (m): four miles. ESTIMATE. */
+const CLEAR_OF_IT = 4 * NAUTICAL_MILE;
 
 export function patrolStep(world: World): LevelStep | null {
   const n = world.patrol, sv = world.service;
@@ -30,10 +33,15 @@ export function patrolStep(world: World): LevelStep | null {
 }
 
 function secondHour(world: World): LevelStep {
-  const n = world.patrol!, second = n.second, t = world.t, over = { aim: "There is no landing tonight. Be out of sight of the land by daylight.", remind: "They'll not come down now, sir, and we've the daylight to think of. Shall we stand out? (stand out to sea; or come back tomorrow)" };
+  const n = world.patrol!, me = ours(world), second = n.second, t = world.t, over = { aim: "There is no landing tonight. Be out of sight of the land by daylight.", remind: "They'll not come down now, sir, and we've the daylight to think of. Shall we stand out? (stand out to sea; or come back tomorrow)" };
   if (second === undefined || t > second + GIVES_UP || n.before?.over || (n.before?.again && n.roused)) return over;
   const h = eveningHour(second).hour, cove = world.shorePlaces?.[0];
-  if (t < second - CLOSE_AGAIN) return { aim: `The coast is roused. Keep out of sight of it, and be off the cove again, dark, by ${h}, when the friends will show their light if the beach is quiet.` };
+  // How long she needs to come back, at three knots, and half an hour in hand.
+  const r = reckonedOf(world), out = cove ? Math.hypot(cove.x - r.x, cove.y - r.y) : 0, back = Math.max(CLOSE_AGAIN, out / (3 * KNOT) + 1800);
+  if (t < second - back) {
+    const clear = out > CLEAR_OF_IT && me.ship.u > KNOT;
+    return { aim: `The coast is roused. Keep out of sight of it, and be off the cove again, dark, by ${h}, when the friends will show their light if the beach is quiet.`, ...(clear ? { remind: "We're well clear of the land, sir, and nothing on it can see us. Shall we heave to till it's time to go in again? (heave to)" } : {}) };
+  }
   const near = !!cove && lyingOff(world, cove);
   return {
     aim: `Be off the cove, dark, by ${h}, and watch for the friends' light: they will show it if the beach is quiet.`,
