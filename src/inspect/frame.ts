@@ -12,6 +12,7 @@ import { HAWSE_HEIGHT, cableStrengthNow, leadOf, quarterOf, swingRoom, tackleOf,
 import { anchorName } from "../ship/ground-tackle.ts";
 import { prizeWords } from "../orders/prizes.ts";
 import { patrolDoing, patrolOf } from "../orders/patrol.ts";
+import { sortieDoing, sortieShip } from "../orders/sortie.ts";
 import { nightDoing, nightShipOf } from "../orders/night-fleet.ts";
 import { hunterDoing, hunterOf } from "../orders/night-hunter.ts";
 import type { Nation } from "../orders/colours.ts";
@@ -788,7 +789,7 @@ export interface ShipFrame {
   holding?: { vessel: string; name: string };
   /** A prize of ours: her pendant and what her prize master is doing, in words (signalling-prizes.md; added 2026-12-11, absent unless taken). */
   prize?: { pendant: number; doing: string };
-  /** The patrol lugger, or a ship of the false lights' fleet: what her commander is about, in words (the-patrol-lugger.md, the-false-lights.md; added 2026-12-26, absent but in that level). */
+  /** The patrol lugger, a ship of the false lights' fleet, or a vessel of a sortie (sortie.ts): what her commander is about, in words (the-patrol-lugger.md, the-false-lights.md; added 2026-12-26, absent but in that level). */
   patrol?: string;
 }
 
@@ -1438,7 +1439,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...convoyFrame(world, v),
     ...(isOurs(world, v) ? {} : struckWord(world, v)),
     ...(v.prize ? { prize: { pendant: v.prize.pendant, doing: prizeWords(world, v)! } } : {}),
-    ...(patrolOf(v) ? { patrol: patrolDoing(world, v) } : nightShipOf(v) ? { patrol: nightDoing(world, v) } : hunterOf(v) ? { patrol: hunterDoing(v) } : {}),
+    ...(patrolOf(v) ? { patrol: patrolDoing(world, v) } : nightShipOf(v) ? { patrol: nightDoing(world, v) } : hunterOf(v) ? { patrol: hunterDoing(v) } : sortieShip(world, v.id) ? { patrol: sortieDoing(world, v.id) } : {}),
   };
 }
 

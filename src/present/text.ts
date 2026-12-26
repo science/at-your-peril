@@ -5,6 +5,7 @@
  * presentation cannot change what happens.
  */
 import { patrolWords } from "./patrol-words.ts";
+import { sortieWords } from "./sortie-words.ts";
 import { fleetNightWords } from "./fleet-night-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { PILOTS_MATTERS } from "../orders/findings.ts";
@@ -712,7 +713,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "EscortAlerted": {
       const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? (d.unseen ? "I can't make out what has alarmed her." : "She has seen the convoy's alarm.")
         : d.why === "a strike" ? `She has seen ${theOf(d.struck ?? "merchant")} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
-      return `${capital(String(d.name))} has hoisted her colours and is clearing for action, sir. ${why}`;
+      return `${capital(String(d.name))} ${d.flew ? "" : "has hoisted her colours and "}is clearing for action, sir. ${why}`;
     }
     case "MerchantCloses": if (d.becalmed) return (d.vessels as string[] | undefined ?? []).length > 1
       ? `${capital(String(d.name))} take us for a friend, sir, and would come to us, but they lie becalmed.`
@@ -862,6 +863,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "NightPatrol": return patrolWords(d);
+    case "SeaMeeting": return sortieWords(d, world);
     case "FleetNight": return fleetNightWords(d);
     case "ServiceEnded": return d.how === "landed" && d.roused
       ? `${cap(String(d.party))} are ashore, sir, and the boat is back; but the coast is up${d.overtaken ? ", and I don't like their chances with soldiers on that beach" : ". They had a fair start of the soldiers"}.`

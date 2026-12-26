@@ -1,6 +1,7 @@
 /** Scenario set-ups for the REPL and the demo. */
 import { patrolLevel } from "./patrol-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
+import { calledOnDeckLevel } from "./called-on-deck-level.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { BECALMED } from "../weather/beaufort.ts";
 import { raidDescribed, raidLevel, type RaidDay } from "./raid-level.ts";
@@ -152,6 +153,18 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, at six in the evening, the 16th of December 1796, dark, at quarters, on the weather quarter of a French fleet "
       + "standing out before an easterly wind. Learn their night signals by what the ships do, and make them back.",
     create: (seed?: number) => falseLightsLevel(seed ?? 1),
+  },
+  // A meeting at sea in the middle of mission 2's week (called-on-deck.md): a prototype, started by name, in no menu and no career.
+  "called-on-deck": {
+    title: "Called on deck: three French vessels come out (a prototype)",
+    kind: "sailing",
+    hidden: true,
+    describe: "Called on deck: a prototype, in no menu and no career.\n"
+      + "HMS Pelican, 18, brig-sloop, off Binic, the 4th of December 1796, eleven in the forenoon. You have been an hour below with the purser's accounts, while Mr Ashby takes her in to count "
+      + "the masts at Binic, when a midshipman comes down to say that there are three vessels standing out from under the battery there, and that Mr Ashby would be glad of you on deck. They are a gun-brig, "
+      + "a lugger with ports in her side, and a chasse-marée, all with French colours up; and it is the first time in five days that anything on this coast has come out to look at you. In two nights more you "
+      + "must be off the cove to take off your passengers, and whatever you do now, you must do it with that before you.",
+    create: (seed?: number) => calledOnDeckLevel(seed ?? 1),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",

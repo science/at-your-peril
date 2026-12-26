@@ -8,6 +8,7 @@
  */
 import { berthCosts, choosingBerth, nightFacts } from "../orders/patrol-counsel.ts";
 import { berthsWords } from "./patrol-words.ts";
+import { sortieAdvice } from "./sortie-words.ts";
 import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import { withinWords } from "../core/words.ts";
@@ -98,6 +99,8 @@ function aimAdvice(world: World): string | null {
   const v = ours(world);
   // The night with the patrol lugger: what each berth costs, while the choice of one is before him.
   if (choosingBerth(world)) return berthsWords(berthCosts(world), nightFacts(world));
+  // Vessels come out to look at us: what might be done with them now.
+  if (world.sortie) return sortieAdvice(world);
   const cove = coveAdvice(world);
   if (cove) return cove;
   const raid = world.raidLevel;

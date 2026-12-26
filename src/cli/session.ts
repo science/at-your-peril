@@ -91,6 +91,7 @@ import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStat
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
 import { blownOverWords, strangerEndWords } from "./anchorage-level.ts";
+import { meetingReport } from "../present/sortie-words.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
@@ -357,7 +358,8 @@ function onEvent(s: Session, e: GameEvent): void {
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
     const w = s.clock.world;
     // The anchorage's stranger (anchoring.md, Decided here 20): no first command's report, and her end in its words.
-    if (w.convoy?.stranger) {
+    if (w.sortie) s.pending.push("", ...meetingReport(w), "", "(The level is over. Quit to leave it.)");
+    else if (w.convoy?.stranger) {
       // The gale blown out (J6): the master and the first lieutenant say so before the day closes.
       if (e.data?.how === "blown-over") s.pending.push(...blownOverWords(w).map((x) => `[${shipsTime(e.t).slice(0, 5)}] ${x}`));
       s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
@@ -1531,7 +1533,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     const step = rest[0] === undefined ? stepForNext(world) : null;
     if (step) return [spoken("first-lieutenant", step)];
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
-    if (rest[0] === undefined && world.nightFleet && !world.nightFleet.ended) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
+    if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
     if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
     s.askedNext = true;

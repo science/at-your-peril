@@ -60,6 +60,8 @@ import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import type { PatrolNight } from "./patrol.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
+import type { Sortie } from "./sortie.ts";
+import { stepSortie } from "./sortie-watch.ts";
 import type { NightFleet } from "./night-fleet.ts";
 import type { NightHunter } from "./night-hunter.ts";
 import { stepNightFleet } from "./night-fleet-watch.ts";
@@ -260,6 +262,8 @@ export interface World {
   patrol?: PatrolNight;
   /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */
   nightFleet?: NightFleet;
+  /** Vessels come out from under a battery by day to look at us (sortie.ts): what they are about, and what our officers have said of it. Its level alone. */
+  sortie?: Sortie;
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
   shorePlaces?: ShorePlace[];
   /** A raid on a battery (raid-ashore.ts, batteries.md model 8), and its ground: the climbs and the troops. */
@@ -808,6 +812,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && world.patrol) events.push(...stepPatrolNight(world));
   // The French fleet by night: the signals made, and what our watch makes of them (the-false-lights.md).
   if (!world.forecast && world.nightFleet) events.push(...stepNightFleet(world));
+  // Vessels come out from under a battery to look at us (called-on-deck.md).
+  if (!world.forecast && world.sortie) events.push(...stepSortie(world));
   // The land made out, and made out again after it was lost to sight (night-and-boats.md, NB12).
   if (!world.forecast && world.coast) events.push(...watchTheLand(world, DT));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.

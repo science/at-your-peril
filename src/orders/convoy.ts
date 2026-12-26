@@ -545,6 +545,9 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
   cv.believes = "enemy";
   // Struck or taken, she knows us now and that is all: her colours stay down, and she does not fight (T54).
   if (cv.state === "struck" || cv.state === "taken") return;
+  // One of three come out to look at us (sortie.ts): her part is their leader's to say.
+  if (w.sortie && cv.role === "merchant") return;
+  const flew = !!w.sortie && colours(v) === nationOf(v);
   showColours(v, "own");
   // Told by the commodore's signal, the convoy knows already: no alarm of her own.
   if (cv.role === "merchant" && why === "the signal" && free(cv)) {
@@ -557,7 +560,7 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
     if (c) c.fighting = true;
     // An alarm our own lookout has not yet seen is not ours to name (ticket T30: told before the lookout's report).
     const unseen = why === "the alarm" && !w.convoy!.vessels.some((x) => x.alarmTold);
-    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why, ...(struck ? { struck } : {}), ...(unseen ? { unseen } : {}) }));
+    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why, ...(struck ? { struck } : {}), ...(flew ? { flew } : {}), ...(unseen ? { unseen } : {}) }));
   } else if (free(cv)) {
     cv.alarmAt = w.t;
     out.push(ev(w, "MerchantAlarm", 0, { vessel: v.id, name: v.ship.name }));
@@ -718,8 +721,11 @@ function challenge(w: World, brig: Vessel, mine: ConvoyVessel, out: GameEvent[])
  * master who sees it; "make for the fog" when the lugger is beaten; "every man for himself" as she strikes.
  */
 function commodore(w: World, out: GameEvent[]): void {
-  const c = w.convoy!, brig = vesselOf(w, GATHER_ON), mine = c.vessels.find((x) => x.id === GATHER_ON);
+  const lead = w.sortie?.ships.find((x) => x.part === "commodore")?.id ?? GATHER_ON;
+  const c = w.convoy!, brig = vesselOf(w, lead), mine = c.vessels.find((x) => x.id === lead);
   if (!brig || !mine) return;
+  // Come out to look at us (sortie.ts), the brig tests us like any stranger under French colours; what they do about it is their leader's.
+  if (w.sortie) { if (!brig.rulings?.beaten && !hasStruck(w, brig)) challenge(w, brig, mine, out); return; }
   // Beaten, or struck (her rulings lifted when we beat the retreat, T54): every man for himself, and no signal to fight.
   if (brig.rulings?.beaten || hasStruck(w, brig)) { signal(w, "every-man", brig, out); return; }
   challenge(w, brig, mine, out);
@@ -830,7 +836,7 @@ function hearTheFight(w: World, c: Convoy, events: readonly GameEvent[], theirs:
     const by = String(e.data?.by ?? "");
     if (e.type === "ShotsFired" && escorts.has(by) && at(e).includes(us.id)) { const v = vesselOf(w, by); if (v) firers.push(v); }
   }
-  if (!firers.length) return;
+  if (!firers.length || w.sortie) return;
   for (const cv of c.vessels) {
     if (cv.role !== "merchant" || cv.gunsHeard || !free(cv)) continue;
     const v = vesselOf(w, cv.id);

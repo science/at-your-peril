@@ -120,7 +120,7 @@ const HALF_POINT = POINT / 2;
 const toHalfPoint = (deg: number) => Math.min(180, Math.round(deg / HALF_POINT) * HALF_POINT);
 
 /** The point of sail judged: the nearest half point, or close-hauled for any course inside half a point of it. */
-function pointOfSail(twa: number, closeHauledTwa: number | undefined): number {
+export function pointOfSail(twa: number, closeHauledTwa: number | undefined): number {
   const a = Math.abs(norm180(twa));
   if (closeHauledTwa !== undefined && a < closeHauledTwa + HALF_POINT) return toHalfPoint(closeHauledTwa);
   return toHalfPoint(a);

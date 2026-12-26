@@ -13,6 +13,7 @@ import { patrolStep } from "./patrol-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
 import { falseLightsStep } from "./night-fleet-watch.ts";
+import { sortieStep } from "./sortie-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { leeRoomPoint } from "./pilotage.ts";
@@ -75,6 +76,7 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
   landing: landingStep,
   "landing-patrol": patrolStep,
   "false-lights": falseLightsStep,
+  "called-on-deck": sortieStep,
   anchorage: anchorageStep,
   raid: raidStep, "raid-night": raidStep,
 };
