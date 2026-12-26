@@ -2,6 +2,8 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { lanternsNow } from "../orders/cliff-watch.ts";
+import { lanternsWords } from "../present/cliff-words.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
@@ -1004,6 +1006,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "people") return [...deckSaid, ...peopleAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
       if (compiled.ask === "damage") return [...deckSaid, ...damageReport(world)];
+      if (compiled.ask === "sight" && world.cliff) return [...deckSaid, spoken("officer-of-the-watch", lanternsWords(lanternsNow(world)))];
       if (compiled.ask === "sight") return [...deckSaid, spoken("master", sightAnswer(world))];
       if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
       // The work in hand (T61): every party, its men, where they came from and the time left; the job asked about first.

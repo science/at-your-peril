@@ -583,7 +583,10 @@ const FRAMES: Frame[] = [
       "where is the convoy", "where are the french", "where is the enemy", "where are the enemy", "report the sails in sight", "sails in sight",
       "how many sail in sight", "how many sail are in sight", "anything in sight", "is anything in sight", "who is in sight", "what's about",
       "where are they all", "report all vessels in sight", "list the vessels in sight",
-      "any french ships about", "any ships about", "are there any ships about", "any french ships", "any enemy ships about", "is there anyone about", "any ships near us"],
+      "any french ships about", "any ships about", "are there any ships about", "any french ships", "any enemy ships about", "is there anyone about", "any ships near us",
+      // Lanterns on the cliff path (the-cliff-path.md).
+      "do you see any lantern on the cliff", "do you see any lanterns on the cliff", "any lanterns on the cliff", "any lanterns", "what lanterns can you see", "where are the lanterns", "where is the lantern", "what of the lanterns",
+      "how long until the lantern is over the beach", "how long until the lanterns are over the beach", "how long until they are over the beach", "how far off are the lanterns", "how far off is the lantern"],
     read: nothing({ kind: "ask", about: "sight" }),
   },
   {

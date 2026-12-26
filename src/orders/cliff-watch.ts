@@ -26,7 +26,7 @@ interface Followed {
   /** The pace they judge (m/s), once they have watched it. */
   pace?: number;
   /** Gone from sight: when, where along the path, and which way it was going. */
-  gone?: { t: number; x: number; way: number; shut: boolean; overdue?: true; open?: number };
+  gone?: { t: number; x: number; way: number; shut: boolean; inDoors?: true; overdue?: true; open?: number };
   passed?: true;
   way: number;
 }
@@ -37,7 +37,7 @@ export interface CliffWatch {
   sandTold?: true;
   outTold?: true;
   shotsTold?: number;
-  /** Lanterns last seen to go down to the beach, or to go out near it (s). */
+  /** When the lanterns last seen to go down to the beach, or to go out near it, were on it, by our people's reckoning (s). */
   beach?: number;
   /** The first lieutenant has laid it before the captain, for this party. */
   asked?: Record<string, true>;
@@ -109,6 +109,24 @@ function watchCliff(world: World): GameEvent[] {
   return events;
 }
 
+/** Judged quicker than this (m/s), he is sure it is no man at a stroll, his own error allowed for. Reckoned when asked: cliff.ts and this file are loaded round a ring. */
+const surelyQuick = (): number => PACE.round * (1 + PACE_OUT) + 0.02;
+/** Whether somebody else whom our people follow will be over the beach before this one: the counsel is about them, and has been given. */
+function soonerThan(world: World, w: CliffWatch, p: CliffParty, mins: number): boolean {
+  return lanternsNow(world).some((x) => x.id !== p.id && x.coming && x.mins < mins && w.asked?.[x.id]);
+}
+/** What our people know of each lantern they follow, or lost less than a quarter of an hour ago: where, how many, and how long to the beach by the pace they judge or, not judged yet, a stroll's. */
+export function lanternsNow(world: World): { id: string; side: "east" | "west"; off: number; lanterns: number; coming: boolean; mins: number; judged: boolean; gone?: "out" | "behind" }[] {
+  const n = world.cliff!, out: ReturnType<typeof lanternsNow> = [];
+  for (const p of n.parties) {
+    const k = n.watch?.follows[p.id];
+    if (!k?.told || p.doing === "gone" || p.doing === "drawn" || (k.gone && (world.t - k.gone.t > 900 || k.gone.inDoors))) continue;
+    const pace = k.pace ?? PACE.round, x = k.gone ? k.gone.x + k.gone.way * pace * (world.t - k.gone.t) : p.x;
+    out.push({ id: p.id, side: x < WAY_DOWN ? "west" : "east", off: Math.abs(x - WAY_DOWN), lanterns: p.lanterns, coming: Math.sign(WAY_DOWN - x) === k.way && p.doing !== "down", mins: Math.abs(x - WAY_DOWN) / pace / 60, judged: !!k.pace, ...(k.gone && world.t - k.gone.t >= GONE ? { gone: k.gone.shut ? "behind" as const : "out" as const } : {}) });
+  }
+  return out;
+}
+
 type Tell = (what: string, stop: boolean, data?: Record<string, unknown>, who?: string, significance?: 1 | 2 | 3) => void;
 
 function follow(world: World, w: CliffWatch, p: CliffParty, away: boolean, tell: Tell): void {
@@ -131,8 +149,8 @@ function follow(world: World, w: CliffWatch, p: CliffParty, away: boolean, tell:
   if (!k.pace && t - k.since >= WATCHED && p.doing === "walking" && near) {
     k.pace = p.pace * (1 + PACE_OUT * (2 * new Rng(seedFor(world.rng, `cliff:judge:${p.id}:${Math.round(t)}`)).next() - 1));
     const mins = data.off / k.pace / 60;
-    tell("pace", false, { ...data, mins, fast: k.pace > (PACE.round + PACE.officer) / 2 });
-    if (away) choices(world, w, p, mins, tell);
+    tell("pace", false, { ...data, mins, fast: k.pace > (PACE.round + PACE.officer) / 2, sure: k.pace > surelyQuick() });
+    if (away && !soonerThan(world, w, p, mins)) choices(world, w, p, mins, tell);
   }
   if (!k.passed && !near && Math.abs(p.x - WAY_DOWN) > 60 && t - k.since > 120 && Math.sign(k.x0 - WAY_DOWN) !== Math.sign(p.x - WAY_DOWN)) {
     k.passed = true;
@@ -150,9 +168,10 @@ function losing(world: World, w: CliffWatch, k: Followed, p: CliffParty, away: b
   if (!k.gone) { k.gone = { t, x: p.x, way: k.way, shut: shutIn(world, p) }; return; }
   const g = k.gone, here = path(g.x), near = Math.sign(WAY_DOWN - g.x) === g.way;
   if (t - g.t === GONE) {
+    if (p.doing === "waiting" || p.doing === "gone") g.inDoors = true;
     const far = !g.shut && !wouldSee(world, path(g.x + g.way * 5));
     tell(p.doing === "waiting" || p.doing === "gone" ? "in-doors" : far && !near ? "drawn-off" : g.shut ? "behind" : "gone-out", away && near && !far, { rel: relOf(world, here), off: Math.abs(g.x - WAY_DOWN), side: g.x < WAY_DOWN ? "west" : "east", coming: near });
-    if (near && !g.shut && !far) w.beach = t;
+    if (near && !g.shut && !far) w.beach = t + Math.abs(g.x - WAY_DOWN) / (k.pace ?? PACE.officer);
     if (away && near && !g.shut && !far) choices(world, w, p, Math.abs(g.x - WAY_DOWN) / (k.pace ?? PACE.officer) / 60, tell, true);
     return;
   }
@@ -205,7 +224,7 @@ export function cliffEnds(world: World): { type: string; significance: 1 | 2 | 3
   const free = n.landed.filter((x) => !x.taken), late = free.filter((x) => n.roused && n.roused.soldiers < clearAt(x));
   return [
     { type: "ServiceEnded", significance: 2, data: { cliff: true, how, party: party?.name ?? "", ashore, aboard: party?.where === "ship" ? all.filter((x) => !ashore.includes(x)) : [], ...(n.roused ? { roused: n.roused.by } : {}), ...(day ? { day: true } : {}) } },
-    { type: "CliffNight", significance: 2, data: { what: "letter", who: "first-lieutenant", stop: true, free: free.filter((x) => !late.includes(x)).map((x) => x.who), hunted: late.map((x) => x.who), taken: n.landed.filter((x) => x.taken).map((x) => x.who), boatTaken: !!n.boatTaken, roused: n.roused?.by, parties: n.parties.filter((p) => p.walked).map(told) } },
+    { type: "CliffNight", significance: 2, data: { what: "letter", who: "first-lieutenant", stop: true, free: free.filter((x) => !late.includes(x)).map((x) => x.who), hunted: late.map((x) => x.who), taken: n.landed.filter((x) => x.taken).map((x) => x.who), boatTaken: !!n.boatTaken, ...(party?.met === false ? { unmet: n.parties.some((p) => p.kind === "company" && p.wentDown !== undefined) ? "driven" : "alone" } : {}), roused: n.roused?.by, parties: n.parties.filter((p) => p.walked).map(told) } },
   ];
 }
 

@@ -1362,6 +1362,7 @@ they are. The round goes by every night. An officer may. Soldiers go down on to 
   show one light            come off, with whoever is still in her (or: call the boat off)
   show three lights         danger: everyone lies close till one light, or twenty-five minutes
   leave her to it           carry on
+  any lanterns on the cliff?   each one, how far off, and how long until it is over the beach
 A light you show may be seen from the cliff, and bring the round down to look.
   draw them off             the jolly boat to the point nearest the lanterns, to burn a blue light
                             and fire muskets; twenty minutes and more to get there

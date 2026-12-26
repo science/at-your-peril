@@ -28,13 +28,14 @@ Remember which way the last one went, and when.
 - **Leave her to it.** Most lanterns go by. A man on the cliff cannot see a boat lying still, or one at work more than about a cable off. If a lantern comes close Mr Lisle sees it
   for himself, and everyone lies down until it has been gone five minutes.
 - **`show one light`: call her off.** She comes away with whoever is still in her. Those who are ashore go on with their friends, who will not come back that night. If nobody was
-  ashore, the friends show their light again when the beach is quiet. If they do not show it, somebody is there.
+  ashore, the friends show their light again when the beach is quiet. If they do not show it, somebody is there. Once soldiers have been down to the beach the friends go home for the night.
+- **Ask.** `any lanterns on the cliff?` tells you each one, how far off, and how long until it is over the beach. `what would you advise?` gives you the first lieutenant's mind.
 - **`draw them off`.** The jolly boat goes to the point nearest the lanterns, burns a blue light and fires muskets. She needs more than twenty minutes to get there. To have her
   ready, `send the jolly boat to the west point to wait for a light` before the cutter goes in; `draw them off` is then the light. The round always goes to the noise. Soldiers with orders for the
-  beach go three times in four, and one time in four once they have covered their lanterns. They come back a quarter of an hour after they find nothing. And the whole coast is awake.
+  beach may not, and least of all once they have covered their lanterns and are close. Whoever goes comes back when he has found nothing. And the whole coast is awake.
 - **`show three lights`: lie close.** Work stops on the beach until you show one light, or for twenty-five minutes.
 
-A light shown toward the beach may be seen from the cliff too. The round takes it for a fisherman's half the time, and goes down to look the other half.
+A light shown toward the beach may be seen from the cliff too. The round may take it for a fisherman's, or go down to look.
 
 A passenger put ashore is not safe at once: there is the sand to cross, a hundred and fifty yards at seven o'clock and more every hour as the tide goes out, until about midnight. The first lieutenant tells you how long it will take.
 

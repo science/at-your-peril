@@ -19,7 +19,7 @@ export function cliffWords(d: Record<string, unknown>): string {
   switch (d.what) {
     case "lantern": return `${lamps(Number(d.lanterns))} on the cliff, sir, ${where}: ${off} to the ${side} of the beach, and moving ${d.coming ? "toward it" : "away from it"}.${dueWords(d)}`;
     case "running": return `Lanterns on the cliff, sir, ${where}, going to the ${d.side}ward at a run.`;
-    case "pace": return `${one ? "That lantern's" : "Those lanterns are"} coming on ${d.fast ? "at a good pace, sir: quicker than a man walks who walks that path every night" : "slowly, sir, at a stroll"}. ${cap(it)}'ll be at the head of the beach in about ${minutes(Number(d.mins))}.`;
+    case "pace": return `${one ? "That lantern's" : "Those lanterns are"} coming on ${d.sure ? "at a good pace, sir: quicker than a man walks who walks that path every night" : d.fast ? "at a fair pace, sir: it may be quicker than the round, but I'd not swear to it" : "slowly, sir, at a stroll"}. ${cap(it)}'ll be at the head of the beach in about ${minutes(Number(d.mins))}.`;
     case "passed": return `${one ? "The lantern has" : "The lanterns have"} gone by the head of the beach, sir, and on to the ${d.side === "west" ? "westward" : "eastward"}.`;
     case "going-down": return `${one ? "The lantern's" : "The lanterns are"} going down on to the beach, sir!`;
     case "behind": return `The lantern's gone, sir, ${where}, ${off} from the beach. There's a shoulder of the land there that would shut it in.`;
@@ -94,7 +94,17 @@ function letterWords(d: Record<string, unknown>): string {
     if (p.kind === "company") out.push(`A company of thirty was sent to the cove with ${lights(p.lanterns)}, somebody having seen the friends' light and told of it. ${p.drawn ? "They heard the noise along the shore, and went to it. " : ""}${p.down !== undefined ? "They went down on to the sand." : "They had not reached the beach when it was over."}`);
   }
   if (free.length) out.push(`${cap(list(free))} ${free.length === 1 ? "is" : "are"} safe inland.`);
+  if (d.unmet) out.push(d.unmet === "driven" ? "Their friends had been driven off by the soldiers and had gone home, so nobody met them, and they found their own way in the dark." : "Nobody met them, and they found their own way in the dark.");
   if (hunted.length) out.push(`${cap(list(hunted))} had soldiers close behind, and nothing has been heard of ${hunted.length === 1 ? "that one" : "them"} since.`);
   if (taken.length) out.push(`${cap(list(taken))} ${taken.length === 1 ? "was" : "were"} taken${d.boatTaken ? " in the boat" : " on the beach"}.`);
   return `Some days after, a letter came from Captain d'Auvergne at Jersey. ${out.join(" ")}`;
+}
+
+/** The lanterns as our people have them now, in answer to a question: nearest the beach first. */
+export function lanternsWords(now: { side: string; off: number; lanterns: number; coming: boolean; mins: number; judged: boolean; gone?: "out" | "behind" }[]): string {
+  if (!now.length) return "No lantern on the cliff that we can see, sir.";
+  return `${[...now].sort((a, b) => a.mins - b.mins).map((l) => {
+    const what = `${lamps(l.lanterns)}${l.gone ? `, ${l.gone === "out" ? "gone out" : "gone behind the land"}` : ""}: ${far(l.off)} to the ${l.side}ward of the beach${l.gone ? " by now, if they came on" : ""}`;
+    return l.coming ? `${what}, and over it in about ${minutes(l.mins)}${l.judged ? "" : " at a stroll"}.` : `${what}, and going away from it.`;
+  }).join(" ")}`.replace(/\.$/, ", sir.");
 }

@@ -71,6 +71,8 @@ Three nights, seeds 1, 2 and 3, without knowing what was drawn; seed 3 two ways.
 **Tense, dull or unfair?** Tense on the nights when somebody other than the round comes while the boat is in: 10 of the 24 with soldiers, and a few with the officer. On the rest it is one easy judgement and a wait. The wait before the friends' light, and the pull in, are as long as they were.
 It was unfair in three places as I first built it, and those are mended: the officer lay on his oars and drifted away for a lantern half a mile off; a boat called off while still alongside went in all the same; and nobody told the captain how long those landed take to be off the sand, on which the sum turns.
 
+**A newcomer's verdict** (a fresh agent, seeds 3 and 19): it would not play the level again as it stands, and would play the patrol lugger again. The first twenty minutes of lanterns gripped it; then it was bored, since to call her off is safe and free. Told in full in the overnight notes, with what was mended after it.
+
 ## Questions for the user
 
 1. **Should each showing of the friends' light that we leave unanswered add to the chance of soldiers?** Recommended: yes. Then waiting to watch the cliff has a price, and it is a real choice against going in at once.

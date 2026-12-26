@@ -6,6 +6,7 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
+import { cliffStep } from "../orders/cliff-aims.ts";
 import { berthCosts, choosingBerth, nightFacts } from "../orders/patrol-counsel.ts";
 import { berthsWords } from "./patrol-words.ts";
 import { sortieAdvice } from "./sortie-words.ts";
@@ -80,7 +81,7 @@ function coveAdvice(world: World): string | null {
   if (!cove || !lantern || lantern.answered !== undefined || world.service?.ended) return null;
   const v = ours(world), r = reckonedOf(world), off = Math.hypot(cove.x - r.x, cove.y - r.y);
   const where = `the cove bears ${bearingWords(world, r, cove)} by my reckoning`;
-  const hour = eveningHour(lantern.from).hour, making = makingAt(world, lantern.from);
+  const hour = eveningHour(lantern.from).hour, making = lantern.from > world.t ? makingAt(world, lantern.from) : null; // an hour gone by is no use to him
   const surf = surfNow(world), beach = !surf ? "" : surf === "too far" ? " I can't tell the surf from here." : surf.rough ? "" : " There's some surf on the beach, but the boat can be run in.";
   const tide = making === null ? "" : ` At ${hour} the tide will be ${making ? "making" : "ebbing"}.`;
   const darken = v.lights === "darkened" ? "" : " We should darken ship before dusk.";
@@ -101,6 +102,9 @@ function aimAdvice(world: World): string | null {
   if (choosingBerth(world)) return berthsWords(berthCosts(world), nightFacts(world));
   // Vessels come out to look at us: what might be done with them now.
   if (world.sortie) return sortieAdvice(world);
+  // The night of the cliff path: what the first lieutenant would do next is the advice, once the light is due.
+  const next = world.cliff && !world.service?.ended && world.t >= (world.lanterns?.[0]?.from ?? 0) ? cliffStep(world)?.remind : undefined;
+  if (next) return next;
   const cove = coveAdvice(world);
   if (cove) return cove;
   const raid = world.raidLevel;

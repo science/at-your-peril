@@ -255,7 +255,10 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       if (world.t < l.until!) break;
       Object.assign(party, { where: "boat", boat: boat.id });
       delete party.place;
-      if (party.id === world.service?.party && party.kind === "passengers") said.push({ type: "PartyAway", significance: 1, data: {} });
+      if (party.id === world.service?.party && party.kind === "passengers") {
+        said.push({ type: "PartyAway", significance: 1, data: world.service.boarded ? { again: true } : {} });
+        world.service.boarded = true;
+      }
       me.boatRope = null;
       o.sheer = me.ship.heading + (Math.sign(norm180(bearing(me.ship, s) - me.ship.heading)) || 1) * (180 - 35);
       l.stage = "clearing";
@@ -580,6 +583,8 @@ export interface Service {
   planTold?: true;
   unsignalled?: true;
   goldLost?: true;
+  /** They have been down into the boat once tonight: what is said of it is not said twice. */
+  boarded?: true;
   /** The beach watched by soldiers tonight, the friends having been left there last night with no word (T225, the career's); and what came of it as the party landed. */
   watched?: true;
   beach?: "passed" | "fight";

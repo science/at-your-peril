@@ -211,6 +211,32 @@ describe("what the watch says", () => {
     expect(told(events)).toContain("gone-out");
     expect(JSON.stringify(events.filter((e) => e.type === "CliffNight" && e.data!.what !== "letter"))).not.toMatch(/company|officer's|thirty/);
   }, 120_000);
+  it("counsels the captain of the lanterns that will be there first, and answers what lanterns there are", () => {
+    const w = onSand();
+    w.cliff!.parties.push(party({ id: "c", kind: "company", men: 30, lanterns: 3, x: -1700, y: -400, to: WAY_DOWN, pace: PACE.company }));
+    run(w, () => false, 0.12);
+    w.cliff!.parties.push(party({ id: "r", x: 890, y: -550, from: 900, to: WEST_POST, pace: 0.4 }));
+    const events = run(w, (x) => !!x.cliff!.watch?.follows.r?.pace, 0.3);
+    expect(w.cliff!.watch!.follows.r!.pace).toBeDefined();
+    expect(events.filter((e) => e.data?.what === "choices" && e.data.side === "east")).toEqual([]);
+    const s = createSession(w, { scenario: "cliff-path", seed: 1, autoPause: "off" });
+    const said = execute(s, "any lanterns on the cliff?").join();
+    expect(said).toMatch(/Officer of the watch: Three lanterns together: .* to the westward of the beach, and over it in about .*A lantern: .* to the eastward/);
+  }, 120_000);
+  it("a light shown before the soldiers were there is no news of the beach after", () => {
+    const w = cliffLevel(1);
+    w.cliff!.parties = [party({ id: "c", kind: "company", men: 30, lanterns: 2, covers: true, x: -1700, y: -400, to: WAY_DOWN, pace: PACE.company })];
+    run(w, (x) => x.cliff!.watch?.beach !== undefined, 1);
+    const beach = w.cliff!.watch!.beach!;
+    w.lanterns![0]!.watch = { group: 0, seen: 3, lit: false, told: true, reported: 3, bearing: 180, at: beach - 200, toldAt: beach - 200 };
+    expect(levelStep(w)?.remind).toMatch(/not on the beach yet/);
+    run(w, (x) => x.t > beach + 300, 1);
+    expect(levelStep(w)?.remind).toMatch(/no light from the shore since those lanterns/);
+    const s = createSession(w, { scenario: "cliff-path", seed: 1, autoPause: "off" });
+    const advice = execute(s, "what would you advise?").join();
+    expect(advice).toMatch(/not send the boat until we do/);
+    expect(advice).not.toMatch(/quarter past seven/);
+  }, 120_000);
   it("ends with a letter that says who they were", () => {
     const w = onSand();
     const events = run(w, (x) => x.service!.ended !== undefined, 3);
