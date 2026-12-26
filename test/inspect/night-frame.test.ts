@@ -12,8 +12,13 @@ import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { lanternLit } from "../../src/orders/lanterns.ts";
 import { sendToLand } from "../../src/orders/landing.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
+import { keptWorld } from "../support/kept.ts";
 
 const runTo = (w: World, hour: number) => { while (w.t < (hour - 8) * 3600) stepWorld(w); };
+
+/** The landing's evening run once from four o'clock, each hour from the one before it, and each test given its own copy. */
+const from = (w: World, hour: number) => { runTo(w, hour); return w; };
+const six = keptWorld(() => from(landingLevel(1), 18)), eight = keptWorld(() => from(six(), 20)), nine = keptWorld(() => from(eight(), 21));
 
 describe("the night in the god view's frame", () => {
   it("carries nothing new in a level with no date and no coast", () => {
@@ -26,12 +31,10 @@ describe("the night in the god view's frame", () => {
   });
 
   it("gives the sky's band: day at four, dark at nine on the dark of the moon, with the sun and moon placed", () => {
-    const w = landingLevel(1);
-    const day = snapshot(w).sky!;
+    const day = snapshot(landingLevel(1)).sky!;
     expect(day.band).toBe("day");
     expect(day.sun.altitude).toBeGreaterThan(0);
-    runTo(w, 21);
-    const night = snapshot(w).sky!;
+    const night = snapshot(nine()).sky!;
     expect(night.band).toBe("dark");
     expect(night.lux).toBeLessThan(0.01);
     expect(night.moon.altitude).toBeLessThan(0);
@@ -39,17 +42,15 @@ describe("the night in the god view's frame", () => {
   });
 
   it("says whether each vessel shows her lights: shown at night until she is darkened", () => {
-    const w = landingLevel(1);
-    expect(snapshot(w).ships[0]!.lit).toBe(false); // by day nothing shows
-    runTo(w, 18);
+    expect(snapshot(landingLevel(1)).ships[0]!.lit).toBe(false); // by day nothing shows
+    const w = six();
     expect(snapshot(w).ships[0]!.lit).toBe(true);
     ours(w).lights = "darkened";
     expect(snapshot(w).ships[0]!.lit).toBe(false);
   });
 
   it("puts the shore's lantern where it is, lit while it flashes, and answered once answered", () => {
-    const w = landingLevel(1);
-    runTo(w, 20);
+    const w = eight();
     while (!lanternLit(w.lanterns![0]!, w.t)) stepWorld(w);
     const l = snapshot(w).lanterns![0]!;
     expect(l).toMatchObject({ id: "friends", x: 0, y: -700, lit: true, answered: false });

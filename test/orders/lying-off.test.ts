@@ -12,6 +12,7 @@ import { reckonedOf, shiftReckoned } from "../../src/orders/dead-reckoning.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { keptWorld } from "../support/kept.ts";
 
 function until(w: World, done: (e: GameEvent) => boolean, most: number): GameEvent[] {
   const all: GameEvent[] = [];
@@ -27,9 +28,9 @@ const reminders = (es: GameEvent[]) => es.filter((e) => e.type === "LevelReminde
 
 /**
  * The landing at seed 2, darkened, made for the cove: the master heaves her to short of it, near slack water. (Seed 3 before T224:
- * with the stream along the shore she beats against the flood there till eight.)
+ * with the stream along the shore she beats against the flood there till eight.) Played once, each test given its own copy.
  */
-function heldShort(): World {
+const heldShort = keptWorld(() => {
   const w = landingLevel(2);
   w.lanterns![0]!.from = 12 * 3600; // their light not yet due (at the dusk plan's half past five it would be, T206)
   ours(w).lights = "darkened";
@@ -38,7 +39,7 @@ function heldShort(): World {
   const done = es.find((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")!;
   expect(Number(done.data!.short)).toBeGreaterThan(15);
   return w;
-}
+});
 
 describe("hove to short of the cove by the master's rule", () => {
   it("is lying off: no reminder of where the cove bears while she lies within three cables of where she was hove to", () => {

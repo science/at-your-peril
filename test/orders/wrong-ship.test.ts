@@ -11,6 +11,7 @@ import { ours, type World } from "../../src/orders/world.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { gunsOf } from "../../src/orders/guns.ts";
 import { sail } from "./support.ts";
+import { keptGame } from "../support/kept.ts";
 
 function session(seed = 1): Session {
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null });
@@ -30,9 +31,9 @@ function clearSea(w: World, keep: string[]): void {
   for (const v of w.ships) if (v !== ours(w) && !keep.includes(v.id)) v.ship.x += 60 * NAUTICAL_MILE;
 }
 
-/** The Deux Frères taken for the Furet, and the orders to close and to fire given her; the Furet still far off. */
-function mistaken(): Session {
-  const s = session(), w = s.clock.world;
+/** The Deux Frères taken for the Furet, and the orders to close and to fire given her; the Furet still far off. Played once, each test given its own copy. */
+const mistakenOnce = keptGame(session, (s) => {
+  const w = s.clock.world;
   clearSea(w, ["deux-freres"]);
   place(w, "deux-freres", 2, 40);
   sail(w, 90);
@@ -44,8 +45,8 @@ function mistaken(): Session {
   delete k.judged;
   say(s, "run out the guns");
   say(s, "fire at the Furet as they bear");
-  return s;
-}
+});
+const mistaken = (): Session => mistakenOnce().s;
 /** The real Furet comes in sight close enough for her ports to be counted. */
 function bringFuret(s: Session): string {
   const w = s.clock.world, me = ours(w).ship, her = ship(w, "furet").ship;
@@ -139,9 +140,9 @@ describe("the right ship made out after the order was given", () => {
 });
 
 describe("the guns idle under an enemy's fire", () => {
-  /** The Furet known and firing on us within reach; our guns out and loaded, laid on nothing. */
-  function underFire(): Session {
-    const s = session(), w = s.clock.world;
+  /** The Furet known and firing on us within reach; our guns out and loaded, laid on nothing. Played once, as `mistaken`. */
+  const underFireOnce = keptGame(session, (s) => {
+    const w = s.clock.world;
     clearSea(w, []);
     for (const l of ["hoist our colours", "beat to quarters"]) say(s, l);
     for (let i = 0; i < 8; i++) say(s, "wait 1");
@@ -149,8 +150,8 @@ describe("the guns idle under an enemy's fire", () => {
     bringFuret(s);
     const me = ours(w).ship, her = ship(w, "furet").ship;
     her.x = me.x - 400; her.y = me.y; her.heading = 0;
-    return s;
-  }
+  });
+  const underFire = (): Session => underFireOnce().s;
   it("the first lieutenant says so once, and offers to engage her; yes lays the guns on her", () => {
     const s = underFire(), w = s.clock.world;
     let said = "";

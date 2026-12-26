@@ -12,6 +12,7 @@ import { depthAt } from "../../src/coast/coast.ts";
 import { FIXTURE_POINTS } from "../../src/coast/fixture-bay.ts";
 import { FATHOM } from "../../src/orders/lead.ts";
 import { CABLE, toKnots } from "../../src/core/units.ts";
+import { keptGame } from "../support/kept.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 const world = (s: Session) => s.clock.world;
@@ -21,12 +22,19 @@ const ASKS = /Master: I'm not sure of our place, sir: I'd not swear to her withi
 /** The 28th, a fresh breeze: "make for the cove", until he asks or she has stood in forty minutes. What was said. */
 function standIn(autoPause: "normal" | "aggressive" = "normal", before?: (s: Session) => void): { s: Session; said: string } {
   const s = createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause });
+  return { s, said: standInOn(s, before) };
+}
+function standInOn(s: Session, before?: (s: Session) => void): string {
   world(s).officers.silenced.push("surf-counsel", "cables-unbent");
   before?.(s);
   let said = say(s, "make for the cove");
   for (let i = 0; i < 40 && world(s).officers.inquiry?.kind !== "sound-in" && world(s).t < 9 * 3600; i++) said += `\n${say(s, "wait 1")}`;
-  return { s, said };
+  return said;
 }
+
+/** The same by the normal auto-pause, his question asked: played once, and each test that goes on from there given its own copy. */
+const asked = keptGame(() => createSession(landingLevel(10, 28), { scenario: "landing", seed: 10, autoPause: "normal" }), (s) => standInOn(s));
+const stoodIn = (): { s: Session; said: string } => { const { s, played } = asked(); return { s, said: played }; };
 
 /**
  * His reckoning puts her farther off than she is, so that the lead finds the ground before he would heave her to short of the
@@ -41,7 +49,7 @@ const nearerThanHeThinks = (s: Session) => {
 describe("the master unsure of her place, standing in", () => {
   it("he asks before he does anything, with deep water under her yet, and the clock stops for it, normal and aggressive", () => {
     for (const mode of ["normal", "aggressive"] as const) {
-      const { s, said } = standIn(mode);
+      const { s, said } = mode === "normal" ? stoodIn() : standIn(mode);
       expect(said, mode).toMatch(ASKS);
       expect(s.clock.paused, mode).toBe(true);
       expect(depthAt(world(s), ours(world(s)).ship) / FATHOM).toBeGreaterThan(20);
@@ -69,7 +77,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("no: she stands on as she goes, at the captain's risk, and he does not ask again as she runs in", () => {
-    const { s } = standIn();
+    const { s } = stoodIn();
     expect(say(s, "no")).toMatch(/Master: Aye aye, sir\. She stands on as she goes\./);
     let said = "";
     for (let i = 0; i < 12; i++) said += say(s, "wait 1");
@@ -78,7 +86,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("told no, he asks again only when he is less sure still", () => {
-    const { s } = standIn();
+    const { s } = stoodIn();
     const was = doubtOf(world(s));
     say(s, "no");
     widenDoubt(world(s), was * 1.3);
@@ -166,7 +174,7 @@ describe("the master unsure of her place, standing in", () => {
   });
 
   it("unsure and standing in, he does not press for more sail", () => {
-    const { s, said } = standIn();
+    const { s, said } = stoodIn();
     say(s, "no");
     let after = "";
     for (let i = 0; i < 6; i++) after += say(s, "wait 1");
