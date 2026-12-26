@@ -48,7 +48,7 @@ export function settle(world: World): void {
   const n = world.patrol!;
   if (!n.roused) return;
   const dice = new Rng(seedFor(world.rng, `patrol:settled:${Math.round(n.roused.t)}`));
-  n.before = { t: n.roused.t, guard: dice.next() < GUARD };
+  n.before = { t: n.roused.t, guard: dice.next() < GUARD, ...(n.before?.again ? { again: true as const, over: true as const } : {}) };
   delete n.roused;
 }
 

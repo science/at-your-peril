@@ -68,8 +68,8 @@ export interface PatrolNight {
   id: string;
   /** He has given the alarm: when, what for, and when the soldiers reach the beach. */
   roused?: { t: number; by: "ship" | "boat" | "shore"; soldiers: number; counselled?: true };
-  /** An alarm that has died down: when it was given, whether soldiers are left on the beach, and whether the friends have come down again since (patrol-shore.ts). */
-  before?: { t: number; guard: boolean; again?: true };
+  /** An alarm that has died down: when it was given, whether soldiers are left on the beach, whether the friends have come down again since, and whether they were roused then too and are gone for good (patrol-shore.ts). */
+  before?: { t: number; guard: boolean; again?: true; over?: true };
   /** The hour the friends will show their light again if the beach was not clear at the first (game s), agreed beforehand. */
   second?: number;
   /** The watch-house on the point (patrol-shore.ts). */

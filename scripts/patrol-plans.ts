@@ -12,6 +12,7 @@ import { ours, type GameEvent } from "../src/orders/world.ts";
 import { describeEvent } from "../src/present/text.ts";
 import { eventSpeaker, SPEAKER_NAMES } from "../src/present/speaker.ts";
 import { patrolOf, patrolVessel } from "../src/orders/patrol.ts";
+import { nightFacts } from "../src/orders/patrol-counsel.ts";
 import { errandBoat } from "../src/orders/landing.ts";
 
 /** What a plan sees each half minute: what was told, and its own notes. */
@@ -23,7 +24,7 @@ const t = (h: Hand) => h.s.clock.world.t;
 const boatIn = (h: Hand) => !!errandBoat(h.s.clock.world);
 /** The landing itself, the same in every plan: the light answered and the boat sent. */
 function land(h: Hand): void {
-  if (h.told.some((e) => e.type === "ShoreLight") && !h.note.sent) { h.say("answer with one light"); h.say("land the passengers at the cove"); h.note.sent = t(h); }
+  if (h.note.shore && !h.note.sent) { h.say("answer with one light"); h.say("land the passengers at the cove"); h.note.sent = t(h); }
 }
 /** She is somewhere about and coming: said of her, and not yet said to be gone by or out of sight. */
 function about(h: Hand): boolean {
@@ -55,11 +56,15 @@ function comesBack(h: Hand): void {
 }
 
 /** Which berth a plan is played from: the inner, the outer, or else the middle one. */
-const berthOf = (plan: string) => BERTHS[/closer in/.test(plan) ? 2 : /further out|leads her off/.test(plan) ? 0 : 1]!;
+const berthOf = (plan: string) => BERTHS[/closer in/.test(plan) ? 2 : /further out/.test(plan) ? 0 : 1]!;
 /** To his berth so as to be there as it grows quite dark, and to an anchor; or, leading her off, hove to on it. */
 function settlesIn(h: Hand, plan: string): boolean {
-  const w = h.s.clock.world, b = berthOf(plan);
+  const w = h.s.clock.world, night = nightFacts(w), b = plan === "reads the night" ? BERTHS[night.overcast && !night.onshore ? 2 : 0]! : berthOf(plan);
   if (h.note.lying) return true;
+  if (plan === "reads the night" && b.id === "inner-berth" && !h.note.bound) {
+    if (!h.note.off) { h.say("make for the outer berth"); h.note.off = t(h); }
+    if (!(heard(h, "by") || heard(h, "drawn-off") || t(h) - h.note.off > 3600)) return false;
+  }
   if (!h.note.bound) { h.say(`make for ${b.name}`); h.note.bound = t(h); }
   if (h.note.bound && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) {
     if (!/leads her off/.test(plan)) h.say("come to an anchor");
@@ -98,7 +103,7 @@ const PLANS: Record<string, Plan> = {
   "warns the boat, further out": (h) => { land(h); warn(h); },
   /** Keeps the boat alongside till the lugger has been seen and has gone by, or an hour has passed without her; then as "warns the boat". */
   "waits for her to pass": (h) => {
-    if (h.told.some((e) => e.type === "ShoreLight")) h.note.light ??= t(h);
+    if (h.note.shore) h.note.light ??= t(h);
     if (heard(h, "by") || heard(h, "drawn-off")) h.note.clear = t(h);
     if (h.note.light && !h.note.sent && (h.note.clear || t(h) - h.note.light > 3600)) { h.say("answer with one light"); h.say("land the passengers at the cove"); h.note.sent = t(h); }
     if (h.note.sent) warn(h);
@@ -126,27 +131,35 @@ const PLANS: Record<string, Plan> = {
     comesBack(h);
   },
   /**
-   * A better way of it: never anchored, hove to at the outer berth. When the lugger is about and the boat away, he shows his
-   * lights and stands off on the reach that takes him most to seaward, so that the way home is a reach too; darkens while she
-   * is still a mile and three quarters off; stands square off his track a quarter of an hour; and goes back, dark, giving her a wide berth.
+   * A better way of it, and never anchored: the boat put in from the middle berth, where her pull is short; then the ship out to
+   * the outer one, hove to. When the lugger is about he shows his lights and stands off on the reach that takes him most to
+   * seaward (so that the way home is a reach too), and keeps them showing for the better part of half an hour, or till she is a mile off: she goes to where a light was
+   * last seen, so the further from the cove it is put out the better, and she cannot make out a hull beyond six cables. Then
+   * dark, square off his track ten minutes, and back to an anchor in the middle berth for the boat.
    */
   "leads her off": (h) => {
-    const w = h.s.clock.world, me = ours(w).ship, wind = w.wind.meanDir;
-    if (heard(h, "boat-light")) h.say("show one light");
-    if (!h.note.led || h.note.home) land(h);
-    if (boatIn(h) && about(h) && !h.note.led && !h.note.dark && judged(h) < 3.2 && judged(h) > 1.2) {
-      const reach = [90, -90].map((d) => norm360(wind + d)).reduce((a, b) => (Math.cos((b * Math.PI) / 180) > Math.cos((a * Math.PI) / 180) ? b : a));
-      h.note.course = Math.round(reach);
-      h.say("show lights"); h.say("set plain sail"); h.say(`steer ${h.note.course}`); h.note.led = t(h); h.note.home = 0;
+    const w = h.s.clock.world, me = ours(w).ship, wind = w.wind.meanDir, arrived = h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for");
+    land(h);
+    if (heard(h, "boat-light") && (!h.note.lit || t(h) - h.note.lit > 600)) { h.say("show one light"); h.note.lit = t(h); }
+    if (!h.note.sent || !boatIn(h)) return;
+    if (!h.note.out && t(h) - h.note.sent > 1200) { h.say("make for the outer berth"); h.note.out = t(h); }
+    const free = !!h.note.out && !h.note.led;
+    if (free && about(h) && judged(h) < 3.5 && judged(h) > 1.3 && me.y > 2300) {
+      h.note.course = Math.round([90, -90].map((d) => norm360(wind + d)).reduce((x, y) => (Math.cos((y * Math.PI) / 180) > Math.cos((x * Math.PI) / 180) ? y : x)));
+      h.say("show lights"); h.say("set plain sail"); h.say(`steer ${h.note.course}`); h.note.led = t(h); h.note.dark = 0;
     }
-    if (h.note.led && !h.note.dark && (judged(h) < 1.75 && t(h) - h.note.led > 300 || t(h) - h.note.led > 2400)) {
-      const v = patrolVessel(w)!.ship, side = Math.sign(norm180(h.note.course! - (Math.atan2(v.x - me.x, v.y - me.y) * 180) / Math.PI)) || 1;
-      const off = [90 * side, 60 * side].map((d) => norm360(h.note.course! + d)).find((c) => Math.abs(norm180(c - wind)) > 70) ?? norm360(h.note.course! - 90 * side);
+    if (h.note.led && !h.note.dark && (judged(h) < 1.1 || t(h) - h.note.led > 1500)) {
+      const off = [90, -90].map((d) => norm360(h.note.course! + d)).sort((x, y) => Math.abs(norm180(y - wind)) - Math.abs(norm180(x - wind)))[0]!; // square off, down the wind
       h.say("darken ship"); h.say(`steer ${Math.round(off)}`); h.note.dark = t(h);
     }
-    if (h.note.dark && !h.note.home && t(h) - h.note.dark > 900) { h.say("make for the outer berth"); h.note.home = t(h); }
-    if (h.note.home && h.told.some((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")) { h.note.led = 0; h.note.dark = 0; h.note.home = 0; if (boatIn(h)) h.say("show one light"); }
+    if ((h.note.dark && t(h) - h.note.dark > 600 || (free && t(h) - h.note.sent > 3000)) && !h.note.home) { h.say("make for the middle berth"); h.note.home = t(h); h.note.led ??= t(h); }
+    if (h.note.home && arrived) { h.say("come to an anchor"); if (!about(h)) h.say("show one light"); }
   },
+  /**
+   * Chooses by what he is told: the inner berth on a covered night with the wind off the land, the outer on any other. For the
+   * inner he lies off at the outer first, till the lugger has gone by or an hour has passed, and runs in behind her. The boat warned.
+   */
+  "reads the night": (h) => { land(h); warn(h); },
   /** Lies dark, warns the boat, and brazens it out when she is challenged. */
   "warns and bluffs": (h) => {
     PLANS["warns the boat"]!(h);
@@ -183,6 +196,7 @@ export function playNight(plan: string, seed: number, verbose = false): Night {
       const now = `${c.phase}${o ? ` / boat ${o.landing?.stage ?? o.duty}${o.night?.close ? " close" : ""}${o.night?.waiting ? " waiting" : ""}` : ""}`;
       if (now !== phase) { phase = now; console.log(`${clock(w.t)}   [${now}; lugger ${Math.round(v.ship.x)},${Math.round(v.ship.y)} ${(v.ship.u * 1.944).toFixed(1)} kn; ship ${Math.round(ours(w).ship.x)},${Math.round(ours(w).ship.y)}${b ? `; boat ${Math.round(b.ship.x)},${Math.round(b.ship.y)}` : ""}]`); }
     }
+    if (h.told.some((e) => e.type === "ShoreLight")) h.note.shore = t(h);
     const again = plan.endsWith(", again at two"), way = plan.replace(", again at two", "");
     if (!(again && triesAgain(h, way)) && settlesIn(h, way)) PLANS[way]!(h);
     // Roused with the passengers aboard and the boat in: the first hour is lost, and the plans but the last sort end there.

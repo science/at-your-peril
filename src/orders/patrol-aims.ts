@@ -20,7 +20,7 @@ export function patrolStep(world: World): LevelStep | null {
   if (onErrand(world, "land")) return { aim: n.roused ? "The coast is up: get the boat back, and get clear." : "Keep the ship unseen, and be where the boat can find you when she comes off." };
   // The alarm given with the passengers still aboard: the friends' second hour is left. Whether the coast has gone quiet, and
   // whether they will come, nobody aboard can know: the aim is the same either way.
-  if ((n.roused || n.before) && party?.where === "ship" && lantern?.watch?.reported === undefined || (n.roused && party?.where === "ship")) return secondHour(world);
+  if (party?.where === "ship" && (n.roused || (n.before && (n.before.over || !n.before.again || lantern?.watch?.reported === undefined)))) return secondHour(world);
   const cove = world.shorePlaces?.[0];
   if (cove && lantern && world.t < lantern.from && choosingBerth(world) && !lyingOff(world, cove)) {
     return { aim: `Choose where she is to lie while the boat is in, and be there, dark, by ${eveningHour(lantern.from).hour}.`, remind: `Where shall we lie, sir, while the boat's in? By my reckoning ${(n.berths ?? []).map((b) => `${b.name} bears ${bearingWords(world, reckonedOf(world), b)}`).join("; ")}. (make for ${n.berths?.[0]?.name ?? "the cove"})` };
@@ -31,7 +31,7 @@ export function patrolStep(world: World): LevelStep | null {
 
 function secondHour(world: World): LevelStep {
   const n = world.patrol!, second = n.second, t = world.t, over = { aim: "There is no landing tonight. Be out of sight of the land by daylight.", remind: "They'll not come down now, sir, and we've the daylight to think of. Shall we stand out? (stand out to sea; or come back tomorrow)" };
-  if (second === undefined || t > second + GIVES_UP || (n.before?.again && n.roused)) return over;
+  if (second === undefined || t > second + GIVES_UP || n.before?.over || (n.before?.again && n.roused)) return over;
   const h = eveningHour(second).hour, cove = world.shorePlaces?.[0];
   if (t < second - CLOSE_AGAIN) return { aim: `The coast is roused. Keep out of sight of it, and be off the cove again, dark, by ${h}, when the friends will show their light if the beach is quiet.` };
   const near = !!cove && lyingOff(world, cove);
