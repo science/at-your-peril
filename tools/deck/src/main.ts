@@ -26,7 +26,7 @@ import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySiz
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
-import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
@@ -327,6 +327,8 @@ function connect(): void {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
       addWords(msg.lines as string[], msg.kinds as string[] | undefined);
+      const no = msg.backlog ? null : ladderRefusal(msg.lines as string[]);
+      if (no) ladderNo = { words: no, until: performance.now() + LADDER_NO_MS };
     }
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
     else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
@@ -1636,9 +1638,14 @@ const minutes = (s: number) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s 
 
 /** The walk to the cabin or the climb to the deck, counted down in game seconds while he is on the ladder (T152). */
 let ladderLast: string | null = null;
+/** The walk refused with the clock stopped (T231): shown in the same place this long (ms), or until the clock goes on. */
+const LADDER_NO_MS = 7000;
+let ladderNo: { words: string; until: number } | null = null;
 function showLadder(f: PovFrame | null): void {
-  const words = f ? ladderWords(f.captain, f.t) : null, el = $("ladder");
-  if (words) ladderLast = words;
+  const walk = f ? ladderWords(f.captain, f.t) : null, el = $("ladder");
+  if (walk) ladderLast = walk;
+  if (ladderNo && (walk || !latestPaused || performance.now() > ladderNo.until)) ladderNo = null;
+  const words = walk ?? ladderNo?.words ?? null;
   el.hidden = !words;
   if (words && el.textContent !== words) el.textContent = words;
 }

@@ -681,6 +681,10 @@ The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and noth
   its edges, seeded by the line's name and counted from its beginning, so nothing shimmers as the sheet is dragged; within 0.35 px of the ruled line, so bearings read true; made only for what
   is on the screen. The ruled legs have numbers of their own now, so that rubbing one out does not change the others' grain.
 - **What is lit** (`light`) is found again after every draw, as the sheet may have moved under a still pointer.
+- **The walk refused with the clock stopped** (T231, `goToStation` in `session.ts`) is an ordinary line, and the words panel's filter could
+  hide it: F6 then seemed dead. The page shows it where the walk is counted, on deck and at the chart (`ladderRefusal` in `words.ts`,
+  `showLadder` in `main.ts`), for seven seconds or until the clock goes on. It is known by its words: change the two together.
+- **A fold of positions in one minute** has one time and not "09:30–09:30" (`foldTimes`).
 
 ### T221: four drawing faults on the deck page (2026-12-25, deck-faults worktree)
 

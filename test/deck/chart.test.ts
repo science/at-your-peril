@@ -330,6 +330,14 @@ describe("the circle about her place (T220)", () => {
 });
 
 describe("the chart table's UAT (T228)", () => {
+  it("two positions pencilled in one minute on one spot are written with the one time", () => {
+    const at = { px: 200, py: 100 };
+    expect(foldTimes([{ id: "1", t: 1800, when: "09:30", ...at }, { id: "2", t: 1830, when: "09:30", ...at }]).map((f) => f.text)).toEqual(["09:30"]);
+    expect(foldTimes([{ id: "1", t: 1800, when: "09:30", ...at }, { id: "2", t: 1830, when: "09:30", ...at }, { id: "3", t: 3600, when: "10:00", ...at }]).map((f) => f.text)).toEqual(["09:30–10:00"]);
+    // At anchor a day and a night: the same time by the clock, and not the same time.
+    expect(foldTimes([{ id: "1", t: 0, when: "18:00", ...at }, { id: "2", t: 86_400, when: "18:00", ...at }]).map((f) => f.text)).toEqual(["18:00–18:00"]);
+  });
+
   it("the right button's click and its drag are told apart by how far the pointer strayed", () => {
     expect(isClick(0)).toBe(true);
     expect(isClick(3)).toBe(true);

@@ -27,6 +27,16 @@ export function ladderWords(c: { at: "deck" | "below"; to: "deck" | "below" | nu
   return `${ladderPhrase(c.to)}... ${ladderSecondsLeft(c.arrives, t)}`;
 }
 
+/**
+ * What the game says when he may not leave the deck or the chart because the clock is stopped (T231), without its brackets;
+ * null when none of these lines says it. F6 is pressed with his eyes on the view, and the words panel's filter may be hiding
+ * the line, so the page shows it where the walk is counted.
+ */
+export function ladderRefusal(lines: readonly string[]): string | null {
+  for (const l of lines) { const m = /^\((The clock is stopped\b.*, then go (?:below|on deck)\.)\)$/.exec(l.trim()); if (m) return m[1]!; }
+  return null;
+}
+
 export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | null } | undefined): "go below" | "go on deck" {
   const bound = c ? c.to ?? c.at : "deck";
   return bound === "below" ? "go on deck" : "go below";

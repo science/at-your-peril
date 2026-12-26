@@ -500,10 +500,27 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
 
   it("goes below to the chart: the sheet drawn with its buoys and pencil, the orders beside it; and comes back on deck (the-chart-table.md, CT2, CT7)", async () => {
     const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
-    // F6 sends "go below" through the order line, so it is in the command log (the user, 2026-12-17).
+    // With the clock stopped the walk is refused, and he is told so in the middle of the view, whatever the words panel is showing (T231).
+    const refused = async (go: string) => {
+      const n = session.history.filter((h) => h.line === go).length;
+      await page.click('#log-tabs button[data-filter="captain"]');
+      await page.keyboard.press("F6");
+      await page.waitForFunction((g) => { const e = document.querySelector("#ladder") as HTMLElement; return !e.hidden && e.textContent === `The clock is stopped, and the walk takes time: resume first, then ${g}.`; }, go, { timeout: 10_000 });
+      expect(session.history.filter((h) => h.line === go).length, "F6 is in the log all the same").toBe(n + 1);
+      await page.click('#log-tabs button[data-filter="all"]');
+    };
+    execute(session, "pause");
+    await page.waitForTimeout(300);
+    await refused("go below");
+    await shot("9b-the-walk-refused");
+    expect(await below()).toBe(false);
+    // The clock going on, F6 sends "go below" through the order line, so it is in the command log (the user, 2026-12-17).
+    execute(session, "resume");
+    await page.waitForFunction(() => (document.querySelector("#ladder") as HTMLElement).hidden, undefined, { timeout: 10_000 });
+    const went = session.history.filter((h) => h.line === "go below").length;
     await page.keyboard.press("F6");
-    for (let i = 0; i < 50 && !session.history.some((h) => h.line === "go below"); i++) await page.waitForTimeout(100);
-    expect(session.history.map((h) => h.line)).toContain("go below");
+    for (let i = 0; i < 50 && session.history.filter((h) => h.line === "go below").length === went; i++) await page.waitForTimeout(100);
+    expect(session.history.filter((h) => h.line === "go below").length).toBe(went + 1);
     // The walk shown in the middle of the view, with its count (T152).
     await page.waitForFunction(() => /^Walking from the deck to your cabin\.\.\. \d+$/.test((window as unknown as { __deck: { ladder: () => string | null } }).__deck.ladder() ?? ""), undefined, { timeout: 5000 });
     execute(session, "wait 1");
@@ -566,8 +583,14 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     // Rub out all the pencil, from the list.
     await page.evaluate(() => { const sel = document.querySelector("#chart-rubout") as HTMLSelectElement; sel.value = "erase all"; sel.dispatchEvent(new Event("change")); });
     await page.waitForFunction(() => (window as unknown as D).__deck.chart().pencil.length === 0, undefined, { timeout: 5000 });
+    // At the chart too, the refusal is before his eyes (T231).
+    execute(session, "pause");
+    await page.waitForTimeout(300);
+    await refused("go on deck");
+    await shot("12-the-climb-refused");
+    execute(session, "resume");
     await page.keyboard.press("F6");
-    for (let i = 0; i < 50 && !session.history.some((h) => h.line === "go on deck"); i++) await page.waitForTimeout(100);
+    for (let i = 0; i < 50 && session.history.filter((h) => h.line === "go on deck").length < 2; i++) await page.waitForTimeout(100);
     await page.waitForFunction(() => /^Climbing from your cabin to the deck\.\.\. \d+$/.test((window as unknown as { __deck: { ladder: () => string | null } }).__deck.ladder() ?? ""), undefined, { timeout: 5000 });
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
@@ -615,6 +638,7 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
     // The first command prints nothing on the chart: what is on it is the master's pencil.
     session = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false });
+    execute(session, "resume"); // the walk takes time (T231)
     execute(session, "go below");
     execute(session, "wait 100");
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
@@ -706,6 +730,7 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
     session = createSession(raidLevel(1), { scenario: "raid", seed: 1, autoPause: false });
     execute(session, "keep the lead going");
     execute(session, "wait 4");
+    execute(session, "resume"); // the walk takes time (T231)
     execute(session, "go below");
     execute(session, "wait 1");
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
@@ -1264,6 +1289,7 @@ describe.skipIf(!RUN)("the Fix tool on the chart in the browser (the coordinator
   beforeAll(async () => {
     if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
     session = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false });
+    execute(session, "resume"); // the walk takes time (T231)
     execute(session, "go below");
     execute(session, "wait 100");
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });

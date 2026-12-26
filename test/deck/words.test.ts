@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockLine, compassPoint, ladderOrder, ladderWords, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { clockLine, compassPoint, ladderOrder, ladderRefusal, ladderWords, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
@@ -99,6 +99,14 @@ describe("F6, the ladder (the user, 2026-12-17)", () => {
     expect(ladderOrder({ at: "deck", to: "below" })).toBe("go on deck");
     expect(ladderOrder({ at: "below", to: "deck" })).toBe("go below");
     expect(ladderOrder(undefined)).toBe("go below");
+  });
+
+  it("knows the game's refusal of the walk while the clock is stopped, and no other line (T231)", () => {
+    expect(ladderRefusal(["(The clock is stopped, and the walk takes time: resume first, then go below.)"])).toBe("The clock is stopped, and the walk takes time: resume first, then go below.");
+    expect(ladderRefusal(["> go on deck", "(The clock is stopped for the master's question: answer it first, then go on deck.)"])).toBe("The clock is stopped for the master's question: answer it first, then go on deck.");
+    expect(ladderRefusal(["Officer of the watch: Aye aye, sir. I have the deck.", "Walking from the deck to your cabin (2 seconds)..."])).toBeNull();
+    expect(ladderRefusal(["(You are below.)"])).toBeNull();
+    expect(ladderRefusal([])).toBeNull();
   });
 
   it("shows the walk to the cabin and the climb back with the whole seconds left; nothing off the ladder (T152)", () => {

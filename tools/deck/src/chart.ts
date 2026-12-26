@@ -272,7 +272,7 @@ export function foldTimes<P extends { id: string; t: number; when: string; px: n
   }
   return groups.map((g) => {
     const first = g.members[0]!, last = g.members.at(-1)!;
-    return { ids: g.members.map((m) => m.id), latest: last.id, text: first === last ? first.when : `${first.when}–${last.when}`, px: g.px, py: g.py };
+    return { ids: g.members.map((m) => m.id), latest: last.id, text: first.when === last.when && last.t - first.t < 60 ? first.when : `${first.when}–${last.when}`, px: g.px, py: g.py };
   });
 }
 
