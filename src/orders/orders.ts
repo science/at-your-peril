@@ -10,6 +10,7 @@ import { sailEndsSlack } from "./disguise.ts";
 import { orderSweeps } from "./sweeps.ts";
 import { orderedPlace, placeTarget } from "./level-orders.ts";
 import { leeRoomPoint } from "./pilotage.ts";
+import { wayLaid } from "./tide-set.ts";
 import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
@@ -303,6 +304,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       followRoute(crew, routeLegs(world, v, spec));
       // Where he means to end: kept for the arrival's words, if it is not the place itself (leeRoomPoint).
       if (spec.kind === "make-for") { const end = crew.route?.legs.at(-1); if (end && "point" in end) order.end = { x: end.point.x, y: end.point.y }; }
+      if (spec.kind === "make-for" && isOurs(world, v)) wayLaid(world);
       break;
     case "refit":
       beginRefit(world, v);

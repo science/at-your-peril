@@ -211,8 +211,10 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     crew.manoeuvre = goAbout(ship, crew.helm, cls, env, crew.weatherliness.closeHauledTwa, crew.boat);
     return events;
   }
-  // Working up to a line, keep within its ends rather than standing off across the wind.
-  const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
+  // Working up to a line, keep within its ends rather than standing off across the wind. Beyond the channel's edge and
+  // standing back into it, she stands on: the open water's lane would put her about again at once, on the spot.
+  const back = now.kind === "reach" && now.channel !== undefined && now.from ? besideLeg(ship, now.from, now.point) : null;
+  const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : back && back.across * back.going < 0 ? Infinity : task.lane;
   navigateTo(crew, ship, env, task.aim, lane, cls);
   return events;
 }
@@ -228,11 +230,14 @@ function passed(from: Pt, to: Pt, pos: Pt): boolean {
  */
 function outOfChannel(crew: CrewState, ship: ShipState, env: Env, from: Pt, to: Pt, channel: number): boolean {
   if (Math.abs(norm180(env.wind.dir - bearingTo(ship, to))) >= crew.weatherliness.madeGoodTwa) return false;
-  const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len, ny = dx / len; // to the left of the leg
-  const across = (ship.x - from.x) * nx + (ship.y - from.y) * ny;
-  const h = (ship.heading * Math.PI) / 180, going = Math.sin(h) * nx + Math.cos(h) * ny;
+  const { across, going } = besideLeg(ship, from, to);
   return Math.abs(across) > channel && Math.sign(going) === Math.sign(across);
+}
+
+/** How far she lies to the left of the leg `from`–`to` (m), and how much of her heading takes her to the left of it (-1 to 1). */
+function besideLeg(ship: ShipState, from: Pt, to: Pt): { across: number; going: number } {
+  const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, h = (ship.heading * Math.PI) / 180;
+  return { across: (ship.x - from.x) * nx + (ship.y - from.y) * ny, going: Math.sin(h) * nx + Math.cos(h) * ny };
 }
 
 /**

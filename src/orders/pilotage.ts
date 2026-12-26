@@ -532,8 +532,11 @@ export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: num
   const up = world.wind.meanDir, lee = norm360(up + 180);
   // Our own ship's master wants half his doubt of her place more (doubtMargin, J7 4; agreed with 75).
   const reach = (anchor ? LEE_ROOM_READY : LEE_ROOM) + (v === world.ships[0] ? doubtMargin(world) : 0);
+  // The place is where his reckoning has it, and the chart is read in the reckoning's frame.
+  const mine = v === world.ships[0] && !!world.reckoned, r = reckonedOf(world), ox = mine ? v.ship.x - r.x : 0, oy = mine ? v.ship.y - r.y : 0;
   const clear = (p: { x: number; y: number }) => {
-    for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) if (shoalAhead(world, v, norm360(lee + off), 0, { reach, from: p })) return false;
+    const from = { x: p.x - ox, y: p.y - oy };
+    for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) if (shoalAhead(world, v, norm360(lee + off), 0, { reach, from })) return false;
     return true;
   };
   // Nearest first, a cable at a time, and within each ring the bearings nearest to windward first.

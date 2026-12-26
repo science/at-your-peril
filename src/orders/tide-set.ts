@@ -208,6 +208,17 @@ function told(world: World, w: SetWatch, found: Current, by: Means): GameEvent[]
   return [{ t: world.t, type: "SetNoticed", significance: 1, data: { kn, toward: deg, by, ...(turned ? { turned: true } : {}) } }];
 }
 
+/** How far she lies from where he reckons her (m): his error, which his way is laid out by. */
+const outNow = (world: World): Pt => { const me = ours(world).ship, r = reckonedOf(world); return { x: me.x - r.x, y: me.y - r.y }; };
+
+/**
+ * His way to a place is laid by his reckoning as it stands now: what it is out by is noted, so that `layByReckoning` moves the way only by what changes
+ * after. A level puts his reckoning out as it opens, after the last step: noted a step late, the whole of it was put on the first way he laid a second time.
+ */
+export function wayLaid(world: World): void {
+  if (world.tideSet) world.tideSet.off = outNow(world);
+}
+
 /**
  * Each step, while he makes for a place in the orders on such a coast. The place lies where he reckons it to, so a set he
  * does not know carries the water he steers for along with her, and a fix that mends his reckoning mends his course: the
@@ -215,8 +226,8 @@ function told(world: World, w: SetWatch, found: Current, by: Means): GameEvent[]
  * place on its bearing and lays her head up into it. Not in a chase, for she he chases is set too.
  */
 export function layByReckoning(world: World): void {
-  const me = ours(world), spec = me.order?.status === "active" ? me.order.spec : null, w = (world.tideSet ??= {}), r = reckonedOf(world);
-  const off = { x: me.ship.x - r.x, y: me.ship.y - r.y }, dx = off.x - (w.off?.x ?? off.x), dy = off.y - (w.off?.y ?? off.y);
+  const me = ours(world), spec = me.order?.status === "active" ? me.order.spec : null, w = (world.tideSet ??= {});
+  const off = outNow(world), dx = off.x - (w.off?.x ?? off.x), dy = off.y - (w.off?.y ?? off.y);
   w.off = off;
   delete me.crew.allowFor;
   if (spec?.kind !== "make-for" || !orderedPlace(world, spec.target)) return;

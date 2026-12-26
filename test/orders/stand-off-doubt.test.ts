@@ -33,4 +33,17 @@ describe("standing off with the lead against the chart", () => {
     const w = landingLevel(1, 28), p = leeRoomPoint(w, ours(w), COVE);
     expect(Math.hypot(p.x - COVE.x, p.y - COVE.y)).toBeGreaterThan(1852);
   });
+
+  it("he chooses it by the chart and his own reckoning: out by a mile, he means to lie where he would have if he were right", () => {
+    // Found in play over the landing's seeds: he read the chart at her true place, and so lay always the same way off the
+    // true shore, whatever his error.
+    const chosen = (dx: number, dy: number) => {
+      const w = landingLevel(1, 29), v = ours(w);
+      w.reckoned!.x = v.ship.x + dx; w.reckoned!.y = v.ship.y + dy;
+      const p = leeRoomPoint(w, v, { x: COVE.x - dx, y: COVE.y - dy }); // the cove where he has it, his error off the truth
+      return { x: Math.round(p.x + dx), y: Math.round(p.y + dy) };
+    };
+    expect(chosen(0, 1852)).toEqual(chosen(0, 0));
+    expect(chosen(1500, -1852)).toEqual(chosen(0, 0));
+  });
 });

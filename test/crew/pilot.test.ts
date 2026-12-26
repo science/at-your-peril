@@ -145,4 +145,24 @@ describe("the sailing master follows a route", () => {
     expect(contacts(ra.events)).toEqual([]);
     expect(ra.closest).toBeGreaterThan(25); // well clear of the buoy she came down outside
   });
+
+  it("set outside the channel's edge by a stream, she makes a board back into it, and is not put about again and again on the spot", () => {
+    // Found in play (the landing, seeds 5 and 7): the channel's rule put her about from the board leading out of it, and on the board leading in the open
+    // water's lane put her about at once, the point being far across the wind. Three hours of it, in stays and out, and the flood took her two miles off.
+    const w = frigateAtSea({ heading: 292, speedKn: 5, windKn: 9 }), to = 296 * Math.PI / 180, far = 4800;
+    const from = P(0, 0), point = P(far * Math.sin(to), far * Math.cos(to)), left = P(-Math.cos(to), Math.sin(to));
+    const across = () => ours(w).ship.x * left.x + ours(w).ship.y * left.y;
+    ours(w).ship.x = 500 * left.x; ours(w).ship.y = 500 * left.y;
+    followRoute(ours(w).crew, [{ kind: "reach", point, arrival: 60, from, channel: 400 }]);
+    let turns = 0, was: unknown = null, least = Infinity;
+    for (let i = 0; i < 25 * 60; i++) {
+      sail(w, 1);
+      const m = ours(w).crew.manoeuvre;
+      if (m && m !== was) turns++;
+      was = m;
+      least = Math.min(least, across());
+    }
+    expect(turns).toBeLessThanOrEqual(3);
+    expect(least, "well back inside the channel, whence she fetches the point").toBeLessThan(300);
+  });
 });

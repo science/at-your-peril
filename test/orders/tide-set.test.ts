@@ -103,6 +103,15 @@ describe("allowing for it", () => {
 });
 
 describe("making for the cove by his reckoning", () => {
+  it("ordered the moment the level opens, his way is laid once by his reckoning's error, and not carried off by it again at the next step", () => {
+    // Found in play (where-the-night-goes.md): the first order given, the point he meant to lie at jumped a mile and a half down the stream.
+    const w = landingLevel(1), off = () => { const r = reckonedOf(w), me = ours(w).ship; return { x: me.x - r.x, y: me.y - r.y }; };
+    expect(Math.hypot(off().x, off().y), "his reckoning a mile and more out as it opens").toBeGreaterThan(NAUTICAL_MILE);
+    const order = issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" }), laid = { ...order.end! };
+    for (let i = 0; i < 3; i++) stepWorld(w);
+    expect(Math.hypot(order.end!.x - laid.x, order.end!.y - laid.y)).toBeLessThan(0.1 * CABLE);
+  });
+
   /** She makes for the cove from two miles north-west of it by day or in the dark, the set known to him or not; how far east of his reckoning she is when the lead first goes. */
   const run = (known: boolean) => {
     const w = landingLevel(1, 29);
