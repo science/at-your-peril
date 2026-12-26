@@ -54,7 +54,7 @@ From the berth given, the lugger made out the ship on 17 to 23 nights of the 24,
 
 How busy the captain is:
 - Lying at the berth given he is told something that asks for a decision 4 to 5 times in a night of an hour and a quarter. With the busier plans it is
-  6 to 7 times in one and a half to two hours.
+  5 to 7 times in one and a half to two hours.
 - The longest quiet in a night is about 20 minutes on the average, and 32 to 46 at the worst. ("Draws her off" is worse, because the ship loses the cove for hours.)
 
 ## Three nights played by hand
