@@ -57,6 +57,28 @@ Look at the storyboard's first screen before answering. The three that decide th
 From the journals of the user's own five games on the coast: about 81 of some 100 minutes were played at about real time, with the rate put up to x20 or x100 for short stretches only. The page itself is not slow (60 frames a second on the host's card, night
 scenes of the landing and the raid). So the fault is in what happens, and in how time is passed. `docs/review/where-the-night-goes.md` follows the minutes, and `docs/design/the-cutter-game.md` has the other half.
 
+A newcomer who only says "yes", "next" and the orders the officers suggest now lands the passengers in 7 landings of 8 (two sessions' work on the master's
+"shall I make for the cove?", on the stream that set her away from it, and on the offer to call you when the light shows). The night is short now, about 25 lines
+to the landing where one of yours took 33 minutes. It is not yet a game: for nearly two hours of its time, with the boat away, there is nothing to decide.
+
+1. **What should there be to decide while the boat is away?** The candidates are written with their costs further down: taking the cutter in yourself (`npm run cutter`),
+   the lugger (`npm start landing-patrol`), or something smaller aboard the ship.
+2. **Should an order given at a stop start the clock again at the old fast rate?** You typed `x1` after many of your orders, because it does. Recommended: an order
+   given at a stop runs on at x1, and `next` or a rate typed puts it up again.
+3. **May other batteries than Erquy be played, and not only told?** (T238.) The week can choose Bréhat or Saint-Cast; only Erquy has its ground made. Recommended:
+   not before the landing itself is fun.
+
+### Mission 2 played by someone who knew nothing of it
+
+An agent played your career's mission 2 from Plymouth to Sir Edmund's letter, and kept a diary. It liked best Mr Ashby at the inn, the councils, and the pickup, where
+it waited for the sea to go down and was rewarded. What it found, and what became of it:
+
+- **Mended:** Mr Ashby was aboard again every night after he had left the ship. The master went on sailing her with an anchor down, for an hour and forty minutes.
+  Nobody would give an opinion on the surf, or say when it had gone down. The passengers went and came without a word. The same light was reported fifteen times.
+  The pilot told his chart over again each night. Letters in the papers were cut off.
+- **Mended by the council's agent:** the officers contradicted themselves in the council, and the week's cutting-out was told in one sentence with no choice.
+- **Not mended:** "anchor a mile off the cove" is not one order; you must make for it, and then anchor.
+
 ### The Jersey scenes, with the captain's own words (on `main`)
 
 Storyboards to open in a browser: `docs/review/storyboards/castle.html`, `passengers.html`, `council.html`. Jev read 208 invented lines: 91% right, and no wrong reading decided anything or cost money.
