@@ -2938,7 +2938,7 @@ to ask for a pilot, and be thought the better of for it; six-hour tides are no m
 ### T220. The soundings, and how far out her position may be (the user's playtest, 2026-12-25)
 
 - **Built: the soundings on the slate,** beside the log: the last cast and when, and the chart's depth where the master has her (`src/present/soundings.ts`); in `status` too.
-- **Being built: her position as a circle and not a point.** The user: "for sailing near shore, the estimated wrongness of our position should be shown, and it should vary from reading to reading, so our position remains uncertain: while giving a plausible
+- **Built: her position as a circle and not a point,** and the master telling of a fix by the land. The user: "for sailing near shore, the estimated wrongness of our position should be shown, and it should vary from reading to reading, so our position remains uncertain: while giving a plausible
   path through the water (not jumping around on the chart ...)". Hidden in the open sea.
 
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")

@@ -551,6 +551,10 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.nearest) return `The lead finds no bottom where I have her, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
       return `The soundings put her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
     }
+    case "FixedByLand": {
+      const [a, b] = d.marks as [string, string], dx = Number(d.dx ?? 0), dy = Number(d.dy ?? 0);
+      return `I've ${a} and ${b} in plain sight, sir, and good bearings of both: I have her within ${withinWords(d.doubt as number)} now${dx || dy ? `, and I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart` : ""}.`;
+    }
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
     case "LeadTooFast": return "Can't get bottom at this speed, sir.";
     case "LeadGoing": return "I've a man in the chains, sir.";

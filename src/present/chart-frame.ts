@@ -36,7 +36,7 @@ export interface ChartSheet { south: number; north: number; west: number; east: 
 /** Each mark carries the time written beside it ("08:16"), as a master wrote it. */
 export type ChartPencil = { id: string; of: string; name: string; t: number; when: string; seen: number; by: PencilBy; /** Her letter (T150), while she is a stranger. */ tag?: string; /** Her state if she has struck, as known (T154). */ struck?: string } & (
   /** `from`: where the reckoning had her when this fix moved her; the track before ends there (a small cross). */
-  | { kind: "position"; lat: number; lon: number; fixed: boolean; from?: LatLon }
+  | { kind: "position"; lat: number; lon: number; fixed: boolean; from?: LatLon; /** How far out he may be (m), on a coast (T220). */ doubt?: number }
   | { kind: "vessel"; lat: number; lon: number; course: number | null; speedKn: number | null; range: number }
   | { kind: "bearing"; from: LatLon; bearing: number }
 );
@@ -117,7 +117,7 @@ export function chartFrame(world: World): ChartFrame {
     const k = ours(world).known?.list[m.of], tag = k ? tagShown(k) : null;
     const her = world.ships.find((v) => v.id === m.of), struck = her ? struckLabel(world, her) : undefined;
     const base = { id: m.id, of: m.of, name: m.name, t: m.t, when: clockTime(m.t), seen: m.seen, by: m.by, ...(tag ? { tag } : {}), ...(struck ? { struck } : {}) };
-    if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed, ...(m.from ? { from: at(world, m.from) } : {}) };
+    if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed, ...(m.from ? { from: at(world, m.from) } : {}), ...(m.doubt ? { doubt: m.doubt } : {}) };
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });

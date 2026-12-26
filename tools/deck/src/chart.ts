@@ -189,6 +189,12 @@ export function castsWritten(casts: readonly { fathoms: number | null; bottom?: 
   return out;
 }
 
+/** The circle about her last place, by how far out he may be (m) at so many pixels to the mile: none so small that her mark covers it. */
+export function doubtCircle(doubt: number, pxPerMile: number): number | null {
+  const r = (doubt / 1852) * pxPerMile;
+  return r >= 9 ? r : null;
+}
+
 /**
  * Her track as the page inks it (J6's UAT, 2026-12-18): legs through her positions in the order plotted, each segment
  * belonging to its later position. A fix that moved her (`from`, where the reckoning had her) ends the leg before at

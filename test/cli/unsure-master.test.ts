@@ -32,7 +32,11 @@ function standIn(autoPause: "normal" | "aggressive" = "normal", before?: (s: Ses
  * His reckoning puts her farther off than she is, so that the lead finds the ground before he would heave her to short of the
  * cove (T218: with room wanted under her lee, looked for to four miles, he otherwise stops her in deep water on this night).
  */
-const nearerThanHeThinks = (s: Session) => shiftReckoned(world(s), 0, 2000);
+const nearerThanHeThinks = (s: Session) => {
+  shiftReckoned(world(s), 0, 2000);
+  // And the points of the cove not to be made out: by daylight, within two miles, he would have her place by them (T220), and nothing to ask.
+  const o = world(s).levelOrders!; o.places = o.places!.filter((p) => !p.id.endsWith("-point"));
+};
 
 describe("the master unsure of her place, standing in", () => {
   it("he asks before he does anything, with deep water under her yet, and the clock stops for it, normal and aggressive", () => {
@@ -56,6 +60,12 @@ describe("the master unsure of her place, standing in", () => {
     let said = "";
     for (let i = 0; i < 25; i++) said += say(s, "wait 1");
     expect(said).toMatch(/Leadsman: (?!No bottom|Can't)[A-Z]/);
+  });
+
+  it("with the cove's two points in plain sight by day he has her place by them, and has nothing to ask (T220)", () => {
+    const { s, said } = standIn("normal", (s) => shiftReckoned(world(s), 0, 2000));
+    expect(said).toMatch(/Master: I've the west point and the east point in plain sight, sir/);
+    expect(said).not.toMatch(ASKS); expect(doubtOf(world(s))).toBeLessThan(5 * CABLE);
   });
 
   it("no: she stands on as she goes, at the captain's risk, and he does not ask again as she runs in", () => {

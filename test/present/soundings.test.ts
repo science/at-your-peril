@@ -10,6 +10,8 @@ import { soundingLines } from "../../src/present/soundings.ts";
 import { slateLines } from "../../tools/deck/src/words.ts";
 import { sailDrill } from "../../src/cli/scenarios.ts";
 
+const chartLine = (w: Parameters<typeof soundingLines>[0]) => soundingLines(w).find((l) => l.startsWith("Chart:"));
+
 describe("the soundings on the slate", () => {
   it("are the last cast with its ground and its age, and no bottom where none was found", () => {
     const w = landingLevel(1), me = ours(w), at = { x: me.ship.x, y: me.ship.y };
@@ -23,8 +25,11 @@ describe("the soundings on the slate", () => {
   it("give the chart's depth where the master has her, not where she is, while that is in soundings", () => {
     const w = landingLevel(1), r = w.reckoned!;
     r.x = 0; r.y = 600; const there = Math.round(chartSays(w, reckonedOf(w)) / FATHOM);
-    expect(there).toBeLessThan(20); expect(soundingLines(w).at(-1)).toMatch(/^Chart: \d+ fathoms? where the master has her$/);
-    ours(w).ship.x += 5000; const same = soundingLines(w).at(-1); ours(w).ship.x -= 5000; expect(soundingLines(w).at(-1)).toBe(same);
+    expect(there).toBeLessThan(20); expect(chartLine(w)).toMatch(/^Chart: \d+ fathoms? where the master has her$/);
+    ours(w).ship.x += 5000; const same = chartLine(w); ours(w).ship.x -= 5000; expect(chartLine(w)).toBe(same);
+  });
+  it("say how closely the master has her place", () => {
+    expect(soundingLines(landingLevel(1)).at(-1)).toBe("Place: within two miles");
   });
   it("stand on the slate after the log, and nowhere that there is no coast", () => {
     const w = landingLevel(1), me = ours(w); keepCast(me, { t: w.t, x: me.ship.x, y: me.ship.y, fathoms: 9, bottom: "shell" });

@@ -9,11 +9,12 @@
  * (click a pencil mark to rub it out, by a command kept in the log; or one of the page's own legs),
  * and "rub out older than…", which sends the eraser's command.
  */
+import { withinWords } from "../../../src/core/words.ts";
 import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
-import { pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -460,6 +461,14 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   };
   const line = (id: string, a: { px: number; py: number }, b: { px: number; py: number }) => of(id).segs.push([a.px, a.py, b.px, b.py]);
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `12px ${SERIF}`;
+  // How far out the master may be of her last position (T220): she is somewhere in the circle. Under the track, in its red, thin and
+  // broken; the place within it is his best guess and no more. Of the last alone, or the coast would be all circles.
+  const latest = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => a.t - b.t).at(-1);
+  const circle = latest?.doubt ? doubtCircle(latest.doubt, ppm) : null;
+  if (latest && circle) {
+    const s = at(latest); g.save(); g.strokeStyle = TRACK; g.fillStyle = TRACK; g.lineWidth = 1.3; g.setLineDash([7, 5]);
+    g.beginPath(); g.arc(s.px, s.py, circle, 0, 2 * Math.PI); g.globalAlpha = 0.05; g.fill(); g.globalAlpha = 0.8; g.stroke(); g.restore();
+  }
   // Her track, through her plotted positions in the order they were plotted.
   const own = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position");
   const track = trackLegs(own);
@@ -512,12 +521,13 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   // place, above right, is taken from a point TIME_DROP below the cross.
   g.save(); g.fillStyle = TRACK; g.textAlign = "left";
   for (const f of foldTimes(own.map((m) => ({ id: m.id, t: m.t, when: m.when, ...at(m) })))) {
-    const l = placeLabel({ px: f.px, py: f.py + TIME_DROP }, g.measureText(f.text).width, 11, placed);
+    const text = latest?.doubt && f.ids.includes(latest.id) ? `${f.text}, within ${withinWords(latest.doubt)}` : f.text;
+    const l = placeLabel({ px: f.px, py: f.py + TIME_DROP }, g.measureText(text).width, 11, placed);
     if (l.leader) {
       const e = leaderEnd(f, l.box);
       g.save(); g.strokeStyle = TRACK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(f.px, f.py); g.lineTo(e.px, e.py); g.stroke(); g.restore();
     }
-    const box = write(f.latest, f.text, l.x, l.y);
+    const box = write(f.latest, text, l.x, l.y);
     // A folded position with no leg of its own is erased by the words too.
     for (const id of f.ids) if (id !== f.latest && !drawn.get(id)?.segs.length) of(id).box = box;
   }

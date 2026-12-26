@@ -606,6 +606,10 @@ be quicker. Not tried.
 - **The light:** `LANDING_LIGHT` in `landing-level.ts`; `Lantern.looked`, when we are first there to see it, so that a level begun at eleven does not open with "we should have seen it by now".
 - **The soundings:** `src/present/soundings.ts`, on the captain's frame (`soundings`) and in `status`.
 - **Found:** the pilot chosen in the scene is still read by nothing at sea. T219's next piece.
+- **Her uncertain position** (`dead-reckoning.ts`): `Reckoned.out`, what the log and course are out by since the last heave; `outBy` draws it from the game's seed, the time and the reading's name, and takes nothing from the world's chances, so no fight changes.
+  Only with `world.coast`. `FixedByLand` is the event; `pointsMadeOut` reads the "-point" places of the level's orders within `POINTS_TOLD`. A pencilled position carries `doubt` (m), and `chart-view.ts` draws the circle (`doubtCircle`).
+  `world.reckoned.out` is the truth of his error: no page or officer may show it.
+- **Tests of the lead or of the master unsure** hide the cove's points (`pointsHidden` in `lead-reckoning.test.ts`, `nearerThanHeThinks` in `unsure-master.test.ts`): by day they fix her before the lead can.
 
 ### T218: mission 2 playable by a captain who knows nothing of the sea (2026-12-25, scenes-16 worktree)
 

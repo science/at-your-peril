@@ -12,6 +12,8 @@ settled questions.
 - **Nobody sends word to the friends ashore** (the user). They show their light from dusk until an hour before daylight on each night, whichever hour the boat goes in.
 - **The boat's second hour is one in the morning, on the young flood** (decided here), and not "whatever the tide": the master likes it less than the evening's high water and will do it.
 - **"In soundings" is by the chart where the master has her,** and not where she truly is (decided here): it is what the slate shows, and what he could know.
+- **Near the shore her position is a circle, and each reading is a little out** (the user). None in the open sea, where only the other ships matter. Decided here: each heave of the log is out by up to 3.5 in a hundred along her track and two degrees across it until the next heave, and each bearing by up to a degree beyond what it is read to. ESTIMATES, and always within the doubt he states.
+- **The master says so when the land gives him a good fix** (the user). Decided here: when he had been more than three cables unsure and the fix at least halves it. The cove's own two points serve by day within two miles, so the landfall is still a mile or two out when the level opens.
 - **A new scene is played with cards before it is painted** (the user): text first, then the expensive work.
 
 ## 2026-12-25 (T218: mission 2 for a captain who knows nothing of the sea)

@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { pressAction, rosePanel } from "../../tools/deck/src/chart.ts";
+import { doubtCircle, pressAction, rosePanel } from "../../tools/deck/src/chart.ts";
 import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
@@ -312,5 +312,11 @@ describe("the buttons on the chart (T166, the user: 'right click should also mov
     expect(pressAction(0, "eraser", false)).toBe("erase");
     expect(pressAction(0, "fix", false)).toBe("fix");
     expect(pressAction(3, "move", false)).toBe("none");
+  });
+});
+
+describe("the circle about her place (T220)", () => {
+  it("is as wide as he may be out, by the sheet's scale, and is not drawn where her mark would cover it", () => {
+    expect(doubtCircle(3704, 60)).toBeCloseTo(120, 6); expect(doubtCircle(370, 60)).toBeCloseTo(11.99, 1); expect(doubtCircle(185, 40)).toBeNull();
   });
 });

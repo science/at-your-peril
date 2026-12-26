@@ -15,9 +15,14 @@
  *   glass (every half hour), and the reckoning starts again from it. The captain's brief takes one
  *   too (CT4). On the bay by day the charted points of the land serve as marks, each quarter hour
  *   (T103); at night they do not, and a level opening in the dark opens with his doubt from daylight.
- * - **Nothing drawn at random.** His error is what he cannot know (the current) and what he cannot
- *   read finer (the log's tenth, the wake's quarter point, the compass's degree). Error by chance
- *   comes with the officers' skill (milestone 3).
+ * - **In the open sea nothing is drawn at random.** His error is what he cannot know (the current) and what he
+ *   cannot read finer (the log's tenth, the wake's quarter point, the compass's degree).
+ * - **On a coast every reading is a little out** (T220; the user's UAT, 2026-12-25: "it should vary from reading to
+ *   reading, so our position remains uncertain: while giving a plausible path through the water (not jumping around on
+ *   the chart)"). Each heave of the log is out by up to `LOG_OUT` of the distance and `COURSE_OUT` degrees of the course
+ *   made good, and stays so until the next, so his track is straight lines laid off a little wrong; each bearing of a
+ *   fix by up to `BEARING_OUT`. Drawn from the game's seed by the time, nothing taken from the world's own chances; and
+ *   within what he allows for (`doubtOf`), which is why he allows it.
  *
  * Only our ship keeps a reckoning. Every other ship's belief still stands on the truth.
  */
@@ -34,7 +39,8 @@ import { clockWithSeconds } from "../core/clock.ts";
 import { streamByDirections } from "../coast/streams.ts";
 import { withinWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
-import { ours, type Vessel, type World } from "./world.ts";
+import { ours, seedFor, type Vessel, type World } from "./world.ts";
+import { Rng } from "../core/rng.ts";
 
 /** The ship's time is kept by a half-hour glass; the master plots her place at each turn of it. */
 export const GLASS = 1800;
@@ -56,6 +62,19 @@ const BEARING_READ = Math.PI / 180;
 const COAST_FIX_EVERY = 900;
 /** What stands on a charted point above the ground it is on, a signal post, a fort or a church tower (m): an ESTIMATE. */
 const POINT_STANDS = 10;
+/** On a coast, how far out the log's distance (a share) and the course made good (deg) may be, from one heave to the next: ESTIMATES. */
+const LOG_OUT = 0.035, COURSE_OUT = 2;
+/** On a coast, how far out a bearing taken from a moving deck may be, beyond the degree it is read to (deg): an ESTIMATE. */
+const BEARING_OUT = 1;
+/** The points of a strange shore are told for certain from no farther than this (m): from beyond it, one low point is like another. */
+const POINTS_TOLD = 2 * NAUTICAL_MILE;
+/** He speaks of a fix by the land when he had been this unsure of her (m), and it betters that by half. */
+const FIX_TOLD = 3 * CABLE;
+
+/** What a reading is out by, -1 to 1: from the game's seed, the time and the name of the reading; nothing is drawn from the world's chances. */
+const outBy = (world: World, reading: string): number => 2 * new Rng(seedFor(world.rng, `reckoning:${reading}:${Math.round(world.t)}`)).next() - 1;
+const logOut = (world: World): NonNullable<Reckoned["out"]> => ({ run: LOG_OUT * outBy(world, "log"), course: COURSE_OUT * outBy(world, "course") });
+
 /** How far back he looks for the last of daylight when a level opens in the dark (s), and in what steps. */
 const DAYLIGHT_WITHIN = 24 * 3600;
 const DAYLIGHT_STEP = 300;
@@ -76,6 +95,8 @@ export interface Reckoned {
   y: number;
   /** The log as last hove: when, her speed (kn, to a tenth) and her leeway measured from the wake (deg, + to starboard, to a quarter point). */
   log: { t: number; kn: number; leeway: number; drift?: true };
+  /** On a coast: what the log and the course are out by since the last heave (a share of the run; deg). He does not know it. */
+  out?: { run: number; course: number };
   /** The last fix, if any. */
   fix: Fix | null;
   /** Where the reckoning began, and when: her departure, the known point before any fix. */
@@ -192,7 +213,7 @@ function shiftHeld(world: World, dx: number, dy: number): void {
 export function beginReckoning(world: World): void {
   if (world.reckoned) return;
   const s = ours(world).ship;
-  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y }, doubt: openingDoubt(world) };
+  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y }, doubt: openingDoubt(world), ...(world.coast ? { out: logOut(world) } : {}) };
 }
 
 /**
@@ -252,10 +273,11 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   if (dt > 0) {
     // Drifting, she goes at the line's rate along its angle; under way, by the log ahead and the leeway across.
     const lw = (r.log.leeway * Math.PI) / 180;
+    const out = r.out ?? { run: 0, course: 0 }, dist = dt * (1 + out.run);
     const u = r.log.drift ? r.log.kn * KNOT * Math.cos(lw) : r.log.kn * KNOT, v = r.log.drift ? r.log.kn * KNOT * Math.sin(lw) : u * Math.tan(lw);
-    const h = (s.heading * Math.PI) / 180;
-    r.x += (u * Math.sin(h) + v * Math.cos(h)) * dt;
-    r.y += (u * Math.cos(h) - v * Math.sin(h)) * dt;
+    const h = ((s.heading + out.course) * Math.PI) / 180;
+    r.x += (u * Math.sin(h) + v * Math.cos(h)) * dist;
+    r.y += (u * Math.cos(h) - v * Math.sin(h)) * dist;
     if (r.doubt) r.doubt.run += Math.hypot(u, v) * dt;
     // The stream as the sailing directions give it, where he reckons her (J7 4): none on a coast without them.
     if (world.coast) { const c = streamByDirections(world, r, world.t); r.x += c.east * dt; r.y += c.north * dt; }
@@ -266,6 +288,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     // Drifting, the line's angle is watched: a point's change and it is read again.
     || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) {
     r.log = heave(world);
+    if (world.coast) r.out = logOut(world);
     // Sung out at the taffrail: the cabin hears it (T153, the user's UAT); no stop for it.
     events.push({ t: world.t, type: "LogHove", significance: 0, data: { kn: r.log.kn, ...(r.log.drift ? { drift: true } : {}) } });
   }
@@ -281,7 +304,15 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   const turn = (every: number) => Math.floor(world.t / every) !== Math.floor((world.t - dt) / every);
   if (dt > 0 && (turn(GLASS) || (world.coast && turn(COAST_FIX_EVERY)))) {
     const fix = takeFix(world);
-    if (fix) fixHer(world, fix);
+    if (fix) {
+      // On a coast he says so when it has mended much of his doubt (T220, the user: "this might be noted by the master").
+      const was = doubtOf(world), from = { x: r.x, y: r.y };
+      fixHer(world, fix);
+      if (world.coast && was > FIX_TOLD && fix.doubt < was / 2) {
+        const dx = fix.x - from.x, dy = fix.y - from.y;
+        events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } });
+      }
+    }
   }
 }
 
@@ -310,7 +341,7 @@ export function takeFix(world: World): Fix | null {
     ...world.objects.filter((o) => !o.motion && list[o.id]?.deck).map((o) => ({ id: o.id, x: o.x, y: o.y, cut: FIX_CUT })),
     ...pointsMadeOut(world).map((p) => ({ ...p, cut: COAST_CUT })),
   ];
-  const bearings = marks.map((o) => ({ o, b: Math.round((Math.atan2(o.x - s.x, o.y - s.y) * 180) / Math.PI) }));
+  const bearings = marks.map((o) => ({ o, b: Math.round((Math.atan2(o.x - s.x, o.y - s.y) * 180) / Math.PI + (world.coast ? BEARING_OUT * outBy(world, `bearing:${o.id}`) : 0)) }));
   let best: { a: (typeof bearings)[number]; b: (typeof bearings)[number]; square: number } | null = null;
   for (let i = 0; i < bearings.length; i++) {
     for (let j = i + 1; j < bearings.length; j++) {
@@ -324,7 +355,7 @@ export function takeFix(world: World): Fix | null {
   if (!best) return null;
   const at = crossing(best.a.o, best.a.b, best.b.o, best.b.b);
   const far = Math.max(Math.hypot(best.a.o.x - s.x, best.a.o.y - s.y), Math.hypot(best.b.o.x - s.x, best.b.o.y - s.y));
-  return { t: world.t, x: at.x, y: at.y, marks: [best.a.o.id, best.b.o.id], doubt: Math.max(FIX_DOUBT, (far * BEARING_READ) / best.square) };
+  return { t: world.t, x: at.x, y: at.y, marks: [best.a.o.id, best.b.o.id], doubt: Math.max(FIX_DOUBT, (far * BEARING_READ * (world.coast ? 0.5 + BEARING_OUT : 1)) / best.square) };
 }
 
 /**
@@ -333,11 +364,18 @@ export function takeFix(world: World): Fix | null {
  * fix by.
  */
 function pointsMadeOut(world: World): { id: string; x: number; y: number }[] {
-  if (world.coast?.name !== BAY_OF_SAINT_BRIEUC || lightsShow(lightNow(world))) return [];
+  if (!world.coast || lightsShow(lightNow(world))) return [];
   const me = ours(world), eye = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
+  // At a cove that is on no chart of towns and towers, the points of land that his orders name (T220), when near enough to be told.
+  if (world.coast.name !== BAY_OF_SAINT_BRIEUC) return coastPoints(world).filter((p) => Math.hypot(p.x - eye.x, p.y - eye.y) <= POINTS_TOLD && seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
   return PLACES.map((p) => ({ id: p.id, ...placeAt(world, p.id) })).filter((p) =>
     seeingFrom(world, eye, { ...p, height: Math.max(0, -depthAt(world, p)) + POINT_STANDS }).hull > 0);
 }
+
+/** The points of land among the places the level's orders name: "the west point", "the east point". */
+const coastPoints = (world: World) => (world.levelOrders?.places ?? []).filter((p) => p.id.endsWith("-point"));
+/** A charted point as it is named aloud. */
+const pointName = (world: World, id: string) => coastPoints(world).find((p) => p.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
 
 /** Where the lines drawn back from two marks, each on the bearing it was seen at, meet. */
 function crossing(m1: { x: number; y: number }, b1: number, m2: { x: number; y: number }, b2: number): { x: number; y: number } {

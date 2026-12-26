@@ -23,7 +23,7 @@
  */
 import { onDeck } from "./cabin.ts";
 import { CABLE } from "../core/units.ts";
-import { fixHer, GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
+import { doubtOf, fixHer, GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
 import type { LatLon } from "../core/geo.ts";
 import { graticuleOf } from "../coast/period-chart.ts";
 import { nameOf, type Known } from "./known.ts";
@@ -51,7 +51,8 @@ export type PencilMark = {
    * to it and ends there with a small cross, and begins again at the fix; the jump between is not a leg she sailed
    * (J6's UAT, 2026-12-18).
    */
-  | { kind: "position"; x: number; y: number; fixed: boolean; from?: { x: number; y: number } }
+  /** `doubt`, on a coast: how far out he may be, as he judged it when he pencilled it (m; T220): the circle about her place. */
+  | { kind: "position"; x: number; y: number; fixed: boolean; from?: { x: number; y: number }; doubt?: number }
   | { kind: "vessel"; x: number; y: number; course: number | null; speedKn: number | null; /** The range she was seen at (m). */ range: number }
   | { kind: "bearing"; from: { x: number; y: number }; bearing: number }
 );
@@ -104,10 +105,13 @@ const NEW_TRACK = 185.2;
 const movedFrom = (was: { x: number; y: number }, at: { x: number; y: number }) =>
   Math.hypot(at.x - was.x, at.y - was.y) > NEW_TRACK ? { from: { x: was.x, y: was.y } } : {};
 
+/** How far out he may be now (m, to the ten), on a coast; nothing in the open sea, where what matters is the other ships (the user). */
+const doubted = (world: World): { doubt?: number } => (world.coast && doubtOf(world) > 0 ? { doubt: Math.round(doubtOf(world) / 10) * 10 } : {});
+
 /** The captain's departure pencilled as a fix (`was`, the reckoning it replaced). */
 export function pencilFix(world: World, at: { x: number; y: number }, was: { x: number; y: number }): void {
   const me = ours(world);
-  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "departure", kind: "position", x: at.x, y: at.y, fixed: true, ...movedFrom(was, at) });
+  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "departure", kind: "position", x: at.x, y: at.y, fixed: true, ...movedFrom(was, at), ...doubted(world) });
 }
 
 /**
@@ -132,7 +136,7 @@ function plotPosition(world: World, by: PencilBy): void {
     const last = chartOf(world).marks.filter((m) => m.of === me.id && m.kind === "position").at(-1);
     if (last?.kind === "position" && Math.hypot(last.x - at.x, last.y - at.y) < CABLE && (last.fixed || !fix)) return;
   }
-  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix, ...(fix && by !== "glass" ? movedFrom(was, at) : {}) });
+  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix, ...(fix && by !== "glass" ? movedFrom(was, at) : {}), ...doubted(world) });
 }
 
 /** A vessel from the ship's book, if the book has her newer than the chart does. */
@@ -169,7 +173,7 @@ export function keepChart(world: World, events: GameEvent[], dt: number): void {
   for (const e of events) {
     if (e.type !== "ReckonedByLead" || (!e.data?.dx && !e.data?.dy)) continue;
     const me = ours(world), at = reckonedOf(world), was = { x: at.x - Number(e.data.dx), y: at.y - Number(e.data.dy) };
-    add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "lead", kind: "position", x: at.x, y: at.y, fixed: !e.data.nearest, ...movedFrom(was, at) });
+    add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "lead", kind: "position", x: at.x, y: at.y, fixed: !e.data.nearest, ...movedFrom(was, at), ...doubted(world) });
   }
   if (onDeck(world)) return;
   const book = ours(world).known?.list ?? {};

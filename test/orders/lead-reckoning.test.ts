@@ -16,6 +16,9 @@ import { chartOf } from "../../src/orders/chart.ts";
 
 const error = (w: World) => { const s = ours(w).ship, r = reckonedOf(w); return Math.hypot(s.x - r.x, s.y - r.y); };
 
+/** The points of the cove not to be made out (thick, or dark), so that he has the lead alone: by day they fix her within two miles (T220). */
+const pointsHidden = (w: World): World => { const o = w.levelOrders!; o.places = o.places!.filter((p) => !p.id.endsWith("-point")); return w; };
+
 /** Stand in from her opening place toward the cove, the lead going, until the lead finds ten fathoms or less. */
 function standIn(w: World): string[] {
   const s = createSession(w, { autoPause: "off" }), said: string[] = [];
@@ -30,7 +33,7 @@ function standIn(w: World): string[] {
 
 describe("the reckoning set right by the lead", () => {
   it("the pickup at seed 7: two miles out at the start, set within half a mile by the soundings before ten fathoms, and said", () => {
-    const w = pickupLevel(7);
+    const w = pointsHidden(pickupLevel(7));
     expect(error(w)).toBeGreaterThan(2000);
     const said = standIn(w);
     expect(error(w)).toBeLessThan(900);
@@ -38,8 +41,14 @@ describe("the reckoning set right by the lead", () => {
     expect(said.join("\n")).toMatch(/Master: The soundings put her .+ of where I reckoned her, sir/);
   });
 
+  it("the points in plain sight by day, they set it right before the lead can (T220)", () => {
+    const w = pickupLevel(7), said = standIn(w);
+    expect(said.join("\n")).toMatch(/Master: I've the (west|east) point and the (west|east) point in plain sight, sir/);
+    expect(error(w)).toBeLessThan(900);
+  });
+
   it("a reckoning already right is left where it is", () => {
-    const w = pickupLevel(7), me = ours(w).ship;
+    const w = pointsHidden(pickupLevel(7)), me = ours(w).ship;
     w.reckoned!.x = me.x; w.reckoned!.y = me.y;
     const said = standIn(w);
     expect(error(w)).toBeLessThan(600);

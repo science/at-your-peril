@@ -5,7 +5,8 @@
  * how a master feels his way in: where they part, she is not where he thinks. Never the water that is truly under her.
  */
 import { chartSays } from "../coast/coast.ts";
-import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { withinWords } from "../core/words.ts";
+import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import { FATHOM } from "../orders/lead.ts";
 import { ours, type World } from "../orders/world.ts";
 
@@ -27,5 +28,7 @@ export function soundingLines(world: World): string[] {
   }
   const chart = chartSays(world, reckonedOf(world)) / FATHOM;
   if (chart > 0 && chart < IN_SOUNDINGS) out.push(`Chart: ${figures(Math.max(1, Math.round(chart)))} where the master has her`);
+  // How closely the master has her place, which the chart draws as a circle (the user, the same day).
+  if (world.reckoned?.doubt && doubtOf(world) > 0) out.push(`Place: within ${withinWords(doubtOf(world))}`);
   return out;
 }

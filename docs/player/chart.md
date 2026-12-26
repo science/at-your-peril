@@ -73,6 +73,10 @@ she knew it.
   pencils where he now has her in the same way, its track begun again from there; it is a fix only
   if a line of soundings fixed her. The casts' dots move with his reckoning.
   A latitude and longitude you give for a departure are read by the sheet's printed lines.
+- **The dashed red circle** about her latest position, on a coast, is how far out the master may be: she is somewhere
+  in it, and the mark in the middle is his best guess. The time beside the mark says it too: "17:42, within two miles".
+  It grows as she runs and shrinks when he fixes her. When the circle is no bigger than the mark it is not drawn, and
+  in the open sea there is none.
 - **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone
   since, by the same rule as the deck's ghosts. Going up and straight back down gives you a
   fresh chart.
@@ -189,6 +193,16 @@ by the tide's rise, but not how it turns across the flood or slackens in shoal w
 tideway his reckoning still drifts from the truth until he can fix her. He fixes her at each turn of
 the half-hour glass, when two charted buoys are in sight from the deck at a good angle, by their
 compass bearings.
+
+On a coast no reading is exact. Each heave of the log may be a few parts in a hundred out in her distance, and a
+degree or two out in her course, and the next heave is out by something else. So her track runs in straight lines, each
+laid off a little wrong, and never jumps between one fix and the next. Two fixes taken from one spot do not fall quite
+together either. All of it is within the circle he draws.
+
+By day, with two marks on the land in plain sight and well apart, he can have her place closely, and when that is much
+better than what he had he tells you: "I've the west point and the east point in plain sight, sir, and good bearings of
+both: I have her within a cable or two now, and I've moved her a mile south by east on the chart." On a strange shore,
+such as the cove where the passengers land, he cannot tell one low point from another until she is within two miles.
 
 Off a coast at night he finds her by the lead: a line of soundings that agrees with the chart in
 one stretch of it moves her there, and his doubt shrinks to that stretch (see the lead's page).
