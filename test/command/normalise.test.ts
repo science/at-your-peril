@@ -59,6 +59,9 @@ describe("normalise", () => {
     ["stu'n'sails", "studding sails", undefined],
     // T90: a refusal before an order is the order ("No, heave to" to the master's question).
     ["no, heave to", "heave to", undefined],
+    // A playtest, 2026-12-26: a yes said before the order, and a landsman's tide.
+    ["yes, make for the cove", "make for the cove", undefined],
+    ["when is high tide?", "when is high water", undefined],
     ["No, sir, steer south-west", "steer south west", undefined],
     ["No. Master, heave to", "heave to", "master"],
     ["no more sail", "no more sail", undefined],

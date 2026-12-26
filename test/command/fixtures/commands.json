@@ -3929,6 +3929,8 @@
         }
       },
       "lexicon": [
+        "when is high tide?",
+        "what time is low tide?",
         "when is high water?",
         "what time is high water?",
         "when is low water?",
@@ -3963,6 +3965,8 @@
         }
       },
       "lexicon": [
+        "Renouf, where are we?",
+        "Renouf, what do you think?",
         "what does the pilot say?",
         "ask the pilot",
         "what does Renouf say?",
@@ -4060,6 +4064,8 @@
         }
       },
       "lexicon": [
+        "take us further out",
+        "yes, stand out to sea",
         "stand out to sea",
         "stand off the land",
         "stand off from the shore",

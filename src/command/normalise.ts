@@ -31,8 +31,8 @@ const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
 const OPENERS = /^(very well|now then|right then|well then|right|(?:ok|okay|alright|oh)(?= \S))\b/;
 
-/** "No, heave to": a refusal said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
-const REFUSED = /^\s*(?:no|nay)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;
+/** "No, heave to", "yes, make for the cove": a refusal or a yes said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
+const REFUSED = /^\s*(?:no|nay|yes|aye)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;
 
 /** The rest of a line, after the officer told, that sends him to steady the men (T158). */
 const SENT_TO_STEADY = /^(?:go (?:and )?)?steady\b|^(?:go )?(?:up )?(?:for'?r?ard|foward|forward|aft)\b/i;
@@ -59,6 +59,8 @@ export function normalise(line: string): Normalised {
     .replace(/\b(?:[nsew]\.){1,3}/g, (m) => m.replace(/\./g, ""))
     .replace(/(\d)\.(\d)/g, "$1<dot>$2")
     .replace(/-/g, " ")
+    // As a landsman says it: high water and low.
+    .replace(/\b(high|low) tide\b/g, "$1 water")
     .replace(/\bnor'\s*/g, "north ").replace(/\bsou'\s*/g, "south ")
     // A point as charts and the deck's ribbon write it: "SWbW" is SW by W.
     .replace(/\b([nsew]{1,2})b([nsew])\b/g, "$1 by $2")

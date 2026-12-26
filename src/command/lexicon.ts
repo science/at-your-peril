@@ -173,7 +173,7 @@ const FRAMES: Frame[] = [
     // Off the land for an offing (T187, 3): the master chooses the course. "Stand off from the brig" is a distance kept.
     verb: "stand-out",
     phrases: ["stand out to sea", "stand her out to sea", "stand out", "stand us out to sea", "put to sea", "put her to sea", "put out to sea", "head out to sea", "go out to sea",
-      "take her out to sea", "take us out to sea", "take her to sea", "steer out to sea", "sail out to sea", "make for the open sea", "stand off the land", "stand off land",
+      "take her out to sea", "take us further out", "take her further out", "stand further out", "take us farther out", "take her farther out", "take us further off the land", "take us out to sea", "take her to sea", "steer out to sea", "sail out to sea", "make for the open sea", "stand off the land", "stand off land",
       "stand off from the land", "stand off shore", "stand off the shore", "stand off from the shore", "stand off the coast", "stand off from the coast", "stand away from the land",
       "stand away from the shore", "stand clear of the land", "stand off and make an offing", "haul off the land", "haul off from the land", "haul off the shore", "draw off from the land",
       "claw off", "claw off the land", "claw off the shore", "claw her off the land", "claw her off", "make an offing", "make a good offing", "get an offing", "get a good offing",
@@ -722,7 +722,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what does the pilot say", "what does the pilot think", "what does the pilot advise", "what does the pilot make of it", "ask the pilot", "ask the pilot where we are", "what would the pilot do",
       "where does the pilot put us", "where does the pilot think we are", "what does the pilot know", "what does the pilot say of the tide", "what do you say pilot", "what do you say, pilot",
-      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
+      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "renouf where are we", "pilot where are we", "renouf what do you think", "renouf what do you say", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
     read: nothing({ kind: "ask", about: "pilot" }),
   },
   {
