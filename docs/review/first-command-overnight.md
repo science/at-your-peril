@@ -19,7 +19,8 @@ so many minutes: the minutes differ from game to game (T192, 2026-12-22). To wai
 something stops the clock), and again until you read what the script waits for. A bare `next` only makes the master ask how
 long, for "close the strange sail" has no end of its own. Questions the script does not name may be left, or answered as
 you like. Played by this page on 2026-12-22 in real damage: at seed 4 until both escorts struck, and at
-seed 84949 until the Furet struck.
+seed 84949 until the Furet struck. Since 2026-12-25 (T222, the master keeps slow speeds) every day's fights go
+otherwise, and the test plays seed 1: at seed 4 the gun-brig now beats the sloop.
 
     hoist French colours
     beat to quarters

@@ -1,12 +1,17 @@
 /**
  * The first command's demo script (a first playable form; docs/review/first-command-overnight.md),
- * played through the REPL as a player would type it, at seed 4: the ruse under French colours draws
+ * played through the REPL as a player would type it, at seed 1: the ruse under French colours draws
  * Marie-Jeanne to us, once her people have read them and her master has thought it over (T114); laid on her
  * beam with the guns run out, our own colours shown, she gives the alarm, strikes, and is taken. The alarm runs down the convoy to the escorts, and the
  * sloop hunts the lugger first, a cable off her beam, while she stays to support the gun-brig, and then beats the
  * gun-brig half a cable off (T171: the brig struck first, the lugger runs to windward where the sloop cannot follow); the day
  * ends, and the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
  * --viz for the god view), each line when what the script waits for has been said (first-command-overnight.md), it plays the same.
+ *
+ * The day was changed from seed 4 to seed 1 on 2026-12-25 (T222), when the master learnt to keep a slow speed: the fights
+ * then go otherwise from their first minutes, and at seed 4 the gun-brig now beats the sloop. That is one day's luck and
+ * not a worse master: over seeds 1 to 40 this plan beat both escorts in 38 days, where it had in 31 (tickets.md, T222).
+ * Seed 1 is the first day in order, not one sought; of seeds 1 to 16 this script meets par at all but 4, 6 and 9.
  */
 import { engage, isBeaten, order, rangeTo, takeTheMarieJeanne, waitFor } from "./ruse.ts";
 import { describe, expect, it } from "vitest";
@@ -16,7 +21,7 @@ import { CABLE } from "../../src/core/units.ts";
 
 describe("the first command's demo script", () => {
   it("plays through to par and the Gazette", () => {
-    const r = startLevel("first-command", { seed: 4, autoPause: "off", station: null, save: null, replay: null });
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [], g = { s, log };
 

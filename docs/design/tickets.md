@@ -3079,16 +3079,16 @@ The user, in the UAT of mission 2 (the *Pelican*, the night of the 28th, wind WN
 **Built 2026-12-25.** There was a problem. In the brig the master slowed her with sets of whole sails spilled, and they took away her balance: her head went from her course with the wheel hard over. He now eases every sail alike, says that it will take a few minutes, and reports when
 she is down to it. The cause and what was built are in the handoff log, "T222".
 
-Before and after, the landing level, ten minutes at each speed asked (rms is how far her speed was from the one asked, in knots, after the first four minutes; "off" is the most her head went from her course):
+Before and after, the landing level (seed 44253, the 28th), ten minutes at each speed asked, both by one script on 2026-12-25 (rms is how far her speed was from the one asked, in knots, after the first four minutes; "off" is the most her head went from her course; the helm is the most after the first four minutes):
 
-- **NE, before:** 4 knots: rms 2.33, 146° off, sternway of 2 knots. 3 knots: 1.75, 180° off, sternway. 2 knots: 2.12, 148° off, sternway. The wheel hard over (35°) throughout.
-- **NE, after:** 4 knots within half a knot in 100 s, rms 0.37, 3° off, 6° of helm. 3 knots: 24 s, 0.19, 5° off, 9°. 2 knots: 53 s, 0.06, 5° off, 15°.
-- **N, before:** 4, 3 and 2 knots: rms 0.60, 1.01, 1.50; 48°, 59°, 37° off; 35° of helm.
-- **N, after:** 99 s, 19 s, 35 s; rms 0.28, 0.16, 0.16; 13°, 8°, 19° off; 7°, 9°, 19° of helm.
-- **SW, the user's, 67° off the wind, before:** rms 0.54, 0.87, 1.75; 50°, 59°, 72° off; 35° of helm.
-- **SW, after:** 112 s, at once, 26 s; rms 0.38, 0.16, 0.14; 3°, 5°, 5° off; 9°, 10°, 13° of helm.
+- **NE, before:** 4, 3 and 2 knots: rms 0.44, 3.81, 0.40; 24°, 147°, 4° off; 35°, 35°, 12° of helm; asked for 3 she came to sternway of 2.4 knots.
+- **NE, after:** rms 0.34, 0.18, 0.07; 3°, 5°, 5° off; 5°, 7°, 14° of helm; within half a knot in 84, 18 and 50 s.
+- **N, before:** rms 0.42, 0.89, 1.20; 52°, 53°, 46° off; 35° of helm.
+- **N, after:** rms 0.35, 0.18, 0.16; 10°, 11°, 17° off; 7°, 9°, 19° of helm; 82, 17 and 34 s.
+- **SW, the user's, 67° off the wind, before:** rms 0.41, 0.74, 1.37; 47°, 65°, 70° off; 35° of helm; asked for 2 she stopped altogether.
+- **SW, after:** rms 0.40, 0.21, 0.17; 3°, 5°, 5° off; 6°, 9°, 10° of helm; 100 s, at once, 28 s.
 
-The after figures were taken before the keeper's last changes, which touch jibs that would split, sheets let fly and a greater speed then asked, light airs, chases, a dodge and a speed wanted greater than she has; `test/crew/slow-speeds.test.ts` passes on the code as landed.
+A first measure, on the morning's `main`, had NE worse still before (rms 2.33, 1.75 and 2.12, sternway at every speed): once her head is lost, how far it goes is chance.
 
 The keeper's bench, before and after, on the code as landed (seeds 1 and 2; how near she was held, rms; the most helm; the mean time to come within a quarter of a knot; steps of speed never come to so near):
 
@@ -3099,7 +3099,16 @@ The keeper's bench, before and after, on the code as landed (seeds 1 and 2; how 
 - **Apollo, 16 knots, the wind forward of the beam:** 0.35 kn, 35°, 134 s, 2 of 30; now 0.29 kn, 35°, 136 s, **3**.
 - **Thames, 13 knots:** 0.20 kn, 26°, 111 s; now 0.20 kn, 26°, 115 s; none of 20 either way.
 
-**Left:** the Apollo's one step more in each not come to within the quarter knot; the frigates still carry much helm on their ladders; and how often each plan of the first command and the sham fight is won under the new keeper has not been surveyed.
+**In fights** (the old keeper on `main` 0606b3f0 against the new, the same seeds, real damage, the escorts under their commodore; `./scripts/test.sh escorts`; 95% intervals in brackets). The new keeper is not shown to be worse in any, nor better:
+
+- **The lugger first, then the gun-brig (the demo's plan), 40 seeds:** both beaten in 31 (62 to 88%), now 38 (83 to 99%); lost 9, now 2. Of the seeds that went differently, 2 were won only before and 9 only now (sign test, p = 0.07). Our men out 41, now 34; guns lost 2.2, now 2.0; on station 22% of the time, now 25%.
+- **The gun-brig first, then the lugger, 80 seeds:** both beaten in 12 (9 to 24%), now 7 (4 to 17%); lost 14 (11 to 27%), now 9 (6 to 20%); 9 won only before, 4 only now (p = 0.27). The gun-brig struck in 66, now 71. Our men out 37, now 33; guns lost 2.4, now 2.1; on station 8% of the time, now 6%; station left 2.3 times an hour, now 1.8.
+  The first 40 seeds had it 6 to 1 against the new keeper (p = 0.06), so 40 fresh ones were played: 6 and 6. In the five games traced, the win went or stayed with the lugger's being in reach when the brig struck. In the one followed second by second (seed 34, won before and now the lugger got away) our fore and main braces were shot away in that minute, the yards stood fast and she gathered sternway: read from the trace, not tried without the shot.
+- **The sham fight, coded captains, 40 seeds:** the *Circe* beaten in 37 (80 to 97%), now 39 (87 to 100%).
+
+The demo's day was changed from seed 4, on which the gun-brig now beats the sloop, to seed 1, the first in order. Of seeds 1 to 16 the script meets par at all but 4, 6 and 9.
+
+**Left:** the Apollo's one step more in each not come to within the quarter knot; the frigates still carry much helm on their ladders; and with either keeper the master lies within half a cable of the station ordered on a fighting escort for only a small part of the time (the figures above).
 
 ### T224. A tidal current at the cove (the user's playtest, 2026-12-25)
 

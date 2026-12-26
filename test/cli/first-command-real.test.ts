@@ -1,6 +1,6 @@
 /**
  * Real damage, step 7 (docs/design/real-damage.md): the first command's demo script played in real damage, at seed
- * 1. The ruse takes the Marie-Jeanne as in the umpires' game (our colours hoisted on her beam, T114); then the escorts are fought, and each captain strikes
+ * 1 (seed 4 until T222, 2026-12-25: why the day was changed is told in first-command-demo.test.ts). The ruse takes the Marie-Jeanne as in the umpires' game (our colours hoisted on her beam, T114); then the escorts are fought, and each captain strikes
  * by his own decision from what his officers have told him (strike.ts), so par is met; our loss is told by the
  * surgeon and in the letter, and the letter names each escort once.
  */
@@ -14,7 +14,7 @@ const beaten = (w: World, id: string) => w.ships.find((v) => v.id === id)?.rulin
 
 describe("the first command's demo script in real damage", () => {
   it("plays through to par: the escorts strike by their captains' decision, and our loss is told", () => {
-    const r = startLevel("first-command", { seed: 4, autoPause: "off", station: null, save: null, replay: null });
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [];
     s.clock.world.damage = "real";
