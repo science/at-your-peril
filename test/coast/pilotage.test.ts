@@ -268,6 +268,19 @@ describe("the master's warnings (CS7)", () => {
     expect(said(w, sail(w, 10), "shoaling-fast")).toEqual([]);
   });
 
+  it("says nothing more of it while she comes round on a course that takes her back, nor steady on it unless the lead still falls", () => {
+    const run = (heading: number, casts: number[], ordered?: number) => {
+      const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading, wind: { from: 90, kn: 10 } }), v = w.ships[0]!;
+      if (ordered !== undefined) issueOrder(w, { kind: "steer", heading: ordered });
+      casts.forEach((fm, i) => keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm }));
+      return said(w, sail(w, 2), "shoaling-fast").length;
+    };
+    expect(run(270, [12, 9, 6, 5])).toBe(1); // as she heads, with no such order
+    expect(run(270, [12, 9, 6, 5], 330)).toBe(0); // turning
+    expect(run(330, [12, 9, 6, 5], 330)).toBe(1); // steady, and shoaling still
+    expect(run(330, [12, 9, 5, 5], 330)).toBe(0); // steady, and no longer
+  });
+
   // The landing at seed 3, played (2026-12-18): told no at nine and a half fathoms, he asked again two minutes on, in
   // the next half mile. Told no, he asks again only under five fathoms.
   it("told no, does not ask again of the lead shoaling until it finds under five fathoms", () => {

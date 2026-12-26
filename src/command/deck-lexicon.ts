@@ -981,8 +981,8 @@ const TAKE_OFF = [
   new RegExp(`^(?:pick up|embark) (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
 ];
 
-const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|mr \\S+)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring back|take off|bring|pick) )?${LANDING_PARTIES}|(?:go (?:and |in and )?)?(?:get|fetch|collect|pick up|bring|bring back|bring off) ${LANDING_PARTIES})(?: (?:up|off|back|aboard|on board|home|from (?:beach|shore|cove)|from there))*(?: now)?$`);
-const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
+const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her|mr \\S+)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring back|take off|bring|pick) )?${LANDING_PARTIES}|(?:go (?:and |in and )?)?(?:get|fetch|collect|pick up|bring|bring back|bring off) ${LANDING_PARTIES})(?: (?:up|off|back|aboard|on board|home|from (?:beach|shore|cove)|from there))*(?: now)?$`);
+const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
 
 function readLanding(said: string): DeckIntent | null {
   let boat = "first-cutter";

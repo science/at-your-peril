@@ -1317,8 +1317,8 @@ doubt of where he reckons her; out past twenty. Yours calls till stopped; at anc
   when is high water?        (or how is the tide?): his reckoning, within half an hour
   how is the tide setting?   what he has found of a stream that no sailing directions give
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got
-  are we aground?            and where she is fast, and what water she wants
-  when will she float?       the time the flood will lift her, by his tables
+  which way is the deep water?   the course to it by the chart, from where she is reckoned
+  are we aground?            and where she is fast; "when will she float?": the time of it
 
 The master wants a fathom under her keel, by every cast and the chart where he reckons her:
   "Shoal water ahead, sir"                             he proposes the alteration that clears it

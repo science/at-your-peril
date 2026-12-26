@@ -29,7 +29,7 @@ import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watc
 import { CAT_S, anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { knotsWords, numberWords } from "../core/words.ts";
-import { soundHerIn, tideAnswer } from "../orders/pilotage.ts";
+import { soundHerIn, tideAnswer, waterAlong } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
@@ -1009,6 +1009,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "boats") return [...deckSaid, ...boatsAnswer(world)];
       if (compiled.ask === "which") return [...deckSaid, whichAnswer(world)];
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
+      if (compiled.ask === "depth" && compiled.of === "deep") return [...deckSaid, deepWaterAnswer(world)];
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
@@ -1907,6 +1908,19 @@ function cutterOut(world: World): string[] {
   if (world.service?.how === "take-off" || noBoatLeft(world)) return [];
   const name = boatName(ours(world).cls, shoreBoat(world));
   return [spoken("first-lieutenant", beaufortForce(toKnots(world.wind.meanSpeed)) >= BOAT_BLOW ? `It blows too hard to hoist the ${name} out here, sir.` : `We can hoist the ${name} out safely enough here, sir: it's the surf on that beach I'd ask about.`)];
+}
+
+/**
+ * "Which way is the deep water?" (a playtest, 2026-12-26): the point of the compass where the chart gives most water from
+ * where she is reckoned, near at hand and further on, and of those as good the nearest to her head. The pilot's to say, with one aboard.
+ */
+function deepWaterAnswer(world: World): string {
+  const who = world.pilot ? "pilot" as const : "master" as const, sir = world.pilot ? "Captain" : "sir", head = ours(world).ship.heading;
+  if (!world.coast) return spoken("master", "There's deep water all round us, sir.");
+  const all = Array.from({ length: 16 }, (_, i) => ({ h: i * 22.5, water: waterAlong(world, i * 22.5) })), most = Math.max(...all.map((x) => x.water));
+  const good = all.filter((x) => x.water >= 0.95 * most).sort((a, b) => Math.abs(norm180(a.h - head)) - Math.abs(norm180(b.h - head)));
+  if (good.length === all.length) return spoken(who, `There's as much water one way as another by the chart, ${sir}.`);
+  return spoken(who, `To the ${compassWords(good[0]!.h)}, ${sir}, by the chart, from where I put us. (steer ${compassWords(good[0]!.h)})`);
 }
 
 /** "How is the surf?" (T187, 4): what the master sees of it, and what the first lieutenant makes of it for the boat. */

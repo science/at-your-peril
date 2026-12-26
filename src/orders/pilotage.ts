@@ -340,6 +340,10 @@ export function wayBack(world: World, v: Vessel): number {
 /** The water along a heading for a mile and a half from where he reckons her, by the chart (m, summed, 40 at most each): a mile's error in his reckoning leaves true which way is seaward. */
 export const offing = (world: World, h: number): number => [0.5, 1, 1.5].reduce((sum, nm) => sum + Math.min(40, chartDepth(world, along(reckonedOf(world), h, nm * NAUTICAL_MILE))), 0);
 
+/** How good the water is along a heading from where she is reckoned, by the chart (m): the least of it in the next half mile, and the offing beyond. */
+export const waterAlong = (world: World, h: number): number =>
+  Math.min(40, ...[0.1, 0.2, 0.3, 0.4, 0.5].map((nm) => chartDepth(world, along(reckonedOf(world), h, nm * NAUTICAL_MILE)))) + offing(world, h) / 3;
+
 /**
  * The course to stand back the way she came (J7 4): the reverse of her heading, or, if that lies inside the wind, the
  * nearest course she can lie to it, close-hauled on the tack that takes her back (found in the measure: running before
@@ -374,6 +378,11 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   const from = last.reckoned ?? last, to = run[0]!.reckoned ?? run[0]!;
   const way = (Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
   if (Math.abs(norm180(v.ship.heading - way)) < 2 * POINT) return null;
+  // Coming round to a course that takes her back, his own or the captain's, she is answering it too: the casts taken as
+  // she turns are of the ground she is leaving (a playtest, 2026-12-26: the same question three times in two minutes).
+  // Steady on it, he speaks again only if the lead still falls.
+  const ordered = v.order?.spec.kind === "steer" ? v.order.spec.heading : null;
+  if (ordered !== null && Math.abs(norm180(ordered - way)) < 8 * POINT && (Math.abs(norm180(ordered - v.ship.heading)) > POINT || last.fathoms! >= run[2]!.fathoms!)) return null;
   return noticed("shoaling-fast", {
     grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },
     // One matter for the run in; told no, he asks again only under five fathoms (the landing at seed 3, played).

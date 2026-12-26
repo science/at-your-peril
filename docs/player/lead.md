@@ -91,6 +91,8 @@ her dragging." You may order the lead at any time:
   arming of a fresh cast brought up ("Sand on the arming, sir"); with no fresh cast, what his chart
   says, and he has the lead armed to make sure. On the Breton coast that is the old French chart,
   which may name the bottom wrongly; the arming is the truth.
+- **"which way is the deep water?"**: the course on which the chart gives most water, from where he
+  reckons her: "To the north, sir, by the chart, from where I put us." The pilot answers, if you have one.
 - **"are we aground?"**: "No, sir: she's afloat", or where she is fast and what water she wants: "Yes,
   sir: she's fast on the sand forward, wanting two feet of water."
 - **"when will she float?"**: the time the flood will lift her where she lies, by his tables: "On the

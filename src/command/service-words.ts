@@ -61,6 +61,9 @@ const LIGHT_LOOK = [
 /** The water under her, in the words of a captain who fears the ground: the cast of the lead answers him. */
 const DEEP_ENOUGH = /^(?:are we|is she|is the ship) (?:safe|in danger)(?: (?:here|now|where (?:we are|she is|she lies)))*$|^(?:is it|is the water|is there) (?:deep enough|enough water|too shallow|shallow)(?: (?:here|for (?:us|her|the ship)|under (?:us|her)|in there))*$|^(?:are we|will we|is she|will she|shall we|are we going to|is she going to)(?: (?:going to|about to|likely to))? (?:run aground|hit (?:the )?(?:rocks?|bottom|ground)|strike|ground|go aground)(?: (?:here|soon))?$/;
 
+/** Where to go for more water: "which way is the deep water?" (a playtest, 2026-12-26, with five fathoms under her). */
+const DEEP_WHERE = /^(?:which way|where|which way out|what way)(?: (?:is|lies|to|do we find|for))+ (?:the )?(?:deep|deeper|safe|open|clear) water$/;
+
 /** Whether the boat is back with us. */
 const BOAT_BACK = /^where(?:'s| is) mr lisle(?: now)?$|^(?:is|has) (?:the |our )?(?:boat|cutter) (?:away|gone|off|left|ready|in the water|out)(?: yet)?$|^(?:has|is|did|when will|when is|where is) (?:the |our )?(?:boat|cutter)(?: (?:got|come|be|get|coming))?(?: (?:back|returned|return|home|alongside))?(?: (?:yet|now))?$|^why (?:is|has|isn't|hasn't) (?:the |our )?(?:boat|cutter)(?: (?:not|come|got))*(?: (?:back|returned))?(?: yet)?$/;
 
@@ -103,7 +106,7 @@ const SURF_ASKED = [
   /^(?:will|is|are|would) (?:the )?(?:sea|seas|waves?|swell|surf|water|it|this)(?: be)? (?:too |very )?(?:rough|bad|high|big|heavy|dangerous|risky|calm enough)(?: (?:for (?:the |a )?(?:boat|cutter|landing|them)|to land|tonight|in there))*$/,
   /^(?:will|might|could) (?:they|the passengers|the boat|the cutter|anyone|the men) (?:drown|sink|capsize|be drowned|be swamped|overset|turn over)$/,
   /^how (?:do|will|shall|can) (?:i|we) know (?:when |if |whether )?(?:it is|it's|it) (?:is )?(?:safe|calm enough)(?: .*)?$/,
-  /^(?:if we wait )?(?:will|would|might) (?:the )?(?:sea|surf|weather|swell|wind|it) (?:calm down|go down|get better|be better|be calmer|ease|improve|drop|moderate)(?: (?:later|tonight|tomorrow|in the night|if we wait|by morning))*$/,
+  /^(?:if we wait )?(?:will|would|might) (?:the )?(?:sea|surf|weather|swell|wind|it) (?:calm down|go down|get better|be better|be calmer|ease|improve|drop|moderate)(?: (?:later|tonight|tomorrow|night|in the night|if we wait|by morning))*$/,
   /^(?:could|can|should|shall) we (?:try|go|land|do it|wait)(?: (?:them|again))? (?:later|till later|until later)(?: (?:tonight|when .*))*$/,
 ];
 
@@ -111,8 +114,10 @@ const SURF_ASKED = [
 export function readServiceAsk(said: string, ctx: ParseContext): Intent | null {
   if (HOW_FAR_OUT.test(said)) return { kind: "ask", about: "bearing", of: ctx.marks.find((m) => m.place)?.id ?? "land" };
   if (ctx.service && any(BOAT_OUT, said) && !SAFE.test(said)) return { kind: "ask", about: "surf", of: "boat" };
+  if (/^will (?:the )?(?:weather|wind) /.test(said) && any(SURF_ASKED, said)) return { kind: "ask", about: "weather" };
   if (SAFE.test(said) || any(SURF_ASKED, said)) return { kind: "ask", about: "surf" };
   if (ctx.service && any(HOW_CLOSE, said)) return { kind: "ask", about: "how-close" };
+  if (DEEP_WHERE.test(said)) return { kind: "ask", about: "depth", of: "deep" };
   if (DEEP_ENOUGH.test(said)) return { kind: "ask", about: "depth" };
   if (ctx.service && BOAT_BACK.test(said)) return { kind: "ask", about: "boats" };
   // Off no cove these are asked of a vessel or a boat: "what's the signal?", "when will she come off?".

@@ -3369,6 +3369,27 @@
       "model": []
     },
     {
+      "id": "ask-deep-water",
+      "section": "deck",
+      "status": "active",
+      "canonical": "which way is the deep water?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "depth",
+          "of": "deep"
+        }
+      },
+      "lexicon": [
+        "which way is the deep water?",
+        "where is the deep water?",
+        "where is the safe water?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-depth",
       "section": "questions",
       "status": "active",
@@ -3965,6 +3986,8 @@
         }
       },
       "lexicon": [
+        "Renouf, what would you do?",
+        "ask Renouf what he would do",
         "Renouf, where are we?",
         "Renouf, what do you think?",
         "what does the pilot say?",
@@ -4094,6 +4117,7 @@
         }
       },
       "lexicon": [
+        "ask Renouf about the surf",
         "how is the surf?",
         "how's the surf on that beach?",
         "what's the surf like?",
@@ -11776,6 +11800,9 @@
         }
       },
       "lexicon": [
+        "which way does the wind blow?",
+        "what will the weather do tonight?",
+        "will the weather be better tomorrow night?",
         "what's the weather like?",
         "where is the wind?",
         "how's the wind?"

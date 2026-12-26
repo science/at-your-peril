@@ -24,7 +24,8 @@ export function regardLine(regard: number): string {
 
 /** How one of his own officers stands with him, in words. */
 export function officerLine(regard: number): string {
-  if (regard >= 2) return "would follow you anywhere";
+  if (regard >= 4) return "would follow you anywhere";
+  if (regard >= 2) return "serves you gladly, and lets it be seen";
   if (regard === 1) return "serves you willingly";
   if (regard === 0) return "serves you, and keeps his own counsel";
   if (regard === -1) return "serves you, but not gladly";

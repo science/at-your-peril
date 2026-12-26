@@ -13,8 +13,8 @@ describe("the papers", () => {
     expect(papers(c).join(" ").replace(/\s+/g, " ")).toMatch(/The end of it\./);
   });
   it("tell why the people feel as they do in a sentence", () => {
-    expect(moodWords({ cause: "he had the contractor's beef condemned at Plymouth", by: 1 })).toBe("They still talk of how he had the contractor's beef condemned at Plymouth");
+    expect(moodWords({ cause: "he had the contractor's beef condemned at Plymouth", by: 1 })).toBe("They still talk of how you had the contractor's beef condemned at Plymouth");
     expect(moodWords({ cause: "the men lost on the Breton coast", by: -1 })).toBe("They have not forgotten the men lost on the Breton coast");
-    expect(moodWords({ cause: "they have made up their minds he is lucky", by: 1 })).toBe("They have made up their minds he is lucky");
+    expect(moodWords({ cause: "they have made up their minds he is lucky", by: 1 })).toBe("They have made up their minds you are lucky");
   });
 });

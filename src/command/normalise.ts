@@ -32,7 +32,7 @@ const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
 const OPENERS = /^(very well|now then|right then|well then|right|(?:ok|okay|alright|oh)(?= \S))\b/;
 
 /** "No, heave to", "yes, make for the cove": a refusal or a yes said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
-const REFUSED = /^\s*(?:no|nay|yes|aye)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;
+const REFUSED = /^\s*(?:no|nay|yes|aye|not yet)\s*(?:,\s*(?:sir|mr\.? [a-z]+)\s*)?[,;:.!]\s*(?:and\s+)?(?=[a-z])/i;
 
 /** The rest of a line, after the officer told, that sends him to steady the men (T158). */
 const SENT_TO_STEADY = /^(?:go (?:and )?)?steady\b|^(?:go )?(?:up )?(?:for'?r?ard|foward|forward|aft)\b/i;

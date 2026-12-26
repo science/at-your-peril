@@ -111,7 +111,7 @@ const relative = (rest: string): SlotResult => {
 const FRAMES: Frame[] = [
   {
     verb: "steer",
-    phrases: ["", "steer", "course", "make your course", "set a course of", "set a course", "come to", "bring her round to",
+    phrases: ["", "steer", "course", "make your course", "set a course of", "set a course", "come to", "hold on", "bring her round to",
       "bring her to", "lay her on", "lay her", "head to course", "head", "make it", "set course", "set course to", "set a course to",
       "steer a course", "steer a course of", "steer course", "make course", "make a course of", "make her course"],
     read: course("What course, sir?"),
@@ -722,7 +722,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what does the pilot say", "what does the pilot think", "what does the pilot advise", "what does the pilot make of it", "ask the pilot", "ask the pilot where we are", "what would the pilot do",
       "where does the pilot put us", "where does the pilot think we are", "what does the pilot know", "what does the pilot say of the tide", "what do you say pilot", "what do you say, pilot",
-      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "renouf where are we", "pilot where are we", "renouf what do you think", "renouf what do you say", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
+      "what does renouf say", "what does renouf think", "what does renouf advise", "ask renouf", "ask renouf where we are", "where does renouf put us", "renouf where are we", "pilot where are we", "renouf what do you think", "renouf what do you say", "renouf what would you do", "what would you do renouf", "what would renouf do", "ask renouf what he would do", "ask renouf what he thinks", "ask the pilot what he would do", "what do you say renouf", "what do you say, renouf", "what do you think, renouf"],
     read: nothing({ kind: "ask", about: "pilot" }),
   },
   {
@@ -751,7 +751,8 @@ const FRAMES: Frame[] = [
   {
     verb: "ask",
     phrases: ["what is the weather", "what's the weather", "what is the weather like", "what's the weather like", "how is the weather", "how's the weather", "what is the weather doing",
-      "what's the weather doing", "what is the wind", "what's the wind", "what is the wind doing", "what's the wind doing", "where is the wind", "how is the wind", "how's the wind", "what wind have we", "is there a storm coming", "is a storm coming"],
+      "what's the weather doing", "what is the wind", "what's the wind", "what is the wind doing", "what's the wind doing", "where is the wind", "how is the wind", "how's the wind", "what wind have we", "is there a storm coming", "is a storm coming",
+      "which way does the wind blow", "which way is the wind", "which way is the wind blowing", "where is the wind blowing from", "what will the weather do", "what will the weather do tonight", "what is the weather going to do tonight", "will the weather hold"],
     read: nothing({ kind: "ask", about: "weather" }),
   },
   {
@@ -772,7 +773,7 @@ const FRAMES: Frame[] = [
       "can the boat get through the surf", "can the cutter get through the surf", "will the boat get through the surf", "can she get through the surf",
       "can we land in this surf", "can the boat land in this surf", "can we land them in this surf", "can the boat land", "is it too rough to land", "is it too rough for the boat",
       "is the surf too heavy", "is the surf too high", "is the surf going down", "how is the beach", "how's the beach", "how does the beach look", "what is the beach like",
-      "what's the beach like", "the surf"],
+      "what's the beach like", "the surf", "ask renouf about the surf", "ask the pilot about the surf", "ask the master about the surf"],
     read: nothing({ kind: "ask", about: "surf" }),
   },
   {

@@ -29,6 +29,10 @@ An agent played the career's mission 2 through, knowing nothing. Mended from its
 - **The surf:** the master's own opinion when asked (`surfOpinion`), and the first lieutenant's word when it has gone down (`SurfEased`), once a night.
 - **The passengers** are told of at the ship's side (`PartyAway`, and a sentence in the boat's report). Their friends' light seen again is told each half hour.
 - **Land looked for does not stop the clock** (`standingIn`, `src/orders/land-watch.ts`). The papers give letters whole, and name together the officers of whom there is nothing to say.
+- **A second newcomer's list:** an order after a wait is kept until the wait is over (`Session.waitThen`, `thenDone`: "keep the offing until dark, then make for the cove"); the boat brought out
+  is the one that lands them (`boatBroughtOut`, in `shoreBoat`: the launch); at anchor the tide going by is no cause to heave to for a boat; two lights shown answer the surf question; the
+  shoaling lead is not asked of again while she comes round on a course that takes her back; "which way is the deep water?" (`waterAlong`, `pilotage.ts`); a scene's printed choice typed out is that choice;
+  the papers say "you" of the captain (`toCaptain`, `company.ts`), and only a regard of 4 "would follow you anywhere".
 - **A second night at the cove** is known for one (`CoveNight.again`; every pickup is): the pilot does not tell his chart over, nor does the master say that she lost Jersey.
 
 - **Built 2026-12-26 (the false lights, a prototype; `the-false-lights.md`, T240):** the level `false-lights`, started by name; not in the menu, not in the career. Everything

@@ -80,6 +80,21 @@ it waited for the sea to go down and was rewarded. What it found, and what becam
 - **Found in mending it:** "make for the cove, then anchor" lost the anchor, and she stood ten miles out to sea. Now it is kept until she is there, and "anchor
   off the cove" says the same. "A mile off the cove" is still not understood without a direction.
 
+**A second newcomer** played it after those mends, and finished: the passengers landed on the second night, four taken off on 6 December, and it would gladly play the next mission. It liked best Mlle Corlay's
+signal with her hand, asked for at supper and seen at the beach four nights later; clawing off a ledge at the pickup with five fathoms under her; and Renouf at the council.
+
+- **Mended:** the launch, chosen at Plymouth, could not land anyone. The master asked the same question three times in two minutes while she was already turning on his advice.
+  "Keep the offing until dark, then make for the cove", his own words given back to him, was not understood. At anchor he asked whether to heave to. Mr Ashby asked again what two lights had just answered.
+- **With the council's agent:** the captain's own choice for the day was replaced by an officer's plan, and a day's report contradicted itself.
+
+What is left is for you to decide:
+
+1. **Should a meeting in the week bring you on deck?** Three French vessels came out of Binic to look at the sloop, and it was told in a sentence. The player had wanted that fight all week. Recommended: yes,
+   once in the week at most: fight, run, or draw them off, played at sea.
+2. **Should a beat to windward be told more shortly?** Each tack prints four shouted lines, and ten tacks fill the page. Recommended: the first tack of a beat in full, and the others in one line.
+3. **Should the marines you ask of Sir Edmund be seen again?** They were given and never mentioned. Recommended: yes, in the raids.
+4. **Should the passengers say what became of the gold,** once they are back aboard? The player wanted to talk with them on the way home. Recommended: yes, a short scene before Gorey.
+
 ### The Jersey scenes, with the captain's own words (on `main`)
 
 Storyboards to open in a browser: `docs/review/storyboards/castle.html`, `passengers.html`, `council.html`. Jev read 208 invented lines: 91% right, and no wrong reading decided anything or cost money.
