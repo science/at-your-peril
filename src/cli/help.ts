@@ -1581,9 +1581,9 @@ the nearer goes out to the right, go to the right. Call it to the master:
   more to the west              six degrees; "a good deal more to the west" is twelve
   steady so                     hold her there
 
-A tide across the line carries her off it though her head points straight along it. Point her up into
-the tide until the marks stay in one. If the master says that she will not lie so near the wind, say
-"yes" to the nearest course that he offers, or she keeps the old one.
+A tide across the line carries her off it though her head points straight along it. Point her up
+into the tide until the marks stay in one. If the master says that she will not lie so near
+the wind, say "yes" to the nearest course that he offers, or she keeps the old one.
 ${more("landing.md")}`,
     examples: { orders: ["how do the marks stand?", "a little more to the west", "more to the east", "a good deal more to the west"] },
   },
