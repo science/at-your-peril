@@ -40,6 +40,19 @@ The user's own decisions on it are in `the-council.md`, "Decided". These were de
 - **A fisherman may say what is not so,** by the user's rule on false information: only of soldiers where there are none, three times in ten where the coast is quiet. It costs a day spent elsewhere at the most.
 - **Advice is judged once, by what came of the day it led to:** a man heeded and right is one step the better; a man who spoke against it, unheeded and right, one step the worse; a man who was wrong loses nothing. Once each way for each man in a week.
 
+## 2026-12-25 (T219: what a Jersey pilot is worth at sea)
+
+- **He is worth better data on the chart, and a man who notices** when she is off her course or too near the land (the user). Everything below was decided here.
+- **He gives the captain nothing that a local man could not truly know.** He knows how the tide runs along the cove's shore, which no book gives, but by memory: at worst 15% out in the rate and 15 minutes in the turn. He knows a point by day from four miles off, where the
+  master needs two. In the dark he sees what the game's one rule of sight lets anybody see, and only puts a name to it: a point against the sky within about half a mile. Lying off a mile or two at night he has nothing to go by but the tide. That was left as it is.
+  No source was found for how good such a man was, so every figure is an ESTIMATE.
+- **He does not better the log or the lead.** Her run is as uncertain with him as without.
+- **Where what he remembers could put her outside the master's doubt, the doubt was made wider,** and not his memory better.
+- **His notes are pencil, and the print stays as it was.** The master steers by the print as pencilled.
+- **One voice for one matter.** With him aboard the shoal ahead, the land under her lee, the tide leaving her, and lying to or gaining nothing in the stream are his to say, and the master does not say them. The lead, the reckoning and the anchors stay the master's.
+- **He says each thing once, and never asks a question of his own.** Only the shoal and the land under her lee carry a proposal to answer, as they did from the master.
+- **He is aboard for the whole service:** both nights, the raid and the anchorage. On the raid's bay the sailing directions already give the streams, and there his worth is the rocks.
+- **With no pilot nothing is changed,** and the master finds the tide for himself in time.
 ## 2026-12-25 (T225 to T227: the user's playtest of the landing and the week)
 
 - **False information never costs the captain badly** (the user). A rule for the whole game, and a deliberate departure from history: "we never punish the captain badly with false information". A thing told him may be false, and it

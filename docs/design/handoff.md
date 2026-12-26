@@ -651,6 +651,26 @@ openings". The game is unchanged (golden, 24 scenarios).
 - **A trap:** a sea must be set down in `Run.blows` before it has hold of her (`theSeas`, ten metres off). Set down as it struck, the account blamed the officer for lying beam-on when that same sea had laid her so.
 - **The page:** `tools/cutter/`. Any second of any night can be looked at by the address (`src/main.ts`, its head), and `shoot.ts` takes the pictures. The page has no test of its own.
 
+### T219: what a Jersey pilot is worth at sea (2026-12-25)
+
+- **One optional field, `world.pilot`** (`PilotAboard`, `src/orders/pilot-aboard.ts`), set by `shipPilot(world)` as a level is made. Everything tests it, so with no pilot nothing is drawn, printed or changed (`golden check`). It must stay plain data, for `keep.ts`.
+- **From the career:** `service.pilot === "smuggler"` gives `pilot: true` (`pilotOf`, `career.ts`) in `CoveNight` for the two nights, `RaidLevelOptions` and `AnchorageOptions`, and so in a command log's header. He is `RENOUF` in `world.people`.
+- **The tide:** `pilotSet`, the stream as he remembers it, his error drawn once by `seedFor(world.rng, "pilot:memory")`. `setAllowed` gives it (`tide-set.ts`), and `findsTheSet` is false with him, so the master does not discover what he has been told.
+- **The reckoning** (`dead-reckoning.ts`): `PILOT_SET_KN`, 0.3 of a knot, is the set still allowed for with him on a coast with no directions. At the cove at springs his memory at its worst puts her 0.30 nm out in one hour, 0.81 in three and 1.23 in six, so the truth stays inside.
+  `pointsMadeOut` reaches four miles by day, and works in the dark. `fixByPilot` puts her by one mark, its range judged to a quarter. `Fix.marks` is now a list of one or two.
+- **The chart:** `src/coast/pilot-notes.ts`. `Coast.pencilled` is the chart as the master heeds it (`paperOf`, `coast.ts`); `coast.chart`, the print, is untouched. The one real omission of the period chart at the cove is the north end of the west ledge: it prints 11 m where there are 3.7.
+  The frame carries `pilot` notes (`chart-frame.ts`); `drawPilot` and `pilotWordsAt` draw them on the page.
+- **What he says:** `src/orders/pilot-counsel.ts` (`pilotChecks`, four kinds in `findings.ts`), `src/present/pilot-words.ts` (every line). `PILOTS_MATTERS` are the master's findings that he speaks for.
+- **Asked:** `{ kind: "ask", about: "pilot" }`, by the lexicon; its Jev verb waits in `docs/review/rerecord-queue.md`.
+- **Not built:** the council's answer on who is to be listened to ("The master has the ship", "Give him the chart") moves their regard and nothing at sea.
+- **Tests:** `test/orders/pilot-aboard.test.ts`, `test/cli/pilot-from-career.test.ts`, `test/deck/chart.test.ts`.
+- **Measured** (a captain who makes for the cove at once and says yes to every question, to eleven at night, or to four in the morning for the middle watch; 18 nights, each with him and without; nobody aground either way). Miles between where the
+  master has her and where she is, his doubt in brackets: landing on the 29th, 0.53 (2.59) without and 0.09 (0.17) with; on the 28th, 1.10 (2.11) and 0.15 (0.64); the middle watch, dark throughout, 0.39 (1.86) and 0.19 (1.07); the pickup, 0.21 (0.34) and 0.09 (0.15).
+  She was inside his doubt for 90% of the 28th without and 100% with; everywhere else 99% or better. He said two to six things of his own accord in a night. Most of what he is worth by day is the two points known from four miles: they fix her within a cable or two
+  before dark. In the middle watch he made out a point once in four nights, at four and a half cables.
+- **Their light not seen with him on the 28th at seed 1:** the "yes" captain took the master's word to stand back from shoaling water and was never told by his script to go in again. It is the script, not the pilot.
+- **Found, not mended (T226's, with a pilot or without):** at anchor, the bearing of the friends' light moves her a cable one way and back, four to eight times in a night, and the master says so each time. The bearing is read to about a degree and a half, a third of a cable to each side at that range, and
+  she swings on her cable besides. He should leave alone a place he knows better than the bearing can tell him.
 ### T225, T226: the two lights, "next" with work in hand, the night's work done (2026-12-25, scenes-16 worktree)
 
 - **`src/orders/night-signal.ts`** holds the two lights: `tellPlan` (the plan of the night, once, when she lies quiet off the cove before the light), `offerToSignal` (his question, kind `no-word-ashore`, when the landing is to be put off
@@ -696,7 +716,6 @@ openings". The game is unchanged (golden, 24 scenarios).
 - **Older saves:** one that had met d'Auvergne in the old scene and not the council is asked about the pilot there (`unsettled`).
 - **The light:** `LANDING_LIGHT` in `landing-level.ts`; `Lantern.looked`, when we are first there to see it, so that a level begun at eleven does not open with "we should have seen it by now".
 - **The soundings:** `src/present/soundings.ts`, on the captain's frame (`soundings`) and in `status`.
-- **Found:** the pilot chosen in the scene is still read by nothing at sea. T219's next piece.
 - **Her uncertain position** (`dead-reckoning.ts`): `Reckoned.out`, what the log and course are out by since the last heave; `outBy` draws it from the game's seed, the time and the reading's name, and takes nothing from the world's chances, so no fight changes.
   Only with `world.coast`. `FixedByLand` is the event; `pointsMadeOut` reads the "-point" places of the level's orders within `POINTS_TOLD`. A pencilled position carries `doubt` (m), and `chart-view.ts` draws the circle (`doubtCircle`).
   `world.reckoned.out` is the truth of his error: no page or officer may show it.
