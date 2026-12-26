@@ -2947,7 +2947,8 @@ The user: "I think we're ready to move onto the secret-landing mission and playt
 ### T234. Weighed, and lying head to wind: the master offers to cast her (found in T223 and T232, 2026-12-25)
 
 The anchor comes up and she lies head to wind under bare poles. A bare "weigh anchor", or sail ordered alone while she is in irons, brings no offer: she gathers sternway, or lies there, till a course is given. The master is to say that she will not pay off of
-herself, and offer to cast her on the better tack, naming it and why (the land, the wind, the course last wanted). A course given does it already (T232). *Not started.*
+herself, and offer to cast her on the better tack, naming it and why (the land, the wind, the course last wanted). A course given does it already (T232). **Built 2026-12-26:** he asks within seconds of her being free of the ground, naming the tack with the deeper water by the chart, or
+the way her head is falling (`castChecks`, `Vessel.weighedAt`). Found on the way: with only sail ordered she paid off of herself and ran at five knots into the shoals, nobody conning her; he asks then too.
 
 ### T235. At the pickup the surf is judged too soon (found in T224, 2026-12-25)
 

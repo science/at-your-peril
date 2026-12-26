@@ -138,6 +138,9 @@ first lieutenant asks about the buoy once she is brought up.
   the cathead to be catted and fished. Twenty to forty minutes from a common scope. The first
   lieutenant says how long. With no anchor named and two down, both are weighed, and a spring on
   the cable is cast off.
+- **Give a course with it, or the master asks.** Free of the ground she lies head to wind, and nobody has told him where
+  she is to go: "Shall I cast her on the larboard tack, clear of the land, and get her under way, sir?" Say `yes`, or
+  give a course (`weigh, then steer north`).
 - `get her under way` at anchor: the master weighs first, says how long, and gets her under way
   himself as soon as the anchor is a-weigh.
 - `buoy the cable` (or `have the cable buoyed`): a rope and a buoy are passed to the cable's end while she still rides

@@ -402,6 +402,8 @@ export interface Vessel {
   buoyNext?: true;
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */
   afterWeigh?: OrderSpec[];
+  /** When she was last free of the ground with no orders waiting on it (T234): the master asks to cast her. */
+  weighedAt?: number;
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
   prize?: PrizeMaster;
   /** Nobody aboard: no helm and no sail (towing.md); a hulk in tow sheers. */

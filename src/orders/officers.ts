@@ -74,7 +74,7 @@ import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
 import { anchorChecks, lyingFast } from "./anchor-watch.ts";
-import { pilotageChecks, standingInUnsure } from "./pilotage.ts";
+import { offing, pilotageChecks, standingInUnsure } from "./pilotage.ts";
 import { pilotChecks } from "./pilot-counsel.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
 
@@ -419,7 +419,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...lightsChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -1377,6 +1377,25 @@ function refitChecks(world: World): Seen[] {
 
 /** Under this much headway (m/s, half a knot) she has no way on her. */
 const NO_WAY = 0.25;
+/** So long after she is free of the ground he asks to cast her, no course being given (s); and one tack is clear of the land by so much more water on it (m, `offing`). ESTIMATES. */
+const CAST_FOR = 600, CLEARER = 15;
+
+/**
+ * Weighed, and no course given (T234): she lies head to wind and gathers sternway, or pays off of herself under what sail is ordered, nobody conning her. He asks to cast her, on the tack with the
+ * deeper water by it if the chart shows one, else the way her head is falling.
+ */
+function castChecks(world: World): Seen[] {
+  const v = ours(world), { crew, ship } = v, m = crew.manoeuvre;
+  if (v.weighedAt === undefined || world.t - v.weighedAt > CAST_FOR || crew.helm.order.kind !== "rudder" || crew.underWay || (m && !m.done) || conOf(world).helm !== "captain") return [];
+  if (ship.aground || (v.anchors ?? []).some((a) => a.where === "down" && !a.lead)) return [];
+  const env = envOf(world), close = crew.weatherliness.closeHauledTwa;
+  if (env.wind.speed < BECALMED) return [];
+  const room = (tack: 1 | -1) => (world.coast ? offing(world, norm360(env.wind.dir - tack * close)) : 0), more = room(1) - room(-1);
+  const clear = Math.abs(more) >= CLEARER, tack = (clear ? more > 0 : chooseCourse(ship, crew.helm.order, env, close).tack > 0) ? "starboard" : "larboard";
+  const facts = { how: "weighed", tack, ...(clear ? { clear: "yes" } : {}), ...(Math.abs(norm180(env.wind.dir - ship.heading)) < close ? { head: "yes" } : {}) };
+  return [noticed("stalled", { grace: 5, facts, matter: `weighed ${v.weighedAt}`, proposal: { kind: "under-way", tack } })];
+}
+
 /** He gives the captain a minute before he offers to get her under way (s). */
 const STALLED_GRACE = 60;
 

@@ -338,7 +338,7 @@ export function wayBack(world: World, v: Vessel): number {
 }
 
 /** The water along a heading for a mile and a half from where he reckons her, by the chart (m, summed, 40 at most each): a mile's error in his reckoning leaves true which way is seaward. */
-const offing = (world: World, h: number): number => [0.5, 1, 1.5].reduce((sum, nm) => sum + Math.min(40, chartDepth(world, along(reckonedOf(world), h, nm * NAUTICAL_MILE))), 0);
+export const offing = (world: World, h: number): number => [0.5, 1, 1.5].reduce((sum, nm) => sum + Math.min(40, chartDepth(world, along(reckonedOf(world), h, nm * NAUTICAL_MILE))), 0);
 
 /**
  * The course to stand back the way she came (J7 4): the reverse of her heading, or, if that lies inside the wind, the

@@ -1264,6 +1264,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "under-way": {
       const tack = p.tack ?? f.tack;
       if (f.how === "stand-off") return q("Shall I fill and stand off");
+      if (f.how === "weighed") return q(`Shall I cast her on the ${tack} tack${f.clear ? ", clear of the land," : ""} and get her under way`);
       return q(f.how === "irons" && tack ? `Shall I box her off onto the ${tack} tack and get her under way` : "Shall I get her under way");
     }
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
@@ -1687,6 +1688,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "nothing-aback":
       return end(NOTHING_ABACK);
     case "stalled":
+      if (f.how === "weighed") return end(f.head ? "She's free of the ground, sir, head to wind, and no course given." : "She's free of the ground, sir, and no course given.");
       return end(f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
     case "becalmed":
       return end("She'll not answer her helm in this, sir.");

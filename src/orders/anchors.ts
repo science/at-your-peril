@@ -708,6 +708,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.watch = 0;
   // The last anchor a-weigh with orders waiting on it (weighThen): she is free, and they are given now.
   if (giveWaiting(world, v)) return say("AnchorAweigh", { then: "under-way" });
+  if (ours && !tackleOf(v).some((x) => x.where === "down" && !x.lead)) v.weighedAt = world.t;
   return say("AnchorAweigh");
 }
 
