@@ -14,7 +14,7 @@ export const STEP = 1 / 30;
 export const LIGHTS = { lower: { x: -16, y: 0, up: 3 }, upper: { x: -120, y: 0, up: 23 } } as const;
 /** Rocks (m): where each is, how far it reaches, and whether it shows. The gut between the ledges is sixty metres wide. */
 export const ROCKS: readonly { x: number; y: number; r: number; dry: boolean }[] = [
-  { x: 172, y: 27, r: 5, dry: false }, { x: 138, y: -25, r: 5, dry: true }, { x: 116, y: 40, r: 6, dry: true },
+  { x: 172, y: 33, r: 5, dry: false }, { x: 138, y: -25, r: 5, dry: true }, { x: 116, y: 40, r: 6, dry: true },
   { x: 70, y: -38, r: 8, dry: true }, { x: 52, y: -46, r: 10, dry: true }, { x: 30, y: -50, r: 11, dry: true }, { x: 12, y: -52, r: 12, dry: true },
   { x: 62, y: 42, r: 8, dry: true }, { x: 40, y: 47, r: 10, dry: true }, { x: 18, y: 50, r: 12, dry: true },
 ];
@@ -65,7 +65,7 @@ export function startRun(sea: SeaName, seed: number): Run {
   boat.vx = -1.3; boat.stroke = boat.ordered = "give way";
   const r: Run = {
     seed, sea: state, t: 0, seas, boat, stage: "lights", rng, outer: breakLine(state.set * 1.05), inner: breakLine(state.lull),
-    patrol: { from: 8, until: second + 24, looks: [{ at: first, for: rng.range(7, 9) }, { at: second, for: rng.range(7, 10) }], back: second + 24 + rng.range(275, 310) },
+    patrol: { from: 8, until: second + 22, looks: [{ at: first, for: rng.range(7, 9) }, { at: second, for: rng.range(7, 10) }], back: second + 22 + rng.range(275, 310) },
     noticed: 0, seen: null, nextShot: 0, helpers: false, hailed: null,
     passengers: PASSENGERS.map((p) => ({ ...p, ashore: false, knocked: false })), going: null,
     bag: "aboard", adrift: 0, fetching: null, soaked: false, grounded: null, shoving: 0, left: false,
@@ -93,10 +93,10 @@ export const looking = (r: Run): boolean => r.patrol.looks.some((l) => r.t >= l.
 export function lantern(r: Run): { x: number; y: number; up: number } | null {
   const p = r.patrol, on = (t0: number, y0: number, speed: number): { x: number; y: number; up: number } => {
     const stood = p.looks.reduce((s, l) => s + Math.max(0, Math.min(l.for, r.t - l.at)) * (l.at >= t0 ? 1 : 0), 0);
-    return { x: 8, y: y0 + speed * (r.t - t0 - stood), up: 24 };
+    return { x: 44, y: y0 + speed * (r.t - t0 - stood), up: 25 };
   };
   if (r.t >= p.back) { const l = on(p.back, -88, -1.1); return { ...l, y: Math.max(-170, l.y) }; }
-  return r.t >= p.from && r.t < p.until ? on(p.from, -196, 1.35) : null;
+  return r.t >= p.from && r.t < p.until ? on(p.from, -126, 0.75) : null;
 }
 export const ashoreCount = (r: Run): number => r.passengers.filter((p) => p.ashore).length;
 /** Who is to go next. */
@@ -267,7 +267,7 @@ function thePatrol(r: Run, dt: number): void {
     // He sees the oars and the white water they make; a boat lying still is one dark thing among the rocks. In the surf there is white water everywhere.
     const stare = looking(r) ? 1 : r.t >= p.back ? 0.35 : 0.02, moves = b.stroke === "oars" ? 0.06 : b.stroke === "pull hard" ? 1.6 : 1;
     const near = Math.max(0.35, 1 - Math.hypot(b.x - l.x, b.y - l.y) / 420), hidden = b.x < r.outer && r.t < p.back ? 0.4 : 1;
-    r.noticed = Math.max(0, r.noticed + (stare > 0.3 ? stare * moves * near * hidden * 0.3 : -0.02) * dt);
+    r.noticed = Math.max(0, r.noticed + (stare > 0.3 ? stare * moves * near * hidden * 0.3 : -0.035) * dt);
     if (r.noticed > 0.55) once(r, "stir", "bowman", "He's holding the lantern up, sir!", true);
     if (r.noticed >= 1) {
       r.seen = r.t; r.nextShot = r.t + 1.2;
@@ -286,11 +286,18 @@ function thePatrol(r: Run, dt: number): void {
 
 function theStages(r: Run): void {
   const b = r.boat;
+  if (r.stage === "lights" && r.t > 7) {
+    // Brand reads the lights for him till he has the way of it.
+    const wide = Math.abs(b.y) > 9, s = b.y > 0 ? "starboard" : "larboard";
+    if (wide) once(r, `line${s}`, "Brand", `We're to ${s} of the line, sir: they're open. Steer for the lower light till they close.`);
+    if (Math.abs(b.y) < 3 && b.x < 205) once(r, "one", "Brand", "In one, sir. The tide's setting us to starboard: keep her head a little to larboard of them.");
+  }
   if (r.stage === "lights" && b.x < r.outer + 42) {
     r.stage = "break";
     say(r, "bowman", "There's the break, sir, forty yards ahead.");
     say(r, "Brand", "They come three, four or five big ones together, sir, and then a smooth. We'd best lie here and count them.");
   }
+  if (r.stage === "break" && !r.left && b.x < r.outer + 10 && (b.stroke === "oars" || b.stroke === "back") && !bowToSea(b)) once(r, `down${Math.floor(r.t / 25)}`, "Brand", "They're setting us down into the break, sir. Shall we back her off a little?");
   if (r.stage === "break" && b.x < r.outer - 2) { r.stage = "in"; once(r, "in", "Brand", bowToSea(b) ? "We're in it, sir. Back her down, and pull up to the big ones." : "We're in it, sir. Keep her stern square to them."); }
   if (r.stage === "in" && b.x > r.outer + 12 && r.grounded === null) r.stage = "break";
   if (r.hailed !== null && !r.helpers && r.t - r.hailed > 4) { r.helpers = true; say(r, "a voice ashore", "Et Saint-Cast! Venez, venez!"); say(r, "the count", "They are ours. They will come into the water to take her."); }

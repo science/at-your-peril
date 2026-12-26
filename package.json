@@ -19,6 +19,8 @@
     "deck:build": "vite build --config tools/deck/vite.config.ts",
     "scene:build": "vite build --config tools/scene/vite.config.ts --logLevel warn",
     "scene": "npm run scene:build && tsx src/cli/evening.ts",
+    "cutter": "vite --config tools/cutter/vite.config.ts",
+    "cutter:build": "vite build --config tools/cutter/vite.config.ts",
     "build": "npm run deck:build && npm run scene:build && npm run viz:build"
   },
   "devDependencies": {

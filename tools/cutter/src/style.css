@@ -1,0 +1,39 @@
+@font-face { font-family: Fell; src: url("../../scene/public/fonts/IMFeENrm28P.ttf"); }
+@font-face { font-family: Fell; font-style: italic; src: url("../../scene/public/fonts/IMFeENit28P.ttf"); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #04070a; color: #e9dcc2; overflow: hidden; font: clamp(16px, 9px + .62vw, 27px)/1.38 Fell, Georgia, serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#shade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .45)); }
+.resting #aim, .resting #words, .resting #orders, .resting #choice { display: none; }
+#aim { position: fixed; top: .9rem; left: 0; right: 0; text-align: center; text-shadow: 0 1px 3px #000, 0 0 10px #000; pointer-events: none; }
+#aim p { margin: 0 auto .15rem; max-width: 52rem; }
+#aim .keys { font-size: .84em; color: #b9c4c4; }
+b { font-weight: normal; color: #ffcf8a; }
+#words { position: fixed; left: 0; right: 0; bottom: 4.6rem; text-align: center; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 9px #000, 0 0 16px #000; }
+#words p { margin: .1rem auto 0; max-width: 46rem; font-size: 1.12em; }
+#words p.loud { font-size: 1.34em; color: #fff3d8; }
+#words p.you { color: #9fc4cf; font-style: italic; font-size: 1em; }
+#words i { color: #d3a869; margin-right: .6em; font-size: .84em; }
+#orders { position: fixed; bottom: .8rem; left: 0; right: 0; display: flex; gap: .35rem; justify-content: center; align-items: stretch; pointer-events: none; }
+#orders span { padding: .25rem 1rem .2rem; background: rgba(4, 9, 13, .62); color: #98a5a6; border-bottom: 2px solid transparent; text-align: center; min-width: 7rem; }
+#orders small { display: block; font-size: .66em; opacity: .75; }
+#orders .on { color: #fff3d8; border-color: #ffb45e; }
+#orders .soon { color: #e8c48e; border-color: rgba(255, 180, 94, .35); }
+#orders .breath, #orders .wet { position: relative; padding-top: 1.05rem; }
+#orders .breath i, #orders .wet i { position: absolute; left: .6rem; top: .6rem; height: .3rem; max-width: calc(100% - 1.2rem); background: #a9c7a0; }
+#orders .wet i { background: #6db3d6; }
+#choice { position: fixed; left: 50%; top: 32%; transform: translateX(-50%); padding: .9rem 1.6rem; background: rgba(4, 9, 13, .84); border-left: 3px solid #ffb45e; max-width: 34rem; }
+#choice p { margin: .15rem 0; } #choice b { padding-right: .6em; }
+#card { position: fixed; inset: 0; display: flex; align-items: safe center; justify-content: center; background: rgba(3, 7, 10, .72); overflow: auto; padding: 1.5rem; }
+#card.gone { display: none; }
+#card > div { max-width: 46rem; background: rgba(4, 8, 11, .8); padding: 1.4rem 2.2rem 1.6rem; }
+#card .end { max-width: 62rem; }
+#card h1 { font-weight: normal; font-size: 2.1em; margin: 0 0 .5rem; } #card h1.bad { color: #ff9a78; }
+#card p { margin: 0 0 .65rem; } #card .small { font-size: .84em; color: #b4b9ae; } #card .who { font-style: italic; color: #d3a869; }
+#card ul { list-style: none; margin: 0 0 .7rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1.4rem; font-size: .92em; } #card li b { padding-right: .4em; }
+#card button { font: inherit; color: inherit; text-align: left; background: rgba(255, 255, 255, .04); border: 0; border-left: 3px solid rgba(255, 180, 94, .4); padding: .45rem 1rem; cursor: pointer; }
+#card button:hover, #card button:focus-visible { background: rgba(255, 180, 94, .15); border-color: #ffb45e; outline: none; }
+#card button b { display: block; } #card button span { font-size: .84em; color: #b9bdb2; }
+.seas { display: grid; gap: .4rem; } .again { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .8rem; }
+.two { display: flex; gap: 2rem; align-items: flex-start; } .two > div { flex: 1; } #plan { width: min(21rem, 38vw); height: auto; flex: none; }
+body.paused::after { content: "Paused. P to go on."; position: fixed; top: 45%; left: 0; right: 0; text-align: center; font-size: 1.7em; text-shadow: 0 0 12px #000; }

@@ -64,6 +64,7 @@ export function officer(kind: Officer, seed: number): (r: Run) => Input {
         else if (w.kedge && !r.kedge && r.kedges > 0 && ready) orders.push("kedge");
         else { const out = w.stern ? "give way" : "back", inn = w.stern ? "back" : "give way"; pull(b.x < at - 5 ? out : b.x > at + 7 ? inn : r.kedge ? "oars" : Math.abs(b.y) > 8 ? out : "oars"); }
         void line;
+        if (w.rests && looking(r)) { orders.splice(0); pull("oars"); }
         return { helm, orders };
       }
     }
