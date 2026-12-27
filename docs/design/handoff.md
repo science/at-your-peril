@@ -17,6 +17,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The landing's three nights, and the friends gone home at nine (2026-12-26)
+
+`LANDING_NIGHTS` (`src/cli/landing-level.ts`) has the 28th to the 30th, all alike. `Lantern.until` is the hour its people go home unanswered (`goneHome`, `friendsGone`, `src/orders/lanterns.ts`), and `Lantern.expecting` says
+that they were shown our one light before the level began (the council's one in the morning). The first lieutenant's question at nine is the finding `friends-gone` (`goneChecks`, `src/orders/surf-counsel.ts`), and the master's on the last night
+is `leave-the-night`. `Service.unsignalled` now means one light and no boat. The career: `nightNotUsed` (`src/exercise/service.ts`). A test that wants the old rough 28th passes `{ rough: true }`. Test: `test/cli/three-nights.test.ts`.
+
 ### The pilot's channel, PC1 to PC8 (T241, 2026-12-26)
 
 The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and

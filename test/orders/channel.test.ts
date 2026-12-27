@@ -40,6 +40,26 @@ describe("the pilot in his channel", () => {
     expect([...pilotChecks(put(-1000, -40))].find((f) => f.kind === "off-the-line")!.facts.go).toBe("left");
   });
 
+  it("gives a course to close them, and says so again if she is put on one that does not (the user's game, 2026-12-26: told \"more to the west\", he ordered the line's own course)", () => {
+    const line = (w: World) => { delete w.pilot!.seen; return [...pilotChecks(w)].find((f) => f.kind === "off-the-line")!; }, w = put(-1000, 40), byTheWind = { kind: "wind", twa: 68 } as const;
+    ours(w).crew.helm.order = byTheWind;
+    expect(line(w)).toMatchObject({ matter: "right", facts: { steer: "199" } }); expect(line(w).facts.away).toBeUndefined();
+    ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE };
+    expect(line(w)).toMatchObject({ matter: "right:away", facts: { away: "169", steer: "199" } });
+    ours(w).crew.helm.order = { kind: "course", heading: 199 };
+    expect(line(w).matter).toBe("right");
+  });
+
+  it("three quarters of a cable to leeward before the bar, the stream setting her down: she'll not win back to the line, and he says to stand out", () => {
+    const w = put(-1950, 172, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
+    expect([...pilotChecks(w)].find((f) => f.kind === "off-the-line")).toMatchObject({ matter: "right:late", facts: { late: "yes", toward: "west" } });
+    ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE }; // told to stand out, and still standing in: said again
+    delete w.pilot!.seen;
+    expect([...pilotChecks(w)].find((f) => f.kind === "off-the-line")!.matter).toBe("right:late:169");
+    const near = put(-1900, 60, at(16, 16)); ours(near).ship.u = 1.5;
+    expect([...pilotChecks(near)].find((f) => f.kind === "off-the-line")!.facts.late).toBeUndefined();
+  });
+
   it("cannot tell the marks after dark", () => {
     expect(kinds(put(-1000, 40, at(18, 30)))).not.toContain("off-the-line");
   });

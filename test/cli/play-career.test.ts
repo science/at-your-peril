@@ -139,9 +139,9 @@ describe("the career at the command line (T78)", () => {
     // Left unfinished, the career waits at it, and opens at it again.
     expect(await run("move", "hale", "quit", "--no-picture")).toMatch(/left unfinished/);
     expect(await run("say", "hale")).toMatch(/YOUR ORDERS/);
-    expect(await run("move", "hale", "come back tomorrow", "yes", "no", "--no-picture")).toMatch(/doubt we'll get a better night[\s\S]*stand her out to sea[\s\S]*The night is written to your career/);
-    expect(store.load()!.service).toMatchObject({ refused: true, landingNight: 29 });
-    expect((await run("move", "hale", "quit", "--no-picture")).replace(/\s+/g, " ")).toMatch(/They showed that light till past five, sir\..*The night of the 29th of November.*YOUR ORDERS/);
+    expect(await run("move", "hale", "come back tomorrow", "--no-picture")).toMatch(/stand her out to sea[\s\S]*The night is written to your career/);
+    expect(store.load()!.service).toMatchObject({ landingNight: 29 });
+    expect((await run("move", "hale", "quit", "--no-picture")).replace(/\s+/g, " ")).toMatch(/our friends will come down again tonight: the second night of the three\..*The night of the 29th of November.*YOUR ORDERS/);
   }, 600_000);
 
   it("what he said in his own words in a scene is kept as it was read, and is not asked about again at the next call (T219)", async () => {

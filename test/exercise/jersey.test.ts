@@ -42,9 +42,9 @@ describe("mission 2's opening scenes (T84, T219)", () => {
     expect(told).not.toMatch(/Kerhallec|Corlay|Le Moal/);
   });
 
-  it("their friends are on the beach from dusk until daylight on each of the three nights, and no word can be sent to them (the user, 2026-12-25)", () => {
+  it("their friends are on the beach from dusk on each of the three nights, till nine if they are not answered, and no word can be sent to them (the user, 2026-12-25)", () => {
     const all = (["castle", "council"] as const).map((b) => playBook(after("gazetted"), b, []).told).join(" ");
-    expect(all).toMatch(/there at dusk, and will stay until an hour before daylight/); expect(all).toMatch(/nobody can alter it now/); expect(all).not.toMatch(/[Ww]ord goes over/);
+    expect(all).toMatch(/there at dusk\. If they have had no light from you by nine o'clock they will go home, and come down again the next night/); expect(all).toMatch(/nobody can alter it now/); expect(all).not.toMatch(/[Ww]ord goes over/);
   });
 
   it("how the first command went colours how he is received", () => {

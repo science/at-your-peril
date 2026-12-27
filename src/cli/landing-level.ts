@@ -33,20 +33,20 @@ import { beginReckoning, knownPoint, reckonedOf } from "../orders/dead-reckoning
 const WIND_KN = 7;
 
 /**
- * The landing's nights (T170, the user's decisions; docs/design/the-jersey-nights.md): the 28th and the 29th of
- * November 1796, the friends ashore at the cove from the 28th. Designed, not drawn, and both the same: feasible, not calm.
- * (The 30th's gale is the career's.) Until 2026-12-26 the 28th was too rough for the boat (`ROUGH`); the user: "we can toss
+ * The landing's nights (T170, the user's decisions; docs/design/the-jersey-nights.md): the 28th, the 29th and the 30th of
+ * November 1796, the friends ashore at the cove on each. Designed, not drawn, and all the same: feasible, not calm: three tries, and
+ * none better than another (the user, 2026-12-26). Until 2026-12-26 the 28th was too rough for the boat (`ROUGH`); the user: "we can toss
  * out the 'too rough in the first night' part of the game - it's hard enough with the navigation".
  */
-export type LandingNight = 28 | 29;
+export type LandingNight = 28 | 29 | 30;
 type NightWeather = { wind: { from: number; kn: number }; atEight: number; capsize?: number };
 const FEASIBLE: NightWeather = { wind: { from: 270, kn: WIND_KN }, atEight: 0.7 };
-export const LANDING_NIGHTS: Record<LandingNight, NightWeather> = { 28: FEASIBLE, 29: FEASIBLE };
+export const LANDING_NIGHTS: Record<LandingNight, NightWeather> = { 28: FEASIBLE, 29: FEASIBLE, 30: FEASIBLE };
 /** A night too rough for the boat: a surf near the most she runs through, in which a broach capsizes her (`capsize`, the chance of it). No career has it. */
 const ROUGH: NightWeather = { wind: { from: 292, kn: 16 }, atEight: 1.4, capsize: 0.7 };
 /** A night as older saves and command logs name it (T84's "dark" or "half-moon"): the 29th, the one night then played. */
 export function landingNightOf(n: unknown): LandingNight {
-  return n === 28 ? 28 : 29;
+  return n === 28 || n === 30 ? n : 29;
 }
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
 export const LANDING_START = 8 * 3600;
@@ -55,8 +55,10 @@ export type LandingHour = "flood" | "middle-watch";
 const HOUR_START: Record<LandingHour, number> = { flood: LANDING_START, "middle-watch": 15 * 3600 };
 /** Eight in the evening: the hour a night's sea is named at (`atEight`), and the pickup's light first shows. */
 const EIGHT = 12 * 3600;
-/** The landing's light first shows at dusk, half past five, on every night, and is shown until an hour before daylight (T219, the user): their friends agreed to it weeks ago, and nobody can send them word of another hour. */
+/** The landing's light first shows at dusk, half past five, on every night, and once answered they wait for the boat until an hour before daylight (T219, the user): their friends agreed to it weeks ago, and nobody can send them word of another hour. */
 const LANDING_LIGHT = 9.5 * 3600;
+/** Nine in the evening: with no light from us by then the friends go home till the next night (the user, 2026-12-26). */
+export const FRIENDS_LEAVE = 13 * 3600;
 /** Erquy keeps local mean time about ten minutes behind Greenwich: 08:00 there is 08:10 at Greenwich (model 9). */
 export const LOCAL_08 = { h: 8, m: 10 };
 
@@ -138,7 +140,7 @@ export function landingLevel(seed = 1, night: LandingNight = 29, hour: LandingHo
     names: ["the count", "his nephew", "the priest", "the young woman"],
   }];
   // The passengers' friends, at the head of the cove above the tide, show three flashes from dusk.
-  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANDING_LIGHT, ...(hour === "flood" ? {} : { looked: HOUR_START[hour] }), flashes: 3, party: "passengers" }];
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANDING_LIGHT, ...(hour === "flood" ? { until: FRIENDS_LEAVE } : { looked: HOUR_START[hour], expecting: true as const }), flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", ...(n.capsize !== undefined ? { capsize: n.capsize } : {}), ...(cove.watched ? { watched: true as const } : {}) };
   if (cove.again) {
     // The second night and the third (a playtest, 2026-12-26: "No fix since we lost Jersey", and the pilot's chart told over, on both).
@@ -258,7 +260,7 @@ function landingOrders(world: World): LevelOrders {
     heads: ["The service", "The light, and the boat", "When they are landed"],
     lines: [
       `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, and the gold they carry to our friends, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
-      `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about ${light.hour} ${light.part} until an hour before daylight. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. If you cannot land them that night you will show two lights, and their friends will go up from the beach and look for you on the next. Until then you will keep your ship darkened.`,
+      `Their friends will come down to the cove on the nights of the 28th, the 29th and the 30th of November; this is the night of the ${new Date(world.epoch!).getUTCDate()}th. They will show a light from the head of the cove, in groups of three flashes, from about ${light.hour} ${light.part}. If they have had no light from you by nine o'clock they will go home, and come down again the next night. You will answer theirs with a single light toward the shore, and not before; then send the passengers in by your boat, on that signal and no other. Once you have answered they will wait for her until an hour before daylight: if you find that you cannot send her you will show two lights, and they will go home and look for you on the next night. You may land them on any of the three. Until then you will keep your ship darkened.`,
       "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
     places: COVE_PLACES,

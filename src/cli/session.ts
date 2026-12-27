@@ -384,7 +384,8 @@ function onEvent(s: Session, e: GameEvent): void {
   }
   if (e.type === "ServiceEnded" && e.data?.how === "refused") {
     // The landing left for another night (T178 part 2): nothing more happens tonight.
-    s.pending.push("", `(The night is over: ${s.clock.world.service?.how === "take-off" ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it.)`);
+    const last = !!e.data.last, taking = s.clock.world.service?.how === "take-off";
+    s.pending.push("", last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${s.clock.world.channel ? ", and begin the level again to try it on the next" : ""}.)`);
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -991,7 +992,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         else if (world.officers.inquiry.at === world.t && questionCannotWait(world.officers.inquiry.kind)) pause(s.clock);
         // "Come back tomorrow" on a night too rough for the boat: the night is over.
         if (acts.some((a) => a.kind === "another-night") && nightAground(world)) return nightOver(s);
-        if (acts.some((a) => a.kind === "another-night") && world.officers.inquiry?.kind !== "leave-the-night" && world.officers.inquiry?.kind !== "no-word-ashore") endTheDayNow(s, leaveForTonight(world));
+        if (acts.some((a) => a.kind === "another-night") && !["leave-the-night", "friends-gone"].includes(String(world.officers.inquiry?.kind)) && world.officers.inquiry?.kind !== "no-word-ashore") endTheDayNow(s, leaveForTonight(world));
         return [...deckSaid, ...drain(s)];
       }
     }
@@ -1430,7 +1431,7 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     endTheDayNow(s, leaveForTonight(world));
     return drain(s);
   }
-  if ((asked?.kind !== "surf-counsel" || answer !== "no") && (asked?.kind !== "leave-the-night" || answer !== "yes")) return null;
+  if ((asked?.kind !== "surf-counsel" || answer !== "no") && ((asked?.kind !== "leave-the-night" && asked?.kind !== "friends-gone") || answer !== "yes")) return null;
   // The last night they wait (T218): there is no tomorrow to come back on.
   if (asked.kind === "surf-counsel" && !mayComeAgain(world)) return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll lie off, and see if it goes down. They'll not wait past daybreak.")]);
   if (offerToSignal(world)) { pause(s.clock); return drain(s, [spoken("first-lieutenant", inquiryWords(world.officers.inquiry!, world))]); }

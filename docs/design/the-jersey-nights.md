@@ -4,6 +4,12 @@
 > navigation". The 28th has the 29th's weather, and the passengers may be landed on either. What follows about the 28th's surf, the
 > capsize and the gold lost is out of the game. Its code is kept for now behind `rough` (`CoveNight`), which no career sets and the tests
 > do: the officers' counsel on surf is the pickup's too. `roadmap.md`, "Tickets", has the taking out of what nothing else uses.
+>
+> **And three tries (the user, the same day):** "if the captain screws up the navigation, he can head out to sea and try again the next day. So he
+> gets three tries (no pressure to land on any particular day, and if the land party doesn't get a signal back by 9pm they leave for the night)".
+> The 30th is a night like the other two, and there is no gale. The friends go home at nine if they have had no light from us, and nothing comes of it. What
+> T225 has come of leaving them with no word (the beach watched, the nephew killed) now comes only of one light shown and no boat sent. The
+> master no longer says that he doubts of a better night. The third night not used, the landing has failed, as it did after the gale.
 
 The user's decisions are in `tickets.md`, T170. This note says how they are built, the choices the ticket left
 open (marked **default**), and the steps.

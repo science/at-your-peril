@@ -17,7 +17,7 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { lightsShow } from "../weather/light.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity, lightNow } from "./clarity.ts";
 import { reckonedOf, widenDoubt } from "./dead-reckoning.ts";
-import { GROUP_EVERY, type Lantern } from "./lanterns.ts";
+import { goneHome, GROUP_EVERY, type Lantern } from "./lanterns.ts";
 import { makingFor } from "./level-orders.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
@@ -53,7 +53,7 @@ export function watchLightsReach(world: World, events: readonly GameEvent[]): Ga
       if (!raised || world.pilot || off >= WELL_INSIDE * LANTERN_RANGE || !clearAir(world, l)) continue;
       widenDoubt(world, LANTERN_RANGE - off);
       said.push({ t: world.t, type: "DistanceDoubted", significance: 1, data: { off } });
-    } else if (!w.lost && world.t - Math.max(w.at, l.hushed ?? 0) > lostAfter() && l.answered === undefined && l.met === undefined && lightsShow(lightNow(world))) {
+    } else if (!w.lost && world.t - Math.max(w.at, l.hushed ?? 0) > lostAfter() && l.answered === undefined && l.met === undefined && !goneHome(l, world.t) && lightsShow(lightNow(world))) {
       w.lost = true;
       said.push({ t: world.t, type: "LightLost", significance: makingFor(world) ? 1 : 2, data: { words: lostWords(world, l) } });
     }

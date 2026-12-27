@@ -166,10 +166,10 @@ describe("the 29th: not good, but it can be done", () => {
     expect(off(p, 1.4)).not.toMatch(/it can be done/);
   });
 
-  it("come back tomorrow: the master doubts tomorrow will be better, and asks; yes leaves it, no stays", () => {
-    const p = play(29);
+  it("come back tomorrow, on the last of the nights: the master says that it is, and asks; yes leaves it, no stays", () => {
+    const p = play(30);
     const said = p.say("come back tomorrow");
-    expect(said).toMatch(/Master: The glass is falling, sir, and I doubt we'll get a better night than this\. Shall we leave it for tonight all the same\?/);
+    expect(said).toMatch(/Master: This is the last of the three nights, sir: they'll not come down again\. Shall we give it up all the same\?/);
     expect(p.w.service?.ended).toBeUndefined();
     expect(p.say("no")).toMatch(/Master: Aye aye, sir\. We'll stand on with it, then\./);
     expect(p.w.service?.ended).toBeUndefined();

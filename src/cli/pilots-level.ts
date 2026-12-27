@@ -21,7 +21,7 @@ import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { barWater } from "../orders/channel.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180 } from "../core/angles.ts";
-import { landingEpoch } from "./landing-level.ts";
+import { FRIENDS_LEAVE, landingEpoch } from "./landing-level.ts";
 
 /** A quarter to four in the afternoon (s after 08:00): the tide two hours and a half from its top, the sun half an hour from setting. */
 export const PILOTS_START = 7.75 * 3600;
@@ -52,7 +52,7 @@ export function pilotsLevel(seed = 1): World {
   world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(role === "surgeon" ? { french: "poor" as const } : french ? { french } : {}) }));
   world.shorePlaces = [{ ...PILOTS_COVE }];
   world.shoreParties = [{ id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship", names: ["the count", "his nephew", "the priest", "the young woman"] }];
-  world.lanterns = [{ id: "friends", name: "the light on the shore", x: PILOTS_COVE.x, y: 40, height: 16, from: LIGHT_FROM, flashes: 3, party: "passengers" }];
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: PILOTS_COVE.x, y: 40, height: 16, from: LIGHT_FROM, until: FRIENDS_LEAVE, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", surfTold: true };
   world.aims = ["Take her in by the pilot's marks before the light goes", "Land the passengers at the cove", "Have her out before the ebb leaves her there"];
   shipPilot(world);
@@ -83,7 +83,7 @@ function pilotsOrders(world: World): LevelOrders {
       `These are his directions. The entry is on no chart, and you must lay it off from two marks on the land. Bring the ruined spire to bear ${spire} and the lone tree ${tree}, and you are at the entry; the two are then ${angle("spire", "tree", PILOTS_ENTRY)} degrees apart. The flood sets across the bay to the eastward, so come to the entry from the westward and never from the east: with the wind where it is you cannot win back what you lose there.`,
       `From the entry bring the white rock at the head of the beach under the mill on the ridge, and stand in ${line}, keeping the two in one. If the rock goes out to the right of the mill, go to the right; if to the left, to the left. The flood will put you on the east bank if you let it. When the spire is ${angle("spire", "mill", PILOTS_POOL)} degrees from the mill you are in the pool, and there you may let go.`,
       `There is water for a sloop on the bar from ${from} until ${until}, and the marks cannot be made out after a quarter to five. The bottom is soft. If you touch on the west side while the tide is making you will lift, and blow clear. On the east side you will lift too, but the wind will hold you there and put you higher as the water rises, so lose no time in laying out an anchor to the westward, and heave on it. If you are on the sand when the tide turns you will be there until morning, in sight of anybody who comes down to the shore.`,
-      `Their friends will show a light from the head of the cove from half past five, in groups of three flashes. Answer it with one light, and send in your boat. She should be back within the hour. Have your ship's head turned to ${out} before you look for her, and be out over the bar before the ebb has made. I send you a sextant with this, which is a better one than the service gives, and which I think will be useful to you in finding your way in. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.`,
+      `Their friends will show a light from the head of the cove from half past five, in groups of three flashes. Answer it with one light, and send in your boat. If they have had no light from you by nine o'clock they will go home; and they will come down again tomorrow night, and the night after, so that if you miss your marks you may stand out to sea and try it again. She should be back within the hour. Have your ship's head turned to ${out} before you look for her, and be out over the bar before the ebb has made. I send you a sextant with this, which is a better one than the service gives, and which I think will be useful to you in finding your way in. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.`,
     ],
     places: [
       { id: PILOTS_COVE.id, name: PILOTS_COVE.name, x: PILOTS_COVE.x, y: PILOTS_COVE.y },

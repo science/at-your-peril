@@ -232,6 +232,19 @@ The user, playing: "the 'entry' location is marked on the chart, but I think tha
 
 PC1 to PC4 make a game that can be played in the terminal. PC5 is what makes it the captain's own. The user is asked to play after PC5, and again after PC8.
 
+### The user's second game of 2026-12-26: on the east bank at twenty past four
+
+The journal is `journal/2026-12-26T23-46-47-pilots-channel.jsonl`, in the worktree `scenes-16`. It was read against the ground and played on from where he stopped.
+
+- **He laid off the right course and did not allow for the tide.** At four o'clock his fix was good, and SSE ½ E is the course from it to the entry. The stream set her two cables to the eastward in nine minutes. The pilot had told him so, and
+  given a course for it, a minute in.
+- **She crossed the line, with the rock and the mill in one, at eight minutes past four,** five cables outside the entry, and ran on over it.
+- **From there she could not win back:** full and by at SSW she made three quarters of a cable to the westward in seven minutes, and ran nearly five cables in.
+- **At a quarter past four the pilot said "more to the west", once.** The captain ordered south by east, the line's own course, and sailed beside it three quarters of a cable to the east.
+- **The soundings were true, and so was the ground.** Two fathoms and a half is fifteen feet, and she draws eleven. Played on, she takes the ground within a minute of his stopping.
+
+Mended: the pilot gives a course that closes the line, speaks again of a course that does not, and says when it is too late and she must stand out (`backToLine`, `channel.ts`). Played over with a tack at that word, she gets out.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

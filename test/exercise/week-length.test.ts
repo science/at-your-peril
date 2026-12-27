@@ -1,6 +1,6 @@
 /**
  * T170 step 3 (docs/design/the-jersey-nights.md): the week runs from the morning after the landing to the morning of
- * the 5th of December, the pickup's first night the 6th: seven days from a landing on the 28th, six from the 29th.
+ * the 5th of December, the pickup's first night the 6th: seven days from a landing on the 28th, six from the 29th, five from the 30th.
  */
 import { describe, expect, it } from "vitest";
 import { createWeek, dayEpoch, weekDays } from "../../src/exercise/week.ts";
@@ -8,7 +8,7 @@ import { dayName } from "../../src/exercise/week-day.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { landingEnded, SERVICE } from "../../src/exercise/service.ts";
 
-const atLanding = (night: 28 | 29): Career => ({ ...newCareer("Thomas Hale"), path: [SERVICE], service: { landingNight: night } });
+const atLanding = (night: 28 | 29 | 30): Career => ({ ...newCareer("Thomas Hale"), path: [SERVICE], service: { landingNight: night } });
 
 describe("the week's length from the landing (T170)", () => {
   it("from the 29th's landing: six days, the 30th to the 5th, as before", () => {
@@ -32,6 +32,8 @@ describe("the week's length from the landing (T170)", () => {
   it("the career's week is made from the night landed", () => {
     expect(weekDays(landingEnded(atLanding(28), "landed", 3, null).service!.week!)).toBe(7);
     expect(weekDays(landingEnded(atLanding(29), "landed", 3, null).service!.week!)).toBe(6);
+    const w = landingEnded(atLanding(30), "landed", 3, null).service!.week!;
+    expect(weekDays(w)).toBe(5); expect(dayName(1, false, w.first)).toBe("Thursday 1 December"); expect(new Date(dayEpoch(5, w.first)).getUTCDate()).toBe(5);
   });
 
   it("an older week, saved with no first day, is the 30th's", () => {

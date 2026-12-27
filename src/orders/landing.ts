@@ -23,7 +23,7 @@ import { roundVessels } from "./clear-way.ts";
 import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { DT, ours, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
-import { toldTomorrow } from "./lanterns.ts";
+import { goneHome, toldTomorrow } from "./lanterns.ts";
 import { clearTo } from "./clear-water.ts";
 import { toKnots } from "../core/units.ts";
 import { START_HOUR } from "../core/clock.ts";
@@ -403,7 +403,7 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
     // they did not, and the party is met only by chance. Either way the light is shown no more (T87).
     const light = (world.lanterns ?? []).find((lt) => lt.party === party.id);
     // Driven off by soldiers before she took the sand (cliff.ts), they meet nobody.
-    if (light) party.met = light.met !== undefined ? false : light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
+    if (light) party.met = light.met !== undefined || goneHome(light, world.t) ? false : light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
     soldiersComeDown(world, party);
   }
@@ -651,8 +651,8 @@ export function watchService(world: World): Said[] {
     // Ashore, with the boat not back (T87): not "still aboard".
     const how = party?.where === "ashore" && party.place === sv.place ? "boat-out" : "not-landed";
     sv.ended = how;
-    // Their light seen, and no word given them to go home (T225): they waited for a boat till it was near day.
-    if (how === "not-landed" && !toldTomorrow(world) && (world.lanterns ?? []).some((l) => l.party === sv.party && l.watch?.reported !== undefined)) sv.unsignalled = true;
+    // One light shown them, no boat sent, and no word to go home (T225): they waited for her till it was near day.
+    if (how === "not-landed" && !toldTomorrow(world) && (world.lanterns ?? []).some((l) => l.party === sv.party && (l.answer === 1 || (l.expecting && l.met === undefined)))) sv.unsignalled = true;
     return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "", ...(how === "not-landed" && party?.where !== "ship" && out ? { out: true } : {}), ...(ours(world).ship.aground ? { fast: true } : {}) } }];
   }
   return [];

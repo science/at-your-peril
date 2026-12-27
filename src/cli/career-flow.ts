@@ -244,7 +244,7 @@ function proceed(f: CareerFlow): FlowResult {
       f.stage = { kind: "decide", mission: head };
       // A day that ended with nothing struck or taken does not pass the gate: say so (T83, C4).
       const why = r.outcome === "empty" ? " The Admiral will not let a day stand in which nothing was struck or taken: play it again, or skip it." : "";
-      // How the service's last night went, shown once (T170: the 30th's gale).
+      // How the service's last night went, shown once (the three used).
       const evening = head === SERVICE && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
       if (evening.length) { const { evening: _shown, ...rest } = c.service!; keep(f, { ...c, service: rest }); }
       return { lines: [...evening, "", ...wrap(`${m.title}: tried ${times(r.attempts)}, and not yet done.${why}`),

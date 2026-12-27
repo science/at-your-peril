@@ -1,5 +1,5 @@
 /**
- * The friends left on the beach with no word (T225; the user, 2026-12-25: "Leaving without signaling after ignoring the 1st LT's offer to signal might cause a problem with the Jersey captain and additional
+ * The friends shown one light, and left on the beach looking for a boat that did not come (T225; with no light at all they go home at nine, 2026-12-26, three-nights.test.ts; the user, 2026-12-25: "Leaving without signaling after ignoring the 1st LT's offer to signal might cause a problem with the Jersey captain and additional
  * difficulty that the shore party encounters (maybe the Chevalier is killed?)"): a patrol finds them, the beach is watched on the next night, and the count's nephew may be killed covering the landing.
  */
 import { describe, expect, it } from "vitest";
@@ -14,11 +14,11 @@ import { ours } from "../../src/orders/world.ts";
 const jersey = (): Career => ({ ...newCareer("Thomas Darrow"), service: { landingNight: 28 }, ashore: ["dauvergne", "kerhallec", "armand", "le-moal", "corlay"].map((id) => ({ id, name: id, regard: 0 })) as unknown as Career["ashore"] });
 const regard = (c: Career) => c.ashore.find((p) => p.id === "dauvergne")!.regard;
 
-describe("the 28th, the friends left with no word", () => {
+describe("the 28th, the friends left looking for a boat", () => {
   it("the next night's beach is watched, and the morning tells only what was seen from the ship", () => {
     const c = landingEnded(jersey(), "refused", 1, null, { unsignalled: true });
     expect(c.service).toMatchObject({ landingNight: 29, unsignalled: true }); expect(coveNightOf(c)).toEqual({ watched: true, again: true });
-    expect(c.service!.evening).toMatch(/other lanterns come along the top of the beach.*heard a musket/);
+    expect(c.service!.evening).toMatch(/one light, sir, and they waited for the boat\. .*lanterns come along the top of the beach.*heard a musket/);
     expect(c.log.events.at(-1)).toMatchObject({ kind: "friends-left-waiting" });
     expect(c.missions[SERVICE]?.outcome).toBeUndefined(); expect(regard(c)).toBe(-2);
   });
@@ -27,9 +27,9 @@ describe("the 28th, the friends left with no word", () => {
     const c = landingEnded(jersey(), "refused", 1, null, {}); expect(coveNightOf(c)).toEqual({ again: true }); expect(c.service!.unsignalled).toBeUndefined(); expect(regard(c)).toBe(regard(jersey()));
   });
 
-  it("by daylight with their light seen and unanswered, it is the same as leaving them", () => {
+  it("by daylight with one light shown them and no boat sent, it is the same as leaving them", () => {
     const w = landingLevel(1, 28, "flood", { rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" });
-    w.lanterns![0]!.watch = { group: 1, seen: 3, lit: false, told: true, reported: 3 }; w.officers.enabled = false; w.service!.dark = true; ours(w).ship.y += 6000;
+    w.lanterns![0]!.watch = { group: 1, seen: 3, lit: false, told: true, reported: 3 }; Object.assign(w.lanterns![0]!, { answer: 1, answered: w.t }); w.officers.enabled = false; w.service!.dark = true; ours(w).ship.y += 6000;
     w.t = 24 * 3600 - 600; w.sky = undefined; execute(s, "wait 1");
     expect(w.service).toMatchObject({ ended: "not-landed", unsignalled: true });
   });
@@ -70,6 +70,6 @@ describe("the nephew dead", () => {
 
   it("his uncle comes home without him, and Sir Edmund's letter says why", () => {
     const home = { ...c, service: { ...c.service, part: "pickup" }, missions: { ...c.missions, [SERVICE]: { ...c.missions[SERVICE], outcome: "approved" } } } as Career, words = JSON.stringify(serviceClose(home));
-    expect(carrowLetter(home).lines.join(" ")).toMatch(/Of the four persons he put into your hands, three are returned to him\..*a signal that was not made/); expect(words).toMatch(/his nephew's hat/); expect(words).not.toMatch(/The chevalier (thanks|reminds|shakes|bows|has forgiven)/);
+    expect(carrowLetter(home).lines.join(" ")).toMatch(/Of the four persons he put into your hands, three are returned to him\..*killed upon the beach on the 29th.*for a boat that was not sent/); expect(words).toMatch(/his nephew's hat/); expect(words).not.toMatch(/The chevalier (thanks|reminds|shakes|bows|has forgiven)/);
   });
 });

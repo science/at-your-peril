@@ -5,7 +5,12 @@ settled questions.
 
 ## 2026-12-26 (the landing's first night made fair; `the-jersey-nights.md`)
 
-- **No night of the landing is too rough for the boat** (the user: "it's hard enough with the navigation"). The 28th has the 29th's wind and sea. The gale of the 30th stays: it ends the landing, and is told, not played.
+- **Three tries, and no night better than another** (the user): the 28th, the 29th and the 30th are alike; a captain who misses the cove stands out to sea and tries again. The gale of the 30th is out.
+- **The friends go home at nine with no light from us** (the user), and nothing comes of it. Decided here: one light shown, and no boat sent, still leaves them waiting all night, with what T225 has come of it, for it is the captain's own promise; two lights undo it.
+- **One in the morning is kept as a choice at the council** (decided here): the friends go home at nine, so she has shown them one light at eight, before the level begins, and they wait. The master says so at the chart.
+- **The pilot's channel has the hour of nine too**, and `come back tomorrow` ends its night from outside the bar. It has only the one night until it is joined to the mission.
+- **The pilot speaks again when he is not followed** (found in the user's game): put on the line's own course with the marks open, she sails beside the line. He gives a course that closes it, says so again of one that does not, and says to stand out when the stream will put her on the sand first.
+- **No night of the landing is too rough for the boat** (the user: "it's hard enough with the navigation"). The 28th has the 29th's wind and sea.
 - **The pickup keeps its rough nights** (decided here; the user spoke of the first night): one in six, and `come back tomorrow`.
 
 ## 2026-12-26 (the chart's tools, from the user's game in the pilot's channel; `the-pilots-channel.md`, "The entry laid off")

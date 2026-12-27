@@ -33,13 +33,13 @@ import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
-import { offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
+import { landingToMake, mayComeAgain, offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal.ts";
-import { shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
+import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -1076,7 +1076,7 @@ function makePortAnswer(world: World): string {
 
 /**
  * "Come back tomorrow" (T178 part 2): the landing left for tonight, which the session ends; or why it cannot be. On a
- * night the boat can be sent the master doubts there will be a better, and asks first.
+ * last of the three nights the master says so, and asks first.
  */
 function anotherNightAnswer(world: World): string {
   switch (whyNotAnotherNight(world)) {
@@ -1084,6 +1084,7 @@ function anotherNightAnswer(world: World): string {
     case "over": return "The night's work is done, sir.";
     case "taking off": return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
     case "landed": return "They're out of the ship already, sir.";
+    case "in the channel": return "We must get her out over the bar first, sir. (take her out)";
     case "boat away": return "The boat's away with them, sir: she must be recalled first.";
     case null: return offerToLeaveNight(world) ? `Master: ${inquiryWords(world.officers.inquiry!, world)}` : offerToSignal(world) ? `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}` : `Master: ${STAND_OUT}`;
   }
@@ -1205,6 +1206,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lighten") return [lightenAnswer(world, order)];
   if (order.kind === "guide") return [guideWords(order.want, sendGuide(world, order.want))];
   if (order.kind === "measure") return [measureAnswer(world, order)];
+  if (order.kind === "land" && landingToMake(world) && friendsGone(world)) return [`First lieutenant: It's past nine, sir, and their friends have gone home: there's nobody to land them to.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
@@ -1756,12 +1758,13 @@ function hauledUp(world: World, id: string): string | null {
 function showLightAnswer(world: World, count: number): string {
   if (world.patrol) { const said = nightLight(world, count); if (said) return said; }
   if (world.cliff) { const said = cliffLight(world, count); if (said) return said; }
+  if (friendsGone(world)) return "They've gone home, sir: there's nobody ashore to see it.";
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);
   // Two lights shown while the first lieutenant waits to hear whether to risk the boat: that is his answer (a playtest, 2026-12-26: he asked it again).
   if (toldTomorrow(world) && world.officers.inquiry?.kind === "surf-counsel") closeInquiry(world);
-  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir${count === NOT_TONIGHT && world.service && world.service.how !== "take-off" ? ": not tonight, tomorrow" : ""}.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir${count === NOT_TONIGHT && world.service && world.service.how !== "take-off" ? (mayComeAgain(world) ? ": not tonight, tomorrow" : ": not tonight") : ""}.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
 }
 
 /**

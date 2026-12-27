@@ -176,10 +176,11 @@ A way to play it:
    miles and a half, he says that he doubts his distance, and he may have her a mile too near. If it is then not seen for some twenty
    minutes, the first lieutenant says that it is lost, where it last bore, and whether you should see it still: `take us closer to the land`.
    One light tells them the boat is coming. Two tell them "not tonight, tomorrow": `show two lights`, or `tell them
-   tomorrow night`. They go home, and come down again the next night. Leave them with no word, or show one light and send
-   no boat, and they wait on that beach until near daylight, showing their light to whoever passes. The first lieutenant
-   offers to show the two lights before you leave; it is your doing if you say no. Left with no word they
-   wait in the open, with their light showing, till it is near day. You may find that beach less quiet on the
+   tomorrow night`. They go home, and come down again the next night.
+   With no light from you by nine o'clock they go home of themselves, and nothing is lost by it but the night. The first
+   lieutenant tells you when it is nine, and asks: "Shall we stand out, and come back tomorrow night?" But show them one light and send
+   no boat, and they wait for her on that beach until near daylight. If you leave then, the first lieutenant
+   offers to show the two lights first; it is your doing if you say no. You may find that beach less quiet on the
    next night, and Captain d'Auvergne will hear of it.
    While you lie off the cove before the light is due he tells you what you are waiting for, once, and whether you should
    see it from where you are. `what are we waiting for?` and `can we see the light from here?` ask him again. `can we send
@@ -284,13 +285,14 @@ tomorrow?"
   she goes at once.
 
 Give another order and the question is dropped for the moment, but he asks it again before the boat leaves the ship.
-`come back tomorrow` may also be ordered without being asked, at any time before the passengers leave the ship. On a
-night fit for the boat, the master says if he doubts you will get a better, and asks whether you mean it.
+`come back tomorrow` may also be ordered without being asked, at any time before the passengers leave the ship. There are
+three nights, the 28th to the 30th, all alike, and nobody presses you to use one before another. On the third the master says that
+it is the last, and asks whether you mean it.
 
 High water at the cove is about half past six in the evening on the 29th, and three quarters of an hour
 earlier on the 28th. Your friends are on the beach from dusk on each of the three nights, and show their
-light from about half past five until an hour before daylight, whichever hour you chose at Jersey for
-the boat: that was agreed weeks ago, and no word can reach them. `npm start landing` plays the flood.
+light from about half past five until nine: that was agreed weeks ago, and no word can reach them. If you chose one in the
+morning at Jersey, you have shown them one light before the level begins, and theirs shows until an hour before daylight. `npm start landing` plays the flood.
 
 In the god view (`npm start landing`) the night layer shows the light, the lantern on
 the shore, the water's edge and the surf on the cove's beach, and the cutter's errand as it goes
@@ -353,7 +355,9 @@ and no other.
 
 **A line.** Two marks, one behind the other, are in one only when you are on the line through them.
 "How do the marks stand?" says whether they are, and which way to go if they are not. Follow the nearer
-one: if it goes out to the right of the farther, go to the right. Call the way to the master, "a little
+one: if it goes out to the right of the farther, go to the right. The course of the line itself does not bring you back
+to it: you sail beside it, as far off as before. The pilot gives you a course that will, and tells you if it is too
+late for that and you had better stand out and come at it again. Call the way to the master, "a little
 more to the west", "more to the east", "steady so".
 
 The tide runs across the way in. A ship pointed straight along the line is carried off it, so point her

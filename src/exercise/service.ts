@@ -30,16 +30,16 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  */
 export function landingEnded(c: Career, ended: ServiceEnd, seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean; unsignalled?: boolean; nephewKilled?: boolean } = {}): Career {
   const date = c.service?.landingNight ?? 28;
-  if (night.unsignalled && date === 28 && (ended === "refused" || ended === "not-landed") && !(stranded && !stranded.floats)) return leftWaiting(nightNotUsed(c, date, false, ended === "refused"));
+  if (night.unsignalled && date !== 30 && (ended === "refused" || ended === "not-landed") && !(stranded && !stranded.floats)) return leftWaiting(nightNotUsed(c, date, false), date);
   if (night.nephewKilled) { c = structuredClone(c); c.service = { ...c.service, nephewKilled: true }; happened(c, { when: SERVICE, kind: "nephew-killed", facts: {} }); }
   if (ended === "capsized") return nightNotUsed(c, date, true);
-  if (ended === "refused") return nightNotUsed(c, date, false, true);
+  if (ended === "refused") return nightNotUsed(c, date, false);
   if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore" || ended === "part-landed" || ended === "boat-taken") { // the last two the cliff path's alone, not in the career
     if (stranded && !stranded.floats) return wrecked(c);
     return nightNotUsed(c, date, !!night.goldLost);
   }
   if (stranded && !stranded.floats) return wrecked(c);
-  const week = createWeek(seed, date === 30 ? 29 : date);
+  const week = createWeek(seed, date);
   const out: Career = { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week, landingNight: date } };
   if (!stranded) return out;
   hazarded(out, stranded, "landing");
@@ -53,29 +53,24 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
 }
 
 /**
- * A landing night ended without the passengers landed (T170, the user's decisions): on the 28th the friends come
- * down again the next night, nothing counted; the boat capsized on the 28th, the night again or the service let fail
- * (T175, `serviceFailed`); the 29th not used, the 30th blows a gale, she cannot close the coast, and the landing has failed:
- * an honest attempt, played again from the 28th.
+ * A landing night ended without the passengers landed: the friends come down again the next night, nothing counted. There are
+ * three of them, the 28th to the 30th, all alike (the user, 2026-12-26: "he can head out to sea and try again the next day. So he gets
+ * three tries"). The third not used, the landing has failed: an honest attempt, played again from the 28th.
  */
-function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean, refused = false): Career {
+function nightNotUsed(c: Career, date: 28 | 29 | 30, goldLost: boolean): Career {
   const out = structuredClone(c);
+  // Older saves and the tests alone (`CoveNight.rough`): the boat capsized (T175, `serviceFailed`).
   if (date === 28 && goldLost) {
     out.service = { ...out.service, capsized: true, landingNight: 28 };
     return out;
   }
-  // The captain heard his officers and came away (T178 part 2, the first test of him): the night is kept as refused, and
-  // the morning says he was right.
-  if (date === 28 && refused) {
-    out.service = { ...out.service, landingNight: 29, refused: true, evening: "Master: The swell ran all night, sir, and never went down till the morning watch: we'd have had the cutter over in it. We were right to come away. We've lain the day out of sight of the land; it's the new moon tonight, the sea is going down, and our friends will come down again." };
+  if (date !== 30) {
+    const next = date === 28 ? 29 as const : 30 as const;
+    out.service = { ...out.service, landingNight: next, evening: `Master: We stood off before the light, sir, and lay the day out of sight of the land. The weather holds, and our friends will come down again tonight: ${next === 29 ? "the second night of the three" : "the last night of the three"}.` };
     return out;
   }
-  if (date === 28) {
-    out.service = { ...out.service, landingNight: 29, evening: "Master: She stood off before the light, sir, and lay the day out of sight of the land. Our friends will come down again tomorrow night: the new moon, and the sea going down." };
-    return out;
-  }
-  const tried = recordAttempt(out, SERVICE);
-  tried.service = { ...tried.service, landingNight: 28, evening: "On the 30th it blows a gale from the west-south-west, and she cannot close the coast. On the 1st the sea is no better, and the friends ashore will not come down again: the landing has failed. (The service is to be played again, from the 28th.)" };
+  const tried = recordAttempt(out, SERVICE), { unsignalled: _left, ...service } = tried.service ?? {};
+  tried.service = { ...service, landingNight: 28, evening: "The three nights are gone, and the friends ashore will not come down to the cove again: the landing has failed. (The service is to be played again, from the 28th.)" };
   return tried;
 }
 
@@ -104,12 +99,12 @@ export interface Stranded {
 const LEFT_WAITING = -2;
 
 /**
- * The 28th over, their light seen, and nobody told them to go home (T225): a patrol found them, and one of them is taken. What the captain is told of it is only what was seen from the ship; that the beach will be
- * watched on the 29th he may gather for himself.
+ * The 28th or the 29th over, one light shown them, no boat sent, and nobody told them to go home (T225): a patrol found them, and one of them is taken. What the captain is told of it is only what was seen from the ship; that the beach will be
+ * watched on the next night he may gather for himself.
  */
-function leftWaiting(c: Career): Career {
-  moveRegard(c, "dauvergne", LEFT_WAITING, happened(c, { when: SERVICE, kind: "friends-left-waiting", facts: { night: 28 } }), "heard");
-  c.service = { ...c.service, unsignalled: true, evening: `First lieutenant: They showed that light till past five, sir. Then the masthead saw other lanterns come along the top of the beach, a dozen of them, and heard a musket; and theirs went out. I don't like it. If they come down again tonight, they'll not be the only ones there.` };
+function leftWaiting(c: Career, night: 28 | 29): Career {
+  moveRegard(c, "dauvergne", LEFT_WAITING, happened(c, { when: SERVICE, kind: "friends-left-waiting", facts: { night } }), "heard");
+  c.service = { ...c.service, unsignalled: true, evening: `First lieutenant: They'd had our one light, sir, and they waited for the boat. About five the masthead saw lanterns come along the top of the beach, a dozen of them, and heard a musket. I don't like it. If our friends come down again tonight, they'll not be the only ones there.` };
   return c;
 }
 

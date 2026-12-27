@@ -14,6 +14,7 @@
 import { byTheLine, onTheLine, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutWords } from "../core/words.ts";
 import { tideHeight } from "../coast/coast.ts";
+import { streamAt } from "../coast/streams.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
 import { lightNow } from "./clarity.ts";
@@ -155,13 +156,35 @@ export function barLeft(world: World): string | null {
   return b && world.t >= b.from && world.t < b.until ? aboutWords(b.until - world.t) : null;
 }
 
+/** He would have her stand in to the line at this angle to it; a course that closes it by less than `CLOSES` runs beside it (deg). ESTIMATES. */
+const STAND_IN = 30, CLOSES = 6;
+/** The channel's floor and what of its side she floats over (m to either side), at the bar. ESTIMATE. */
+const FLOATS = 70;
+/** She runs on so far (m) before a new course tells. ESTIMATE. */
+const TURNS = 100;
+
+/** How she comes back to the line: the course (deg), as near the wind as she lies if that is less; and whether, outside the bar, the stream lets her do it before the sand. */
+function backToLine(world: World, along: number, off: number): { steer: number; late: boolean } {
+  const c = world.channel!, v = ours(world), side = Math.sign(off), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa;
+  const wanted = c.line + side * STAND_IN, twa = norm180(from - wanted), steer = norm360(Math.abs(twa) < least ? from - (Math.sign(twa) || 1) * least : wanted);
+  if (along >= c.bar.along || Math.abs(off) <= FLOATS) return { steer: Math.round(steer), late: false };
+  // Over the ground, by the line: how fast she closes it, and how far in she has gone by the time she is on water that floats her.
+  const s = streamAt(world, v.ship), ship = Math.max(1, v.ship.u), rad = (d: number) => (d * Math.PI) / 180, vx = ship * Math.sin(rad(steer)) + s.east, vy = ship * Math.cos(rad(steer)) + s.north;
+  const inward = vx * Math.sin(rad(c.line)) + vy * Math.cos(rad(c.line)), east = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -side * east;
+  return { steer: Math.round(steer), late: closing <= 0 || along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - TURNS };
+}
+
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
   const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
   if ((stage === "line" || wideOfIt(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= OPEN) {
     const go = off > 0 ? "right" : "left";
-    out.push(noticed("off-the-line", { grace: 0, matter: go, proposal: null, facts: { go, toward: off > 0 ? "west" : "east" } }));
+    const back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
+    // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.
+    const away = !back.late && helm.kind === "course" && norm180(helm.heading - world.channel.line) * Math.sign(off) < CLOSES ? helm.heading : null;
+    out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : away !== null ? ":away" : ""}`, proposal: null,
+      facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}) } }));
   }
   if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));

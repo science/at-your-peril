@@ -18,6 +18,6 @@ describe("the nights at the cove", () => {
   });
   it("the career says which it is", () => {
     const c = newCareer("Thomas Hale"); expect(coveNightOf(c)).toBeNull();
-    expect(coveNightOf({ ...c, service: { landingNight: 29, refused: true } })).toEqual({ again: true });
+    expect(coveNightOf({ ...c, service: { landingNight: 29 } })).toEqual({ again: true });
   });
 });

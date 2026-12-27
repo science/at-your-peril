@@ -121,7 +121,8 @@ after the letters, in November:
   are springs, and their hours are certain: high water about six, morning and evening, and low water about midnight. So
   she goes in on the evening's high water, in the last of the dusk (the level begins at four), or at one in the
   morning on the first of the new flood (it begins at eleven). Your passengers' friends are on the beach from dusk
-  until an hour before daylight in either case, on all three nights. If you have the pilot, he will ask you for his money first.
+  on each of three nights. With no light from you by nine they go home till the next night, so for one in the morning she stands in
+  first to show them one, and they wait. If you have the pilot, he will ask you for his money first.
 
 **Your own words, in these scenes.** Where it matters you may say what you like in place of the numbers: at the castle, to the
 passenger who asks a favour, to the pilot about his money, and at the chart. Type it at the terminal, or in the line under the choices on
@@ -134,15 +135,16 @@ The mission is played in parts, in order:
 
 1. **The landing nights**: the landing level (see [Landing people on a beach](landing.md)). Captain
    d'Auvergne's friends come down to the cove three nights, the 28th, the 29th and the 30th of
-   November, and you land them only on their signal. The 28th and the
-   29th, the new moon, are fair nights, though not calm ones: you may land them on either.
+   November, and you land them only on their signal. The three
+   are alike, fair though not calm, and it does not matter which you use: they are three tries. If you miss the cove, stand out to
+   sea (`come back tomorrow`) and try again. With no light from you by nine o'clock the friends go home for that night.
    When a night ends, choose `quit` to go on with the career. A night not used is followed by the
    next, nothing counted. The night ends when everyone is aboard again.
-   If the 29th is not used, the 30th blows a gale, she cannot close the coast, and the landing has
+   If the third is not used either, the friends come down no more, and the landing has
    failed: it counts as an attempt and is played again from the 28th (or skipped, as any mission
    tried honestly). Left unfinished, the career waits at it.
 2. **The week**: from the morning after the landing to the morning of the 5th of December (seven days
-   from the 28th, six from the 29th) off the coast before she goes back for the party, a choice each morning,
+   from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, a choice each morning,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same morning.
    - **Your officers may be called to council** on any morning, at breakfast, to say what they know and what they

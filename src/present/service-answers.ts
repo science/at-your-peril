@@ -11,7 +11,8 @@ import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { momentOf } from "../orders/clarity.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
-import { answerReminder, GROUP_EVERY, lastSeenLantern } from "../orders/lanterns.ts";
+import { mayComeAgain } from "../orders/surf-counsel.ts";
+import { answerReminder, friendsGone, GROUP_EVERY, lastSeenLantern } from "../orders/lanterns.ts";
 import { LANTERN_RANGE } from "../orders/clarity.ts";
 import { offThem, toldTomorrow } from "../orders/night-signal.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -57,6 +58,7 @@ export function lightAnswer(world: World): string {
   const l = lastSeenLantern(world) ?? world.lanterns?.[0], sv = world.service;
   if (!l || !sv) return "I know of no light to look for, sir.";
   if (sv.ended || l.met !== undefined) return "There'll be no more light tonight, sir: our friends have gone up from the beach.";
+  if (friendsGone(world)) return `They've gone home, sir: they had no light from us by nine.${mayComeAgain(world) ? " They'll come down again tomorrow night. (come back tomorrow)" : ""}`;
   if (toldTomorrow(world)) return "They've had our two lights, sir, and gone home till tomorrow night. (come back tomorrow)";
   if (l.answered !== undefined) return "They showed it, sir, and they've seen our answer: they know we're here.";
   const flashes = `${numberWords(l.flashes)} flashes`, seen = l.watch?.reported !== undefined;
@@ -66,7 +68,7 @@ export function lightAnswer(world: World): string {
   }
   const place = servicePlace(world), from = eveningHour(l.from), due = world.t >= l.from;
   const at = place ? place.name : "the shore";
-  const what = `${cap(flashes)} from ${at}, sir, every ${numberWords(GROUP_EVERY / 60)} minutes ${due ? "since" : "from"} ${from.hour} ${from.part}; and we answer with one if the boat's to come, two for tomorrow night.`;
+  const what = `${cap(flashes)} from ${at}, sir, every ${numberWords(GROUP_EVERY / 60)} minutes ${due ? "since" : "from"} ${from.hour} ${from.part}; and we answer with one if the boat's to come, two for tomorrow night.${l.until === undefined ? "" : " With nothing from us by nine they go home."}`;
   const where = place ? ` It should show ${bearingWords(world, reckonedOf(world), place)} from us.` : "";
   const far = offThem(world) > LANTERN_RANGE ? ` It carries two miles and a half at most, and by the master's reckoning we're ${rangeWords(offThem(world) / NAUTICAL_MILE)} off: we must be nearer.` : "";
   return `${due ? "Nothing yet, sir. " : ""}${due ? what.replace(", sir,", "") : what}${where}${far} The lookouts have their orders: you'll be called when it shows. (wait for the light)`;

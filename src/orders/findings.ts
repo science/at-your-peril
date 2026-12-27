@@ -235,6 +235,8 @@ export const FINDINGS = {
   // Nothing to do but wait (call-offer.ts): once for each wait, whatever he is told.
   "call-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   "stand-in-offered": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
+  // The first lieutenant's (2026-12-26; surf-counsel.ts): nine o'clock, and the friends gone home with no light from us.
+  "friends-gone": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   "leave-the-night": { role: "master", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the

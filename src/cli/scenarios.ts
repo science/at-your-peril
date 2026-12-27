@@ -120,7 +120,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, hove to off the coast at four in the evening, the sun about to set. Four passengers "
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help service "
       + "says all of it in plain words, and what you may ask your officers.",
-    describeWorld: (w) => w.sky?.dark || w.t > 12 * 3600 ? SCENARIOS.landing!.describe.replace("at four in the evening, the sun about to set", "at eleven at night, for the middle watch") : SCENARIOS.landing!.describe,
+    describeWorld: (w) => w.sky?.dark || w.t > 12 * 3600 ? SCENARIOS.landing!.describe.replace("at four in the evening, the sun about to set", "at eleven at night, for the middle watch; you showed your friends one light at eight, and they are waiting for your boat") : SCENARIOS.landing!.describe,
     create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, landingNightOf(o?.night), o?.hour, o?.cove),
   },
   // The pickup (mission-2-joined.md, J5): played from the career's mission 2, and not in the level menu.

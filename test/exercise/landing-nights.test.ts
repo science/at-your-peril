@@ -1,7 +1,7 @@
 /**
  * T170 step 2 (docs/design/the-jersey-nights.md): the career through the landing's nights. The 28th refused, the
- * 29th follows; the boat capsized on the 28th, the service failed (T175): the night again, or let it stand; the 29th
- * not used, the 30th's gale and the landing has failed (an honest attempt, played again from the 28th).
+ * 29th follows, and the 30th; the boat capsized on the 28th, the service failed (T175): the night again, or let it stand; the 30th
+ * not used, the landing has failed (an honest attempt, played again from the 28th).
  */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,7 +15,7 @@ import { flowLine, openCareer } from "../../src/cli/career-flow.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 
-const atLanding = (night?: 28 | 29): Career => {
+const atLanding = (night?: 28 | 29 | 30): Career => {
   const c = newCareer("Thomas Hale");
   return {
   ...c, path: [SERVICE], ashore: [...c.ashore, dauvergneAs(1)],
@@ -33,18 +33,17 @@ describe("the career through the landing's nights (T170)", () => {
     const c = landingEnded(atLanding(), "not-landed", 3, null);
     expect(c.service!.landingNight).toBe(29);
     expect(c.missions[SERVICE]?.attempts ?? 0).toBe(0);
-    expect(c.service!.evening).toMatch(/come down again tomorrow night/);
+    expect(c.service!.evening).toMatch(/come down again tonight: the second night of the three/);
   });
 
-  it("the 28th left on his officers' word (T178 part 2): kept as refused, the 29th follows, and the morning says he was right", () => {
+  it("the 28th and the 29th left by his own word: the next night follows, and nothing is counted against him", () => {
     const c = landingEnded(atLanding(), "refused", 3, null);
     expect(c.service!.landingNight).toBe(29);
-    expect(c.service!.refused).toBe(true);
     expect(c.missions[SERVICE]?.attempts ?? 0).toBe(0);
     expect(c.standing).toEqual(atLanding().standing);
-    expect(c.service!.evening).toMatch(/We were right to come away/);
-    // The 29th left: the 30th's gale, as a night not used.
-    expect(landingEnded(c, "refused", 3, null).service!.evening).toMatch(/gale/);
+    const third = landingEnded(c, "refused", 3, null);
+    expect(third.service).toMatchObject({ landingNight: 30, evening: expect.stringMatching(/the last night of the three/) });
+    expect(third.missions[SERVICE]?.attempts ?? 0).toBe(0); expect(third.standing).toEqual(atLanding().standing);
   });
 
   it("capsized on the 28th (T175): the service has failed; the night again, or let it stand, the secret failure", () => {
@@ -61,23 +60,22 @@ describe("the career through the landing's nights (T170)", () => {
     expect(failed.standing.seamanship).toBe(c.standing.seamanship + GOLD_LOST_COST.seamanship);
   });
 
-  it("the 29th not used: the 30th's gale, and the landing has failed: an honest attempt, from the 28th again", () => {
-    const c = landingEnded(atLanding(29), "not-landed", 3, null);
+  it("the 30th not used: the landing has failed: an honest attempt, from the 28th again", () => {
+    const c = landingEnded(atLanding(30), "not-landed", 3, null);
     expect(c.missions[SERVICE]!.honest).toBe(true);
     expect(c.service!.landingNight).toBe(28);
-    expect(c.service!.evening).toMatch(/gale/);
-    expect(c.service!.evening).toMatch(/landing has failed/);
+    expect(c.service!.evening).toMatch(/The three nights are gone.*landing has failed/);
   });
 
-  it("landed on the 28th or the 29th: the week, the night kept", () => {
-    for (const night of [28, 29] as const) {
+  it("landed on any of the three: the week, the night kept", () => {
+    for (const night of [28, 29, 30] as const) {
       const c = landingEnded(atLanding(night), "landed", 3, null);
       expect(c.service!.part).toBe("week");
       expect(c.service!.landingNight).toBe(night);
     }
   });
 
-  it("in the career's pages: after the capsize, the night again, or the service let fail and its scene; after the gale, the gale told", () => {
+  it("in the career's pages: after the capsize, the night again, or the service let fail and its scene; after the third night, that it has failed", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-nights-"));
     const store = careerStore("hale", dir);
     store.save(landingEnded(atLanding(), "capsized", 3, null));
@@ -94,9 +92,9 @@ describe("the career through the landing's nights (T170)", () => {
     expect(scene).toMatch(/there can be no landing without the money/);
     expect(store.load()!.missions[SERVICE]!.outcome).toBe("failed");
 
-    store.save(landingEnded(atLanding(29), "not-landed", 3, null));
+    store.save(landingEnded(atLanding(30), "not-landed", 3, null));
     const h = openCareer(store);
-    expect(h.lines.join(" ")).toMatch(/gale/);
+    expect(h.lines.join(" ").replace(/\s+/g, " ")).toMatch(/The three nights are gone/);
   });
 });
 
@@ -112,11 +110,11 @@ describe("the friends are on the beach from dusk, whichever hour the boat goes i
     expect(tideHeight(w, HALF_PAST_FIVE + 900, cove)).toBeGreaterThan(tideHeight(w, HALF_PAST_FIVE, cove));
   });
 
-  it("the written orders give the light from dusk until an hour before daylight; begun at eleven, he is not told at once that it is late", async () => {
+  it("the written orders give the light from dusk, the friends gone at nine unless they are answered; begun at eleven, he is not told at once that it is late", async () => {
     const { landingStep } = await import("../../src/orders/landing-aims.ts");
     const dusk = landingLevel(1, 29), dark = landingLevel(1, 29, "middle-watch");
-    expect(dusk.levelOrders!.lines.join(" ")).toMatch(/groups of three flashes, from about half past five in the evening until an hour before daylight\./);
-    expect(dark.levelOrders!.lines.join(" ")).toMatch(/groups of three flashes, from about half past five in the evening until an hour before daylight\./);
+    expect(dusk.levelOrders!.lines.join(" ")).toMatch(/groups of three flashes, from about half past five in the evening\. If they have had no light from you by nine o'clock they will go home, .*Once you have answered they will wait for her until an hour before daylight/);
+    expect(dark.levelOrders!.lines.join(" ")).toMatch(/groups of three flashes, from about half past five in the evening\. If they have had no light from you by nine o'clock they will go home, .*Once you have answered they will wait for her until an hour before daylight/);
     expect(landingStep(dark)!.remind).not.toMatch(/we should have seen it by now/); dark.t += 1500; expect(landingStep(dark)!.remind).toMatch(/we should have seen it by now/);
     expect(landingStep(dusk)!.aim).toBe("Close the cove, darkened, by half past five in the evening, when the friends' light should show.");
     expect(landingStep(dusk)!.remind).toMatch(/We should be off it, darkened, by half past five, when their light should show\./);

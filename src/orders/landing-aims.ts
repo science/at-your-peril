@@ -8,8 +8,8 @@ import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
-import { counselUnanswered } from "./surf-counsel.ts";
-import { answerReminder, lastSeenLantern } from "./lanterns.ts";
+import { counselUnanswered, mayComeAgain } from "./surf-counsel.ts";
+import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { ours, type World } from "./world.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eveningHour } from "../core/clock.ts";
@@ -95,6 +95,9 @@ export function landingStep(world: World): LevelStep | null {
       remind: "There's not a boat left that will swim, sir: there's no landing tonight. Shall we stand off, and come back tomorrow? (come back tomorrow)",
     };
   }
+  if (friendsGone(world)) return mayComeAgain(world)
+    ? { aim: "Their friends have gone home for the night. Stand out, and come back tomorrow.", remind: "They've gone home, sir, with no light from us. Shall we stand out, and come back tomorrow? (come back tomorrow)" }
+    : { aim: "Their friends have gone home, and it was the last night. Stand out to sea.", remind: "They've gone home, sir, and they'll not come down again. Shall we stand out to sea? (stand out to sea)" };
   // Two lights to be shown for tomorrow night, and theirs overdue: the surf is no matter now, and she may be lying where it cannot be seen (T224).
   const owed = world.service?.tellTomorrow && !lastSeenLantern(world) ? world.lanterns?.[0] : undefined, unseen = owed && lateLight(world, owed.looked ?? owed.from);
   if (unseen) return { aim: "Watch for the friends' light, and show them two, for tomorrow night.", remind: `No light yet from the shore, sir. The cove bears ${bearingWords(world, reckonedOf(world), cove)}: ${unseen}`, late: true };

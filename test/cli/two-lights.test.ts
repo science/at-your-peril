@@ -39,37 +39,22 @@ describe("two lights: not tonight, tomorrow (T225)", () => {
     const p = lit(); p.say(words); expect(toldTomorrow(p.w), words).toBe(true); expect(p.w.service!.ended).toBeUndefined();
   });
 
-  it("the night left without a word: the first lieutenant offers it, and yes shows them and leaves", () => {
-    const p = lit();
+  it("the night left with one light shown and no boat: the first lieutenant offers the two, and yes shows them and leaves", () => {
+    const p = lit(); p.say("answer with one light");
     expect(p.say("come back tomorrow")).toMatch(OFFER);
     expect(p.w.service!.ended).toBeUndefined();
     expect(p.say("yes")).toMatch(/two lights/i);
     expect(toldTomorrow(p.w)).toBe(true); expect(p.w.service!.ended).toBe("refused"); expect(p.w.service!.unsignalled).toBeUndefined();
   });
 
-  it("told no, he goes, and it is kept that they had no word", () => {
-    const p = lit(); p.say("come back tomorrow");
-    expect(p.say("no")).toMatch(/We've left them on that beach with no word from us, sir\./);
+  it("told no, he goes, and it is kept that they were left looking for a boat", () => {
+    const p = lit(); p.say("answer with one light"); p.say("come back tomorrow");
+    expect(p.say("no")).toMatch(/We've left them on that beach looking for our boat, sir\./);
     expect(p.w.service!.ended).toBe("refused"); expect(p.w.service!.unsignalled).toBe(true);
   });
 
-  it("one light shown and no boat sent is no better: he offers the two all the same, and they serve after the one", () => {
-    const p = lit(); p.say("answer with one light"); expect(p.light.answer).toBe(1);
-    expect(p.say("come back tomorrow")).toMatch(OFFER);
-    p.say("yes"); expect(p.light.answer).toBe(2); expect(p.w.service!.ended).toBe("refused");
-  });
-
-  it("before their light has shown, he would wait for it, shows the two when it comes, and says they are seen", () => {
-    const p = off(1.2, 600);
-    expect(p.say("come back tomorrow")).toMatch(/First lieutenant: Their light's not due till half past five in the evening, sir, and they'll wait on that beach all night if we go without a word\. Shall we lie here till it shows, and answer it with two lights, for tomorrow night\?/);
-    p.say("yes"); expect(p.w.service!.ended).toBeUndefined();
-    let said = ""; for (let i = 0; i < 20 && !toldTomorrow(p.w); i++) said += p.say("wait 1");
-    expect(said).toMatch(/Two lights shown, sir, and theirs has gone in: they'll look for us tomorrow night\./);
-    expect(p.w.service!.ended).toBe("refused"); expect(p.w.service!.unsignalled).toBeUndefined();
-  });
-
   it("too far off for ours to be seen, he says so, and the night is not left on it", () => {
-    const p = lit(2.35); p.light.watch!.at = p.w.t; ours(p.w).ship.y += 900;
+    const p = lit(2.35); p.light.watch!.at = p.w.t; Object.assign(p.light, { answer: 1, answered: p.w.t }); ours(p.w).ship.y += 900;
     p.say("come back tomorrow");
     expect(p.say("yes")).toMatch(/I doubt it will carry so far/);
     expect(p.w.service!.ended).toBeUndefined();
@@ -103,7 +88,7 @@ describe("what we wait for (T225)", () => {
   it("lying off the cove, he tells the captain the plan of the night once: the hour, the code, and what to say", () => {
     const p = off(1.2, 1800); let said = "";
     p.say("heave to"); for (let i = 0; i < 12; i++) said += `${p.say("wait 1")}\n`;
-    const plan = /First lieutenant: Their light's due at half past five in the evening, sir, and we should see it from here\. One light from us, and they'll look for the boat; two, and they'll go home and look for us tomorrow night\.\n.*First lieutenant: There's nothing to do till their light, sir, .* Shall I call you when it shows\?/g;
+    const plan = /First lieutenant: Their light's due at half past five in the evening, sir, and we should see it from here\. One light from us, and they'll look for the boat; two, and they'll go home\. If they've had nothing from us by nine, they'll go home too, and come down again tomorrow night\.\n.*First lieutenant: There's nothing to do till their light, sir, .* Shall I call you when it shows\?/g;
     expect(said.match(plan) ?? [], said).toHaveLength(1);
   });
 

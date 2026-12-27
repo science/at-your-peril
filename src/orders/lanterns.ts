@@ -26,6 +26,10 @@ export interface Lantern {
   /** When we are first there to look for it (s), if it was showing before that: it is called late from then. */
   looked?: number;
   flashes: number;
+  /** Unanswered, its people go home at this hour (s; the user, 2026-12-26: "if the land party doesn't get a signal back by 9pm they leave for the night"). */
+  until?: number;
+  /** Our one light was shown them before the level began: they wait for the boat, and show theirs to bring her in. */
+  expecting?: true;
   /** When it saw our answer (game time), and the lights it counted in it; until then it goes on flashing. */
   answered?: number;
   /**
@@ -66,12 +70,18 @@ function groupAt(l: Lantern, t: number): { group: number; into: number } | null 
   return { group, into: t - l.from - group * GROUP_EVERY };
 }
 
+/** Whether its people had no answer from us by their hour, and have gone home for the night. */
+export const goneHome = (l: Lantern, t: number): boolean => l.until !== undefined && t >= l.until && l.answered === undefined && l.met === undefined;
+
+/** Whether the friends of the landing in hand have gone home so. */
+export const friendsGone = (world: World): boolean => (world.lanterns ?? []).some((l) => goneHome(l, world.t));
+
 /** Whether the lantern shows a light at game time `t`. Once answered, it begins no group after the answer. */
 export function lanternLit(l: Lantern, t: number): boolean {
   const g = groupAt(l, t);
   if (!g || (l.hushed !== undefined && t < l.hushed)) return false;
   const done = Math.min(l.answered ?? Infinity, l.met ?? Infinity);
-  if (l.from + g.group * GROUP_EVERY > done) return false;
+  if (l.from + g.group * GROUP_EVERY > done || (goneHome(l, t) && l.from + g.group * GROUP_EVERY >= l.until!)) return false;
   const k = Math.floor(g.into / FLASH_GAP);
   return k < l.flashes && g.into - k * FLASH_GAP < FLASH_LIT;
 }
@@ -134,7 +144,7 @@ export function lastSeenLantern(world: World): Lantern | null {
 
 /** Whether a light seen ashore waits for our answer: seen by our watch, and not yet answered. */
 export function shoreAwaitsAnswer(world: World): boolean {
-  return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined && l.answered === undefined && l.met === undefined);
+  return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined && l.answered === undefined && l.met === undefined && !goneHome(l, world.t));
 }
 
 /**
@@ -144,7 +154,7 @@ export function shoreAwaitsAnswer(world: World): boolean {
  */
 export function showLight(world: World, count: number): { shown: false } | { shown: true; unseen?: Unseen } {
   const last = lastSeenLantern(world), aim = last?.watch?.bearing;
-  if (!last || aim === undefined) return { shown: false };
+  if (!last || aim === undefined || goneHome(last, world.t)) return { shown: false };
   const me = ours(world).ship, eye = eyeOf(ours(world), "deck");
   let answered = false;
   for (const l of world.lanterns ?? []) {
@@ -190,6 +200,7 @@ export function unseenWords(why: Unseen): string {
  */
 export function answerReminder(world: World): string {
   const l = lastSeenLantern(world);
+  if (l && goneHome(l, world.t)) return "It's past nine, sir, and their friends have gone home for the night.";
   if (l?.watch?.lost) return lostWords(world, l);
   if (l?.unseen?.why === "far") return "Their light's still showing, sir: they've not seen our answer. We must close them, and show it again. (take us closer to the land; then answer with one light)";
   return l?.unseen

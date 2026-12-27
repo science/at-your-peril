@@ -50,11 +50,11 @@ describe("waiting for a light that does not come", () => {
     riskTheBoat(p.w); expect(p.w.service).toMatchObject({ risked: true }); expect(p.w.service!.tellTomorrow).toBeUndefined();
   });
 
-  it("told again to come back tomorrow, with theirs overdue and not seen, he does not ask to lie there for it again: they are left without a word", () => {
+  it("shown our one light before the level began (one in the morning, the council's choice): told again to come back tomorrow, with theirs overdue and not seen, he does not ask to lie there for it again: they are left without a word", () => {
     const p = farOff();
     p.w.officers.enabled = true;
     p.w.officers.silenced = ["cables-unbent"];
-    p.w.t = p.light + 1600;
+    p.w.t = p.light + 1600; Object.assign(p.w.lanterns![0]!, { expecting: true });
     const leave = () => { const said = p.say("come back tomorrow"); return /leave it for tonight all the same/.test(said) ? p.say("yes") : said; };
     expect(leave()).toMatch(/Shall we lie here till it shows, and answer it with two lights/);
     expect(p.say("yes")).toMatch(/we'll wait for it/);
