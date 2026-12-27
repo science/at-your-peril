@@ -20,8 +20,8 @@ const BUOY = /First lieutenant: I'd buoy the cable, sir, so we can slip it if sh
 interface Play { s: Session; w: World; say: (line: string) => string; said: () => string }
 
 /** The landing on a night, she put `y` m north of the bay's origin (the ship's handling is not what these test). */
-function off(y: number, night: LandingNight = 29, hour?: "middle-watch"): Play {
-  const s = createSession(landingLevel(1, night, hour), { scenario: "landing", seed: 1, autoPause: "normal" });
+function off(y: number, night: LandingNight = 29, hour?: "middle-watch", opts?: { rough: true }): Play {
+  const s = createSession(landingLevel(1, night, hour, opts), { scenario: "landing", seed: 1, autoPause: "normal" });
   const w = s.clock.world, log: string[] = [];
   w.service!.lightAsked = true; // his question of the friends' light (T187, 2) is not what these test
   const say = (line: string) => { const out = execute(s, line); log.push(`> ${line}`, ...out); return out.join("\n"); };
@@ -113,13 +113,13 @@ describe("the master's offer to anchor (T178 part 3)", () => {
     expect(tackleOf(ours(p.w)).every((a) => a.where !== "down")).toBe(true);
   });
 
-  it("is not made in more water than his cable serves, nor on the 28th before the captain has said whether to risk the boat", () => {
+  it("is not made in more water than his cable serves, nor on a night too rough before the captain has said whether to risk the boat", () => {
     const deep = off(6400);
     deep.say("steer north");
     deep.say("heave to");
     until(deep, "anchor-to-wait");
     expect(deep.said()).not.toMatch(OFFER);
-    const rough = off(1400, 28);
+    const rough = off(1400, 28, undefined, { rough: true });
     until(rough, "surf-counsel");
     rough.say("heave to");
     until(rough, "anchor-to-wait");

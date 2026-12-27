@@ -19,6 +19,7 @@ import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/
 import { Rng } from "../core/rng.ts";
 import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { reachTo } from "./chart.ts";
+import { draughtOf } from "./lighten.ts";
 import { noteCast } from "./chart-notes.ts";
 import { placeTarget } from "./level-orders.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
@@ -286,6 +287,22 @@ export function leadOrder(world: World, v: Vessel, what: "keep" | "both" | "cast
 }
 
 /** "What water have we?": the last cast if it is fresh, else one got. */
+/** A length in feet and inches (m): "ten feet ten inches". */
+export function feetAndInches(m: number): string {
+  const inches = Math.round(m / 0.0254), ft = Math.floor(inches / 12), inch = inches % 12;
+  return `${numberWords(ft)} feet${inch ? ` ${numberWords(inch)} inch${inch === 1 ? "" : "es"}` : ""}`;
+}
+
+/** A depth called in fathoms set beside what she draws (m): "fifteen feet, and she draws ten feet ten inches: about four feet under her". `sir` where he says it unasked. */
+export function besideDraught(fathoms: number, draught: number, sir = ""): string {
+  const half = Math.round(fathoms * 12) / 2, whole = Math.floor(half), feet = `${numberWords(whole)} feet${half > whole ? " and a half" : ""}`, under = Math.round((fathoms * FATHOM - draught) / 0.3048);
+  return `${feet}${sir}, and she draws ${feetAndInches(draught)}: ${under <= 0 ? "nothing to spare under her" : `about ${under === 1 ? "a foot" : `${numberWords(under)} feet`} under her`}`;
+}
+
+/** Asked the depth, he sets it beside her draught when there is less than this under her (fathoms). ESTIMATE. */
+const SAY_DRAUGHT = 2;
+const andDraught = (v: Vessel, fathoms: number): string => (fathoms - draughtOf(v) / FATHOM < SAY_DRAUGHT ? ` That's ${besideDraught(fathoms, draughtOf(v))}.` : "");
+
 export function depthAnswer(world: World, v: Vessel): string {
   const last = v.sounded;
   const at = { x: v.ship.x, y: v.ship.y }, rate = tideHeight(world, world.t + TIDE_LOOK, at) - tideHeight(world, world.t, at);
@@ -293,11 +310,12 @@ export function depthAnswer(world: World, v: Vessel): string {
   // At anchor no lead is going (no way on her): the master has the depth by a hand lead at the hawse, at once (T90).
   if (v.crew.moored) {
     const bottom = bottomAt(world, at);
-    return `${fathomWords(Math.max(0, depthAt(world, at)) / FATHOM)} where she lies, sir${bottom === "unknown" ? "" : `, ${bottom}`}${tide}.`;
+    const fathoms = Math.max(0, Math.round((depthAt(world, at) / FATHOM) * 4) / 4);
+    return `${fathomWords(fathoms)} where she lies, sir${bottom === "unknown" ? "" : `, ${bottom}`}${tide}.${andDraught(v, fathoms)}`;
   }
   if (!last || world.t - last.t > FRESH_S) {
     castLead(world, v);
     return v.lead?.on && !v.lead.once ? "We've had no cast this while, sir: the next is coming." : "We've had no cast this while, sir: I'll have one got.";
   }
-  return `${last.fathoms === null ? "No bottom with the hand line" : fathomWords(last.fathoms)} at the last cast, sir${tide}.`;
+  return `${last.fathoms === null ? "No bottom with the hand line" : fathomWords(last.fathoms)} at the last cast, sir${tide}.${last.fathoms === null ? "" : andDraught(v, last.fathoms)}`;
 }

@@ -123,12 +123,17 @@ her keel, and says so when he sees less:
   off again, the five knots are over, and standing in once more he may ask once more. `no`: she stands
   on as she goes, at your risk, and he asks again only if his doubt has grown by half. If you do not
   answer and a nearer danger comes, he drops this question for that one.
-- **"The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we
-  put her about and stand back the way we came, sir?"**: inside ten fathoms, the last three casts
+- **"The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes; she draws
+  under two. Shall we put her about and stand back the way we came, sir?"**: inside ten fathoms, the last three casts
   each no deeper than the one before and three fathoms less in all, with way on her. Whatever the
   chart says, the bottom is coming up. He asks to turn her while she still has way, back the way the
   casts came, on the nearest course to it she can lie. Already standing that way, he says nothing.
   Told no, he asks again only when the lead finds five fathoms or less.
+  He asks while there is still room to turn her. It does not mean that she is near touching.
+- **"Two fathoms and a half is fifteen feet, sir, and she draws ten feet ten inches: about four feet under her."**: the
+  last cast found less than a fathom beneath her keel. A fathom is six feet, and the leadsman calls the whole depth of the
+  water, from the surface to the bottom. She touches when that is no more than she draws. He says it once, and
+  again with two feet or less under her. Ask "what water have we?" in little water and he sets the two side by side.
 - **"The lead gives less water than the chart, sir"**: two casts close together each found a
   fathom or more less than the chart where he reckons her. Either the chart is wrong or his
   reckoning is. Trust the lead. He says it once for his reckoning, and again only after he has fixed

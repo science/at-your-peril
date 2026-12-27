@@ -11,7 +11,7 @@ import { moonPhase, risings, isUp } from "../core/sky.ts";
 import { numberWords } from "../core/words.ts";
 import { chartBottoms, tideHeight, type Bottom } from "../coast/coast.ts";
 import { momentOf } from "./clarity.ts";
-import { armingWords, castLead, FATHOM } from "./lead.ts";
+import { armingWords, castLead, FATHOM, feetAndInches } from "./lead.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Vessel, World } from "./world.ts";
 
@@ -79,9 +79,7 @@ export function floatAnswer(world: World, v: Vessel): string {
  * (one mean draught, less what she has been lightened), so he gives the same figure at both ends.
  */
 export function draughtAnswer(v: Vessel): string {
-  const inches = Math.round(draughtOf(v) / 0.0254), ft = Math.floor(inches / 12), inch = inches % 12;
-  const say = numberWords;
-  return `She draws ${say(ft)} feet${inch ? ` ${say(inch)} inch${inch === 1 ? "" : "es"}` : ""} fore and aft, sir: she's on an even keel.`;
+  return `She draws ${feetAndInches(draughtOf(v))} fore and aft, sir: she's on an even keel.`;
 }
 
 export function bottomAnswer(world: World, v: Vessel): string {

@@ -23,7 +23,7 @@ const KINDS: FindingKind[] = [
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
   "prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "wrong-ship", "guns-idle", "surf-counsel", "no-word-ashore", "no-light", "lights-showing", "call-offered", "stand-in-offered", "friends-gone", "leave-the-night", "make-for-port", "repel-offered", "battery-height", "battery-low",
   "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail",
-  "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "sound-in", "lee-shore", "enemy-shot",
+  "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "little-under", "losing-water", "setting-down", "sound-in", "lee-shore", "enemy-shot",
   "pilot-chart", "pilots-ground", "set-off-course", "tide-against", "off-the-line", "pool-near", "bar-water", "on-the-sand", "tide-lost", "jolly-offered", "lights-open", "turn-her-out",
 ];
 
@@ -94,7 +94,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "surf-counsel": "first-lieutenant", "leave-the-night": "master", // T178 part 2
   "make-for-port": "first-lieutenant", // T132
   "repel-offered": "first-lieutenant", // new with T82
-  "shoal-water": "master", "less-than-chart": "master", "no-bottom-where-chart": "master", "shoaling-fast": "master", "losing-water": "master", "sound-in": "master", // new with the-coast.md, CS7; shoaling-fast with J7 4
+  "shoal-water": "master", "less-than-chart": "master", "no-bottom-where-chart": "master", "shoaling-fast": "master", "little-under": "master", "losing-water": "master", "sound-in": "master", // new with the-coast.md, CS7; shoaling-fast with J7 4
   "setting-down": "master",
   "lee-shore": "master", // new with T100
   "pilot-chart": "pilot", "pilots-ground": "pilot", "set-off-course": "pilot", "tide-against": "pilot", // new with T219
@@ -136,7 +136,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "surf-counsel": "objective", "leave-the-night": "objective", // T178 part 2
   "make-for-port": "objective", // T132
   "repel-offered": "danger", // new with T82
-  "shoal-water": "danger", "less-than-chart": "danger", "no-bottom-where-chart": "danger", "shoaling-fast": "danger", "losing-water": "danger", "sound-in": "danger", // new with the-coast.md, CS7; shoaling-fast with J7 4
+  "shoal-water": "danger", "less-than-chart": "danger", "no-bottom-where-chart": "danger", "shoaling-fast": "danger", "little-under": "danger", "losing-water": "danger", "sound-in": "danger", // new with the-coast.md, CS7; shoaling-fast with J7 4
   "setting-down": "danger",
   "lee-shore": "danger",
   "pilot-chart": "opportunity", "pilots-ground": "strain", "set-off-course": "strain", "tide-against": "strain", // T219
@@ -170,7 +170,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "surf-counsel", "no-word-ashore", "no-light", "lights-showing", "call-offered", "friends-gone", "leave-the-night", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
     expect(kindsAbout("convoy")).toEqual(["prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "make-for-port", "wrong-ship"]);
-    expect(kindsAbout("pilotage")).toEqual(["sail-for-stream", "stand-in-offered", "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "losing-water", "setting-down", "sound-in", "lee-shore", "pilot-chart", "pilots-ground", "set-off-course", "tide-against", "off-the-line", "pool-near", "bar-water", "on-the-sand", "tide-lost", "jolly-offered", "lights-open", "turn-her-out"]);
+    expect(kindsAbout("pilotage")).toEqual(["sail-for-stream", "stand-in-offered", "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "little-under", "losing-water", "setting-down", "sound-in", "lee-shore", "pilot-chart", "pilots-ground", "set-off-course", "tide-against", "off-the-line", "pool-near", "bar-water", "on-the-sand", "tide-lost", "jolly-offered", "lights-open", "turn-her-out"]);
     expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling", "boats", "convoy", "pilotage"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
   });
 

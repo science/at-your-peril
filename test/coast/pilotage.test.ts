@@ -232,7 +232,29 @@ describe("the master's warnings (CS7)", () => {
     const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 180 }), v = w.ships[0]!;
     for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
     const events = sail(w, 10);
-    expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we put her about and stand back the way we came, sir?"]);
+    expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes; she draws under two. Shall we put her about and stand back the way we came, sir?"]);
+  });
+
+  // The user's UAT, 2026-12-26: "I thought this ship had a draft of 9 fathoms and we were measuring 2 and a half??"
+  it("sets the cast beside what she draws, in feet, once there is less than a fathom under her", () => {
+    const w = bowersBent(sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 0 })), v = w.ships[0]!;
+    v.lead = { on: false, by: "captain", chains: 1, next: w.t }; // no man in the chains: the casts are the test's own
+    keepCast(v, { t: w.t, x: 0, y: 1200, fathoms: 3 });
+    expect(said(w, sail(w, 10), "little-under")).toEqual([]);
+    keepCast(v, { t: w.t, x: 0, y: 1190, fathoms: 2.5 });
+    expect(said(w, sail(w, 10), "little-under")).toEqual(["Master: Two fathoms and a half is fifteen feet, sir, and she draws ten feet ten inches: about four feet under her."]);
+    keepCast(v, { t: w.t, x: 0, y: 1180, fathoms: 2.5 });
+    expect(said(w, sail(w, 10), "little-under"), "once").toEqual([]);
+    keepCast(v, { t: w.t, x: 0, y: 1170, fathoms: 2 });
+    expect(said(w, sail(w, 70), "little-under"), "again with hardly any").toEqual(["Master: Two fathoms is twelve feet, sir, and she draws ten feet ten inches: about a foot under her."]);
+  });
+
+  it("gives what she draws with the depth, asked in little water, and not in deep", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 180 }), v = w.ships[0]!;
+    v.sounded = { t: w.t, fathoms: 2.5 };
+    expect(depthAnswer(w, v)).toMatch(/^Two fathoms and a half at the last cast, sir.*\. That's fifteen feet, and she draws ten feet ten inches: about four feet under her\.$/);
+    v.sounded = { t: w.t, fathoms: 9 };
+    expect(depthAnswer(w, v)).not.toMatch(/draws/);
   });
 
   // J7 4's measure (the landing, seed 2): 9½, 8½, 7¼, 6½ in four casts, not a fathom each time, and nothing said.

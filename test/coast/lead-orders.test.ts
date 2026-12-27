@@ -69,6 +69,12 @@ describe("the lead's orders (CS6)", () => {
     expect(say(s, "stop the lead")).toBe("Master: There's no man in the chains, sir.");
   });
 
+  it("reads the plain ways of asking what is under her and what she needs", () => {
+    const { s } = game();
+    for (const line of ["how much water have we under her?", "how much is under the keel?"]) expect(say(s, line), line).toMatch(/cast/);
+    for (const line of ["how much water does she need?", "how deep is our keel?", "how many fathoms do we draw?"]) expect(say(s, line), line).toMatch(/draws ten feet ten inches/);
+  });
+
   it("'what water have we?' gives the last cast, or has one got", () => {
     const { s, w } = game();
     expect(say(s, "what water have we?")).toBe("Master: We've had no cast this while, sir: I'll have one got.");

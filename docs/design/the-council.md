@@ -185,7 +185,7 @@ A second newcomer played the mission blind, with nothing to read his own words. 
 - **A lee shore stood in to against advice** says what it was to get off again, and whether what Renouf had spoken of was there.
 - **The same words on two mornings** ("If we'd done it on the first day..."): six ways where there were two, and those who object to the captain's own ideas no longer count what was only written for the other choices.
 
-One line that Jev was sent last time has changed. `test/command/own-words.test.ts` looks the record up by the old line until the next paid asking, and says so.
+Jev was asked again on 2026-12-26, after the friends' nine o'clock and one line of the master's had changed what he is sent.
 
 ## A third player's diary (2026-12-26)
 

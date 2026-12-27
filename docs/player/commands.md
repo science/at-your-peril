@@ -1319,7 +1319,7 @@ doubt of where he reckons her; out past twenty. Yours calls till stopped; at anc
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
   what water have we?        (or how deep is it here?): the last cast, or one got; at anchor at once
-  what does she draw?        (or her draught): the master gives it, fore and aft
+  what does she draw?        (or her draught): in feet; he adds it to the depth in little water
   when is high water?        (or how is the tide?): his reckoning, within half an hour
   how is the tide setting?   what he has found of a stream that no sailing directions give
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got
@@ -1329,7 +1329,8 @@ doubt of where he reckons her; out past twenty. Yours calls till stopped; at anc
 The master wants a fathom under her keel, by every cast and the chart where he reckons her:
   "Shoal water ahead, sir"                             he proposes the alteration that clears it
   "I'm not sure of our place, sir..."                  too fast to sound: yes, 5 knots and the lead
-  "The lead's shoaling fast, sir"                      three fathoms lost in three casts: stand back
+  "The lead's shoaling fast, sir"            three fathoms lost in three casts: stand back
+  "Two fathoms is twelve feet, sir, and she draws..."    less than a fathom beneath her
   "The soundings put her a mile north of where I reckoned her, sir"   his reckoning set by the lead
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "No bottom with the hand line, sir, where..."       not where he reckons her: the deep-sea lead?
@@ -1341,8 +1342,7 @@ Told no of a shoal, he asks again only within a cable. Still or past ten fathoms
 Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
 tide's lowest in two hours, more for his doubt of her place; with no such way he says so.
 
-The Breton chart is old French: rocks out or left off, the sheet half a mile out. Trust the lead.
-More: docs/player/lead.md
+The Breton chart is old: rocks left off, half a mile out. Trust the lead. More: docs/player/lead.md
 ```
 
 ## help cliff: Lanterns on the cliff path

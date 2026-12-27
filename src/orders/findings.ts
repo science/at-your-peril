@@ -264,6 +264,8 @@ export const FINDINGS = {
   "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "no-bottom-where-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "shoaling-fast": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
+  // Less than a fathom under her by the last cast: the cast beside what she draws, in feet; again with under two feet (the user's UAT, 2026-12-26).
+  "little-under": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
   // Hove to or with little way, her drift setting her onto the land: once for each shoal, again within ten minutes of it.
   "setting-down": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },

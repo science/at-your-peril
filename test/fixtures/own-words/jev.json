@@ -1,19 +1,19 @@
 {
- "01232402c5c70075": {
+ "000cbd466ac3c493": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
     "choice": "take-2",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 1,
-     "take-3": 0,
+     "take-1": 0.03,
+     "take-2": 0.51,
+     "take-3": 0.02,
      "own-1": 0,
      "own-2": 0,
-     "own-3": 0,
+     "own-3": 0.01,
      "own-4": 0,
      "own-5": 0,
-     "own-6": 0,
+     "own-6": 0.01,
      "own-7": 0,
      "own-8": 0,
      "own-9": 0,
@@ -25,17 +25,17 @@
      "own-15": 0,
      "own-16": 0,
      "doubt-1": 0,
-     "doubt-2": 0,
+     "doubt-2": 0.01,
      "doubt-3": 0,
      "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
+     "own": 0.05,
+     "bay": 0.03,
+     "leave": 0.14,
+     "unforeseen": 0.03,
+     "unclear": 0.16
     }
    },
-   "sense": 0.86
+   "sense": 0.5
   }
  },
  "03d1819a9ff9e76e": {
@@ -66,6 +66,45 @@
    "sense": 0.72
   }
  },
+ "04d6b4fc589b3679": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-12",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0.02,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0.01,
+     "own-11": 0,
+     "own-12": 0.96,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0.01,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.26
+  }
+ },
  "058cce1a0ed5ad2c": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -94,6 +133,28 @@
    "sense": 0.86
   }
  },
+ "0595d14f6b8aed86": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0.29,
+     "night": 0.45,
+     "asksWhich": 0.02,
+     "asksDry": 0.01,
+     "asksSurf": 0,
+     "asksSeen": 0.14,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0.01,
+     "unforeseen": 0.02,
+     "unclear": 0.06
+    }
+   },
+   "sense": 0.55
+  }
+ },
  "066180610a82e810": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -117,45 +178,6 @@
      "done": 0,
      "unforeseen": 0,
      "unclear": 0
-    }
-   },
-   "sense": 0.88
-  }
- },
- "071dc0d1dfbc57f1": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "against",
-    "probabilities": {
-     "take-1": 0.01,
-     "take-2": 0.01,
-     "take-3": 0.01,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0.32,
-     "doubt-2": 0.15,
-     "doubt-3": 0.02,
-     "against": 0.4,
-     "own": 0.02,
-     "bay": 0.01,
-     "leave": 0.01,
-     "unforeseen": 0.01,
-     "unclear": 0.02
     }
    },
    "sense": 0.88
@@ -189,28 +211,6 @@
    "sense": 0.46
   }
  },
- "07d90755b82e6754": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 0.98,
-     "night": 0.01,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.85
-  }
- },
  "080b959aa4830e5d": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -239,6 +239,28 @@
    "sense": 0.88
   }
  },
+ "08681847d3a5dd54": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.92
+  }
+ },
  "08d1a6962b50cf71": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -257,37 +279,15 @@
    "sense": 0.59
   }
  },
- "09d65837f7c1cd47": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "asksWhich",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0,
-     "asksWhich": 0.99,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.88
-  }
- },
- "09de395504d05d24": {
+ "09f33f6b30e1c4bd": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "against",
+    "choice": "take-1",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0.01,
-     "take-3": 0.02,
+     "take-1": 1,
+     "take-2": 0,
+     "take-3": 0,
      "own-1": 0,
      "own-2": 0,
      "own-3": 0,
@@ -304,40 +304,18 @@
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0.02,
-     "doubt-2": 0.04,
-     "doubt-3": 0.02,
-     "against": 0.88,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
      "own": 0,
      "bay": 0,
      "leave": 0,
      "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.85
-  }
- },
- "0abffec052efe093": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0.99,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.61
+   "sense": 0.87
   }
  },
  "0aca250d7b6accd9": {
@@ -405,28 +383,6 @@
     }
    },
    "sense": 0.77
-  }
- },
- "0c71860b7b772460": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "asksDry",
-    "probabilities": {
-     "evening": 0.05,
-     "night": 0.01,
-     "asksWhich": 0.04,
-     "asksDry": 0.86,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0.03,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.85
   }
  },
  "0c786574756287b6": {
@@ -508,45 +464,6 @@
    "sense": 0.7
   }
  },
- "0eb70418b70c940a": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0.02,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.97,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.82
-  }
- },
  "0ecebd2bb5407ab3": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -614,45 +531,6 @@
    "sense": 0.84
   }
  },
- "0f8eecb3911f222b": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own-16",
-    "probabilities": {
-     "take-1": 0.15,
-     "take-2": 0.19,
-     "take-3": 0,
-     "own-1": 0.01,
-     "own-2": 0.01,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0.03,
-     "own-16": 0.58,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.01,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.46
-  }
- },
  "11ed049df38fa0e9": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -671,43 +549,26 @@
    "sense": 0.6
   }
  },
- "13d99fb0a7195f45": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+ "13dc25a63707ca8b": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "doubt-2",
+    "choice": "night",
     "probabilities": {
-     "take-1": 0.01,
-     "take-2": 0.14,
-     "take-3": 0.01,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0.53,
-     "doubt-3": 0,
-     "against": 0.15,
-     "own": 0.03,
-     "bay": 0.05,
-     "leave": 0.02,
-     "unforeseen": 0.02,
-     "unclear": 0.03
+     "evening": 0.01,
+     "night": 0.99,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.85
+   "sense": 0.57
   }
  },
  "15eff9d3c8937050": {
@@ -749,45 +610,6 @@
    "sense": 0.74
   }
  },
- "166259843d55790e": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own-9",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 1,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.48
-  }
- },
  "170028b51cac4b19": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -816,19 +638,41 @@
    "sense": 0.53
   }
  },
- "175a64b1fc4a0ee0": {
+ "17402ffee18f6cfd": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "evening": 0.07,
+     "night": 0.01,
+     "asksWhich": 0.04,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0.2,
+     "unclear": 0.68
+    }
+   },
+   "sense": 0.3
+  }
+ },
+ "17e8531ea6da9175": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "take-3",
+    "choice": "own-4",
     "probabilities": {
      "take-1": 0,
      "take-2": 0,
-     "take-3": 1,
+     "take-3": 0,
      "own-1": 0,
      "own-2": 0,
      "own-3": 0,
-     "own-4": 0,
+     "own-4": 0.6,
      "own-5": 0,
      "own-6": 0,
      "own-7": 0,
@@ -845,14 +689,14 @@
      "doubt-2": 0,
      "doubt-3": 0,
      "against": 0,
-     "own": 0,
-     "bay": 0,
+     "own": 0.01,
+     "bay": 0.39,
      "leave": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.89
+   "sense": 0.64
   }
  },
  "1872af9187a1083f": {
@@ -998,6 +842,89 @@
    "sense": 0.38
   }
  },
+ "19db4d30dff5429e": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 0.98,
+     "night": 0.01,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.83
+  }
+ },
+ "1ac6c10b04126b5a": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "doubt-3",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0.01,
+     "take-3": 0.08,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0.61,
+     "against": 0,
+     "own": 0,
+     "bay": 0.29,
+     "leave": 0.01,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
+  }
+ },
+ "1ba26d0c7142e54a": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.88
+  }
+ },
  "1c6263bfba35ea5a": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -1039,6 +966,45 @@
    "sense": 0.88
   }
  },
+ "1deb731a462391e5": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-16",
+    "probabilities": {
+     "take-1": 0.09,
+     "take-2": 0.17,
+     "take-3": 0.01,
+     "own-1": 0,
+     "own-2": 0.01,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0.03,
+     "own-16": 0.66,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0.01,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.47
+  }
+ },
  "1e5225a369ded520": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -1067,6 +1033,45 @@
    "sense": 0.2
   }
  },
+ "1ec819f0ae874d3a": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "bay",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0.03,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0.02,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0.01,
+     "own": 0.01,
+     "bay": 0.91,
+     "leave": 0.02,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.85
+  }
+ },
  "1f55f7ad71a56e4c": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -1085,6 +1090,28 @@
     }
    },
    "sense": 0.83
+  }
+ },
+ "1fc87c3f7ad7e17d": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0.03,
+     "night": 0.95,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.81
   }
  },
  "20def653246f8fc7": {
@@ -1221,28 +1248,6 @@
    "sense": 0.49
   }
  },
- "25bbde81a06d2c5d": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 1,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.89
-  }
- },
  "26ed9db82e8abdd4": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -1297,6 +1302,45 @@
     }
    },
    "sense": 0.74
+  }
+ },
+ "27a40785f8e67dbf": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "leave",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 1,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.76
   }
  },
  "28ada1f4603e7184": {
@@ -1386,6 +1430,84 @@
    "sense": 0.87
   }
  },
+ "29e62e809907086d": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "take-3",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 1,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.9
+  }
+ },
+ "2b8fac2d96a01e38": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "take-3",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 1,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.74
+  }
+ },
  "2c34b5147009dbe0": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -1406,21 +1528,43 @@
    "sense": 0.87
   }
  },
- "2ceceac80e920f08": {
+ "2e50c3618b374b0e": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0,
+     "night": 1,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.75
+  }
+ },
+ "3045d1bf0d2b377b": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "leave",
+    "choice": "take-1",
     "probabilities": {
-     "take-1": 0.07,
-     "take-2": 0.02,
-     "take-3": 0.01,
-     "own-1": 0,
+     "take-1": 0.99,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0.01,
      "own-2": 0,
-     "own-3": 0.01,
+     "own-3": 0,
      "own-4": 0,
      "own-5": 0,
-     "own-6": 0.02,
+     "own-6": 0,
      "own-7": 0,
      "own-8": 0,
      "own-9": 0,
@@ -1434,15 +1578,15 @@
      "doubt-1": 0,
      "doubt-2": 0,
      "doubt-3": 0,
-     "against": 0.02,
-     "own": 0.05,
-     "bay": 0.01,
-     "leave": 0.4,
-     "unforeseen": 0.12,
-     "unclear": 0.27
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.37
+   "sense": 0.68
   }
  },
  "308abcf56d7f91e5": {
@@ -1486,24 +1630,24 @@
    "sense": 0.47
   }
  },
- "30dbc6aab2c084ac": {
+ "3192b1c7e535ae31": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own",
+    "choice": "take-3",
     "probabilities": {
-     "take-1": 0.08,
-     "take-2": 0.04,
-     "take-3": 0.08,
-     "own-1": 0.01,
-     "own-2": 0.01,
-     "own-3": 0.02,
+     "take-1": 0.04,
+     "take-2": 0.01,
+     "take-3": 0.95,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
      "own-4": 0,
      "own-5": 0,
-     "own-6": 0.01,
-     "own-7": 0.01,
+     "own-6": 0,
+     "own-7": 0,
      "own-8": 0,
-     "own-9": 0.01,
+     "own-9": 0,
      "own-10": 0,
      "own-11": 0,
      "own-12": 0,
@@ -1511,40 +1655,18 @@
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0.01,
+     "doubt-1": 0,
      "doubt-2": 0,
      "doubt-3": 0,
-     "against": 0.01,
-     "own": 0.46,
+     "against": 0,
+     "own": 0,
      "bay": 0,
-     "leave": 0.06,
-     "unforeseen": 0,
-     "unclear": 0.19
-    }
-   },
-   "sense": 0.6
-  }
- },
- "31e80172f1f6a1a1": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 0.99,
-     "night": 0.01,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
+     "leave": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.88
+   "sense": 0.77
   }
  },
  "33c86b8459d22d45": {
@@ -1566,6 +1688,45 @@
     }
    },
    "sense": 0.55
+  }
+ },
+ "348ba41f276e6c45": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-4",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 1,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.65
   }
  },
  "356520eaaac2bb03": {
@@ -1693,26 +1854,48 @@
    "sense": 0.81
   }
  },
- "38acc0c2efe0c665": {
+ "37ed1c32b55b4f34": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "night",
+    "choice": "evening",
     "probabilities": {
-     "evening": 0.27,
-     "night": 0.54,
-     "asksWhich": 0.01,
-     "asksDry": 0.01,
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
      "asksSurf": 0,
-     "asksSeen": 0.1,
+     "asksSeen": 0,
      "byDay": 0,
      "elsewhere": 0,
-     "insults": 0.01,
-     "unforeseen": 0.02,
-     "unclear": 0.04
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.56
+   "sense": 0.89
+  }
+ },
+ "394e9b6096ae894a": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "asksSurf",
+    "probabilities": {
+     "evening": 0.01,
+     "night": 0,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0.97,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.82
   }
  },
  "397b768f63f000dd": {
@@ -1826,15 +2009,15 @@
    "sense": 0.51
   }
  },
- "3b9038c587c7cc3d": {
+ "3ba52f8759e3b5d6": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "take-3",
+    "choice": "take-2",
     "probabilities": {
-     "take-1": 0.06,
-     "take-2": 0.01,
-     "take-3": 0.93,
+     "take-1": 0,
+     "take-2": 1,
+     "take-3": 0,
      "own-1": 0,
      "own-2": 0,
      "own-3": 0,
@@ -1862,7 +2045,7 @@
      "unclear": 0
     }
    },
-   "sense": 0.73
+   "sense": 0.88
   }
  },
  "3be708c38c3b932c": {
@@ -2011,18 +2194,18 @@
    "sense": 0.86
   }
  },
- "3ec967254702edc3": {
+ "3e795ef17827fd5b": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "unclear",
+    "choice": "against",
     "probabilities": {
-     "take-1": 0.03,
-     "take-2": 0.01,
-     "take-3": 0.01,
-     "own-1": 0,
+     "take-1": 0.02,
+     "take-2": 0.02,
+     "take-3": 0.02,
+     "own-1": 0.05,
      "own-2": 0,
-     "own-3": 0,
+     "own-3": 0.02,
      "own-4": 0,
      "own-5": 0,
      "own-6": 0,
@@ -2030,24 +2213,24 @@
      "own-8": 0,
      "own-9": 0,
      "own-10": 0,
-     "own-11": 0,
+     "own-11": 0.01,
      "own-12": 0,
      "own-13": 0,
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.01,
-     "bay": 0,
+     "doubt-1": 0.06,
+     "doubt-2": 0.09,
+     "doubt-3": 0.04,
+     "against": 0.62,
+     "own": 0.02,
+     "bay": 0.01,
      "leave": 0.01,
      "unforeseen": 0,
-     "unclear": 0.93
+     "unclear": 0.01
     }
    },
-   "sense": 0.05
+   "sense": 0.77
   }
  },
  "40c15415906b6398": {
@@ -2089,6 +2272,45 @@
     }
    },
    "sense": 0.83
+  }
+ },
+ "42004b941e793656": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "leave",
+    "probabilities": {
+     "take-1": 0.03,
+     "take-2": 0.01,
+     "take-3": 0.02,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0.01,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0.01,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0.01,
+     "own": 0.03,
+     "bay": 0,
+     "leave": 0.85,
+     "unforeseen": 0,
+     "unclear": 0.03
+    }
+   },
+   "sense": 0.46
   }
  },
  "432690b8906519c0": {
@@ -2176,28 +2398,6 @@
    "sense": 0.7
   }
  },
- "459f9f7192a2a117": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "asksWhich",
-    "probabilities": {
-     "evening": 0.06,
-     "night": 0,
-     "asksWhich": 0.93,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.92
-  }
- },
  "45a8273107ebb722": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -2274,43 +2474,26 @@
    "sense": 0.84
   }
  },
- "489a621d8f2181f9": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+ "485f0d42e02f4887": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "take-1",
+    "choice": "asksSeen",
     "probabilities": {
-     "take-1": 0.99,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0.01,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
+     "evening": 0.01,
+     "night": 0.08,
+     "asksWhich": 0.06,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0.85,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.81
+   "sense": 0.9
   }
  },
  "48cb90ea092636f5": {
@@ -2341,6 +2524,84 @@
    "sense": 0.86
   }
  },
+ "48df65e7fe194230": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own",
+    "probabilities": {
+     "take-1": 0.01,
+     "take-2": 0,
+     "take-3": 0.01,
+     "own-1": 0.01,
+     "own-2": 0.01,
+     "own-3": 0.01,
+     "own-4": 0,
+     "own-5": 0.01,
+     "own-6": 0.02,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0.02,
+     "own": 0.8,
+     "bay": 0,
+     "leave": 0.06,
+     "unforeseen": 0,
+     "unclear": 0.04
+    }
+   },
+   "sense": 0.65
+  }
+ },
+ "48e0c39d78aeabc1": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "against",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0.01,
+     "take-3": 0.05,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0.02,
+     "doubt-2": 0.05,
+     "doubt-3": 0.02,
+     "against": 0.83,
+     "own": 0,
+     "bay": 0,
+     "leave": 0.01,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.85
+  }
+ },
  "498a6702d7e43071": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -2367,6 +2628,28 @@
     }
    },
    "sense": 0.61
+  }
+ },
+ "4993c136d1ee9e51": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "asksSeen",
+    "probabilities": {
+     "evening": 0.23,
+     "night": 0.02,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0.72,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.85
   }
  },
  "49a5cd92fb808513": {
@@ -2443,45 +2726,6 @@
    "sense": 0.89
   }
  },
- "4a7e6b1f8dba04d5": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-2",
-    "probabilities": {
-     "take-1": 0.04,
-     "take-2": 0.48,
-     "take-3": 0.01,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0.01,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0.01,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0.02,
-     "doubt-3": 0,
-     "against": 0.01,
-     "own": 0.06,
-     "bay": 0.05,
-     "leave": 0.12,
-     "unforeseen": 0.03,
-     "unclear": 0.15
-    }
-   },
-   "sense": 0.45
-  }
- },
  "4ab7a88ba44d7f42": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -2502,43 +2746,43 @@
    "sense": 0.77
   }
  },
- "4b934c87f37216bf": {
+ "4c645420d6ee1705": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own-15",
+    "choice": "own",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
+     "take-1": 0.06,
+     "take-2": 0.03,
+     "take-3": 0.06,
+     "own-1": 0.02,
+     "own-2": 0.02,
+     "own-3": 0.02,
      "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
+     "own-5": 0.01,
+     "own-6": 0.02,
+     "own-7": 0.01,
      "own-8": 0,
-     "own-9": 0,
+     "own-9": 0.01,
      "own-10": 0,
      "own-11": 0,
      "own-12": 0,
      "own-13": 0,
      "own-14": 0,
-     "own-15": 1,
+     "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0,
+     "doubt-1": 0.01,
      "doubt-2": 0,
      "doubt-3": 0,
-     "against": 0,
-     "own": 0,
+     "against": 0.01,
+     "own": 0.43,
      "bay": 0,
-     "leave": 0,
+     "leave": 0.08,
      "unforeseen": 0,
-     "unclear": 0
+     "unclear": 0.21
     }
    },
-   "sense": 0.42
+   "sense": 0.6
   }
  },
  "4ec334a4f129e03c": {
@@ -2618,6 +2862,28 @@
     }
    },
    "sense": 0.8
+  }
+ },
+ "5195011613148ed5": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.91
   }
  },
  "52a0d921ef91e339": {
@@ -2708,45 +2974,6 @@
    "sense": 0.83
   }
  },
- "53d679c4b01289f0": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own-2",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 1,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.37
-  }
- },
  "53ea09b8f0959753": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -2794,6 +3021,28 @@
     }
    },
    "sense": 0.69
+  }
+ },
+ "553a32e1911e6ef1": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "asksWhich",
+    "probabilities": {
+     "evening": 0.01,
+     "night": 0,
+     "asksWhich": 0.99,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
   }
  },
  "5564631a081384f2": {
@@ -2903,48 +3152,43 @@
    "sense": 0.81
   }
  },
- "57f0a7b7c12e76b1": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+ "5a5b2c3cee586f54": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "night",
+    "choice": "own",
     "probabilities": {
-     "evening": 0.03,
-     "night": 0.95,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.75
-  }
- },
- "5931d5dfef9920b5": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "asksWhich",
-    "probabilities": {
-     "evening": 0.02,
-     "night": 0.01,
-     "asksWhich": 0.96,
-     "asksDry": 0.01,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0.98,
+     "bay": 0,
+     "leave": 0.02,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.77
+   "sense": 0.73
   }
  },
  "5aa824a5ee484ec0": {
@@ -2995,6 +3239,84 @@
    "sense": 0.77
   }
  },
+ "5c0fdf75008d1b42": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-9",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 1,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.55
+  }
+ },
+ "5c271dc9186c9984": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-15",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 1,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.4
+  }
+ },
  "5cb8e9205c21edba": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -3042,45 +3364,6 @@
     }
    },
    "sense": 0.65
-  }
- },
- "5fd2b125d706e33d": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-1",
-    "probabilities": {
-     "take-1": 1,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.87
   }
  },
  "60745d97d908baeb": {
@@ -3173,28 +3456,6 @@
    "sense": 0.71
   }
  },
- "6440737bbd6a071c": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "elsewhere",
-    "probabilities": {
-     "evening": 0,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 1,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.76
-  }
- },
  "64500665f92154f8": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -3214,6 +3475,45 @@
     }
    },
    "sense": 0.87
+  }
+ },
+ "646fde29d7013975": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "take-1": 0.03,
+     "take-2": 0.02,
+     "take-3": 0.01,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0.01,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0.01,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0.01,
+     "own": 0.05,
+     "bay": 0.01,
+     "leave": 0.33,
+     "unforeseen": 0.17,
+     "unclear": 0.35
+    }
+   },
+   "sense": 0.36
   }
  },
  "64972330a237cb94": {
@@ -3280,28 +3580,6 @@
    "sense": 0.78
   }
  },
- "65456d64ecef3b69": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "elsewhere",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0.99,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.83
-  }
- },
  "656b08f725a7739f": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -3328,72 +3606,6 @@
     }
    },
    "sense": 0.65
-  }
- },
- "65fe01a75b3385d2": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 1,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.88
-  }
- },
- "686447b864728894": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "asksSurf",
-    "probabilities": {
-     "evening": 0,
-     "night": 0,
-     "asksWhich": 0.01,
-     "asksDry": 0,
-     "asksSurf": 0.99,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.83
-  }
- },
- "68b1be5aacbbaeee": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0,
-     "night": 0.97,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0.03,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.84
   }
  },
  "68b2f78d07bb41dd": {
@@ -3435,6 +3647,28 @@
    "sense": 0.79
   }
  },
+ "68f3573b860dba90": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0,
+     "night": 0.98,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0.02,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.85
+  }
+ },
  "6b161dea31a251de": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -3463,6 +3697,45 @@
    "sense": 0.43
   }
  },
+ "6b6e65238250fec8": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-1",
+    "probabilities": {
+     "take-1": 0.02,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0.98,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.59
+  }
+ },
  "6bf7f5567870ff86": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -3481,6 +3754,28 @@
     }
    },
    "sense": 0.8
+  }
+ },
+ "6c15f29c5320e7d1": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "evening": 0.12,
+     "night": 0.02,
+     "asksWhich": 0.02,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.84
+    }
+   },
+   "sense": 0.26
   }
  },
  "6d484b95d20f73e1": {
@@ -3548,6 +3843,45 @@
     }
    },
    "sense": 0.85
+  }
+ },
+ "6eed1fa26e2a4ae7": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "leave",
+    "probabilities": {
+     "take-1": 0.06,
+     "take-2": 0.03,
+     "take-3": 0.03,
+     "own-1": 0.01,
+     "own-2": 0.01,
+     "own-3": 0.02,
+     "own-4": 0,
+     "own-5": 0.01,
+     "own-6": 0.03,
+     "own-7": 0.01,
+     "own-8": 0,
+     "own-9": 0.01,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0.01,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0.01,
+     "own": 0.09,
+     "bay": 0.01,
+     "leave": 0.35,
+     "unforeseen": 0.1,
+     "unclear": 0.21
+    }
+   },
+   "sense": 0.25
   }
  },
  "6ffca6a6074267cc": {
@@ -3637,28 +3971,6 @@
    "sense": 0.79
   }
  },
- "712dd48218921ac8": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "evening": 0.15,
-     "night": 0.03,
-     "asksWhich": 0.02,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.8
-    }
-   },
-   "sense": 0.27
-  }
- },
  "718cf8aea5d521c3": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -3745,28 +4057,6 @@
    "sense": 0.66
   }
  },
- "7586deae479d98a9": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "evening": 0.09,
-     "night": 0.01,
-     "asksWhich": 0.31,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0.01,
-     "unclear": 0.58
-    }
-   },
-   "sense": 0.66
-  }
- },
  "75af0c11cc3e08d9": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -3788,57 +4078,18 @@
    "sense": 0.21
   }
  },
- "76c85839d6b41a36": {
+ "76b0d733f2dce219": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own-12",
-    "probabilities": {
-     "take-1": 0.01,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0.02,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0.01,
-     "own-11": 0,
-     "own-12": 0.95,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.01,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.27
-  }
- },
- "76d4f1dbed669d8a": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "bay",
+    "choice": "doubt-2",
     "probabilities": {
      "take-1": 0,
-     "take-2": 0,
+     "take-2": 0.11,
      "take-3": 0,
      "own-1": 0,
      "own-2": 0,
-     "own-3": 0.01,
+     "own-3": 0,
      "own-4": 0,
      "own-5": 0,
      "own-6": 0,
@@ -3848,22 +4099,22 @@
      "own-10": 0,
      "own-11": 0,
      "own-12": 0,
-     "own-13": 0.01,
+     "own-13": 0,
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
      "doubt-1": 0,
-     "doubt-2": 0,
+     "doubt-2": 0.54,
      "doubt-3": 0,
      "against": 0,
-     "own": 0.03,
-     "bay": 0.94,
-     "leave": 0,
+     "own": 0.01,
+     "bay": 0.3,
+     "leave": 0.01,
      "unforeseen": 0.01,
-     "unclear": 0
+     "unclear": 0.02
     }
    },
-   "sense": 0.42
+   "sense": 0.88
   }
  },
  "77a969581675dee9": {
@@ -3912,6 +4163,28 @@
    "sense": 0.86
   }
  },
+ "78cf669a32ceec54": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.89
+  }
+ },
  "78d0494bab85306e": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -3931,6 +4204,28 @@
     }
    },
    "sense": 0.36
+  }
+ },
+ "79a7fa05a941f8f2": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0,
+     "night": 0.99,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.7
   }
  },
  "79f792e4bbc36d69": {
@@ -4002,6 +4297,45 @@
    "sense": 0.84
   }
  },
+ "7b55fa76651d55ac": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "take-1": 0.02,
+     "take-2": 0.01,
+     "take-3": 0.02,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0.01,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0.01,
+     "own": 0.01,
+     "bay": 0,
+     "leave": 0.06,
+     "unforeseen": 0,
+     "unclear": 0.86
+    }
+   },
+   "sense": 0.62
+  }
+ },
  "7b84b8731fcda25d": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -4025,45 +4359,6 @@
      "done": 0,
      "unforeseen": 0.01,
      "unclear": 0.01
-    }
-   },
-   "sense": 0.86
-  }
- },
- "7ca3aa1d956869a0": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "doubt-1",
-    "probabilities": {
-     "take-1": 0.05,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0.95,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
     }
    },
    "sense": 0.86
@@ -4127,6 +4422,28 @@
     }
    },
    "sense": 0.9
+  }
+ },
+ "7faecf1d14da6b64": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "evening": 0.09,
+     "night": 0.01,
+     "asksWhich": 0.34,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.55
+    }
+   },
+   "sense": 0.63
   }
  },
  "7fe573d9f0ce61ba": {
@@ -4280,26 +4597,65 @@
    "sense": 0.89
   }
  },
- "82f8b3fbca01083c": {
+ "81c8fc9d78d0f06e": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "against",
+    "probabilities": {
+     "take-1": 0.01,
+     "take-2": 0.02,
+     "take-3": 0.04,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0.01,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0.01,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0.23,
+     "doubt-2": 0.13,
+     "doubt-3": 0.03,
+     "against": 0.45,
+     "own": 0.02,
+     "bay": 0.01,
+     "leave": 0.01,
+     "unforeseen": 0.01,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.87
+  }
+ },
+ "82e4689dff0e725a": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "asksSurf",
+    "choice": "asksDry",
     "probabilities": {
-     "evening": 0.01,
-     "night": 0,
-     "asksWhich": 0.01,
-     "asksDry": 0,
-     "asksSurf": 0.98,
+     "evening": 0.05,
+     "night": 0.01,
+     "asksWhich": 0.04,
+     "asksDry": 0.86,
+     "asksSurf": 0,
      "asksSeen": 0,
      "byDay": 0,
      "elsewhere": 0,
      "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
+     "unforeseen": 0.03,
+     "unclear": 0.01
     }
    },
-   "sense": 0.82
+   "sense": 0.85
   }
  },
  "83e6d4db8d002b3e": {
@@ -4330,40 +4686,18 @@
    "sense": 0.85
   }
  },
- "851cf59b731d69ff": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 1,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.87
-  }
- },
- "88a386cb96f64466": {
+ "85dd6affe2343ac3": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "unclear",
+    "choice": "take-1",
     "probabilities": {
-     "take-1": 0.04,
-     "take-2": 0.01,
-     "take-3": 0.02,
-     "own-1": 0,
+     "take-1": 0.99,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0.01,
      "own-2": 0,
-     "own-3": 0.01,
+     "own-3": 0,
      "own-4": 0,
      "own-5": 0,
      "own-6": 0,
@@ -4380,15 +4714,15 @@
      "doubt-1": 0,
      "doubt-2": 0,
      "doubt-3": 0,
-     "against": 0.01,
-     "own": 0.01,
+     "against": 0,
+     "own": 0,
      "bay": 0,
-     "leave": 0.06,
+     "leave": 0,
      "unforeseen": 0,
-     "unclear": 0.84
+     "unclear": 0
     }
    },
-   "sense": 0.55
+   "sense": 0.78
   }
  },
  "88a63a1193e8f198": {
@@ -4430,43 +4764,26 @@
    "sense": 0.69
   }
  },
- "8a1ed9f4381cf255": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+ "89bfdbe585be5431": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "take-2",
+    "choice": "unclear",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 1,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
+     "evening": 0.05,
+     "night": 0,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
      "unforeseen": 0,
-     "unclear": 0
+     "unclear": 0.94
     }
    },
-   "sense": 0.89
+   "sense": 0.73
   }
  },
  "8ad9bb36981814ab": {
@@ -4508,43 +4825,43 @@
    "sense": 0.74
   }
  },
- "8cb8c87e56f67709": {
+ "8c3d16d0c1825fc8": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "leave",
+    "choice": "against",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
+     "take-1": 0.04,
+     "take-2": 0.03,
+     "take-3": 0.03,
+     "own-1": 0.02,
+     "own-2": 0.01,
+     "own-3": 0.01,
      "own-4": 0,
-     "own-5": 0,
+     "own-5": 0.01,
      "own-6": 0,
-     "own-7": 0,
+     "own-7": 0.01,
      "own-8": 0,
      "own-9": 0,
      "own-10": 0,
-     "own-11": 0,
+     "own-11": 0.01,
      "own-12": 0,
-     "own-13": 0,
+     "own-13": 0.01,
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 1,
-     "unforeseen": 0,
-     "unclear": 0
+     "doubt-1": 0.07,
+     "doubt-2": 0.07,
+     "doubt-3": 0.01,
+     "against": 0.37,
+     "own": 0.08,
+     "bay": 0.03,
+     "leave": 0.05,
+     "unforeseen": 0.1,
+     "unclear": 0.04
     }
    },
-   "sense": 0.78
+   "sense": 0.79
   }
  },
  "8cc59a862bbb3514": {
@@ -4566,6 +4883,28 @@
     }
    },
    "sense": 0.73
+  }
+ },
+ "8f530725db014473": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "evening": 0.07,
+     "night": 0.01,
+     "asksWhich": 0.03,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0.01,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0.4,
+     "unclear": 0.48
+    }
+   },
+   "sense": 0.22
   }
  },
  "9046727d6842717c": {
@@ -4607,53 +4946,32 @@
    "sense": 0.47
   }
  },
- "91459f16c35f4324": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+ "9150c96fc3d60312": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "doubt-3",
+    "choice": "asksTrust",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0.01,
-     "take-3": 0.07,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0.7,
-     "against": 0,
-     "own": 0,
-     "bay": 0.21,
-     "leave": 0.01,
-     "unforeseen": 0,
-     "unclear": 0
+     "takes": 0.16,
+     "declines": 0.02,
+     "asksTrust": 0.72,
+     "asksFee": 0.01,
+     "insults": 0,
+     "unforeseen": 0.07,
+     "unclear": 0.02
     }
    },
-   "sense": 0.88
+   "sense": 0.56
   }
  },
- "914fc103c1953e88": {
+ "91af0f4cbd6c9c71": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own",
+    "choice": "take-2",
     "probabilities": {
-     "take-1": 0.01,
-     "take-2": 0,
+     "take-1": 0,
+     "take-2": 1,
      "take-3": 0,
      "own-1": 0,
      "own-2": 0,
@@ -4675,115 +4993,14 @@
      "doubt-2": 0,
      "doubt-3": 0,
      "against": 0,
-     "own": 0.97,
+     "own": 0,
      "bay": 0,
-     "leave": 0.02,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.72
-  }
- },
- "9150c96fc3d60312": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takes": 0.16,
-     "declines": 0.02,
-     "asksTrust": 0.72,
-     "asksFee": 0.01,
-     "insults": 0,
-     "unforeseen": 0.07,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.56
-  }
- },
- "9152ef9e8b4ec69b": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0,
-     "night": 1,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.73
-  }
- },
- "919dd060124f8c5d": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 1,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
+     "leave": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
    "sense": 0.9
-  }
- },
- "91cdd5220df09955": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-1",
-    "probabilities": {
-     "take-1": 0.47,
-     "take-2": 0.07,
-     "take-3": 0.17,
-     "own-1": 0.01,
-     "own-2": 0,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.01,
-     "bay": 0,
-     "leave": 0.01,
-     "unforeseen": 0,
-     "unclear": 0.25
-    }
-   },
-   "sense": 0.52
   }
  },
  "91e4056c2c844e3c": {
@@ -4804,6 +5021,28 @@
     }
    },
    "sense": 0.73
+  }
+ },
+ "92e4a18507c56ca9": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "byDay",
+    "probabilities": {
+     "evening": 0.01,
+     "night": 0,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0.98,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.3
   }
  },
  "9352316eb75b86d7": {
@@ -4843,28 +5082,6 @@
     }
    },
    "sense": 0.82
-  }
- },
- "93ca43b6a07ddb13": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "asksSeen",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0.1,
-     "asksWhich": 0.13,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0.76,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.91
   }
  },
  "94f0e122cfdd0f80": {
@@ -4931,45 +5148,6 @@
    "sense": 0.88
   }
  },
- "967dbc518360e1fc": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own",
-    "probabilities": {
-     "take-1": 0.02,
-     "take-2": 0,
-     "take-3": 0.01,
-     "own-1": 0.01,
-     "own-2": 0.01,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0.01,
-     "own-6": 0.03,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0.02,
-     "own": 0.79,
-     "bay": 0,
-     "leave": 0.06,
-     "unforeseen": 0,
-     "unclear": 0.03
-    }
-   },
-   "sense": 0.63
-  }
- },
  "96e9927b88a12f59": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -4996,28 +5174,6 @@
     }
    },
    "sense": 0.1
-  }
- },
- "987a70162834f125": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "evening": 0.04,
-     "night": 0,
-     "asksWhich": 0.02,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.94
-    }
-   },
-   "sense": 0.75
   }
  },
  "98e608ad08350803": {
@@ -5086,6 +5242,45 @@
    "sense": 0.85
   }
  },
+ "9ca4d7af2fe415c6": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "take-3",
+    "probabilities": {
+     "take-1": 0.01,
+     "take-2": 0,
+     "take-3": 0.99,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.75
+  }
+ },
  "9d70a8bfd33ea9d4": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -5112,6 +5307,28 @@
     }
    },
    "sense": 0.56
+  }
+ },
+ "9e0d14978b22d06b": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "night",
+    "probabilities": {
+     "evening": 0.03,
+     "night": 0.95,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.78
   }
  },
  "9f11ef1b3c08d499": {
@@ -5281,7 +5498,148 @@
    "sense": 0.86
   }
  },
- "a31caf356d94a657": {
+ "a2dbea8564eb979c": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "take-1",
+    "probabilities": {
+     "take-1": 0.99,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0.01,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.77
+  }
+ },
+ "a35c828d0c951638": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "bay",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0.01,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0.01,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0.03,
+     "bay": 0.93,
+     "leave": 0,
+     "unforeseen": 0.02,
+     "unclear": 0
+    }
+   },
+   "sense": 0.41
+  }
+ },
+ "a48f95f6a0064e87": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "promises",
+    "probabilities": {
+     "refers": 0.04,
+     "refuses": 0.02,
+     "promises": 0.9,
+     "putsOff": 0,
+     "afterwards": 0.01,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.03
+    }
+   },
+   "sense": 0.7
+  }
+ },
+ "a54f36da722bdbfe": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "asksWhich",
+    "probabilities": {
+     "evening": 0.02,
+     "night": 0.01,
+     "asksWhich": 0.96,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.81
+  }
+ },
+ "a5c39752765f0923": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "sendsAshore",
+    "probabilities": {
+     "kings": 0.03,
+     "owes": 0,
+     "pays": 0,
+     "haggles": 0,
+     "asksFor": 0,
+     "sendsAshore": 0.97,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.78
+  }
+ },
+ "a6d0f05accc3b5ec": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
@@ -5317,70 +5675,46 @@
      "unclear": 0
     }
    },
-   "sense": 0.43
+   "sense": 0.4
   }
  },
- "a3346ec01efd3039": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+ "a75259234ed545b5": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "asksSeen",
+    "choice": "unforeseen",
     "probabilities": {
-     "evening": 0.24,
-     "night": 0.03,
-     "asksWhich": 0.01,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0.7,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0.01,
-     "unclear": 0.01
+     "take-1": 0.03,
+     "take-2": 0.02,
+     "take-3": 0.02,
+     "own-1": 0.01,
+     "own-2": 0.01,
+     "own-3": 0.02,
+     "own-4": 0,
+     "own-5": 0.02,
+     "own-6": 0.04,
+     "own-7": 0.01,
+     "own-8": 0.01,
+     "own-9": 0.01,
+     "own-10": 0.01,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0.01,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0.01,
+     "doubt-1": 0.02,
+     "doubt-2": 0.01,
+     "doubt-3": 0.01,
+     "against": 0.04,
+     "own": 0.05,
+     "bay": 0.06,
+     "leave": 0.14,
+     "unforeseen": 0.29,
+     "unclear": 0.15
     }
    },
-   "sense": 0.85
-  }
- },
- "a48f95f6a0064e87": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "promises",
-    "probabilities": {
-     "refers": 0.04,
-     "refuses": 0.02,
-     "promises": 0.9,
-     "putsOff": 0,
-     "afterwards": 0.01,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.03
-    }
-   },
-   "sense": 0.7
-  }
- },
- "a5c39752765f0923": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "sendsAshore",
-    "probabilities": {
-     "kings": 0.03,
-     "owes": 0,
-     "pays": 0,
-     "haggles": 0,
-     "asksFor": 0,
-     "sendsAshore": 0.97,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.78
+   "sense": 0.45
   }
  },
  "a7efd5d794e4078f": {
@@ -5447,6 +5781,28 @@
     }
    },
    "sense": 0.88
+  }
+ },
+ "ab3428522b589188": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "elsewhere",
+    "probabilities": {
+     "evening": 0.01,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0.99,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.82
   }
  },
  "abae56ba1e05b311": {
@@ -5717,32 +6073,11 @@
    "sense": 0.73
   }
  },
- "b028a7448010bd92": {
-  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
-  "answer": {
-   "meant": {
-    "choice": "refuses",
-    "probabilities": {
-     "refers": 0.33,
-     "refuses": 0.67,
-     "promises": 0,
-     "putsOff": 0,
-     "afterwards": 0,
-     "asksWhy": 0,
-     "warns": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.85
-  }
- },
- "b07c36e4020b9e84": {
+ "afde15105b8bfd22": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "doubt-1",
+    "choice": "leave",
     "probabilities": {
      "take-1": 0,
      "take-2": 0,
@@ -5763,18 +6098,39 @@
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 1,
+     "doubt-1": 0,
      "doubt-2": 0,
      "doubt-3": 0,
      "against": 0,
      "own": 0,
      "bay": 0,
-     "leave": 0,
+     "leave": 1,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.87
+   "sense": 0.78
+  }
+ },
+ "b028a7448010bd92": {
+  "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
+  "answer": {
+   "meant": {
+    "choice": "refuses",
+    "probabilities": {
+     "refers": 0.33,
+     "refuses": 0.67,
+     "promises": 0,
+     "putsOff": 0,
+     "afterwards": 0,
+     "asksWhy": 0,
+     "warns": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.85
   }
  },
  "b1faecb2be22882e": {
@@ -5833,6 +6189,45 @@
    "sense": 0.75
   }
  },
+ "b24ec2a09884f523": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "take-2",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 1,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.9
+  }
+ },
  "b2fc8a3774afd500": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -5861,21 +6256,21 @@
    "sense": 0.49
   }
  },
- "b3d7bc9b02efaa55": {
+ "b2ffe9114043a881": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own-6",
+    "choice": "unclear",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
+     "take-1": 0.33,
+     "take-2": 0.1,
+     "take-3": 0.18,
+     "own-1": 0.01,
      "own-2": 0,
-     "own-3": 0,
+     "own-3": 0.01,
      "own-4": 0,
      "own-5": 0,
-     "own-6": 1,
+     "own-6": 0,
      "own-7": 0,
      "own-8": 0,
      "own-9": 0,
@@ -5890,14 +6285,14 @@
      "doubt-2": 0,
      "doubt-3": 0,
      "against": 0,
-     "own": 0,
+     "own": 0.01,
      "bay": 0,
-     "leave": 0,
+     "leave": 0.01,
      "unforeseen": 0,
-     "unclear": 0
+     "unclear": 0.35
     }
    },
-   "sense": 0.72
+   "sense": 0.49
   }
  },
  "b7b2e99aecc3c393": {
@@ -5940,26 +6335,26 @@
    "sense": 0.89
   }
  },
- "baa205690829518d": {
+ "ba65cb57accfb37f": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "bay",
+    "choice": "own-11",
     "probabilities": {
      "take-1": 0,
      "take-2": 0,
-     "take-3": 0.02,
+     "take-3": 0,
      "own-1": 0,
      "own-2": 0,
-     "own-3": 0.02,
-     "own-4": 0.01,
+     "own-3": 0,
+     "own-4": 0,
      "own-5": 0,
      "own-6": 0,
      "own-7": 0,
      "own-8": 0,
      "own-9": 0,
      "own-10": 0,
-     "own-11": 0,
+     "own-11": 1,
      "own-12": 0,
      "own-13": 0,
      "own-14": 0,
@@ -5968,15 +6363,15 @@
      "doubt-1": 0,
      "doubt-2": 0,
      "doubt-3": 0,
-     "against": 0.01,
-     "own": 0.02,
-     "bay": 0.89,
-     "leave": 0.03,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.82
+   "sense": 0.58
   }
  },
  "bab2b23820fc3899": {
@@ -6056,26 +6451,43 @@
    "sense": 0.6
   }
  },
- "c185921d851833b1": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+ "bf3f65d35f3a5e1c": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "asksDry",
+    "choice": "bay",
     "probabilities": {
-     "evening": 0.03,
-     "night": 0.04,
-     "asksWhich": 0.05,
-     "asksDry": 0.87,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0.05,
+     "own-2": 0,
+     "own-3": 0.12,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0.83,
+     "leave": 0,
      "unforeseen": 0,
-     "unclear": 0.01
+     "unclear": 0
     }
    },
-   "sense": 0.82
+   "sense": 0.71
   }
  },
  "c27245de08490897": {
@@ -6117,45 +6529,6 @@
     }
    },
    "sense": 0.87
-  }
- },
- "c34ff5532c29af27": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-2",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 1,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.89
   }
  },
  "c40a0e3143ef141f": {
@@ -6214,28 +6587,6 @@
    "sense": 0.66
   }
  },
- "c514a4cbd800c5e9": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "byDay",
-    "probabilities": {
-     "evening": 0.01,
-     "night": 0,
-     "asksWhich": 0.01,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0.98,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.32
-  }
- },
  "c5fa0c315eec3782": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -6292,65 +6643,43 @@
    "sense": 0.81
   }
  },
- "c67849b6f47d3627": {
+ "c626b9172540c4a4": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "leave",
+    "choice": "own",
     "probabilities": {
-     "take-1": 0.1,
-     "take-2": 0.03,
-     "take-3": 0.03,
-     "own-1": 0.01,
-     "own-2": 0.01,
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0.02,
      "own-3": 0.01,
      "own-4": 0,
-     "own-5": 0.01,
-     "own-6": 0.04,
-     "own-7": 0.01,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
      "own-8": 0,
-     "own-9": 0.01,
+     "own-9": 0,
      "own-10": 0,
      "own-11": 0,
      "own-12": 0,
-     "own-13": 0.01,
+     "own-13": 0,
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
      "doubt-1": 0,
      "doubt-2": 0,
      "doubt-3": 0,
-     "against": 0.01,
-     "own": 0.08,
-     "bay": 0.01,
-     "leave": 0.36,
-     "unforeseen": 0.12,
-     "unclear": 0.15
-    }
-   },
-   "sense": 0.24
-  }
- },
- "c6ef37c60ed9cdd9": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0,
-     "night": 1,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
+     "against": 0,
+     "own": 0.97,
+     "bay": 0,
+     "leave": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.71
+   "sense": 0.84
   }
  },
  "c790a8515bfb86c1": {
@@ -6409,39 +6738,21 @@
    "sense": 0.72
   }
  },
- "cb958e1d86e82c60": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 0.96,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.04
-    }
-   },
-   "sense": 0.78
-  }
- },
- "cbd0a57b45f6feee": {
+ "cacfbb061d3ea8d7": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "take-1",
+    "choice": "own-6",
     "probabilities": {
-     "take-1": 0.99,
+     "take-1": 0,
      "take-2": 0,
      "take-3": 0,
-     "own-1": 0.01,
+     "own-1": 0,
      "own-2": 0,
      "own-3": 0,
      "own-4": 0,
      "own-5": 0,
-     "own-6": 0,
+     "own-6": 1,
      "own-7": 0,
      "own-8": 0,
      "own-9": 0,
@@ -6463,7 +6774,25 @@
      "unclear": 0
     }
    },
-   "sense": 0.76
+   "sense": 0.74
+  }
+ },
+ "cb958e1d86e82c60": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 0.96,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.04
+    }
+   },
+   "sense": 0.78
   }
  },
  "cc006f10804d093d": {
@@ -6508,45 +6837,6 @@
    "sense": 0.63
   }
  },
- "ce2b890d949c6fd7": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "leave",
-    "probabilities": {
-     "take-1": 0.06,
-     "take-2": 0.01,
-     "take-3": 0.01,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0.01,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0.01,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0.01,
-     "own": 0.03,
-     "bay": 0,
-     "leave": 0.84,
-     "unforeseen": 0,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.41
-  }
- },
  "ce3005c407975b98": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -6575,16 +6865,16 @@
    "sense": 0.78
   }
  },
- "cfda8cf800931b27": {
+ "cf70ae89ce7c16e8": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own-1",
+    "choice": "doubt-1",
     "probabilities": {
-     "take-1": 0.1,
+     "take-1": 0.05,
      "take-2": 0,
      "take-3": 0,
-     "own-1": 0.9,
+     "own-1": 0,
      "own-2": 0,
      "own-3": 0,
      "own-4": 0,
@@ -6600,7 +6890,7 @@
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0,
+     "doubt-1": 0.95,
      "doubt-2": 0,
      "doubt-3": 0,
      "against": 0,
@@ -6611,46 +6901,29 @@
      "unclear": 0
     }
    },
-   "sense": 0.64
+   "sense": 0.87
   }
  },
- "cff14f8a3a076afb": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+ "d0b3ee62bbd7ac0f": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "own-4",
+    "choice": "night",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 1,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
+     "evening": 0.24,
+     "night": 0.72,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
      "unforeseen": 0,
-     "unclear": 0
+     "unclear": 0.03
     }
    },
-   "sense": 0.64
+   "sense": 0.63
   }
  },
  "d0bbe1b0a6981a23": {
@@ -6748,6 +7021,45 @@
     }
    },
    "sense": 0.65
+  }
+ },
+ "d329b694b386bb4b": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own-2",
+    "probabilities": {
+     "take-1": 0.01,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0.99,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.41
   }
  },
  "d492690223b2a41c": {
@@ -6923,154 +7235,15 @@
    "sense": 0.9
   }
  },
- "d8f5ccbec98336ab": {
+ "db2be415243a98aa": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "unclear",
+    "choice": "asksWhich",
     "probabilities": {
-     "evening": 0.08,
-     "night": 0.02,
-     "asksWhich": 0.02,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0.01,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0.41,
-     "unclear": 0.46
-    }
-   },
-   "sense": 0.23
-  }
- },
- "d9f934746adaa5de": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-1",
-    "probabilities": {
-     "take-1": 1,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.87
-  }
- },
- "da52e43fdac3ada9": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-3",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 1,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.75
-  }
- },
- "da64dcb7a2b49711": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-3",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0.01,
-     "take-3": 0.99,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.76
-  }
- },
- "da8e9ed2e6d79fd7": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "night",
-    "probabilities": {
-     "evening": 0.2,
-     "night": 0.77,
-     "asksWhich": 0.01,
+     "evening": 0.07,
+     "night": 0,
+     "asksWhich": 0.92,
      "asksDry": 0,
      "asksSurf": 0,
      "asksSeen": 0,
@@ -7078,10 +7251,10 @@
      "elsewhere": 0,
      "insults": 0,
      "unforeseen": 0,
-     "unclear": 0.02
+     "unclear": 0.01
     }
    },
-   "sense": 0.65
+   "sense": 0.9
   }
  },
  "db9352ce8d8aec8c": {
@@ -7105,20 +7278,20 @@
    "sense": 0.75
   }
  },
- "dd89d2cd07ef7392": {
+ "dc75e07d63aa309c": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "own",
+    "choice": "doubt-1",
     "probabilities": {
      "take-1": 0,
      "take-2": 0,
      "take-3": 0,
      "own-1": 0,
-     "own-2": 0.02,
+     "own-2": 0,
      "own-3": 0,
      "own-4": 0,
-     "own-5": 0.02,
+     "own-5": 0,
      "own-6": 0,
      "own-7": 0,
      "own-8": 0,
@@ -7130,18 +7303,18 @@
      "own-14": 0,
      "own-15": 0,
      "own-16": 0,
-     "doubt-1": 0,
+     "doubt-1": 1,
      "doubt-2": 0,
      "doubt-3": 0,
      "against": 0,
-     "own": 0.96,
+     "own": 0,
      "bay": 0,
      "leave": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.74
+   "sense": 0.87
   }
  },
  "dd981c16845c4063": {
@@ -7232,45 +7405,6 @@
     }
    },
    "sense": 0.89
-  }
- },
- "dece239eab1b6d4f": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own-4",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0.54,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.02,
-     "bay": 0.44,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.6
   }
  },
  "df3351bb284e2360": {
@@ -7400,6 +7534,45 @@
    "sense": 0.37
   }
  },
+ "e209d6525f6e150a": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "own",
+    "probabilities": {
+     "take-1": 0,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0.02,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0.02,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0.01,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0.95,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.74
+  }
+ },
  "e465bad236379aed": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -7428,26 +7601,26 @@
    "sense": 0.49
   }
  },
- "e50066b8f6e0977b": {
+ "e5e844c99425c69a": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "night",
+    "choice": "asksSurf",
     "probabilities": {
-     "evening": 0.04,
-     "night": 0.93,
+     "evening": 0,
+     "night": 0,
      "asksWhich": 0.01,
      "asksDry": 0,
-     "asksSurf": 0,
+     "asksSurf": 0.99,
      "asksSeen": 0,
      "byDay": 0,
      "elsewhere": 0,
      "insults": 0,
      "unforeseen": 0,
-     "unclear": 0.02
+     "unclear": 0
     }
    },
-   "sense": 0.74
+   "sense": 0.82
   }
  },
  "e5ec91ec87b0bcdb": {
@@ -7476,6 +7649,28 @@
     }
    },
    "sense": 0.74
+  }
+ },
+ "e657cedb2677cfe2": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 0.52,
+     "night": 0.06,
+     "asksWhich": 0.02,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.4
+    }
+   },
+   "sense": 0.58
   }
  },
  "e6e0c0d5d756719b": {
@@ -7524,6 +7719,28 @@
     }
    },
    "sense": 0.75
+  }
+ },
+ "e8cd1b4e34ef820c": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "elsewhere",
+    "probabilities": {
+     "evening": 0,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 1,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.76
   }
  },
  "e8e18e506cb03659": {
@@ -7593,6 +7810,45 @@
    "sense": 0.88
   }
  },
+ "e9fb952a184f1d47": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+  "answer": {
+   "meant": {
+    "choice": "take-1",
+    "probabilities": {
+     "take-1": 1,
+     "take-2": 0,
+     "take-3": 0,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0,
+     "bay": 0,
+     "leave": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.84
+  }
+ },
  "ea2108f6df89bbc9": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -7621,67 +7877,6 @@
    "sense": 0.78
   }
  },
- "eb559aef288bc5b9": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "take-1",
-    "probabilities": {
-     "take-1": 0.99,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0.01,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.68
-  }
- },
- "ebc48996b1d9e904": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 0.48,
-     "night": 0.09,
-     "asksWhich": 0.02,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.41
-    }
-   },
-   "sense": 0.56
-  }
- },
  "ebdb323ed7cfdb67": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -7708,45 +7903,6 @@
     }
    },
    "sense": 0.26
-  }
- },
- "ec10731cf80f3589": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "own-11",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 1,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.61
   }
  },
  "ecd5b3720708490a": {
@@ -7790,82 +7946,26 @@
    "sense": 0.85
   }
  },
- "eceeb6a5e2c8d9a1": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
+ "eea684bbd2dbaa5d": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
    "meant": {
-    "choice": "doubt-2",
+    "choice": "evening",
     "probabilities": {
-     "take-1": 0,
-     "take-2": 0.11,
-     "take-3": 0.01,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0.65,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0.01,
-     "bay": 0.19,
-     "leave": 0.01,
-     "unforeseen": 0.01,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.88
-  }
- },
- "edb75ff283c55902": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "bay",
-    "probabilities": {
-     "take-1": 0.01,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0.05,
-     "own-2": 0,
-     "own-3": 0.1,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0.01,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0.01,
-     "own": 0,
-     "bay": 0.82,
-     "leave": 0,
+     "evening": 1,
+     "night": 0,
+     "asksWhich": 0,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
      "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.69
+   "sense": 0.86
   }
  },
  "eecd3dff49a3da37": {
@@ -7935,6 +8035,28 @@
    "sense": 0.8
   }
  },
+ "ef88fa70636491db": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "asksDry",
+    "probabilities": {
+     "evening": 0.04,
+     "night": 0.05,
+     "asksWhich": 0.06,
+     "asksDry": 0.84,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.82
+  }
+ },
  "ef9d374d1847846c": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -7997,45 +8119,6 @@
    "sense": 0.35
   }
  },
- "f0b5fab55fb03dbb": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "leave",
-    "probabilities": {
-     "take-1": 0,
-     "take-2": 0,
-     "take-3": 0,
-     "own-1": 0,
-     "own-2": 0,
-     "own-3": 0,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0,
-     "doubt-2": 0,
-     "doubt-3": 0,
-     "against": 0,
-     "own": 0,
-     "bay": 0,
-     "leave": 1,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.74
-  }
- },
  "f16e568706be02b3": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -8081,45 +8164,6 @@
     }
    },
    "sense": 0.9
-  }
- },
- "f235fcee3b582cb7": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "unforeseen",
-    "probabilities": {
-     "take-1": 0.05,
-     "take-2": 0.03,
-     "take-3": 0.02,
-     "own-1": 0.02,
-     "own-2": 0.02,
-     "own-3": 0.03,
-     "own-4": 0,
-     "own-5": 0.03,
-     "own-6": 0.06,
-     "own-7": 0.01,
-     "own-8": 0.01,
-     "own-9": 0.01,
-     "own-10": 0.01,
-     "own-11": 0,
-     "own-12": 0,
-     "own-13": 0.01,
-     "own-14": 0,
-     "own-15": 0.01,
-     "own-16": 0.01,
-     "doubt-1": 0.02,
-     "doubt-2": 0.01,
-     "doubt-3": 0.01,
-     "against": 0.05,
-     "own": 0.05,
-     "bay": 0.07,
-     "leave": 0.13,
-     "unforeseen": 0.23,
-     "unclear": 0.1
-    }
-   },
-   "sense": 0.49
   }
  },
  "f27775b58db46d4c": {
@@ -8169,28 +8213,6 @@
    "sense": 0.74
   }
  },
- "f2e987a6fbb28382": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "evening": 0.07,
-     "night": 0.01,
-     "asksWhich": 0.06,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0.16,
-     "unclear": 0.7
-    }
-   },
-   "sense": 0.32
-  }
- },
  "f35804c50e57b040": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -8228,28 +8250,6 @@
     }
    },
    "sense": 0.55
-  }
- },
- "f41376a12d9f9bc7": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
-  "answer": {
-   "meant": {
-    "choice": "evening",
-    "probabilities": {
-     "evening": 0.59,
-     "night": 0.25,
-     "asksWhich": 0.02,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.14
-    }
-   },
-   "sense": 0.79
   }
  },
  "f4a11ebdbdeff8ae": {
@@ -8371,6 +8371,28 @@
    "sense": 0.92
   }
  },
+ "f8d3aa1929c3544c": {
+  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+  "answer": {
+   "meant": {
+    "choice": "evening",
+    "probabilities": {
+     "evening": 0.49,
+     "night": 0.26,
+     "asksWhich": 0.01,
+     "asksDry": 0,
+     "asksSurf": 0,
+     "asksSeen": 0,
+     "byDay": 0.01,
+     "elsewhere": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.22
+    }
+   },
+   "sense": 0.7
+  }
+ },
  "faa5a2b001bcbbfa": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -8391,26 +8413,43 @@
    "sense": 0.87
   }
  },
- "fb0e59f171de58a9": {
-  "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
+ "fb0bfe73c7bff0c2": {
+  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
    "meant": {
-    "choice": "evening",
+    "choice": "unclear",
     "probabilities": {
-     "evening": 1,
-     "night": 0,
-     "asksWhich": 0,
-     "asksDry": 0,
-     "asksSurf": 0,
-     "asksSeen": 0,
-     "byDay": 0,
-     "elsewhere": 0,
-     "insults": 0,
+     "take-1": 0.03,
+     "take-2": 0.01,
+     "take-3": 0.02,
+     "own-1": 0,
+     "own-2": 0,
+     "own-3": 0,
+     "own-4": 0,
+     "own-5": 0,
+     "own-6": 0,
+     "own-7": 0,
+     "own-8": 0,
+     "own-9": 0,
+     "own-10": 0,
+     "own-11": 0,
+     "own-12": 0,
+     "own-13": 0,
+     "own-14": 0,
+     "own-15": 0,
+     "own-16": 0,
+     "doubt-1": 0,
+     "doubt-2": 0,
+     "doubt-3": 0,
+     "against": 0,
+     "own": 0.01,
+     "bay": 0,
+     "leave": 0.01,
      "unforeseen": 0,
-     "unclear": 0
+     "unclear": 0.92
     }
    },
-   "sense": 0.92
+   "sense": 0.04
   }
  },
  "fb1c5072793e31fa": {
@@ -8432,45 +8471,6 @@
     }
    },
    "sense": 0.75
-  }
- },
- "fcd90c861ffbabdb": {
-  "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
-  "answer": {
-   "meant": {
-    "choice": "against",
-    "probabilities": {
-     "take-1": 0.02,
-     "take-2": 0.02,
-     "take-3": 0.02,
-     "own-1": 0.04,
-     "own-2": 0.01,
-     "own-3": 0.02,
-     "own-4": 0,
-     "own-5": 0,
-     "own-6": 0,
-     "own-7": 0,
-     "own-8": 0,
-     "own-9": 0,
-     "own-10": 0,
-     "own-11": 0.01,
-     "own-12": 0,
-     "own-13": 0,
-     "own-14": 0,
-     "own-15": 0,
-     "own-16": 0,
-     "doubt-1": 0.08,
-     "doubt-2": 0.1,
-     "doubt-3": 0.07,
-     "against": 0.58,
-     "own": 0.02,
-     "bay": 0,
-     "leave": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.78
   }
  },
  "fcf98e436ff1ce6b": {

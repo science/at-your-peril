@@ -10,6 +10,7 @@ settled questions.
 - **One in the morning is kept as a choice at the council** (decided here): the friends go home at nine, so she has shown them one light at eight, before the level begins, and they wait. The master says so at the chart.
 - **The pilot's channel has the hour of nine too**, and `come back tomorrow` ends its night from outside the bar. It has only the one night until it is joined to the mission.
 - **The pilot speaks again when he is not followed** (found in the user's game): put on the line's own course with the marks open, she sails beside the line. He gives a course that closes it, says so again of one that does not, and says to stand out when the stream will put her on the sand first.
+- **The master sets the cast beside what she draws** (the user's UAT: "I thought this ship had a draft of 9 fathoms and we were measuring 2 and a half??"). The master had asked to turn back at nine fathoms and a half, and nobody had said that she draws ten feet ten. He says it now with the lead shoaling fast, with the depth when asked in little water, and unasked once with less than a fathom under her (the finding `little-under`).
 - **No night of the landing is too rough for the boat** (the user: "it's hard enough with the navigation"). The 28th has the 29th's wind and sea.
 - **The pickup keeps its rough nights** (decided here; the user spoke of the first night): one in six, and `come back tomorrow`.
 

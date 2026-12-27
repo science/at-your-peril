@@ -63,7 +63,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, takeFromGunsAsk, wellDepth, wellTrend, wellWords, wouldLeaveWords } from "../orders/water.ts";
-import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
+import { armingWords, besideDraught, fathomWords, leadCall } from "../orders/lead.ts";
 import { deepSoundingWords } from "../orders/deep-sea.ts";
 import { rocky, bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
 import { anchorName, FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
@@ -1195,7 +1195,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
   "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar", "turn-her-out": "her head turned to the way out", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
-  "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "give-up-chase": "giving up the chase", "board-done": "every exercise performed", "next-station": "the next station",
@@ -1495,8 +1495,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "shoaling-fast": {
       const fm = (n: number) => (Number.isInteger(n) ? numberWords(n) : fathomWords(n).toLowerCase());
       const min = Math.max(1, Math.round(Number(f.seconds) / 60));
-      return end(`The lead's shoaling fast, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, from ${fm(Number(f.from))} in ${min === 1 ? "a minute" : `${numberWords(min)} minutes`}.`);
+      return end(`The lead's shoaling fast, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, from ${fm(Number(f.from))} in ${min === 1 ? "a minute" : `${numberWords(min)} minutes`}; she draws under ${numberWords(Number(f.under))}.`);
     }
+    case "little-under":
+      return `${fathomWords(Number(f.fathoms))} is ${besideDraught(Number(f.fathoms), Number(f.draught), ", sir")}.`;
     case "leadsman-at-anchor":
       return end("She's brought up, sir, and the leadsman's still in the chains.");
     case "no-bottom-where-chart":

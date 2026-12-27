@@ -387,10 +387,22 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   const ordered = v.order?.spec.kind === "steer" ? v.order.spec.heading : null;
   if (ordered !== null && Math.abs(norm180(ordered - way)) < 8 * POINT && (Math.abs(norm180(ordered - v.ship.heading)) > POINT || last.fathoms! >= run[2]!.fathoms!)) return null;
   return noticed("shoaling-fast", {
-    grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },
+    grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1", under: String(Math.ceil(draughtOf(v) / FATHOM)) },
     // One matter for the run in; told no, he asks again only under five fathoms (the landing at seed 3, played).
     matter: "the lead", level: last.fathoms! * FATHOM <= SHOALING_AGAIN ? 1 : 0, proposal: { kind: "steer", heading: standBackHeading(world, v, way) },
   });
+}
+
+/** With this or less under her (m), he says it again. ESTIMATE. */
+const HARDLY = 0.6;
+
+/** Under way with less than a fathom under her by the last cast: he sets the cast beside what she draws, in feet, for a captain who has only heard fathoms called. */
+function littleUnder(world: World, v: Vessel): Seen | null {
+  const last = (v.casts ?? []).at(-1);
+  if (!last || last.fathoms === null || world.t - last.t > SHOALING_GAP || Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
+  const under = last.fathoms * FATHOM - draughtOf(v);
+  if (under >= UNDER_KEEL) return null;
+  return noticed("little-under", { grace: 0, facts: { fathoms: String(last.fathoms), draught: draughtOf(v).toFixed(2) }, matter: "the keel", level: under <= HARDLY ? 1 : 0, proposal: null });
 }
 
 /** Lying slow or at anchor, the tide will leave her short where she lies within the hour. */
@@ -829,7 +841,7 @@ export function pilotageChecks(world: World): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null && !knownGround(world, s.kind))
+  const seen = [shoalWater(world, v), shoalingFast(world, v), littleUnder(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null && !knownGround(world, s.kind))
     .map((s) => (world.pilot && !pilotAway(world) && PILOTS_MATTERS.has(s.kind) ? { ...s, role: "pilot" as const } : s));
   v.pilotSeen = { at: world.t, seen };
   return seen;

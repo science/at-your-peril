@@ -1,7 +1,7 @@
 /**
  * Mission 2 played by a captain who knows nothing of the sea (T218): he asks "what do I do now?", does what the first
  * lieutenant says in brackets, says yes to his officers, and waits. The user's UAT found the landing "far from playable":
- * each night has to be won by the officers' own guidance, and a night too rough has to end and come round again.
+ * each night has to be won by the officers' own guidance.
  */
 import { describe, expect, it } from "vitest";
 import { doAsTold } from "../../scripts/plain-captain.ts";
@@ -32,10 +32,10 @@ describe("a captain who knows nothing of the sea, doing as he is told", () => {
     expect(said.filter((l) => /We've lost their light/.test(l))).toEqual([]);
     expect(p.w.service!.ended).toBe("landed");
   });
-  it("comes away from the surf of the 28th, to try again", { timeout: 300_000 }, () => {
+  it("lands them on the 28th, no worse a night than the 29th", { timeout: 300_000 }, () => {
     const p = play("landing", 3, 28);
     expect(p.lines.filter((l) => /don't understand/.test(l))).toEqual([]);
-    expect(p.w.service!.ended).toBe("refused");
+    expect(p.w.service!.ended).toBe("landed");
     expect(p.s.dayEnded).toBe(true);
   });
   it("takes them off at the pickup", { timeout: 300_000 }, () => {
