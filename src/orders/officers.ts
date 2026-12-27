@@ -998,7 +998,9 @@ const LYING_STILL_KN = 0.5;
 function lyingToForHer(world: World): boolean {
   const me = ours(world);
   // Riding to an anchor (or fast aground) she lies where the boat can come to her (NB21; 4b: asked every few minutes).
-  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || !!me.stopping || TRIM_GROUPS.every((g) => me.ship.trim[g].mode === "luff")
+  // Her last anchor coming up under bare poles (the user's game, 2026-12-27), she only drifts, and the boat can come to her.
+  const bare = !Object.values(me.ship.sails).some(isSet) && Math.abs(toKnots(me.ship.u)) <= TOO_MUCH_WAY;
+  return lyingFast(me) || bare || me.crew.manoeuvre?.kind === "heave-to" || !!me.stopping || TRIM_GROUPS.every((g) => me.ship.trim[g].mode === "luff")
     || Math.abs(toKnots(me.ship.u)) <= LYING_STILL_KN;
 }
 
@@ -1408,6 +1410,8 @@ function castChecks(world: World): Seen[] {
   const v = ours(world), { crew, ship } = v, m = crew.manoeuvre;
   if (v.weighedAt === undefined || world.t - v.weighedAt > CAST_FOR || crew.helm.order.kind !== "rudder" || crew.underWay || (m && !m.done) || conOf(world).helm !== "captain") return [];
   if (ship.aground || (v.anchors ?? []).some((a) => a.where === "down" && !a.lead)) return [];
+  // Hove to by the captain's word she wants no course; nor with a boat of ours in sight coming off to her, which is what he has weighed for (the user's game, 2026-12-27).
+  if (m?.kind === "heave-to" || world.ships.slice(1).some((b) => boatOfficerOf(b)?.duty === "returning" && inSight(world, v, b))) return [];
   const env = envOf(world), close = crew.weatherliness.closeHauledTwa;
   if (env.wind.speed < BECALMED) return [];
   const room = (tack: 1 | -1) => (world.coast ? offing(world, norm360(env.wind.dir - tack * close)) : 0), more = room(1) - room(-1);

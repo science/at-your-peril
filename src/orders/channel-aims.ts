@@ -1,8 +1,10 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
 import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
 import { aboutTimeWords } from "../core/clock.ts";
+import { depthAt, tideHeight } from "../coast/coast.ts";
+import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
-import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
+import { angleBetween, ENTRY_BEARINGS, byTheLine, PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sweepsServe } from "./channel.ts";
 import { entryUnlaid } from "./channel-entry.ts";
 import { headingFor } from "./tide-set.ts";
@@ -11,6 +13,15 @@ import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
 import { ours, type World } from "./world.ts";
+
+const POOL_ANGLE = Math.round(angleBetween("spire", "mill", PILOTS_POOL));
+
+/** When the falling tide leaves her on the ground where she lies (game time, s), looked for over the next twelve hours; null if it does not. */
+function sitsDownAt(world: World): number | null {
+  const me = ours(world), low = me.ship, wants = draughtOf(me) + tideHeight(world, world.t, low) - Math.max(0, depthAt(world, low));
+  for (let t = world.t + 300; t < world.t + 12 * 3600; t += 300) if (tideHeight(world, t, low) < wants) return t;
+  return null;
+}
 
 /** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
 function withTide(world: World, step: LevelStep | null): LevelStep | null {
@@ -37,6 +48,9 @@ export function channelStep(world: World): LevelStep | null {
     };
   }
   if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };
+  // At anchor in the channel and not in the pool: the landing goes on from there, but the ground dries under her.
+  const sits = me.crew.moored && stage === "line" && !landed ? sitsDownAt(world) : null;
+  if (sits !== null) return { aim: `She lies in the channel, short of the pool, on ground that dries: she will sit down there at ${aboutTimeWords(sits)}. ${landingStep(world)?.aim ?? ""}`.trim() };
   // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
   const light = world.lanterns?.[0]?.from;
   if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light !== undefined && world.t < light) {
@@ -52,7 +66,7 @@ export function channelStep(world: World): LevelStep | null {
       remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
     };
   }
-  if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, till she is in the pool.` };
+  if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
   const bearings = `the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}`;
   if (entryUnlaid(world)) return {
     aim: `Lay off the entry on the chart: from it ${bearings}. Then bring her to it, once there is water on the bar.`,

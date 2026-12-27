@@ -7,6 +7,7 @@
  */
 import { belayables, belayMarks, belayThing, type Belayable, type BelayKey } from "../orders/belay.ts";
 import { boatInPlace, boatName } from "../orders/boats.ts";
+import { comingUp } from "../orders/anchors.ts";
 import { ours, type World } from "../orders/world.ts";
 
 /**
@@ -31,9 +32,11 @@ const WORDS: Record<BelayKey, ReadonlySet<string>> = {
   // T113: "belay readying the cutter", "belay hoisting out the cutter", "avast lowering the boat".
   boat: new Set(["boat", "boats", "cutter", "cutters", "first", "second", "launch", "jolly", "barge", "pinnace", "hoisting", "hoist", "out", "readying", "ready",
     "lowering", "lower", "swaying", "sway", "clearing", "away", "getting", "her", "in", "water"]),
+  // T245: "belay weighing", "stop weighing the anchor", "avast heaving in".
+  anchor: new Set(["anchor", "anchors", "weighing", "weigh", "capstan", "cable", "heaving", "heave", "in", "at", "best", "small", "bower", "sheet"]),
 };
 /** Checked in this order: "avast heaving" is the grapnels, "belay heaving to" the course. */
-const ORDER: BelayKey[] = ["grapnels", "sail", "firing", "sequence", "course", "boat"];
+const ORDER: BelayKey[] = ["grapnels", "sail", "firing", "sequence", "course", "boat", "anchor"];
 
 const wordsOf = (line: string) => line.toLowerCase().replace(/[^a-z' ]+/g, " ").split(" ").filter(Boolean);
 
@@ -83,6 +86,10 @@ const orList = (items: string[]) => `${items.slice(0, -1).join(", ")}, or ${item
 /** What he says of a thing named that is not in hand. */
 function notInHand(world: World, key: BelayKey): string {
   switch (key) {
+    case "anchor": {
+      const up = comingUp(world, ours(world));
+      return up && up.stage !== "hove in" ? "It's off the bottom already, sir: to stop her I must let go again." : "There's no cable coming in, sir.";
+    }
     case "boat": return alongside(world) ? "She's in the water, sir: shall I hoist her in?" : "There's no boat being cleared away or hoisted out, sir.";
     case "course": return "There's no course or manoeuvre in hand, sir: she holds her head.";
     case "sail": return "There's no sail order in hand, sir.";
@@ -125,6 +132,8 @@ const whichOf = (inHand: Belayable[]) => (inHand.length === 1
  */
 export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<BelayKey, unknown>): BelayOutcome {
   const inHand = belayables(world);
+  // "Avast heaving" is said at the capstan as of the grapnels: whichever is in hand (T245).
+  if (ask.what === "grapnels" && !inHand.some((b) => b.key === "grapnels") && inHand.some((b) => b.key === "anchor")) ask = { what: "anchor" };
   if (ask.what !== "any" && ask.what !== "last" && ask.what !== "all" && ask.what !== "which" && !inHand.some((b) => b.key === ask.what)) {
     const boat = ask.what === "boat" ? alongside(world) : null;
     return { refused: notInHand(world, ask.what), ...(boat ? { offerHoistIn: boat } : {}) };
@@ -141,7 +150,7 @@ export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<
   // Belaying the course takes what was to follow with it: it is not named as well.
   const told = stop.filter((b) => !(b.key === "sequence" && stop.some((x) => x.key === "course")));
   const boat = said.find((x) => x.b.key === "boat")?.r;
-  const after = stop.some((b) => b.key === "course") ? AFTER.course : told.length === 1 ? (AFTER[told[0]!.key] ?? boat?.after) : undefined;
+  const after = stop.some((b) => b.key === "course") ? AFTER.course : told.length === 1 ? (AFTER[told[0]!.key] ?? said.find((x) => x.b.key === told[0]!.key)?.r.after) : undefined;
   return {
     done: `Belay ${andList(told.map((b) => b.label))}, aye aye, sir.${after ? ` ${after}` : ""}`, stopped: stop.map((b) => b.key),
     ...(boat?.offerHoistIn ? { offerHoistIn: boat.offerHoistIn } : {}),

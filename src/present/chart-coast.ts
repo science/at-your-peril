@@ -29,7 +29,13 @@ export interface ChartCoast {
   /** About one a square mile, in whole fathoms at low water, with the bottom's letter (s, m, sh, g, r) where known. */
   soundings: { lat: number; lon: number; fathoms: number; bottom?: string }[];
   rocks: { lat: number; lon: number; dries: boolean; doubtful?: true }[];
+  /** On a sheet that prints the high-water line as its shore: dots on the ground that dries before it (lat, lon, two to a dot), and the words on the sheet. */
+  sands?: number[];
+  words?: { lat: number; lon: number; words: string }[];
 }
+
+/** The dots of the sands lie so far apart (m), moved about as the soundings are. */
+const SAND_EVERY = 110;
 
 /** Soundings about a mile apart unless the chart says otherwise, each moved up to a third of the spacing from the lattice (by place, the same every game). */
 const SOUNDING_EVERY = NAUTICAL_MILE, SOUNDING_JITTER = 1 / 3;
@@ -85,6 +91,18 @@ export function soundingPoints(coast: Coast): { x: number; y: number }[] {
   return points;
 }
 
+/** Dots over the ground that dries at low water and lies below the shore's line. */
+function sandDots(c: Coast, high: number, ll: (x: number, y: number) => [number, number]): number[] {
+  const out: number[] = [], step = SAND_EVERY, off = (x: number, y: number, salt: number) => (fixedDraw(x, y, salt) - 0.5) * step * 0.7;
+  for (let y = c.y0 + step / 2; y < c.y0 + c.rows * c.cell; y += step) for (let x = c.x0 + step / 2; x < c.x0 + c.cols * c.cell; x += step) {
+    const px = x + off(x, y, 13), py = y + off(x, y, 14), i = Math.floor((px - c.x0) / c.cell), j = Math.floor((py - c.y0) / c.cell);
+    if (i < 0 || j < 0 || i >= c.cols || j >= c.rows) continue;
+    const dries = -c.depth[j * c.cols + i]! / 10;
+    if (dries > 0 && dries < high) out.push(...ll(px, py));
+  }
+  return out;
+}
+
 /** The chart's coast for a world on a coast; null on the open sea. */
 export function chartCoast(world: World): ChartCoast | null {
   return world.coast ? chartCoastOf(world.coast) : null;
@@ -95,7 +113,7 @@ export function chartCoastOf(coast: Coast): ChartCoast {
   const chart: Coast = coast.chart ?? coast;
   const ll = (x: number, y: number): [number, number] => { const g = toLatLon(coast.origin, { x, y }); return [deg(g.lat), deg(g.lon)]; };
   const paper: Coastal = { origin: coast.origin, coast: chart, t: 0 };
-  const halfTide = Math.round(-(coast.tide?.z0 ?? 0) * 10);
+  const period = coast.chart as PeriodChart | undefined, high = period?.shore, shore = Math.round(-(high ?? coast.tide?.z0 ?? 0) * 10);
 
   const soundings: ChartCoast["soundings"] = [];
   for (const p of soundingPoints(coast)) {
@@ -107,7 +125,6 @@ export function chartCoastOf(coast: Coast): ChartCoast {
   }
 
   const rocks: ChartCoast["rocks"] = [];
-  const period = coast.chart as PeriodChart | undefined;
   const put = (x: number, y: number, least: number, doubtful = false) => { const [lat, lon] = ll(x, y); rocks.push({ lat, lon, dries: least < 0, ...(doubtful ? { doubtful: true as const } : {}) }); };
   if (period) {
     for (const r of period.rocks) {
@@ -121,6 +138,7 @@ export function chartCoastOf(coast: Coast): ChartCoast {
   return {
     v: CHART_COAST_VERSION, name: chart.name,
     graticule: { dLat: deg(g.dLat), dLon: deg(g.dLon) },
-    shore: contour(chart, halfTide, ll), drying: contour(chart, 0, ll), soundings, rocks,
+    shore: contour(chart, shore, ll), drying: contour(chart, 0, ll), soundings, rocks,
+    ...(high === undefined ? {} : { sands: sandDots(chart, high, ll) }), ...(period?.words ? { words: period.words.map((w) => { const [lat, lon] = ll(w.x, w.y); return { lat, lon, words: w.words }; }) } : {}),
   };
 }

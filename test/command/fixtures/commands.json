@@ -3775,7 +3775,10 @@
         "are we anchored firmly?",
         "are we at anchor?",
         "has it bitten?",
-        "has the anchor bitten?"
+        "has the anchor bitten?",
+        "where is the anchor?",
+        "is the anchor up yet?",
+        "how long till the anchor is up?"
       ],
       "jev": [
         "is the anchor doing its job?"

@@ -56,6 +56,14 @@ export function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: La
   g.setLineDash([]); g.lineWidth = 1.4;
   segments(c.shore);
   g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle";
+  // The sands stippled, and the words printed over them (a sheet whose shore is the high-water line).
+  for (let k = 0; k + 1 < (c.sands?.length ?? 0); k += 2) { const p = at({ lat: c.sands![k]!, lon: c.sands![k + 1]! }); g.fillRect(p.px - 0.5, p.py - 0.5, 1, 1); }
+  for (const w of c.words ?? []) {
+    const p = at(w);
+    g.font = `italic 12px ${SERIF}`;
+    g.fillStyle = PAPER; const wide = g.measureText(w.words).width; g.fillRect(p.px - wide / 2 - 3, p.py - 8, wide + 6, 16);
+    g.fillStyle = INK; g.fillText(w.words, p.px, p.py);
+  }
   // A printed sounding the captain's own corrects is struck through (T103).
   const struck = struckSoundings(c.soundings, notes);
   c.soundings.forEach((s, k) => {

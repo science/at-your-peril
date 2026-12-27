@@ -22,7 +22,8 @@ import { spokenName } from "./known.ts";
 import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
-import { LONG_SCOPE, holdingOf, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
+import { YARD } from "../core/units.ts";
+import { LONG_SCOPE, comingUp, holdingOf, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
 import { bitesIn } from "./lay-back.ts";
 import { landInSight } from "./land-watch.ts";
 import { noticed } from "./findings.ts";
@@ -274,13 +275,20 @@ export function snubbingAnswer(world: World, v: Vessel): string {
 export function ridingAnswer(world: World, v: Vessel): string {
   const tackle = tackleOf(v);
   const a = tackle.find((x) => x.where === "down" && !x.lead && x.at);
+  const up = comingUp(world, v);
+  if (up && (!a || a.id === up.id)) {
+    const it = anchorName(up.id), min = Math.max(1, Math.round(up.seconds / 60)), left = `${numberWords(min)} minute${min === 1 ? "" : "s"}`;
+    return up.stage === "hove in" ? `We're weighing, sir: ${it}'s cable is being hove in, with ${fathomsIn(a!.out ?? 0)} to come, and she rides to it yet. It'll be up and secured in about ${left}.`
+      : up.stage === "a-weigh" ? `We're not at anchor, sir: ${it} is off the bottom and coming up, and she's free. It'll be secured in about ${left}.`
+      : `We're not at anchor, sir: ${it} is up at the bow, being catted and fished. It'll be secured in about ${left}.`;
+  }
   if (!a) {
     const laid = tackle.find((x) => x.where === "laying-out" || (x.where === "down" && x.lead));
     return laid ? `We're not at anchor, sir: ${anchorName(laid.id)} is laid out ${laid.lead === "bow" ? "ahead" : "astern"}.` : "We're not at anchor, sir.";
   }
   const bottom = bottomAt(world, a.at!);
   const where = `${anchorName(a.id).replace(/^t/, "T")} is down in ${fathomsIn(Math.max(0, depthAt(world, a.at!)))}${bottom === "unknown" ? "" : `, ${bottom}`}, with ${fathomsIn(a.out ?? 0)} veered.`;
-  const how = a.dragging && (a.slid ?? 0) > DRIVING_M ? "She's driving, sir: the lead shows it."
+  const how = a.dragging && (a.toldDrag || (a.slid ?? 0) > DRIVING_M) ? `She's dragging, sir: ${anchorName(a.id)} isn't holding, and has slid ${numberWords(Math.max(1, Math.round((a.slid ?? 0) / YARD / 5) * 5))} yards so far. (veer more cable)`
     : !a.bitten && a.upTold ? "She lies quiet to it, sir: there's no strain on the cable."
     : !a.bitten && (a.work?.kind === "heave" || a.work?.kind === "slip") ? `It never bit, sir, and we're ${a.work.kind === "slip" ? "slipping the cable" : a.work.weigh ? "weighing it" : "heaving in"} now.`
     : !a.bitten ? notBitten(world, v, a)

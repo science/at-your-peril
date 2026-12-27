@@ -16,7 +16,7 @@ import { tackleOf } from "../orders/anchors.ts";
 import { shipPilot } from "../orders/pilot-aboard.ts";
 import { knownPoint } from "../orders/dead-reckoning.ts";
 import type { LevelOrders } from "../orders/level-orders.ts";
-import { ENTRY_BEARINGS, PILOTS_BAR, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS, PILOTS_ORIGIN, PILOTS_POOL, pilotsBay } from "../coast/pilots-bay.ts";
+import { angleBetween, ENTRY_BEARINGS, PILOTS_BAR, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS, PILOTS_ORIGIN, PILOTS_POOL, pilotsBay } from "../coast/pilots-bay.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { barWater } from "../orders/channel.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -72,7 +72,7 @@ export function pilotsLevel(seed = 1): World {
 function pilotsOrders(world: World): LevelOrders {
   const spire = halfPointWords(ENTRY_BEARINGS.spire), tree = halfPointWords(ENTRY_BEARINGS.tree), line = compassWords(PILOTS_LINE), out = compassWords(PILOTS_LINE + 180);
   const bar = barWater(world)!, from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
-  const angle = (a: string, b: string, p: { x: number; y: number }) => { const at = (id: string) => { const m = PILOTS_MARKS.find((x) => x.id === id)!; return (Math.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI; }; return Math.round(Math.abs(norm180(at(a) - at(b)))); };
+  const angle = (a: string, b: string, p: { x: number; y: number }) => Math.round(angleBetween(a, b, p));
   return {
     id: "pilots-channel",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",

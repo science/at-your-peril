@@ -17,9 +17,13 @@
  * - the boat (T113): one being hoisted out or cleared away, and one waiting her turn. What becomes of her goes by the
  *   stage the hands have reached (crew/boats.ts, belayBoatWork). Once she is manned and lying alongside it is no
  *   longer a hoisting: the first lieutenant offers to hoist her in.
+ * - the anchor (T245): its cable coming in at the capstan. The hands stop, and she rides to what is out; the orders that
+ *   waited for it go with it. Off the bottom it is past belaying.
  */
-import { possessive } from "../core/words.ts";
+import { numberWords, possessive } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
+import { FATHOM, anchorName } from "../ship/ground-tackle.ts";
+import { stopHeaving, tackleOf } from "./anchors.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty } from "./boats.ts";
@@ -30,8 +34,8 @@ import { trackedVessel } from "./tracked.ts";
 import type { OrderSpec } from "./types.ts";
 import { envOf, ours, type World } from "./world.ts";
 
-export type BelayKey = "course" | "sail" | "sequence" | "grapnels" | "firing" | "boat";
-export const BELAY_KEYS: readonly BelayKey[] = ["course", "sail", "sequence", "grapnels", "firing", "boat"];
+export type BelayKey = "course" | "sail" | "sequence" | "grapnels" | "firing" | "boat" | "anchor";
+export const BELAY_KEYS: readonly BelayKey[] = ["course", "sail", "sequence", "grapnels", "firing", "boat", "anchor"];
 
 /** What a belay leaves to be said after its acknowledgement, and a boat he offers to hoist in (T113). */
 export interface Belayed { after?: string; offerHoistIn?: string }
@@ -107,6 +111,11 @@ export function belayables(world: World): Belayable[] {
   if (guns?.fire || guns?.broadside) out.push({ key: "firing", label: "the firing", at: 0 });
   const boat = boatInHand(world);
   if (boat) out.push(boat);
+  const coming = tackleOf(v).filter((a) => a.where === "down" && !a.lead && a.work?.kind === "heave");
+  if (coming.length) {
+    const weighing = coming.some((a) => a.work?.kind === "heave" && a.work.weigh);
+    out.push({ key: "anchor", label: weighing ? `weighing ${coming.map((a) => anchorName(a.id)).join(" and ")}` : "heaving in", at: Math.max(...coming.map((a) => (a.work?.kind === "heave" && a.work.at) || 0)) });
+  }
   // The last given first; of two given together, in the order above.
   return out.map((b, i) => ({ b, i })).sort((p, q) => q.b.at - p.b.at || p.i - q.i).map((x) => x.b);
 }
@@ -122,6 +131,7 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
     marks.set(b.key, {
       course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
       firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next,
+      anchor: tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work,
     }[b.key]);
   }
   return marks;
@@ -186,6 +196,11 @@ export function belayThing(world: World, key: BelayKey): Belayed {
     case "grapnels":
       if (world.grapple?.phase === "throwing" && !world.grapple.fore && !world.grapple.aft) world.grapple = null;
       return {};
+    case "anchor": {
+      const out = stopHeaving(v);
+      delete v.afterWeigh;
+      return out.length ? { after: `We'll ride to ${numberWords(Math.max(1, Math.round(Math.max(...out) / FATHOM)))} fathoms, as she is.` } : {};
+    }
     case "firing":
       ceaseFiring(world);
       return {};

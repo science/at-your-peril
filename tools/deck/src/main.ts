@@ -145,7 +145,8 @@ let chartedDoubt: number | undefined, chartedFar: number | null = null;
 let chartedOff = false;
 function drawCharted(f: PovFrame, dark: number): void {
   const opacity = chartedOpacity(dark), below = !!f.captain && (f.captain.at === "below" || f.captain.to !== null);
-  chartedShown = !!chartedCoast && !!f.reckoned && opacity > 0 && !below;
+  // None in the pilot's channel: she is taken in by the marks on the land, over ground the chart has wrong (the user's UAT, 2026-12-27).
+  chartedShown = !!chartedCoast && !!f.reckoned && !f.landmarks && opacity > 0 && !below;
   // The master's doubt (ce's field, `reckoned.doubt`, metres, his "within so much"): optional, so read loosely.
   chartedDoubt = (f.reckoned as { doubt?: number } | undefined)?.doubt;
   const plain = opacity / chartedOpacity(1);

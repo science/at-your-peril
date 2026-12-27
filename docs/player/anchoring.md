@@ -75,14 +75,18 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   anchor, the depth and the ground, the cable veered, and whether she holds, rides hard or drives.
 - `make the cable fast` (or `make fast the bower cable`, `no more cable`): the master veers no more, and holds it
   with what is out. If that is less than three times the depth, he says she may drag it.
+- **While you weigh,** ask `where is the anchor?` or `is the anchor up yet?`: whether the cable is still coming in, or it is off
+  the bottom and she is free, or it is at the bow being secured, and how long that will take. The slate says so too.
+  `belay weighing` stops the capstan, while the anchor is still on the bottom.
 - **If she jerks at her cable,** give her more of it: `veer more cable`. A long cable hangs in a curve, and its weight
   gives as she pitches, before it comes taut. Ask `how do I stop her jerking?` and the master says so.
 - `heave in to a short stay` (or `heave in to thirty fathoms`): at the capstan, about two fathoms a
   minute, slower against a strain.
-- Sand and mud hold best, shell and gravel less, rock worst. In a gale a single anchor may come
-  home: "She's driving, sir: the lead shows it." A cable can part in a heavy sea.
+- Sand and mud hold best, shell and gravel less, rock worst. In a gale a single anchor may
+  drag: "She's dragging her anchor, sir: the best bower isn't holding, and she's drifting with it." A cable can part in a heavy sea.
 - The master keeps the anchor watch. When the cable has borne a heavy strain for some minutes he
-  says she is riding hard; when the anchor drags he says she is driving. Either way he offers what
+  says she is riding hard; when the anchor drags he says so, and tells you when it holds again. Ask `are we anchored securely?`
+  and he says how far it has slid. (A seaman's word for it is that the anchor "comes home".) Either way he offers what
   he would do: veer to the long service if she lies at less, else let go another anchor that is
   ready at the bow (have the cables bent first). Say yes, or give your own order.
 - At anchor or aground the officers say nothing of her sail or her course: she is not sailing. The
@@ -182,7 +186,7 @@ Recovering it by its buoy before the day ends takes the loss off the books.
 ## What you see of your anchors
 
 On deck, the slate says which anchors she rides to, how much cable is veered and the scope as so
-many times the depth, and, once the master has said so, that she is riding hard or driving. You can
+many times the depth, and, once the master has said so, that she is riding hard or dragging. You can
 see each cable leading from the hawse into the water, a slipped cable's buoy afloat, and the launch
 laying an anchor out with its hawser paid out astern of her and a pale ring where she was sent.
 
@@ -203,7 +207,8 @@ written beside it, from the chart's soundings and the tide tables.
   five minutes or so, and the launch carries it out as soon as it is. With the launch away on other
   work, the anchor waits for her.
 - An anchor laid out is spoken of as one to heave on, not one she rides to: "The stream anchor has
-  bitten, sir: ready to heave", or "The stream anchor has come home, sir: it will not hold her". Hove
+  bitten, sir: ready to heave", or "The stream anchor has come home, sir: it's dragging toward
+  us along the bottom, and will not hold her". Hove
   taut with her hard and fast, the capstan comes to a stand and the first lieutenant says she won't
   come; the men hold the strain while you lighten her or wait for the flood.
 - Fast aground for a minute, the first lieutenant offers to carry out the stream anchor (or the

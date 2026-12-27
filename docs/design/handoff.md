@@ -17,6 +17,14 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The bar taken for the pool, and the anchor's words (T245, 2026-12-27)
+
+`the-pilots-channel.md`, "The bar taken for the pool". `ChartSpec.shore` and `words` (`src/coast/period-chart.ts`) print a sheet's shore at a height of its own, with the sands stippled (`ChartCoast.sands`, `words`); only the pilot's bay has them. The page draws no charted shore where the frame has `landmarks`.
+The pilot's `on-the-bar` finding, and `asksShortOfPool` (`src/orders/channel.ts`), an offered question whose yes is the anchor order itself. `angleBetween` is in `pilots-bay.ts`. The master says an anchor is dragging from the time he has reported it (`toldDrag`) and not from twenty metres (`ridingAnswer`).
+`AnchorHolding` is of significance 1, so `next` runs on.
+An anchor coming up is `comingUp(world, v)` (`anchors.ts`: hove in, a-weigh, at the bow, and the seconds left), read by `ridingAnswer`, the slate (`anchors-seen.ts`) and the belay. The cable coming in is a thing that can be belayed (`anchor`, `src/orders/belay.ts`).
+`lyingToForHer` counts a ship under bare poles with less than two knots on; `castChecks` is silent hove to, and with a boat in sight coming off. `weighedEarly` (`channel.ts`) is the pilot's warning as she weighs with a boat away.
+
 ### Waypoints on the chart, and the pace into the channel (T244, 2026-12-26)
 
 `src/orders/waypoints.ts`: `world.waypoints`, none till one is marked, so nothing else in the game changes. `orderedPlace` returns them, which is how every order that takes a place takes one. `stepWaypoints` runs after the reckoning each step and emits `WaypointPassed`; for a mark to go about at it sets `passing.due`,

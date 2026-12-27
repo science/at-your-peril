@@ -64,7 +64,7 @@ You see only what you could see from the deck, and nothing more.
   any other "a light", with its distance when the deck can judge it. A stranger seen only by her
   light is "a light", not "a strange sail", until her hull can be made out. On a coast at night
   the shore **as your chart has it** is drawn as a thin pale line on the sea (the drying edge
-  dashed), labelled "The shore, as charted": it is laid off from where the master reckons she is,
+  dashed), labelled "The shore, as charted" (in the pilot's channel it is not drawn: you go by the marks there): it is laid off from where the master reckons she is,
   so if his reckoning is out, so is the line. The real land may stay black. Where the master
   has an idea of how far out he may be (a cable or so after a good fix, more after a departure,
   growing with every mile run since), the line is hatched over with slanting pencil strokes, the

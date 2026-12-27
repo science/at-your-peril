@@ -14,3 +14,6 @@ export const toKnots = (ms: number): number => ms / KNOT;
 export const feet = (ft: number): number => ft * FOOT;
 export const minutes = (m: number): number => m * 60;
 export const hours = (h: number): number => h * 3600;
+
+/** A yard, in metres. */
+export const YARD = 0.9144;

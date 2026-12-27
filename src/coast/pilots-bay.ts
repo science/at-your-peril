@@ -11,6 +11,7 @@
  * - **the land** either side, coming further north, and rising behind to the ridge.
  * Channels of this kind move with the winters, so the chart is drawn from the bay without it. The widths and slopes are ESTIMATES.
  */
+import { norm180 } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { type Bottom, type Coast, BOTTOMS } from "./coast.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "./fixture-bay.ts";
@@ -54,6 +55,12 @@ export const PILOTS_MARKS: readonly Landmark[] = [
   mark("rock", "the white rock", "rock", onTheLine(610), 27),
   mark("mill", "the mill", "mill", onTheLine(2250), 62),
 ];
+
+/** The angle between two of the marks from a place (deg, 0 to 180). */
+export function angleBetween(a: string, b: string, p: Pt): number {
+  const at = (id: string) => { const m = PILOTS_MARKS.find((x) => x.id === id)!; return (Math.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI; };
+  return Math.abs(norm180(at(a) - at(b)));
+}
 
 /** The bar's height above low water (m) and where it lies on the line, for the pilot's hours. */
 export const PILOTS_BAR = { dries: 5.3, along: -1500 };
@@ -123,8 +130,14 @@ function ground(channel: boolean): Coast {
   return { name: "the pilot's bay", origin: PILOTS_ORIGIN, cell, cols, rows, x0, y0, depth, bottom, dangers: [], streams: STREAMS.map((z) => ({ ...z })), streamsUncharted: true, ...(tide ? { tide } : {}) };
 }
 
+/**
+ * The land's edge as this sheet prints it: the high-water line (m above low water). The half-tide line of the other charts runs along the seaward face
+ * of the sands here, a mile from the beach, and was taken for the shore (the user's game, 2026-12-27).
+ */
+const SHORE = 10;
+
 /** The captain's chart of it: the surveyor's sheet, in blocks of a hundred metres, with the sands and no channel in them. */
-const CHART: ChartSpec = { block: 4, sheet: { dx: 40, dy: -45, rot: 0 }, soundings: { every: 740 } };
+const CHART: ChartSpec = { block: 4, sheet: { dx: 40, dy: -45, rot: 0 }, soundings: { every: 740 }, shore: SHORE, words: [{ x: 0, y: 1550, words: "Sands, dry at low water" }] };
 
 export function pilotsBay(): Coast {
   return { ...ground(true), chart: periodChart(ground(false), CHART) };

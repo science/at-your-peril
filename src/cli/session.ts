@@ -1295,7 +1295,7 @@ function belayLine(s: Session, ask: BelayAsk): string[] {
   // What is in hand after a belay was not put there by an order: "belay that" again asks, or stops the one thing left.
   if (!("asked" in r)) s.beforeLastOrder = belayMarks(world);
   // The guns, the grapnels and the boats are the first lieutenant's; the course and the sail the master's.
-  const his = (k: string) => k === "firing" || k === "grapnels" || k === "boat";
+  const his = (k: string) => k === "firing" || k === "grapnels" || k === "boat" || k === "anchor";
   const who = his(ask.what) || ("stopped" in r && r.stopped.every(his)) ? "first-lieutenant" : "master";
   if ("asked" in r) {
     s.askedBelay = r.among;

@@ -98,7 +98,7 @@ import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
-import { marksSeen, pilotAway } from "../orders/channel.ts";
+import { asksShortOfPool, marksSeen, pilotAway } from "../orders/channel.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
 import { markOf, marksStand, measureAngle, takeBearing, waitForAngle } from "../orders/marks.ts";
 import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
@@ -1224,6 +1224,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
+  if (order.kind === "anchor" && asksShortOfPool(world, order)) return [`Pilot: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor") return anchorAnswer(world, order);
   if (order.kind === "pumps") {
     const me = ours(world);

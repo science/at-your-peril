@@ -9,7 +9,7 @@
 import { bearingTo } from "../core/relative.ts";
 import { numberWords } from "../core/words.ts";
 import { depthAt } from "../coast/coast.ts";
-import { holdingOf, tackleOf, type AnchorState } from "../orders/anchors.ts";
+import { comingUp, holdingOf, tackleOf, type AnchorState } from "../orders/anchors.ts";
 import { endOf } from "../orders/tow.ts";
 import type { Vessel, World } from "../orders/world.ts";
 import { anchorName, FATHOM } from "../ship/ground-tackle.ts";
@@ -46,10 +46,12 @@ export function anchorsSeen(world: World, v: Vessel): AnchorsSeen | undefined {
   const riding = tackle.filter((a) => a.where === "down" && !a.lead && a.at);
   const slipped = tackle.filter((a) => a.where === "slipped" && a.buoy);
   const laid = tackle.filter((a) => (a.where === "down" && a.lead && a.at) || a.where === "laying-out");
-  if (!riding.length && !slipped.length && !laid.length) return undefined;
+  const up = comingUp(world, v), free = up && up.stage !== "hove in" ? [`${capital(anchorName(up.id))} weighing: ${up.stage === "a-weigh" ? "off the bottom" : "up at the bow, being secured"}`] : [];
+  if (!riding.length && !slipped.length && !laid.length && !free.length) return undefined;
   const s = v.ship;
   const slate = [
-    ...riding.map((a) => `Riding to ${anchorName(a.id)}: ${fathoms(a.out)} veered, ${scopeWords(world, a)}${reported(world, a)}`),
+    ...riding.map((a) => `Riding to ${anchorName(a.id)}: ${fathoms(a.out)} veered, ${scopeWords(world, a)}${reported(world, a)}${up?.stage === "hove in" && up.id === a.id ? "; weighing" : ""}`),
+    ...free,
     ...slipped.map((a) => `${capital(anchorName(a.id))} slipped and buoyed`),
     ...laid.map((a) => a.where === "laying-out"
       ? `${capital(anchorName(a.id))} being laid out ${aheadOrAstern(a)}`
@@ -86,7 +88,7 @@ function scopeWords(world: World, a: AnchorState): string {
 
 /** What the master has reported of her riding to it: driving (told), or riding hard (his finding raised). */
 function reported(world: World, a: AnchorState): string {
-  if (a.toldDrag && a.dragging) return "; driving";
+  if (a.toldDrag && a.dragging) return "; dragging";
   const hard = world.officers.findings.some((f) => f.kind === "riding-hard" && f.dueAt <= world.t && (f.matter === a.id || f.matter?.endsWith(`|${a.id}`)));
   return hard ? "; riding hard" : "";
 }

@@ -698,7 +698,9 @@ const FRAMES: Frame[] = [
       // Whether she is brought up yet (T223, the user's words).
       "are we anchored firmly", "are we firmly anchored", "are we anchored", "are we at anchor", "is the anchor firm", "are we anchored yet",
       "has it bitten", "has the anchor bitten", "has the anchor bit", "is the anchor biting", "is the anchor down", "has the anchor taken", "are we brought up",
-      "is she brought up", "is the cable taut", "is the cable slack", "why has it not bitten", "why hasn't it bitten", "why has the anchor not bitten", "why hasn't the anchor bitten"],
+      "is she brought up", "is the cable taut", "is the cable slack",
+      // Where it is, and how the weighing goes (the user's game, 2026-12-27).
+      "where is the anchor", "where's the anchor", "where is our anchor", "where's our anchor", "is the anchor up", "is our anchor up", "is the anchor up yet", "how is the anchor", "how's the anchor", "how goes the anchor", "how goes the capstan", "is the anchor secured", "is it catted", "is the anchor catted", "is the anchor aweigh", "is the anchor a-weigh", "how long till the anchor is up", "how long until the anchor is up", "are we anchored securely", "is the anchor secure", "what about the anchor", "what of the anchor", "why has it not bitten", "why hasn't it bitten", "why has the anchor not bitten", "why hasn't the anchor bitten"],
     read: nothing({ kind: "ask", about: "anchor" }),
   },
   {

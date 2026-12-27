@@ -111,7 +111,8 @@ describe("what is said at anchor (A2's words; A9 adds the depth and the ground)"
     const { w } = riding();
     const say = (type: string) => describeEvent({ t: 0, type, significance: 2, data: { anchor: "best-bower" } } as never, w);
     expect(say("AnchorBitten")).toBe("Master: Brought up, sir: the best bower is holding.");
-    expect(say("AnchorDragging")).toBe("Master: She's driving, sir: the best bower has come home.");
+    expect(say("AnchorDragging")).toBe("Master: She's dragging her anchor, sir: the best bower isn't holding, and she's drifting with it. (It may bite again of itself; veer more cable, if it goes on.)");
+    expect(say("AnchorHolding")).toBe("Master: The best bower is holding again, sir.");
     expect(say("CableParted")).toBe("First lieutenant: The cable has parted, sir! The best bower is gone.");
   });
 });

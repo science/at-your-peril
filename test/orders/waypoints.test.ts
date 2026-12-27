@@ -114,6 +114,19 @@ describe("the master, as she comes to one", () => {
     expect(run(s, 14, /waypoint P/i)).toMatch(/Waypoint P's abeam, sir, by my reckoning: a cable (and a half )?to starboard/);
   }, 60_000);
 
+  it("at the pilot's entry he gives the line in to a ship coming in, and not to one standing out (the user's game, 2026-12-27)", () => {
+    const passed = (hdg: number) => {
+      const s = session(), w = s.clock.world, r = (hdg * Math.PI) / 180, from = { x: PILOTS_ENTRY.x - 60 * Math.sin(r), y: PILOTS_ENTRY.y - 60 * Math.cos(r) };
+      say(s, "lay off the entry for me"); expect(orderedPlace(w, "entry")).toBeTruthy();
+      Object.assign(ours(w).ship, { ...from, heading: hdg, u: 2, v: 0 }); Object.assign(w.reckoned!, from); say(s, `steer ${hdg}`);
+      return run(s, 4, /entry, sir|entry's abeam/i);
+    };
+    expect(passed(168)).toMatch(/The line in is south by east from here/);
+    const out = passed(350);
+    expect(out).toMatch(/entry(?:'s abeam)?, sir, by my reckoning/i);
+    expect(out).not.toMatch(/line in/); expect(out).toMatch(/She's standing out, with the channel astern of her\./);
+  }, 60_000);
+
   it("says nothing of one that she passes a mile off, or of two lines that merely cross", () => {
     const s = session(sea(), "first-command"), w = s.clock.world; say(s, `mark a waypoint at ${ahead(w, 700, 1852)}`);
     say(s, `steer ${Math.round(ours(w).ship.heading)}`);

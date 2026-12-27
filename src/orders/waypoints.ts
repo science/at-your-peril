@@ -78,6 +78,9 @@ function wayReckoned(world: World): { x: number; y: number } {
   return { x: v * Math.sin(h) + s.east, y: v * Math.cos(h) + s.north };
 }
 
+/** She goes the other way than the line in: out by the channel (the user's game, 2026-12-27: told the line in as she left). */
+const standingOut = (way: { x: number; y: number }, line: number): boolean => way.x * Math.sin((line * Math.PI) / 180) + way.y * Math.cos((line * Math.PI) / 180) < 0;
+
 /** The tack she is on. */
 const tackNow = (world: World): Tack => (norm180(world.wind.meanDir + world.wind.veer - ours(world).ship.heading) >= 0 ? "starboard" : "larboard");
 
@@ -99,7 +102,7 @@ export function stepWaypoints(world: World): GameEvent[] {
     if (w.tack) { if (tackNow(world) !== w.tack) p.due = world.t; continue; }
     // Making for it by his order, the master tells of it in his own way when she is there.
     if (bound === w.id) continue;
-    out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? { on: norm360(w.through) } : {}) } });
+    out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? (standingOut(way, w.through) ? { out: true } : { on: norm360(w.through) }) : {}) } });
   }
   return out;
 }

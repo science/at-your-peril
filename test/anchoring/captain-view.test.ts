@@ -32,7 +32,7 @@ describe("the anchors on the slate (A11)", () => {
     const { w, a } = riding({ scope: 7 });
     a.toldDrag = true;
     a.dragging = true;
-    expect(captainFrame(w).anchors?.slate![0]).toMatch(/, seven times the depth; driving$/);
+    expect(captainFrame(w).anchors?.slate![0]).toMatch(/, seven times the depth; dragging$/);
     delete a.toldDrag;
     w.officers.findings.push({ kind: "riding-hard", role: "master", nature: "danger", since: w.t, dueAt: w.t, grace: 0, facts: {}, proposal: null, matter: "best-bower" });
     expect(captainFrame(w).anchors?.slate![0]).toMatch(/; riding hard$/);

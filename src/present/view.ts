@@ -10,7 +10,7 @@ import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
 import { byEye as eyeNm, distanceWords, rangeWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
-import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, toKnots, NAUTICAL_MILE, YARD } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
 import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
 import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
@@ -191,7 +191,6 @@ function knownView(world: World): Pick<CaptainView, "reported" | "lost"> {
   return { ...(reported.length ? { reported } : {}), ...(lost.length ? { lost } : {}) };
 }
 
-const YARD = 0.9144;
 /** A short distance by eye, in yards: to the nearest five beyond twenty. */
 function yardsWords(m: number): string {
   const y = Math.max(0, m / YARD), n = y > 20 ? Math.round(y / 5) * 5 : Math.round(y);

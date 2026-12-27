@@ -49,7 +49,7 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     const say = (type: string, data: Record<string, unknown>) => describeEvent({ t: 0, type, significance: 2, data }, w);
     expect(say("AnchorBitten", { anchor: "stream", laid: true })).toBe("Master: The stream anchor has bitten, sir: ready to heave.");
     expect(say("AnchorHolding", { anchor: "kedge", laid: true })).toBe("Master: The kedge has bitten again, sir.");
-    expect(say("AnchorDragging", { anchor: "stream", laid: true })).toBe("Master: The stream anchor has come home, sir: it will not hold her.");
+    expect(say("AnchorDragging", { anchor: "stream", laid: true })).toBe("Master: The stream anchor has come home, sir: it's dragging toward us along the bottom, and will not hold her.");
   });
 
   it("2: hove in on the stream in sand, it comes home, and the master says so as an anchor laid out", () => {
@@ -61,7 +61,7 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     rideFor(w, r.seconds! / 60 + 0.5);
     heaveTo(w, v, "stream", 40);
     const home = rideFor(w, 60).find((e) => e.type === "AnchorDragging")!;
-    expect(describeEvent(home, w)).toMatch(/has come home, sir: it will not hold her/);
+    expect(describeEvent(home, w)).toMatch(/has come home, sir: it's dragging toward us/);
   });
 
   it("2: hove taut on a bower with her hard and fast, the first lieutenant says she won't come", () => {

@@ -71,6 +71,8 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       return `They're opening, Captain: ${out}. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
     }
     case "pool-near": return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach.`;
+    case "on-the-bar": return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet: the spire's ${f.now} degrees from the mill, and it's ${f.want} you want.`;
+    case "short-of-pool": return `${f.bar ? "This is the bar, Captain, and not the pool" : "We're short of the pool, Captain"}: it dries here, and she'd sit down when the tide goes. The pool's ${rangeWords(Number(f.m) / 1852)} on. The spire's ${f.now} degrees from the mill, and it's ${f.want} you want. Will you let go the anchor all the same? (yes; or no, to stand on)`;
     case "on-the-sand": return onSandWords(f);
     case "bar-water":
       return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}: lie off, or take the way off her.`

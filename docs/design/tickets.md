@@ -17,6 +17,17 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T245. The bar taken for the pool; the anchor's words; two officers at once (scenes-16) (the user's UAT, 2026-12-27) *Built; the user's play waits.*
+
+1. The shore's marks "are confusing and break the game for this level"; "I was supposed to put the spire and the mill at 64 degrees but that seems impossible". `the-pilots-channel.md`, "The bar taken for the pool".
+2. "She's driving, sir: the best bower has come home": the user took it to mean that the anchor was up. Said plainly now, the sea words told on asking (`what does come home mean?`), and true when he is asked: he had answered "She holds, sir" eleven seconds after reporting it, for the report came at ten metres and
+   the answer went by twenty. Its holding again no longer stops `next`.
+3. Weighing to be ready for the cutter, he was asked to heave to, and, hove to, why no course was given. Under bare poles with little way on she is not asked to heave to for a boat; hove to, or with a boat in sight coming off, she is not asked for a course (`lyingToForHer`, `castChecks`, `officers.ts`).
+   But the weighing was a real danger, and nobody had said so: with the anchor up, the west wind set her a hundred metres toward the east bank in eight minutes. The pilot says it now as the anchor is ordered up with a boat away (`weighedEarly`, `channel.ts`).
+4. "I asked about our anchor and was told we are not at anchor", while it was being hove up. The master says how the work stands and how long it will take, and the slate shows it (`comingUp`, `anchors.ts`); "where is the anchor?" and "is the anchor up yet?" are understood.
+5. Found here: the weighing could not be belayed. `belay weighing` stops the capstan while the anchor is on the bottom (`src/orders/belay.ts`).
+6. "The ship is on the way out and the master just called that we are at the entry and suggests we make our way back in": he gave the line in whichever way she was going. Standing out, he says that the channel is astern of her (`standingOut`, `waypoints.ts`).
+
 ### T244. Waypoints on the chart, and the master's word at them; the pace into the channel (scenes-16) (the user's UAT, 2026-12-26) *Built; the user's play waits.*
 
 The user: "I think waypoints might be an additional feature to add to the chart, and the master can notice when we pass a named waypoint", with a click at any crossing of two lines, and removed only by itself; and "I think the master should suggest reducing speed once we

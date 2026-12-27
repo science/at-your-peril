@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-27 (the user's game in the pilot's channel; T245)
+
+- **No charted shore on the deck in the pilot's channel** (the user: it "breaks the game for this level, which is supposed to be navigation"). Every other level keeps it at night.
+- **That sheet prints the high-water line as its shore** (decided here), with the sands stippled. The other charts keep half tide, which on them lies close under the land.
+- **The pilot asks before she anchors short of the pool** (decided here), once, and only while he can see the marks. The order given again, or yes, lets go.
+- **An anchor drags, and is not said to "come home"** (the user's UAT: most players would need the word explained). The old word is in the glossary, and `what does come home mean?` answers it.
+- **An officer does not ask what the captain's last order has settled** (the user's UAT): hove to by his order, she wants no course.
+- **An anchor being got up is told of until it is secured** (the user's UAT): asked of it, the master says how far on the work is.
+- **The weighing can be belayed** (decided here), until the anchor is off the bottom; the orders that waited for it go too.
+
 ## 2026-12-26 (the landing's first night made fair; `the-jersey-nights.md`)
 
 - **Three tries, and no night better than another** (the user): the 28th, the 29th and the 30th are alike; a captain who misses the cove stands out to sea and tries again. The gale of the 30th is out.

@@ -184,7 +184,7 @@ export const FINDINGS = {
   // within a mile and nothing pressing us; shall we take her in tow? Asked once for each.
   "tow-offered": { role: "first-lieutenant", nature: "opportunity", about: "handling", closedBy: "cause" },
   // At anchor and aground (anchoring.md, A9; anchor-watch.ts): the master's anchor watch, riding hard (a strain
-  // near what the anchor will hold) and driving (dragging, the lead showing it); the first lieutenant's offer of
+  // near what the anchor will hold) and dragging (driving, the lead showing it); the first lieutenant's offer of
   // the stream anchor carried out the way she came on, when she is fast aground.
   "riding-hard": { role: "master", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   "anchor-driving": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
@@ -284,6 +284,9 @@ export const FINDINGS = {
   // In his own channel (channel.ts): the marks open, each time they have been closed and open again; the bar before its water, and as it goes.
   "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
   "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  // Coming on to the bar: that it is the bar, and how far on the pool is; and the anchor ordered down short of it (the user's game, 2026-12-27).
+  "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "short-of-pool": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
   // And his of the way out by night (channel-lead.ts): the jolly boat suggested, once; and the two lights called each time they open.

@@ -151,7 +151,7 @@ Manoeuvres:
                               out of irons", "fill away", "get way on her"
   belay                       stop what is in hand: "belay that" is your last order while in hand;
                               else he asks which (name one, "the last", "all"). Or name it: "belay
-                              the sail", "belay grappling", "belay hoisting out the cutter"
+                              the sail", "belay grappling", "belay weighing", "belay the cutter"
 Two orders in one: "tack, then make for No. 1", or "wear and steer SE" (the second when the first
 is done). A sail order and the order after it are given together: "make sail topsails, then steer
 330" does both at once.
@@ -1232,10 +1232,10 @@ ANCHORING
                               the master works the spring until a broadside bears, and holds it
   carry out the kedge         (or lay out the stream anchor, kedge her off): the launch rows it out
                               a cable ahead, astern, to windward or "to the west"; then heave in
-  how is she riding?          (or has the anchor bitten? how do I stop her jerking?)
+  how is she riding?          (or where is the anchor? is it up yet? how do I stop her jerking?)
 
 At anchor she swings to the wind and the tide. A long scope and good ground (sand, mud) hold best;
-rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part the cable.
+rock worst. A strong wind and a sea can drag her anchor ("She's dragging, sir") or part the cable.
 An anchor let go holds nothing till she has drifted back and drawn its cable taut.
 At anchor she can't be sailed: given a speed or a course, heave to or full and by, he says so and
 offers to weigh first; a slow speed on a slack cable, he offers to lay her back on it.

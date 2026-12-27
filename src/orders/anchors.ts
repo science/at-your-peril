@@ -20,7 +20,7 @@ import { belay, issueOrder, issueOrders, stopAlongside, stopSpeed, stopStation }
 import { orderHelm } from "../crew/master.ts";
 import { isSet, presetSet } from "../ship/ship.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
-import { toKnots } from "../core/units.ts";
+import { toKnots, YARD } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
@@ -116,7 +116,7 @@ export interface AnchorState {
 export type AnchorWork =
   | { kind: "bend"; until: number }
   | { kind: "veer"; to: number }
-  | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean; standSince?: number; standTold?: boolean }
+  | { kind: "heave"; to: number; men: number; weigh: boolean; at?: number; upAndDown?: boolean; up?: number; foul?: boolean; standSince?: number; standTold?: boolean }
   | { kind: "cat"; until: number }
   | { kind: "slip"; until: number }
   | LayOutWork
@@ -424,7 +424,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
       if (first && v.comingTo?.anchor === a.id) v.comingTo.bitten = true;
       // Laying her back on it, he says so as he takes the sail in (lay-back.ts).
       else if (first && v.layingBack?.anchor === a.id) { /* told there */ }
-      else if (ours && ((first && !upTold) || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id, ...laidOf(a) } });
+      else if (ours && ((first && !upTold) || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: 1, data: { anchor: a.id, ...laidOf(a) } });
     }
   } else if (pull > hold) {
     // It comes home: told once it has slid DRAG_TOLD, above.
@@ -532,8 +532,15 @@ export function heaveTo(world: World, v: Vessel, id: AnchorId, to: number, weigh
     men = drawn;
   }
   if (weigh) dropSpring(v, a);
-  a.work = { kind: "heave", to: Math.max(0, to), men, weigh };
+  a.work = { kind: "heave", to: Math.max(0, to), men, weigh, at: world.t };
   return { ok: true };
+}
+
+/** The capstan stopped, for every anchor still down (belayed, T245): each holds by what cable is out, which is given (m). */
+export function stopHeaving(v: Vessel): number[] {
+  const coming = tackleOf(v).filter((a) => a.where === "down" && !a.lead && a.work?.kind === "heave");
+  for (const a of coming) { delete a.work; releaseParty(v, partyIdOf(a.id)); }
+  return coming.map((a) => a.out ?? 0);
 }
 
 /** Weigh an anchor: heave in to up and down, break it out, heave it up to the cathead, cat and fish it. */
@@ -1324,8 +1331,23 @@ export const LAY_OUT = {
 const LAID_SLACK = 3;
 /** The most of its cable a boat lays out (the rest to lead in and take to the capstan). */
 const LAY_REACH = 0.9;
-const YARD = 0.9144;
 const BOWERS: readonly AnchorId[] = ["best-bower", "small-bower", "sheet"];
+
+/**
+ * An anchor on its way up (the user's game, 2026-12-27: asked of it, the master said only that we were not at anchor): its cable being hove in to weigh it, off the
+ * bottom and coming to the bow, or there and being catted and fished; and how long till it is secured (s), with the hands as they are. Null with none.
+ */
+export function comingUp(world: World, v: Vessel): { id: AnchorId; stage: "hove in" | "a-weigh" | "at the bow"; seconds: number } | null {
+  for (const a of tackleOf(v)) {
+    const w = a.work;
+    if (w?.kind === "cat") return { id: a.id, stage: "at the bow", seconds: Math.max(0, w.until - world.t) };
+    if (w?.kind !== "heave" || a.lead) continue;
+    const rate = HEAVE_RATE * Math.min(1, w.men / capstanMen(v));
+    if (a.where === "weighing") return { id: a.id, stage: "a-weigh", seconds: (w.up ?? 0) / rate + CAT_S };
+    if (a.where === "down" && w.weigh) return { id: a.id, stage: "hove in", seconds: a.out / rate + CAT_S };
+  }
+  return null;
+}
 
 /** Where an anchor's cable comes in to her. */
 export function leadOf(v: Vessel, a: AnchorState): Pt {

@@ -258,6 +258,19 @@ and a third, and was ordered to three only after she was over the bank.
 
 So he asks once (`paceChecks`, `src/orders/channel.ts`): three knots where the light serves for it, four where it serves for that, and says which and why; else nothing. A captain who corrects her every twenty seconds by eye came in on every night at every speed: it is the slow correction that wants the slow ship.
 
+### The bar taken for the pool (2026-12-27)
+
+The user: "the marks as to where the shore is are confusing and break the game for this level, which is supposed to be navigation", and "I was supposed to put the spire and the mill at 64 degrees but that seems impossible or I went way too close to shore?"
+
+**In that game** (seed 85979) she was well taken in: 11 metres off the line at the end. She anchored at half past four **on the bar**, with the spire 34 degrees from the mill, 1,475 metres short of the pool. Played on, she sits down there at two minutes past eight and stays till morning. What misled him:
+
+- **The page drew the chart's shore on the sea,** a hatched line round the ship, with "Charted shore thirty yards" beside it. The sheet's shore was the half-tide line, which in this bay runs along the seaward face of the sands, a mile from the beach.
+- **The chart printed that same line as the shore,** with the pool inside the land.
+- **Nobody said that it was the bar,** nor how far on the pool was, nor anything of it when he ordered the anchor down.
+
+**Mended:** no charted shore on the deck in this level. The sheet's shore is the high-water line (`ChartSpec.shore`), with the sands stippled before it and named. The pilot speaks on the bar (`on-the-bar`), and asks once before she anchors short of the pool (`asksShortOfPool`, `short-of-pool`). At anchor there, the aim says when she will sit down.
+Tests: `test/orders/channel-short.test.ts`.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

@@ -27,6 +27,18 @@ phrase are in `docs/references/period-language.md`.
 - **Cable**: a tenth of a nautical mile, about 200 yards.
 - **Knot**: a nautical mile an hour.
 
+## At anchor
+
+- **Veer cable**: let more of it run out. The more cable (the longer the *scope*), the better she holds.
+- **Bitten**: the anchor's point has dug into the bottom, and it holds.
+- **Brought up**: stopped, with the anchor holding her.
+- **Dragging, driving**: the anchor is sliding along the bottom, and she drifts with it.
+- **Come home**: said of an anchor that has slid along the bottom toward the ship. It is not up at the bow: it is not holding.
+- **Weigh**: heave the anchor up off the bottom. **A-weigh** is clear of it, and the ship free.
+- **Up and down**: the cable is straight below the bow, and the next heave breaks the anchor out.
+
+Ask in the game: `what does come home mean?`
+
 ## The wind and her sailing
 
 - **Points of sail**, from closest to the wind to furthest:

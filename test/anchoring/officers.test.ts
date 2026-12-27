@@ -6,7 +6,10 @@
 import { describe, expect, it } from "vitest";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { letGo, tackleOf } from "../../src/orders/anchors.ts";
+import { letGo, tackleOf, weigh } from "../../src/orders/anchors.ts";
+import { anchorsSeen } from "../../src/present/anchors-seen.ts";
+import { DRIVING_M, ridingAnswer } from "../../src/orders/anchor-watch.ts";
+import { stepWorld } from "../../src/orders/world.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -53,7 +56,7 @@ describe("the officers at anchor (anchoring.md, A9)", () => {
   it("driving at a short scope: he warns her, and offers the long service", () => {
     const { w } = riding({ windKn: 40, scope: 3, sea: 5 });
     const q = asked(rideFor(w, 30), "anchor-driving")!;
-    expect(describeEvent(q, w)).toMatch(/^Master: She's still driving, sir: the lead shows it\. .*Shall I veer to the long service\?$/);
+    expect(describeEvent(q, w)).toMatch(/^Master: She's still dragging, sir: the lead shows it\. .*Shall I veer to the long service\?$/);
   });
 
   it("driving at the long service: he offers to let go the small bower", () => {
@@ -171,6 +174,33 @@ describe("the anchor watch in a rising gale (anchoring.md, A12)", () => {
     expect(told[0]).toBe("AnchorDragging");
     for (let i = 1; i < told.length; i++) expect(told[i]).not.toBe(told[i - 1]);
     expect(a.slid === undefined || a.slid >= 0).toBe(true);
+  });
+
+  it("asked while she slides, he says that she is dragging, from the time he has reported it (the user's game, 2026-12-27: \"She holds, sir\", eleven seconds after)", () => {
+    const { w, v, a } = riding({ windKn: 34, scope: 5, sea: 4.8 });
+    let asked = false;
+    for (let i = 0; i < 7200 && !asked; i++) if (stepWorld(w).some((e) => e.type === "AnchorDragging")) asked = true;
+    expect(asked).toBe(true);
+    expect(a.slid!).toBeLessThan(DRIVING_M);
+    expect(ridingAnswer(w, v)).toMatch(/She's dragging, sir: the best bower isn't holding/);
+    expect(ridingAnswer(w, v)).not.toMatch(/She holds/);
+  });
+
+  it("asked while the anchor comes up, he says how far on the work is, till it is catted and fished; and the slate shows it (the user's game, 2026-12-27: \"We're not at anchor, sir\")", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 }); rideFor(w, 5);
+    expect(weigh(w, v, "best-bower").ok).toBe(true);
+    const seen: string[] = [];
+    for (let i = 0; i < 3600 && tackleOf(v)[0]!.where !== "stowed"; i++) {
+      stepWorld(w);
+      if (tackleOf(v)[0]!.where === "stowed") break;
+      const said = ridingAnswer(w, v), slate = anchorsSeen(w, v)!.slate.join();
+      const stage = /being hove in/.test(said) ? "hove in" : /off the bottom/.test(said) ? "off the bottom" : /at the bow/.test(said) ? "at the bow" : said;
+      expect(slate, stage).toMatch(/weighing/);
+      if (seen.at(-1) !== stage) seen.push(stage);
+    }
+    expect(seen).toEqual(["hove in", "off the bottom", "at the bow"]);
+    expect(ridingAnswer(w, v)).toBe("We're not at anchor, sir.");
+    expect(anchorsSeen(w, v)).toBeUndefined();
   });
 
   it("with the small bower let go to help her, he does not at once say she is riding hard at the long service", () => {

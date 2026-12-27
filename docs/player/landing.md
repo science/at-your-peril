@@ -384,6 +384,12 @@ the entry where the tree bears southwest and the spire bears 141" serves as well
 line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
 so ask how the marks stand at once, and go on asking.
 
+**How far in.** As she comes over the bar the pilot says so, and how far on the pool is. The spire's angle from the mill tells you: about 33 degrees on the
+bar, and 64 in the pool. The lead gives little more water in the pool than on the bar, so do not go by the lead alone. Order the anchor down short of the pool and he asks first: that ground dries.
+
+**Do not weigh too soon.** With the anchor up and no sail or sweeps to hold her, the wind sets her across the channel on to the sand in a few minutes. Wait for the boat at anchor. The pilot says so if you
+order the anchor up with a boat still away, and `belay weighing` stops it.
+
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.

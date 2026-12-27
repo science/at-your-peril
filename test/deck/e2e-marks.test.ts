@@ -206,6 +206,9 @@ describe.skipIf(!RUN)("the way out by night, between two lights (PC7)", () => {
       if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${file}.png`) }); }
     }
     expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).not.toMatch(/(?:light|rock) a light/i);
+    // No charted shore laid on the sea here: the chart has this ground wrong (the user's UAT, 2026-12-27).
+    expect(await page.evaluate(() => (window as unknown as { __deck: { charted(): { shown: boolean } } }).__deck.charted().shown)).toBe(false);
+    expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).not.toMatch(/charted/i);
     expect(errors).toEqual([]);
   }, 60 * SLOW);
 });

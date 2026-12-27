@@ -11,7 +11,7 @@
  * - `bar-water`: she stands for the bar before there is water on it, or lies inside with the water going.
  * The figures marked ESTIMATE are decided here.
  */
-import { byTheLine, onTheLine, type Landmark } from "../coast/pilots-bay.ts";
+import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutWords } from "../core/words.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -22,8 +22,10 @@ import { luxAt } from "../weather/light.ts";
 import { KNOT } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
-import { noticed, type FindingKind } from "./findings.ts";
+import type { DeckIntent } from "./directive.ts";
+import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
+import { boatName } from "./boats.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -35,6 +37,8 @@ export interface Channel {
   bar: { dries: number; along: number };
   /** What the captain has measured of the marks (marks.ts). */
   sights?: Sights;
+  /** He has asked whether to let go the anchor short of the pool: not asked again. */
+  shortAsked?: true;
   /** The jolly boat, once she has been sent (channel-lead.ts). */
   guide?: Guide;
 }
@@ -65,6 +69,8 @@ const POOL_NEAR = 750, TOO_MUCH_WAY = 1.3;
 const TO_SPARE = 0.3;
 /** He speaks of the bar's shutting when it is this near (s). ESTIMATE. */
 const SHUTS_WITHIN = 2700;
+/** This much wind across the channel sets a ship with no anchor down on to its side (m/s). ESTIMATE. */
+const SETS_HER = 1.5;
 /** The marks are made out on the land down to this light (lux; the sun six degrees down gives about three). ESTIMATE. */
 const MARKS_LUX = 4;
 
@@ -181,6 +187,41 @@ export function paceChecks(world: World): Seen[] {
   return [noticed("channel-pace", { grace: 0, matter: "in", proposal: { kind: "keep-speed", kn }, facts: { kn: String(kn), now: String(Math.round(now)), ...(kn > PACES[0]! ? { light: "yes" } : {}) } })];
 }
 
+/** He speaks of the bar from where the ground first rises to it till she is well over it (m along the line). */
+const BAR_FROM = -1750, BAR_TO = -1200;
+/** How far on the pool is (m), and the spire's angle from the mill (deg) here and there: the captain's own measure of it. */
+function toThePool(world: World): Record<string, string> {
+  const me = ours(world).ship;
+  return { m: String(Math.round(-byTheLine(me).along)), now: String(Math.round(angleBetween("spire", "mill", me))), want: String(Math.round(angleBetween("spire", "mill", PILOTS_POOL))) };
+}
+
+/**
+ * The anchor ordered down in the channel, going in, short of the pool (the user's game, 2026-12-27: let go on the bar, eight cables short, and she would have
+ * sat down there till morning): the pilot asks first, if he can see the marks. Once: ordered again, or answered yes, it is let go. Whether he asked.
+ */
+export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind: "anchor" }>): boolean {
+  const c = world.channel, o = world.officers;
+  if (!c || c.shortAsked || !o.enabled || pilotAway(world) || (order.what !== "let-go" && order.what !== "come-to")) return false;
+  if (channelStage(world) !== "line" || !marksSeen(world) || world.t >= barTop(world) || ours(world).ship.aground || ours(world).crew.moored) return false;
+  c.shortAsked = true;
+  const { along } = byTheLine(ours(world).ship);
+  o.inquiry = { ...ofKind("short-of-pool"), facts: { ...toThePool(world), ...(along >= BAR_FROM && along <= BAR_TO ? { bar: "yes" } : {}) }, proposal: { kind: "anchor", deck: order }, at: world.t, matter: "short of the pool", offered: true };
+  return true;
+}
+
+/**
+ * The anchor ordered up in the channel with a boat of ours still away (the user's game, 2026-12-27: weighed to be ready for the cutter, she drifted a cable toward the
+ * east bank before the boat was up with her, and nobody had said so): the boat, and the side the wind will set her to; null when there is nothing to say.
+ */
+export function weighedEarly(world: World): { boat: string; side: "east" | "west" } | null {
+  const c = world.channel, stage = channelStage(world);
+  if (!c || pilotAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
+  const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat");
+  if (!boat || ours(world).boatRope) return null;
+  const across = Math.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;
+  return Math.abs(across) < SETS_HER ? null : { boat: boatName(ours(world).cls, boat.id), side: across > 0 ? "east" : "west" };
+}
+
 /** How long there is water on the bar yet, in words: "about an hour and a half"; null before there is any, or after. */
 export function barLeft(world: World): string | null {
   const b = barWater(world);
@@ -219,6 +260,9 @@ export function channelChecks(world: World): Seen[] {
   }
   if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
+  }
+  if (stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground) {
+    out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(world) }));
   }
   const bar = barWater(world);
   if (bar && stage === "offing" && along >= APPROACH && along < MOUTH && Math.abs(off) <= 4 * WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {

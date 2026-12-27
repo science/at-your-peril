@@ -58,6 +58,10 @@ export interface ChartSpec {
    * bottom, seen at low water. Without it, every block has its own.
    */
   armed?: number;
+  /** The height (m above datum) whose line is printed as the shore, with the sands before it stippled; without it, half tide. */
+  shore?: number;
+  /** Words printed on the sheet, each at a place in the coast's plane (m). */
+  words?: readonly { x: number; y: number; words: string }[];
 }
 
 /** The spacing of a chart's soundings (m), and areas sounded closer: within `radius` of (x, y), `every` apart. */
@@ -67,6 +71,9 @@ export interface PeriodChart extends Coast {
   sheet: SheetError;
   /** How close its soundings lie, as the spec gave it. */
   soundings?: ChartSoundings;
+  /** The height whose line is its shore, and the words on it, as the spec gave them. */
+  shore?: number;
+  words?: ChartSpec["words"];
   /** Every survey danger and its fate, for the god view's errors and the tests. */
   rocks: ChartedRock[];
   /** Where the surveyor armed his lead, the centres of those blocks in the coast's plane (m); none, at every block. */
@@ -155,7 +162,7 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
   const { chart: _survey, ...rest } = coast;
   return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, also, dangers, sheet: spec.sheet, rocks,
     ...(armed ? { armed: armed.map(([I, J]) => ({ x: coast.x0 + (I + 0.5) * coast.cell * b, y: coast.y0 + (J + 0.5) * coast.cell * b })) } : {}),
-    ...(spec.soundings ? { soundings: spec.soundings } : {}) };
+    ...(spec.soundings ? { soundings: spec.soundings } : {}), ...(spec.shore !== undefined ? { shore: spec.shore } : {}), ...(spec.words ? { words: spec.words } : {}) };
 }
 
 /**
