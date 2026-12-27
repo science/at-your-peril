@@ -12,7 +12,7 @@ export function entryHelp(world: World): string {
   if (!a || !b) return NO_ENTRY;
   return `The pilot gives us what each mark bears from the entry, sir. We're to work from the land, so each line goes down the other way about. ${cap(a.name)} is to bear ${a.to}: so from ${a.name} rule a line out to the ${a.back}. `
     + `${cap(b.name)} is to bear ${b.to}: so from ${b.name} rule one out to the ${b.back}. Where the two cross is the entry. `
-    + `(At the chart: take "Rule, two points", press on ${a.name} and drag out to sea till the near end reads ${a.to} and the far end ${a.back}. Do the same from ${b.name}. Then take "Mark the entry" and click where they cross. Or say: lay off the entry for me)`;
+    + `(At the chart: take "Rule, two points", press on ${a.name} and drag out to sea till the near end reads ${a.to} and the far end ${a.back}. Do the same from ${b.name}. Then click where they cross, and in the box that opens press "the entry". Or say: lay off the entry for me)`;
 }
 
 /** The entry marked by the captain: whether the master makes it the same, or what the marks would bear from there. */

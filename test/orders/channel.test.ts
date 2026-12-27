@@ -6,13 +6,14 @@ import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { barWater, channelStage } from "../../src/orders/channel.ts";
+import { barWater, channelStage, paceChecks } from "../../src/orders/channel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
-import { norm180 } from "../../src/core/angles.ts";
+import { norm180, norm360 } from "../../src/core/angles.ts";
+import { KNOT } from "../../src/core/units.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
@@ -62,6 +63,36 @@ describe("the pilot in his channel", () => {
 
   it("cannot tell the marks after dark", () => {
     expect(kinds(put(-1000, 40, at(18, 30)))).not.toContain("off-the-line");
+  });
+
+  describe("the master, on how fast to take her in (the user's game, 2026-12-26: she ran far up the channel before he knew where he was)", () => {
+    const pace = (w: World, kn: number) => { ours(w).ship.u = kn * KNOT; return paceChecks(w)[0]; };
+    it("asks to ease her to three knots as she heads down into it, with the light to do it by", () => {
+      expect(pace(put(-2800, 0, at(16, 8)), 6)).toMatchObject({ kind: "channel-pace", facts: { kn: "3", now: "6" }, proposal: { kind: "keep-speed", kn: 3 } });
+    });
+    it("later, to four: at three the marks would be gone before the pool", () => {
+      expect(pace(put(-2800, 0, at(16, 18)), 6)).toMatchObject({ facts: { kn: "4", light: "yes" }, proposal: { kind: "keep-speed", kn: 4 } });
+    });
+    it("and nothing with no time to go slower, nor when she goes slowly already, is ordered a speed, is not standing in, or is outward bound", () => {
+      expect(pace(put(-2800, 0, at(16, 32)), 6)).toBeUndefined();
+      expect(pace(put(-2800, 0, at(16, 8)), 3.4)).toBeUndefined();
+      const s = session(put(-2800, 0, at(16, 8))); say(s, "make 3 knots");
+      expect(pace(s.clock.world, 6)).toBeUndefined();
+      const across = put(-2800, 0, at(16, 8)); ours(across).ship.heading = 80;
+      expect(pace(across, 6)).toBeUndefined();
+      const out = put(-1000, 0, at(18, 30)); ours(out).ship.heading = norm360(PILOTS_LINE + 180);
+      expect(pace(out, 6)).toBeUndefined();
+    });
+    it("a yes has the master make it so, and he offers no more sail after", () => {
+      const w = put(-2850, -40, at(16, 8)); ours(w).ship.u = 3; const s = session(w);
+      let said = say(s, "steer 180");
+      for (let i = 0; i < 6 && !/Shall I/.test(said); i++) said += `\n${say(s, "wait 0.5")}`;
+      expect(said).toMatch(/standing down into the channel, sir, at (five|six) knots/);
+      expect(say(s, "yes")).toMatch(/three knots/i);
+      const after = say(s, "wait 8");
+      expect(ours(s.clock.world).ship.u / KNOT).toBeLessThan(3.8);
+      expect(after).not.toMatch(/carry more|more sail/);
+    });
   });
 
   it("gives the hours of the bar: from about a quarter past four to about a quarter to eight", () => {

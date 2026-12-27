@@ -1554,6 +1554,32 @@ ${more("landing.md")}`,
     examples: { orders: ["what does the pilot say?", "what does Renouf say?", "ask the pilot", "how is the tide setting?"] },
   },
   {
+    id: "waypoints", title: "Waypoints on the chart", aliases: ["waypoint", "way point", "way points", "beating to a place"],
+    summary: "places you mark on the chart, which the master calls as she comes to them",
+    guide: "chart.md",
+    body: `WAYPOINTS ON THE CHART
+
+A waypoint is a place that you mark on the chart for yourself.
+  mark a waypoint here          where the master reckons she is now
+  mark a waypoint at 48\u00b039.2'N 2\u00b028.4'W called the gap
+  call waypoint P the gap       a new name for it; without one it is a letter, from P on
+  erase waypoint P              at the chart. "erase all" leaves the waypoints
+On the deck page's chart, take Waypoint and click, then write its name over the letter. Where two
+of your ruled lines cross you need no tool: point there, and click when the blue ring shows. The
+waypoint stays when the lines are rubbed out. A right click, or the eraser, takes it.
+
+It is a place in your orders like any other:
+  make for waypoint P           (where is the gap?)
+  how do we beat up to the gap? the two boards to a place too near the wind for her to lie: the
+                                course, length and time of each, and which tack to begin on
+
+The master tells you as she passes one, within three cables, and the clock stops. He goes by his
+reckoning, and is as far out as that is. At one left by the chart's Tacks tool, where she must go
+about, he asks: "We're at your mark to go about, sir. Shall we?" Say yes, and she tacks.
+${more("chart.md")}`,
+    examples: { orders: ["mark a waypoint here", "mark a waypoint at 48\u00b039.2'N 2\u00b028.4'W called the gap"] },
+  },
+  {
     id: "marks", title: "Steering by marks on the land", aliases: ["mark", "bearing", "bearings", "sextant", "angle", "leading marks", "channel"],
     summary: "the bearing of a mark, the angle between two by the sextant, and two marks kept in line",
     guide: "landing.md",
@@ -1598,9 +1624,9 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 line; both to one side of you, go to that side
 With the wind abeam or ahead of it, go out under the sweeps: sail will not bring you up to windward.
 
-A tide across the line carries her off it though her head points straight along it. Point her up
-into the tide until the marks stay in one. If the master says that she will not lie so near
-the wind, say "yes" to the nearest course that he offers, or she keeps the old one.
+A tide across the line carries her off it, though her head points along it. Point her up into the
+tide until the marks stay in one. If the master offers the nearest course that she can lie, say
+yes, or she keeps the old one. Say yes when he asks to slow her, too: go in at three or four knots.
 ${more("landing.md")}`,
     examples: { orders: ["how do the marks stand?", "lay off the entry for me", "how do I find the entry?", "a little more to the west", "more to the east", "a good deal more to the west"] },
   },

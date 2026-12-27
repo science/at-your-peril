@@ -61,7 +61,7 @@ It allows nothing for the way lost in stays. The master's own beat does, and is 
 - **It does not warn of shoals under a board.** The soundings are on the sheet for him to see. The master warns as she sails it.
 - **It begins on the tack she is on.** Going about at once costs her way.
 
-## Questions for the user
+## Questions for the user (both answered yes, 2026-12-26)
 
 1. **Should the master call the point to go about** when she comes to it, by his reckoning? *Recommended: yes, as a second step.* "We're at your mark to go about, sir. Shall we?"
 2. **Should the terminal have it too:** "how do we beat up to the entry?" *Recommended: yes, the same answer in words, for the captain who asks and does not draw.*
@@ -71,4 +71,21 @@ It allows nothing for the way lost in stays. The master's own beat does, and is 
 - **I1.** What the chart's frame gives: the wind known, the angle made good, the tack she is on, the master's speed and the set (`beat`).
 - **I2.** The geometry, pure and tested (`tools/deck/src/tacks.ts`).
 - **I3.** The tool on the page, its label, its pencil and its order; a browser test; the guide.
-- **I4.** After the user's play: questions 1 and 2.
+- **I4.** After the user's play: questions 1 and 2. *Built 2026-12-26 with the waypoints, below.*
+
+## Waypoints (T244)
+
+The user, 2026-12-26: "being able to drop and label waypoints arbitrarily, when you mouse over/near an intersection of two lines, a circle appears and a prompt like 'click to add waypoint' and then the waypoint is
+added without having to switch to the tool (and if the lines are deleted, the waypoint remains, having itself needing to be hovered over and right clicked or removed with the eraser tool and left click)". And the master
+calls the waypoints and the points to go about, but not the bare crossings of lines.
+
+**As built** (`src/orders/waypoints.ts`; the page in `chart-view.ts`; `test/orders/waypoints.test.ts`):
+
+- **It is in the game and not only on the page**, for the master must know of it. It is kept in the master's own frame, so where the reckoning is out the call is out with it. He says "by my reckoning", and how far he would trust it when that is more than two cables.
+- **He calls one within three cables of her as it comes abeam** (ESTIMATE), once for each time she comes up with it. One that she is making for by order he reports as he always did. One to go about at he asks about, within five cables and 25 seconds before (ESTIMATES), and only if she is on the other tack.
+- **Letters run from P.** Strange sails take theirs from A (T150), and two D's on one sheet would be a trap.
+- **The Tacks tool leaves one where she must go about**, in place of the words it wrote there. Laying new boards leaves the old one, for a waypoint goes only by the captain's hand.
+- **A click at a crossing marks it under Move, Rule and Waypoint.** Under "Rule from the ship", Tacks and Protractor a click has work of its own there, and keeps it.
+- **"Mark the entry" is gone from the bar.** The name box offers "the entry" in its place, and the master looks it over as before.
+
+**Question 2:** `beatAnswer` (`src/present/beat-words.ts`) gives the same boards in words, by the same geometry, now `src/core/beating.ts`.

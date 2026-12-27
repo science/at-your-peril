@@ -293,6 +293,10 @@ export const FINDINGS = {
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
+  // The master's, heading down into the channel with too much way on her (the user, 2026-12-26): once. The clock stops: the bar is five minutes off.
+  "channel-pace": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
+  // She is at the captain's own mark to go about (waypoints.ts): asked there, and not again of the same coming to it.
+  "go-about": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

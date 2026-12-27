@@ -59,6 +59,8 @@ export interface ChartFrame {
   orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; when: string | null; line: string | null; warnings: { t: number; when: string; line: string }[] }[] }[];
   /** The written orders whole, and what they ask of him just now (written-orders.ts): for the Orders tab and the cabin. */
   written?: WrittenOrders & { aim?: string };
+  /** The places he has marked for himself (orders/waypoints.ts): `tack`, she is to go about there, on to that tack. None till he marks one. */
+  waypoints?: { id: string; name: string; lat: number; lon: number; tack?: "starboard" | "larboard" }[];
   /** A place that he is to work out and mark for himself (channel-entry.ts): the page has a tool for it. */
   toMark?: string;
   captain: { at: Where; to: Where | null };
@@ -136,6 +138,7 @@ export function chartFrame(world: World): ChartFrame {
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
+  const waypoints = (world.waypoints ?? []).map((w) => ({ id: w.id, name: w.name, ...at(world, w), ...(w.tack ? { tack: w.tack } : {}) }));
   // A cast written on the chart in ink is no longer pencilled (its note stands where it was written).
   const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned && !k.noted ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t), bottom: k.fathoms !== null && k.bottom ? castBottom(k.bottom) : null }] : []));
   // The sheet is printed paper: cut to hold what is printed, her departure, and every place ever pencilled on it
@@ -143,7 +146,7 @@ export function chartFrame(world: World): ChartFrame {
   // Before the master has begun his reckoning, his departure is where she lies (reckonedOf).
   const reach = chartOf(world).reach, departure = departureOf(world);
   const points = [
-    ...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p)), ...casts,
+    ...printed, ...waypoints, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p)), ...casts,
     ...(reach ? [at(world, { x: reach.minX, y: reach.minY }), at(world, { x: reach.maxX, y: reach.maxY })] : []),
     at(world, departure),
   ];
@@ -168,6 +171,7 @@ export function chartFrame(world: World): ChartFrame {
   return {
     v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
+    ...(waypoints.length ? { waypoints } : {}),
     ...writtenOf(world),
     ...(world.channel ? { toMark: "the entry" } : {}),
     ...notesOf(world),

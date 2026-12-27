@@ -33,7 +33,7 @@
       <button data-tool="tacks" title="To a place she cannot lie: where to go about, from her place to the pointer (or drag from any point). Shift: the other way round. Click to pencil it">Tacks</button>
       <button data-tool="eraser" title="Click a pencil mark to rub it out (or click it with the right button, whatever the tool)">Eraser</button>
       <button data-tool="fix" title="Click where she is: her position goes in the order line, for the master">Fix</button>
-      <button data-tool="mark" hidden title="Click where two of your lines cross: the place is marked there, and the master looks it over">Mark</button>
+      <button data-tool="mark" title="Click to mark a place of your own, and give it a name; near a crossing of two lines it goes to the crossing. The master tells you when she is there. Click one to name it again">Waypoint</button>
       <button data-action="fit" title="The whole sheet in view">Fit</button>
       <select id="chart-rubout" title="Rub out the pencil">
         <option value="">Rub out…</option>
@@ -47,6 +47,7 @@
       </select>
     </div>
     <div id="chart-readout" hidden></div>
+    <form id="chart-name" hidden autocomplete="off"><label>Name <input maxlength="32" spellcheck="false" aria-label="The waypoint's name"></label><button type="button" hidden></button></form>
     <div id="below-words"></div>
   </div>
   <form id="cmd"><input id="cmd-input" autocomplete="off" spellcheck="false" placeholder="Give an order, sir (Enter). Drag to look round; F1 for the keys."></form>

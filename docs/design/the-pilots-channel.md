@@ -245,6 +245,19 @@ The journal is `journal/2026-12-26T23-46-47-pilots-channel.jsonl`, in the worktr
 
 Mended: the pilot gives a course that closes the line, speaks again of a course that does not, and says when it is too late and she must stand out (`backToLine`, `channel.ts`). Played over with a tack at that word, she gets out.
 
+### How fast to take her in (2026-12-26)
+
+The user: "I was struggling when I last played through to figure out how far to run into the channel and ended up way too deep and running aground. I think the master should suggest reducing speed once we head down into the channel - 3 knots maybe?" In that game she came down at five knots
+and a third, and was ordered to three only after she was over the bank.
+
+**Measured,** with a captain who corrects her only once a minute, by the answer to "how do the marks stand?", from a mile and a half outside the pool, six nights at each hour:
+
+- **At four o'clock, under the sail she has:** aground on 4 nights of 6. With the master's offer taken (three knots): 1 of 6, and that one after dark.
+- **At eight minutes past four, under the sail she has:** aground on 4 of 6. With his offer taken (four knots): 1 of 6.
+- **At sixteen minutes past four:** he makes no offer, for there is no time to go slower. Aground on 2 of 6. Taken in at three knots or at four all the same, she is aground 6 of 6: the marks are lost to the dark at about a quarter to five, before the pool.
+
+So he asks once (`paceChecks`, `src/orders/channel.ts`): three knots where the light serves for it, four where it serves for that, and says which and why; else nothing. A captain who corrects her every twenty seconds by eye came in on every night at every speed: it is the slow correction that wants the slow ship.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

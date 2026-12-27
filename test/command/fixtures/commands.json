@@ -6868,6 +6868,90 @@
       "model": []
     },
     {
+      "id": "waypoint-here",
+      "section": "deck",
+      "status": "active",
+      "canonical": "mark a waypoint here",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "waypoint",
+          "what": "mark"
+        }
+      },
+      "lexicon": [
+        "drop a waypoint here",
+        "put down a waypoint",
+        "pencil a waypoint on the chart where we are"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "waypoint-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "mark a waypoint at 48°39.22'N 2°28.45'W called the gap",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "waypoint",
+          "what": "mark",
+          "at": {
+            "kind": "position",
+            "lat": 48.653666666666666,
+            "lon": -2.4741666666666666
+          },
+          "name": "the gap"
+        }
+      },
+      "lexicon": [
+        "mark a waypoint at 48°39.22'N 2°28.45'W and call it the gap"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "waypoint-tack",
+      "section": "deck",
+      "status": "active",
+      "canonical": "mark a waypoint here to go about on to the larboard tack",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "waypoint",
+          "what": "mark",
+          "tack": "larboard"
+        }
+      },
+      "lexicon": [
+        "mark a waypoint here to go about on the larboard tack"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "waypoint-rename",
+      "section": "deck",
+      "status": "active",
+      "canonical": "call waypoint B the gap",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "waypoint",
+          "what": "name",
+          "which": "b",
+          "name": "the gap"
+        }
+      },
+      "lexicon": [
+        "rename waypoint B to the gap",
+        "name waypoint B the gap"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "lighten-her",
       "section": "deck",
       "status": "active",

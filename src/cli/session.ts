@@ -57,6 +57,9 @@ import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
+import { beatAnswer } from "../present/beat-words.ts";
+import { ENTRY, eraseEntry } from "../orders/channel-entry.ts";
+import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
 import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
@@ -1032,6 +1035,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       // With a pilot aboard, how the tide sets is his to say (T219).
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot && !pilotAway(world) ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
       if (compiled.ask === "pilot") return [...deckSaid, pilotAway(world) ? spoken("master", "The pilot's in the jolly boat, sir, and out of hail.") : world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
+      if (compiled.ask === "beat") return [...deckSaid, spoken("master", beatAnswer(world, compiled.of ?? ""))];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
       // The ground under her and the sky (T91): from the lead, the chart, his tables and his almanac.
       if (compiled.ask === "aground") return [...deckSaid, spoken("master", agroundAnswer(world, ours(world)))];
@@ -1747,10 +1751,14 @@ function erase(s: Session, rub: Rub): string[] {
   const world = s.clock.world, c = stationOf(world);
   if (captainDown(world)) return [NO_CHART];
   if ((c.at !== "below" || c.moving) && !chartOnDeck(world)) return ["(The chart is below. Go below to work on it.)"];
-  if ("all" in rub) { const n = eraseAll(world); return [n ? rubbedOut(n) : "(There is no pencil on the chart.)"]; }
+  // The waypoints are his own marks, and each goes by itself (T244).
+  if ("all" in rub) { const n = eraseAll(world), kept = world.waypoints?.length ? " (The waypoints stay: rub each out by its name.)" : ""; return [`${n ? rubbedOut(n) : "(There is no pencil on the chart.)"}${kept}`]; }
   if ("older" in rub) { const n = eraseOlderThan(world, rub.older); return [n ? rubbedOut(n) : "(Nothing on the chart is so old.)"]; }
   if ("mark" in rub) return [eraseMark(world, rub.mark) ? rubbedOut(1) : "(There is no such mark on the chart.)"];
   const name = rub.name, same = (x: string) => x.toLowerCase().replace(/^the /, "") === name;
+  const waypoint = waypointOf(world, name);
+  if (waypoint) { eraseWaypoint(world, waypoint); return [rubbedOut(1)]; }
+  if (name === ENTRY && eraseEntry(world)) return [rubbedOut(1)];
   const printed = world.objects.find((o) => same(o.name) || o.aliases.some(same));
   if (printed) return [`(${printed.name} is printed in ink.)`];
   const of = chartOf(world).marks.find((m) => same(m.name) || m.of === name)?.of;

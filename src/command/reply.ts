@@ -88,6 +88,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "guide": return i.want === "lie" || i.want === "lead";
     case "lighten": return (i.what === undefined || i.what === "water" || i.what === "guns") && (i.count === undefined || (Number.isInteger(i.count) && i.count > 0));
     case "lay-off": return ["mark", "master", "how"].includes(i.what) && (i.at ? i.what === "mark" && departureValid(i.at, mark) : i.what !== "mark");
+    case "waypoint": return i.what === "name" ? typeof i.which === "string" && nameValid(i.name) : i.what === "mark" && i.which === undefined && (i.name === undefined || nameValid(i.name)) && (i.at === undefined || departureValid(i.at, mark)) && (i.tack === undefined || i.tack === "starboard" || i.tack === "larboard");
     case "measure": return ["bearing", "angle", "wait", "line", "bar", "pool", "jolly-boat"].includes(i.what) && [i.of, i.and].every((x) => x === undefined || mark(x)) && (i.deg === undefined || (i.deg > 0 && i.deg <= 180));
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
     case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy") && (i.place === undefined || typeof i.place === "string");
@@ -131,6 +132,9 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
       return ["shiver", "fill"].includes(i.work) && i.groups.length > 0 && i.groups.every((g) => TRIM.has(g));
   }
 }
+
+/** What he may call a waypoint: a few words of his own. */
+const nameValid = (n: unknown): boolean => typeof n === "string" && /^[a-z0-9'¼½¾ ]{1,32}$/i.test(n);
 
 /** Is this a directive the engine could act on in this context? */
 export function isValidDirective(d: Omit<Directive, "to">, ctx: ParseContext): boolean {

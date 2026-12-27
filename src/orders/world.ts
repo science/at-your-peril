@@ -141,6 +141,7 @@ import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
 import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
 import { orderedPlace, placeTarget, stepLevelOrders, type LevelOrders } from "./level-orders.ts";
+import { stepWaypoints, type Waypoint } from "./waypoints.ts";
 import { stepWounded, type Wound } from "./wounded.ts";
 
 export type { GameEvent, Order } from "./types.ts";
@@ -266,6 +267,8 @@ export interface World {
   overcast?: true;
   /** The patrol lugger's night (patrol.ts): what she, the friends ashore, our boat and our watch share of it. Her level alone. */
   patrol?: PatrolNight;
+  /** The places the captain has marked on his chart (waypoints.ts); none till he marks one. */
+  waypoints?: Waypoint[];
   /** The pilot's channel (channel.ts): its line, its marks and its bar. Its level alone. */
   channel?: Channel;
   /** The night of the lanterns on the cliff path (cliff.ts): who walks it, and what our boats and our watch do. Its level alone. */
@@ -834,6 +837,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && world.coast) events.push(...watchTheLand(world, DT));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
   if (!world.forecast) keepReckoning(world, events, DT);
+  // The captain's own marks on the chart, called as she comes up with them by that reckoning (T244).
+  if (!world.forecast) events.push(...stepWaypoints(world));
   // A stream no directions give, found out by what stands still, told, and allowed for in the reckoning and the course (T224).
   if (!world.forecast && (world.coast?.streamsUncharted || world.pilot)) events.push(...watchTheSet(world, DT), ...keepHerOff(world));
   if (!world.forecast && world.coast?.streamsUncharted) { layByReckoning(world); markSearched(world); }

@@ -743,6 +743,25 @@ function readLayOff(said: string, ctx: ParseContext): DeckIntent | null {
   return by?.kind === "departure" && by.by && by.by.kind !== "bearing" ? { kind: "lay-off", what: "mark", at: by.by } : null;
 }
 
+/**
+ * The captain's waypoints (waypoints.ts): "mark a waypoint at 48°39.22'N 2°28.45'W called the gap", "mark a waypoint here", "mark a waypoint at ... to go about on
+ * the larboard tack", "call waypoint B the gap", "rename waypoint the gap to the corner". Read from the line before its articles are taken out: a name keeps its own.
+ */
+const WAYPOINT = "(?:waypoint|way point)";
+const MARK_WAYPOINT = new RegExp(`^(?:mark|drop|put|set|pencil|place|lay|lay down|put down|add|make)(?: (?:a|an|1|another|the))? ${WAYPOINT}(?: down)?(?: on (?:the |my )?chart)?(?: (here|at our position|where we are|where she is)| (?:at|where|by) (.+))?$`);
+const WAYPOINT_NAMED = / (?:called|named|labelled|labeled|(?:and )?(?:call|name|label) it) (.+)$/, WAYPOINT_TACK = / (?:to|where we|where she is to|and) go about on to (?:the )?(starboard|larboard|port) tack$| (?:to|where we|where she is to|and) go about on (?:the )?(starboard|larboard|port) tack$/;
+const RENAME_WAYPOINT = new RegExp(`^(?:call|name|rename|label) (?:the )?${WAYPOINT} (?:([a-z0-9]{1,2})(?: (?:as|to))? (.+)|(.+?) (?:as|to) (.+))$`);
+function readWaypoint(text: string, ctx: ParseContext): DeckIntent | null {
+  const again = RENAME_WAYPOINT.exec(text);
+  if (again) return { kind: "waypoint", what: "name", which: again[1] ?? again[3]!, name: again[2] ?? again[4]! };
+  const name = WAYPOINT_NAMED.exec(text)?.[1], line = name ? text.replace(WAYPOINT_NAMED, "") : text, tack = WAYPOINT_TACK.exec(line), on = tack && (tack[1] ?? tack[2]);
+  const m = MARK_WAYPOINT.exec(on ? line.replace(WAYPOINT_TACK, "") : line);
+  if (!m) return null;
+  const by = m[2] ? readDeparture(wordsOf(m[2]).join(" "), ctx) : null;
+  if (m[2] && !(by?.kind === "departure" && by.by)) return null;
+  return { kind: "waypoint", what: "mark", ...(by?.kind === "departure" && by.by ? { at: by.by } : {}), ...(name ? { name } : {}), ...(on ? { tack: on === "starboard" ? "starboard" : "larboard" } : {}) };
+}
+
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
@@ -1773,6 +1792,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (night) return night;
   const measured = readMeasure(said, ctx);
   if (measured) return measured;
+  const waypoint = readWaypoint(text, ctx);
+  if (waypoint) return waypoint;
   const laid = readLayOff(said, ctx);
   if (laid) return laid;
   const lighter = readLighten(said);

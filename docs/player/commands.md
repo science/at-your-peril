@@ -54,6 +54,7 @@ Type help <topic> for any of these:
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
+  waypoints  places you mark on the chart, which the master calls as she comes to them
   marks      the bearing of a mark, the angle between two by the sextant, and two marks kept in line
   service    the landing and the pickup in plain words: what to ask, and what to say
   batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
@@ -1614,6 +1615,33 @@ Trust the lead, the land and their light, as you would have to anyhow.
 More: docs/player/landing.md
 ```
 
+## help waypoints: Waypoints on the chart
+
+Also found by: waypoint, way point, way points, beating to a place. The guide's page: [Waypoints on the chart](chart.md).
+
+```text
+WAYPOINTS ON THE CHART
+
+A waypoint is a place that you mark on the chart for yourself.
+  mark a waypoint here          where the master reckons she is now
+  mark a waypoint at 48°39.2'N 2°28.4'W called the gap
+  call waypoint P the gap       a new name for it; without one it is a letter, from P on
+  erase waypoint P              at the chart. "erase all" leaves the waypoints
+On the deck page's chart, take Waypoint and click, then write its name over the letter. Where two
+of your ruled lines cross you need no tool: point there, and click when the blue ring shows. The
+waypoint stays when the lines are rubbed out. A right click, or the eraser, takes it.
+
+It is a place in your orders like any other:
+  make for waypoint P           (where is the gap?)
+  how do we beat up to the gap? the two boards to a place too near the wind for her to lie: the
+                                course, length and time of each, and which tack to begin on
+
+The master tells you as she passes one, within three cables, and the clock stops. He goes by his
+reckoning, and is as far out as that is. At one left by the chart's Tacks tool, where she must go
+about, he asks: "We're at your mark to go about, sir. Shall we?" Say yes, and she tacks.
+More: docs/player/chart.md
+```
+
 ## help marks: Steering by marks on the land
 
 Also found by: mark, bearing, bearings, sextant, angle, leading marks, channel. The guide's page: [Steering by marks on the land](landing.md).
@@ -1660,9 +1688,9 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 line; both to one side of you, go to that side
 With the wind abeam or ahead of it, go out under the sweeps: sail will not bring you up to windward.
 
-A tide across the line carries her off it though her head points straight along it. Point her up
-into the tide until the marks stay in one. If the master says that she will not lie so near
-the wind, say "yes" to the nearest course that he offers, or she keeps the old one.
+A tide across the line carries her off it, though her head points along it. Point her up into the
+tide until the marks stay in one. If the master offers the nearest course that she can lie, say
+yes, or she keeps the old one. Say yes when he asks to slow her, too: go in at three or four knots.
 More: docs/player/landing.md
 ```
 

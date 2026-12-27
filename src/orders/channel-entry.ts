@@ -42,6 +42,13 @@ export function markEntry(world: World, at: Pt): void {
   lo.places = [...(lo.places ?? []).filter((p) => p.id !== ENTRY), { id: ENTRY, name: "the entry", x: at.x, y: at.y, through: world.channel!.line, pencilled: true }];
 }
 
+/** Rubbed out of the chart, where he has marked it; false if he has not. */
+export function eraseEntry(world: World): boolean {
+  if (!orderedPlace(world, ENTRY)?.pencilled) return false;
+  world.levelOrders!.places = world.levelOrders!.places!.filter((p) => p.id !== ENTRY);
+  return true;
+}
+
 /** The mark whose bearing from there is farthest from what the pilot gives, and what it would bear; null if both are near enough. */
 export function entryWrong(world: World, at: Pt): { name: string; bears: number; given: number }[] {
   return entryMarks(world).map(({ mark, bears }) => ({ name: mark.name, bears: bearingTo(at, mark), given: bears })).filter((m) => Math.abs(norm180(m.bears - m.given)) > NEAR_ENOUGH);

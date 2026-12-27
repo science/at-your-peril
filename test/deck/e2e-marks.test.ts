@@ -27,6 +27,9 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
   const lookTo = (bearing: number) => page.evaluate((b: number) => { (window as unknown as { __deck: Deck }).__deck.look.yaw = ((b % 360) + 540) % 360 - 180; }, bearing - ours(session.clock.world).ship.heading);
   const arm = () => page.evaluate(() => (window as unknown as { __deck: Deck }).__deck.sextant());
 
+  /** Till the game, which the page has sent an order to, is so. */
+  const until = async (so: () => boolean) => { for (let i = 0; i < 150 && !so(); i++) await page.waitForTimeout(SLOW / 10); expect(so()).toBe(true); };
+
   beforeAll(async () => {
     const w = pilotsLevel(1);
     Object.assign(ours(w).ship, PILOTS_ENTRY, { heading: PILOTS_LINE, u: 2, v: 0 });
@@ -80,15 +83,41 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     for (const a of angles) expect(Math.min(Math.abs(a - 84), Math.abs(a - 96))).toBeLessThanOrEqual(1);
     expect(await readout()).toMatch(/^8[345]° and 9[567]°$/);
     await shot("m0b-the-protractor");
-    // Where they cross, marked near enough: it goes to the crossing.
-    await tool("mark");
-    const e = await at(PILOTS_ENTRY.x, PILOTS_ENTRY.y);
-    await page.mouse.move(r.x + e.px + 5, r.y + e.py - 4); await page.mouse.click(r.x + e.px + 5, r.y + e.py - 4);
+    // Back at Move: beside the crossing a ring and a prompt, and a click puts a waypoint at the crossing itself (T244).
+    await tool("move");
+    const e = await at(PILOTS_ENTRY.x, PILOTS_ENTRY.y), boxOpen = () => page.waitForFunction(() => !(document.querySelector("#chart-name") as HTMLElement).hidden, undefined, { timeout: 15 * SLOW });
+    await page.mouse.move(r.x + e.px + 60, r.y + e.py - 4); await page.mouse.move(r.x + e.px + 5, r.y + e.py - 4);
+    await page.waitForFunction(() => document.querySelector("#chart-readout")!.textContent === "Click to add a waypoint" && !(document.querySelector("#chart-readout") as HTMLElement).hidden, undefined, { timeout: 15 * SLOW });
+    await shot("m0c-the-prompt");
+    await page.mouse.click(r.x + e.px + 5, r.y + e.py - 4);
+    await boxOpen();
+    expect(w.waypoints!.map((x) => x.name)).toEqual(["P"]);
+    expect(Math.hypot(w.waypoints![0]!.x - PILOTS_ENTRY.x, w.waypoints![0]!.y - PILOTS_ENTRY.y)).toBeLessThan(90);
+    await shot("m0c-its-name");
+    // It is the entry, by the box's own button.
+    expect(await page.textContent("#chart-name button")).toBe("the entry");
+    await page.click("#chart-name button");
     await page.waitForFunction(() => (window as unknown as C).__deck.chart().printed.some((p) => p.id === "entry"), undefined, { timeout: 15 * SLOW });
+    expect(w.waypoints).toBeUndefined();
     const placed = w.levelOrders!.places!.find((p) => p.id === "entry")!;
     expect(Math.hypot(placed.x - PILOTS_ENTRY.x, placed.y - PILOTS_ENTRY.y)).toBeLessThan(90);
     await page.waitForTimeout(400);
     await shot("m0c-the-entry-marked");
+    // One dropped on the open sheet, and named; his lines rubbed out, it stays; a right click takes it.
+    const bare = { px: e.px - 90, py: e.py + 70 };
+    await tool("mark");
+    await page.mouse.click(r.x + bare.px, r.y + bare.py);
+    await boxOpen();
+    await page.keyboard.type("the gap"); await page.keyboard.press("Enter");
+    await until(() => w.waypoints?.[0]?.name === "the gap");
+    await shot("m0c-the-gap");
+    await tool("move");
+    await page.evaluate(() => { const x = document.querySelector("#chart-tools select") as HTMLSelectElement; x.value = "legs"; x.dispatchEvent(new Event("change")); });
+    expect(await page.evaluate(() => (window as unknown as C).__deck.chartLegs)).toBe(0);
+    expect(w.waypoints).toHaveLength(1);
+    await page.waitForTimeout(400);
+    await page.mouse.move(r.x + bare.px + 2, r.y + bare.py); await page.mouse.click(r.x + bare.px + 2, r.y + bare.py, { button: "right" });
+    await until(() => !w.waypoints);
     // His orders: folded in the cabin's panel, and whole in the Orders tab.
     const heads = await page.evaluate(() => [...document.querySelectorAll("#chart-orders .written summary")].map((x) => x.textContent));
     expect(heads).toEqual(w.levelOrders!.heads);

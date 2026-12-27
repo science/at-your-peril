@@ -39,7 +39,7 @@ export type Course =
   | { kind: "toward"; side: "east" | "west"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot", "beat"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -224,6 +224,8 @@ export type DeckIntent =
   | { kind: "lighten"; what?: "water" | "guns"; count?: number }
   /** The pilot's entry laid off on the chart (channel-entry.ts): marked by the captain at a point or by two bearings, laid off by the master, or how it is done. */
   | { kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy }
+  /** A place of the captain's own on his chart (waypoints.ts): marked at a point, or where she is; `tack`, where she is to go about on to that tack; or named again. */
+  | { kind: "waypoint"; what: "mark" | "name"; at?: DepartureBy; which?: string; name?: string; tack?: Hand }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
@@ -314,7 +316,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, "night-signal": true, "draw-off": true, measure: true, guide: true, lighten: true, "lay-off": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, "night-signal": true, "draw-off": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

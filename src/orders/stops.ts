@@ -13,7 +13,7 @@ import { isRoutine, type GameEvent } from "./world.ts";
  * sail, a strike, an end; and a boat's signal read by the midshipman (the user, 2026-12-08: "only the midshipman's
  * info needs to pause"; signal-stops.test.ts).
  */
-const DECIDE_NOW = new Set(["Fast", "GrapnelsGivenUp", "SignalRead", "OpenedFire", "BatteryOpened", "Sighted", "ChaseSighted", "MerchantStruck", "RuledBeaten", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded", "DayEnded", "RaidEnded", "BroadsideBears"]);
+const DECIDE_NOW = new Set(["Fast", "GrapnelsGivenUp", "SignalRead", "OpenedFire", "BatteryOpened", "Sighted", "ChaseSighted", "MerchantStruck", "RuledBeaten", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded", "DayEnded", "RaidEnded", "BroadsideBears", "WaypointPassed"]);
 
 type MastAway = { mast?: string; away?: boolean; what?: string };
 

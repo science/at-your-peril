@@ -17,9 +17,14 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### Waypoints on the chart, and the pace into the channel (T244, 2026-12-26)
+
+`src/orders/waypoints.ts`: `world.waypoints`, none till one is marked, so nothing else in the game changes. `orderedPlace` returns them, which is how every order that takes a place takes one. `stepWaypoints` runs after the reckoning each step and emits `WaypointPassed`; for a mark to go about at it sets `passing.due`,
+which `waypointChecks` turns into the finding `go-about`. The intent is `waypoint`; "how do we beat up to X" is `ask` about `beat`. On the page a waypoint is sent as an order and its name is asked for when the server sends it back (`marking`, `askName` in `chart-view.ts`). `paceChecks` in `channel.ts` is the finding `channel-pace`.
+
 ### The chart's Tacks tool (T243, 2026-12-26)
 
-`src/present/beat-frame.ts` (`beatOf`, sent as `ChartFrame.beat`) is what the captain works by: the wind as he has it, `madeGoodTwa`, the master's table speed, her tack, the pilot's set. The geometry is `tools/deck/src/tacks.ts`, pure (`test/deck/tacks.test.ts`), and the tool is in
+`src/present/beat-frame.ts` (`beatOf`, sent as `ChartFrame.beat`) is what the captain works by: the wind as he has it, `madeGoodTwa`, the master's table speed, her tack, the pilot's set. The geometry is `src/core/beating.ts` (its words in `tools/deck/src/tacks.ts`), pure (`test/deck/tacks.test.ts`), and the tool is in
 `chart-view.ts` (`boards`, `layTacks`, `drawTacks`). Found: in the pilot's channel on the flood she makes nothing to windward at all, so there it mostly says that she can lie the place, or will not get there. Browser test: `test/deck/e2e-chart.test.ts`.
 
 ### The landing's three nights, and the friends gone home at nine (2026-12-26)

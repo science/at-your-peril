@@ -173,11 +173,10 @@ Above the chart is a small bar of tools:
   course over the ground, its length and its time, and then what it was worked from: the wind as you have it, the
   speed the master looks for full and by, and the set if you have a pilot to give it. It begins on the tack she is
   on. Hold Shift to begin on the other. If she can lie the place, it says so. If the tide sets her back faster than she
-  can beat, it says that she'll not get there. A click pencils both boards, with "go about" at the ring, and puts the first in the
-  order line: "full and by on the starboard tack". Drag from any other point to lay the boards from there. Allow
+  can beat, it says that she'll not get there. A click pencils both boards, puts the first in the
+  order line ("full and by on the starboard tack"), and leaves a waypoint where she must go about, "P: go about". Drag from any other point to lay the boards from there. Allow
   something over: a tack costs her way, and the soundings under a board are yours to look at.
-- **Mark the entry** (in a level that has a place for you to work out): click where two of your lines
-  cross, and the place is marked there.
+- **Waypoint:** click to mark a place of your own. See [Waypoints](#waypoints).
 - **Eraser:** point at a pencil mark, any line drawn from it, or the words written beside it. What
   the eraser would take is drawn over in blue, and a click rubs it out. A vessel's course line goes
   with the vessel, and a piece of her track with the later of the two positions it joins. One of
@@ -195,6 +194,28 @@ Above the chart is a small bar of tools:
   the view stays where you left it until you press Fit.
 - **Rub out…:** every pencil mark older than 15 minutes, half an hour, an hour, 4 hours or a
   day; all the pencil; or only your own legs.
+
+## Waypoints
+
+A waypoint is a place that you mark on the chart for yourself, drawn as a ring with a dot in it.
+
+- **To mark one,** take **Waypoint** and click. It has the next letter for its name, from P on (the strange sails have theirs from
+  A). A small box opens beside it: write a name over the letter and press Enter, or press Escape to keep the letter. Click a
+  waypoint with the tool to name it again.
+- **Where two of your lines cross,** you need not take the tool. With **Move** or **Rule, two points** in hand, point near the
+  crossing. A blue ring appears, with "Click to add a waypoint". The waypoint goes to the crossing exactly.
+- **It stays when the lines are rubbed out.** It goes only by itself: point at it and click the right button, or take the
+  eraser. "Rub out all the pencil" leaves it.
+- **It is a place in your orders like any other.** "Make for waypoint P", "where is the gap?", "how do we beat up to the gap?"
+- **The master tells you when she is there:** "We're at the gap, sir, by my reckoning." If she passes to one side of it, up to
+  three cables, he says how far off it is and on which hand, and the clock stops. He says it once each time she passes. He goes by
+  his reckoning, for he has nothing else to go by. Where that is a quarter of a mile out, so is he, and he says how far he would trust it.
+- **At a waypoint that the Tacks tool left** he asks, half a minute before: "We're at your mark to go about, sir. Shall we?" "Yes"
+  tacks her. He does not ask if she is on the other tack already. Rub the old one out when you lay new boards.
+- **In a level that has a place for you to work out,** the box has a button for it: "the entry". The master then looks it over.
+
+By words, on deck or below: `mark a waypoint here`, `mark a waypoint at 48°39.2'N 2°28.4'W called the gap`, `call waypoint P the
+gap`. At the chart, `erase waypoint P`.
 
 Rubbing out from the page is the same as typing `erase ...`, and is kept in the game's record.
 

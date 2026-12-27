@@ -1916,7 +1916,7 @@ async function runBench(opts: BenchOptions): Promise<BenchReport & { saved: stri
 let latestRate = 1, latestPaused = false;
 
 /** Off the deck, the sea gives way to the cabin, and at the table the chart (the-chart-table.md, models 1 and 7). */
-const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"), $("chart-tools"), $("chart-readout"), {
+const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"), $("chart-tools"), $("chart-readout"), $<HTMLFormElement>("chart-name"), {
   send: (line) => send(line),
   fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); },
 });

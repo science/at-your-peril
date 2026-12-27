@@ -615,6 +615,11 @@ function eventWords(e: GameEvent, world: World): string | null {
       const dx = Number(d.dx), dy = Number(d.dy), moved = `that puts her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I had her, and I've moved her on the chart`;
       return `${d.how === "light" ? "Their light" : cap(String(d.mark))} bears ${compassWords(Number(d.bearing))}, sir${d.how === "light" ? ", and there's but one place it can be" : ""}: ${moved}. How far off it we are, one bearing won't tell me.`;
     }
+    case "WaypointPassed": {
+      const off = Number(d.off), name = String(d.name), doubt = Number(d.doubt ?? 0) >= UNSURE_AT_MARK ? ` I'd not swear to it within ${withinWords(Number(d.doubt))}.` : "";
+      const on = d.on !== undefined ? ` The line in is ${compassWords(Number(d.on))} from here, with the rock and the mill in one.` : "";
+      return off < AT_MARK ? `We're at ${name}, sir, by my reckoning.${on}${doubt}` : `${cap(name)}'s abeam, sir, by my reckoning: ${orderedDistanceWords(off / NAUTICAL_MILE)} to ${d.hand}.${on}${doubt}`;
+    }
     case "MarksApart": return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
     case "MarksLost": return `I can't make out ${d.a} and ${d.b} any longer, sir: the light's gone.`;
@@ -1188,13 +1193,15 @@ function chartWithTide(f: Readonly<Record<string, string>>): string {
   return tide === Number(f.paper) ? paper : `${paper}, ${numberWords(tide)} with the tide`;
 }
 
+/** Up with a waypoint this near (m) she is at it; and he says how sure he is when his doubt is more than this (m). ESTIMATES. */
+const AT_MARK = 100, UNSURE_AT_MARK = 370;
 /** A cast this recent (s) is the depth the master gives on reaching a place in the orders. */
 const ARRIVAL_CAST_S = 180;
 
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar", "turn-her-out": "her head turned to the way out", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1281,7 +1288,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
-    case "tack": return q("Shall we go about");
+    case "tack": return f.mark ? ["Shall we?", "Shall we go about?"] : q("Shall we go about");
     case "sweeps": if (p.turn !== undefined) return q(`Shall I get the sweeps out, and turn her head to ${compassWords(p.turn)}`);
       return p.work === "in" ? ["Shall I lay in the sweeps?", "Shall I lay in the sweeps?"]
       : p.work === "relieve" ? ["Shall I relieve them with fresh hands?", "Shall I relieve them?"]
@@ -1758,6 +1765,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("We'll have no marks to go out by, sir, in the dark. The pilot would go in the jolly boat with a pole and a dark lantern, and lie at the bar; and the friends have a lantern to leave on the white rock. With the one light ahead and the other astern, we'd have the line.");
     case "lights-open":
       return `The lights are opening, sir: they both lie to ${f.hand}. She wants to go to the ${f.toward}.`;
+    case "channel-pace":
+      return end(`We're standing down into the channel, sir, at ${numberWords(Number(f.now))} knots. If the marks open at this pace, we'll be on the sand before we can bring her back. ${f.light ? "I'd have her at four: any slower, and we'd lose the light before the pool." : "I'd take her in at three, and watch the marks as we go."}`);
+    case "go-about":
+      return end("We're at your mark to go about, sir.");
     case "turn-her-out":
       return end(`She lies with her head the wrong way for going out, sir, and it takes ten minutes and more to turn her. I'd sooner have it done than be about it when the ebb makes.`);
     case "out-ranged":

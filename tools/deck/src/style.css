@@ -62,6 +62,10 @@ body.at-chart #words { max-height: 24vh; }
 #chart-tools button[hidden] { display: none; }
 #chart-readout { white-space: pre; position: absolute; padding: 2px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 3px; font: italic 13px Georgia, serif; pointer-events: none; }
 #chart-readout[hidden] { display: none; }
+#chart-name { position: absolute; display: flex; gap: 6px; align-items: center; padding: 4px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--brass); border-radius: 3px; font: 13px Georgia, serif; }
+#chart-name[hidden], #chart-name button[hidden] { display: none; }
+#chart-name input { width: 130px; padding: 2px 5px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; }
+#chart-name button { padding: 2px 8px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
 #below-words { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 460px; padding: 18px 24px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; font: 16px/1.5 Georgia, serif; text-align: center; }
 /*
  * The officers' words (panel.ts; the user's UAT, 2026-12-17): sized by dragging its left edge, its foot or

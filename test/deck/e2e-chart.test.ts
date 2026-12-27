@@ -81,6 +81,8 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     expect(await page.evaluate(() => (window as unknown as { __deck: { chartLegs: number } }).__deck.chartLegs)).toBe(2);
     await page.click('#chart-tools button[data-tool="move"]');
     await page.waitForTimeout(300);
+    // Where to go about is a waypoint, for the master to call (T244).
+    expect(session.clock.world.waypoints).toMatchObject([{ name: "P", tack: other }]);
     await shot("10e-the-boards-pencilled");
     // Rubbed out by the right button, as any line of his: each at its middle.
     const start = await page.evaluate((ll) => (window as unknown as C).__deck.chartAt(ll)!, own);
@@ -90,6 +92,11 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
       await page.mouse.click(x, y, { button: "right" }); await page.waitForTimeout(300);
     }
     expect(await page.evaluate(() => (window as unknown as { __deck: { chartLegs: number } }).__deck.chartLegs)).toBe(0);
+    // The mark to go about at stays till it is rubbed out by itself.
+    expect(session.clock.world.waypoints).toHaveLength(1);
+    await page.mouse.move(r.x + turn.px - 2, r.y + turn.py); await page.mouse.move(r.x + turn.px, r.y + turn.py); await page.waitForTimeout(300);
+    await page.mouse.click(r.x + turn.px, r.y + turn.py, { button: "right" }); await page.waitForTimeout(500);
+    expect(session.clock.world.waypoints).toBeUndefined();
     expect(errors).toEqual([]);
   }, 60_000);
 

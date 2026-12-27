@@ -18,6 +18,7 @@ import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../ord
 import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
+import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
 import { entryAt, layOffEntry, markEntry } from "../orders/channel-entry.ts";
 import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY } from "../present/entry-words.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
@@ -1028,7 +1029,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "lay-off" || order.kind === "guide" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "lay-off" || order.kind === "waypoint" || order.kind === "guide" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -1203,6 +1204,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];
+  if (order.kind === "waypoint") return [waypointAnswer(world, order)];
   if (order.kind === "lighten") return [lightenAnswer(world, order)];
   if (order.kind === "guide") return [guideWords(order.want, sendGuide(world, order.want))];
   if (order.kind === "measure") return [measureAnswer(world, order)];
@@ -1802,6 +1804,27 @@ function layOffAnswer(world: World, o: Extract<DeckIntent, { kind: "lay-off" }>)
   if (!at) return "Those two lines don't cross, sir, on the side they're ruled. (ask the master for help)";
   markEntry(world, at);
   return entryMarkedWords(world, at);
+}
+
+/** The captain's waypoints (waypoints.ts, T244): marked at a point on his chart or where he reckons her, and named. One he calls the entry, in the pilot's channel, is the entry. */
+function waypointAnswer(world: World, o: Extract<DeckIntent, { kind: "waypoint" }>): string {
+  const name = o.name && /^(?:the )?entry$/i.test(o.name) ? "the entry" : o.name?.length === 1 ? o.name.toUpperCase() : o.name, entry = name === "the entry" && !!world.channel;
+  if (o.what === "name") {
+    const w = waypointOf(world, o.which!);
+    if (!w) return `I've no such waypoint on the chart, sir.${world.waypoints?.length ? ` There's ${world.waypoints.map(waypointName).join(", ")}.` : " (mark a waypoint here)"}`;
+    if (entry) { eraseWaypoint(world, w); markEntry(world, w); return entryMarkedWords(world, w); }
+    if (nameTaken(world, name!, w)) return `There's a ${name!.replace(/^the /, "")} on the chart already, sir.`;
+    const was = waypointName(w);
+    w.name = name!;
+    return `${was.charAt(0).toUpperCase()}${was.slice(1)} is ${waypointName(w)} now, aye aye, sir.`;
+  }
+  const at = o.at ? entryAt(world, o.at) : reckonedOf(world);
+  if (!at) return "I can't put my finger on that place, sir. (mark a waypoint here; or on the chart, take Waypoint and click where you want it)";
+  if (entry) { markEntry(world, at); return entryMarkedWords(world, at); }
+  if (name && nameTaken(world, name)) return `There's a ${name.replace(/^the /, "")} on the chart already, sir.`;
+  const w = markWaypoint(world, at, name, o.tack);
+  if (!w) return "The chart's full of waypoints, sir: we've no letter left for another. (erase waypoint P)";
+  return `Marked on the chart as ${waypointName(w)}, sir${w.tack ? `, to go about there on to the ${w.tack} tack` : ""}.`;
 }
 
 /** The marks on the land measured (marks.ts). A place that is no mark in sight is answered from the reckoning, as "where is it?" is. */

@@ -2,6 +2,7 @@
  * What the parser may refer to: the sail plans the ship's class has, and the marks the captain
  * can see. Built from the captain's perceived situation, never from the truth.
  */
+import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
 import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, type Known } from "../orders/known.ts";
 import type { Vessel, World } from "../orders/world.ts";
@@ -134,6 +135,13 @@ export function contextFor(world: World): ParseContext {
     claimed.add(nameKey(p.name));
     const seaward = world.shorePlaces?.find((s) => s.id === p.id)?.seaward;
     marks.push({ id: p.id, name: p.name, aliases: [], place: true, ...(seaward !== undefined ? { seaward } : {}) });
+  }
+  // The captain's own waypoints (waypoints.ts): "waypoint P", "mark P", and P alone, but not A alone, which is a word, nor a letter that a sail has.
+  for (const w of world.waypoints ?? []) {
+    const name = waypointName(w), letter = w.name.length === 1 ? w.name : null;
+    if (claimed.has(nameKey(name))) continue;
+    claimed.add(nameKey(name));
+    marks.push({ id: w.id, name, aliases: letter ? [`mark ${letter}`, `point ${letter}`, ...(letter === "A" || Object.values(book?.list ?? {}).some((k) => k.tag === letter) ? [] : [letter])] : [`waypoint ${name.replace(/^(?:the|a) /, "")}`], place: true });
   }
   // The pilot's entry is named in his directions before it is on any chart (channel-entry.ts).
   if (world.channel && !marks.some((m) => m.id === "entry")) marks.push({ id: "entry", name: "the entry", aliases: [], place: true });

@@ -17,7 +17,9 @@ import { tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
-import { lightNow } from "./clarity.ts";
+import { lightNow, momentOf } from "./clarity.ts";
+import { luxAt } from "../weather/light.ts";
+import { KNOT } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
 import { noticed, type FindingKind } from "./findings.ts";
@@ -148,6 +150,35 @@ export function turnChecks(world: World): Seen[] {
     grace: SWUNG, matter: manned ? "manned" : "in", facts: { out: String(out) },
     proposal: manned ? { kind: "steer", heading: out } : { kind: "sweeps", work: "out", turn: out },
   })];
+}
+
+/** The paces he would take her in at, the slowest first (kn): the measures are in the-pilots-channel.md, "How fast to take her in". */
+const PACES = [3, 4];
+/** So much over it (kn) and he speaks. ESTIMATE. */
+const TOO_FAST = 0.75;
+/** He speaks from here on the way in (m along the line) till she is nearly up with the bar, so near the line (m), and with her head within so much of it (deg). ESTIMATES. */
+const PACE_FROM = -2950, PACE_TO = -2000, PACE_WIDE = 350, HEADED_IN = 45;
+/** The marks are wanted to within this of the pool (m), and this much light is kept in hand (s). ESTIMATES. */
+const MARKS_TO = -300, LIGHT_IN_HAND = 180;
+
+/** When the marks can no longer be made out (game time, s), looked for over the next two hours; Infinity if not by then. */
+function marksUntil(world: World): number {
+  for (let ahead = 0; ahead <= 7200; ahead += 60) if (luxAt(world.origin, momentOf(world) + ahead * 1000, world.overcast) < MARKS_LUX) return world.t + ahead;
+  return Infinity;
+}
+
+/**
+ * The master's, as she heads down into the channel under a press of sail (the user, 2026-12-26: "I was struggling ... to figure out how far to run into the
+ * channel"): to ease her to three knots, or to four if at three the light would be gone before the pool. With no time for that, nothing: she must go as she is.
+ */
+export function paceChecks(world: World): Seen[] {
+  const c = world.channel, v = ours(world);
+  if (!c || v.crew.moored || v.ship.aground || !marksSeen(world) || world.t >= barTop(world) || !sailsSet(v) || v.sailOrder?.spec.kind === "keep-speed") return [];
+  const { along, off } = byTheLine(v.ship), now = v.ship.u / KNOT;
+  if (along < PACE_FROM || along > PACE_TO || Math.abs(off) > PACE_WIDE || Math.abs(norm180(v.ship.heading - c.line)) > HEADED_IN || now < PACES[0]! + TOO_FAST) return [];
+  const light = marksUntil(world), kn = PACES.find((k) => world.t + (MARKS_TO - along) / (k * KNOT) + LIGHT_IN_HAND <= light);
+  if (kn === undefined || now < kn + TOO_FAST) return [];
+  return [noticed("channel-pace", { grace: 0, matter: "in", proposal: { kind: "keep-speed", kn }, facts: { kn: String(kn), now: String(Math.round(now)), ...(kn > PACES[0]! ? { light: "yes" } : {}) } })];
 }
 
 /** How long there is water on the bar yet, in words: "about an hour and a half"; null before there is any, or after. */

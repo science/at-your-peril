@@ -370,9 +370,12 @@ entry: the lone tree south-west, the ruined spire south-east by half south. You 
 the other way about: from the tree to the north-east, from the spire to the north-west by half north. Where the two cross is
 the entry. On the chart: take **Rule, two points**, press on the tree and drag out to sea. The words by the pointer give both
 ends of the line, the way it runs and what the tree bears from the far end. Do the same from the spire. The **Protractor**
-shows the angles where the lines cross; the pilot's own figure is 84 degrees. Then take **Mark the entry** and click on the
-crossing. The master looks it over: "I make it the same", or what each mark would bear from where you put it. You may mark it
+shows the angles where the lines cross; the pilot's own figure is 84 degrees. Then point at the crossing
+and click, and in the small box that opens press **the entry**. The master looks it over: "I make it the same", or what each mark would bear from where you put it. You may mark it
 again as often as you like, and where you marked it is where he will take her.
+
+**Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five
+or six knots she is on the sand before you have seen the marks open and brought her back.
 
 "Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it. With no chart before you, "mark
 the entry where the tree bears southwest and the spire bears 141" serves as well.

@@ -39,7 +39,7 @@ export interface ChartHooks { send(line: string): void; fill(line: string): void
 /** A box on the canvas (px): the words written beside a mark. */
 interface Box { x0: number; y0: number; x1: number; y1: number }
 /** Something the eraser can take: near its point, any line drawn from it (`segs`), or the words beside it (`box`). */
-interface Target { kind: "pencil" | "leg"; id: string; px: number; py: number; box?: Box; segs?: [number, number, number, number][] }
+interface Target { kind: "pencil" | "leg" | "waypoint"; id: string; px: number; py: number; box?: Box; segs?: [number, number, number, number][] }
 /** Where a mark's lines and words were drawn, by its id. */
 type Drawn = Map<string, { box?: Box; segs: [number, number, number, number][] }>;
 /** The eraser takes the nearest pencil within this of the pointer, in screen pixels at any zoom (the user's UAT). */
@@ -48,7 +48,13 @@ const ERASER_MARGIN = 12;
 const HOVER = "rgba(30, 110, 210, 0.85)";
 
 /** A leg the captain has ruled: the page's own, with a number of its own so that its pencil's grain stays its own. */
-interface RuledLeg { id: string; a: LatLon; b: LatLon; /** Its end is where she is to go about (the Tacks tool). */ about?: true }
+interface RuledLeg { id: string; a: LatLon; b: LatLon }
+/** A waypoint as the captain sees it on the sheet: his own, or the entry, which is printed among the places once it is marked. */
+type Waypoint = NonNullable<ChartFrame["waypoints"]>[number];
+/** Within this of a crossing of his lines (px), a click puts a waypoint there. */
+const CROSSING_REACH = 12;
+/** How a waypoint is spoken of in an order: "waypoint P", or his own name for it (`waypointName` in src/orders/waypoints.ts). */
+const spoken = (name: string) => (name.length === 1 ? `waypoint ${name}` : name);
 /** The sheet's own measure is the nautical mile (m). */
 const METRES = 1852;
 
@@ -99,11 +105,18 @@ export class ChartPage {
   private hover: string | null = null;
   private ownAt: { px: number; py: number; at: LatLon; when: string } | null = null;
   private printedAt: { px: number; py: number; name: string; at: LatLon }[] = [];
+  /** A crossing under the pointer where a click would put a waypoint, and nothing is yet. */
+  private offered: { px: number; py: number; at: LatLon } | null = null;
+  /** The waypoints there were when he marked one, till the server sends it back: then its name is asked for. */
+  private marking: Set<string> | null = null;
+  /** The waypoint whose name he is writing. */
+  private naming: Waypoint | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement, private readonly tools: HTMLElement,
-    private readonly readoutEl: HTMLElement, private readonly hooks: ChartHooks) {
+    private readonly readoutEl: HTMLElement, private readonly nameEl: HTMLFormElement, private readonly hooks: ChartHooks) {
+    this.wireNaming();
     // A pan in hand: where the pointer was last, how far it has strayed from the press, and what a right click there would rub out.
-    let drag: { x: number; y: number; fromX: number; fromY: number; strayed: number; rubs: string | null } | null = null;
+    let drag: { x: number; y: number; fromX: number; fromY: number; strayed: number; rubs: string | null; marks?: boolean } | null = null;
     const local = (e: PointerEvent | WheelEvent) => { const r = canvas.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; };
     const pan = (e: PointerEvent, rubs: string | null) => ({ x: e.clientX, y: e.clientY, fromX: e.clientX, fromY: e.clientY, strayed: 0, rubs });
     const point = (e: PointerEvent) => { this.pointer = local(e); this.light(); };
@@ -114,7 +127,7 @@ export class ChartPage {
       if (act === "erase") { this.eraseLit(p); return; }
       // The order line keeps the focus it is given: the press's own default would take it back to the page.
       if (act === "fix") { e.preventDefault(); this.fixAt(p); return; }
-      if (act === "mark") { e.preventDefault(); this.markAt(p); return; }
+      if (act === "mark") { e.preventDefault(); this.waypointAt(p); return; }
       if (act === "tacks") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.pressTacks(p); return; }
       if (act === "angle") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.layProtractor(p); return; }
       if (e.button !== 0 || act === "rule-ship") e.preventDefault();
@@ -122,7 +135,7 @@ export class ChartPage {
       this.busy = true;
       if (act === "rule") { this.startRule(p); return; }
       if (act === "rule-ship") { this.laying = true; return; }
-      drag = pan(e, e.button === 2 ? this.hover : null);
+      drag = { ...pan(e, e.button === 2 ? this.hover : null), marks: e.button === 0 };
     });
     // The right button on what lies over the sheet (the orders, the tools, the clock) moves the sheet too, and at the chart
     // the browser's menu is kept off all the page but the order line (T228): it opened there, and the drag did nothing.
@@ -149,7 +162,7 @@ export class ChartPage {
       }
       point(e);
       this.otherWay = e.shiftKey;
-      if (this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "mark" || this.tool === "tacks") this.dirty = true;
+      if (this.tool !== "eraser" && this.tool !== "fix") this.dirty = true;
     });
     window.addEventListener("keydown", (e) => { if (e.key === "Shift" && !this.otherWay) { this.otherWay = true; this.dirty = true; } });
     window.addEventListener("keyup", (e) => { if (e.key === "Shift" && this.otherWay) { this.otherWay = false; this.dirty = true; } });
@@ -158,15 +171,16 @@ export class ChartPage {
       if (this.measuring) { this.measuring = false; if (kept) this.turnProtractor(local(e)); return; }
       const was = drag, laying = this.laying;
       drag = null; this.laying = false; this.busy = false;
-      if (this.ruling) { if (kept) this.endRule(); else { this.ruling = null; this.readoutEl.hidden = true; } }
+      if (this.ruling) { if (kept) this.endRule(local(e)); else { this.ruling = null; this.readoutEl.hidden = true; } }
       else if (kept && laying) { this.pointer = local(e); this.layFromShip(); }
       else if (kept && was?.rubs && isClick(was.strayed)) this.rubOut(was.rubs);
+      else if (kept && was?.marks && isClick(was.strayed)) this.markCrossing(local(e));
       this.light();
       this.dirty = true;
     };
     canvas.addEventListener("pointerup", (e) => done(e, true));
     canvas.addEventListener("pointercancel", (e) => done(e, false));
-    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "tacks") { this.readoutEl.hidden = true; this.dirty = true; } });
+    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.offered || this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "tacks") { this.readoutEl.hidden = true; this.offered = null; this.dirty = true; } });
     canvas.addEventListener("wheel", (e) => {
       if (!this.view) return;
       e.preventDefault();
@@ -191,7 +205,7 @@ export class ChartPage {
   setTool(t: ChartTool): void {
     this.tool = t;
     this.angle = null; this.measuring = false; this.asked = null; this.beatFrom = null; this.pressedAt = null;
-    this.readoutEl.hidden = true;
+    this.readoutEl.hidden = true; this.offered = null;
     this.dirty = true;
     for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
     this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" || t === "mark" || t === "protractor" || t === "tacks" ? "crosshair" : t === "eraser" ? "cell" : "grab";
@@ -209,10 +223,94 @@ export class ChartPage {
     if (at) this.fill(positionOrder(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 }));
   }
 
-  /** The Mark tool: the place he is to work out, marked where he clicks, or where two of his lines cross beside it. Sent at once: it may be marked again. */
-  private markAt(p: { px: number; py: number }): void {
-    const what = this.chart?.toMark, at = this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
-    if (what && at) this.hooks.send(`mark ${what} at ${positionWords(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 })}`);
+  /**
+   * The Waypoint tool (T244): marked where he clicks, or where two of his lines cross beside it, at once and with the next letter for its name, which
+   * he may then write over. On a waypoint he has, its name is taken up again.
+   */
+  private waypointAt(p: { px: number; py: number }): void {
+    const had = this.waypointUnder(p);
+    if (had) { this.askName(had); return; }
+    const at = this.crossAt[hit(this.crossAt, p, CROSSING_REACH)]?.at ?? this.sheetPoint(p);
+    if (at) this.sendWaypoint(at);
+  }
+
+  /** A click, under Move or the rule, where two of his lines cross: a waypoint there, without the tool (the user, 2026-12-26). */
+  private markCrossing(p: { px: number; py: number }): void {
+    const c = this.freeCrossing(p);
+    if (c) this.sendWaypoint(c.at);
+  }
+
+  private sendWaypoint(at: LatLon): void {
+    this.closeNaming();
+    this.marking = new Set((this.chart?.waypoints ?? []).map((w) => w.id));
+    this.hooks.send(`mark a waypoint at ${this.words(at)}`);
+  }
+
+  private words(at: LatLon): string { return positionWords(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 }); }
+
+  private waypointUnder(p: { px: number; py: number }): Waypoint | null {
+    const list = this.chart?.waypoints ?? [], i = hit(list.map((w) => this.screenAt(w)!), p, 9);
+    return list[i] ?? null;
+  }
+
+  /** A crossing beside the pointer with nothing marked there: no waypoint, no printed place, and not her own, where his lines only begin together. */
+  private freeCrossing(p: { px: number; py: number }): { px: number; py: number; at: LatLon } | null {
+    const c = this.crossAt[hit(this.crossAt, p, CROSSING_REACH)];
+    return c && hit([...this.printedAt, ...(this.ownAt ? [this.ownAt] : [])], c, 8) < 0 ? c : null;
+  }
+
+  private offersCrossing(): boolean { return this.tool === "move" || this.tool === "rule" || this.tool === "mark"; }
+
+  /** The ring at such a crossing, and what a click does there: under Move, the rule and the Waypoint tool. The other tools' clicks have work of their own. */
+  private offerCrossing(g: CanvasRenderingContext2D): void {
+    const offers = this.offersCrossing();
+    const c = offers && this.pointer && !this.busy && !this.naming ? this.freeCrossing(this.pointer) : null;
+    if (c) {
+      g.save(); g.strokeStyle = HOVER; g.lineWidth = 2; g.beginPath(); g.arc(c.px, c.py, 10, 0, 2 * Math.PI); g.stroke(); g.restore();
+      this.showReadout(c, "Click to add a waypoint");
+    } else if (this.offered && !this.ruling) this.readoutEl.hidden = true;
+    if (offers) this.canvas.style.cursor = c ? "pointer" : this.tool === "move" ? "grab" : "crosshair";
+    this.offered = c;
+  }
+
+  /** The little box for a waypoint's name: Enter, or leaving it, keeps what he wrote; Escape leaves the name as it was. */
+  private wireNaming(): void {
+    const f = this.nameEl, input = f.querySelector("input")!;
+    f.addEventListener("submit", (e) => { e.preventDefault(); this.keepName(input.value); });
+    // The page's own keys are not for him while he writes.
+    f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); this.closeNaming(); } });
+    f.addEventListener("focusout", (e) => { if (!f.contains(e.relatedTarget as Node | null)) this.keepName(input.value); });
+    f.querySelector("button")!.addEventListener("click", () => this.keepName(this.chart?.toMark ?? input.value));
+  }
+
+  private askName(w: Waypoint): void {
+    const input = this.nameEl.querySelector("input")!, entry = this.nameEl.querySelector("button")!;
+    this.naming = w; this.readoutEl.hidden = true; this.offered = null;
+    entry.hidden = !this.chart?.toMark;
+    entry.textContent = this.chart?.toMark ?? "";
+    this.nameEl.hidden = false;
+    input.value = w.name;
+    this.placeNaming();
+    input.focus(); input.select();
+    this.dirty = true;
+  }
+
+  private placeNaming(): void {
+    const at = this.naming && this.screenAt(this.naming);
+    if (!at) return;
+    this.nameEl.style.left = `${Math.min(at.px + 14, this.canvas.clientWidth - this.nameEl.offsetWidth - 8)}px`;
+    this.nameEl.style.top = `${Math.min(at.py + 14, this.canvas.clientHeight - this.nameEl.offsetHeight - 8)}px`;
+  }
+
+  private closeNaming(): void {
+    if (!this.naming) return;
+    this.naming = null; this.nameEl.hidden = true; this.dirty = true;
+  }
+
+  private keepName(written: string): void {
+    const w = this.naming, name = written.replace(/[^a-z0-9' ]/gi, " ").replace(/\s+/g, " ").trim();
+    this.closeNaming();
+    if (w && name && name !== w.name) this.hooks.send(w.name.length === 1 ? `call waypoint ${w.name} ${name}` : `rename waypoint ${w.name} to ${name}`);
   }
 
   private pressedAt: { px: number; py: number } | null = null;
@@ -251,7 +349,9 @@ export class ChartPage {
     if (!b || !sheet || (!b.way && !b.out.lies)) return;
     const o = local(sheet, b.from), put = (m: { x: number; y: number }) => fromLocal(sheet, { e: o.e + m.x / METRES, n: o.n + m.y / METRES });
     const turn = b.way ? put(b.way[0]!.to) : null;
-    for (const [x, y] of turn ? [[b.from, turn], [turn, b.to]] as const : [[b.from, b.to]] as const) this.legs.push({ id: String(++this.legsRuled), a: x, b: y, ...(y === turn ? { about: true as const } : {}) });
+    for (const [x, y] of turn ? [[b.from, turn], [turn, b.to]] as const : [[b.from, b.to]] as const) this.legs.push({ id: String(++this.legsRuled), a: x, b: y });
+    // Where to go about is a waypoint, and the master calls it when she is there.
+    if (b.way && turn) this.hooks.send(`mark a waypoint at ${this.words(turn)} to go about on to the ${b.way[1]!.tack} tack`);
     if (own) this.fill(b.way ? `full and by on the ${b.way[0]!.tack} tack` : legOrder(this.legOf(b.from, b.to), null));
   }
 
@@ -323,7 +423,8 @@ export class ChartPage {
   /** Light what is under the pointer, whatever the tool (T228): what the eraser, or a click of the right button, would take. */
   private light(): void {
     if (this.busy) return;
-    const t = this.pointer && nearest(this.tool === "eraser" ? this.targets : this.targets.filter((x) => !this.inInk(x)), this.pointer, ERASER_MARGIN), key = t ? `${t.kind}:${t.id}` : null;
+    // Where a click would put a waypoint nothing is lit: the ring is there, and the line beneath is to be had anywhere else along it.
+    const t = this.pointer && !(this.offersCrossing() && this.freeCrossing(this.pointer)) && nearest(this.tool === "eraser" ? this.targets : this.targets.filter((x) => !this.inInk(x)), this.pointer, ERASER_MARGIN) || null, key = t ? `${t.kind}:${t.id}` : null;
     if (key === this.hover) return;
     this.hover = key; this.dirty = true;
     if (this.asked && this.asked !== key) this.unask();
@@ -379,12 +480,12 @@ export class ChartPage {
     this.dirty = true;
   }
 
-  private endRule(): void {
-    const r = this.ruling!;
+  private endRule(p: { px: number; py: number }): void {
+    const r = this.ruling!, from = this.screenAt(r.a);
     this.ruling = null;
     this.readoutEl.hidden = true;
     const leg = this.legOf(r.a, r.b);
-    if (leg.miles < 0.02) { this.dirty = true; return; }
+    if (leg.miles < 0.02 || !from || Math.hypot(p.px - from.px, p.py - from.py) <= CROSSING_REACH) { this.dirty = true; if (leg.miles < 0.02) this.markCrossing(p); return; }
     this.legs.push({ id: String(++this.legsRuled), a: r.a, b: r.b });
     // A leg from her plotted position offers its order; the captain sends it or changes it.
     if (r.fromOwn) this.fill(legOrder(leg, r.toMark));
@@ -411,6 +512,7 @@ export class ChartPage {
     this.hover = null; this.dirty = true;
     if (!t) return;
     if (t.kind === "pencil") { this.hooks.send(`erase mark ${t.id}`); return; }
+    if (t.kind === "waypoint") { this.hooks.send(`erase ${t.id}`); return; }
     const k = this.legs.findIndex((l) => l.id === t.id);
     if (k >= 0) this.rubbed.push(...this.legs.splice(k, 1));
   }
@@ -438,8 +540,10 @@ export class ChartPage {
     }
     // The panel is made again only when what it says has changed, and then with the set he was reading open at the same place.
     const says = JSON.stringify([chart.orders, chart.directions ?? null, chart.written?.from ?? null, chart.written?.parts ?? null]);
-    const mark = this.tools.querySelector<HTMLButtonElement>('button[data-tool="mark"]');
-    if (mark) { mark.hidden = !chart.toMark; if (chart.toMark) mark.textContent = `Mark ${chart.toMark}`; }
+    // The waypoint he has just marked is come back from the server: its name is asked for, unless he marks where to go about.
+    const fresh = this.marking && chart.waypoints?.find((w) => !this.marking!.has(w.id) && !w.tack);
+    if (fresh) { this.marking = null; this.askName(fresh); }
+    if (this.naming && !chart.waypoints?.some((w) => w.id === this.naming!.id)) this.closeNaming();
     if (says !== this.panelKey) {
       this.panelKey = says;
       const top = this.panel.scrollTop;
@@ -504,24 +608,30 @@ export class ChartPage {
     const names: LabelBox[] = [];
     // Every printed dot first, so that no name is written over another place's dot.
     names.push(...chart.printed.map((m) => dotBox(at(m))));
-    for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), names));
+    const along = this.legs.flatMap((l) => alongLine(at(l.a), at(l.b)));
+    for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), m.kind === "marked" ? [...names, ...along] : names));
+    // His own waypoints, their names clear of the lines that meet at them and of the words along those.
+    const waypoints = chart.waypoints ?? [], waypointBoxes = new Map<string, LabelBox>();
+    names.push(...waypoints.map((m) => dotBox(at(m), 8)));
+    for (const m of waypoints) { const box = drawPrinted(g, { ...m, name: m.tack ? `${m.name}: go about` : m.name, kind: "marked" }, at(m), [...names.filter((b) => !within(b, at(m))), ...along]); names.push(box); waypointBoxes.set(m.id, box); }
     drawCasts(g, chart.casts ?? [], at);
     drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
     const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now, names);
     // Her latest pencilled place, and the rule held to it: laid out afresh each time, so it moves with her as she is plotted on.
     const own = chart.pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => b.t - a.t)[0];
     this.ownAt = own ? { ...at(own), at: { lat: own.lat, lon: own.lon }, when: own.when } : null;
-    this.printedAt = chart.printed.map((m) => ({ ...at(m), name: m.name, at: { lat: m.lat, lon: m.lon } }));
+    this.printedAt = [...chart.printed, ...waypoints].map((m) => ({ ...at(m), name: spoken(m.name), at: { lat: m.lat, lon: m.lon } }));
     const held = this.tool === "rule-ship" && this.pointer && !this.ruling && (!this.busy || this.laying) ? this.fromShip() : null;
     if (held) this.showReadout(this.pointer!, `${readout(this.legOf(held.a, held.b))}, from her place at ${held.when}`);
     else if (this.tool === "rule-ship" && this.pointer && !own) this.showReadout(this.pointer, "Her place is not pencilled on the chart.");
     else if (this.tool === "rule-ship" && !this.ruling) this.readoutEl.hidden = true;
     const ruling = this.ruling ?? held;
     for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) drawLeg(g, at(l.a), at(l.b), this.legOf(l.a, l.b), `leg:${l.id}`);
-    this.legs.forEach((l, i) => { if (l.about) drawAbout(g, at(l.b), at(l.a), this.legs[i + 1] ? at(this.legs[i + 1]!.b) : at(l.a)); });
     this.crossAt = this.lineCrossings(sheet, drawn, at);
-    const near = this.pointer && (this.tool === "mark" || this.tool === "tacks" || this.tool === "rule" || this.tool === "rule-ship") ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
+    const near = this.pointer && (this.tool === "tacks" || this.tool === "rule-ship" || this.ruling) ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
     if (near) { g.save(); g.strokeStyle = HOVER; g.lineWidth = 2; g.beginPath(); g.arc(near.px, near.py, 9, 0, 2 * Math.PI); g.stroke(); g.restore(); }
+    this.offerCrossing(g);
+    this.placeNaming();
     g.restore();
     drawRose(g, w - 80, 150, 48);
     drawRoseWind(g, w - 80, 150, 48, chart.wind ?? null);
@@ -533,6 +643,8 @@ export class ChartPage {
     this.targets = [
       ...chart.pencil.map((m): Target => ({ kind: "pencil", id: m.id, ...at(m.kind === "bearing" ? m.from : m), ...drawn.get(m.id) })),
       ...this.legs.map((l): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: l.id, px: (a.px + b.px) / 2, py: (a.py + b.py) / 2, segs: [[a.px, a.py, b.px, b.py]] }; }),
+      ...waypoints.map((m): Target => ({ kind: "waypoint", id: spoken(m.name), ...at(m), box: waypointBoxes.get(m.id)! })),
+      ...chart.printed.filter((m) => m.kind === "marked").map((m): Target => ({ kind: "waypoint", id: m.name, ...at(m) })),
     ];
     this.drawProtractor(g);
     this.drawTacks(g, sheet, at);
@@ -581,16 +693,13 @@ export class ChartPage {
   }
 }
 
-/** Where she is to go about, pencilled: a ring, and the words on the side away from both boards, whose own words are along them. */
-function drawAbout(g: CanvasRenderingContext2D, p: { px: number; py: number }, a: { px: number; py: number }, b: { px: number; py: number }): void {
-  const u = (q: { px: number; py: number }) => { const d = Math.hypot(q.px - p.px, q.py - p.py) || 1; return { x: (q.px - p.px) / d, y: (q.py - p.py) / d }; }, one = u(a), two = u(b), x = -(one.x + two.x), y = -(one.y + two.y), d = Math.hypot(x, y) || 1;
-  g.save();
-  g.strokeStyle = g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `italic 12px ${SERIF}`;
-  g.beginPath(); g.arc(p.px, p.py, 6, 0, 2 * Math.PI); g.stroke();
-  g.textAlign = x < 0 ? "right" : "left";
-  g.fillText("go about", p.px + (x / d) * 12, p.py + (y / d) * 14 + 4);
-  g.restore();
+/** Boxes along a line he has ruled (px), wide enough for the words beside it, near its ends, where a name might be written. */
+function alongLine(a: { px: number; py: number }, b: { px: number; py: number }): LabelBox[] {
+  const d = Math.hypot(b.px - a.px, b.py - a.py), out: LabelBox[] = [];
+  for (let s = 16; s < d - 8; s += 14) if (s < 170 || d - s < 170) out.push(dotBox({ px: a.px + ((b.px - a.px) * s) / d, py: a.py + ((b.py - a.py) * s) / d }, 7));
+  return out;
 }
+const within = (b: LabelBox, p: { px: number; py: number }) => p.px >= b.x0 && p.px <= b.x1 && p.py >= b.y0 && p.py <= b.y1;
 
 /** The wind blowing down the middle of the wedge onto the place she starts from. */
 function drawWindArrow(g: CanvasRenderingContext2D, s: { px: number; py: number }, from: number, r: number): void {

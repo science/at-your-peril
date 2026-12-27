@@ -17,10 +17,15 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
-### T243. The chart's instruments, and one for working to windward (scenes-16) (the user's UAT, 2026-12-26) *Built, I1 to I3; the user's play and two questions wait.*
+### T244. Waypoints on the chart, and the master's word at them; the pace into the channel (scenes-16) (the user's UAT, 2026-12-26) *Built; the user's play waits.*
+
+The user: "I think waypoints might be an additional feature to add to the chart, and the master can notice when we pass a named waypoint", with a click at any crossing of two lines, and removed only by itself; and "I think the master should suggest reducing speed once we
+head down into the channel - 3 knots maybe?" Waypoints: `the-chart-instruments.md`, "Waypoints". The pace: `the-pilots-channel.md`, "How fast to take her in".
+
+### T243. The chart's instruments, and one for working to windward (scenes-16) (the user's UAT, 2026-12-26) *Built, I1 to I4; both questions answered yes.*
 
 The user: "It would be useful with that protractor tool (or a similar one) to be able to calculate the best course made full and by to the wind, so help calculate tacking points. Consider a design system UX for this." Plan: `the-chart-instruments.md`, with eight rules that every
-tool on the chart keeps. **Questions for the user:** should the master call the point to go about when she comes to it; should the terminal answer "how do we beat up to the entry?" (both recommended yes).
+tool on the chart keeps. The user said yes to both questions: the master calls the point to go about, and the terminal answers "how do we beat up to the entry?" (T244).
 
 ### T242. All on the page: the game played from the deck, with no terminal (the user's UAT, 2026-12-26) *Planned; to be built with the joining of the mini-games.*
 

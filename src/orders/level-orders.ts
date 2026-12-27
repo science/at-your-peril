@@ -19,6 +19,7 @@ import { sortieStep } from "./sortie-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { leeRoomPoint } from "./pilotage.ts";
+import { waypointName, type Passing } from "./waypoints.ts";
 
 export { bearingWords } from "./bearing-words.ts";
 
@@ -37,7 +38,7 @@ export interface LevelOrders {
    * `through`: she is to pass through it and not to lie there. He takes her right to it, whatever is under its lee, and
    * puts her on this track (deg true), the set allowed for, for the captain to go on by.
    */
-  places?: (Pt & { id: string; name: string; anchor?: boolean; through?: number; /** On the chart by the captain's pencil, and not by the engraver (channel-entry.ts). */ pencilled?: true })[];
+  places?: (Pt & { id: string; name: string; anchor?: boolean; through?: number; /** On the chart by the captain's pencil, and not by the engraver (channel-entry.ts). */ pencilled?: true; passing?: Passing })[];
   /** The orders look for a gale (the anchorage's "a westerly gale is looked for"): the master plans her swing for the long service. */
   galeLooked?: true;
   /**
@@ -101,9 +102,10 @@ export const REMIND_AFTER_STEERED = 60 * 60;
 /** The longest he leaves between reminders of the same step (s). */
 const REMIND_MOST = 2 * 3600;
 
-/** A place named in the level's written orders, by its id; null if the orders name none so. */
+/** A place named in the level's written orders, or marked by the captain on his chart (waypoints.ts), by its id; null if there is none so. */
 export function orderedPlace(world: World, id: string): NonNullable<LevelOrders["places"]>[number] | null {
-  return world.levelOrders?.places?.find((p) => p.id === id) ?? null;
+  const p = world.levelOrders?.places?.find((q) => q.id === id), w = p ? undefined : world.waypoints?.find((q) => q.id === id);
+  return p ?? (w ? { id: w.id, name: waypointName(w), x: w.x, y: w.y, pencilled: true } : null);
 }
 
 /**

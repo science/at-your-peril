@@ -60,6 +60,7 @@ const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,
 const WHERE_WHAT = ["cove", "land", "shore", "coast", "beach", "landing place", "light", "lantern", "cape", "headland", "point", "batteries",
   "battery(?: (?:on|above|at|by|in|of) (?:the )?[a-z']+)?", "[a-z']+ battery", "guns?(?: (?:on|above|at|by|in) (?:the )?[a-z']+)?", "fort",
   ...PLACES.map((p) => plain(p.name))].join("|");
+const BEAT_UP = /^how (?:do|should|can|would|shall|must|might|are|will) (?:we|i|you|she)(?: to)?(?: best)? (?:beat|work|tack|get|come|beat her|work her|bring her)(?: up| to windward)* (?:to|towards|for) (.+)$/;
 const WHERE_IS = new RegExp(`^(?:where(?: is| are| lies| does)?|where's|where away is|which way is|which way does|how does|how far (?:off |away )?is|how far are we from|how far off are we from|what is (?:the )?bearing of|what's (?:the )?bearing of|bearing of|what is (?:the )?distance to|what's (?:the )?distance to|how far to) (?:the )?(${WHERE_WHAT})(?: bear| lie| lies| from us| from here| away| off)?$|^how far (?:off|from) (?:the )?(${WHERE_WHAT}) are we$`);
 
 /**
@@ -792,6 +793,16 @@ const FRAMES: Frame[] = [
       "what is on the arming", "what came up on the arming", "what is the nature of the bottom", "what kind of bottom", "what sort of bottom",
       "is the bottom sand", "is the bottom rock", "is it sand or rock"],
     read: nothing({ kind: "ask", about: "bottom" }),
+  },
+  {
+    // How to beat up to a place (T243): the boards the Tacks tool lays, by the master.
+    verb: "ask",
+    phrases: [""],
+    whole: true,
+    read: (rest, ctx) => {
+      const m = BEAT_UP.exec(rest), to = m && parseMark(m[1]!, ctx);
+      return typeof to === "string" ? { kind: "ask", about: "beat", of: to } : null;
+    },
   },
   {
     // Where a place lies (night-and-boats.md, NB12; T89): the master answers from his reckoning, a bearing and a distance.
