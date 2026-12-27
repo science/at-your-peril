@@ -54,7 +54,8 @@ describe("the sextant", () => {
     const s = session(put(PILOTS_ENTRY));
     expect(say(s, "what is the angle between the spire and the tree?")).toMatch(/84 degrees/);
     expect(say(s, "measure the angle from the spire to the mill")).toMatch(/degrees/);
-    say(s, "wait 2");
+    expect(say(s, "wait 2")).toMatch(/three knots, sir\?/); // the master's word at the entry stops the clock (T244)
+    say(s, "no"); say(s, "wait 2");
     expect(say(s, "angle between the spire and the tree")).toMatch(/opening/);
   });
 
