@@ -238,6 +238,11 @@ sails, sir: she lies to, waiting for our signal to come alongside and be hoisted
 hold her with the oars, so she makes no way ahead or astern and only drifts slowly to leeward,
 as your ship does when hove to. She stays there until you recall her.
 
+**Your last order to her is the one she keeps.** `recall the cutter` (or `hail the cutter to come aboard`) brings her
+alongside whatever you told her before: to follow, to heave to, to steer a course or to keep off. By night, beyond a
+hail, she can read no flags, and is shown a lantern, which she sees at two miles and a half. Told to follow you when
+she is already on her way back, she comes alongside of herself once you heave to.
+
 **The first lieutenant reminds you.** If she has lain waiting for three minutes, in sight and not
 recalled, he says: "The cutter has finished her course and lies waiting for our signal, sir.
 Shall I make her recall?" (within a cable of the ship: "Shall I hail her alongside?"). Answer

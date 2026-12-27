@@ -98,7 +98,7 @@ describe("a boat on her way back obeys our signals (T45)", () => {
     expect(until(s, /The cutter answers our signal, sir\./, 6)).toMatch(/The cutter answers our signal, sir\./);
     say(s, "wait 1");
     expect(toKnots(Math.abs(cutter(s).ship.u))).toBeLessThan(0.8);
-    expect(say(s, "status")).toMatch(/The cutter is returning, and lying to by our signal/);
+    expect(say(s, "status")).toMatch(/The cutter is lying to by our signal/);
     expect(say(s, "signal the cutter to annul")).toMatch(/the cutter's pendant, and the annul/);
     expect(until(s, /The cutter's alongside, sir, on her boat rope\./, 30)).toMatch(/on her boat rope/);
   });

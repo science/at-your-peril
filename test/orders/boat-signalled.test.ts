@@ -81,7 +81,7 @@ describe("a boat on her way back obeys our signals (T45)", () => {
     sail(w, 120);
     expect(Math.abs(boatVessel(w)!.ship.u)).toBeLessThan(0.4);
     expect(Math.abs(range(w) - at)).toBeLessThan(60);
-    expect(boatsReport(w, (s) => `${s / 60} minutes`)).toMatch(/The cutter is returning, and lying to by our signal/);
+    expect(boatsReport(w, (s) => `${s / 60} minutes`)).toMatch(/The cutter is lying to by our signal/);
     expect(signalBoat(w, FIRST_CUTTER, [{ kind: "annul" }])).toEqual({ ok: true, hailed: false });
     sail(w, 300, (t) => t.includes("BoatAnswersSignal"));
     expect(officerOf(w)?.signalled).toBeUndefined();

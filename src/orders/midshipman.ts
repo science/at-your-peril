@@ -24,7 +24,7 @@
  * signalling vessel's dice, not the world's: a boat sent away must leave the ship's own chance
  * and the weather's exactly as they would have been (test/orders/boat-officer.test.ts).
  */
-import { boatOfficerOf } from "./boat-officer.ts";
+import { boatOfficerOf, seesLantern } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -288,7 +288,8 @@ export function signalChecks(world: World): Seen[] {
     for (const boat of world.ships.slice(1)) {
       const bo = boatOfficerOf(boat);
       // A boat coming back has no use for the recall, but reads our other signals (T45).
-      if (!bo || (bo.duty === "returning" && r.kind !== "prize") || (r.boat !== undefined && r.boat !== boat.id)) continue;
+      if (!bo || (bo.duty === "returning" && !bo.signalled && r.kind !== "prize") || (r.boat !== undefined && r.boat !== boat.id)) continue;
+      if (r.kind === "recall" && seesLantern(world, boat, r)) continue; // the light is enough
       const why: Unreadable | null = !inSight(world, me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes", ...(r.kind === "possess" && r.indicated ? { prize: nameOf(world, r.indicated) } : {}), ...(r.kind === "prize" ? { signal: "yes" } : {}) };

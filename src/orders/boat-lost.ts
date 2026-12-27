@@ -58,6 +58,7 @@ export function watchOverdue(world: World): Said[] {
     const o = boatOfficerOf(v);
     if (!o || o.due === undefined || o.overdueTold !== undefined || o.wreckTold !== undefined || world.t < o.due) continue;
     if (me.boatRope?.vessel === v.id) continue;
+    if (shipSees(world, me, vesselTarget(v))) continue; // late, but there she is (T246): no news to the captain
     o.overdueTold = world.t;
     said.push({ type: "BoatOverdue", significance: 3, data: { boat: v.id, name: boatName(me.cls, v.id), officer: boatOfficerName(me.cls, v.id), due: o.due } });
   }

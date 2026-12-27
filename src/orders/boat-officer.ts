@@ -24,6 +24,8 @@
  * (crew/master.ts), as the frigate's officers do. His chance is the boat's own, so nothing he
  * does moves the world's dice.
  */
+import { eyeOf, LANTERN_RANGE, lightClarity, lightNow } from "./clarity.ts";
+import { lightsShow } from "../weather/light.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { tackleOf } from "./anchors.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -231,7 +233,7 @@ export type BoatSignalled = { kind: "heave-to" } | { kind: "course"; heading: nu
    * Following us (T174, item 2): a cable and a half astern of us. `up`: she has come up with us since the signal, or
    * since the officer of the watch last said she drops astern; he says it only of a boat that was with us.
    */
-  | { kind: "follow"; up?: true };
+  | { kind: "follow"; up?: true; gone?: true };
 /**
  * A course with a distance (T155, item 2): the point that far along it from where she lay when she had the order, and
  * the distance, in miles, for the words. She makes for the point and lies on her oars there.
@@ -267,7 +269,7 @@ const BOAT_KEEP_MILES = 1;
 
 export type AwayAnswer = { ok: true; fromTow?: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
-export type RecallAnswer = { ok: true; hailed?: true; veered?: string; hauled?: "now" | "way-off" } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
+export type RecallAnswer = { ok: true; hailed?: true; lantern?: true; veered?: string; hauled?: "now" | "way-off" } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -1111,6 +1113,9 @@ function lieBy(world: World, boat: Vessel, o: BoatOfficer): void {
   setSail(world, boat, "bare poles");
 }
 
+/** Our signals flying to a boat, other than the recall. */
+const signalsTo = (world: World, id: string): Hoist[] => hoistsOf(ours(world)).filter((h) => h.kind === "prize" && h.down === undefined && !!h.to?.includes(id));
+
 /**
  * "Recall the cutter". On her boat rope she is hailed: her sails come down and she lies as she lay. Away,
  * the recall is hoisted (the cutter's pendant over the weft), and she obeys it when her officer sees it.
@@ -1118,7 +1123,8 @@ function lieBy(world: World, boat: Vessel, o: BoatOfficer): void {
 export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswer {
   const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (!boat || !o) return { ok: false, why: "not away" };
-  if (o.duty === "returning") return { ok: false, why: "returning" };
+  // On her way back, and told nothing since (T246): told to follow us or to lie to, she is not coming, and is recalled like any other.
+  if (o.duty === "returning" && !o.signalled && !signalsTo(world, id).length) return { ok: false, why: "returning" };
   if (o.duty === "in-tow" && o.towedBy === ours(world).id) {
     // In tow astern of us (T36): hauled up alongside on her boat rope, now or when the way is off the ship.
     if (!ours(world).boatRope && toKnots(Math.abs(ours(world).ship.u)) <= TOO_MUCH_WAY) { takeLine(world, boat); return { ok: true, hauled: "now" }; }
@@ -1141,14 +1147,24 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
     return { ok: true };
   }
   if (hoistsOf(ours(world)).some((h) => h.kind === "recall" && h.down === undefined)) return { ok: false, why: "hoisted" };
+  for (const h of signalsTo(world, id)) haulDown(world, h); // the captain's last word is the one that flies
   o.recalled = world.t;
   const me = ours(world).ship;
   if (Math.hypot(boat.ship.x - me.x, boat.ship.y - me.y) <= HAIL) {
     obeyRecall(world, boat, o, null);
     return { ok: true, hailed: true };
   }
-  makeHoist(world, ours(world), { kind: "recall", dice: boat, boat: boat.id });
-  return { ok: true };
+  const h = makeHoist(world, ours(world), { kind: "recall", dice: boat, boat: boat.id });
+  // By night she reads no flags, and is shown a light; not on the nights that have lights of their own agreed with the boat (T246).
+  if (!lightsShow(lightNow(world)) || world.patrol || world.cliff) return { ok: true };
+  h.lantern = true;
+  return { ok: true, lantern: true };
+}
+
+/** The boat can see the lantern shown to her with our recall (T246). */
+export function seesLantern(world: World, boat: Vessel, recall: Hoist): boolean {
+  const me = ours(world);
+  return !!recall.lantern && lightClarity(world, { x: boat.ship.x, y: boat.ship.y, eye: eyeOf(boat, "deck") }, { x: me.ship.x, y: me.ship.y, range: LANTERN_RANGE, height: eyeOf(me, "deck") }) > 0;
 }
 
 /**
@@ -1176,13 +1192,14 @@ function repeatSignal(world: World, boat: Vessel, o: BoatOfficer): void {
 export function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist | null): void {
   if (recall) o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
   for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
+  const lay = lyingBySignal(o);
   delete o.signal;
   delete o.reached;
   delete o.recall;
   delete o.signalled;
   delete o.away;
   if (inReachOfALine(world, boat)) { takeLine(world, boat); return; }
-  if (o.duty === "lying-to" || o.duty === "lying-by") setSail(world, boat, o.plan);
+  if (lay || o.duty === "lying-to" || o.duty === "lying-by") setSail(world, boat, o.plan);
   o.duty = "returning";
   o.since = world.t;
   o.clear = true;
@@ -1347,13 +1364,13 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   // The recall. He sees a hoist at the ship's masthead some seconds after it flies, if she is near enough for
   // her flags to be noticed by eye; then he puts his glass on it, and obeys it once he can read it from where he is.
-  if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by" || o.duty === "weathering") {
+  if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by" || o.duty === "weathering" || (o.duty === "returning" && o.signalled)) {
     const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall" && (h.boat ?? boat.id) === boat.id);
     if (!recall) delete o.recall;
     else if (o.recall?.serial !== recall.serial) {
       const dice = rngOf(world, boat);
-      if (inSight(world, me, boat)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
-    } else if (world.t >= o.recall.lookAt && legible(world, me, boat, GLASS).ok) obeyRecall(world, boat, o, recall);
+      if (inSight(world, me, boat) || seesLantern(world, boat, recall)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    } else if (world.t >= o.recall.lookAt && (legible(world, me, boat, GLASS).ok || seesLantern(world, boat, recall))) obeyRecall(world, boat, o, recall);
     // A gun fired with it (T147, 6): heard, he looks to the ship and takes it as the recall, unread or not, so long as he
     // can see her; some seconds to turn his glass on her (GUN_HEEDED).
     else if (recall.gun !== undefined && inSight(world, me, boat)) {
@@ -1441,7 +1458,7 @@ export function signalBoat(world: World, id: string, steps: readonly PrizeStep[]
   if (!o || o.duty === "making-sail") return { ok: false, why: "on the rope" };
   if (o.duty === "in-tow") return { ok: false, why: "in tow" };
   if (!steps.length || !steps.every((x) => BOAT_STEPS.has(x.kind))) return { ok: false, why: "cannot" };
-  for (const h of hoistsOf(me)) if (h.kind === "prize" && h.down === undefined && h.to?.includes(id)) haulDown(world, h);
+  for (const h of hoistsOf(me)) if (h.down === undefined && ((h.kind === "prize" && h.to?.includes(id)) || (h.kind === "recall" && (h.boat ?? id) === id))) haulDown(world, h);
   if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL) {
     carryOutSignal(world, boat, steps, null);
     return { ok: true, hailed: true };
@@ -1489,6 +1506,10 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
     return;
   }
   if (hoist) makeHoist(world, boat, { kind: "answer", answers: hoist });
+  // A newer word than any recall, and than the hour her officer looked to be back (T246).
+  delete o.recalled;
+  delete o.recall;
+  if (step.kind !== "annul") delete o.due;
   const was = o.signalled;
   if (step.kind === "annul") {
     if (!was) return;
@@ -1658,11 +1679,21 @@ function followUs(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSi
     delete sg.up;
     said.push({ type: "BoatDroppingAstern", significance: 1, data: named(world, boat.id) });
   }
+  // Told to follow on her way back to us, she takes it that we wait for her when the ship, having gone on, is stopped (T246).
+  if (me.u > PRIZE_WAY) sg.gone = true;
+  else if (sg.gone && o.duty === "returning" && shipStopped(world)) {
+    carryOutSignal(world, boat, [{ kind: "annul" }], null);
+    said.push({ type: "BoatComesIn", significance: 1, data: named(world, boat.id) });
+    return;
+  }
   if (!o.away && off > STATION_SLACK) { o.away = true; setSail(world, boat, o.plan); }
   if (o.away && off <= STATION_HERE && me.u < PRIZE_WAY) { o.away = false; o.oars = false; lieTo(world, boat); }
   if (!o.away) return;
   makeFor(world, boat, o, at, roundVessels(world, boat, at, [], o) ?? at, env);
 }
+
+/** The ship lies hove to or at anchor: a boat can come alongside. */
+const shipStopped = (world: World): boolean => { const v = ours(world); return v.crew.manoeuvre?.kind === "heave-to" || ridingToAnchor(v); };
 
 /**
  * The point she makes for on her way to `at`, kept out of musket shot of every escort unstruck (T155): within it, straight

@@ -691,9 +691,9 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               recalled (haul her up alongside), she lies there. Two knots or less;
                               force 5+, may swamp. Two: cutter and jolly boat, one astern of other
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
-                              weft at the main. She sails to your lee side and is hauled in on a
-                              line; within a line's throw already, she is hove one. With over two
-                              knots of way on, the master offers to heave to
+                              weft at the main (by night a lantern). It undoes what she was told
+                              before (follow, heave to). She comes to your lee side, and is hauled
+                              in. With over two knots on, the master offers to heave to
   status                      names the stage and the minutes left, or what the cutter is about
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.

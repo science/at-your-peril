@@ -17,6 +17,16 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T247. Orders as aims: an officer sees a thing done (the user's UAT, 2026-12-27) *Planned; waiting on the user's go-ahead and three questions.*
+
+The user: "It makes me feel like the command system is brittle and algorithmic rather than agentic and goal oriented? Can you assess the overall approach". The assessment and the plan: `orders-as-aims.md`.
+
+### T246. The captain's last word to a boat (scenes-16) (the user's UAT, 2026-12-27) *Built; the user's play waits.*
+
+Told to follow us on her way back, and then recalled three times, the cutter kept a cable and a half astern for half an hour: "She's on her way back to us already, sir". The recall looked at her errand (coming back) and not at what she had been told since. Also: a boat hove to by our signal obeyed the recall
+and never made sail; by night beyond half a mile she could read no flags, and nobody said so. Now the last order to a boat stands and takes down the older signal; by night the recall is a lantern shown toward her; told to follow on her way back, she comes alongside when the ship heaves to; she is not called
+overdue in plain sight; and "hail the cutter to come aboard" is understood. `test/orders/last-word.test.ts`.
+
 ### T245. The bar taken for the pool; the anchor's words; two officers at once (scenes-16) (the user's UAT, 2026-12-27) *Built; the user's play waits.*
 
 1. The shore's marks "are confusing and break the game for this level"; "I was supposed to put the spire and the mill at 64 degrees but that seems impossible". `the-pilots-channel.md`, "The bar taken for the pool".

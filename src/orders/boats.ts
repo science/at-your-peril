@@ -672,7 +672,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (bo?.wreckTold !== undefined) return `The ${name} is lost on the rocks`;
     const errand = landingErrand(world, id);
     if (errand) return `The ${name} is away ${errand}${bo?.overdueTold !== undefined ? `, and overdue: ${boatOfficerName(me.cls, id)} looked to be back by ${aboutTimeWords(bo.due!)}` : ""}`;
-    if (duty === "returning") return bo?.signalled ? `The ${name} is returning${distress}, and ${signalledWords(world, bo)}` : `The ${name} is returning${distress}`;
+    if (duty === "returning") return bo?.signalled ? `The ${name} is ${signalledWords(world, bo)}${distress}` : `The ${name} is returning${distress}`;
     if (duty === "weathering" && !bo!.signalled) return `The ${name} is ${weatherWords(world, bo!)}${distress}`;
     if (duty === "in-tow") {
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);

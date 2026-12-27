@@ -17,6 +17,11 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The captain's last word to a boat (T246, 2026-12-27)
+
+A boat's `duty` is her errand, and `signalled` is what the captain has told her since: a boat with `signalled` is not coming back, whatever her duty says. `recallBoat`, the recall's reading and the midshipman's word on it ask both now. `signalsTo` (`boat-officer.ts`) is our signals flying to her; a recall
+and a signal each take the other down. `Hoist.lantern` and `seesLantern`: the recall by night. `BoatComesIn`: following on her way back, she comes in when we stop (`followUs`). What is wrong with the approach as a whole, and the plan for it: `orders-as-aims.md`.
+
 ### The bar taken for the pool, and the anchor's words (T245, 2026-12-27)
 
 `the-pilots-channel.md`, "The bar taken for the pool". `ChartSpec.shore` and `words` (`src/coast/period-chart.ts`) print a sheet's shore at a height of its own, with the sands stippled (`ChartCoast.sands`, `words`); only the pilot's bay has them. The page draws no charted shore where the frame has `landmarks`.

@@ -60,7 +60,7 @@ import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft
 import { askAback, askHookOn, closeInquiry, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
-import { awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
+import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -566,6 +566,7 @@ function boatsWhere(world: World): string {
     const where = by === me ? "in tow astern of us"
       : by ? `in tow of ${prize(by.id)} with ${boatOfficerName(me.cls, b.id)}`
       : o?.duty === "possessing" || o?.duty === "making-sail" ? `on her way to ${prize(o.prize)}`
+      : o?.signalled ? signalledWords(world, o)!
       : o?.duty === "returning" ? "on her way back to us"
       : o?.duty === "lying-by" ? `lying by ${prize(o.prize)}`
       : o ? "away" : "alongside";
@@ -702,7 +703,7 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
   if (r.ok) {
     // The ship's way is the master's: keeping station on her he heaves to of himself; else, with too much on, he offers to.
     // Within hail she is called by trumpet and answers; close under the lee a line is hove to her (recalling-the-boat.md, R4, R5).
-    const how = !r.hailed ? "Her pendant over the weft, at the main."
+    const how = r.lantern ? "She'll read no flags in this light: a lantern shown toward her." : !r.hailed ? "Her pendant over the weft, at the main."
       : ours(world).boatRope?.vessel === id ? `“${capital(name)} ahoy! Come alongside!” She's close under our lee, sir: they're heaving her a line.`
       : `“${capital(name)} ahoy! Come alongside!” She answers the hail, sir.`;
     const said = [`Recall the ${name}, aye aye, sir. ${how}`];

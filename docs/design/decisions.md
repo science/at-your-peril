@@ -8,6 +8,9 @@ settled questions.
 - **No charted shore on the deck in the pilot's channel** (the user: it "breaks the game for this level, which is supposed to be navigation"). Every other level keeps it at night.
 - **That sheet prints the high-water line as its shore** (decided here), with the sands stippled. The other charts keep half tide, which on them lies close under the land.
 - **The pilot asks before she anchors short of the pool** (decided here), once, and only while he can see the marks. The order given again, or yes, lets go.
+- **The captain's last word to a boat stands** (T246, the user's game): any newer order takes the older one's place, and its signal comes down.
+- **By night a boat is recalled with a lantern** (decided here), seen at two miles and a half. Not on the nights of the patrol lugger and the cliff path, whose lights have meanings already agreed with the boat.
+- **A boat on her way back and told to follow us comes alongside when the ship stops** (decided here). One sent out and told to follow keeps her station.
 - **An anchor drags, and is not said to "come home"** (the user's UAT: most players would need the word explained). The old word is in the glossary, and `what does come home mean?` answers it.
 - **An officer does not ask what the captain's last order has settled** (the user's UAT): hove to by his order, she wants no course.
 - **An anchor being got up is told of until it is secured** (the user's UAT): asked of it, the master says how far on the work is.

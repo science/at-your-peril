@@ -102,6 +102,9 @@ const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels in
 /** Sending a boat away under her own officer, and calling her back. */
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *", "cast * off"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside",
+  // In his own words (T246): "hail the cutter to come aboard".
+  "* come aboard", "* come in", "signal * with a light", "signal * with a lantern", "signal * with light", "signal * with lantern", "recall * with a light", "recall * with a lantern", "order * back", "order * back aboard", "call * alongside", "call * aboard", "call * in",
+  ...["hail", "tell", "signal", "order", "ask", "call"].flatMap((v) => ["come aboard", "come alongside", "come back", "come back aboard", "come in", "return"].map((w) => `${v} * to ${w}`)),
   // Getting her back from tow astern of a prize (the user, 2026-12-11).
   "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside",
   "haul * alongside", "haul in *",

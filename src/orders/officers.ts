@@ -1059,7 +1059,7 @@ function boatChecks(world: World): Seen[] {
  */
 export function offerRecall(world: World, boat: string, why: "not-alongside" | "own-boat" | "no-men"): boolean {
   const me = ours(world), v = world.ships.find((x) => x.id === boat), bo = boatOfficerOf(v);
-  if (!v || !bo || bo.duty === "returning" || bo.duty === "making-sail" || bo.recalled !== undefined) return false;
+  if (!v || !bo || (bo.duty === "returning" && !bo.signalled) || bo.duty === "making-sail" || bo.recalled !== undefined) return false;
   const hail = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
   world.officers.inquiry = {
     ...ofKind("boat-waiting"), facts: { name: boatName(me.cls, boat), hail, why }, proposal: { kind: "recall-boat", boat },
