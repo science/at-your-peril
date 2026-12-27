@@ -17,6 +17,11 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T243. The chart's instruments, and one for working to windward (scenes-16) (the user's UAT, 2026-12-26) *Built, I1 to I3; the user's play and two questions wait.*
+
+The user: "It would be useful with that protractor tool (or a similar one) to be able to calculate the best course made full and by to the wind, so help calculate tacking points. Consider a design system UX for this." Plan: `the-chart-instruments.md`, with eight rules that every
+tool on the chart keeps. **Questions for the user:** should the master call the point to go about when she comes to it; should the terminal answer "how do we beat up to the entry?" (both recommended yes).
+
 ### T242. All on the page: the game played from the deck, with no terminal (the user's UAT, 2026-12-26) *Planned; to be built with the joining of the mini-games.*
 
 The user: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will need to be fully playable in

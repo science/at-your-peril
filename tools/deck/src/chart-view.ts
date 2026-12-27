@@ -12,6 +12,7 @@
  * what is under the pointer is lit, a click of the right button rubs it out, and a drag with it moves the sheet.
  */
 import { anglesAt, crossingOf, crossings, lineAt, type Line, type Seg } from "./protractor.ts";
+import { beatTo, beatWords, overGround, type Board, type Boards } from "./tacks.ts";
 import { folded, foldedOrders, ordersList } from "./orders-panel.ts";
 import { believedAt, inLineOf, marksTogether } from "./night-signals.ts";
 import { isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
@@ -47,7 +48,9 @@ const ERASER_MARGIN = 12;
 const HOVER = "rgba(30, 110, 210, 0.85)";
 
 /** A leg the captain has ruled: the page's own, with a number of its own so that its pencil's grain stays its own. */
-interface RuledLeg { id: string; a: LatLon; b: LatLon }
+interface RuledLeg { id: string; a: LatLon; b: LatLon; /** Its end is where she is to go about (the Tacks tool). */ about?: true }
+/** The sheet's own measure is the nautical mile (m). */
+const METRES = 1852;
 
 export class ChartPage {
   chart: ChartFrame | null = null;
@@ -76,6 +79,10 @@ export class ChartPage {
   /** The protractor laid on one line, and then on another: by their keys, so that it stays with them as the sheet moves. */
   private angle: { first: string; second: string | null } | null = null;
   private measuring = false;
+  /** The Tacks tool pressed on open paper: the boards are laid from there, and not from her place, till the button is let go. */
+  private beatFrom: LatLon | null = null;
+  /** Shift held: the other way round. */
+  private otherWay = false;
   /** Where his lines cross: the rule and the mark go to the place itself when the pointer is near it. */
   private crossAt: { px: number; py: number; at: LatLon }[] = [];
   /** Where things were drawn last, for the pointer: pencil marks and legs, her latest position, the printed marks. */
@@ -108,6 +115,7 @@ export class ChartPage {
       // The order line keeps the focus it is given: the press's own default would take it back to the page.
       if (act === "fix") { e.preventDefault(); this.fixAt(p); return; }
       if (act === "mark") { e.preventDefault(); this.markAt(p); return; }
+      if (act === "tacks") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.pressTacks(p); return; }
       if (act === "angle") { e.preventDefault(); canvas.setPointerCapture(e.pointerId); this.layProtractor(p); return; }
       if (e.button !== 0 || act === "rule-ship") e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
@@ -140,9 +148,13 @@ export class ChartPage {
         return;
       }
       point(e);
-      if (this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "mark") this.dirty = true;
+      this.otherWay = e.shiftKey;
+      if (this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "mark" || this.tool === "tacks") this.dirty = true;
     });
+    window.addEventListener("keydown", (e) => { if (e.key === "Shift" && !this.otherWay) { this.otherWay = true; this.dirty = true; } });
+    window.addEventListener("keyup", (e) => { if (e.key === "Shift" && this.otherWay) { this.otherWay = false; this.dirty = true; } });
     const done = (e: PointerEvent, kept: boolean) => {
+      if (this.pressedAt) { const from = this.pressedAt; this.pressedAt = null; this.pointer = local(e); if (kept) this.layTacks(Math.hypot(this.pointer.px - from.px, this.pointer.py - from.py) >= 12); else this.beatFrom = null; this.dirty = true; return; }
       if (this.measuring) { this.measuring = false; if (kept) this.turnProtractor(local(e)); return; }
       const was = drag, laying = this.laying;
       drag = null; this.laying = false; this.busy = false;
@@ -154,7 +166,7 @@ export class ChartPage {
     };
     canvas.addEventListener("pointerup", (e) => done(e, true));
     canvas.addEventListener("pointercancel", (e) => done(e, false));
-    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.tool === "rule-ship" || this.tool === "protractor") { this.readoutEl.hidden = true; this.dirty = true; } });
+    canvas.addEventListener("pointerleave", () => { if (this.busy) return; this.pointer = null; this.light(); if (this.tool === "rule-ship" || this.tool === "protractor" || this.tool === "tacks") { this.readoutEl.hidden = true; this.dirty = true; } });
     canvas.addEventListener("wheel", (e) => {
       if (!this.view) return;
       e.preventDefault();
@@ -178,11 +190,11 @@ export class ChartPage {
 
   setTool(t: ChartTool): void {
     this.tool = t;
-    this.angle = null; this.measuring = false; this.asked = null;
+    this.angle = null; this.measuring = false; this.asked = null; this.beatFrom = null; this.pressedAt = null;
     this.readoutEl.hidden = true;
     this.dirty = true;
     for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
-    this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" || t === "mark" || t === "protractor" ? "crosshair" : t === "eraser" ? "cell" : "grab";
+    this.canvas.style.cursor = t === "rule" || t === "rule-ship" || t === "fix" || t === "mark" || t === "protractor" || t === "tacks" ? "crosshair" : t === "eraser" ? "cell" : "grab";
   }
 
   /** Where a pencil mark or printed mark was last drawn (the browser test). */
@@ -201,6 +213,77 @@ export class ChartPage {
   private markAt(p: { px: number; py: number }): void {
     const what = this.chart?.toMark, at = this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
     if (what && at) this.hooks.send(`mark ${what} at ${positionWords(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 })}`);
+  }
+
+  private pressedAt: { px: number; py: number } | null = null;
+
+  /** A press with the Tacks tool: a click is the place wanted, from her own; a drag is from the one point to the other. */
+  private pressTacks(p: { px: number; py: number }): void {
+    this.pressedAt = p;
+    this.beatFrom = this.placeAt(p);
+    this.dirty = true;
+  }
+
+  /** The place under the pointer, for every tool alike: a printed mark, her own place, a crossing of two lines, or the open paper. */
+  private placeAt(p: { px: number; py: number }): LatLon | null {
+    return this.printedAt[hit(this.printedAt, p, 12)]?.at ?? (this.ownAt && hit([this.ownAt], p, 12) === 0 ? this.ownAt.at : null) ?? this.crossAt[hit(this.crossAt, p, 12)]?.at ?? this.sheetPoint(p);
+  }
+
+  /** The boards as they stand: from her place, or from where the button went down, to the pointer. */
+  private boards(): { from: LatLon; to: LatLon; out: Boards; way: Board[] | undefined } | null {
+    const p = this.pointer, beat = this.chart?.beat, sheet = this.chart?.sheet;
+    if (!p || !beat || !sheet) return null;
+    const dragged = this.pressedAt && Math.hypot(p.px - this.pressedAt.px, p.py - this.pressedAt.py) >= 12;
+    const from = (this.pressedAt && !dragged ? null : this.beatFrom) ?? this.ownAt?.at, to = this.placeAt(p);
+    if (!from || !to) return null;
+    const a = local(sheet, from), b = local(sheet, to), d = { x: (b.e - a.e) * METRES, y: (b.n - a.n) * METRES };
+    if (Math.hypot(d.x, d.y) < 40) return null;
+    const out = beatTo(beat, d);
+    return { from, to, out, way: out.ways[this.otherWay ? 1 : 0] };
+  }
+
+  /** The button let go: both boards pencilled; from her own place, the first of them put in the order line. */
+  private layTacks(dragged: boolean): void {
+    const own = !dragged;
+    if (own) this.beatFrom = null;
+    const b = this.boards(), sheet = this.chart?.sheet;
+    this.beatFrom = null;
+    if (!b || !sheet || (!b.way && !b.out.lies)) return;
+    const o = local(sheet, b.from), put = (m: { x: number; y: number }) => fromLocal(sheet, { e: o.e + m.x / METRES, n: o.n + m.y / METRES });
+    const turn = b.way ? put(b.way[0]!.to) : null;
+    for (const [x, y] of turn ? [[b.from, turn], [turn, b.to]] as const : [[b.from, b.to]] as const) this.legs.push({ id: String(++this.legsRuled), a: x, b: y, ...(y === turn ? { about: true as const } : {}) });
+    if (own) this.fill(b.way ? `full and by on the ${b.way[0]!.tack} tack` : legOrder(this.legOf(b.from, b.to), null));
+  }
+
+  /** For the browser test: the boards now shown. */
+  tacksShown(): Board[] { return this.tool === "tacks" ? this.boards()?.way ?? [] : []; }
+
+  /** The Tacks tool: the wedge she cannot make good, and the two boards to the pointer with where to go about, the other way round faint. */
+  private drawTacks(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, at: (p: LatLon) => { px: number; py: number }): void {
+    if (this.tool !== "tacks") return;
+    const beat = this.chart?.beat, p = this.pointer;
+    if (!p) { this.readoutEl.hidden = true; return; }
+    if (!beat) { this.showReadout(p, "The wind is not known below: go on deck for it first."); return; }
+    if (!this.ownAt && !this.beatFrom) { this.showReadout(p, "Her place is not pencilled on the chart."); return; }
+    const b = this.boards(), start = at(b?.from ?? this.beatFrom ?? this.ownAt!.at), rad = (d: number) => ((d - 90) * Math.PI) / 180;
+    const edge = (tack: "starboard" | "larboard") => { const o = overGround(beat, tack); return (Math.atan2(o.x, o.y) * 180) / Math.PI; }, r = 90;
+    g.save();
+    g.fillStyle = "rgba(214, 178, 94, 0.28)"; g.strokeStyle = "rgba(140, 104, 32, 0.8)"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(start.px, start.py); g.arc(start.px, start.py, r, rad(edge("starboard")), rad(edge("larboard"))); g.closePath(); g.fill(); g.stroke();
+    drawWindArrow(g, start, beat.wind, r);
+    if (b) {
+      const o = local(sheet, b.from), put = (m: { x: number; y: number }) => at(fromLocal(sheet, { e: o.e + m.x / METRES, n: o.n + m.y / METRES })), end = at(b.to);
+      for (const w of [...b.out.ways].sort((x) => (x === b.way ? 1 : -1))) {
+        const turn = put(w[0]!.to), mine = w === b.way;
+        g.strokeStyle = HOVER; g.globalAlpha = mine ? 1 : 0.35; g.lineWidth = mine ? 2.5 : 1.5; g.setLineDash(mine ? [] : [6, 5]);
+        g.beginPath(); g.moveTo(start.px, start.py); g.lineTo(turn.px, turn.py); g.lineTo(end.px, end.py); g.stroke();
+        g.setLineDash([]); g.beginPath(); g.arc(turn.px, turn.py, 6, 0, 2 * Math.PI); g.stroke();
+      }
+      g.globalAlpha = 1;
+      if (b.out.lies) { g.strokeStyle = HOVER; g.lineWidth = 2.5; g.beginPath(); g.moveTo(start.px, start.py); g.lineTo(end.px, end.py); g.stroke(); }
+      this.showReadout(p, beatWords(beat, b.out, this.otherWay ? 1 : 0).join("\n"));
+    } else this.readoutEl.hidden = true;
+    g.restore();
   }
 
   /** The protractor's press: on the first line, or on the second when the first was clicked before; off every line it is taken up. */
@@ -435,8 +518,9 @@ export class ChartPage {
     else if (this.tool === "rule-ship" && !this.ruling) this.readoutEl.hidden = true;
     const ruling = this.ruling ?? held;
     for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) drawLeg(g, at(l.a), at(l.b), this.legOf(l.a, l.b), `leg:${l.id}`);
+    this.legs.forEach((l, i) => { if (l.about) drawAbout(g, at(l.b), at(l.a), this.legs[i + 1] ? at(this.legs[i + 1]!.b) : at(l.a)); });
     this.crossAt = this.lineCrossings(sheet, drawn, at);
-    const near = this.pointer && (this.tool === "mark" || this.tool === "rule" || this.tool === "rule-ship") ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
+    const near = this.pointer && (this.tool === "mark" || this.tool === "tacks" || this.tool === "rule" || this.tool === "rule-ship") ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
     if (near) { g.save(); g.strokeStyle = HOVER; g.lineWidth = 2; g.beginPath(); g.arc(near.px, near.py, 9, 0, 2 * Math.PI); g.stroke(); g.restore(); }
     g.restore();
     drawRose(g, w - 80, 150, 48);
@@ -451,6 +535,7 @@ export class ChartPage {
       ...this.legs.map((l): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: l.id, px: (a.px + b.px) / 2, py: (a.py + b.py) / 2, segs: [[a.px, a.py, b.px, b.py]] }; }),
     ];
     this.drawProtractor(g);
+    this.drawTacks(g, sheet, at);
     // The sheet may have moved under the pointer, or a mark gone: what is under it now.
     this.light(); this.dirty = false;
     // The item under the pointer, drawn over in blue chalk: its lines, a ring at its point, and its words.
@@ -494,6 +579,27 @@ export class ChartPage {
     if (p) { drawLittleProtractor(g, p.px, p.py - 16); this.showReadout(p, words); }
     g.restore();
   }
+}
+
+/** Where she is to go about, pencilled: a ring, and the words on the side away from both boards, whose own words are along them. */
+function drawAbout(g: CanvasRenderingContext2D, p: { px: number; py: number }, a: { px: number; py: number }, b: { px: number; py: number }): void {
+  const u = (q: { px: number; py: number }) => { const d = Math.hypot(q.px - p.px, q.py - p.py) || 1; return { x: (q.px - p.px) / d, y: (q.py - p.py) / d }; }, one = u(a), two = u(b), x = -(one.x + two.x), y = -(one.y + two.y), d = Math.hypot(x, y) || 1;
+  g.save();
+  g.strokeStyle = g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `italic 12px ${SERIF}`;
+  g.beginPath(); g.arc(p.px, p.py, 6, 0, 2 * Math.PI); g.stroke();
+  g.textAlign = x < 0 ? "right" : "left";
+  g.fillText("go about", p.px + (x / d) * 12, p.py + (y / d) * 14 + 4);
+  g.restore();
+}
+
+/** The wind blowing down the middle of the wedge onto the place she starts from. */
+function drawWindArrow(g: CanvasRenderingContext2D, s: { px: number; py: number }, from: number, r: number): void {
+  const a = (from * Math.PI) / 180, u = { x: Math.sin(a), y: -Math.cos(a) }, far = { x: s.px + u.x * (r - 8), y: s.py + u.y * (r - 8) }, tip = { x: s.px + u.x * r * 0.4, y: s.py + u.y * r * 0.4 };
+  g.save();
+  g.strokeStyle = g.fillStyle = "rgba(110, 80, 20, 0.95)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(far.x, far.y); g.lineTo(tip.x, tip.y); g.stroke();
+  g.beginPath(); g.moveTo(tip.x, tip.y); g.lineTo(tip.x + u.x * 10 - u.y * 5, tip.y + u.y * 10 + u.x * 5); g.lineTo(tip.x + u.x * 10 + u.y * 5, tip.y + u.y * 10 - u.x * 5); g.closePath(); g.fill();
+  g.restore();
 }
 
 /** The four angles about a crossing: each arc with its figure, and the lines produced to it where they stop short. */

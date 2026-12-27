@@ -17,6 +17,11 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The chart's Tacks tool (T243, 2026-12-26)
+
+`src/present/beat-frame.ts` (`beatOf`, sent as `ChartFrame.beat`) is what the captain works by: the wind as he has it, `madeGoodTwa`, the master's table speed, her tack, the pilot's set. The geometry is `tools/deck/src/tacks.ts`, pure (`test/deck/tacks.test.ts`), and the tool is in
+`chart-view.ts` (`boards`, `layTacks`, `drawTacks`). Found: in the pilot's channel on the flood she makes nothing to windward at all, so there it mostly says that she can lie the place, or will not get there. Browser test: `test/deck/e2e-chart.test.ts`.
+
 ### The landing's three nights, and the friends gone home at nine (2026-12-26)
 
 `LANDING_NIGHTS` (`src/cli/landing-level.ts`) has the 28th to the 30th, all alike. `Lantern.until` is the hour its people go home unanswered (`goneHome`, `friendsGone`, `src/orders/lanterns.ts`), and `Lantern.expecting` says

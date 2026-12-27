@@ -12,7 +12,7 @@ import type { ChartSheet } from "../../../src/present/chart-frame.ts";
 
 export interface LatLon { lat: number; lon: number }
 /** The tools above the chart. */
-export type ChartTool = "move" | "rule" | "rule-ship" | "protractor" | "eraser" | "fix" | "mark";
+export type ChartTool = "move" | "rule" | "rule-ship" | "protractor" | "tacks" | "eraser" | "fix" | "mark";
 /** Miles east and north of the sheet's middle. */
 export interface En { e: number; n: number }
 /** What the canvas shows: the point at its middle (miles from the sheet's middle) and its scale. */
@@ -38,12 +38,13 @@ export function rosePanel(c: { heading?: number; log?: { kn: number; drift?: tru
  * tool and does no tool's work; the left does the tool's (erase, fix, either rule, or the rule with shift), and pans under
  * Move. A right press let go where it was pressed is a click (`isClick`): it rubs out the line lit under it (T228).
  */
-export function pressAction(button: number, tool: ChartTool, shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "angle" | "mark" | "none" {
+export function pressAction(button: number, tool: ChartTool, shift: boolean): "pan" | "erase" | "fix" | "rule" | "rule-ship" | "angle" | "mark" | "tacks" | "none" {
   if (button === 1 || button === 2) return "pan";
   if (button !== 0) return "none";
   if (tool === "eraser") return "erase";
   if (tool === "fix") return "fix";
   if (tool === "mark") return "mark";
+  if (tool === "tacks") return "tacks";
   if (tool === "protractor" && !shift) return "angle";
   if (tool === "rule-ship" && !shift) return "rule-ship";
   return tool === "rule" || shift ? "rule" : "pan";

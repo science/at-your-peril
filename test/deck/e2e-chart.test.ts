@@ -10,6 +10,7 @@ import { raidLevel } from "../../src/cli/raid-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import type { Beat } from "../../tools/deck/src/tacks.ts";
 import { deckBrowser, deckPage, PAGE, RUN, SHOTS, VIEW, type Browser, type Page } from "./e2e-support.ts";
 
 describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (the user's UAT, 2026-12-18)", () => {
@@ -49,6 +50,48 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     expect(red).toBeGreaterThan(40);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "10c-own-track.png") }); }
   });
+
+  /** T243: a place to windward worked to in two boards, from her place as it is pencilled. */
+  it("lays off the boards to a place she cannot lie, and puts the first in the order line", async () => {
+    type C = { __deck: { chart(): { beat?: Beat; pencil: { kind: string; t: number; lat: number; lon: number }[] }; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null; chartTacks(): { tack: string; to: { x: number; y: number } }[] } };
+    const { beat, own } = await page.evaluate(() => { const c = (window as unknown as C).__deck.chart(); return { beat: c.beat, own: c.pencil.filter((m) => m.kind === "position").sort((x, y) => y.t - x.t)[0]! }; });
+    expect(beat).toBeDefined();
+    const there = { lat: own.lat + Math.cos((beat!.wind * Math.PI) / 180) / 60, lon: own.lon + Math.sin((beat!.wind * Math.PI) / 180) / 60 / Math.cos((own.lat * Math.PI) / 180) }; // a mile dead to windward
+    const at = await page.evaluate((ll) => (window as unknown as C).__deck.chartAt(ll)!, there);
+    const r = await page.evaluate(() => { const b = document.querySelector("#chart")!.getBoundingClientRect(); return { x: b.x, y: b.y }; });
+    const shown = () => page.evaluate(() => (window as unknown as C).__deck.chartTacks().map((b) => b.tack));
+    const shot = async (name: string) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${name}.png`) }); } };
+    await page.click('#chart-tools button[data-tool="tacks"]');
+    await page.mouse.move(r.x + at.px - 3, r.y + at.py); await page.mouse.move(r.x + at.px, r.y + at.py);
+    await page.waitForTimeout(400);
+    await shot("10d-the-boards");
+    expect(await page.evaluate(() => document.querySelector("#chart-readout")!.textContent)).toMatch(/^Full and by, (starboard|larboard) tack: .*minutes\nGo about\. (Larboard|Starboard) tack: .*minutes\nBy the wind at /);
+    const other = beat!.tack === "starboard" ? "larboard" : "starboard";
+    expect(await shown()).toEqual([beat!.tack, other]);
+    await page.keyboard.down("Shift");
+    await page.waitForTimeout(300);
+    expect(await shown()).toEqual([other, beat!.tack]);
+    await page.keyboard.up("Shift");
+    await page.waitForTimeout(300);
+    const to = await page.evaluate(() => (window as unknown as C).__deck.chartTacks()[0]!.to);
+    const turn = await page.evaluate((ll) => (window as unknown as C).__deck.chartAt(ll)!, { lat: own.lat + to.y / 1852 / 60, lon: own.lon + to.x / 1852 / 60 / Math.cos((own.lat * Math.PI) / 180) });
+    await page.mouse.click(r.x + at.px, r.y + at.py);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => [...document.querySelectorAll("input")].map((i) => i.value))).toContain(`full and by on the ${beat!.tack} tack`);
+    expect(await page.evaluate(() => (window as unknown as { __deck: { chartLegs: number } }).__deck.chartLegs)).toBe(2);
+    await page.click('#chart-tools button[data-tool="move"]');
+    await page.waitForTimeout(300);
+    await shot("10e-the-boards-pencilled");
+    // Rubbed out by the right button, as any line of his: each at its middle.
+    const start = await page.evaluate((ll) => (window as unknown as C).__deck.chartAt(ll)!, own);
+    for (const [a, b] of [[turn, at], [start, turn]] as const) {
+      const x = r.x + (a.px + b.px) / 2, y = r.y + (a.py + b.py) / 2;
+      await page.mouse.move(x - 2, y); await page.mouse.move(x, y); await page.waitForTimeout(300);
+      await page.mouse.click(x, y, { button: "right" }); await page.waitForTimeout(300);
+    }
+    expect(await page.evaluate(() => (window as unknown as { __deck: { chartLegs: number } }).__deck.chartLegs)).toBe(0);
+    expect(errors).toEqual([]);
+  }, 60_000);
 
   it("the eraser lights the line under the pointer, and a click on a track's middle rubs out its later position, at two zooms (the user's direction, 2026-12-18)", async () => {
     type P = { id: string; t: number };

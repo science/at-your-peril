@@ -167,6 +167,15 @@ Above the chart is a small bar of tools:
 - **Protractor:** click one line and then another, or press on one and drag to the other. The four angles
   where they cross are written there, and the two figures by the pointer. Lines that stop short of each
   other are carried on, dotted, to where they would meet. It serves for your own lines, bearings and tracks.
+- **Tacks:** for a place that lies nearer the wind than she can go. Take it up and move the pointer to the
+  place. The brass wedge at her pencilled position is what she cannot make good, with an arrow for the wind. The two
+  boards to the place are drawn, meeting at a ring where she must go about. The label gives each board, its
+  course over the ground, its length and its time, and then what it was worked from: the wind as you have it, the
+  speed the master looks for full and by, and the set if you have a pilot to give it. It begins on the tack she is
+  on. Hold Shift to begin on the other. If she can lie the place, it says so. If the tide sets her back faster than she
+  can beat, it says that she'll not get there. A click pencils both boards, with "go about" at the ring, and puts the first in the
+  order line: "full and by on the starboard tack". Drag from any other point to lay the boards from there. Allow
+  something over: a tack costs her way, and the soundings under a board are yours to look at.
 - **Mark the entry** (in a level that has a place for you to work out): click where two of your lines
   cross, and the place is marked there.
 - **Eraser:** point at a pencil mark, any line drawn from it, or the words written beside it. What

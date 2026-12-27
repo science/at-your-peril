@@ -20,6 +20,7 @@ import { stationOf, type Where } from "../orders/cabin.ts";
 import { directionsFor, readDirections, sourceWords } from "../coast/directions.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { beatOf, type ChartBeat } from "./beat-frame.ts";
 import { writtenOrders, type WrittenOrders } from "./written-orders.ts";
 import { orderBookNow, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -77,6 +78,8 @@ export interface ChartFrame {
   log?: { kn: number; drift?: true; when: string };
   /** The wind as last had on deck (the user's UAT, 2026-12-17): from (deg true), mean speed (kn), force, and when; none before he has been below. */
   wind?: { from: number; kn: number; force: number; when: string };
+  /** What he works her to windward by (beat-frame.ts); none while the wind is not known below, or for a captain in the cockpit. */
+  beat?: ChartBeat;
   /** Her anchors in use, pencilled by the master's reckoning, with the swinging circle and its least water (A11). */
   anchors?: ChartAnchor[];
   /** Among the French fleet by night (the-false-lights.md): who could be taken in, and from where, for the first lieutenant's shading. In that level alone. */
@@ -172,11 +175,14 @@ export function chartFrame(world: World): ChartFrame {
     ...(c.at === "below" && !world.wounded ? { heading: (Math.round(ours(world).ship.heading / POINT) * POINT) % 360 } : {}),
     ...(c.at === "below" && world.reckoned ? { log: { kn: world.reckoned.log.kn, ...(world.reckoned.log.drift ? { drift: true as const } : {}), when: clockTime(world.reckoned.log.t) } } : {}),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
+    ...(world.wounded ? {} : beatKnown(world)),
     ...withAnchors(world),
     ...withDirections(world),
     ...(world.nightFleet && !world.nightFleet.ended ? { night: nightChart(world)! } : {}),
   };
 }
+
+function beatKnown(world: World): Pick<ChartFrame, "beat"> { const beat = beatOf(world); return beat ? { beat } : {}; }
 
 function writtenOf(world: World): Pick<ChartFrame, "written"> {
   const w = writtenOrders(world), aim = levelAim(world);

@@ -194,7 +194,7 @@ function beatEfficiency(off: number, madeGoodTwa: number): number {
 }
 
 /** Her speed (kn) under a plan at a true wind angle, interpolated in the table between forces and angles. */
-function tableSpeed(cls: ShipClass, preset: string, windKn: number, twa: number): number | null {
+export function tableSpeed(cls: ShipClass, preset: string, windKn: number, twa: number): number | null {
   const at = (force: number) => {
     const i = Math.min(TABLE_TWAS.length - 2, Math.max(0, Math.floor((twa - TABLE_TWAS[0]!) / (POINT / 2))));
     const a = tabledPlan(cls, preset, force, TABLE_TWAS[i]!), b = tabledPlan(cls, preset, force, TABLE_TWAS[i + 1]!);

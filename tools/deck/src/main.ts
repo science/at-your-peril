@@ -2026,6 +2026,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   chartScreen: (id: string) => chartPage.screenOf(id),
   chartAt: (at: { lat: number; lon: number }) => chartPage.screenAt(at),
   chartAngles: () => chartPage.measured(),
+  chartTacks: () => chartPage.tacksShown(),
   get chartLegs() { return chartPage.legs.length; },
   words: () => [...words],
   /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */
