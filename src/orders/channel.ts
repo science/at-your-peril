@@ -21,7 +21,7 @@ import { ENTRY, entryUnlaid } from "./channel-entry.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
 import { momentOf } from "./clarity.ts";
-import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steeredFor, watchMarks, type MarksSeen, type Watched } from "./channel-sight.ts";
+import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steered, steeredFor, steeredSinceOpen, watchMarks, type MarksSeen, type Watched } from "./channel-sight.ts";
 import { luxAt } from "../weather/light.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
@@ -511,14 +511,14 @@ const TAKEN_BACK = 60;
 
 /** Steered across the line for a while, and the marks are no nearer one: he sees that the course does not serve. */
 const doesNotServe = (world: World, s: MarksSeen): boolean => {
-  const h = ours(world).crew.helm.order, side = Math.sign(s.open);
-  return h.kind === "course" && steeredFor(world) >= SHOULD_TELL && Math.abs(norm180(h.heading - world.channel!.line)) < 90 && crossesBy(world, s) * side < HARDLY;
+  const h = steered(world), side = Math.sign(s.open);
+  return h !== null && steeredFor(world) >= SHOULD_TELL && Math.abs(norm180(h - world.channel!.line)) < 90 && crossesBy(world, s) * side < HARDLY;
 };
 
 /** How she comes back to the line: the course by the whole point (deg), as near the wind as she lies if that is less, and how far across the line that is; and whether, outside the bar, the marks are too wide open for it. */
 function backToLine(world: World, s: MarksSeen): { steer: number; across: number; late: boolean } {
   const c = world.channel!, v = ours(world), side = Math.sign(s.open), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa, base = holds(world);
-  const helm = v.crew.helm.order, fails = doesNotServe(world, s), now = helm.kind === "course" ? (norm180(helm.heading - base) * side) / POINT : 0;
+  const helm = steered(world), fails = doesNotServe(world, s), now = helm !== null ? (norm180(helm - base) * side) / POINT : 0;
   const by = (points: number) => {
     let k = points;
     while (k > 1 && Math.abs(norm180(from - (base + side * k * POINT))) < least) k--;
@@ -539,12 +539,12 @@ const holds = (world: World): number => norm360(world.channel!.line + (world.cha
 const CAME_IN = 1.5, MOST_LEAN = 2;
 /** He takes up the course she came in on; and seeing the marks open though she is steered as he said, he finds that it wants a point more. */
 function learnTheSet(world: World, s: MarksSeen): void {
-  const c = world.channel!, h = ours(world).crew.helm.order;
-  if (h.kind !== "course" || s.on < EARLY_FROM || s.on > POOL_FROM) return;
-  const points = norm180(h.heading - c.line) / POINT;
+  const c = world.channel!, h = steered(world);
+  if (h === null || s.on < EARLY_FROM || s.on > POOL_FROM) return;
+  const points = norm180(h - c.line) / POINT;
   if (c.lean === undefined) { if (Math.abs(points) <= CAME_IN) c.lean = Math.round(points); return; }
   const since = c.watched!.helm!.since;
-  if (!isOpen(s) || Math.abs(norm180(h.heading - holds(world))) > CLOSES || (c.leaned ?? -1) >= since || steeredFor(world) < SHOULD_TELL || crossesBy(world, s) * s.open > 0) return;
+  if (!isOpen(s) || Math.abs(norm180(h - holds(world))) > CLOSES || (c.leaned ?? -1) >= since || steeredFor(world) < SHOULD_TELL || crossesBy(world, s) * s.open > 0) return;
   c.lean = Math.max(-MOST_LEAN, Math.min(MOST_LEAN, c.lean + Math.sign(s.open))); c.leaned = world.t;
 }
 
@@ -574,21 +574,22 @@ export function channelChecks(world: World): Seen[] {
   const c = world.channel, me = ours(world), stage = channelStage(world), s = marksAsSeen(world), out: Seen[] = [], goingIn = world.t < barTop(world);
   const under = !me.crew.moored && !me.ship.aground;
   if (s) { c.lost = { open: s.open, on: s.on, run: 0, t: world.t }; delete c.dark; }
-  watchMarks(world, s);
+  watchMarks(world, s, !!s && isOpen(s));
   if (s) learnTheSet(world, s);
   // Wherever he has the conning of her inside the mouth he speaks, for the master leaves the ground to him there (knownGround).
   const inside = !!s && s.on >= MOUTH && s.on < POOL_FROM && (Math.abs(s.open) <= 2 * WIDE_OPEN || pilotConsIn(world));
   if (s && (inside || atTheEntry(world)) && !me.crew.moored && isOpen(s)) {
     const go = s.open > 0 ? "right" : "left", near = s.on >= MOUTH && Math.abs(s.open) >= SAND_BY, side = Math.sign(s.open);
-    const back = backToLine(world, s), helm = me.crew.helm.order;
+    const back = backToLine(world, s), helm = me.crew.helm.order, course = steered(world);
     // How they stand is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
     if (back.late) c.tooLate = world.t;
     else if (c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && Math.abs(s.open) > FLOATS && s.on < c.bar.along) back.late = true;
     // Steered as he would have her, or as near it, she needs no telling: unless he sees that it does not bring them together.
-    const doing = !back.late && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90
-      && (norm180(helm.heading - holds(world)) * side >= back.across - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
+    const doing = !back.late && course !== null && Math.abs(norm180(course - c.line)) < 90
+      && (norm180(course - holds(world)) * side >= back.across - CLOSES || Math.abs(norm180(course - back.steer)) < CLOSES);
     // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.
-    const away = !back.late && helm.kind === "course" && (norm180(helm.heading - holds(world)) * side < CLOSES || doesNotServe(world, s)) ? helm.heading : null;
+    // Nor of one that had held them till now, and lets them open.
+    const away = !back.late && course !== null && steeredSinceOpen(world) && (norm180(course - holds(world)) * side < CLOSES || doesNotServe(world, s)) ? course : null;
     const about = me.crew.manoeuvre, turning = !!about && !about.done && (about.kind === "tack" || about.kind === "wear")
       // Put about and standing out, as he told her to: he does not call her back to the marks before she is clear (the second newcomer: told both within a minute).
       || (Math.abs(norm180(me.ship.heading - c.line)) > 90 && !(helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) <= 90));

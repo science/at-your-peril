@@ -470,7 +470,7 @@ What he does with it:
 What still goes by the truth, and why:
 
 - **The level's stages** (`channelStage`): the level's own bookkeeping, which decides when the friends show their light, for one.
-- **What quiets the chart's warnings** as she stands out again (`standsOutOver`, `byTheSands`, `offAndOn`), and the way out by the two lights, which are in sight (`channel-lead.ts`). None of it is said to the captain as a place or a distance, but for the yards to the line between the two lights, judged by eye.
+- **What quiets the chart's warnings** as she stands out again (`standsOutOver`, `byTheSands`, `offAndOn`), and the way out by the two lights, which are in sight (`channel-lead.ts`). Two things from it are said: the yards to the line between the two lights, judged by eye; and, going out, that she is over the bar or clear of the sands, which the lead tells.
 - **Which side the bank lies when she is aground** (`channel-sand.ts`): a cast of the lead round the ship finds it.
 - **Outside, on the way to the entry, he and the master know the tide by his memory** (`pilotSet`), which is made from the true stream with an error in it. That was settled with the Jersey pilot (T219). Inside he makes no use of it.
 

@@ -5,7 +5,7 @@
  * stream under her, nor from where she truly is: with the light gone there is nothing here but what was seen last, the compass and the log.
  */
 import { angleBetween, onTheLine, PILOTS_MARKS } from "../coast/pilots-bay.ts";
-import { norm180 } from "../core/angles.ts";
+import { norm180, norm360 } from "../core/angles.ts";
 import { lightNow } from "./clarity.ts";
 import { ours, type World } from "./world.ts";
 
@@ -52,19 +52,29 @@ export function showsAs(m: number, on: number): number {
   return (m * (1 - near / far)) / ROCK_BROAD;
 }
 
-/** What he has watched of the marks (`Channel.watched`): how they stood, by the minute, and since when the helm has been as it is. */
-export interface Watched { stood: { t: number; open: number }[]; helm?: { course: number | null; since: number } }
+/** What he has watched of the marks (`Channel.watched`): how they stood, by the minute, since when the helm has been as it is, and since when they have been open. */
+export interface Watched { stood: { t: number; open: number }[]; helm?: { order: string; since: number }; opened?: number }
 
 /** He judges how they draw over the last of his looks: as long as this, and no less than that (s). ESTIMATES. */
 const WATCHES = 45, LEAST = 15;
 
-/** He looks at them, and at the helm. */
-export function watchMarks(world: World, seen: MarksSeen | null): void {
-  const c = world.channel!, w: Watched = (c.watched ??= { stood: [] }), o = ours(world).crew.helm.order, course = o.kind === "course" ? Math.round(o.heading) : null;
-  if (!w.helm || w.helm.course !== course) w.helm = { course, since: world.t };
+/** The course she is steered (deg): as ordered, or full and by, which is what the master makes of a course that she can only just lie. Null with neither. */
+export function steered(world: World): number | null {
+  const h = ours(world).crew.helm.order;
+  return h.kind === "course" ? h.heading : h.kind === "wind" && h.full ? norm360(world.wind.meanDir + world.wind.veer - h.twa) : null;
+}
+
+/** He looks at them, and at the helm. `open`, by so much that he speaks of it. */
+export function watchMarks(world: World, seen: MarksSeen | null, open: boolean): void {
+  const c = world.channel!, w: Watched = (c.watched ??= { stood: [] }), o = ours(world).crew.helm.order, order = o.kind === "course" ? `${Math.round(o.heading)}` : o.kind === "wind" ? `by the wind ${Math.sign(o.twa)}` : o.kind;
+  if (!w.helm || w.helm.order !== order) w.helm = { order, since: world.t };
+  if (!open) delete w.opened;
+  else w.opened ??= world.t;
   w.stood = w.stood.filter((s) => world.t - s.t <= WATCHES && s.t < world.t);
   if (seen) w.stood.push({ t: world.t, open: seen.open });
 }
+/** The course has been ordered since the marks opened, and was to bring them together. */
+export const steeredSinceOpen = (world: World): boolean => { const w = world.channel?.watched; return !!w?.helm && w.opened !== undefined && w.helm.since >= w.opened; };
 /** The helm has been so this long (s). */
 export const steeredFor = (world: World): number => { const h = world.channel?.watched?.helm; return h ? world.t - h.since : 0; };
 

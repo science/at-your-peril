@@ -4,7 +4,7 @@
  * (docs/references/period-language.md, sections 1 to 3). Every line is invented.
  */
 import { onSandWords } from "./sand-words.ts";
-import { compassWords, halfPointWords } from "../core/angles.ts";
+import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { aboutWords, numberWords, withinWords } from "../core/words.ts";

@@ -77,6 +77,18 @@ describe("the pilot knows what we know", () => {
     expect(steer(-200, 0, 169)).toBe(135); // wide open, three
   });
 
+  it("the marks opening on a course that had held them, he says that they open, and not that the course won't bring them together", () => {
+    const w = put(-1300, 0, at(16, 24)); draw(w, -1300, 5, 0.1); w.t += 5;
+    expect(draw(w, -1200, 30, 0.3).find((f) => f.kind === "off-the-line")!.words).toMatch(/^They're opening, Captain/);
+    ours(w).crew.helm.order = { kind: "course", heading: 158 }; w.t += 10; // and the captain, told of it, steers the wrong way
+    expect(say(w).find((f) => f.kind === "off-the-line")!.words).toMatch(/^South-southeast won't bring them together/);
+  });
+
+  it("as near the wind as she lies, with the marks closing, she is steered as he would have her, though the master has made it full and by (evening 181, told the same twice in a minute)", () => {
+    const w = put(-1300, 40, at(16, 24), 191), wind = w.wind.meanDir + w.wind.veer; ours(w).crew.helm.order = { kind: "wind", twa: norm180(wind - 191), full: true };
+    expect(say(w).filter((f) => f.kind === "off-the-line")).toEqual([]);
+  });
+
   it("steered as he said and the marks not closing, he sees it: more across, or, close-hauled already short of the bar, round again", () => {
     const west = draw(put(-1200, -70, at(16, 24), 135, 3), -1200, -70, -0.1).find((f) => f.kind === "off-the-line")!;
     expect(west.words).toMatch(/won't bring them together/); expect(Number(west.facts.steer)).toBeLessThan(130);
