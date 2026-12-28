@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { careerMain } from "../../src/cli/play-career.ts";
 import { careerStore } from "../../src/cli/saves.ts";
+import type { Ask } from "../../src/core/questions.ts";
 import { careerDaySeed } from "../../src/cli/raid-level.ts";
 import { readCommandLog } from "../../src/cli/record.ts";
 import { createWeek } from "../../src/exercise/week.ts";
@@ -111,6 +112,21 @@ describe("the career at the command line (T78)", () => {
     expect(log.header.seed).toBe(careerDaySeed(c, "raid-night"));
     expect(log.header.raid).toMatchObject({ ship: "Pelican", day: 1, orders: "service" });
   }, 600_000);
+
+  it("an evening at the inn that ends in his own words is over at the next call, with nobody asked again", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-career-")), dir = join(root, "games", "career-pell"); mkdirSync(dir, { recursive: true });
+    const store = careerStore("pell", dir); store.save({ ...newCareer("Pell"), path: ["inn", "flagship", "letters"] }); writeFileSync(join(dir, "flow.json"), "{}\n");
+    let asked = 0;
+    const of = (choice: string) => ({ choice, probabilities: { [choice]: 0.95 } });
+    const ask = (async () => { asked++; return { act: of("asks-to-stay"), push: of("stay"), about: of("offer"), harsh: 0, words: 0.9 }; }) as unknown as Ask;
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, { ...OPTS, ask })).join("\n");
+    expect(await run("say", "pell")).toMatch(/The Fountain/);
+    expect(await run("say", "pell", "1", "3", "1", "Stay with me a year.")).toMatch(/I must go[\s\S]*THE SUMMONS/);
+    expect(asked).toBe(1); const ended = store.load()!; expect(ended.ashby).toBe("parts");
+    for (const again of [await run("look", "pell"), await run("say", "pell")]) { expect(again).toMatch(/THE SUMMONS/); expect(again).not.toMatch(/without a key|The Fountain/); }
+    expect(store.load()).toEqual(ended);
+    expect(await run("say", "pell", "")).toMatch(/ABOARD THE FLAGSHIP|Sir Edmund/i); expect(store.load()!.ashby).toBe("parts"); expect(asked).toBe(1);
+  });
 
   // T227: the week's choice went from one numbered list to places; a career kept in the middle of a week before then has the old numbers in it.
   it("a week kept with the old numbers typed is taken up from the career's save, and no day of it is lost", async () => {

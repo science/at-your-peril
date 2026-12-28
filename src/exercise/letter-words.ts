@@ -405,11 +405,11 @@ export function printed(r: LetterReading, d: LetterDay): "whole" | "cut" | "not"
 /** What the ship makes of it when it comes aboard: the last thing read. By whom he gave the day to, and whether it was printed. */
 export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
   const ashby = short(c, "first-lieutenant"), lisle = short(c, "second-lieutenant"), brand = short(c, "coxswain");
+  const ill = (r.scolded ?? []).map((x) => short(c, x));
   const out: string[] = [], log = r.fault === "denied" ? [`${ashby}, who keeps the log, has not remarked on your letter. He has begun to have the log signed.`] : [];
   if (printed(r, d) === "not") {
     out.push(d.boarded.length ? `Nothing in the Gazette this week, nor the week after. The boats go rather out of their way, all the same, to pass under the ${d.boarded[0]}'s stern.` : "Nothing in the Gazette this week, nor the week after. Nobody in the gunroom says so.");
     if (r.credit === "people") out.push(`${brand}, your coxswain, says the people know what was in the letter all the same. He does not say how. Mr Kitto is very busy with his pens.`);
-    if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${ashby} know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir.`);
     return [...out, ...log];
   }
   switch (r.credit) {
@@ -418,9 +418,10 @@ export function aboard(r: LetterReading, d: LetterDay, c: Career): string[] {
     case "people": out.push(`${brand}, your coxswain, says what you wrote has been read out on the forecastle three times, and that the cook has it by heart. A man who was sick in the hold all day is now understood to have fired the shot that did it.`); break;
     case "fortune": out.push("The people have made up their minds that you are lucky. It is worth more to them than your being good, and they will go further for it."); break;
     case "shared": out.push("The gunroom has it pinned up over the table. They have been through it for something to quarrel about and found nothing, and are a little let down."); break;
-    case "none": out.push(`The Gazette came aboard with the bread. The gunroom has been through it for a name, and there is only the ${d.ship}'s.`); break;
+    case "none": out.push(`The Gazette came aboard with the bread. The gunroom has been through it for a name, and ${ill.length ? `the only ${ill.length > 1 ? "ones" : "one"} in it ${ill.length > 1 ? "are" : "is"} ${listed(ill)}. Nobody has read that part of it aloud` : `there is only the ${d.ship}'s`}.`); break;
   }
-  if (r.scolded?.includes("first-lieutenant")) out.push(`Somebody has let ${short(c, "first-lieutenant")} know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir.`);
+  // He knew of it from Mr Kitto the same night, and has had it out with the captain at the inn since (inn.ts).
+  if (r.credit !== "none" && r.scolded?.includes("first-lieutenant")) out.push(`The passage about ${ashby} is there with the rest, and the gunroom leave it out when they read the letter aloud.`);
   if (r.dead === "felt") out.push("Mr Rennie asked for the loan of your rough copy, and brought it back within the hour. He said the hand was very legible, and he has never come so near to paying you a compliment.");
   return [...out, ...log];
 }

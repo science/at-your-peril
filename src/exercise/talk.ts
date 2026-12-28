@@ -399,8 +399,14 @@ export const afterwards = (t: Talk): string[] => (t.end ? [...wordsOf(t).ENDS[t.
 /** How the captain's own words read, and whether that is sure. Null when nobody can read them: no key, no answer. */
 export type TalkReader = (t: Talk, words: string) => Promise<{ reading: TalkReading; sure: boolean } | null>;
 
-/** The longest thing he may say, in letters. */
+/** The longest thing that is read at once, in letters; and the end of a longer one, by whole sentences, since that is what he comes to and what is answered. */
 const LONGEST = 1200;
+function endOf(text: string): string {
+  if (text.length <= LONGEST) return text;
+  const last = (text.match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).reduceRight((end, s) => (end.whole && s.length + end.words.length <= LONGEST ? { ...end, words: s + end.words } : { ...end, whole: false }), { words: "", whole: true }).words.trim();
+  return last || text.slice(-LONGEST).replace(/^\S*\s/, "");
+}
+const HEARS_OUT = "Mr Ashby hears you out, which takes some time, and answers what you came to at the end.";
 
 /** What is not weighty enough to be answered before a question in the same breath. */
 const SLIGHT: readonly Act[] = ["asks", "off-subject", "jokes", "puts-off"];
@@ -416,22 +422,25 @@ const FENCED = /\b(?:is|was) that a question|\bwhy (?:do|should|would) you ask|\
 
 /** His own words, read and answered. When the reader is not sure he is asked to say it again, twice in the scene, and then taken at the likeliest. */
 export async function hear(t: Talk, words: string, reader: TalkReader): Promise<Talk | null> {
-  const text = words.replace(/\s+/g, " ").trim().slice(0, LONGEST);
+  const all = words.replace(/\s+/g, " ").trim(), text = endOf(all);
   if (!text || t.end) return t;
+  const answer = (r: TalkReading, also?: Topic): Talk => { const to = saying(t, r, all, also); return text === all || saidBefore(t, HEARS_OUT) ? to : { ...to, now: [{ who: "", words: HEARS_OUT }, ...to.now] }; };
   // Something said and something asked in one breath are read apart: he answers the one, and then the other.
   const both = halves(text);
   if (both) {
     const [said, asks] = await Promise.all([reader(t, both.said), reader(t, both.asked)]);
     // An insult is not found in a scrap of what he said, but only in the whole of it.
     const ill = (r: TalkReading) => r.act === "threatens" || r.act === "takes-back";
-    if (said?.sure && asks && !SLIGHT.includes(said.reading.act) && !ill(said.reading) && !ill(asks.reading))
-      return saying(t, said.reading, text, asks.sure && asks.reading.act === "asks" ? asks.reading.about : undefined);
+    // A question may be an act of its own ("Will you not give me one year more?"). When it does another thing than what was said before it, neither half is what he meant, and the whole is read.
+    const another = asks?.sure && !SLIGHT.includes(asks.reading.act) && asks.reading.act !== said?.reading.act;
+    if (said?.sure && asks && !another && !SLIGHT.includes(said.reading.act) && !ill(said.reading) && !ill(asks.reading))
+      return answer(said.reading, asks.sure && asks.reading.act === "asks" ? asks.reading.about : undefined);
   }
   const r = await reader(t, text);
   if (!r) return null;
-  if (FENCED.test(text) && (!r.sure || SLIGHT.includes(r.reading.act))) return saying(t, { act: "puts-off", push: "none", about: "other" }, text);
-  if (r.sure || t.pardons >= 2) return saying(t, r.reading, text);
-  return { ...t, log: [...t.log, ...t.now, { who: "You", words: text }], now: [{ who: "Mr Ashby", words: wordsOf(t).PARDON[t.pardons]! }], pardons: t.pardons + 1 };
+  if (FENCED.test(text) && (!r.sure || SLIGHT.includes(r.reading.act))) return answer({ act: "puts-off", push: "none", about: "other" });
+  if (r.sure || t.pardons >= 2) return answer(r.reading);
+  return { ...t, log: [...t.log, ...t.now, { who: "You", words: all }], now: [{ who: "Mr Ashby", words: wordsOf(t).PARDON[t.pardons]! }], pardons: t.pardons + 1 };
 }
 
 /** What is asked about the captain's words. The wording is the one tried (docs/review/jev-letter-trial), changed a little on 2026-12-23 and all 52 lines asked again: a word changed is a new trial. */
@@ -528,6 +537,8 @@ export function readingOf(a: Answers<typeof TALK_QUESTIONS> | Answers<typeof OCT
   if (a.about.choice === "wine" && a.about.probabilities.wine >= 0.7 && act !== "threatens") return { reading: { act: "asks", push: "none", about: "wine" }, sure: true };
   // He is always glad to be asked after his mother, though it is no part of what they came about.
   if (a.about.choice === "mother" && a.about.probabilities.mother >= 0.6 && (act === "asks" || act === "off-subject" || act === "jokes")) return { reading: { act: "asks", push: "none", about: "mother" }, sure: true };
+  // The men they lost are not away from the subject, on the night she is home, though he only says that he thinks of them.
+  if (a.about.choice === "dead" && a.about.probabilities.dead >= 0.6 && (act === "asks" || act === "off-subject")) return { reading: { act: "asks", push: "none", about: "dead" }, sure: true };
   const push: Push = act === "orders" ? "stay" : UNPUSHED.includes(act) ? "none" : urged;
   // What it is about is well read of a question; of the rest only a promise needs it, to know that it is of money.
   const q = a.about.choice, sureOf = a.about.probabilities[q], about: Topic = (act === "asks" && sureOf >= 0.35) || (act === "promises" && q === "money" && sureOf >= 0.6) ? q : "other";

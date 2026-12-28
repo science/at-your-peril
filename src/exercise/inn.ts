@@ -1,5 +1,6 @@
 /** Mr Ashby at the inn on the night she is home, and the career (T210, the-flagships-offer.md): how he stood in the captain's letter, and the talk opened from it. The words are in inn-words.ts. Pure. */
 import type { Career } from "./career.ts";
+import { killedThatDay } from "./letter-log.ts";
 import { applyEffects, spent, type Effect } from "./scenes.ts";
 import { startTalk, talkEffects, type Talk } from "./talk.ts";
 import type { InLetter } from "./talk-words.ts";
@@ -14,7 +15,7 @@ export function ashbyStood(c: Career): InLetter {
   return r.credit === "self" && !r.praised.length ? "alone" : "others";
 }
 
-export const innOpened = (c: Career): Talk => startTalk(c, { letter: ashbyStood(c), set: "october" });
+export const innOpened = (c: Career): Talk => startTalk(c, { letter: ashbyStood(c), killed: killedThatDay(c), set: "october" });
 
 /** What the captain lends him, in pounds (ESTIMATE). */
 export const LENT = 40;

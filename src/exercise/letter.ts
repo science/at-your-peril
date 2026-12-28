@@ -19,6 +19,8 @@ export const CUTS = {
   humble: 0.5,
   praised: 0.5,
   scolded: 0.6,
+  /** The same, from where he says anything in praise of the day at all. */
+  praise: 1,
   /** The likeliest answer to whom the credit goes must be this likely, or the credit is shared. */
   credit: 0.6,
   /** The dead, 0 to 2: spoken of at all; spoken of with feeling. */
@@ -142,11 +144,12 @@ export function letterAsked(said: readonly Said[], d: LetterDay, c: Career): Ask
 // ── The answers read ─────────────────────────────────────────────────────────
 
 const GIVEN_AWAY: readonly (keyof typeof CHIEF)[] = ["everyone", "people", "officers"];
-/** Whom the credit goes to when no answer is likely enough: shared if the two likeliest both give it away, and never the officers of a letter that finds fault with them. */
+/** Whom the credit goes to when no answer is likely enough: shared if the two likeliest both give it away, and never the officers of a letter that finds fault with them. Nor is it his own for finding fault, if there is nothing in it in praise of the day: it says who was to blame, and thanks nobody. */
 function creditIn(a: LetterAnswers): keyof typeof CHIEF {
   if (a.chief.probabilities[a.chief.choice] >= CUTS.credit) return a.chief.choice;
   const scolds = Object.entries(a).some(([k, p]) => k.startsWith("scold_") && (p as number) >= CUTS.scolded);
   const [first, second] = (Object.keys(CHIEF) as (keyof typeof CHIEF)[]).filter((k) => !scolds || (k !== "officers" && k !== "everyone")).sort((x, y) => a.chief.probabilities[y] - a.chief.probabilities[x]);
+  if (scolds && first === "self" && a.boast < CUTS.praise) return "nobody";
   return GIVEN_AWAY.includes(first!) && GIVEN_AWAY.includes(second!) ? "everyone" : first!;
 }
 

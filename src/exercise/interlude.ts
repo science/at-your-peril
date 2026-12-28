@@ -35,6 +35,9 @@ export const ADVANCE = 100;
 /** What advancing his people their share costs him (ESTIMATE). */
 export const PEOPLE_SHARE = 60;
 
+/** What the ship made of the letter was written when it was sent. A career that sent it before 2026-12-28 may have this in it, and by now he has said to the captain's face that he knew. */
+const STALE = /^Somebody has let .* know what the letter said of him\./;
+
 function letters(c: Career): SceneScript {
   const o = firstOutcome(c), ship = c.ship.name;
   const gazette: Record<string, string> = {
@@ -75,7 +78,7 @@ function letters(c: Career): SceneScript {
     id: "letters", place: "Plymouth, November 1796",
     // His own letter was written, and answered, before the visit to Sir Edmund (evening.ts): what is left is whether the Gazette printed it, and what the ship made of that.
     beats: [
-      ...(c.firstLetter ? (c.firstLetter.aboard ? [{ title: "The Gazette", lines: paragraphs(...c.firstLetter.aboard) }] : []) : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
+      ...(c.firstLetter ? (c.firstLetter.aboard ? [{ title: "The Gazette", lines: paragraphs(...c.firstLetter.aboard.filter((l) => !STALE.test(l))) }] : []) : [{ title: "The letters", lines: paragraphs(gazette[o] ?? gazette.gazetted!) }]),
       { title: "The prize agent", lines: agent, question: "What do you write back?", choices },
       ...comesBack(c, "letters"),
       ...ashbyGoes(c),

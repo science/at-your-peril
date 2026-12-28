@@ -4,6 +4,7 @@ import type { Answers, Questions } from "../../src/core/questions.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { bodyOf, cellsOf, clerks, countsTheKilled, CUTS, fairly, guardAsked, letterAsked, namedIn, nearest, readLetter, saidOf, unsendable, wantsIn, type LetterAnswers, type Said } from "../../src/exercise/letter.ts";
 import { aboard, answerTo, effectsOf, mattersOf, printed, wordingsOf, type LetterDay, type LetterReading, type Matter } from "../../src/exercise/letter-words.ts";
+import { SCENES } from "../../src/exercise/interlude.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { DAY, DAYS } from "../support/letter-days.ts";
 
@@ -134,11 +135,22 @@ describe("Sir Edmund's answer", () => {
     expect(credit({ self: 0.5, officers: 0.43 })).toBe("self");
     expect(credit({ officers: 0.32, nobody: 0.3, people: 0.11 }, 0.9)).toBe("none");
   });
+  it("does not take a letter that only finds fault for a boast, when nobody is sure whom it credits (two players' letters, 2026-12-28)", () => {
+    const credit = (boast: number, p: Record<string, number>) => cellsOf({ ...jev({ boast }), chief: { choice: "self", probabilities: { nobody: 0, everyone: 0, people: 0, officers: 0, self: 0, fortune: 0, ...p } }, "scold_first-lieutenant": 0.87 } as unknown as LetterAnswers, "", DAY).credit;
+    expect(credit(0.33, { self: 0.41, fortune: 0.3, nobody: 0.28 })).toBe("none"); expect(credit(0.55, { self: 0.54, nobody: 0.32, fortune: 0.13 })).toBe("none");
+    // Sure of it, or with something said in his own praise, it is his own.
+    expect(credit(0.33, { self: 0.8 })).toBe("self"); expect(credit(1.2, { self: 0.54, nobody: 0.32 })).toBe("self");
+  });
   it("answers a captain who finds fault with his first lieutenant, whose log it is, and lets the man hear of it", () => {
     const r: LetterReading = { manner: "boastful", credit: "self", fault: "owned", dead: "form", asked: "nothing", praised: [], scolded: ["first-lieutenant"], length: 90 };
     expect(answerTo(r, DAYS.costly, c).paragraphs.join(" ")).toMatch(/I have your opinion of him\. He has not been asked for his/);
     expect(answerTo({ ...r, fault: "blamed" }, DAYS.costly, c).paragraphs.join(" ")).not.toMatch(/your opinion of him/);
-    expect(aboard(r, DAYS.costly, c).join(" ")).toMatch(/careful since to call you sir/);
+    // He has had it out with the captain at the inn before the Gazette is printed: nobody lets him know of it then.
+    for (const d of [DAYS.costly!, DAYS.perfect!]) { const told = aboard(r, d, c).join(" "); expect(told).not.toMatch(/let Mr Ashby know|call you sir/); if (printed(r, d) !== "not") expect(told).toMatch(/passage about Mr Ashby/); }
+    const named = (scolded: LetterReading["scolded"]) => aboard({ ...r, manner: "plain", credit: "none", scolded }, DAYS.perfect!, c).join(" ");
+    expect(named(["second-lieutenant"])).toMatch(/the only one in it is Mr Lisle\./); expect(named(["first-lieutenant", "master"])).toMatch(/the only ones in it are Mr Ashby and Mr Penhallow\./); expect(named([])).toMatch(/there is only the Pelican's/);
+    const old = { ...c, firstLetter: { reading: r, printed: "whole" as const, aboard: ["The gunroom has it pinned up.", "Somebody has let Mr Ashby know what the letter said of him. He has said nothing about it, but has been very careful since to call you sir."] } };
+    expect(SCENES.letters(old).beats[0]!.lines).toEqual(["The gunroom has it pinned up."]);
     expect(effectsOf(r, DAYS.costly)).toContainEqual({ regard: "first-lieutenant", by: -2 });
   });
   it("passes over a step asked for Mr Ashby: the clerk does not offer it, and written in his own words nobody remarks on it (the user, 2026-12-24)", () => {

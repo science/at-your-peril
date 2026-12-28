@@ -16,6 +16,9 @@ const HOW: Record<Exclude<Fault, "clear">, How> = { owned: "owned", excused: "ex
 const dayOfIt = (c: Career): CareerEvent[] => c.log.events.filter((e) => e.when === DAY);
 const listed = (xs: readonly string[] | undefined): string[] => [...(xs ?? [])];
 
+/** How many of his people were killed in the convoy, as the log has it. */
+export const killedThatDay = (c: Career): number => Number(dayOfIt(c).filter((e) => e.kind === "people-lost").at(-1)?.facts?.killed ?? 0);
+
 /** The letter's own event in the log, once it is sent. */
 export const letterIn = (c: Career): CareerEvent | undefined => c.log.events.filter((e) => e.kind === "letter-sent").at(-1);
 

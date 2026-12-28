@@ -128,6 +128,7 @@ export const AGAIN: Partial<Record<Topic, (s: TalkState) => string>> = {
   money: LATER.AGAIN.money!, ready: LATER.AGAIN.ready!,
   letter: () => "\"It has gone, sir, and been answered,\" says Mr Ashby. \"I never knew a letter the better for being gone over.\"",
   offer: () => "\"It may come to nothing, sir. Admirals die, and are sent home, and take a dislike to one's face. But I should have been there.\"",
+  dead: (s) => (s.killed ? "\"I asked Mr Rennie whether it goes off, sir,\" says Mr Ashby. \"He said that he would tell me when it did.\"" : ""),
   mother: () => "\"She will ask whether it is damp, sir, the Mediterranean.\"",
   leaning: () => "\"I am quite sure of it, sir. I have looked at it from the other side, and it is the same.\"",
   ship: () => "\"She will want her foremast looked at while she is in the yard, sir, whoever is in her.\"",

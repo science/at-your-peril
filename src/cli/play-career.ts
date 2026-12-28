@@ -54,6 +54,8 @@ const USAGE = `Usage:
   npx tsx src/cli/play.ts career look|papers|inspect <name>`;
 
 const cmd = (name: string, what: string) => `npx tsx src/cli/play.ts career ${what} ${name}`;
+/** The stages that the career's save has all of, as far as they have gone. */
+const KEPT: readonly CareerFlow["stage"]["kind"][] = ["evening", "talk"];
 const AT_LEVELS = (name: string) => `(At the levels. ${cmd(name, "say")} opens your career again.)`;
 
 function folder(root: string, name: string): string {
@@ -200,9 +202,9 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     }
     for (const [i, line] of args.entries()) {
       out.push(`> ${line}`);
-      const r = await flowSaid(flow, line, o.ask ?? askNobody);
-      // The evening, or the talk at the inn, is kept in the career itself, with what was read of it: opened from there, and never asked about again.
-      if (flow.stage.kind === "evening" || flow.stage.kind === "talk") st.flow = { open: store.load(), lines: [], places: 2 };
+      const was = flow.stage.kind, r = await flowSaid(flow, line, o.ask ?? askNobody);
+      // The evening, or the talk at the inn, is kept in the career itself, with what was read of it: opened from there, and never asked about again; nor is the line that ended it, which nobody could read a second time.
+      if (KEPT.includes(flow.stage.kind) || (KEPT.includes(was) && flow.stage.kind !== was)) st.flow = { open: store.load(), lines: [], places: 2 };
       else if (!r.unread) st.flow!.lines.push(r.kept ?? line);
       out.push(...follow(r, st, dir, name, store, seedFlag, draw, o));
       if (r.then) {
