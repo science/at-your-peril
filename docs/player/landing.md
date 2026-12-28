@@ -444,7 +444,10 @@ Close by the sands, a course that she cannot lie is not argued about: the master
 
 If you must be to one side of the line on the way in, be a little to the west: the wind blows her off that bank, and the making tide lifts her. On the east bank it holds her.
 
-**Turn as you come on to the line, and not when you are on it.** A course that wins her back to the line will carry her across it. The pilot says "They're coming in one" about half a minute before, with the course that keeps her there. Be exact with the marks: near the
+**The pilot knows what you can see.** He goes by the rock, the mill and the spire's angle, as you do. When the marks open he says so, and names a course that should bring them back. He does not know how
+the tide is setting her: if the marks don't close on that course, he will see it, and give you another.
+
+**Turn as you come on to the line, and not when you are on it.** A course that wins her back to the line will carry her across it. The pilot says "They're coming in one" about half a minute before, with the course that should keep her there: watch whether it does. Be exact with the marks: near the
 pool the rock a degree open from the mill is most of the way from the line to the sand.
 
 **If she touches,** the slate says AGROUND, which side the bank is, and the feet of water on either side of her. With the wind off the bank, make sail: "all plain sail" presses her off it in half the time that the tide would take. With the wind on to it, take the sail off her, and have an anchor carried out to the deep water. She will not
@@ -465,8 +468,8 @@ the entry where the tree bears southwest and the spire bears 141" serves as well
 line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
 so ask how the marks stand at once, and go on asking.
 
-**If the light goes while you are in the channel,** the marks go with it. The pilot then gives the course by the compass, with the tide allowed for, and gives it again when the tide wants another.
-He cannot tell any more which side of the line she is. The leadsman can help: the deeper water is the channel.
+**If the light goes while you are in the channel,** the marks go with it. The pilot then says once how far on the pool was and how the marks stood when he last had them, and gives you the line by the compass.
+He can tell you no more than that: neither where she is now, nor which side of the line. The leadsman can help: the deeper water is the channel.
 
 **What to ask on the way.** "Can we lay the entry on this tack?" and "when should we tack for the entry?" have the master give the boards to it. "When does the bar shut?" has the pilot give the hours of water on the bar.
 

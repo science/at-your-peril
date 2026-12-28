@@ -51,9 +51,9 @@ describe("the pilot in his channel", () => {
     const s = session(put(-1000, -22)); // twenty-two metres to the west
     expect(say(s, "how do the marks stand?")).toMatch(/open to the left.*a little to the west of the line, and that's the side to be on/);
     expect(say(session(put(-1000, 22)), "how do the marks stand?")).toMatch(/wants to go to the west/);
-    // How near the bank that is, which a degree on the marks does not tell a stranger (the user's grounding, 2026-12-28).
-    expect(say(session(put(-600, 40, at(16, 25))), "how do the marks stand?")).toMatch(/The sand is about (ten|twenty|thirty|forty) yards to the east of her\./);
-    expect(say(session(put(-600, 0, at(16, 25))), "how do the marks stand?")).not.toMatch(/The sand is/);
+    // That the bank is near, which a degree on the marks does not tell a stranger (the user's grounding, 2026-12-28); and no yards to it, which nobody aboard can see (T257).
+    expect(say(session(put(-600, 40, at(16, 25))), "how do the marks stand?")).toMatch(/The sand's that way, to the east, and not far\./);
+    expect(say(session(put(-600, 0, at(16, 25))), "how do the marks stand?")).not.toMatch(/The sand/);
   });
 
   it("gives a course to close them, and says so again if she is put on one that does not (the user's game, 2026-12-26: told \"more to the west\", he ordered the line's own course)", () => {
@@ -72,15 +72,15 @@ describe("the pilot in his channel", () => {
     const c = call(18, 192)!;
     expect(c).toMatchObject({ proposal: null });
     expect(Math.abs(norm180(Number(c.facts.steer) - PILOTS_LINE))).toBeLessThan(10);
-    expect(pilotWords("coming-in-one", c.facts)).toMatch(/^They're coming in one, Captain: steer south(?: by east| half east)?(?:, a little .*)? now, and hold them so\.$/);
+    expect(pilotWords("coming-in-one", c.facts)).toMatch(/^They're coming in one, Captain: steer south(?: by east)?(?:, a little .*)? now, and hold them so\.$/);
     expect(call(60, 192)).toBeUndefined(); // time enough yet
     expect(call(18, 170)).toBeUndefined(); // along it already
     expect(call(-18, 192)).toBeUndefined(); // going from it: that is the marks opening
     expect(call(-20, 145)).toBeDefined(); // from the other side
   });
 
-  it("three quarters of a cable to leeward before the bar, the stream setting her down: she'll not win back to the line, and he says to stand out", () => {
-    const w = put(-1950, 172, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
+  it("the marks very wide open to leeward so near the bar: she'll not win back to the line, and he says to stand out", () => {
+    const w = put(-1950, 200, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
     expect([...pilotChecks(w)].find((f) => f.kind === "off-the-line")).toMatchObject({ matter: "right:late", facts: { late: "yes", toward: "west" } });
     ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE }; // told to stand out, and still standing in: said again
     delete w.pilot!.seen;
@@ -91,13 +91,13 @@ describe("the pilot in his channel", () => {
 
   it("does not say in one minute that she'll not win back to the line, and in the same how to steer for it (a newcomer's play, 2026-12-27)", () => {
     const call = (w: World) => { delete w.pilot!.seen; return [...pilotChecks(w)].find((f) => f.kind === "off-the-line")?.facts.late; };
-    const w = put(-1950, 172, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
+    const w = put(-1950, 200, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
     expect(call(w)).toBe("yes");
     const near = () => Object.assign(ours(w).ship, onTheLine(-1950, 100), { u: 4 });
     near(); w.t += 5; expect(call(w), "a moment after").toBe("yes");
     w.t += 70; expect(call(w), "a minute and more after").toBeUndefined();
     // And within the channel's own width it is no longer true at all.
-    Object.assign(ours(w).ship, onTheLine(-1950, 172), { u: 2.2 }); expect(call(w)).toBe("yes");
+    Object.assign(ours(w).ship, onTheLine(-1950, 200), { u: 2.2 }); expect(call(w)).toBe("yes");
     Object.assign(ours(w).ship, onTheLine(-1900, 60)); w.t += 5; expect(call(w)).toBeUndefined();
   });
 

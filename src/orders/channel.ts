@@ -1,8 +1,9 @@
 /**
  * The pilot's channel (docs/design/the-pilots-channel.md, PC2; `World.channel`, set by the level `pilots-channel` alone): the
- * stages of the evening, the hours there is water on the bar, and what the pilot says in it. He goes by the marks as he sees
- * them from the deck, so here, and only here, he knows where she is by the truth and not by the reckoning; and in the dark,
- * when they cannot be seen, he says nothing of the line.
+ * stages of the evening, the hours there is water on the bar, and what the pilot says in it. He goes by the marks as they are
+ * seen from the deck (channel-sight.ts, T257): how far open, how they draw, and the spire's angle. He knows neither the stream
+ * under her nor where she truly is; in the dark he has the compass, the log, and how the marks stood when he lost them.
+ * The level's own stages (`channelStage`) go by the truth, as do the matters listed in the-pilots-channel.md, "What the pilot knows".
  *
  * In his own channel the chart's shoals are no news to him: shoal water on the bow, and her setting down on it, are not said
  * while she is in it or standing for it with water on the bar. What he says in their place:
@@ -14,14 +15,13 @@
 import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutWords } from "../core/words.ts";
 import { tideHeight } from "../coast/coast.ts";
-import { streamAt } from "../coast/streams.ts";
-import { groundVelocity } from "../sailing/apparent.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { ENTRY, entryUnlaid } from "./channel-entry.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
-import { lightNow, momentOf } from "./clarity.ts";
+import { momentOf } from "./clarity.ts";
+import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steeredFor, watchMarks, type MarksSeen, type Watched } from "./channel-sight.ts";
 import { luxAt } from "../weather/light.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
@@ -33,11 +33,12 @@ import { boatName } from "./boats.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { tackleOf } from "./anchors.ts";
 import { beatTo } from "../core/beating.ts";
-import { headingToMake } from "../core/relative.ts";
 import { tableSpeed } from "./objectives.ts";
 import { pilotSet } from "./pilot-aboard.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { ours, type Vessel, type World } from "./world.ts";
+
+export { marksSeen } from "./channel-sight.ts";
 
 export interface Channel {
   /** The line in (deg true). */
@@ -50,12 +51,16 @@ export interface Channel {
   shortAsked?: true;
   /** When the pilot last found that she could not win back to the line before the sand: it is not taken back in a moment (backToLine). */
   tooLate?: number;
-  /** The course (deg) the pilot has given since the marks went with the light. */
+  /** What he has watched of the marks lately (channel-sight.ts). */
+  watched?: Watched;
+  /** The course that holds the marks in one, as he has found it: so many points to the west of the line. */
+  lean?: number;
+  /** When he last found that it wanted another point. */
+  leaned?: number;
+  /** How the marks stood when he last saw them, and how far she has run by the log since he lost them (m), to when. */
+  lost?: { open: number; on: number; run: number; t: number };
+  /** The course (deg) the pilot gave when the marks went with the light. */
   dark?: number;
-  /** He has given another since. */
-  darkAgain?: true;
-  /** Where the pilot last had her by the marks, in the channel (m along the line and to the east of it). */
-  lastSeen?: { along: number; off: number };
   /** The master has asked whether to pull her to the line before sail is set (to-the-line.ts): not again tonight. */
   lineAsked?: true;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
@@ -87,23 +92,30 @@ const MOUTH = -1950, POOL_FROM = -170, HEAD = 300, WIDE = 150;
 /** Standing for it, from this far out (m). */
 const APPROACH = -3000;
 /**
- * The marks open by so much ground (m), he speaks of it: sooner to the east, the lee bank, that she does not come off, and later to the west, from which the wind
- * blows her clear (the user, 2026-12-27). ESTIMATES: about half the water she has on each side at half past four.
+ * The marks open by so much (in breadths of the white rock, as he sees it), he speaks of it: sooner to the east, the lee bank, that she does not come off, and later to
+ * the west, from which the wind blows her clear (the user, 2026-12-27). ESTIMATES: about half the water she has on each side of the bar at half past four.
  */
-const OPEN = { east: 22, west: 34 };
-/** So far to the west of the line (m) is the side to be on. ESTIMATE. */
-const WEST_SIDE = [4, OPEN.west] as const;
+const OPEN = { east: 0.25, west: 0.36 };
+/** The rock so little open to the left, she is on the side to be on. ESTIMATE. */
+const WEST_SIDE = [0.05, OPEN.west] as const;
 export function onWestSide(world: World): boolean {
-  const { along, off } = byTheLine(ours(world).ship);
-  return !!world.channel && along >= MOUTH && -off >= WEST_SIDE[0] && -off < WEST_SIDE[1];
+  const s = marksAsSeen(world);
+  return !!s && s.on >= MOUTH && -s.open >= WEST_SIDE[0] && -s.open < WEST_SIDE[1];
 }
-/** She is so far off the line that he speaks of it: what the master says of the marks agrees with him (marks.ts). */
+const isOpen = (s: MarksSeen): boolean => s.open >= OPEN.east || -s.open >= OPEN.west;
+/** The marks are so far open that he speaks of it: what the master says of them agrees with him (marks.ts). */
 export function opened(world: World): boolean {
-  const { along, off } = byTheLine(ours(world).ship);
-  return !!world.channel && along >= MOUTH && (off >= OPEN.east || -off >= OPEN.west);
+  const s = marksAsSeen(world);
+  return !!s && s.on >= MOUTH && isOpen(s);
 }
-/** So far off it (m), the sand is close, and he speaks again though he has spoken of the marks. ESTIMATE, with `FLOATS` at the bar. */
-const SAND_BY = 55;
+/** So far open, the sand is close, and he speaks again though he has spoken of the marks. ESTIMATE, with `FLOATS` at the bar. */
+const SAND_BY = 0.6;
+export function sandClose(world: World): boolean {
+  const s = marksAsSeen(world);
+  return !!s && s.on >= MOUTH && Math.abs(s.open) >= SAND_BY;
+}
+/** Further open than the channel is wide, and so far that no pilot would take her in by them (breadths). ESTIMATES. */
+const WIDE_OPEN = 1.8, TOO_WIDE = 7;
 /** Water on the bar so soon (s), he would not have her fill and stand off from it, if she will be so long (s) drifting on to the sand after that. ESTIMATES. */
 const SOON = 600, TO_GATHER_WAY = 60;
 /** She drifts by the entry, with the water due before there is any harm in it. The pilot has told him to take the way off her. */
@@ -132,11 +144,8 @@ const TO_SPARE = 0.3;
 const SHUTS_WITHIN = 2700;
 /** This much wind across the channel sets a ship with no anchor down on to its side (m/s). ESTIMATE. */
 const SETS_HER = 1.5;
-/** The marks are made out on the land down to this light (lux; the sun six degrees down gives about three). ESTIMATE. */
-const MARKS_LUX = 4;
-
-/** Anchored short of this along the line (m) and more than so far to the east of it, she swings on to the east bank, as the wind is (measured 2026-12-28: she drops thirty-five metres down the wind). */
-const BERTH_FROM = -120, BERTH_EAST = 15;
+/** Anchored short of this along the line (m) and the rock more than so far open to the right (breadths), she swings on to the east bank, as the wind is (measured 2026-12-28: she drops thirty-five metres down the wind). */
+const BERTH_FROM = -120, BERTH_OPEN = 0.3;
 
 /** Where she is in the evening's work, by where she lies; null with no channel. */
 export function channelStage(world: World): ChannelStage | null {
@@ -173,19 +182,15 @@ export const pilotAway = (world: World): boolean => (world.channel?.guide?.stage
 /** The jolly boat shows her light, and the friends theirs. */
 export const lightsOut = (world: World): boolean => { const g = world.channel?.guide; return g?.stage === "lying" || g?.stage === "leading"; };
 
-/** The marks on the land can be made out. */
-export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX;
-
 /** The chart is on deck: with the pilot aboard in his channel it is kept by the binnacle, and the captain need not go below to it (the user, 2026-12-26). */
 export const chartOnDeck = (world: World): boolean => !!world.channel && !!world.pilot && onDeck(world);
 
 /** Any sail set. */
 export const sailsSet = (v: Vessel): boolean => Object.values(v.ship.sails).some(isSet);
 
-/** In at the mouth or past it, but wide of the line: on the sand soon, on either hand, and only the marks will help her. */
-function wideOfIt(world: World): boolean {
-  const { along, off } = byTheLine(ours(world).ship);
-  return !!world.channel && along >= MOUTH && along < POOL_FROM && Math.abs(off) > WIDE && Math.abs(off) <= 2 * WIDE;
+/** In at the mouth or past it, but the marks wide open: on the sand soon, on either hand, and only they will help her. */
+function wideOfIt(s: MarksSeen | null): boolean {
+  return !!s && s.on >= MOUTH && s.on < POOL_FROM && Math.abs(s.open) > WIDE_OPEN && Math.abs(s.open) <= 2 * WIDE_OPEN;
 }
 
 /** Under sail she could come so little (deg) to windward of the way out, that a set to leeward could not be won back. ESTIMATE, between two winds measured (scripts/channel-nights.ts,
@@ -219,11 +224,13 @@ const HIS_GROUND: ReadonlySet<FindingKind> = new Set<FindingKind>(["shoal-water"
 /** Whether a finding of the ground is no news on the channel's own ground (pilotage.ts). */
 export function knownGround(world: World, kind: FindingKind): boolean {
   if (!world.channel || !HIS_GROUND.has(kind)) return false;
-  const { along, off } = byTheLine(ours(world).ship);
   if (channelStage(world) !== "offing") return true;
-  const bar = barWater(world);
-  const conned = pilotConsIn(world);
-  return (conned || wideOfIt(world) || (along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE)) && !!bar && (world.t >= bar.from || (conned && !standsOnEarly(world, bar)));
+  const bar = barWater(world), s = marksAsSeen(world);
+  if (!bar) return false;
+  // Outward bound she has come over it, and the marks may be gone.
+  if (!s) return world.t >= bar.from && standsOutOver(world);
+  const conned = pilotAnswers(world);
+  return (conned || wideOfIt(s) || (s.on >= APPROACH && s.on < MOUTH && Math.abs(s.open) <= 2 * WIDE_OPEN)) && (world.t >= bar.from || (conned && !standsOnEarly(world, bar)));
 }
 
 /** Her head this far (deg) from the way out at her anchor, she is to be turned; the sweeps hold her within three points of it. ESTIMATE. */
@@ -251,8 +258,8 @@ export function turnChecks(world: World): Seen[] {
 const PACES = [3, 4];
 /** So much over it (kn) and he speaks. ESTIMATE. */
 const TOO_FAST = 0.75;
-/** He speaks from here on the way in (m along the line) till she is nearly up with the bar, so near the line (m), and with her head within so much of it (deg). ESTIMATES. */
-const PACE_FROM = -2950, PACE_TO = -2000, PACE_WIDE = 350, HEADED_IN = 45;
+/** He speaks from here on the way in (m along the line) till she is nearly up with the bar, the marks no more open (breadths), and with her head within so much of it (deg). ESTIMATES. */
+const PACE_FROM = -2950, PACE_TO = -2000, PACE_OPEN = 3.5, HEADED_IN = 45;
 /** The marks are wanted to within this of the pool (m), and this much light is kept in hand (s). ESTIMATES. */
 const MARKS_TO = -300, LIGHT_IN_HAND = 180;
 
@@ -262,7 +269,7 @@ export function marksUntil(world: World): number {
   return Infinity;
 }
 
-/** Her way over the ground this far (deg) from the line on the side she is on, wide of it already, she is leaving it: beating up to the entry by order; and else more, for close-hauled to windward of it she makes 22 or so, and only he can bring her down to it (evening 83). ESTIMATES. */
+/** The marks drawing further open, as if she went this far (deg) from the line, and wide open already, she is leaving it: beating up to the entry by order; and else more, for close-hauled to windward of it she makes 22 or so, and only he can bring her down to it (evening 83). ESTIMATES. */
 const GOING_WIDER = 10, LEAVING = 25;
 /**
  * She is at the entry, or in the channel by it, and standing in with the marks in sight: the pilot has the way in. There is no more to be told of making for the entry, and the
@@ -271,13 +278,18 @@ const GOING_WIDER = 10, LEAVING = 25;
 export function pilotConsIn(world: World): boolean {
   const v = ours(world), c = world.channel;
   if (!c || !marksSeen(world) || v.crew.moored || v.ship.aground || v.ship.u < 0.5) return false;
-  const { along, off } = byTheLine(v.ship);
-  // Wide of the line and going wider, he has not the conning of her: by her way over the ground, for her head allows for the stream (evening 31, 2026-12-28).
-  const g = groundVelocity(v.ship, streamAt(world, v.ship)), made = (Math.atan2(g.east, g.north) * 180) / Math.PI;
+  const s = marksAsSeen(world)!, side = Math.sign(s.open);
+  // Wide of the line and going wider, by the marks as they draw, he has not the conning of her: her head allows for the stream (evening 31, 2026-12-28).
   // Ordered across to the line, she is only not come round to it yet.
-  const helm = v.crew.helm.order, comes = helm.kind === "course" && norm180(c.line - helm.heading) * Math.sign(off) < 0;
-  if (Math.abs(off) > WIDE && !comes && norm180(c.line - made) * Math.sign(off) > (entryOrdered(v) ? GOING_WIDER : LEAVING)) return false;
-  return along >= PACE_FROM && along <= HEAD && Math.abs(off) <= (along >= EARLY_FROM ? 4 * WIDE : PACE_WIDE) && Math.abs(norm180(v.ship.heading - c.line)) <= HEADED_IN && world.t < barTop(world);
+  const helm = v.crew.helm.order, comes = helm.kind === "course" && norm180(helm.heading - c.line) * side > 0;
+  if (Math.abs(s.open) > WIDE_OPEN && !comes && -crossesBy(world, s) * side > (entryOrdered(v) ? GOING_WIDER : LEAVING)) return false;
+  return s.on >= PACE_FROM && s.on <= HEAD && Math.abs(s.open) <= (s.on >= EARLY_FROM ? TOO_WIDE : PACE_OPEN) && Math.abs(norm180(v.ship.heading - c.line)) <= HEADED_IN && world.t < barTop(world);
+}
+
+/** The ground is the pilot's to speak of, standing in: the marks near one, or so far in that he says how to bring them so. Else the master has the lead to go by, and speaks (T257: neither did). */
+export function pilotAnswers(world: World): boolean {
+  const s = marksAsSeen(world);
+  return !!s && pilotConsIn(world) && (Math.abs(s.open) <= WIDE_OPEN || s.on >= MOUTH || atTheEntry(world));
 }
 
 /** With no figure in the master's table for her full and by (kn), and what she loses in stays on each time of going about (s). ESTIMATES. */
@@ -353,8 +365,8 @@ const ROOM_TAKES = 300;
 export function gainsRoom(world: World): boolean {
   const v = ours(world), c = world.channel, to = orderedPlace(world, ENTRY);
   if (!c || !to || channelStage(world) !== "offing" || !marksSeen(world) || v.crew.moored || v.ship.u < 0.5 || Math.abs(norm180(v.ship.heading - c.line)) < 90) return false;
-  const { along, off } = byTheLine(v.ship);
-  return off > 0 && along < MOUTH && along >= APPROACH && world.t < marksUntil(world) - toTheBar(world, to) - ROOM_TAKES;
+  const s = marksAsSeen(world)!;
+  return s.open > 0 && s.on < MOUTH && s.on >= APPROACH && world.t < marksUntil(world) - toTheBar(world, to) - ROOM_TAKES;
 }
 
 /**
@@ -362,8 +374,8 @@ export function gainsRoom(world: World): boolean {
  * said nothing till she was at the mouth, and the captain was told to make for the entry where she was already (played as told, 2026-12-28).
  */
 function atTheEntry(world: World): boolean {
-  const { along } = byTheLine(ours(world).ship), o = ours(world).order;
-  return along >= EARLY_FROM && along < MOUTH && pilotConsIn(world) && !(o?.status === "active" && o.spec.kind === "make-for") && world.t >= (barWater(world)?.from ?? Infinity) - EARLY_BY * 2;
+  const s = marksAsSeen(world), o = ours(world).order;
+  return !!s && s.on >= EARLY_FROM && s.on < MOUTH && pilotConsIn(world) && !(o?.status === "active" && o.spec.kind === "make-for") && world.t >= (barWater(world)?.from ?? Infinity) - EARLY_BY * 2;
 }
 
 /** The order in hand is to make for the entry. */
@@ -387,14 +399,14 @@ export function offAndOn(world: World): boolean {
 export const boundForEntry = (world: World, early = false): boolean => entryOrdered(ours(world)) && offAndOn(world) && (early || !tooEarly(world));
 
 /** He looks for this from here on the way in (m along the line), and so much early (s) is no matter. ESTIMATES. */
-const EARLY_FROM = -2500, EARLY_BY = 120;
+const EARLY_FROM = -2600, EARLY_BY = 120;
 /** She stands in for the bar, and will be on it before there is water: once she has been told of the hour in the offing, she was conned over it all the same (a newcomer's play, 2026-12-28). */
 function standsOnEarly(world: World, bar: { from: number }): boolean {
-  const me = ours(world), { along, off } = byTheLine(me.ship);
-  if (along < EARLY_FROM || along > BAR_TO || Math.abs(off) > 4 * WIDE || me.ship.u < 0.5 || me.crew.moored || me.ship.aground) return false;
+  const me = ours(world), s = marksAsSeen(world);
+  if (!s || s.on < EARLY_FROM || s.on > BAR_TO || Math.abs(s.open) > TOO_WIDE || me.ship.u < 0.5 || me.crew.moored || me.ship.aground) return false;
   if (Math.abs(norm180(me.ship.heading - world.channel!.line)) > HEADED_IN) return false;
   // By the three knots the master asks for, and not by the way she has on now: turned back for two minutes, she lost a quarter of an hour of the light (2026-12-28).
-  return world.t + Math.max(0, BAR_FROM - along) / Math.min(me.ship.u, PACES[0]! * KNOT) + EARLY_BY < bar.from;
+  return world.t + Math.max(0, BAR_FROM - s.on) / Math.min(me.ship.u, PACES[0]! * KNOT) + EARLY_BY < bar.from;
 }
 
 /** On a board that will come so near the entry (m), he has fetched it. ESTIMATE. */
@@ -422,12 +434,12 @@ export function paceChecks(world: World): Seen[] {
   // Eased for the channel and sent out again to come at it afresh, she wants her way back: at three knots she stood out and in till the light went (evening 81).
   const eased = v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active" && v.sailOrder.spec.kn <= PACES[1]!;
   if (c && eased && !v.crew.moored && !v.ship.aground && marksSeen(world) && world.t < barTop(world) && channelStage(world) === "offing"
-    && byTheLine(v.ship).along >= APPROACH && Math.abs(norm180(v.ship.heading - c.line)) > 90) {
+    && marksAsSeen(world)!.on >= APPROACH && Math.abs(norm180(v.ship.heading - c.line)) > 90) {
     return [noticed("channel-pace", { grace: 0, matter: "out", proposal: { kind: "make-sail", preset: "plain sail" }, facts: { out: "yes", now: String(Math.round(v.ship.u / KNOT)) } })];
   }
   if (!c || v.crew.moored || v.ship.aground || !marksSeen(world) || world.t >= barTop(world) || !sailsSet(v) || v.sailOrder?.spec.kind === "keep-speed") return [];
-  const { along, off } = byTheLine(v.ship), now = v.ship.u / KNOT;
-  if (along < PACE_FROM || along > PACE_TO || Math.abs(off) > PACE_WIDE || Math.abs(norm180(v.ship.heading - c.line)) > HEADED_IN || now < PACES[0]! + TOO_FAST) return [];
+  const { on: along, open } = marksAsSeen(world)!, now = v.ship.u / KNOT;
+  if (along < PACE_FROM || along > PACE_TO || Math.abs(open) > PACE_OPEN || Math.abs(norm180(v.ship.heading - c.line)) > HEADED_IN || now < PACES[0]! + TOO_FAST) return [];
   // Being put about, she is not going in; nor is she before there is water on the bar when she comes to it (played as told, 2026-12-28).
   if (beatingUp(world) || (v.crew.manoeuvre && !v.crew.manoeuvre.done) || (barWater(world)?.from ?? 0) > world.t + Math.max(0, BAR_FROM - along) / (PACES[0]! * KNOT)) return [];
   const light = marksUntil(world), kn = PACES.find((k) => world.t + (MARKS_TO - along) / (k * KNOT) + LIGHT_IN_HAND <= light);
@@ -440,10 +452,9 @@ export function paceChecks(world: World): Seen[] {
 /** He speaks of the bar from where the ground first rises to it till she is well over it (m along the line). */
 export const BAR_FROM = -1750;
 const BAR_TO = -1200;
-/** How far on the pool is (m), and the spire's angle from the mill (deg) here and there: the captain's own measure of it. */
-function toThePool(world: World): Record<string, string> {
-  const me = ours(world).ship;
-  return { m: String(Math.round(-byTheLine(me).along)), now: String(Math.round(angleBetween("spire", "mill", me))), want: String(Math.round(angleBetween("spire", "mill", PILOTS_POOL))) };
+/** How far on the pool is by the spire's angle (m), and that angle (deg) here and there: the captain's own measure of it. */
+function toThePool(s: MarksSeen): Record<string, string> {
+  return { m: String(Math.round(-s.on)), now: String(s.spire), want: String(Math.round(angleBetween("spire", "mill", PILOTS_POOL))) };
 }
 
 /**
@@ -455,8 +466,8 @@ export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind:
   if (!c || c.shortAsked || !o.enabled || pilotAway(world) || (order.what !== "let-go" && order.what !== "come-to")) return false;
   if (channelStage(world) !== "line" || !marksSeen(world) || world.t >= barTop(world) || ours(world).ship.aground || ours(world).crew.moored) return false;
   c.shortAsked = true;
-  const { along } = byTheLine(ours(world).ship);
-  o.inquiry = { ...ofKind("short-of-pool"), facts: { ...toThePool(world), ...(along >= BAR_FROM && along <= BAR_TO ? { bar: "yes" } : {}) }, proposal: { kind: "anchor", deck: order }, at: world.t, matter: "short of the pool", offered: true };
+  const s = marksAsSeen(world)!;
+  o.inquiry = { ...ofKind("short-of-pool"), facts: { ...toThePool(s), ...(s.on >= BAR_FROM && s.on <= BAR_TO ? { bar: "yes" } : {}) }, proposal: { kind: "anchor", deck: order }, at: world.t, matter: "short of the pool", offered: true };
   return true;
 }
 
@@ -479,120 +490,137 @@ export function barLeft(world: World): string | null {
   return b && world.t >= b.from && world.t < b.until ? aboutWords(b.until - world.t) : null;
 }
 
-/** He would have her stand in to the line at this angle to it; a course that closes it by less than `CLOSES` runs beside it (deg). ESTIMATES. */
-const STAND_IN = 30, CLOSES = 6;
-/** How far across the line (deg) he will have her steer to be back on it in time, the least first. ESTIMATES. */
-const ACROSS = [STAND_IN, 45, 60];
-/** The channel's floor and what of its side she floats over (m to either side), at the bar. ESTIMATE. */
-const FLOATS = 70;
-/** Within so much of floating water (m) and closing the line, he does not tell her that she is too late for it: she was within two metres, and won it (the second newcomer). ESTIMATE. */
-const AS_GOOD_AS = 10;
+/** A course that closes the line by less than this runs beside it (deg). ESTIMATE. */
+const CLOSES = 6;
+const POINT = 11.25;
+/** How far to either side of the course that holds them he will have her steer to bring the marks in one (points), the least first: two while the rock is less than its own breadth from the mill, and else three or more. ESTIMATES. */
+const ACROSS = [2, 3, 4, 5], A_LITTLE = 1;
+/** The marks no further open than this at the bar (breadths), she is over water that floats her: the channel's floor, and what of its side has water on it. ESTIMATE. */
+const FLOATS = 0.85;
+/** So little more than he can bear (breadths), and closing, he does not tell her that she is too late for it: she was within two metres, and won it (the second newcomer). ESTIMATE. */
+const AS_GOOD_AS = 0.1;
 /** She runs on so far (m) before a new course tells. ESTIMATE. */
 const TURNS = 100;
+/** To windward she wins about this share of what her head promises, with her leeway and whatever tide there is: any seaman's allowance. ESTIMATE. */
+const WINS_UP = 0.5;
+/** Steered across it for so long (s), the marks should be closing by more than so much (deg). ESTIMATES. */
+const SHOULD_TELL = 45, HARDLY = 2;
 
 /** "She'll not win back" stands so long after it was last true (s). ESTIMATE. */
 const TAKEN_BACK = 60;
 
-/** How she comes back to the line: the course (deg), as near the wind as she lies if that is less, and how far across the line that is; and whether, outside the bar, the stream lets her do it before the sand. */
-function backToLine(world: World, along: number, off: number): { steer: number; across: number; late: boolean } {
-  const c = world.channel!, v = ours(world), side = Math.sign(off), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa;
-  const s = streamAt(world, v.ship), ship = Math.max(1, v.ship.u), rad = (d: number) => (d * Math.PI) / 180;
-  const by = (across: number) => {
-    const wanted = c.line + side * across, twa = norm180(from - wanted), steer = norm360(Math.abs(twa) < least ? from - (Math.sign(twa) || 1) * least : wanted);
-    if (along >= c.bar.along || Math.abs(off) <= FLOATS) return { steer: Math.round(steer), across, late: false };
-    // Over the ground, by the line: how fast she closes it, and how far in she has gone by the time she is on water that floats her, with more room to turn the more she goes across.
-    const vx = ship * Math.sin(rad(steer)) + s.east, vy = ship * Math.cos(rad(steer)) + s.north;
-    const inward = vx * Math.sin(rad(c.line)) + vy * Math.cos(rad(c.line)), east = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -side * east;
-    return { steer: Math.round(steer), across, late: closing <= 0 || Math.abs(off) > FLOATS + AS_GOOD_AS && along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - (TURNS * across) / STAND_IN };
+/** Steered across the line for a while, and the marks are no nearer one: he sees that the course does not serve. */
+const doesNotServe = (world: World, s: MarksSeen): boolean => {
+  const h = ours(world).crew.helm.order, side = Math.sign(s.open);
+  return h.kind === "course" && steeredFor(world) >= SHOULD_TELL && Math.abs(norm180(h.heading - world.channel!.line)) < 90 && crossesBy(world, s) * side < HARDLY;
+};
+
+/** How she comes back to the line: the course by the whole point (deg), as near the wind as she lies if that is less, and how far across the line that is; and whether, outside the bar, the marks are too wide open for it. */
+function backToLine(world: World, s: MarksSeen): { steer: number; across: number; late: boolean } {
+  const c = world.channel!, v = ours(world), side = Math.sign(s.open), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa, base = holds(world);
+  const helm = v.crew.helm.order, fails = doesNotServe(world, s), now = helm.kind === "course" ? (norm180(helm.heading - base) * side) / POINT : 0;
+  const by = (points: number) => {
+    let k = points;
+    while (k > 1 && Math.abs(norm180(from - (base + side * k * POINT))) < least) k--;
+    const steer = norm360(base + side * k * POINT), across = k * POINT, near = c.bar.along - s.on, up = norm180(from - c.line) * side > 0;
+    if (near <= 0 || Math.abs(s.open) <= FLOATS) return { steer, across, late: false };
+    // He bears them the less open the nearer she is to the bar; and steered as well across as she can lie for a while, and no nearer one, she will not do it.
+    const bears = FLOATS + showsAs(Math.max(0, near - (TURNS * k) / 3) * Math.tan((across * Math.PI) / 180) * (up ? WINS_UP : 1), s.on);
+    return { steer, across, late: Math.abs(s.open) > bears + AS_GOOD_AS || (fails && now > k - 0.5) };
   };
-  // Thirty degrees across it if that will do; else more, with the wind free for it, before he calls it too late (evening 71, 2026-12-28).
-  return ACROSS.map(by).find((b) => !b.late) ?? by(STAND_IN);
+  // As little across it as will do; else more, with the wind free for it, before he calls it too late (evening 71, 2026-12-28).
+  const fewest = Math.abs(s.open) < A_LITTLE ? ACROSS[0]! : ACROSS[1]!, tries = ACROSS.filter((k) => k >= fewest && (!fails || k > now + 0.5));
+  return (tries.length ? tries : [ACROSS[ACROSS.length - 1]!]).map(by).find((b) => !b.late) ?? by(fewest);
 }
 
-/** With the wind abeam she makes so much leeway (deg). ESTIMATE: two to four in the plays. */
-const LEEWAY = 3;
-/** The course (deg) that takes her along a track by the line, the set allowed for and the leeway: without it she was let down on to the lee bank by half points (evening 79). */
-function steerAlong(world: World, track: number, set: { east: number; north: number }): number {
-  return norm360(headingToMake(track, ours(world).ship.u, set) + Math.sign(norm180(world.wind.meanDir - track)) * LEEWAY);
+/** The course that holds the marks in one, by the whole point: what she came in on, and a point more for each time it has let them open. */
+const holds = (world: World): number => norm360(world.channel!.line + (world.channel!.lean ?? 0) * POINT);
+/** Brought in on a course so near the line's (points), it is the master's allowance for the set, and he goes on with it. */
+const CAME_IN = 1.5, MOST_LEAN = 2;
+/** He takes up the course she came in on; and seeing the marks open though she is steered as he said, he finds that it wants a point more. */
+function learnTheSet(world: World, s: MarksSeen): void {
+  const c = world.channel!, h = ours(world).crew.helm.order;
+  if (h.kind !== "course" || s.on < EARLY_FROM || s.on > POOL_FROM) return;
+  const points = norm180(h.heading - c.line) / POINT;
+  if (c.lean === undefined) { if (Math.abs(points) <= CAME_IN) c.lean = Math.round(points); return; }
+  const since = c.watched!.helm!.since;
+  if (!isOpen(s) || Math.abs(norm180(h.heading - holds(world))) > CLOSES || (c.leaned ?? -1) >= since || steeredFor(world) < SHOULD_TELL || crossesBy(world, s) * s.open > 0) return;
+  c.lean = Math.max(-MOST_LEAN, Math.min(MOST_LEAN, c.lean + Math.sign(s.open))); c.leaned = world.t;
 }
 
-/** She will be on the line within so long (s), at an angle to it of more than so much (deg): he says so, for she is so long answering her helm. ESTIMATES. */
+/** The marks will be in one within so long (s), with her head more than so much (deg) from the course that holds them so: he says so, for she is so long answering her helm. ESTIMATES. */
 const ON_IT_IN = 30, SLANT = 8;
-/** She closes the line at a slant and will run across it: the course that keeps her on it once she is there, the set allowed for. Null while there is time, or when she is steered along it. */
-function crossing(world: World, off: number): number | null {
-  const c = world.channel!, v = ours(world), s = streamAt(world, v.ship), rad = (d: number) => (d * Math.PI) / 180, h = rad(v.ship.heading);
-  const vx = v.ship.u * Math.sin(h) + v.ship.v * Math.cos(h) + s.east, vy = v.ship.u * Math.cos(h) - v.ship.v * Math.sin(h) + s.north;
-  const eastward = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -Math.sign(off) * eastward, over = Math.hypot(vx, vy);
-  if (closing <= 0 || over < 0.5 || Math.abs(off) / closing > ON_IT_IN || Math.asin(Math.min(1, closing / over)) < rad(SLANT)) return null;
-  const steer = steerAlong(world, c.line, s), helm = v.crew.helm.order;
+/** The marks are closing at a slant and she will run across: the course that holds them in one. Null while there is time, or when she is steered so. */
+function crossing(world: World, s: MarksSeen): number | null {
+  const v = ours(world), slant = crossesBy(world, s) * Math.sign(s.open), steer = holds(world), helm = v.crew.helm.order;
+  if (slant <= 0 || v.ship.u < 0.5 || Math.abs(norm180(v.ship.heading - steer)) < SLANT) return null;
+  if (Math.abs(s.open) / showsAs(v.ship.u * Math.sin((slant * Math.PI) / 180), s.on) > ON_IT_IN) return null;
   return helm.kind === "course" && Math.abs(norm180(helm.heading - steer)) < CLOSES ? null : steer;
 }
 
-/** With the marks gone he gives the course to the half point (deg), by the stream so far on (m), and again as that alters. ESTIMATE. */
-const HALF_POINT = 5.625, DARK_AHEAD = 250;
-
-/** Lost to one side of the line, she is brought back to it by the head of the channel, and by no more than this (deg). ESTIMATE. */
-const BACK_AT_MOST = 10;
-/** With the marks gone, her track to the pool from where he last had her by them (deg). */
-function toThePoolFrom(world: World): number {
-  const c = world.channel!, last = c.lastSeen;
-  if (!last || last.along >= POOL_FROM - 100) return c.line;
-  const back = (Math.atan2(last.off, POOL_FROM - last.along) * 180) / Math.PI;
-  return c.line + Math.max(-BACK_AT_MOST, Math.min(BACK_AT_MOST, back));
+/** The marks lost so long ago (s), what he last saw of them is no guide. ESTIMATE. */
+const STALE = 45 * 60;
+/** In the dark, going in: how far in she should be by the log, from where he last had the marks (m from the pool); null if he had them nowhere in the channel. */
+function byTheLog(world: World): number | null {
+  const l = world.channel?.lost;
+  return l && l.on >= MOUTH && Math.abs(l.open) <= WIDE_OPEN && world.t - l.t < STALE ? l.on + l.run : null;
 }
+/** She is in the pool as far as anybody aboard can tell: by the marks, or with them gone by the log. */
+export const knownInPool = (world: World): boolean => channelStage(world) === "pool" && marksSeen(world) || !marksSeen(world) && (byTheLog(world) ?? -Infinity) >= POOL_FROM;
 
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
-  const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
+  const c = world.channel, me = ours(world), stage = channelStage(world), s = marksAsSeen(world), out: Seen[] = [], goingIn = world.t < barTop(world);
+  const under = !me.crew.moored && !me.ship.aground;
+  if (s) { c.lost = { open: s.open, on: s.on, run: 0, t: world.t }; delete c.dark; }
+  watchMarks(world, s);
+  if (s) learnTheSet(world, s);
   // Wherever he has the conning of her inside the mouth he speaks, for the master leaves the ground to him there (knownGround).
-  const his = along >= MOUTH && along < POOL_FROM && pilotConsIn(world);
-  if ((stage === "line" || his || wideOfIt(world) || atTheEntry(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= (off > 0 ? OPEN.east : OPEN.west)) {
-    const go = off > 0 ? "right" : "left", near = along >= MOUTH && Math.abs(off) >= SAND_BY;
-    const c = world.channel, back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
-    // What the stream lets her do is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
+  const inside = !!s && s.on >= MOUTH && s.on < POOL_FROM && (Math.abs(s.open) <= 2 * WIDE_OPEN || pilotConsIn(world));
+  if (s && (inside || atTheEntry(world)) && !me.crew.moored && isOpen(s)) {
+    const go = s.open > 0 ? "right" : "left", near = s.on >= MOUTH && Math.abs(s.open) >= SAND_BY, side = Math.sign(s.open);
+    const back = backToLine(world, s), helm = me.crew.helm.order;
+    // How they stand is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
     if (back.late) c.tooLate = world.t;
-    else if (c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && Math.abs(off) > FLOATS && along < c.bar.along) back.late = true;
-    // Steered as he would have her, or as near it, she needs no telling.
+    else if (c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && Math.abs(s.open) > FLOATS && s.on < c.bar.along) back.late = true;
+    // Steered as he would have her, or as near it, she needs no telling: unless he sees that it does not bring them together.
     const doing = !back.late && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90
-      && (norm180(helm.heading - c.line) * Math.sign(off) >= back.across - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
+      && (norm180(helm.heading - holds(world)) * side >= back.across - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
     // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.
-    const away = !back.late && helm.kind === "course" && norm180(helm.heading - world.channel.line) * Math.sign(off) < CLOSES ? helm.heading : null;
-    const about = ours(world).crew.manoeuvre, turning = !!about && !about.done && (about.kind === "tack" || about.kind === "wear")
+    const away = !back.late && helm.kind === "course" && (norm180(helm.heading - holds(world)) * side < CLOSES || doesNotServe(world, s)) ? helm.heading : null;
+    const about = me.crew.manoeuvre, turning = !!about && !about.done && (about.kind === "tack" || about.kind === "wear")
       // Put about and standing out, as he told her to: he does not call her back to the marks before she is clear (the second newcomer: told both within a minute).
-      || (Math.abs(norm180(ours(world).ship.heading - c.line)) > 90 && !(helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) <= 90));
-    if (!doing && !turning) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : `${away !== null ? ":away" : ""}${near ? ":sand" : ""}`}`, proposal: null,
-      facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}), ...(near ? { near: "yes" } : {}) } }));
+      || (Math.abs(norm180(me.ship.heading - c.line)) > 90 && !(helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) <= 90));
+    if (!doing && !turning) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : `${away !== null ? ":away" : ""}${near ? ":sand" : ""}`}`, proposal: null,
+      facts: { go, toward: s.open > 0 ? "west" : "east", steer: String(Math.round(back.steer)), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}), ...(near ? { near: "yes" } : {}) } }));
   }
-  if (stage === "line" && marksSeen(world)) world.channel.lastSeen = { along, off };
-  // The light gone with her in the channel: the last course he gave was for the marks, and the set eases as she goes on. Held so, she went on the bank (the second newcomer, two games in eight).
-  if (stage === "line" && !marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground && ours(world).ship.u > 0.5 && Math.abs(norm180(ours(world).ship.heading - world.channel.line)) < 90) {
-    const s = streamAt(world, onTheLine(Math.min(along + DARK_AHEAD, POOL_FROM))), want = steerAlong(world, toThePoolFrom(world), s), c = world.channel;
-    // The course he gave stands till another is well nearer the mark: it chopped between two half points.
-    const again = c.dark !== undefined && Math.abs(norm180(want - c.dark)) > HALF_POINT * 0.75;
-    if (c.dark === undefined || again) c.dark = Math.round(want / HALF_POINT) * HALF_POINT;
-    if (again) c.darkAgain = true;
-    const steer = c.dark;
-    out.push(noticed("off-the-line", { grace: 0, matter: `dark:${steer}`, proposal: null, facts: { dark: "yes", ...(c.darkAgain ? { again: "yes" } : {}), steer: String(steer), m: String(Math.round(-along)) } }));
+  // The light gone with her in the channel: the line by the compass, how the marks stood when he lost them, and the lead. He gives it once, and has no other to give.
+  if (!s && c.lost && under) { c.lost.run += me.ship.u * Math.cos(((me.ship.heading - c.line) * Math.PI) / 180) * Math.min(60, world.t - c.lost.t); c.lost.t = world.t; }
+  const run = s ? s.on : byTheLog(world);
+  if (!s && run !== null && run < POOL_FROM && goingIn && under && me.ship.u > 0.5 && Math.abs(norm180(me.ship.heading - c.line)) < 90) {
+    const l = c.lost!, steer = (c.dark ??= norm360(holds(world) + (isOpen({ ...l, spire: 0 }) ? Math.sign(l.open) * POINT : 0)));
+    out.push(noticed("off-the-line", { grace: 0, matter: "dark", proposal: null, facts: { dark: "yes", steer: String(Math.round(steer)), m: String(Math.round(-l.on)), ...(isOpen({ ...l, spire: 0 }) ? { go: l.open > 0 ? "right" : "left" } : {}) } }));
   }
-  const bar = barWater(world), me = ours(world);
-  const keep = (stage === "line" || atTheEntry(world)) && marksSeen(world) && !ours(world).crew.moored && !ours(world).ship.aground ? crossing(world, off) : null;
-  if (keep !== null) out.push(noticed("coming-in-one", { grace: 0, matter: off > 0 ? "from the east" : "from the west", proposal: null, facts: { steer: String(Math.round(keep)) } }));
-  if (stage === "line" && world.t < barTop(world) && along >= -Math.min(POOL_NEAR, POOL_AT * ours(world).ship.u) && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
-    out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
+  const bar = barWater(world);
+  const keep = s && (inside || atTheEntry(world)) && under ? crossing(world, s) : null;
+  if (keep !== null) out.push(noticed("coming-in-one", { grace: 0, matter: s!.open > 0 ? "from the east" : "from the west", proposal: null, facts: { steer: String(Math.round(keep)) } }));
+  const known = run !== null && (!s || Math.abs(s.open) <= 2 * WIDE_OPEN);
+  if (known && run < POOL_FROM && goingIn && run >= -Math.min(POOL_NEAR, POOL_AT * me.ship.u) && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
+    out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-run)), ...(s ? {} : { log: "yes" }) } }));
   }
   // At the foot of the pool and to the east of the line she would swing on to the bank: while she has way to carry her further up, he holds his tongue.
-  const foul = along < BERTH_FROM && off > BERTH_EAST && me.ship.u > 0.4;
-  if (stage === "pool" && !foul && world.t < barTop(world) && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
+  const foul = !!s && s.on < BERTH_FROM && s.open > BERTH_OPEN && me.ship.u > 0.4;
+  if (knownInPool(world) && !foul && goingIn && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
     // With another's question open he tells it, and does not ask: a question would wait behind the other while she ran through (`stepOfficers`).
     const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me), told = !!world.officers.inquiry && world.officers.inquiry.kind !== "pool-near";
-    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
+    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(s ? {} : { log: "yes" }), ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
   }
-  if (bar && world.t >= bar.from && stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground && me.ship.u > 0 && Math.abs(norm180(me.ship.heading - world.channel.line)) < 90) {
-    out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(world) }));
+  if (bar && s && inside && world.t >= bar.from && s.on >= BAR_FROM && s.on <= BAR_TO && goingIn && !ours(world).crew.moored && !ours(world).ship.aground && me.ship.u > 0 && Math.abs(norm180(me.ship.heading - world.channel.line)) < 90) {
+    out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(s) }));
   }
   if (bar && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));
-  if (bar && stage === "offing" && along >= APPROACH && along < MOUTH && Math.abs(off) <= 4 * WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {
+  if (bar && stage === "offing" && s && s.on >= APPROACH && s.on < MOUTH && Math.abs(s.open) <= TOO_WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {
     out.push(noticed("bar-water", { grace: 0, matter: "wants", proposal: null, facts: { from: String(Math.round(bar.from)) } }));
   }
   if (bar && me.crew.moored && standsInNow(world, bar)) {

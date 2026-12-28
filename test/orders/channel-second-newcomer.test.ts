@@ -259,15 +259,13 @@ describe("lying by the entry for the water", () => {
 });
 
 describe("the light gone with her in the channel", () => {
-  it("the pilot gives her the course by the compass, the set allowed for, and how far on the pool is, and gives it again as the set eases", () => {
-    const s = there({ ashore: false, along: -1073, off: -5, t: at(16, 47), heading: 180 }), me = ours(s.clock.world);
+  it("the pilot gives her the line by the compass, and how the marks stood when he lost them, once: he has no more to tell her by", () => {
+    const s = there({ ashore: false, along: -1073, off: -5, t: at(16, 41), heading: 180 }), me = ours(s.clock.world);
     me.lights = "darkened"; me.ship.u = 1.5; say(s, "out sweeps"); say(s, "steer south");
-    const said = say(s, "wait 6");
-    expect(said).toMatch(/I've lost the marks[^\n]*by the compass: steer south half east[^\n]*The pool's/);
+    const said = say(s, "wait 9");
+    expect(said).toMatch(/I've lost the marks, Captain\. The pool was [^\n]* on when I had them last[^\n]*by the compass: steer south[^\n]*the lead going/);
     expect(said.match(/I've lost the marks/g)).toHaveLength(1);
-    const w = s.clock.world, dark = (along: number) => { Object.assign(ours(w).ship, onTheLine(along, 0), { heading: 170, u: 1.5 }); return channelChecks(w).find((f) => f.facts.dark)!; };
-    expect(dark(-400).matter).not.toBe(dark(-1500).matter);
-    expect(pilotWords("off-the-line", dark(-400).facts)).toMatch(/^Steer south half east now, Captain/);
+    expect(say(s, "wait 4")).not.toMatch(/Pilot\)?: (?:I've lost the marks|Steer)/);
   }, 60_000);
 
   it("and says nothing of it going out", () => {

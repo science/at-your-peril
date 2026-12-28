@@ -5,11 +5,10 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, barLeft, barWater, channelStage, entryOrdered, gainsRoom, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, barLeft, barWater, channelStage, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
-import { headingFor } from "./tide-set.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
@@ -72,16 +71,16 @@ const lifting = (world: World, sand: OnSand): string => sand.at === undefined ? 
 /** On her way in, or outside yet, with the marks gone with the light; null while they are seen, and in the pool. */
 export function darkStep(world: World): LevelStep | null {
   const c = world.channel, me = ours(world), stage = channelStage(world);
-  if (!c || marksSeen(world) || stage === "pool") return null;
-  // Not yet in the pool: by the compass, the set allowed for, and the lead.
-  if (stage === "line") {
+  if (!c || marksSeen(world) || knownInPool(world)) return null;
+  // Not yet in the pool, as far as anybody can tell: by the compass and the lead.
+  if (stage !== "offing") {
     // The pilot's course by the compass, where he has given one, and no other: his own was half a point from it, and put her on the bank (evening 123).
-    const steer = c.dark !== undefined ? halfPointWords(c.dark) : compassWords(me.ship.u >= 1 ? headingFor(world, c.line) : c.line), helm = me.crew.helm.order;
+    const steer = compassWords(c.dark ?? c.line), helm = me.crew.helm.order;
     if (c.dark !== undefined && helm.kind === "course" && Math.abs(norm180(helm.heading - c.dark)) < 2) return {
       aim: `The marks are gone with the light. Hold her ${steer}, as the pilot has her, with the lead going, and anchor in the pool.`,
     };
     return {
-      aim: `The marks are gone with the light. Go on by the compass, ${compassWords(c.line)} over the ground, with the lead going, and anchor in the pool.`,
+      aim: `The marks are gone with the light. Go on by the compass, ${steer}, with the lead going, and anchor in the pool.`,
       remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
     };
   }
@@ -161,9 +160,9 @@ export function channelStep(world: World): LevelStep | null {
     ...(weighsNow(world) ? { remind: "It's time we were under way, sir, if she's to be at the entry with the water and the light. Shall we weigh? (weigh anchor)" } : {}),
   };
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
-  if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
+  if (stage === "pool" && (marksSeen(world) || knownInPool(world))) return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   const dark = darkStep(world);
-  if (stage === "line" && dark) return dark;
+  if (stage !== "offing" && dark) return dark;
   const marks: LevelStep = { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
   if (mustGoRound(world) && !me.crew.moored) return {
     aim: "Put her about and stand out: she cannot win back to the line before the sand. Then come at the entry again, from the westward.",

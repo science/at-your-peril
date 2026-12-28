@@ -3,7 +3,8 @@ import { countWords, numberWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
-import { barLeft, barWater, channelStage, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { marksAsSeen } from "../orders/channel-sight.ts";
+import { barLeft, barWater, channelStage, knownInPool, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
@@ -56,8 +57,9 @@ function barFar(world: World): string {
 export function poolWords(world: World): string {
   const c = world.channel;
   if (!c) return "I know of no pool here, sir.";
-  if (channelStage(world) === "pool") return "We're in the pool now, sir. (let go the anchor)";
-  const cables = Math.max(1, Math.round(-byTheLine(ours(world).ship).along / CABLE)), far = `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;
+  if (channelStage(world) === "pool" && (knownInPool(world) || ours(world).crew.moored)) return "We're in the pool now, sir. (let go the anchor)";
+  // By the spire's angle, or by his reckoning with the light gone.
+  const on = marksAsSeen(world)?.on ?? byTheLine(reckonedOf(world)).along, cables = Math.max(1, Math.round(-on / CABLE)), far = `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;
   return asked(world, `The pool's ${far} up from us, Captain, and your chart shows it as sand. There's no course to it but the line: ${compassWords(c.line)}, with the rock and the mill in one. (how do the marks stand?)`,
     `The pool's ${far} up from us, sir, ${compassWords(c.line)} by the line, and the chart shows it as sand.`);
 }

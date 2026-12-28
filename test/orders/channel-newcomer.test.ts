@@ -485,7 +485,7 @@ describe("the pilot obeyed", () => {
     let order = "next";
     for (let i = 0; i < 90 && !me.crew.moored && !me.ship.aground; i++) {
       const told = say(s, order).split("\n").filter((l) => l.startsWith("[")), last = told.at(-1) ?? "", his = told.filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "";
-      const steer = his === last ? /[Ss]teer ([a-z ]+?)(?: now| till|,|\.)/.exec(his) : null;
+      const steer = his === last ? /[Ss]teer ([a-z -]+?)(?: now| till|,|\.)/.exec(his) : null;
       order = "next";
       if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say(s, "take in all sail");
       if (/in the pool, Captain/.test(his)) order = "let go the anchor";

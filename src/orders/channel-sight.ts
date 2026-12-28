@@ -1,0 +1,80 @@
+/**
+ * The pilot's marks as they are seen from the deck (T257; the user, 2026-12-28: "All he should know is what we know: keep the rock and mill lined up from the
+ * entry point to the angles marking the pool. Why would he know more than that?"). All that he says of the line comes from here: how far the white rock stands
+ * from the mill, as an eye measures it; how far in she is, by the spire's angle; and how fast the marks have been drawing, by watching them. Not from the
+ * stream under her, nor from where she truly is: with the light gone there is nothing here but what was seen last, the compass and the log.
+ */
+import { angleBetween, onTheLine, PILOTS_MARKS } from "../coast/pilots-bay.ts";
+import { norm180 } from "../core/angles.ts";
+import { lightNow } from "./clarity.ts";
+import { ours, type World } from "./world.ts";
+
+/** The marks are made out on the land down to this light (lux; the sun six degrees down gives about three). ESTIMATE. */
+export const MARKS_LUX = 4;
+/** The marks on the land can be made out. */
+export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX;
+
+/** The white rock as it is drawn (m broad): the measure he has by him of how far the marks are open. */
+const ROCK_BROAD = 36;
+/** He reads the spire's angle to a quarter of a degree, by the sextant. */
+const READ_TO = 0.25;
+
+export interface MarksSeen {
+  /** How far the rock stands from the mill, in its own breadths: to the right of it, with her to the east of the line, and less than nothing to the left. */
+  open: number;
+  /** How far in she is by the spire's angle from the mill, which he has by heart for each place on the line (m from the pool, less than nothing to seaward). */
+  on: number;
+  /** That angle (deg), to the whole degree. */
+  spire: number;
+}
+
+const markOf = (id: string) => PILOTS_MARKS.find((m) => m.id === id)!;
+const bears = (m: { x: number; y: number }, p: { x: number; y: number }): number => (Math.atan2(m.x - p.x, m.y - p.y) * 180) / Math.PI;
+
+/** Where on the line the spire stands at this angle from the mill (m from the pool). */
+function placeByAngle(deg: number): number {
+  let lo = -8000, hi = 400;
+  for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; if (angleBetween("spire", "mill", onTheLine(mid)) < deg) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+
+/** The marks as they stand now from the deck; null with no channel, or no light to see them by. */
+export function marksAsSeen(world: World): MarksSeen | null {
+  if (!world.channel || !marksSeen(world)) return null;
+  const me = ours(world).ship, rock = markOf("rock"), broad = (Math.atan2(ROCK_BROAD, Math.hypot(rock.x - me.x, rock.y - me.y)) * 180) / Math.PI;
+  const spire = angleBetween("spire", "mill", me);
+  return { open: norm180(bears(rock, me) - bears(markOf("mill"), me)) / broad, on: placeByAngle(Math.round(spire / READ_TO) * READ_TO), spire: Math.round(spire) };
+}
+
+/** The same, for a ship so far to the side (m) at a place on the line: how a metre there shows on the marks, which grow quicker the nearer she is. In breadths. */
+export function showsAs(m: number, on: number): number {
+  const near = Math.max(100, 610 - on), far = Math.max(1000, 2250 - on);
+  return (m * (1 - near / far)) / ROCK_BROAD;
+}
+
+/** What he has watched of the marks (`Channel.watched`): how they stood, by the minute, and since when the helm has been as it is. */
+export interface Watched { stood: { t: number; open: number }[]; helm?: { course: number | null; since: number } }
+
+/** He judges how they draw over the last of his looks: as long as this, and no less than that (s). ESTIMATES. */
+const WATCHES = 45, LEAST = 15;
+
+/** He looks at them, and at the helm. */
+export function watchMarks(world: World, seen: MarksSeen | null): void {
+  const c = world.channel!, w: Watched = (c.watched ??= { stood: [] }), o = ours(world).crew.helm.order, course = o.kind === "course" ? Math.round(o.heading) : null;
+  if (!w.helm || w.helm.course !== course) w.helm = { course, since: world.t };
+  w.stood = w.stood.filter((s) => world.t - s.t <= WATCHES && s.t < world.t);
+  if (seen) w.stood.push({ t: world.t, open: seen.open });
+}
+/** The helm has been so this long (s). */
+export const steeredFor = (world: World): number => { const h = world.channel?.watched?.helm; return h ? world.t - h.since : 0; };
+
+/**
+ * How she goes across the line, by the marks (deg from it, + to the west): from how they have drawn while he watched, and the log; before he has watched long enough,
+ * from her head. Nobody aboard sees the stream: this is what shows of it.
+ */
+export function crossesBy(world: World, seen: MarksSeen): number {
+  const me = ours(world).ship, stood = world.channel!.watched?.stood ?? [], first = stood[0], last = stood[stood.length - 1];
+  if (!first || !last || last.t - first.t < LEAST || world.t - last.t > LEAST) return norm180(me.heading - world.channel!.line);
+  const west = -(last.open - first.open) / (last.t - first.t) / showsAs(1, seen.on);
+  return (Math.asin(Math.max(-1, Math.min(1, west / Math.max(0.5, me.u)))) * 180) / Math.PI;
+}

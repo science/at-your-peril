@@ -9,7 +9,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
-import { halfPointWords, norm360 } from "../../src/core/angles.ts";
+import { compassWords, norm360 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { ENTRY } from "../../src/orders/channel-entry.ts";
@@ -19,7 +19,6 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { sandChecks } from "../../src/orders/channel-sand.ts";
 import { tideLostWords } from "../../src/present/sand-words.ts";
-import { pilotWords } from "../../src/present/pilot-words.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => { const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
@@ -111,11 +110,11 @@ describe("at the entry, with the water there", () => {
       const w = put(along, off, at(16, 33), 160); ours(w).ship.u = 2; ours(w).crew.helm.order = { kind: "course", heading };
       return channelChecks(w).find((f) => f.kind === "off-the-line")?.facts;
     };
-    // Four cables outside the bar and nearly two from the line: thirty degrees across it is thirty metres too little, and forty-five is enough.
+    // Four cables outside the bar and the marks four breadths of the rock open: three points across the line is too little, and four are enough.
     expect(call(-2022, -388, 169)).toMatchObject({ steer: "124" }); expect(call(-2022, -388, 169)!.late).toBeUndefined();
     expect(call(-2022, -388, 135)).toMatchObject({ steer: "124" }); // southeast was his own word before, and is not enough
     expect(call(-2022, -388, 124)).toBeUndefined(); // steered so, he is content
-    expect(call(-2150, -321, 169)).toMatchObject({ steer: "139" }); // with room, no more across than he need
+    expect(call(-2150, -321, 169)).toMatchObject({ steer: "135" }); // with room, no more across than he need
     expect(call(-1720, -388, 169)!.late).toBe("yes"); // and nearer in it is too late in earnest
   });
 
@@ -152,16 +151,7 @@ describe("at the entry, with the water there", () => {
     expect(kinds).not.toContain("shoaling-fast"); expect(kinds).not.toContain("shoal-water");
   });
 
-  it("the course he gives along the line allows for what she makes to leeward too, and is said to the half point (evening 79, let down on to the lee bank by half points)", () => {
-    const w = put(-900, 18, at(16, 34), 191); ours(w).ship.u = 3; ours(w).crew.helm.order = { kind: "course", heading: 191 };
-    const f = channelChecks(w).find((x) => x.kind === "coming-in-one")!;
-    // The line is 168¾: five degrees for the stream and three for the wind on her side.
-    expect(Number(f.facts.steer)).toBeGreaterThanOrEqual(174); expect(Number(f.facts.steer)).toBeLessThanOrEqual(180);
-    expect(pilotWords("coming-in-one", f.facts)).toMatch(/steer south(?: half east)? now/);
-    expect(pilotWords("coming-in-one", { steer: "174" })).toMatch(/steer south half east now/);
-  });
-
-  it("the marks lost with the light, he steers her for the pool from where he last had her, and not along beside the line (evening 79)", () => {
+  it("the marks lost with the light, he goes by which side they were open to when he last had them (evening 79)", () => {
     const steer = (off: number) => {
       const w = put(-1200, off, at(16, 36), 172); ours(w).ship.u = 2.5; channelChecks(w);
       Object.assign(ours(w).ship, onTheLine(-1150, off)); w.t = at(16, 52); return Number(channelChecks(w).find((x) => x.facts.dark)!.facts.steer);
@@ -173,7 +163,7 @@ describe("at the entry, with the water there", () => {
     const w = put(-1200, 40, at(16, 36), 180); ours(w).ship.u = 1.6; channelChecks(w); w.t = at(16, 52);
     const steer = Number(channelChecks(w).find((x) => x.facts.dark)!.facts.steer);
     ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE };
-    expect(channelStep(w)!.remind).toContain(`(steer ${halfPointWords(steer)};`);
+    expect(channelStep(w)!.remind).toContain(`(steer ${compassWords(steer)};`);
     ours(w).crew.helm.order = { kind: "course", heading: steer }; expect(channelStep(w)!.remind).toBeUndefined();
   });
 

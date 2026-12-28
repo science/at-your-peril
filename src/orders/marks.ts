@@ -11,7 +11,7 @@ import { bearingTo } from "../core/relative.ts";
 import { halfPointWords, norm180 } from "../core/angles.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
 import { ruleBearing } from "./chart.ts";
-import { channelStage, marksSeen, onWestSide, opened, pilotAway } from "./channel.ts";
+import { channelStage, marksSeen, onWestSide, opened, pilotAway, sandClose } from "./channel.ts";
 import { depthAt } from "../coast/coast.ts";
 import { YARD } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
@@ -108,20 +108,8 @@ export function waitForBearing(world: World, m: Landmark, deg: number): string {
 /** The two marks of the line: the nearer, that is followed, and the farther. */
 const leading = (world: World): [Landmark, Landmark] => [markOf(world, "rock")!, markOf(world, "mill")!];
 
-/** The sand spoken of when it is within so far of her (yd), to the ten. ESTIMATE. */
-const SAND_NEAR = 80;
-/** How near the sand is on the side she has gone to: the pilot knows his channel, and a degree on the marks tells a stranger nothing. Empty with him away, or room enough. */
-function sandNear(world: World, side: "east" | "west"): string {
-  if (channelStage(world) === "offing" || pilotAway(world)) return "";
-  const s = ours(world).ship, line = (world.channel!.line * Math.PI) / 180, k = side === "east" ? -1 : 1, wants = draughtOf(ours(world));
-  for (let m = 0; m <= SAND_NEAR * YARD; m += 2) {
-    // Square off the line, which runs in to the southward: to the west of it is to the right.
-    if (depthAt(world, { x: s.x + k * m * Math.cos(line), y: s.y - k * m * Math.sin(line) }) > wants) continue;
-    const yd = Math.round(m / YARD / 10) * 10;
-    return yd < 10 ? ` The sand is close aboard to the ${side} of her.` : ` The sand is about ${numberWords(yd)} yards to the ${side} of her.`;
-  }
-  return "";
-}
+/** The sand is on the side she has gone to: how near, nobody aboard can see, but the marks so far open are near it. Empty with him away, or room enough. */
+const sandNear = (world: World, side: "east" | "west"): string => channelStage(world) === "offing" || pilotAway(world) || !sandClose(world) ? "" : ` The sand's that way, to the ${side}, and not far.`;
 
 /** "How do the marks stand?" */
 export function marksStand(world: World): string {

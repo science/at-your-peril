@@ -449,6 +449,31 @@ and 43) had been played before, four of them read while mending; the eight from 
 
 **These figures are of a pilot who knew too much.** He steered her by the true stream, and in the dark by her true place. The user saw it from the play (2026-12-28), and it is to be taken from him (T257): they do not hold after that, and are to be measured again.
 
+## What the pilot knows (T257)
+
+The user, 2026-12-28: "It sounds like the pilot has god's view information? All he should know is what we know: keep the rock and mill lined up from the entry point to the angles marking the pool. Why would he know more than that? If we are separating the rock and mill, I think it's helpful for him to complain and point out the course to get them back to lined up."
+
+What he goes by is all in `src/orders/channel-sight.ts`:
+
+- **How far the marks are open,** in breadths of the white rock, which is how an eye judges it.
+- **How far in she is,** by the spire's angle from the mill, read to a quarter of a degree. Wide of the line it puts him a little out, as it would a man with a sextant.
+- **How the marks have been drawing,** watched for three quarters of a minute, and before that her head and the log.
+- **The hours of the bar,** from the tide table.
+
+What he does with it:
+
+- **The marks open:** he names a course by the whole point: two points to one side of the course that has been holding them, three or more if they are wide open, or as near the wind as she lies.
+- **The marks not closing though she is steered so:** he says that the course won't bring them together, and names one a point or more further across. If she can lie no higher, and she is outside the bar, he sends her round again.
+- **The course that holds them in one** is what the master brought her in on. If the marks open while she is steered so, he makes it a point more.
+- **In the dark** he says once how far on the pool was and how the marks stood when he lost them, the line by the compass, and to keep the lead going. By the log he says when she should be in the pool.
+
+What still goes by the truth, and why:
+
+- **The level's stages** (`channelStage`): the level's own bookkeeping, which decides when the friends show their light, for one.
+- **What quiets the chart's warnings** as she stands out again (`standsOutOver`, `byTheSands`, `offAndOn`), and the way out by the two lights, which are in sight (`channel-lead.ts`). None of it is said to the captain as a place or a distance, but for the yards to the line between the two lights, judged by eye.
+- **Which side the bank lies when she is aground** (`channel-sand.ts`): a cast of the lead round the ship finds it.
+- **Outside, on the way to the entry, he and the master know the tide by his memory** (`pilotSet`), which is made from the true stream with an error in it. That was settled with the Jersey pilot (T219). Inside he makes no use of it.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.
