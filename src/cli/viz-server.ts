@@ -19,10 +19,11 @@
  *
  * The captain's view (the-captains-view.md, CV5) is served at /deck/ from its own built page, and
  * has its own channel, /pov, which is never sent the god view's frames:
- *   hello   { v, scenario, seed }                 on connect and on a new day or level
+ *   hello   { v, scenario, seed, fresh? }         on connect and on a new day or level; fresh: her clock has not run yet
  *   shapes  { shapes }                             on connect: every class's shape, and "sail", by id
  *   pov     { frame, rate, paused }               the captain's frame, up to liveHz per wall second
  *   log     { lines, kinds }                       the REPL's output, as on /ws, and who each line is from (LineKind)
+ *           papers?                                 which of the lines are a reading, to be laid on paper (SaidPaper; all-on-the-page.md, P2)
  *   log     { lines, kinds, backlog: true }        on connecting: what was said before the page came
  *   chart-coast { coast }                          on connect and on a new day or level, on a coast only: what
  *                                                  the captain's chart prints of it (present/chart-coast.ts)
@@ -31,6 +32,7 @@
  * From the deck page: command { line }, as from the god view.
  */
 import { answering, attributed } from "../present/speaker.ts";
+import { placeIn, type Reading } from "../present/reading.ts";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -63,12 +65,20 @@ export interface VizServer {
   url: string;
   wsUrl: string;
   port: number;
-  /** Pass lines (the terminal's output) on to every page; `reply` when they answer the line just typed. */
-  log(lines: string[], reply?: boolean): void;
+  /**
+   * Pass lines (the terminal's output) on to every page; `reply` when they answer the line just typed. `typed`: where that was, for a reading asked for
+   * at the terminal is not laid over the deck. `paper`: the lines are all one reading, told between levels, where there is no session to say so.
+   */
+  log(lines: string[], reply?: boolean, o?: LogHow): void;
   /** Watch another game from now on (the next level chosen from the menu): the page is greeted afresh. */
   use(session: Session): void;
   close(): Promise<void>;
 }
+
+export interface LogHow { typed?: "page" | "terminal"; paper?: Omit<Reading, "lines"> }
+
+/** A reading among the lines of a log message: `n` lines from `at`. `open`: laid before the captain now, and not only kept for him to take up. */
+export interface SaidPaper extends Omit<Reading, "lines" | "unasked"> { at: number; n: number; open?: true }
 
 export interface VizOptions {
   port?: number;
@@ -167,14 +177,30 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   const broadcast = (msg: object) => toAll(wss, msg);
   /** Everything said, with who it was from, kept so a deck page opened late or reloaded is told it (the last SAID_KEPT lines). */
   const said: string[] = [], saidKinds: LineKind[] = [];
+  let saidPapers: SaidPaper[] = [];
+  /** The readings among these lines: those the session noted as it handed them out, or the whole of them. */
+  const papersIn = (lines: string[], reply: boolean, { typed, paper }: LogHow): SaidPaper[] => {
+    if (paper) return [{ ...paper, at: 0, n: lines.length, ...(typed === "terminal" ? {} : { open: true as const }) }];
+    const found = session.readings.flatMap(({ lines: of, unasked, ...r }) => {
+      const at = placeIn(lines, of);
+      return at === null ? [] : [{ ...r, at, n: of.length, ...(unasked || !reply || typed !== "terminal" ? { open: true as const } : {}) }];
+    });
+    if (found.length) session.readings = [];
+    return found;
+  };
   /** The officers' words and the REPL's replies go to both pages. */
-  const logAll = (lines: string[], reply = false) => {
-    const kinds = lineKinds(lines, reply);
+  const logAll = (lines: string[], reply = false, how: LogHow = {}) => {
+    const kinds = lineKinds(lines, reply), papers = papersIn(lines, reply, how);
+    saidPapers.push(...papers.map(({ open: _now, ...p }) => ({ ...p, at: p.at + said.length })));
     said.push(...lines);
     saidKinds.push(...kinds);
-    if (said.length > SAID_KEPT) { said.splice(0, said.length - SAID_KEPT); saidKinds.splice(0, saidKinds.length - SAID_KEPT); }
+    const over = said.length - SAID_KEPT;
+    if (over > 0) {
+      said.splice(0, over); saidKinds.splice(0, over);
+      saidPapers = saidPapers.flatMap((p) => (p.at >= over ? [{ ...p, at: p.at - over }] : []));
+    }
     toAll(wss, { type: "log", lines });
-    toAll(pov, { type: "log", lines, kinds });
+    toAll(pov, { type: "log", lines, kinds, ...(papers.length ? { papers } : {}) });
   };
   const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused });
   /** The chart (the-chart-table.md, CT6) is paper: sent to a page as it connects, and to all only when it has changed. */
@@ -191,7 +217,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     const msg = alertsMessage(), text = JSON.stringify(msg.alerts);
     if (text !== alertsSent) { alertsSent = text; toAll(wss, msg); toAll(pov, msg); }
   };
-  const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+  const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(session.clock.world.t === session.beganAt ? { fresh: true } : {}) });
   /** The chart's coast (the-coast.md, CS9) does not change within a world: worked once for each. */
   let coastOf: { world: unknown; coast: ChartCoast | null } | null = null;
   const coastMessage = () => {
@@ -242,7 +268,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     // Everyone is brought up to date if the chart has changed; otherwise only the new page needs it.
     const chart = chartMessage(), text = JSON.stringify(chart.chart);
     if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
-    if (said.length) send(ws, { type: "log", lines: [...said], kinds: [...saidKinds], backlog: true });
+    if (said.length) send(ws, { type: "log", lines: [...said], kinds: [...saidKinds], ...(saidPapers.length ? { papers: saidPapers } : {}), backlog: true });
     send(ws, alertsMessage());
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
@@ -317,7 +343,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     url: `http://localhost:${port}/`,
     wsUrl: `ws://localhost:${port}/ws`,
     port,
-    log: (lines, reply) => { if (lines.length) logAll(lines, reply); },
+    log: (lines, reply, how) => { if (lines.length) logAll(lines, reply, how); },
     use: (next) => {
       if (next === session) return;
       session.observers = session.observers.filter((w) => w !== watch);

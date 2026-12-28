@@ -107,7 +107,8 @@ import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
-import { helpFor, termAsked } from "./help.ts";
+import { findTopic, helpFor, HELP_TOPICS, termAsked } from "./help.ts";
+import { placeIn, type Reading } from "../present/reading.ts";
 import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWords, stationPoint } from "../exercise/orders.ts";
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
@@ -206,6 +207,14 @@ export interface Session {
   compressing: boolean;
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
+  /**
+   * The long readings among the lines last handed out (all-on-the-page.md, P2): help, letters, reports, how the level ended. The page lays them on
+   * paper; the lines themselves are printed as they always were. `marked`: those of the lines not handed out yet.
+   */
+  readings: Reading[];
+  marked: Reading[];
+  /** The world's time when the level, or the day of working up, began: his orders are laid before him on the page while it is still that. */
+  beganAt: number;
   /** What is being played, for viewers and recordings. */
   /** A day of the career: the captain writes his own letter when it is done (evening.ts), and the clerk's is not printed. */
   ownLetter?: true;
@@ -339,7 +348,7 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
 export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind; /** The officers' choices judged (A7): by this mind, or (`judged`) by the answers of a log played again. */ officerMind?: OfficerMind; judged?: true; officerWait?: OfficerDesk["wait"] } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
-  const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
+  const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], readings: [], marked: [], beganAt: world.t, lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.cove ? { cove: opts.cove } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
@@ -368,6 +377,24 @@ function logAnswer(s: Session, entry: CommandEntry): void {
   if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
 }
 
+/** Lines that are a thing to be read, and not said aboard: noted for the page, and given back as they are. */
+function reading(s: Session, r: Reading): string[] {
+  s.marked.push(r);
+  return r.lines;
+}
+
+const LEAVE = { words: "Leave the level", line: "quit" };
+/** How the level ended, told whoever is to read it, with the way out of it at the foot. */
+const ending = (s: Session, title: string, lines: string[], buttons = [LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
+
+/** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
+function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
+  s.readings = s.marked.flatMap((r) => { const i = placeIn(raw, r.lines); return i === null ? [] : [{ ...r, lines: out.slice(i, i + r.lines.length) }]; });
+  // One told in a step whose lines are still to be handed out waits for them.
+  s.marked = s.pending.length ? s.marked.filter((r) => placeIn(raw, r.lines) === null) : [];
+  return out;
+}
+
 /** The day done in the career: what is left of it. */
 export const OWN_LETTER = "(The level is over: the day is done. Quit to go below: your letter to Admiral Sir Edmund Carrow is still to write.)";
 
@@ -386,22 +413,22 @@ function onEvent(s: Session, e: GameEvent): void {
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
     const w = s.clock.world;
     // The anchorage's stranger (anchoring.md, Decided here 20): no first command's report, and her end in its words.
-    if (w.sortie) s.pending.push("", ...meetingReport(w), "", "(The level is over. Quit to leave it.)");
+    if (w.sortie) s.pending.push("", ...ending(s, "The day is over", meetingReport(w)), "", "(The level is over. Quit to leave it.)");
     else if (w.convoy?.stranger) {
       // The gale blown out (J6): the master and the first lieutenant say so before the day closes.
       if (e.data?.how === "blown-over") s.pending.push(...blownOverWords(w).map((x) => `[${shipsTime(e.t).slice(0, 5)}] ${x}`));
-      s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
+      s.pending.push("", ...ending(s, "The level is over", [`(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`]));
     }
     // In the career he writes the letter himself, below, once the level is left (T200, W4).
-    else if (s.ownLetter && e.data?.how !== "taken") s.pending.push("", firstCommandReport(w)[0]!, "", OWN_LETTER);
-    else s.pending.push("", ...firstCommandReport(w), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
+    else if (s.ownLetter && e.data?.how !== "taken") s.pending.push("", ...ending(s, "The day is done", [firstCommandReport(w)[0]!, "", OWN_LETTER]));
+    else s.pending.push("", ...ending(s, "The day is done", firstCommandReport(w)), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
   }
   if (e.type === "ServiceEnded" && e.data?.how === "refused") {
     // The landing left for another night (T178 part 2): nothing more happens tonight.
     const last = !!e.data.last, taking = s.clock.world.service?.how === "take-off";
-    s.pending.push("", last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${s.clock.world.channel ? ", and begin the level again to try it on the next" : ""}.)`);
+    s.pending.push("", ...ending(s, "The night is over", [last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${s.clock.world.channel ? ", and begin the level again to try it on the next" : ""}.)`]));
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -412,7 +439,7 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
-    s.pending.push("", ...raidLetter(w), "", `(The level is over: ${raidEndWords(w)}. Quit to leave it.)`);
+    s.pending.push("", ...ending(s, "The raid is over", raidLetter(w)), "", `(The level is over: ${raidEndWords(w)}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -501,7 +528,8 @@ function standIn(world: World, lines: string[]): string[] {
 }
 
 export function tick(s: Session, wallSeconds: number): string[] {
-  return namedAll(s.naming, standIn(s.clock.world, ticked(s, wallSeconds)));
+  const raw = ticked(s, wallSeconds);
+  return handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
 }
 
 function ticked(s: Session, wallSeconds: number): string[] {
@@ -571,7 +599,8 @@ export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "direct
  * stored reply (from a command log), apply that instead of parsing the line.
  */
 export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyKind): string[] {
-  return namedAll(s.naming, standIn(s.clock.world, run(s, line, reply, false, answer) as string[]));
+  const raw = run(s, line, reply, false, answer) as string[];
+  return handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
 }
 
 /**
@@ -585,7 +614,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
     const world = s.clock.world, t = world.t, q = world.officers.inquiry;
     s.note = s.journal ? { ...(q ? { inquiry: { kind: q.kind, role: q.role, question: inquiryWords(q, world) } } : {}) } : null;
     try {
-      const out = namedAll(s.naming, await understand(s, line));
+      const raw = await understand(s, line), out = handedOut(s, raw, namedAll(s.naming, raw));
       writeJournal(s, line, t, out);
       return out;
     } finally {
@@ -1509,7 +1538,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
 function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): string[] | null {
   const world = s.clock.world;
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : [spoken("master", "Very good, sir.")];
-  if (cmd === "help" || cmd === "?") return [helpFor(arg)];
+  if (cmd === "help" || cmd === "?") return helpRead(s, arg);
   const to = stationWord(cmd, rest);
   if (to) {
     // Words aboard (T108): "go downstairs" is going below; the officer of the watch says the sea's word once a game.
@@ -1537,7 +1566,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     const text = ordersText(world);
     const written = text.flatMap((p, i) => (i ? ["", p] : [p])), standing = [...howTheyStand(world), ...inHand(world)];
     if (!written.length && !standing.length) return [spoken("first-lieutenant", "There are no written orders, sir.")];
-    return [...written, ...(written.length && standing.length ? [""] : []), ...standing];
+    return reading(s, { title: "Your orders", lines: [...written, ...(written.length && standing.length ? [""] : []), ...standing] });
   }
   if (cmd === "course") return course(s);
   const day = endsTheDay(cmd, rest);
@@ -1742,6 +1771,13 @@ function eraseWords(cmd: string, rest: string[]): Rub | null {
   return { name: said.replace(/^the /, "") };
 }
 
+/** Help, to be read: the topics it names may be opened from it, and the list of them from any. */
+function helpRead(s: Session, arg: string): string[] {
+  const body = helpFor(arg), topic = findTopic(arg);
+  const topics = HELP_TOPICS.map((t) => t.id).filter((id) => !topic || new RegExp(`\\bhelp ${id}\\b`).test(body));
+  return reading(s, { title: topic ? `Help: ${topic.title.charAt(0).toLowerCase()}${topic.title.slice(1)}` : "Help", lines: [body], ...(topics.length ? { topics } : {}), ...(topic ? { buttons: [{ words: "All the topics", line: "help" }] } : {}) });
+}
+
 /**
  * The sailing directions for the coast she is on (T104, docs/design/sailing-directions.md): a book in the cabin. With no
  * number, the sets by title and source; with one, that set's words, Faden's with his own note on his French fathoms.
@@ -1753,11 +1789,11 @@ function directionsWords(s: Session, which?: string): string[] {
   const sets = world.coast ? directionsFor(world.coast.name) : [];
   if (!sets.length) return ["(The sailing directions say nothing of this coast.)"];
   if (which === undefined)
-    return [`SAILING DIRECTIONS for ${world.coast!.name}:`, ...sets.map((d, i) => `  ${i + 1}. ${d.title} (${sourceWords(d)})`), `(directions 2 reads the second.)`];
+    return reading(s, { title: "Sailing directions", choose: "directions ", lines: [`SAILING DIRECTIONS for ${world.coast!.name}:`, ...sets.map((d, i) => `  ${i + 1}. ${d.title} (${sourceWords(d)})`), `(directions 2 reads the second.)`] });
   const d = sets[Number(which) - 1];
   if (!d) return [`(There are ${sets.length} sets of directions for this coast: directions 1 to ${sets.length}.)`];
   const master = masterOnDepths(world, d);
-  return [`${d.title.toUpperCase()}: ${sourceWords(d)}`, "", ...readDirections(d).flatMap((p, i) => (i ? ["", p] : [p])), ...(master ? ["", spoken("master", master)] : [])];
+  return [...reading(s, { title: d.title, lines: [`${d.title.toUpperCase()}: ${sourceWords(d)}`, "", ...readDirections(d).flatMap((p, i) => (i ? ["", p] : [p]))], buttons: [{ words: "The other directions", line: "directions" }] }), ...(master ? ["", spoken("master", master)] : [])];
 }
 
 const NO_CHART = "(There is no chart in the cockpit: it is in your cabin, with the master.)";
@@ -1952,7 +1988,7 @@ function nightOver(s: Session): string[] {
   closeInquiry(s.clock.world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`]);
+  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [`(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
 }
 
 /** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */
@@ -1962,7 +1998,7 @@ function nightOnSand(s: Session): string[] {
   closeInquiry(world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), ...nightOnSandWords(m, { sand, aboard: !landed }).flatMap((x) => ["", x]), "", nightOnSandEnd(m, { landed })]);
+  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), "", ...ending(s, "The night on the sand", nightOnSandWords(m, { sand, aboard: !landed }).flatMap((x, i) => (i ? ["", x] : [x]))), "", nightOnSandEnd(m, { landed })]);
 }
 
 /** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */
@@ -2509,7 +2545,8 @@ function closeOfDay(s: Session): string[] {
   if (b.results.length) s.saveProgress?.();
   const out: string[] = [];
   if (!b.letters.length) out.push(spoken("first-lieutenant", "Nothing was performed today, sir: there is nothing to report to the Port Admiral."));
-  for (const l of b.letters) out.push("", ...letterLines(l));
+  const letters = b.letters.flatMap((l, i) => [...(i ? [""] : []), ...letterLines(l)]);
+  if (letters.length) out.push("", ...ending(s, "The day's letters", letters, [{ words: "Stand out again tomorrow", line: "tomorrow" }, { words: "Save and quit", line: "save and quit" }]));
   out.push("", dayEndQuestion(s));
   return out;
 }
@@ -2535,7 +2572,7 @@ function letters(s: Session, all: boolean): string[] {
   const ls = [...b.progress.letters, ...b.letters];
   if (!ls.length) return [spoken("first-lieutenant", "No letters yet, sir.")];
   const last = Math.max(...ls.map((l) => l.day));
-  return (all ? ls : ls.filter((l) => l.day === last)).flatMap((l, i) => [...(i ? [""] : []), ...letterLines(l)]);
+  return reading(s, { title: "Your letters", lines: (all ? ls : ls.filter((l) => l.day === last)).flatMap((l, i) => [...(i ? [""] : []), ...letterLines(l)]) });
 }
 
 const TOMORROW_WORDS = ["tomorrow", "yes", "y", "aye", "next day", "another day", "stand out again", "stand out tomorrow"];
@@ -2586,6 +2623,7 @@ function newDay(s: Session): string[] {
   clock.paused = true;
   attach(s, clock);
   s.clock = clock;
+  s.beganAt = world.t;
   s.dayEnded = false;
   s.askedNext = false;
   s.lastReport = null;
@@ -2594,7 +2632,7 @@ function newDay(s: Session): string[] {
   const orders = boardOrders(world, accomplishedTasks(nb.progress));
   return [
     spoken("first-lieutenant", `Very good, sir. The ${ordinal(nb.day)} day of working up${nb.part > b.part ? `, and the first of its ${ordinal(nb.part)} part: ${PARTS[nb.part]!.name}` : ""}: the wind is from the ${compassName(nb.wind)}, and she lies under topsails by the rendezvous.`),
-    "", ...orders.flatMap((p, i) => (i ? ["", p] : [p])), "", ...status(s),
+    "", ...reading(s, { title: "Your orders", lines: orders.flatMap((p, i) => (i ? ["", p] : [p])) }), "", ...status(s),
   ];
 }
 
