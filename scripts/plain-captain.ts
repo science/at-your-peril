@@ -18,6 +18,8 @@ export function doAsTold(s: Session, say: (line: string) => string): void {
       if (!s.dayEnded && !w.officers.inquiry) say("next 10");
       continue;
     }
+    // The raid's plan as his first lieutenant has it.
+    if (w.council) { say("carry on"); continue; }
     const told = [...say("what do I do now?").matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; then ")[0]!.split(";")[0]!.trim();
     if (told && told !== last && told !== "next") { last = told; say(told); } else last = "";
     if (!s.dayEnded && !w.officers.inquiry) say("next 20");

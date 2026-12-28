@@ -8,7 +8,7 @@ import { doAsTold } from "../../scripts/plain-captain.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute } from "../../src/cli/session.ts";
 
-function play(level: "landing" | "pickup", seed: number, night?: number) {
+function play(level: "landing" | "pickup" | "raid" | "raid-night", seed: number, night?: number) {
   const r = startLevel(level, { seed, autoPause: "normal", station: null, save: null, replay: null, damage: null, ...(night ? { night } : {}), par: false } as Parameters<typeof startLevel>[1]);
   if ("error" in r) throw new Error(r.error);
   const s = r.session, w = s.clock.world, lines: string[] = [];
@@ -43,5 +43,14 @@ describe("a captain who knows nothing of the sea, doing as he is told", () => {
     expect(p.lines.filter((l) => /don't understand/.test(l))).toEqual([]);
     expect(p.w.service!.ended).toBe("taken-off");
     expect(p.s.dayEnded).toBe(true);
+  });
+  // He was told to heave to where he lay hove to, four miles off, and lay there until the night was gone (T242, P7).
+  it("puts the party ashore at Erquy, by day and by night, and the raid is made", { timeout: 300_000 }, () => {
+    for (const level of ["raid", "raid-night"] as const) {
+      const p = play(level, 1);
+      expect(p.lines.filter((l) => /don't understand/.test(l)), level).toEqual([]);
+      expect(p.w.raid, level).toBeDefined();
+      expect(p.s.dayEnded, level).toBe(true);
+    }
   });
 });

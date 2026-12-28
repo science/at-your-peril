@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { alertsOf, createSession, execute } from "../../src/cli/session.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
+import { openCouncil } from "../../src/orders/raid-council.ts";
 import { closeInquiry } from "../../src/orders/officers.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 import { engaged, sail } from "../orders/support.ts";
@@ -68,5 +70,17 @@ describe("alerts: what is open and wants the captain (T145)", () => {
     w.officers.inquiry = { kind: "spares-below", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "bend", up: true } as never, at: w.t, matter: "spares" };
     expect(alertsOf(s)[0]).toMatchObject({ kind: "question", urgent: false, who: "First lieutenant" });
     expect(ours(w)).toBeDefined();
+  });
+
+  it("the raid's council is a question, answered by a number or by sending them; and so is a thing in the plan that is being changed (T242, P7)", () => {
+    const w = raidLevel(1), s = createSession(w);
+    openCouncil(w);
+    const [a] = alertsOf(s);
+    expect(a).toMatchObject({ kind: "question", who: "First lieutenant", urgent: true, answers: ["carry on", "1", "2", "3", "4", "5", "belay"] });
+    expect(a!.text).toMatch(/^To take the battery on the cape from the land side, sir: .* 3\. Where: .*"carry on" to send them/);
+    execute(s, "3");
+    expect(alertsOf(s)[0]).toMatchObject({ answers: ["1", "2"], text: expect.stringMatching(/^Where, sir\? 1\. .* 2\. /) });
+    execute(s, "2"); execute(s, "belay");
+    expect(alertsOf(s).filter((x) => x.kind === "question")).toEqual([]);
   });
 });

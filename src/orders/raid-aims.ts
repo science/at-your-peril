@@ -5,7 +5,8 @@
  */
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
-import type { LevelStep } from "./level-orders.ts";
+import { colours } from "./colours.ts";
+import { makingFor, type LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { lyingFast } from "./anchor-watch.ts";
@@ -36,9 +37,10 @@ export function raidStep(world: World): LevelStep | null {
   if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH && (Math.abs(me.ship.u) < LYING_TO || lyingFast(me))) {
     return { aim: "Hoist out the cutter.", remind: `The cove bears ${bearingWords(world, at, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
   }
-  const where = cove ? `The cove under the cape bears ${bearingWords(world, at, cove)}, sir. ` : "";
-  return {
-    aim: "Close the cape, outside their guns, and hoist out the cutter.",
-    remind: `${where}We might stand in, heave to outside the reach of their guns, and hoist out the cutter. (heave to; hoist out the cutter)`,
-  };
+  const where = cove ? `The cove under the cape bears ${bearingWords(world, at, cove)}, sir. ` : "", aim = "Close the cape, outside their guns, and hoist out the cutter.";
+  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH) return { aim, remind: `${where}We're near enough to send the party in: we might heave to, and hoist out the cutter. (heave to; then hoist out the cutter)` };
+  if (makingFor(world)) return { aim, remind: `${where}We're standing in for it: we'll want the cutter in the water once we're within three miles.` };
+  // The order that takes her there, and not the one for when she is come (T242, P7: hove to four miles off, he was told to heave to). By day a ship of war under her own colours is an alarm to the whole coast.
+  if (world.levelOrders?.id === "raid" && colours(me) !== "french") return { aim, remind: `${where}They'll know us from the battery by our colours: under French ones they'd let us stand in. (hoist french colours; then make for the cove)` };
+  return { aim, remind: `${where}We might stand in, heave to outside the reach of their guns, and hoist out the cutter. (make for the cove)` };
 }

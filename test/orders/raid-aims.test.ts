@@ -7,6 +7,8 @@ import { raidLevel } from "../../src/cli/raid-level.ts";
 import { raidStep } from "../../src/orders/raid-aims.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { carryOn, openCouncil } from "../../src/orders/raid-council.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import { issueOrders } from "../../src/orders/orders.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
 import { stepLevelOrders } from "../../src/orders/level-orders.ts";
 
@@ -38,7 +40,24 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
   it("at the start: close the cape and hoist out the cutter, with the cove's bearing", () => {
     const s = raidStep(raidLevel(1))!;
     expect(s.aim).toBe("Close the cape, outside their guns, and hoist out the cutter.");
-    expect(s.remind).toMatch(/^The cove under the cape bears south(?: by \w+)?, about (?:four|three|five)(?: and a half)? miles, sir\. We might stand in, heave to outside the reach of their guns, and hoist out the cutter\. \(heave to; hoist out the cutter\)$/);
+    // The orders that take her there, and not to heave to where she lies hove to already, four miles off (T242, P7: a captain who did as he was told lay there all day).
+    expect(s.remind).toMatch(/^The cove under the cape bears south(?: by \w+)?, about (?:four|three|five)(?: and a half)? miles, sir\. .*\(hoist french colours; then make for the cove\)$/);
+  });
+
+  it("the French colours flying, or by night, he has only to make for the cove; and on the way in nothing is wanted of him", () => {
+    const w = raidLevel(1), me = ours(w);
+    showColours(me, "french");
+    expect(raidStep(w)!.remind).toMatch(/\. .*\(make for the cove\)$/); expect(raidStep(w)!.remind).not.toMatch(/colours/);
+    issueOrders(w, [{ kind: "make-for", target: "cove", name: "the cove" }], me);
+    expect(raidStep(w)!.remind).not.toMatch(/\(/);
+    const n = raidLevel(1, { night: true }); ours(n).lights = "darkened";
+    expect(raidStep(n)!.remind).toMatch(/\(make for the cove\)$/); expect(raidStep(n)!.remind).not.toMatch(/colours/);
+  });
+
+  it("within three miles and still under way: heave to, and then the cutter", () => {
+    const w = raidLevel(1), cove = w.shorePlaces!.find((p) => p.id === "cove")!, me = ours(w);
+    Object.assign(me.ship, { x: cove.x - 1500, y: cove.y + 3000, u: 2 }); w.reckoned = { ...w.reckoned!, x: cove.x - 1500, y: cove.y + 3000 };
+    expect(raidStep(w)!.remind).toMatch(/\(heave to; then hoist out the cutter\)$/);
   });
 
   it("is the raid's step in the level's orders: the aim kept for the status line, by day and by night", () => {

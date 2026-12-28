@@ -24,7 +24,7 @@ import { firstLieutenantAway } from "../orders/raid-ashore.ts";
 import { escortsNotStruck, leaveTheDay, makeForPort, mayMakeForPort } from "../orders/convoy.ts";
 import { acceptYawBeyond } from "../orders/yaw-fire.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
-import { councilAnswer } from "./raid-deck.ts";
+import { councilAnswer, councilOpen } from "./raid-deck.ts";
 import { createOfficerDesk, officersWaiting, pollOfficers, type OfficerDesk } from "./officer-desk.ts";
 import type { OfficerMind } from "../command/officer-mind.ts";
 import { startJudging } from "../orders/judged.ts";
@@ -548,7 +548,9 @@ function ticked(s: Session, wallSeconds: number): string[] {
 export function alertsOf(s: Session): Alert[] {
   const world = s.clock.world, o = world.officers, q = o.inquiry, out: Alert[] = [];
   const stopped = s.clock.paused && !!s.clock.interrupt && !s.dayEnded;
-  if (q) {
+  const sits = s.dayEnded ? null : councilOpen(world);
+  if (sits) out.push({ kind: "question", t: world.t, who: ROLE_NAMES["first-lieutenant"], ...sits, urgent: true });
+  else if (q) {
     out.push({
       kind: "question", t: q.at, who: ROLE_NAMES[q.role], text: inquiryWords(q, world),
       answers: (choiceWords(q) ?? "yes; no").split("; "), urgent: q.nature === "danger" || q.nature === "strain" || stopped,

@@ -4,7 +4,7 @@
  * and the game stands still: a number changes an item (and a second number sets it), "carry on" sends the party,
  * "belay" gives it up. "Recall the party" brings them down to the boats.
  */
-import { belayCouncil, carryOn, councilPick, openCouncil } from "../orders/raid-council.ts";
+import { belayCouncil, carryOn, COUNCIL_ITEMS, councilOptions, councilPick, openCouncil } from "../orders/raid-council.ts";
 import { recallRaid } from "../orders/raid-ashore.ts";
 import { ours, type World } from "../orders/world.ts";
 import { boatName } from "../orders/boats.ts";
@@ -32,6 +32,17 @@ export function withdrawAnswer(world: World): string[] {
 
 const CARRY_ON = /^(?:carry on|make it so|send them|very good|aye|yes|go|proceed|so be it)$/;
 const BELAY = /^(?:belay(?: that| it)?|0|no|never mind|cancel|give it up)$/;
+
+/** What the council waits for, and the lines that answer it, as an alert (T145): its plan, or the thing in it that is being changed; null when none sits. */
+export function councilOpen(world: World): { text: string; answers: string[] } | null {
+  const c = world.council;
+  if (!c) return null;
+  const [said] = c.asking ? councilAskLines(world, c.asking) : councilLines(world), number = (_: unknown, i: number) => String(i + 1);
+  return {
+    text: said!.replace(/^First lieutenant: /, "").replace(/\s+/g, " "),
+    answers: c.asking ? councilOptions(world, c.asking).map(number) : ["carry on", ...COUNCIL_ITEMS.map(number), "belay"],
+  };
+}
 
 /** A line typed while the council is open. */
 export function councilAnswer(world: World, text: string): string[] {
