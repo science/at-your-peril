@@ -34,6 +34,11 @@ settled questions.
 - **Asked for advice at the start, the officers offer something plain** (the user: "we could close with the warships and sink or capture them"), and not the better way of taking the merchants first. A player is told as he begins that he can ask "what do I do now?".
 - **In the quiet hours of a passage an officer says that "next" would serve** (the user), and nothing is added to fill them.
 - **Orders kept for later are wanted, on the roadmap and not now** (the user).
+## 2026-12-28 (the pickup in the pilot's bay, `the-pilots-channel.md`, "The pickup in the same bay")
+
+- **The four are fetched by the cutter alone, the ship outside the sands** (the user: "Then we return, and we simply pick up the four with the cutter"). By its own name, `pickup-bay`; the career keeps the older pickup until the user has played the channel.
+- **The hours are the tide's, and not eight o'clock** (decided here): the friends show their light when there is a metre of water for a boat on the bar, at half past seven, half past eight, half past nine and eleven on the four nights. The boat uses the channel, for on the 7th the sands never have water enough.
+- **A boat that could not be out over the bar again is not sent in** (decided here), though the captain orders it: he may come back tomorrow, except on the last night.
 
 ## 2026-12-28 (T256: what the royalists are worth)
 

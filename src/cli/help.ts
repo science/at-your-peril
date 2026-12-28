@@ -1755,6 +1755,9 @@ The night's work, in the order it is done:
 
 The pickup is the same work with the boat going in empty: there the friends may wait four nights,
 from the 6th to the 9th of December. If the surf is too high for her, come back tomorrow.
+npm start pickup-bay is the same night in the bay of the pilot's channel. The ship stays outside the
+sands, and the cutter goes in by the channel, while there is water for her. Ask "when does the bar
+shut?" for the hours, and "can the ship go in?" for why she may not.
 A ship that has gone ashore is not always lost: help anchor says how to heave her off. Not got
 off, come back tomorrow leaves her to your officers and ends the night.
 ${more("landing.md")}`,

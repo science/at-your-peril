@@ -120,6 +120,8 @@ export const LIE_OFF_S = 600;
 const OFF_SURF = 60;
 /** How far out along the place's seaward line she first makes for, before turning in to the beach (m). */
 const APPROACH = 400;
+/** In a place's channel (ShorePlace.lane) she steers for the point of its line this far ahead of her (m), so that she is soon on it and stays there. */
+const LANE_AHEAD = 120;
 /**
  * The way in and out by the place's seaward line (T87, the agent's UAT): within this of the line (m) she is on it, and
  * goes in along it; off it, she makes for the nearest point of it she can reach by water clear of the ground
@@ -297,7 +299,9 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
       let aim: Pt;
       const out = projection(s, place, seaward);
-      if (Math.abs(across(s, place, seaward)) <= ON_LINE) {
+      const lane = place.lane && laneIn(world, boat, o, place, seaward, place.lane.mouth);
+      if (lane) aim = lane;
+      else if (Math.abs(across(s, place, seaward)) <= ON_LINE) {
         aim = out > APPROACH + 50 ? along(place, seaward, APPROACH) : out > ARRIVED ? place : along(place, seaward, -INLAND_MOST - 50);
         if (out < -INLAND_MOST) { l.afloat = true; beach(world, boat, l, party); break; }
       }
@@ -329,7 +333,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         }
       }
       if (depthAt(world, bow) > draughtOf(boat, o)) break;
-      if (Math.abs(across(s, place, seaward)) <= ON_LINE || Math.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE) beach(world, boat, l, party);
+      if (place.lane ? out <= place.lane.beach : Math.abs(across(s, place, seaward)) <= ON_LINE || Math.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE) beach(world, boat, l, party);
       else l.off = { ...offGround(world, s, draughtOf(boat, o)), t: world.t };
       break;
     }
@@ -341,7 +345,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     }
     case "lying-off": {
       // Outside the surf, holding her place on her oars, watching it.
-      const off = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
+      const off = along(place, seaward, place.lane && !l.done ? place.lane.mouth : distanceOut(world, place, seaward) + OFF_SURF);
       pull(world, boat, o, off, Math.hypot(s.x - off.x, s.y - off.y));
       // Waiting for the party landed: when it has been up from the place and come down to it again, she runs in.
       if (l.wait && l.done) {
@@ -398,8 +402,8 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     case "standing-out": {
       // Out along the place's line until the water to the ship is clear of the ground, then back to her (T87).
       const from = projection(s, place, seaward);
-      if (clearTo(world, s, me.ship, draughtOf(boat, o)) || from > LINE_REACH) { comeBack(world, boat, o); break; }
-      const out = along(place, seaward, from + 200);
+      if (place.lane ? from >= place.lane.mouth : clearTo(world, s, me.ship, draughtOf(boat, o)) || from > LINE_REACH) { comeBack(world, boat, o); break; }
+      const out = along(place, seaward, from + (place.lane ? LANE_AHEAD : 200));
       pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
       break;
     }
@@ -489,6 +493,15 @@ function wayIn(world: World, boat: Vessel, o: BoatOfficer, place: ShorePlace, se
   }
   // Only further out than she is herself, or nowhere: she looks for the way round first, while she has water all about her.
   return wayRound(world, boat, o, along(place, seaward, APPROACH)) ?? beyond ?? along(place, seaward, furthest);
+}
+
+/** To a place with a channel (ShorePlace.lane): the mouth of it while she is outside, by water clear of the ground; and once there, the line ahead of her. Null when she has come to the end of it, and goes in to the beach. */
+function laneIn(world: World, boat: Vessel, o: BoatOfficer, place: ShorePlace, seaward: number, mouth: number): Pt | null {
+  const s = boat.ship, out = projection(s, place, seaward), off = Math.abs(across(s, place, seaward));
+  if (out <= LANE_AHEAD) return null;
+  if (out < mouth + LANE_AHEAD && off <= ON_LINE) { delete o.round; return along(place, seaward, out - LANE_AHEAD); }
+  const at = along(place, seaward, mouth);
+  return wayRound(world, boat, o, at) ?? at;
 }
 
 /** How far to the side of the place's seaward line a point lies (m, to starboard of the line looking out positive). */
@@ -616,6 +629,10 @@ export interface Service {
   shotsHeard?: true;
   /** The boat has been in for them and found too much surf to land (T218, the pickup): the captain may leave it for tomorrow, and he is not asked every few minutes to send her again. */
   tooRough?: true;
+  /** The hours there is water for the boat on her way in (boat-tide.ts), and how far the shoalest of it lies from the beach (m). Unset where the tide is no matter. */
+  water?: { from: number; until: number; off: number; /** What the ship would have under her on it at the top of the tide (m): why she lies outside. */ ship?: number };
+  /** So many royalist soldiers aboard, who have no part in the night (the-royalists.md). */
+  royalists?: number;
 }
 
 /** A boat of ours away on a landing's errand, to land people or to take them off, and not yet back. */

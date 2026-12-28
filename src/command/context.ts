@@ -40,6 +40,8 @@ export interface ParseContext {
   raid?: "ahead" | "ashore";
   /** A night when lights shown to the boat have meanings of their own (the cliff path, the patrol lugger): one calls her off. */
   boatLights?: true;
+  /** The ship lies outside the sands, and the boat goes in by the channel (boat-channel.ts). */
+  boatChannel?: true;
   /** Off the pilot's entry before there is water on the bar: the tack that stands her off with her place to windward kept, which is what "lie off" and "stand off" mean there. */
   lieOff?: "larboard" | "starboard";
   /** In the pilot's channel with the passengers landed: her way is out, and "follow the jolly boat" is no order to stand in. */
@@ -163,6 +165,7 @@ export function contextFor(world: World): ParseContext {
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place ? "take-off" : world.service.how ?? "land";
+  if (world.service?.water) ctx.boatChannel = true;
   if (world.raidDue || (world.raid && world.raid.stage !== "over")) ctx.raid = "ashore";
   else if (mayLeaveRaid(world)) ctx.raid = "ahead";
   if (world.cliff || world.patrol) ctx.boatLights = true;

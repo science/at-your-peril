@@ -27,7 +27,7 @@ import { doAsTold } from "./plain-captain.ts";
 /** The levels in which there is something to be told: the free sailing and the working up board have no aim to ask after. */
 export const PLAN: readonly string[] = [
   "landing:28", "landing:29", "landing:30", "pickup", "raid", "raid-night", "anchorage", "pilotage", "first-command", "thick-weather",
-  "called-on-deck", "called-on-deck+engage", "cliff-path", "landing-patrol", "pickup-watched", "false-lights", "pilots-channel",
+  "called-on-deck", "called-on-deck+engage", "cliff-path", "landing-patrol", "pickup-watched", "false-lights", "pilots-channel", "pickup-bay:6", "pickup-bay:7", "pickup-bay:8", "pickup-bay:9",
   "boat", "hoy", "sham-fight", "great-guns", "bring-to", "out-and-back", "out-and-back-tide", "windward-leeward", "triangle", "narrows",
 ];
 

@@ -1,0 +1,133 @@
+/**
+ * The pickup played in the pilot's bay (docs/design/the-pilots-channel.md, "The pickup in the same bay"): the ship outside the sands after dark, the
+ * cutter in by the channel for the four, on each of the nights of 6 to 9 December. The hours are the tide's.
+ */
+import { describe, expect, it } from "vitest";
+import { pickupBayLevel } from "../../src/cli/pickup-bay-level.ts";
+import { doAsTold } from "../../scripts/plain-captain.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { PICKUP_NIGHTS, type PickupNight } from "../../src/cli/landing-level.ts";
+import { LEVELS } from "../../src/cli/levels.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { byTheLine, onTheLine, PILOTS_BAR } from "../../src/coast/pilots-bay.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { pickupStep } from "../../src/orders/pickup-aims.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { ordersText } from "../../src/present/written-orders.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
+
+describe("the pickup in the pilot's bay", () => {
+  it("is the same bay as the channel's, the four ashore at the head of the line and the ship in deep water outside the sands", () => {
+    const w = pickupBayLevel(1);
+    expect(w.coast!.name).toBe("the pilot's bay");
+    expect(w.shoreParties![0]).toMatchObject({ id: "passengers", count: 4, where: "ashore", place: "cove" });
+    expect(w.service).toMatchObject({ party: "passengers", place: "cove", how: "take-off" });
+    expect(depthAt(w, ours(w).ship)).toBeGreaterThan(20);
+    // Their light and the beach stand on the channel's line, so that the bearing of the light is the way in.
+    for (const p of [w.shorePlaces![0]!, w.lanterns![0]!]) expect(Math.abs(byTheLine(p).off)).toBeLessThan(2);
+    expect(LEVELS.map((l) => l.name)).not.toContain("pickup-bay");
+  });
+
+  it("goes by the tide: on every night the light is shown after dark, with water for the cutter on the bar from then for four hours and more", () => {
+    for (const night of PICKUP_NIGHTS) {
+      const w = pickupBayLevel(1, night), light = w.lanterns![0]!.from, h = w.service!.water!, bar = onTheLine(PILOTS_BAR.along);
+      stepWorld(w); stepWorld(w);
+      expect(w.sky!.dark, `${night}`).toBe(true);
+      expect(w.t, `${night}`).toBeLessThan(light);
+      expect(h.from, `${night}`).toBeLessThanOrEqual(light);
+      expect(h.until - light, `${night}`).toBeGreaterThan(4 * 3600);
+      expect(depthAt(w, bar, light), `${night}`).toBeGreaterThan(1);
+    }
+  });
+
+  it("takes the career's facts: three when the nephew is dead, the week's wind, and the royalists aboard in a line of the orders", () => {
+    const w = pickupBayLevel(1, 7, { wind: { from: 200, kn: 14 } }, { nephewKilled: true }, 64);
+    expect(w.shoreParties![0]).toMatchObject({ count: 3 });
+    expect(w.shoreParties![0]!.names).not.toContain("his nephew");
+    expect(w.wind.meanDir).toBeCloseTo(200);
+    const said = ordersText(w).join(" ");
+    expect(said).toMatch(/three to fetch/);
+    expect(said).toMatch(/sixty-four royalists/i);
+    expect(ordersText(pickupBayLevel(1)).join(" ")).not.toMatch(/royalist|three to fetch/i);
+  });
+});
+
+/** A night played by a captain who does as his officers tell him, and where the cutter lay on the sand while they came into her. */
+function asTold(night: PickupNight, seed: number) {
+  const r = startLevel("pickup-bay", { seed, autoPause: "normal", station: null, save: null, replay: null, damage: null, night, par: false } as Parameters<typeof startLevel>[1]);
+  if ("error" in r) throw new Error(r.error);
+  const s = r.session, w = s.clock.world, began = w.t, lines: string[] = [], sand: { along: number; off: number }[] = [];
+  s.observers.push((x) => { for (const v of x.ships.slice(1)) if (boatOfficerOf(v)?.landing?.stage === "beached") sand.push(byTheLine(v.ship)); });
+  doAsTold(s, (line) => { const said = execute(s, line).join("\n"); lines.push(`> ${line}`, said); return said; });
+  return { s, w, lines, said: lines.join("\n"), sand, hours: (w.t - began) / 3600 };
+}
+
+describe("a night of it, doing as he is told", () => {
+  const first = (() => { let kept: ReturnType<typeof asTold> | null = null; return () => (kept ??= asTold(6, 1)); })();
+  it("fetches the four, the cutter going in by the channel to the edge of the water below the beach, and coming out by it", { timeout: 300_000 }, () => {
+    const p = first();
+    expect(p.lines.filter((l) => /don't understand/.test(l))).toEqual([]);
+    expect(p.w.service!.ended).toBe("taken-off");
+    expect(p.s.dayEnded).toBe(true);
+    expect(p.sand.length).toBeGreaterThan(0);
+    // Inside the pool, and not on the edge of the bank at the mouth, a mile from anybody who was waiting for her.
+    for (const at of p.sand) expect(at.along).toBeGreaterThan(80);
+    expect(p.hours).toBeLessThan(5);
+  });
+  it("has the officers go by this night's tide, and not by eight o'clock", { timeout: 300_000 }, () => {
+    expect(first().said).toMatch(/by half past seven, when their light should show/);
+    expect(first().said).not.toMatch(/eight o'clock/);
+  });
+});
+
+/** The night opened, the ship put outside the sands where she would lie, and at an hour of it. */
+function outside(night: PickupNight, hours: number) {
+  const w = pickupBayLevel(1, night, {}, {}, 64), s = createSession(w, { scenario: "pickup-bay", seed: 1, autoPause: "off" }), at = onTheLine(-2600);
+  Object.assign(ours(w).ship, at); Object.assign(w.reckoned!, at);
+  w.t = w.service!.water!.from + hours * 3600;
+  stepWorld(w); stepWorld(w);
+  return { w, s, say: (line: string) => execute(s, line).join("\n") };
+}
+
+describe("the tide shut", () => {
+  it("the boat is not sent in to a bar she could not come out over, and the captain may leave it for tomorrow", () => {
+    const p = outside(6, 5.5);
+    Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 1 });
+    expect(pickupStep(p.w)!.remind).toMatch(/\(come back tomorrow\)/);
+    expect(p.say("take off the passengers")).toMatch(/no water for her on the bar .*come out/i);
+    expect(p.w.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "landing") || !!ours(p.w).boats.landAfter).toBe(false);
+    expect(p.say("come back tomorrow")).toMatch(/the passengers are left for tomorrow/);
+    expect(p.s.dayEnded).toBe(true);
+  });
+  it("on the last night there is no tomorrow to offer", () => {
+    const p = outside(9, 6);
+    Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 1 });
+    expect(pickupStep(p.w)!.remind).toMatch(/last night.*\(stand out to sea\)/);
+  });
+  it("in good time he is told that there is time, and two lights shown them are for tomorrow", () => {
+    const p = outside(6, 1);
+    expect(p.say("come back tomorrow")).toMatch(/time to fetch them yet.*water for the cutter over the bar now, sir, until/);
+    expect(p.s.dayEnded).toBe(false);
+    Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 2 });
+    expect(pickupStep(p.w)!.remind).toMatch(/\(come back tomorrow\)/);
+    p.say("come back tomorrow");
+    expect(p.s.dayEnded).toBe(true);
+  });
+});
+
+describe("asked of the channel", () => {
+  it("the master will not have the ship taken in, and says why", () => {
+    const p = outside(6, 1);
+    for (const line of ["can the ship go in?", "take her in by the channel", "take the ship into the channel", "shall we go in through the channel?", "is there water for us on the bar?", "make for the pool", "enter the channel", "how close can we get?"])
+      expect(p.say(line), line).toMatch(/Master: I'd not take her in, sir\..*hardly a foot of water under her on the bar/);
+    expect(ours(p.w).order?.spec.kind).not.toBe("make-for");
+  });
+  it("and he has the hours of the boat's water, and how she finds her way", () => {
+    const p = outside(6, 1);
+    for (const line of ["when does the bar shut?", "what about the tide?", "how will the boat find the channel?", "will the boat have enough water?", "is there water for the cutter?"])
+      expect(p.say(line), line).toMatch(/water for the cutter over the bar .*until a little before a quarter to two.*light south by east/);
+  });
+  it("the royalists aboard are counted apart from the four ashore", () => {
+    expect(outside(6, 1).say("how many royalists have we aboard?")).toMatch(/Sixty-four, sir/);
+  });
+});

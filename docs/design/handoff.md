@@ -52,6 +52,12 @@ The captain chooses on the first, third and fifth mornings, and each choice is t
 as it began: every change is behind it, and a test that wants the old rule makes its week with `{ three: false }`.
 **To know:** `week.log.at(-1)` is no longer yesterday's deed, for a day between is logged too: ask `lastDeed`, `newsDeed` or `newsFrom`. A line that says "yesterday", "tomorrow" or counts days must be true of both days of a choice. `settledToday` says nothing on a second day.
 **Tests:** `test/exercise/week-three.test.ts`, `council-three.test.ts`, `test/cli/week-three-flow.test.ts` (with the career), `test/deck/e2e-mission2-week.test.ts`.
+### The pickup in the pilot's bay (2026-12-28)
+
+`npm start pickup-bay` (`src/cli/pickup-bay-level.ts`), by name only: the four fetched off by the cutter from the bay of the pilot's channel, the ship outside the sands. The plan, the tides of the four nights and how to join it to the career: `the-pilots-channel.md`, "The pickup in the same bay".
+**Changed for other levels:** the older pickup has a last page (`src/present/pickup-out-words.ts`); its first lieutenant does not ask again for a boat already being hoisted out, and names the light's own hour; and after two lights, at any pickup, `come back tomorrow` ends the night.
+**Found:** a boat on her place's seaward line (`ON_LINE`, `landing.ts`) takes any ground she touches there for the beach, however far out, and the party is into her at once. `ShorePlace.lane` guards against it here; the pilot's channel itself (`PILOTS_COVE`, no lane) may do it with the ship outside the sands on an ebb. Not looked into.
+Nothing in the level brings off some of the four and not the others. Tests: `test/cli/pickup-bay.test.ts`, `test/orders/pickup-out-words.test.ts`, `test/deck/e2e-pickup-bay.test.ts`. Measure: `npx tsx scripts/yes-man.ts pickup-bay:6 pickup-bay:7 pickup-bay:8 pickup-bay:9 --seeds 1-6`.
 
 ### An offer that cannot be carried out, an order in hand, and "come back tomorrow" (2026-12-28)
 

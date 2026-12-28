@@ -149,7 +149,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const anchorAt = serviceStore && name === "anchorage" ? serviceStore.load() : null;
   const seed = (!replay && at && isRaid ? careerDaySeed(at, name) : null) ?? (!replay && anchorAt && anchorageOptionsFor(anchorAt) ? careerDaySeed(anchorAt, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
-  const royalists = !isRaid ? undefined : replay ? replay.header.royalists : aboard?.royalists ?? o.royalists;
+  const royalists = !isRaid && name !== "pickup-bay" ? undefined : replay ? replay.header.royalists : aboard?.royalists ?? o.royalists;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;

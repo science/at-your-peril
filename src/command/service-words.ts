@@ -7,6 +7,7 @@ import type { ParseContext } from "./context.ts";
 import type { Intent } from "../orders/directive.ts";
 import { numberWords } from "./normalise.ts";
 import { findOffPlace, parseMark } from "./slots.ts";
+import { readBoatChannel } from "./boat-channel.ts";
 import { readPlainAsk } from "./plain-questions.ts";
 import { readThing, thingIn } from "./wait-words.ts";
 
@@ -141,6 +142,8 @@ const SURF_ASKED = [
 export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   // "Renouf, will the surf go down?": whoever it is asked of, it is answered by the man who knows.
   const said = ctx.service ? line.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) (?=(?:will|would|is|are|what|what's|how|when|where|which|can|could|do|does) )/, "") : line;
+  const channel = ctx.boatChannel ? readBoatChannel(said) : null;
+  if (channel) return channel;
   const plain = readPlainAsk(said.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) /, ""));
   if (plain) return plain;
   if (GET_OFF.test(said) || any(WELCOME_ADVICE, said)) return { kind: "ask", about: "advice" };

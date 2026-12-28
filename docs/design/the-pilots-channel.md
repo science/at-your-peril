@@ -386,6 +386,45 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 (`broughtAboard` in `tools/deck/src/crew.ts`, from `own.brought` in the captain's frame). No more than twenty stay on deck; the rest are taken to be below. At quarters all of them are. They wear what our own hands
 wear, for the page has no countryman's dress yet. On the beach they are not drawn: it is dark by the time they come down to it.
 
+## The pickup in the same bay (the user, 2026-12-28)
+
+The user: "Then we return, and we simply pick up the four with the cutter". `npm start pickup-bay`, by name only; the career keeps the older pickup
+(`pickupLevel`) until the user has played the channel. `pickupBayLevel` (`src/cli/pickup-bay-level.ts`) takes the career's facts as `pickupLevel` does, and the royalists aboard after them.
+
+**The tide on those nights** (the game's own, the ship's hours; neaps):
+
+- **The 6th:** high water 22:24, 8.9 m. Water for the cutter on the bar (a metre) from about 19:10 until 01:40. Their light at half past seven.
+- **The 7th:** high water 23:30, 8.7 m. The light at half past eight. The sands have 0.7 m on them at the very top, too little for a boat to trust to.
+- **The 8th:** high water 00:45, 8.7 m. The light at half past nine.
+- **The 9th:** high water 01:56, 9.0 m. The light at eleven.
+
+So the older pickup's eight o'clock serves on the 6th alone. The boat cannot reach the high-water beach over the sands at most hours of any night, and on the 7th at none. By the channel she has over six hours on every
+night, and lands at the inner edge of the pool, where the four come down over the sand to her. All four nights serve.
+
+**The ship** would have from four inches to a foot and a half under her on the bar at the top of the tide, in the dark. The order says that she is to lie outside, and the master says why.
+
+**How it works:**
+
+- `ShorePlace.lane` (`src/coast/beach.ts`): a place come at by a channel. The boat makes for its mouth, keeps to the line in and out, and ground that she touches short of the beach is not her beach (`laneIn`, `landing.ts`).
+  Without it she took the edge of the bank at the bar for the beach, and had the four into her there, a mile from where they stood.
+- Their light stands on the channel's line, so that a boat which keeps it S by E is in the channel.
+- `Service.water` and `src/orders/boat-tide.ts`: the hours of the boat's water, and when it is too late to send her. The aims, the boat's order and "come back tomorrow" go by them.
+- `src/command/boat-channel.ts`, `src/present/boat-tide-words.ts`: what he may ask of the channel, and the answers.
+- `src/present/pickup-out-words.ts`: the last page, of the older pickup too.
+
+**Measured** by a captain who does as he is told (`npx tsx scripts/yes-man.ts pickup-bay:6 pickup-bay:7 pickup-bay:8 pickup-bay:9 --seeds 1-6`):
+
+- **The 6th:** five of six bring off all four. On seed 5 the surf is too high, and he comes back tomorrow, as the first lieutenant puts first.
+- **The 7th, 8th and 9th:** six of six each.
+- **None goes aground.** Most take three and a half to four hours of the game and 42 to 48 typed lines, more than a third of them "what do I do now?".
+- **Two are long** (the 8th, seed 6, and the 9th, seed 1: about six hours, 97 and 88 lines). The master is out by six cables in the one and fourteen in the other, after hours in the dark, and anchors her where their light cannot be seen. The first lieutenant has her weigh and
+  stand to the westward, which is forty to fifty minutes at the capstan, and then it is seen. This is left as it is.
+- **In six other winds** (seed 3 on the 7th, a westerly of 18 knots and a northerly of 14 the hardest) all four are brought off.
+- **A captain who presses `next` and answers nothing** loses her: hove to off the beach she drifts on to the sands in an hour and three quarters. He is asked about the anchor when she comes there, and warned nine minutes before she touches.
+
+**To join it to the career** (J4 of `the-night-joined.md`; not done here): a career that had the channel's night starts `pickup-bay` in place of `pickup`, with the same night, wind and cove, and the count of the royalists aboard. Its end is
+read by `pickupEnded`. The places that ask whether a level's name is `pickup` must know this name too (`career-flow.ts`, `game.ts`, `saves.ts`, `play-career.ts`): otherwise the career writes the night down as a landing.
+
 ## Aground: which side, and sail to press her off (the user's UAT, 2026-12-28; T253)
 
 - **Which side the bank is** is told as she touches, on the slate, and in answer to "are we aground?", with the feet of water on either side (`src/orders/on-the-ground.ts`). In every level.

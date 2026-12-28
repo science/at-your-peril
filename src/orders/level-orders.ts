@@ -94,7 +94,7 @@ export interface LevelStep {
 /** Each level's step function, by its id: one line each. */
 const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> = {
   "first-command": convoyStep,
-  pickup: pickupStep,
+  pickup: pickupStep, "pickup-bay": pickupStep,
   landing: landingStep,
   "landing-patrol": patrolStep,
   "cliff-path": cliffStep,

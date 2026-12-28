@@ -293,6 +293,17 @@ down enough for the boat, the first lieutenant tells you so.
 
 If their light has not been seen by its hour, he may ask to stand in closer: `take us closer to the land`.
 
+**In the pilot's bay.** The level `pickup-bay` (`npm start pickup-bay`) is the pickup in the bay of the pilot's channel
+([below](#steering-by-marks-on-the-land)), with its sands, its spire and its mill. It is started by name, and is not yet in the career.
+It begins after dark, with the ship hove to three miles off.
+
+- **The ship stays outside the sands.** At the top of these tides she would have a foot and a half of water under her on the bar, or less, and the marks cannot
+  be seen at night. `Can the ship go in?` and `take her in by the channel` are both answered with that.
+- **The cutter goes in by the channel,** steering by the friends' light, and takes the four off the sand at the edge of the water.
+- **The hours are the tide's.** The light first shows when there is water for a boat on the bar: at half past seven on the 6th, half past
+  eight on the 7th, half past nine on the 8th and eleven on the 9th. `When does the bar shut?` gives you the hours, and the last time to send her.
+- **Too late in the tide,** she is not sent in, for she could not come out again. `Come back tomorrow` ends the night, except on the 9th.
+
 ### How the night ends
 
 The night ends when the work is done and the boat is back, or when you `come back tomorrow`. If it is day and the work is

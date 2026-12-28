@@ -43,7 +43,7 @@ export function standInChecks(world: World): Seen[] {
   const lo = world.levelOrders, light = world.lanterns?.[0], me = ours(world);
   if (!lo || !world.service || world.service.ended || lo.sent || !light || world.t >= light.from) return [];
   const place = orderedPlace(world, world.service.place);
-  if (!place || (lo.id !== "landing" && lo.id !== "pickup")) return [];
+  if (!place || !["landing", "pickup", "pickup-bay"].includes(lo.id)) return [];
   lo.began ??= world.t;
   if (world.t > lo.began + DROPPED || me.crew.moored || tackleOf(me).some((a) => a.where === "down")) return [];
   // What he makes of it is worked out once, as he asks: the matter is the place, and not the minute.

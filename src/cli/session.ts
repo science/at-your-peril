@@ -4,6 +4,8 @@
  */
 import { aimsInHand } from "../present/aims-in-hand.ts";
 import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
+import { boatWaterAnswer, royalistsBelowWords, shipOutsideWords } from "../present/boat-tide-words.ts";
+import { pickupOutWords } from "../present/pickup-out-words.ts";
 import { nightOutWords } from "../present/night-out-words.ts";
 import { landingOutWords } from "../present/landing-out-words.ts";
 import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
@@ -415,8 +417,8 @@ const LEAVE = { words: "Leave the level", line: "quit" };
 /** How the level ended, told whoever is to read it, with the way out of it at the foot. */
 const ending = (s: Session, title: string, lines: string[], buttons = [LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
 
-/** What came of the night that he could not know on board, and how the landing was left, for its last page, whichever way he left it. */
-const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world)].flatMap((x) => [x, ""]);
+/** What came of the night that he could not know on board, and how the landing or the pickup was left, for its last page, whichever way he left it. */
+const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world), ...pickupOutWords(world)].flatMap((x) => [x, ""]);
 
 /** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
 function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
@@ -1192,6 +1194,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
       // With a pilot aboard, how the tide sets is his to say (T219).
       if (compiled.ask === "tide" && (compiled.of === "high" || compiled.of === "low" || compiled.of === "turn")) return [...deckSaid, spoken("master", tideInAnswer(world, compiled.of))];
+      if (compiled.ask === "tide" && world.service?.water) return [...deckSaid, spoken("master", `${tideAnswer(world)} ${boatWaterAnswer(world)}`)];
+      if (compiled.ask === "party" && compiled.of === "royalists" && world.service?.water) return [...deckSaid, spoken("first-lieutenant", royalistsBelowWords(world))];
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot && !pilotAway(world) ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
       if (compiled.ask === "pilot") return [...deckSaid, pilotAway(world) ? spoken("master", "The pilot's in the jolly boat, sir, and out of hail.") : world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
       if (compiled.ask === "beat") return [...deckSaid, spoken("master", beatAnswer(world, compiled.of ?? ""))];
@@ -1223,6 +1227,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "arrival") return [...deckSaid, spoken("master", arrivalAnswer(world))];
       const raidNear = compiled.ask === "how-close" && !world.service ? raidCloseAnswer(world) : null;
       if (raidNear) return [...deckSaid, spoken("first-lieutenant", raidNear.boats), spoken("master", raidNear.water)];
+      if (compiled.ask === "how-close" && world.service?.water) return [...deckSaid, spoken("master", shipOutsideWords(world))];
       if (compiled.ask === "how-close") return [...deckSaid, spoken("master", howCloseAnswer(world))];
       if (compiled.ask === "moon") return [...deckSaid, spoken("master", moonAnswer(world))];
       // Whether we are at quarters, and whether she has struck (T148, c).

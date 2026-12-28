@@ -2,6 +2,7 @@
 import { patrolLevel } from "./patrol-level.ts";
 import { cliffLevel } from "./cliff-level.ts";
 import { pilotsLevel } from "./pilots-level.ts";
+import { pickupBayLevel } from "./pickup-bay-level.ts";
 import { pickupWatchedLevel } from "./pickup-watched-level.ts";
 import { falseLightsLevel } from "./false-lights-level.ts";
 import { calledOnDeckLevel } from "./called-on-deck-level.ts";
@@ -162,6 +163,18 @@ export const SCENARIOS: Record<string, Scenario> = {
     describeWorld: (w) => { const d = new Date(w.epoch!).getUTCDate(), as = SCENARIOS["pilots-channel"]!.describe; return d === 28 ? as.replace("at a quarter past three in the afternoon, the 29th", "at twenty minutes to three in the afternoon, the 28th").replace("an hour and a half of light left", "two hours of light left")
       : d === 30 ? as.replace("at a quarter past three in the afternoon, the 29th", "at four in the afternoon, the 30th").replace("an hour and a half of light left", "the light going").replace("Take her in by his marks, land them, and have her out before the ebb.", "There will be no water on the bar until the marks are gone: lie outside the sands, land them with the boats, and bring off what soldiers you can.") : as; },
     create: (seed?: number, o?: ScenarioOptions) => pilotsLevel(seed ?? 1, landingNightOf(o?.night), o?.cove),
+  },
+  // The pickup in the pilot's bay (the-pilots-channel.md, "The pickup in the same bay"): by name, until the channel is joined to the career.
+  "pickup-bay": {
+    title: "The pickup in the pilot's bay: the four fetched off by the cutter",
+    kind: "sailing",
+    hidden: true,
+    describe: "The pickup in the pilot's bay.\n"
+      + "HMS Pelican, 18, brig-sloop, hove to after dark three miles off the bay of the pilot's channel, the 6th of December 1796. The four you landed are ashore, "
+      + "and will show a light when there is water for a boat. The ship stays outside the sands: send the cutter in for them. orders has the tide. "
+      + "help service says all of it in plain words.",
+    describeWorld: (w) => SCENARIOS["pickup-bay"]!.describe.replace("the 6th", `the ${new Date(w.epoch!).getUTCDate()}th`).replace("The four", w.shoreParties![0]!.count === 3 ? "Three of the four" : "The four"),
+    create: (seed?: number, o?: ScenarioOptions) => pickupBayLevel(seed ?? 1, pickupNightOf(o?.night), o?.pickup, o?.cove, o?.royalists),
   },
   // Lanterns on the cliff path while the boat is on the sand (the-cliff-path.md): a prototype, started by name.
   "cliff-path": {

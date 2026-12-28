@@ -19,6 +19,7 @@ import { showsLights } from "./clarity.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { friendsHome } from "./patrol-watch.ts";
 import { channelStage } from "./channel.ts";
+import { tideTooLate } from "./boat-tide.ts";
 import { toldTomorrow } from "./night-signal.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
@@ -216,7 +217,7 @@ export function whyNotAnotherNight(world: World): "no landing" | "taking off" | 
   const sv = world.service;
   if (!sv) return "no landing";
   if (sv.ended) return "over";
-  if (sv.how === "take-off" && !((sv.tooRough || tooHard(world, sv)) && mayComeAgain(world))) return "taking off";
+  if (sv.how === "take-off" && !((sv.tooRough || tooHard(world, sv) || tideTooLate(world) || toldTomorrow(world)) && mayComeAgain(world))) return "taking off";
   if (world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0) return "boat away";
   if (sv.how === "take-off") return null;
   if ((channelStage(world) ?? "offing") !== "offing") return "in the channel";

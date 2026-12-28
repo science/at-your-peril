@@ -18,6 +18,11 @@ export interface ShorePlace {
   x: number;
   y: number;
   seaward?: number;
+  /**
+   * The place is come at by a channel through drying ground, along the seaward line: how far out from it the channel opens (m), and how near it the
+   * boat must be before the ground she touches is its beach (m). She keeps to the line from the mouth in, and from the beach out.
+   */
+  lane?: { mouth: number; beach: number };
 }
 
 /** A wave breaks where the depth is less than its height over this (the breaker index, McCowan's 0.78). */

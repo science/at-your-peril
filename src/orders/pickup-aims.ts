@@ -7,9 +7,11 @@ import { counselUnanswered, mayComeAgain } from "./surf-counsel.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
-import { answerReminder, lastSeenLantern } from "./lanterns.ts";
+import { answerReminder, lastSeenLantern, toldTomorrow } from "./lanterns.ts";
 import { boatAwayStep, closeItWords, dayStep, lateLight, lyingOff } from "./landing-aims.ts";
+import { eveningHour } from "../core/clock.ts";
 import type { LevelStep } from "./level-orders.ts";
+import { tideTooLate } from "./boat-tide.ts";
 import { ours, type World } from "./world.ts";
 
 export function pickupStep(world: World): LevelStep | null {
@@ -38,6 +40,10 @@ export function pickupStep(world: World): LevelStep | null {
       ...(world.officers.inquiry?.kind === "surf-counsel" ? {} : { remind: `It's no easier for the boat yet, sir, and I'll tell you when it is. ${again ? "Shall we wait, or send her as it is, or come back tomorrow? (come back tomorrow; or take off the shore party)" : "There's no other night. Shall we wait, or send her as it is? (take off the shore party)"}` }),
     };
   }
+  const again = mayComeAgain(world), gone = again ? "Shall we stand out, and come back tomorrow? (come back tomorrow)" : "It was the last night that we were given. Shall we stand out to sea? (stand out to sea)";
+  const over = again ? "Stand out, and come back tomorrow." : "It was the last night: stand out to sea.";
+  if (toldTomorrow(world) && again) return { aim: "They have had two lights, for tomorrow night. Stand out, and come back tomorrow.", remind: "They've had our two lights, sir, and will look for us tomorrow night. Shall we stand out? (come back tomorrow)" };
+  if (tideTooLate(world)) return { aim: `It is too late in the tide to send the boat in. ${over}`, remind: `It's too late in the tide to send a boat in, sir: she'd not be out over the bar again before it shut. ${gone}` };
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {
     const id = shoreBoat(world), boat = boatName(me.cls, id);
@@ -46,6 +52,11 @@ export function pickupStep(world: World): LevelStep | null {
       const again = mayComeAgain(world);
       return { aim: `Too much surf on the beach: lie off until it goes down${again ? ", or come back tomorrow" : ""}.`, remind: `There's still too much surf on that beach, sir. Shall we lie off till it goes down${again ? ", or come back tomorrow night? (come back tomorrow)" : "? This is the last night they'll wait."}` };
     }
+    // Hoisting out by order: he does not ask for it again; and swayed out ready, she wants only the way off the ship (as at the landing).
+    const work = me.boats.work;
+    if (work?.kind === "hoist-out" && work.boat === id) return work.held
+      ? { aim: `Heave to, so that the ${boat} can be lowered, and take the passengers off.`, remind: `The ${boat}'s swayed out, sir, and there's too much way on the ship to lower her. Shall we heave to? (heave to)` }
+      : { aim: `Wait for the ${boat} to be hoisted out, and take the passengers off at the cove.` };
     if (!boatVessel(world, id)) return { aim: `Hoist out the ${boat} and take the passengers off at the cove.`, remind: `Their light's answered, sir: shall we hoist out the ${boat} and send in for them? (hoist out the ${boat})` };
     const officer = boatOfficerName(me.cls, id);
     return { aim: `Send the ${boat} in to take the passengers off.`, remind: `The ${boat}'s in the water, sir: shall ${officer} go in for them? (take off the shore party)` };
@@ -56,6 +67,7 @@ export function pickupStep(world: World): LevelStep | null {
     const late = lateLight(world, lantern.from);
     return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${late ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}`, ...(late ? { late: true as const } : {}) };
   }
-  if (lyingOff(world, cove)) return { aim: "Lie off the cove, darkened, until eight in the evening, and watch for their light." };
-  return { aim: "Close the cove, darkened, by eight in the evening, when their light should show.", remind: `The cove bears ${where}, sir. We should be off it, darkened, by eight o'clock, when their light should show.${closeItWords(world, cove)}` };
+  const due = eveningHour(lantern?.from ?? 12 * 3600), when = `${due.hour} ${due.part}`;
+  if (lyingOff(world, cove)) return { aim: `Lie off the cove, darkened, until ${when}, and watch for their light.` };
+  return { aim: `Close the cove, darkened, by ${when}, when their light should show.`, remind: `The cove bears ${where}, sir. We should be off it, darkened, by ${due.hour}, when their light should show.${closeItWords(world, cove)}` };
 }

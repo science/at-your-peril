@@ -50,6 +50,8 @@ import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, hailPrize, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
 import { GUN_CREWS, gunsLeftWords, partyOf } from "../orders/parties.ts";
+import { tideTooLate } from "../orders/boat-tide.ts";
+import { boatWaterAnswer, tideShutWords } from "../present/boat-tide-words.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
 import { reckonedOf, doubtWords, pointName } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
@@ -1149,7 +1151,8 @@ function anotherNightAnswer(world: World): string {
   switch (whyNotAnotherNight(world)) {
     case "no landing": return "We've nothing here that will wait for tomorrow, sir.";
     case "over": return "The night's work is done, sir.";
-    case "taking off": return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
+    case "taking off": if (world.service?.water) return `We've time to fetch them yet. ${boatWaterAnswer(world)}`;
+      return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
     case "landed": return "They're out of the ship already, sir.";
     case "in the channel": return "We must get her out over the bar first, sir. (take her out)";
     case "boat away": return "The boat's away with them, sir: she must be recalled first.";
@@ -1838,6 +1841,7 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
   if (!places.length) return how === "land" ? "There's nowhere here to land them, sir." : "There's nobody ashore here to take off, sir.";
   const party = partyFor(world, how, partyWords);
   if (!party) return how === "land" ? "We've nobody aboard to land, sir." : "We've nobody ashore to take off, sir.";
+  if (tideTooLate(world)) return tideShutWords(world);
   const place = placeFor(world, placeWords, how === "take-off" ? party : undefined);
   if (party.ferried && place) return ferryAnswer(world, party, place, boatId);
   if (!place) return `I know of no landing place by that name, sir: there's ${places.map((p) => p.name).join(", ")}.`;
