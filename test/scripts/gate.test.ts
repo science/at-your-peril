@@ -310,6 +310,17 @@ describe("the gate for heavy jobs", () => {
     await until(() => g.started("two"));
   });
 
+  it("a quick job may ask for longer in the lane than the rest have", async () => {
+    const g = gate(2048, 2), lane = { ...LANE, GATE_QUICK_SECONDS: "1" };
+    const guard = g.hold("guard", ["--quick-for", "30", "--mb", "512", "--cores", "1", "--label", "the guard"], lane);
+    const check = g.hold("check", ["--quick", "--mb", "512", "--cores", "1", "--label", "a check"], lane);
+    await until(() => /a check has run over 1 s/.test(check.out()));
+    expect(guard.out()).not.toMatch(/run over/);
+    g.letGo("guard"); g.letGo("check");
+    expect(await guard.done).toBe(0);
+    expect(await check.done).toBe(0);
+  });
+
   // The user, 2026-12-27: whoever thinks his job quick may try; one that is not, by the clock, goes to the long line.
   it("a quick job that runs over its time goes on in the ordinary line when there is room, and its lane is free again", async () => {
     const g = gate(2048, 2), lane = { ...LANE, GATE_QUICK_SECONDS: "1" };

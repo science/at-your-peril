@@ -2,7 +2,7 @@
 # The gate: one machine-wide count of memory and cores that every heavy job asks before it starts
 # (docs/design/tickets.md, T173 part 1; docs/review/performance-survey.md, option 1).
 #
-#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first | --quick] [--label "words"] -- <command> [args...]
+#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first | --quick | --quick-for SECONDS] [--label "words"] -- <command> [args...]
 #   scripts/gate.sh status
 #
 # Why: several sessions work this repository on one machine, and each starts type checks, test runs, browser tests,
@@ -156,12 +156,13 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
     --background) background=1; shift ;;
     --first) first=1; shift ;;
     --quick) quick=1; shift ;;
+    --quick-for) quick=1 quick_seconds="$2"; shift 2 ;; # with longer in the lane than the rest have
     --label) label="$2"; shift 2 ;;
     *) echo "gate: no such option: $1" >&2; exit 2 ;;
   esac
 done
 if [ "${1:-}" != "--" ] || [ $# -lt 2 ]; then
-  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first | --quick] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
+  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first | --quick | --quick-for SECONDS] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
   exit 2
 fi
 shift

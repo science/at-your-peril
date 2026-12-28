@@ -11,13 +11,19 @@
  * module that half the tests import (orders/world.ts), so nearness is by rarity: a changed file counts for a test the
  * more, the fewer tests reach it. The tests are taken in order of that nearness for each second they take, while they
  * fit the budget, by the times vitest keeps from the last runs (node_modules/.vite; those of a busy machine are long).
- * A test file changed itself is always run, beside the budget. The smoke set's files are left out, since `smoke` runs them before every
- * landing. What is left out for want of time is printed, the nearest first.
+ * A test file changed itself is always run, beside the budget. What is left out for want of time is printed, the nearest
+ * first.
+ *
+ *   ./scripts/test.sh guard          what `coord land` runs before a landing is staged: the types, then `near 60 --strict`,
+ *                                    a changed test counted in the minute like any other (the loop has just run it)
+ *
+ * Of 27 landings ejected from staging in December 2026 a minute chosen so would have stopped 5, two minutes no more, and
+ * the smoke set of 42 files, eight minutes of work, none: it had passed them all.
  *
  * The imports are read by affected.ts, which names every test a change can break, for staging: these are the few of them
  * worth running by hand.
  */
-import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedFrom, graphOf, readTree } from "./affected.ts";
@@ -53,12 +59,12 @@ export function nearTests(changed: readonly string[], imports: ReadonlyMap<strin
     .sort((a, b) => (a.near === b.near ? 0 : worth(b) - worth(a)) || a.seconds - b.seconds || a.file.localeCompare(b.file));
 }
 
-/** Of the tests in their order, those that fit in `budget` seconds of work; the rest are left. One changed itself is run beside the budget. */
-export function within(near: readonly Near[], budget: number): { run: Near[]; left: Near[]; work: number } {
+/** Of the tests in their order, those that fit in `budget` seconds of work; the rest are left. One changed itself is run beside the budget, unless it is `strict`. */
+export function within(near: readonly Near[], budget: number, strict = false): { run: Near[]; left: Near[]; work: number } {
   const run: Near[] = [], left: Near[] = [];
   let work = 0;
   for (const n of near) {
-    if (n.near === Infinity) run.push(n);
+    if (n.near === Infinity && !strict) run.push(n);
     else if (work + n.seconds <= budget) { run.push(n); work += n.seconds; } else left.push(n);
   }
   return { run, left, work };
@@ -80,15 +86,14 @@ function keptTimes(root: string): Map<string, number> {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = fileURLToPath(new URL("..", import.meta.url)), args = process.argv.slice(2);
   const asked = args.find((a) => !a.startsWith("--")), budget = asked === undefined ? BUDGET : Number(asked);
-  if (!(budget > 0)) { console.error("usage: ./scripts/test.sh near [seconds of work] [--list]"); process.exit(2); }
+  if (!(budget > 0)) { console.error("usage: ./scripts/test.sh near [seconds of work] [--strict] [--list]"); process.exit(2); }
   const changed = changedFrom(root, "main"), imports = graphOf(readTree(root), (p) => existsSync(join(root, p)));
-  const smoke = new Set(readFileSync(join(root, "test/smoke.txt"), "utf8").split("\n").map((l) => l.split("#")[0]!.trim()).filter(Boolean).flatMap((g) => globSync(g, { cwd: root })));
   const times = keptTimes(root);
-  const near = nearTests(changed, imports, (f) => times.get(f) ?? UNKNOWN).filter((n) => n.near === Infinity || !smoke.has(n.file));
-  const { run, left, work } = within(near, budget);
+  const near = nearTests(changed, imports, (f) => times.get(f) ?? UNKNOWN), strict = args.includes("--strict");
+  const { run, left, work } = within(near, budget, strict);
   // What to run goes to stdout, for test.sh; what is said, to stderr.
   const code = changed.filter((c) => /^(?:src|test|scripts|tools)\//.test(c));
-  console.error(`near: ${code.length} files of code changed against main; ${run.filter((n) => n.near === Infinity).length} of them tests, run whatever they take; ${run.filter((n) => n.near !== Infinity).length} test files near it, ${Math.round(work)} s of work${left.length ? `; ${left.length} more that reach the change are left out (${Math.round(left.reduce((n, x) => n + x.seconds, 0))} s), the nearest:` : "; none left out."}`);
+  console.error(`near: ${code.length} files of code changed against main; ${run.filter((n) => n.near === Infinity).length} of them tests${strict ? "" : ", run whatever they take"}; ${run.filter((n) => n.near !== Infinity).length} test files near it, ${Math.round(work)} s of work${left.length ? `; ${left.length} more that reach the change are left out (${Math.round(left.reduce((n, x) => n + x.seconds, 0))} s), the nearest:` : "; none left out."}`);
   for (const n of left.slice(0, 8)) console.error(`  ${n.file} (${Math.round(n.seconds)} s)`);
   if (left.length > 8) console.error(`  and ${left.length - 8} more, for the suite on staging.`);
   console.log(run.map((n) => n.file).join("\n"));

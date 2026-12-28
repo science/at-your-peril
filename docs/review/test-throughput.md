@@ -436,3 +436,14 @@ Read from the sessions' own transcripts and coord's logs.
 - **The wait at the gate.** A check of a pure function waited 183 s behind one-core jobs of several minutes, small enough for what was kept for small jobs. The last of it is now a lane for `--quick` jobs. The first run
   of `loop` on the same loaded machine, 11 tests in three files with the type check, took 3 s.
 - **The smoke set** was red 6 times in 392 landings, for 8 to 10 minutes of the processors' work each time.
+
+## Which tests find the faults, and whether fewer can be run (2026-12-27)
+
+Measured on the landings coord ejected from staging since 18 December: 27 of them have failing tests that still exist.
+
+- **Before a landing.** How many of the 27 would a check have stopped? The smoke set (518 s of work): none, for they had all passed it. The nearest tests by imports (`near`): 4 in 30 s of work, 5 in 60 s, 5 in 120 s, 9 in 240 s.
+  The changed tests alone: 1. So the guard is `near` with 60 s. No short check finds most faults; the suite on staging does.
+- **On staging, by functions.** Every test file was run once with a record of the functions it ran (`REACH_LOG`, `test/support/reach-probe.ts`; 47 minutes on three workers), and each change taken as the functions it alters.
+  It is safe: every failing test of the 27 would have been run. But it saves little. Over the last 41 rounds that changed the game, a round needs 70% of the test work in place of 90%, and the median round 96%: most rounds alter
+  a function that every step of the game runs. That did not seem worth a record that each run of staging must keep fresh. It would be worth another look if the step were changed less often.
+- **What would shorten the suite** is in the tests themselves: 50 files of about 1,000 are half its work.

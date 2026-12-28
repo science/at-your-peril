@@ -1,5 +1,7 @@
 # The smoke set: measured against the suite's record
 
+**No longer run by `coord land` since 2026-12-27:** `./scripts/test.sh guard` is (`docs/review/test-throughput.md`, the end). What follows is the record of how the set was chosen.
+
 Written 2026-12-18 for the staging pipeline the user approved that day. Under it, a session runs its own tests and
 a small "smoke set" before it lands. `coord land` runs the smoke set again and puts the branch on a `staging` branch
 at once. coord runs the full suite on staging in the background. If that suite is red, coord reruns the failing

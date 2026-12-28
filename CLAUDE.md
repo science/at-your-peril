@@ -393,7 +393,8 @@ are fair game.
 - `scripts/gate.sh status`: who holds the machine's memory and cores just now (the gate, T173; Running Tests,
   "Several sessions share the machine"). `scripts/gate.sh --mb N --cores N --label "..." -- <command>` runs a heavy
   command of your own under it.
-- `./scripts/test.sh smoke`: the type check and the smoke set (`test/smoke.txt`), before every landing.
+- `./scripts/test.sh guard`: the type check, then a minute of the tests nearest the change; `coord land` runs it.
+  `./scripts/test.sh smoke`: the type check and the old smoke set (`test/smoke.txt`), by hand only.
   `./scripts/test.sh files <file>...`: the named test files that exist in this tree (coord's reruns).
 - `./scripts/test.sh golden [save|check] [scenario...] [-v] [--no-names]`: the golden-hash check
   (`scripts/golden.ts`). It plays every scenario through fixed orders at seed 1 and prints one
@@ -415,7 +416,7 @@ are fair game.
 - `./scripts/test.sh slow [pattern...]`: run the tests and list the folders, files and tests that
   take longest (`scripts/slow.ts`).
 - `./scripts/test.sh near [seconds] [--list]`: the tests nearest to what differs from main, up to so many seconds of
-  work (120): those that import the changed files, the rarest first, less the smoke set's, and any test changed itself
+  work (120): those that import the changed files, the rarest first, and any test changed itself
   (`scripts/near.ts`). It says what it left out; `--list` runs nothing.
 - `./scripts/test.sh counts [pattern...]`: how many tests there are, in all and in each folder,
   without running them (`scripts/counts.ts`, two or three seconds).
@@ -584,20 +585,20 @@ directly when it covers the case):
    test and run it red; write the code and run it green, with every test that has accumulated in this loop; repeat.
    `loop` finds those tests itself: each test added or changed since this branch left `main`, committed or not, and
    runs them alone and not the files they stand in, with the type check beside them (`--list` says which). It takes
-   seconds, so run it at every step. No smoke set, no folder and no suite belongs inside the loop. When the piece of
+   seconds, so run it at every step. No guard, no folder and no suite belongs inside the loop. When the piece of
    work is green, run its test files whole, once, with any beside them that the change plainly touches
    (`./scripts/test.sh check <test file>...`), and commit. `check <file> -t "words"` runs one test by its name.
    Type errors do not stop the tests, so a red step shows both. Other narrow runs: `./scripts/test.sh <pattern>...` (tests only),
    `typecheck`, `trials`, `command`, `viz`.
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
-3. **Before landing:** your own tests and the smoke set, `./scripts/test.sh smoke` (the type check and the 42 files
-   in `test/smoke.txt` that most often caught another session's breakage, begun only when the types are right;
-   `docs/review/smoke-set.md`). Run the test files your change touches (`./scripts/test.sh near` picks the nearest, up to two minutes of work), not whole folders: staging runs everything, and folders
-   run by hand by several sessions were most of the machine's load (2026-12-25). Then `coord land -m "..."`. It runs the smoke set again, puts your branch on the `staging`
+3. **Before landing:** nothing more by hand once your own test files are green. `coord land -m "..."` runs the guard
+   (`./scripts/test.sh guard`): the type check, then the tests nearest your change, up to a minute of work. It is short on
+   purpose (the user, 2026-12-27): some faults are found on staging instead, a few minutes later, and mended in the loop.
+   Do not run whole folders or the old smoke set first: that was most of the machine's load. It then puts your branch on the `staging`
    branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
    lock, for several landings at a time. It type-checks the batch first (`precheck` in `.coord.json`), and a batch whose types
-   are wrong runs no tests. The smoke set waits behind other smoke sets only, never behind the suite. When it is green, `main` moves up to it and your work has landed. Do not
+   are wrong runs no tests. The guard waits behind other guards only, never behind the suite. When the suite is green, `main` moves up to it and your work has landed. Do not
    run the whole suite yourself before landing, and do not wrap `coord land` in `flock`: coord takes the lock for
    the suite it runs. `coord staging` shows what is staged, the suite running and the last green.
 
@@ -606,7 +607,7 @@ directly when it covers the case):
    flake); and running them at each landing of the batch showed yours as the first at which they fail. Your
    commits were taken off staging and are not on `main`. The landings after yours were kept. To mend it: `coord
    sync` (it rebases onto `main`, never onto staging); run the named files with `./scripts/test.sh check
-   <files>`, read what fails and fix it; run the smoke set; `coord land` again. If the failure cannot be yours (a
+   <files>`, make one of them fail in the loop and mend it there; `coord land` again. If the failure cannot be yours (a
    file your change cannot reach, failing in a way that has nothing to do with it), say so to the coordinating
    session rather than landing again unchanged.
 
@@ -615,13 +616,13 @@ directly when it covers the case):
 **The whole suite is not a formality.** About one landing in nine broke a test in a file the session had not
 touched (2026-12-09 to 18: 58 red suites, 116 of their 119 failing files not the session's own;
 `docs/review/smoke-set.md`). Mostly they were the games played through the REPL (`test/cli`, 40 of the 58) and the
-officers and orders (`test/orders`, 18). The smoke set catches about half of these before landing; the suite on
-staging catches the rest, and ejects the landing that caused them.
+officers and orders (`test/orders`, 18). The guard catches few of these before
+landing (5 of 27, measured 2026-12-27); the suite on staging catches the rest, and ejects the landing that caused them.
 
 **Staging runs the tests a batch can have broken, and not all of them** (`./scripts/test.sh staged`, 2026-12-25): those whose
 imports reach a changed file, and those that read files or start programs; everything, when it cannot tell, and at least once in
 twelve hours. So a test must import what it depends on, or read it by itself; nothing in `src/` is to be found by a path made up
-at run time. And do not run the smoke set by hand before `coord land`, which runs it itself.
+at run time.
 
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It
 is already short: no line for a test that passed, every failure in full, the summary, the type
@@ -641,7 +642,7 @@ You need not know beforehand whether yours is quick: try it. One that has run fo
 ordinary line if there is room, and otherwise is stopped, waits its turn there and begins again. The gate says which.
 **That line is not a fault: leave the job to wait.** Do not stop it and start it again, and do not switch the gate
 off to get past it. `scripts/gate.sh status` shows who holds what. A run of tests is given as many workers as fit
-when it starts, between its fewest and its most: one to four for a `check`, two to four for the smoke set, four to
+when it starts, between its fewest and its most: one to four for a `check` or the guard, four to
 60% of the cores for the whole suite (7 on dev-1). Run a heavy command of your own under it too:
 `scripts/gate.sh --mb <megabytes> --cores <n> --label "<what it is>" -- <command>`.
 

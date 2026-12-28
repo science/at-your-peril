@@ -38,4 +38,12 @@ describe("the tests nearest to a change", () => {
     expect(work).toBe(2);
     expect(within(nearTests(["test/a/one.test.ts"], TREE, seconds), 5).run).toHaveLength(1);
   });
+
+  // The guard of a landing (./scripts/test.sh guard): the writer has just run his own tests in the loop, and a minute is a minute.
+  it("to a strict time a changed test is counted like any other, and still goes first", () => {
+    const { run, left, work } = within(nearTests(["src/rare.ts", "test/a/one.test.ts", "test/b/four.test.ts"], TREE, seconds), 5, true);
+    expect(run.map((n) => n.file)).toEqual(["test/b/four.test.ts", "test/a/two.test.ts"]);
+    expect(left.map((n) => n.file)).toEqual(["test/a/one.test.ts"]);
+    expect(work).toBe(3);
+  });
 });

@@ -17,9 +17,10 @@
 #                                later landing adds); no type check. For coord's reruns of a red suite's files
 #   ./scripts/test.sh near [seconds] [--list]
 #                                the tests nearest to what differs from main, up to so much work (120 s), by the
-#                                times vitest keeps: those that import the changed files, the rarest first, less the
-#                                smoke set's. Before landing, with `smoke`, in place of whole folders
+#                                times vitest keeps: those that import the changed files, the rarest first
 #                                (scripts/near.ts); --list says which and runs nothing
+#   ./scripts/test.sh guard      the type check, then a minute of those nearest tests: what `coord land` runs
+#                                before a landing is staged. GUARD_SECONDS=N for more or less
 #   ./scripts/test.sh unit       unit tests only
 #   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging)
 #   ./scripts/test.sh typecheck  TypeScript type check only
@@ -135,6 +136,7 @@ gate_needs() {
     golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
     files) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "files$(rest "${@:2}")" ;;
+    guard) printf '%s\n' --quick-for 240 --mb 1024 --cores 1 --workers 1-4 --mb-each "$each" --label "the guard of a landing" ;;
     near) printf '%s\n' --mb 384 --cores 1 --workers "1-4" --mb-each "$each" --label "the tests near a change" ;;
     slow) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "slow$(rest "${@:2}")" ;;
     trials) printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "the trials' tests" ;;
@@ -374,11 +376,16 @@ case "$mode" in
       vitest "${present[@]}"
     fi
     ;;
-  near)
+  near | guard)
+    asked=("${@:2}")
+    if [ "$mode" = "guard" ]; then
+      typecheck || exit 1 # a few seconds: with a type wrong there is no use in a minute of tests
+      asked=("${GUARD_SECONDS:-60}" --strict)
+    fi
     # The choice is said on stderr as it is made; the files come back on stdout.
-    chosen="$(npx tsx scripts/near.ts "${@:2}")"
+    chosen="$(npx tsx scripts/near.ts "${asked[@]}")"
     if [ -z "$chosen" ]; then
-      echo "No test outside the smoke set reaches the change: nothing to run."
+      echo "No test is near the change that fits the time: nothing to run."
     elif [[ " ${*:2} " == *" --list "* ]]; then
       printf '%s\n' "$chosen"
     else

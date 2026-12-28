@@ -17,6 +17,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The loop, the quick lane and the guard (2026-12-27)
+
+How tests are run, nothing in the game. `scripts/loop.ts` finds the tests added or changed on the branch, by git's diff against `main`, and `./scripts/test.sh loop` runs those alone. `scripts/gate.sh --quick` is the lane for short jobs: `watch_quick` keeps the job
+in a process group of its own, and at 60 s `leave_lane` moves it to the ordinary line or stops it to begin again. `./scripts/test.sh guard` (`near.ts --strict`) is what `coord land` runs. `precheck` in `.coord.json` is the type check on a staged batch.
+Found: `near` takes a test it has no time for as 2 s, so a guard with new, slow tests can run past its minute. The measures: `docs/review/test-throughput.md`, the last two sections.
+
 ### The captain's last word to a boat (T246, 2026-12-27)
 
 A boat's `duty` is her errand, and `signalled` is what the captain has told her since: a boat with `signalled` is not coming back, whatever her duty says. `recallBoat`, the recall's reading and the midshipman's word on it ask both now. `signalsTo` (`boat-officer.ts`) is our signals flying to her; a recall

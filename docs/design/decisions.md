@@ -10,8 +10,13 @@ settled questions.
 - **Quick checks have a lane of their own, like a shop's express lane** (the user), in both places they queued. In coord a smoke set waits behind smoke sets only (`quick-slots`). At the gate the last two cores
   and 1.4 GB are for `--quick` jobs (check, loop, type check): golden runs and played nights, small but minutes long, had filled what was kept for small jobs, and a check of two seconds waited three minutes.
 - **Quick is what the clock says, and not what anyone knew beforehand** (the user: the cashier counts the items and sends you to the long line). A `--quick` job that runs for 60 seconds leaves the lane. Decided here:
-  it goes on where it is when the ordinary line has room, and is stopped to wait and begin again only when it has not; and the same command is not weighed again for two hours. The smoke set has no such
-  limit yet: it takes two to four minutes, and would be sent to the long line every time.
+  it goes on where it is when the ordinary line has room, and is stopped to wait and begin again only when it has not; and the same command is not weighed again for two hours. The guard of a landing has
+  four minutes there (the user: it may have longer).
+- **A landing is guarded by a minute of tests near the change, and not by the smoke set** (the user: some faults may be caught later for the sake of speed, on staging, and mended in the tight loop). `coord land` runs `./scripts/test.sh guard`.
+  Of 27 landings ejected since 18 December it would have stopped 5; the smoke set, with eight times the work, had passed them all. The smoke set was red 6 times in 392 landings; some of those faults will now be found on staging.
+  To go back: `"smoke"` in `.coord.json`.
+- **Watched for: a mend that is itself ejected.** Of 24 landings ejected and since landed, 20 went through at the next try and 4 at the one after. If that grows, the guard is too light.
+- **Staging does not choose tests by the functions they run** (decided here, from a measure): `docs/review/test-throughput.md`.
 - **The loop is for a history of tests that prove the system, and not for finding faults** (the user). What finds faults is measured of the runs before a landing and on staging.
 - **The types are checked first** (the user: the point of static types). coord runs `precheck` on a staged batch before its suite, and the smoke set stops at a type error.
 

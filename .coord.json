@@ -3,7 +3,7 @@
   "test": "./scripts/test.sh staged",
   "pipeline": "staging",
   "staging": "staging",
-  "smoke": "./scripts/test.sh smoke",
+  "smoke": "./scripts/test.sh guard",
   "precheck": "./scripts/test.sh typecheck",
   "testFiles": "./scripts/test.sh files {files}",
   "suiteLock": "/tmp/ayp-suite.lock",

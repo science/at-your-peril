@@ -218,7 +218,25 @@ function withStandInTsc(body: (tsc: string, calls: string, dir: string) => void)
   }
 }
 
-// The smoke set is what a session runs before it lands, beside its own tests (docs/review/smoke-set.md): the files that
+// What `coord land` runs before a landing is staged (.coord.json, "smoke"): the types, then a minute of the tests nearest the change.
+describe("guard: the type check, then a minute of the tests nearest the change", () => {
+  it("stops at a type error, before any test is chosen or run", () => {
+    withStandInTsc((tsc) => {
+      writeFileSync(tsc, `#!/usr/bin/env bash\necho "src/x.ts(1,1): error TS2322: wrong"; exit 2\n`);
+      const r = sh(["guard"], { env: { TSC: tsc } });
+      expect(r.status).not.toBe(0);
+      expect(r.out).toContain("error TS2322");
+      expect(r.out + r.err).not.toMatch(/Test Files|near:/);
+      expect(r.last).toMatch(/^test\.sh: FAILED/);
+    });
+  });
+
+  it("goes by the quick lane, with longer there than a check has", () => {
+    expect(sh(["--gate-needs", "guard"]).out.trim().split("\n").join(" ")).toBe("--quick-for 240 --mb 1024 --cores 1 --workers 1-4 --mb-each 350 --label the guard of a landing");
+  });
+});
+
+// The smoke set was what a session ran before it landed, beside its own tests (docs/review/smoke-set.md): the files that
 // most often caught another session's breakage in the full suite. Its list is test/smoke.txt; SMOKE_LIST names a
 // stand-in list here, so no real smoke run happens inside the suite.
 describe("smoke: the type check and the files in the smoke list", () => {
