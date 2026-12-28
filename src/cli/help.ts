@@ -1610,10 +1610,10 @@ Or lay it off on the chart: a line from each mark, the other way about, and it i
 The level begins at the chart, the clock stopped till "Go on deck". The Station pointer there finds
 where two marks are so many degrees apart.
 
-On the deck page: hold the glass (Tab) on a mark for two seconds: its bearing is taken, and its name
-is over it from then on. Alt+X raises the sextant: its left half looks straight ahead, its right half
-as many degrees to the right as its arm stands at. Turn the arm by the mouse's wheel (Shift: tenths)
-till the two marks stand side by side, or type "set the sextant to 84". Alt+C: the chart up on deck.
+On the deck page: hold the glass (Tab) on a mark for two seconds. Its bearing is taken, and its
+name is over it from then on. Alt+X raises the sextant: its left half looks straight ahead, its
+right half as many degrees to the right as its arm stands at. Turn the arm by the mouse's wheel
+(Shift: tenths) till the two stand side by side, or say "set the sextant to 84". Alt+C: the chart.
 
 Keeping to a line: two marks, one behind the other, are in one only while you are on the line. If
 the nearer goes out to the right, go right: the line's own course only runs beside it. Say:
