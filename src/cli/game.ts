@@ -134,7 +134,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // When the boat goes in, as the council chose (T170): kept in the header only when it is the middle watch.
   const hourRead = replay ? replay.header.hour : serviceStore ? serviceHour(serviceStore.load()) : o.hour;
   const hour = name === "landing" && hourRead === "middle-watch" ? hourRead : undefined;
-  const cove = replay ? replay.header.cove : serviceStore && (name === "landing" || name === "pickup") ? coveNightOf(serviceStore.load()) ?? undefined : o.cove;
+  const cove = replay ? replay.header.cove : serviceStore && (name === "landing" || name === "pickup" || name === "pilots-channel") ? coveNightOf(serviceStore.load()) ?? undefined : o.cove;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const aboard = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }) : undefined, lent = aboard?.marines;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the

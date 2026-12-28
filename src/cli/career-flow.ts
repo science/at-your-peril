@@ -176,10 +176,13 @@ function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
   return b.choices ? [...head, ...choices(b.question ?? "What do you do?", b.choices.map((x) => x.label))] : [...head, "", ON];
 }
 
+/** The night that mission 2 is at: the pickup, or the landing, by the pilot's channel in a career that has it (the-night-joined.md). */
+const nightLevel = (c: Career): string => (servicePart(c) === "pickup" ? "pickup" : c.service?.channel ? "pilots-channel" : MISSIONS[SERVICE].level!);
+
 /** A mission played again: straight to sea, the intro's pages being in his papers (T83, C2). */
 function again(f: CareerFlow, mission: MissionId): FlowResult {
   f.stage = { kind: "done" };
-  const level = mission === SERVICE && f.career && servicePart(f.career) === "pickup" ? "pickup" : MISSIONS[mission].level!;
+  const level = mission === SERVICE && f.career ? nightLevel(f.career) : MISSIONS[mission].level!;
   if (mission === SERVICE) return { lines: ["", ...wrap("The night again, from the evening. (Your orders are in your papers.)")], then: { level, service: true } };
   return { lines: ["", ...wrap("The day again, from daybreak. (Your commission and orders are in your papers.)")], then: { level } };
 }
@@ -227,7 +230,7 @@ function service(f: CareerFlow): FlowResult {
   // The pickup's night (J5; T170: the 6th to the 9th of December), and the landing's (the 28th or the 29th of November).
   const date = serviceDate(c);
   if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of December: she goes back to the cove for the passengers.`)], then: { level: "pickup", service: true }, ...toRead };
-  return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of November: your orders are read to you as she lies off the coast.`)], then: { level: MISSIONS[SERVICE].level!, service: true }, ...toRead };
+  return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of November: your orders are read to you as she lies off the coast.`)], then: { level: nightLevel(c), service: true }, ...toRead };
 }
 
 /** "once", "twice", "three times" (T83, C3). */

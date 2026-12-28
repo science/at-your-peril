@@ -57,8 +57,8 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
   return out;
 }
 
-/** How the channel's night ended: the four landed, how many of the soldiers are aboard, and whether the shore saw her by daylight. */
-export interface ChannelNight { landed: boolean; brought: number; seen?: boolean }
+/** How the channel's night ended: the four landed, how many of the soldiers are aboard, whether the shore saw her by daylight, and whether the morning's flood left her on the sand. */
+export interface ChannelNight { landed: boolean; brought: number; seen?: boolean; fast?: boolean }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the coast warned if she
@@ -67,6 +67,7 @@ export interface ChannelNight { landed: boolean; brought: number; seen?: boolean
  */
 export function channelNightEnded(c: Career, night: ChannelNight, seed: number): Career {
   const date = c.service?.landingNight ?? 28, out = structuredClone(c), { brought: _aboard, warned, ...service } = out.service ?? {}, seen = !!(warned || night.seen);
+  if (night.fast) return wrecked(c);
   if (night.landed) {
     out.service = { ...service, part: "week", landed: "landed", landingNight: date, week: createWeek(seed, date, { royalists: royalistsOf(night.brought), ...(seen ? { alarmed: true } : {}) }) };
     return out;

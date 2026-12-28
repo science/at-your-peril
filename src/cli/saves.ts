@@ -5,7 +5,8 @@
  * A replay never writes: it starts from the progress kept in the command log's header.
  */
 import { strandedAt } from "../orders/landing.ts";
-import { anchorageEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
+import { channelNight } from "./channel-night.ts";
+import { anchorageEnded, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult } from "./anchorage-level.ts";
 import { raidResult } from "../orders/raid-ashore.ts";
 import type { RaidPlayed } from "../exercise/week-day.ts";
@@ -196,6 +197,13 @@ export function keepCareer(s: Session, store: CareerStore): CareerKeeper {
  */
 export function keepService(s: Session, store: CareerStore, seed: number, level = "landing"): CareerKeeper {
   let written = false;
+  // The channel's night is written as he leaves it, with what the boats have brought by then (the-night-joined.md, J2).
+  if (level === "pilots-channel") return { practice: false, service: true, quit: () => {
+    const night = channelNight(s), c = store.load();
+    if (!night || !c) return "not-counted";
+    if (!written) store.save(broughtBack(channelNightEnded(c, night, seed), s.clock.world));
+    written = true; return "written";
+  } };
   s.observers.push((w) => {
     if (written) return;
     // The raid from the week (J3): its end, and what the party did.

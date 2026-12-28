@@ -29,7 +29,8 @@ import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "
 import { askTold, beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
 import { coveNightOf, serviceDate, serviceHour, shipsOfficers, broughtBack, type Career } from "../exercise/career.ts";
 import { strandedAt } from "../orders/landing.ts";
-import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
+import { channelNight } from "./channel-night.ts";
+import { anchorageEnded, anchorageOptionsFor, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
 import { pickupOptionsFor } from "./career-day.ts";
@@ -229,7 +230,14 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
       g.written = true;
       out.push("", `(The day at anchor is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }
-    if (!g.written && g.service && !raid && !anchorage && w.service?.ended) {
+    const over = g.service && !g.written && g.level === "pilots-channel" && (m.session.dayEnded || m.session.quit) ? channelNight(m.session) : null;
+    if (over) {
+      const c = store.load();
+      if (c) store.save(broughtBack(channelNightEnded(c, over, m.session.meta.seed ?? 1), w));
+      g.written = true;
+      out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
+    }
+    if (!g.written && g.service && !raid && !anchorage && g.level !== "pilots-channel" && w.service?.ended) {
       const c = store.load();
       const stranded = strandedAt(w);
       if (c) store.save(broughtBack(g.level === "pickup" ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded, { goldLost: !!w.service.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));

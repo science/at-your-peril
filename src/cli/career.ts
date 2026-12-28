@@ -98,9 +98,10 @@ export function inspectLog(c: Career, who?: string): string[] {
 }
 
 /** A career that stands at the second mission: the first tried once and skipped, which counts as par. */
-export function careerAtService(name: string): Career {
+export function careerAtService(name: string, service?: Career["service"]): Career {
   const c = newCareer(name);
-  return skipMission({ ...c, missions: { "first-command": { attempts: 1, honest: true } } }, "first-command");
+  const at = skipMission({ ...c, missions: { "first-command": { attempts: 1, honest: true } } }, "first-command");
+  return service ? { ...at, service: { ...at.service, ...service } } : at;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -110,12 +111,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (cmd === "service") {
     const store = careerStore(save!);
     if (!save || rest.indexOf("--save") < 0 || store.load()) { console.log(!save || rest.indexOf("--save") < 0 ? "Name the new career's save: career.ts service --save <name>" : `There is a career at ${store.where} already. Choose another name; nothing was changed.`); process.exit(1); }
-    store.save(careerAtService("James Darrow"));
+    store.save(careerAtService("James Darrow", rest.includes("--channel-night") ? { channel: true } : undefined));
     console.log(`A career that stands at the second mission is kept at ${store.where}.\nPlay it: npm start -- --save ${save}, then Your career.`);
     process.exit(0);
   }
   if ((cmd !== "show" && cmd !== "log") || !save || who === "") {
-    console.log("Usage: npx tsx src/cli/career.ts show [--save name]\n       npx tsx src/cli/career.ts log [--who carrow] [--save name]\n       npx tsx src/cli/career.ts service --save <new name>");
+    console.log("Usage: npx tsx src/cli/career.ts show [--save name]\n       npx tsx src/cli/career.ts log [--who carrow] [--save name]\n       npx tsx src/cli/career.ts service --save <new name> [--channel-night]");
     process.exit(1);
   }
   const store = careerStore(save);
