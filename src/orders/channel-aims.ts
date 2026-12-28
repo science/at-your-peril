@@ -53,10 +53,15 @@ export function outOrders(world: World, sweeps: boolean): string[] {
 function outsideStep(world: World): LevelStep | null {
   const l = lastSeenLantern(world), stage = channelStage(world);
   if (stage === "pool" || stage === "line" || marksSeen(world) || !l || l.answered !== undefined || friendsGone(world) || world.service?.ended || !mayComeAgain(world)) return null;
-  const open = barLeft(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
+  const open = barLeft(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry", feel = open ? ", or feel the way in by the compass and the lead" : "", or = open ? `; or ${entry}` : "";
+  // One trip for the four, and another for a load of the soldiers, if they are still there for it.
+  if (tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2)) return withTide(world, {
+    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Send the four in from here in the cutter, and bring off one load of the soldiers before they go home at nine; or come back tomorrow, and take her in for all of them${feel}.`,
+    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The boats can do it from here, but it's a long pull: the four in the cutter, and then one load of the soldiers before they go home at nine. That's about twenty of them. Or we may come back tomorrow, and take her in for the rest. Shall we send the four in? (answer with one light, and land the passengers; or come back tomorrow${or})`,
+  });
   return withTide(world, {
-    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Send the four in from here in the cutter, and bring off one load of the soldiers before they go home at nine; or come back tomorrow, and take her in for all of them${open ? ", or feel the way in by the compass and the lead" : ""}.`,
-    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The boats can do it from here, but it's a long pull: the four in the cutter, and then one load of the soldiers before they go home at nine. That's about twenty of them. Or we may come back tomorrow, and take her in for the rest. Shall we send the four in? (answer with one light, and land the passengers; or come back tomorrow${open ? `; or ${entry}` : ""})`,
+    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Come back tomorrow for all of them, or send the four in from here in the cutter and leave the soldiers${feel}.`,
+    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The cutter could take the four in from here, but there's no time to fetch any of the soldiers after it: they go home at nine. Shall we come back tomorrow? (come back tomorrow; or answer with one light, and land the passengers${or})`,
   });
 }
 

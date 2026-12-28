@@ -386,12 +386,17 @@ describe("the first lieutenant's reminder", () => {
     expect(aims.size).toBeGreaterThan(1); expect(told).toBe(1);
   });
 
-  it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes comes back tomorrow", () => {
+  it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes sends the four in", () => {
     const s = outside(), w = s.clock.world;
     const step = channelStep(w)!;
-    expect(step.aim).toMatch(/outside the sands.*tomorrow.*cutter.*soldiers/s);
-    expect(step.remind).toMatch(/Shall we come back tomorrow\?.*\(come back tomorrow; or answer with one light, and land the passengers.*\)/s);
-    say(s, "next"); expect(say(s, "yes")).toMatch(/night is over/);
+    expect(step.aim).toMatch(/outside the sands.*cutter.*load of the soldiers.*tomorrow/s);
+    expect(step.remind).toMatch(/about twenty of them.*Shall we send the four in\?.*\(answer with one light, and land the passengers; or come back tomorrow.*\)/s);
+    say(s, "next"); const said = say(s, "yes"); expect(said).toMatch(/One light/); expect(said).toMatch(/Land the passengers at the cove/);
+  });
+
+  it("too late in the evening for a load before nine, he does not promise one", () => {
+    const s = outside(), w = s.clock.world; w.t = (19 + 40 / 60 - 8) * 3600;
+    expect(channelStep(w)!.remind).toMatch(/no time.*soldiers.*nine.*Shall we come back tomorrow\?/s); expect(channelStep(w)!.aim).not.toMatch(/bring off one load/);
   });
 
   it("the four landed from there, he is told that the soldiers are left", () => {
@@ -401,7 +406,7 @@ describe("the first lieutenant's reminder", () => {
     expect(channelStep(w)!.aim).toMatch(/Heave to.*cutter/); expect(channelStep(w)!.remind).toMatch(/swayed out.*Shall we heave to\? \(heave to\)/);
     say(s, "heave to");
     let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
-    expect(said).toMatch(/passengers are landed, and it counts\. The hundred and twenty royalists are left upon the beach.*come off without the ship/s);
+    expect(said).toMatch(/passengers are landed, and it counts\. The hundred and twenty royalists are upon the beach till nine/s);
     expect(said).not.toMatch(/night's work is done/);
   }, 120_000);
 
