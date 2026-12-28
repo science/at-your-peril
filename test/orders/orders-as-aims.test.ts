@@ -12,7 +12,7 @@ import { hoistsOf } from "../../src/orders/signals.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { engaged, frigateAtSea } from "./support.ts";
-import { away, cutter, off, roads } from "../support/order-table.ts";
+import { alongside, away, cutter, off, roads } from "../support/order-table.ts";
 
 const FAR = 5556; // three miles: too far to read a flag
 const follow = () => ({ kind: "follow" }) as const;
@@ -94,6 +94,13 @@ describe("an order that wants her alongside first", () => {
     expect(g.say("hoist in the cutter")).toMatch(/Recall the cutter, aye aye, sir\.[^\n]*We'll hoist her in when she's alongside/);
     expect(g.until(() => !cutter(g.w) && ours(g.w).boats.boats["first-cutter"]?.stage === "stowed", 50)).toBe(true);
     expect(g.all()).not.toMatch(/Shall I/);
+  });
+
+  it("hoist in, as she makes sail to go: her sails come down again, and she is hoisted in", () => {
+    const g = play(alongside());
+    g.say("away the cutter");
+    expect(g.say("hoist in the cutter")).toMatch(/^First lieutenant: Hoist in the cutter, aye aye, sir\./);
+    expect(g.until(() => !cutter(g.w) && ours(g.w).boats.boats["first-cutter"]?.stage === "stowed", 15)).toBe(true);
   });
 
   it("veer her astern: the same, and she is veered when she has been alongside", () => {

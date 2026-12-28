@@ -191,13 +191,10 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "Away the cutter, lead us.")).toBe("First lieutenant: Away the cutter, aye aye, sir. She'll make sail and stand away on her course.");
     expect(say(s, "status")).toMatch(/The cutter lies alongside under our lee, making sail\./);
     expect(say(s, "away the cutter")).toBe("First lieutenant: The cutter's making sail now, sir.");
-    expect(say(s, "hoist in the cutter")).toBe("First lieutenant: The cutter's making sail to go away, sir: recall her first.");
     expect(say(s, "wait 1")).toMatch(/The cutter's away, sir\./);
     expect(say(s, "status")).toMatch(/The cutter is away, standing on her course\./);
     expect(say(s, "send the cutter away")).toBe("First lieutenant: The cutter's away already, sir.");
-    // Away, she comes to us: the first lieutenant offers her recall (recalling-the-boat.md, R7); no to it here.
-    expect(say(s, "hoist in the cutter")).toBe("First lieutenant: The cutter's not alongside, sir. Shall I hail her alongside?"); // within a cable yet
-    say(s, "no");
+    // Told to hoist her in from here, or as she makes sail, he recalls her himself (T247; test/orders/orders-as-aims.test.ts).
     say(s, "wait 2");
     // The captain's own signals (G4): nothing of hers is flying yet, and she has made no signal to repeat.
     expect(say(s, "answer it")).toBe("Signal midshipman: There's no signal flying to answer, sir.");
@@ -205,7 +202,7 @@ describe("the boats (the-boat-ahead.md)", () => {
     expect(say(s, "repeat")).toBe("Signal midshipman: She has made no signal, sir.");
     expect(say(s, "ask her to repeat it")).toBe("Signal midshipman: She has made no signal, sir.");
     expect(say(s, "recall the cutter")).toBe("First lieutenant: Recall the cutter, aye aye, sir. Her pendant over the weft, at the main.");
-    expect(say(s, "Call the cutter back.")).toBe("First lieutenant: The recall's flying, sir: she has not answered it yet.");
+    expect(say(s, "Call the cutter back.")).toBe("First lieutenant: The recall's flying, sir, and she has not answered it. I'll fire a gun with it."); // T247
     expect(say(s, "status")).toMatch(/The cutter is away, standing on her course; the recall is flying\./);
     say(s, "wait 2");
     expect(say(s, "Call the cutter back.")).toBe("First lieutenant: She's on her way back to us already, sir.");
