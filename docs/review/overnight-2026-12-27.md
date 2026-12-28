@@ -8,8 +8,9 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 
 - **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
   he lands the passengers on twenty-one of twenty-four.
-- **The friends show their light as soon as you anchor in the pool,** and a hundred and twenty men wait on the beach (your decision of 28 December). A prompt captain who stops when the first lieutenant warns him has 88, or a few more, and is out the same night. One who goes on till the beach is empty has them all, and
-  was shut in till morning on six evenings of six. Then a horseman sees her, and M. de Kergoat, their officer, says what it means for the raids.
+- **The friends show their light as soon as you anchor in the pool,** and a hundred and twenty men wait on the beach (your decision of 28 December). A prompt captain who stops when the first lieutenant warns him has 88, or a few more, and is out the same night.
+- **One boat more** after that warning is yours to risk, and he asks you again when she is back. Of ten evenings nine came off, with 104 men or all of them. Where he says that there would be no getting out before the morning tide, he is right. Shut in, she is seen by a horseman, and M. de Kergoat, their officer, says what it means for the raids.
+- **Out under topsails.** The first lieutenant asks for them once her anchor is up. She is clear about twenty minutes sooner than under the sweeps.
 - **Going out by the two lights,** the master names the course when they open, and again when you are back on the line. The clock stops for it.
 - **An anchor laid out to haul her off the sand** is spoken of once she floats. It held her there before, and nobody said so.
 - **The shore is wooded,** thickest at the cove. A mark's name is not written over it till you have found it: hold the glass on it for two seconds, or ask for its bearing.
@@ -86,6 +87,8 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 39. The extra boat from the dockyard only colours what is said. Should it be in the ship at sea?
 40, 41 and 42, on what the royalists are worth, were answered on 2026-12-28 (`the-royalists.md`, "The rule").
 43. In a raid, "take us in closer" makes for the battery on the cape, for it is named first in the orders. Should it mean the place where the party lands? Advised: yes.
+44. At Erquy the first lieutenant proposes the strand, and the cove costs fewer men and is carried more often, with the town battery left out. That is being measured with its gun firing. If it still holds, should he propose the cove?
+45. By day, with no land in the picture, a quiet marker at the edge of the page says "The land, south-southeast", and turns you to it. It is on every level with a coast. Should it stay on all of them? Advised: yes.
 
 **Orders in plain words**
 
