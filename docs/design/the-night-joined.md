@@ -28,6 +28,12 @@ So a captain who fails and comes back finds it harder each time, and the last ni
 - **J6. Jersey again.** The false log is asked for, and is in order.
 - **J7. Played whole,** offline and as told, on each of the three nights and both ways; then by the user.
 
+## As built
+
+- **J2 and J5** (2026-12-28): `channelNightEnded` and `pickupEnded` in `src/exercise/service.ts`, behind `Service.channel`; `menCount` in `royalists.ts`. Sir Edmund's letter tells of a service that d'Auvergne may not put upon paper, and not what it was. Nothing calls `channelNightEnded` yet: the level's end is to be written when the night is over, and not when the four are landed, for the boats are still at work then. Tests: `channel-night.test.ts`.
+- **J3:** the castle, the passengers and the council, by a fact of each book. Tried by themselves with `/scene.html?book=castle` and the title card's last way in. Tests: `channel-night-scenes.test.ts`.
+- **J1, in part:** `npm start pilots-channel -- --night 28` (or 30), and `play.ts new pilots-channel --night 28`. Played as told on the 28th, seed 2: in the pool at five past four, thirty-two men from there, out at a quarter to seven, and twenty-eight more from outside by a quarter to nine. **Left:** on the 30th the officers still advise the marks and the entry, as on the other nights. They are to say that she cannot be taken in, and to have her anchored outside before the light shows.
+
 ## What the user is to settle
 
 Each is built as recommended, behind the switch, so that nothing waits.

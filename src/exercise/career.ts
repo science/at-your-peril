@@ -503,12 +503,12 @@ export interface Service {
 }
 
 /** What the career brings to a night at the cove (T225): the beach watched, because the friends were left there with no word; the count's nephew dead; and the Jersey pilot aboard (T219). */
-export interface CoveNight { /** The 28th as it was until 2026-12-26, too rough for the boat (the user has it out of the game): for the tests of what the officers say of surf, and of a boat capsized. */ rough?: true; watched?: true; nephewKilled?: true; pilot?: true; /** The landing put off from an earlier night: she has been off this coast already, and is not come from Jersey. */ again?: true }
+export interface CoveNight { /** The 28th as it was until 2026-12-26, too rough for the boat (the user has it out of the game): for the tests of what the officers say of surf, and of a boat capsized. */ rough?: true; watched?: true; nephewKilled?: true; pilot?: true; /** The landing put off from an earlier night: she has been off this coast already, and is not come from Jersey. */ again?: true; /** The channel's night (the-night-joined.md): so many of the soldiers aboard already, from an earlier one. */ brought?: number }
 
 /** That, for the night in hand; null if there is nothing out of the common. */
 export function coveNightOf(c?: Career | null): CoveNight | null {
   const s = c?.service, landing = (s?.part ?? "landing") === "landing";
-  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c), ...(landing && (s?.landingNight ?? 28) > 28 ? { again: true as const } : {}) };
+  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c), ...(landing && (s?.landingNight ?? 28) > 28 ? { again: true as const } : {}), ...(landing && s?.brought ? { brought: s.brought } : {}) };
   return Object.keys(out).length ? out : null;
 }
 
