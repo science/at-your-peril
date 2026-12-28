@@ -18,6 +18,7 @@ import { channelStep } from "../../src/orders/channel-aims.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { proposedOrders, stepLevelOrders } from "../../src/orders/level-orders.ts";
 import { norm180 } from "../../src/core/angles.ts";
+import { doubtOf } from "../../src/orders/dead-reckoning.ts";
 import { issueOrders } from "../../src/orders/orders.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
@@ -340,6 +341,25 @@ describe("running on in the channel", () => {
     expect(said.at(-1)).toMatch(/Pilot\)?: .*steer /i); // the last thing said before the clock stopped, and she is not aground
     expect(me.ship.aground).toBeFalsy();
   });
+});
+
+describe("her place, once she is anchored", () => {
+  // "Place: within a mile", in the pool with the pilot's marks in one, all the evening (2026-12-28). A master takes his bearings at an anchor.
+  const anchored = (h: number, m: number) => {
+    const w = start(), me = ours(w); w.t = at(h, m); delete w.channel!.planning; delete w.reckoned;
+    Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+    for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+    const s = session(w); say(s, "wait 0.1");
+    w.reckoned!.x += 900; w.reckoned!.y -= 500; w.reckoned!.doubt = { t: w.t, base: 1500, run: 0, by: { kind: "fix" } };
+    const said = say(s, "let go the anchor") + say(s, "wait 5");
+    return { w, said, off: Math.hypot(w.reckoned!.x - me.ship.x, w.reckoned!.y - me.ship.y) };
+  };
+  it("by day the master crosses two of the pilot's marks, and says so", () => {
+    const { w, said, off } = anchored(16, 25);
+    expect(said).toMatch(/Master\)?: I've the .* and the .* in plain sight, sir, and good bearings of both.*moved her/);
+    expect(off).toBeLessThan(120); expect(doubtOf(w)).toBeLessThan(200);
+  });
+  it("in the dark he cannot", () => { const { said, off } = anchored(17, 10); expect(said).not.toMatch(/bearings of both/); expect(off).toBeGreaterThan(900); });
 });
 
 describe("the first lieutenant's reminder", () => {

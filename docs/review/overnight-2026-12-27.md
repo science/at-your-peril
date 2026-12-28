@@ -22,6 +22,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
   the cutter, and leave the sixty; or feel the way in), and Mr Ashby asks you again after twenty minutes. He was silent for three hours before. His reminders never came in this level after half past
   five, because the tide left on the bar is told in the aim, and each new telling began his twenty minutes afresh.
 - **When the marks go with the light and you are in the channel,** the pilot gives you a course by the compass, and another as the stream alters. A second test agent held his last course and went on the bank; now both its evenings reach the pool.
+- **At anchor by day the master takes the bearings of two of the pilot's marks** and pricks her off on the chart. Before, "within a mile" stood on the page all the evening.
 - **The night on the sand** says what became of the soldiers.
 - **Mission 2's orders:** a test agent put 3,187 lines through the parser, as a landsman would type them, and 140 were taken for something else than they said. All of those are mended. The worst was "pump out the water", which threw her fresh water over the side. ([`misread-orders.md`](misread-orders.md))
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.

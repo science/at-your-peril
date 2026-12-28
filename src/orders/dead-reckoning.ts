@@ -37,6 +37,7 @@ import { FATHOM } from "../ship/ground-tackle.ts";
 const LINE_FATHOMS = 20;
 import { clockWithSeconds } from "../core/clock.ts";
 import { springsRiseOf } from "../coast/streams.ts";
+import { marksSeen } from "./channel.ts";
 import { findsTheSet, setAllowed } from "./tide-set.ts";
 import { JUDGED, PILOT_KNOWS_IT, PILOT_SET_KN, rocksShowing } from "./pilot-aboard.ts";
 import { withinWords } from "../core/words.ts";
@@ -305,8 +306,12 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   const fast = lyingFastHere(ours(world));
   if (fast && !r.fast) {
     bankTheSet(world, world.t);
-    const fix = takeFix(world);
+    // In the pilot's channel by his marks too: under way they are the captain's to take, but at an anchor the master has his bearings for the log.
+    const his = world.channel && marksSeen(world) ? world.channel.marks : [], fix = takeFix(world, his), was = doubtOf(world), dx = fix ? fix.x - r.x : 0, dy = fix ? fix.y - r.y : 0;
     if (fix) fixHer(world, fix);
+    if (fix && his.length && was > FIX_TOLD && fix.doubt < was / 2) {
+      events.push({ t: world.t, type: "FixedByLand", significance: 1, data: { marks: fix.marks.map((m) => pointName(world, m)), doubt: fix.doubt, ...(Math.hypot(dx, dy) > CABLE ? { dx, dy } : {}) } });
+    }
     r.log = { t: world.t, kn: 0, leeway: 0 };
   }
   r.fast = fast;
@@ -440,11 +445,11 @@ function lyingFastHere(v: Vessel): boolean {
  * cross most nearly square, if they cross at 30° to 150°. Each bearing is read to the degree; she
  * lies where the two lines drawn back from the marks meet. Null if no pair will serve.
  */
-export function takeFix(world: World): Fix | null {
+export function takeFix(world: World, more: readonly { id: string; x: number; y: number }[] = []): Fix | null {
   const me = ours(world), s = me.ship, list = me.known?.list ?? {};
   const marks: { id: string; x: number; y: number; cut: number }[] = [
     ...world.objects.filter((o) => !o.motion && list[o.id]?.deck).map((o) => ({ id: o.id, x: o.x, y: o.y, cut: FIX_CUT })),
-    ...pointsMadeOut(world).map((p) => ({ ...p, cut: COAST_CUT })),
+    ...[...pointsMadeOut(world), ...more].map((p) => ({ ...p, cut: COAST_CUT })),
   ];
   const bearings = marks.map((o) => ({ o, b: Math.round((Math.atan2(o.x - s.x, o.y - s.y) * 180) / Math.PI + (world.coast ? BEARING_OUT * outBy(world, `bearing:${o.id}`) : 0)) }));
   let best: { a: (typeof bearings)[number]; b: (typeof bearings)[number]; square: number } | null = null;
@@ -480,7 +485,7 @@ function pointsMadeOut(world: World): { id: string; x: number; y: number }[] {
 /** The points of land among the places the level's orders name: "the west point", "the east point". */
 const coastPoints = (world: World) => (world.levelOrders?.places ?? []).filter((p) => p.id.endsWith("-point"));
 /** A charted point as it is named aloud. */
-export const pointName = (world: World, id: string) => coastPoints(world).find((p) => p.id === id)?.name ?? world.pilot?.notes.find((n) => n.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
+export const pointName = (world: World, id: string) => coastPoints(world).find((p) => p.id === id)?.name ?? world.pilot?.notes.find((n) => n.id === id)?.name ?? world.channel?.marks.find((m) => m.id === id)?.name ?? PLACES.find((p) => p.id === id)?.name ?? world.objects.find((o) => o.id === id)?.name ?? id;
 
 /** Where the lines drawn back from two marks, each on the bearing it was seen at, meet. */
 function crossing(m1: { x: number; y: number }, b1: number, m2: { x: number; y: number }, b2: number): { x: number; y: number } {
