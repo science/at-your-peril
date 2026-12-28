@@ -78,8 +78,8 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     }
     case "coming-in-one": return `They're coming in one, Captain: steer ${compassWords(Number(f.steer))} now, and hold them so.`;
     case "pool-near":
-      if (f.there) return f.way ? "We're in the pool, Captain, and there's little enough of it. Get the sail off her and let go, or she'll run through on to the beach." : `We're in the pool, Captain. ${f.told ? "Let go the anchor now, before she's through it." : "Shall we let go the anchor?"}`;
-      return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach.`;
+      if (f.there) return f.way ? "We're in the pool, Captain, and there's little enough of it. Get the sail off her (take in all sail) and let go (let go the anchor), or she'll run through on to the beach." : `We're in the pool, Captain. ${f.told ? "Let go the anchor now, before she's through it. (let go the anchor)" : "Shall we let go the anchor?"}`;
+      return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach. (take in all sail)`;
     case "on-the-bar": return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet: the spire's ${f.now} degrees from the mill, and it's ${f.want} you want.`;
     case "short-of-pool": return `${f.bar ? "This is the bar, Captain, and not the pool" : "We're short of the pool, Captain"}: it dries here, and she'd sit down when the tide goes. The pool's ${rangeWords(Number(f.m) / 1852)} on. The spire's ${f.now} degrees from the mill, and it's ${f.want} you want. Will you let go the anchor all the same? (yes; or no, to stand on)`;
     case "on-the-sand": return onSandWords(f);

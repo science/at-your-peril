@@ -10,6 +10,8 @@ import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { KNOT } from "../../src/core/units.ts";
+import { ordersPut } from "../../src/cli/laid.ts";
+import { pilotWords } from "../../src/present/pilot-words.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { channelAdvice } from "../../src/present/channel-words.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -102,5 +104,15 @@ describe("the marks coming in one", () => {
     expect(said).toMatch(/coming in one, Captain: steer south/);
     const stand = execute(s, "how do the marks stand?").join(" ");
     expect(stand).toMatch(/closing: she's coming to the line/); expect(stand).not.toMatch(/wants to go/);
+  });
+});
+
+describe("coming up to the pool with sail on her", () => {
+  it("the pilot's words have their orders, that make buttons: read and waited on, she ran through the pool on to the beach", () => {
+    const read = (order: string) => !interpretOffline(order, contextFor(start())).unresolved;
+    expect(ordersPut(pilotWords("pool-near", { m: "740" }), read).answers).toEqual(["take in all sail"]);
+    expect(ordersPut(pilotWords("pool-near", { there: "yes", way: "yes" }), read).answers).toEqual(["take in all sail", "let go the anchor"]); // two buttons: in one order the anchor goes first, with her way on
+    expect(ordersPut(pilotWords("pool-near", { there: "yes", told: "yes" }), read).answers).toEqual(["let go the anchor"]);
+    expect(pilotWords("pool-near", { there: "yes" })).toMatch(/Shall we let go the anchor\?$/);
   });
 });
