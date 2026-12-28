@@ -2,7 +2,7 @@
 
 Status: **a proposal, 2026-12-28. Nothing of it is built, and nothing is to be until the user has answered the questions at the end.**
 
-"Send the boat when it is dark." "Land them when you see the light." "Once the boat is back, take us home." Four newcomers out of four said such things (`docs/review/misread-orders.md`), and the game answers "I don't understand, sir."
+"Send the boat when it is dark." "Land them when you see the light." "Once the boat is back, take us home." They are among the lines that a player who knows little of the sea would type in mission 2's levels (`docs/review/misread-orders.md`; the lines were written for that review, and no player's game was counted). The game answers "I don't understand, sir."
 
 ## What there is already
 
