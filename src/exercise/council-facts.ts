@@ -140,7 +140,7 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
     if (!p.reach) {
       const wind = windFor(week.station, p.id, today);
       say({ id: "wants", by: "master", about, from: "reckoning", what: wind === null ? "more wind" : compassWords(wind), words: wind === null ? "She wants more wind for it." : `The wind at ${compassWords(wind)} would serve.` });
-      if (p.things.some((t) => t.choice.kind === "stand")) say({ id: "tonight", by: "master", about, from: "reckoning", hours: p.hours, words: "Stood for all day and all night, she may be off it at daylight." });
+      if (p.things.some((t) => t.choice.kind === "stand" || t.note)) say({ id: "tonight", by: "master", about, from: "reckoning", hours: p.hours, words: "Stood for all day and all night, she may be off it at daylight." });
     }
     say({ id: "shoals", by: "master", about, from: "chart", words: SHOALS[p.id] });
     const apart = Math.abs(indexOf(p.id) - indexOf(COVE_DISTRICT));

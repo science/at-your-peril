@@ -8,6 +8,7 @@ import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { MANY, onList, shortOfHands } from "./royalists.ts";
+import { choicesLeft, lastDeed, whenDone } from "./week-three.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
 
 /**
@@ -39,6 +40,8 @@ export interface Stands {
   why?: Why;
   /** What was settled is done, and this is what the man would do after it: the captain has not agreed to it yet. */
   after?: true;
+  /** In a week of three choices (T260): it waits only until tomorrow, the second day of this one, and is ordered this morning. */
+  tomorrow?: true;
   /** What the plan comes to today: always something that the morning offers. */
   today: Choice;
 }
@@ -48,7 +51,7 @@ const OFFING: Choice = { kind: "offing" };
 const spikedByNight = (l: DayLog): boolean => !!l.raid && l.outcome === "spiked";
 /** Whether a part of the plan has been done; a harbour looked into is followed by whatever armed vessel was found there. */
 function left(week: Week, plan: Plan): { next?: Choice; failed?: true } {
-  const since = week.log.filter((l) => l.day >= plan.day), tried = (c: Choice, ...o: Outcome[]) => since.some((l) => same(l.choice, c) && (!o.length || o.includes(l.outcome)));
+  const since = week.log.filter((l) => l.day >= plan.day && !l.between && l.outcome !== "kept-off"), tried = (c: Choice, ...o: Outcome[]) => since.some((l) => same(l.choice, c) && (!o.length || o.includes(l.outcome)));
   for (const aim of plan.aims) {
     if (aim.kind === "raid") { if (week.targets[aim.battery] !== "destroyed" && !since.some((l) => same(l.choice, aim) && spikedByNight(l))) return { next: aim, ...(tried(aim, "beaten-off") ? { failed: true as const } : {}) }; }
     else if (aim.kind === "take") { if (week.temptations.find((t) => t.id === aim.temptation)?.state === "there") return { next: aim, ...(tried(aim, "failed", "avoided") ? { failed: true as const } : {}) }; }
@@ -76,7 +79,7 @@ export function agreeNext(week: Week): void { const s = planStands(week); if (s?
 function howItStands(week: Week, plan: Plan): Stands {
   // What the captain has ordered this morning is what is done today: he has heard what there is against it, and another man's plan is never settled for him.
   const own = plan.aims[0]!; if (plan.by === "captain" && plan.day === week.day && morningChoices(week).some((c) => same(c, own))) return { plan, state: "stands", next: own, today: own };
-  const { next, failed } = left(week, plan), w = today(week), last = week.log.at(-1);
+  const { next, failed } = left(week, plan), w = today(week), last = lastDeed(week);
   if (!next) return { plan, state: "done", today: OFFING };
   if (next.kind === "offing") return { plan, state: "stands", next, today: next };
   if (next.kind === "anchorage") return shelters(w) ? { plan, state: "stands", next, today: next } : { plan, state: "done", today: OFFING };
@@ -85,6 +88,7 @@ function howItStands(week: Week, plan: Plan): Stands {
   if (next.kind === "raid" && shortOfHands(week)) return off("no-hands");
   if (last?.met?.corvette && last.day >= plan.day && "district" in last.choice && last.choice.district === next.district) return off("corvette");
   if (daysLeft(week) <= 1 && plan.day < week.day) return off("late");
+  const when = week.three && whenDone(week, next); if (when && when.day) return { ...wait(when.why, next), tomorrow: true };
   if (isLeeShore(w.from)) return wait("lee-shore", OFFING);
   if (!reachable(week.station, w).includes(next.district)) { const stand: Choice = { kind: "stand", district: next.district }; return morningChoices(week).some((c) => same(c, stand)) ? wait("far", stand) : wait("too-far", OFFING); }
   if (w.force >= NO_LANDING_FORCE && (next.kind === "raid" || next.kind === "take")) return wait("no-landing", shelters(w) ? { kind: "anchorage" } : OFFING);
@@ -108,27 +112,30 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   const put = (seat: Seat, ...aims: (Choice | undefined)[]): void => {
     const s = sitter(seat), good = aims.filter((a): a is Choice => !!a), first = good[0];
     // On the last day there is no waiting for a wind.
+    if (week.three && first && !whenDone(week, first)) return;
     if (days <= 1 && first?.kind === "look" && !reachable(week.station, w).includes(first.district)) return;
     if (s && good.length && !out.some((p) => p.by === seat || same(p.aims[0]!, good[0]!))) out.push({ by: seat, name: s.name, ...(s.role ? { role: s.role } : {}), aims: good, day: week.day });
   };
   // On a coast that has been warned of her they are proposed as ever, and spoken against (`awake`, below). A castle is only for a party that has many royalists in it, where there are royalists at all (the-royalists.md).
   const many = (week.royalists?.fit ?? 0) >= MANY, all = nearest(week, shortOfHands(week) ? [] : standing(week)).filter((r) => r.battery !== CASTLE || !week.royalists || many), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
-  const enough = broken >= 2 || (broken >= 1 && week.prizes.length > 0), days = daysLeft(week), nowhere = !reachable(week.station, w).some((s) => s !== "offing"), rest = shelters(w) || isLeeShore(w.from);
+  const enough = broken >= 2 || (broken >= 1 && week.prizes.length > 0), days = daysLeft(week), can = (d: DistrictId) => !!whenDone(week, { kind: "show", district: d });
+  // In a week of three choices a wind onto the land, or a place too far, may be waited out until tomorrow.
+  const nowhere = week.three ? !DISTRICTS.some((d) => can(d.id)) : !reachable(week.station, w).some((s) => s !== "offing"), foul = isLeeShore(w.from) && (!week.three || nowhere), rest = shelters(w) || foul, last = week.three ? choicesLeft(week) <= 1 : days <= 1;
   const told = facts.find((f) => f.id === "told"), there: Look | undefined = told && { kind: "look", district: told.about!, harbour: told.harbour! };
   const armed = nearest(week, facts.filter((f) => f.id === "lies" && f.kind !== "convoy").map((f): Extract<Choice, { kind: "take" }> => ({ kind: "take", district: f.about!, temptation: week.temptations.find((t) => t.harbour === f.harbour)!.id })).filter((c) => !week.log.some((l) => same(l.choice, c))));
   const unseen = nearest(week, facts.filter((f) => f.id === "unseen" && isFar(f.about!) && f.harbour !== told?.harbour).map((f): Look => ({ kind: "look", district: f.about!, harbour: f.harbour! })));
 
   // With the wind on the land nobody goes near it, and it is the master who says so first.
-  if (isLeeShore(w.from)) put("master", OFFING);
+  if (foul) put("master", OFFING);
   // The first lieutenant has the orders by heart: noise, far from the cove, early in the week, and then quiet.
-  if (enough || days <= 1 || !far.length || (days <= 2 && broken)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, far[0]); else put("order", far[0], days >= 4 ? far[1] : undefined);
+  if (enough || days <= 1 || !far.length || (days <= 2 && broken)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, far[0]); else put("order", far[0], (week.three ? !last : days >= 4) ? far[1] : undefined);
   // The surgeon speaks for his wounded when there are enough of them.
   if (onList(week) >= 3) put("surgeon", OFFING, far[0]);
   // Their officer would have the castle, with people enough for it.
-  if (many && !enough && days > 1 && !rest && w.force < NO_LANDING_FORCE) put("royalist", all.find((r) => r.battery === CASTLE && reachable(week.station, w).includes(r.district)));
+  if (many && !enough && days > 1 && !rest && (week.three || w.force < NO_LANDING_FORCE)) put("royalist", all.find((r) => r.battery === CASTLE && (week.three ? !!whenDone(week, r) : reachable(week.station, w).includes(r.district))));
   // The master would do what the weather lets him.
   const show = nearest(week, DISTRICTS.filter((d) => isFar(d.id) && !week.log.some((l) => "district" in l.choice && l.choice.district === d.id && (l.choice.kind === "show" || l.outcome === "destroyed"))).map((d): Extract<Choice, { kind: "show" }> => ({ kind: "show", district: d.id })));
-  const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, far[0]); else if (isLeeShore(w.from)) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
+  const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, far[0]); else if (foul) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
   if (rest || nowhere) master();
   put("pilot", there);
   // The second lieutenant wants a fight, and failing one, to go and find it.
@@ -150,7 +157,9 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   const d = "district" in aim ? aim.district : undefined, news = (id: CouncilFact["id"]) => facts.some((f) => f.id === id && f.about === d);
   say("lee-shore", !!d && isLeeShore(w.from), "master");
   // She goes back to the cove on the night after the last day: a passage that would not bring her there is the master's to speak of, before the day is chosen.
-  say("back-in-time", !!d && ((days === 1 && homeward(week, d, noisy ? LATEST : DUSK).late) || (days === 2 && aim.kind === "stand" && homeward(week, d, LATEST).late)), "master", "order");
+  // In a week of three choices she may be off it only tomorrow, and be wanted the night after.
+  const when = week.three ? whenDone(week, aim) : null;
+  say("back-in-time", !!d && (week.three ? !!when && week.day + when.day === weekDays(week) && homeward(week, d, noisy ? LATEST : DUSK).late : (days === 1 && homeward(week, d, noisy ? LATEST : DUSK).late) || (days === 2 && aim.kind === "stand" && homeward(week, d, LATEST).late)), "master", "order");
   say("seen-already", aim.kind === "look" && week.log.some((l) => same(l.choice, aim) && l.outcome === "looked"), "french", "order", "master");
   say("no-landing", noisy && w.force >= NO_LANDING_FORCE, "master");
   say("forbidden", aim.kind === "take" && week.temptations.find((t) => t.id === aim.temptation)?.kind === "convoy", "order", "master");
@@ -158,7 +167,8 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   // The fisherman's soldiers are not held against a place where we have looked since, and seen none.
   const guard = facts.find((f) => f.id === "guard" && f.about === d), word = facts.filter((f) => f.id === "soldiers" && f.about === d).at(-1), soldiers = !!word && !(guard && !guard.n && guard.day! >= word.day!);
   say("awake", noisy && (soldiers || !!guard?.n || news("craft") || news("beaten") || news("corvette") || (aim.kind === "raid" && !!week.alarmed)), ...(week.alarmed ? ["royalist" as const] : []), "french", "pilot", "order");
-  say("late", !!d && days <= 2, "order", "master");
+  const last = week.three ? choicesLeft(week) <= 1 : days <= 2;
+  say("late", !!d && last, "order", "master");
   say("hurt", noisy && onList(week) >= 2, "surgeon", "master");
   // Out of reach by dark, what is against it is the night, and not the hour at which she would get there.
   const there = !d || week.station === d || reachable(week.station, w).includes(d);
@@ -172,7 +182,7 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("nobody-looked", aim.kind === "raid" && facts.some((f) => f.id === "unseen" && f.about === d), "pilot", "french");
   say("only-paint", aim.kind === "show", "french", "order", "pilot");
   say("cable", aim.kind === "anchorage", "order", "pilot");
-  say("a-day-lost", aim.kind === "offing" && days > 1, "french", "pilot", "order", "master");
+  say("a-day-lost", aim.kind === "offing" && (week.three ? !last : days > 1), "french", "pilot", "order", "master");
   say("for-nothing", aim.kind === "offing", "french", "pilot", "order", "master");
   say("men-on-a-beach", noisy, "master", "order", "french");
   return out;

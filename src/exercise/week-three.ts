@@ -31,6 +31,9 @@ export const newsFrom = (week: Week): number => (week.three ? choiceMornings(wee
 /** The last thing that was done or tried, whatever days have passed since: of an older week, the last day. */
 export const lastDeed = (week: Week): DayLog | undefined => week.log.filter((l) => !l.between).at(-1);
 
+/** The same, if it was done since the choice before this one, and so is news this morning. */
+export const newsDeed = (week: Week): DayLog | undefined => { const l = lastDeed(week); return l && l.day >= newsFrom(week) ? l : undefined; };
+
 /** Why a thing must wait for the second day of its choice. */
 export type Wait = "far" | "lee-shore" | "no-landing";
 /** The day on which a thing would be done if he ordered it now, by this morning's wind: today, or tomorrow and why; or null, if neither would serve. Whether tomorrow's wind will let her nobody knows. */

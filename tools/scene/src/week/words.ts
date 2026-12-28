@@ -46,3 +46,6 @@ export function openedAt(now: WeekAt, was: WeekAt | null, chosen: string | null,
 
 /** What else may be done at a place: not what was settled over again, which has its own button. */
 export const thingsBeside = (now: WeekAt, p: ChartPlace): ChartPlace["things"] => p.things.filter((t) => t.label !== now.plan?.as);
+
+/** "The second of three choices. "; nothing in a week that has one every morning, or on a morning with none. */
+export const choiceWords = ({ choice: c }: Pick<WeekChart, "choice">): string => (c ? `The ${["first", "second", "third"][c.n - 1]} of ${["no", "one", "two", "three"][c.of]} choices. ` : "");

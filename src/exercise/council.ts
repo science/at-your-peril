@@ -10,6 +10,7 @@ import * as W from "./council-words.ts";
 import type { Book, Act, Line, Moment, Play, Saying, When, Own } from "./lightbox.ts";
 import { weekChart } from "./week-chart.ts";
 import { morningChoices, type Choice } from "./week-day.ts";
+import { lastDeed } from "./week-three.ts";
 import type { Week } from "./week.ts";
 
 export interface Council {
@@ -61,7 +62,7 @@ export function councilOf(week: Week, company: Company): Council {
   const ask = chart.places.map((p): Say => ({ act: `ask-${p.id}`, words: `What of ${p.name}?`, when: never(p.id), to: `at-${p.id}` })), more: Say = { act: "bay", words: "And elsewhere in the bay?", when: { count: "asked", most: 5 }, to: "bay" };
 
   // The breakfast begins, and the captain comes back to the chart between one place and another.
-  const stood = (): Line[] => { if (!stands || (stands.why === "beaten" && week.log.at(-1)!.outcome === "beaten-off")) return []; // The first lieutenant has just said as much of yesterday.
+  const stood = (): Line[] => { if (!stands || (stands.why === "beaten" && lastDeed(week)?.outcome === "beaten-off")) return []; // The first lieutenant has just said as much of yesterday.
     const s = W.standing(x, stands); return [{ words: s.words, shows: W.face(s.by, s.mood) }]; };
   moment("table", "breakfast-table", at("table", () => [...W.opening(x), ...stood()]), [...kept, ...ask, advise, leave], null);
   // A line for each time he comes back to it: the same two were told every time (found in play, 2026-12-26).

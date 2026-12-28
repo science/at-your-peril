@@ -7,6 +7,7 @@
 import { place } from "../coast/places.ts";
 import type { ChartPlace, Thing, WeekChart } from "../exercise/week-chart.ts";
 import { dayName, firstLieutenantAway } from "../exercise/week-day.ts";
+import { shortOfHands } from "../exercise/royalists.ts";
 import { patrolWords } from "../exercise/week-patrols.ts";
 import type { Week } from "../exercise/week.ts";
 
@@ -54,6 +55,7 @@ const NOT_THERE: Record<Verb, (p: ChartPlace, line: string, week: Week) => strin
   look: (p) => (p.marks.some((m) => m.harbour) ? "Which harbour?" : `The chart gives no harbour at ${p.name} to look into.`),
   raid: (p, line, week) => (POST.test(line)
     ? `${speaks(week)}: The lookout post, sir? It's a hut and a heap of furze${p.marks.find((m) => m.post)!.name === p.name ? "" : ` on ${p.marks.find((m) => m.post)!.name}`}, and they'd have cut another heap by the next night. I'd not land men for it.${p.marks.some((m) => m.battery && !m.destroyed) ? " The battery's another matter." : " There's no battery there to make it worth their while."}`
+    : p.marks.some((m) => m.battery && !m.destroyed) ? (p.why ?? (shortOfHands(week) ? `${speaks(week)}: We've not the hands to land a party, sir, and work the ship as well.` : `${speaks(week)}: There's too much sea on the shore for a boat today, sir, and there's only today to do it in.`))
     : p.marks.some((m) => m.destroyed) ? `The battery at ${p.name} is destroyed already.` : `The chart gives no battery at ${p.name}.`),
   take: noneToTake,
 };
@@ -82,7 +84,8 @@ export function readWeek(chart: WeekChart, said: string, week: Week, strict = fa
   if (/^(ride out|anchor)\b/.test(line)) { const t = apart("anchorage"); return t ? { thing: t } : null; }
   const verb = VERBS.find(([, re]) => re.test(line))?.[0], p = placeIn(chart, line);
   if (!verb) return p && namesOf(p).some((n) => plain(n) === line) ? { place: p } : null;
-  if (p && !p.reach) return { place: p };
+  // Nothing is to be done there but to stand for it, or nothing at all.
+  if (p && p.things.every((t) => t.choice.kind === "stand")) return { place: p };
   if (!p && verb === "raid" && POST.test(line)) return { told: `${speaks(week)}: A lookout post, sir? It's a hut and a heap of furze, and they'd have cut another heap by the next night. If I'm to land men I'd sooner that it were for a battery.` };
   if (strict && (!verb || !p)) return null;
   if (p && verb === "raid" && POST.test(line)) return { place: p, why: NOT_THERE.raid(p, line, week) };

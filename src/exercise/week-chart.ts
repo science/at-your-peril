@@ -15,7 +15,8 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { BATTERY_PLACES, COVE_AT, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, dayDone, dayName, GUARDS, morningChoices, morningReport, quietWords, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
-import { weekDays, type Choice, type DayLog, type Week } from "./week.ts";
+import { choiceNumber, daysOfChoice, isChoice, newsFrom, whenDone, type Wait } from "./week-three.ts";
+import { isLeeShore, weekDays, type Choice, type DayLog, type Week } from "./week.ts";
 
 /** Something known of a place, and its source, so that the captain can weigh it (the-council.md, Decided 1): the printed chart, our own eyes, or what a fisherman or a paper told us. */
 export interface Fact {
@@ -27,7 +28,7 @@ export interface Fact {
 }
 
 /** Something that may be done, as it is offered; typed as its label, it is chosen. */
-export interface Thing { choice: Choice; label: string }
+export interface Thing { choice: Choice; label: string; /** When it would be done, if not today (T260): said beside the label, and no part of it. */ note?: string }
 
 /** What the chart prints at one spot of a district: a lookout post, a battery, a harbour, or more than one of them. */
 export interface Mark { id: string; name: string; at: LatLon; post?: true; harbour?: true; battery?: string; destroyed?: true;
@@ -50,7 +51,9 @@ export interface ChartPlace {
   fromShip: Bearing;
   hours: number;
   hoursWords: string;
-  /** Whether she can be off it by the evening; if not, the master's reason. */
+  /** The hours as they are told of it, or that it is too far: a sentence's end. */
+  howFar: string;
+  /** Whether she can be off it by the evening; if not, or if nothing is to be done there today, the master's reason. */
   reach: boolean;
   why?: string;
   known: Fact[];
@@ -62,6 +65,8 @@ export interface ChartPlace {
 export interface WeekChart {
   day: number;
   days: number;
+  /** Which choice it is of how many, in a week that goes by three (week-three.ts); absent in an older one, and on a morning on which he has none. */
+  choice?: { n: number; of: number };
   date: string;
   wind: { from: number; force: number; words: string };
   /** What the master and the first lieutenant report at eight. */
@@ -111,6 +116,17 @@ function whyNot(p: Passage): string {
   const hours = capital(hoursWords(p.hours)), late = "the light would be gone before we were off it";
   return p.beating ? `Master: ${hours}' beating to windward, sir: ${late}.` : `Master: ${hours}, sir, with no more wind than this: ${late}.`;
 }
+
+/** In a week of three choices: why nothing is to be done at a place today, and whether it may be tomorrow. */
+function whyThree(week: Week, d: District, p: Passage): string | undefined {
+  const w = week.weather[week.day - 1]!, when = whenDone(week, { kind: "show", district: d.id }), lee = isLeeShore(w.from), can = when?.day === 1, time = daysOfChoice(week) > 1;
+  if (when?.day === 0) return undefined;
+  if (lee) return can ? "Master: It's blowing onto the land, sir, and I'd not take her in there today for anybody. We'll keep the sea, and be off it at daylight tomorrow, and if the wind has gone round we can go in."
+    : time ? `Master: It's blowing onto the land, sir, and ${hoursWords(p.hours)}${p.beating ? ", with the wind against us," : ""} is more than we could do by tomorrow, if it did go round.` : "Master: It's blowing onto the land, sir, and there's only today to do it in. We can't go in there.";
+  return can ? `${whyNot(p)} We can be off it at daylight tomorrow, if we stand on through the night.` : time ? `${whyNot(p)} Nor should we be off it by daylight tomorrow, if we stood on all night.` : whyNot(p);
+}
+/** What stands beside a thing that must wait for tomorrow. Of tomorrow's wind nothing is known, and nothing is promised. */
+const WAITS: Readonly<Record<Wait, string>> = { far: "Off it at daylight tomorrow.", "lee-shore": "Tomorrow, if the wind goes round.", "no-landing": "Tomorrow, if the sea goes down." };
 
 /** How far one place lies from another, and which way: "24 miles west-northwest of the cove". */
 function bearingFrom(a: LatLon, b: LatLon, name: string): Bearing {
@@ -190,19 +206,20 @@ const NEWS_FOR = 2;
 /** The sheet as it lies on the table this morning. */
 export function weekChart(week: Week): WeekChart {
   const today = week.weather[week.day - 1]!, here = stationAt(week.station), offered = morningChoices(week);
-  const thing = (choice: Choice): Thing => ({ choice, label: choiceLabel(week, choice) });
+  const thing = (choice: Choice): Thing => { const when = week.three && whenDone(week, choice); return { choice, label: choiceLabel(week, choice), ...(when && when.day ? { note: WAITS[when.why] } : {}) }; };
   const places = DISTRICTS.map((d, i): ChartPlace => {
-    const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d);
+    const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d), why = week.three ? whyThree(week, d, p) : reach ? undefined : whyNot(p);
+    const things = offered.filter((c) => "district" in c && c.district === d.id).map(thing), hours = `${hoursWords(p.hours)}${p.beating ? ", beating to windward" : ""}`;
     return {
       n: i + 1, id: d.id, name: d.name, at: { lat, lon }, off: stationAt(d.id), marks: marksOf(week, d),
       fromCove: bearingFrom(COVE_AT, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
-      hours: p.hours, hoursWords: `${hoursWords(p.hours)}${p.beating ? ", beating to windward" : ""}`, reach, ...(reach ? {} : { why: whyNot(p) }),
+      hours: p.hours, hoursWords: hours, howFar: reach ? `${hours}.` : things.some((t) => t.note) ? `${hours}, and so not until tomorrow.` : "out of reach today.", reach, ...(why ? { why } : {}),
       known: knownOf(week, d), ...(unseen ? { unseen } : {}),
-      things: offered.filter((c) => "district" in c && c.district === d.id).map(thing),
+      things,
     };
   });
   return {
-    day: week.day, days: weekDays(week), date: dayName(week.day, true, week.first),
+    day: week.day, days: weekDays(week), ...(week.three && isChoice(week) ? { choice: choiceNumber(week) } : {}), date: dayName(week.day, true, week.first),
     wind: { from: today.from, force: today.force, words: `${compassWords(today.from)}, a ${beaufortName(today.force)}` },
     report: morningReport(week),
     ship: { at: here, station: week.station, words: week.station === "offing" ? "in the offing" : `off ${districtOf(week.station).name}` },
@@ -210,7 +227,7 @@ export function weekChart(week: Week): WeekChart {
     cove: { at: COVE_AT, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
     places,
     apart: offered.filter((c) => !("district" in c)).map(thing),
-    told: week.known.filter((k) => k.how !== "looked" && !k.about).slice(-1).filter((k) => k.day < week.day - 1 && k.day >= week.day - 1 - NEWS_FOR).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
+    told: week.known.filter((k) => k.how !== "looked" && !k.about).slice(-1).filter((k) => k.day < newsFrom(week) && k.day >= newsFrom(week) - NEWS_FOR).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
     track: week.log.map((l) => { const station: Station = "district" in l.choice ? l.choice.district : "offing"; return { day: l.day, date: dayName(l.day, false, week.first), station, at: stationAt(station) }; }),
   };
 }

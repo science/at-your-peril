@@ -38,26 +38,26 @@ describe("the chart's page, served by the game", () => {
 
   it("takes a thing pressed as if it were typed, and hands back the next morning", async () => {
     const flow = week(), url = await serve(() => flow), r = (await (await say(url, { line: "Look into Binic.", after: "1" })).json()) as WeekAt;
-    expect(r).toMatchObject({ key: "2", evening: { words: expect.stringMatching(/We looked into Binic at noon/) } });
-    expect(flow.week.log).toHaveLength(1);
+    expect(r).toMatchObject({ key: "3", days: [{ words: expect.stringMatching(/We looked into Binic at noon/) }, { between: true }] });
+    expect(flow.week.log).toHaveLength(2);
   });
 
   it("does not take a thing twice, nor from a page behind the terminal, nor anything it does not offer", async () => {
     const flow = week(), url = await serve(() => flow);
     weekLine(flow, "lie in the offing");
     const late = await say(url, { line: "Look into Binic.", after: "1" });
-    expect(late.status).toBe(409); expect(await late.json()).toMatchObject({ key: "2" });
-    const both = await Promise.all([say(url, { line: "Look into Binic.", after: "2" }), say(url, { line: "Look into Binic.", after: "2" })]);
+    expect(late.status).toBe(409); expect(await late.json()).toMatchObject({ key: "3" });
+    const both = await Promise.all([say(url, { line: "Look into Binic.", after: "3" }), say(url, { line: "Look into Binic.", after: "3" })]);
     expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
-    for (const bad of [{ line: "quit", after: "3" }, { line: "7", after: "3" }, { line: 7, after: "3" }, { line: "Look into Binic." }, "x"]) expect((await say(url, bad)).status, JSON.stringify(bad)).toBe(400);
-    expect(flow.week.day).toBe(3);
+    for (const bad of [{ line: "quit", after: "5" }, { line: "7", after: "5" }, { line: 7, after: "5" }, { line: "Look into Binic." }, "x"]) expect((await say(url, bad)).status, JSON.stringify(bad)).toBe(400);
+    expect(flow.week.day).toBe(5);
   });
 
-  it("asks the master's question there too", async () => {
+  it("asks of a raid at Erquy there too, on a day blowing onto the land", async () => {
     const flow = week(), url = await serve(() => flow);
     flow.week.weather[0] = { from: 0, force: 6, blow: true };
-    expect(await (await say(url, { line: "Raid Fort-la-Latte.", after: "1" })).json()).toMatchObject({ key: "1 questioned", question: { answers: ["Stand in all the same.", "Keep the sea."] } });
-    expect(await (await say(url, { line: "2", after: "1 questioned" })).json()).toMatchObject({ key: "2" });
+    expect(await (await say(url, { line: "Raid the battery on the Cap d'Erquy.", after: "1" })).json()).toMatchObject({ key: "1 questioned", question: { answers: ["Go on with it all the same.", "Back to the chart of the bay."] } });
+    expect(await (await say(url, { line: "2", after: "1 questioned" })).json()).toMatchObject({ key: "1" });
   });
 
   it("is put away when no morning is open", async () => {

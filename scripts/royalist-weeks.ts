@@ -3,33 +3,37 @@
  * in the week, and can a poor one still be won? Everything is left to chance, as a captain leaves it who settles nothing himself.
  * With none aboard it is a week by the user's rule all the same, in which every loss is ours; a week that was never told of any, as the career has it today, is another thing.
  *
- *   npx tsx scripts/royalist-weeks.ts [--seeds 1500] [--came 0,16,50,90,120]
+ *   npx tsx scripts/royalist-weeks.ts [--seeds 1500] [--came 0,16,50,90,120] [--every-morning]
  *
- * Three captains: one takes the first plan put to him; the second a plan with a raid in it whenever there is one; the third asks nobody, and raids a battery on every day that one is in reach. On a coast that has been warned the
+ * The week goes by three choices of two days each (T260); `--every-morning` plays it as it was before, with a choice on every morning.
+ *
+ * Three captains: one takes the first plan put to him; the second a plan with a raid in it whenever there is one; the third asks nobody, and raids a battery with every choice that he can. A vessel that she finds by looking in is tried for on the day after. On a coast that has been warned the
  * officers put forward no raids, so that only the first and the third are of any interest there.
  */
 import { companyOf } from "../src/exercise/council-facts.ts";
 import { planStands, proposals, settled } from "../src/exercise/council-plans.ts";
 import { oursOf, royalistsOf } from "../src/exercise/royalists.ts";
-import { morningChoices, reportDay } from "../src/exercise/week-day.ts";
-import { createWeek, weekDays, type Choice } from "../src/exercise/week.ts";
+import { giveChoice } from "../src/exercise/week-between.ts";
+import { morningChoices } from "../src/exercise/week-day.ts";
+import { nextStep } from "../src/exercise/week-three.ts";
+import { createWeek, type Choice } from "../src/exercise/week.ts";
 
 const flag = (n: string, or: string) => { const i = process.argv.indexOf(n); return i < 0 ? or : process.argv[i + 1]!; };
-const seeds = Number(flag("--seeds", "1500")), numbers = flag("--came", "0,16,50,90,120").split(",").map(Number);
+const seeds = Number(flag("--seeds", "1500")), numbers = flag("--came", "0,16,50,90,120").split(",").map(Number), three = !process.argv.includes("--every-morning");
 
-const FIRST = "the first plan put to him", RAID = "a raid whenever one is put to him", ALONE = "a raid on every day that he can, whatever they say";
-type Captain = typeof FIRST | typeof RAID | typeof ALONE;
+const FIRST = "the first plan put to him", RAID = "a raid whenever one is put to him", ALONE = `a raid ${three ? "with every choice" : "on every day"} that he can, whatever they say`;
+type Captain = string;
 
 function week(seed: number, came: number, captain: Captain, alarmed: boolean) {
-  const w = createWeek(seed, 29, { royalists: royalistsOf(came), alarmed }), n = { raids: 0, down: 0, latte: 0, killed: 0, hurt: 0, missing: 0, theirs: 0, theirsHurt: 0 };
-  while (w.day <= weekDays(w)) {
+  const w = createWeek(seed, 29, { royalists: royalistsOf(came), alarmed, three }), n = { raids: 0, down: 0, latte: 0, killed: 0, hurt: 0, missing: 0, theirs: 0, theirsHurt: 0 };
+  while (nextStep(w).do === "choose") {
     let stands = planStands(w);
     if (!stands || stands.state === "done" || stands.state === "broken") {
       const plans = proposals(w, companyOf(null, w)), plan = (captain === FIRST ? undefined : plans.find((p) => p.aims.some((a) => a.kind === "raid"))) ?? plans[0];
       if (plan) { settled(w, plan, []); stands = planStands(w); }
     }
     const raid = captain === ALONE ? morningChoices(w).find((c) => c.kind === "raid") : undefined, choice: Choice = raid ?? stands?.today ?? { kind: "offing" };
-    reportDay(w, choice, undefined, null, 12);
+    giveChoice(w, choice, { found: true, marines: 12 });
   }
   for (const l of w.log) {
     if (l.choice.kind === "raid") { n.raids++; if (l.outcome === "destroyed") { n.down++; if (l.choice.battery === "la-latte") n.latte++; } }

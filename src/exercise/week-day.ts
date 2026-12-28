@@ -14,7 +14,7 @@ import { DAY_HOURS, DISTRICTS, districtOf, passage, passageHours, reachable, typ
 import { COVE_DISTRICT, NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
 import { dayEpoch, isLeeShore, NO_LANDING_FORCE, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
-import { choiceMornings, isChoice, STAND_HOURS, whenDone } from "./week-three.ts";
+import { choiceMornings, daysOfChoice, isChoice, STAND_HOURS, whenDone } from "./week-three.ts";
 import type { PilotsWord } from "./council-facts.ts";
 import { goneOf, marinesWords, shareLost, type LostMen } from "./lost-men.ts";
 import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, musterWords, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
@@ -567,7 +567,7 @@ export function morningReport(week: Week): string[] {
   const w = week.weather[week.day - 1]!;
   // On a day on which he does not choose, what must be told and no more.
   if (!isChoice(week)) return [burialWords(week), `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.`, leftWords(week)].filter((x) => x !== undefined);
-  const lee = isLeeShore(w.from) ? " It's blowing onto the land: I'd keep the sea today, sir."
+  const lee = isLeeShore(w.from) ? (!week.three ? " It's blowing onto the land: I'd keep the sea today, sir." : daysOfChoice(week) > 1 ? " It's blowing onto the land, and we can go in nowhere today. We might do it tomorrow, if it has gone round by then, and that I can't tell you." : " It's blowing onto the land, and we can go in nowhere.")
     : shelters(w) ? " It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." : "";
   const buried = burialWords(week), said = [alarmWords(week), leftWords(week)].filter((x) => x !== undefined);
   return [

@@ -39,3 +39,4 @@ a { color: #f3e6ca; }
 #tools a:hover, #tools a:focus-visible { color: #fff6e0; }
 #sheet.away { opacity: .35; }
 .evening .note { display: block; font-style: italic; }
+.do .note { font-style: italic; opacity: 0.8; }

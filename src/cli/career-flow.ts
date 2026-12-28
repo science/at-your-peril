@@ -215,7 +215,10 @@ function service(f: CareerFlow): FlowResult {
     const read = !!evening.length && c.service.evening !== flow.week.log.at(-1)?.words;
     if (c.service.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
     if (flow.week.day > weekDays(flow.week)) return weekEnded(f, evening);
-    return after([...title, ...evening], { lines: weekLines(flow.week) }, read);
+    // The days that pass by themselves, when what was in hand is done, are told and kept (T260); and the week may be over with them.
+    const lines = weekLines(flow), over = flow.week.day > weekDays(flow.week);
+    if (flow.week.day !== c.service.week.day) { keep(f, weekKept(f.career!, flow.week)); flow.career = f.career!; }
+    return over ? weekEnded(f, [...title, ...evening, ...lines]) : after([...title, ...evening], { lines }, read);
   }
   f.stage = { kind: "done" };
   // A night to be played again, and why (J7 1: not floated by the flood), shown once.

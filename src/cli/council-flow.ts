@@ -12,7 +12,8 @@ import { councilClosed, councilOf, type Council } from "../exercise/council.ts";
 import { doing, standsReport } from "../exercise/council-words.ts";
 import { weekChart } from "../exercise/week-chart.ts";
 import { readWeek } from "./week-said.ts";
-import { firstLieutenantAway, type Choice } from "../exercise/week-day.ts";
+import { firstLieutenantAway, morningChoices, type Choice } from "../exercise/week-day.ts";
+import { isChoice, lastDeed } from "../exercise/week-three.ts";
 import type { Week } from "../exercise/week.ts";
 import type { SceneAt } from "./scene-server.ts";
 import type { WeekFlow } from "./week-flow.ts";
@@ -22,14 +23,14 @@ export interface Sitting { council: Council; play: Play; said: Said[] }
 
 /** As it is offered on the chart (the user, 2026-12-25). */
 export const CALL = "Call the officers to council, to consider your options.";
-/** Whether they can be called this morning: once, for they have their duties. */
-export const canCall = (week: Week): boolean => week.council?.day !== week.day;
+/** Whether they can be called this morning: once, for they have their duties; and when there is something to choose, which on a last day with the wind on the land there is not. */
+export const canCall = (week: Week): boolean => isChoice(week) && week.council?.day !== week.day && (!week.three || morningChoices(week).length > 1);
 
 /** What was settled, as it stands this morning: how the officers report it, and, unless it is off or all of it is done, the words by which it is gone on with, and what that comes to today. */
 export function settledToday(week: Week): { report: string; label?: string; choice?: Choice } | null {
   const s = planStands(week); if (!s || s.plan.day === week.day) return s && s.state !== "broken" ? { report: "", ...going(week, s) } : null;
   // Told once, on the morning after they were beaten off there: it was told again on every morning till the week was out.
-  const last = week.log.at(-1); if (s.why === "beaten" && !(last && "district" in last.choice && s.next && "district" in s.next && last.choice.district === s.next.district)) return null;
+  const last = lastDeed(week); if (s.why === "beaten" && !(last && "district" in last.choice && s.next && "district" in s.next && last.choice.district === s.next.district)) return null;
   return { report: standsReport(week, s, firstLieutenantAway(week) ? "Master" : "First lieutenant"), ...(s.state === "broken" || s.state === "done" ? {} : going(week, s)) };
 }
 const going = (week: Week, s: Stands) => ({ label: `${s.after ? "Go on to the next thing" : "Go on with what was settled"}: ${doing(week, s.today)}.`, choice: s.today });

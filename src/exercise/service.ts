@@ -13,6 +13,7 @@ import { hoursWords } from "./week-chart.ts";
 import { clock } from "./cutting-words.ts";
 import { anchoragePlayed, endDay, homewardAtLast, NO_LANDING_FORCE, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
 import { raise } from "./week-attention.ts";
+import { lastDeed } from "./week-three.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
 import { goneOf } from "./lost-men.ts";
@@ -41,7 +42,7 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
     return nightNotUsed(c, date, !!night.goldLost);
   }
   if (stranded && !stranded.floats) return wrecked(c);
-  const week = createWeek(seed, date);
+  const week = createWeek(seed, date, { three: true });
   const out: Career = { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week, landingNight: date } };
   if (!stranded) return out;
   hazarded(out, stranded, "landing");
@@ -249,7 +250,7 @@ export function weekKept(c: Career, week: Week): Career {
   const rest = gone.filter((r) => !told.includes(r));
   if (rest.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", who: rest, facts: { marines: 0, seamen: 0 } });
   // A raid left to chance and given up for the sea on the beach is as much to his credit as one that he had in hand (T233).
-  const l = week.log.at(-1), force = l ? week.weather[l.day - 1]!.force : 0, kept = l?.choice.kind === "raid" && l.how === "reported" && l.outcome === "withdrawn" && !l.raid && force >= NO_LANDING_FORCE ? credited(out, force) : out;
+  const l = lastDeed(week), force = l ? week.weather[l.day - 1]!.force : 0, kept = l?.choice.kind === "raid" && l.how === "reported" && l.outcome === "withdrawn" && !l.raid && force >= NO_LANDING_FORCE ? credited(out, force) : out;
   return { ...kept, service: { ...c.service, week: structuredClone(week) } };
 }
 

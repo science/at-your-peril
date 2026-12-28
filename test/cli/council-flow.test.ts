@@ -54,8 +54,8 @@ describe("calling the officers to council", () => {
     const next = text(weekLine(f, "lie in the offing").lines); expect(next).toMatch(/First lieutenant: What we settled .*stands/i); expect(next).toMatch(/8\. Call the officers.*9\. Go on with what was settled/);
   });
   it("tells on a later morning why a plan must wait, and what it comes to today", () => {
-    const f = week(); settle(f); f.week.weather[1] = { from: 350, force: 5 }; const next = text(weekLine(f, "lie in the offing").lines); expect(next).toMatch(/must wait/); expect(next).toMatch(/Go on with what was settled: lie in the offing/);
-    expect(text(weekLine(f, "go").lines)).toMatch(/quiet day/);
+    const f = week(); settle(f); f.week.weather[2] = { from: 350, force: 5 }; const next = text(weekLine(f, "lie in the offing").lines); expect(next).toMatch(/can't do it today, with the wind on the land/); expect(next).toMatch(/Go on with what was settled: go in against/);
+    expect(text(weekLine(f, "go").lines)).toMatch(/It blew onto the land all day/);
   });
   it("that a plan is off, because they were beaten off, is told on the morning after and not every morning till the week is out (the newcomer's week)", () => {
     const f = week(); settle(f); const aim = f.week.plan!.aims[0]!;

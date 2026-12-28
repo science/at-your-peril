@@ -61,9 +61,9 @@ describe("mission 2 in the career", () => {
     r.career!.quit();
     const { flow } = openCareer(careerStore("hale", dir));
     flowLine(flow, "lie in the offing");
-    expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(2);
+    expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(3);
     const again = openCareer(careerStore("hale", dir));
-    expect(again.lines.join(" ")).toMatch(/Second day|day 2|the second morning/i);
+    expect(again.lines.join(" ")).toMatch(/day 3 of 7; the second of three choices/i);
   });
 
   it("after the six days, the week's report, then the pickup night is played (J5)", () => {
@@ -171,7 +171,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     const o = openCareer(careerStore("hale", dir)), ask = flowLine(o.flow, "raid erquy");
     expect(ask.lines.join(" ")).toMatch(/Mr Ashby/);
     expect(flowLine(o.flow, choiceNumber(ask.lines, /Leave it to chance/)!).lines.join(" ")).toMatch(/Left to chance: your first lieutenant, Mr Ashby, led/);
-    expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(2);
+    expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(3);
   });
 
   it("its end comes back into the week: the evening's report, then the next morning", () => {
@@ -192,7 +192,7 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     const next = openCareer(careerStore("hale", dir)).lines.join(" ");
     expect(next).toMatch(/THE EVENING .*came away again/);
     // Landed on the 28th, the first night (T170): seven days to the 5th.
-    expect(next).toMatch(/day 2 of 7/);
+    expect(next).toMatch(/day 3 of 7/);
   });
 });
 

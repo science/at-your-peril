@@ -9,7 +9,6 @@ import { chromium } from "playwright";
 import { startSceneServer, sceneHandler } from "../../src/cli/scene-server.ts";
 import { councilAt } from "../../src/cli/council-flow.ts";
 import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
-import { raidPlayed } from "../../src/exercise/week-day.ts";
 import { loadCoast } from "../../src/cli/coast-file.ts";
 import { chartCoastOf } from "../../src/present/chart-coast.ts";
 
@@ -36,14 +35,15 @@ if (!flow.week.plan || !(await page.locator("#apart .do:has-text('Go on with wha
 const p = await page.evaluate("week.sheet.numberAt('erquy')") as { px: number; py: number }, box = (await page.locator("#sheet").boundingBox())!;
 await page.mouse.click(box.x + p.px, box.y + p.py); await snap("erquy");
 await page.click("#here .do:has-text('Raid the battery')"); await page.waitForFunction("week.at && !!week.at.question"); await snap("how-the-raid-is-done"); await page.click("#here .do:has-text('Back to the chart')"); await page.waitForFunction("week.at && !week.at.question");
-await page.click("#here .do:has-text('Look into Erquy')"); await day(2); await snap("day-2");
-if (flow.week.log.length !== 1 || flow.week.day !== 2) bad.push("the game did not take what was pressed");
-raidPlayed(flow.week, { kind: "raid", district: "saint-brieuc", battery: "roselier" }, { ended: "back", state: "destroyed", killed: 0, wounded: 2, missing: 0 });
-await day(3);
-weekLine(flow, "look into binic"); await day(4); // typed at the terminal: the page comes up to it
-await page.click("#places button:nth-child(2)"); await snap("day-4");
-flow.week.station = "saint-cast"; flow.week.weather[3] = { from: 270, force: 6 }; await page.waitForFunction("week.at && week.at.chart.places[0].reach === false"); await page.click("#places button:nth-child(1)"); await snap("out-of-reach");
-flow.week.weather[3] = { from: 0, force: 6, blow: true }; weekLine(flow, "raid erquy"); await page.waitForFunction("week.at && !!week.at.question"); await snap("the-master-asks");
-await page.click("#here .do:has-text('Keep the sea')"); await day(5); weekLine(flow, "lie in the offing"); weekLine(flow, "lie in the offing"); await page.waitForFunction("week.at === null"); await snap("put-away");
+await page.click("#here .do:has-text('Look into Erquy')"); await day(3); await snap("day-3");
+if (flow.week.log.length !== 2) bad.push("the game did not take what was pressed, or the day after it did not pass");
+// Too far for today: ordered now, and asked about tomorrow, with nothing else to choose (T260).
+flow.week.station = "saint-cast"; flow.week.weather[2] = { from: 270, force: 3 }; flow.week.weather[3] = { from: 270, force: 3 };
+await page.waitForFunction("week.at && week.at.chart.places[0].reach === false"); await page.click("#places button:nth-child(1)"); await snap("not-until-tomorrow");
+await page.click("#here .do:has-text('Raid the battery')"); await day(4); await page.waitForFunction("!!week.at.question"); await snap("the-second-day"); if (await page.locator("#apart .do").count()) bad.push("something else is offered on the second day");
+await page.click("#here .do:has-text('Call it off')"); await day(5);
+flow.week.weather[4] = { from: 0, force: 6, blow: true }; weekLine(flow, "raid erquy"); await page.waitForFunction("week.at && !!week.at.question"); await snap("the-cove-spoken-of"); // typed at the terminal: the page comes up to it
+await page.click("#here .do:has-text('Back to the chart')"); await page.waitForFunction("week.at && !week.at.question"); await page.click("#places button:nth-child(2)"); await snap("a-wind-on-the-land");
+weekLine(flow, "lie in the offing"); await page.waitForFunction("week.at === null"); await snap("put-away");
 bad.push(...(await page.evaluate("document.fonts.check('16px Fell') ? [] : ['the type is not the page\\'s own']") as string[]));
 await browser.close(); await server.close(); console.log(bad.length ? `BAD: ${bad.join("; ")}` : "all well"); process.exit(bad.length ? 1 : 0);

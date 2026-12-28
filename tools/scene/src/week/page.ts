@@ -8,7 +8,7 @@ import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
 import { Sheet } from "./sheet.ts";
-import { openedAt, stampOf, thingsBeside } from "./words.ts";
+import { choiceWords, openedAt, stampOf, thingsBeside } from "./words.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
 function el(tag: string, words = "", cls = ""): HTMLElement { const e = document.createElement(tag); e.textContent = words; if (cls) e.className = cls; return e; }
@@ -53,16 +53,16 @@ async function send(line: string): Promise<void> {
     if (r.ok || r.status === 409) told((await r.json()) as WeekAt | null); else if (r.status === 404) told(null);
   } catch { $("notice").textContent = "The game does not answer. If it is still running, press it again."; } finally { sending = false; draw(); }
 }
-/** Something that may be done, sent as `line`. */
-function thing(words: string, line: string): HTMLElement {
-  const b = el("button", words, "do") as HTMLButtonElement; b.disabled = sending; b.addEventListener("click", () => void send(line)); return b;
+/** Something that may be done, sent as `line`; `note`, when it would be done, if not today. */
+function thing(words: string, line: string, note?: string): HTMLElement {
+  const b = el("button", words, "do") as HTMLButtonElement; if (note) b.append(el("span", ` ${note}`, "note")); b.disabled = sending; b.addEventListener("click", () => void send(line)); return b;
 }
 
 function placeWords(p: ChartPlace): HTMLElement[] {
   const facts = el("ul");
   for (const f of p.known) { const li = el("li"); li.append(el("span", f.date ? `${f.date}. ` : "By the chart. ", "from"), f.words); facts.append(li); }
   if (p.unseen) facts.append(el("li", p.unseen));
-  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.reach ? p.hoursWords : "out of reach today"}.`, "lies"), facts, ...(p.why ? [el("p", p.why, "why")] : []), ...thingsBeside(at!, p).map((t) => thing(t.label, t.label))];
+  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.howFar}`, "lies"), facts, ...(p.why ? [el("p", p.why, "why")] : []), ...thingsBeside(at!, p).map((t) => thing(t.label, t.label, t.note))];
 }
 
 function draw(): void {
@@ -71,19 +71,23 @@ function draw(): void {
     const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = deckAt();
     $("notice").replaceChildren(`${AWAY} `, deck); $("sheet").classList.add("away"); return; // the last sheet stays on the table, faint
   }
-  const { chart, question, evening, first } = at; $("sheet").classList.remove("away");
-  $("date").textContent = chart.date; $("day").textContent = `The morning, day ${chart.day} of ${chart.days}. She goes back to the cove on ${chart.cove.pickup}.`;
+  const { chart, question, days, first } = at; $("sheet").classList.remove("away");
+  $("date").textContent = chart.date; $("day").textContent = `The morning, day ${chart.day} of ${chart.days}. ${choiceWords(chart)}She goes back to the cove on ${chart.cove.pickup}.`;
   const said: HTMLElement[] = [];
-  if (evening) { const p = el("p", "", "evening"); p.append(el("span", `The ${evening.night ? "night" : "evening"} of ${evening.date}`, "when"), ...(evening.note ? [el("span", evening.note, "note")] : []), evening.words); said.push(p); }
+  // Every day since he was last at the chart: what was done, as it was reported, and the days on which nothing was, told in a few lines. What was heard on a day besides has a paragraph of its own.
+  for (const d of days ?? []) {
+    const [words, ...more] = d.words.split("\n"), p = el("p", "", "evening"); if (!d.between) p.append(el("span", `The ${d.night ? "night" : "evening"} of ${d.date}`, "when"));
+    p.append(...(d.note ? [el("span", d.note, "note")] : []), words!); said.push(p, ...more.map((w) => el("p", w, "evening")));
+  }
   said.push(...chart.report.map((r) => el("p", r)), ...(at.stands ? [el("p", at.stands)] : []), ...chart.told.map((f) => el("p", `${f.date}: ${f.words}`)));
-  if (first) { const d = el("details"); d.append(el("summary", "What each kind of day is for"), el("p", first)); said.push(d); }
+  if (first) { const d = el("details"); d.append(el("summary", "What each kind of work is for"), el("p", first)); said.push(d); }
   $("told").replaceChildren(...said);
   $("places").replaceChildren(...chart.places.map((p) => {
-    const b = el("button", `${p.n}. ${p.name}`, p.reach ? "" : "far"); b.setAttribute("aria-pressed", String(p.id === chosen)); b.addEventListener("click", () => choose(p.id)); return b;
+    const b = el("button", `${p.n}. ${p.name}`, p.reach || p.things.some((t) => t.note) ? "" : "far"); b.setAttribute("aria-pressed", String(p.id === chosen)); b.addEventListener("click", () => choose(p.id)); return b;
   }));
   const p = chart.places.find((x) => x.id === chosen);
   $("here").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => thing(a, String(i + 1)))]
-    : [...(at.settled ? [el("h2", "Settled with your officers"), thing(at.settled, at.settled), el("p", "Or choose any other thing on the chart.", "or")] : []), ...(p ? placeWords(p) : at.settled ? [] : [el("p", "What are your orders for the day, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")])]));
+    : [...(at.settled ? [el("h2", "Settled with your officers"), thing(at.settled, at.settled), el("p", "Or choose any other thing on the chart.", "or")] : []), ...(p ? placeWords(p) : at.settled ? [] : [el("p", "What are your orders, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")])]));
   $("apart").replaceChildren(...(question ? [] : [...(at.council ? [at.council] : []), ...chart.apart.map((t) => t.label)].map((l) => thing(l, l))));
   sheet.show(chart, chosen);
 }

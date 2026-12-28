@@ -8,7 +8,7 @@ import { place } from "../coast/places.ts";
 import { burialWords, leftWords, THEIR_OFFICER } from "./royalists.ts";
 import { districtOf } from "./week-bay.ts";
 import { dayName, endDay, mend, reportDay } from "./week-day.ts";
-import { justFound, nextStep, whenDone, type Wait } from "./week-three.ts";
+import { justFound, nextStep, whenDone, type Step, type Wait } from "./week-three.ts";
 import { NO_LANDING_FORCE, weekDays, type Choice, type Week } from "./week.ts";
 
 type Told = ReturnType<typeof endDay>;
@@ -72,11 +72,11 @@ const wounded = (n: number, theirs: number): string => {
   const ours = n ? `${countWords(n)} of ${theirs ? "your own" : "the"} wounded` : ""; return !theirs ? ours : ours ? `${ours} and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : `${countWords(theirs)} of ${THEIR_OFFICER}'s wounded`;
 };
 
-/** A day that passes: she is in the offing, the wounded mend, the dead are buried, and what is told of those on shore is told. */
-export function passDay(week: Week): Told {
+/** A day that passes: she is in the offing, the wounded mend, the dead are buried, and what is told of those on shore is told; `told`, if he has been told it this morning already. */
+export function passDay(week: Week, told = false): Told {
   // The next way each time, from a place of its own in every week; no die is thrown for it.
   const turn = week.seed + week.log.filter((l) => l.between).length, way = <T>(ways: readonly T[]): T => ways[turn % ways.length]!;
-  const d = dayName(week.day, false, week.first).split(" ")[0]!, { force } = week.weather[week.day - 1]!, stood = week.log.at(-1), found = justFound(week), her = found && week.temptations.find((t) => t.id === found.temptation), buried = burialWords(week)?.replace(/\bat daylight\b/i, (w) => `${w} on ${d}`), left = leftWords(week);
+  const d = dayName(week.day, false, week.first).split(" ")[0]!, { force } = week.weather[week.day - 1]!, stood = week.log.at(-1), found = justFound(week), her = found && week.temptations.find((t) => t.id === found.temptation), buried = burialWords(week)?.replace(/\bat daylight\b/i, (w) => `${w} on ${d}`), left = told ? undefined : leftWords(week);
   const { mended, theirs } = mend(week), r = week.royalists;
   const first = buried ?? (stood?.choice.kind === "stand" ? way(CALLED_OFF)(d, districtOf(stood.choice.district).name)
     : her ? way(whenDone(week, found)?.day === 0 ? LET_ALONE : TOO_MUCH_SEA)(d, KIND[her.kind], place(her.harbour).name)
@@ -107,12 +107,22 @@ export function keptOffDay(week: Week, choice: Choice): Told {
     : `It was blowing straight onto the land at daylight, sir, and there was no going in to ${at} with it. We've beaten out to sea again, and nothing's done; nor could anybody have done it.`);
 }
 
+/**
+ * A day on which he is asked nothing, done as the week goes on (`nextStep`): what is told of it, which is in the log. `does` does a thing that was ordered and is done today, or a raid for which nobody is asked. What is heard on that
+ * morning of the soldiers left on the beach comes before the day's own report.
+ */
+export function passOn(week: Week, s: Extract<Step, { do: "pass" | "wait" | "kept-off" | "do" | "ask" }>, does: (c: Choice) => unknown): string {
+  if (s.do === "pass") return passDay(week).words;
+  const left = leftWords(week);
+  if (s.do === "wait") standDay(week, s.choice, s.why); else if (s.do === "kept-off") keptOffDay(week, s.choice); else does(s.choice);
+  const log = week.log.at(-1)!; if (left) log.words = `${left}\n${log.words}`;
+  return log.words;
+}
+
 /** A choice left to the officers from its morning to the next, every day of it: for a script or a test, where nobody is asked anything. `found`: a vessel found by looking in is tried for. All that is told of it, in order. */
 export function giveChoice(week: Week, choice: Choice, { found = false, marines = 0 }: { found?: boolean; marines?: number } = {}): string[] {
   const does = (c: Choice): string => reportDay(week, c, undefined, null, marines).words, when = week.three && whenDone(week, choice), told = [when && when.day ? standDay(week, choice, when.why).words : does(choice)];
   if (!week.three) return told;
-  for (let s = nextStep(week); s.do !== "choose" && s.do !== "over"; s = nextStep(week)) {
-    told.push(s.do === "pass" || (s.do === "ask" && s.found && !found) ? passDay(week).words : s.do === "wait" ? standDay(week, s.choice, s.why).words : s.do === "kept-off" ? keptOffDay(week, s.choice).words : does(s.choice));
-  }
+  for (let s = nextStep(week); s.do !== "choose" && s.do !== "over"; s = nextStep(week)) told.push(passOn(week, s.do === "ask" && s.found && !found ? { do: "pass" } : s, does));
   return told;
 }

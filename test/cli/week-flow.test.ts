@@ -15,7 +15,7 @@ const OFFING = "7";
 
 /** A week opened at a seed with every day a moderate westerly. */
 function westerly(seed = 1) {
-  const r = openWeek(seed);
+  const r = openWeek(seed, { three: false });
   r.flow.week.weather = r.flow.week.weather.map(() => ({ from: 270, force: 4 }));
   return r;
 }
@@ -82,12 +82,12 @@ describe("the week at the terminal", () => {
   it("tells the sheet's page where the week stands: the chart, the question asked, and the evening before", () => {
     const { flow } = westerly();
     expect(weekOpen(flow)).toMatchObject({ key: "1", chart: { day: 1 }, says: expect.arrayContaining(["Raid the battery on the Cap d'Erquy."]) });
-    expect(weekOpen(flow)!.evening).toBeUndefined();
+    expect(weekOpen(flow)!.days).toBeUndefined();
     flow.week.weather[0] = { from: 0, force: 6, blow: true };
     weekLine(flow, "raid fort-la-latte");
     expect(weekOpen(flow)).toMatchObject({ key: "1 questioned", question: { words: [expect.stringMatching(/^Master: With the wind where it is/)], answers: ["Stand in all the same.", "Keep the sea."] }, says: ["1", "2"] });
     weekLine(flow, "2");
-    expect(weekOpen(flow)).toMatchObject({ key: "2", evening: { date: "Wednesday 30 November", words: expect.stringMatching(/A quiet day/) } });
+    expect(weekOpen(flow)).toMatchObject({ key: "2", days: [{ date: "Wednesday 30 November", words: expect.stringMatching(/A quiet day/) }] });
   });
 
   it("a choice is reported that evening, and the next morning follows", () => {
@@ -146,7 +146,7 @@ describe("the week at the terminal", () => {
     expect(weekOpen(flow)!.question).toBeUndefined();
     weekLine(flow, "raid fort-la-latte");
     weekLine(flow, "2");
-    expect(weekOpen(flow)).toMatchObject({ key: "2", evening: { night: true, note: expect.stringMatching(/in his own way/), words: expect.stringMatching(/^First lieutenant: I /) } });
+    expect(weekOpen(flow)).toMatchObject({ key: "2", days: [{ night: true, note: expect.stringMatching(/in his own way/), words: expect.stringMatching(/^First lieutenant: I /) }] });
   });
 
   it("ends on the seventh morning with the week's report, and goes back to the menu", () => {
@@ -269,7 +269,7 @@ describe("how a raid is to be done", () => {
 
 describe("the first morning", () => {
   it("counts the days to the pickup from the night they were landed (T242, P7: landed on the 28th, it said six for seven)", () => {
-    expect(weekLines(createWeek(3, 28)).join(" ").replace(/\s+/g, " ")).toMatch(/landed at the cove last night; in seven days she goes back for them/);
-    expect(weekLines(createWeek(3, 29)).join(" ").replace(/\s+/g, " ")).toMatch(/landed at the cove last night; in six days she goes back for them/);
+    expect(weekLines({ week: createWeek(3, 28) }).join(" ").replace(/\s+/g, " ")).toMatch(/landed at the cove last night; in seven days she goes back for them/);
+    expect(weekLines({ week: createWeek(3, 29) }).join(" ").replace(/\s+/g, " ")).toMatch(/landed at the cove last night; in six days she goes back for them/);
   });
 });
