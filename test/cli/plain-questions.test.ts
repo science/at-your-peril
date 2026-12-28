@@ -9,7 +9,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { ferryLeft, holdsOf, soldiersOf } from "../../src/orders/ferry.ts";
+import { ferryLeft, holdsOf, soldiersOf, SOLDIERS } from "../../src/orders/ferry.ts";
 import { tripsFor } from "../../src/orders/trips.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { glassNow } from "../../src/present/sky-answers.ts";
@@ -40,17 +40,17 @@ describe("how many trips can we make?", () => {
     expect(said).toMatch(/1st Lieut\.\)|first lieutenant/);
     expect(said).toMatch(/The cutter takes sixteen at a time, sir, and is about [a-z-]+ minutes there and back; the jolly boat six, in about [a-z-]+ minutes\. To be out over the bar we must weigh by .* in the evening, and till then there's time for .* of the cutter and .* of the jolly boat\./);
     const t = tripsFor(s.clock.world)!, can = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
-    expect(said).toMatch(can >= 60 ? /time enough for the sixty still to come/ : /at the most, and there are sixty still to come/);
+    expect(said).toMatch(can >= SOLDIERS ? /time enough for the hundred and twenty still to come/ : /at the most, and there are a hundred and twenty still to come/);
   });
-  it("too late for another, he says so", () => expect(say(inPool(at(19, 20)), "how many trips can we make?")).toMatch(/no time for another, sir.*sixty still to come/));
+  it("too late for another, he says so", () => expect(say(inPool(at(19, 20)), "how many trips can we make?")).toMatch(/no time for another, sir.*a hundred and twenty still to come/));
   it("the bar shut on her, there is all night for it", () => expect(say(inPool(at(20, 30)), "how many trips can we make?")).toMatch(/As many as we please, sir, now the bar has shut on us/));
-  it("the sixty aboard: there are none to fetch", () => {
-    const s = inPool(at(18)); soldiersOf(s.clock.world)!.ferried!.aboard = 60;
-    expect(ferryLeft(s.clock.world)).toBe(0); expect(say(s, "how many trips can we make?")).toMatch(/no more to fetch, sir: we have all sixty/);
+  it("all of them aboard: there are none to fetch", () => {
+    const s = inPool(at(18)); soldiersOf(s.clock.world)!.ferried!.aboard = SOLDIERS;
+    expect(ferryLeft(s.clock.world)).toBe(0); expect(say(s, "how many trips can we make?")).toMatch(/no more to fetch, sir: we have all a hundred and twenty/);
   });
   it("from outside the sands: what it is from there, and what it would be from the pool", () => {
     const said = say(session(bay(), "pilots-channel"), "how many trips can we make?");
-    expect(said).toMatch(/From out here the cutter would be about two hours upon each trip, sir\. From the pool the cutter takes sixteen.*four trips for the cutter alone/);
+    expect(said).toMatch(/From out here the cutter would be about two hours upon each trip, sir\. From the pool the cutter takes sixteen.*eight trips for the cutter alone/);
   });
   it("four passengers go in one, and the raid's party in one", () => {
     expect(say(session(cove(), "landing"), "how many trips can we make?")).toMatch(/One's enough, sir: they'll all go in the cutter together/);
