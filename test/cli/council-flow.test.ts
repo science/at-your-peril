@@ -7,12 +7,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Ask } from "../../src/core/questions.ts";
 import { bookEnded, bookOpen, chartOpen, flowLine, flowSaid, openCareer } from "../../src/cli/career-flow.ts";
-import { councilAt } from "../../src/cli/council-flow.ts";
+import { councilAt, settledToday } from "../../src/cli/council-flow.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { sceneHandler, type SceneAt } from "../../src/cli/scene-server.ts";
 import { openWeek, weekLine, weekOpen, weekSaid, type WeekFlow } from "../../src/cli/week-flow.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { createWeek } from "../../src/exercise/week.ts";
+import { endDay } from "../../src/exercise/week-day.ts";
 import { begin, frameOf, play, say } from "../../src/exercise/lightbox.ts";
 
 const text = (ls: string[]) => ls.join(" ").replace(/\s+/g, " ");
@@ -46,6 +47,13 @@ describe("calling the officers to council", () => {
   it("tells on a later morning why a plan must wait, and what it comes to today", () => {
     const f = week(); settle(f); f.week.weather[1] = { from: 350, force: 5 }; const next = text(weekLine(f, "lie in the offing").lines); expect(next).toMatch(/must wait/); expect(next).toMatch(/Go on with what was settled: lie in the offing/);
     expect(text(weekLine(f, "go").lines)).toMatch(/quiet day/);
+  });
+  it("that a plan is off, because they were beaten off, is told on the morning after and not every morning till the week is out (the newcomer's week)", () => {
+    const f = week(); settle(f); const aim = f.week.plan!.aims[0]!;
+    f.week.plan!.day = 1; endDay(f.week, aim, "reported", "beaten-off", "x");
+    expect(settledToday(f.week)!.report).toMatch(/What we settled is off, sir\. They are ready for us/);
+    endDay(f.week, { kind: "offing" }, "reported", "quiet", "x");
+    expect(settledToday(f.week)).toBeNull();
   });
   it("has nothing to go on with when all that was settled is done", () => {
     const f = week(); f.week.plan = { by: "order", name: "Mr Ashby", aims: [{ kind: "show", district: "saint-cast" }], day: 1 } as never; const next = text(weekLine(f, "show her off saint-cast").lines);

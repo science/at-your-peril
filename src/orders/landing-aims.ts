@@ -12,6 +12,7 @@ import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./
 import { counselUnanswered, mayComeAgain } from "./surf-counsel.ts";
 import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { ours, type World } from "./world.ts";
+import { LANTERN_RANGE } from "./clarity.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eveningHour } from "../core/clock.ts";
 import { makingFor, orderedPlace, type LevelStep } from "./level-orders.ts";
@@ -49,6 +50,9 @@ export function closeItWords(world: World, cove: { x: number; y: number; name: s
 export function lateLight(world: World, from: number): string | null {
   if (world.t < from + LATE || makingFor(world)) return null;
   if (world.tideSet?.along?.say) return world.tideSet.along.say;
+  // Beyond the reach of any light by his own reckoning, whatever he may be out by.
+  const cove = world.shorePlaces?.find((p) => p.id === "cove"), at = reckonedOf(world);
+  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) > 2 * LANTERN_RANGE) return `we're too far off to see it. Shall we make for ${cove.name}? (make for ${cove.name})`;
   // No bottom so near in, by his reckoning: she may well be farther off, and the lead will tell them before she is too near (feel-in.ts).
   const lead = feelsIn(world) ? " There's no bottom with the hand line, so we may be farther off than we think, and it will find us bottom before we're too near." : "";
   return `we should have seen it by now if we lay where we think.${lead} Shall we stand in closer? (take us closer to the land)`;
@@ -130,7 +134,7 @@ export function landingStep(world: World): LevelStep | null {
   const where = bearingWords(world, reckonedOf(world), cove), light = eveningHour(lantern?.from ?? 12 * 3600), when = `${light.hour} ${light.part}`;
   if (lantern && world.t >= lantern.from) {
     const late = lateLight(world, lantern.looked ?? lantern.from);
-    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${late ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}`, ...(late ? { late: true as const } : {}) };
+    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `${lantern.expecting ? "No light from the shore yet, sir, since they had ours at eight." : "No light yet from the shore, sir."} The cove bears ${where}: ${late ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}`, ...(late ? { late: true as const } : {}) };
   }
   // Lying off already, darkened and within two miles by the reckoning: nothing to remind him of until the light is due.
   if (lyingOff(world, cove)) {

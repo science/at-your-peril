@@ -81,6 +81,9 @@ function yardLedgerLine(e: LedgerEntry): string {
 
 const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
+/** The boat that the yard gave him, by what she had already. */
+const GIVEN: Readonly<Record<string, string>> = { "a second cutter": "a third cutter", "a launch": "a larger launch" };
+
 /** The papers, as lines for the terminal. */
 export function papers(c: Career): string[] {
   const bg = BACKGROUNDS.find((b) => b.id === c.background);
@@ -130,7 +133,7 @@ export function papers(c: Career): string[] {
   }
   out.push("", "THE SHIP");
   out.push(...wrap(`The ${c.ship.name}: ${c.ship.armament}.`, "    ", "  "));
-  for (const x of c.fittings) out.push(...wrap(`Given beyond her establishment: ${x}.`, "    ", "  "));
+  for (const x of c.fittings) out.push(...wrap(`Given beyond her establishment: ${GIVEN[x] ?? x}.`, "    ", "  "));
   for (const x of c.lost ?? []) out.push(...wrap(`Lost in the service, and not yet made good: the ${x}.`, "    ", "  "));
   return out;
 }

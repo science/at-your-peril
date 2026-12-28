@@ -91,6 +91,11 @@ has changed. `test/deck/e2e-cutter.test.ts` moves the page's clock itself (`__on
 to the table of its moment and a line to `test/command/misread-orders.test.ts`. The context says which moment: `ParseContext.raid`, `outward`, `boatLights` beside `service`. A battery is found by its aliases (`batteryFor`, `raid-council.ts`). A vessel hidden in fog since the start is no longer "that ship" (`metWith`, `context.ts`). `loop` does not find an `it.each([` whose rows
 run over several lines: run the file whole.
 
+### Mission 2 played by a newcomer (T242, P7, second half, 2026-12-28)
+
+`docs/review/mission-2-newcomer.md`; `all-on-the-page.md`, "As built (P7, the second half)". A prompt worded anew between levels wants its words in `PROMPTED` (`tools/deck/src/paper.ts`), or they stand on the page beside their own button. In a scene's book, `{ post, not }` in `Known` asks whether another man has the post now (`src/exercise/lightbox.ts`): use it for any
+picture or memory that belongs to one man. The log is hove as often as before and sung out at most once in five minutes (`SUNG_APART`, `src/orders/dead-reckoning.ts`): the reckoning does not hang on the event. `menFor` (`src/orders/raid-council.ts`) keeps the seamen offered within the boat's room beside the marines.
+
 ### Mission 2 on the pages alone (T242, P7, first half, 2026-12-28)
 
 `all-on-the-page.md`, "As built (P7, the first half)". `test/deck/page-only.ts` plays a career from the page and nothing else (`onThePageAlone`, `careerAt` for a career at any step of the path); `unsent()` gives the lines printed that no page had. A new scene, level or question in a mission wants a line in one of `test/deck/e2e-mission2-*.test.ts`, run by `./scripts/test.sh deck mission2`. A line that belongs to the

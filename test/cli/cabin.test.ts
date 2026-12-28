@@ -116,6 +116,25 @@ describe("going below and coming on deck", () => {
     expect(execute(s, "status")[0]).toContain(`The log gave ${heaved.kn} knots at ${clockWithSeconds(heaved.t).slice(0, 5)}.`);
   });
 
+  it("in a tack the log is sung out once below, and not at every knot she loses and gains again (the newcomer's pickup: eighteen times in one tack)", () => {
+    const s = fresh();
+    execute(s, "go below"); run(s, 19);
+    execute(s, "steer north-west"); run(s, 900);
+    execute(s, "tack");
+    const said = run(s, 290).join("\n");
+    expect(said.match(/The log, sir/g) ?? []).toHaveLength(1);
+    // He goes by every heave of it, sung out or not.
+    expect(s.clock.world.reckoned!.log.t).toBeGreaterThan(s.clock.world.t - 290);
+  });
+
+  it("'come on deck' is the ladder and no course (the newcomer's: \"Steer what course, sir?\")", () => {
+    for (const line of ["come on deck", "go back on deck", "back on deck", "up on deck"]) {
+      const s = fresh(); execute(s, "go below"); run(s, 19);
+      execute(s, line);
+      expect(stationOf(s.clock.world).moving?.to, line).toBe("deck");
+    }
+  });
+
   it("an order given below is shouted up and answered at once", () => {
     const s = fresh();
     execute(s, "go below");

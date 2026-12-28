@@ -94,16 +94,16 @@ function dockyard(c: Career): SceneScript {
     beats: [
       { title: "The dockyard", lines: paragraphs(
           `The yard has the ${ship} for four weeks. Her copper is looked at and her rigging overhauled, her bread room is cleaned, and whatever the last cruise did to her is made good, as fast as you can keep the yard to it.`,
-          `The master attendant, a heavy man with a cold, tells you the Navy Board will allow a sloop on detached service one boat beyond her establishment. ${boatswain?.short ?? "The boatswain"} wants a second cutter, quick under oars and sail; ${personIn(c, "first-lieutenant")?.short ?? "the first lieutenant"} wants a launch, which will carry a carronade in the bows and thirty men.`),
+          `The master attendant, a heavy man with a cold, tells you the Navy Board will allow a sloop on detached service one boat beyond her establishment. ${boatswain ? `${boatswain.short}, your boatswain,` : "The boatswain"} wants a third cutter, quick under oars and sail; ${personIn(c, "first-lieutenant")?.short ?? "the first lieutenant"} wants a larger launch than the one she has, which will carry a carronade in the bows and thirty men.`),
         question: "Which do you ask for?",
         choices: [
-          { label: "A second cutter: quick, and handy on a beach.", reply: paragraphs(`The cutter comes alongside a week later, new from the boat-house, and ${boatswain?.short ?? "the boatswain"} is pleased with her.`),
+          { label: "A third cutter: quick, and handy on a beach.", reply: paragraphs(`The cutter comes alongside a week later, new from the boat-house, and ${boatswain?.short ?? "the boatswain"} is pleased with her.`),
             effects: [{ fitting: "a second cutter" }, { regard: "boatswain", by: 1 }] },
-          { label: "A launch: heavy, but she carries thirty men and a gun.", reply: paragraphs(`The launch is a great deal of boat for a brig-sloop, and she sits on the booms like a barn; but she will put thirty men on a beach at once.`),
+          { label: "A larger launch: heavy, but she carries thirty men and a gun.", reply: paragraphs(`The launch is a great deal of boat for a brig-sloop, and she sits on the booms like a barn; but she will put thirty men on a beach at once.`),
             effects: [{ fitting: "a launch" }, { regard: "first-lieutenant", by: 1 }] },
         ] },
       { title: "The beef", lines: paragraphs(
-          `${purser?.short ?? "The purser"} comes to the cabin with his hat in his hands. The beef sent from the victualling yard is Mr Elias Brockwell's, a contractor with friends at the Board; two casks have been opened, and the smell has reached the quarterdeck.`,
+          `${purser ? `${purser.short}, your purser,` : "The purser"} comes to the cabin with his hat in his hands. The beef sent from the victualling yard is Mr Elias Brockwell's, a contractor with friends at the Board; two casks have been opened, and the smell has reached the quarterdeck.`,
           `"It may be no worse than the last, sir," ${purser?.short ?? "he"} says. "A survey takes a day, and Mr Brockwell does not like his beef surveyed."`),
         question: "Do you have it surveyed?",
         choices: [

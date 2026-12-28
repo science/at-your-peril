@@ -63,7 +63,7 @@ The plan as it stands is laid out in numbered items:
 
 1. **Who leads:** the first lieutenant, the second lieutenant, or the sergeant of marines if marines were lent. The
    first lieutenant is the best in an assault, but the ship is short at the guns while he is away.
-2. **How many:** twenty, thirty or forty men. Fewer climb more quietly; more carry the assault.
+2. **How many:** twenty, thirty or forty men, or as many as the boat has room for beside the marines. Fewer climb more quietly; more carry the assault.
 3. **Where:** the landing places, each with the length of its climb. Unless you named one, a place out of every
    battery's arc is offered first, and the shortest climb of those.
 4. **The work:** spike the guns (five minutes; the French will have them served again in hours), or destroy them

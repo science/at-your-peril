@@ -89,6 +89,9 @@ describe("the interlude after the first command", () => {
   it("the dockyard: a second cutter or a launch; the beef condemned makes Mr Brockwell an enemy, with its cause", () => {
     const c = after("gazetted");
     const [boat, beef] = SCENES.dockyard(c).beats.filter((b) => b.choices);
+    // She has two cutters and a launch already; and who wants which is told with what he is (the newcomer's play, 2026-12-28).
+    expect(boat!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/Mr Coombe, your boatswain, wants a third cutter, .* wants a larger launch than the one she has,/);
+    expect(beef!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/^Mr Grigg, your purser, comes to the cabin/);
     expect(boat!.choices!.map((x) => x.effects.find((e) => "fitting" in e))).toEqual([{ fitting: "a second cutter" }, { fitting: "a launch" }]);
     const d = applyEffects(c, beef!.choices![0]!.effects, "dockyard");
     expect(acquaintance(d, "brockwell")!.regard).toBeLessThan(0);

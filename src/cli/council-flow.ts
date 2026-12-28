@@ -28,6 +28,8 @@ export const canCall = (week: Week): boolean => week.council?.day !== week.day;
 /** What was settled, as it stands this morning: how the officers report it, and, unless it is off or all of it is done, the words by which it is gone on with, and what that comes to today. */
 export function settledToday(week: Week): { report: string; label?: string; choice?: Choice } | null {
   const s = planStands(week); if (!s || s.plan.day === week.day) return s && s.state !== "broken" ? { report: "", ...going(week, s) } : null;
+  // Told once, on the morning after they were beaten off there: it was told again on every morning till the week was out.
+  const last = week.log.at(-1); if (s.why === "beaten" && !(last && "district" in last.choice && s.next && "district" in s.next && last.choice.district === s.next.district)) return null;
   return { report: standsReport(week, s, firstLieutenantAway(week) ? "Master" : "First lieutenant"), ...(s.state === "broken" || s.state === "done" ? {} : going(week, s)) };
 }
 const going = (week: Week, s: Stands) => ({ label: `${s.after ? "Go on to the next thing" : "Go on with what was settled"}: ${doing(week, s.today)}.`, choice: s.today });

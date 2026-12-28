@@ -184,6 +184,9 @@ function unseenOf(week: Week, d: District): string | undefined {
   return not.length > 1 ? `Neither ${listed(not, "nor")} has been looked into yet.` : `${not[0]} has not been looked into yet.`;
 }
 
+/** What a fisherman said of the coast at large stands on the chart so many mornings after the one it was reported on; then it is old news. */
+const NEWS_FOR = 2;
+
 /** The sheet as it lies on the table this morning. */
 export function weekChart(week: Week): WeekChart {
   const today = week.weather[week.day - 1]!, here = stationAt(week.station), offered = morningChoices(week);
@@ -207,7 +210,7 @@ export function weekChart(week: Week): WeekChart {
     cove: { at: COVE_AT, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
     places,
     apart: offered.filter((c) => !("district" in c)).map(thing),
-    told: week.known.filter((k) => k.how !== "looked" && !k.about).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
+    told: week.known.filter((k) => k.how !== "looked" && !k.about).slice(-1).filter((k) => k.day < week.day - 1 && k.day >= week.day - 1 - NEWS_FOR).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),
     track: week.log.map((l) => { const station: Station = "district" in l.choice ? l.choice.district : "offing"; return { day: l.day, date: dayName(l.day, false, week.first), station, at: stationAt(station) }; }),
   };
 }

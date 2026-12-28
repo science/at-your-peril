@@ -227,7 +227,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     describe: "The raid by night.\n"
       + "HMS Albatross, 18, brig-sloop, hove to four miles north of the Cap d'Erquy at six in the evening, 29 November 1796, "
-      + "the dark of the moon. The batteries on the heights, the gun on the point and the troops are as by day. Take the "
+      + "the dark of the moon. There are two batteries on the heights of the cape, a gun on the point below them and troops in the village. Take the "
       + "battery on the cape: help batteries for storming it, help night for darkening ship.",
     describeWorld: (w) => raidDescribed(w, SCENARIOS["raid-night"]!.describe, "29 November 1796, the dark of the moon"),
     create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { night: true, ...(o?.marines ? { marines: o.marines } : {}), ...(o?.royalists ? { royalists: o.royalists } : {}), ...(o?.raid ?? {}) }),

@@ -29,6 +29,25 @@ describe("waiting for a light that does not come", () => {
     expect(p.w.t).toBeLessThan(p.light + 2 * 3600);
   });
 
+  it("miles beyond its reach by his own reckoning, he does not say that they should have seen it, but what would bring them where they can (the newcomer's pickup, thirty-seven miles off)", () => {
+    const p = farOff(); p.w.t = p.light + 1600; p.w.reckoned!.y += 20 * 1852;
+    expect(landingStep(p.w)!.remind).toMatch(/^No light yet from the shore, sir\. The cove bears .* miles: we're too far off to see it\. Shall we make for the cove\? \(make for the cove\)$/);
+  });
+
+  it("in the middle watch, their light is the one they show again, and ours at eight is remembered", () => {
+    const w = landingLevel(4, 29, "middle-watch");
+    w.officers.enabled = false; ours(w).lights = "darkened"; w.t = w.lanterns![0]!.looked! + 60;
+    expect(landingStep(w)!.remind).toMatch(/^No light from the shore yet, sir, since they had ours at eight\./);
+    Object.assign(w.lanterns![0]!, { watch: { at: w.t, reported: w.t, bearing: 180 } });
+    expect(landingStep(w)!.remind).toMatch(/^There's their light from the shore, sir\. They had ours at eight, and are waiting on us: one light now, and they'll look for the boat; two, and they'll look for us tomorrow night\. \(answer with one light; or show two lights\)/);
+  });
+
+  it("in the middle watch, the boat ordered in before they show it again, he says so", () => {
+    const w = landingLevel(4, 29, "middle-watch"), s = createSession(w, { scenario: "landing", seed: 4, autoPause: "off" });
+    ours(w).lights = "darkened"; w.officers.inquiry = null;
+    expect(execute(s, "land the passengers").join(" ")).toMatch(/We've not had their light since eight, sir/);
+  });
+
   it("lying to show them two lights, and theirs overdue, the next step is to look for it, whatever the surf", () => {
     const p = farOff();
     p.w.service!.tellTomorrow = true;

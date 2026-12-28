@@ -108,6 +108,9 @@ export interface Reckoned {
   doubt?: Doubt;
   /** Whether she lay fast (at anchor or aground) at the last step: the reckoning holds while she does. */
   fast?: boolean;
+  /** When the log was last sung out (s); and whether it has been hove since then with nothing said of it. */
+  sung?: number;
+  unsung?: boolean;
   /** When he last matched a line of soundings against the chart (s). */
   lineAt?: number;
 }
@@ -292,6 +295,8 @@ const plainChange = (kn: number): number => Math.min(SPEED_CHANGED_KN, Math.max(
 const DRIFT_BELOW_KN = 1;
 /** Drifting, the line is read again this often (s): her drift changes with the wind and the sea. */
 const DRIFT_EVERY = 15 * 60;
+/** The log is not sung out again sooner than this (s), however often it is hove. */
+const SUNG_APART = 5 * 60;
 
 /**
  * One step of the master's reckoning, after the world has stepped (`events` are the step's): the
@@ -342,7 +347,13 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) {
     r.log = heave(world);
     if (world.coast) r.out = logOut(world);
-    // Sung out at the taffrail: the cabin hears it (T153, the user's UAT); no stop for it.
+    r.unsung = true;
+  }
+  // Sung out at the taffrail: the cabin hears it (T153, the user's UAT); no stop for it. In a tack it is hove at every knot she loses and gains again, and sung out once, and
+  // once more when that is over (the newcomer's pickup, 2026-12-28: eighteen times in one tack).
+  if (r.unsung && world.t - (r.sung ?? -Infinity) >= SUNG_APART) {
+    r.sung = world.t;
+    delete r.unsung;
     events.push({ t: world.t, type: "LogHove", significance: 0, data: { kn: r.log.kn, ...(r.log.drift ? { drift: true } : {}) } });
   }
   if (world.coast && r.doubt && doubtOf(world) > UNSURE_DOUBT && world.t - (r.lineAt ?? -Infinity) >= LINE_EVERY) {

@@ -1712,7 +1712,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.seen ? "They'll wait on that beach all night for us, sir, if we go without a word."
         : "We've not had their light, sir, and they'll wait on that beach all night if we go without a word.");
     case "no-light":
-      return end("We've not had their light, sir.");
+      return end(world.lanterns?.some((l) => l.expecting) ? "We've not had their light since eight, sir." : "We've not had their light, sir.");
     case "leave-the-night":
       return end("This is the last of the three nights, sir: they'll not come down again.");
     case "friends-gone":

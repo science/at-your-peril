@@ -101,6 +101,15 @@ describe("what is pencilled on it as it is learned", () => {
     expect(p.things.some((t) => t.choice.kind === "raid")).toBe(false);
   });
 
+  it("that he had seen no soldiers is told once with the evening, stands on the chart for the two mornings after, and is then old news", () => {
+    const w = westerly(), quiet = { day: 1, how: "fisherman" as const, text: "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was." };
+    w.known.push({ ...quiet });
+    const on = (day: number) => { w.day = day; return weekChart(w).told.map((k) => k.day); };
+    expect([2, 3, 4, 5].map(on)).toEqual([[], [1], [1], []]);
+    w.known.push({ ...quiet, day: 2 });
+    expect(on(4)).toEqual([2]);
+  });
+
   it("what a fisherman said, on the place he spoke of", () => {
     // The first seed whose fisherman speaks of a place, by the week's own dice.
     for (let seed = 1; seed < 60; seed++) {

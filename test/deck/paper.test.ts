@@ -63,6 +63,16 @@ describe("a paper told between levels, as it is laid", () => {
     expect(l.head).toBe("MONT ORGUEIL (Gorey, Jersey, December 1796)");
     expect(l.blocks.map((b) => b.text)).toEqual(["He receives you.", "All of it."]);
   });
+  it("a level's last line said after its letter, on a paper of its own with the button, is without the words too, and brings that paper back", () => {
+    const letter = ["Sir,", ...Array.from({ length: 20 }, (_, i) => `The ${i + 1}th thing that was done that day, told at length.`)], last = "(The level is over: the day is done. Quit to leave it.)";
+    const { entries } = withoutPapers([...letter, "", last], undefined, [{ title: "The day is done", at: 0, n: letter.length, open: true, buttons: [{ words: "Leave the level", line: "quit" }] }]);
+    expect(entries.at(-1)!.text).toBe("(The level is over: the day is done.)");
+    expect(entries.at(-1)!.paper?.title).toBe("The day is done");
+    expect(withoutPapers([last], undefined, []).entries[0]!.text).toBe(last);
+  });
+  it("help is without the page of the guide that it names, which nobody can open from there", () => {
+    expect(laidOut({ title: "Help: service", lines: ["Stand in.", "", "More: docs/player/landing.md"] }).blocks.map((b) => b.text)).toEqual(["Stand in."]);
+  });
   it("a heading that comes first, or none, is as it was", () => {
     expect(laidOut(p(["MONT ORGUEIL", "", "He receives you."]))).toMatchObject({ before: [], head: "MONT ORGUEIL", blocks: [{ text: "He receives you." }] });
     expect(laidOut({ title: "Your career", choose: "", lines: ["He receives you."] })).toMatchObject({ before: [], head: "Your career", blocks: [{ text: "He receives you." }] });

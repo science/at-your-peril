@@ -191,7 +191,7 @@ function raidOrders(world: World, night: boolean, service = false): LevelOrders 
   const cape = world.batteries!.find((b) => b.id === ERQUY)!;
   const cove = world.shorePlaces!.find((p) => p.id === "cove")!;
   const when = night
-    ? "Go in after dark: the moon is down, and a ship darkened is not seen from the shore. Their furnace will be cold and their guard unready, if you are not discovered."
+    ? "Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then. Their furnace will be cold and their guard unready, if you are not discovered."
     : "Their guard is quiet now, and will stay so while you give them no cause.";
   return {
     id: night ? "raid-night" : "raid",

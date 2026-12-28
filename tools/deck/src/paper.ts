@@ -28,7 +28,12 @@ export function withoutPapers(lines: readonly string[], kinds: readonly string[]
   const entries: Entry[] = [], papers: { paper: Paper; open: boolean }[] = [];
   for (let i = 0; i < lines.length; i++) {
     const p = said.find((x) => x.at === i), kind = kinds?.[i], put = (text: string, paper?: Paper) => entries.push({ text, ...(kind ? { kind } : {}), ...(paper ? { paper } : {}) });
-    if (!p) { put(ofTheProgram(lines[i]!)); continue; }
+    if (!p) {
+      // How the level ended, said after a letter that lies on the paper with the button: without the words too, and it brings that paper back.
+      const last = papers.at(-1)?.paper, line = ofTheProgram(lines[i]!), text = last ? withoutTyped(line, last) : line;
+      if (text === line) put(line); else put(text, last);
+      continue;
+    }
     const { at, n, open, ...rest } = p, paper: Paper = { ...rest, lines: lines.slice(at, at + n) };
     papers.push({ paper, open: !!open });
     if (folds(paper.lines)) put(calledFor(paper), paper);
@@ -83,7 +88,8 @@ export function asRead(p: Paper): Paper { const { choose: _c, buttons: _b, field
 
 /** A paper as it is laid: its heading, what is under it, and, between levels, what came of his last choice, which is told before the next heading and stands above it. */
 export function laidOut(p: Paper): { before: Block[]; head: string; blocks: Block[] } {
-  const all = p.made ? [] : blocksOf((p.menu ? p.lines.slice(0, p.menuAt) : p.lines).map((l) => withoutTyped(l, p)), p.topics);
+  const said = p.made ? [] : blocksOf((p.menu ? p.lines.slice(0, p.menuAt) : p.lines).map((l) => withoutTyped(l, p)), p.topics);
+  const all = said.filter((b) => !(b.kind === "para" && /^More: docs\/player\//.test(b.text))); // the guide's page is a file, and not to be opened from here
   const blocks = waits(p) ? all.map((b) => (b.kind === "para" ? { ...b, text: withoutPrompt(b.text) } : b)).filter((b) => b.text) : all;
   if (p.menu) return { before: [], head: p.title, blocks };
   if (blocks[0]?.kind === "head") return { before: [], head: blocks[0].text, blocks: blocks.slice(1) };

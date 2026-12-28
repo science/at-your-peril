@@ -2364,7 +2364,7 @@ Also found by: below, cabin, chart table, go below, on deck, erase, pencil, posi
 BELOW AT THE CHART TABLE
 
   go below                    down to the chart in your cabin (also: below); not while paused
-  go on deck                  come back up (also: on deck)
+  go on deck                  come back up (also: on deck, come on deck)
 The way takes about 2 seconds; with any gun cast loose, run out, loading or firing, your ship's
 time (about 9 seconds in the brig-sloop, 18 in the Apollo), said as you go and counted down in
 the captain's view. You leave the deck as you start down, and are on deck again only when you get

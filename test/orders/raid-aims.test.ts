@@ -32,7 +32,7 @@ describe("the raid's written orders (T93)", () => {
   it("by night say to go in after dark", () => {
     const o = raidLevel(1, { night: true }).levelOrders!;
     expect(o.id).toBe("raid-night");
-    expect(o.lines.join(" ")).toMatch(/Go in after dark: the moon is down/);
+    expect(o.lines.join(" ")).toMatch(/Go in after dark, and when the moon is down/);
   });
 });
 

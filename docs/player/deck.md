@@ -255,14 +255,15 @@ the hands stand and work.
 - **The order line**, at the foot: every order and every command of the game, typed as at the
   terminal ("make for number one", "x20", "next", "marks"). It goes into the same queue as the
   terminal's, so everything typed there works here too: **quit** in a level ends it and brings
-  back the level menu (shown here as well, "Level ended: back at the level menu"), a level's number
+  back the level menu (or, in a career, what comes next in it), a level's number
   at the menu starts it, the career's prompts take their answers here, and **quit** at the menu
   ends the game ("The game is ended").
 - **The paper**: whatever is to be read and is not said aboard is laid over the deck on a sheet of paper: your written orders, `help` and its topics, the
   sailing directions, letters, how a level ended, and between levels the menu, your papers and the pages and questions of your career. A
   choice on it (a level, a topic of the help, a morning's answer) is a button that sends what you would have typed; you may type it instead. Close it with **Esc**, the
-  cross or **Close**; an order typed with it lying there puts it away too, unless it is waiting for an answer. Its title stays among the
-  officers' words, marked ▤: click it to read the paper again. The paper stops no clock. If the clock is running, the foot of the paper says so, with a button
+  cross or **Close**; an order typed with it lying there puts it away too, unless it is waiting for an answer. A question of
+  your career's stays there until you have answered it. What came of your last choice is told at the top, above the next heading. Its title, or what it asks, stays among the
+  officers' words, marked ▤: click it to read the paper again. One that has been answered can only be read. When a night or a day is over, click its line there to come back to **Leave the level**. The paper stops no clock. If the clock is running, the foot of the paper says so, with a button
   to stop it.
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
@@ -273,7 +274,7 @@ the hands stand and work.
   place of the words, what is open and wants you: the question put to you, a danger raised and still
   standing, what an officer has just told you may be done (a button for each order he gave in brackets),
   or the call for orders when the clock has stopped, each with its time, who raised it,
-  the urgent first and marked ⚑, and a button for each answer, sent as if typed. Its tab counts
+  the urgent first and marked ⚑, and a button for each answer, sent as if typed. The plan of a raid has a button for each thing in it that you may change. Its tab counts
   them: "Alerts (2)". Its ground is thin, so the sea
   shows through it. **Size it** by dragging its left edge (narrower or wider), its foot (shorter or
   taller) or the brass corner between them, down to a narrow strip a few lines high; when narrow,

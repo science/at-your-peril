@@ -206,7 +206,7 @@ describe("not read, and an order there is for them", () => {
     }),
     ...each("the party ashore", {
       "recall the party": ["call off the attack", "withdraw", "retreat", "tell them to come back", "sound the recall"],
-      "how is the party": ["how goes the raid", "have they taken the battery", "where are the men", "any news", "what was that firing"],
+      "how is the party": ["how goes the raid", "have they taken the battery", "where are the men", "any news", "what was that firing", "where is the boat", "is the boat back"],
       "wait for the boat": ["wait for the party"],
     }),
   ])("%s: '%s' is '%s'", held);

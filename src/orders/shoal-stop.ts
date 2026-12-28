@@ -36,6 +36,8 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   const cast = events.find((e) => e.type === "Sounding" && typeof e.data?.fathoms === "number" && (e.data.fathoms as number) - tide <= STAND_OFF_FATHOMS);
   if (!cast) return [];
   soundedIn(world);
+  // He has done what he was asking leave to do, or the like of it: the question goes with it.
+  if (world.officers.inquiry?.facts.back) world.officers.inquiry = null;
   const keeps = world.keepOff, turned = world.turnedOff;
   issueOrder(world, { kind: "steer", heading: standBackHeading(world, me, wayBack(world, me)) });
   if (keeps) standsClear(world, keeps); // working back to her place: he goes on with it when he has sea room again

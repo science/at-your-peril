@@ -81,7 +81,7 @@ describe("the career frame's demo", () => {
     expect(flat).toMatch(/Sir Rowland Thorpe, [^:]*: has no good word for you\. He has not forgotten/);
     expect(flat).toMatch(/Mr Elias Brockwell, [^:]*: has no good word for you\. He has not forgotten that you had his beef surveyed/);
     expect(flat).toMatch(/You are in his debt: he lent you marines/);
-    expect(flat).toMatch(/Given beyond her establishment: a launch/);
+    expect(flat).toMatch(/Given beyond her establishment: a larger launch/);
     expect(text.replace(/\b\d{1,2}(?= (October|November) 1796)/g, "").replace(/£[\d,]+/g, "").replace(/\b1[78]\d\d\b/g, "").replace(/\b\d{1,2}(st|nd|rd|th)\b/g, "").replace(/\d+-pounder/g, "")).not.toMatch(/\d/);
 
     // 8. The inspect command: the numbers the choices moved.

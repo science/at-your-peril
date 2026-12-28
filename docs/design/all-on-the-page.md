@@ -1,6 +1,6 @@
 # All on the page: the game played from the deck, with no terminal
 
-Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; **P6: all six prototypes checked and mended 2026-12-28** ("The check of each prototype"), how the cutter would be joined proposed there; **P7 begun the same day: mission 2 is played in the browser from its opening to its last page, and what it found is mended ("As built (P7, the first half)"); the newcomer's play is still to come**; for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
+Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; **P6: all six prototypes checked and mended 2026-12-28** ("The check of each prototype"), how the cutter would be joined proposed there; **P7 built the same day: mission 2 is played in the browser from its opening to its last page ("As built (P7, the first half)"), and has been played once by a newcomer from its pages alone ("the second half"); what is left is the joining, by the user's word**; for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
 
 The user, playing the pilot's channel, 2026-12-26: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will
 need to be fully playable in the deck view. So work on a plan/ticket so that this gets fixed during integration of the mini-games into main and secret-mission".
@@ -207,4 +207,14 @@ It is in four parts, each from a career of its own, so that they run side by sid
 - **The officers at breakfast** put all the men lost in the week down to the last place she had been (`deadMatter`, `council-words.ts`).
 - **The first morning of the week** said six days to the pickup when there were seven.
 
-**Not mended, and for the user:** the castle, the passengers and the councils are still cards with words, to be painted; the paper at the end of a night says "Quit to leave it." beside its button "Leave the level".
+**Not mended, and for the user:** the castle, the passengers and the councils are still cards with words, to be painted. (The paper at the end of a night also said "Quit to leave it." beside its button; mended in the second half.)
+
+## As built (P7, the second half, 2026-12-28)
+
+**An agent played mission 2 as a newcomer, from the summons to the last page, deciding each step from what the page showed,** with three follies on the way. Nothing stopped the play and the terminal was never needed. What was played, mended and left, and the questions for the user: `docs/review/mission-2-newcomer.md`. What it changed in the page's rules:
+
+- **A question of the career's lies there until it is answered.** It has no cross and no "Close", and comes back from under whatever was opened over it (`waits`, `tools/deck/src/paper.ts`).
+- **A paper opened again from the words, when the game has gone on from it, can only be read** (`asRead`). Its buttons sent their numbers to whatever was being asked by then.
+- **What came of the last choice stands above the next heading** (`laidOut`).
+- **What only the terminal's player can do is not said on the page:** how a number is typed, "Quit to leave it.", where the save lies, the guide's file names. The terminal prints them as before; the page takes them out (`withoutTyped`, `withoutPrompt`, `ofTheProgram`).
+- **An alert whose lines are numbered shows each as its button,** and the slate has its first line alone (`alertParts`, `tools/deck/src/words.ts`).

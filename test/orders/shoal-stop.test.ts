@@ -31,6 +31,20 @@ describe("the master making for a place by the lead", () => {
     expect(describeEvent(said!, w)).toMatch(/^Master: [A-Z][a-z -]+ fathoms[a-z ]*, sir: (about )?(four|five) at low water, and I'll stand in no closer by the lead without a sight of the cove: my reckoning may be out\. I'm putting her about to stand back the way we came\.$/);
   });
 
+  it("asked at that moment whether to put her about, he is no longer asking when he has done it (the newcomer's landing)", () => {
+    const w = landingLevel(6);
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    const asked = { kind: "shoaling", role: "master", nature: "danger", facts: { back: "yes" }, proposal: { kind: "steer", heading: 350 }, at: w.t, matter: "shoaling" } as unknown as NonNullable<typeof w.officers.inquiry>;
+    w.officers.inquiry = asked;
+    expect(shoalStop(w, [sounding(5)])).toHaveLength(1);
+    expect(w.officers.inquiry).toBeNull();
+    // Another man's question stands.
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    w.officers.inquiry = { ...asked, facts: {} };
+    expect(shoalStop(w, [sounding(5)])).toHaveLength(1);
+    expect(w.officers.inquiry).not.toBeNull();
+  });
+
   it("leaves any other order to the captain", () => {
     const w = landingLevel(6);
     issueOrder(w, { kind: "steer", heading: 180 });
