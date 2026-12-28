@@ -8,7 +8,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { sailsSet } from "../../src/orders/channel.ts";
-import { ours, type World } from "../../src/orders/world.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -119,6 +119,20 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     expect(until(s, () => sailsSet(me()), 15)).toMatch(/up to the line, sir, with way on her: I'm setting the sail now\./);
     expect(byTheLine(me().ship).off).toBeLessThan(20);
     expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 337.5 });
+  }, 60_000);
+
+  it("the way out ordered with the weighing does not end it when the anchor breaks out: it is for the line, as if it were ordered then", () => {
+    const s = turned(50), me = () => ours(s.clock.world);
+    say(s, "weigh anchor"); say(s, "steer north by west");
+    // Up and down: asked for the topsails, he asks to pull her up first, and the anchor breaks out after the yes.
+    for (let i = 0; i < 90 && !me().anchors!.some((a) => a.work?.kind === "heave" && a.work.upAndDown); i++) for (let k = 0; k < 20; k++) stepWorld(s.clock.world);
+    say(s, "set the topsails");
+    expect(me().afterWeigh).toBeTruthy();
+    expect(say(s, "yes")).toMatch(/pull her up to it under the sweeps, and set the sail/);
+    const said = until(s, () => sailsSet(me()), 12);
+    expect(said).not.toMatch(/left off pulling her up/);
+    expect(said).toMatch(/up to the line, sir, with way on her/);
+    expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
   }, 60_000);
 
   it("another course ordered ends it, and he says the sail is not set", () => {

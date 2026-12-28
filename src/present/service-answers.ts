@@ -85,7 +85,7 @@ const upperFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export function partyAnswer(world: World): string {
   const men = soldiersOf(world);
   if (men && (men.place || men.where === "ship")) return men.where === "ship" ? `${upperFirst(numberWords(men.count))} of ${men.name}, sir, and all of them aboard.`
-    : `The passengers are ashore, sir, and there are ${numberWords(ferryLeft(world))} of ${men.name} to come yet, with ${numberWords(men.ferried!.aboard)} aboard.`;
+    : `The passengers are ashore, sir, and there are ${numberWords(ferryLeft(world))} of ${men.name} to come yet, with ${men.ferried!.aboard ? numberWords(men.ferried!.aboard) : "none"} aboard.`;
   const p = partyInHand(world), sv = world.service, me = ours(world);
   if (!p) return "We've nobody aboard for the shore, sir.";
   const who = p.names?.length ? `${p.names.slice(0, -1).join(", ")} and ${p.names.at(-1)}` : `${numberWords(p.count)} of them`;

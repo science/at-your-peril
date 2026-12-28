@@ -1960,9 +1960,13 @@ function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt)
   return true;
 }
 
-/** Whether she lies to an anchor of her own. */
-function ridingToAnchor(v: Vessel): boolean {
-  return tackleOf(v).some((a) => a.where === "down" && !a.lead);
+/**
+ * Whether she lies where she is, and drifts down to nobody: to an anchor of her own, one laid out by boat to heave her off among them, or fast on
+ * the ground. Coming back under her lugs to a ship on the sands, the cutter beat about in shoal water within half a cable for forty minutes
+ * (the second newcomer in the pilot's channel, 2026-12-28).
+ */
+export function ridingToAnchor(v: Vessel): boolean {
+  return !!v.ship.aground || tackleOf(v).some((a) => a.where === "down");
 }
 
 /**
@@ -1974,12 +1978,12 @@ const RIDER_FROM = 2 * NAUTICAL_MILE, RIDER_LEAVE = 2.5 * NAUTICAL_MILE;
 /**
  * Coming back to a ship riding to her anchor (T141; the landing's 28th): she lies head to wind and drifts down to nobody,
  * so a boat to leeward cannot fetch her under sail, and beat up to her for hours while the stream set her away. With her
- * place too near the wind to fetch, he lowers his sails and pulls, as to a prize (T24), until he is alongside. Whether
- * she is pulling so.
+ * place too near the wind to fetch, he lowers his sails and pulls, as to a prize (T24), until he is alongside. To a ship
+ * fast on the ground he pulls whatever the wind: there is shoal water all about her to tack in. Whether she is pulling so.
  */
 function pullsToRider(world: World, boat: Vessel, o: BoatOfficer, place: Pt): boolean {
   const off = Math.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
-  if (ridingToAnchor(ours(world)) && ((off <= RIDER_FROM && upWind(world, boat, place)) || (o.oars && off <= RIDER_LEAVE))) { delete o.homeOars; return true; }
+  if (ridingToAnchor(ours(world)) && ((off <= RIDER_FROM && (upWind(world, boat, place) || !!ours(world).ship.aground)) || (o.oars && off <= RIDER_LEAVE))) { delete o.homeOars; return true; }
   // Set away again, or the anchor weighed: under sail as before (pulling home along a coast is oarsHome's to end).
   if (o.oars && !o.homeOars) { o.oars = false; setSail(world, boat, o.plan); }
   return false;

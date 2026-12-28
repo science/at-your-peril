@@ -31,7 +31,7 @@ import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
 import { couldLie, stoppedOnPurpose } from "./fuller.ts";
-import { boatOfficerOf, HAIL, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
+import { boatOfficerOf, HAIL, ridingToAnchor, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
 import { comingBackNow, NO_NEARER } from "./seeing-done.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
 import { judgedSpeech, type Due } from "./judged.ts";
@@ -1129,7 +1129,7 @@ export function noNearer(world: World, id: string): Seen | null {
   if (now.state !== "stuck" && !(unseen && world.t - now.since >= NO_NEARER)) return null;
   // Kept off by our way, she is the master's to speak of (boatChecks); at anchor, or with too little way for him to speak, she is told of here.
   if (bo.standingOff && (!wayNoMatter(world) || me.crew.manoeuvre?.kind === "heave-to")) return null;
-  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = lyingFast(me) || standingOffDanger(me);
+  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me);
   const proposal: OrderSpec | null = fast || (unseen && !way) ? null : way ? { kind: "heave-to" }
     : { kind: "keep-station", target: id, name: `the ${name}`, mode: "station", at: { astern: CABLE } };
   const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: proposal === null ? "" : way ? "heave-to" : "close", ...(unseen ? { unseen: "yes" } : {}) };

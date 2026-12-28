@@ -75,7 +75,10 @@ function pullOn(world: World, lee: { off: number; side: "east" | "west" }): numb
 export function pullToTheLine(world: World, then: OrderSpec[]): void {
   const lee = toLeeward(world), heading = lee ? pullOn(world, lee) : outOf(world);
   issueOrder(world, { kind: "steer", heading }, ours(world));
-  keepAim(world, { about: LINE, want: "on-the-line", owner: "master", heading, then });
+  // The way out he ordered as she began to weigh waits with them, or it was given as the anchor broke out and ended this (the second newcomer, 2026-12-28).
+  const v = ours(world), waiting = v.afterWeigh && goesWith(world, v.afterWeigh) ? v.afterWeigh : null;
+  if (waiting) delete v.afterWeigh;
+  keepAim(world, { about: LINE, want: "on-the-line", owner: "master", heading, then: waiting ? joined(waiting, then) : then });
 }
 
 /** So near the way out (deg), a course ordered is the course for when she is on the line, and no order to leave off pulling her up to it. */

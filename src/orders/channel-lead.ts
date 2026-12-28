@@ -103,7 +103,9 @@ export function guideChecks(world: World): Seen[] {
   const gone = onErrand(world, "land") || world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
   // The jolly boat is wanted at the beach too (ferry.ts): he asks for her when it is time that she went down to the bar.
   const wanted = soldiersOf(world)?.where === "ashore" && soldiersOf(world)!.ferried!.held !== "told" && world.t < (barWater(world)?.until ?? 0) - GETTING_OUT - BEFORE_OUT;
-  if (v.crew.moored) return !c.guide && !wanted && gone && channelStage(world) === "pool" && barLeft(world)
+  // Told to go, she has only her soldiers to put aboard first, and is not asked for again (the second newcomer: asked four times after his yes).
+  const told = ["lie", "lead"].includes(soldiersOf(world)?.ferried?.jolly?.then ?? "");
+  if (v.crew.moored) return !c.guide && !told && !wanted && gone && channelStage(world) === "pool" && barLeft(world)
     ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, proposal: { kind: "guide", want: "lie" } })] : [];
   const l = channelStage(world) === "offing" ? null : lightsLie(world);
   return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward, yards: String(yardsOff(l.off)) } })] : [];
