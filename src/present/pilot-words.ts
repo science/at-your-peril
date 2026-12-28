@@ -84,10 +84,10 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     case "short-of-pool": return `${f.bar ? "This is the bar, Captain, and not the pool" : "We're short of the pool, Captain"}: it dries here, and she'd sit down when the tide goes. The pool's ${rangeWords(Number(f.m) / 1852)} on. The spire's ${f.now} degrees from the mill, and it's ${f.want} you want. Will you let go the anchor all the same? (yes; or no, to stand on)`;
     case "on-the-sand": return onSandWords(f);
     case "bar-water":
-      if (f.early) return `There's no water on the bar for her yet, Captain, nor will be till ${aboutTimeWords(Number(f.early))}: stand on, and you'll put her on it. Put her about and stand out, and come back to the entry then.`;
+      if (f.early) return `There's no water on the bar for her yet, Captain, nor will be till ${aboutTimeWords(Number(f.early))}: stand on, and you'll put her on it. Put her about and stand out, and come back to the entry then.${f.standOff ? ` (${f.standOff})` : ""}`;
       if (f.weigh) return `There'll be water on the bar for her by the time she's under way and up to it, Captain, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we weigh, and stand in for the entry?`;
       if (f.open) return `${f.now ? "There's water on the bar for her now" : "There'll be water on the bar for her by the time she's back to it"}, Captain, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we stand in for the entry?`;
-      return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}: lie off, or take the way off her.`
+      return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}. Stand off to windward again, and come back to it then: if she lies to, the tide will set her past it.${f.standOff ? ` (${f.standOff})` : ""}`
         : `Mind the bar, Captain. There's water on it for you till ${tillWords(Number(f.until))}, and after that you're here till morning.`;
     default: return "";
   }

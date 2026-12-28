@@ -128,6 +128,7 @@ export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT
   if (!out && /^(?:answer|repeat) (?:that |their )?signal$/.test(said)) return "show a light";
   if (channel && /^(?:where(?: is|'s) pilot)$/.test(said) && !afloat.includes("jolly-boat")) return "ask the pilot";
   if (channel && ctx.outward && afloat.includes("jolly-boat") && /^(?:steer|head|make|go|sail|stand) (?:for|to|toward|towards) (?:light|lantern|jolly boat's light)$/.test(said)) return "stand out";
+  if (ctx.lieOff && LIE_OFF.test(said)) return `full and by on the ${ctx.lieOff} tack`;
   if (ctx.service === "land") {
     // The people for the shore by any name are the passengers.
     const named = /^((?:land|send|send in|put|take|row|get|pull)) (?:our )?(?:agents|spies|guests|friends|people|gentlemen)\b(.*)$/.exec(said);
@@ -336,6 +337,8 @@ const RAID_BEGUN: readonly Row[] = [
   [new RegExp(`^${BROKEN} (?:their |its )?(?:${GUNS}|magazine)${HOW}$|^blow (?:battery|fort|guns|it|magazine)(?: up)?$|^put (?:battery|guns) out of action$`), "land the party to destroy the battery"],
 ];
 
+/** Told by the pilot to lie off, or to stand off till there is water: said back to the master in either's words. */
+const LIE_OFF = /^(?:stand|lie|keep) (?:(?:her|us) )?off(?: and on)?(?: again| for now| for a (?:while|bit))?(?: (?:from )?(?:entry|bar|sands?))?(?: (?:until|till)(?: .+)?| for (?:the )?(?:water|tide))?$/;
 const LEAD_IN = /^(?:let's|let us|i want to|i want you to|i'd like to|you may|you can|go ahead and|we'll|we will|now) /;
 /** The coming back is in the errand: with "land them and come back" read as two orders, she was called back before she had landed them. */
 const AND_BACK = / and (?:then )?(?:(?:come|get|row) (?:back|home)|return|(?:bring|fetch|get) (?:it|her|them|boat|cutter) (?:back|home))(?: again| to (?:ship|us))?$/;

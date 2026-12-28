@@ -13,6 +13,7 @@ import { cliffEndWords, cliffReport, cliffWords } from "./cliff-words.ts";
 import { fleetNightWords } from "./fleet-night-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { PILOTS_MATTERS } from "../orders/findings.ts";
+import { standsOffFor } from "../orders/channel-way.ts";
 import { pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { masterTides } from "../orders/pilotage.ts";
@@ -1568,7 +1569,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (small) return high ? `${who} is firing ${shot} high, into our rigging, sir.` : `${cap(shot)}, sir: ${she} is sweeping our deck.`;
       return `${who} is firing ${shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
     }
-    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "coming-in-one": case "pool-near": case "on-the-bar": case "short-of-pool": case "bar-water": case "on-the-sand": return pilotWords(q.kind, f);
+    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "coming-in-one": case "pool-near": case "on-the-bar": case "short-of-pool": case "on-the-sand": return pilotWords(q.kind, f);
+    // Told to wait for the water, he is given the order for it.
+    case "bar-water": { const tack = standsOffFor(world); return pilotWords(q.kind, tack ? { ...f, standOff: `full and by on the ${tack} tack` } : f); }
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":

@@ -1,0 +1,60 @@
+/**
+ * Off the entry before there is water on the bar, as an evening played from the page went (docs/review/pilots-channel-page.md, 2026-12-28): the pilot said "lie off, or take the way off
+ * her". "Lie off" was not understood, "stand off" sent her three miles out to sea, the master advised making for the entry in the same minute, and hove to, as the pilot had said, she was
+ * set most of a mile to leeward by the time there was water, and lost the light in beating back.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { interpretOffline } from "../../src/command/interpret.ts";
+import { KNOT } from "../../src/core/units.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { channelAdvice } from "../../src/present/channel-words.ts";
+import { keptWorld } from "../support/kept.ts";
+
+const start = keptWorld(() => { const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+const put = (along: number, t: number): World => {
+  const w = start();
+  Object.assign(ours(w).ship, onTheLine(along, 0), { heading: PILOTS_LINE, u: 4 * KNOT, v: 0, r: 0 }); w.t = t; w.landWatch = { lastSeen: t, bearing: 185 }; delete w.reckoned;
+  return w;
+};
+const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
+const read = (w: World, line: string) => { const r = interpretOffline(line, contextFor(w)).reply; return r.kind === "directive" ? r.directive.intent : r.kind; };
+
+describe("told to lie off till there is water on the bar", () => {
+  it.each(["lie off", "stand off", "stand off and on", "stand off till there is water on the bar", "lie off until there's water on the bar", "stand off the entry", "lie off and on till a quarter past four", "stand off again", "keep off till then"])(
+    "%s: she stands off full and by, and keeps her place to windward", (line) => expect(read(put(-2700, at(15, 47)), line)).toEqual({ kind: "full-and-by", tack: "larboard" }));
+
+  it("with the water there, or the four landed, the words mean what they always did", () => {
+    const w = put(-2700, at(16, 30));
+    expect(read(w, "stand off")).not.toEqual({ kind: "full-and-by", tack: "larboard" });
+    expect(read(put(-2700, at(15, 47)), "stand out to sea")).toEqual({ kind: "stand-out" });
+  });
+
+  it("the pilot gives the order for it, and does not advise lying to", () => {
+    const s = session(put(-3100, at(15, 47)));
+    let said = execute(s, "steer south by east").join(" ");
+    for (let i = 0; i < 6 && !/not the water on the bar/.test(said); i++) said += ` ${execute(s, "wait 1").join(" ")}`;
+    expect(said).toMatch(/not the water on the bar.*\(full and by on the larboard tack\)/);
+    expect(said).not.toMatch(/way off her/);
+    expect(alertsOf(s).flatMap((a) => a.answers)).toContain("full and by on the larboard tack");
+  });
+
+  it("the master advises the same, and not to make for the entry", () => {
+    expect(channelAdvice(put(-2700, at(15, 47)))).toMatch(/no water on the bar.*\(full and by on the larboard tack\)/);
+    expect(channelAdvice(put(-2700, at(16, 12)))).not.toMatch(/full and by on the larboard/);
+  });
+});
+
+describe("the pilot's question, once it is answered", () => {
+  it("is no more among the alerts", () => {
+    const s = session(put(-3000, at(16, 16)));
+    for (let i = 0; i < 6 && s.clock.world.officers.inquiry?.kind !== "bar-water"; i++) execute(s, "wait 1");
+    expect(alertsOf(s)[0]).toMatchObject({ kind: "question", answers: ["yes", "no"] });
+    execute(s, "yes");
+    expect(alertsOf(s).filter((a) => /Shall we stand in/.test(a.text))).toEqual([]);
+  });
+});

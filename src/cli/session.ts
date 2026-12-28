@@ -599,7 +599,10 @@ export function alertsOf(s: Session): Alert[] {
     const matter = matterOf(f), m = o.memory[matter];
     if (!m || m.goneSince !== null || told.has(matter) || (q && q.matter === matter)) continue;
     told.add(matter);
-    out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text: inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world), answers: [], urgent: true });
+    const text = inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world);
+    // Told yes, a matter that is put only as a question has nothing more in it: it stood there with no button, as if it had not been answered.
+    if (m.accepted && text.endsWith("?")) continue;
+    out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text, answers: [], urgent: true });
   }
   return out;
 }

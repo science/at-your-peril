@@ -17,6 +17,7 @@ import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
 import type { OfKind } from "./kinds.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
+import { standsOffFor } from "../orders/channel-way.ts";
 import { mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
@@ -39,6 +40,8 @@ export interface ParseContext {
   raid?: "ahead" | "ashore";
   /** A night when lights shown to the boat have meanings of their own (the cliff path, the patrol lugger): one calls her off. */
   boatLights?: true;
+  /** Off the pilot's entry before there is water on the bar: the tack that stands her off with her place to windward kept, which is what "lie off" and "stand off" mean there. */
+  lieOff?: "larboard" | "starboard";
   /** In the pilot's channel with the passengers landed: her way is out, and "follow the jolly boat" is no order to stand in. */
   outward?: true;
   presets: string[];
@@ -164,6 +167,8 @@ export function contextFor(world: World): ParseContext {
   else if (mayLeaveRaid(world)) ctx.raid = "ahead";
   if (world.cliff || world.patrol) ctx.boatLights = true;
   if (world.channel && world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) ctx.outward = true;
+  const lieOff = standsOffFor(world);
+  if (lieOff) ctx.lieOff = lieOff;
   if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;
   const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);
