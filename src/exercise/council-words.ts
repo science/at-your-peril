@@ -307,7 +307,7 @@ export function standing(x: Ctx, s: Stands): { words: string; by: string; mood: 
 }
 
 /** What a thing that was only spoken of must wait for, if it must wait. */
-const afterWhen = (s: Stands): string => (s.state !== "wait" ? "" : s.why === "far" ? ", if we stand for it all night" : s.why === "no-landing" ? ", when the sea has gone down" : s.why === "lee-shore" ? ", when the wind has gone round" : ", with another wind");
+const afterWhen = (s: Stands): string => (s.state !== "wait" ? "" : s.tomorrow && s.why === "far" ? ", and be off it at daylight tomorrow" : s.why === "far" ? ", if we stand for it all night" : s.why === "no-landing" ? ", when the sea has gone down" : s.why === "lee-shore" ? ", when the wind has gone round" : ", with another wind");
 /** The words by which the captain agrees to it. */
 export const agrees = (week: Week, s: Stands): string => (s.after ? `Yes. We'll ${doing(week, s.next!)} next${afterWhen(s)}.` : s.tomorrow ? `We'll do as we settled, and be off ${placeName(s.next!)} at daylight tomorrow.` : s.state === "wait" ? "We'll do as we settled, when the weather lets us." : "We'll go on as we settled.");
 /** The same with the morning's report, in a line, whether or not they are called. */

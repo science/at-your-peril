@@ -265,7 +265,7 @@ function lostTogether(week: Week, l: LostMen, beaten: boolean, party: number): {
 }
 
 /** A day out of sight of the land, as it is reported: in a week of three choices the next way each time. */
-const QUIET = ["A quiet day in the offing, sir: nothing seen, and nothing saw us.", "We kept out of sight of the land, sir, and nobody came to look for us.", "There was nothing in sight from the masthead all day, sir, but the sea."];
+const QUIET = ["A quiet day in the offing, sir, and nobody on shore has seen us.", "We kept out of sight of the land, sir, and nobody came to look for us.", "Another quiet one, sir. The land has not been in sight since yesterday, and I don't think that anybody there has missed us."];
 /** Those who mend on a day out of sight of the land, by the day's dice, and are taken off the surgeon's list: one man in two. Theirs are drawn after ours, so that no other die is moved. */
 export function mend(week: Week, rng: Rng = diceOf(week)): { mended: number; theirs: number } {
   let mended = 0, theirs = 0;
