@@ -52,10 +52,14 @@ describe("recovering the cutter from tow", () => {
     cutter.x += dx; cutter.y += dy;
     mj.ship.x = us.ship.x + 0.6 * CABLE; mj.ship.y = us.ship.y; mj.ship.u = 0; mj.ship.v = 0;
     us.ship.u = 0; us.ship.v = 0;
-    expect(say(s, "recover the cutter")).toContain("Aye aye, sir: the Marie-Jeanne's people are veering the cutter down to us on her painter.");
+    const answer = say(s, "recover the cutter");
+    expect(answer).toContain("Aye aye, sir: the Marie-Jeanne's people are veering the cutter down to us on her painter.");
+    expect(answer).toContain("We'll hoist her in when she's there."); // and he does, with no second order (T247)
     expect(boatOfficerOf(boatVessel(w, "first-cutter")!)).toBeNull();
-    expect(say(s, "wait 5")).toContain("The cutter's alongside, sir");
-    expect(say(s, "hoist in the cutter")).toContain("Hoist in the cutter, aye aye, sir.");
+    const after = say(s, "wait 5");
+    expect(after).toContain("The cutter's alongside, sir");
+    expect(after).toContain("We're hooking on to the cutter, sir, to hoist her in as you ordered.");
+    expect(w.ships[0]!.boats.boats["first-cutter"]!.stage).toBe("stowed");
   });
 
   it("'collect the cutter', 'get the cutter back' and 'retrieve the cutter' are read as the recall", () => {
