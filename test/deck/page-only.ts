@@ -165,16 +165,17 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
     }
     throw new Error(`still not there after ${most} things pressed: ${JSON.stringify(await offered())}`);
   };
-  const lines = () => page.evaluate(() => [...document.querySelectorAll("#words p")].map((p) => p.textContent!));
-  const typed = async () => (await lines()).filter((l) => l.startsWith("> ")).length;
+  /** The last line there is, marked, and what has come after it: the page drops its oldest lines past five hundred, so that they cannot be counted (a long evening, 2026-12-28). */
+  const mark = () => page.evaluate(() => { for (const p of document.querySelectorAll("#words p[data-mark]")) p.removeAttribute("data-mark"); document.querySelector("#words p:last-of-type")?.setAttribute("data-mark", ""); });
+  const since = () => page.evaluate(() => { const all = [...document.querySelectorAll("#words p")], at = all.findIndex((p) => p.hasAttribute("data-mark")); return all.slice(at + 1).map((p) => p.textContent!); });
   /** Whatever sends a line: done when it has been said back, and something after it. */
-  const answered = async (send: () => Promise<unknown>, before?: number): Promise<string[]> => {
-    const n = before ?? await typed();
+  const answered = async (send: () => Promise<unknown>, marked = false): Promise<string[]> => {
+    if (!marked) await mark();
     await send();
     for (let i = 0; i < 1200; i++) {
-      const all = await lines().catch(() => []), at = all.map((l, k) => (l.startsWith("> ") ? k : -1)).filter((k) => k >= 0);
+      const all = await since().catch(() => []), at = all.map((l, k) => (l.startsWith("> ") ? k : -1)).filter((k) => k >= 0);
       const o = await offered();
-      if (o.on || o.choices.length || (at.length > n && at.at(-1)! < all.length - 1)) return all.slice((at.at(-1) ?? 0) + 1);
+      if (o.on || o.choices.length || (at.length && at.at(-1)! < all.length - 1)) return all.slice((at.at(-1) ?? 0) + 1);
       await page.waitForTimeout(100);
     }
     throw new Error("nothing was answered");
@@ -195,12 +196,12 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
         // The one question whose right answer is no: "shall we risk it, or come back tomorrow?".
         if (/risk it, or/.test(q.text)) { await type("come back tomorrow"); continue; }
         // Pressed as it is seen: a question may settle itself between the look and the press, and then he looks again.
-        const n = await typed(), press = () => page.evaluate((text) => {
+        await mark(); const press = () => page.evaluate((text) => {
           const a = document.querySelector("#alerts .alert.question"), b = a?.querySelector("p")!.textContent === text ? a.querySelector<HTMLButtonElement>("button:not(.long)") ?? a.querySelector("button") : null;
           b?.click();
           return !!b;
         }, q.text);
-        if (await press()) await answered(async () => undefined, n);
+        if (await press()) await answered(async () => undefined, true);
         else await page.waitForTimeout(250);
         continue;
       }

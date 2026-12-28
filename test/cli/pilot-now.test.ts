@@ -20,3 +20,7 @@ it("the marks open and his course not steered, it is said again, and given it is
   say(`steer ${his}`); delete w.pilot!.seen; expect(say("what do I do now?")).not.toMatch(/would have her steer/);
 });
 it("with the marks in one, nobody repeats a course", () => { const { say } = standingIn(0); say("wait 1"); expect(say("what do I do now?")).not.toMatch(/would have her steer/); });
+it("nor in the pool, where he asks for the anchor", () => {
+  const { w, say } = standingIn(45); say("wait 1"); expect(w.pilot!.seen!.found.some((f) => f.facts.steer !== undefined)).toBe(true);
+  Object.assign(ours(w).ship, onTheLine(0, 0)); expect(say("what do I do now?")).not.toMatch(/would have her steer/);
+});
