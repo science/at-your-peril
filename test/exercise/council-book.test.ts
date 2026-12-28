@@ -56,6 +56,15 @@ describe("the book of a morning", () => {
 });
 
 describe("what is said in it", () => {
+  it("the men lost on more days than one are not all said to be lost at the last place (T242, P7: forty of them at Erquy, and one more hurt at Saint-Brieuc)", () => {
+    const raid = (district: "erquy" | "brehat", w: Week, killed: number) => raidPlayed(w, { kind: "raid", district, battery: district }, { ended: "back", state: "standing", killed, wounded: 1, missing: 0 });
+    for (let s = 1; s <= 6; s++) {
+      const w = createWeek(s); raid("erquy", w, 40); expect(w.day).toBe(2);
+      expect(frameOf(begin(held(w).book)).lines.map((l) => l.words).join(" ")).toMatch(/[Ff]orty/);
+      raid("brehat", w, 0); const told = frameOf(begin(held(w).book)).lines.map((l) => l.words).filter((l) => /[Ff]orty/.test(l)).join(" ");
+      expect(told).toMatch(/[Ff]orty/); expect(told).not.toMatch(/Bréhat|Erquy/);
+    }
+  });
   it("is not said again on another morning of the week", () => {
     for (let s = 1; s <= 8; s++) {
       const w = createWeek(s), c = career(), said = new Map<string, number>();

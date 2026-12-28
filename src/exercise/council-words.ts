@@ -186,7 +186,9 @@ function yesterday(x: Ctx): Line[] {
 /** The men lost since they last sat here, killed or left in the hands of the French. */
 function deadMatter(x: Ctx): Line[] {
   const { week } = x, n = week.killed - (week.council?.dead ?? 0), o = oneOf(x, "order", "master", "french").name, l = week.log.at(-1); if (n <= 0) return [];
-  const men = plural(n, "man", "men"), at = l && l.day === week.day - 1 && (l.choice.kind === "raid" || l.choice.kind === "take") ? placeName(l.choice) : undefined;
+  // The place of the last day's work is named only if they were all lost there, and not on the days before it.
+  const fell = l?.lost, there = !!l && (l.day === 1 || (week.council?.day ?? 0) >= l.day || (!!fell && fell.marines.killed + fell.marines.missing + fell.seamen.killed + fell.seamen.missing + (fell.leader === "killed" ? 1 : 0) === n));
+  const men = plural(n, "man", "men"), at = there && l && l.day === week.day - 1 && (l.choice.kind === "raid" || l.choice.kind === "take") ? placeName(l.choice) : undefined;
   if (at && l!.outcome === "beaten-off") return line(x.turn("dead-beaten", [
     `"We lost ${men} at ${at}, sir, and it is still there," says ${o}. "I'd sooner not send the others in at the same hour again."`,
     `"${cap(men)}, sir, and nothing to show their friends for it," says ${o}. "They were waiting for us at ${at}."`,
