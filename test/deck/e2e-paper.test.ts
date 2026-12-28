@@ -187,7 +187,7 @@ describe.skipIf(!RUN)("between levels, in the game as the terminal runs it", () 
   let browser: Browser, game: ChildProcessWithoutNullStreams, d: Desk, said = "";
   const errors: string[] = [];
   beforeAll(async () => {
-    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "out-and-back", "--seed", "1", "--viz", "0", "--offline", "--no-journal"], { cwd: mkdtempSync(join(tmpdir(), "deck-paper-")) });
+    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "out-and-back", "--seed", "1", "--viz", "0", "--no-save", "--offline", "--no-journal"], { cwd: mkdtempSync(join(tmpdir(), "deck-paper-")) });
     game.stdout.on("data", (b: Buffer) => { said += b.toString(); });
     game.stderr.on("data", (b: Buffer) => { said += b.toString(); });
     for (let i = 0; i < 600 && !/Play: (\S+)/.test(said); i++) await new Promise((ok) => setTimeout(ok, 100));
