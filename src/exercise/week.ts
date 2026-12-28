@@ -83,7 +83,9 @@ export interface Known {
 export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed"
   | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea" | "stood"
   /** The day spent with the carpenter after she was holed on a rock at the landing (J7 1). */
-  | "repaired";
+  | "repaired"
+  /** The wind blew onto the land on both the days of a choice (T260), and what was ordered was not done. */
+  | "kept-off";
 
 /** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
 export interface DayLog {
@@ -92,6 +94,8 @@ export interface DayLog {
   how: "reported" | "in-hand";
   outcome: Outcome;
   words: string;
+  /** A day on which he had nothing to choose, and nothing was done (T260): `words` are the narrator's, and not an officer's report. */
+  between?: true;
   /** Who led the party of a raid left to chance (T233), told so that no one takes it for one he played; absent when no party was sent. */
   led?: "first-lieutenant" | "second-lieutenant" | "master's-mate";
   /** A vessel tried for with the boats: how it went, by what the captain settled, or, if he left it to them, by what they did (T227; older weeks have none). */
@@ -151,6 +155,8 @@ export interface Week {
   alarmed?: true;
   /** The first lieutenant has said that a raid at Erquy rouses the cove: once in the week, at the chart (week-flow.ts) or at the council. */
   coveTold?: true;
+  /** It goes by three choices, each of two days (week-three.ts; T260), and `hand` is what has been ordered and is not done yet. Absent in an older week, which has a choice every morning. */
+  three?: { hand?: Choice };
   /** The last day by whose result those who advised it have been judged. */
   judged?: number;
 }
@@ -186,6 +192,9 @@ export function isLeeShore(from: number): boolean {
   const f = ((from % 360) + 360) % 360;
   return f >= 315 || f <= 45;
 }
+
+/** The wind in which no boat can land a party on this coast: a raid is not to be made in it (T233). */
+export const NO_LANDING_FORCE = 6;
 
 const norm = (d: number) => ((d % 360) + 360) % 360;
 /** The westerly blow's middle: west; it comes from up to two points either side. */
@@ -242,13 +251,13 @@ export function weatherAfter(last: DayWeather, seed: number, days: number): DayW
   return days > 0 ? { from: norm(from), force } : last;
 }
 
-/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. */
-export function createWeek(seed: number, landed = 29, { royalists, alarmed }: { royalists?: Royalists; alarmed?: boolean } = {}): Week {
+/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. `three`: it goes by three choices, as every week does that is begun now (T260). */
+export function createWeek(seed: number, landed = 29, { royalists, alarmed, three }: { royalists?: Royalists; alarmed?: boolean; three?: boolean } = {}): Week {
   const rng = new Rng(seed * 7919 + 88), first = landed + 1;
   const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }));
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
   return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(alarmed ? WARNED_ATTENTION : undefined), targets, wounded: 0, killed: 0, log: [],
     patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]>,
-    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}) };
+    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}), ...(three ? { three: {} } : {}) };
 }
