@@ -24,6 +24,7 @@ import { judge, judgedPick } from "./judged.ts";
 import { quietly } from "./loudness.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { GLASS, haulDown, hoistsOf, inSight, legible, type Hoist } from "./signals.ts";
+import { weighAim } from "./turn-first.ts";
 import { lightsShow } from "../weather/light.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -99,7 +100,7 @@ export function seeDone(world: World): GameEvent[] {
     if (o?.duty === "returning" && !o.signalled && !aimAbout(world, boat.id)) keepAim(world, { about: boat.id, want: "alongside", owner: "first-lieutenant", own: true });
   }
   for (const a of [...(world.kept ?? [])]) {
-    if (a.about === ANCHORS) { out.push(...anchorAim(world, a)); continue; }
+    if (a.about === ANCHORS) { out.push(...(a.want === "weigh" ? weighAim(world, a) : anchorAim(world, a))); continue; }
     const boat = boatVessel(world, a.about), o = boatOfficerOf(boat);
     const h = boat && unansweredTo(world, a.about);
     // Alongside, hoisted in, stove or lost; or, told to do a thing and told to leave it, or gone on some other errand.

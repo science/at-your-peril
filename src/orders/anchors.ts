@@ -289,6 +289,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   if (a.where === "down") return { ok: false, why: "already down" };
   const at = hawseOf(v);
   if (depthAt(world, at) <= 0) return { ok: false, why: "aground" };
+  delete v.turnAsked; // another anchoring: he may ask again to turn her before she weighs (turn-first.ts)
   a.where = "down";
   a.at = at;
   pencil(world, v, a);

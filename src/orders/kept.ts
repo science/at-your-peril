@@ -12,6 +12,7 @@
 import type { AnchorId } from "../ship/ground-tackle.ts";
 import type { OfficerRole } from "./findings.ts";
 import type { PrizeStep } from "./prizes.ts";
+import type { OrderSpec } from "./types.ts";
 import type { World } from "./world.ts";
 
 /** The anchors are one matter, whichever is spoken of. */
@@ -20,14 +21,18 @@ export const ANCHORS = "anchors";
 export interface KeptAim {
   /** What it is about: a boat's id, or ANCHORS. */
   about: string;
-  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent. */
-  want: "alongside" | "told" | "let-go";
+  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent; the anchor weighed once her head is turned (turn-first.ts). */
+  want: "alongside" | "told" | "let-go" | "weigh";
   /** What she was signalled to do. */
   step?: PrizeStep;
   /** Or the prize she was signalled to take possession of. */
   prize?: string;
   /** The anchor to be let go. */
   anchor?: AnchorId;
+  /** The course her head is to be turned to first (deg true), the orders that wait till she is free, and when the cable was last hove in on (s). */
+  heading?: number;
+  then?: OrderSpec[];
+  short?: number;
   owner: OfficerRole;
   at: number;
   /** Nobody ordered it: she is coming back of herself. */

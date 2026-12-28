@@ -41,6 +41,7 @@ function boatStands(world: World, a: KeptAim): string {
 export function aimsInHand(world: World): AimWords[] {
   const me = ours(world);
   return (world.kept ?? []).filter((a) => !a.own).map((a) => {
+    if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `The ${anchorName(a.anchor!)} to be let go`, stands: "its cable is being bent" };
     const then = me.boats.hoistWhenIn === a.about ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
     const words = a.want === "alongside" ? `to come alongside${then}` : a.step ? stepWords(world, a.step) : a.prize ? `to take possession of the ${world.ships.find((v) => v.id === a.prize)?.ship.name ?? "prize"}` : "to do as she was signalled";

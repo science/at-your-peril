@@ -12,9 +12,13 @@ import { numberWords } from "../core/words.ts";
 import {
   BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
-  anchorEndsSailing, comingUp, letGoHere,
+  anchorEndsSailing, comingUp, letGoHere, weighThen,
 } from "../orders/anchors.ts";
-import { ANCHORS, keepAim } from "../orders/kept.ts";
+import { ANCHORS, dropAim, keepAim } from "../orders/kept.ts";
+import { turningToWeigh, turnThenWeigh } from "../orders/turn-first.ts";
+import type { Inquiry } from "../orders/officers.ts";
+import type { OrderSpec } from "../orders/types.ts";
+import { compassWords } from "../core/angles.ts";
 import { layBack, lyingTo } from "../orders/lay-back.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
@@ -60,6 +64,12 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
   const held = world.officers.inquiry?.kind === "riding-sail" && o.what === "slip" ? world.officers.inquiry.orders : undefined;
   if (TAKES_HER.has(o.what)) closeInquiry(world);
   if (held?.length) v.afterWeigh = held;
+  // An order for the cable ends the wait for her head to come round (T254): "weigh anchor" again weighs her as she lies, and what waited on it waits still.
+  const waiting = turningToWeigh(world);
+  if (waiting && (TAKES_HER.has(o.what) || o.what === "veer" || o.what === "heave-in")) {
+    dropAim(world, ANCHORS);
+    if (waiting.then?.length && (o.what === "weigh" || o.what === "slip")) v.afterWeigh = waiting.then;
+  }
   switch (o.what) {
     case "bend": return [bendAnswer(world, v, o)];
     case "come-to": return [comeToAnswer(world, v, o)];
@@ -175,6 +185,21 @@ function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   if (!weighed.length) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
   const minutes = minutesWords(Math.max(...weighed.map((x) => x.out)) / HEAVE_RATE + CAT_S);
   return `${LIEUTENANT}Man the capstan, aye aye, sir: ${sprung ? "the spring cast off, " : ""}${weighed.map((x) => anchorWords(x.id)).join(" and ")} will be a-weigh and catted in about ${minutes}.`;
+}
+
+/** What he says when his offer to turn her first is taken up, or not (T254, turn-first.ts), and the anchor weighed as it was answered. `then` words the orders that wait. */
+export function turnFirstAnswer(world: World, asked: Inquiry, yes: boolean, then: (specs: OrderSpec[]) => string, weighFirst: (specs: OrderSpec[]) => string[]): string[] {
+  const orders = asked.orders ?? [], first = orders[0], deck = first?.kind === "anchor" ? first.deck : null, rest = deck ? orders.slice(1) : orders;
+  if (!yes) {
+    if (!deck) return weighFirst(rest);
+    const lines = anchorAnswer(world, deck);
+    return rest.length && weighThen(world, ours(world), rest) ? [...lines, `${MASTER}Aye aye, sir: ${then(rest)}, as soon as the anchor's up.`] : lines;
+  }
+  const heading = asked.proposal.kind === "sweeps" ? asked.proposal.turn! : 0;
+  const r = turnThenWeigh(world, heading, rest);
+  if (!r.ok) return [`${MASTER}${r.master} We're at anchor yet. (weigh anchor, to weigh her as she lies)`];
+  const after = rest.length ? `, then ${then(rest)}` : "";
+  return [`${MASTER}${r.master} I'll heave the cable in short and bring her head round to ${compassWords(heading)}, and weigh as soon as she's round${after}.`, ...(r.lieutenant ? [`${LIEUTENANT}${r.lieutenant}`] : [])];
 }
 
 function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {

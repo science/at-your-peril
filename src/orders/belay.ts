@@ -25,6 +25,7 @@ import { toKnots } from "../core/units.ts";
 import { FATHOM, anchorName } from "../ship/ground-tackle.ts";
 import { stopHeaving, tackleOf } from "./anchors.ts";
 import { aimAbout, ANCHORS, dropAim } from "./kept.ts";
+import { turningToWeigh } from "./turn-first.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty } from "./boats.ts";
@@ -119,6 +120,12 @@ export function belayables(world: World): Belayable[] {
   }
   // An anchor to be let go as soon as its cable is bent (T247).
   const waits = aimAbout(world, ANCHORS);
+  // Or weighed as soon as her head is turned (T254): one thing, whether or not the cable is coming in.
+  if (waits?.want === "weigh") {
+    const at = out.findIndex((b) => b.key === "anchor");
+    if (at >= 0) out.splice(at, 1);
+    out.push({ key: "anchor", label: "weighing", at: waits.at });
+  }
   if (waits?.anchor && !coming.length) out.push({ key: "anchor", label: `letting go ${anchorName(waits.anchor)}`, at: waits.at });
   // The last given first; of two given together, in the order above.
   return out.map((b, i) => ({ b, i })).sort((p, q) => q.b.at - p.b.at || p.i - q.i).map((x) => x.b);
@@ -135,7 +142,7 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
     marks.set(b.key, {
       course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
       firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next,
-      anchor: tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS),
+      anchor: turningToWeigh(world) ?? tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS),
     }[b.key]);
   }
   return marks;
@@ -201,7 +208,8 @@ export function belayThing(world: World, key: BelayKey): Belayed {
       if (world.grapple?.phase === "throwing" && !world.grapple.fore && !world.grapple.aft) world.grapple = null;
       return {};
     case "anchor": {
-      if (aimAbout(world, ANCHORS)) { dropAim(world, ANCHORS); return { after: "The cable will be bent, and the anchor kept at the cathead." }; }
+      if (turningToWeigh(world)) dropAim(world, ANCHORS); // the capstan is stopped below, and the sweeps hold her head as it is
+      else if (aimAbout(world, ANCHORS)) { dropAim(world, ANCHORS); return { after: "The cable will be bent, and the anchor kept at the cathead." }; }
       const out = stopHeaving(v);
       delete v.afterWeigh;
       return out.length ? { after: `We'll ride to ${numberWords(Math.max(1, Math.round(Math.max(...out) / FATHOM)))} fathoms, as she is.` } : {};
