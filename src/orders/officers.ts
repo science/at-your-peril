@@ -747,7 +747,8 @@ function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): G
 function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" }>, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, v = ours(world);
   // In the middle of a tack too (T226, the user's UAT): the wind is where it is, whatever the hands are about.
-  if (!o.enabled || first.regardless || o.silenced.includes("cannot-lie")) return null;
+  // Rowed with no sail set she goes where she is pointed (a newcomer's play, 2026-12-27).
+  if (!o.enabled || first.regardless || o.silenced.includes("cannot-lie") || underSweeps(v)) return null;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);
   if (Math.abs(off) >= couldLie(v)) return null; // one she could lie he steers, with a warning if her sail asks for more (fuller.ts)
@@ -768,7 +769,7 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
  */
 export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   const o = world.officers, v = ours(world), first = specs[0];
-  if (first?.kind !== "steer" || first.distanceNm !== undefined || first.regardless || !o.enabled || o.silenced.includes("cannot-lie") || turnsAtAnchor(v, first)) return specs;
+  if (first?.kind !== "steer" || first.distanceNm !== undefined || first.regardless || !o.enabled || o.silenced.includes("cannot-lie") || turnsAtAnchor(v, first) || underSweeps(v)) return specs;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return specs;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);

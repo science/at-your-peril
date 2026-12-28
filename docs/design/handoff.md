@@ -23,6 +23,13 @@ it once after the rebase, because where both sides changed the same lines both v
 (`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
 The pages are up before any level (P3): `startVizServer(null)`, and `use(null)` when one is left; in `viz-server.ts` nothing may read `session` while `ashore`.
 A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.
+### The pilot's channel played by a newcomer (2026-12-27)
+
+`docs/review/pilots-channel-newcomer.md`: the plays, sixteen faults, what was mended and what was left. **The way in:** `wayIn` (`src/orders/channel-way.ts`) is where she is to go now, or what the master says of it; "take us in" (`standIn`) and `channelAdvice` read it.
+**The reminder:** a `LevelStep.yes` is the order that a yes to it gives; `propose`, `proposedOrders` and `tellStep` (`src/orders/level-orders.ts`), read in `runLine` before an officer's own question. The orders in its bracket are each what the parser reads (`outOrders`).
+**Two boats and one boat rope:** `clearRope` (`src/orders/boat-officer.ts`) veers the one lying there astern; `ropeBusy` is one that cannot be moved, and the other waits. **Who is left:** `leftBehind` and `standOutAnswer` (`src/present/channel-words.ts`).
+In every level: a waypoint is called once until she has been six cables from it (`Passing.called`); no `setting-down` while she tacks or wears; no speed kept by sail while she is aground; no `cannot-lie` under the sweeps alone; "take in all sail" for bare poles in `describeOrder`.
+Tests: `test/orders/channel-newcomer.test.ts`, `channel-told-true.test.ts`, `two-boats-in.test.ts`.
 
 ### The loop, the quick lane and the guard (2026-12-27)
 

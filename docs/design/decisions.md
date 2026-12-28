@@ -18,6 +18,14 @@ settled questions.
 - **Alt+R is the key for the written orders** (decided here).
 - **Between levels the page shows no ship** (decided here): the paper lies on a dark table with what has been said beside it. The ship just left stood behind the menu before.
 - **The first command has written orders and an aim like every other mission's level** (the plan). Its aim reminds him of nothing (decided here): the day is his.
+## 2026-12-27, night (the pilot's channel, played by a newcomer; `docs/review/pilots-channel-newcomer.md`)
+
+All decided here, by the agent that played it, for the user to undo.
+
+- **"Yes" answers what was last put to the captain.** If the first lieutenant's reminder came after an officer's question, the yes is to the reminder, and the older question is put again.
+- **"Stand out to sea" inside the bar does not end the night.** It is answered with the way out by the channel, which is the captain's to order. Before, it ended the evening from the pool as if she were clear of the sands.
+- **A boat on the boat rope makes room by being veered astern,** and is not cast off: a boat with nobody in her was lost for good.
+- **Short of the bar, standing off is always on the tack that leads out,** whatever the first cables of the other look like.
 
 ## 2026-12-27, evening (the loop, the lanes and the type check)
 

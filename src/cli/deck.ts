@@ -10,7 +10,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
-import { barWords, guideWords, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { barWords, guideWords, jollyAway, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -370,7 +370,8 @@ function musteringWords(m: Mustered): string {
 /** The answer to "hoist out the cutter" or "hoist in the cutter": the time it will take and the danger, or why not. */
 function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: string, refused?: HoistAnswer): string[] {
   if (way === "clear" || way === "secure") return readyAnswer(world, way, id);
-  const me = ours(world), name = boatName(me.cls, id);
+  const me = ours(world), name = boatName(me.cls, id), away = way === "in" && id === JOLLY ? jollyAway(world) : null;
+  if (away) return [away];
   const r: HoistAnswer = refused ?? (way === "out" ? hoistOut(world, id) : hoistIn(world, id));
   if (!r.ok && r.why === "in hand" && way === "out" && !refused) return nextAnswer(world, id, false);
   if (!r.ok) {

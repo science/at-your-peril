@@ -213,13 +213,13 @@ A waypoint is a place that you mark on the chart for yourself, drawn as a ring w
   eraser. "Rub out all the pencil" leaves it.
 - **It is a place in your orders like any other.** "Make for waypoint P", "where is the gap?", "how do we beat up to the gap?"
 - **The master tells you when she is there:** "We're at the gap, sir, by my reckoning." If she passes to one side of it, up to
-  three cables, he says how far off it is and on which hand, and the clock stops. He says it once each time she passes. He goes by
+  three cables, he says how far off it is and on which hand, and the clock stops. He says it once, and not again till she has been six cables from it. He goes by
   his reckoning, for he has nothing else to go by. Where that is a quarter of a mile out, so is he, and he says how far he would trust it.
 - **At a waypoint that the Tacks tool left** he asks, half a minute before: "We're at your mark to go about, sir. Shall we?" "Yes"
   tacks her. He does not ask if she is on the other tack already. Rub the old one out when you lay new boards.
 - **In a level that has a place for you to work out,** the box has a button for it: "the entry". The master then looks it over.
 
-By words, on deck or below: `mark a waypoint here`, `mark a waypoint at 48°39.2'N 2°28.4'W called the gap`, `call waypoint P the
+By words, on deck or below: `mark a waypoint here`, `mark a waypoint at 48°39.2'N 2°28.4'W called the gap`, `mark a waypoint a mile north of the entry`, `call waypoint P the
 gap`. At the chart, `erase waypoint P`.
 
 Rubbing out from the page is the same as typing `erase ...`, and is kept in the game's record.

@@ -258,7 +258,8 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     }
   }
   if (crew.herCourse && !crew.manoeuvre) events.push(...stepMatchCourse(crew, crew.herCourse, ship, env));
-  if (crew.speed && cls && !crew.manoeuvre) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits), ...speedMade(crew.speed, ship, dt));
+  // On the ground she makes no speed at all, and more sail is not the cure for it: he goes on with it when she floats (a newcomer's play, 2026-12-27).
+  if (crew.speed && cls && !crew.manoeuvre && !ship.aground) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits), ...speedMade(crew.speed, ship, dt));
   if (crew.giveWay && !crew.manoeuvre) {
     const h = crew.helm.order;
     if (h.kind !== "course" || h.heading !== crew.giveWay.heading) setHelmOrder(crew.helm, { kind: "course", heading: crew.giveWay.heading });

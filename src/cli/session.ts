@@ -69,7 +69,7 @@ import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark 
 import { levelAim, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
 import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { ordersText } from "../present/written-orders.ts";
-import { channelAdvice } from "../present/channel-words.ts";
+import { channelAdvice, leftBehind, standOutAnswer } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { isSet } from "../ship/ship.ts";
@@ -1148,6 +1148,13 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const specs = takeNearest(world, compiled.specs);
     // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", "She's fast ashore, sir: she must be got off first. (come back tomorrow leaves her to the officers, and ends the night)")];
+    // From inside the bar there is the channel to go out by first, and that is the captain's to order (channel-words.ts).
+    const byChannel = specs[0]!.kind === "steer" && specs[0]!.seaward ? standOutAnswer(world) : null;
+    if (byChannel) { const left = leftBehind(world); return [...deckSaid, spoken("master", byChannel), ...(left ? [spoken("first-lieutenant", left)] : [])]; }
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && pilotAway(world) && !s.boatLeft) {
+      s.boatLeft = true;
+      return [...deckSaid, spoken("first-lieutenant", "The pilot's in the jolly boat yet, sir, and pulling after us. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
+    }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && errandBoat(world) && !s.boatLeft) {
       s.boatLeft = true;
       return [...deckSaid, ...leftUndone(world).map((l) => `${l} Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];

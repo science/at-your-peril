@@ -527,7 +527,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "wear": return "wear ship";
     case "heave-to": return "heave to";
     case "refit": return "haul off and refit";
-    case "make-sail": return `make sail: ${spec.preset}`;
+    case "make-sail": return spec.preset === "bare poles" ? "take in all sail" : `make sail: ${spec.preset}`;
     case "carry-sail": return "carry all the sail she will bear";
     case "handle-sail": return sailWorkWords(spec.work, spec.name).order;
     case "fill": return `fill ${spec.name}`;

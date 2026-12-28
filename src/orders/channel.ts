@@ -218,7 +218,8 @@ export function paceChecks(world: World): Seen[] {
 }
 
 /** He speaks of the bar from where the ground first rises to it till she is well over it (m along the line). */
-const BAR_FROM = -1750, BAR_TO = -1200;
+export const BAR_FROM = -1750;
+const BAR_TO = -1200;
 /** How far on the pool is (m), and the spire's angle from the mill (deg) here and there: the captain's own measure of it. */
 function toThePool(world: World): Record<string, string> {
   const me = ours(world).ship;

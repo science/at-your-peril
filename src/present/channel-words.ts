@@ -9,6 +9,10 @@ import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, type GuideAnswer } from "../orders/channel-lead.ts";
+import { outOrders } from "../orders/channel-aims.ts";
+import { boatName } from "../orders/boats.ts";
+import { onBeach, soldiersOf } from "../orders/ferry.ts";
+import { errandBoat } from "../orders/landing.ts";
 import { levelStep } from "../orders/level-orders.ts";
 import { ours, type World } from "../orders/world.ts";
 import { CABLE } from "../core/units.ts";
@@ -45,8 +49,40 @@ export function jollyWhere(world: World): string {
     case "lying": return "The jolly boat's lying at the bar, sir, and showing us her light.";
     case "leading": return "The jolly boat's ahead of us, sir, and showing us her light.";
     case "coming": return "The jolly boat's on her way back to us, sir.";
-    default: return "The jolly boat's aboard, sir.";
+    default: return jollyFetching(world) ?? "The jolly boat's aboard, sir.";
   }
+}
+
+/** Where she is on her trips for the soldiers (ferry.ts); null when she is not on them. */
+function jollyFetching(world: World): string | null {
+  const b = soldiersOf(world)?.ferried?.jolly;
+  switch (b?.stage) {
+    case undefined: return null;
+    case "lowering": return "They're lowering the jolly boat now, sir, to go in for the soldiers.";
+    case "in": return "The jolly boat's pulling in to the beach for the soldiers, sir.";
+    case "loading": return "The jolly boat's at the beach, sir, taking the soldiers in.";
+    case "out": return `The jolly boat's coming off to us, sir${b!.load ? `, with ${numberWords(b!.load)} of them` : ""}.`;
+    case "emptying": return "The jolly boat's alongside, sir, and her people coming up the side.";
+  }
+}
+
+/** The jolly boat ordered in when she is away from the ship: where she is, and the order that has her back. Null when she is aboard. */
+export const jollyAway = (world: World): string | null => pilotAway(world) || jollyFetching(world) ? `${jollyWhere(world)} (recall the jolly boat)` : null;
+
+/** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The pilot gone ahead in the jolly boat is left by nobody: he leads. */
+export function leftBehind(world: World): string | null {
+  const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
+  const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" ? onBeach(world) : 0;
+  if (!away.length && !men) return null;
+  const boats = away.length ? `The ${away.join(" and the ")}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${numberWords(men)} of the soldiers on the beach yet` : "";
+  return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;
+}
+
+/** "Stand out to sea", from inside the bar: it is by the channel, and not at a word. Null outside it. */
+export function standOutAnswer(world: World): string | null {
+  const stage = channelStage(world);
+  if (!world.channel || !stage || stage === "offing" || ours(world).ship.aground) return null;
+  return `The way out from here is by the channel, sir, ${compassWords(world.channel.line + 180)}. (${outOrders(world, sweepsServe(world)).join("; ")})`;
 }
 
 /** What he would advise on the way in by daylight: the boards or the course to the entry, and from there the line. Null once he is making for it. */

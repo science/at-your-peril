@@ -417,6 +417,9 @@ the entry where the tree bears southwest and the spire bears 141" serves as well
 line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
 so ask how the marks stand at once, and go on asking.
 
+**When you don't know what to do.** "What would you advise?" gives the boards to the entry by daylight, and at the entry the line and the course for it. "Take us in" makes for the entry, and there gives the line. "Next" has the first
+lieutenant say once what is to be done. "Yes" does what he proposed, and "next" again runs on.
+
 **How far in.** As she comes over the bar the pilot says so, and how far on the pool is. The spire's angle from the mill tells you: about 33 degrees on the
 bar, and 64 in the pool. The lead gives little more water in the pool than on the bar, so do not go by the lead alone. Order the anchor down short of the pool and he asks first: that ground dries.
 
@@ -429,7 +432,8 @@ again all the same, and that is your risk to take. And the pilot wants the jolly
 work. Those who are left are left.
 
 **Do not weigh too soon.** With the anchor up and no sail or sweeps to hold her, the wind sets her across the channel on to the sand in a few minutes. Wait for the boat at anchor. The pilot says so if you
-order the anchor up with a boat still away, and `belay weighing` stops it.
+order the anchor up with a boat still away, and `belay weighing` stops it. The first lieutenant tells you if there are soldiers on the beach yet.
+"Stand out to sea" does not take her out by itself from in here: the master answers with the way out by the channel, and the orders for it.
 
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes: it

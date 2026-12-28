@@ -146,6 +146,9 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
   astern at once. `status` says "The cutter is in tow astern of us". `tow the cutter behind us` and
   `put the cutter in the water and tow it behind us` are the same order: our own boat can be towed
   no other way, so the first lieutenant does not ask whether you mean to take a ship in tow.
+- **Room for one alongside.** There is one place under the lee. When a second boat comes in, the one
+  lying there is veered astern to make room for her: "The cutter's veered astern, sir, to let the
+  launch in alongside: she tows on her painter." `recall the cutter` has her alongside again.
 - **Two boats.** `tow the cutter and jolly boat behind us` (or `hoist out the cutter and the jolly
   boat and tow them astern`): one boat is hoisted out at a time, so the jolly boat waits her turn.
   "The jolly boat after her, aye aye, sir: she'll be veered astern of the cutter in seven minutes."

@@ -19,7 +19,7 @@ import { ours, type World } from "./world.ts";
 
 type Tack = "starboard" | "larboard";
 /** How she stands to a mark: `open`, it has been ahead of her since she last passed it; `due`, she has come to where she is to go about, and when. */
-export interface Passing { open?: true; due?: number }
+export interface Passing { open?: true; due?: number; /** Told of, and not to be told of again till she has been away from it. */ called?: true }
 export interface Waypoint {
   id: string;
   /** A letter, "P", or his own words, "the gap". */
@@ -41,6 +41,8 @@ const TURN_AHEAD = 25, AHEAD = 5;
 const DUE_FOR = 150;
 /** With less way than this over the ground (m/s) she passes nothing. */
 const LEAST_WAY = 0.5 * KNOT;
+/** Called once, a mark is not called again till she has been so far from it (m): drifting by it hove to, she was told of it at every swing of her head (a newcomer's play, 2026-12-27). ESTIMATE. */
+const AWAY_AGAIN = 2 * CALLED;
 
 /** As it is spoken of: "waypoint P", or his own name for it. */
 export const waypointName = (w: Pick<Waypoint, "name">): string => (w.name.length === 1 ? `waypoint ${w.name}` : w.name);
@@ -93,8 +95,10 @@ export function stepWaypoints(world: World): GameEvent[] {
   for (const w of list) {
     const p = (w.passing ??= {});
     if (p.due !== undefined && (about || tackNow(world) === w.tack || world.t - p.due > DUE_FOR)) delete p.due;
-    if (speed < LEAST_WAY) continue;
-    const dx = w.x - at.x, dy = w.y - at.y, ahead = (dx * way.x + dy * way.y) / speed, right = (dx * way.y - dy * way.x) / speed;
+    const dx = w.x - at.x, dy = w.y - at.y;
+    if (p.called && Math.hypot(dx, dy) > AWAY_AGAIN) delete p.called;
+    if (speed < LEAST_WAY || p.called) continue;
+    const ahead = (dx * way.x + dy * way.y) / speed, right = (dx * way.y - dy * way.x) / speed;
     if (ahead > speed * (w.tack ? TURN_AHEAD : AHEAD)) { p.open = true; continue; }
     if (!p.open) continue;
     delete p.open;
@@ -102,6 +106,7 @@ export function stepWaypoints(world: World): GameEvent[] {
     if (w.tack) { if (tackNow(world) !== w.tack) p.due = world.t; continue; }
     // Making for it by his order, the master tells of it in his own way when she is there.
     if (bound === w.id) continue;
+    p.called = true;
     out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? (standingOut(way, w.through) ? { out: true } : { on: norm360(w.through) }) : {}) } });
   }
   return out;

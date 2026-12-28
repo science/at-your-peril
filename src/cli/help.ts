@@ -1568,6 +1568,7 @@ ${more("landing.md")}`,
 A waypoint is a place that you mark on the chart for yourself.
   mark a waypoint here          where the master reckons she is now
   mark a waypoint at 48\u00b039.2'N 2\u00b028.4'W called the gap
+  mark a waypoint a mile north of the entry
   call waypoint P the gap       a new name for it; without one it is a letter, from P on
   erase waypoint P              at the chart. "erase all" leaves the waypoints
 On the deck page's chart, take Waypoint and click, then write its name over the letter. Where two
@@ -1579,9 +1580,10 @@ It is a place in your orders like any other:
   how do we beat up to the gap? the two boards to a place too near the wind for her to lie: the
                                 course, length and time of each, and which tack to begin on
 
-The master tells you as she passes one, within three cables, and the clock stops. He goes by his
-reckoning, and is as far out as that is. At one left by the chart's Tacks tool, where she must go
-about, he asks: "We're at your mark to go about, sir. Shall we?" Say yes, and she tacks.
+The master tells you as she passes one, within three cables, and the clock stops; not again till
+she has been six cables from it. He goes by his reckoning, and is as far out as that is. At one
+left by the chart's Tacks tool, where she must go about, he asks: "We're at your mark to go about,
+sir. Shall we?" Say yes, and she tacks.
 ${more("chart.md")}`,
     examples: { orders: ["mark a waypoint here", "mark a waypoint at 48\u00b039.2'N 2\u00b028.4'W called the gap"] },
   },
