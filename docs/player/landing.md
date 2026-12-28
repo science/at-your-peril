@@ -443,7 +443,8 @@ order the anchor up with a boat still away, and `belay weighing` stops it. The f
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
-The aim, in `status`, says how long there is water on the bar yet.
+The aim, in `status`, says how long there is water on the bar yet. "Is there water on the bar?", asked before you go in, tells the light as well: the tide serves
+for hours, but the marks can be made out only till dusk, and he will not take her in without them.
 
 **Going out in the dark.** The marks cannot be made out once the light goes. The master suggests the jolly
 boat: the pilot goes in her with a pole and a dark lantern, which shows on one side only, and she lies at

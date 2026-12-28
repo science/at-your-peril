@@ -206,7 +206,7 @@ const PACE_FROM = -2950, PACE_TO = -2000, PACE_WIDE = 350, HEADED_IN = 45;
 const MARKS_TO = -300, LIGHT_IN_HAND = 180;
 
 /** When the marks can no longer be made out (game time, s), looked for over the next two hours; Infinity if not by then. */
-function marksUntil(world: World): number {
+export function marksUntil(world: World): number {
   for (let ahead = 0; ahead <= 7200; ahead += 60) if (luxAt(world.origin, momentOf(world) + ahead * 1000, world.overcast) < MARKS_LUX) return world.t + ahead;
   return Infinity;
 }

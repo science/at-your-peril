@@ -740,7 +740,7 @@ function placeIn(words: string, ctx: ParseContext): string | null {
 /** The bar, the pool and the jolly boat are the pilot's channel's, and asked after only where the orders name its entry. */
 const BAR_WATER = /^(?:(?:is there|have we|will there be|when is there|when will there be|how long is there|how much|what) (?:enough )?(?:water|depth)(?: is(?: there)?)?|how (?:deep|much) is(?: water)?|what is depth|what is water|is it deep enough) (?:on|over|at) (?:bar|entry|entrance)(?: (?:now|yet|for her|for us))?$/;
 /** How far it is, and whether there is time for it yet: the pilot tells both together. */
-const BAR_ELSE = /^(?:how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet)?$/;
+const BAR_ELSE = /^(?:how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet| tonight| (?:by|at) night| in dark| after dark)?$/;
 const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
@@ -1148,10 +1148,12 @@ const TAKE_OFF = [
 
 const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her|mr \\S+)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring back|take off|bring|pick) )?${LANDING_PARTIES}|(?:go (?:and |in and )?)?(?:get|fetch|collect|pick up|bring|bring back|bring off) ${LANDING_PARTIES})(?: (?:up|off|back|aboard|on board|home|from (?:beach|shore|cove)|from there))*(?: now)?$`);
 const FETCH_SOLDIERS = new RegExp(`^send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|take off|bring) )?(soldiers|royalists)(?: (?:off|aboard|on board|now|from beach|from (?:the )?cove))*$`);
-const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
+const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?(?: again)?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
 
 function readLanding(said: string): DeckIntent | null {
   let boat = "first-cutter";
+  // "Send in the four", as the orders count them.
+  said = said.replace(/^((?:land|send|send in|put|set|take|row|pull|get) )(?:our )?4(?= (?:in|ashore|on shore|on beach|at|to|into)\b|$)/, "$1passengers");
   const sent = LANDING_BOAT.exec(said);
   if (sent) { boat = BOAT_WORDS[sent[1]!] ?? "first-cutter"; said = said.slice(sent[0].length); }
   const load = LOAD_BOAT.exec(said);
@@ -1817,7 +1819,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (pumps) return pumps;
   const sweeps = readSweeps(said) ?? readTurnHead(said, ctx);
   if (sweeps) return sweeps;
-  const toPrizes = readSignalVessel(said, ctx);
+  // "Send the cutter in", with people for the shore, is our boat to the beach, and not a prize into port.
+  const toPrizes = ctx.service && SERVICE_BOAT.test(said) ? null : readSignalVessel(said, ctx);
   if (toPrizes) return toPrizes;
   const chase = readChasers(said);
   if (chase) return chase;

@@ -3,7 +3,7 @@ import { numberWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
-import { barLeft, barWater, channelStage, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { barLeft, barWater, channelStage, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
@@ -27,9 +27,23 @@ export function barWords(world: World): string {
   const bar = barWater(world), left = barLeft(world), far = barFar(world);
   if (!world.channel) return "There's no bar here that I know of, sir.";
   if (!bar) return asked(world, "Not on this tide, Captain.", "Not on this tide, sir.");
-  if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.${far}`, `There is, sir, and there will be for ${left} yet.${far}`);
+  if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.${lightToo(world, true)}${far}`, `There is, sir, and there will be for ${left} yet.${lightToo(world, false)}${far}`);
   const from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
-  return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${far}`);
+  return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`);
+}
+
+/** Short of the bar, how long the marks will be seen, which is as much to a ship going in as the water is. */
+function lightToo(world: World, pilot: boolean): string {
+  if (channelStage(world) !== "offing" || world.service?.ended) return "";
+  if (!marksSeen(world)) return pilot ? " But there's no light for the marks, and I would not take her in without them." : " But there's no light for the marks, and I would not take her in without them, sir.";
+  const s = marksUntil(world) - world.t;
+  return s < 2 * 3600 ? ` There's light enough for the marks for about ${numberWords(Math.max(5, Math.round(s / 300) * 5))} minutes.` : "";
+}
+
+/** The same before there is water: till when, if it is to be to-day. */
+function lightThen(world: World): string {
+  const until = marksUntil(world);
+  return channelStage(world) !== "offing" || world.service?.ended || !marksSeen(world) || until === Infinity ? "" : ` There'll be light enough for the marks until ${aboutTimeWords(until)}.`;
 }
 
 /** How far it is along the line, by his reckoning; empty when she is as good as on it. */

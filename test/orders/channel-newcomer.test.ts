@@ -98,6 +98,30 @@ describe("his plain words", () => {
   });
 });
 
+describe("the last of the lines he found unread (2026-12-28)", () => {
+  const same = (line: string, as: string, from: () => Session = () => session()) => { const said = say(from(), line); expect(said, line).not.toMatch(LOST); expect(said, line).toBe(say(from(), as)); };
+  it.each([["send the boats", "send the cutter and send the jolly boat"], ["send both boats in", "send the cutter and send the jolly boat"], ["send the cutter in again", "send the cutter in"]])("%s", (line, as) => same(line, as, () => inPool()));
+  it.each([["send in the four", "send in the passengers"], ["land the four", "land the passengers"], ["send the four in", "send in the passengers"], ["take a fix", "where are we?"], ["take a fix of our position", "where are we?"],
+    ["how long have we till the light goes?", "how long until dark?"], ["how long will the light last?", "how long until dark?"], ["how much daylight have we left?", "how long until dark?"],
+    ["can we go in tonight?", "is it too late to go in?"], ["can we go in by night?", "is it too late to go in?"], ["can we go in after dark?", "is it too late to go in?"]])("%s", (line, as) => same(line, as));
+  it("send the cutter in is our boat to the beach, and no signal to a prize to go into port", () => {
+    for (const [line, as] of [["send the cutter in", "send in the cutter"], ["send the jolly boat in", "send in the jolly boat"]] as const) for (const from of [() => session(), () => inPool()]) {
+      same(line, as, from);
+      expect(say(from(), line)).not.toMatch(/Signal midshipman/);
+    }
+  });
+  it("press her off with sail is answered with what the master would do", () => {
+    const aground = () => { const s = session(); ours(s.clock.world).ship.aground = { since: 0, at: "midships", lacking: 0.3, borne: 0.1, bottom: "sand" }; return s; };
+    same("press her off with sail", "what would you advise?", aground); same("how do we get her off under sail?", "what would you advise?", aground);
+  });
+  it("the pilot tells the light with the water, short of the bar: it goes before the tide does", () => {
+    const w = start(); Object.assign(ours(w).ship, onTheLine(-2100, 0)); delete w.reckoned; delete w.channel!.planning;
+    w.t = at(16, 35); expect(say(session(w), "is there water on the bar?")).toMatch(/there will be for .* yet.*light enough for the marks for about/s);
+    w.t = at(15, 30); expect(say(session(w), "is there water on the bar?")).toMatch(/Not yet, Captain.*light enough for the marks until (?:about )?a quarter to five/s);
+    w.t = at(17, 5); expect(say(session(w), "is there water on the bar?")).toMatch(/no light for the marks.*would not take her in/s);
+  });
+});
+
 describe("going about off the entry", () => {
   it("she is not said to be setting down on the shoal while she is in stays: a yes to it turned her back upon the sand", () => {
     const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.officers.enabled = false;

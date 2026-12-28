@@ -80,6 +80,7 @@ const HIDDEN_ASKED = [
   new RegExp(`^(?:are|have|can|could|might|will) ${WE} (?:been |be )?(?:well )?(?:hidden|unseen|seen|visible|spotted|noticed|dark|darkened|invisible|sighted|watched|discovered)(?: (?:enough|yet|from .*|here|now|by .*))*$`),
   /^is (?:anyone|anybody|someone|the enemy) (?:watching|looking)(?: (?:us|at us|out|for us))?(?: .*)?$|^(?:are|is) (?:the ship|she|we) (?:dark|darkened|hidden|showing (?:any |a )?lights?)$/,
   /^(?:is it|is it now) (?:dark|dark enough)(?: (?:yet|enough|now|to go in|to land))*$|^when (?:will it (?:be|get) dark|does it get dark|is (?:it dark|sunset|nightfall))$|^how long (?:until|till|before) (?:it'?s |it is )?(?:dark|nightfall|sunset)$/,
+  /^how (?:long|much time|much (?:day)?light)(?: (?:have we(?: got)?|is there|is left|left|do we have))*(?: (?:until|till|before) (?:the )?(?:light|daylight|sun) (?:goes|fails|is gone|sets))?$|^how long (?:will|does|do we have) (?:the )?(?:light|daylight)(?: last| hold| serve(?: us)?)?$/,
 ];
 
 /** How long until she is there. */
@@ -100,7 +101,7 @@ const HOW_FAR_OUT = /^how far (?:out|off|away|off shore|offshore|off the shore|f
 const SAFE = /^(?:is it|would it be|will it be) (?:too )?(?:safe|dangerous|risky|fit|possible)(?: enough)?(?: (?:to|for the boat to|for them to) (?:land|go in|go ashore|send (?:them|her|the (?:boat|cutter|passengers)) in|get ashore))?(?: (?:tonight|now|them|here|yet))*$|^can we land(?: (?:them|the passengers))?(?: (?:tonight|now|here|yet))*$/;
 
 /** To be got off the ground: what the master would do about it, or would have done. */
-const GET_OFF = /^(?:how (?:do|can|shall|will|might|are) (?:we|i)(?: to)? )?(?:get|press|work|bring) (?:(?:her|us|the ship|ship|the sloop) )?off(?: (?:again|now|(?:of )?(?:the |this )?(?:sand|bank|ground|mud|shoal|bottom)))*$/;
+const GET_OFF = /^(?:how (?:do|can|shall|will|might|are) (?:we|i)(?: to)? )?(?:get|press|work|bring) (?:(?:her|us|the ship|ship|the sloop) )?off(?: (?:again|now|with (?:more )?(?:sail|sails|canvas)|under sail|(?:of )?(?:the |this )?(?:sand|bank|ground|mud|shoal|bottom)))*$/;
 
 /** Whether the boat can be sent, from the ship to the beach (T225): getting her into the water, and the surf at the other end. */
 const BOAT_OUT = [
