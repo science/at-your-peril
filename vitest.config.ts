@@ -49,6 +49,6 @@ export default defineConfig({
     // Five minutes a test: a guard against a hang rather than a measure (the longest take over a
     // minute on a loaded machine).
     testTimeout: 300_000,
-    setupFiles: ["test/support/yield.ts", "test/support/heap-probe.ts"],
+    setupFiles: ["test/support/yield.ts", "test/support/heap-probe.ts", ...(process.env.REACH_LOG ? ["test/support/reach-probe.ts"] : [])],
   },
 });
