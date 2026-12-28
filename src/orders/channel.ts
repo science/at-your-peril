@@ -347,7 +347,7 @@ function atTheEntry(world: World): boolean {
 }
 
 /** The order in hand is to make for the entry. */
-const entryOrdered = (v: Vessel): boolean => v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY;
+export const entryOrdered = (v: Vessel): boolean => v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY;
 
 /** So far from the entry (m) he keeps her off and on for the water. */
 const OFF_AND_ON = 2 * NAUTICAL_MILE;

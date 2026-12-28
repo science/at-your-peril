@@ -5,7 +5,7 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, barLeft, barWater, channelStage, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, barLeft, barWater, channelStage, entryOrdered, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
@@ -96,6 +96,13 @@ function standOff(world: World): string {
   return off(tack === "starboard" ? wind - closeHauledTwa : wind + closeHauledTwa) < 60 ? `full and by on the ${tack} tack` : `steer ${compassWords(out)}`;
 }
 
+/** The order he would put to the captain is in hand: she is on that tack full and by, or steering that course. */
+function standingOff(world: World, order: string): boolean {
+  const { spec, status } = ours(world).order ?? {}, h = ours(world).crew.helm.order, side = /on the (starboard|larboard) tack/.exec(order)?.[1];
+  if (!side) return h.kind === "course" && order === `steer ${compassWords(h.heading)}`;
+  return (spec?.kind === "full-and-by" && status === "active" && spec.tack === side) || (h.kind === "wind" && !!h.full && (h.twa > 0 ? "starboard" : "larboard") === side);
+}
+
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
   if (!c) return null;
@@ -171,9 +178,11 @@ export function channelStep(world: World): LevelStep | null {
   if (early?.off) return { aim: `Stand on as she goes, off the land, till there is water on the bar at ${aboutTimeWords(early.from)}. The pilot will say when it is time to turn back for the entry.` };
   if (early) return {
     aim: `Stand off the entry till there is water on the bar, at ${aboutTimeWords(early.from)}.`,
-    remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})`,
+    // What she is doing already he does not ask for (evenings as told, 2026-12-28).
+    ...(standingOff(world, off) ? {} : { remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})` }),
   };
   if (!early && pilotConsIn(world)) return marks;
+  if (entryOrdered(me)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };
   // Asked at half past three from the offing, he said nothing of the water (a captain playing from the page, 2026-12-28).
   const wait = bar && bar.from > world.t ? `There's no water on the bar for her before ${aboutTimeWords(bar.from)}, but we may be off the entry in good time for it. ` : "";
   return {
