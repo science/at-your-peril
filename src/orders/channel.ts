@@ -356,8 +356,8 @@ export function offAndOn(world: World): boolean {
   return Math.hypot(along - mouth, off) <= OFF_AND_ON;
 }
 
-/** The master is taking her up to the entry by order, in time for the water: the ground rises on the way there, as the chart says it does. */
-export const boundForEntry = (world: World): boolean => { const o = ours(world).order; return offAndOn(world) && o?.status === "active" && o.spec.kind === "make-for" && o.spec.target === ENTRY && !tooEarly(world); };
+/** The master is taking her up to the entry by order: the ground rises on the way there, as the chart says it does. `early`, whether or not there will be water when she comes to it. */
+export const boundForEntry = (world: World, early = false): boolean => { const o = ours(world).order; return offAndOn(world) && o?.status === "active" && o.spec.kind === "make-for" && o.spec.target === ENTRY && (early || !tooEarly(world)); };
 
 /** He looks for this from here on the way in (m along the line), and so much early (s) is no matter. ESTIMATES. */
 const EARLY_FROM = -2500, EARLY_BY = 120;

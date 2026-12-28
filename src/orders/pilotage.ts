@@ -406,6 +406,8 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
     if (run[i]!.t - run[i - 1]!.t > SHOALING_GAP || run[i]!.fathoms! > run[i - 1]!.fathoms!) return null;
   }
   if ((run[0]!.fathoms! - run[3]!.fathoms!) * FATHOM < SHOALING_FALL - 1e-9 || run[3]!.fathoms! * FATHOM > SHOALING_WITHIN) return null;
+  // Taking her up to the pilot's entry by order, before there is water on the bar, he has her there to work off and on: the rise is no news till it is short (evenings 7 and 8, 2026-12-28).
+  if (v === world.ships[0] && run[3]!.fathoms! * FATHOM > SHOALING_AGAIN && boundForEntry(world, true)) return null;
   const last = run[3]!;
   // The way the casts came, from the last back to the first where he reckoned them taken: standing that way already
   // (within two points), she is answering it, and he says nothing.

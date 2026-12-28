@@ -86,6 +86,17 @@ describe("at the entry, with the water there", () => {
     expect(pilotageChecks(w).map((f) => f.kind)).not.toContain("shoaling-fast");
   });
 
+  it("nor on the way up to it before the water is there, the pilot having asked him to stand in so early; with five fathoms or less he does", () => {
+    // Evenings 7 and 8: at eight minutes to four, in nine fathoms, the pilot's "shall we stand in?" just answered yes. Turned back twice, he lost the light.
+    const kinds = (fathoms: number[]) => {
+      const w = put(-2360, 357, at(15, 52), 189); ours(w).ship.u = 4.5 * KNOT; issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
+      ours(w).casts = fathoms.map((f, i) => ({ t: w.t - 90 + 30 * i, x: ours(w).ship.x, y: ours(w).ship.y + 300 - 100 * i, fathoms: f }) as never);
+      return pilotageChecks(w).map((f) => f.kind);
+    };
+    expect(kinds([12.5, 11, 10, 9.25])).not.toContain("shoaling-fast");
+    expect(kinds([9, 7, 6, 4.5])).toContain("shoaling-fast");
+  });
+
   it("a few minutes too soon at five knots and in time at three, she is not turned back for it", () => {
     const told = (t: number) => channelChecks(put(-2250, 100, t)).map((f) => `${f.kind}:${f.matter}`);
     expect(told(at(16, 6))).not.toContain("bar-water:early");
