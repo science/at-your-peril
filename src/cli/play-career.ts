@@ -34,6 +34,7 @@ import { anchorageEnded, anchorageOptionsFor, channelNightEnded, landingEnded, p
 import { anchorageResult, GALE } from "./anchorage-level.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
 import { pickupOptionsFor } from "./career-day.ts";
+import { BEING_BUILT } from "./scenarios.ts";
 import { OWN_LETTER } from "./session.ts";
 import { askNobody } from "../core/questions.ts";
 import { papers } from "../exercise/papers.ts";
@@ -113,7 +114,7 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },
-    lines: ["", ...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []),
+    lines: ["", ...g.lines.map((l) => l.replace(BEING_BUILT, "")), "", ...(drawn ? [seedLine(level, seed)] : []),
       practice ? "Career: it has gone past this day, so it is played for practice: nothing is written to the career."
         : service ? `Career: ${store.where} (the night is written to it when it ends)` : `Career: ${store.where} (the day is written to it when it ends, or when you quit after half an hour)`,
       `Game: ${file}. Next: ${cmd(name, "move")} "<order>" (quit to leave the day)`],

@@ -28,7 +28,7 @@ import type { AutoPause } from "../time/controller.ts";
 import type { Providers } from "../command/interpret.ts";
 import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
-import { SCENARIOS } from "./scenarios.ts";
+import { BEING_BUILT, SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
 import { askTold, careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { companyFor } from "../crew/company.ts";
@@ -227,7 +227,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;
   const keeper = serviceStore ? keepService(session, serviceStore, seed ?? 1, name) : career ? keepCareer(session, career) : null;
 
-  const lines = [scenario.describeWorld?.(world) ?? scenario.describe];
+  // A level that is played by name while it is being built says so there, and not to a captain who has come to it in his career.
+  const opens = scenario.describeWorld?.(world) ?? scenario.describe, lines = [o.service ? opens.replace(BEING_BUILT, "") : opens];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
   // A level's written orders (T93): printed at the start, and again by "orders"; its aim of the moment in the status.
   else if (world.levelOrders) lines.push("", ...execute(session, "orders"), "", "(orders reads them again; status gives your aim of the moment.)", "");

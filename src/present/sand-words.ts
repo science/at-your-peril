@@ -31,21 +31,22 @@ export interface Men { all: number; aboard: number; boats: number }
 const upper = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** What became of them in the night. The boats have twelve hours to find a ship that does not move. */
-function menWords(m: Men, aboard: boolean): string {
+function menWords(m: Men, aboard: boolean, first: string): string {
   const n = m.aboard + m.boats, left = m.all - n;
   const sees = "who can see as well as you can what has happened to the ship, takes them home before low water, so that they shall not be found near her";
   if (!n) return `${upper(theCount(m.all))} are still ${aboard ? "in the wood above the cove, waiting to be sent for" : "upon the beach"}, and their officer, ${sees}.`;
   const boats = m.boats ? `The boats find you before ten, with ${countWords(m.boats)} of the soldiers in them, wet through and very glad to be on anything that keeps still. ` : "";
-  const work = `${upper(theCount(n))} soldiers ${m.boats ? "now aboard" : "aboard"} can go nowhere until the ship does, as M. de Kergoat, their officer, has seen for himself, and he offers them to Mr Ashby, who has them hauling with the hands for the rest of the night.`;
+  const work = `${upper(theCount(n))} soldiers ${m.boats ? "now aboard" : "aboard"} can go nowhere until the ship does, as M. de Kergoat, their officer, has seen for himself, and he offers them to ${first}, who has them hauling with the hands for the rest of the night.`;
   return `${boats}${work}${left ? ` ${upper(theCount(left))} who are left upon the beach go home.` : ""}`;
 }
 
 /** The night till she is off, or till it is plain that she will not be. */
-export function nightOnSandWords(m: Morning, o: { sand: boolean; aboard: boolean; men?: Men }): string[] {
+export function nightOnSandWords(m: Morning, o: { sand: boolean; aboard: boolean; men?: Men; first?: string }): string[] {
+  const first = o.first ?? "the first lieutenant", First = upper(first);
   const did = (x: Morning["means"][number]) => m.means.includes(x), low = `at about ${hour(m.low)}`;
   const ready = o.sand
-    ? `Mr Ashby has the topgallant masts struck and the guns lashed before the ebb leaves her${did("water") ? ", and the casks started in the hold and her fresh water pumped over the side" : ""}, and by ${hour(m.over)} she has lain over on the sand, so that a man must hold on by something to cross the deck.`
-    : `Mr Ashby has the guns lashed and the boats laid out on the side she is likely to lie over to, and ${m.down === null ? "she has sat down in the pool, so gently that the watch below did not wake" : `at about ${hour(m.down)} she sits down in the pool, so gently that the watch below do not wake`}.`;
+    ? `${First} has the topgallant masts struck and the guns lashed before the ebb leaves her${did("water") ? ", and the casks started in the hold and her fresh water pumped over the side" : ""}, and by ${hour(m.over)} she has lain over on the sand, so that a man must hold on by something to cross the deck.`
+    : `${First} has the guns lashed and the boats laid out on the side she is likely to lie over to, and ${m.down === null ? "she has sat down in the pool, so gently that the watch below did not wake" : `at about ${hour(m.down)} she sits down in the pool, so gently that the watch below do not wake`}.`;
   const work = did("bowers")
     ? `At low water, ${low}, you go down the side on to the sand yourself, and walk out to the edge of the channel, where sixty men are bringing the first of the bowers along on spars, with a midshipman going up and down beside them to see that nobody speaks.${did("dig") ? " The rest are digging the sand from under her with the ballast shovels, and with mess kids when there are no more shovels." : ""}`
     : `At low water, ${low}, you come on deck to look about you, and find wet sand on every side of her, and the channel that she came in by shrunk to a stream which a boy could wade.`;
@@ -53,7 +54,7 @@ export function nightOnSandWords(m: Morning, o: { sand: boolean; aboard: boolean
   // The user, 2026-12-28: "after seeing an army scout see the ship and gallop off".
   const aboard = !!o.men && o.men.aboard + o.men.boats > 0;
   const scout = `An hour afterwards a horseman comes down on to the sand with a lantern at his saddle, near enough for you to hear the bit in the horse's mouth. He looks at the ship for as long as it would take a man to count her ports, and then turns and goes up the beach at a gallop.${aboard ? " “That is a chasseur, from the garrison,” says M. de Kergoat, who has come to stand beside you. “By noon every battery in the bay will have its guard doubled, Captain, and a man awake beside every gun. If you land against one of them this week, it will cost you a good many more men.”" : ""}`;
-  const men = o.men ? [menWords(o.men, o.aboard)] : [];
+  const men = o.men ? [menWords(o.men, o.aboard, first)] : [];
   if (m.off === null) return [ready, ...men, work, seen, scout, "The flood comes round her before four, and you have every man who can find room at the capstan bars, and heave until the messenger parts. The tide turns with her still fast, and in half an hour it is light enough to count the people on the beach."];
   const off = `at about ${hour(m.off)}`;
   const away = o.sand

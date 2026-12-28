@@ -891,7 +891,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const g = d.groups as string[];
       return g.length > 1 ? `The ${g.slice(0, -1).join(", ")} and ${g[g.length - 1]} topsails are aback, sir.` : `The ${g[0]} topsail is aback, sir.`;
     }
-    case "BoatHeld": return d.kind === "hoist-out" ? `The ${d.name} is swayed out ready, sir: we'll lower her when the way is off the ship.${d.choice ? " (heave to; or lower her now)" : ""}` : `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
+    case "BoatHeld": return d.kind === "hoist-out" ? `The ${d.name} is swayed out ready, sir: we'll lower her when ${d.fast ? "the stream eases" : "the way is off the ship"}.${d.choice ? (d.fast ? " (lower her now)" : " (heave to; or lower her now)") : ""}` : `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
     // The boat that waited her turn could not be hoisted out when the hands were free (T58).
     case "BoatNotHoisted": return d.why === "blowing too hard" ? `It's come on to blow too hard to hoist out the ${d.name}, sir: she stays where she is.`

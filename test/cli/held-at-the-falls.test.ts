@@ -11,6 +11,7 @@ import { startLevel } from "../../src/cli/game.ts";
 import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
 import { boatsReport } from "../../src/orders/boats.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
 import { pickupStep } from "../../src/orders/pickup-aims.ts";
@@ -34,6 +35,13 @@ const say = (s: Session, line: string) => execute(s, line).join("\n");
 const run = (w: World, seconds: number) => { const out: string[] = []; for (let i = 0; i < seconds * 2; i++) for (const e of stepWorld(w)) { const t = describeEvent(e, w); if (t) out.push(t); } return out.join("\n"); };
 
 describe("a boat hoisted out as the ship gathers way (T187, 5)", () => {
+  it("at anchor he waits for the stream, and does not ask to heave to", () => {
+    const s = gatheringWay(), held = (fast: boolean) => describeEvent({ t: 0, type: "BoatHeld", significance: 2, data: { kind: "hoist-out", boat: "first-cutter", name: "cutter", choice: true, ...(fast ? { fast } : {}) } }, s.clock.world);
+    expect(held(true)).toMatch(/when the stream eases\. \(lower her now\)/); expect(held(false)).toMatch(/heave to/);
+    Object.assign(tackleOf(ours(s.clock.world))[0]!, { where: "down" }); say(s, "hoist out the cutter"); ours(s.clock.world).boats.work!.hookOn = "way-off";
+    expect(run(s.clock.world, 600)).not.toMatch(/heave to; or lower/);
+  });
+
   it("is held at the falls, and he says so, once, with what may be said to him", () => {
     const s = gatheringWay(), w = s.clock.world;
     expect(say(s, "hoist out the cutter")).not.toMatch(/of way on/);

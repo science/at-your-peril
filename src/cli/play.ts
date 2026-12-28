@@ -141,8 +141,10 @@ function played(session: Session, log: CommandLog, orders: string[], minutes: nu
   }
   // While the raid's council sits the clock stands still, and every line would be an answer to it (T90).
   else if (minutes > 0 && !session.quit && !session.clock.world.council) lines.push(...execute(session, `next ${minutes}`));
-  const status = execute(session, "status");
-  session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log
+  // Looking changes nothing, and is kept out of the log: and a question just put ("Run on until something turns up?") still waits for its yes, here and when the log is played again.
+  const asked = session.askedNext, status = execute(session, "status");
+  session.askedNext = asked;
+  session.history = session.history.filter((e) => e.line !== "status");
   lines.push("", ...status);
   return { log: logOf(session, log.header), lines, session };
 }

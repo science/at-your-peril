@@ -86,7 +86,7 @@ import { isSet } from "../ship/ship.ts";
 import { sweepsOut, turnsAtAnchor, paceWords, underSweeps } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
-import { knots, toKnots } from "../core/units.ts";
+import { KNOT, knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
@@ -104,7 +104,7 @@ import type { Alert } from "../present/alerts.ts";
 export type { Alert } from "../present/alerts.ts";
 import { NO_PILOT, pilotNowWords, pilotTideWords } from "../present/pilot-words.ts";
 import { pilotNow } from "../orders/pilot-counsel.ts";
-import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
+import { answerTo, castOf, firstLieutenantOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { soundingLines } from "../present/soundings.ts";
 import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
@@ -1804,6 +1804,14 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       const step = tellStep(world);
       if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
     }
+    // Over the bar with the pilot pulling after her in the jolly boat: the way is to be taken off her first, and then he is waited for (docs/review/mission-2-whole.md: "nothing
+    // here to wait for", and the captain's yes to that left them to find their own way to Jersey).
+    if (nightDone(world) && !inChannel && pilotAway(world)) {
+      s.askedNext = false;
+      if (ours(world).ship.u <= PICKS_UP) return compress(s, NEXT_LIMIT, true, undefined, () => !pilotAway(world));
+      const step = tellStep(world) ?? levelStep(world)?.remind;
+      if (step) return [spoken("first-lieutenant", step)];
+    }
     if (nightDone(world) && !inChannel) {
       const words = `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`;
       // A yes is to that, and not to running on; it ran the clock on, and he asked again.
@@ -2210,7 +2218,7 @@ function nightOnSand(s: Session): string[] {
   closeInquiry(world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), "", ...ending(s, "The night on the sand", nightOnSandWords(m, { sand, aboard: !landed, ...(men ? { men } : {}) }).flatMap((x, i) => (i ? ["", x] : [x]))), "", nightOnSandEnd(m, { landed, ...(men ? { men } : {}) })]);
+  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), "", ...ending(s, "The night on the sand", nightOnSandWords(m, { sand, aboard: !landed, ...(men ? { men } : {}), first: firstLieutenantOf(world) }).flatMap((x, i) => (i ? ["", x] : [x]))), "", nightOnSandEnd(m, { landed, ...(men ? { men } : {}) })]);
 }
 
 /** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */
@@ -2255,6 +2263,9 @@ function surfAnswer(world: World): string[] {
   if (now === "too far") return [spoken("master", "It's too far off to tell yet, sir: we must stand in nearer the beach to see it.")];
   return [describeEvent(now.seen, world)!, spoken("first-lieutenant", now.shut ? SURF_SHUT : now.rough ? (world.service?.how === "take-off" ? BLOW_HARD : SURF_HARD) : SURF_FAIR)];
 }
+
+/** The most way on her (m/s) with which the jolly boat can hook on, as channel-lead.ts has it: two knots. */
+const PICKS_UP = 2 * KNOT;
 
 /** Whether the night's service is done: her people landed, or taken off. */
 const errandDone = (world: World): boolean => world.service?.ended === "landed" || world.service?.ended === "taken-off";

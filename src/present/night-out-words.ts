@@ -7,6 +7,7 @@ import { pilotAway } from "../orders/channel.ts";
 import { soldiersOf } from "../orders/ferry.ts";
 import type { World } from "../orders/world.ts";
 import { hour } from "./sand-words.ts";
+import { firstLieutenantOf } from "./speaker.ts";
 
 const capital = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 /** When the land is out of sight, from the order to stand out (s). ESTIMATE. */
@@ -17,7 +18,7 @@ export function nightOutWords(world: World): string[] {
   const four = world.shoreParties?.find((p) => p.kind === "passengers"), men = soldiersOf(world);
   if (!world.channel || !men || four?.where !== "ashore") return [];
   const n = men.ferried!.aboard, all = theCount(men.count), left = men.count - n;
-  const away = `By ${hour(world.t + OUT_OF_SIGHT)} the land is out of sight astern, and the hands who have been at the braces and the lead since the afternoon are sent below. You give Mr Ashby a course that will keep her out of sight of the coast, and stay on deck until you are sure that nothing has come out after you.`;
+  const away = `By ${hour(world.t + OUT_OF_SIGHT)} the land is out of sight astern, and the hands who have been at the braces and the lead since the afternoon are sent below. You give ${firstLieutenantOf(world)} a course that will keep her out of sight of the coast, and stay on deck until you are sure that nothing has come out after you.`;
   const below = (who: string) => `${who} are between decks, sitting wherever there is room for a man to sit, and the galley fire has been lit again to give them something hot, for most of them came over the gunwale wet to the waist.`;
   const soldiers = !left
     ? `${below(capital(all))} The arms that Captain d'Auvergne has found for them are in the hold under their feet, and when M. de Kergoat hears of it he takes a lantern and goes down to look at the cases before he will eat.`

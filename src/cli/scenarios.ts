@@ -97,6 +97,9 @@ export interface Scenario {
   create: (seed?: number, opts?: ScenarioOptions) => World;
 }
 
+/** What a level played by name says of itself while it is being built; not said to a captain who comes to it in his career. */
+export const BEING_BUILT = "\n(This level is still being built, and is in no menu and no career.)";
+
 export const SCENARIOS: Record<string, Scenario> = {
   demo: {
     title: "The demo: hove to under topsails",
@@ -158,7 +161,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "The pilot's channel.\n"
       + "HMS Pelican, 18, brig-sloop, under plain sail off a bay whose head is all sand, at a quarter past three in the afternoon, the 29th of November; close-hauled to the north-west in a light breeze from west by south, the flood making against her, an hour and a half of light left. "
       + "The passengers and a Jersey pilot are aboard. Take her in by his marks, land them, and have her out before the ebb. orders has his directions. "
-      + "The clock stands until you let it run: first work out on the chart the entry, the line in and the pool.\n(This level is still being built, and is in no menu and no career.)",
+      + "The clock stands until you let it run: first work out on the chart the entry, the line in and the pool." + BEING_BUILT,
     // The night it is, of the three (the-night-joined.md, J1).
     describeWorld: (w) => { const d = new Date(w.epoch!).getUTCDate(), as = SCENARIOS["pilots-channel"]!.describe; return d === 28 ? as.replace("at a quarter past three in the afternoon, the 29th", "at twenty minutes to three in the afternoon, the 28th").replace("an hour and a half of light left", "two hours of light left")
       : d === 30 ? as.replace("at a quarter past three in the afternoon, the 29th", "at four in the afternoon, the 30th").replace("an hour and a half of light left", "the light going").replace("Take her in by his marks, land them, and have her out before the ebb.", "There will be no water on the bar until the marks are gone: lie outside the sands, land them with the boats, and bring off what soldiers you can.") : as; },

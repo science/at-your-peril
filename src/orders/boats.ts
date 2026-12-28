@@ -582,7 +582,7 @@ export function stepBoatWork(world: World): GameEvent[] {
         unship(world, e.boat);
         return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause, ...lastOfThem(world) } };
       // Ready to hook on, and waiting on the ship's way: the captain may want to take it off her.
-      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)), ...(me.boats.sendTo?.boat === e.boat || me.boats.towOut === e.boat ? {} : { choice: true }) } };
+      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)), ...(me.boats.sendTo?.boat === e.boat || me.boats.towOut === e.boat ? {} : { choice: true }), ...(tackleOf(me).some((a) => a.where === "down" && !a.lead) ? { fast: true } : {}) } };
     }
   });
   // Her crew mustered at the side (T113 part 5) are in her once she is manned, and stand down when she is stowed or stove.
@@ -683,7 +683,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     const left = minutes(Math.max(1, Math.round(work.left / 60)) * 60);
     const name = boatName(me.cls, work.boat);
     // Held swayed out for the way to come off the ship (the play of seed 27205): not "two minutes more" for an hour.
-    if (me.boats.work?.held && work.kind === "hoist-out") return `The ${name} swayed out ready, waiting for the way to come off the ship`;
+    if (me.boats.work?.held && work.kind === "hoist-out") return `The ${name} swayed out ready, waiting for ${tackleOf(me).some((a) => a.where === "down" && !a.lead) ? "the stream to ease" : "the way to come off the ship"}`;
     if (work.kind === "clear-away") return `Clearing away the ${name}, ${left} more`;
     // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
     const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;

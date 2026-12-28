@@ -36,6 +36,9 @@ export const POST_SHORT: Record<Speaker, string> = {
 /** The officers the level names, by post: his name in full ("Mr Robert Ashby") and as he is named short ("Mr Ashby"). */
 export type Cast = Partial<Record<Speaker, { name: string; short: string }>>;
 
+/** The first lieutenant as he is spoken of in what is told: by his name, whoever has the post in this career. */
+export const firstLieutenantOf = (world: { people?: readonly { role: string; short: string }[] | undefined }): string => world.people?.find((p) => p.role === "first-lieutenant")?.short ?? "the first lieutenant";
+
 /** Who of a ship's people the level names (the career's, exercise/career.ts): those with a post that speaks. */
 export function castOf(people: readonly { role: string; name: string; short: string }[]): Cast {
   const cast: Cast = {};

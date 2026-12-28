@@ -5,6 +5,7 @@
 import type { ChannelNight } from "../exercise/service.ts";
 import { morningTide, shutIn } from "../orders/channel-sand.ts";
 import { soldiersOf, ferryLeft, onBeach } from "../orders/ferry.ts";
+import { pilotAway } from "../orders/channel.ts";
 import { ours } from "../orders/world.ts";
 import type { Session } from "./session.ts";
 
@@ -13,5 +14,5 @@ export function channelNight(s: Session, morning: { off: number | null } | null 
   const w = s.clock.world, landed = w.service?.ended === "landed", lies = !!shutIn(w) || !!ours(w).ship.aground;
   if (!s.dayEnded && !landed) return null;
   const brought = (soldiersOf(w)?.ferried?.aboard ?? 0) + (lies ? ferryLeft(w) - onBeach(w) : 0);
-  return { landed, brought, ...(lies ? { seen: true as const, ...((morning ?? morningTide(w)).off === null ? { fast: true as const } : {}) } : {}) };
+  return { landed, brought, ...(landed && !lies && pilotAway(w) ? { pilotLeft: true as const } : {}), ...(lies ? { seen: true as const, ...((morning ?? morningTide(w)).off === null ? { fast: true as const } : {}) } : {}) };
 }

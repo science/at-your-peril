@@ -10,6 +10,7 @@ import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
 import { byEye as eyeNm, distanceWords, rangeWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
+import { anchorName } from "../ship/ground-tackle.ts";
 import { CABLE, toKnots, NAUTICAL_MILE, YARD } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
 import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
@@ -447,7 +448,7 @@ export function sailsSet(world: World): string {
     return `${name} but ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`;
   }
   const n = cls.sails.filter((s) => isSet(ship.sails[s.id]!)).length;
-  return `${n} sails set`;
+  return n === 1 ? "one sail set" : `${countWords(n)} sails set`;
 }
 
 /**
@@ -500,7 +501,7 @@ export function describeOrder(spec: OrderSpec): string {
   switch (spec.kind) {
     case "tow": return "take a vessel in tow";
     case "rally": return `send ${spec.deck.who ? `the ${spec.deck.who}` : "an officer"} to the ${spec.deck.to ?? "guns"}`;
-    case "anchor": return spec.deck.what === "veer" ? "veer to the long service" : spec.deck.what === "let-go" ? "let go another anchor" : spec.deck.what === "kedge" ? "carry out the stream anchor"
+    case "anchor": return spec.deck.what === "veer" ? "veer to the long service" : spec.deck.what === "let-go" ? `let go ${spec.deck.anchor ? anchorName(spec.deck.anchor) : "the anchor"}` : spec.deck.what === "kedge" ? "carry out the stream anchor"
       : spec.deck.what === "bend" ? "bend the cables" : spec.deck.what === "slip" ? "slip the cable" : spec.deck.what === "buoy" ? "buoy the cable" : spec.deck.what === "come-to" ? "come to an anchor" : spec.deck.what === "weigh" ? "weigh anchor" : spec.deck.what === "lay-back" ? "lay her back on her cable" : spec.deck.what === "make-fast" ? "make the cable fast" : spec.deck.what === "spring" ? "put a spring on the cable" : "see to the anchors";
     case "hail-boat": return "hail her to send her boat";
     case "signal-gun": return `fire a gun to ${spec.to}`;

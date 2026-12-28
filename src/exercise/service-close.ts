@@ -29,7 +29,7 @@ const regardOf = (c: Career, id: string) => acquaintance(c, id)?.regard ?? 0;
 function weekDone(c: Career) {
   const week = c.service?.week;
   const destroyed = week ? Object.entries(week.targets).filter(([, s]) => s === "destroyed").map(([id]) => BATTERY_NAMES[id] ?? id) : [];
-  const prizes = week ? week.prizes.map((id) => week.temptations.find((t) => t.id === id)).filter((t) => !!t).map((t) => temptationWords(t!)) : [];
+  const prizes = week ? week.prizes.map((id) => week.temptations.find((t) => t.id === id)).filter((t) => !!t).map((t) => temptationWords(t!).replace(/ at anchor(?=,|$)/, "")) : [];
   const officers = c.people.filter((p) => p.fate);
   // Whether he ever stood in to the land: a week in the offing or at anchor has alarmed nobody.
   const stirred = !!week?.log.some((d) => !["offing", "anchorage", "stand"].includes(d.choice.kind));
@@ -120,7 +120,10 @@ function farewells(c: Career): string[] {
   if (acquaintance(c, "le-moal") && sv.nephewKilled) out.push(`The abbé says that the chevalier was buried at Erquy, by a priest who had taken the oath, and that he does not suppose God looked into it.`);
   else if (acquaintance(c, "le-moal")) {
     const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))}` : "";
-    out.push(w.killed || w.officers.length
+    const theirs = c.service?.week?.royalists, gone = theirs ? theirs.dead + theirs.missing : 0;
+    out.push(!w.killed && !w.officers.length && gone
+      ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for them.`
+      : w.killed || w.officers.length
       ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)} he writes it in the back of his breviary, and says that he will say a mass for them${named}.`
       : `The abbé thanks God, and then you, that nobody was lost.`);
   }
@@ -261,7 +264,7 @@ export function carrowLetter(c: Career): Letter {
   const cost = lost.length ? ` You lost ${lost.join(", and ")}, and I am sorry for it.` : "";
   // The gold lost in the surf on the first night (T170): told to Sir Edmund privately, and said once.
   const gold = c.service?.goldLost ? " He tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
-  const again = his >= 2 && !dead ? " He would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
+  const again = his >= 2 && !dead ? " Captain d'Auvergne would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
   const tail = regard >= 3 && !dead ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
   return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${asksForMarines(c)}${gold}${again}${tail} ${warm ? "You are not to speak of it." : "You will understand that nothing of it goes in the Gazette, and that you are not to speak of it."} I am, sir, your obedient humble servant, E. Carrow.`] };
 }

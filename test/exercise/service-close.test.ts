@@ -233,6 +233,20 @@ describe("Renouf's money (T219)", () => {
   });
 });
 
+describe("the words of the close (mission 2 played whole, 2026-12-28)", () => {
+  const took = () => {
+    const at = atPickup(["brehat", "erquy"]), t = { id: "lugger", kind: "privateer", harbour: "saint-quay", state: "taken" };
+    at.service!.week!.temptations = [t as never]; at.service!.week!.prizes = ["lugger"];
+    return pickupEnded(at, "taken-off");
+  };
+  it("a prize that was taken is no longer at anchor", () => {
+    for (const id of ["service-close", "carrow-answer"] as const) { const said = text(SCENES[id](took())); expect(said).toMatch(/a privateer lugger/); expect(said).not.toMatch(/lugger at anchor/); }
+  });
+  it("Sir Edmund says who would be glad of him again, for the marines come between", () => {
+    expect(text(SCENES["carrow-answer"](took()))).toMatch(/Captain d'Auvergne would be glad of you again/);
+  });
+});
+
 describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
   const with_ = (came: number, lost: { dead?: number; missing?: number; wounded?: number } = {}) => {
     const at = atPickup(["brehat"]), r = royalistsOf(came), gone = (lost.dead ?? 0) + (lost.missing ?? 0) + (lost.wounded ?? 0);
@@ -261,6 +275,12 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
     expect(said).toMatch(/seventy/); expect(said).toMatch(/[Ee]ight/);
     expect(text(scene(with_(5, { dead: 3, missing: 2 })))).toMatch(/nobody has come up the hill but Kergoat/);
     const by = (x: Career) => last(x).choices![0]!.effects; expect(by(with_(104, { dead: 40, wounded: 20 }))).toEqual(by(with_(104))); expect(by(with_(60, { dead: 45 }))).toEqual(by(with_(60)));
+  });
+
+  it("the abbé does not thank God that nobody was lost, when some of them were", () => {
+    const abbe = (c: Career) => scene(c).beats[0]!.lines.find((l) => /The abbé/.test(l))!;
+    expect(abbe(with_(70, { wounded: 2 }))).toMatch(/nobody was lost/);
+    for (const c of [with_(94, { dead: 3 }), with_(70, { missing: 1 })]) { expect(abbe(c)).not.toMatch(/nobody was lost/); expect(abbe(c)).toMatch(/M\. de Kergoat/); }
   });
 
   it("his regard moves by it, whatever is answered: greatly for a hundred, up for fifty, down for fewer than twenty; and at a hundred the captain is spoken of at the Admiralty", () => {

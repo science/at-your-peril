@@ -53,6 +53,14 @@ describe("the play harness", () => {
     expect(m.lines.filter((l) => l.startsWith("⚑")).length).toBe(1);
   }, 300_000);
 
+  it("the status it prints does not take the place of the captain's answer: a yes on the next move is still to the question", () => {
+    const asked = moveGame(newGame("demo", 1, OPTS).log, ["next"], { ...OPTS, minutes: 0, keep: true });
+    expect(asked.lines.join("\n")).toMatch(/Run on until something turns up/);
+    const m = moveGame(asked.log, ["yes"], { ...OPTS, minutes: 0, from: asked.snapshot! });
+    expect(m.lines.join("\n")).not.toMatch(/I don't understand/);
+    expect(m.session.clock.world.t).toBeGreaterThan(asked.session.clock.world.t);
+  }, 300_000);
+
   it("a move that leaves the raid's council sitting runs no time on and answers nothing for it (T90)", () => {
     const m = moveGame(newGame("raid", 1, OPTS).log, ["storm the battery", "3"], { ...OPTS, minutes: 3 });
     const said = m.lines.join("\n");

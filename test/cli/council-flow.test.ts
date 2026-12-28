@@ -69,6 +69,10 @@ describe("calling the officers to council", () => {
     const f = week(); f.week.plan = { by: "order", name: "Mr Ashby", aims: [{ kind: "show", district: "saint-cast" }], day: 1 } as never; const next = text(weekLine(f, "show her off saint-cast").lines);
     expect(next).toMatch(/done all that we settled/); expect(next).not.toMatch(/Go on with/); expect(text(weekLine(f, "council").lines)).not.toMatch(/as we settled\./);
   });
+  it("the chart's prompt names go once a thing is settled, and not before", () => {
+    const f = week(); expect(text(weekLine(f, "xyzzy").lines)).not.toMatch(/\bgo\b/);
+    settle(f); expect(text(weekLine(f, "9").lines)).toMatch(/\bgo for what was settled/);
+  });
   it("says so when nothing was settled and he asks to go on with it", () => { const f = week(); expect(text(weekLine(f, "go").lines)).toMatch(/[Nn]othing (is|has been) settled/); });
 });
 

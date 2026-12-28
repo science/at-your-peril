@@ -5,6 +5,7 @@
 import { errandBoat } from "../orders/landing.ts";
 import { ours, type World } from "../orders/world.ts";
 import { hour } from "./sand-words.ts";
+import { firstLieutenantOf } from "./speaker.ts";
 
 /** When the land is lost to sight by night, from the order to stand out (s). ESTIMATE, as the pilot's channel has it. */
 const OUT_OF_SIGHT = 5400;
@@ -16,7 +17,7 @@ export function landingOutWords(world: World): string[] {
   const sv = world.service;
   if (world.levelOrders?.id !== "landing" || !sv?.ended) return [];
   const me = ours(world);
-  if (me.ship.aground) return ["You leave the work of getting her off to Mr Ashby, who has every man on deck that can find a rope to haul upon, and walk the quarterdeck yourself with a glass, looking now at the shore and now at the water alongside, to see what the tide will do with her."];
+  if (me.ship.aground) return [`You leave the work of getting her off to ${firstLieutenantOf(world)}, who has every man on deck that can find a rope to haul upon, and walk the quarterdeck yourself with a glass, looking now at the shore and now at the water alongside, to see what the tide will do with her.`];
   const away = world.sky && !world.sky.dark
     ? "It is day before Mr Penhallow has run the land out of sight, and anybody who was upon the cliffs with a glass has had time to look at her."
     : `Mr Penhallow takes her out${me.lights === "darkened" ? " without a light showing" : ""}, and by ${hour(world.t + OUT_OF_SIGHT)} you can no longer make out the land astern.`;
@@ -27,7 +28,7 @@ export function landingOutWords(world: World): string[] {
 function whatOf(world: World): string {
   const sv = world.service!, four = world.shoreParties?.find((p) => p.id === sv.party);
   if (errandBoat(world)) return "You stay by the taffrail with a glass, and see nothing of the boat. Her crew know that if they lose the ship they are to make for Jersey, and until you have them again nobody can tell you how the four passengers fared.";
-  if (sv.goldLost) return "The four passengers have been put into dry blankets, and Mr Ashby has had the galley fire lit again to give them something hot. The gold lies in the surf below the people who were waiting for it, and you must tell Captain d'Auvergne so when you come to Jersey.";
+  if (sv.goldLost) return `The four passengers have been put into dry blankets, and ${firstLieutenantOf(world)} has had the galley fire lit again to give them something hot. The gold lies in the surf below the people who were waiting for it, and you must tell Captain d'Auvergne so when you come to Jersey.`;
   if (sv.ended === "landed" && sv.beach === "fight") return "The chevalier lies on the beach where he fell, for the boat could not have stayed to bring him off. You have her officer tell you twice over how it was done, because Captain d'Auvergne, who sent the uncle and the nephew together, will have to hear it from you.";
   if (sv.ended === "landed" && four?.met === false) return "You ask the boat's officer again whether there was nobody on the beach, and he can only tell you that the four of them went up the sand by themselves in the dark, and took the gold with them. Captain d'Auvergne must be told of it as soon as you can send to him, for he may be able to reach their friends when you cannot.";
   if (sv.ended === "landed") return "Captain d'Auvergne will want to know who was on the beach to meet the four passengers, and how they were received, and before you go below you have the boat's officer tell you again all that he saw there, while he has it fresh.";
