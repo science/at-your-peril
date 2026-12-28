@@ -24,7 +24,7 @@ const OF_THE_PROGRAM = [/^(Play|God view \(the truth\)|The deck in the older vie
   /^\(Choose [\d to]+; papers to read your papers\./, /^\(Carry on where you were\.\)$/, /^\((Choose [\d to]+|1 to go on)(\.|; leave to break it off\.)\)$/, /^\(A place, by its number or its name,/,
   /^\(Settled: .* Type go for that, or chart for the chart of$/, /^the bay: any other day's work may still be chosen\.\)$/,
   // The heading of a scene, whose name is on its card, and of a morning, whose date is over the chart; and the chart itself, which is drawn.
-  /^[^a-z]+ {2}\([^)]*179\d\)$/, /^THE MORNING OF [^a-z]+ {2}\(day \d of \d\)$/, /^The chart of the bay is on the table\./,
+  /^[^a-z]+ {2}\([^)]*179\d\)$/, /^THE MORNING OF [^a-z]+ {2}\(day \d of \d(; the \w+ of \w+ choices)?\)$/, /^The chart of the bay is on the table\./,
   // A page older than its source, built as the game begins.
   /^Building the .* page, /];
 const PROMPT = /^(?:(?:level|captain(?: \([^)]*\))?)?> )+/;

@@ -357,6 +357,8 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   if (line === "back" || line === "chart") return back(flow);
   if (k >= 1 && k <= n) return lookAt(flow, chart.places[k - 1]!);
   if (k > n && k <= n + chart.apart.length) return ordered(flow, chart.apart[k - n - 1]!.choice);
+  // A thing by its whole name, as the page sends what is pressed on it: before any reading, for "Go after the convoy" was read as "go", and went on with what was settled or did nothing.
+  const pressed = [...chart.places.flatMap((p) => p.things), ...chart.apart].find((t) => plain(t.label) === plain(line)); if (pressed) return ordered(flow, pressed.choice);
   const more = councilThings(flow.week), extra = more[k - n - chart.apart.length - 1] ?? more.find((t) => plain(t.label) === plain(line));
   if (extra?.choice) { goOn(flow.week); return ordered(flow, extra.choice); }
   if (extra || /\b(council|officers)\b/.test(line)) { delete flow.at; return { lines: canCall(flow.week) ? callCouncil(flow) : wrap(`(The officers have gone to their duties. ${!flow.week.three ? "They can be called again tomorrow; and whatever was settled" : choicesLeft(flow.week) > 1 ? "They can be called again when there is next something to choose; and whatever was settled" : "Whatever was settled"}, you may choose any other thing on the chart.)`) }; }

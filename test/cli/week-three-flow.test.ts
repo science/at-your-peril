@@ -52,6 +52,10 @@ describe("the week by three choices, at the chart", () => {
     const f = flow([LIGHT, LIGHT], { ...FAR, plan: { by: "captain" as const, name: "", day: 1, aims: [{ kind: "raid" as const, district: "saint-quay" as const, battery: "saint-quay" }] } }); expect(weekOpen(f)!.settled).toBeDefined();
     const told = said(f, "raid bréhat"); expect(told).not.toMatch(/settled (stands|is off)|We settled/); const at = weekOpen(f)!; expect(at.settled).toBeUndefined(); expect(at.stands).toBeUndefined(); expect(at.plan).toBeUndefined();
   });
+  it("a thing pressed on the page is that thing, though its name begins with go", () => {
+    const f = flow([], { temptations: [{ id: "convoy", kind: "convoy", district: "saint-brieuc", harbour: "le-legue", state: "there", known: 1 }] }), label = weekOpen(f)!.chart.places.flatMap((p) => p.things).find((t) => /^Go after the convoy/.test(t.label))!.label;
+    expect(said(f, label)).toMatch(/THE EVENING.*corvette/); expect(f.week.log[0]!.choice.kind).toBe("take");
+  });
   it("after the third the week ends, told in three heads", () => {
     const f = flow(), lie = () => weekLine(f, "lie in the offing"); lie(); lie(); const end = lie(); expect(end.then).toEqual({ menu: true }); const told = text(end.lines); expect(told).toMatch(/THE WEEK'S END/); expect(told).toMatch(/Wednesday 30 November and Thursday 1 December: lay in the offing\. Friday 2 and Saturday 3 December: lay in the offing\. Sunday 4 and Monday 5 December: lay in the offing\./); expect(weekOpen(f)).toBeNull();
   });

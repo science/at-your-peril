@@ -275,7 +275,7 @@ function royalistMatter(x: Ctx): Line[] {
   else if (n >= MANY) out.push(...line(x.pick("theirs-many", [`"We've ${countWords(n)} soldiers to land with our own people, sir," says ${o}. "${n > MANY ? "Fifty of them is as many as the boats will hold with twenty of ours, and I'd take those seventy anywhere on this chart. The rest may have the next one" : "With twenty of ours that fills the boats, and I'd take that party anywhere on this chart"}."`]), o, "counting"));
   else if (n >= FEW) out.push(...line(x.pick("theirs-some", [`"With ${countWords(n)} of ${k}'s people to go on shore, sir, I need land only ${countWords(partyOf(n).ours)} of ours," says ${o}. "That's ${countWords(LANDED - partyOf(n).ours)} who may stay in the ship and be shot at by nobody."`]), o, "counting"));
   else out.push(...line(x.pick("theirs-few", [`"${cap(countWords(n))} ${n === 1 ? "soldier is one" : `soldiers are ${countWords(n)}`} of our own who needn't land, sir," says ${o}. "I can't make more of ${n === 1 ? "him" : "them"} than that."`]), o, "counting"));
-  if (!dead && !week.alarmed && n) out.push(...line(x.pick("theirs-ask", [`${k} has shaved, which nobody else at the table has had time to do. "My people ask me every morning when they are to be landed, Captain," he says, "and I have told them that I will ask you."`]), k));
+  if (!dead && !week.alarmed && n) out.push(...line(x.pick("theirs-ask", [`${k} has shaved, which nobody else at the table has had time to do. "My people have asked me already when they are to be landed, Captain," he says, "and I have told them that I will ask you."`]), k));
   return out;
 }
 
