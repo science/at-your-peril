@@ -15,6 +15,15 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The safe way on the landing night (T258, 2026-12-28)
+
+`npm start pilots-channel`, the ship anchored outside the sands. Tests: `test/orders/ferry-outside.test.ts`.
+
+- **What was wrong:** nothing kept a captain outside from sending the cutter to and fro all night. Eighty men were aboard by one in the morning, with nothing risked. The officers said that the soldiers could not come off without the ship, so nobody tried it.
+- **The rule:** the soldiers go up from the beach at nine (`Ferried.until`, the hour at which the friends go home). By ten the bay is dry sand inside the bar. `ferryLeft`, `onBeach` and `soldiersGone` in `src/orders/ferry.ts` hold it, so that whoever asks how many are to come gets it right; `tripsTillGone` counts the trips there is time for, and no boat is sent that would find the beach empty (`goneBefore`). It holds in the pool too, for a ship that is shut in.
+- **What it comes to:** 22 men, sixteen in the cutter and six in the jolly boat, from half a mile outside the bar and from a mile. Nothing was fitted to that.
+- **The officers** offer the boats when the friends' light shows (`outsideStep`), and again when the four are landed. Standing out to sea with the jolly boat still away is asked about.
+
 ## Being built
 
 ### The raid on Erquy with the guns able to fire: a measure (2026-12-28)

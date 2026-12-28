@@ -14,6 +14,7 @@ import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { LINE } from "./to-the-line.ts";
 import { ferryLeft, soldiersOf } from "./ferry.ts";
+import { tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
@@ -54,8 +55,8 @@ function outsideStep(world: World): LevelStep | null {
   if (stage === "pool" || stage === "line" || marksSeen(world) || !l || l.answered !== undefined || friendsGone(world) || world.service?.ended || !mayComeAgain(world)) return null;
   const open = barLeft(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
   return withTide(world, {
-    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Come back tomorrow for all of them, or send the four in from here in the cutter and leave the soldiers${open ? ", or feel the way in by the compass and the lead" : ""}.`,
-    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The cutter could take the four in from here, and be the better part of two hours about it; but the soldiers can't come off without the ship. Shall we come back tomorrow? (come back tomorrow; or answer with one light, and land the passengers${open ? `; or ${entry}` : ""})`,
+    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Send the four in from here in the cutter, and bring off one load of the soldiers before they go home at nine; or come back tomorrow, and take her in for all of them${open ? ", or feel the way in by the compass and the lead" : ""}.`,
+    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The boats can do it from here, but it's a long pull: the four in the cutter, and then one load of the soldiers before they go home at nine. That's about twenty of them. Or we may come back tomorrow, and take her in for the rest. Shall we send the four in? (answer with one light, and land the passengers; or come back tomorrow${open ? `; or ${entry}` : ""})`,
   });
 }
 
@@ -113,11 +114,18 @@ export function channelStep(world: World): LevelStep | null {
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
+    // Outside the sands with some of them to be had yet (the user's safe way, 2026-12-28).
+    const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world), time = tripsFor(world)?.boats.filter((b) => b.trips) ?? [];
+    if (channelStage(world) === "offing" && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. They are off the beach by nine: then stand out to sea.` };
+    if (channelStage(world) === "offing" && !sand && men?.where === "ashore" && time.length && me.ship.u < 0.5) return {
+      aim: `Bring off a load of ${men.name} from here, before they go up from the beach at nine. Then stand out to sea.`,
+      remind: `The soldiers are on the beach, sir, till nine, and there's time for the boats to bring some of them off from here. It's ${aboutWords(time[0]!.takes)} there and back. Shall we send for them? (send both boats for the soldiers; or stand out to sea)`,
+      yes: "send both boats for the soldiers",
+    };
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: "They're ashore, sir, and she's clear of the sands: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)" };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
-    const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world);
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
-    if (men?.where === "ashore" && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut) {
+    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut) {
       if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}.` });
       return withTide(world, {
         aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows.`,

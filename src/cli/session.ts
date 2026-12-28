@@ -90,6 +90,7 @@ import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand,
 import { errandBoat } from "../orders/landing.ts";
 import { raidOpen, runsOn, runsPast, withinPull } from "../orders/run-on.ts";
 import { ferryLeft, onBeach, soldiersOf } from "../orders/ferry.ts";
+import { tripsFor } from "../orders/trips.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
@@ -1235,6 +1236,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       s.boatLeft = true;
       return [...deckSaid, spoken("first-lieutenant", "The pilot's in the jolly boat yet, sir, and pulling after us. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
     }
+    const jolly = soldiersOf(world)?.ferried?.jolly;
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && jolly && !s.boatLeft) {
+      s.boatLeft = true;
+      return [...deckSaid, spoken("first-lieutenant", `The jolly boat's not back yet, sir${jolly.load ? `, and she has ${countWords(jolly.load)} of the soldiers in her` : ""}. Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
+    }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && errandBoat(world) && !s.boatLeft) {
       s.boatLeft = true;
       return [...deckSaid, ...leftUndone(world).map((l) => `${l} Shall we leave her? (stand out to sea leaves her, and ends the night; next waits for her)`)];
@@ -1768,7 +1774,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
     if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
-    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
+    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || soldiersOf(world)?.ferried?.jolly || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
     s.askedNext = true;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
     // The night's work done, there is nothing to wait for but the run out to sea (T226).
@@ -1777,6 +1783,11 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     if (errandDone(world) && inChannel && ours(world).crew.moored) {
       if (jolly === "lowering" || jolly === "going") return compress(s, NEXT_LIMIT, true);
       // Told once: "next" again is to run on, and he is asked whether to.
+      const step = tellStep(world);
+      if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
+    }
+    // Some of the soldiers to be had from outside the sands: that first, and told once.
+    if (nightDone(world) && !inChannel && ours(world).crew.moored && tripsFor(world)?.boats.some((b) => b.trips)) {
       const step = tellStep(world);
       if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
     }
@@ -2143,7 +2154,7 @@ function status(s: Session): string[] {
 
 /** The night's work over, however it went, no boat still away, and the ship free to go: standing out ends it (T187, 3). */
 function nightDone(world: World): boolean {
-  return !!world.service?.ended && !errandBoat(world) && !ours(world).ship.aground;
+  return !!world.service?.ended && !errandBoat(world) && !soldiersOf(world)?.ferried?.jolly && !ours(world).ship.aground;
 }
 
 /** The night's work over, however it went, and the ship fast ashore: nothing more is to be done of it tonight (T218). */
@@ -2173,7 +2184,8 @@ function nightOver(s: Session): string[] {
 function workDone(world: World): string {
   const within = (channelStage(world) ?? "offing") !== "offing", left = ferryLeft(world), men = soldiersOf(world)?.name ?? "";
   if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${countWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
-  if (left) return `(The passengers are landed, and it counts. T${theCount(left).slice(1)} ${men.replace(/^the /, "")} are left upon the beach, for they cannot come off without the ship. Stand out to sea before daylight, or quit now to leave it.)`;
+  const time = tripsFor(world)?.boats.some((b) => b.trips);
+  if (left) return `(The passengers are landed, and it counts. T${theCount(left).slice(1)} ${men.replace(/^the /, "")} are upon the beach till nine${time ? ", and the boats may bring some of them off from here" : ", and no boat sent from here would find them there"}. Stand out to sea before daylight, or quit now to leave it.)`;
   return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
 }
 

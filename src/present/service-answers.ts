@@ -22,7 +22,7 @@ import { nearestLand } from "../orders/land-watch.ts";
 import { levelStep, servicePlace, standInPoint } from "../orders/level-orders.ts";
 import { nearWhy } from "../orders/compile.ts";
 import { madeForPoint } from "../orders/orders.ts";
-import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
+import { ferryLeft, soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { ours, type World } from "../orders/world.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { timeWords } from "../exercise/orders.ts";
@@ -89,6 +89,7 @@ function partyInHand(world: World): ShoreParty | undefined {
 export function partyAnswer(world: World): string {
   const men = soldiersOf(world);
   if (men && (men.place || men.where === "ship")) return men.where === "ship" ? `${upperFirst(countWords(men.count))} of ${men.name}, sir, and all of them aboard.`
+    : soldiersGone(world) && !ferryLeft(world) ? `The passengers are ashore, sir. Of ${men.name} we have ${men.ferried!.aboard ? countWords(men.ferried!.aboard) : "none"} aboard, and the rest have gone up from the beach for the night.`
     : `The passengers are ashore, sir, and there are ${countWords(ferryLeft(world))} of ${men.name} to come yet, with ${men.ferried!.aboard ? countWords(men.ferried!.aboard) : "none"} aboard.`;
   const p = partyInHand(world), sv = world.service, me = ours(world);
   if (!p) return "We've nobody aboard for the shore, sir.";
@@ -176,10 +177,13 @@ export function arrivalAnswer(world: World): string {
 /** The count of the men brought off by loads, as each boatload is up the side (ferry.ts). */
 export function ferryWords(d: Record<string, unknown>): string {
   const load = Number(d.load), left = Number(d.left), upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), boat = String(d.name);
+  if (d.how === "gone") return `It's nine o'clock, sir, and they'll have gone up from the beach: there's nowhere to stand there unseen with the tide off the sands. ${Number(d.boats) ? `We have ${countWords(Number(d.boats))} coming off in the boats` : Number(d.aboard) ? `We have ${countWords(Number(d.aboard))}` : "We have none of them"}, and ${countWords(Number(d.shore))} are left behind.`;
+  if (d.over) return load ? `${upper(countWords(load))} of them up the side, sir. That's ${countWords(Number(d.aboard))} aboard, and nobody left on the beach to go back for.` : "She has brought nobody, sir: the beach was empty.";
   if (d.how === "all") return `That's the last of them, sir: ${countWords(Number(d.aboard))} aboard, and nobody left on the beach.`;
   const count = load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} on the beach yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;
   const his = d.officer ? " Their officer is with them, M. de Kergoat, and he'll stand at the gangway to count the rest." : "";
   if (d.how === "again") return `${count} The ${boat}'s away again.${his}`;
+  if (d.how === "late" && d.beach) return `${count} They go up from it at nine, and the ${boat} would not be there in time, so I've kept her alongside.${his} That's ${countWords(Number(d.aboard))} aboard.`;
   if (d.how === "late" && d.lost) return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: there'd be no getting the ship out before the morning tide. I've kept her alongside. M. de Kergoat says that he won't ask it of you. (bring off the soldiers sends her again)`;
   if (d.how === "late") return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: we might not get the ship out. I've kept her alongside. M. de Kergoat asks you for one boat more. (bring off the soldiers sends her again)`;
   return count + his;

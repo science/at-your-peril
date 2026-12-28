@@ -6,13 +6,13 @@
 import { channelStage, barWater, pilotAway } from "./channel.ts";
 import { boatName, shoreBoat } from "./boats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { ferryLeft, GETTING_OUT, holdsOf, JOLLY, soldiersOf, tripTakes } from "./ferry.ts";
+import { ferryLeft, GETTING_OUT, holdsOf, JOLLY, soldiersGone, soldiersOf, tripsTillGone, tripTakes } from "./ferry.ts";
 import { boatCarries } from "./raid-ashore.ts";
 import { ours, type World } from "./world.ts";
 import type { Pt } from "../core/shapes.ts";
 
 export interface BoatTrips { id: string; name: string; holds: number; /** There and back, with the men in and out of her (s). */ takes: number; /** How many trips there is time for, where the tide sets an end to them. */ trips?: number }
-export interface Trips { boats: BoatTrips[]; /** Still to come aboard. */ left: number; /** She must be weighed by this (game time), to be out over the bar. */ by?: number; /** The bar has shut on her: the tide is lost. */ shut?: true }
+export interface Trips { boats: BoatTrips[]; /** Still to come aboard. */ left: number; /** She must be weighed by this (game time), to be out over the bar. */ by?: number; /** The bar has shut on her: the tide is lost. */ shut?: true; /** They are off the beach by this (game time), where that is what ends the trips. */ gone?: number }
 
 /** Where the officers have her. */
 export const knownAt = (world: World): Pt => (world.channel && channelStage(world) !== "offing" ? ours(world).ship : reckonedOf(world));
@@ -28,14 +28,16 @@ export function boatsHold(world: World): { id: string; name: string; holds: numb
 /** The men to be brought off by loads: what the boats can do from `from`. Null with none to bring. */
 export function tripsFor(world: World, from: Pt = knownAt(world)): Trips | null {
   const p = soldiersOf(world), left = ferryLeft(world);
-  if (!p || !left) return null;
+  if (!p || !left || soldiersGone(world)) return null;
   const bar = barWater(world), inside = channelStage(world) !== "offing", shut = inside && !!bar && world.t < bar.from, by = inside && bar && !shut ? bar.until - GETTING_OUT : undefined;
+  const tide = (takes: number) => (by === undefined ? Infinity : Math.max(0, Math.floor((by - world.t) / takes))), till = p.ferried!.until;
   const boats = [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i && sound(world, id) && !(id === JOLLY && pilotAway(world)));
   return {
-    left, ...(by !== undefined ? { by } : {}), ...(shut ? { shut: true as const } : {}),
+    left, ...(by !== undefined ? { by } : {}), ...(by === undefined && till !== undefined ? { gone: till } : {}), ...(shut ? { shut: true as const } : {}),
     boats: boats.map((id) => {
       const takes = tripTakes(world, p, id, from);
-      return { id, name: boatName(ours(world).cls, id), holds: holdsOf(ours(world).cls, id), takes, ...(by !== undefined ? { trips: Math.max(0, Math.floor((by - world.t) / takes)) } : {}) };
+      const n = Math.min(tide(takes), tripsTillGone(world, takes, from));
+      return { id, name: boatName(ours(world).cls, id), holds: holdsOf(ours(world).cls, id), takes, ...(Number.isFinite(n) ? { trips: n } : {}) };
     }),
   };
 }

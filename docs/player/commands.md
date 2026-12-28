@@ -1557,7 +1557,8 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro
                                     till all are aboard, or the tide is short: then one trip at a
-                                    time, at your word; "send the jolly boat for the soldiers"
+                                    time, at your word. From outside the sands there is time for one
+                                    load: they leave the beach at nine. "send both boats for them"
 Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
 "where are they?", "call off the landing" (another night).
 The party and the place may be left out when there is only one. Ordered while she is being hoisted

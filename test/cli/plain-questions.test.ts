@@ -43,7 +43,7 @@ describe("how many trips can we make?", () => {
     expect(said).toMatch(can >= SOLDIERS ? /time enough for the hundred and twenty still to come/ : /at the most, and there are a hundred and twenty still to come/);
   });
   it("too late for another, he says so", () => expect(say(inPool(at(19, 20)), "how many trips can we make?")).toMatch(/no time for another, sir.*a hundred and twenty still to come/));
-  it("the bar shut on her, there is all night for it", () => expect(say(inPool(at(20, 30)), "how many trips can we make?")).toMatch(/As many as we please, sir, now the bar has shut on us/));
+  it("the bar shut on her, there is all night for it", () => expect(say(inPool(at(20, 30)), "how many trips can we make?")).toMatch(/As many as they'll stay for, sir, now the bar has shut on us/));
   it("all of them aboard: there are none to fetch", () => {
     const s = inPool(at(18)); soldiersOf(s.clock.world)!.ferried!.aboard = SOLDIERS;
     expect(ferryLeft(s.clock.world)).toBe(0); expect(say(s, "how many trips can we make?")).toMatch(/no more to fetch, sir: we have all a hundred and twenty/);

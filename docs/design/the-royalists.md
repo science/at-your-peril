@@ -64,6 +64,12 @@ A captain who takes a raid whenever one is put to him has 1.46 with fifty and 1.
 - **Captain d'Auvergne at the end,** in private: he sent for a hundred, and says what he thinks of the number that came. His regard moves by it.
 - **Never in the log or in the Admiral's letter.** The log is false by order, and has no royalists in it (the user, 2026-12-28).
 
+## The safe way (T258; the user, 2026-12-28)
+
+"It's possible for the captain to anchor further out, send the cutter and jolly boat in, and get back one only one boatload of royalist soliders (maybe 20?). So playing it safe isn't terrible but they'll lose enough men in the first raid that the rest have to go forward with marines/sailors and have higher risk of failure."
+
+Built: from outside the sands the boats bring off 22, and are back between half past eight and ten. The soldiers are off the beach by nine (decided here), which is what makes it one load.
+
 ## Steps
 
 - **R1. The friends come down as she anchors in the pool,** from sunset; the number on the beach; a true allowance for getting out; M. de Kergoat and the scout. The pilot's channel alone, so it can be played at once. The count is said in words ("a hundred", where it now says "100").
