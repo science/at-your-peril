@@ -59,7 +59,7 @@ she knew it.
 - **Her head, the log and the wind** are written by the compass rose, north up. An ink arrow from
   the rose's centre is her head by the tell-tale compass that hangs in your cabin, and it follows
   her; under the rose, "Ship's head NE by E (tell-tale)". The log is hove every hour, after a tack
-  or a wear, and when her speed changes by a knot; it is sung out, and below you hear it ("The
+  or a wear, and when her speed changes by a knot, or by a third when she makes three knots or less; it is sung out, and below you hear it ("The
   log, sir: five knots and four tenths."), so under the rose is the last heave, "Making 5.4 knots,
   by the log at 10:42" (or "Drifting 0.6 knots" when the line reads her drift). The wind as you last
   had it on deck is a dashed pencil arrow flying in from the point it blew from, and under the rose
