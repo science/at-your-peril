@@ -21,7 +21,7 @@ export function raidStep(world: World): LevelStep | null {
   // The level ended (its letter written): its orders ask nothing more (the agent's UAT, 2026-12-19: "The party is away"
   // after the letter).
   if (r?.stage === "over" || world.raidLevel?.ended) return null;
-  if (r) return { aim: "The party is away: bring them off when they come down." };
+  if (r) return { aim: "The party is away: bring them off when they come down.", ...waitsFor(world) };
   if (world.raidDue) return { aim: "The party waits for a boat alongside." };
   if (world.council) return { aim: "Settle the plan with the first lieutenant.", remind: "The plan's before you, sir: give me a number to change it, or \"carry on\" to send them." };
   const me = ours(world), boat = me.boatRope?.vessel;
@@ -43,4 +43,15 @@ export function raidStep(world: World): LevelStep | null {
   // The order that takes her there, and not the one for when she is come (T242, P7: hove to four miles off, he was told to heave to). By day a ship of war under her own colours is an alarm to the whole coast.
   if (world.levelOrders?.id === "raid" && colours(me) !== "french") return { aim, remind: `${where}They'll know us from the battery by our colours: under French ones they'd let us stand in. (hoist french colours; then make for the cove)` };
   return { aim, remind: `${where}We might stand in, heave to outside the reach of their guns, and hoist out the cutter. (make for the cove)` };
+}
+
+/** The party away, and the ship under way: she stands in again when the boat would have more than an hour's pull after her, and lies to when she is near enough (T242, P7: she had stood off a shoal, and nobody said more). */
+function waitsFor(world: World): Pick<LevelStep, "remind"> {
+  const me = ours(world), cove = world.shorePlaces?.find((p) => p.id === "cove"), at = reckonedOf(world);
+  if (!cove || Math.abs(me.ship.u) < LYING_TO || lyingFast(me)) return {};
+  const making = makingFor(world);
+  if (Math.hypot(cove.x - at.x, cove.y - at.y) > NEAR_ENOUGH) {
+    return making ? {} : { remind: `We're leaving the boat a long pull after us, sir: the cove under the cape bears ${bearingWords(world, at, cove)}. We might stand in again. (make for the cove)` };
+  }
+  return making ? { remind: "We're near enough for the boat to come back to us, sir: we might heave to and wait for her. (heave to)" } : {};
 }

@@ -68,6 +68,7 @@ import { clearTo } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
 import { depthAt } from "../coast/coast.ts";
 import { shoalRoute } from "./shoal-route.ts";
+import { FATHOM } from "./lead.ts";
 
 /** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
 export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
@@ -111,8 +112,8 @@ export interface BoatOfficer extends Clearing {
    * search among the shoals, the point of it he makes for, where he was making for when it was laid, and when he
    * last looked at the water ahead.
    */
-  /** His way round the ground to what he makes for, and when he last looked; no points when he looked and found none. */
-  round?: { points: Pt[]; leg: number; for: Pt; looked: number };
+  /** His way round the ground to what he makes for, and when he last looked; no points when he looked and found none; `off`, the one point is deeper water to look from again. */
+  round?: { points: Pt[]; leg: number; for: Pt; looked: number; off?: true };
   /** Beating home on a coast with ground near her tacks, she is pulling up the clear water (NB20). */
   homeOars?: true;
   /** Bilged on the ground (NB15): she is lost, and he commands her no more; since when (s). */
@@ -673,8 +674,10 @@ export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: nu
   }
   const oars = ((ours(world).cls.boats?.find((b) => b.id === boat.id)?.crew ?? 10) >= 8 ? OARS_KN[0] : OARS_KN[1]) * (o.muffled ? MUFFLED : 1);
   // For a mark that stands still (the shore, a ship at her anchor) he keeps it on against what is behind it, and lays her
-  // head up into the stream (T224); a ship adrift goes with the water as his boat does.
-  const straight = bearingTo(s, at), want = fixed ? headingToMake(straight, oars * KNOT, streamAt(world, s)) : straight, dh = norm180(want - s.heading);
+  // head up into the stream (T224); a ship adrift goes with the water as his boat does. Going round ground, where to be set off her line is to be
+  // on the rocks, he lays off by the way she has and not the best she could make (T242, P7: laden, she had half of it, and a cross tide set her down on them).
+  const has = o.round?.points.length ? Math.min(oars * KNOT, Math.max(s.u, (oars * KNOT) / 2)) : oars * KNOT;
+  const straight = bearingTo(s, at), want = fixed ? headingToMake(straight, has, streamAt(world, s)) : straight, dh = norm180(want - s.heading);
   s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
   const ahead = Math.max(0, Math.cos(((world.wind.meanDir - s.heading) * Math.PI) / 180)) * Math.min(1, toKnots(world.wind.meanSpeed) / 16);
   const target = Math.min(oars * (1 - OARS_HEAD_WIND * ahead) * KNOT, OARS_EASE * off + 0.3) * Math.max(0.2, Math.cos((dh * Math.PI) / 180));
@@ -1884,7 +1887,7 @@ export function returnMarks(world: World, boat: Vessel): { place: Pt; gate: Pt; 
  * again after ROUND_EVERY as he does with a way laid: he searched every step before, at a quarter of a second each
  * (mission 2's agent UAT, 2026-12-18: six minutes for half an hour of the raid).
  */
-function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null {
+export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null {
   const s = boat.ship, draught = boat.cls.hull.draught;
   if (Math.hypot(to.x - s.x, to.y - s.y) < ROUND_NEAR) { delete o.round; return null; }
   const was = o.round;
@@ -1895,8 +1898,11 @@ function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null
     return was.points[was.leg]!;
   }
   if (clearTo(world, s, to, draught)) { delete o.round; return null; }
-  if (!was || !was.points.length || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
+  if (!was || !was.points.length || (was.off && Math.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
     const laid = shoalRoute(world, boat, s, to);
+    // In too little water to lay a way from: out to deeper water first, and he looks again there (T242, P7: at the edge of a drying flat the raid's cutter went on and off the sand from seven until midnight).
+    const deep = laid ? null : offGround(world, s, draught);
+    if (deep && Math.hypot(deep.x - s.x, deep.y - s.y) > ROUND_MADE) { o.round = { points: [deep], leg: 0, for: { x: to.x, y: to.y }, looked: world.t, off: true }; return deep; }
     if (!laid || laid.points.length < 2) { o.round = { points: [], leg: 0, for: { x: to.x, y: to.y }, looked: world.t }; return null; }
     o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
   } else was.looked = world.t;
@@ -1928,6 +1934,22 @@ function shoveOff(world: World, boat: Vessel): void {
   s.x += (best!.x - s.x) * step;
   s.y += (best!.y - s.y) * step;
   s.u = 0; s.v = 0; s.r = 0;
+}
+
+/** How far about her he looks for deeper water to get off the ground to (m; ESTIMATE). */
+const DEEPER = [60, 120, 240];
+
+/** The deepest water about a boat, no further off than it need be to have a fathom under her: she is taken to it from ground she has touched, or from water too thin to find a way in. */
+export function offGround(world: World, s: Pt, draught: number): Pt {
+  let best: Pt = { x: s.x, y: s.y }, deepest = -Infinity;
+  for (const r of DEEPER) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8, p = { x: s.x + r * Math.sin(a), y: s.y + r * Math.cos(a) }, d = depthAt(world, p);
+      if (d > deepest) { deepest = d; best = p; }
+    }
+    if (deepest >= draught + FATHOM) break;
+  }
+  return best;
 }
 
 /** How far along each tack she would sail she looks for ground, beating home on a coast (m). */

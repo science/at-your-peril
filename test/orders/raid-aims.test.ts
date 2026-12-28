@@ -98,6 +98,22 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     expect(raidStep(w)!.remind).toBeUndefined();
   });
 
+  it("the party away and the ship leaving them behind: he would have her stand in again; and near enough again, heave to (T242, P7: she had stood off a shoal, and ran fifteen miles to sea with her boat after her)", () => {
+    const w = raidLevel(1), cove = w.shorePlaces!.find((p) => p.id === "cove")!, me = ours(w);
+    hoistOut(w);
+    for (let i = 0; i < 1200 && me.boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
+    openCouncil(w); carryOn(w);
+    me.ship.u = 2; me.crew.manoeuvre = null;
+    w.reckoned = { ...w.reckoned!, x: cove.x, y: cove.y + 5 * 1852 };
+    expect(raidStep(w)).toEqual({ aim: "The party is away: bring them off when they come down.", remind: expect.stringMatching(/^We're leaving the boat a long pull after us, sir: the cove under the cape bears south.*\. We might stand in again\. \(make for the cove\)$/) });
+    issueOrders(w, [{ kind: "make-for", target: "cove", name: "the cove" }], me);
+    expect(raidStep(w)!.remind).toBeUndefined();
+    w.reckoned = { ...w.reckoned!, y: cove.y + 2 * 1852 };
+    expect(raidStep(w)!.remind).toBe("We're near enough for the boat to come back to us, sir: we might heave to and wait for her. (heave to)");
+    me.ship.u = 0;
+    expect(raidStep(w)!.remind).toBeUndefined();
+  });
+
   it("the raid ended (the letter written): no aim is shown, though a party is still out (the agent's UAT, 2026-12-19)", () => {
     const w = raidLevel(1);
     expect(hoistOut(w).ok).toBe(true);

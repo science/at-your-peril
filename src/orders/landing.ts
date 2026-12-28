@@ -21,7 +21,7 @@ import { breakerHeight, type ShorePlace } from "../coast/beach.ts";
 import { rocky, depthAt, tideHeight } from "../coast/coast.ts";
 import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
 import { roundVessels } from "./clear-way.ts";
-import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
+import { boatOfficerOf, obeyRecall, offGround, planFor, pull, pullOff, waterBetween, wayRound, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { DT, ours, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
 import { goneHome, toldTomorrow } from "./lanterns.ts";
@@ -76,6 +76,8 @@ export interface Landing {
   done?: true;
   /** Off the place's line, the point of it she makes for, and when she chose it (T87). */
   via?: { x: number; y: number; t: number };
+  /** Having touched ground on her way that is not the beach: the deep water she is pulling back to, and when she touched. */
+  off?: { x: number; y: number; t: number };
   /** Lying off for heavy surf: given up, coming back with the party. */
   gaveUp?: true;
   /**
@@ -131,6 +133,10 @@ const ON_LINE = 100, LINE_STEP = 100, LINE_REACH = 3000;
 const ARRIVED = 10, INLAND_MOST = 500;
 /** Off the line, how often she looks again for her way to it (s). */
 const VIA_EVERY = 15;
+/** Off the line, ground she touches this near the place is its beach (m); any further off it is ground on her way (T242, P7: she took a rock three miles short of it for the strand). */
+const AT_PLACE = 1000;
+/** Off ground on her way, the longest she is about it before she tries her way again (s; ESTIMATE). */
+const OFF_GROUND_S = 300;
 /** Room kept on either side of a boat's way in (m; ESTIMATE: a few of her lengths). */
 const WAY_ROOM = 20;
 
@@ -284,6 +290,12 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       break;
     }
     case "pulling": {
+      // Off the ground she touched on the way, before she goes on.
+      if (l.off) {
+        pull(world, boat, o, l.off, Infinity);
+        if (Math.hypot(l.off.x - s.x, l.off.y - s.y) < ARRIVED || world.t - l.off.t > OFF_GROUND_S) { delete l.off; delete l.via; }
+        break;
+      }
       // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
       let aim: Pt;
       const out = projection(s, place, seaward);
@@ -292,7 +304,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         if (out < -INLAND_MOST) { l.afloat = true; beach(world, boat, l, party); break; }
       }
       else {
-        if (!l.via || world.t - l.via.t >= VIA_EVERY) l.via = { ...wayIn(world, s, place, seaward, draughtOf(boat, o)), t: world.t };
+        if (!l.via || world.t - l.via.t >= VIA_EVERY) l.via = { ...wayIn(world, boat, o, place, seaward), t: world.t };
         aim = l.via;
       }
       // A vessel in his way, his own ship among them, he passes clear of, as a boat sent to a prize does (the agent's
@@ -318,7 +330,9 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
           }
         }
       }
-      if (depthAt(world, bow) <= draughtOf(boat, o)) beach(world, boat, l, party);
+      if (depthAt(world, bow) > draughtOf(boat, o)) break;
+      if (Math.abs(across(s, place, seaward)) <= ON_LINE || Math.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE) beach(world, boat, l, party);
+      else l.off = { ...offGround(world, s, draughtOf(boat, o)), t: world.t };
       break;
     }
     case "bailing": {
@@ -462,16 +476,21 @@ function holdStill(boat: Vessel): void {
 
 /**
  * Where she makes for, going in off the place's seaward line (T87): the approach if the water to it is clear, else the
- * nearest point of the line beyond it that is.
+ * nearest point of the line beyond it that is; and with none of it clear short of her, the way round the ground between, as a boat
+ * coming back goes round it (T242, P7: at low water off the Cap d'Erquy she pulled straight over the rocks, took the
+ * ground three miles short of the strand, and had landed the party there).
  */
-function wayIn(world: World, s: Pt, place: ShorePlace, seaward: number, draught: number): Pt {
-  const out = projection(s, place, seaward);
-  const furthest = Math.max(out, APPROACH) + LINE_REACH;
-  for (let k = APPROACH; k <= furthest; k += LINE_STEP) {
+function wayIn(world: World, boat: Vessel, o: BoatOfficer, place: ShorePlace, seaward: number): Pt {
+  const s = boat.ship, draught = draughtOf(boat, o), near = Math.max(projection(s, place, seaward), APPROACH), furthest = near + LINE_REACH;
+  let beyond: Pt | null = null;
+  for (let k = APPROACH; k <= furthest && !beyond; k += LINE_STEP) {
     const p = along(place, seaward, k);
-    if (clearWide(world, s, p, draught)) return p;
+    if (!clearWide(world, s, p, draught)) continue;
+    if (k <= near) { delete o.round; return p; }
+    beyond = p;
   }
-  return along(place, seaward, furthest);
+  // Only further out than she is herself, or nowhere: she looks for the way round first, while she has water all about her.
+  return wayRound(world, boat, o, along(place, seaward, APPROACH)) ?? beyond ?? along(place, seaward, furthest);
 }
 
 /**
