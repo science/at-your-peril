@@ -120,6 +120,12 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
       if (now !== was) { was = now; (window as unknown as { __shown(t: string): void }).__shown(now); }
     }, 100);
   });
+  // With no graphics card a frame of the deck may take seconds, and whatever is asked of the page waits for it: while he plays, one is drawn now and then.
+  await also.addInitScript(() => {
+    const w = window as unknown as { __seldom?: boolean }, draw = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (then) => (w.__seldom ? window.setTimeout(() => draw(then), 4000) : draw(then));
+  });
+  const seldom = (on: boolean) => page.evaluate((x) => { (window as unknown as { __seldom?: boolean }).__seldom = x; }, on).catch(() => undefined);
   await page.goto(`${base}/deck/${o.view ?? "?view=old"}`, LONG);
   const path = () => page.evaluate(() => location.pathname + location.search);
   const shot = async (name: string) => { if (SHOTS) { const dir = join(SHOTS, o.shots); mkdirSync(dir, { recursive: true }); await page.waitForTimeout(1500); await page.screenshot({ path: join(dir, `${name}.png`), timeout: 240_000 }); } };
@@ -172,7 +178,8 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
   const type = (line: string) => answered(async () => { await page.fill("#cmd-input", line); await page.press("#cmd-input", "Enter"); });
   /** What is asked of him, with the answers under it, as the Alerts tab has it. */
   const asked = () => page.evaluate(() => { const a = document.querySelector("#alerts .alert.question"); return a ? { text: a.querySelector("p")!.textContent!, answers: [...a.querySelectorAll("button")].map((b) => b.textContent!) } : null; });
-  const doAsTold = async (most = 400): Promise<Offered> => {
+  const doAsTold = async (most = 400): Promise<Offered> => { await seldom(true); try { return await playedOut(most); } finally { await seldom(false); await page.waitForTimeout(5000); } };
+  const playedOut = async (most: number): Promise<Offered> => {
     let last = "";
     await page.click('#log-tabs button[data-filter="alerts"]');
     for (let i = 0; i < most; i++) {
