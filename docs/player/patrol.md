@@ -80,7 +80,11 @@ lantern every five minutes. You have a code of lights with him:
 
 - `show three lights` (or `warn the boat`): danger, lie close. On the beach he stays there, three quarters of an hour at the
   most. Afloat, he lies still.
-- `show one light`: come off. If you have moved, it also tells him where you are.
+- `show one light`: come off. If you have moved, it also tells him where you are. Once his lantern has been seen the light is shown
+  toward it, and before that toward the shore.
+
+The watch asks once for a light in answer to his lantern. If it shows again and nothing has changed, you are told so less and less often, and
+the clock is not stopped. Move the ship three cables, and he asks again.
 
 The officers do not advise a light while the lugger is in sight and lies between you and the shore: she would see it first.
 
@@ -90,7 +94,7 @@ If he sees the lugger coming down on him himself, he pulls out of her way.
 
 - Lie still and dark, and let her go by.
 - Keep the boat alongside until she has passed.
-- Get out of her way: `slip the cable`, make sail, and come back. Slipping takes a minute. Weighing takes the best part of an hour.
+- Get out of her way: `slip the cable`, and say `yes` when the master asks to cast her and get her under way; then come back. Slipping takes a minute. Weighing takes the best part of an hour.
 - Draw her off. Put the boat in, stand well out, `show lights`, and let her come after you to seaward for half an hour. Then `darken ship`, run off
   to one side for ten minutes, and come back. She searches where she last saw the light, so if you darken close to the berth you bring her to it.
 - Brazen it out, with lights and with French.

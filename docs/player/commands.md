@@ -1440,7 +1440,7 @@ Your boat will look for you where she left you. She has a code of lights with yo
   show three lights         danger, lie close: she stays on the beach, or lies still where she is
                             (or warn the boat)
   show one light            come off; and here we are, if she is looking for you
-The lugger may see a light shown toward the shore too, if she is that way.
+Once her lantern has been seen, lights are shown toward it. The lugger may see them too.
   darken ship, show lights  a light will draw the lugger to you, if that is what you want
   slip the cable            away in a minute; to weigh takes the best part of an hour
 More: docs/player/patrol.md

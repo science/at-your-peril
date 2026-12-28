@@ -406,6 +406,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.out = 0;
     a.tension = 0;
     if (a.work) { releaseParty(v, partyIdOf(a.id)); delete a.work; }
+    freeOfAll(world, v, true);
     return ours ? [{ t: world.t, type: "CableParted", significance: 3, data: { anchor: a.id, tension, strength } }] : [];
   }
   // The pull on her, along the ground toward the anchor, at her hawse (its point on her: the bow).
@@ -691,8 +692,9 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.mean = 0;
     a.watch = 0;
     if (v.comingTo?.anchor === a.id) delete v.comingTo;
-    const slipped = say("CableSlipped", {}, 2);
-    return [...slipped, ...(giveWaiting(world, v) ?? [])];
+    const slipped = say("CableSlipped", {}, 2), given = giveWaiting(world, v);
+    if (!given) freeOfAll(world, v, true);
+    return [...slipped, ...(given ?? [])];
   }
   if (w.kind === "recover") {
     if (world.t < w.until - 1e-9) return [];
@@ -756,8 +758,15 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   // The last anchor a-weigh with orders waiting on it (weighThen): she is free, and they are given now.
   const given = giveWaiting(world, v);
   if (given) return given.length ? [...say("AnchorAweigh"), ...given] : say("AnchorAweigh", { then: "under-way" });
-  if (ours && !tackleOf(v).some((x) => x.where === "down" && !x.lead)) v.weighedAt = world.t;
+  freeOfAll(world, v, false);
   return say("AnchorAweigh");
+}
+
+/** Our ship's last anchor weighed, or its cable gone, with no course waiting on it: the master asks to cast her (`castChecks`, officers.ts). */
+function freeOfAll(world: World, v: Vessel, byCable: boolean): void {
+  if (v !== world.ships[0] || tackleOf(v).some((x) => x.where === "down" && !x.lead)) return;
+  v.weighedAt = world.t;
+  if (byCable) v.byCable = true; else delete v.byCable;
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1165,6 +1174,7 @@ export function cut(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such 
   a.watch = 0;
   if (v.comingTo?.anchor === id) delete v.comingTo;
   if (v.ship.pulls) dropPulls(v.ship, "cable");
+  freeOfAll(world, v, true);
   return { ok: true };
 }
 

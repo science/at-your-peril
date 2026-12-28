@@ -13,7 +13,7 @@
  *   from her. Not finding her he lies there, and shows a lantern to seaward now and then.
  */
 import { bearingTo, type Pt } from "../core/relative.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { eyeOf, LANTERN_RANGE, lightClarity, seeing, seeingFrom, vesselTarget } from "./clarity.ts";
 import { pull, type BoatOfficer, type Said } from "./boat-officer.ts";
@@ -55,6 +55,9 @@ const NOT_WHILE_WITHIN = 1.2 * NAUTICAL_MILE;
 /** Within this of where he left the ship he looks for her there (m), and shows his lantern this often (s). ESTIMATES. */
 const THEREABOUTS = 80, SHOWS_EVERY = 300;
 
+/** The ship moved this far from where the boat left her (m), the boat may not find her. */
+export const SHIFTED = 3 * CABLE;
+
 const seesOf = (v: Vessel, id: string): boolean => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
 
 /** The lugger as his people have her now, and how near she will pass him if she holds on; null if they have not. */
@@ -79,6 +82,7 @@ export function boatByNight(world: World, boat: Vessel, o: BoatOfficer, said: Sa
   const shown = n.shown.find((x) => x.from === "ship" && world.t - x.t < 1 && shownSeen(world, eye, x));
   if (shown) {
     b.home = { x: me.ship.x, y: me.ship.y };
+    delete b.waiting; // he knows where she lies, and shows no more lanterns unless he comes there and she is gone
     if (shown.count === LIE_CLOSE) b.warned = world.t; else { delete b.warned; delete b.keeping; }
   }
   if (b.warned !== undefined && world.t - b.warned > WARNED_S) delete b.warned;
@@ -133,11 +137,28 @@ export function boatByNight(world: World, boat: Vessel, o: BoatOfficer, said: Sa
     const light = { x: s.x, y: s.y, height: eyeOf(boat, "deck") };
     noteShown(world, { ...light, count: 1, from: "boat" });
     if (lightClarity(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") }, { ...light, range: LANTERN_RANGE }) > 0) {
-      (world.patrol!.watch ??= {}).boatLight = true;
-      said.push({ type: "NightPatrol", significance: 2, data: { what: "boat-light", who: "officer-of-the-watch", stop: true, rel: norm180(bearingTo(me.ship, s) - me.ship.heading), name: boat.ship.name, ...(luggerBetween(world) ? { between: true } : {}) } });
+      const asks = asksForLight(world, bearingTo(me.ship, s));
+      if (asks) said.push({ type: "NightPatrol", significance: asks === "again" ? 1 : 2, data: { what: "boat-light", who: "officer-of-the-watch", stop: asks !== "again", rel: norm180(bearingTo(me.ship, s) - me.ship.heading), name: boat.ship.name, ...(asks === "again" ? { again: true } : luggerBetween(world) ? { between: true } : {}) } });
     }
   }
   return true;
+}
+
+/**
+ * Her lantern seen, bearing so: whether the watch asks for one light in answer. Asked once, it is not asked again, done or not, until something has changed: the ship
+ * or the boat is elsewhere, or the lugger has come between or gone (the rule of first-lieutenant.md; he asked it seven times running). Till then her lantern is
+ * told and no more ("again"), the second time, the fourth, the eighth; null: not told.
+ */
+function asksForLight(world: World, bearing: number): "ask" | "again" | null {
+  const w = (world.patrol!.watch ??= {}), { x, y } = ours(world).ship, was = w.lightAsked;
+  w.boatLight = bearing;
+  const between = luggerBetween(world);
+  if (!was || was.between !== between || Math.hypot(x - was.x, y - was.y) > SHIFTED || Math.abs(norm180(bearing - was.bearing)) > AIM_ARC) {
+    w.lightAsked = { x, y, bearing, between, since: 1 };
+    return "ask";
+  }
+  was.since++;
+  return Number.isInteger(Math.log2(was.since)) ? "again" : null;
 }
 
 /** The friends at the head of the cove: their light covered while they see her, and taken away when the coast is roused. */
@@ -161,9 +182,12 @@ export function watchAshore(world: World): void {
   n.landed.overtaken = !!n.roused && n.roused.soldiers < n.landed.t + CLEAR_INLAND_S;
 }
 
-/** Whether a lantern shown toward the cove would be seen from her too: she lies within the arc of it. */
+/** Where a light to the boat is shown (deg): toward her own lantern once it has been seen, for she is off the beach; else toward the friends' light. */
+const aimToBoat = (world: World): number | undefined => world.patrol?.watch?.boatLight ?? lastSeenLantern(world)?.watch?.bearing;
+
+/** Whether a lantern shown to the boat would be seen from her too: she lies within the arc of it. */
 export function liesBetween(world: World, her: { x: number; y: number }): boolean {
-  const aim = lastSeenLantern(world)?.watch?.bearing;
+  const aim = aimToBoat(world);
   return aim !== undefined && Math.abs(norm180(bearingTo(ours(world).ship, her) - aim)) <= AIM_ARC;
 }
 
@@ -173,9 +197,9 @@ function luggerBetween(world: World): boolean {
   return !!v && !!w?.sight?.reported && w.gone === undefined && liesBetween(world, v.ship);
 }
 
-/** Three lights toward the shore: danger, lie close. False if no light has been seen there to show them toward. */
+/** Three lights toward the boat: danger, lie close. False if no light has been seen to show them toward. */
 export function warnBoat(world: World, count = LIE_CLOSE): boolean {
-  const aim = lastSeenLantern(world)?.watch?.bearing, me = ours(world);
+  const aim = aimToBoat(world), me = ours(world);
   if (aim === undefined) return false;
   noteShown(world, { x: me.ship.x, y: me.ship.y, height: eyeOf(me, "deck"), count, aim, from: "ship" });
   return true;

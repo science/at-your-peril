@@ -1810,7 +1810,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "nothing-aback":
       return end(NOTHING_ABACK);
     case "stalled":
-      if (f.how === "weighed") return end(f.head ? "She's free of the ground, sir, head to wind, and no course given." : "She's free of the ground, sir, and no course given.");
+      if (f.how === "weighed") return end(`She's free of ${f.cable ? "her cable" : "the ground"}, sir,${f.head ? " head to wind," : ""} and no course given.`);
       return end(f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
     case "becalmed":
       return end("She'll not answer her helm in this, sir.");

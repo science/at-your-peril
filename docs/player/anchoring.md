@@ -149,7 +149,8 @@ first lieutenant asks about the buoy once she is brought up.
   the cable is cast off.
 - **Give a course with it, or the master asks.** Free of the ground she lies head to wind, and nobody has told him where
   she is to go: "Shall I cast her on the larboard tack, clear of the land, and get her under way, sir?" Say `yes`, or
-  give a course (`weigh, then steer north`).
+  give a course (`weigh, then steer north`). He asks the same when her cable has been slipped or cut, or has parted: "She's free of her
+  cable, sir, and no course given."
 - **Head to wind with a danger close to leeward,** in a ship that has [sweeps](sails.md), the master asks before he weighs: "She lies head to wind,
   sir, and there's shoal water two cables to the east of her: she'd drive on to it before she had way enough to steer. Shall I get the
   sweeps out, and turn her head to north before I weigh?" Say `yes`: he heaves the cable in short, brings her head round and then

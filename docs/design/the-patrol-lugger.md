@@ -158,6 +158,21 @@ A second fresh agent played seeds 43 and 5 on the mended game, 2026-12-26. On se
 
 Left for the user: it asked most of all to see its boat's fate and be able to change it (question 1), and it found the waiting dull.
 
+## A captain who does as he is told
+
+2026-12-28: `npx tsx scripts/yes-man.ts landing-patrol --seeds 1-12`, a captain who does only what his officers say. Two faults, mended:
+
+1. **She slipped as advised, and nobody offered to get her under way.** She drifted under bare poles for the rest of the night, or until the boat was a mile off. The master's question to cast her was made only when an anchor was weighed.
+   He now asks it in every level when her last cable is slipped, cut or parted (`freeOfAll` in `src/orders/anchors.ts`).
+2. **The watch asked for one light in answer to the boat's lantern seven times running** (seed 7), and each was shown. The boat saw none of them. Every light was shown toward the place where the friends' light had borne from the ship, and the boat lay 50 to 75
+   degrees off it, outside the lantern's arc. She waited, and the lugger took her. A light is now shown toward the boat's own lantern once that has been seen. Asked for once, it is not asked for again until the ship has moved three cables, the
+   lantern bears 45 degrees otherwise, or the lugger has come between or gone (`asksForLight` in `src/orders/patrol-boat.ts`). An officer who has seen the ship's light stops showing his own.
+
+**Seeds 1 to 12, before and after:** landed on 4, now 8. Seeds 1, 2, 3 and 7 are the ones gained; 5, 6, 8 and 12 are still lost, and in 5 she now went aground on her second time in. "Landed" is the level's own word for the end, whether the coast was roused or not.
+
+**Found, and not mended:** aground with the launch away, the first lieutenant asks every minute to carry out the stream anchor, and is told each time that it must wait for the launch (seed 5, 16 times). After "come back tomorrow" and a yes to the two lights,
+the night does not end, and he offers it again each half hour (seeds 5 and 12; seed 2 before). Told to close the land while the anchor is still being hove up, he goes on advising it.
+
 ## Sources, and what was not found
 
 - John Wilkinson, *The Narrative of a Blockade-Runner* (1877, on 1863; [Gutenberg 21977](https://www.gutenberg.org/files/21977/21977-h/21977-h.htm)): blockaders "plainly visible to us", while his own ship was

@@ -1946,7 +1946,8 @@ function nightLight(world: World, count: number): string | null {
   if (!away && count !== LIE_CLOSE) return null;
   if (!warnBoat(world, count)) return "We've seen no light ashore to show it toward, sir.";
   if (!away) return `${lights} toward the shore, aye aye, sir, but the boat's here with us.`;
-  return count === LIE_CLOSE ? `${lights} toward the shore, aye aye, sir: danger, lie close.` : count === 1 ? "One light toward the shore, aye aye, sir. If they see it, they'll know where we lie." : `${lights} toward the shore, aye aye, sir, though the boat has no meaning for it.`;
+  const to = world.patrol?.watch?.boatLight !== undefined ? "the boat" : "the shore";
+  return count === LIE_CLOSE ? `${lights} toward ${to}, aye aye, sir: danger, lie close.` : count === 1 ? `One light toward ${to}, aye aye, sir. If they see it, they'll know where we lie.` : `${lights} toward ${to}, aye aye, sir, though the boat has no meaning for it.`;
 }
 
 /**

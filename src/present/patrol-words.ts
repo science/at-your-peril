@@ -46,7 +46,7 @@ export function patrolWords(d: Record<string, unknown>): string {
     case "left-to-do": return leftToDo(d);
     case "boat-taken": return `Musketry, sir, ${where}, and shouting. It's the lugger, and I'm afraid she has our boat.`;
     case "boat-seen": return `Our boat, sir, ${where}: Mr Lisle's coming off.`;
-    case "boat-light": return `A lantern, sir, low on the water, ${where}, and gone again. That's the ${d.name}, looking for us. ${d.between ? "I'd not answer her yet, sir: the lugger lies between, and would see our light first." : "(show one light)"}`;
+    case "boat-light": return d.again ? `The ${d.name}'s lantern again, sir, ${where}. She's not found us yet.` : `A lantern, sir, low on the water, ${where}, and gone again. That's the ${d.name}, looking for us. ${d.between ? "I'd not answer her yet, sir: the lugger lies between, and would see our light first." : "(show one light)"}`;
     case "shifted": return `We're off the place where we put the ${d.name} in the water, sir. That's where she'll look for us, unless we show her a light when she comes.`;
     case "set-off": return `We're ${guess(Math.hypot(Number(d.dx), Number(d.dy)) / NAUTICAL_MILE)} off the place where we put the ${d.name} in the water, sir: it bears ${compassWords(ways(d))}. She'll not find us here. Shall we work back to it? (${backTo(d.berth)})`;
     default: return "";

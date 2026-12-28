@@ -150,11 +150,30 @@ describe("the boat's officer on the lugger's night", () => {
     const es = run(w, 4000, (x) => !!said(x, "boat-light"));
     expect(describeEvent(said(es, "boat-light")!, w)).toMatch(/A lantern, sir, low on the water, .*That's the cutter, looking for us\./);
     expect(Math.hypot(o.night!.home.x - me.ship.x, o.night!.home.y - me.ship.y)).toBeGreaterThan(1200);
-    w.lanterns![0]!.watch!.bearing = (Math.atan2(o.night!.home.x - me.ship.x, o.night!.home.y - me.ship.y) * 180) / Math.PI;
+    // Shown toward her lantern, and not toward the cove, which bears elsewhere (2026-12-28: he showed it seven times toward the cove, and she never saw it).
+    w.lanterns![0]!.watch!.bearing = (Math.atan2(o.night!.home.x - me.ship.x, o.night!.home.y - me.ship.y) * 180) / Math.PI + 90;
     warnBoat(w, 1);
     run(w, 3600, () => me.boatRope !== null && me.boatRope !== undefined);
     expect(me.boatRope).toBeTruthy();
   });
+
+  it("one light is asked for once, and not again until something has changed; her lantern is told quietly the while, less and less often", () => {
+    const w = boatAway(), o = officerOf(w)!, me = ours(w);
+    run(w, 5400, () => o.duty === "returning");
+    const shift = (x: number) => { me.ship.x += x; for (const a of me.anchors!) if (a.at) a.at.x += x; };
+    shift(1500);
+    const lights = (es: GameEvent[]) => es.filter((e) => e.type === "NightPatrol" && e.data!.what === "boat-light");
+    const es = lights(run(w, 6000)), words = es.map((e) => describeEvent(e, w)!);
+    expect(words[0]).toMatch(/\(show one light\)$/);
+    expect(es[0]!.data!.stop).toBe(true);
+    // He shows it every five minutes: the second, the fourth, the eighth and the sixteenth are told.
+    expect(es.length).toBeGreaterThanOrEqual(3);
+    expect(es.length).toBeLessThanOrEqual(5);
+    for (const [i, e] of es.slice(1).entries()) { expect(e.data!.stop).toBe(false); expect(words[i + 1]).toMatch(/The cutter's lantern again, sir, .*\.$/); }
+    // Carried further off: that is a change, and he asks again.
+    shift(700);
+    expect(describeEvent(lights(run(w, 700))[0]!, w)).toMatch(/\(show one light\)$/);
+  }, 60_000);
 
   it("the coast roused with the passengers still in the boat, he brings them back", () => {
     const w = boatAway();

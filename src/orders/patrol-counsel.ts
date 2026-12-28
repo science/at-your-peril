@@ -91,7 +91,7 @@ export function stepPatrolCounsel(world: World): GameEvent[] {
     r.counselled = true;
     const p = world.shoreParties?.find((x) => x.id === world.service?.party), boat = errandBoat(world);
     // The boat away: off the beach, if our deck has seen her or her lantern; else in, and whether they are out of her is not known.
-    const left = boat && p?.where !== "ship" ? (n.watch?.boatSeen || n.watch?.boatLight ? "off" : "in") : p?.where === "ship" ? "aboard" : null;
+    const left = boat && p?.where !== "ship" ? (n.watch?.boatSeen || n.watch?.boatLight !== undefined ? "off" : "in") : p?.where === "ship" ? "aboard" : null;
     if (!left) return [];
     const again = n.second !== undefined && t < n.second && !n.before;
     return [{ t, type: "NightPatrol", significance: 2, data: { what: "left-to-do", who: "first-lieutenant", stop: true, left, riding: !!ours(world).crew.moored, ...(boat ? { name: boat.ship.name } : {}), ...(again ? { again: n.second } : {}) } }];

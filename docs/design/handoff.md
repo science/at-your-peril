@@ -17,6 +17,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### Free of her cable, and a light to the boat (2026-12-28)
+
+**In every level** the master asks to cast her when her last cable is slipped, cut or parted with no course waiting, as he does when she is weighed: `freeOfAll` (`src/orders/anchors.ts`) sets `Vessel.weighedAt`, and `Vessel.byCable` for the words; `castChecks` asks.
+**On the lugger's night** a light to the boat is shown toward her own lantern once seen (`PatrolWatch.boatLight`, a bearing; `aimToBoat`), not toward the cove, and is asked for once until something changes (`asksForLight`, `PatrolWatch.lightAsked`). `the-patrol-lugger.md`,
+"A captain who does as he is told", has the figures and three faults found and left. Tests: `test/anchoring/weigh-and-cast.test.ts`, `test/orders/patrol.test.ts`.
+
 ### Royalist soldiers in the week (2026-12-28)
 
 `npm start the-week -- --royalists 100 [--alarmed]`, by name only; the career has none. The plan is `the-royalists.md` (R2, R3, R6, R7). `Week.royalists { came, fit, wounded, dead, missing, left }` and `Week.alarmed` are absent

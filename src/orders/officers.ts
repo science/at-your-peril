@@ -1526,7 +1526,7 @@ const NO_WAY = 0.25;
 const CAST_FOR = 600, CLEARER = 15;
 
 /**
- * Weighed, and no course given (T234): she lies head to wind and gathers sternway, or pays off of herself under what sail is ordered, nobody conning her. He asks to cast her, on the tack with the
+ * Weighed, or her cable slipped, cut or parted, and no course given (T234): she lies head to wind and gathers sternway, or pays off of herself under what sail is ordered, nobody conning her. He asks to cast her, on the tack with the
  * deeper water by it if the chart shows one, else the way her head is falling.
  */
 function castChecks(world: World): Seen[] {
@@ -1539,7 +1539,7 @@ function castChecks(world: World): Seen[] {
   if (env.wind.speed < BECALMED) return [];
   const room = (tack: 1 | -1) => (world.coast ? offing(world, norm360(env.wind.dir - tack * close)) : 0), more = room(1) - room(-1);
   const clear = Math.abs(more) >= CLEARER, tack = (clear ? more > 0 : chooseCourse(ship, crew.helm.order, env, close).tack > 0) ? "starboard" : "larboard";
-  const facts = { how: "weighed", tack, ...(clear ? { clear: "yes" } : {}), ...(Math.abs(norm180(env.wind.dir - ship.heading)) < close ? { head: "yes" } : {}) };
+  const facts = { how: "weighed", ...(v.byCable ? { cable: "yes" } : {}), tack, ...(clear ? { clear: "yes" } : {}), ...(Math.abs(norm180(env.wind.dir - ship.heading)) < close ? { head: "yes" } : {}) };
   return [noticed("stalled", { grace: 5, facts, matter: `weighed ${v.weighedAt}`, proposal: { kind: "under-way", tack } })];
 }
 

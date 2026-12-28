@@ -8,7 +8,7 @@ import { bearingTo } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { byGuess, eyeOf, LANTERN_RANGE, lightClarity, seeing, vesselTarget } from "./clarity.ts";
-import { bestFrench, friendsByNight, liesBetween, watchAshore } from "./patrol-boat.ts";
+import { bestFrench, friendsByNight, liesBetween, SHIFTED, watchAshore } from "./patrol-boat.ts";
 import { closestToWind } from "../crew/helmsman.ts";
 import { chartedDepth } from "../coast/coast.ts";
 import { errandBoat } from "./landing.ts";
@@ -43,7 +43,10 @@ export interface PatrolWatch {
   met?: number;
   /** Our boat seen coming off, or her lantern seen: she has left the beach. */
   boatSeen?: true;
-  boatLight?: true;
+  /** Where her lantern last bore (deg): a light to her is shown toward it. */
+  boatLight?: number;
+  /** One light in answer to her lantern, last asked for: with the ship here (m), her lantern bearing so (deg), the lugger between or not; and her lanterns seen since, nothing having changed. */
+  lightAsked?: { x: number; y: number; bearing: number; between: boolean; since: number };
   /** That she lies between us and the boat, and would see a lantern first, has been said. */
   between?: true;
 }
@@ -125,8 +128,6 @@ export const coastUp = (n: NonNullable<World["patrol"]>): boolean => !!n.roused 
 const COMES_AGAIN = 300;
 /** The boat left her this near a berth (m): it is named as the place to make for. */
 const BY_BERTH = 5 * CABLE;
-/** Moved this far from where the boat left her (m), the boat may not find her. */
-const SHIFTED = 3 * CABLE;
 
 /** Water enough for so far ahead (m), by the chart, with this under her keel at the lowest (m). */
 const LOOK_AHEAD = [250, 500, 750, 1000], KEEL_ROOM = 2;
@@ -149,6 +150,7 @@ function watchHer(world: World): GameEvent[] {
   shiftWarning(world, w, tell);
   const back = world.ships.find((b) => b.officer?.kind === "boat" && b.officer.duty === "returning"), kb = back && knownOf(me, back.id);
   if (back && kb && (kb.deck || kb.masthead) && !w.boatSeen && me.boatRope?.vessel !== back.id) { w.boatSeen = true; tell(2, "officer-of-the-watch", { what: "boat-seen", rel: relOf(world, back.ship), name: back.ship.name }); }
+  if (!boatOut(world)) { delete w.boatLight; delete w.lightAsked; }
   if (!v) return events;
   const target = vesselTarget(v), s = [seeing(world, me, "deck", target), seeing(world, me, "masthead", target)];
   const k = knownOf(me, v.id), light = s.some((x) => x.light > 0), hull = s.some((x) => x.hull > 0), r = Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y);

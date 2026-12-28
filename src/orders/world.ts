@@ -449,8 +449,9 @@ export interface Vessel {
   anchorThere?: { order: number; arrived?: true; anchor?: AnchorId; depth?: number };
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */
   afterWeigh?: OrderSpec[];
-  /** When she was last free of the ground with no orders waiting on it (T234): the master asks to cast her. */
+  /** When she was last free of the ground with no orders waiting on it (T234): the master asks to cast her. And whether it was by her cable slipped, cut or parted. */
   weighedAt?: number;
+  byCable?: boolean;
   /** The master has asked whether to turn her with the sweeps before weighing (turn-first.ts): not again of this anchoring. */
   turnAsked?: true;
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
