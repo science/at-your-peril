@@ -34,6 +34,8 @@ lets you move through that time quickly, and stops when something needs you.
   do. At the hour the officer of the watch says so. The hour may be said in words ("half past
   seven", "eight in the morning", "midnight") or figures ("20:00", "2000"); an hour with no part
   of the day is the next one to come round.
+- `wait until the tide turns` runs on to the thing named: the tide, the light, the dark, the boats and others. See
+  [Waiting for a thing](landing.md#waiting-for-a-thing).
 
 While time is jumping, the officers give a short progress report every 15 game minutes. It
 begins with the time ("08:15"); the bell is named only at the half hour, when it is struck

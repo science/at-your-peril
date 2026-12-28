@@ -23,6 +23,14 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**Waits and plain questions (2026-12-28), every level.** No new intent and no new verb. `wait-for` takes eleven new values of `what`: `bar`, `afloat`, `high-water`, `low-water`, `tide`, `ebb`, `flood`, `moonset`, `moonrise`, `boats`, `surf`
+(fixture groups `wait-for-*`, `wait-until-afloat`). Jev's `wait_for` description wants "the tide, water on a bar, the moon, the boats or the surf" beside the light, the dark, the boat and an hour; the thing is read from the words in any order (`thingIn`,
+`src/command/wait-words.ts`). Jev lines to add: "let us bide till she can get over the bar", "we'll go when the tide has turned", "sit tight while that surf quietens", "hold on till that moon's gone in", "we'll stop for the two boats". `ask` takes an `of`:
+about `party`, `trips`, `trip` or `holds`; `weather`, `hold`; `tide`, `high`, `low` or `turn`; `hour`, `day` (groups `ask-trips`, `ask-trip`, `ask-boats-hold`, `ask-wind-hold`, `ask-high-water-in`, `ask-low-water-in`, `ask-tide-turns-in`, `ask-daylight`),
+read whole-line by `src/command/plain-questions.ts`. Jev keeps the verbs it has (`ask_party`, `ask_weather`, `ask_tide`, `ask_hour`) and answers without the `of`, which is the general answer.
+
+**"Pull her up to the line" (2026-12-28), the pilot's channel alone.** `sweeps` takes `to?: "line"` with `work: "out"` (tests in `test/orders/channel-out.test.ts`, since the fixture's sea has no places). Jev only if the level joins mission 2: `sweeps`, with "line" read from the words.
+
 **The sweeps by themselves (2026-12-28), every level.** `sweeps` takes `alone?: true`: "sweeps only", "sweeps alone", "under the sweeps", for which the sail comes off her too. No new verb: Jev's `sweeps`, with "only" or "alone" read from the words (`sweepsValues`).
 
 Nothing.

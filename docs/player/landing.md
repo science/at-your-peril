@@ -215,13 +215,45 @@ These are all understood, among others:
 - **To take her in:** `take us to the cove`, `take us closer`, `turn off the lights`, `stay here`. Told to go closer,
   the master stands in sounding as he goes, and stops where he thinks it no longer safe.
 - **To let time pass:** `wait for the light`, `wait until dark`, `wait for the boat`, `wait until eight o'clock`.
-  The ship lies to, and time runs on until it comes, or until something else wants your attention. Told to wait for
+  Others are under [Waiting for a thing](#waiting-for-a-thing). The ship lies to, and time runs on until it comes, or until something else wants your attention. Told to wait for
   the light on her way to the cove, she goes on to the cove and waits there; `wait here for the light` stops her where she is.
 - **To do the business:** `answer the light`, `send the boat`. The boat is hoisted out if she is not in the water yet,
   and goes as soon as she is manned.
 - **To be gone:** `take us home`.
 
 If the ship shows lights within sight of the shore after dark, the first lieutenant asks: "Shall I darken ship?"
+
+### Waiting for a thing
+
+Say what you want to wait for. The ship lies to if she is under way, and stays as she is if she is at anchor or aground.
+Time runs on to the thing itself, and the officer whose business it is says that it has come. Whatever needs you still stops it; once
+you have answered, the wait goes on. A new order ends it.
+
+- `wait until there's water on the bar`, in the pilot's channel. The pilot tells you when it comes, and for how long it lasts. `heave to until there's
+  water on the bar` is the same.
+- `wait till high water`, `wait for low water`, `wait until the tide turns`, `wait for the ebb`, `wait for the flood`.
+- `wait until the moon sets`, `wait until the moon rises`.
+- `wait until the boats are back`: every boat that is away, and done with the people they are fetching.
+- `wait until the surf goes down`, on the beach your boat is for. It must be near enough to be seen.
+- `wait until daylight`, and aground `wait until she floats`.
+
+Beforehand he tells you the hour he looks for it. For the tide that is by the master's tables, which may be some minutes
+out; the wait itself ends when the tide turns. An order may follow it: `wait until there's water on the bar, then make for the entry`.
+
+If the thing is not to be had, the officer says so and no time passes. The bar may be shut till morning, and there may be no light then for the marks. There
+may be no moon at all. The surf may not go down while the wind stands as it does. For a tide many hours off he gives the
+hour, and `call me at` that hour will run time on to it.
+
+### Plain questions about the boats, the tide and the wind
+
+- `how many trips can we make?` The first lieutenant says what each boat takes at a time, how long she is there and back,
+  when the ship must weigh to be out over the bar, and how many trips there is time for until then. From outside the sands he
+  tells you what a trip would be from there, and what it would be from the pool.
+- `how long will the boats take?` and `how many can the boats carry?` The figure is beside the men who pull her.
+- `how long till high water?`, `how long until the tide turns?`, `when does it get light?` The master, by his tables and his almanac.
+- `will the wind hold?` The master judges by the sky and by the glass, which is the barometer. The glass falls some hours before a great
+  deal more wind, and rises before a great deal less. It tells him nothing of a small change, nor of a shift of wind, and he
+  will not promise you the wind.
 
 ### The pilot
 
@@ -451,6 +483,9 @@ order the anchor up with a boat still away, and `belay weighing` stops it. The f
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
+Lying to the east of the line with the anchor up, she may fall off on to the sand while the sails fill. `pull her up to the line` has her swept up to
+it first; the master asks for it himself if you order sail there. When she is on the line he steers down the channel under the sweeps, and sets
+whatever sail you have ordered meanwhile.
 The aim, in `status`, says how long there is water on the bar yet. "Is there water on the bar?", asked before you go in, tells the light as well: the tide serves
 for hours, but the marks can be made out only till dusk, and he will not take her in without them.
 

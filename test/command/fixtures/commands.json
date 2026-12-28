@@ -12366,6 +12366,212 @@
       "service": "land"
     },
     {
+      "id": "wait-for-bar",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until there's water on the bar",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "bar"
+        }
+      },
+      "lexicon": [
+        "heave to until there's water on the bar",
+        "wait until we can cross the bar",
+        "wait for enough water on the bar"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-high-water",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait till high water",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "high-water"
+        }
+      },
+      "lexicon": [
+        "wait for high tide",
+        "wait until the tide is high"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-low-water",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait for low water",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "low-water"
+        }
+      },
+      "lexicon": [
+        "wait until low tide"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-tide",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until the tide turns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "tide"
+        }
+      },
+      "lexicon": [
+        "wait for the turn of the tide",
+        "wait for slack water"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-ebb",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until the ebb makes",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "ebb"
+        }
+      },
+      "lexicon": [
+        "wait for the ebb",
+        "wait until the tide goes out"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-flood",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait for the flood",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "flood"
+        }
+      },
+      "lexicon": [
+        "wait until the tide comes in"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-moonset",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until the moon sets",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "moonset"
+        }
+      },
+      "lexicon": [
+        "wait until the moon is down",
+        "wait for the moon to set"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-moonrise",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until the moon rises",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "moonrise"
+        }
+      },
+      "lexicon": [
+        "wait for the moon to come up"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-boats",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until the boats are back",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "boats"
+        }
+      },
+      "lexicon": [
+        "wait for both boats",
+        "wait for the boats to come back"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-for-surf",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until the surf goes down",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "surf"
+        }
+      },
+      "lexicon": [
+        "wait until the sea is calmer",
+        "wait until it is safe to land"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "wait-until-afloat",
+      "section": "steering",
+      "status": "active",
+      "canonical": "wait until she floats",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "wait-for",
+          "what": "afloat"
+        }
+      },
+      "lexicon": [
+        "wait for the tide to lift us"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-task",
       "section": "questions",
       "status": "active",
@@ -12555,6 +12761,163 @@
       "jev": [
         "what do you say to this weather"
       ],
+      "model": []
+    },
+    {
+      "id": "ask-trips",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how many trips can we make?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "party",
+          "of": "trips"
+        }
+      },
+      "lexicon": [
+        "how many more trips can the boats make?",
+        "have we time for another trip?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-trip",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how long will the boats take?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "party",
+          "of": "trip"
+        }
+      },
+      "lexicon": [
+        "how long does a trip take?",
+        "how long will the boats be gone?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-boats-hold",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how many can the boats carry?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "party",
+          "of": "holds"
+        }
+      },
+      "lexicon": [
+        "how many men will the cutter hold?",
+        "how many can we take at a time?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-wind-hold",
+      "section": "questions",
+      "status": "active",
+      "canonical": "will the wind hold?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "weather",
+          "of": "hold"
+        }
+      },
+      "lexicon": [
+        "is the wind going to drop?",
+        "what does the glass say?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-high-water-in",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how long till high water?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "tide",
+          "of": "high"
+        }
+      },
+      "lexicon": [
+        "how long until high tide?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-low-water-in",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how long till low water?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "tide",
+          "of": "low"
+        }
+      },
+      "lexicon": [
+        "how long until low tide?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-tide-turns-in",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how long until the tide turns?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "tide",
+          "of": "turn"
+        }
+      },
+      "lexicon": [
+        "how long before the tide turns?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-daylight",
+      "section": "questions",
+      "status": "active",
+      "canonical": "when does it get light?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "hour",
+          "of": "day"
+        }
+      },
+      "lexicon": [
+        "when is dawn?",
+        "how long until daylight?"
+      ],
+      "jev": [],
       "model": []
     }
   ]

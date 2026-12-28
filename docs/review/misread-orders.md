@@ -86,8 +86,9 @@ And two made and caught while mending: "land them and come back" was first read 
 These are the greater part of the lines still not understood. They are listed as things wanted, and not as faults of the parser.
 
 - Lie off, keep off the shore, stand off and on, for as long as it takes, with no distance named.
-- Wait for a thing other than the dark, an hour, the light or the boat: the tide, the moon to set, the sea to go down, the boats to be back.
-- An order kept for later: "send the boat when it is dark", "land them when you see the light".
+- ~~Wait for a thing other than the dark, an hour, the light or the boat: the tide, the moon to set, the sea to go down, the boats to be back.~~ Built the same day (`src/orders/waits.ts`; `help waiting`), with water on the bar.
+  Left: "stand off until there's water on the bar", "anchor until the tide turns": a wait of another kind than lying to.
+- An order kept for later: "send the boat when it is dark", "land them when you see the light". A proposal waits on the user: `docs/design/orders-for-later.md`.
 - An order to the boat's officer: wait there, lie off the beach, hold off, look at the beach and come back.
 - Land some of them: "land the woman first", "send the first two".
 - Questions of a battery: how many guns, how far they reach, is it awake, has it seen us.

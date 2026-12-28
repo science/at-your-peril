@@ -56,6 +56,7 @@ Type help <topic> for any of these:
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
   waypoints  places you mark on the chart, which the master calls as she comes to them
   marks      the bearing of a mark, the angle between two by the sextant, and two marks kept in line
+  waiting    wait for the tide, the bar, the moon, the boats or the surf; how long, how many trips
   service    the landing and the pickup in plain words: what to ask, and what to say
   batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
   chasers    shift guns to the bow or stern ports to fire ahead or astern
@@ -1699,10 +1700,45 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
                                 line; both to one side of you, go to that side
-"Turn her head out" by the sweeps, then weigh. Go out under topsails; in a head wind, by the sweeps.
+"Turn her head out" by the sweeps, weigh, "pull her up to the line": then topsails (or sweeps only).
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.
+More: docs/player/landing.md
+```
+
+## help waiting: Waiting for a thing, and the plain questions
+
+Also found by: wait for, wait until, waits, tide, high water, bar, trips, barometer, daylight. The guide's page: [Waiting for a thing, and the plain questions](landing.md).
+
+```text
+WAITING FOR A THING, AND THE PLAIN QUESTIONS
+
+Told to wait, the ship lies to (at anchor she stays as she is), and time runs on to the thing
+itself. An officer says that it has come. Anything that needs you stops it sooner; once you have
+answered, the wait goes on. If it is not to be had he says why, and no time passes.
+  wait for the light | until dark | until daylight | until eight o'clock
+  wait until there's water on the bar       (the pilot's channel; "heave to until ..." is the same)
+  wait till high water | for low water | until the tide turns | for the ebb | for the flood
+  wait until the moon sets | until the moon rises
+  wait for the boat | until the boats are back     both of them, and done with what they are at
+  wait until the surf goes down             on the beach your boat is for, once it can be seen
+  wait until she floats                     aground, for the tide to lift her
+An order may follow: "wait until there's water on the bar, then make for the entry".
+The hour he gives beforehand is by his tables, and may be some minutes out.
+
+What you may ask, and who answers:
+  how many trips can we make?               the first lieutenant: what each boat takes, how long
+                                            she is, and when we must weigh to be out over the bar
+  how long will the boats take?             there and back, from where the ship lies
+  how many can the boats carry?             beside the men who pull them
+  how long till high water?                 the master, by his tables ("until the tide turns" too)
+  when does it get light?                   daybreak and sunrise
+  will the wind hold?                       the master, by the sky and the glass
+
+The glass is the barometer. It falls some hours before a great deal more wind and rises before a
+great deal less. It says nothing of a small change, nor of a shift of wind, and he will never
+promise you the wind.
 More: docs/player/landing.md
 ```
 
@@ -1734,8 +1770,8 @@ The night's work, in the order it is done:
   stay here                     (heave to), or drop anchor
   wait for the light            time runs on until it shows (on the way to the cove, he goes on to
                                 it; wait here for the light stops her); so too wait until dark,
-                                wait for the boat, wait until eight o'clock, and next; with the
-                                light seen, next first tells you the step to take
+                                for the boat, for high water and others (help waiting), and next;
+                                with the light seen, next first tells you the step to take
   answer the light              one light: the boat is coming
   show two lights               not tonight: look for us tomorrow (then come back tomorrow)
   send the boat                 the boat is hoisted out and goes in when she is manned: with the

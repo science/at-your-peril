@@ -17,6 +17,15 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### Waits, plain questions, and "pull her up to the line" (2026-12-28)
+
+`help waiting`. **Waits:** `src/orders/waits.ts` has the things a captain may wait for besides the light, the dark, the boat and an hour: the bar, the tide (five ways), the moon, the boats, the surf, the ship afloat. `waitLook` says whether it is here, coming (and when), or not to be had (and why); `waitCome` whether it has come.
+The words are `src/present/wait-words.ts`, the reading `src/command/wait-words.ts`, the running on `waitForThing` (`src/cli/session.ts`). To add one: a value in `WAIT_THINGS`, its case in `waitLook`, its three lines of words and its row of the reading; a test in `test/cli/waits.test.ts`. The hour told beforehand is the master's; the wait ends at the tide's own turn.
+**Questions:** `ask` with an `of`, no new intent: `src/command/plain-questions.ts` reads them before the friends' light and the weather are thought of. The answers are `src/present/boat-answers.ts` (the boats' own figures, `src/orders/trips.ts`) and `sky-answers.ts`. The glass (`glassNow`) falls six hours before eight knots more wind, and is steady before anything less.
+**"Pull her up to the line"** is `sweeps` with `to: "line"`: a yes to the master's question if it stands, else the same aim with no sail waiting (`whyNotPulled`, `src/orders/to-the-line.ts`).
+**Found and mended:** "what's the weather like?" said on every landing night that the glass was falling, with no gale coming; "when does it get light?" was answered with the hour of the friends' light; told to wait just after letting go the anchor, the master hove her to; a wait that was over was announced again at the captain's next "no" to a question.
+Jev's lines wait in `rerecord-queue.md`. Orders kept for later are a proposal, `orders-for-later.md`.
+
 ### A newcomer's words on mission 2's coast (2026-12-28)
 
 `docs/review/misread-orders.md`. `src/command/plain-service.ts` puts plain words into lines the lexicon reads: `plainFirst` before it (what it would take for something else), `plainAfter` after it (what it cannot read), both from `parseClause`, so "and", "then" and Jev's path agree. To add a wording, add a row
