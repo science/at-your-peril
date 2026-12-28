@@ -167,7 +167,8 @@ From an agent's play of the pilot's channel on the page alone; the page only, an
 both (`flagLabels`, `src/core/labels.ts`, which now also tries places 290 px to the side). **The land:** `tools/deck/src/ashore.ts`, in every level on a coast, by day (by night the charted shore has its own marker). **His lines on the chart:** kept in `src/cli/viz-server.ts` (`legs`, by the world being shown) and given back to a page that connects; still no part of the world, nor of a
 replay. A new game or a new day begins with none. Tests: `test/deck/e2e-marks-seen.test.ts` (`./scripts/test.sh deck e2e-marks-seen`), `hidden.test.ts`, `ashore.test.ts`. The boats on the
 booms hide a mark too (`screens` in `blocked.ts`: a plain shape of them that is not drawn, and that stops no study of a ship). In the new view the foot of the foresail and the boats stand a little otherwise, and on the line in the mill shows between them: so the test of the mill
-behind the foresail is for the older view. Not done: a mark not yet found is not said to be hidden, as that would tell him there is one.
+behind the foresail is for the older view. A mark that lies under a panel is named beside
+the panel, its line coming to the panel's edge at the mark's height (`shownAt` in `labels.ts`). Not done: a mark not yet found is not said to be hidden, as that would tell him there is one.
 
 ### The pilot's channel played as told (2026-12-28)
 

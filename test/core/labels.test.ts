@@ -119,6 +119,19 @@ describe("names standing over what they name, each with a line down to it (T250)
     }
   });
 
+  it("names a mark that lies under a panel beside it, its line running to the mark's height at the panel's edge", () => {
+    const view = { left: 4, top: 38, right: 1396, bottom: 856 }, slate = { x: 10, y: 44, w: 300, h: 375 }, words = { x: 1050, y: 80, w: 340, h: 320 };
+    const under = (ax: number, ay: number): Flag => ({ key: "spire", ax, ay, w: 206, h: 40, thing: { x: ax - 4, y: ay, w: 8, h: 10 } });
+    for (const [f, blocked, edge] of [[under(150, 385), [slate], 310], [under(305, 385), [slate], 310], [under(1200, 385), [words], 1050]] as const) {
+      const at = flagLabels([f], view, { blocked }).get("spire")!;
+      expect(at.line, `at ${f.ax}`).toMatchObject({ x2: edge, y2: 385 });
+      expect(overlap({ ...at, w: f.w, h: f.h }, blocked[0])).toBe(false);
+      expect(at.y + f.h).toBeLessThan(385);
+    }
+    // One clear of the panel is as it was.
+    expect(flagLabels([under(330, 385)], view, { blocked: [slate] }).get("spire")!.line).toMatchObject({ x2: 330, y2: 385 });
+  });
+
   it("keeps whole in the window and off the panels; with no room at all it is placed as any label is, and still not lost", () => {
     const panel = { x: 600, y: 300, w: 300, h: 60 };
     const at = flagLabels([mill], VIEW, { blocked: [panel] }).get("mill")!;

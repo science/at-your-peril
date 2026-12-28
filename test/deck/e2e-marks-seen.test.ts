@@ -93,6 +93,22 @@ describe.skipIf(!RUN)("the pilot's marks, the land and his lines", () => {
     await shot("seen-2-from-the-other-side");
   }, 120 * SLOW);
 
+  it("a mark that lies under the slate is named beside it, with a line to the slate's edge at the mark's height", async () => {
+    execute(session, "what does the spire bear?");
+    await page.evaluate(() => (window as unknown as W).__deck.send("status"));
+    await lookTo(177);
+    const at = () => page.evaluate(() => {
+      const el = [...document.querySelectorAll<HTMLElement>("#labels .label:not(.edge)")].find((e) => /spire/.test(e.innerText)), s = document.querySelector("#slate")!.getBoundingClientRect(), n = el?.getBoundingClientRect();
+      const ends = [...document.querySelectorAll("#leaders line")].map((l) => ({ x: Number(l.getAttribute("x2")), y: Number(l.getAttribute("y2")) }));
+      return { edge: s.right, foot: s.bottom, name: n && { left: n.left, top: n.top }, ends };
+    });
+    await page.waitForFunction(() => { const s = document.querySelector("#slate")!.getBoundingClientRect(); return [...document.querySelectorAll("#leaders line")].some((l) => Math.abs(Number(l.getAttribute("x2")) - s.right) < 1); }, undefined, { timeout: 30 * SLOW });
+    await shot("seen-7-under-the-slate");
+    const a = await at();
+    expect(a.name!.left).toBeGreaterThanOrEqual(a.edge);
+    expect(a.name!.top).toBeLessThan(a.foot);
+  }, 120 * SLOW);
+
   it("his lines are on the chart still when the page is loaded again, and the line in is ticked", async () => {
     const legs = () => page.evaluate(() => (window as unknown as W).__deck.chartLegs);
     const ticked = () => page.evaluate(() => document.querySelector("#chart-orders")!.innerHTML);

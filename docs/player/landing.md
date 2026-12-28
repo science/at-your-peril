@@ -390,6 +390,7 @@ and no other.
   you have found and cannot see has its name in a broken frame, with a broken line down to where it is, and under the name what hides it and
   the key that shows it: "behind the foresail · Alt+A to see it". The key takes you to that place on deck, one from which the other marks can be
   seen too if there is one. If no place on deck will show it, no key is given. A mark that you have not found is not spoken of.
+  One that lies under a panel of the page is named beside the panel, with a line to the panel's edge at the mark's height.
 - **The sextant.** Alt+X raises it, and lowers it again. The left half of the circle looks straight ahead.
   The right half is seen in a mirror, and looks as many degrees to the right as the arm stands at. Look at
   the left-hand mark of the two, and turn the arm with the mouse's wheel until the other stands beside it

@@ -113,13 +113,16 @@ describe.skipIf(!RUN)("the evening after the first command, on its pages", () =>
     }
     await page.waitForFunction(() => /Go on/.test(document.querySelector("#on:not([hidden])")?.textContent ?? ""), undefined, LONG);
     await shot("10-he-goes");
-    // His going; then what came of it; then on to the next thing in the career.
-    for (let i = 0; i < 6 && (await page.evaluate(() => location.pathname)) !== "/deck/"; i++) {
-      await page.waitForFunction(() => location.pathname === "/deck/" || !!document.querySelector("#on:not([hidden])"), undefined, LONG);
-      if (await page.evaluate(() => document.body.classList.contains("after"))) await shot("11-after");
-      await page.evaluate(() => document.querySelector<HTMLElement>("#on:not([hidden])")?.click());
-      await page.waitForTimeout(3000);
-    }
+    // His going, gone on from (its first words go on by themselves if they are left); then what came of it. Until its own button is pressed the page is the inn's.
+    await page.waitForFunction(() => {
+      const on = document.querySelector<HTMLElement>("#on:not([hidden])");
+      if (document.body.classList.contains("after")) return !!on;
+      on?.click();
+      return false;
+    }, undefined, LONG);
+    await shot("11-after");
+    // And then on to the next thing in the career.
+    await on(/Go on/);
     await at("/deck/?view=old");
     await page.waitForFunction(() => /summons/i.test(document.querySelector("#paper:not([hidden]) .text")?.textContent ?? "") || /summons/i.test(document.querySelector("#paper:not([hidden]) h3")?.textContent ?? ""), undefined, LONG);
     // He is not told again what he has read at the inn.

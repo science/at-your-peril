@@ -64,14 +64,20 @@ function through(b: Box, x1: number, y1: number, x2: number, y2: number): number
   return Math.max(0, hi - lo) * Math.hypot(x2 - x1, y2 - y1);
 }
 
+/** Where a thing's line comes to: the thing's top; or, for one under a panel, the panel's edge at that height, on the side with the more room. */
+function shownAt(f: Flag, blocked: readonly Box[], view: LabelView): Flag {
+  const p = blocked.find((b) => f.ax > b.x && f.ax < b.x + b.w && f.ay > b.y && f.ay < b.y + b.h);
+  return p ? { ...f, ax: view.right - (p.x + p.w) >= p.x - view.left ? p.x + p.w : p.x } : f;
+}
+
 /**
  * Names stood over what they name, each with a thin line down to it (the user's UAT, 2026-12-28: the pilot's white rock and his mill, which are to be brought into
  * one, were hidden by their own names). No name lies on any thing named, nor on another name, and no line goes through another's name; nor through another thing, or
  * by its edge where the two touch, the line then coming in from the side. Those earlier in the
- * list choose first. `kept` remembers where each stood from one picture to the next. A name with nowhere clear to stand is laid out as `layoutLabels` has it.
+ * list choose first. A thing that lies under one of the `blocked` panels is named beside the panel, its line coming to the panel's edge at the thing's height. `kept` remembers where each stood from one picture to the next. A name with nowhere clear to stand is laid out as `layoutLabels` has it.
  */
-export function flagLabels(flags: readonly Flag[], view: LabelView, opts: { blocked?: readonly Box[]; kept?: Map<string, { dx: number; up: number }>; gap?: number } = {}): Map<string, FlagAt> {
-  const { blocked = [], kept, gap = 3 } = opts, names: Box[] = [], lines: NonNullable<FlagAt["line"]>[] = [], out = new Map<string, FlagAt>(), left: Flag[] = [];
+export function flagLabels(things: readonly Flag[], view: LabelView, opts: { blocked?: readonly Box[]; kept?: Map<string, { dx: number; up: number }>; gap?: number } = {}): Map<string, FlagAt> {
+  const { blocked = [], kept, gap = 3 } = opts, flags = things.map((f) => shownAt(f, blocked, view)), names: Box[] = [], lines: NonNullable<FlagAt["line"]>[] = [], out = new Map<string, FlagAt>(), left: Flag[] = [];
   const hits = (a: Box, b: Box, g: number) => a.x < b.x + b.w + g && b.x < a.x + a.w + g && a.y < b.y + b.h + g && b.y < a.y + a.h + g;
   for (const f of flags) {
     const was = kept?.get(f.key);
