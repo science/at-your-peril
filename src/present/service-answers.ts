@@ -6,7 +6,7 @@ import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { countWords, numberWords } from "../core/words.ts";
+import { countWords, numberWords, upperFirst } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
@@ -80,7 +80,6 @@ function partyInHand(world: World): ShoreParty | undefined {
   return world.shoreParties?.find((p) => p.id === world.service?.party) ?? world.shoreParties?.[0];
 }
 
-const upperFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Our people for the shore. */
 export function partyAnswer(world: World): string {

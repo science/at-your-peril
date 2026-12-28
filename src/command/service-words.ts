@@ -59,6 +59,9 @@ const PARTY_ASKED = [
   new RegExp(`^(?:prepare|ready|muster|warn|rouse|call|call up) (?:the |our )?${PEOPLE}$|^prepare (?:to land|for (?:the )?landing)(?: (?:the |our )?${PEOPLE})?$`),
 ];
 
+/** The royalist soldiers aboard for a raid (the-royalists.md, R4): how many, or where they are. */
+const ROYALISTS_ASKED = /^(?:how many|have we(?: got)?(?: any)?|are there(?: any)?|where are|what of|what about)(?: of)? (?:the |these |our )?(?:royalists?(?: soldiers| men)?|soldiers|bretons)(?: (?:are|have|do|there|we|got|left|aboard|on board|with us|now))*$/;
+
 /** The light looked for or reported by the captain himself: a hand sent up to look for it has his orders already. */
 const LIGHT_LOOK = [
   new RegExp(`^(?:send|get|put|have) (?:someone|somebody|a man|a hand|a lookout|a look out|mr \\S+)(?: (?:up|to|go|aloft|the|mast|masthead|mast ?head|top))* (?:to )?(?:look|watch) (?:out )?for (?:the |their |any )?${LIGHT}$`),
@@ -147,6 +150,7 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   if (DEEP_ENOUGH.test(said)) return { kind: "ask", about: "depth" };
   if (ctx.service && BOAT_BACK.test(said)) return { kind: "ask", about: "boats" };
   // Off no cove these are asked of a vessel or a boat: "what's the signal?", "when will she come off?".
+  if (ctx.raid && !ctx.service && ROYALISTS_ASKED.test(said)) return { kind: "ask", about: "party", of: "royalists" };
   if (!ctx.service) return any(TASK, said) ? { kind: "ask", about: "task" } : null;
   if (any(PARTY_ASKED, said)) return { kind: "ask", about: "party" };
   if (any(ARRIVAL, said)) return { kind: "ask", about: "arrival" };

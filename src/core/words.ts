@@ -15,6 +15,8 @@ export const numberWords = (n: number): string => NUMBER_WORDS[n] ?? (Number.isI
 
 /** Men counted, in words past a hundred too: "a hundred and four". `numberWords` keeps the figures there, for tons and yards. */
 export const countWords = (n: number): string => n < 100 || n > 999 ? numberWords(n) : `${n < 200 ? "a" : numberWords(Math.floor(n / 100))} hundred${n % 100 ? ` and ${numberWords(n % 100)}` : ""}`;
+/** The first letter a capital, to begin a sentence. */
+export const upperFirst = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 /** So many of them, all: "the sixty", "the hundred and twenty". */
 export const theCount = (n: number): string => `the ${countWords(n).replace(/^a /, "")}`;
 

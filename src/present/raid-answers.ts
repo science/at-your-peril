@@ -12,9 +12,19 @@ import { PULL_RECKONED } from "../orders/landing.ts";
 import { landingPlace, standInPoint } from "../orders/level-orders.ts";
 import { NEAR_ENOUGH } from "../orders/raid-aims.ts";
 import { ours, type World } from "../orders/world.ts";
-import { aboutWords, numberWords } from "../core/words.ts";
+import { aboutWords, countWords, numberWords, upperFirst } from "../core/words.ts";
+import { royalistsToGo } from "../orders/raid-council.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+
+/** "How many royalists have we aboard?" (the-royalists.md, R4): and how many may go, or are gone. */
+export function royalistsAnswer(world: World): string {
+  const all = world.raidGround?.royalists ?? 0, r = world.raid, gone = r && r.stage !== "over" ? r.plan.royalists ?? 0 : 0, most = royalistsToGo(world);
+  if (!all) return "We've no royalists aboard, sir.";
+  const here = all - gone, count = here ? upperFirst(countWords(here)) : "None";
+  if (gone) return `${count}, sir: ${countWords(gone)} of them are gone with the party, and M. de Kergoat with them.`;
+  return `${count}, sir, under M. de Kergoat, and fit to go. ${most < all ? `I'd send no more than ${countWords(most)} of them with the party` : "I'd send all of them with the party"}: they know the country, and speak as its people do.`;
+}
 
 const apart = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
 /** "about 4½ miles", without the bearing. */

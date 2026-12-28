@@ -50,7 +50,7 @@ import { gunsBearAnswer, gunsReadyAnswer } from "../present/gun-answers.ts";
 import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
 import { trialAdvice } from "../present/trial-advice.ts";
 import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.ts";
-import { raidCloseAnswer } from "../present/raid-answers.ts";
+import { raidCloseAnswer, royalistsAnswer } from "../present/raid-answers.ts";
 import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, taskAnswer } from "../present/service-answers.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
@@ -1204,7 +1204,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       // The night's service (T218): what is asked of us, the light, the passengers, the shore's eyes, and how near and how soon.
       if (compiled.ask === "task") return [...deckSaid, taskAnswer(world) !== null ? spoken("first-lieutenant", taskAnswer(world)!) : spoken("master", advice(s))];
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
-      if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : partyAnswer)(world))];
+      if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : partyAnswer)(world))];
       if (compiled.ask === "hidden") return [...deckSaid, spoken("first-lieutenant", hiddenAnswer(world))];
       if (compiled.ask === "arrival") return [...deckSaid, spoken("master", arrivalAnswer(world))];
       const raidNear = compiled.ask === "how-close" && !world.service ? raidCloseAnswer(world) : null;

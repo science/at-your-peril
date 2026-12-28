@@ -140,6 +140,23 @@ describe("the council, with royalists aboard (R4)", () => {
     expect(say("storm the battery with sixty royalists")).toMatch(/We've no royalists aboard, sir\.[\s\S]*1\. Who leads/);
   });
 
+  it("how many there are is told when he asks, before the council and after they have gone", () => {
+    const fresh = (n?: number) => createSession(raidLevel(3, n ? { royalists: n } : {}), { scenario: "raid", seed: 3, autoPause: "off" });
+    const asks = ["how many royalists have we aboard?", "how many soldiers are aboard?", "how many royalists are there?", "have we any royalists aboard?", "where are the royalists?"];
+    for (const line of asks) expect(execute(fresh(60), line).join("\n"), line).toMatch(/Sixty, sir, under M\. de Kergoat.*fifty/);
+    expect(execute(fresh(40), asks[0]!).join("\n")).toMatch(/Forty, sir.*all of them/);
+    expect(execute(fresh(), asks[0]!).join("\n")).toMatch(/We've no royalists aboard, sir/);
+    const s = fresh(60); s.clock.world.raid = { stage: "climb", plan: { royalists: 50 } } as never;
+    expect(execute(s, asks[0]!).join("\n")).toMatch(/Ten, sir.*fifty.*with the party/);
+  });
+
+  it("the captain is told of them as the level begins, and the written orders do not name them", () => {
+    const lines = raidLevel(3, { royalists: 60 }).levelOrders!.lines;
+    expect(lines.at(-1)).toMatch(/\(Sixty royalist soldiers are aboard.*no written order.*\)$/);
+    expect(lines.join("\n").replace(/\([^()]*\)/g, "")).not.toMatch(/royalist/i);
+    expect(raidLevel(3).levelOrders!.lines.join("\n")).not.toMatch(/royalist/i);
+  });
+
   it("the trips and what the boats hold are told when he asks", () => {
     const { say } = atCouncil(60);
     expect(say("how many can the boats carry?")).toMatch(/seventy/i);

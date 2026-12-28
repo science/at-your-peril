@@ -32,6 +32,8 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { placeBattery } from "../orders/battery.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
+import { countWords, upperFirst } from "../core/words.ts";
+import { royalistsToGo } from "../orders/raid-council.ts";
 import { placeAt } from "../coast/places.ts";
 import type { Coast } from "../coast/coast.ts";
 import { chartedDepth } from "../coast/coast.ts";
@@ -169,6 +171,11 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service");
+  // The royalists are in no paper: the captain is told of them beside the orders.
+  if (opts.royalists) {
+    world.levelOrders.heads?.push("The soldiers aboard");
+    world.levelOrders.lines.push(`(${upperFirst(countWords(opts.royalists))} royalist soldiers are aboard, under M. de Kergoat, and are in no written order. ${opts.royalists > royalistsToGo(world) ? `As many as ${countWords(royalistsToGo(world))} of them` : "All of them"} may go with the party.)`);
+  }
   // The coast's signal posts (T88's alarm.ts): a battery alarmed gives it at Erquy's post, and every battery of the
   // district takes it (batteries.md, Decided here 13, the user's decision: realism first).
   world.alarm = createAlarm(world);
