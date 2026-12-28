@@ -16,13 +16,15 @@ const regard = (who: string, by: number): Consequence => ({ effect: { regard: wh
 const asked = (n: number): When => ({ count: "asked", least: n, most: n }), not = (who: string): When => ({ count: who, most: 0 });
 const asks = (who: string) => [{ count: who, by: 1 }, { count: "asked", by: 1 }];
 
+/** Which landing night the career has (docs/design/the-night-joined.md, J3): with the channel, a hundred and twenty men are to be brought off as well. */
+const COVE: When = { fact: "landing", is: "cove" }, CHANNEL: When = { fact: "landing", is: "channel" };
 const ASHBY: When = { fact: "mate", is: "ashby" }, WAITS = "That evening {ashby} waits until the quarterdeck is clear, and comes over to your side of it.";
 
 export const passengers: Book = {
   id: "passengers", title: "The passengers", place: "The {ship}, Gorey roads, November 1796", enter: "Go on deck", leave: "Go below",
   opens: "gangway-lantern", with: "kerhallec", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby" }, called: { ashby: { post: "first-lieutenant" } },
   gallery: { supper: ["supper-table", "supper-count"], morning: ["deck-morning", "deck-armand"], evening: ["ashby-evening", "deck-evening"] },
-  facts: { night: ["first"], mate: ["ashby", "new"] }, known: { mate: [{ is: "new", when: { post: "first-lieutenant", not: "Mr Ashby" } }] }, trials: [{ words: "As they come aboard", facts: {} }, { words: "With another man in Mr Ashby's place", facts: { mate: "new" } }],
+  facts: { night: ["first"], mate: ["ashby", "new"], landing: ["cove", "channel"] }, known: { landing: [{ is: "channel", when: { service: "channel", is: "true" } }], mate: [{ is: "new", when: { post: "first-lieutenant", not: "Mr Ashby" } }] }, trials: [{ words: "As they come aboard", facts: {} }, { words: "With another man in Mr Ashby's place", facts: { mate: "new" } }, { words: "Before the pilot's channel", facts: { mate: "new", landing: "channel" } }],
   counts: { asked: { from: 0 }, count: { from: 0 }, armand: { from: 0 }, abbe: { from: 0 }, corlay: { from: 0 }, over: { from: 0 }, trust: { from: 0 }, open: { from: 0 } },
   first: "gangway",
   moments: {
@@ -67,7 +69,8 @@ export const passengers: Book = {
       shows: "morning",
       lines: [
         { words: "In the morning, while the {ship} is getting in her water, the nephew comes up to you on the quarterdeck, with his uncle a little way behind him. He has heard that when his party has been put on shore you are to go along the coast for a week, and land men by night against the batteries and the signal posts." },
-        { words: `"I ask you to leave me out of your boat, Captain," he says. "Let the others go to their friends. I would stay in this ship, and go in with your people when they land to fight. I am a soldier, and I speak the language, and all that I am to do for my uncle is to carry his bag."`, shows: "deck-armand" },
+        { words: `"I ask you to leave me out of your boat, Captain," he says. "Let the others go to their friends. I would stay in this ship, and go in with your people when they land to fight. I am a soldier, and I speak the language, and all that I am to do for my uncle is to carry his bag."`, shows: "deck-armand", when: COVE },
+        { words: `"I ask you to leave me out of your boat, Captain," he says. "There are a hundred and twenty men of my own country coming into this ship, to fight along that coast, and I am to go the other way with my uncle's bag. I am a soldier, and I speak to them in their own tongue, and they would follow me."`, shows: "deck-armand", when: CHANNEL },
         { words: "The old gentleman has heard every word of it, and looks at you. Captain d'Auvergne told you that he has the direction of the party; and your orders are to land all four.", shows: "deck-count" },
       ],
       says: [
@@ -106,14 +109,15 @@ export const passengers: Book = {
         { words: `"The gunroom has been asking me who they are, sir," he says, "and so has the boatswain. He tells me that half the people have them down for spies, and the other half believe that you are running a cargo on your own account. I said that I had no orders to know. I should be glad to have something to tell them."` },
       ],
       says: [
-        { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the cove, the three nights, the signals, the week along the coast, and what they carry." },
+        { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the cove, the three nights, the signals, the week along the coast, and what they carry.", when: COVE },
+        { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the channel, the three nights, the men who are to be fetched, the week along the coast, and what the four of them carry.", when: CHANNEL },
         { act: "tellsSome", words: "(Tell him the place and the night, and that there is more which you may not tell him.)", told: "You tell him the place and the night, and that there is more which you may not tell him." },
         { act: "passesOn", words: "(Tell him the place and the night, and what Mademoiselle Corlay says of the last boat.)", told: "You tell him the place and the night, and what Mademoiselle Corlay says went wrong with the last boat.", when: { count: "corlay", least: 1 } },
         { act: "tellsNone", words: "They are passengers, {ashby}, and nobody need know more than that." },
       ],
       next: [{ to: "end" }],
     },
-    end: { shows: "deck-evening", lines: [{ words: "The boats are hoisted in, and the lights in the town go out one after another." }] },
+    end: { shows: "deck-evening", lines: [{ words: "{ashby} goes forward with a slate, to find out where a hundred and twenty men are to be put, in a sloop where her own people have fourteen inches to a hammock, and you hear him in talk with the carpenter about the cable tier until past ten.", when: { all: [CHANNEL, { count: "open", least: 1 }] } }, { words: "The boats are hoisted in, and the lights in the town go out one after another." }] },
   },
   acts: {
     cabin: { answers: [{ words: "The old gentleman protests for as long as politeness requires of him, and looks thankful when he has done. You will sleep in a cot slung outside your own door; and your steward, who has the moving of your things, lets it be heard that he has served with captains who kept their cabins. The young woman says nothing until the others have gone in, and then asks you whether many of your people will know which cabin it is.", shows: "gangway-count" }], effects: [...meet, berth("cabin"), regard("kerhallec", 1), regard("corlay", -1)] },

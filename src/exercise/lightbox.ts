@@ -93,7 +93,7 @@ export interface Book {
   /** Broken off from anywhere, when this is so: straight to that moment, with this said first. */
   cut?: { when: When; to: string; lines: readonly Line[] };
   /** What the captain may come away with. */
-  goals: readonly { id: string; words: string; when: When }[];
+  goals: readonly { id: string; words: string; when: When; /** Something to be had only where the scene is come to so. */ only?: When }[];
   /** How it may end: the first that fits, its last words, and what is written to his career then. */
   ends: readonly { id: string; when?: When; lines: readonly Line[] }[];
   after: readonly Consequence[];
@@ -143,7 +143,7 @@ function isKnown(c: Career, k: Known): boolean {
   if ("mission" in k) return [k.came].flat().includes(c.missions[k.mission]?.outcome as Outcome);
   if ("born" in k) return c.background === k.born;
   if ("post" in k) return c.people.some((x) => x.role === k.post && x.short !== k.not);
-  if ("service" in k) return c.service?.[k.service] === k.is;
+  if ("service" in k) return String(c.service?.[k.service]) === k.is;
   if ("given" in k) return (k.of ? eventsOf(c, k.of) : c.log.events).some((e) => accountsTo(c, k.given, e.id).some((a) => k.how.includes(a.how)));
   return eventsOf(c, k.event).some((e) => (k.after === undefined || (e.t ?? -1) >= k.after) && Object.entries(k.has ?? {}).every(([f, v]) => [e.facts?.[f]].flat().includes(v)));
 }
@@ -225,7 +225,7 @@ export function typedSaying(p: Play, line: string, part = false): number {
   const having = says.flatMap((s, i) => (` ${plainly(s.words)} `.includes(` ${said} `) ? [i + 1] : [])); return having.length === 1 ? having[0]! : 0;
 }
 
-const goalsOf = (p: Play) => p.book.goals.map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) }));
+const goalsOf = (p: Play) => p.book.goals.filter((g) => holds(p, g.only)).map((g) => ({ id: g.id, words: fill(p, g.words), won: holds(p, g.when) }));
 
 /** The career once it is over: each thing said in it an event of its own, heard by whom it was said to, and moving whom it moved; then how it ended. Nothing is, before then. */
 export function careerAfter(p: Play, c: Career): Career {

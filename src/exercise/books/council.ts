@@ -9,6 +9,8 @@ import { RENOUF } from "../jersey.ts";
 import type { Book, Consequence, Known, When } from "../lightbox.ts";
 
 const pilot = (is: string): When => ({ fact: "pilot", is }), has: When = { count: "aboard", least: 1 }, hasNot: When = { count: "aboard", most: 0 };
+/** Which landing night the career has: the older cove, or the pilot's channel (docs/design/the-night-joined.md, J3), for which Renouf is always aboard. */
+const COVE: When = { fact: "night", is: "cove" }, CHANNEL: When = { fact: "night", is: "channel" }, all = (...w: When[]): When => ({ all: w });
 const regard = (who: string, by: number): Consequence => ({ effect: { regard: who, by } }), meet: Consequence = { effect: { meet: RENOUF } };
 const hour = (h: "flood" | "middle-watch"): Consequence => ({ effect: { service: { hour: h } } }), ships = (p: "smuggler" | "master"): Consequence => ({ effect: { service: { pilot: p } } });
 /** What was said of it in an earlier scene. */
@@ -20,9 +22,9 @@ export const council: Book = {
   opens: "council-table", with: "master", names: { captain: "Darrow", ship: "Pelican", master: "Mr Penhallow", ashby: "Mr Ashby" }, called: { master: { post: "master" }, ashby: { post: "first-lieutenant" } },
   gallery: { master: ["council-master", "council-table"], pilot: ["council-renouf", "council-both"], chart: ["council-chart", "council-table"] },
   /** `unsettled`: a career that was at Jersey before a pilot could be asked for there. */
-  facts: { pilot: ["unsettled", "aboard", "declined"], fee: ["unheard", "heard"], ashby: ["unasked", "all", "muffled", "none"] },
-  known: { fee: [{ is: "heard", when: said("asksFee") }], ashby: [{ is: "muffled", when: said("passesOn") }, { is: "all", when: { service: "told", is: "all" } }, { is: "none", when: { service: "told", is: "none" } }], pilot: [{ is: "aboard", when: { service: "pilot", is: "smuggler" } }, { is: "declined", when: { service: "pilot", is: "master" } }] },
-  trials: [{ words: "With a pilot", facts: { pilot: "aboard" } }, { words: "Without a pilot", facts: { pilot: "declined" } }, { words: "With a pilot offered", facts: { pilot: "unsettled" } }],
+  facts: { pilot: ["unsettled", "aboard", "declined"], fee: ["unheard", "heard"], night: ["cove", "channel"], ashby: ["unasked", "all", "muffled", "none"] },
+  known: { night: [{ is: "channel", when: { service: "channel", is: "true" } }], fee: [{ is: "heard", when: said("asksFee") }], ashby: [{ is: "muffled", when: said("passesOn") }, { is: "all", when: { service: "told", is: "all" } }, { is: "none", when: { service: "told", is: "none" } }], pilot: [{ is: "aboard", when: { service: "pilot", is: "smuggler" } }, { is: "declined", when: { service: "pilot", is: "master" } }] },
+  trials: [{ words: "With a pilot", facts: { pilot: "aboard" } }, { words: "Without a pilot", facts: { pilot: "declined" } }, { words: "With a pilot offered", facts: { pilot: "unsettled" } }, { words: "Before the pilot's channel", facts: { pilot: "aboard", night: "channel" } }],
   counts: { aboard: { from: [{ is: 1, when: pilot("aboard") }, { is: 0 }] }, agreed: { from: 0 }, evening: { from: 0 }, night: { from: 0 } },
   first: "chart",
   moments: {
@@ -30,8 +32,10 @@ export const council: Book = {
       shows: "council-table",
       lines: [
         { words: "Jean Renouf comes aboard at noon, sober, in the boat that brings off the last of the water. He is a broad, slow man of fifty, with a gold ring in one ear, and looks about him in the cabin as if somebody had asked him to make an offer for it.", when: pilot("aboard"), shows: "council-renouf" },
-        { words: `{master} has the chart out upon your table. Renouf studies it for some time, and asks who drew it. "A Frenchman," says {master}. "He never landed anything there," says Renouf, and asks for a pencil; and he puts in the rocks that it wants, and rubs out one that is not there, while {master}, who keeps that chart as other men keep a prayer book, stands by and watches him do it.`, when: pilot("aboard"), shows: "council-both" },
-        { words: "They will both be on your quarterdeck when you stand in, in the dark, and somebody must know beforehand which of them is to be listened to.", when: pilot("aboard") },
+        { words: `{master} has the chart out upon your table. Renouf studies it for some time, and asks who drew it. "A Frenchman," says {master}. "He never landed anything there," says Renouf, and asks for a pencil; and he puts in the rocks that it wants, and rubs out one that is not there, while {master}, who keeps that chart as other men keep a prayer book, stands by and watches him do it.`, when: all(pilot("aboard"), COVE), shows: "council-both" },
+        { words: `{master} has the chart out upon your table. Renouf studies it for some time, and asks who drew it. "A Frenchman," says {master}. "He never took a ship in there," says Renouf, and asks for a pencil; and he draws two lines close together, straight through the middle of the sand, from the sea to within a quarter of a mile of the beach, while {master}, who keeps that chart as other men keep a prayer book, stands by and watches him do it.`, when: all(pilot("aboard"), CHANNEL), shows: "council-both" },
+        { words: "They will both be on your quarterdeck when you stand in, in the dark, and somebody must know beforehand which of them is to be listened to.", when: all(pilot("aboard"), COVE) },
+        { words: "They will both be on your quarterdeck when you stand in between the sands, and somebody must know beforehand which of them is to be listened to.", when: all(pilot("aboard"), CHANNEL) },
         { words: `{master} has had the chart out upon your table since breakfast, with the sailing directions open on the top of it. "I know this chart, sir," he says, "and I know the coasting trade from the Lizard to the Forelands; but I have never been in that bay, and I will not tell you that I have. I can take her in by the lead and the chart, if we go slowly, and if the chart is right."`, when: pilot("declined"), shows: "council-master" },
         { words: `While {master} is laying out the chart a man comes off from the castle, with a note in his hat. "This is Renouf," writes Captain d'Auvergne, "who has run brandy into that bay for twenty years, and knows the rocks that are not on your chart. He is yours for the voyage, if you want him."`, when: pilot("unsettled"), shows: "council-renouf" },
         { words: `"I have never been in there, sir," says {master}, "and I will not tell you that I have. I can take her in by the lead and the chart, if the chart is right."`, when: pilot("unsettled"), shows: "council-master" },
@@ -43,7 +47,7 @@ export const council: Book = {
         { act: "trusts", words: "I had rather have you and the lead than a stranger, {master}.", when: pilot("declined") }, { act: "slowly", words: "Then we will go slowly, and believe the lead before the chart.", when: pilot("declined") },
         { act: "ships", words: "I am glad of you, Renouf. Bring your chest aboard.", when: pilot("unsettled") }, { act: "sendsBack", words: "Give Captain d'Auvergne my thanks. We will go in by the lead and the chart.", when: pilot("unsettled") },
       ],
-      next: [{ to: "fee", when: has }, { to: "tide" }],
+      next: [{ to: "fee", when: has }, { to: "channel", when: CHANNEL }, { to: "tide" }],
     },
     fee: {
       shows: "council-renouf",
@@ -71,7 +75,22 @@ export const council: Book = {
         unsure: [{ words: `"Is that yes?" says Renouf.`, shows: "council-renouf" }, { words: `"Yes, or no, Captain," says Renouf. "I am a plain man."`, shows: "council-renouf" }],
         beside: [{ words: `Renouf agrees with you. "And the twenty guineas?" he says.`, shows: "council-renouf" }, { words: `"I dare say, Captain," says Renouf, who has not moved.`, shows: "council-renouf" }],
       },
-      next: [{ to: "tide" }],
+      next: [{ to: "channel", when: CHANNEL }, { to: "tide" }],
+    },
+    channel: {
+      shows: "chart",
+      lines: [
+        { words: `"You put the spire on the one hand and the lone tree on the other, and there is the door," says Renouf. "Then it is the white rock under the mill, and you keep him there. It is less than a cable from side to side, and the tide goes across it, so you will want to be looking at that rock, Captain, and not at me." He draws a ring at the end of his two lines. "And here is the pool, and there is no other. If you let go short of it she will be sitting upon the sand by supper."` },
+        { words: `"The marks must be seen, sir," says {master}, "and by a quarter to five there will not be the light to see them. On the twenty-eighth there is water for us on that bar from twenty minutes to four until twenty minutes past seven, so that we have an hour in which to find the way in. On the twenty-ninth we have half an hour; and on the thirtieth it is dark before the water comes."`, shows: "council-master" },
+        { words: `He has been some time in coming to the rest of it. "I must say this once, sir, and then I have done. That is to put a King's ship among sands that are upon no chart, on a falling light, by the word of a man who was in there once. If she is not out again by twenty past seven she will be there all night, and they will have counted her guns by breakfast. We might lie outside, in good water, and send in the boats. It is two hours, there and back. They would bring you about twenty men, and she would be in no danger at all."`, shows: "council-master" },
+        { words: `"Twenty," says Renouf. "I have seen the wood that they are sleeping in."`, shows: "council-renouf" },
+        { words: "Neither of them can tell you today what wind there will be, or what light under it, and so that must be left until you are off the bay with the shore in front of you. You have settled that both boats are to be in the water before the friends show their light, and that nobody is to go on looking for the marks when they have once been lost." },
+      ],
+      says: [
+        { act: "hears", words: "You do right to say it, {master}, and you will say it to me again if I need it when we are off the bar." },
+        { act: "silences", words: "You have said it, {master}. There are a hundred and twenty men in that wood, and I mean to fetch them." },
+      ],
+      next: [{ to: "sails" }],
     },
     tide: {
       shows: "chart",
@@ -107,7 +126,8 @@ export const council: Book = {
         { words: "{ashby} has chosen his boat's crew, and has had them pulling round the ship after dark two nights together, with the oars muffled, and himself upon the quarterdeck to hear whether he could hear them.", when: { fact: "ashby", is: "all" } },
         { words: "{ashby} has had the cutter pulled round the ship after dark, with the oars muffled, and Mademoiselle Corlay upon the quarterdeck beside him with her back turned. She held up her hand twice, and it was done over again; and the third time she had to be told that the boat was alongside.", when: { fact: "ashby", is: "muffled" } },
         { words: "{ashby} asks you, for the second time, whether there is any boat in particular that you will be wanting, and for what; and is told that he shall know when the land is out of sight.", when: { fact: "ashby", is: "none" } },
-        { words: "On the morning of the twenty-eighth the {ship} weighs from Gorey roads, with four passengers on her books as supernumeraries for victuals only, and stands away to the southward for the bay of Saint-Brieuc." },
+        { words: "On the morning of the twenty-eighth the {ship} weighs from Gorey roads, with four passengers on her books as supernumeraries for victuals only, and stands away to the southward for the bay of Saint-Brieuc.", when: COVE },
+        { words: "At four in the morning of the twenty-eighth the {ship} weighs from Gorey roads, with four passengers on her books as supernumeraries for victuals only, and a hundred and twenty muskets in the hold which are not on her books at all, and stands away to the southward for the bay of Saint-Brieuc.", when: CHANNEL },
       ],
     },
   },
@@ -132,9 +152,11 @@ export const council: Book = {
     asksSeen: { stays: true, answers: [{ words: `"At six there will be people about," says {master}. "They have their supper to get, and their beasts to put up. At one there will be nobody but the man at the signal post, sir, and he is not paid to be awake."`, shows: "council-chart" }], again: { words: `"There is more risk of eyes at six, and more of the sand at one," says {master}. "That is the whole of it, sir."`, shows: "council-chart" } },
     byDay: { stays: true, answers: [{ words: `"Their friends will not be there, sir," says {master}. "They come down at dusk, and are gone before it is light. We should be landing four people to talk to the signal post."`, shows: "council-master" }], again: { words: `"It must be in the dark, sir," says {master}.`, shows: "council-master" } },
     elsewhere: { stays: true, answers: [{ words: `"There are better beaches, sir," says {master}, "but nobody is standing on them with a lantern. It was all settled for that cove, and we have no means of telling them anything else."`, shows: "council-chart" }], again: { words: `"It is that cove or none, sir," says {master}.`, shows: "council-chart" } },
+    hears: { answers: [{ words: `"I shall, sir," says {master}, and he takes the chart to his own side of the table, and begins to copy Renouf's two lines on to a clean sheet, with the bearings.`, shows: "council-master" }], changes: [{ count: "agreed", by: 1 }], effects: [regard("master", 1)] },
+    silences: { answers: [{ words: `"Aye aye, sir," says {master}. Renouf puts his pencil behind his ear, and says that he will show you the wood when you are in there.`, shows: "council-both" }], effects: [regard("master", -1), regard("renouf", 1)] },
     evening: { answers: [{ words: `"Thank you, sir," says {master}. "Then we will keep our offing until four, and stand in as the light goes."`, shows: "council-chart" }], changes: [{ count: "evening", by: 1 }], effects: [hour("flood"), regard("master", 1)] },
     night: { answers: [{ words: `"That is my hour," says Renouf. "One o'clock it is, sir," says {master}, who would have been better pleased if somebody else had liked it. "We will show them their light at eight, lie off until eleven, and go in with the young flood. The people had better sleep in the afternoon."`, shows: "council-chart", when: has }, { words: `"One o'clock it is, sir," says {master}, and rolls up the chart. "We will show them their light at eight, lie off until eleven, and go in with the young flood. The people had better sleep in the afternoon."`, shows: "council-chart" }], changes: [{ count: "night", by: 1 }], effects: [hour("middle-watch"), regard("master", -1), { ...regard("renouf", 1), when: has }] },
   },
-  goals: [{ id: "agreed", words: "Everybody at the table of one mind.", when: { count: "agreed", least: 1 } }, { id: "tide", words: "The best of the tide.", when: { count: "evening", least: 1 } }, { id: "asleep", words: "The coast asleep.", when: { count: "night", least: 1 } }],
+  goals: [{ id: "agreed", words: "Everybody at the table of one mind.", when: { count: "agreed", least: 1 } }, { id: "tide", words: "The best of the tide.", when: { count: "evening", least: 1 }, only: COVE }, { id: "asleep", words: "The coast asleep.", when: { count: "night", least: 1 }, only: COVE }],
   ends: [{ id: "sails", lines: [] }], after: [],
 };
