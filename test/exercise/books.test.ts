@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { accountsTo } from "../../src/exercise/career-log.ts";
-import { begin, careerAfter, faultsOf, frameOf, howCome, say, sayingsOf, type Book, type Play } from "../../src/exercise/lightbox.ts";
+import { begin, beginIn, careerAfter, faultsOf, frameOf, howCome, say, sayingsOf, type Book, type Play } from "../../src/exercise/lightbox.ts";
 
 const PAINTINGS = new Set(readdirSync("tools/scene/public/stills").map((f) => f.replace(/\.webp$/, "")));
 /** Plays it by what each thing said does, and where none of those is offered, the first. */
@@ -95,5 +95,25 @@ describe("how a scene is come to, from mission 2 on (T219)", () => {
   it("what is said to somebody else is heard by him, and not by whom the scene is with", () => {
     const aside: Book = { ...SMALL, acts: { ...SMALL.acts, bangs: { ...SMALL.acts.bangs!, with: "first-lieutenant" } } }, after = careerAfter(say(begin(aside), 2), newCareer("James Darrow", "parson")), said = after.log.events.find((e) => e.kind === "said")!;
     expect(said.who).toEqual(["first-lieutenant"]); expect(accountsTo(after, "first-lieutenant", said.id)).toHaveLength(1); expect(accountsTo(after, "dow", said.id)).toHaveLength(0);
+  });
+});
+
+describe("the scenes of mission 2, with a man in Mr Ashby's place (the newcomer's play, 2026-12-28)", () => {
+  const without = () => { const c = newCareer("James Darrow", "parson"); return { ...c, people: c.people.map((p) => (p.role === "first-lieutenant" ? { ...p, name: "Mr William Sayle", short: "Mr Sayle" } : p)) }; };
+  const shown = (c: ReturnType<typeof without>, book: Book, last: string) => { let p = beginIn(book, c), all: unknown[] = []; while (!p.end) { const says = sayingsOf(p), n = says.findIndex((s) => s.act === last); all.push(frameOf(p)); p = say(p, n < 0 ? says.length : n + 1); } return JSON.stringify([...all, frameOf(p)]); };
+  it("no picture of Mr Ashby is up on the passengers' evening, nor has the new man sailed two years with the boatswain", () => {
+    const ashby = shown(newCareer("James Darrow", "parson"), BOOKS.passengers!, "tellsNone"), sayle = shown(without(), BOOKS.passengers!, "tellsNone");
+    expect(ashby).toMatch(/ashby-evening/); expect(ashby).toMatch(/sailed with him for two years/);
+    expect(sayle).toMatch(/Mr Sayle waits until/); expect(sayle).not.toMatch(/ashby-|Mr Ashby|two years/);
+  });
+  it("Sir Edmund does not tell a man to sit down who is in the chair", () => {
+    const c = newCareer("James Darrow", "parson");
+    for (const [facts, act] of [[{}, "sits"], [{ day: "poor" }, "sits"]] as const) {
+      const p = begin(BOOKS.flagship!, { ...howCome(BOOKS.flagship!, c).facts, ...facts }), f = frameOf(say(p, sayingsOf(p).findIndex((s) => s.act === act) + 1));
+      expect(f.lines.map((l) => l.words).join(" ")).not.toMatch(/Sit down/);
+      expect(f.lines[0]!.words).toMatch(/^["A-Z]/);
+    }
+    const p = begin(BOOKS.flagship!, {}), f = frameOf(say(p, 1));
+    expect(f.lines.map((l) => l.words).join(" ")).toMatch(/Sit down/);
   });
 });

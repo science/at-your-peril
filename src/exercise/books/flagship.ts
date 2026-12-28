@@ -3,7 +3,7 @@
  * career opens it after the summons (../interlude.ts, `flagship`), as its log says it was come to. The narration follows docs/references/narrator-style-guide.md, and nothing is taken from Patrick O'Brian.
  */
 import { LENT_MARINES } from "../interlude.ts";
-import type { Book, Change, Known, When } from "../lightbox.ts";
+import type { Book, Change, Known, Line, When } from "../lightbox.ts";
 import type { Outcome } from "../missions.ts";
 
 /** How he is disposed to the captain: well, civil at the least, or else displeased. */
@@ -30,6 +30,14 @@ const TURNS = ["carrow-turning"], LOOKS: Record<string, readonly string[]> = {
 /** From the packet on the table up to Sir Edmund, who has gone back to his windows. */
 const TO_THE_WINDOWS = { x: 0.41, y: 0.61, z: 1.40, seconds: 7 };
 const WENT_WELL: When = { all: [{ count: "opinion", least: 2 }, { count: "gifts", least: 1 }] }, FOR_WANT: When = { all: [{ count: "opinion", most: -1 }, NOTHING] };
+
+/** He is not told to sit down who took the chair before he was asked (the newcomer's play, 2026-12-28): each line that opens so is told without it to him. */
+const seatedOr = (lines: readonly Line[]): Line[] => lines.flatMap((l) => {
+  const rest = /^"Sit down(?:, Captain \{captain\})?\.(" )?/.exec(l.words);
+  if (!rest) return [l];
+  const inChair = (is: boolean): When => ({ all: [...(l.when ? [l.when] : []), { count: "chair", ...(is ? { least: 1 } : { most: 0 }) }] }), after = l.words.slice(rest[0].length);
+  return [{ ...l, when: inChair(false) }, { ...l, words: rest[1] ? after : `"${after.trimStart()}`, when: inChair(true) }];
+});
 
 export const flagship: Book = {
   id: "flagship", title: "Aboard the flagship", place: "The Cambridge, in the Hamoaze, the autumn of 1796", enter: "Go aft", leave: "Go down to your boat",
@@ -69,7 +77,7 @@ export const flagship: Book = {
   ],
   counts: {
     opinion: { from: [{ is: 2, when: after("notable") }, { is: 1, when: after("creditable", "half", "skipped") }, { is: -1, when: after("poor", "prizes") }, { is: 0 }], least: -3, most: 3 },
-    patience: { from: 5 }, owned: { from: 0 }, gifts: { from: 0 }, marines: { from: 0 }, yard: { from: 0 }, regard: { from: 0 }, amended: { from: 0 },
+    patience: { from: 5 }, owned: { from: 0 }, gifts: { from: 0 }, marines: { from: 0 }, yard: { from: 0 }, regard: { from: 0 }, amended: { from: 0 }, chair: { from: 0 },
   },
   first: "page",
   moments: {
@@ -83,7 +91,7 @@ export const flagship: Book = {
     },
     letter: {
       shows: "reading",
-      lines: [
+      lines: seatedOr([
         { words: `"Sit down, Captain {captain}. I have read this twice, which I do not do for pleasure. It is a good letter about a good day, and there is one thing in it I do not find." He turns it round and puts his finger on the place.`, when: after("notable") },
         { words: `"Sit down, Captain {captain}. You did what you were sent to do, and have told me so in a page, for which I am obliged to you." He turns the page round, and puts his finger on a place in it.`, when: after("creditable") },
         { words: `"The first of them did not strike until about {struck}. What were you waiting for?"`, when: both(GOOD, SAID("struck", "known")) },
@@ -93,7 +101,7 @@ export const flagship: Book = {
         { words: `"Sit down." He puts his hand flat on the letter. "I should not have chosen you upon this account alone. I say so now, that you may not be at the trouble of wondering. What would you do differently?"`, when: after("poor", "prizes") },
         { words: `"Sit down, Captain {captain}. The court has said what it has to say, and I shall not add to it. You have a ship again. What did you learn in the last one?"`, when: after("lost"), shows: "weighing" },
         { words: `"Sit down, Captain {captain}. I have read your letter, and have nothing to ask you about it, which is as much as I can say for any letter. What is she like, the {ship}?"`, when: after("skipped"), shows: "plain" },
-      ],
+      ]),
       says: [
         { act: "owns", words: "I was too slow in closing, sir. It might have been over sooner, and at less cost.", when: GOOD }, { act: "reasons", words: "To be sure of the first broadside, sir. The people were new to it.", when: GOOD }, { act: "excuses", words: "The wind had backed two points, sir, and the merchantmen lay across me, and I could not well have done it sooner.", when: GOOD },
         { act: "owns", words: "He got away from me, sir. I might have had him, and I stayed for the prize.", when: after("half") }, { act: "reasons", words: "I could have one of them or neither, sir. I took the one that was near.", when: after("half") }, { act: "excuses", words: "The fog came down, sir, and I had half my people out of the ship, and no other vessel to send after him.", when: after("half") },
@@ -168,7 +176,7 @@ export const flagship: Book = {
     sits: { answers: [
       { words: `"Do sit down," says Sir Edmund, to the window; and he comes and does so himself.`, shows: TURNS, when: CIVIL },
       { words: "He turns round at the noise of the chair, and looks at it, and at you, and sits down in his own without a word.", shows: TURNS },
-    ], changes: [{ count: "opinion", by: -1 }] },
+    ], changes: [{ count: "opinion", by: -1 }, { count: "chair", by: 1 }] },
     owns: { answers: [
       { words: `"So I had supposed," he says. "I had not supposed you would tell me."`, shows: "dry", when: WELL },
       { words: `"Good. I have forty officers on this station who could not have got through that sentence."`, shows: "dry", when: CIVIL },

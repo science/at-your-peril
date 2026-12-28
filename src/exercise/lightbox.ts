@@ -22,9 +22,9 @@ export interface Line {
 /**
  * What the career must hold for a scene to be come to in one way: how a mission came out; how he was born; that somebody has been given an account of a kind of event
  * (of any event, if none is named), told in one of these ways, though it were only that it was left out; or that an event was written, with this among its facts, or so
- * many seconds into its day; or how a thing was arranged for the service (`Career.service`).
+ * many seconds into its day; or how a thing was arranged for the service (`Career.service`); or that a post is held by another man than the one named.
  */
-export type Known = { mission: MissionId; came: Outcome | readonly Outcome[] } | { born: Background } | { given: string; of?: string; how: readonly How[] } | { event: string; has?: Readonly<Record<string, string>>; after?: number } | { service: keyof Service; is: string };
+export type Known = { mission: MissionId; came: Outcome | readonly Outcome[] } | { born: Background } | { given: string; of?: string; how: readonly How[] } | { event: string; has?: Readonly<Record<string, string>>; after?: number } | { service: keyof Service; is: string } | { post: Role; not: string };
 export interface Change { count: string; by: number; when?: When }
 export interface Consequence { effect: Effect; when?: When }
 /** What a kind of thing said does: the first of its answers that fits, and all of the rest that do, as things stood before it was said. */
@@ -142,6 +142,7 @@ const eventsOf = (c: Career, kind: string): CareerEvent[] => c.log.events.filter
 function isKnown(c: Career, k: Known): boolean {
   if ("mission" in k) return [k.came].flat().includes(c.missions[k.mission]?.outcome as Outcome);
   if ("born" in k) return c.background === k.born;
+  if ("post" in k) return c.people.some((x) => x.role === k.post && x.short !== k.not);
   if ("service" in k) return c.service?.[k.service] === k.is;
   if ("given" in k) return (k.of ? eventsOf(c, k.of) : c.log.events).some((e) => accountsTo(c, k.given, e.id).some((a) => k.how.includes(a.how)));
   return eventsOf(c, k.event).some((e) => (k.after === undefined || (e.t ?? -1) >= k.after) && Object.entries(k.has ?? {}).every(([f, v]) => [e.facts?.[f]].flat().includes(v)));

@@ -16,11 +16,13 @@ const regard = (who: string, by: number): Consequence => ({ effect: { regard: wh
 const asked = (n: number): When => ({ count: "asked", least: n, most: n }), not = (who: string): When => ({ count: who, most: 0 });
 const asks = (who: string) => [{ count: who, by: 1 }, { count: "asked", by: 1 }];
 
+const ASHBY: When = { fact: "mate", is: "ashby" }, WAITS = "That evening {ashby} waits until the quarterdeck is clear, and comes over to your side of it.";
+
 export const passengers: Book = {
   id: "passengers", title: "The passengers", place: "The {ship}, Gorey roads, November 1796", enter: "Go on deck", leave: "Go below",
   opens: "gangway-lantern", with: "kerhallec", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby" }, called: { ashby: { post: "first-lieutenant" } },
   gallery: { supper: ["supper-table", "supper-count"], morning: ["deck-morning", "deck-armand"], evening: ["ashby-evening", "deck-evening"] },
-  facts: { night: ["first"] }, trials: [{ words: "As they come aboard", facts: {} }],
+  facts: { night: ["first"], mate: ["ashby", "new"] }, known: { mate: [{ is: "new", when: { post: "first-lieutenant", not: "Mr Ashby" } }] }, trials: [{ words: "As they come aboard", facts: {} }, { words: "With another man in Mr Ashby's place", facts: { mate: "new" } }],
   counts: { asked: { from: 0 }, count: { from: 0 }, armand: { from: 0 }, abbe: { from: 0 }, corlay: { from: 0 }, over: { from: 0 }, trust: { from: 0 }, open: { from: 0 } },
   first: "gangway",
   moments: {
@@ -98,9 +100,9 @@ export const passengers: Book = {
       next: [{ to: "gunroom" }],
     },
     gunroom: {
-      shows: "evening",
+      shows: "deck-evening",
       lines: [
-        { words: "That evening {ashby} waits until the quarterdeck is clear, and comes over to your side of it." },
+        { words: WAITS, when: ASHBY, shows: "evening" }, { words: WAITS, when: { not: ASHBY } },
         { words: `"The gunroom has been asking me who they are, sir," he says, "and so has the boatswain. He tells me that half the people have them down for spies, and the other half believe that you are running a cargo on your own account. I said that I had no orders to know. I should be glad to have something to tell them."` },
       ],
       says: [
@@ -111,7 +113,7 @@ export const passengers: Book = {
       ],
       next: [{ to: "end" }],
     },
-    end: { shows: "evening", lines: [{ words: "The boats are hoisted in, and the lights in the town go out one after another." }] },
+    end: { shows: "deck-evening", lines: [{ words: "The boats are hoisted in, and the lights in the town go out one after another." }] },
   },
   acts: {
     cabin: { answers: [{ words: "The old gentleman protests for as long as politeness requires of him, and looks thankful when he has done. You will sleep in a cot slung outside your own door; and your steward, who has the moving of your things, lets it be heard that he has served with captains who kept their cabins. The young woman would as soon have been put where fewer people would hear of it.", shows: "gangway-count" }], effects: [...meet, berth("cabin"), regard("kerhallec", 1), regard("corlay", -1)] },
@@ -133,7 +135,7 @@ export const passengers: Book = {
     tellsAll: { with: "first-lieutenant", answers: [{ words: `"Thank you, sir," he says, and considers it for a turn or two of the deck. "Then I should like to choose the boat's crew tonight, and see the oars muffled myself." When you go below there is a marine posted outside the abbé's door, which is very proper; and now there is nobody in the ship who does not know that the little priest has something worth guarding.` }], changes: [{ count: "open", by: 1 }], effects: [told("all"), regard("first-lieutenant", 1), regard("le-moal", -1)] },
     passesOn: { with: "first-lieutenant", answers: [{ words: `"She heard the oars from the farm?" he says. "Then I will muffle them myself, sir; and I had better take a turn in the boat with her, by daylight, and learn what it is that she does with her hand."` }], changes: [{ count: "open", by: 1 }], effects: [told("some"), regard("first-lieutenant", 1)] },
     tellsSome: { with: "first-lieutenant", answers: [{ words: `"Aye aye, sir. That will do for the gunroom," he says; "and I will think of something for the boatswain."` }], effects: [told("some")] },
-    tellsNone: { with: "first-lieutenant", answers: [{ words: `"Aye aye, sir," he says, and goes forward to tell the boatswain that he knows nothing; which the boatswain, who has sailed with him for two years, will not believe. The abbé, who was behind the mizzen mast with his breviary, takes off his hat to you as he goes below.` }], effects: [told("none"), regard("first-lieutenant", -1), regard("le-moal", 1)] },
+    tellsNone: { with: "first-lieutenant", answers: [{ words: `"Aye aye, sir," he says, and goes forward to tell the boatswain that he knows nothing; which the boatswain, who has sailed with him for two years, will not believe. The abbé, who was behind the mizzen mast with his breviary, takes off his hat to you as he goes below.`, when: ASHBY }, { words: `"Aye aye, sir," he says, and goes forward to tell the boatswain that he knows nothing; which the boatswain will not believe. The abbé, who was behind the mizzen mast with his breviary, takes off his hat to you as he goes below.` }], effects: [told("none"), regard("first-lieutenant", -1), regard("le-moal", 1)] },
   },
   goals: [
     { id: "corlay", words: "To know how the boat may go wrong.", when: { count: "corlay", least: 1 } }, { id: "uncle", words: "The old gentleman's trust.", when: { count: "trust", least: 1 } },
