@@ -148,11 +148,12 @@ export const boatShapeId = (cls: string, drawn: number): string => `${cls}@${dra
 
 /**
  * "Hoist out the cutter": begin, or say why not. With way on the ship she may be stove (crew/boats.ts). Only one
- * boat lies on the boat rope at a time: another is not hoisted out while one lies there (the-convoy-orders.md, 5).
+ * boat lies on the boat rope at a time: another is not hoisted out while one lies there (the-convoy-orders.md, 5), unless
+ * `makeRoom`: the one lying there is veered astern for her as she takes the water (`launch`).
  */
-export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
+export function hoistOut(world: World, id: string = FIRST_CUTTER, makeRoom = false): HoistAnswer {
   const me = ours(world);
-  if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
+  if (!makeRoom && me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
   const r = ordered(world, startHoistOut(me.boats, id, windKn(world), me.ship.crew));
   // Whatever her errand, she is lowered only when the way is off the ship (T187, 5): the ship may gather way after the
   // order. "Lower her now" lowers her regardless (hookOnWhen).
@@ -171,9 +172,9 @@ function ordered<T extends { ok: boolean }>(world: World, r: T): T {
  * A boat hoisted out (and towed, with `tow`) when the boat work in hand is done (T58), as `queueHoistOut`; the boat rope
  * as for `hoistOut`.
  */
-export function hoistOutNext(world: World, id: string, tow = false): HoistAnswer {
+export function hoistOutNext(world: World, id: string, tow = false, makeRoom = false): HoistAnswer {
   const me = ours(world);
-  if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
+  if (!makeRoom && me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
   const r = queueHoistOut(me.boats, id, windKn(world), me.ship.crew, tow);
   if (r.ok && me.boats.next) me.boats.next.at = world.t;
   return r;

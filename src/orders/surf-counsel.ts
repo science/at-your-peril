@@ -17,6 +17,7 @@ import { errandBoat, partyFor, SURF_MOST, type Service } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { showsLights } from "./clarity.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
+import { friendsHome } from "./patrol-watch.ts";
 import { channelStage } from "./channel.ts";
 import { toldTomorrow } from "./night-signal.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -234,5 +235,5 @@ export function leaveForTonight(world: World): GameEvent | null {
   if (whyNotAnotherNight(world) !== null) return null;
   world.service!.ended = "refused";
   world.officers.inquiry = null;
-  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", ...(world.service!.unsignalled ? { unsignalled: true } : toldTomorrow(world) ? { told: true } : {}), ...(mayComeAgain(world) ? {} : { last: true }), rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
+  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", ...(world.service!.unsignalled ? { unsignalled: true } : toldTomorrow(world) ? { told: true } : friendsHome(world) ? { home: "alarm" } : friendsGone(world) ? { home: "hour" } : {}), ...(mayComeAgain(world) ? {} : { last: true }), rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
 }

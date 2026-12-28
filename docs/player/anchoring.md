@@ -216,7 +216,9 @@ written beside it, from the chart's soundings and the tide tables.
   anchor go where she is; recalled, the same. Then she comes back alongside. Then `heave in to
   thirty fathoms` hauls her toward it at the capstan. If its hawser is not bent, it is bent first,
   five minutes or so, and the launch carries it out as soon as it is. With the launch away on other
-  work, the anchor waits for her.
+  work the order is kept, and shown by `orders`: the anchor goes out as soon as she is back, unless
+  you `belay that` or she floats first. Another boat lying idle on the boat rope is veered astern to
+  make room for her.
 - An anchor laid out is spoken of as one to heave on, not one she rides to: "The stream anchor has
   bitten, sir: ready to heave", or "The stream anchor has come home, sir: it's dragging toward
   us along the bottom, and will not hold her". Hove
@@ -229,7 +231,7 @@ written beside it, from the chart's soundings and the tide tables.
   kedge) the way she came on: astern if she touched with her bow or amidships, ahead if with her
   stern. Say yes and it is done as `carry out the stream anchor astern`. It can go any way you like:
   `carry out the stream anchor to windward`, or `to the westward`, is the thing on a bank under your lee. If neither is bent, he
-  offers first to have the stream's cable bent, and the offer to carry it out follows once it is.
+  offers first to have the stream's cable bent, and the offer to carry it out follows once it is. With the launch away, or too much sea to hoist her out, he does not offer it until she can go.
 - **Afloat again with that anchor still out,** she can go nowhere: the first lieutenant says so, and offers to slip it with a buoy on its end if she is riding to a bower, or else to weigh it. `recover the
   stream anchor` fetches it afterwards, if there is time.
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the

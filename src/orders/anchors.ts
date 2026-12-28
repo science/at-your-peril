@@ -24,7 +24,7 @@ import { toKnots, YARD } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
-import { boatOfficerOf, clearRope, ropeBusy, seaRisk } from "./boat-officer.ts";
+import { boatOfficerOf, ropeBusy, seaRisk } from "./boat-officer.ts";
 import { boatVessel, hoistOut, hoistOutNext } from "./boats.ts";
 import { boatWorkInHand, tooMuchSeaToHoist } from "../crew/boats.ts";
 import { setAllowed } from "./tide-set.ts";
@@ -1463,7 +1463,7 @@ function layingBoat(world: World, v: Vessel): string | null {
 
 /**
  * Whether the launch can take an anchor out now, and if not why; nothing is begun by asking. A boat lying idle on the boat rope is no hindrance: she is
- * veered astern for her. Null where no launch of ours is a boat on the water, and the work is only timed.
+ * veered astern for her as she takes the water. Null where no launch of ours is a boat on the water, and the work is only timed.
  */
 export function launchNow(world: World, v: Vessel): "free" | LaunchWhy | "too much sea" | null {
   const id = layingBoat(world, v), st = id === null ? undefined : v.boats.boats[id];
@@ -1483,8 +1483,7 @@ function launchReady(world: World, v: Vessel, boat: string): { ok: true; seconds
   if (now !== "free") return { ok: false, why: now ?? "no boat" };
   if (boatVessel(world, boat)) return { ok: true, seconds: 0 };
   if ((w?.boat === boat && w.kind === "hoist-out") || v.boats.next?.boat === boat) return { ok: true, seconds: boatWorkInHand(v.boats)?.left ?? 0 };
-  if (!clearRope(world, boat)) return { ok: false, why: "boats busy" };
-  const r = w && !(w.kind === "clear-away" && w.boat === boat) ? hoistOutNext(world, boat) : hoistOut(world, boat);
+  const r = w && !(w.kind === "clear-away" && w.boat === boat) ? hoistOutNext(world, boat, false, true) : hoistOut(world, boat, true);
   return r.ok ? { ok: true, seconds: r.seconds ?? 0 } : { ok: false, why: "boats busy" };
 }
 

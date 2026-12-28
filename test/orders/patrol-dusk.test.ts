@@ -243,7 +243,7 @@ describe("the coast roused", () => {
     expect(owedWord(quiet)).toBe(true); expect(owedWord(unheard)).toBe(true); // nobody aboard knows that they are gone
     expect(owedWord(up)).toBe(false);
     const said = execute(createSession(up, { scenario: "landing-patrol", seed: 1, autoPause: "off" }), "come back tomorrow").join("\n");
-    expect(said).not.toMatch(/two lights/); expect(up.service!.ended).toBe("refused"); expect(up.service!.unsignalled).toBeUndefined();
+    expect(said).not.toMatch(/two lights|They'll go home at nine/); expect(said).toMatch(/They've gone home, sir\. If they come down again tomorrow night, we'll try it again then\./); expect(up.service!.ended).toBe("refused"); expect(up.service!.unsignalled).toBeUndefined();
     // Quiet again, and their second hour not come or nothing seen of them at it, they are not on the beach either; seen there, they are.
     const later = roused(night()); settle(later); expect(owedWord(later)).toBe(false);
     later.patrol!.before!.again = true; expect(owedWord(later)).toBe(true);

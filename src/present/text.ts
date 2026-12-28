@@ -929,7 +929,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       : d.how === "refused" && d.last ? "That was the last of the three nights, sir, and they'll not come down again. We've the passengers aboard still, and Captain d'Auvergne must be told of it."
       // Where they keep no hour, or had gone up from the beach before (the-cliff-path.md).
       : d.how === "refused" && world.cliff ? "If they come down again tomorrow night, sir, we'll try it again then."
-      : d.how === "refused" ? (d.rough ? "We'll come back tomorrow, sir. Their friends will come down to the cove again, and I'd sooner try it with the sea gone down." : "They'll go home at nine, sir, and come down again tomorrow night. We'll try it again then.")
+      : d.how === "refused" && d.home === "alarm" ? "They've gone home, sir. If they come down again tomorrow night, we'll try it again then."
+      : d.how === "refused" ? (d.rough ? "We'll come back tomorrow, sir. Their friends will come down to the cove again, and I'd sooner try it with the sea gone down." : `${d.home ? "They've gone home, sir, and they'll" : "They'll go home at nine, sir, and"} come down again tomorrow night. We'll try it again then.`)
       : d.how === "capsized" ? `Everyone's aboard again, sir, and the boat is in. Without the gold there is nothing to land them for.`
       : d.fast ? `Day's breaking, sir, with ${d.party} still aboard and the ship fast ashore. They'll see us from the cliffs.`
       : `Day's breaking, sir, and ${d.party} are still aboard. We must stand off before we're seen.`;

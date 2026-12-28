@@ -17,11 +17,21 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### An offer that cannot be carried out, an order in hand, and "come back tomorrow" (2026-12-28)
+
+**The stream anchor.** `launchNow` (`src/orders/anchors.ts`) says whether the launch can take an anchor out now, and begins nothing by asking; `agroundChecks` offers nothing when she cannot. The cause in every level was another boat lying on the boat rope: the hoisting out was refused,
+and the refusal was put into words as "the launch is away" with the launch on her booms. An idle boat there is now veered astern for her as she takes the water (`hoistOut`'s `makeRoom`). Ordered while she is truly away, it is an aim about the anchors, `want: "lay-out"` (`kept.ts`), done by `layOutAim`
+(`seeing-done.ts`) when she is free, dropped if the ship floats or by "belay that" (event `AnchorCarriedOut`).
+**"Come back tomorrow"** ends the night without the two lights when the friends went home at an alarm our people know of (`friendsHome`, `patrol-watch.ts`), and, in every landing, when the two have been shown once from about there and their light has not been seen since
+(`Service.twoUnseen`): they are then left with no word (`unsignalled`), and he says so.
+**An order in hand:** `makingFor` (`level-orders.ts`) counts a passage that waits for the anchor to come up; the boat long overdue is not asked after again while the ship stands in for her, nor said to be out of sight when she is in sight (`boatAwayStep`).
+Tests: `test/anchoring/launch-wanted.test.ts`, `test/cli/two-lights.test.ts`, `test/orders/patrol-dusk.test.ts`, `test/cli/boat-not-back.test.ts`.
+
 ### Free of her cable, and a light to the boat (2026-12-28)
 
 **In every level** the master asks to cast her when her last cable is slipped, cut or parted with no course waiting, as he does when she is weighed: `freeOfAll` (`src/orders/anchors.ts`) sets `Vessel.weighedAt`, and `Vessel.byCable` for the words; `castChecks` asks.
 **On the lugger's night** a light to the boat is shown toward her own lantern once seen (`PatrolWatch.boatLight`, a bearing; `aimToBoat`), not toward the cove, and is asked for once until something changes (`asksForLight`, `PatrolWatch.lightAsked`). `the-patrol-lugger.md`,
-"A captain who does as he is told", has the figures and three faults found and left. Tests: `test/anchoring/weigh-and-cast.test.ts`, `test/orders/patrol.test.ts`.
+"A captain who does as he is told", has the figures. Tests: `test/anchoring/weigh-and-cast.test.ts`, `test/orders/patrol.test.ts`.
 
 ### Royalist soldiers in the week (2026-12-28)
 

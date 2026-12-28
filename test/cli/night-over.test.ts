@@ -5,10 +5,10 @@
 import { describe, expect, it } from "vitest";
 import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import type { World } from "../../src/orders/world.ts";
+import { ours, type World } from "../../src/orders/world.ts";
 import { pickupStep } from "../../src/orders/pickup-aims.ts";
 import { awayBoat, officerOf } from "../../src/orders/boat-officer.ts";
-import { hoistOut } from "../../src/orders/boats.ts";
+import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
 
 function overAs(w: World, scenario: string, how: "left-ashore" | "not-landed") {
@@ -40,6 +40,7 @@ describe("daybreak, and the night's work not done", () => {
     expect(awayBoat(w).ok).toBe(true);
     const o = officerOf(w)!;
     Object.assign(o, { due: w.t - 7200, landing: { how: "take-off" } });
+    Object.assign(boatVessel(w, "first-cutter")!.ship, { x: ours(w).ship.x + 9000 }); // out of sight, as a boat long overdue is
     expect(pickupStep(w)!.remind).toMatch(/long overdue, sir.*\(take us closer to the land\)$/);
     w.service!.ended = "left-ashore";
     expect(pickupStep(w)!.remind).toMatch(/cutter's not back.*\(stand out to sea\)$/);

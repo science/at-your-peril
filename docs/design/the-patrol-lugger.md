@@ -170,8 +170,15 @@ Left for the user: it asked most of all to see its boat's fate and be able to ch
 
 **Seeds 1 to 12, before and after:** landed on 4, now 8. Seeds 1, 2, 3 and 7 are the ones gained; 5, 6, 8 and 12 are still lost, and in 5 she now went aground on her second time in. "Landed" is the level's own word for the end, whether the coast was roused or not.
 
-**Found, and not mended:** aground with the launch away, the first lieutenant asks every minute to carry out the stream anchor, and is told each time that it must wait for the launch (seed 5, 16 times). After "come back tomorrow" and a yes to the two lights,
-the night does not end, and he offers it again each half hour (seeds 5 and 12; seed 2 before). Told to close the land while the anchor is still being hove up, he goes on advising it.
+**Three more, found in the same runs and mended the same day** (in every level, for the causes were not the lugger's):
+
+1. **Aground, the first lieutenant asked every minute to carry out the stream anchor, and was told each time that it must wait for the launch** (seed 5, 16 times). She was on her booms: the cutter lay on the boat rope, and that refused the hoisting out.
+   An idle boat there now makes room for her. He offers it only when the launch can go; ordered while she is away, it is kept and done when she is back. In seed 5 the anchor was laid out in a quarter of an hour, and she floated.
+2. **"Come back tomorrow", and a yes to the two lights, did not end the night,** and he offered them again and again (seed 5, 24 times by turns; seed 12, 6), to friends who had gone home at the alarm. Once our people know of the alarm there is nobody to
+   show lights to, and he goes. In any landing, the two shown once from about where she lies and theirs not seen since, he goes when told again, and says that they are left with no word.
+3. **He advised closing the land while the anchor was being hove up to do it,** and asked after a boat "and no sign of her" when she was in sight (seed 2, 4 times).
+
+**Seeds 1 to 12 after these three:** no order asked for by turns, and none asked for over and over. The same eight are landed. Of the other four, 5 and 12 now end when he is told to come back tomorrow, at about three in the morning, and not at daylight; 6 and 8 as before.
 
 ## Sources, and what was not found
 
