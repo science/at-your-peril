@@ -6,11 +6,13 @@ import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { norm180 } from "../../src/core/angles.ts";
+import { norm180, norm360 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { marksAsSeen } from "../../src/orders/channel-sight.ts";
-import { channelChecks, pilotConsIn } from "../../src/orders/channel.ts";
+import { channelChecks, paceChecks, pilotConsIn } from "../../src/orders/channel.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { marksStand } from "../../src/orders/marks.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { pilotWords } from "../../src/present/pilot-words.ts";
@@ -94,6 +96,31 @@ describe("the pilot knows what we know", () => {
     me.crew.helm.order = { kind: "course", heading: 191 }; me.ship.heading = 191;
     for (const off of [22, 16, 10]) { w.t += 10; Object.assign(me.ship, onTheLine(-690, off)); if (off > 10) channelChecks(w); }
     expect(say(w).map((f) => f.kind)).toContain("coming-in-one");
+  });
+
+  it("at the entry a few minutes before the water, but not before she would be at the bar with it, he speaks of the marks, and the master does not have her put about for the lead (evening 241)", () => {
+    const w = put(-2420, 130, at(16, 8), 193, 3.5, 180), me = ours(w);
+    me.casts = [13, 12, 11, 9.75].map((fathoms, i) => ({ t: w.t - 90 + 30 * i, x: me.ship.x, y: me.ship.y + 300 - 100 * i, fathoms }) as never);
+    expect(say(w).map((f) => f.kind)).toContain("off-the-line"); expect(pilotageChecks(w).map((f) => f.kind)).not.toContain("shoaling-fast");
+  });
+
+  it("outside the bar he does not count on a course that she cannot lie: he sends her round at once, and does not name it and take it back in a minute (evening 229)", () => {
+    const wide = (lies: number) => {
+      const w = put(-2200, 130, at(16, 12), 180), v = ours(w); w.wind.meanDir = norm360(lies + v.crew.weatherliness.closeHauledTwa); w.wind.veer = 0;
+      return say(w).find((f) => f.kind === "off-the-line")!.facts;
+    };
+    expect(wide(182).late).toBe("yes");
+    expect(wide(195)).toMatchObject({ steer: "191" }); expect(wide(195).late).toBeUndefined();
+  });
+
+  it("but over the bar, with the marks open and the wind foul, he is not silent for that", () => {
+    const w = put(-1000, 45, at(16, 24), 180), v = ours(w); w.wind.meanDir = norm360(182 + v.crew.weatherliness.closeHauledTwa); w.wind.veer = 0;
+    expect(say(w).map((f) => f.kind)).toContain("off-the-line");
+  });
+
+  it("the master asks for no sail to be made while she is in stays (evening 229, stopped in the wind's eye)", () => {
+    const w = put(-2300, 100, at(16, 16), 325); issueOrder(w, { kind: "keep-speed", kn: 3 }); expect(paceChecks(w)).toHaveLength(1);
+    ours(w).crew.manoeuvre = { kind: "tack", done: false } as never; expect(paceChecks(w)).toEqual([]);
   });
 
   it("steered as he said and the marks not closing, he sees it: more across, or, close-hauled already short of the bar, round again", () => {
