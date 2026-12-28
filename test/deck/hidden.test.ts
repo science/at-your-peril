@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { blocks, blockersOf, inTheWay, stopped } from "../../tools/deck/src/blocked.ts";
+import { blocks, blockersOf, hiddenBehind, inTheWay, screens, stopped } from "../../tools/deck/src/blocked.ts";
 import { hidWords, HiddenMarks, sailWord, type Looks } from "../../tools/deck/src/hidden.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
@@ -94,5 +94,13 @@ describe("what stops the eye on its way to each point", () => {
     const post = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 1), new THREE.MeshBasicMaterial()), root = new THREE.Group();
     post.position.set(10, 0, 0); root.add(blocks(post, "mainmast")); root.updateMatrixWorld(true);
     expect(stopped(new THREE.Vector3(), [new THREE.Vector3(1000, 0, 0), new THREE.Vector3(1000, 900, 0)], blockersOf(root))).toEqual(["mainmast", null]);
+  });
+
+  it("is also what only screens a mark, as the boats on the booms do: a plain shape of them, never drawn; a study of a ship goes on as before", () => {
+    const boats = new THREE.Mesh(new THREE.BoxGeometry(6, 1, 2), new THREE.MeshBasicMaterial()), root = new THREE.Group(), far = [new THREE.Vector3(1000, 0, 0)];
+    boats.position.set(10, 0, 0); boats.visible = false; root.add(screens(boats, "boats on the booms")); root.updateMatrixWorld(true);
+    const b = blockersOf(root);
+    expect(stopped(new THREE.Vector3(), far, b)).toEqual(["boats on the booms"]);
+    expect(hiddenBehind(new THREE.Vector3(), far, b)).toBeNull();
   });
 });

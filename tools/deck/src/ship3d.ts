@@ -25,7 +25,7 @@ import { peakOf, sparsOf } from "./fine/spars.ts";
 import type { SailMaker } from "./fine/sails.ts";
 import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
-import { blocks } from "./blocked.ts";
+import { blocks, screens } from "./blocked.ts";
 import { oarPoses, splashOf } from "./oars.ts";
 
 /** How each sail stands, as the page knows it. */
@@ -862,6 +862,12 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
         const len = Math.min(b.length, span + 2) * (i === 0 ? 1 : 0.82);
         if (k.maker) { if (i === 0) k.maker.boat(fit, len, to + span / 2, 0, boomZ + 0.30, boomZ + 0.10); } else boatHull(fit, len, to + span / 2, 0, boomZ + 0.15 + i * 0.35, 0, "paint", "paleWood");
       });
+      // Their plain shape, not drawn: a mark on the land may be behind them (hidden.ts).
+      if (k.own && boats[0]) {
+        const shapeOfThem = new Kit();
+        boatHull(shapeOfThem, Math.min(boats[0].length, span + 2), to + span / 2, 0, boomZ + (k.maker ? 0.30 : 0.15));
+        for (const mesh of k.addKit(shapeOfThem, fine, false)) { mesh.visible = false; screens(mesh, "boats on the booms"); }
+      }
     }
   }
   // The fife rails round the foot of each mast.

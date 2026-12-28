@@ -65,7 +65,7 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     await page.mouse.move(r.x + at.px - 3, r.y + at.py); await page.mouse.move(r.x + at.px, r.y + at.py);
     await page.waitForTimeout(400);
     await shot("10d-the-boards");
-    expect(await page.evaluate(() => document.querySelector("#chart-readout")!.textContent)).toMatch(/^Full and by, (starboard|larboard) tack: .*minutes\nGo about\. (Larboard|Starboard) tack: .*minutes\nBy the wind at /);
+    expect(await page.evaluate(() => document.querySelector("#chart-readout")!.textContent)).toMatch(/^Full and by, (starboard|larboard) tack: .*minutes\nGo about\. (Larboard|Starboard) tack: .*minutes\n(By|From her place at .*, by) the wind at /);
     const other = beat!.tack === "starboard" ? "larboard" : "starboard";
     expect(await shown()).toEqual([beat!.tack, other]);
     await page.keyboard.down("Shift");

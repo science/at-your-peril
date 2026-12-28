@@ -755,9 +755,11 @@ function lookForMarks(f: PovFrame, shape: ShipShape): void {
   hiddenAt = now;
   const side = shroudSide ?? (f.wind.apparentAngle >= 0 ? 1 : -1);
   const eyes = STATIONS.map((_, i) => { if (i === look.station) return camera.position; const p = stationAt(shape, i, f.own.eye, side); return own!.root.localToWorld(new THREE.Vector3(p.x, p.z, p.y)); });
-  hiddenMarks.look(now / 1000, new Map((f.landmarks ?? []).map((m) => {
+  // Those he has found; and with the glass up any other, for he is told if a mast is in the way.
+  const wanted = (f.landmarks ?? []).filter((m) => m.taken || look.glass);
+  hiddenMarks.look(now / 1000, new Map(wanted.map((m) => {
     const points = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
-    return [m.id, eyes.map((eye) => { const sails = own!.sailsTo(eye, points), parts = stopped(eye, points, ownBlockers!); return points.map((_, i) => (sails[i] !== null ? sailWord(shape, sails[i]!) : parts[i]!)); })];
+    return [m.id, eyes.map((eye) => { const sails = own!.sailsTo(eye, points); return points.map((p, i) => (sails[i] !== null ? sailWord(shape, sails[i]!) : stopped(eye, [p], ownBlockers!)[0]!)); })];
   })));
 }
 

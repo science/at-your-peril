@@ -12,7 +12,7 @@ import { STATIONS, stationKey } from "./stations.ts";
 /** A part's words, or how to name it from where the ray strikes it (in the ship's own axes: x forward, y up). */
 export type PartName = string | ((at: THREE.Vector3) => string);
 
-const KEY = "blocksGlass";
+const KEY = "blocksGlass", SCREEN = "screensMark";
 
 /** Tag a part of our ship, and every mesh it holds, as standing in the glass's way. Returns it. */
 export function blocks<O extends THREE.Object3D>(o: O, part: PartName): O {
@@ -20,13 +20,16 @@ export function blocks<O extends THREE.Object3D>(o: O, part: PartName): O {
   return o;
 }
 
-/** The tagged meshes of a ship, with the ship whose axes name a part. */
-export interface Blockers { root: THREE.Object3D; meshes: THREE.Mesh[] }
+/** Tag a thing that hides a mark on the land and stops no study (hidden.ts): a plain shape of it, which need not be drawn. */
+export function screens(o: THREE.Mesh, part: string): THREE.Mesh { o.userData[SCREEN] = part; return o; }
+
+/** The tagged meshes of a ship, with the ship whose axes name a part; and those that only screen a mark. */
+export interface Blockers { root: THREE.Object3D; meshes: THREE.Mesh[]; screens: THREE.Mesh[] }
 
 export function blockersOf(root: THREE.Object3D): Blockers {
-  const meshes: THREE.Mesh[] = [];
-  root.traverse((x) => { if (x instanceof THREE.Mesh && x.userData[KEY] !== undefined) meshes.push(x); });
-  return { root, meshes };
+  const meshes: THREE.Mesh[] = [], screens: THREE.Mesh[] = [];
+  root.traverse((x) => { if (x instanceof THREE.Mesh) { if (x.userData[KEY] !== undefined) meshes.push(x); else if (x.userData[SCREEN] !== undefined) screens.push(x); } });
+  return { root, meshes, screens };
 }
 
 /** Whether it is drawn: it and everything it hangs from shown (a mast carried away is hidden, guns run in, ...). */
@@ -71,7 +74,13 @@ export function hiddenBehind(eye: THREE.Vector3, points: readonly THREE.Vector3[
 
 /** The part in the way of each of these points, or null where the way to it is clear. */
 export function stopped(eye: THREE.Vector3, points: readonly THREE.Vector3[], b: Blockers): (string | null)[] {
-  return points.map((p) => blockerOn(b, eye, p));
+  return points.map((p) => {
+    const part = blockerOn(b, eye, p);
+    if (part !== null || !b.screens.length) return part;
+    // The ray as blockerOn left it, on its way to this point.
+    const hit = ray.get(b)!.intersectObjects(b.screens, false)[0];
+    return hit ? (hit.object.userData[SCREEN] as string) : null;
+  });
 }
 
 /** The line under the glass, once a hold: "(The foremast is in the way.)"; with the key to a place it can be seen from, where that is known. */

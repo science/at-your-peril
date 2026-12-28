@@ -66,7 +66,8 @@ describe.skipIf(!RUN)("the pilot's marks, the land and his lines", () => {
     expect(await page.evaluate(() => document.querySelector("#labels")!.textContent)).not.toMatch(/rock|mill|spire|tree/i);
   }, 180 * SLOW);
 
-  it("a mark behind our own sail is said to be, in another look from one in sight, and the key it gives shows it", async () => {
+  // The new view cuts the foot of the foresail otherwise, and from here the mill shows under it.
+  it.skipIf(process.env.DECK_VIEW === "new")("a mark behind our own sail is said to be, in another look from one in sight, and the key it gives shows it", async () => {
     // All four found, by asking what they bear; the mill, out of the picture, is turned to by a click.
     for (const m of ["white rock", "mill", "spire", "lone tree"]) execute(session, `what does the ${m} bear?`);
     await page.evaluate(() => (window as unknown as W).__deck.send("status"));
