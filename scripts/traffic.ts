@@ -10,13 +10,15 @@
  *   long it ran, which files failed).
  * - `coord/timings.log` there: from coord, each check before a landing and each suite on staging, and each landing as it
  *   reaches `main` or is ejected.
- * Neither is trimmed: about 100 KB a day at the busiest.
+ * - the transcripts Claude Code keeps of each session and subagent, for what the agents were doing (scripts/agents.ts).
+ * The logs are not trimmed: about 100 KB a day at the busiest.
  *
  * The guard of a landing asks for the jams, and prints them at most once in twelve hours.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { busy, enough, shares, timeOf, transcripts, type Doing, type InLine, type Note, type Shares } from "./agents.ts";
 
 /** A job at the gate, times in ms. `ran`, `mode` and `status` are null while it runs, if it was stopped, and for a job that is not test.sh's. */
 export interface Run { id: string; at: number; tree: string; label: string; mode: string | null; waited: number; ran: number | null; lane: string; behind: string[]; status: number | null; failed: string[]; over: string }
@@ -51,6 +53,14 @@ export function readRuns(text: string): Run[] {
 }
 export function readTimings(text: string): Timing[] {
   return text.split("\n").flatMap((l) => { try { return [JSON.parse(l) as Timing]; } catch { return []; } });
+}
+
+/** The processors' time, as noted when a job starts (the eleventh field) and when a run ends (the ninth). */
+export function readNotes(text: string): Note[] {
+  return text.split("\n").flatMap((line) => {
+    const f = line.split("\t"), m = (f[0] === "start" ? f[10] : f[0] === "end" ? f[8] : undefined)?.match(/^(\d+)\/(\d+)$/);
+    return m ? [{ at: Number(f[1]), busy: Number(m[1]), all: Number(m[2]) }] : [];
+  }).sort((a, b) => a.at - b.at);
 }
 
 /** What kind of job a label or a mode names: `golden 4` is golden, `check tack.test.ts` a check. */
@@ -100,6 +110,33 @@ export function faults(runs: Run[]): Faults[] {
 const say = (ms: number) => (ms < 90_000 ? `${Math.round(ms / 1000)} s` : ms < 10 * MIN ? `${+(ms / MIN).toFixed(1)} min` : ms < 180 * MIN ? `${Math.round(ms / MIN)} min` : `${+(ms / 60 / MIN).toFixed(1)} h`);
 const checksOf = (p: Period, what: string) => spread(p.timings.filter((t) => t.kind === "check" && t.what === what).map((t) => (t.waitedMs ?? 0) + (t.ranMs ?? 0)));
 
+const DOING: Record<Exclude<Doing, "idle">, string> = {
+  write: "thinking and writing", edit: "reading, editing and git", test: "testing", run: "playing, measuring and building", line: "in line for the machine",
+  land: "waiting for a landing to reach main", wait: "waiting, for what is not known",
+};
+const part = (s: Shares, ...of: Doing[]) => (s.work ? sum(of.map((d) => s.by[d] ?? 0)) / s.work : 0);
+const per = (x: number) => `${Math.round(100 * x)}%`;
+/** How the agents' time divides, the most first; then testing against writing and landings, and whether there are enough of them. */
+export function agentLines(now: Shares, before: Shares, allowed: number, load: number | null, reached: number): string[] {
+  if (!now.work) return ["- No agent's transcript was written."];
+  const kinds = (Object.keys(DOING) as (keyof typeof DOING)[]).filter((d) => now.by[d]).sort((a, b) => now.by[b]! - now.by[a]!);
+  const testing = (now.by.test ?? 0) + (now.by.line ?? 0), writing = now.by.write ?? 0;
+  return [
+    ...kinds.map((d) => `- ${DOING[d]}: ${say(now.by[d]!)}, ${per(part(now, d))}   (before: ${before.work ? per(part(before, d)) : "none"})`),
+    ...(writing ? [`- ${say((60 * MIN * testing) / writing)} of testing to each hour of thinking and writing${before.by.write ? ` (before: ${say((60 * MIN * ((before.by.test ?? 0) + (before.by.line ?? 0))) / before.by.write)})` : ""}, its waiting in line with it${reached ? `; ${say(testing / reached)} of agents' testing to each landing` : ""}`] : []),
+    `- ${enough(now, allowed, load)}`,
+  ];
+}
+/** Agents held up: a line for each cause. */
+export function agentJams(s: Shares): string[] {
+  if (s.work < 2 * 60 * MIN) return [];
+  const out: string[] = [], line = (least: number, what: string, ...of: Doing[]) => { const p = part(s, ...of); if (p >= least) out.push(`the agents spent ${per(p)} of their time ${what}: ${say(sum(of.map((d) => s.by[d] ?? 0)))}`); };
+  line(0.15, "waiting for a landing to reach main", "land");
+  line(0.15, "in line for the machine", "line");
+  line(0.5, "testing", "test");
+  return out;
+}
+
 /** Fewer than this of anything say nothing. */
 const ENOUGH = 5;
 /** What is held up, or half as slow again as it was: a line for each. */
@@ -126,7 +163,7 @@ export function jams(now: Period, before: Period): string[] {
   return out;
 }
 
-function report(now: Period, before: Period, days: number, beforeDays: number): string {
+function report(now: Period, before: Period, days: number, beforeDays: number, agents: { lines: string[]; jams: string[]; n: number; work: number }): string {
   const out: string[] = [], line = (s = "") => out.push(s);
   const both = (what: string, f: (p: Period, days: number) => string) => line(`- ${what}: ${f(now, days)}   (before: ${f(before, beforeDays)})`);
   const mid = (s: Spread) => (s.n ? `${say(s.median)} at the median, ${say(s.p90)} one time in ten, of ${s.n}` : "none");
@@ -138,6 +175,8 @@ function report(now: Period, before: Period, days: number, beforeDays: number): 
   both("the suite on staging, with its waiting", (p) => mid(checksOf(p, "suite")));
   both("ejected for a fault of their own", (p) => { const l = landings(p.timings); return `${l.ejected} of ${l.reached + l.ejected}, and ${l.again} of those a mend that failed`; });
   for (const mode of ["loop", "check"]) both(`a ${mode}, waiting and running`, (p) => mid(spread(p.runs.filter((r) => r.mode === mode).map((r) => r.waited + r.ran!))));
+  line(); line(`What do the agents do with their time? (${agents.n} of them, ${say(agents.work)} of work added up, their idle time left out)`);
+  for (const l of agents.lines) line(l);
   line(); line("Where is the waiting? (all of it added up, the most first)");
   const w = waits(now.runs, now.timings).filter((x) => x.waited > 0).slice(0, 8);
   for (const x of w) line(`- ${x.kind}: ${say(x.waited)} waiting, ${say(x.ran)} running, ${x.runs} runs; one in ten waited ${say(x.wait.p90)}${x.behind.length ? `; behind ${x.behind.slice(0, 3).map(([k, ms]) => `${k} (${say(ms)})`).join(", ")}` : ""}`);
@@ -147,7 +186,7 @@ function report(now: Period, before: Period, days: number, beforeDays: number): 
   for (const x of f) line(`- ${x.mode}: red ${x.red} of ${x.runs} times, for ${say(x.ran)} of running${x.files.length ? `: ${x.files.slice(0, 4).map(([n, k]) => (k > 1 ? `${n} (${k})` : n)).join(", ")}${x.files.length > 4 ? `, and ${x.files.length - 4} more` : ""}` : ""}`);
   if (!f.length) line("- No run was red.");
   line(); line("Held up, or got worse:");
-  const j = jams(now, before);
+  const j = [...agents.jams, ...jams(now, before)];
   for (const x of j) line(`- ${x}`);
   if (!j.length) line("- Nothing.");
   return out.join("\n");
@@ -159,14 +198,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!(days > 0) || !(beforeDays > 0)) { console.error("usage: ./scripts/test.sh traffic [days] [--before days] [--jams]"); process.exit(2); }
   const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim();
   const read = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "");
-  const runs = readRuns(read(process.env.RUNS_LOG ?? join(common, "ayp-runs.log"))), timings = readTimings(read(join(common, "coord", "timings.log")));
+  const runsLog = read(process.env.RUNS_LOG ?? join(common, "ayp-runs.log")), runs = readRuns(runsLog), timings = readTimings(read(join(common, "coord", "timings.log")));
   const end = Date.now(), from = end - days * DAY;
   const between = (a: number, b: number): Period => ({ runs: runs.filter((r) => r.at >= a && r.at < b), timings: timings.filter((t) => t.time >= a && t.time < b) });
   const now = between(from, end + 1), before = between(from - beforeDays * DAY, from);
-  if (!args.includes("--jams")) console.log(report(now, before, days, beforeDays));
+  // The gate notes a wait when it is over: the job then starts.
+  const line: InLine[] = runs.filter((r) => r.waited > 0).map((r) => ({ tree: r.tree, from: r.at - r.waited, to: r.at }));
+  const time = (since: number) => timeOf(transcripts(dirname(common), since), join(common, "ayp-agents.json"), since, line);
+  if (!args.includes("--jams")) {
+    const all = time(from - beforeDays * DAY), its = shares(all, from, end), was = shares(all, from - beforeDays * DAY, from);
+    const settings = JSON.parse(read(".coord.json") || "{}") as { workers?: number };
+    const lines = agentLines(its, was, settings.workers ?? 5, busy(readNotes(runsLog).filter((n) => n.at >= from), 2 * 60 * MIN), landings(now.timings).reached);
+    console.log(report(now, before, days, beforeDays, { lines, jams: agentJams(its), n: its.agents, work: its.work }));
+  }
   else {
     const told = join(common, "ayp-traffic-told");
-    const j = args.includes("--seldom") && existsSync(told) && end - statSync(told).mtimeMs < DAY / 2 ? [] : jams(now, before);
+    const j = args.includes("--seldom") && existsSync(told) && end - statSync(told).mtimeMs < DAY / 2 ? [] : [...agentJams(shares(time(from), from, end)), ...jams(now, before)];
     if (j.length) {
       if (args.includes("--seldom")) writeFileSync(told, "");
       console.log(["Held up in the last day (./scripts/test.sh traffic says more). Tell the user in a line:", ...j.map((x) => `- ${x}`)].join("\n"));

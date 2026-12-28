@@ -37,16 +37,16 @@ function called(e: ts.Expression): string {
   return ts.isIdentifier(e) ? e.text : "";
 }
 
-/** The tests of a file that the changed lines stand in, by the line each begins on; and whether any line stands outside them all. */
+/** The tests of a file that the changed lines stand in, by the line vitest places each on (its own bracket: of `it.each([...])(...)`, where the cases end); and whether any line stands outside them all. */
 export function loopTests(file: string, text: string, changed: readonly number[]): { lines: number[]; outside: boolean } {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.ESNext, true), rows = text.split("\n");
   const at = (pos: number) => sf.getLineAndCharacterOfPosition(pos).line + 1;
-  const tests: [number, number][] = [], plain = new Set<number>();
+  const tests: [number, number, number][] = [], plain = new Set<number>();
   const visit = (n: ts.Node): void => {
     if (ts.isImportDeclaration(n)) for (let l = at(n.getStart(sf)); l <= at(n.end); l++) plain.add(l);
     if (ts.isCallExpression(n)) {
       const name = called(n.expression);
-      if (CALLS.has(name)) { tests.push([at(n.getStart(sf)), at(n.end)]); return; }
+      if (CALLS.has(name)) { tests.push([at(n.getStart(sf)), at(n.end), at(n.expression.end)]); return; }
       if (name === "describe") { plain.add(at(n.getStart(sf))); plain.add(at(n.end)); }
     }
     ts.forEachChild(n, visit);
@@ -56,7 +56,7 @@ export function loopTests(file: string, text: string, changed: readonly number[]
   let outside = false;
   for (const l of changed) {
     const t = tests.find(([a, b]) => a <= l && l <= b);
-    if (t) lines.add(t[0]); else if (!plain.has(l) && /\S/.test(rows[l - 1] ?? "") && !/^\s*(\/\/|\/?\*)/.test(rows[l - 1]!)) outside = true;
+    if (t) lines.add(t[2]); else if (!plain.has(l) && /\S/.test(rows[l - 1] ?? "") && !/^\s*(\/\/|\/?\*)/.test(rows[l - 1]!)) outside = true;
   }
   return { lines: [...lines].sort((a, b) => a - b), outside };
 }

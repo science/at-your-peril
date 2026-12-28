@@ -1,6 +1,6 @@
 /** Where the time goes (scripts/traffic.ts): what coord, the gate and test.sh record, read into one report. */
 import { describe, expect, it } from "vitest";
-import { faults, jams, landings, readRuns, waits, type Run, type Timing } from "../../scripts/traffic.ts";
+import { agentJams, agentLines, faults, jams, landings, readNotes, readRuns, waits, type Run, type Timing } from "../../scripts/traffic.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN;
 const run = (o: Partial<Run>): Run => ({ id: "r", at: 0, tree: "a", label: "check x.test.ts", mode: "check", waited: 0, ran: 10_000, lane: "quick", behind: [], status: 0, failed: [], over: "", ...o });
@@ -20,6 +20,29 @@ describe("the runs log", () => {
     const start = "start\t1000\tr1\tscenes\tcheck tack.test.ts\t0\t1374\t2\tquick\t", stopped = "end\t61000\tr1\tscenes\tcheck\tstopped\t60000\t", end = "end\t191000\tr1\tscenes\tcheck\t1\t87500\ttypes";
     expect(readRuns([start, stopped].join("\n"))[0]).toMatchObject({ status: null, ran: null, mode: null });
     expect(readRuns([start, stopped, end].join("\n"))[0]).toMatchObject({ status: 1, ran: 87500, mode: "check" });
+  });
+});
+
+describe("the agents' time", () => {
+  const of = (by: Record<string, number>, atOnce = 2) => ({ agents: 4, work: Object.values(by).reduce((a, b) => a + b, 0) * HOUR, by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v * HOUR])), atOnce });
+  it("reads the processors' time from the lines that have it, in the order of their times", () => {
+    expect(readNotes(["start\t3000\tr2\tb\tx\t0\t1\t1\tline\t\t30/90", "end\t2000\tr1\tb\tcheck\t0\t10\t\t20/60", "start\t1000\tr1\tb\told\t0\t1\t1\tline\t", "over\t1500\tr1\tb\tx\tmoved"].join("\n"))).toEqual([{ at: 2000, busy: 20, all: 60 }, { at: 3000, busy: 30, all: 90 }]);
+  });
+  it("tells each share, the most first, beside what it was, and how testing stands to writing", () => {
+    const l = agentLines(of({ write: 4, test: 2, land: 4 }), of({ write: 8, test: 2 }), 5, 0.4, 4);
+    expect(l[0]).toMatch(/^- thinking and writing: 4 h, 40%   \(before: 80%\)/);
+    expect(l[1]).toMatch(/^- waiting for a landing to reach main: 4 h, 40%   \(before: 0%\)/);
+    expect(l.join("\n")).toMatch(/30 min of testing to each hour of thinking and writing/);
+    expect(l.join("\n")).toMatch(/30 min of agents' testing to each landing/);
+    expect(l[l.length - 1]).toMatch(/Room for more/);
+  });
+  it("says nothing of a day with no agents", () => expect(agentLines(of({}, 0), of({}, 0), 5, null, 0)).toEqual(["- No agent's transcript was written."]));
+  it("names as a jam agents who wait for landings, stand in line, or test more than all else", () => {
+    expect(agentJams(of({ write: 6, test: 3, land: 1 }))).toEqual([]);
+    expect(agentJams(of({ write: 5, land: 5 }))[0]).toMatch(/50% of their time.*landing/);
+    expect(agentJams(of({ write: 5, line: 5 }))[0]).toMatch(/50% of their time.*in line/);
+    expect(agentJams(of({ write: 3, test: 7 }))[0]).toMatch(/70% of their time.*testing/);
+    expect(agentJams(of({ land: 0.5 }))).toEqual([]);
   });
 });
 

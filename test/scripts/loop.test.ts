@@ -17,6 +17,11 @@ const FILE = [
 ].join("\n");
 
 describe("the tests of the loop", () => {
+  it("a table of cases over several lines is named by the line its cases end on, where vitest places it", () => {
+    const table = ["it.each<[string, number]>([", '  ["a", 1],', '])("%s", (_, n) => {', "  expect(n).toBe(1);", "});"].join("\n");
+    for (const l of [1, 2, 4]) expect(loopTests("x.test.ts", table, [l]).lines).toEqual([3]);
+  });
+
   it("are those whose lines were added or changed, each named by the line it begins on", () => {
     expect(loopTests("a.test.ts", FILE, [5])).toEqual({ lines: [4], outside: false });
     expect(loopTests("a.test.ts", FILE, [7, 8, 10])).toEqual({ lines: [7, 10], outside: false });

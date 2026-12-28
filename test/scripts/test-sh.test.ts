@@ -260,6 +260,7 @@ describe("the runs log", () => {
     expect(line).toHaveLength(1);
     expect([line[0]![0], line[0]![2], line[0]![4], line[0]![5], line[0]![7]]).toEqual(["end", "r1", "tests", "0", ""]);
     expect(Number(line[0]![6])).toBeGreaterThan(0);
+    expect(line[0]![8]).toMatch(/^\d+\/\d+$/); // the processors' time, as the gate notes it
   });
 
   it("a type error is named among what failed", () => {

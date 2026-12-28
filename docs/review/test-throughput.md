@@ -450,7 +450,7 @@ Measured on the landings coord ejected from staging since 18 December: 27 of the
 
 ## Traffic: measured as the work goes on (from 2026-12-27)
 
-`./scripts/test.sh traffic` answers two questions from what is recorded of itself: is the work getting quicker, and where is it held up?
+`./scripts/test.sh traffic` answers three questions from what is recorded of itself: is the work getting quicker, where is it held up, and what do the agents do with their time?
 
 - **What is recorded.** The gate writes a line as each job starts: how long it waited, and behind whom. `test.sh` writes one as a run ends: how it came out, how long it ran, which files failed. coord writes one for each check before a
   landing and each suite, with waiting apart from running, and one for each landing as it reaches `main` or is ejected.
@@ -458,4 +458,16 @@ Measured on the landings coord ejected from staging since 18 December: 27 of the
   Waiting at the gate, the loop and the checks have no figures before 27 December, 22:00.
 - **What to be careful of.** Landings a day says as much about how much work there was, and of what size, as about the tools. The time from staged to `main`, the check before a landing, and the waiting are the tools' own.
   A day with a long measure running beside the work is not a fair day: the evening of the 27th had one of 47 minutes.
-- **What is not seen:** the time a session spends thinking or writing, and a job run outside both the gate and coord.
+- **The agents' time (from 2026-12-28)** is read from the transcripts Claude Code keeps of each session and subagent, on this machine only (`scripts/agents.ts`). Between two lines of a transcript an agent was thinking and writing, or at a
+  command: testing, playing and measuring, reading and editing, or sleeping until a landing or a run was done. Its waits at the gate are taken out and told apart. An agent whose turn is over is idle and is not counted, unless a job it left
+  running calls it back. Sums only are kept, by parcels of ten minutes (`ayp-agents.json`, in the shared .git). Calls sent together are done in turn, so the time goes to the first not yet done.
+- **Whether there is room for more agents** goes by three figures: how many were at work at once, against `workers` in `.coord.json`; the part of their time spent in line for the machine (15% is too many agents); and how busy the processors were
+  (80% is no room), noted in `ayp-runs.log` as each job starts and ends. It is silent on the last until it has two hours of notes.
+- **It measures waste and not worth.** It cannot tell whether the work was the right work, nor whether there was other work to hand out (the user, 2026-12-28: features differ too much in size, and are too few, to be measured by their number or their time).
+
+The first reading, the day to 28 December, 08:50: 24 agents, 50 hours of work added up, 3.4 at work at once.
+
+- Testing 38%, thinking and writing 16%, playing and measuring 17%, in line for the machine 7%. The week before: 39%, 27%, 25%, and the line not recorded.
+- **Waiting for a landing to reach `main`: 9.1 hours, 18%,** against 4% in the week before. Workers sleep in loops on `coord staging` until their landing is through, for "Many hands" in CLAUDE.md has them see it there before they report.
+- The suite on staging took 19 minutes at the median, and 11 in the week before. The rounds are not backed up: 14 of the last 25 had one landing in them. So its length costs little by itself, and much where an agent waits for it.
+  The tests grew by some 950 in that one night, to 17,100. How much of the 8 minutes is that, and how much the other jobs beside it, is not measured.

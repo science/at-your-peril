@@ -332,7 +332,8 @@ describe("the gate for heavy jobs", () => {
     g.letGo("a");
     await first.done; await second.done;
     const [a, b] = readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t"));
-    expect(a!.slice(0, 1).concat(a!.slice(4))).toEqual(["start", "a long job", "0", "768", "1", "line", ""]);
+    expect(a!.slice(0, 1).concat(a!.slice(4, 10))).toEqual(["start", "a long job", "0", "768", "1", "line", ""]);
+    expect(a![10]).toMatch(/^\d+\/\d+$/); // the processors' time since the machine started: at work, and in all
     expect([b![0], b![4], b![8], b![9]]).toEqual(["start", "check b", "line", "a long job"]);
     expect(Number(b![5])).toBeGreaterThanOrEqual(300);
     expect(second.out()).toContain(`run=${b![2]}`);

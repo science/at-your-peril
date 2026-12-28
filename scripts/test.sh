@@ -22,8 +22,9 @@
 #   ./scripts/test.sh guard      the type check, then a minute of those nearest tests: what `coord land` runs
 #                                before a landing is staged. GUARD_SECONDS=N for more or less
 #   ./scripts/test.sh traffic [days] [--before days] [--jams]
-#                                where the time goes: landings, waiting and what found the faults in the last day (or
-#                                so many), against the week before (scripts/traffic.ts); --jams, only what has got worse
+#                                where the time goes: landings, how the agents' time divides between writing, testing and
+#                                waiting, whether there is room for more of them, and what found the faults, in the last day
+#                                (or so many) against the week before (scripts/traffic.ts); --jams, only what has got worse
 #   ./scripts/test.sh unit       unit tests only
 #   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging)
 #   ./scripts/test.sh typecheck  TypeScript type check only
@@ -305,10 +306,12 @@ smoke_files() {
 # The last line of a run of tests: what came of it, in the same words every time.
 failed_files="" # what failed, as far as is known: test files, and "types"
 ended() { # for the runs log: a run the gate let through has ended (scripts/gate.sh, `note`)
-  local status="$1" log="${RUNS_LOG:-}"
+  local status="$1" log="${RUNS_LOG:-}" load="" u n s i w q r t _
   [ -n "$run_id" ] || return 0
   [ -n "$log" ] || log="$(git rev-parse --path-format=absolute --git-common-dir)/ayp-runs.log"
-  { printf 'end\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%s%3N)" "$run_id" "${PWD##*/}" "$kind_of_run" "$status" "$(( $(date +%s%3N) - began_at ))" "$failed_files" >> "$log"; } 2> /dev/null || true
+  # The processors' time, at work and in all, as the gate notes it when a job starts.
+  if { read -r _ u n s i w q r t _ < /proc/stat; } 2> /dev/null; then load="$(( u + n + s + q + r + t ))/$(( u + n + s + i + w + q + r + t ))"; fi
+  { printf 'end\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%s%3N)" "$run_id" "${PWD##*/}" "$kind_of_run" "$status" "$(( $(date +%s%3N) - began_at ))" "$failed_files" "$load" >> "$log"; } 2> /dev/null || true
 }
 # The test files that failed, in vitest's report on stdin.
 failures() { sed 's/\x1b\[[0-9;]*m//g' | { grep -oE '^ *FAIL +[^ ]+\.test\.ts' || true; } | awk '{ print $2 }' | sort -u; }

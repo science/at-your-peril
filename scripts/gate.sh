@@ -181,6 +181,12 @@ note() { # note <kind> <fields after the job's name>...
   for f in "$at" "$run_id" "${PWD##*/}" "$label" "${@:2}"; do line+=$'\t'"${f//[$'\t\n']/ }"; done
   { printf '%s\n' "$line" >> "$runs_log"; } 2> /dev/null || true
 }
+# The processors' time since the machine started, at work and in all, in hundredths of a second: from one line to the next, how
+# busy the machine was (scripts/agents.ts, `busy`).
+processors() {
+  local u n s i w q r t _
+  { read -r _ u n s i w q r t _ < /proc/stat; } 2> /dev/null && echo "$(( u + n + s + q + r + t ))/$(( u + n + s + i + w + q + r + t ))" || true
+}
 run_id="$(date +%s%N).$$"
 
 # Already answered for, or switched off: straight through.
@@ -339,7 +345,7 @@ until try; do
   sleep "$poll"
 done
 if [ -n "$quick" ]; then in_line=quick; elif [ -n "$first" ]; then in_line=first; elif [ -n "$background" ]; then in_line=background; else in_line=line; fi
-note start "$([ -z "$said" ] && echo 0 || echo $(( $(date +%s%3N) - asked_at )))" "$granted_mb" "$granted_cores" "$in_line" "$behind"
+note start "$([ -z "$said" ] && echo 0 || echo $(( $(date +%s%3N) - asked_at )))" "$granted_mb" "$granted_cores" "$in_line" "$behind" "$(processors)"
 [ -z "$runs_log" ] || export AYP_GATE_RUN="$run_id"
 [ -n "$said" ] && echo "gate: $label starts after waiting $(( $(date +%s) - waited_since )) s"
 
