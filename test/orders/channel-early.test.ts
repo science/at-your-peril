@@ -106,6 +106,27 @@ describe("at the entry, with the water there", () => {
     expect(channelStep(at431(200))!.aim).toMatch(/Bring her to the entry/); // going wider in earnest
   });
 
+  it("wide of the line to windward, he has her steer more across it before he says that she'll not win back (evening 71, sent about with room to spare, and the light lost)", () => {
+    const call = (along: number, off: number, heading: number) => {
+      const w = put(along, off, at(16, 33), 160); ours(w).ship.u = 2; ours(w).crew.helm.order = { kind: "course", heading };
+      return channelChecks(w).find((f) => f.kind === "off-the-line")?.facts;
+    };
+    // Four cables outside the bar and nearly two from the line: thirty degrees across it is thirty metres too little, and forty-five is enough.
+    expect(call(-2022, -388, 169)).toMatchObject({ steer: "124" }); expect(call(-2022, -388, 169)!.late).toBeUndefined();
+    expect(call(-2022, -388, 135)).toMatchObject({ steer: "124" }); // southeast was his own word before, and is not enough
+    expect(call(-2022, -388, 124)).toBeUndefined(); // steered so, he is content
+    expect(call(-2150, -321, 169)).toMatchObject({ steer: "139" }); // with room, no more across than he need
+    expect(call(-1720, -388, 169)!.late).toBe("yes"); // and nearer in it is too late in earnest
+  });
+
+  it("inside the mouth and very wide of the line, somebody always speaks: the pilot if he has the conning of her, and the master if he has not", () => {
+    for (const off of [-560, -450, -350, -320, 320, 350, 450, 560]) for (const along of [-1900, -1700, -1560]) for (const heading of [135, 169, 200]) {
+      const w = put(along, off, at(16, 33), heading); ours(w).ship.u = 2; ours(w).crew.helm.order = { kind: "course", heading: 169 };
+      const said = [...channelChecks(w), ...pilotageChecks(w)].map((f) => f.kind);
+      expect(said.some((k) => k === "off-the-line" || k === "shoal-water"), `${along} ${off} ${heading}: ${said}`).toBe(true);
+    }
+  });
+
   it("with the order in hand already, he says that it is in hand and does not ask for it again", () => {
     const w = put(-3300, 60, at(16, 7), 100); expect(channelStep(w)!.remind).toMatch(/\(make for the entry\)/);
     issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });

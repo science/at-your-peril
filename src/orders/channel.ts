@@ -452,6 +452,8 @@ export function barLeft(world: World): string | null {
 
 /** He would have her stand in to the line at this angle to it; a course that closes it by less than `CLOSES` runs beside it (deg). ESTIMATES. */
 const STAND_IN = 30, CLOSES = 6;
+/** How far across the line (deg) he will have her steer to be back on it in time, the least first. ESTIMATES. */
+const ACROSS = [STAND_IN, 45, 60];
 /** The channel's floor and what of its side she floats over (m to either side), at the bar. ESTIMATE. */
 const FLOATS = 70;
 /** Within so much of floating water (m) and closing the line, he does not tell her that she is too late for it: she was within two metres, and won it (the second newcomer). ESTIMATE. */
@@ -462,15 +464,20 @@ const TURNS = 100;
 /** "She'll not win back" stands so long after it was last true (s). ESTIMATE. */
 const TAKEN_BACK = 60;
 
-/** How she comes back to the line: the course (deg), as near the wind as she lies if that is less; and whether, outside the bar, the stream lets her do it before the sand. */
-function backToLine(world: World, along: number, off: number): { steer: number; late: boolean } {
+/** How she comes back to the line: the course (deg), as near the wind as she lies if that is less, and how far across the line that is; and whether, outside the bar, the stream lets her do it before the sand. */
+function backToLine(world: World, along: number, off: number): { steer: number; across: number; late: boolean } {
   const c = world.channel!, v = ours(world), side = Math.sign(off), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa;
-  const wanted = c.line + side * STAND_IN, twa = norm180(from - wanted), steer = norm360(Math.abs(twa) < least ? from - (Math.sign(twa) || 1) * least : wanted);
-  if (along >= c.bar.along || Math.abs(off) <= FLOATS) return { steer: Math.round(steer), late: false };
-  // Over the ground, by the line: how fast she closes it, and how far in she has gone by the time she is on water that floats her.
-  const s = streamAt(world, v.ship), ship = Math.max(1, v.ship.u), rad = (d: number) => (d * Math.PI) / 180, vx = ship * Math.sin(rad(steer)) + s.east, vy = ship * Math.cos(rad(steer)) + s.north;
-  const inward = vx * Math.sin(rad(c.line)) + vy * Math.cos(rad(c.line)), east = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -side * east;
-  return { steer: Math.round(steer), late: closing <= 0 || Math.abs(off) > FLOATS + AS_GOOD_AS && along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - TURNS };
+  const s = streamAt(world, v.ship), ship = Math.max(1, v.ship.u), rad = (d: number) => (d * Math.PI) / 180;
+  const by = (across: number) => {
+    const wanted = c.line + side * across, twa = norm180(from - wanted), steer = norm360(Math.abs(twa) < least ? from - (Math.sign(twa) || 1) * least : wanted);
+    if (along >= c.bar.along || Math.abs(off) <= FLOATS) return { steer: Math.round(steer), across, late: false };
+    // Over the ground, by the line: how fast she closes it, and how far in she has gone by the time she is on water that floats her, with more room to turn the more she goes across.
+    const vx = ship * Math.sin(rad(steer)) + s.east, vy = ship * Math.cos(rad(steer)) + s.north;
+    const inward = vx * Math.sin(rad(c.line)) + vy * Math.cos(rad(c.line)), east = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -side * east;
+    return { steer: Math.round(steer), across, late: closing <= 0 || Math.abs(off) > FLOATS + AS_GOOD_AS && along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - (TURNS * across) / STAND_IN };
+  };
+  // Thirty degrees across it if that will do; else more, with the wind free for it, before he calls it too late (evening 71, 2026-12-28).
+  return ACROSS.map(by).find((b) => !b.late) ?? by(STAND_IN);
 }
 
 /** She will be on the line within so long (s), at an angle to it of more than so much (deg): he says so, for she is so long answering her helm. ESTIMATES. */
@@ -492,7 +499,9 @@ const HALF_POINT = 5.625, DARK_AHEAD = 250;
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
   const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
-  if ((stage === "line" || wideOfIt(world) || atTheEntry(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= (off > 0 ? OPEN.east : OPEN.west)) {
+  // Wherever he has the conning of her inside the mouth he speaks, for the master leaves the ground to him there (knownGround).
+  const his = along >= MOUTH && along < POOL_FROM && pilotConsIn(world);
+  if ((stage === "line" || his || wideOfIt(world) || atTheEntry(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= (off > 0 ? OPEN.east : OPEN.west)) {
     const go = off > 0 ? "right" : "left", near = along >= MOUTH && Math.abs(off) >= SAND_BY;
     const c = world.channel, back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
     // What the stream lets her do is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
@@ -500,7 +509,7 @@ export function channelChecks(world: World): Seen[] {
     else if (c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && Math.abs(off) > FLOATS && along < c.bar.along) back.late = true;
     // Steered as he would have her, or as near it, she needs no telling.
     const doing = !back.late && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90
-      && (norm180(helm.heading - c.line) * Math.sign(off) >= STAND_IN - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
+      && (norm180(helm.heading - c.line) * Math.sign(off) >= back.across - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
     // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.
     const away = !back.late && helm.kind === "course" && norm180(helm.heading - world.channel.line) * Math.sign(off) < CLOSES ? helm.heading : null;
     const about = ours(world).crew.manoeuvre, turning = !!about && !about.done && (about.kind === "tack" || about.kind === "wear")

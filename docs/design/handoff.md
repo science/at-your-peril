@@ -172,6 +172,9 @@ Found by a scripted captain in the pilot's channel (four evenings; he overrules 
 - **One boat more is one** (`heldFor`, `ferry.ts`): at the captain's word she had gone to and fro till the beach was empty. He is asked again after each, and told when another would shut the ship in (`lost`). After the warning nobody urges the boats on him.
 - **Up to the entry by order, the master leaves it to the pilot** (`boundForEntry`, `offAndOn`, `entryOrdered` in `channel.ts`; `shoalingFast`, `leeShore` in `pilotage.ts`). Before there was water on the bar he had her put about for nine fathoms, as often as the pilot asked to stand in (evenings 7 and 8); he now waits for five. With half a knot on her, just gone about, he asked to anchor (evening 31).
 - **The pilot judges whether she leaves his line by her way over the ground** (`pilotConsIn`). By her head, which allows for the stream, he took her for leaving it at the bar, gave no course and asked to heave to in five fathoms.
+- **Wide of the line he has her steer more across it** (`ACROSS`, `backToLine`): thirty degrees, else 45, else 60, before he says that she'll not win back. At thirty alone he sent her about when she had room (evening 71).
+- **Whoever has the conning of her speaks of the ground.** `knownGround` leaves it to the pilot where `pilotConsIn` is true, so `channelChecks` must speak wherever that is so: from 300 to 600 m off the line, inside the mouth, neither did for a few hours.
+- **What is in hand is not asked for** (`standingOff`, `entryOrdered` in `channel-aims.ts`): "what do I do now?" off the entry proposed the order she was carrying out.
 
 ### What the royalists are worth: the user's rule (T256, 2026-12-28)
 
