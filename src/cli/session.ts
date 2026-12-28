@@ -66,9 +66,8 @@ import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
+import { levelAim, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
 import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
-import { levelStep } from "../orders/level-orders.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { channelAdvice } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
@@ -872,6 +871,29 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: "command" });
       return [spoken(world.officers.inquiry.role, inquiryWords(world.officers.inquiry, world))];
     }
+    // What the first lieutenant has just proposed ("Shall we send the boats?"), told in answer to "next" or of himself: a yes orders it (a newcomer's play, 2026-12-27).
+    // Told after an officer's question that is still open, it is what was last put to him, and the question is put again when it is done.
+    const proposal = given === undefined && !asked && !s.confirming && !answered && (s.lastAsked?.t ?? -Infinity) <= (world.levelOrders?.proposed?.t ?? -Infinity) ? proposedOrders(world) : null;
+    const toIt = proposal ? replyOffline(text) : null;
+    if (proposal && toIt === "yes") {
+      const was = world.officers.inquiry;
+      delete world.levelOrders!.proposed;
+      const said = runLine(s, proposal.order, undefined, false) as string[];
+      const open = world.officers.inquiry;
+      if (open) return open === was ? [...said, spoken(open.role, inquiryWords(open, world))] : said;
+      if (!proposal.then.length) return said;
+      const words = `(${proposal.then.join("; ")})`;
+      world.levelOrders!.proposed = { words, t: world.t };
+      return [...said, spoken("first-lieutenant", `And then, sir? ${words}`)];
+    }
+    if (proposal && toIt === "no") {
+      delete world.levelOrders!.proposed;
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "answer", answer: "no", tier: "lexicon" });
+      return [spoken("first-lieutenant", "Very good, sir.")];
+    }
     // An officer's question is answered before the line is read as an order. A reply Jev read
     // (or the command log kept) is logged with it, so a replay needs no Jev.
     const lowered = answered ? null : lowerNow(s, text);
@@ -992,6 +1014,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
       return [spoken("officer-of-the-watch", understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message)];
     }
+    // An order of his own is his answer to whatever was proposed; a question is not.
+    if (world.levelOrders?.proposed && reply.kind === "directive" && reply.directive.intent.kind !== "ask" && reply.directive.intent.kind !== "measure") delete world.levelOrders.proposed;
     // The orders on deck are carried out at once, alongside the orders in force, and answered by those who carry them
     // out (every-order-understood.md, O3); the rest of a sequence is compiled as before.
     const there = anchoringThere(reply.directive);
@@ -1637,8 +1661,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     const inChannel = (channelStage(world) ?? "offing") !== "offing", jolly = world.channel?.guide?.stage;
     if (errandDone(world) && inChannel && ours(world).crew.moored) {
       if (jolly === "lowering" || jolly === "going") return compress(s, NEXT_LIMIT, true);
-      const step = levelStep(world)?.remind;
-      if (step) return [spoken("first-lieutenant", step)];
+      // Told once: "next" again is to run on, and he is asked whether to.
+      const step = tellStep(world);
+      if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
     }
     if (errandDone(world) && !inChannel) return [spoken("first-lieutenant", "The night's work is done, sir, and there's nothing here to wait for. Shall we stand out to sea? (stand out to sea; or quit)")];
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];

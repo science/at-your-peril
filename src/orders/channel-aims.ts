@@ -5,7 +5,8 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sweepsServe } from "./channel.ts";
+import { barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sailsSet, sweepsServe } from "./channel.ts";
+import { sweepsOut } from "./sweeps.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { headingFor } from "./tide-set.ts";
 import { aboutWords, numberWords } from "../core/words.ts";
@@ -20,6 +21,12 @@ function sitsDownAt(world: World): number | null {
   const me = ours(world), low = me.ship, wants = draughtOf(me) + tideHeight(world, world.t, low) - Math.max(0, depthAt(world, low));
   for (let t = world.t + 300; t < world.t + 12 * 3600; t += 300) if (tideHeight(world, t, low) < wants) return t;
   return null;
+}
+
+/** What the captain is to order, to have her out of the pool, each as the parser reads it: nothing that is done already. */
+function outOrders(world: World, sweeps: boolean): string[] {
+  const me = ours(world), by = sweeps && !sweepsOut(me);
+  return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored ? ["weigh anchor"] : []), `steer ${compassWords(world.channel!.line + 180)}`];
 }
 
 /** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
@@ -46,12 +53,13 @@ export function channelStep(world: World): LevelStep | null {
       return withTide(world, {
         aim: `Bring off ${men.name} from the beach, ${numberWords(left)} of them, in as many trips as the tide allows.`,
         remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${numberWords(left)} of them, and every trip is twenty minutes. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
+        ...(pilotAway(world) ? {} : { yes: "send both boats for the soldiers" }),
       });
     }
     if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
     return {
       aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts at ${shuts}${barLeft(world) ? `, ${barLeft(world)} from now` : ""}.`,
-      remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out? ${me.crew.moored ? "(weigh anchor; " : "("}${sweeps ? "keep the sail off her and the sweeps manned; " : ""}steer ${out} down the channel)`,
+      remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out? (${outOrders(world, sweeps).join("; ")})`,
     };
   }
   if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };

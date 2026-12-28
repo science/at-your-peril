@@ -70,6 +70,8 @@ export interface LevelOrders {
   call?: { t: number; facts: Record<string, string> };
   /** The step last told in answer to "next" (stepForNext). */
   nexted?: string;
+  /** What he last proposed, reminding the captain, and when: a yes does it (proposedOrders). Any order given drops it. */
+  proposed?: { words: string; yes?: string; t: number };
   /** When the level began, and what the master made then of the way to the place. */
   began?: number;
   passage?: { seconds: number; far: number; foul: boolean };
@@ -79,6 +81,8 @@ export interface LevelOrders {
 export interface LevelStep {
   aim: string;
   remind?: string;
+  /** What a yes to the reminder orders, where it is not the first of the orders in its parenthesis. */
+  yes?: string;
   /** Their light is overdue and the ship under no order to close the place: never put off to the hour, for the stream carries her while he waits (T224). */
   late?: true;
 }
@@ -185,12 +189,36 @@ const CLOSING_WAY = 0.514;
  * lost). Null when there is none, or the boat is being worked: then "next" runs time on.
  */
 export function stepForNext(world: World): string | null {
-  const lo = world.levelOrders, remind = levelStep(world)?.remind;
-  if (!lo || !remind || lo.nexted === remind || world.service?.ended || ours(world).boats.work || !world.lanterns?.some((l) => l.watch?.reported !== undefined)) return null;
+  if (world.service?.ended || ours(world).boats.work || !world.lanterns?.some((l) => l.watch?.reported !== undefined)) return null;
+  return tellStep(world);
+}
+
+/** The next step told at the captain's asking; null if there is none, or it is the one last told so. */
+export function tellStep(world: World): string | null {
+  const lo = world.levelOrders, step = levelStep(world), remind = step?.remind;
+  if (!lo || !remind || lo.nexted === remind) return null;
   lo.nexted = remind;
   lo.quietSince = lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
+  propose(world, step);
   return remind;
+}
+
+const propose = (world: World, step: LevelStep): void => { world.levelOrders!.proposed = { words: step.remind!, ...(step.yes ? { yes: step.yes } : {}), t: world.t }; };
+
+/** A reminder is answered yes or no within this long (s). */
+const ANSWERED_IN = 300;
+/**
+ * What the first lieutenant has just proposed, as the orders he put after it: "(weigh anchor; steer north by west)" is one and then the other, "(stand out to sea; or
+ * come back tomorrow)" one or the other, and a yes is the first. Null if he has proposed nothing lately, or nothing the captain could say.
+ */
+export function proposedOrders(world: World): { order: string; then: string[] } | null {
+  const p = world.levelOrders?.proposed;
+  if (!p || world.t - p.t > ANSWERED_IN) return null;
+  const all = (/\(([^()]*)\)$/.exec(p.words)?.[1] ?? "").split("; ").filter(Boolean);
+  if (p.yes) return { order: p.yes, then: [] };
+  const [order, ...rest] = all;
+  return order && order !== "next" ? { order, then: rest.some((x) => x.startsWith("or ")) ? [] : rest } : null;
 }
 
 /** She is making for a place by the captain's order: and not by the master's own, working her back to where he keeps her (keep-off.ts). */
@@ -231,5 +259,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
   lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
+  // With an officer's question open, a yes is the answer to that.
+  if (!world.officers.inquiry) propose(world, step);
   return [{ t: world.t, type: "LevelReminder", significance: 2, data: { level: lo.id, words: step.remind, ...(step.late ? { late: true } : {}) } }];
 }
