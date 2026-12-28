@@ -78,6 +78,13 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 32. In the first command and in thick weather, "what do I do now?" names no order, so that a newcomer who does only as he is told never begins. Should the officers name a first step?
 33. On the night with the patrol lugger, a captain who lies still at the outer berth lands them unseen on 21 nights of 24. Should the lieutenant advise lying still, or is judging his doubtful advice a part of that game?
 
+34. On the way into the pilot's channel he names a course fourteen times in eleven minutes, so that nothing is left to be made out from the marks. Should he hold back, and speak only when asked or when she is near the sand? Advised: yes.
+35. Should the first lieutenant warn, once, that a raid at Erquy will rouse the cove where the passengers are to be taken off? Advised: yes.
+36. The night raid has two hours of beating and two at anchor with almost nothing said. Should something be seen or heard in that time, or should "next" run on to the first event?
+37. The landing ends on one bare line. Should it have two or three sentences, as the pickup has?
+38. The boat sent in from four miles, with no light seen, cost nothing. Should it?
+39. The extra boat from the dockyard only colours what is said. Should it be in the ship at sea?
+
 **Orders in plain words**
 
 22. "Take down the sails", "lower the sails" and "drop the sails" only shorten sail, as the table in [`words-aboard.md`](../design/words-aboard.md) has it. Should they take in every sail, or should the officer ask which is meant?
