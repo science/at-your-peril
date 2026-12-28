@@ -1277,7 +1277,7 @@ doubt of where he reckons her; out past twenty. Yours calls till stopped; at anc
   are we aground?            where, and the bank's side; "when will she float?": the time of it
 
 The master wants a fathom under her keel, by every cast and the chart where he reckons her:
-  "Shoal water ahead, sir"                             the alteration that clears it, or to work her out
+  "Shoal water ahead, sir"                             the course that clears it, or the way out
   "I'm not sure of our place, sir..."                  too fast to sound: yes, 5 knots and the lead
   "The lead's shoaling fast, sir"            three fathoms lost in three casts: stand back
   "Two fathoms is twelve feet, sir, and she draws..."    less than a fathom beneath her
