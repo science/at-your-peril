@@ -28,7 +28,7 @@ A page that connects at a level's first moment (`hello.fresh`) lays the written 
 `docs/review/pilots-channel-newcomer.md`: the plays, sixteen faults, what was mended and what was left. **The way in:** `wayIn` (`src/orders/channel-way.ts`) is where she is to go now, or what the master says of it; "take us in" (`standIn`) and `channelAdvice` read it.
 **The reminder:** a `LevelStep.yes` is the order that a yes to it gives; `propose`, `proposedOrders` and `tellStep` (`src/orders/level-orders.ts`), read in `runLine` before an officer's own question. The orders in its bracket are each what the parser reads (`outOrders`).
 **Two boats and one boat rope:** `clearRope` (`src/orders/boat-officer.ts`) veers the one lying there astern; `ropeBusy` is one that cannot be moved, and the other waits. **Who is left:** `leftBehind` and `standOutAnswer` (`src/present/channel-words.ts`).
-In every level: a waypoint is called once until she has been six cables from it (`Passing.called`); no `setting-down` while she tacks or wears; no speed kept by sail while she is aground; no `cannot-lie` under the sweeps alone; "take in all sail" for bare poles in `describeOrder`.
+In every level: a waypoint is called once until she has been six cables from it (`Passing.called`); no `setting-down` while she tacks or wears; no speed kept by sail while she is aground; "take in all sail" for bare poles in `describeOrder`.
 Tests: `test/orders/channel-newcomer.test.ts`, `channel-told-true.test.ts`, `two-boats-in.test.ts`.
 
 ### The loop, the quick lane and the guard (2026-12-27)

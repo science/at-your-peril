@@ -141,14 +141,6 @@ describe("the master", () => {
     expect(said).not.toMatch(/three knots/);
   });
 
-  it("does not say she'll not lie a course that the men at the sweeps can point her on, with no sail set", () => {
-    const s = there({ men: false, along: -400 }), me = ours(s.clock.world), wind = s.clock.world.wind.meanDir;
-    say(s, "out sweeps"); say(s, "wait 6"); me.anchors = me.anchors!.map((a) => ({ ...a, where: "stowed" as const })); me.crew.moored = null as never;
-    const order = `steer ${Math.round(wind + 25) % 360}`;
-    expect(say(s, order)).not.toMatch(/not lie|full and by/i);
-    expect(me.crew.helm.order).toMatchObject({ kind: "course", heading: Math.round(wind + 25) % 360 });
-  });
-
   it("asks to take in all sail, and not to make sail: bare poles", () => {
     expect(describeOrder({ kind: "make-sail", preset: "bare poles" })).toBe("take in all sail");
     expect(describeOrder({ kind: "make-sail", preset: "topsails" })).toBe("make sail: topsails");

@@ -15,6 +15,8 @@ import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "
 import { aboutWords } from "../core/words.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { orderedPlace } from "./level-orders.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
 import { lightNow, momentOf } from "./clarity.ts";
@@ -203,6 +205,19 @@ function marksUntil(world: World): number {
   return Infinity;
 }
 
+/** On a board that will come so near the entry (m), he has fetched it. ESTIMATE. */
+const FETCHES = 60;
+/**
+ * The master is making for the entry by the captain's order, and this board will not fetch it. At three knots she makes hardly anything to windward against the
+ * stream: asked then, and told yes, he was still beating up to it when the light went (a newcomer's play, 2026-12-27: there at 16:04 at her own speed, and at three knots not by 17:05).
+ */
+function beatingUp(world: World): boolean {
+  const v = ours(world), o = v.order, at = reckonedOf(world);
+  if (o?.status !== "active" || o.spec.kind !== "make-for") return false;
+  const to = orderedPlace(world, o.spec.target), h = (v.ship.heading * Math.PI) / 180;
+  return !!to && Math.abs((to.x - at.x) * Math.cos(h) - (to.y - at.y) * Math.sin(h)) > FETCHES;
+}
+
 /**
  * The master's, as she heads down into the channel under a press of sail (the user, 2026-12-26: "I was struggling ... to figure out how far to run into the
  * channel"): to ease her to three knots, or to four if at three the light would be gone before the pool. With no time for that, nothing: she must go as she is.
@@ -212,6 +227,7 @@ export function paceChecks(world: World): Seen[] {
   if (!c || v.crew.moored || v.ship.aground || !marksSeen(world) || world.t >= barTop(world) || !sailsSet(v) || v.sailOrder?.spec.kind === "keep-speed") return [];
   const { along, off } = byTheLine(v.ship), now = v.ship.u / KNOT;
   if (along < PACE_FROM || along > PACE_TO || Math.abs(off) > PACE_WIDE || Math.abs(norm180(v.ship.heading - c.line)) > HEADED_IN || now < PACES[0]! + TOO_FAST) return [];
+  if (beatingUp(world)) return [];
   const light = marksUntil(world), kn = PACES.find((k) => world.t + (MARKS_TO - along) / (k * KNOT) + LIGHT_IN_HAND <= light);
   if (kn === undefined || now < kn + TOO_FAST) return [];
   return [noticed("channel-pace", { grace: 0, matter: "in", proposal: { kind: "keep-speed", kn }, facts: { kn: String(kn), now: String(Math.round(now)), ...(kn > PACES[0]! ? { light: "yes" } : {}) } })];

@@ -58,18 +58,17 @@ By the number of the fault above.
 - **10, leaving people behind.** Ordered to weigh with a boat away or men on the beach, he is told so. "Stand out to sea" from the pool had ended the night there and then, with the ship still inside the sands; it is now answered with the way out by the channel and who would be left. Outside, with the pilot still in the jolly boat, he is asked once whether to leave them.
 - **11, the aim.** It no longer wants the jolly boat back for a pilot who is away in her, gives the bar's shutting in minutes within the last hour, says when she is over the bar, and on the bank that the wind blows off leaves room for the master's sail.
 - **12, the entry called again and again.** Any waypoint is called once, and again only when she has been six cables from it (`src/orders/waypoints.ts`).
-- **13, "she'll not lie" under the sweeps.** Rowed with no sail set, she is steered where she is pointed.
+- **13, "she'll not lie" under the sweeps.** Mended by the coordinating session, with 6 and 7.
 - **14, sail made aground.** Keeping a speed, the master leaves the sails as they are while she is on the ground (`src/crew/master.ts`).
 - **15, "make sail: bare poles".** It is "take in all sail".
+- **17, found on replaying the second evening: three knots too soon.** The master asked to ease her to three knots while he was still beating up to the entry. At three knots she makes hardly anything to windward against the stream: told yes, he was still beating when the light went, and at her own speed she was there at 16:04. He asks now only on the board that fetches it (`src/orders/channel.ts`, `beatingUp`). At five seeds, told yes each time he asked, she is at the entry between 16:04 and 16:14. The captain who orders three knots of himself, that far out, is still not warned.
 - **16, how to get to the entry.** Once it is on the chart, the answer is the boards to it.
 
 ## What was left, and why
 
-- **The level's times and numbers,** which are its design. The first trip of the cutter was told as "back by seven o'clock" and she was back at 18:11. The jolly boat is offered at about seven, wants half an hour to be at the bar, and the bar shuts at 19:53: her light is then of use for some eighteen minutes, and the way out under the sweeps is forty.
-- **Weighing told as twelve or thirteen minutes and done in four or five.** The figure counts the catting of the anchor, in every level.
-- **The leadsman's repeated casts** in the channel. They are the same in every level, and to thin them is a choice for the user.
+- **The four things under "Dull, or not to be known"** (the leadsman's repeated casts, the time told for weighing, the jolly boat offered late, and how far off the line she is by night) are with the coordinating session.
+- **The cutter's first trip,** told as "back by seven o'clock", and she was back at 18:11. The estimate is the landing's, in every level.
 - **"How do we beat up to the entry?"** may lay a board over the sands. It is reckoned from the wind and the stream alone, and knows nothing of the ground.
-- **How far off the line she is by night.** The lights are answered by the side they lie on and not by how much, which may be meant.
 - **Lines still not read:** "how far is the bar?"; "tell me when the spire bears southeast half south"; "turn her head out" and "turn her head to north by west"; "send the boats"; "can we still go in?"; "take a fix"; "leave the soldiers"; "do the marks stand in line?". Each wants a verb or a frame of its own, and a line in the next paid re-record.
 - **`./scripts/test.sh` prints "test.sh: PASSED" when a run is stopped before it ends,** as the gate does to one that outstays the quick lane, or a time limit does. One such "pass" here hid a failing test. The script was not this worker's to change.
 

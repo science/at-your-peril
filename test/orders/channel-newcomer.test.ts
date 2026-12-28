@@ -9,6 +9,8 @@ import { onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
+import { paceChecks } from "../../src/orders/channel.ts";
+import { KNOT } from "../../src/core/units.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { proposedOrders, stepLevelOrders } from "../../src/orders/level-orders.ts";
@@ -148,6 +150,19 @@ describe("the way in, asked of the master", () => {
     expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "make-for", target: "entry" });
     const w = start(); delete w.channel!.planning;
     expect(say(session(w), "take us in")).toMatch(/entry's on no chart/);
+  });
+});
+
+describe("three knots into the channel", () => {
+  it("is not asked for while the master is beating up to the entry, which at three knots he would not reach by daylight; it is on the board that fetches it", () => {
+    const asks = (along: number, east: number, heading: number, bound = true) => {
+      const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); say(s, "lay off the entry for me"); if (bound) say(s, "make for the entry");
+      delete w.reckoned; w.t = at(15, 47); Object.assign(me.ship, onTheLine(along, east), { heading, u: 5 * KNOT, v: 0 });
+      return paceChecks(w).length;
+    };
+    expect(asks(-2620, 345, 190)).toBe(0); // a board of the beat, which passes the entry most of a cable to leeward
+    expect(asks(-2742, 138, 181)).toBe(1); // the last of it
+    expect(asks(-2620, 345, 190, false)).toBe(1); // conned by the captain, he is going in
   });
 });
 
