@@ -341,8 +341,11 @@ and no other.
 
 **With your own eye.** On the deck page you can do all of this yourself:
 
-- **The glass.** Raise it with Tab and hold it on a mark for two seconds. The bearing appears under the
-  mark's name, and its line is ruled on the chart. If a mast hides the mark, cross the deck (Alt+A, Alt+D).
+- **Finding the marks.** Nothing is written over a mark till you have found it. Look along the shore for it
+  by what the pilot says ("Renouf, of the marks", in the orders). There are woods on that shore now, and other trees that are not
+  the lone tree. If you cannot find one, ask "what does the spire bear?": you are told, and its name shows from then on.
+- **The glass.** Raise it with Tab and hold it on a mark for two seconds. Its name appears over it with the
+  bearing, and its line is ruled on the chart. If a mast hides the mark, cross the deck (Alt+A, Alt+D).
   Two bearings must differ by at least 30 degrees to give a place, so the spire and the tree serve, and
   the spire and the rock do not.
 - **The sextant.** Alt+X raises it, and lowers it again. The left half of the circle looks straight ahead.

@@ -107,7 +107,8 @@ export class FineView {
   }
 
   /** The land: the game's blocks far off, and ground of our own near at hand. */
-  land(wide: THREE.Mesh | null, rocks: THREE.Mesh | null, sheet: LandSheet | null, at: LandPlace | undefined, scene: THREE.Scene): void {
+  land(wide: THREE.Mesh | null, rocks: THREE.Mesh | null, sheet: LandSheet | null, at: LandPlace | undefined, scene: THREE.Scene, woods: THREE.Object3D): void {
+    this.light.dress(woods, () => "leaf"); this.light.u.uWild!.value = sheet?.trees ? 1 : 0;
     if (wide) this.light.dress(wide, () => "land"); if (rocks) this.light.dress(rocks, () => "ground");
     if (!this.shore.mesh.parent) { scene.add(this.shore.mesh); this.light.dress(this.shore.mesh, () => "ground"); }
     this.shore.update(sheet, at); (this.light.u.uRoom!.value as THREE.Vector4).copy(this.shore.hole);

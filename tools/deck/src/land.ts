@@ -31,6 +31,13 @@ function colourAt(h: number): number[] {
   return mix3(GREEN, DARK, (h - GREEN_FROM) / (DARK_FROM - GREEN_FROM));
 }
 
+/** Wild land above the beach at the end of November: rough grass, brown bracken and dark heath, by patches. */
+const WILD: readonly [number, number, number][] = [[0.40, 0.39, 0.24], [0.41, 0.31, 0.19], [0.27, 0.28, 0.18], [0.36, 0.37, 0.22]];
+function wildAt(h: number, i: number, j: number): number[] {
+  const p = Math.sin(i * 0.31 + Math.sin(j * 0.23) * 1.7) + Math.sin(j * 0.37 + i * 0.11 + 2) + 0.6 * Math.sin(i * 1.13 + j * 0.71), k = Math.min(2.999, Math.max(0, (p + 2.6) / 5.2 * 3)), n = Math.floor(k);
+  return h < GREEN_FROM ? colourAt(h) : mix3(mix3(SAND, mix3(WILD[n]!, WILD[n + 1]!, k - n), (h - SAND_TO) / 6), DARK, (h - 70) / 60);
+}
+
 /** The mesh in the sheet's own scene plane (x east, z south of its south-west corner), heights left at 0, with its colours. */
 export function landMesh(sheet: LandSheet): { positions: Float32Array; colours: Float32Array; indices: Uint32Array } {
   const { cols, rows, cell } = sheet, n = cols * rows;
@@ -39,7 +46,7 @@ export function landMesh(sheet: LandSheet): { positions: Float32Array; colours: 
     const k = j * cols + i;
     positions[3 * k] = (i + 0.5) * cell;
     positions[3 * k + 2] = -(j + 0.5) * cell;
-    colours.set(colourAt(sheet.height[k]! / 10), 3 * k);
+    colours.set(sheet.trees ? wildAt(sheet.height[k]! / 10, i, j) : colourAt(sheet.height[k]! / 10), 3 * k);
   }
   const indices = new Uint32Array(Math.max(0, cols - 1) * Math.max(0, rows - 1) * 6);
   let q = 0;

@@ -30,6 +30,8 @@ settled questions.
 - **Close by the pilot's sands the master takes the nearest course she will lie, at once** (decided here, by the user's rule that an officer carries out an order). Elsewhere he still asks.
 - **The written order is one page and where the captain stands is another** (the user), the first in the form of the time, the second by the narrator.
 - **The chart is drawn as one of the time, with the pilot's landmarks as crosses in charcoal and their bearings by them** (the user). Decided here: the coast was reshaped with it, so that chart and view agree.
+- **The pilot's bay is wooded, and a mark is named on the page only once it is found** (the user asked for trees "so the approach is more complex", T255; the names decided here): with the names printed on the shore and at the
+  edge of the picture there was nothing to find. The glass held on a mark, or its bearing asked for, finds it. The trees are for the eye alone and no rule reads them.
 - **Names on the deck view stand above what they name, with a thin line down to it** (the user, T250), for ships and everything else named. No name lies on any named thing.
 - **A speed ordered under the sweeps alone is the men's stroke** (the user, T251). The master makes no sail for it, and says the most they can do if more is asked. With bare poles ordered he does not say that he has the sails.
 - **What cannot wait stands at the foot of the slate** (the user), and not at its head, where it moved every line under it each time it came and went (T145).

@@ -67,6 +67,8 @@ export interface Coast {
   streamsUncharted?: true;
   /** The captain's chart of it, with the period's errors (period-chart.ts); none, the survey is his chart. */
   chart?: PeriodChart;
+  /** Wild land: what grows on it is drawn from the deck, tree by tree (pilots-woods.ts), and no field or hedge. For the eye alone. */
+  grows?: "pilots-woods";
   /** That chart as a pilot has pencilled it (pilot-notes.ts, T219), which the master then goes by; the print is `chart` still. */
   pencilled?: Coast;
 }

@@ -36,6 +36,9 @@ import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import type { LandSheet } from "../../../src/present/land.ts";
 import { LandView } from "./land3d.ts";
+import { ground } from "./fine/ground.ts";
+import { meshGround } from "./woods.ts";
+import { WoodsView } from "./woods3d.ts";
 import { ChartPage } from "./chart-view.ts";
 import { STATIONS, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
 import { blockersOf, firstShown, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
@@ -60,7 +63,7 @@ import { Wreck } from "./fine/wreck.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
 import { halfPointName } from "../../../src/core/angles.ts";
-import { landmarkGrid, LandmarksView } from "./landmarks3d.ts";
+import { foundMarks, landmarkGrid, LandmarksView } from "./landmarks3d.ts";
 import { angleSet, sextantWords, turnArm } from "./sextant.ts";
 import { AnchorGear } from "./anchors3d.ts";
 import { reportLines, type BenchReport, type Layer } from "./bench.ts";
@@ -104,6 +107,8 @@ renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 /** The land on a coast (the-coast.md, CS11): sent once as a sheet, placed by each frame. */
 const landView = new LandView(scene);
+const woodsView = new WoodsView((sheet) => (fine ? ground(sheet) : meshGround(sheet)));
+scene.add(woodsView.root);
 const landmarksView = new LandmarksView(scene);
 /** The sextant raised in place of the glass, its arm's angle (deg), and the chart held up on deck: in the pilot's channel alone (the-pilots-channel.md, PC5). */
 const sextant = { up: false, deg: 0 };
@@ -660,6 +665,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
+  woodsView.place(landView.sent, f.land);
   landmarksView.place(f.landmarks, fogColour);
   const dry = dryPlaces(eye, shape);
   dryNow = dry.length;
@@ -714,7 +720,7 @@ function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: nu
   for (const [id, x] of vessels) { const small = smalls.get(id), clear = THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear, small); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
   for (const [id, x] of marks) { const small = smalls.get(id); v.dress(x.model.root, false, THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0), small); x.model.fade(1, fogColour); }
   for (const [id, root] of landmarksView.roots) { const m = f.landmarks?.find((x) => x.id === id); if (m) v.dress(root, false, shownAt(m.air, fogginess)); }
-  v.land(landView.wide, landView.rocks, landView.sent, f.land, scene);
+  v.land(landView.wide, landView.rocks, landView.sent, f.land, scene, woodsView.root);
   // Their wakes are in the water's own foam.
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) w.mesh.mesh.visible = false;
   if (ownBow) ownBow.mesh.visible = false;
@@ -1115,8 +1121,8 @@ function drawLabels(f: PovFrame): void {
       const edge = { id: "charted", name: "Charted shore", words: far, dx: chartedNearest.dx, dy: chartedNearest.dy };
       place("charted", at[0], at[1] + 6, at[2], `The shore, as charted <small>${chartedWords(chartedDoubt)}</small>`, "ghost", 2e9, edge);
     }
-    // The pilot's marks, each with the bearing last taken of it.
-    for (const m of f.landmarks ?? []) {
+    // The pilot's marks that he has found, each with the bearing last taken of it.
+    for (const m of foundMarks(f.landmarks)) {
       const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${halfPointName(m.taken.bearing)}, ${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
       // In the sextant's right half is the mirror's picture, which has its own names (drawSextant).
       if (sextant.up && offView(trueBearing(m.dx, m.dy), centre) > 0) continue;
@@ -1831,8 +1837,10 @@ function boot(): void {
     if (drawing && sextant.up) drawMirror(f!, Math.min(0.2, wall - drawnAt), wall);
     const renderAt = performance.now();
     if (drawing) bench?.beforeRender();
-    if (fine) { if (drawing) fine.draw(scene, camera, Math.min(0.2, wall - drawnAt), wall); drawnAt = wall; }
-    else renderer.render(scene, camera);
+    // Nothing of the deck shows behind the chart, which covers the window: it is not drawn there.
+    const covered = !$("below").hidden;
+    if (fine) { if (drawing && !covered) fine.draw(scene, camera, Math.min(0.2, wall - drawnAt), wall); drawnAt = wall; }
+    else if (!covered) renderer.render(scene, camera);
     if (drawing) bench?.afterRender(now, renderAt, performance.now());
     renders++;
   });
@@ -2027,7 +2035,7 @@ function drawMirror(f: PovFrame, dt: number, wall: number): void {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.strokeStyle = "rgba(20, 16, 10, 0.55)"; g.lineWidth = 1;
   g.beginPath(); g.moveTo(w / 2, h / 2 - r); g.lineTo(w / 2, h / 2 + r); g.stroke();
-  if (look.names) for (const m of f.landmarks ?? []) {
+  if (look.names) for (const m of foundMarks(f.landmarks)) {
     const [x, y, z] = offsetToScene(m.dx, m.dy), p = projected(new THREE.Vector3(x, y + m.top + 2, z), camera), px = ((p.x + 1) / 2) * w, py = ((1 - p.y) / 2) * h - 8;
     if (p.z > 1 || px < w / 2 || Math.hypot(px - w / 2, py - h / 2) > r) continue;
     g.font = "13px Georgia, serif"; g.textAlign = "left";
@@ -2072,6 +2080,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   chartCoast: () => chartPage.coast,
   /** The land on a coast: how many rocks show and break now (the-coast.md, CS11). */
   get land() { return landView.shown; },
+  /** How many trees are drawn (e2e-land.test.ts). */
+  woods: () => woodsView.shown,
   /** Whether the moon is drawn now, and the sails' glow (night.ts). */
   get night() { return { moon: moonUp, glow: glowNow }; },
   get chartDraws() { return chartPage.draws; },

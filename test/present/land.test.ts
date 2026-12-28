@@ -7,6 +7,8 @@ import { landOf, LAND_CELL } from "../../src/present/land.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { pilotsTrees, TREE_KINDS } from "../../src/coast/pilots-woods.ts";
 import { coastGrid } from "../../src/inspect/coast-grid.ts";
 import { tideHeight } from "../../src/coast/coast.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -29,6 +31,16 @@ describe("the land sent to the quarterdeck (CS11)", () => {
     let least = Infinity;
     for (let j = 0; j < k && j < c.rows; j++) for (let i = 0; i < k && i < c.cols; i++) least = Math.min(least, c.depth[j * c.cols + i]!);
     expect(sheet.height[0]).toBe(-least);
+  });
+
+  it("sends wild land closer, with its trees, four figures to each, and no other coast has any (T255)", () => {
+    const w = pilotsLevel(1), sheet = landOf(w)!, c = w.coast!, trees = pilotsTrees(c);
+    expect(sheet.cell).toBe(50);
+    expect(sheet.trees).toHaveLength(trees.length * 4);
+    const t = trees[7]!;
+    expect(sheet.trees!.slice(28, 32)).toEqual([t.x - c.x0, t.y - c.y0, Math.round(t.tall * 10), TREE_KINDS.indexOf(t.kind)]);
+    expect(JSON.stringify(sheet).length).toBeLessThan(500_000);
+    expect(landOf(raidLevel(1))!.trees).toBeUndefined();
   });
 
   it("carries the rocks that may show, each in the sheet's own plane, and no place on the earth", () => {

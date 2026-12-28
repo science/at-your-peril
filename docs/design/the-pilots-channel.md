@@ -374,6 +374,27 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 - **The pilot calls the line before she is on it.** The user came back to it from the east at four and a half knots, steering south by west, was exactly on it at 16:28 and aground on the west side a minute and three quarters later, the rock then 1.7 degrees open. The pilot had said nothing till she was past. He now says "They're coming in one" half a minute before,
   with the course that keeps her there (`crossing`, `src/orders/channel.ts`). Off the pool a degree on the marks is most of the way from the line to the sand.
 
+## The land (the user, 2026-12-28; T255)
+
+The user: "The land right now is barren and only shows our landmarks. It might be worth trying to build a more realistic landscape (with more trees near the cove, where the flash of
+light comes from) so the approach is more complex. Don't add houses or smoke - this should be an abandoned line of coast."
+
+- **The ground** (`src/coast/pilots-bay.ts`, `VALLEYS`, `hill`): hills to seventy metres behind the cliff, and five valleys that run down to the shore. The first comes out at the
+  head of the cove. One, dry and bare, is where the line in lies: the white rock is at its foot and the mill at its head, and the two are seen up it. The spire and the lone tree stand on low bare hills.
+  Everything below thirteen metres is as it was, so no depth, tide or beach has changed.
+- **The woods** (`src/coast/pilots-woods.ts`): about ten thousand trees and bushes, in the same places in every game. Oak (russet or bare at the end of November) and holm oak fill the
+  valleys and come down to the head of the beach, where the friends show their light. Thorn and gorse stand about on the hill, laid over by the west wind. No house, no smoke, and no field:
+  the new view's hedged fields are not drawn on this coast. It is for the eye alone. No rule of the game reads a tree, nobody hides behind one, and a light is not hidden by one.
+- **What is kept clear, and tested** (`test/coast/pilots-woods.test.ts`): the upper half of every mark can be seen over the hills and the trees from where the pilot uses it. Nothing stands
+  between the friends' light and the sea. Beside the lone tree, seen from the entry and from where he begins, nothing stands higher than its foot. There are a hundred and more tall thorns elsewhere along the shore.
+- **The marks' heights are changed to suit the ground:** each stands as high above it as such a thing does (a spire of 30 m, a tree of 16, a rock of 10, a mill of 20). Their places on the chart, and so every bearing and angle,
+  are as they were. Two of the mill's arms are broken off, and the lone tree has a long bare trunk with its leaf on the lee side.
+- **A mark's name is not written over it till the captain has found it** (`foundMarks` in `tools/deck/src/landmarks3d.ts`; decided here): the glass held on it for two seconds, or its bearing asked for. Before this the page printed all four names on the
+  shore, and pointed to them from the edge of the picture, so that there was nothing to look for however the land was drawn. The pilot has a page on how to tell them, "Renouf, of the marks". To go back, `foundMarks` returns the whole list.
+- **On the page:** the land sheet sends this coast in blocks of 50 m (others 200) with its trees, once. `tools/deck/src/woods.ts` and `woods3d.ts` draw them in both views; a tree within 700 m has a trunk and boughs, and one
+  beyond 2300 m is plainer still, for they cost a picture drawn without a graphics card a third of its time. While the chart covers the deck, the deck is no longer drawn behind it.
+- **Not built:** the shadow of the woods upon the ground, and trees upon any other coast.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

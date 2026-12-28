@@ -17,6 +17,11 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T255. The land about the pilot's bay (scenes-16) (the user, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
+
+Hills, valleys and woods on the abandoned coast, thickest at the cove where the light is shown; no house, smoke or field. A mark's name is written over it only once the captain has found it.
+`the-pilots-channel.md`, "The land". **To ask the user:** are the names rightly kept back till a mark is found, or too hard; and are such woods wanted on mission 2's other shores?
+
 ### T253. Aground: which side, and sail to press her off (scenes-16) (the user's UAT, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
 
 The user: "we should have some info if we are touching ... on the larboard or starboard side"; "putting up more sails would pull her off the ground - or help do that"; and that "grounded" and "no water under the keel" be told apart. `the-pilots-channel.md`, "Aground". Also the pilot's call as she comes on to his line.

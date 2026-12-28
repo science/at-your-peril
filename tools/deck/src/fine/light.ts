@@ -59,11 +59,11 @@ export const DAYLIGHT = /* glsl */ `
 
 /** How plain the game says a ship or a mark is (`value`), and for a boat or a mark by night (night.ts, `smallAtNight`) her lift and how much of her is drawn. */
 export interface Air { value: number; star: { value: THREE.Vector2 } }
-export type Stuff = "wood" | "paint" | "deck" | "iron" | "brass" | "sail" | "cloth" | "people" | "tar" | "plain" | "side" | "bulwark" | "hammock" | "red" | "land" | "ground" | "folk" | "pane" | "lamp";
+export type Stuff = "wood" | "paint" | "deck" | "iron" | "brass" | "sail" | "cloth" | "people" | "tar" | "plain" | "side" | "bulwark" | "hammock" | "red" | "land" | "ground" | "folk" | "pane" | "lamp" | "leaf";
 /** Roughness, how much it shines (reflectance head on), metal or not, and how much light goes through it. */
 export const HOW: Record<Stuff, [number, number, number, number]> = {
   wood: [0.55, 0.04, 0, 0], paint: [0.42, 0.045, 0, 0], deck: [0.62, 0.035, 0, 0], iron: [0.9, 0.025, 0, 0], brass: [0.42, 0.55, 1, 0],
-  land: [0.95, 0.03, 0, 0], ground: [0.95, 0.03, 0, 0], red: [0.45, 0.045, 0, 0], side: [0.46, 0.045, 0, 0], bulwark: [0.45, 0.045, 0, 0], hammock: [0.93, 0.012, 0, 0], pane: [0.12, 0.05, 0, 0], lamp: [0.7, 0.03, 0, 0],
+  land: [0.95, 0.03, 0, 0], ground: [0.95, 0.03, 0, 0], leaf: [0.95, 0.02, 0, 0.10], red: [0.45, 0.045, 0, 0], side: [0.46, 0.045, 0, 0], bulwark: [0.45, 0.045, 0, 0], hammock: [0.93, 0.012, 0, 0], pane: [0.12, 0.05, 0, 0], lamp: [0.7, 0.03, 0, 0],
   sail: [0.9, 0.02, 0, 0.42], cloth: [0.9, 0.02, 0, 0.35], people: [0.85, 0.03, 0, 0], folk: [0.88, 0.03, 0, 0], tar: [0.5, 0.04, 0, 0], plain: [0.7, 0.04, 0, 0],
 };
 
@@ -74,7 +74,7 @@ export class Light {
   private readonly seen = new WeakSet<THREE.Material>();
   constructor(private readonly r: THREE.WebGLRenderer, sky: Sky) {
     this.gather = new Pass(GATHER, { ...sky.u, uBelow: sky.below });
-    this.u = { ...sky.u, uIrr: { value: this.irr.texture }, uHazeK: { value: 0 }, uFoggy: { value: 0 }, uAirOf: { value: -1 }, uStar: { value: new THREE.Vector2(0, 1) }, uFogLight: { value: new THREE.Vector3(1, 1, 1) }, uAO: { value: null }, uAOWas: { value: new THREE.Matrix4() }, uAOOn: { value: 0 }, uWetness: { value: 0.25 }, uLamp: { value: 0 }, uLampAt: { value: new THREE.Vector4() }, uEyeNow: { value: null }, uLampWay: { value: new THREE.Vector3(1, 0, 0) }, uGlass: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uRoom: { value: new THREE.Vector4(0, 0, -1, 0) } };
+    this.u = { ...sky.u, uIrr: { value: this.irr.texture }, uHazeK: { value: 0 }, uFoggy: { value: 0 }, uAirOf: { value: -1 }, uStar: { value: new THREE.Vector2(0, 1) }, uWild: { value: 0 }, uFogLight: { value: new THREE.Vector3(1, 1, 1) }, uAO: { value: null }, uAOWas: { value: new THREE.Matrix4() }, uAOOn: { value: 0 }, uWetness: { value: 0.25 }, uLamp: { value: 0 }, uLampAt: { value: new THREE.Vector4() }, uEyeNow: { value: null }, uLampWay: { value: new THREE.Vector3(1, 0, 0) }, uGlass: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uRoom: { value: new THREE.Vector4(0, 0, -1, 0) } };
   }
   refresh(): void { this.gather.to(this.r, this.irr); }
 
@@ -108,7 +108,7 @@ export class Light {
         sh.fragmentShader = sh.fragmentShader.replace("#include <shadowmap_pars_fragment>", "varying vec4 vSail; varying vec2 vSize; varying float vRow; uniform sampler2D uTorn;\n#include <shadowmap_pars_fragment>");
       }
       sh.fragmentShader = sh.fragmentShader
-        .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>\nvarying vec3 vAt; varying vec3 vOwn; uniform sampler2D uAO; uniform mat4 uAOWas; uniform float uAOOn, uWetness, uLamp; uniform vec4 uLampAt; uniform vec3 uLampWay; uniform sampler2D uEyeNow; uniform vec2 uStar; uniform vec4 uFlash, uRoom;${stuff === "folk" ? "varying vec3 vRest; varying float vStuff, vShut, vBeard; varying vec4 vTone, vFace, vSkin; varying vec3 vHair;" : ""}${stuff === "side" || stuff === "bulwark" ? "uniform vec4 uBand; uniform float uPorts[20];" : ""}\n${DAYLIGHT}\n${GRAIN}`)
+        .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>\nvarying vec3 vAt; varying vec3 vOwn; uniform sampler2D uAO; uniform mat4 uAOWas; uniform float uAOOn, uWetness, uLamp, uWild; uniform vec4 uLampAt; uniform vec3 uLampWay; uniform sampler2D uEyeNow; uniform vec2 uStar; uniform vec4 uFlash, uRoom;${stuff === "folk" ? "varying vec3 vRest; varying float vStuff, vShut, vBeard; varying vec4 vTone, vFace, vSkin; varying vec3 vHair;" : ""}${stuff === "side" || stuff === "bulwark" ? "uniform vec4 uBand; uniform float uPorts[20];" : ""}\n${DAYLIGHT}\n${GRAIN}`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n vec3 fineN = inverseTransformDirection(normal, viewMatrix); vec3 fineGlow = vec3(0.0); float fineThick = 1.0, fineR = ${rough.toFixed(3)}, fineF = ${f0.toFixed(3)};\n if (uStar.y < 1.0 && h21(floor(gl_FragCoord.xy) + 17.0) >= uStar.y) discard; // thinned out into what is behind her\n ${WEAR[stuff] ?? ""}`)
         .replace("#include <lights_lambert_fragment>", "")
         .replace("#include <lights_fragment_begin>", lit(metal, thin))
@@ -144,12 +144,14 @@ const GROUND = /* glsl */ `
       vec3 turf = mix(vec3(0.060, 0.082, 0.026), vec3(0.105, 0.100, 0.042), a_1), gorse = vec3(0.030, 0.040, 0.016), ling = vec3(0.070, 0.050, 0.040);
       // Heath: turf cropped short, ling and gorse in patches.
       vec3 heath = mix(turf, ling, smoothstep(0.42, 0.62, b_1)); heath = mix(heath, gorse, smoothstep(0.54, 0.62, f2s(q * 0.034 + 70.0)) * 0.85);
+      // Wild land (T255): bracken, brown at the end of November, over the slopes.
+      heath = mix(heath, vec3(0.115, 0.060, 0.026) * (0.75 + 0.5 * c_1), uWild * smoothstep(0.44, 0.58, f2s(q * 0.0085 + 51.0)) * 0.85);
       // Fields: crooked, each its own crop, a bank and a hedge of oak and thorn round it.
       vec2 w_ = q + 46.0 * vec2(n2s(q / 150.0), n2s(q / 150.0 + 40.0)), g_ = w_ / vec2(118.0, 86.0); g_.x += 0.5 * floor(g_.y) + 0.37 * h11(floor(g_.y)); vec2 i_ = floor(g_), e_ = min(fract(g_), 1.0 - fract(g_)) * vec2(118.0, 86.0);
       float crop = h11(i_.x * 7.3 + i_.y * 31.7), hedge = 1.0 - smoothstep(3.2 + 2.0 * c_1, 4.6 + 2.0 * c_1 + px, min(e_.x, e_.y));
       vec3 field = crop < 0.42 ? vec3(0.060, 0.092, 0.026) : crop < 0.62 ? vec3(0.125, 0.112, 0.048) : crop < 0.78 ? vec3(0.105, 0.075, 0.048) : vec3(0.078, 0.086, 0.032); field *= 0.86 + 0.28 * b_1;
       float wood = smoothstep(0.60, 0.64, f2s(q * 0.0031 + 17.0)); field = mix(field, vec3(0.022, 0.034, 0.013) * (0.7 + 0.7 * c_1), max(hedge * mix(0.55, 1.0, fine_), wood));
-      float tilled = smoothstep(13.0, 24.0, high + 9.0 * (a_1 - 0.5)) * smoothstep(0.052, 0.020, steep) * smoothstep(0.34, 0.50, f2s(q * 0.0011 + 3.0) + 0.0016 * high);
+      float tilled = smoothstep(13.0, 24.0, high + 9.0 * (a_1 - 0.5)) * smoothstep(0.052, 0.020, steep) * smoothstep(0.34, 0.50, f2s(q * 0.0011 + 3.0) + 0.0016 * high) * (1.0 - uWild);
       vec3 c = mix(heath, field, tilled);
       // The rock in its beds, which dip a little; stained dark by weed and wet below the tide's mark, pale lichen above.
       float bed = high + 0.05 * q.x + 2.2 * n2s(q / 41.0), beds = n2(vec2(bed * 0.62, 3.0)) * 0.6 + n2(vec2(bed * 2.1, 9.0)) * 0.4, crack = smoothstep(0.46, 0.50, abs(fract((q.x + q.y) / 17.0 + 0.6 * c_1) - 0.5)) * fine_;
@@ -296,6 +298,8 @@ const WEAR: Partial<Record<Stuff, string>> = {
   // The coast of the Côtes du Nord: pink sandstone in beds where it is steep and by the water, heath on the capes, and inland small fields in thick hedges.
   land: `if (max(abs(vOwn.x - uRoom.x), abs(vOwn.z - uRoom.y)) < uRoom.z) discard;\n${GROUND}`,
   ground: GROUND,
+  // Twigs and leaf: broken light and dark, coarser far off, and a ragged edge near at hand.
+  leaf: /* glsl */ `{ float px = length(fwidth(vOwn)), l_ = f2s(vOwn.xz * 0.9 + vOwn.y * 0.7), m_ = f2s(vOwn.zx * 2.7 - vOwn.y * 2.1); diffuseColor.rgb *= 0.55 + 0.9 * mix(l_, m_, 0.45 * smoothstep(1.2, 0.2, px)); fineR = 0.98; }`,
   iron: /* glsl */ `{ if (uGlass > 0.5 && uAirOf < 0.0 && distance(vAt, cameraPosition) < 14.0) discard; /* too near for the glass to be focused on: a blur wider than itself */ float g = f2s(vOwn.xz * 14.0 + vOwn.y * 11.0); diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.16, 1.0, 0.82), 0.85) * (0.52 + 0.3 * g); fineR = min(1.0, fineR * (0.94 + 0.12 * g)); }` /* blacking, brown where it is worn, and matt (T221): the guns were lacquered with lamp black and tar, not polished */,
 };
 

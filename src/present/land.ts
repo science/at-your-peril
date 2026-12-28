@@ -11,11 +11,14 @@
  */
 import { fromLatLon, toLatLon } from "../core/geo.ts";
 import { tideHeight, type Coast } from "../coast/coast.ts";
+import { pilotsTrees, TREE_KINDS } from "../coast/pilots-woods.ts";
 import { ours, type World } from "../orders/world.ts";
 
 export const LAND_VERSION = 1;
 /** The mesh's block (m): coarse, as phase 1 asks. */
 export const LAND_CELL = 200;
+/** Wild land with its trees is sent closer, for the ship goes in to a quarter of a mile of it (T255). */
+const WILD_CELL = 50;
 /** A rock that comes within this of datum (m) may show or break at low water. */
 const ROCK_WITHIN = 1;
 
@@ -29,6 +32,8 @@ export interface LandSheet {
   height: number[];
   /** Rocks that may show: where each lies from the sheet's south-west corner (m east, m north), and its top above datum (m). */
   rocks: { x: number; y: number; top: number }[];
+  /** Wild land (coast.ts, `grows`): its trees, four figures to each: m east and north of the corner, how tall (dm), and its kind (`TREE_KINDS`). No fields are drawn on it. */
+  trees?: number[];
 }
 
 /** The land placed for one frame: the sheet's south-west corner from her (m east, m north), and the tide above datum (m). */
@@ -43,7 +48,7 @@ export function landOf(world: World): LandSheet | null {
   if (!coast) return null;
   const kept = SHEETS.get(coast);
   if (kept) return kept;
-  const k = Math.max(1, Math.round(LAND_CELL / coast.cell));
+  const k = Math.max(1, Math.round((coast.grows ? WILD_CELL : LAND_CELL) / coast.cell));
   const cols = Math.ceil(coast.cols / k), rows = Math.ceil(coast.rows / k);
   const least = new Array<number>(cols * rows).fill(Infinity);
   for (let j = 0; j < coast.rows; j++) for (let i = 0; i < coast.cols; i++) {
@@ -53,6 +58,7 @@ export function landOf(world: World): LandSheet | null {
   const rocks = coast.dangers.filter((d) => d.least < ROCK_WITHIN)
     .map((d) => ({ x: Math.round(d.x - coast.x0), y: Math.round(d.y - coast.y0), top: Math.round(-d.least * 10) / 10 }));
   const sheet: LandSheet = { v: LAND_VERSION, cell: coast.cell * k, cols, rows, height: least.map((d) => -d), rocks };
+  if (coast.grows) sheet.trees = pilotsTrees(coast).flatMap((t) => [t.x - coast.x0, t.y - coast.y0, Math.round(t.tall * 10), TREE_KINDS.indexOf(t.kind)]);
   SHEETS.set(coast, sheet);
   return sheet;
 }

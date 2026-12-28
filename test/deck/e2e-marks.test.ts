@@ -139,11 +139,12 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     await lookTo(PILOTS_LINE);
     await page.waitForTimeout(500);
     await shot("m1-the-line-by-eye");
+    // No name is on the shore till the glass has been held upon a mark (T255).
+    expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).not.toMatch(/white rock|mill/i);
     await page.keyboard.press("Tab");
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => /white rock|mill/i.test(document.getElementById("labels")!.innerText), undefined, { timeout: 40 * SLOW });
     await shot("m2-the-line-in-the-glass");
-    expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).toMatch(/white rock/i);
-  }, 40 * SLOW);
+  }, 60 * SLOW);
 
   it("takes the spire's bearing when the glass is held on it, once he has crossed the deck to where no mast hides it", async () => {
     const taken = () => chartOf(session.clock.world).marks.some((m) => m.kind === "bearing" && m.name === "ruined spire");

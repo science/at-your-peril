@@ -50,10 +50,10 @@ const fromEntry = (bearing: number, m: number): Pt => ({ x: PILOTS_ENTRY.x + m *
 export interface Landmark extends Pt { id: string; name: string; /** What it is, for the page to draw. */ kind: "spire" | "tree" | "rock" | "mill"; top: number }
 const mark = (id: string, name: string, kind: Landmark["kind"], p: Pt, top: number): Landmark => ({ id, name, kind, x: Math.round(p.x), y: Math.round(p.y), top });
 export const PILOTS_MARKS: readonly Landmark[] = [
-  mark("spire", "the ruined spire", "spire", fromEntry(ENTRY_BEARINGS.spire, 3200), 60),
-  mark("tree", "the lone tree", "tree", fromEntry(ENTRY_BEARINGS.tree, 2690), 52),
-  mark("rock", "the white rock", "rock", onTheLine(610), 27),
-  mark("mill", "the mill", "mill", onTheLine(2250), 62),
+  mark("spire", "the ruined spire", "spire", fromEntry(ENTRY_BEARINGS.spire, 3200), 94),
+  mark("tree", "the lone tree", "tree", fromEntry(ENTRY_BEARINGS.tree, 2690), 58),
+  mark("rock", "the white rock", "rock", onTheLine(610), 24),
+  mark("mill", "the mill", "mill", onTheLine(2250), 86),
 ];
 
 /** The angle between two of the marks from a place (deg, 0 to 180). */
@@ -96,20 +96,51 @@ export function shoreAt(x: number): number {
   return y + worn * (95 * wander(x, 330, 1) + 55 * wander(x, 140, 2) + 25 * wander(x, 70, 3));
 }
 
-/** The land's height (m above low water) so far inland of its shore: a cliff, then a slope to the ridge. */
-const inland = (s: number): number => Math.min(45, 13 + Math.min(7, s / 15) + s / 60);
+/**
+ * The valleys that run down to the shore, each by its stream: where it goes (east, north, the floor's height above low water, and half its breadth; m). The
+ * first comes out at the head of the cove. ESTIMATES, by the wooded combes of that coast.
+ */
+export const VALLEYS: readonly (readonly (readonly [number, number, number, number])[])[] = [
+  [[-120, 95, 12.5, 170], [-210, -120, 14, 120], [-420, -420, 18, 95], [-470, -800, 24, 90], [-760, -1250, 33, 80], [-900, -1900, 46, 60]],
+  [[2520, 520, 12, 130], [2440, 250, 14, 90], [2230, -120, 20, 80], [2260, -600, 30, 70], [2020, -1200, 44, 50]],
+  [[-1060, 480, 12, 120], [-1130, 250, 14, 80], [-1330, -80, 21, 75], [-1300, -520, 31, 65], [-1560, -1100, 45, 50]],
+  [[-3250, 800, 12, 120], [-3180, 420, 17, 90], [-2950, -100, 30, 70], [-3050, -700, 44, 50]],
+  // The dry one that the marks are seen up: the white rock lies at the foot of it and the mill stands at the head.
+  ([[470, 12.5, 130], [640, 15, 90], [960, 25, 80], [1360, 37, 80], [1750, 48, 80], [2150, 62, 70]] as const).map(([along, floor, wide]) => { const p = onTheLine(along); return [p.x, p.y, floor, wide] as const; }),
+];
+/** The bare hills that two of the marks stand upon: how much higher than the land about them (m), and how broad. */
+const KNOLLS = { up: 9, broad: 170 };
+
+/** How a place lies by a valley: how far from the edge of its floor (m, 0 on it) and the floor's height there. The nearest of them. */
+export function valleyAt(x: number, y: number): { off: number; floor: number } {
+  let best = { off: Infinity, floor: 0 };
+  for (const v of VALLEYS) for (let k = 0; k + 1 < v.length; k++) {
+    const [ax, ay, ah, aw] = v[k]!, [bx, by, bh, bw] = v[k + 1]!, l2 = (bx - ax) ** 2 + (by - ay) ** 2, f = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2));
+    const off = Math.max(0, Math.hypot(x - ax - f * (bx - ax), y - ay - f * (by - ay)) - (aw + f * (bw - aw)) / 2);
+    if (off < best.off) best = { off, floor: ah + f * (bh - ah) };
+  }
+  return best;
+}
+
+/** The land's height (m above low water) so far inland of its shore: a cliff, then the hill behind it, rising to moor at sixty-odd metres and never level. */
+function hill(x: number, y: number, s: number): number {
+  const back = Math.max(0, s), roll = 0.55 * wander(x + y * 0.4, 620, 6) + 0.45 * wander(y - x * 0.35, 470, 7) + 0.25 * wander(x - y * 0.6, 190, 8);
+  const plain = 13 + Math.min(9, back / 9) + 42 * (1 - Math.exp(-back / 850)), h = plain + roll * Math.min(13, back / 32);
+  const v = valleyAt(x, y);
+  // A valley's side: steep at the foot and easing toward the hill's own height.
+  const knoll = PILOTS_MARKS.reduce((n, m) => n + (m.kind === "spire" || m.kind === "tree" ? KNOLLS.up * Math.exp(-(((x - m.x) ** 2 + (y - m.y) ** 2) / KNOLLS.broad ** 2)) : 0), 0) * Math.min(1, back / 120);
+  return Math.max(13, Math.min(h, v.floor + 0.30 * v.off) + knoll);
+}
 
 function land(x: number, y: number): number {
   let h = -Infinity;
   if (y < BEACH.foot) h = Math.max(h, Math.min(BEACH.top, SANDS.dries + (BEACH.foot - y) / BEACH.slope));
   const head = BEACH.foot - (BEACH.top - SANDS.dries) * BEACH.slope;
-  if (y < head) h = Math.max(h, inland(head - y));
+  if (y < head) h = Math.max(h, hill(x, y, head - y));
   // The points of the cove come down to its beach.
   const side = Math.abs(x) - COVE.half, s = shoreAt(x) - y;
-  if (side > 0 && s > 0) h = Math.max(h, inland(Math.min(side, s) * 1.5));
-  // Behind the shore the land rolls: down from the ridge's height by a third at most, and never below the cliff's top.
-  const back = Math.min(1, Math.max(0, (shoreAt(x) - y - 350) / 500));
-  return h > 24 && back > 0 ? Math.max(22, h - back * 8 * (1 + wander(x + y * 0.4, 520, 6) * 0.6 + wander(y - x * 0.3, 430, 7) * 0.7)) : h;
+  if (side > 0 && s > 0) h = Math.max(h, hill(x, y, Math.min(side, s) * 1.5));
+  return h;
 }
 
 /** The sands and the sea's floor before them: height above low water (m; negative, below it). */
@@ -170,5 +201,5 @@ const CHART: ChartSpec = {
 };
 
 export function pilotsBay(): Coast {
-  return { ...ground(true), chart: periodChart(ground(false), CHART) };
+  return { ...ground(true), grows: "pilots-woods", chart: periodChart(ground(false), CHART) };
 }

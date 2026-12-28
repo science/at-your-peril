@@ -11,6 +11,14 @@ export interface LandmarkModel { root: THREE.Group; height: number; fade(air: nu
 
 const lambert = (color: number) => new THREE.MeshLambertMaterial({ color, fog: false });
 
+/** A rough lump of leaf, `r` metres in half-breadth. */
+function ragged(r: number, own: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(1, 2), p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = r * (0.92 + 0.16 * Math.sin(x * 5.3 + own) * Math.sin(y * 4.7 + own * 2) + 0.10 * Math.sin(z * 9.1 + x * 7.3 + own)); p.setXYZ(i, x * k, y * k, z * k); }
+  g.computeVertexNormals();
+  return g;
+}
+
 /** A mark by its kind, `h` metres from its foot to its top. */
 export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkModel {
   const root = new THREE.Group(), mats: { m: THREE.MeshLambertMaterial; base: THREE.Color }[] = [];
@@ -34,9 +42,9 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
     case "tree": {
       // Bent to the eastward by the wind that blows there.
       const bark = lambert(0x2e261d), leaf = lambert(0x28311f);
-      mesh(new THREE.CylinderGeometry(h * 0.025, h * 0.045, h * 0.6, 7), bark, 0, h * 0.3);
-      mesh(new THREE.SphereGeometry(h * 0.25, 10, 8).scale(1.5, 1, 1.2), leaf, h * 0.12, h * 0.75);
-      mesh(new THREE.SphereGeometry(h * 0.17, 9, 7).scale(1.5, 0.8, 1), leaf, h * 0.36, h * 0.6);
+      // A long bare trunk laid over, and the crown all on its lee side: no tree of the woods has that shape.
+      mesh(new THREE.CylinderGeometry(h * 0.022, h * 0.045, h * 0.66, 7).translate(0, h * 0.33, 0).rotateZ(-0.16), bark, 0, 0);
+      for (const [x, y, z, r, wide] of [[0.10, 0.83, 0, 0.19, 1.25], [0.30, 0.72, 0.06, 0.17, 1.4], [0.20, 0.66, -0.10, 0.15, 1.3], [0.48, 0.64, -0.02, 0.12, 1.5], [0.02, 0.70, 0.08, 0.13, 1.1]] as const) mesh(ragged(r * h, x * 31 + y * 17).scale(wide, 0.92, 1.1), leaf, x * h, y * h, z * h);
       break;
     }
     case "rock": {
@@ -52,9 +60,9 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
       const wall = lambert(0x6e675c), cap = lambert(0x2f2a24), sail = lambert(0x3a332a), tower = h * 0.62, arm = h * 0.4;
       mesh(new THREE.CylinderGeometry(h * 0.13, h * 0.17, tower, 12), wall, 0, tower / 2);
       mesh(new THREE.ConeGeometry(h * 0.15, h * 0.13, 12), cap, 0, tower + h * 0.065);
-      // Four arms, stopped on the cross with the mill not working, and their faces to the sea.
-      for (let i = 0; i < 4; i++) {
-        const g = new THREE.BoxGeometry(h * 0.055, arm, h * 0.012).translate(0, arm / 2, 0).rotateZ((i * Math.PI) / 2);
+      // Left to the weather these ten years: two of the four arms are broken off short, and their faces are to the sea.
+      for (const [i, whole] of [1, 0.45, 0.9, 0.28].entries()) {
+        const long = arm * whole, g = new THREE.BoxGeometry(h * 0.055, long, h * 0.012).translate(0, long / 2, 0).rotateZ((i * Math.PI) / 2);
         mesh(g, sail, 0, h - arm, -h * 0.18);
       }
     }
@@ -65,6 +73,12 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
     dispose() { root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); for (const { m } of mats) m.dispose(); },
   };
 }
+
+/**
+ * The marks whose names are written over them, and shown at the edge of the picture: those the captain has found, by the glass held on them or a
+ * bearing asked for (T255). Till then he looks for them on the shore himself, by what the pilot has said of them.
+ */
+export const foundMarks = (list: readonly LandmarkSeen[] | undefined): LandmarkSeen[] => (list ?? []).filter((m) => m.taken);
 
 /** Points up a mark, from its foot to its top, for the glass to find: offsets from her and heights above the water (m). */
 export const landmarkGrid = (m: Pick<LandmarkSeen, "dx" | "dy" | "foot" | "top">): { dx: number; dy: number; up: number }[] =>
