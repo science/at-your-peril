@@ -97,6 +97,8 @@ By the number of the fault above.
 
 ## Dull, or not to be known
 
+*All five mended, 2026-12-28, by the coordinating session: the same cast is not called over again for two minutes; weighing is told till she is a-weigh; the jolly boat is asked for half an hour sooner; the cutter's first trip is told to the quarter hour; and he says how many yards off the line she is. Found with them: "wait for it", of the friends' light, dropped the order to land the passengers, and nobody spoke of answering the light.*
+
 - The leadsman's cast every forty-five seconds in the channel, the same one three and four times over, some forty lines on the way out.
 - That weighing takes four or five minutes, and not the twelve or thirteen told, which count the anchor's being catted. It decides whether there is a last trip in it.
 - That the jolly boat wants half an hour to be at the bar. The master offers her at about seven, and her light is then seen with eighteen minutes of water left; under the sweeps the way out is forty.
