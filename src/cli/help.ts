@@ -2275,7 +2275,7 @@ where it is, its shore at the tide, the sea breaking on rock.
   F6, F9, F1                  go below to the chart or up on deck; the sounds off and on; the keys
 
 Orders and commands are typed in the order line; all that the terminal says appears on the right.
-The slate on the left: urgent alerts first (⚑), her head, the log, the wind, the sail, your
+The slate on the left: her head, the log, the wind, the sail, the sweeps when they are out, your
 orders; on a coast the last cast of the lead, and the chart's depth where the master has her.
 The ribbon: bearings, her head (gold bow), your course (coral caret) or the master's (pale blue, his
 word: full and by, station...), and a sail the masthead reports that the deck cannot see.

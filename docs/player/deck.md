@@ -261,13 +261,13 @@ the hands stand and work.
   it then shows only the newest three lines the filter shows, and any question put to you since you
   last gave an order or answer, whatever the filter, until you answer it. Alt+O or ▸ opens it again.
   The page remembers its size and whether it is folded.
-- **The slate**, on the left: what you are told. Urgent alerts first, marked ⚑ (a danger
-  raised and standing, a question of danger or strain, the call for orders), until answered or
-  gone. Then her head by the compass and the speed by the log. On a coast come the soundings: the last cast of
+- **Names** stand above the things they name, each with a thin line down to it, so that nothing is hidden by its own name.
+- **The slate**, on the left: what you are told. Her head by the compass and the speed by the log. On a coast come the soundings: the last cast of
   the lead, with the ground it brought up and how long ago, and the depth the chart gives where the master
   has her. Where the two disagree by more than the tide, she is probably not where he thinks. With little under her, the feet of water
   under her keel stand beside the cast, and what she draws below it. Then the wind, her point of sailing and
-  heel, the sail she carries, and the orders in force. Our boat in tow of another vessel is told
+  heel, the sail she carries, how her sweeps stand when they are out, and the orders in force. At the foot come
+  urgent alerts, marked ⚑ (a danger raised and standing, a question of danger or strain, the call for orders), until answered or gone. Our boat in tow of another vessel is told
   in the words when it happens, and not kept on the slate.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.
 - **The wind dial**, just left of the binnacle: her outline seen from above, bow always up, with

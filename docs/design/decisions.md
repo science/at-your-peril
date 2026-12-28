@@ -30,6 +30,7 @@ settled questions.
 - **The chart is drawn as one of the time, with the pilot's landmarks as crosses in charcoal and their bearings by them** (the user). Decided here: the coast was reshaped with it, so that chart and view agree.
 - **Names on the deck view stand above what they name, with a thin line down to it** (the user, T250), for ships and everything else named. No name lies on any named thing.
 - **A speed ordered under the sweeps alone is the men's stroke** (the user, T251). The master makes no sail for it, and says the most they can do if more is asked. With bare poles ordered he does not say that he has the sails.
+- **What cannot wait stands at the foot of the slate** (the user), and not at its head, where it moved every line under it each time it came and went (T145).
 - **The dividers go on the roadmap** (the user), for every level, not this mission.
 
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)

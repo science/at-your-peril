@@ -43,10 +43,11 @@ describe("alerts on the deck page (T145)", () => {
     expect(byUrgency([waits, danger])).toEqual([danger, waits]);
   });
 
-  it("puts the urgent alerts at the top of the slate, flagged; those that can wait stay off it", () => {
+  // At the top till 2026-12-28 (the user: it "keeps flashing with text/speech from the master"): coming and going there, they moved every line under them.
+  it("puts the urgent alerts at the foot of the slate, flagged, so that nothing above them moves; those that can wait stay off it", () => {
     const lines = slateLines(told(), [], [waits, danger]);
-    expect(lines[0]).toBe("⚑ [09:02] Master: Shoal water ahead, sir.");
-    expect(lines[1]).toMatch(/^Head /);
+    expect(lines.at(-1)).toBe("⚑ [09:02] Master: Shoal water ahead, sir.");
+    expect(lines.slice(0, -1)).toEqual(slateLines(told()));
     expect(lines.join("\n")).not.toMatch(/spare topsails/);
   });
 
