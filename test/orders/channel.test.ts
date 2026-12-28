@@ -63,6 +63,19 @@ describe("the pilot in his channel", () => {
     expect(line(w).matter).toBe("right");
   });
 
+  // The user's game, 2026-12-28: south by west at four knots and a half to win back to the line, dead on it at 16:28, and on the west bank by half past, with nothing said between.
+  it("tells him as she comes on to the line, in time to turn her along it, and not when she is already steered so or only drawing near it slowly", () => {
+    const call = (off: number, heading: number, u = 2.2) => { const w = put(-900, off, at(16, 27)); Object.assign(ours(w).ship, { heading, u }); ours(w).crew.helm.order = { kind: "course", heading }; return pilotChecks(w).find((f) => f.kind === "coming-in-one"); };
+    const c = call(18, 192)!;
+    expect(c).toMatchObject({ proposal: null });
+    expect(Math.abs(norm180(Number(c.facts.steer) - PILOTS_LINE))).toBeLessThan(8);
+    expect(pilotWords("coming-in-one", c.facts)).toMatch(/^They're coming in one, Captain: steer south(?: by east)?(?:, a little .*)? now, and hold them so\.$/);
+    expect(call(60, 192)).toBeUndefined(); // time enough yet
+    expect(call(18, 170)).toBeUndefined(); // along it already
+    expect(call(-18, 192)).toBeUndefined(); // going from it: that is the marks opening
+    expect(call(-20, 145)).toBeDefined(); // from the other side
+  });
+
   it("three quarters of a cable to leeward before the bar, the stream setting her down: she'll not win back to the line, and he says to stand out", () => {
     const w = put(-1950, 172, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
     expect([...pilotChecks(w)].find((f) => f.kind === "off-the-line")).toMatchObject({ matter: "right:late", facts: { late: "yes", toward: "west" } });

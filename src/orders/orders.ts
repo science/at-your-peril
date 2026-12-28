@@ -692,7 +692,7 @@ function underWayOnto(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] 
   if (first?.kind === "under-way" && first.heading === undefined && first.tack === undefined && second?.kind === "steer" && second.distanceNm === undefined && lies(second.heading)) {
     return [{ kind: "under-way", heading: second.heading }, ...rest];
   }
-  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !turnsAtAnchor(v, first) && lies(first.heading) && stalled(v, env)) {
+  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !v.ship.aground && !turnsAtAnchor(v, first) && lies(first.heading) && stalled(v, env)) {
     return [{ kind: "under-way", heading: first.heading }, ...specs.slice(1)];
   }
   return specs;

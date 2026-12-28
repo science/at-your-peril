@@ -27,6 +27,7 @@ import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { boatName } from "./boats.ts";
 import { sweepsOut } from "./sweeps.ts";
+import { headingToMake } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
@@ -267,6 +268,18 @@ function backToLine(world: World, along: number, off: number): { steer: number; 
   return { steer: Math.round(steer), late: closing <= 0 || along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - TURNS };
 }
 
+/** She will be on the line within so long (s), at an angle to it of more than so much (deg): he says so, for she is so long answering her helm. ESTIMATES. */
+const ON_IT_IN = 30, SLANT = 8;
+/** She closes the line at a slant and will run across it: the course that keeps her on it once she is there, the set allowed for. Null while there is time, or when she is steered along it. */
+function crossing(world: World, off: number): number | null {
+  const c = world.channel!, v = ours(world), s = streamAt(world, v.ship), rad = (d: number) => (d * Math.PI) / 180, h = rad(v.ship.heading);
+  const vx = v.ship.u * Math.sin(h) + v.ship.v * Math.cos(h) + s.east, vy = v.ship.u * Math.cos(h) - v.ship.v * Math.sin(h) + s.north;
+  const eastward = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -Math.sign(off) * eastward, over = Math.hypot(vx, vy);
+  if (closing <= 0 || over < 0.5 || Math.abs(off) / closing > ON_IT_IN || Math.asin(Math.min(1, closing / over)) < rad(SLANT)) return null;
+  const steer = headingToMake(c.line, v.ship.u, s), helm = v.crew.helm.order;
+  return helm.kind === "course" && Math.abs(norm180(helm.heading - steer)) < CLOSES ? null : steer;
+}
+
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
@@ -279,6 +292,8 @@ export function channelChecks(world: World): Seen[] {
     out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : away !== null ? ":away" : ""}`, proposal: null,
       facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}) } }));
   }
+  const keep = stage === "line" && marksSeen(world) && !ours(world).crew.moored && !ours(world).ship.aground ? crossing(world, off) : null;
+  if (keep !== null) out.push(noticed("coming-in-one", { grace: 0, matter: off > 0 ? "from the east" : "from the west", proposal: null, facts: { steer: String(Math.round(keep)) } }));
   if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
   }

@@ -190,6 +190,8 @@ export const FINDINGS = {
   // the stream anchor carried out the way she came on, when she is fast aground.
   "riding-hard": { role: "master", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   "anchor-driving": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
+  // The master's, aground (on-the-ground.ts; the user, 2026-12-28): sail made to press her off with the wind off the bank, or taken in with it on.
+  "press-off": { role: "master", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   "stream-offered": { role: "first-lieutenant", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   // A9b: the master's, the cables not bent in soundings; the first lieutenant's at anchor, to slip with an enemy in
   // sight, and a spring on the cable with a battery bearing on her.
@@ -285,6 +287,8 @@ export const FINDINGS = {
   "tide-against": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // In his own channel (channel.ts): the marks open, each time they have been closed and open again; the bar before its water, and as it goes.
   "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
+  // She crosses on to the line and will run past it: the course to keep on it, told in time to turn her (the user's game, 2026-12-28).
+  "coming-in-one": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
   "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // Coming on to the bar: that it is the bar, and how far on the pool is; and the anchor ordered down short of it (the user's game, 2026-12-27).
   "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },

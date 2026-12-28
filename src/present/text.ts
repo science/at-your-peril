@@ -578,7 +578,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       // The officer of the watch feels her take the ground (the-coast.md, CS5): where, and on what if he can tell.
       const where = d.at === "forefoot" ? "forward" : d.at === "heel" ? "aft" : "amidships";
       const on = d.bottom === "unknown" ? "" : ` on ${d.bottom}`;
-      return rocky(d.bottom as Bottom) ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}.`;
+      return rocky(d.bottom as Bottom) ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}${d.side ? `: the bank's to ${d.side}, and the deeper water to ${d.side === "starboard" ? "larboard" : "starboard"}` : ""}.`;
     }
     case "Floated": return "She floats, sir.";
     case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;
@@ -1215,7 +1215,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1223,7 +1223,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
-  "on-the-sand": "what the tide will do for her", "tide-lost": "lying on the sand till the morning tide",
+  "on-the-sand": "what the tide will do for her", "press-off": "the sail on her, aground", "tide-lost": "lying on the sand till the morning tide",
   "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "no-word-ashore": "our friends on the beach", "lights-showing": "our lights showing", "stand-in-offered": "making for the place in your orders", "call-offered": "waiting for their light", "sail-for-stream": "more sail against the stream", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "friends-gone": "our friends gone home for the night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
@@ -1556,7 +1556,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (small) return high ? `${who} is firing ${shot} high, into our rigging, sir.` : `${cap(shot)}, sir: ${she} is sweeping our deck.`;
       return `${who} is firing ${shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
     }
-    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "pool-near": case "on-the-bar": case "short-of-pool": case "bar-water": case "on-the-sand": return pilotWords(q.kind, f);
+    case "pilot-chart": case "pilots-ground": case "set-off-course": case "tide-against": case "off-the-line": case "coming-in-one": case "pool-near": case "on-the-bar": case "short-of-pool": case "bar-water": case "on-the-sand": return pilotWords(q.kind, f);
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":
@@ -1622,6 +1622,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.both ? "She's riding hard, sir, to both anchors." : f.long ? "She's riding hard, sir, at the long service." : "She's riding hard, sir.");
     case "anchor-driving":
       return end(`She's still dragging, sir: the lead shows it.${f.scope ? ` We've but ${f.scope} times the depth veered.` : f.long ? " She has all the cable we can give her." : ""}`);
+    case "press-off":
+      if (f.on) return "The wind's setting her on, sir, and her sails with it. Shall I take the sail off her?";
+      return `The wind's off the bank, sir, and would take her off it if we gave it something to work on: she'd lie over a little, too, and draw the less. Shall I make ${proposed === "plain sail" ? "all plain sail" : proposed}, to press her off?`;
     case "stream-offered":
       return end(f.unbent ? `She's fast aground, sir, and ${f.anchor ?? "the stream anchor"} not bent.` : "She's fast aground, sir.");
     case "cables-unbent":

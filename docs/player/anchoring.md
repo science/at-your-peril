@@ -213,6 +213,9 @@ written beside it, from the chart's soundings and the tide tables.
   us along the bottom, and will not hold her". Hove
   taut with her hard and fast, the capstan comes to a stand and the first lieutenant says she won't
   come; the men hold the strain while you lighten her or wait for the flood.
+- **Which side the bank is** is told as she touches, and stands on the slate with the feet of water on either side of her.
+- **Sail first, if the wind blows her off the bank.** Sail presses her toward the deep water and heels her, so that she draws less: the master offers it, and the anchor waits five minutes for it. With the wind blowing her on to the
+  bank he offers to take the sail off her instead. She does not answer her helm until she floats.
 - Fast aground for a minute, the first lieutenant offers to carry out the stream anchor (or the
   kedge) the way she came on: astern if she touched with her bow or amidships, ahead if with her
   stern. Say yes and it is done as `carry out the stream anchor astern`. It can go any way you like:

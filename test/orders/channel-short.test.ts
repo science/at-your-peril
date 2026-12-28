@@ -64,12 +64,13 @@ describe("the anchor ordered down short of the pool", () => {
 describe("the shore on the chart", () => {
   const coast = () => { const w = start(), c = chartCoast(w)!; return { w, c }; };
   it("is the high-water line, by the beach and under the headlands, with the sands before it and the pool no part of the land", () => {
-    const { w, c } = coast(), ys: number[] = [];
-    for (let k = 0; k < c.shore.length; k += 2) { const p = fromLatLon(w.origin, { lat: c.shore[k]!, lon: c.shore[k + 1]! }); if (Math.abs(p.x) < 900) ys.push(p.y); }
+    const { w, c } = coast(), ys: number[] = [], points: number[] = [];
+    for (let k = 0; k < c.shore.length; k += 2) { const p = fromLatLon(w.origin, { lat: c.shore[k]!, lon: c.shore[k + 1]! }); if (Math.abs(p.x) < 380) ys.push(p.y); if (Math.abs(p.x) < 900) points.push(p.y); }
     expect(ys.length).toBeGreaterThan(5);
     expect(Math.max(...ys)).toBeLessThan(PILOTS_POOL.y - 250);
+    expect(Math.max(...points)).toBeLessThan(PILOTS_POOL.y - 100); // the points on either hand come down farther (2026-12-28)
     expect(c.sands!.length).toBeGreaterThan(100);
-    expect(c.words!.map((x) => x.words)).toEqual(["Sands, dry at low water"]);
+    expect(c.words!.map((x) => x.words)).toEqual(["Sands, dry at Low Water", "Somewhere in these sands is a", "navigable channel, and an open pool"]);
   });
 });
 

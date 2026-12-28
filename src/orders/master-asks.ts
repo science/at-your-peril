@@ -13,6 +13,7 @@ import { chartBottoms, tideHeight, type Bottom } from "../coast/coast.ts";
 import { momentOf } from "./clarity.ts";
 import { armingWords, castLead, FATHOM, feetAndInches } from "./lead.ts";
 import { draughtOf } from "./lighten.ts";
+import { bankSide, inFeet, waterAbout } from "./on-the-ground.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** How far ahead he looks for the tide to float her (s): a tide and a little more. */
@@ -36,7 +37,7 @@ export function chartWords(kinds: readonly Bottom[]): string {
   return first.includes(" and ") ? `${first.replace(" and ", ", ")} and ${then}` : `${first} and ${then}`;
 }
 
-const ENDS: Record<string, string> = { forefoot: "forward", midships: "amidships", heel: "aft" };
+export const ENDS: Record<string, string> = { forefoot: "forward", midships: "amidships", heel: "aft" };
 
 /** When the tide will float her where she lies (game time, s), or null: afloat, or not within a tide. */
 export function floatsAt(world: World, v: Vessel): number | null {
@@ -62,7 +63,9 @@ export function agroundAnswer(world: World, v: Vessel): string {
     return `No, sir: she's afloat${cast}.`;
   }
   const bilged = a.bilged !== undefined ? ", and bilged" : "";
-  return `Yes, sir: she's fast on the ${groundWords(a.bottom)} ${ENDS[a.at] ?? ""}${bilged}, wanting ${wantWords(a.lacking)} of water.`.replace(/ ,/, ",");
+  const side = bankSide(world, v), w = waterAbout(world, v), ft = (m: number) => { const n = inFeet(m); return n < 1 ? "no water" : numberWords(n); };
+  const about = side ? ` There's ${ft(w[side])}${inFeet(w[side]) < 1 ? "" : inFeet(w[side]) === 1 ? " foot of water" : " feet of water"} to ${side} of her, and ${ft(w[side === "starboard" ? "larboard" : "starboard"])} to ${side === "starboard" ? "larboard" : "starboard"}.` : "";
+  return `Yes, sir: she's fast on the ${groundWords(a.bottom)} ${ENDS[a.at] ?? ""}${bilged}, wanting ${wantWords(a.lacking)} of water.${about}`.replace(/ ,/, ",");
 }
 
 /** "When will she float?" */

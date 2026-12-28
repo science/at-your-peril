@@ -32,6 +32,10 @@ settled questions.
 - **A speed ordered under the sweeps alone is the men's stroke** (the user, T251). The master makes no sail for it, and says the most they can do if more is asked. With bare poles ordered he does not say that he has the sails.
 - **What cannot wait stands at the foot of the slate** (the user), and not at its head, where it moved every line under it each time it came and went (T145).
 - **The dividers go on the roadmap** (the user), for every level, not this mission.
+- **The ship goes into the pilot's channel because a hundred royalist soldiers are to be brought off the beach the same night** (the user). Four people alone would be the cutter's work, and the last pickup is. The soldiers, armed by d'Auvergne, storm a battery or two in the week with our marines and an officer.
+- **A grounding on this service counts only if the service fails by it** (the user). D'Auvergne says that nothing of it will be reported or recorded, and the ship's log is false by his order: she was raiding along the coast.
+- **A ship aground is told which side the bank is, and sail presses her off it when the wind serves** (the user), in every level. Decided here: heel lifts her keel up to about seventeen degrees; the master makes the offer before the first lieutenant offers the anchor.
+- **Nobody asks a ship aground to turn** (decided here): a course ordered is taken for when she floats, and her sails are left as the captain set them.
 
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)
 

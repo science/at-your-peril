@@ -2271,6 +2271,7 @@ function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
 function nothingToSteerBy(world: World, spec: OrderSpec): string {
   const me = ours(world), still = Math.abs(me.ship.u) < 0.5 && !sweepsOut(me) && !lyingFast(me);
   const turns = spec.kind === "steer" || spec.kind === "full-and-by" || spec.kind === "wear" || spec.kind === "tack";
+  if (turns && me.ship.aground && Math.abs(me.ship.u) < 0.5) return " But she's aground, and won't turn till she floats.";
   if (!still || !(turns || spec.kind === "keep-speed")) return "";
   if (world.wind.meanSpeed < CALM) return " But there's not a breath, and she has no way on her to steer by.";
   return turns && me.crew.sails.plan === null && !Object.values(me.ship.sails).some(isSet) ? " But she's under bare poles, with no way on her to steer by: she wants sail first." : "";

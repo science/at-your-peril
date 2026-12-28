@@ -12,6 +12,7 @@
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
 import { onSand } from "./channel-sand.ts";
+import { PRESSING_FIRST, pressChecks, windOnBank } from "./on-the-ground.ts";
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 import { bottomAt, chartBottom, chartSays, depthAt, rocky } from "../coast/coast.ts";
 import { believedDepth, openToTheSea } from "./pilotage.ts";
@@ -99,6 +100,8 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
   // In the pilot's channel it goes across to the deep water, and is offered only where it can serve (channel-sand.ts).
   const sand = onSand(world);
   if (sand && !(sand.lee && sand.lifts)) return [];
+  // Pressed off with sail first, where the wind serves for it: an anchor takes the boat half an hour.
+  if (windOnBank(world, v) === "off" && world.t < g.since + PRESSING_FIRST) return [];
   const tackle = tackleOf(v);
   if (tackle.some((a) => a.where === "laying-out" || (a.where === "down" && a.lead))) return [];
   const ready = (id: AnchorId) => tackle.find((a) => a.id === id && a.bent && (a.where === "stowed" || a.where === "cock-billed") && !a.work);
@@ -161,7 +164,7 @@ function threatChecks(world: World, v: Vessel): Seen[] {
 /** The officers' findings at anchor and aground, and of the cables nearing land, for our own ship. */
 export function anchorChecks(world: World): Seen[] {
   const v = ours(world);
-  return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v), ...leadChecks(v), ...waitChecks(world, v)];
+  return [...watchChecks(world, v), ...pressChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v), ...leadChecks(v), ...waitChecks(world, v)];
 }
 
 /** How near the coast (m) he offers to anchor her, "within a few miles", and in how much water (m) at most: deeper, the cable is long to veer and longer to weigh. ESTIMATES. */

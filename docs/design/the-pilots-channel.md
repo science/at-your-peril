@@ -325,6 +325,46 @@ The user: "Why can't we have a west to east wind, start in the north east, beat 
 
 **The chart** is drawn as a surveyor of the time drew one: a worn coast with a headland on either side of the cove, the hills shaded with short strokes, a title, and the sands with no channel in them. The pilot's crosses are in charcoal with his bearings beside them, and across the sands he has written that there is a channel and a pool. The coast itself was reshaped and not only its picture (`shoreAt`, `src/coast/pilots-bay.ts`), so the land seen from the deck is the land on the chart. The marks, the channel, the pool and the beach are where they were.
 
+## Why the ship goes in: the men on the beach (the user, 2026-12-28; T252)
+
+The user, playing: "we need some decent reason for why we wouldn't just send the cutter in on the same wind". They were right. Four people and their bags are one trip for a cutter, which can cross the sands anywhere near high water.
+In March 1796 Pellew's squadron landed 1,700 muskets and 210 barrels of powder on this coast by cutter, lugger and flat-boats, "always carried on by night, and on the open coast", with the ships miles off
+([Parkinson, *Life of Pellew*, chapter VI](https://pellew.com/Exmouth/Exmouth%20003/Chapter%2006%20-%20VI.htm)). The words in the level that made the cutter's trip dangerous were ours, and false.
+
+**The user's answer.** The four passengers go in with gold for the rebels. The same night a body of royalist soldiers is to be brought off the beach. That is many trips for the boats, and can only be done from the pool.
+
+**It holds by the game's own figures.** From the pool to the beach is 450 metres, six and a half minutes' pull. From the offing it is an hour each way. Water serves on the bar from thirteen minutes past four until seven minutes to eight, and the
+friends show their light at half past five. So a boat from the offing makes one trip, and one from the pool about five. A cutter of her size holds about 26 people in moderate weather (May, `docs/references/ships-boats.md`): with ten men to pull and steer her, sixteen soldiers.
+
+**What follows from it, in the week (the career's part, after the user has played the night):**
+
+- D'Auvergne has put arms for these men aboard the Pelican.
+- In the days between, they are landed at a battery and storm it, with our marines and one of our officers. She has the force to destroy one or two forts at small cost to her own people, and it is Frenchmen who attack Frenchmen.
+- The last pickup is of the four alone: one trip for the cutter, from the offing, and no channel to find.
+
+**The keel.** By the Articles of War (article 26) a captain could be tried for any stranding by his neglect, and for hazarding his ship. D'Auvergne speaks of it: he knows that a captain is bound to report it if his keel touches the bottom, and nothing of this service will ever be reported or recorded.
+So a grounding counts only if the service fails by it. The ship's log is false by his order: it says that she was raiding along the coast, and has nothing of the four, the gold or the soldiers (the user).
+
+**The steps**
+
+- **RB1. The men on the beach.** A second party, ashore from the start: a hundred royalists (ESTIMATE), who come down when the four have landed and been met. "Bring off the soldiers" sends the boat for them.
+- **RB2. To and fro.** A boat sent for more than she holds goes to and fro until all are off or she is recalled, as an order kept until it is done (T247). Sixteen in the cutter, six in the jolly boat. The first lieutenant tells the count as each load comes up the side.
+- **RB3. Two boats.** The cutter and the jolly boat at once. The jolly boat has another use, for the pilot must be at the bar in her with his lantern before the ship goes out: so the captain chooses when to take her from the one work for the other.
+- **RB4. The last trip.** The first lieutenant counts what is left against the water on the bar, and says when a boat sent now would not be back in time. Those left behind are left behind, and it is the captain who says so.
+- **RB5. The orders and the notes:** the four, the gold, the soldiers, the arms, the keel and the log. The page of notes says plainly why the ship must go in, in numbers of trips.
+- **RB6. Measured:** how many come off by one boat, by two, and with the jolly boat sent to the bar in time, over several nights.
+- **RB7. The week and the pickup** (the career), with the storming by the soldiers added to `storming.ts`. After the user has played the night, and by the rule that nothing is joined until it can be played from the page (T242).
+
+## Aground: which side, and sail to press her off (the user's UAT, 2026-12-28; T253)
+
+- **Which side the bank is** is told as she touches, on the slate, and in answer to "are we aground?", with the feet of water on either side (`src/orders/on-the-ground.ts`). In every level.
+- **Aground and nothing under the keel are two things.** The slate says AGROUND, where and on what; or, afloat, that there is nothing to spare.
+- **Sail to press her off.** The ground's physics already let her sails drive her off a bank to windward. At nine knots of wind, wanting six inches of water with the tide making, she is clear in ten and a half minutes under bare poles, seven under topsails and five under all plain sail. Two things were wrong. A course ordered aground made the master
+  box her off, which took in the sail that the captain had set: now he says that she won't turn till she floats, and leaves the sails alone. And her heel did not lift her keel: now it does, up to about seventeen degrees, past which the bilge is the lowest of her (ESTIMATE).
+- **The master offers it:** with the wind off the bank, more sail to press her off, before the first lieutenant's anchor; with the wind on to it and sail set, to take the sail off her.
+- **The pilot calls the line before she is on it.** The user came back to it from the east at four and a half knots, steering south by west, was exactly on it at 16:28 and aground on the west side a minute and three quarters later, the rock then 1.7 degrees open. The pilot had said nothing till she was past. He now says "They're coming in one" half a minute before,
+  with the course that keeps her there (`crossing`, `src/orders/channel.ts`). Off the pool a degree on the marks is most of the way from the line to the sand.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

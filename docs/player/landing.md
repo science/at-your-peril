@@ -398,6 +398,12 @@ Close by the sands, a course that she cannot lie is not argued about: the master
 
 If you must be to one side of the line on the way in, be a little to the west: the wind blows her off that bank, and the making tide lifts her. On the east bank it holds her.
 
+**Turn as you come on to the line, and not when you are on it.** A course that wins her back to the line will carry her across it. The pilot says "They're coming in one" about half a minute before, with the course that keeps her there. Be exact with the marks: near the
+pool the rock a degree open from the mill is most of the way from the line to the sand.
+
+**If she touches,** the slate says AGROUND, which side the bank is, and the feet of water on either side of her. With the wind off the bank, make sail: "all plain sail" presses her off it in half the time that the tide would take. With the wind on to it, take the sail off her, and have an anchor carried out to the deep water. She will not
+answer her helm until she floats.
+
 **Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five
 or six knots she is on the sand before you have seen the marks open and brought her back.
 

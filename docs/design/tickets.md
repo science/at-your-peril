@@ -17,6 +17,14 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T253. Aground: which side, and sail to press her off (scenes-16) (the user's UAT, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
+
+The user: "we should have some info if we are touching ... on the larboard or starboard side"; "putting up more sails would pull her off the ground - or help do that"; and that "grounded" and "no water under the keel" be told apart. `the-pilots-channel.md`, "Aground". Also the pilot's call as she comes on to his line.
+
+### T252. The men on the beach (scenes-16) (the user, 2026-12-28) *Being built.*
+
+Why the ship and not the cutter: a hundred royalist soldiers to be brought off the same night. RB1 to RB7 in `the-pilots-channel.md`, "Why the ship goes in".
+
 ### T251. A speed ordered under the sweeps (scenes-16) (the user's UAT, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
 
 The user: "the sweeps, speed and sail info on the left panel is somewhat chaotic. Once bare poles are ordered and sweeps called for, asking for speed should be about the speed possible from sweeps". Two knots so ordered had set the storm staysails. `setPace`, `paceWords`, `underSweeps` (`src/orders/sweeps.ts`).
