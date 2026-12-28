@@ -9,7 +9,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
-import { norm360 } from "../../src/core/angles.ts";
+import { halfPointWords, norm360 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { ENTRY } from "../../src/orders/channel-entry.ts";
@@ -167,6 +167,23 @@ describe("at the entry, with the water there", () => {
       Object.assign(ours(w).ship, onTheLine(-1150, off)); w.t = at(16, 52); return Number(channelChecks(w).find((x) => x.facts.dark)!.facts.steer);
     };
     expect(steer(70)).toBeGreaterThan(steer(-10));
+  });
+
+  it("the marks gone, the first lieutenant names the course the pilot has given and no other, and nothing when she is steered so (evening 123, put on the bank between the two)", () => {
+    const w = put(-1200, 40, at(16, 36), 180); ours(w).ship.u = 1.6; channelChecks(w); w.t = at(16, 52);
+    const steer = Number(channelChecks(w).find((x) => x.facts.dark)!.facts.steer);
+    ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE };
+    expect(channelStep(w)!.remind).toContain(`(steer ${halfPointWords(steer)};`);
+    ours(w).crew.helm.order = { kind: "course", heading: steer }; expect(channelStep(w)!.remind).toBeUndefined();
+  });
+
+  it("eased to three knots for the channel and then sent out again, the master asks to give her her sail back (evening 81, which stood out and in at three knots till dark)", () => {
+    const w = put(-2300, 100, at(16, 16), 325); ours(w).ship.u = 3 * KNOT;
+    expect(paceChecks(w)).toEqual([]);
+    issueOrder(w, { kind: "keep-speed", kn: 3 });
+    const f = paceChecks(w); expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ kind: "channel-pace", matter: "out", proposal: { kind: "make-sail", preset: "plain sail" } });
+    ours(w).ship.heading = PILOTS_LINE; expect(paceChecks(w)).toEqual([]); // standing in at it, that is what it was for
   });
 
   it("with the order in hand already, he says that it is in hand and does not ask for it again", () => {

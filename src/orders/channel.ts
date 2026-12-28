@@ -419,6 +419,12 @@ function beatingUp(world: World): boolean {
  */
 export function paceChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
+  // Eased for the channel and sent out again to come at it afresh, she wants her way back: at three knots she stood out and in till the light went (evening 81).
+  const eased = v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active" && v.sailOrder.spec.kn <= PACES[1]!;
+  if (c && eased && !v.crew.moored && !v.ship.aground && marksSeen(world) && world.t < barTop(world) && channelStage(world) === "offing"
+    && byTheLine(v.ship).along >= APPROACH && Math.abs(norm180(v.ship.heading - c.line)) > 90) {
+    return [noticed("channel-pace", { grace: 0, matter: "out", proposal: { kind: "make-sail", preset: "plain sail" }, facts: { out: "yes", now: String(Math.round(v.ship.u / KNOT)) } })];
+  }
   if (!c || v.crew.moored || v.ship.aground || !marksSeen(world) || world.t >= barTop(world) || !sailsSet(v) || v.sailOrder?.spec.kind === "keep-speed") return [];
   const { along, off } = byTheLine(v.ship), now = v.ship.u / KNOT;
   if (along < PACE_FROM || along > PACE_TO || Math.abs(off) > PACE_WIDE || Math.abs(norm180(v.ship.heading - c.line)) > HEADED_IN || now < PACES[0]! + TOO_FAST) return [];

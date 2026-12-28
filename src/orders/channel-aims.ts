@@ -75,7 +75,11 @@ export function darkStep(world: World): LevelStep | null {
   if (!c || marksSeen(world) || stage === "pool") return null;
   // Not yet in the pool: by the compass, the set allowed for, and the lead.
   if (stage === "line") {
-    const steer = compassWords(me.ship.u >= 1 ? headingFor(world, c.line) : c.line);
+    // The pilot's course by the compass, where he has given one, and no other: his own was half a point from it, and put her on the bank (evening 123).
+    const steer = c.dark !== undefined ? halfPointWords(c.dark) : compassWords(me.ship.u >= 1 ? headingFor(world, c.line) : c.line), helm = me.crew.helm.order;
+    if (c.dark !== undefined && helm.kind === "course" && Math.abs(norm180(helm.heading - c.dark)) < 2) return {
+      aim: `The marks are gone with the light. Hold her ${steer}, as the pilot has her, with the lead going, and anchor in the pool.`,
+    };
     return {
       aim: `The marks are gone with the light. Go on by the compass, ${compassWords(c.line)} over the ground, with the lead going, and anchor in the pool.`,
       remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
