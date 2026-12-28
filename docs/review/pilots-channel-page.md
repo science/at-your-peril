@@ -28,7 +28,7 @@ friends' light was moved to her anchoring, and before the soldiers were 120. **T
   stand in?". A question already answered no longer stays there without buttons.
 - **The next step** that the first lieutenant has put to him ("shall we hoist out the cutter?") now lies among the Alerts with its button till it is done, in every level with written orders. Before, it
   was there only while the clock stood.
-- **"Shall we stand out to sea?"** A yes stands out. It had run the clock on, and he asked it again until twenty to eleven in the morning. With an officer's question open, `next` puts that question again: the
+- **"Shall we stand out to sea?"** A yes stands out. It had run the clock on, and he asked it again until twenty to eleven in the morning. With an officer's question open, `next` puts that question again, once: the
   "yes" button beside one man's question was being taken as the answer to another's.
 - **The pilot at the pool.** "Get the sail off her" and "let go the anchor" have their orders, each its own button.
 - **The marks.** The master said "she wants to go to the east" in the moment that the pilot had her turn along the line. He says now that they are closing.

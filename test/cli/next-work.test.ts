@@ -46,7 +46,7 @@ describe("next, with an end to wait for (T226)", () => {
     const p = game(); landed(p); delete (p.w as { service?: unknown }).service;
     p.w.officers.inquiry = { kind: "sweeps-tiring", role: "first-lieutenant", nature: "routine", matter: "x", at: p.w.t, facts: {}, proposal: null } as never;
     expect(p.say("next")).toMatch(/sweeps are tiring/);
-    expect(p.say("next")).not.toMatch(/Run on until something/);
+    expect(p.say("next")).toMatch(/Run on until something/); // put once: a question that can wait does not hold her
   });
 });
 

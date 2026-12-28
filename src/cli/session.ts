@@ -251,6 +251,8 @@ export interface Session {
   inFlight: number;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
+  /** The officer's question that "next" put again in place of asking whether to run on (its key): each is so put once. */
+  nextPut?: string | null;
   /** "Belay which, sir?" was asked, of these things: the next line may answer it; any other line drops it (belay.ts). */
   askedBelay: Belayable[] | null;
   /** "She's in the water, sir: shall I hoist her in?" was asked of this boat (T113): the next line may answer it; any other line drops it. */
@@ -1755,9 +1757,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t }; }
       return [spoken("first-lieutenant", words)];
     }
-    // An officer's question is open, with its own yes and no beside it: it is put again, and no other yes is asked for over it.
+    // An officer's question is open, with its own yes and no beside it: it is put again, once, and no other yes is asked for over it; "next" after that is to run on.
     const open = world.officers.inquiry;
-    if (open) { s.askedNext = false; return [spoken(open.role, inquiryWords(open, world))]; }
+    if (open && s.nextPut !== inquiryKey(open)) { s.askedNext = false; s.nextPut = inquiryKey(open); return [spoken(open.role, inquiryWords(open, world))]; }
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
