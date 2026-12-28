@@ -678,6 +678,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const why = d.why === "rock" ? "there's rock inside her swing" : d.why === "drying" ? "she'd swing onto ground that dries at low water" : "she'd touch at low water within her swing";
       return `I'll bring her up ${Number(d.cables) === 1 ? "a cable" : `${numberWords(Number(d.cables))} cables`} ${d.out ? "further out" : "further over"}, sir: ${why} at this scope.`;
     }
+    case "AnchoringGivenUp": return "We'll not bring her to an anchor, then, sir.";
     case "BroughtUp": return `Brought up in ${fathomsSaid(Number(d.fathoms))}, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${fathomsSaid(Number(d.veered))} veered.${d.lies ? ` She lies head to ${d.lies}, and the anchor holds.` : d.light ? " The wind's too light to bed the anchor, but the cable's laid out straight, and she lies quiet to it." : ""}`;
     // Laying her back on her cable (lay-back.ts, T223).
     case "AnchorTakes": return `The ${String(d.anchor).replace("-", " ")} has bitten, sir. I'll take the sail in${d.to ? `, and ease her back to ${fathomsSaid(Number(d.to))}` : ""}.`;

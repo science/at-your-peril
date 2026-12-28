@@ -17,6 +17,7 @@
  * - the boat (T113): one being hoisted out or cleared away, and one waiting her turn. What becomes of her goes by the
  *   stage the hands have reached (crew/boats.ts, belayBoatWork). Once she is manned and lying alongside it is no
  *   longer a hoisting: the first lieutenant offers to hoist her in.
+ * - coming to an anchor, until it is let go: one thing with the heaving to that is for it. She lies as she is.
  * - the anchor (T245): its cable coming in at the capstan. The hands stop, and she rides to what is out; the orders that
  *   waited for it go with it. Off the bottom it is past belaying.
  */
@@ -100,7 +101,9 @@ export function vesselWork(world: World): VesselWork[] {
 /** Everything in hand that the captain could stop, the last given first. */
 export function belayables(world: World): Belayable[] {
   const v = ours(world), out: Belayable[] = [];
-  if (v.order) out.push({ key: "course", label: helmLabel(v.order.spec), at: v.order.issuedAt });
+  const bringing = v.comingTo && v.comingTo.phase !== "veering" ? v.comingTo : null;
+  if (bringing) out.push({ key: "anchor", label: "coming to an anchor", at: bringing.at ?? 0 });
+  else if (v.order) out.push({ key: "course", label: helmLabel(v.order.spec), at: v.order.issuedAt });
   // Alongside, the order is done, and the master goes on keeping her there: that is in hand too.
   else if (v.crew.task?.kind === "alongside") {
     const id = v.crew.task.vessel;
@@ -143,7 +146,7 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
     marks.set(b.key, {
       course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
       firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next ?? v.boats.landAfter,
-      anchor: turningToWeigh(world) ?? tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS),
+      anchor: turningToWeigh(world) ?? tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS) ?? v.comingTo,
     }[b.key]);
   }
   return marks;
@@ -216,6 +219,11 @@ export function belayThing(world: World, key: BelayKey): Belayed {
       if (world.grapple?.phase === "throwing" && !world.grapple.fore && !world.grapple.aft) world.grapple = null;
       return {};
     case "anchor": {
+      if (v.comingTo && v.comingTo.phase !== "veering") {
+        delete v.comingTo;
+        if (v.order) belay(world);
+        return { after: "The anchor will be kept at the cathead." };
+      }
       if (turningToWeigh(world)) dropAim(world, ANCHORS); // the capstan is stopped below, and the sweeps hold her head as it is
       else if (aimAbout(world, ANCHORS)) { dropAim(world, ANCHORS); return { after: "The cable will be bent, and the anchor kept at the cathead." }; }
       const out = stopHeaving(v);

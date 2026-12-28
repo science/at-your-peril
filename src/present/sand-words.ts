@@ -65,7 +65,7 @@ export function nightOnSandWords(m: Morning, o: { sand: boolean; aboard: boolean
 /** The evening closed, outside the story: what was done and what it cost. */
 export function nightOnSandEnd(m: Morning, o: { landed: boolean; men?: Men }): string {
   const n = o.men ? o.men.aboard + o.men.boats : 0;
-  const men = !o.men ? "" : `, ${n === o.men.all ? `all the ${countWords(n)} royalists are aboard` : n ? `${countWords(n)} of ${theCount(o.men.all)} royalists ${n === 1 ? "is" : "are"} aboard` : "none of the royalists was brought off"}`;
+  const men = !o.men ? "" : `, ${n === o.men.all ? `all ${theCount(n)} royalists are aboard` : n ? `${countWords(n)} of ${theCount(o.men.all)} royalists ${n === 1 ? "is" : "are"} aboard` : "none of the royalists was brought off"}`;
   const how = `${o.landed ? "the passengers are ashore" : "the landing was not made"}${men}`;
   if (m.off === null) return `(The night is over: ${how}, and she lies fast on the sand at daylight, in sight of the shore. Quit to leave it.)`;
   const cost = m.means.includes("water") ? ", with her fresh water gone over the side" : "";

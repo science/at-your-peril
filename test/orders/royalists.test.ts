@@ -11,7 +11,7 @@ import { barWater } from "../../src/orders/channel.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { guideChecks } from "../../src/orders/channel-lead.ts";
 import { GETTING_OUT, soldiersOf, SOLDIERS } from "../../src/orders/ferry.ts";
-import { nightOnSandWords } from "../../src/present/sand-words.ts";
+import { nightOnSandEnd, nightOnSandWords } from "../../src/present/sand-words.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -111,5 +111,8 @@ describe("a night on the sand", () => {
   it("with none of them aboard nobody is there to say it, and he is seen all the same", () => {
     const told = nightOnSandWords(m, { sand: true, aboard: false, men: { all: SOLDIERS, aboard: 0, boats: 0 } }).join("\n");
     expect(told).toMatch(/horseman.*gallop/s); expect(told).not.toMatch(/Kergoat/);
+  });
+  it("with every one of them aboard, the ending says so in plain words", () => {
+    expect(nightOnSandEnd(m, { landed: true, men: { all: SOLDIERS, aboard: SOLDIERS, boats: 0 } })).toMatch(/ashore, all the hundred and twenty royalists are aboard, and she/);
   });
 });

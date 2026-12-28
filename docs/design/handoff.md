@@ -113,6 +113,12 @@ read before he goes on (`FlowResult.read`): use it for whatever is told ahead of
 (`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
 The pages are up before any level (P3): `startVizServer(null)`, and `use(null)` when one is left; in `viz-server.ts` nothing may read `session` while `ashore`.
 A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.
+### An anchoring the captain orders otherwise, and at anchor outside the bar (T256, 2026-12-28)
+
+Found by a scripted captain in the pilot's channel (four evenings; he overrules the first lieutenant and sends the boats once more).
+- **Coming to an anchor outlived the order** (`countermanded`, `anchors.ts`): "anchor here", then a course: the master sailed her as he was told and let go at the next tack, when her way came off; on the way to a berth he had chosen, he hove her to against the new course. Now an order for the helm since his own last one (`ComingTo.since`), or her filling away, ends it, and he says so (`AnchoringGivenUp`). Sail orders, the boats and the lights do not end it. "Coming to an anchor" is one thing to belay, in place of "heaving to".
+- **To seaward of the bar she is not shut in** (`shutIn`: from `BAR_FROM` in, or in the pool). At anchor there the first lieutenant has her weigh and stand out; he had told her to hold on, and then that she would sit there till morning.
+
 ### What the royalists are worth: the user's rule (T256, 2026-12-28)
 
 `the-royalists.md`, "The rule". `shareLost` (`lost-men.ts`) says who is hit; `tollOf` and `HELP` (`storming.ts`) what a raid costs and what they do for it, `RaidNight.toll` being there only in a week that has `royalists` (nought is a number) or was `alarmed`; `partyOf`, `helpOf`, `shortOfHands` (`royalists.ts`); Erquy left to chance in `reportDay` (`week-day.ts`); esteem in `service-close.ts` (`byTheNumber`).

@@ -102,6 +102,10 @@ export function channelStep(world: World): LevelStep | null {
       });
     }
     // Over the bar already, though not yet in the clear.
+    if (byTheLine(me.ship).along < BAR_FROM && me.crew.moored) return {
+      aim: `She lies at anchor outside the bar, and there's nothing to keep her: weigh, and stand ${out} till she is clear of the sands.`,
+      remind: `She's outside the bar already, sir, and may go when you like. Shall we weigh, and stand out? (${outOrders(world, sweeps).join("; ")})`,
+    };
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
     const soon = !!bar && !!barLeft(world) && bar.until - world.t < 3600;
     if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };

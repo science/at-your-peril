@@ -1161,7 +1161,7 @@ ${more("towing.md")}`,
 
   have the cables bent        (or bend the cables, prepare our anchors): the bowers' cables bent
                               and the anchors cock-billed, ready to let go; about ten minutes
-  come to an anchor           (or anchor here): the master rounds her to where she is, lets go when
+  come to an anchor           (or anchor here; a new course ends it): he rounds her to, lets go when
                               her way is off and veers 5 times the depth (7 in a strong breeze)
   anchor in nine fathoms      he stands on her heading until the lead gives it, then brings her to
   anchor off the cove         (or make for the cove, then anchor): kept until she is there

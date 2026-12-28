@@ -14,7 +14,7 @@
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm360 } from "../core/angles.ts";
-import { barWater, channelStage, pilotAway } from "./channel.ts";
+import { BAR_FROM, barWater, channelStage, pilotAway } from "./channel.ts";
 import { noticed } from "./findings.ts";
 import { onErrand } from "./landing.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
@@ -59,10 +59,10 @@ export function onSand(world: World): OnSand | null {
   return { side, clear, lee, lifts: true, at: t };
 }
 
-/** The bar has shut with her inside it, tonight's tide being done; null with no channel, before the tide, and outside. */
+/** The bar has shut with her inside it, tonight's tide being done; null with no channel, before the tide, and outside or to seaward of it, where she may go when she likes. */
 export function shutIn(world: World): { opens: number } | null {
   const stage = channelStage(world), bar = barWater(world);
-  return stage && stage !== "offing" && bar && bar.from > world.t ? { opens: bar.from } : null;
+  return stage && stage !== "offing" && bar && bar.from > world.t && (stage === "pool" || byTheLine(ours(world).ship).along >= BAR_FROM) ? { opens: bar.from } : null;
 }
 
 /** The passengers' part of the night is over: landed and the boat back, or too late for it. */

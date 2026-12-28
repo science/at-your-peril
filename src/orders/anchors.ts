@@ -852,6 +852,11 @@ export interface ComingTo {
   /** The depth asked for (m); none, here. */
   depth?: number;
   phase: "standing-on" | "to-berth" | "rounding-to" | "veering";
+  /** Taken in hand (s); and the next order's number when the master last gave one of his own for it, so that a later one for the helm is the captain's. */
+  at?: number;
+  since?: number;
+  /** She has been hove to for it. */
+  hove?: boolean;
   /** The berth he chose by his chart (berthFor), once. */
   berth?: Pt;
   /** Moved further out for her swing, not yet said: what fouled the nearer water, and how far (cables). */
@@ -947,7 +952,7 @@ function toBerth(world: World, v: Vessel, c: ComingTo, berth: { point: Pt; legs:
     const here = hawseOf(v);
     c.moved = { why: berth.why, cables: Math.max(1, Math.round(Math.hypot(berth.point.x - here.x, berth.point.y - here.y) / CABLE_M)) };
   }
-  if (!berth.legs.length) { c.phase = "rounding-to"; issueOrder(world, { kind: "heave-to" }, v); return; }
+  if (!berth.legs.length) { roundTo(world, v, c); return; }
   c.phase = "to-berth";
   if (v.crew.manoeuvre) belay(world, v);
   followRoute(v.crew, berth.legs);
@@ -969,6 +974,25 @@ function berthLegs(world: World, v: Vessel, p: Pt): RouteLeg[] | null {
 
 export type ComeToAnswer = { ok: true } | { ok: false; why: "not bent"; seconds: number } | { ok: false; why: "no such anchor" | "already" };
 
+/** The master heaves her to, to let go. */
+function roundTo(world: World, v: Vessel, c: ComingTo): void {
+  c.phase = "rounding-to";
+  issueOrder(world, { kind: "heave-to" }, v);
+  c.since = world.nextOrderId;
+}
+
+/**
+ * The captain has ordered her elsewhere since, or filled her away, and no anchor is let go (a scripted evening in the pilot's channel, 2026-12-28: he let it
+ * go twenty minutes after, at the next tack, as her way came off). Once it is down it is a cable to veer, and goes on.
+ */
+function countermanded(world: World, v: Vessel, c: ComingTo): boolean {
+  if (c.phase === "veering") return false;
+  if (v.order?.status === "active" && v.order.id >= (c.since ?? Infinity)) return true;
+  const hove = v.crew.manoeuvre?.kind === "heave-to";
+  if (c.phase === "rounding-to" && hove) c.hove = true;
+  return c.phase === "rounding-to" && !!c.hove && !hove;
+}
+
 /** The captain's "anchor here" or "anchor in N": the master's evolution at that spot (with the anchor named, else the first bent bower). */
 export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: AnchorId }): ComeToAnswer {
   const tackle = tackleOf(v);
@@ -989,7 +1013,8 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
   // (the seed 3 play: an hour and a half before the drift found nine fathoms, and then by the western point's rocks).
   const berth = o.depth !== undefined ? berthFor(world, v, hawseOf(v), o.depth, plannedScope(world)) : null;
   if (berth) toBerth(world, v, v.comingTo, berth);
-  else if (v.comingTo.phase === "rounding-to") issueOrder(world, { kind: "heave-to" }, v);
+  else if (v.comingTo.phase === "rounding-to") roundTo(world, v, v.comingTo);
+  Object.assign(v.comingTo, { at: world.t, since: world.nextOrderId });
   return { ok: true };
 }
 
@@ -1037,6 +1062,10 @@ function anchorIfThere(world: World, v: Vessel): GameEvent[] {
 function stepComingTo(world: World, v: Vessel): GameEvent[] {
   const c = v.comingTo!, a = v.anchors?.find((x) => x.id === c.anchor);
   if (!a) { delete v.comingTo; return []; }
+  if (countermanded(world, v, c)) {
+    delete v.comingTo;
+    return v === world.ships[0] && !v.ship.aground ? [{ t: world.t, type: "AnchoringGivenUp", significance: 1, data: {} }] : [];
+  }
   if (c.phase === "standing-on") {
     const d = depthAt(world, hawseOf(v));
     if (Math.sign(d - c.depth!) === c.side && Math.abs(d - c.depth!) > 0.25) return [];
@@ -1045,15 +1074,13 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
     const scope = plannedScope(world), foul = c.berth ? null : swingFoul(world, v, hawseOf(v), scope);
     const berth = foul ? berthFor(world, v, hawseOf(v), c.depth!, scope) : null;
     if (berth) { toBerth(world, v, c, { ...berth, why: berth.why ?? foul }); return movedTold(world, v, c); }
-    c.phase = "rounding-to";
-    issueOrder(world, { kind: "heave-to" }, v);
+    roundTo(world, v, c);
     return [];
   }
   if (c.phase === "to-berth") {
     if (c.moved) return movedTold(world, v, c);
     if (v.crew.route) return [];
-    c.phase = "rounding-to";
-    issueOrder(world, { kind: "heave-to" }, v);
+    roundTo(world, v, c);
     return [];
   }
   if (c.phase === "rounding-to") {

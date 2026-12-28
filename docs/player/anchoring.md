@@ -40,6 +40,8 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   there is no strain to bed the anchor: once she has lain still to her cable for five minutes he
   reports her brought up all the same, and asked how she rides, says she lies quiet to it. If it
   drags instead, he says so.
+- Give the ship another course before the anchor is let go, and he gives it up: "We'll not bring her to an anchor,
+  then, sir." `belay that` does so too, and she lies as she is.
 - Ordering her to an anchor (or letting go, weighing, slipping, cutting, carrying out) answers
   any question an officer has standing, as a helm order does.
 - `anchor in nine fathoms`: he picks the berth by the chart, the nearest water of that depth where

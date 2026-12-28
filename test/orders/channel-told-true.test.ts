@@ -8,6 +8,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { OUT } from "../../src/orders/channel.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
+import { sandChecks, shutIn } from "../../src/orders/channel-sand.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { stepWaypoints } from "../../src/orders/waypoints.ts";
 import { norm180 } from "../../src/core/angles.ts";
@@ -176,5 +177,23 @@ describe("the master", () => {
   it("asks to take in all sail, and not to make sail: bare poles", () => {
     expect(describeOrder({ kind: "make-sail", preset: "bare poles" })).toBe("take in all sail");
     expect(describeOrder({ kind: "make-sail", preset: "topsails" })).toBe("make sail: topsails");
+  });
+});
+
+/** A scripted evening (2026-12-28): anchored on the seaward side of the bar, she was told to hold on, and then that the bar had shut her in till morning. */
+describe("at anchor to seaward of the bar", () => {
+  it("she is not shut in when the bar shuts: nothing is asked about the morning tide, and she is to weigh and stand out", () => {
+    const s = there({ along: -1850, t: at(19, 40), men: false }), w = s.clock.world;
+    for (const t of [w.t, at(20, 10)]) {
+      w.t = t;
+      expect(shutIn(w)).toBeNull();
+      expect(sandChecks(w).map((f) => f.kind)).not.toContain("tide-lost");
+      expect(channelStep(w)!.aim).toMatch(/lies at anchor outside the bar.*weigh/);
+      expect(channelStep(w)!.remind).toMatch(/\(weigh anchor; steer north by west\)/);
+    }
+  });
+  it("and on the bar itself or within it, she is", () => {
+    const s = there({ along: -1500, t: at(19, 40), men: false }); s.clock.world.t = at(20, 10);
+    expect(shutIn(s.clock.world)).not.toBeNull();
   });
 });
