@@ -1,7 +1,7 @@
 /**
  * The anchorage's stranger fired on and taken (anchoring.md, Decided here 20; T91 Q75 step 2): she is the convoy's
  * one merchant, so her master weighs striking as the first command's merchants do (merchant-master.ts), struck she
- * is taken by boat as their prizes are, and the level ends when she is taken, has got away, or at the day's end.
+ * is taken by boat as their prizes are, and the level ends when she is taken, has got away (stranger.test.ts), or at the day's end.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { execute } from "../../src/cli/session.ts";
@@ -11,7 +11,7 @@ import type { GameEvent } from "../../src/orders/types.ts";
 import { anchoredOnce, down, fromKept, her, HOUR, keptAt, until } from "./stranger-support.ts";
 import { CABLE } from "../../src/core/units.ts";
 
-/** The Pelican brought up in the cove, played once from 08:00: three tests go on from there. */
+/** The Pelican brought up in the cove, played once from 08:00: the tests go on from there. */
 const anchored = anchoredOnce();
 const stateOf = (s: ReturnType<typeof anchored>["s"]) => s.clock.world.convoy?.vessels.find((x) => x.id === "stranger")?.state;
 
@@ -68,19 +68,5 @@ describe("the anchorage's stranger fired on and taken (Decided here 20)", () => 
     until(s, log, w.t + 0.5 * HOUR, () => !!w.convoy!.ended);
     expect(w.convoy!.ended).toBe("all-done");
     expect(log.slice(from).join("\n")).toMatch(/The level is over: (the chasse-marée|Espérance) is taken/);
-  });
-
-  // One day let be serves both (each played it from 08:00): the status asked at six hours changes nothing in the game.
-  it("let be, she weighs in the evening and gets away to seaward, and the level is over; the first command's words are not the anchorage's: no convoy count in the status, no word of the convoy", { timeout: 600_000 }, () => {
-    const { s, log } = anchored();
-    until(s, log, 6 * HOUR);
-    log.push(...execute(s, "status"));
-    expect(log.join("\n")).not.toMatch(/convoy|prizes|escorts|evening fog/i);
-    until(s, log, 16 * HOUR, () => !!s.clock.world.convoy!.ended);
-    expect(stateOf(s)).toBe("escaped");
-    const said = log.join("\n");
-    expect(said).toMatch(/away to seaward/);
-    expect(said).not.toMatch(/fog/i);
-    expect(said).toMatch(/The level is over: (the chasse-marée|Espérance) has got away/);
   });
 });

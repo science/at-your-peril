@@ -4,7 +4,7 @@
  * lug had flogged itself to pieces, and with none set nothing would throw her head off. Her master now runs before the
  * wind to lower his lugs and rounds to under the mizzen, so that he has a fore lug to cast her with.
  *
- * A file of its own, with its own seeds: stranger.test.ts plays one seed through everything else she does.
+ * A file of its own, with its own seeds: stranger.test.ts plays seed 4 through this and everything else she does.
  */
 import { describe, expect, it } from "vitest";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
@@ -26,7 +26,7 @@ describe("the stranger cuts and runs from head to wind in a gale (T179)", () => 
   // Since T141 (the sloop recalibrated; our berth and the shared dice moved) she casts at seed 7 onto the tack away from
   // the offing, and goes about in force 8. Her fore lug flogs in stays: counted as light canvas it split there, and she
   // lay in irons; as the heavy canvas it is, it holds (T181).
-  it.each([3, 4, 5, 7])("seed %i: she comes to her anchor with her fore lug whole, and slipping it casts her head and stands out", { timeout: 600_000 }, (seed) => {
+  it.each([3, 5, 7])("seed %i: she comes to her anchor with her fore lug whole, and slipping it casts her head and stands out", { timeout: 600_000 }, (seed) => {
     const s = strangerAnchored(seed);
     expect(down(her(s)).length).toBeGreaterThan(0);
     expect(her(s).ship.sails["fore-lug"]!.split ?? false).toBe(false);

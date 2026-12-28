@@ -14,6 +14,7 @@ import { levelStep } from "../../src/orders/level-orders.ts";
 import { stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { cliffWords } from "../../src/present/cliff-words.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { keptWorld } from "../support/kept.ts";
 
 function run(w: World, until: (w: World) => boolean, hours = 4): GameEvent[] {
   const end = w.t + hours * 3600, all: GameEvent[] = [];
@@ -23,13 +24,13 @@ function run(w: World, until: (w: World) => boolean, hours = 4): GameEvent[] {
 const seen = (w: World) => w.lanterns![0]!.watch?.reported !== undefined;
 const told = (events: GameEvent[]) => events.filter((e) => e.type === "CliffNight").map((e) => e.data!.what);
 /** A night with nobody about but whom the test puts there. */
-function alone(seed = 1): World {
-  const w = pickupWatchedLevel(seed, { attention: 0.2 });
+const alone = keptWorld(() => {
+  const w = pickupWatchedLevel(1, { attention: 0.2 });
   w.cliff!.parties = [];
   return w;
-}
-/** The boat on the sand for them, on such a night. */
-function onSand(): World {
+});
+/** The boat on the sand for them, on such a night. Played once, each test given its own copy. */
+const onSand = keptWorld(() => {
   const w = alone();
   run(w, seen, 1);
   const s = createSession(w, { scenario: "pickup-watched", seed: 1, autoPause: "off" });
@@ -38,7 +39,7 @@ function onSand(): World {
   run(w, (x) => x.cliff!.sand?.onSand !== undefined, 3);
   expect(w.cliff!.sand?.onSand).toBeDefined();
   return w;
-}
+});
 
 describe("the watch at the cove, from the week's alarm", () => {
   it("is today's quiet pickup at the ordinary alarm: the old round, nobody at the cove, and nobody who tells of a light", () => {
@@ -171,7 +172,7 @@ describe("the letter afterwards", () => {
 
 describe("near daylight", () => {
   /** Their light shown first at a quarter past six, and the boat sent for it. */
-  const late = () => { const w = alone(); w.lanterns![0]!.from = 22.25 * 3600; run(w, seen, 12); return w; };
+  const late = keptWorld(() => { const w = alone(); w.lanterns![0]!.from = 22.25 * 3600; w.t = 21.75 * 3600; w.sky = undefined; run(w, seen, 2); return w; }); // the night in between, with nothing in it, is not sailed
   it("the first lieutenant says that it will be day before she could be back", () => {
     const w = late();
     expect(levelStep(w)!.remind).toMatch(/day/);

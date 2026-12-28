@@ -14,7 +14,7 @@ import { tackleOf } from "../../src/orders/anchors.ts";
 import { awayBoat, carryOutSignal, obeyRecall, officerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import type { PrizeStep } from "../../src/orders/prizes.ts";
-import { createWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { cloneWorld, createWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 
@@ -40,8 +40,11 @@ const BUT = /\. But |no order to fire yet|wait for your word|when we beat to qua
 /** Lines that are only the routine of it, and tell the captain nothing of an order gone wrong. */
 const ROUTINE = /Should the cutter signal|answers our (?:recall|signal)|answers the signal|hoisted out|manned|she casts off|is away|made a signal|Signal from the|preparative|could carry|more sail|under way|sail\b.*set/i;
 
-/** Play one order given in one state: the answer, whether it came about, and what was said of it afterward. */
-export function play(row: Row, col: Column): Outcome {
+/**
+ * Play one order given in one state: the answer, whether it came about, and what was said of it afterward. With `enough`, no longer than it takes to know
+ * that it is not broken: once he has asked, or has said something of it, nothing that comes after can make it silent.
+ */
+export function play(row: Row, col: Column, enough = false): Outcome {
   const w = row.make(), s = createSession(w, { autoPause: "off" });
   say(s, "wait 1");
   const v = ours(w), from: World0 = { x: v.ship.x, y: v.ship.y, t: w.t, out: tackleOf(v)[0]?.out ?? 0 };
@@ -50,12 +53,13 @@ export function play(row: Row, col: Column): Outcome {
   let minutes = 0, held = 0;
   const most = col.most ?? 30, holds = col.holds ?? 0;
   const at = { state: row.state, order: col.order, answer: answer.replace(/\n/g, " / ") };
+  const verdict = (): Verdict => { const all = [answer, ...later].join("\n"); return /[Ss]hall (?:I|we)\b/.test(all) ? "asked" : !TAKEN.test(answer) || BUT.test(answer) || later.length ? "told" : "SILENT"; };
   for (; minutes <= most; minutes++) {
+    if (enough && verdict() !== "SILENT") break;
     if (col.done(s.clock.world, from)) { if (++held > holds) return { ...at, verdict: "done", minutes: minutes - holds, later }; } else held = 0;
     for (const l of say(s, "wait 1").split("\n")) if (/^\[/.test(l.trim()) && about.test(l) && !ROUTINE.test(l)) later.push(`+${minutes + 1} ${l.trim()}`);
   }
-  const all = [answer, ...later].join("\n");
-  return { ...at, verdict: /[Ss]hall (?:I|we)\b/.test(all) ? "asked" : !TAKEN.test(answer) || BUT.test(answer) || later.length ? "told" : "SILENT", minutes, later };
+  return { ...at, verdict: verdict(), minutes, later };
 }
 
 /* ---- the boat ---- */
@@ -170,9 +174,12 @@ export function* cases(rows: readonly Row[], cols: readonly Column[]): Generator
 /** What is broken in a part of the table, "order | state: verdict", but for those already known of. */
 export function broken(rows: readonly Row[], cols: readonly Column[], owed: readonly string[] = []): string[] {
   const out: string[] = [];
-  for (const [r, c] of cases(rows, cols)) {
-    const x = play(r, c), id = `${c.order} | ${r.state}`;
-    if ((x.verdict === "SILENT" || x.verdict === "HEARD") !== owed.includes(id)) out.push(`${id}: ${x.verdict} (${x.answer.slice(0, 120)})`);
+  for (const r of rows) {
+    const reached = r.make(), row = { ...r, make: () => cloneWorld(reached) }; // the state reached once, and a copy of it given each order
+    for (const c of cols) {
+      const x = play(row, c, true), id = `${c.order} | ${r.state}`;
+      if ((x.verdict === "SILENT" || x.verdict === "HEARD") !== owed.includes(id)) out.push(`${id}: ${x.verdict} (${x.answer.slice(0, 120)})`);
+    }
   }
   return out;
 }

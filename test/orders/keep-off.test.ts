@@ -13,6 +13,7 @@ import { anchorChecks } from "../../src/orders/anchor-watch.ts";
 import type { Inquiry } from "../../src/orders/officers.ts";
 import { intentions } from "../../src/present/con.ts";
 import { describeEvent, inquiryWords } from "../../src/present/text.ts";
+import { keptWorld } from "../support/kept.ts";
 
 const HOUR = 3600;
 
@@ -27,23 +28,24 @@ function offTheCove(): World {
   return w;
 }
 
-/** Run on, every question of his answered no, and what was told. */
-function run(w: World, seconds: number, each?: (w: World) => void): GameEvent[] {
+/** Run on, every question of his answered no, and what was told. `each`, giving true, ends it. */
+function run(w: World, seconds: number, each?: (w: World, said: GameEvent[]) => unknown): GameEvent[] {
   const said: GameEvent[] = [];
   for (let i = 0; i < seconds * 2; i++) {
     said.push(...stepWorld(w));
     if (w.officers.inquiry) { const spec = answerInquiry(w, "no"); if (spec) issueOrder(w, spec); }
-    each?.(w);
+    if (each?.(w, said) === true) break;
   }
   return said;
 }
 
-const arrived = (w: World) => { const said: GameEvent[] = []; for (let i = 0; i < 2 * HOUR * 2 && !said.some((e) => e.type === "OrderCompleted"); i++) said.push(...run(w, 0.5)); return said; };
+const arrive = (w: World) => { let done = false; run(w, 2 * HOUR, (_, said) => (done = said.some((e) => e.type === "OrderCompleted"))); return done; };
+/** Come to her place off the cove and hove to there: played once, each test given its own copy. */
+const arrived = keptWorld(() => { const w = offTheCove(); expect(arrive(w)).toBe(true); return w; });
 
 describe("hove to off the cove, and the stream carrying her from it", () => {
   it("he fills and works her back to her place, and says so once", () => {
-    const w = offTheCove();
-    expect(arrived(w).some((e) => e.type === "OrderCompleted")).toBe(true);
+    const w = arrived();
     const at = { ...reckonedOf(w) };
     let most = 0;
     const said = run(w, 1.5 * HOUR, () => { const r = reckonedOf(w); most = Math.max(most, Math.hypot(r.x - at.x, r.y - at.y)); });
@@ -60,7 +62,7 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
     Object.assign(v.ship, { x: -2200, y: 3600 });
     Object.assign(w.reckoned!, { x: -2200, y: 3600 });
     issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
-    arrived(w);
+    arrive(w);
     const said = run(w, 1.5 * HOUR), told = said.filter((e) => e.type === "WorksBack");
     expect(told).toHaveLength(1);
     expect(describeEvent(told[0]!, w)).toMatch(/^Master: We're set .*: I'll fill and work her up off the cove again/);
@@ -69,8 +71,7 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
 
   it("left hove to by the captain's own order, or given another, she is let be", () => {
     for (const spec of [{ kind: "heave-to" }, { kind: "steer", heading: 0 }] as const) {
-      const w = offTheCove();
-      arrived(w);
+      const w = arrived();
       issueOrder(w, spec);
       expect(run(w, 0.75 * HOUR).filter((e) => e.type === "WorksBack")).toEqual([]);
       expect(w.keepOff).toBeUndefined();
@@ -78,19 +79,18 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
   });
 
   it("their light in sight but our answer not seen, he works her back still: she must be near enough to be answered from (the newcomer's landing, seed 8)", () => {
-    const w = offTheCove();
-    arrived(w);
+    const w = arrived();
     let worked = false;
     run(w, HOUR, () => {
       worked ||= !!w.keepOff?.board;
       for (const l of w.lanterns ?? []) l.watch = { ...(l.watch ?? { group: 0, seen: 3, lit: false, told: true }), at: w.t, reported: w.t };
+      return worked;
     });
     expect(worked).toBe(true);
   });
 
   it("our answer seen, he keeps her where she lies: there is a boat to hoist out", () => {
-    const w = offTheCove();
-    arrived(w);
+    const w = arrived();
     const at = { ...reckonedOf(w) };
     for (const l of w.lanterns ?? []) { l.watch = { group: 0, seen: 3, lit: false, told: true, at: w.t, reported: w.t }; l.answered = w.t; }
     const said = run(w, HOUR);
@@ -100,8 +100,7 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
   });
 
   it("in a stream too weak to speak of at first, he says it when he first works her back", () => {
-    const w = offTheCove();
-    arrived(w);
+    const w = arrived();
     w.tideSet!.hoveTold = true;
     delete w.keepOff!.told;
     const said = run(w, 1.5 * HOUR).filter((e) => e.type === "WorksBack");
@@ -110,20 +109,22 @@ describe("hove to off the cove, and the stream carrying her from it", () => {
   });
 
   it("the light overdue while he works her back, the first lieutenant says so, and what to do: his own orders are not the captain's (the newcomer's landing, seed 6)", () => {
-    const w = offTheCove();
-    arrived(w);
+    const w = arrived();
     for (const l of w.lanterns!) { l.x = 1e6; l.y = 1e6; } // a light she cannot see from here
     w.t = w.lanterns![0]!.from; w.sky = undefined; ours(w).lights = "darkened";
-    let worked = false;
-    const said = run(w, 2 * HOUR, () => { worked ||= !!w.keepOff?.board; }).filter((e) => e.type === "LevelReminder");
+    let worked = false, read = 0, words = "";
+    const OVERDUE = /No light yet from the shore, sir\..*we should have seen it by now if we lay where we think\..*Shall we .+\? \((?:take us closer to the land|make for .+)\)/;
+    run(w, 2 * HOUR, (_, said) => {
+      worked ||= !!w.keepOff?.board;
+      for (; read < said.length; read++) if (said[read]!.type === "LevelReminder") words += `${describeEvent(said[read]!, w)}\n`;
+      return worked && OVERDUE.test(words);
+    });
     expect(worked).toBe(true);
-    expect(said.length).toBeGreaterThan(0);
-    expect(said.map((e) => describeEvent(e, w)).join("\n")).toMatch(/No light yet from the shore, sir\..*we should have seen it by now if we lay where we think\..*Shall we .+\? \((?:take us closer to the land|make for .+)\)/);
+    expect(words).toMatch(OVERDUE);
   });
 
   it("asked what he intends, he says he keeps her there", () => {
-    const w = offTheCove();
-    arrived(w);
+    const w = arrived();
     run(w, 600);
     expect(intentions(w)).toBe("Sir, I intend to keep her off the cove, and work her back as the stream sets her away.");
   });

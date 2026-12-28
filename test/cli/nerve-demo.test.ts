@@ -18,8 +18,8 @@ function say(s: Session, line: string, log: string[]): string[] {
   return out;
 }
 
-/** The seed it is first played at. */
-const FIRST = 6;
+/** The seed it is first played at: the first of those from 6 at which she is boarded and taken (2026-12-28; at 6 she beats the brig). */
+const FIRST = 7;
 
 describe("K2's demo: a poor crew's nerve gives way", () => {
   it("the guns flag, crews break and run below, and the marines and the waist give way when she is boarded", async () => {

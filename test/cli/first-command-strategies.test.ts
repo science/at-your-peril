@@ -49,8 +49,8 @@ const towards = (w: World, id: string) => {
 
 const struck = (w: World, id: string) => !!w.ships.find((v) => v.id === id)!.rulings?.beaten;
 
-/** The seed the brig-first plan is first tried at. */
-const FIRST = 5;
+/** The seed the brig-first plan is first tried at: the first of those from 5 whose game runs as the plan is known by (2026-12-28; 5 and 6 are played whole and passed over). */
+const FIRST = 7;
 /** Said when the lugger runs to windward. */
 const HAULS = "The Furet's hauling her wind, sir: she means to keep the weather gauge of us.";
 
@@ -176,8 +176,8 @@ describe("the first command, played by other plans", () => {
         }
         return !!w.convoy!.ended;
       }, 360);
-      // Two other games are passed over since T222, which moved every track: she turns to fight at long shot (seed 5), or
-      // she retakes the Marie-Jeanne on her way (seed 7), and then nothing is held to win the day in part with.
+      // Two other games are passed over since T222, which moved every track: she turns to fight at long shot (seed 5 then), or
+      // she retakes the Marie-Jeanne on her way (seed 7 then), and then nothing is held to win the day in part with.
       const retaken = w.convoy!.vessels.some((x) => x.retakenBy);
       if (w.convoy!.ended !== "taken" && !struck(w, "furet") && chase.includes(HAULS) && !retaken) break;
     }

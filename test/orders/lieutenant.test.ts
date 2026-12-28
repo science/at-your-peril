@@ -13,6 +13,7 @@ import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { stepWorld, type GameEvent, type World, ours } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { frigateAtSea, sail } from "./support.ts";
+import { keptWorld } from "../support/kept.ts";
 import { boardingOrders, engageOrders, leadingOrders, markOrders } from "../../src/exercise/par.ts";
 
 /** The master's own run of following the cutter, to the end: hoist her out, send her away, keep station, recall her, hoist her in. */
@@ -352,25 +353,35 @@ describe("his findings hold steady", () => {
 });
 
 describe("the time allowed", () => {
+  /** The hoy boarded by the master, played once: a copy of the world with her taken, and what happened on the way. */
+  const hoyTaken = (() => {
+    let ev: GameEvent[] = [];
+    const world = keptWorld(() => {
+      const w = createTrial("hoy");
+      issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+      issueOrder(w, { kind: "sail-course" });
+      ev = boardHer(w);
+      return w;
+    });
+    return () => ({ w: world(), ev });
+  })();
   // The guard against nagging: the master's own run of every trial, from the start to the finish.
   for (const trial of Object.keys(TRIALS)) {
     it(`the master sailing the course at his own pace: the first lieutenant has nothing to say (${trial})`, () => {
       const w = createTrial(trial);
-      if (trial !== "boat" && trial !== "sham-fight") {
+      if (trial !== "boat" && trial !== "sham-fight" && trial !== "hoy") {
         issueOrder(w, { kind: "make-sail", preset: "plain sail" });
         issueOrder(w, trial === "bring-to" ? { kind: "bring-to", target: "boat", name: "the mark boat" } : { kind: "sail-course" });
       }
-      const ev = trial === "hoy" ? boardHer(w) : trial === "boat" ? followHer(w) : trial === "great-guns" ? fireAtTheMark(w) : trial === "sham-fight" ? fightHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
+      const ev = trial === "hoy" ? hoyTaken().ev : trial === "boat" ? followHer(w) : trial === "great-guns" ? fireAtTheMark(w) : trial === "sham-fight" ? fightHer(w) : sail(w, 3 * 3600, (types) => types.includes("Finished"));
       expect(ev.some((e) => e.type === "Finished")).toBe(true);
       expect(ev.filter((e) => COURSE_KINDS.includes(e.data?.kind as FindingKind))).toEqual([]);
     });
   }
 
   it("the hoy taken and still lashed alongside: the master does not warn that she may touch her", () => {
-    const w = createTrial("hoy");
-    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
-    issueOrder(w, { kind: "sail-course" });
-    expect(boardHer(w).some((e) => e.type === "Finished")).toBe(true);
+    const { w, ev } = hoyTaken();
+    expect(ev.some((e) => e.type === "Finished")).toBe(true);
     expect(w.grapple?.phase).toBe("taken");
     const after: GameEvent[] = [];
     for (const end = w.t + 600; w.t < end;) after.push(...stepWorld(w));

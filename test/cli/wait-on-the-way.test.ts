@@ -7,7 +7,12 @@ import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
 
-const off = () => { const w = landingLevel(1, 28, "flood", { rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "off" }); return { w, v: ours(w), say: (l: string) => execute(s, l).join("\n") }; };
+/** The landing half an hour before the light is due, and the clock stopping when it shows: the wait is for minutes, not from four o'clock and on through the evening. */
+const off = () => {
+  const w = landingLevel(1, 28, "flood", { rough: true }), s = createSession(w, { scenario: "landing", seed: 1, autoPause: "normal" });
+  w.t = w.lanterns![0]!.from - 1800; w.sky = undefined;
+  return { w, v: ours(w), say: (l: string) => execute(s, l).join("\n") };
+};
 const sent = () => { const p = off(); p.say("make for the cove"); p.say("wait 5"); while (p.w.officers.inquiry) p.say("no"); expect(p.v.order?.spec.kind).toBe("make-for"); return p; };
 
 describe("waiting for the light on the way to the cove", () => {
@@ -15,6 +20,7 @@ describe("waiting for the light on the way to the cove", () => {
     const p = sent(), said = p.say(line);
     expect(said).toMatch(/we'll go on for the cove, and watch for their light/);
     expect(said).not.toMatch(/Heave to/);
+    expect(p.v.order?.spec.kind).toBe("make-for"); // and he is going on for it still when the clock next stops
   });
   it.each(["wait here for the light", "stop here and wait for the light", "heave to and wait for the light"])("%s: she lies where she is", (line) => {
     const p = sent(), said = p.say(line);

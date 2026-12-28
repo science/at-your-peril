@@ -11,6 +11,7 @@ import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
 import { newCareer } from "../../src/exercise/career.ts";
+import { DAY_LENGTH } from "../../src/exercise/first-command.ts";
 
 function begin(dir: string) {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir, par: false });
@@ -18,12 +19,20 @@ function begin(dir: string) {
   return r;
 }
 
+/** The day let run out with nothing done, from half a minute before the evening fog (the idle day is played whole in first-command.test.ts); what is said. */
+function toTheFog(s: ReturnType<typeof begin>["session"]): string {
+  s.clock.world.t = DAY_LENGTH - 30;
+  const said = execute(s, "wait 10").join("\n");
+  expect(said).toContain("The evening fog comes down over the sea, and the day is done.");
+  return said;
+}
+
 describe("the first command as the career's step", () => {
   it("the day's end writes the outcome and the path, and leaves him his letter to write: nothing done is empty, and the day stays ahead", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
     careerStore("hale", dir).save(newCareer("Thomas Hale"));
     const r = begin(dir);
-    const said = execute(r.session, "wait 370").join("\n");
+    const said = toTheFog(r.session);
     // The clerk's letter and the Admiral's answer are not printed: he writes his own, below (T200, W4).
     expect(said).toMatch(/your letter to Admiral Sir Edmund Carrow is still to write/); expect(said).not.toMatch(/as your clerk wrote it|The Admiral's answer/);
     const c = careerStore("hale", dir).load()!;
@@ -62,7 +71,7 @@ describe("the first command as the career's step", () => {
     const r = begin(dir);
     expect(r.lines.join("\n")).toMatch(/practice.*nothing is written/);
     expect(r.career!.practice).toBe(true);
-    execute(r.session, "wait 370");
+    toTheFog(r.session);
     expect(careerStore("hale", dir).load()).toEqual(past);
     expect(r.career!.quit()).toBe("practice");
   });
