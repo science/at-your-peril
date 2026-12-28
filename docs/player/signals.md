@@ -205,7 +205,9 @@ too. She cannot tell from a gun what is wanted, so she stands toward you until s
 your word, and the midshipman asks: "Shall I fire a gun with the recall, sir? It will be heard for miles." Told no, he goes on
 to the next thing that would serve. The first lieutenant treats every order so, said or not, while the service itself is a
 quiet one: the ship darkened at night, a boat gone in to land a party or fetch one off, or the ship under false colours near a
-convoy. Once the coast or the convoy has the alarm there is nothing left to keep quiet for.
+convoy. Once your people know that the coast or the convoy has the alarm there is nothing left to
+keep quiet for: a beacon seen, the patrol's gun heard, a merchant's signal made out, a shot fired at you. An alarm nobody aboard has
+seen or heard changes nothing.
 
 `fire a gun to recall her` (or "recall the cutter with a gun") makes the recall and fires the gun at once. "Fire a gun with the
 recall" fires one with a recall that is flying already.

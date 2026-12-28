@@ -16,7 +16,7 @@
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { letGoHere, tackleOf } from "./anchors.ts";
-import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, seesLantern } from "./boat-officer.ts";
+import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, seesLantern, whereSeen } from "./boat-officer.ts";
 import { boatName, boatVessel } from "./boats.ts";
 import { clarity, lightNow, vesselTarget } from "./clarity.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
@@ -125,10 +125,14 @@ function anchorAim(world: World, a: KeptAim): GameEvent[] {
     : [{ t: world.t, type: "AnchorLetGo", significance: 2, data: { anchor: id, refused: r.why } }];
 }
 
-/** How a boat's coming back to us stands: "moving" while she gains on us, "standing-by" kept off by our way, or "stuck" since when. */
-export function comingBackNow(world: World, boat: string): { state: "moving" | "standing-by" | "stuck"; since: number } {
-  const o = boatOfficerOf(boatVessel(world, boat)), a = aimAbout(world, boat);
-  if (o?.standingOff) return { state: "standing-by", since: o.standingSince ?? world.t };
+/**
+ * How a boat's coming back to us stands, by what our people can see: "unseen", out of sight; "standing-by", close to us and kept off by our
+ * way; else "moving" while she gains on us, or "stuck" since when. A boat kept off by our way and not yet by us is one of these two.
+ */
+export function comingBackNow(world: World, boat: string): { state: "moving" | "standing-by" | "stuck" | "unseen"; since: number } {
+  const v = boatVessel(world, boat), o = boatOfficerOf(v), a = aimAbout(world, boat), at = v && whereSeen(world, v).where;
+  if (at === "unseen") return { state: "unseen", since: a?.moved ?? world.t };
+  if (o?.standingOff && at !== "off") return { state: "standing-by", since: o.standingSince ?? world.t };
   if (!a || world.t - a.moved < NO_NEARER) return { state: "moving", since: a?.moved ?? world.t };
   return { state: "stuck", since: a.moved };
 }

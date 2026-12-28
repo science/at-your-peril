@@ -31,7 +31,7 @@ import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
 import { couldLie, stoppedOnPurpose } from "./fuller.ts";
-import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
+import { boatOfficerOf, HAIL, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
 import { comingBackNow, NO_NEARER } from "./seeing-done.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
 import { judgedSpeech, type Due } from "./judged.ts";
@@ -1075,10 +1075,16 @@ function boatChecks(world: World): Seen[] {
     }
     if (bo.duty === "returning" && bo.standingOff && !bo.signalled && bo.standingSince !== undefined && !wayNoMatter(world)) {
       const way = Math.abs(toKnots(me.ship.u));
-      out.push(noticed("way-on-for-boat", { matter: `standing ${boat.id}`, due: bo.standingSince + BOAT_WAITING, facts: { way: way.toFixed(2), name, standing: "yes" }, proposal: { kind: "heave-to" } }));
+      out.push(noticed("way-on-for-boat", { matter: `standing ${boat.id}`, due: bo.standingSince + BOAT_WAITING, facts: { way: way.toFixed(2), name, standing: "yes", ...whereFacts(world, boat) }, proposal: { kind: "heave-to" } }));
     }
   }
   return out;
+}
+
+/** Where a boat kept off by our way lies as our people see her, and, some way off, how long she has gained nothing on us. */
+function whereFacts(world: World, boat: Vessel): Record<string, string> {
+  const { where, nm } = whereSeen(world, boat), now = comingBackNow(world, boat.id);
+  return { where, ...(nm !== undefined ? { nm: String(nm) } : {}), ...(now.state === "stuck" ? { minutes: String(Math.round((world.t - now.since) / 60)) } : {}) };
 }
 
 /** A question put this short a time ago (s) is the same breath. */
@@ -1092,17 +1098,21 @@ export function wayAsked(world: World, boat: string): boolean {
 /**
  * A boat of ours coming back to us that has gained nothing for some minutes (T247): set down by the tide or the wind, or we are
  * going away from her. Who asks it was already asked to heave to for her (`boat-coming-back`) is not heard on top of it. With way on the ship,
- * he would heave to; lying still, he would run down to her; at anchor he can only say so.
+ * he would heave to; lying still, he would run down to her; at anchor he can only say so. Out of sight, he can say only that she should be
+ * with us and is not seen, and there is no running down to her.
  */
 export function noNearer(world: World, id: string): Seen | null {
   const me = ours(world), boat = world.ships.find((v) => v.id === id), bo = boatOfficerOf(boat);
-  if (!boat || bo?.duty !== "returning" || bo.signalled || bo.standingOff || bo.bailing !== undefined || boat.ship.aground) return null;
+  if (!boat || bo?.duty !== "returning" || bo.signalled || bo.bailing !== undefined || boat.ship.aground) return null;
   const now = comingBackNow(world, id);
-  if (now.state !== "stuck") return null;
+  const unseen = now.state === "unseen";
+  if (now.state !== "stuck" && !(unseen && world.t - now.since >= NO_NEARER)) return null;
+  // Kept off by our way, she is the master's to speak of (boatChecks); at anchor, or with too little way for him to speak, she is told of here.
+  if (bo.standingOff && (!wayNoMatter(world) || me.crew.manoeuvre?.kind === "heave-to")) return null;
   const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = lyingFast(me) || standingOffDanger(me);
-  const proposal: OrderSpec | null = fast ? null : way ? { kind: "heave-to" }
+  const proposal: OrderSpec | null = fast || (unseen && !way) ? null : way ? { kind: "heave-to" }
     : { kind: "keep-station", target: id, name: `the ${name}`, mode: "station", at: { astern: CABLE } };
-  const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: fast ? "" : way ? "heave-to" : "close" };
+  const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: proposal === null ? "" : way ? "heave-to" : "close", ...(unseen ? { unseen: "yes" } : {}) };
   return noticed("boat-no-nearer", { matter: `no nearer ${id}`, due: now.since + NO_NEARER, facts, proposal });
 }
 

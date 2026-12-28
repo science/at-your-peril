@@ -71,7 +71,7 @@ The figures above are the last of these. All the calls are counted in what was s
 
 ## Faults found in the game, and not mended
 
-A7 was not to change what the officers do, so these are left as they are.
+A7 was not to change what the officers do, so these were left as they were. **Both were mended later the same day** (handoff log, "Two faults in the officers' words that A7 found"). The questions and figures above are from before that.
 
 - **"Still standing by under our lee" is said of a boat miles off.** The master's reminder about a waiting boat does not look at how far away she is. In 54 of the 67 choices where it arose she was more than 400 metres off, and it happens in the plain `demo` level at 1,249 metres (disagreement 1). His first remark was put right for this on 2026-12-11. The reminder was not (`officers.ts`, the finding `way-on-for-boat` with `standing`). A boat so marked also never counts as "getting no nearer", so nobody says that she is being left behind.
 - **The rules know things the officers cannot.** Whether the coast is roused is asked of the whole coast, and an alarm that nobody aboard has seen or heard can make a quiet order a loud one (`roused`, `loudness.ts`). Whether a boat is getting nearer is judged when she is out of sight too (`comingBackNow`, `seeing-done.ts`).

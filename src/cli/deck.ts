@@ -65,7 +65,7 @@ import { keepAim } from "../orders/kept.ts";
 import { comingBackNow, gunOfHimself, gunServes, unansweredTo } from "../orders/seeing-done.ts";
 import { signalChecks } from "../orders/midshipman.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
-import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
+import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -753,14 +753,14 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
 
 /** "Recall the cutter", and she is coming (T247): said only while she gains on us; kept off by our way, or making nothing of it, that is said, and what would help. */
 function alreadyComing(world: World, id: string, name: string): string[] {
-  const now = comingBackNow(world, id);
-  if (now.state === "moving") return ["She's on her way back to us already, sir."];
-  if (now.state === "standing-by") {
-    const asked = wayAtRecall(world, id, name) === "asked";
-    return [`She's come back, sir, and is standing by: she'll not come alongside while we've this way on.`, ...(asked ? [`${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : [])];
-  }
+  const now = comingBackNow(world, id), boat = boatVessel(world, id)!, off = officerOf(world, id)?.standingOff, fast = lyingFast(ours(world));
+  const kept = `she'll not come alongside ${fast ? "against this tide till it slackens" : "while we've this way on"}.`;
+  const withWay = (said: string): string[] => [said, ...(off && !fast && wayAtRecall(world, id, name) === "asked" ? [`${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : [])];
+  if (now.state === "moving") return withWay(`She's on her way back to us already, sir${off ? `, and is ${rangeWords(whereSeen(world, boat).nm!)} off: ${kept}` : "."}`);
+  if (now.state === "standing-by") return withWay(`She's come back, sir, and is standing by: ${kept}`);
   const f = noNearer(world, id);
-  if (!f) return [`She's trying to come back to us, sir, and has got no nearer these ${minutesWords(world.t - now.since)}.`];
+  if (!f && now.state === "unseen") return withWay("She has her orders to come back, sir, but we can't see her.");
+  if (!f) return withWay(`She's trying to come back to us, sir, and has got no nearer these ${minutesWords(world.t - now.since)}.`);
   askNow(world, f);
   return [inquiryWords(world.officers.inquiry!, world)];
 }

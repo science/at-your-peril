@@ -998,9 +998,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatAlongside": return d.manning ? `The ${d.name}'s alongside, sir: her people are going down into her.` : `The ${d.name}'s alongside, sir, on her boat rope.`;
     case "BoatHookingOn": return d.refused ? `${ROLE_NAMES["first-lieutenant"]}: The ${d.name}'s alongside, sir, but it's blowing too hard to hoist her in: I'd not answer for her.`
       : `${ROLE_NAMES["first-lieutenant"]}: We're hooking on to the ${d.name}, sir, to hoist her in as you ordered.`;
-    case "BoatStandingOff": return d.riding ? (d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us against this tide till it slackens.`
-      : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside against this tide till it slackens.`) : d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us while we have this way on.`
-      : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
+    case "BoatStandingOff": {
+      const kept = `she'll not come alongside ${d.riding ? "against this tide till it slackens" : "while we have this way on"}.`;
+      return d.where === "unseen" ? `We can't see the ${d.name}, sir, but ${kept}`
+        : d.where === "off" ? `The ${d.name}'s coming back, sir, and is ${rangeWords(Number(d.nm))} off: ${kept}`
+        : `The ${d.name}'s standing by ${d.where === "near" ? "close to us" : "under our lee"}, sir: ${kept}`;
+    }
     case "BoatStove": {
       const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
       const none = !d.last ? "" : ` There's not a boat left that will swim: ${d.last === "take-off" ? "there's no taking them off tonight." : "there's no landing tonight. (come back tomorrow)"}`;
@@ -1753,7 +1756,13 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "in-irons":
       return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
     case "way-on-for-boat":
-      if (f.standing === "yes") return end(`The ${f.name ?? "boat"}'s still standing by under our lee, sir: we have ${knotsWords(Number(f.way))} of way on.`);
+      if (f.standing === "yes") {
+        const boat = `The ${f.name ?? "boat"}'s`, way = `we have ${knotsWords(Number(f.way))} of way on`, not = "and she'll not come alongside with more than two";
+        if (f.where === "unseen") return end(`${boat} not back, sir, and we can't see her: ${way}, ${not}.`);
+        if (f.where === "off" && f.minutes) return end(`${boat} ${rangeWords(Number(f.nm))} off, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes: ${way}.`);
+        if (f.where === "off") return end(`${boat} still coming back to us, sir, and is ${rangeWords(Number(f.nm))} off: ${way}, ${not}.`);
+        return end(`${boat} still standing by ${f.where === "near" ? "close to us" : "under our lee"}, sir: ${way}.`);
+      }
       // The boat swayed out for a prize, and the captain may rather keep his way (the play of seed 27205).
       if (f.lower === "yes" && f.now === "yes") return `We've ${knotsWords(Number(f.way))} of way on, sir: lowered now, the ${f.name ?? "boat"} may be stove against the side as she takes the water. Shall I heave to, wait, or lower her now?`;
       if (f.lower === "yes") return `We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} can't be lowered till it's off the ship. Shall I heave to, or wait?`;
@@ -1762,6 +1771,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "boat-coming-back":
       return end(`The ${f.name ?? "boat"}'s coming back to us, sir, and we're not hove to. Hove to on the ${f.tack} tack she'll come to our ${f.lee} side, and I'll have the boat rope ready there.`);
     case "boat-no-nearer":
+      if (f.unseen === "yes") return `The ${f.name} should be coming back to us, sir, and we can't see her.${f.remedy === "heave-to" ? " Shall we heave to for her?" : ""}`;
       return `The ${f.name}'s trying to come back to us, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes.${f.remedy === "heave-to" ? " Shall we heave to for her?" : f.remedy === "close" ? " Shall we run down to her?" : ""}`;
     case "boat-waiting":
       // Waiting at the end of her course; or the captain ordered her hoisted in, or laid aboard or grappled (R7).

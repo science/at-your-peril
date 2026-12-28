@@ -166,13 +166,13 @@ describe("what the officers know as they choose", () => {
     expect(f.aims[0]!.still).toBeUndefined();
   });
 
-  it("an alarm along the coast is known only once it has been seen from the ship, whatever the coded rule goes by", () => {
+  it("an alarm along the coast is known only once it has been seen from the ship, and the coded rule goes by the same", () => {
     const w = out({ m: 926, hour: 23 });
     ours(w).lights = "darkened";
     const post = { id: "x", name: "x", x: 0, y: 0, height: 0, district: "x", neighbours: [], alarmedAt: 0 };
     w.alarm = { posts: [post], due: [] };
-    expect(quietService(w)).toBe(false); // the game knows
-    expect(facts(w)).toMatchObject({ roused: false, quiet: "darkened", dark: true }); // they do not
+    expect(quietService(w)).toBe(true);
+    expect(facts(w)).toMatchObject({ roused: false, quiet: "darkened", dark: true });
     w.alarm.posts = [{ ...post, seenTold: true }];
     expect(facts(w).roused).toBe(true);
   });

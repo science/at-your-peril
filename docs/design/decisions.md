@@ -30,6 +30,11 @@ settled questions.
 - **Staging does not choose tests by the functions they run** (decided here, from a measure): `docs/review/test-throughput.md`.
 - **The loop is for a history of tests that prove the system, and not for finding faults** (the user). What finds faults is measured of the runs before a landing and on staging.
 - **The types are checked first** (the user: the point of static types). coord runs `precheck` on a staged batch before its suite, and the smoke set stops at a type error.
+## 2026-12-27 (two faults that A7 found)
+
+- **An order is quiet or loud by what our people know, and not by the truth** (decided here): an alarm nobody aboard has seen or heard leaves a quiet order quiet. What counts as known is what has been told to the captain: the coast's smoke or fire, the patrol's gun, a merchant's alarm made out, an escort clearing for action, a shot at us, our own shot.
+- **"Under our lee" is within a cable, and to leeward** (decided here). It was within a mile, on any side. Farther off, the distance is given.
+
 ## 2026-12-28 (the user's UAT of the pilot's channel; T248, T250, T251)
 
 - **She beats to the entry and goes out under sail** (the user). The wind is west by south, she begins to the north-east close-hauled to the north-west, and the sweeps only turn her head before she weighs. This replaces the wind of 2026-12-27.

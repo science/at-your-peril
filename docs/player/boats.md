@@ -401,7 +401,9 @@ and you are told: "The cutter's standing by under our lee, sir: she'll not come 
 while we have this way on." She comes in when your way has fallen to a knot and a half. Three
 minutes after she began to stand by the master asks again: "The cutter's still standing by under
 our lee, sir: we have three knots of way on. Shall we heave to, sir?" A `no` puts it off for
-three minutes, then six, then twelve.
+three minutes, then six, then twelve. Those words are for a boat that has come up under your lee. If she is
+still on her way he tells you how far off she is, and whether she gains on you: "The cutter's seven cables off,
+sir, and has got no nearer these ten minutes: we have five knots of way on." If she cannot be seen he says so.
 
 Only your speed ahead or astern counts as way. A ship hove to drifts sideways, to leeward, and
 that does no harm: the cutter's officer steers for where you will be.

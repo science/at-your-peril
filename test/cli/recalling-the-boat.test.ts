@@ -87,15 +87,15 @@ describe("R3: the master asks again while she stands by for our way", () => {
     const offer = say(s, "recall the cutter");
     expect(offer).toMatch(/will not come alongside with more than two\. Shall we heave to, sir\?/);
     say(s, "no");
-    expect(until(s, /standing by under our lee/, 15)).toMatch(/The cutter's standing by under our lee, sir/);
+    expect(until(s, /she'll not come alongside while/, 15)).toMatch(/The cutter's coming back, sir, and is [a-z ]+ cables off: she'll not come alongside while we have this way on/);
     expect(officerOf(s.clock.world)!.standingOff).toBe(true);
-    expect(until(s, /still standing by/, 5)).toMatch(/The cutter's still standing by under our lee, sir: we have [\w ]+ knots? of way on\. Shall we heave to, sir\?/);
+    expect(until(s, /still coming back/, 5)).toMatch(/The cutter's still coming back to us, sir, and is [a-z ]+ cables off: we have [\w ]+ knots? of way on, and she'll not come alongside with more than two\. Shall we heave to, sir\?/);
   });
 });
 
 describe("R8: the first lieutenant asks to heave to for her, naming the side she will come to", () => {
   // Asked again: by the first lieutenant while she comes, or by the master once she stands off for our way.
-  const again = /(First lieutenant: The cutter's coming back to us|Master: The cutter's still standing by under our lee).*Shall we heave to, sir\?/;
+  const again = /(First lieutenant: The cutter's coming back to us|Master: The cutter's still coming back to us).*Shall we heave to, sir\?/;
   const ask = /First lieutenant: The cutter's coming back to us, sir, and we're not hove to\. Hove to on the larboard tack she'll come to our starboard side, and I'll have the boat rope ready there\. Shall we heave to, sir\?/;
   /**
    * Under topsails, making a knot or so to the east with the wind from the north, the cutter 800 m off on the

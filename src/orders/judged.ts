@@ -161,7 +161,7 @@ function factsFor(world: World, q: Asked): JudgedFacts {
     if (boatOfficerOf(boatVessel(world, a.about))?.toRead !== undefined) return { ...of, stands: "coming-to-read" as const };
     if (a.want === "told") return { ...of, stands: "about-it" as const };
     const now = comingBackNow(world, a.about);
-    return { ...of, stands: ({ moving: "coming", "standing-by": "standing-by", stuck: "no-nearer" } as const)[now.state], ...(now.state === "stuck" ? { still: t - now.since } : {}) };
+    return { ...of, stands: ({ moving: "coming", "standing-by": "standing-by", stuck: "no-nearer", unseen: "unseen" } as const)[now.state], ...(now.state === "stuck" ? { still: t - now.since } : {}) };
   });
   const out: JudgedFacts = {
     aims, quiet: quietWhy(world, q.boat ? world.kept?.find((a) => a.about === q.boat) : undefined), roused: knownRoused(world), dark: lightsShow(lightNow(world)),

@@ -5,6 +5,7 @@
 import { anchorName } from "../ship/ground-tackle.ts";
 import { compassWords } from "../core/angles.ts";
 import { boatDistanceWords, boatOfficerOf, BOAT_KEEP_MILES } from "../orders/boat-officer.ts";
+import { lyingFast } from "../orders/anchor-watch.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
 import { ANCHORS, type KeptAim } from "../orders/kept.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
@@ -32,7 +33,9 @@ function boatStands(world: World, a: KeptAim): string {
   if (o?.toRead !== undefined) return "she is standing toward us to make out our signal";
   if (a.want === "told") return "she is about it";
   const now = comingBackNow(world, a.about);
-  return now.state === "moving" ? "she is on her way" : now.state === "standing-by" ? "she is standing by till the way is off us" : `she has got no nearer these ${minutesWords(world.t - now.since)}`;
+  if (now.state === "unseen") return "she is out of sight";
+  const off = lyingFast(ours(world)) ? "the tide slackens" : "the way is off us";
+  return now.state === "moving" ? `she is on her way${o?.standingOff ? `, and will not come alongside till ${off}` : ""}` : now.state === "standing-by" ? `she is standing by till ${off}` : `she has got no nearer these ${minutesWords(world.t - now.since)}`;
 }
 
 export function aimsInHand(world: World): AimWords[] {

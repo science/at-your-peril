@@ -24,11 +24,11 @@
  * (crew/master.ts), as the frigate's officers do. His chance is the boat's own, so nothing he
  * does moves the world's dice.
  */
-import { eyeOf, LANTERN_RANGE, lightClarity, lightNow } from "./clarity.ts";
+import { eyeOf, LANTERN_RANGE, lightClarity, lightNow, shipSees, vesselTarget } from "./clarity.ts";
 import { lightsShow } from "../weather/light.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { tackleOf } from "./anchors.ts";
-import { rangeWords } from "../core/distance.ts";
+import { byEye, rangeWords } from "../core/distance.ts";
 import { numberWords } from "../core/words.ts";
 import { bearingTo, headingToMake } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
@@ -1103,8 +1103,21 @@ export function waitingToHaulUp(world: World, id: string): boolean {
   return o?.duty === "in-tow" && o.towedBy === ours(world).id && !!o.send;
 }
 
-/** Within this of the ship a boat standing off for our way lies under our lee; farther, she is still coming (m; ESTIMATE). */
-const STAND_OFF_RANGE = 1852;
+/** Whether a boat of ours lies under our lee: within hail of us, and to leeward. */
+export function underOurLee(world: World, boat: Vessel): boolean {
+  const b = worldToBody(ours(world).ship, boat.ship);
+  return Math.hypot(b.x, b.y) <= HAIL && b.y * lying(world).lee > 0;
+}
+
+/**
+ * Where a boat of ours lies from us, as our people see her when she is spoken of: under our lee, close by, or so far off (nautical
+ * miles, as the eye judges it); or out of sight.
+ */
+export function whereSeen(world: World, boat: Vessel): { where: "lee" | "near" | "off" | "unseen"; nm?: number } {
+  const me = ours(world), r = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
+  if (!shipSees(world, me, vesselTarget(boat))) return { where: "unseen" };
+  return r > HAIL ? { where: "off", nm: byEye(r / NAUTICAL_MILE) } : { where: underOurLee(world, boat) ? "lee" : "near" };
+}
 
 /** Within this of the prize that tows her (m; hail), and with this little way between the two (m/s), her painter can be veered down to us. */
 export const VEER_RANGE = CABLE;
@@ -1962,12 +1975,15 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   if (!o.standingOff && way > TOO_MUCH_WAY) {
     o.standingOff = true;
     o.standingSince = world.t;
-    // Far off, she is not "under our lee": she cannot come up with us (playtest 2026-12-11, twelve cables off).
+    // Said as she lies: under our lee only when she is there (playtest 2026-12-11, twelve cables off; the corpus of A7). On the
+    // night of the patrol lugger nobody aboard knows that she is coming off till she is seen.
+    const at = whereSeen(world, boat);
     // At anchor her way through the water is the tide running past her, which no order takes off (the agent's UAT, 2026-12-19).
     const riding = ridingToAnchor(me);
     const again = o.standingSaid !== undefined && world.t - o.standingSaid < STANDING_AGAIN;
-    if (!again) o.standingSaid = world.t;
-    if (!again && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
+    const told = !again && !(world.patrol && at.where === "unseen");
+    if (told) o.standingSaid = world.t;
+    if (told && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...at, ...(riding ? { riding: true } : {}) } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is

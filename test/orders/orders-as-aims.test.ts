@@ -7,7 +7,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
 import { aimAbout } from "../../src/orders/kept.ts";
-import { quietService, roused } from "../../src/orders/loudness.ts";
+import { quietService } from "../../src/orders/loudness.ts";
 import { hoistsOf } from "../../src/orders/signals.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -189,13 +189,42 @@ describe("nobody asks what would undo an order in hand, or what has just been se
 });
 
 describe("a quiet service", () => {
-  it("is a darkened ship by night, and is over once the enemy has the alarm", () => {
+  it("is a darkened ship by night, and is over once our people know that the enemy has the alarm, and not before", () => {
     const w = away("leading", null, { hour: 23 }), me = ours(w);
     expect(quietService(w)).toBe(false);
     me.lights = "darkened";
     expect(quietService(w)).toBe(true);
     w.alarm = { posts: [{ id: "x", name: "x", x: 0, y: 0, height: 0, district: "x", neighbours: [], alarmedAt: 0 }], due: [] };
-    expect(roused(w)).toBe(true);
+    expect(quietService(w)).toBe(true); // nobody aboard has seen its fire
+    w.alarm.posts[0]!.seenTold = true;
+    expect(quietService(w)).toBe(false);
+  });
+
+  it("an alarm along the coast that nobody aboard has seen: no gun is fired with the recall, and he asks", () => {
+    const w = away("leading", follow, { m: FAR });
+    w.service = { party: "nobody", place: "nowhere" }; // a secret service: the order is a quiet one
+    w.alarm = { posts: [{ id: "x", name: "x", x: 900_000, y: 0, height: 0, district: "x", neighbours: [], alarmedAt: 0, by: "smoke" }], due: [] };
+    const g = play(w);
+    g.say("recall the cutter");
+    g.until(() => false, 6);
+    expect(g.all()).toMatch(/Shall I fire a gun with the recall, sir\?/);
+    expect(ours(g.w).guns?.signalGun).toBeUndefined();
+  });
+
+  it("under false colours it is over when an enemy fires on us, or an escort is seen to clear for action", () => {
+    const w = away("leading", null), me = ours(w);
+    w.convoy = { vessels: [{ id: "e", role: "escort", believes: "friend" }, { id: "m", role: "merchant", believes: "friend" }] } as unknown as NonNullable<World["convoy"]>;
+    me.colours = "french";
+    expect(quietService(w)).toBe(true);
+    const [escort, merchant] = w.convoy.vessels;
+    merchant!.alarmAt = 1; merchant!.believes = "enemy"; // her ensign at the masthead, not made out from the ship
+    escort!.believes = "enemy"; // and an escort that we have never sighted
+    expect(quietService(w)).toBe(true);
+    (me.known ??= { list: {} } as never).list["e"] = { id: "e" } as never;
+    expect(quietService(w)).toBe(false);
+    escort!.believes = "friend";
+    expect(quietService(w)).toBe(true);
+    w.firedOnUs = ["e"];
     expect(quietService(w)).toBe(false);
   });
 });

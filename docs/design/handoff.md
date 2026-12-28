@@ -34,11 +34,19 @@ Found: `near` takes a test it has no time for as 2 s, so a guard with new, slow 
 `orders-as-aims.md`, "As built". The aims are `World.kept` (`src/orders/kept.ts`; `World.aims` is a level's briefing and another thing). `seeDone` (`src/orders/seeing-done.ts`) runs before `stepOfficers` each step: it drops what is done and goes on to the next means of what is stuck. `quietly` (`loudness.ts`) says whether he may be loud. `signalChecks` (`midshipman.ts`) asks only what `gunOfHimself` does not do. `BoatsState.towWhenIn` is beside `hoistWhenIn`. `letGoHere` (`anchors.ts`) lets go and veers to the service. `nothingToSteerBy` (`src/cli/session.ts`) is what the master adds to a helm order with no way on her. The table's rows for sail, guns and shore are in `test/support/order-table-ship.ts`.
 A new order about a boat or an anchor wants a column in `test/support/order-table.ts`, and a new state a row; a case known to be broken goes in the test's `OWED`, which fails when it comes right. A test that wants the recall left unread passes `{ quiet: true }` to `recallBoat`, or a gun is fired.
 
+### Two faults in the officers' words that A7 found (2026-12-27)
+
+**Where a boat is said to be.** `whereSeen` (`src/orders/boat-officer.ts`) says where a boat of ours lies as our people see her: `lee` (`underOurLee`: within a cable and to leeward), `near`, `off` with the distance by eye, or `unseen`. The first word of a boat kept off by our way (`BoatStandingOff`), the master's reminder (`whereFacts`, `officers.ts`), the answer
+to a second recall (`alreadyComing`, `src/cli/deck.ts`) and the orders in hand all go by it. `comingBackNow` says `standing-by` only of a boat by us; one kept off by our way farther away is `moving` or `stuck` like any other, and one out of sight is `unseen`. The master's reminder tells of one that is stuck, so `noNearer` leaves her to him, but for a ship at anchor in a tide, where he does not speak.
+Out of sight and long in coming, the first lieutenant says only that, and does not offer to run down to her. New words about a boat's place want `whereSeen`.
+**The alarm.** `quietly` and `quietService` (`loudness.ts`) go by `knownRoused`; `roused`, the truth, is gone. Added to what our people know: a ship that has fired on us (`World.firedOnUs`), and an escort in our book that knows us for an enemy, which is always told (`EscortAlerted`).
+The corpus and Jev's recorded answers (`test/fixtures/officers`) are as they were, and hold the old words and facts: they want making and asking again (paid) before the option is judged by them.
+
 ### Jev as judge of the officers' choices (T247, A7, 2026-12-27)
 
 `orders-as-aims.md`, "As built: A7"; the report, `docs/review/officers-judged.md`. `judge()` (`src/orders/judged.ts`) is called where the coded rule chooses (`nextMeans` in `seeing-done.ts`, `stepOfficers` in `officers.ts`) and does nothing while `World.judging` is absent. A new choice wants an entry in `CHOICES`, its facts, its words in
 `src/present/judged-words.ts`, and a new asking of the corpus. The words are part of each recorded answer's key: change one and `test/scripts/officer-corpus.test.ts` counts what is unasked. Read a few with `scripts/officer-corpus.ts show` before believing a figure: a false sentence in the state turned one result about.
-Found and not mended: the master's reminder that a boat is "still standing by under our lee" does not look at her distance, and such a boat never counts as getting no nearer; `roused` counts alarms that nobody aboard knows of. "Recall the cutter" given twice goes by `gunOfHimself`, so with the option on and Jev for asking, the second does not fire.
+Two faults found here are mended, in the entry above. Found and not mended: "recall the cutter" given twice goes by `gunOfHimself`, so with the option on and Jev for asking, the second does not fire.
 
 ### The captain's last word to a boat (T246, 2026-12-27)
 
