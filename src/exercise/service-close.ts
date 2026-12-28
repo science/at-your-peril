@@ -188,6 +188,13 @@ function inPrivate(c: Career): Beat | null {
   };
 }
 
+/** The log that says nothing (the-night-joined.md, J6; the user, 2026-12-28: "The log book is a lie"): he sees for himself that it does. */
+function falseLog(c: Career): string[] {
+  if (!c.service?.channel) return [];
+  const master = personIn(c, "master")?.short ?? "the master";
+  return [`He asks for the log before anything else, and turns back in it to the ${c.service.landingNight ?? 28}th of November, where ${master} has written that the ${c.ship.name} stood off and on all night to annoy the enemy's coasting trade, and saw none of it. He reads the whole of that week, down to the soundings, and gives it back to you. "I have never read anything duller," he says. "I am obliged to ${master} for it."`];
+}
+
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {
   const ship = c.ship.name, first = personIn(c, "first-lieutenant")?.short ?? "your first lieutenant";
@@ -214,7 +221,7 @@ export function serviceClose(c: Career): SceneScript {
         ] },
       { title: "Mont Orgueil", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table and a good many more pencil marks on it.`,
-          dauvergneHears(c)),
+          ...falseLog(c), dauvergneHears(c)),
         question: "What do you tell him of the week?",
         choices: [
           { label: `All of it${hard.length ? `: ${list(hard)} as well as what was done` : ", as it happened"}.`,

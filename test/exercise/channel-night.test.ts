@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { newCareer, serviceDate, type Career } from "../../src/exercise/career.ts";
 import { channelNightEnded, pickupEnded, servicePart } from "../../src/exercise/service.ts";
 import { carrowLetter } from "../../src/exercise/service-close.ts";
+import { SCENES } from "../../src/exercise/interlude.ts";
 import { dauvergneAs } from "../../src/exercise/jersey.ts";
 
 const SERVICE = "a-particular-service" as const;
@@ -64,6 +65,11 @@ describe("what the mission is judged by", () => {
       expect(said).toMatch(/may not put upon paper/); expect(said).not.toMatch(/royalist|Kergoat|soldiers|aground|hundred|fifty|that you ,|that you \.|undefined/i);
     }
     expect(carrowLetter(home(22)).lines.join(" ")).not.toMatch(/may not put upon paper/);
+  });
+  it("at Mont Orgueil he asks for the log first, and finds nothing in it; and he asks only a captain who has such a night to leave out of it", () => {
+    const close = (c: Career) => SCENES["service-close"](c).beats.find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ");
+    expect(close(home(88))).toMatch(/log.*28th of November.*stood off and on.*saw none of it/); expect(close(home(22))).toMatch(/stood off and on/);
+    const old = home(88); delete old.service!.channel; expect(close(old)).not.toMatch(/stood off and on/);
   });
   it("aground at the pickup, and off by the flood: it is in no letter, and costs him nothing", () => {
     const c = home(50, [], false, { rock: false, floats: true, seen: true });
