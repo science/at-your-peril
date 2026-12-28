@@ -43,7 +43,7 @@ describe("the false lights, played", () => {
     on(s, /on much the same bearing/);
     expect(laid(/on much the same bearing/)).toEqual(["make their signal to turn to larboard", "what does the slate say"]);
     on(s, /She knows us, sir!/);
-    expect(laid(/She knows us/)).toEqual(["beat to quarters", "make all sail"]);
+    expect(laid(/She knows us/)).toEqual(["make all sail", "engage the corvette"]);
   });
 
   it("is over when the moon rises: how they lie is told on a page of its own, with the way out at its foot", () => {

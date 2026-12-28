@@ -469,6 +469,8 @@ Each step lands green; the game is unchanged by A0 and A1.
     (`enemyInSight`): the first lieutenant offers to slip, the danger that matters most. A battery within 2500 m
     that can be served and bears on her, with no spring on the cable: he offers one. An enemy ship lying at
     anchor would want a spring rather than a slip; that waits for a fight at anchor. All ESTIMATES.
+    **Since 2026-12-28** he does not offer to slip for one at anchor within gun-shot, but the spring only; the captain may still
+    order "slip the cable", as the demo script does (`scripts/yes-man.ts`: slipped for the chasse-marée and told to go after her, two of three ships took the ground).
 14. **The anchorage level** (A12, 2026-12-17). The fixture bay stands in for the plan's test bay: its cove is sand,
     its points rock, its tide ten metres at springs. The gale rises from an hour in to 36 knots two hours later
     and eases from the sixth hour; a gale over flat water does not make a sloop ride hard (her steady pull is

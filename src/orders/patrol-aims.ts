@@ -4,7 +4,7 @@ import { bearingWords } from "./bearing-words.ts";
 import { choosingBerth } from "./patrol-counsel.ts";
 import { onErrand } from "./landing.ts";
 import { eveningHour } from "../core/clock.ts";
-import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { coastUp } from "./patrol-watch.ts";
@@ -14,6 +14,8 @@ import { ours, type World } from "./world.ts";
 const CLOSE_AGAIN = 4500, GIVES_UP = 3600;
 /** This far from the cove she is out of sight of anything on that shore (m): four miles. ESTIMATE. */
 const CLEAR_OF_IT = 4 * NAUTICAL_MILE;
+/** This near a berth she is at it (m). */
+const AT_BERTH = 5 * CABLE;
 
 export function patrolStep(world: World): LevelStep | null {
   const n = world.patrol, sv = world.service;
@@ -49,11 +51,15 @@ function secondHour(world: World): LevelStep {
   const h = eveningHour(second).hour, cove = world.shorePlaces?.[0];
   // How long she needs to come back, at three knots, and half an hour in hand.
   const r = reckonedOf(world), out = cove ? Math.hypot(cove.x - r.x, cove.y - r.y) : 0, back = Math.max(CLOSE_AGAIN, out / (3 * KNOT) + 1800);
+  const bound = world.keepOff?.spec ?? (me.order?.status === "active" && me.order.spec.kind === "make-for" ? me.order.spec : undefined);
   if (t < second - back) {
-    const clear = out > CLEAR_OF_IT && me.ship.u > KNOT;
+    // Bound in already, she is not stopped because she is nearer and it is early again: heave to and make for the berth by turns, for two hours.
+    const clear = !bound && out > CLEAR_OF_IT && me.ship.u > KNOT;
     return { aim: `The coast is roused. Keep out of sight of it, and be off the cove again, dark, by ${h}, when the friends will show their light if the beach is quiet.`, ...(clear ? { remind: "We're well clear of the land, sir, and nothing on it can see us. Shall we heave to till it's time to go in again? (heave to)" } : {}) };
   }
-  const near = !!cove && lyingOff(world, cove);
+  // Lying at one of the berths, kept there, or on her way to one, she is where she should be: he told her fifteen times to make for the berth she lay at (scripts/yes-man.ts, 2026-12-28).
+  const berthed = (n.berths ?? []).some((b) => b.id === bound?.target || Math.hypot(b.x - r.x, b.y - r.y) <= AT_BERTH);
+  const near = berthed || (!!cove && lyingOff(world, cove));
   return {
     aim: `Be off the cove, dark, by ${h}, and watch for the friends' light: they will show it if the beach is quiet.`,
     ...(near || !cove ? {} : { remind: `If we mean to try them again we should be closing the land, sir. The cove bears ${bearingWords(world, reckonedOf(world), cove)}. (make for ${n.berths?.[0]?.name ?? "the cove"})` }),

@@ -13,6 +13,7 @@ import { bearingTo, rangeTo } from "../../src/core/relative.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { casualtiesOf } from "../../src/orders/damage.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 
 const opening = keptWorld(() => falseLightsLevel(1));
 function run(w: World, seconds: number, until: (es: GameEvent[]) => boolean = () => false): GameEvent[] {
@@ -263,5 +264,16 @@ describe("the fleet lost", () => {
     expect(rangeTo(ours(w).ship, f)).toBeLessThan(was - 1000);
     expect(ours(w).quarters).toBeTruthy();
     expect(JSON.stringify(es)).not.toMatch(/stand-down/);
+  });
+});
+
+describe("the corvette knows us", () => {
+  it("he names first what our orders ask, to keep clear of her, and to fight her an order that does something: we are at quarters already", () => {
+    const w = opening(), s = createSession(w, { scenario: "false-lights", seed: 1, autoPause: "off" });
+    const words = describeEvent({ t: w.t, type: "FleetNight", significance: 3, data: { what: "engages", who: "officer-of-the-watch", rel: 0 } }, w)!;
+    expect(words).toMatch(/\(make all sail; or engage the corvette\)$/);
+    const said = execute(s, "engage the corvette").join(" ");
+    expect(said).toMatch(/I'll close her/);
+    expect(ours(w).order?.spec).toMatchObject({ target: corvette(w)!.id });
   });
 });

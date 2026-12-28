@@ -76,6 +76,7 @@ describe("the boat on the sand", () => {
     const events = run(w, (x) => x.service!.ended !== undefined, 3);
     expect(w.cliff!.landed).toHaveLength(2);
     expect(w.service!.ended).toBe("part-landed");
+    expect(levelStep(w)?.remind).toMatch(/\(stand out to sea\)$/); // or a captain who does as he is told lies there till day
     expect(w.shoreParties![0]).toMatchObject({ where: "ship", count: 2, names: ["his nephew", "the priest"] });
     expect(events.find((e) => e.type === "LandingReported")!.data).toMatchObject({ cut: "called", out: ["the young woman", "the count"] });
   }, 120_000);

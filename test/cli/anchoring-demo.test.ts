@@ -42,11 +42,11 @@ describe("the anchorage, the demo script", () => {
     waitFor(s, /Master: She's riding hard, sir\. Shall I let go the small bower\?/, log, 20);
     expect(say(s, "yes", log).join("\n")).toMatch(/The small bower is down/);
     expect(tackleOf(v()).filter((a) => a.where === "down").map((a) => a.id)).toEqual(["best-bower", "small-bower"]);
-    // 5. A sail in sight, French: the first lieutenant offers to slip. Both cables slipped, buoyed.
-    waitFor(s, /First lieutenant: An enemy's in sight, sir, and we're riding at anchor\. Shall I slip the cable and buoy it\?/, log, 20);
-    expect(say(s, "yes", log).join("\n")).toMatch(/Slip the cable, aye aye, sir/);
-    waitFor(s, /Shall I slip the cable and buoy it\?/, log, 3, 1);
-    say(s, "yes", log);
+    // 5. A sail in sight, French, and come to an anchor within gun-shot: the first lieutenant offers a spring, and not to slip
+    // for a vessel that is going nowhere. The captain slips for all that, by his own order: both cables, buoyed.
+    waitFor(s, /First lieutenant: .* lies at anchor within gun-shot, sir, and our broadside won't bear on her\. Shall I put a spring on the cable\?/, log, 20);
+    expect(log.join("\n")).not.toMatch(/Shall I slip the cable and buoy it\?/);
+    expect(say(s, "slip the cable", log).join("\n")).toMatch(/aye aye, sir/);
     for (let i = 0; i < 4 && tackleOf(v()).filter((a) => a.where === "slipped").length < 2; i++) say(s, "wait 1", log);
     expect(log.filter((l) => /Cable slipped and buoyed, sir\./.test(l))).toHaveLength(2);
     expect(tackleOf(v()).filter((a) => a.where === "slipped").map((a) => a.id).sort(), log.slice(-25).join("\n")).toEqual(["best-bower", "small-bower"]);

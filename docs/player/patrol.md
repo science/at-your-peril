@@ -82,6 +82,8 @@ lantern every five minutes. You have a code of lights with him:
   most. Afloat, he lies still.
 - `show one light`: come off. If you have moved, it also tells him where you are.
 
+The officers do not advise a light while the lugger is in sight and lies between you and the shore: she would see it first.
+
 If he sees the lugger coming down on him himself, he pulls out of her way.
 
 ## What you might do

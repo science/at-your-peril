@@ -7,6 +7,7 @@ import { BERTHS, drawPatrolNight, patrolAtAnchor, patrolLevel } from "../../src/
 import { createSession, execute } from "../../src/cli/session.ts";
 import { keptWorld } from "../support/kept.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { noteShown, patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
 import { berthCosts, nightFacts } from "../../src/orders/patrol-counsel.ts";
 import { friendsAgain, settle, SETTLES_S, WATCHMAN_SURE } from "../../src/orders/patrol-shore.ts";
@@ -140,6 +141,11 @@ describe("a lantern to the boat", () => {
     Object.assign(her, { x: me.x + 2000, y: me.y });
     expect(liesBetween(w, her)).toBe(false);
   });
+  it("nor is one light in answer to the boat's own lantern, while the lugger is in sight and lies between: he had said as much himself", () => {
+    const w = anchored(), words = (d: Record<string, unknown>) => describeEvent({ t: w.t, type: "NightPatrol", significance: 2, data: { who: "officer-of-the-watch", what: "boat-light", rel: 0, name: "cutter", ...d } }, w)!;
+    expect(words({})).toMatch(/That's the cutter, looking for us\. \(show one light\)$/);
+    expect(words({ between: true })).toMatch(/That's the cutter, looking for us\. I'd not answer her yet, sir: the lugger lies between, and would see our light first\.$/);
+  });
 });
 
 describe("the berths", () => {
@@ -200,6 +206,33 @@ describe("the coast roused", () => {
     const w = roused(dark(clear())), es = run(w, 40, (x) => !!said(x, "left-to-do"));
     expect(describeEvent(said(es, "left-to-do")!, w)).toMatch(/no landing them while the coast's awake.*come in again for two o'clock in the morning.*\(stand out to sea\)/);
     expect(patrolStep(w)!.aim).toMatch(/Keep out of sight of it, and be off the cove again, dark, by two/);
+  });
+
+  it("off the cove again for the second hour, he does not tell him to make for the berth she is lying at, nor for the one she is bound for", () => {
+    const w = roused(dark(clear())), me = ours(w).ship, outer = w.patrol!.berths!.find((b) => b.name === "the outer berth")!;
+    w.t = w.patrol!.second! - 1800;
+    w.patrol!.roused!.t = w.t - 6000;
+    Object.assign(me, { x: outer.x, y: outer.y + 3 * NAUTICAL_MILE });
+    expect(patrolStep(w)!.remind).toMatch(/\(make for the outer berth\)$/);
+    issueOrder(w, { kind: "make-for", target: outer.id, name: outer.name } as never);
+    expect(patrolStep(w)!.remind).toBeUndefined();
+    ours(w).order = undefined as never;
+    Object.assign(me, { x: outer.x + 500, y: outer.y });
+    delete w.reckoned; // the master knows where she is
+    const step = patrolStep(w)!;
+    expect(step.aim).toMatch(/^Be off the cove, dark, by two/);
+    expect(step.remind).toBeUndefined();
+  });
+
+  it("closing the land for the second hour, he does not have her heave to because she is nearer and it is early again: heave to, make for the berth, heave to, for two hours", () => {
+    const w = roused(dark(clear())), me = ours(w).ship, outer = w.patrol!.berths!.find((b) => b.name === "the outer berth")!;
+    w.t = w.patrol!.second! - 3 * 3600;
+    w.patrol!.roused!.t = w.t - 6000;
+    Object.assign(me, { x: outer.x, y: outer.y + 5 * NAUTICAL_MILE, u: 3 });
+    delete w.reckoned;
+    expect(patrolStep(w)!.remind).toMatch(/\(heave to\)$/);
+    issueOrder(w, { kind: "make-for", target: outer.id, name: outer.name } as never);
+    expect(patrolStep(w)!.remind).toBeUndefined();
   });
 
   it("with the boat away, he says what the deck can know of her, and no more", () => {

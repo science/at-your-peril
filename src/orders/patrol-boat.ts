@@ -134,7 +134,7 @@ export function boatByNight(world: World, boat: Vessel, o: BoatOfficer, said: Sa
     noteShown(world, { ...light, count: 1, from: "boat" });
     if (lightClarity(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") }, { ...light, range: LANTERN_RANGE }) > 0) {
       (world.patrol!.watch ??= {}).boatLight = true;
-      said.push({ type: "NightPatrol", significance: 2, data: { what: "boat-light", who: "officer-of-the-watch", stop: true, rel: norm180(bearingTo(me.ship, s) - me.ship.heading), name: boat.ship.name } });
+      said.push({ type: "NightPatrol", significance: 2, data: { what: "boat-light", who: "officer-of-the-watch", stop: true, rel: norm180(bearingTo(me.ship, s) - me.ship.heading), name: boat.ship.name, ...(luggerBetween(world) ? { between: true } : {}) } });
     }
   }
   return true;
@@ -165,6 +165,12 @@ export function watchAshore(world: World): void {
 export function liesBetween(world: World, her: { x: number; y: number }): boolean {
   const aim = lastSeenLantern(world)?.watch?.bearing;
   return aim !== undefined && Math.abs(norm180(bearingTo(ours(world).ship, her) - aim)) <= AIM_ARC;
+}
+
+/** The lugger in our people's sight now, and lying between us and the shore. */
+function luggerBetween(world: World): boolean {
+  const w = world.patrol?.watch, v = patrolVessel(world);
+  return !!v && !!w?.sight?.reported && w.gone === undefined && liesBetween(world, v.ship);
 }
 
 /** Three lights toward the shore: danger, lie close. False if no light has been seen there to show them toward. */

@@ -102,7 +102,7 @@ export function fleetNightWords(d: Record<string, unknown>): string {
     case "cask-found": return `There goes the light on our cask, sir. The corvette is up with it, ${where}, ${range} off, and I should like to hear what they are saying.`;
     case "hail": return `The corvette is hailing us, sir, ${where}: what ship is that, and where are we bound?${d.fluent ? " Mr Lisle is ready with an answer, if you please. (hail her in French)" : ""}`;
     case "satisfied": return "She is content with that, sir. She says we are out of our station, and may go to the devil in our own way.";
-    case "engages": return `She knows us, sir! The corvette is running out her guns, ${where}. We can fight her, or put her between us and the dark and run. (beat to quarters; or make all sail)`;
+    case "engages": return `She knows us, sir! The corvette is running out her guns, ${where}. We can put her between us and the dark and run, or fight her. (make all sail; or engage the corvette)`;
     case "moon-soon": return `The moon rises in ${d.minutes === 25 ? "five-and-twenty" : numberWords(Number(d.minutes))} minutes, sir. After that they will see one another, and us.`;
     case "ended": return ended(d);
     default: return "";

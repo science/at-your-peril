@@ -17,7 +17,7 @@ export function cliffStep(world: World): LevelStep | null {
   const n = world.cliff, how = world.service?.ended;
   if (!n) return landingStep(world);
   if (n.pickup) return pickupWatched(world);
-  if (how === "part-landed") return { aim: "The boat's back, and there is no more to be done of it tonight. Stand out to sea before daylight." };
+  if (how === "part-landed") return { aim: "The boat's back, and there is no more to be done of it tonight. Stand out to sea before daylight.", remind: "We can't land the rest of them tonight, sir. Shall we stand out to sea before daylight? (stand out to sea)" };
   if (how === "boat-taken") return { aim: "The boat is taken. Get the ship clear of the land before daylight." };
   if (how) return landingStep(world);
   if (onErrand(world, "land") || errandBoat(world)) return { aim: n.roused ? "Get the boat back, and get clear." : n.sand?.off !== undefined ? "Get the boat back alongside." : "Keep a lookout on the cliff while the boat is in, and call her off if she must come." };
