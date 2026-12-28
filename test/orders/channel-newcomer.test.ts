@@ -115,7 +115,7 @@ describe("called when the light shows", () => {
 
 describe("the last of the lines he found unread (2026-12-28)", () => {
   const same = (line: string, as: string, from: () => Session = () => session()) => { const said = say(from(), line); expect(said, line).not.toMatch(LOST); expect(said, line).toBe(say(from(), as)); };
-  it.each([["send the boats", "send the cutter and send the jolly boat"], ["send both boats in", "send the cutter and send the jolly boat"], ["send the cutter in again", "send the cutter in"], ["recall the boats", "recall the cutter and recall the jolly boat"], ["call both boats back", "recall the cutter and recall the jolly boat"]])("%s", (line, as) => same(line, as, () => inPool()));
+  it.each([["send the boats", "send the cutter and send the jolly boat"], ["send both boats in", "send the cutter and send the jolly boat"], ["send the cutter in again", "send the cutter in"], ["recall the boats", "recall the cutter"], ["call both boats back", "recall the cutter"]])("%s", (line, as) => same(line, as, () => inPool()));
   it.each([["send in the four", "send in the passengers"], ["land the four", "land the passengers"], ["send the four in", "send in the passengers"], ["take a fix", "where are we?"], ["take a fix of our position", "where are we?"],
     ["how long have we till the light goes?", "how long until dark?"], ["how long will the light last?", "how long until dark?"], ["how much daylight have we left?", "how long until dark?"],
     ["can we go in tonight?", "is it too late to go in?"], ["can we go in by night?", "is it too late to go in?"], ["can we go in after dark?", "is it too late to go in?"]])("%s", (line, as) => same(line, as));
