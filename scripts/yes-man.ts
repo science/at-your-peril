@@ -35,10 +35,8 @@ export const PLAN: readonly string[] = [
  * What he orders of his own accord as the level opens, where nobody would tell him: his orders give him the aim, and the least he
  * can do is to order it. All else is as he is told.
  */
-const SAIL = ["sail the course"], FIGHT = ["beat to quarters", "sail the course"];
 const OPENINGS: Record<string, readonly string[]> = {
-  "first-command": ["beat to quarters", "make for the strange sail"], "called-on-deck+engage": ["beat to quarters", "engage the Sentinelle"], "thick-weather": ["make for No. 1 buoy"], pilotage: ["make for Erquy roads"],
-  boat: SAIL, "bring-to": SAIL, "out-and-back": SAIL, "out-and-back-tide": SAIL, "windward-leeward": SAIL, triangle: SAIL, narrows: SAIL, hoy: FIGHT, "great-guns": FIGHT, "sham-fight": FIGHT,
+  "first-command": ["beat to quarters", "make for the strange sail"], "called-on-deck+engage": ["beat to quarters", "engage the Sentinelle"], "thick-weather": ["make for No. 1 buoy"],
 };
 
 /** Something he said yes to, or was told to do and did. */

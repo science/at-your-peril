@@ -355,6 +355,7 @@ are fair game.
 - `npx tsx src/cli/career.ts show [--save name]`: the career save with its hidden numbers (standing, regard, the
   ledger, the path), for UAT; the player's papers (`papers` at the menu) tell them only in words. `career.ts log [--who carrow]
   [--save name]`: the career's event log (T214): each event, whom it moved, and what one person knows. Last, what waits to come back (T217, `hooks.ts`), which a player is never told. `career.ts service --save <new name>`: a new career standing at mission 2, the first counted as par (UAT).
+- `npx tsx scripts/yes-man.ts [level...] [--seeds 1-3] [--turns 150] [--out folder]`: levels played by a captain who does only what his officers say: how each ended, and any two offers that undo each other. Run it after a change to what officers offer.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
   writes to `journal/` (gitignored): lines not understood and what came next, questions asked
   back, answers to the officers, orders belayed within 30 s, and lines the lexicon could learn.

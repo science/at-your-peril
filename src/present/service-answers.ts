@@ -2,6 +2,7 @@
  * The officers' answers about a night's service (T218), from what the ship knows: what is asked of us now, the friends'
  * light, the passengers, whether we are seen from the shore, how near the master will take her, and how long she will be.
  */
+import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -43,7 +44,7 @@ export function taskAnswer(world: World): string | null {
   const word = step && /^Tell the first lieutenant (whether to .+)\.$/.exec(step.aim)?.[1];
   if (word) return `We're waiting for your word, sir: ${word.replace(": it is", ", and it's")}.`;
   if (step) return `${whole ? `${whole} ` : ""}${step.remind ?? asDuty(step.aim)} (orders: the whole of them)`;
-  return whole ? `${whole} (orders: the whole of them)` : null;
+  return whole ? `${whole} ${trialAdvice(world) ?? "(orders: the whole of them)"}` : null;
 }
 
 /** The status line's aim, said: "Lie off the cove, darkened, ..." as "We're to lie off the cove, darkened, ..., sir." */

@@ -17,6 +17,13 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### Every level played by a captain who says yes (2026-12-28)
+
+`npx tsx scripts/yes-man.ts [level...] [--seeds 1-3] [--turns 150] [--out folder]` plays a level doing as the officers say (`doAsTold`, `scripts/plain-captain.ts`, with `heeds`: he gives the order an officer puts in brackets), and tells how each game ended, whether she touched anything, and each LOOP: two offers taken by turns three times in half an hour.
+**The rule** (`underItYet`, `src/orders/officers.ts`): an offer said yes to is kept as `Raised.did`, and is not made again while she is doing it, unless the matter is worse or, for a danger, the turn is another. Two offers that would undo each other must not both stand: one officer keeps quiet, by the seamanship of it.
+**Mended:** the turn from a rake, held past its minute while the old course would have her raked again and never on to shoal water (`src/orders/dodge.ts`; the steer spec's `rake`); the lost convoy, for a course she can lie (`layToward`, `lieutenant.ts`); closing an enemy while he would have her refit (`beyondGoodWork`); two prizes offered by turns, the cutter keeping one errand only (`BoatOfficer.next` is a list, `menLeft` in `boats.ts`); the berth asked again at the berth (`patrol-aims.ts`).
+**"What do I do now?" in a sea trial** gives the trial's next step and its order, by the master's own way of sailing it in `par.ts` (`src/present/trial-advice.ts`); `test/cli/trial-advice.test.ts` plays four of them by asking alone.
+
 ### Waits, plain questions, and "pull her up to the line" (2026-12-28)
 
 `help waiting`. **Waits:** `src/orders/waits.ts` has the things a captain may wait for besides the light, the dark, the boat and an hour: the bar, the tide (five ways), the moon, the boats, the surf, the ship afloat. `waitLook` says whether it is here, coming (and when), or not to be had (and why); `waitCome` whether it has come.

@@ -8,6 +8,9 @@ A newly commissioned ship was tried under sail before she joined the fleet, so t
 qualities were known and her people exercised. The sea trials are timed courses round buoys
 laid off Plymouth, with written orders from the Port Admiral.
 
+If you don't know what to do next, ask `what do I do now?`: the master tells you the trial's next step and the order
+for it in brackets, unless what she is about already serves. Do as he says each time and the trial is sailed.
+
 ## The trials
 
 Each starts with Apollo under topsails, three cables short of the start line. Choose one from the

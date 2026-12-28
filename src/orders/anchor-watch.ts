@@ -138,6 +138,16 @@ function cablesChecks(world: World, v: Vessel): Seen[] {
 
 /** The mean wind (kn) from which he no longer offers to slip for an enemy: force 7. */
 const SLIP_WIND_KN = 28;
+/** The same with the land under her lee (kn): force 6, in which a ship under close-reefed topsails makes little or nothing to windward. The land counts so near (m, two miles). ESTIMATES. */
+const SLIP_LEE_KN = 22, LEE_LAND = 2 * NAUTICAL_MILE;
+
+/** Whether the chart gives land within two miles of her down the wind. */
+function landUnderLee(world: World): boolean {
+  if (!world.coast) return false;
+  const a = ((world.wind.meanDir + 180) * Math.PI) / 180, r = reckonedOf(world);
+  for (let d = CABLE; d <= LEE_LAND; d += CABLE) if (chartSays(world, { x: r.x + d * Math.sin(a), y: r.y + d * Math.cos(a) }) <= 0) return true;
+  return false;
+}
 
 /** The first lieutenant at anchor: an enemy in sight and made out (T90), he offers to slip; a battery bearing on her, or an enemy at anchor her broadside does not bear on, a spring, in a sea a boat can work in. */
 function threatChecks(world: World, v: Vessel): Seen[] {
@@ -148,7 +158,10 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   // shore in a gale. The matter is the enemy: declined, he does not ask again because another anchor is the one down.
   // With the patrol lugger about, lying quiet is as good a choice: the watch on her speaks of it (patrol-watch.ts).
   if (world.patrol) return out;
-  const enemy = toKnots(world.wind.meanSpeed) < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true })[0] : undefined;
+  // With the land under her lee he waits for it to go down below force 6 (scripts/yes-man.ts, 2026-12-28: offered the moment
+  // it fell from force 7, for an unarmed coaster, she was on the sand twenty-six minutes after the yes).
+  const kn = toKnots(world.wind.meanSpeed), near = kn < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true })[0] : undefined;
+  const enemy = near && kn >= SLIP_LEE_KN && landUnderLee(world) ? undefined : near;
   if (enemy) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: enemy.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
   const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
   if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));

@@ -3,6 +3,7 @@
  * driving, each with his advice; the first lieutenant offering the stream anchor when she is aground; and nothing
  * said of her sail while she lies at anchor.
  */
+import { knots } from "../../src/core/units.ts";
 import { describe, expect, it } from "vitest";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
@@ -123,6 +124,17 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     const q = asked(rideFor(w, 15), "slip-offered")!;
     expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: "best-bower" } });
     expect(describeEvent(q, w)).toBe("First lieutenant: An enemy's in sight, sir, and we're riding at anchor. Shall I slip the cable and buoy it?");
+  });
+
+  it.each([[270, false], [90, true]])("the land to the east of her, in force 6 from %i he offers it: %s", (from, offered) => {
+    const { w, v } = riding({ windKn: 12, scope: 8 });
+    rideFor(w, 10);
+    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 0, speedKn: 0, x: v.ship.x - 1500, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
+    foe.nation = foe.colours = "french";
+    const c = w.coast!;
+    c.depth.forEach((_, i) => { if (i % c.cols >= c.cols - 6) c.depth[i] = -50; });
+    Object.assign(w.wind, { meanSpeed: knots(25), meanDir: from });
+    expect(!!asked(rideFor(w, 15), "slip-offered")).toBe(offered);
   });
 
   it("at anchor with a battery bearing on her, the first lieutenant offers a spring", () => {

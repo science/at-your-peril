@@ -354,7 +354,8 @@ within two miles. Left unanswered, the offer gives way to a question of the figh
 to her) and is asked again once you have answered that. If
 nothing of the convoy has been seen for an hour, he says so, and again each hour more, and offers to
 steer for where the last of it was seen: "Nothing has been seen of the convoy this hour, sir. Shall we
-steer south-east, sir?"
+steer south-east, sir?" If the wind won't let her lie that
+course he offers the nearest she can lie, and says so.
 
 - **The boat.** On the booms, the cutter is hoisted out first. She is swayed out ready and lowered
   only once the way is off the sloop, so that she is not stove against the side ("We've two and a

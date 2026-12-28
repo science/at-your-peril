@@ -47,6 +47,7 @@ import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } f
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
 import { gunsBearAnswer, gunsReadyAnswer } from "../present/gun-answers.ts";
 import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
+import { trialAdvice } from "../present/trial-advice.ts";
 import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.ts";
 import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, taskAnswer } from "../present/service-answers.ts";
 
@@ -2664,6 +2665,9 @@ function advice(s: Session): string {
   // The captain at the helm himself on the night's service: the next step toward it, and not only what sail he carries (a playtest, 2026-12-26).
   const next = con.helm !== "master" && world.service && !world.service.ended ? nextStepAdvice(world) : null;
   if (next) return next;
+  // A sea trial with nothing in hand that serves it: its next step (trial-advice.ts).
+  const trial = trialAdvice(world);
+  if (trial) return trial;
   if (con.helm === "master" || con.sails === "master") return intentions(world);
   // With the level's aim in hand (the raid, the anchorage), the next step toward it (T91).
   return nextStepAdvice(world) ?? "She's doing very well as she is, sir.";

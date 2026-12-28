@@ -413,6 +413,7 @@ on the working-up board, the menu marks it [x] with its best grade and time.
   orders                      the written orders again, and how each part stands
   course                      the legs, your progress, splits and the result
   marks                       each buoy and boat in sight: bearing and range by eye
+  what do I do now?           the trial's next step, and the order for it
 
 Con her yourself with the usual orders, or let the master do it:
   round No. 1 to larboard     he sails to the mark and round it, leaving it on that side
