@@ -1,6 +1,6 @@
 /**
  * The pilot's channel (docs/design/the-pilots-channel.md, PC2; the user's idea, 2026-12-26; started by name,
- * `pilots-channel`): HMS Pelican under topsails two miles and a half off a bay whose head dries, at twenty past three in the afternoon
+ * `pilots-channel`): HMS Pelican under plain sail two miles off a bay whose head dries, at a quarter past three in the afternoon
  * of the 29th of November 1796, a light westerly, with the passengers and a Jersey pilot aboard. A channel that is on no chart
  * goes in through the sands to a pool a quarter of a mile from the beach. The captain takes her into it by marks on the land
  * before the light goes, lands his passengers at the top of the tide, and has her out again before the ebb leaves her there.
@@ -25,25 +25,28 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180 } from "../core/angles.ts";
 import { FRIENDS_LEAVE, landingEpoch } from "./landing-level.ts";
 
-/** Twenty past three in the afternoon (s after 08:00): the tide three hours from its top, the sun an hour from setting, and fifty minutes' sail to the entry (T248). */
-export const PILOTS_START = (7 + 20 / 60) * 3600;
+/** A quarter past three in the afternoon (s after 08:00): an hour's beat to the entry, water on the bar from thirteen minutes past four, and the marks good till a quarter to five. */
+export const PILOTS_START = 7.25 * 3600;
 /** The friends' light first shows at half past five, as on the landing (T219). */
 const LIGHT_FROM = 9.5 * 3600;
-/** A light breeze from west-north-west: full and by she lies south-west in it, and it is fair for the channel. With it west she could lie no nearer than south-south-west. */
-const WIND = { from: 292.5, kn: 9 };
+/**
+ * A light breeze from west by south (the user, 2026-12-27: "a west to east wind, start in the north east, beat down"). It is square across the channel, so
+ * that she can sail in by it and out again: due west, she has only eleven degrees in hand on the way out, and one in three was set on to the sand.
+ */
+const WIND = { from: 258.75, kn: 9 };
 /** A clear evening after rain: a ship is made out ten miles off. The mill on the ridge is four miles from where she begins, and nobody would try it in a haze. ESTIMATE. */
 const CLEAR = 10 * NAUTICAL_MILE;
 /**
- * Where she begins (the user, 2026-12-27): to the north and east of the entry. Full and by to the south-west, and set to the eastward by the flood, she
- * crosses to the westward of it, and there she must turn to the south-east to come down on it.
+ * Where she begins (the user, 2026-12-27): to the north and east of the entry, and to leeward of it, for the flood sets to the eastward too. She stands off
+ * to the north-west, goes about, and comes down across the line on which the spire has its bearing; on that she turns down to the entry.
  */
-const OFFING = { x: 500, y: 7000 };
+const OFFING = { x: 300, y: 4200 };
 /** The beach at the head of the bay, at the top of this tide. */
 export const PILOTS_COVE = { id: "cove", name: "the cove", x: 0, y: 100, seaward: 0 };
 
 export function pilotsLevel(seed = 1): World {
   const world = createWorld({
-    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 225, speedKn: 4, wind: WIND, seed, waveHeight: 0.4,
+    cls: ALBATROSS, name: "Pelican", preset: "plain sail", heading: 326, speedKn: 4, wind: WIND, seed, waveHeight: 0.4,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND.kn),
     origin: PILOTS_ORIGIN, coast: pilotsBay(), t: PILOTS_START, epoch: landingEpoch(29),
   });
@@ -72,8 +75,8 @@ export function pilotsLevel(seed = 1): World {
 }
 
 /**
- * The written orders: Captain d'Auvergne's, with the pilot's directions in them, a glass and a sextant lent (the user,
- * 2026-12-26: "from the Jersey Captain who says it will likely prove useful in navigating a tricky course to shore").
+ * The written order: Captain d'Auvergne's own, in the form of the service, and it says what he is to do and not how. After it, how he stands and what he has
+ * to do it by: the master's tide, and the pilot's directions as he gave them (the user, 2026-12-28). A glass and a sextant are lent (the user, 2026-12-26).
  */
 function pilotsOrders(world: World): LevelOrders {
   const spire = halfPointWords(ENTRY_BEARINGS.spire), tree = halfPointWords(ENTRY_BEARINGS.tree), line = compassWords(PILOTS_LINE), out = compassWords(PILOTS_LINE + 180);
@@ -82,14 +85,21 @@ function pilotsOrders(world: World): LevelOrders {
   return {
     id: "pilots-channel",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
-    heads: ["The service", "The channel", "Finding the entry", "The line in, and the pool", "The bar, and the sand", "The light, and coming out"],
+    heads: ["The service", "The channel", "The light, and the boat", "Coming out"],
     lines: [
-      "You are off the coast of Brittany with His Majesty's sloop under your command, to land the four persons embarked with you, and what they carry, at the cove at the head of this bay, tonight, the 29th of November. The coast is watched to seaward, and a boat that pulls in from three miles off is an hour on the water each way. I would have you go in with the ship.",
-      "The whole head of the bay is sand, and dries, and your chart will tell you that there is no going in. There is a channel. A stream comes down through the sands and keeps it open, and because it shifts from one winter to the next no surveyor has laid it down. Renouf was in it in October. It is less than a cable wide, and it leads to a pool a quarter of a mile from the beach where there is water for you to lie at the top of the tide.",
-      `These are his directions. The entry is on no chart, and you must lay it off from two marks on the land. Bring the ruined spire to bear ${spire} and the lone tree ${tree}, and you are at the entry; the two are then ${angle("spire", "tree", PILOTS_ENTRY)} degrees apart. The flood sets across the bay to the eastward, so come to the entry from the westward and never from the east: with the wind where it is you cannot win back what you lose there. Stand across to the south-west, full and by, until the spire comes to its bearing; then turn down upon it, keep it there, and the tree will come to his.`,
-      `From the entry bring the white rock at the head of the beach under the mill on the ridge, and stand in ${line}, keeping the two in one. If the rock goes out to the right of the mill, go to the right; if to the left, to the left. The flood and the wind will both put you on the east bank if you let them, so if you must be to a side of the line, be a little to the west of it, with the rock just open to the left. When the spire is ${angle("spire", "mill", PILOTS_POOL)} degrees from the mill you are in the pool, and there you may let go.`,
-      `There is water for a sloop on the bar from ${from} until ${until}, and the marks cannot be made out after a quarter to five. The bottom is soft. If you touch on the west side while the tide is making you will lift, and blow clear. On the east side you will lift too, but the wind will hold you there and put you higher as the water rises, so lose no time in laying out an anchor to the westward, and heave on it. If you are on the sand when the tide turns you will be there until morning, in sight of anybody who comes down to the shore.`,
-      `Their friends will show a light from the head of the cove from half past five, in groups of three flashes. Answer it with one light, and send in your boat. If they have had no light from you by nine o'clock they will go home; and they will come down again tomorrow night, and the night after, so that if you miss your marks you may stand out to sea and try it again. She should be back within the hour. Have your ship's head turned to ${out} before you look for her, and be out over the bar before the ebb has made. With this wind she will not lie that course under sail, and must come out with her sweeps. I send you a sextant with this, which is a better one than the service gives, and which I think will be useful to you in finding your way in. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.`,
+      "Whereas four persons, now embarked in His Majesty's Sloop Pelican under your command, are to be landed upon the coast of Brittany with what they carry, you are hereby required and directed to proceed with them to the bay which has been named to you, and there to put them ashore at the cove at the head of it, in the night of the 29th instant.",
+      "The coast being watched to seaward, and a boat from the offing being an hour upon the water each way, you are to take the Sloop herself in, by the channel through the sands. It is upon no chart. Renouf, a pilot of this island, was in it in October, and is embarked with you to show you the marks; but the charge of her remains with you.",
+      "Their friends will show a light from the head of the cove from half past five, in groups of three flashes. You are to answer it with one light, and to send in your boat. If they have had no light from you by nine o'clock they will go home, and will come down again tomorrow night and the night after; so that if you should miss your marks, or lose the tide, you are to stand out to sea, and make the attempt again.",
+      "Having landed them you are to bring the Sloop out over the bar before the ebb shuts it, and to return to me with an account of your proceedings. I send you herewith a sextant, which is a better one than the service gives. For so doing this shall be your order. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.\n\nGiven under my hand at Mont Orgueil, in Jersey, the 28th of November, 1796. To the Commander of His Majesty's Sloop Pelican.",
+    ],
+    notes: [
+      { head: "At a quarter past three", text: "You are down in your cabin, with the chart of the bay spread upon the table. The master has brought it to you with his tide tables, and Renouf, the pilot, has marked with a cross each of the landmarks that he steers by, and written beside it what he has of it; the rest you have set down as he told it to you. The Pelican is standing to the north-west under plain sail, close-hauled in a light breeze from west by south, about two miles from the head of the bay and to leeward of the entry. There is an hour and a half of light left in which to find it." },
+      { head: "What hangs upon it", text: "You might lie off in deep water and send the cutter in from there. But she would have two miles to pull, deep laden, and the worst of the sea is outside, where it breaks along the edge of the sands: it would take her an hour, and she might be swamped with everybody in her. If you can bring the ship in by the channel to the pool, the boat has a quarter of a mile to go in smooth water, and the four will be on the beach in a few minutes. For that you put the ship herself among the sands on a falling light, and if she is not out again before the ebb shuts the bar she will lie there in the morning for the French to find." },
+      { head: "The master, of the tide", text: `There will be water for us on the bar from ${from} until ${until}. The marks cannot be made out after a quarter to five. Until then the flood sets across the bay to the eastward, at rather less than a knot, and it will be against you with the wind.` },
+      { head: "Renouf, of the entry", shut: true, text: `Bring the ruined spire to bear ${spire} and the lone tree ${tree}, and you are at the entry; the two are then ${angle("spire", "tree", PILOTS_ENTRY)} degrees apart. You must beat for it. Stand off to the north-west, full and by, and do not go about too soon: on the other tack she must come to where the spire has its bearing with a good half mile of water between her and the sands, for what you lose to the eastward you will not easily win back. When the spire comes to its bearing turn down upon it, keep it there, and the tree will come to his.` },
+      { head: "Renouf, of the line in", shut: true, text: `From the entry bring the white rock at the head of the beach under the mill on the ridge, and stand in ${line}, keeping the two in one. If the rock goes out to the right of the mill, go to the right; if to the left, to the left. The channel is less than a cable wide, and the flood and the wind will both put you on the east bank if you let them, so if you must be to a side of the line, be a little to the west of it, with the rock just open to the left. When the spire is ${angle("spire", "mill", PILOTS_POOL)} degrees from the mill you are in the pool, a quarter of a mile from the beach, and there you may let go.` },
+      { head: "Renouf, of the sand", shut: true, text: "The bottom is soft. If you touch on the west side while the tide is making you will lift, and blow clear. On the east side you will lift too, but the wind will hold you there and put you higher as the water rises, so lose no time in laying out an anchor to the westward, and heave on it. If you are on the sand when the tide turns you will be there until morning, in sight of anybody who comes down to the shore." },
+      { head: "Renouf, of coming out", shut: true, text: `The way out is ${out}. If this wind holds it will be on her side, and she may sail out as she came in. She will lie head to it at her anchor, and there is no room to let her fall off and gather way, so turn her with the sweeps before you weigh.` },
     ],
     places: [
       { id: PILOTS_COVE.id, name: PILOTS_COVE.name, x: PILOTS_COVE.x, y: PILOTS_COVE.y },

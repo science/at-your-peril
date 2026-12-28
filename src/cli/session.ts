@@ -70,7 +70,7 @@ import { channelAdvice } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { isSet } from "../ship/ship.ts";
-import { sweepsOut, turnsAtAnchor } from "../orders/sweeps.ts";
+import { sweepsOut, turnsAtAnchor, paceWords, underSweeps } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -2348,6 +2348,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
       const round = goingRound(world);
       // A course ordered that rounds to the nearest she lies, taken without asking (T91): the course said.
       const at = spec.nearest === undefined ? "" : `: ${compassName(spec.nearest)}`;
+      if (spec.wanted !== undefined) return `She'll not lie ${compassName(spec.wanted)}, sir. I've put her as near it as she'll go: ${compassName(spec.nearest!)}, full and by.`;
       if (round === null) return `Full and by, sir${at}.`;
       const tack = `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack, sir`;
       return at ? `${tack}${at}.${round === "." ? "" : ` ${round.charAt(2).toUpperCase()}${round.slice(3)}`}` : `${tack}${round}`;
@@ -2396,6 +2397,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     }
     case "shiver": return spec.groups.length === 1 && spec.groups[0] === "spanker" ? `Brail up ${spec.name}, aye aye, sir.` : `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": case "keep-speed": {
+      if (spec.kind === "keep-speed" && !ours(world).crew.speed && underSweeps(ours(world))) return paceWords(world, ours(world), spec.kn);
       // It takes her minutes to lose her way or gather it (T222): he says he will tell the captain, who else thinks it is not being done.
       const tell = spec.kind === "keep-speed" ? ours(world).crew.speed?.tell : undefined;
       const after = !tell ? "" : tell.down ? " She'll be a few minutes losing her way: I'll tell you when she's down to it." : " I'll tell you when she has it.";

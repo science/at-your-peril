@@ -10,6 +10,7 @@ import { ours, type World } from "../../src/orders/world.ts";
 const put = (p: { x: number; y: number }, hour = 16.25, heading = PILOTS_LINE): World => {
   const w = pilotsLevel(1);
   Object.assign(ours(w).ship, p, { heading, u: 2, v: 0 });
+  ours(w).crew.helm.order = { kind: "course", heading };
   w.t = (hour - 8) * 3600;
   return w;
 };

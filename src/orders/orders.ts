@@ -3,7 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
-import { turnsAtAnchor } from "./sweeps.ts";
+import { setPace, turnsAtAnchor, underSweeps } from "./sweeps.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { orderRally } from "./remedies.ts";
@@ -104,6 +104,13 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // A speed of our own ends with any sail order, and with whatever works the sails itself (a station, laying aboard, heaving to).
   const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to" || spec.kind === "under-way";
   if (spec.kind === "under-way") return underWayOrder(world, v, order, spec);
+  // Under her sweeps alone a speed is what the men are to pull for, and no sail is made for it (the user's UAT, 2026-12-28).
+  if (spec.kind === "keep-speed" && underSweeps(v)) {
+    if (crew.speed) stopSpeed(v);
+    setPace(world, v, spec.kn);
+    order.status = "completed";
+    return order;
+  }
   if (crew.speed && endsSpeed) stopSpeed(v);
   if (spec.kind === "keep-station") return keepStationOrder(world, v, order, spec, carried);
   // Any sail order ends a station (filling or shivering a sail by hand too): the sail is the captain's again. A helm

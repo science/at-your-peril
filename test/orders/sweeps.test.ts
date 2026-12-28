@@ -13,7 +13,7 @@ import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import type { ShipClass } from "../../src/ship/types.ts";
-import { inSweeps, outSweeps, relieveSweeps, SWEEP_FATIGUE, SWEEP_STROKE_KN, sweepsPush, sweepsWords, TIRED_FOR, TIRED_LOADING, tiredLoading } from "../../src/orders/sweeps.ts";
+import { inSweeps, outSweeps, relieveSweeps, SWEEP_FATIGUE, SWEEP_STROKE_KN, sweepsKn, sweepsOut, sweepsPush, sweepsWords, TIRED_FOR, TIRED_LOADING, tiredLoading } from "../../src/orders/sweeps.ts";
 import { rule } from "../../src/orders/rulings.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -25,6 +25,10 @@ import { billFor } from "../../src/crew/quarter-bill.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { F5_WEATHERLINESS } from "./support.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { isSet } from "../../src/ship/ship.ts";
+import { captainFrame } from "../../src/present/captain-frame.ts";
+import { slateLines } from "../../tools/deck/src/words.ts";
 
 const PRESET: Record<string, string> = { lugger: "fore lug and mizzen" };
 
@@ -359,5 +363,49 @@ describe("hove to, the men lie on their oars", () => {
     run(w, 600);
     expect(kn(w)).toBeLessThan(0.2);
     expect(Math.abs(norm180(v.ship.heading - heading))).toBeLessThan(10);
+  });
+});
+
+describe("a speed ordered under the sweeps (the user's UAT, 2026-12-28: at bare poles with the sweeps out, \"2 knots\" set the storm staysails)", () => {
+  const rowed = (): Session => {
+    const s = createSession(createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 90, speedKn: 1, wind: { from: 0, kn: 5 }, seed: 1, weatherliness: F5_WEATHERLINESS, waveHeight: 0.1 }), { scenario: "open-sea", seed: 1, autoPause: "off" });
+    say(s, "bare poles"); say(s, "out sweeps");
+    return s;
+  };
+  const say = (s: Session, line: string) => execute(s, line).join("\n");
+  const sailed = (s: Session) => Object.values(ours(s.clock.world).ship.sails).some(isSet);
+
+  it("is the men's stroke: no sail is made for it, and she is held at it", () => {
+    const s = rowed(), v = ours(s.clock.world);
+    expect(say(s, "make one knot")).toMatch(/[Oo]ne knot under the sweeps, aye aye, sir/);
+    const said = say(s, "wait 15");
+    expect(said).not.toMatch(/make sail|staysails|not make/);
+    expect(sailed(s)).toBe(false);
+    expect(sweepsKn(s.clock.world, v)).toBeGreaterThan(1.8);
+    const still = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "bare poles", heading: 90, speedKn: 0, wind: { from: 0, kn: 0 }, seed: 1, weatherliness: F5_WEATHERLINESS, waveHeight: 0 });
+    outSweeps(still, ours(still)); issueOrder(still, { kind: "keep-speed", kn: 1 }); run(still, 1200);
+    expect(kn(still)).toBeGreaterThan(0.85); expect(kn(still)).toBeLessThan(1.15);
+  });
+
+  it("more than they can give: he says what they can, and they give it", () => {
+    const s = rowed();
+    expect(say(s, "make four knots")).toMatch(/She'll make .*(two|half|quarter).* knots? .*under the sweeps, sir, and no more/);
+    say(s, "wait 10");
+    expect(sailed(s)).toBe(false);
+  });
+
+  it("the slate has the sweeps beside the sail, with the speed ordered and the most they give, and says no order twice", () => {
+    const s = rowed(); say(s, "wait 5"); say(s, "make one knot");
+    const lines = slateLines(captainFrame(s.clock.world).told);
+    expect(lines).toContain("Sail: bare poles");
+    expect(lines.find((l) => l.startsWith("Sweeps: "))).toMatch(/^Sweeps: out, 1 kn ordered; [\d.]+ kn at the most$/);
+    expect(lines.filter((l) => /bare poles/.test(l))).toHaveLength(1);
+  });
+
+  it("\"sweeps only\" takes the sail off her too", () => {
+    const s = createSession(createWorld({ cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 90, speedKn: 1, wind: { from: 0, kn: 5 }, seed: 1, weatherliness: F5_WEATHERLINESS, waveHeight: 0.1 }), { scenario: "open-sea", seed: 1, autoPause: "off" });
+    expect(say(s, "sweeps only")).toMatch(/[Oo]ut sweeps, aye aye, sir.*sail off her/);
+    say(s, "wait 6");
+    expect(sailed(s)).toBe(false); expect(sweepsOut(ours(s.clock.world))).toBe(true);
   });
 });

@@ -524,6 +524,10 @@ long guns, and was lost when her sweeps were shot away.
   "Sweeps out and manned, sir" when they are pulling.
 - **"Man half the sweeps"**: every other sweep on each side, so she still goes straight. Half the
   men give about 0.7 of the speed.
+- **"Sweeps only"** ("under the sweeps"): the sweeps out, and what sail she has taken in.
+- **A speed.** With no sail set and the sweeps out, "make one knot" has the men pull for that and no harder. If you ask
+  for more than they can give, the master says what they can. He makes no sail for it. The slate has a line for the sweeps, with the speed you ordered
+  and the most they will do.
 - **"Lay in the sweeps"** ("in sweeps", "rest the men at the sweeps"): in after two minutes, and
   the men go back to their stations.
 - **"Relieve the men at the sweeps"** ("fresh hands to the sweeps"): fresh men in their place.

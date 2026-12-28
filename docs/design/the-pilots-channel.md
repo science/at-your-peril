@@ -276,7 +276,7 @@ Tests: `test/orders/channel-short.test.ts`.
 The user: "the ship should not be placed in its current starting location. It should be placed further north and east. So the ship comes down full and by heading south west on the opposite tack and has to tack at least once to the south east to hit the entry of the channel." And: "There should be a planning phase with the chart before the
 mission starts, where the intro text is provided in the game engine (rather than now in the terminal) and the task is to locate the desired entry point, the direction of the channel and the ultimate pool location. These can all be figured out from the chart and the directions from the pilot."
 
-- **B1. Where she begins, and the wind.** North and east of the entry, close-hauled to the south-west. With the wind west she can lie no nearer than south-south-west, so it is west-north-west. That wind is also fair for the line in. **One thing is not as the user put it:** the turn from south-west to south-east is not through the wind, for
+- **B1. Where she begins, and the wind** (superseded: see "The beat to the entry")**.** North and east of the entry, close-hauled to the south-west. With the wind west she can lie no nearer than south-south-west, so it is west-north-west. That wind is also fair for the line in. **One thing is not as the user put it:** the turn from south-west to south-east is not through the wind, for
   a wind that made it so would come from the south, and be foul for the channel. She bears up for it. If the flood has put her down to the eastward she must go about in earnest to get back.
 - **B2. The chart first.** The level opens at the chart, on the page, with the clock stopped. The pilot's directions are there to read, and four things to do, each ticked as it is done: the entry marked; the line ruled through the rock and the mill; the pool marked; then sail. Nothing is refused if he sails without them.
 - **B3. The station pointer.** Two marks clicked, and the angle between them told at the pointer. With the angle set (64), its point runs round the places that have that angle and stops where it crosses a ruled line. A click marks a waypoint, to be named.
@@ -298,9 +298,32 @@ mission starts, where the intro text is provided in the game engine (rather than
 **Measured (B7, `npx tsx scripts/channel-nights.ts`), twelve nights each, a scripted captain who follows the pilot's directions:**
 
 - **In,** calling the way every twenty seconds: 12 of 12 in the pool, between 16:23 and 16:36, at most 36 metres off the line. Calling it once a minute: 12 of 12, at most 22 metres off. Holding fifteen metres to the west: 12 of 12, at most 33 off.
-- **Out,** under the sweeps with the jolly boat leading, and between the two lights: 12 of 12 each, clear at about 19:03. **Under topsails, 0 of 3:** the wind is only 56 degrees off the way out, so she cannot lie it, and is set on to the east bank.
+- **Out,** under the sweeps with the jolly boat leading, and between the two lights: 12 of 12 each, clear at about 19:03. **Under topsails, 0 of 3:** the wind is only 56 degrees off the way out, so she cannot lie it, and is set on to the east bank. (Mended by the wind of 2026-12-28.)
 - **Held thirty metres to the west** (six nights, once a minute): all six got in, and two touched the west bank at 16:11 and blew clear. So the directions say "a little" to the west.
 - These say that the directions are enough, and not that a player will find it easy: the script reads its place truly and never dawdles.
+
+## The beat to the entry, and out under sail (the user, 2026-12-28)
+
+The user: "Why can't we have a west to east wind, start in the north east, beat down to get on the right answer with the spire, and then tack down towards the entry of the channel, trying to adjust for the set of the current and the drift from the wind? Once there, sailing more southerly along the channel to the pool?" And: "I'm ok with sweeps to turn her".
+
+**What had gone wrong.** B1 took "heading south west" to the letter, and moved the wind to west-north-west so that she could lie it. That made the way out, north by west, closer to the wind than she can sail, so only the sweeps could take her out.
+
+- **The wind is west by south.** The channel runs south by east and north by west, so it is on her beam both ways. One point is what makes the difference: with the wind due west, topsails got her out on 2 nights of 3.
+- **She begins at a quarter past three, two miles to the north-east,** close-hauled to the north-west under plain sail. She stands on, tacks, comes down close-hauled to the spire's line, and turns down it to the south-east. The start is so timed that there is water on the bar when she gets there.
+- **The stream is half what it was** (0.9 knots across the offing, 0.75 along the sands). At the old strength it set her so far to the east that the beat could not be won: 12 nights of 12 ended on the sands east of the entry. It is an invented stream on an invented shore, and was changed to make the beat possible.
+- **Out under her topsails.** The sweeps turn her head to north by west at her anchor, hold it while she weighs, and are not wanted after. The master counsels the sweeps for the whole way only when she has less than 18 degrees in hand (`IN_HAND`; it was 25).
+- **A course inside the wind by the sands** is not answered with a question. The master takes the nearest she will lie, at once, and says so (`takeNearest`, `byTheSands`). While he waited for an answer she held on by the old course, and nearly every lost night ended on the east bank in just that way: 5 nights of 12 came in before it was mended, and 11 after.
+
+**Measured** (`scripts/channel-nights.ts`; a scripted captain who follows the pilot's directions, and reads her place truly):
+
+- **In,** tacking when he will come to the spire's line fifteen hundred metres short of the entry, and calling the way each minute: 11 of 12 in the pool, between 16:15 and 16:45. The twelfth touched on the bar, 59 metres off the line.
+- **In,** tacking sooner, nine hundred metres short: 5 of 6. The sixth fell to leeward of the entry, on to the sands.
+- **Out,** her head turned first: under topsails 12 of 12, clear at about 18:33; under the sweeps 4 of 4, at about 18:58; between the lights 4 of 4, at 19:00.
+- **"Make for the entry" from where she begins** brings her there by the master's own beat a cable to leeward of it, and too early for the bar. It is the worse way, and the pilot says what is wrong when she gets there.
+
+**Two pages before the chart.** The first is d'Auvergne's order in the form of the time. The second is where the captain is: in his cabin with the master's charts and tables and the pilot's word, what hangs upon taking the ship in, the tide, and the three things to do. What the pilot told him at length is folded beneath. In the list by the chart each of the three opens to its own bearings and its own way of working, so none sends him back to the order.
+
+**The chart** is drawn as a surveyor of the time drew one: a worn coast with a headland on either side of the cove, the hills shaded with short strokes, a title, and the sands with no channel in them. The pilot's crosses are in charcoal with his bearings beside them, and across the sands he has written that there is a channel and a pool. The coast itself was reshaped and not only its picture (`shoreAt`, `src/coast/pilots-bay.ts`), so the land seen from the deck is the land on the chart. The marks, the channel, the pool and the beach are where they were.
 
 ## Not verified
 

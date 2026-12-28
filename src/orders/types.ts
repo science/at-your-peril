@@ -21,7 +21,7 @@ export type OrderSpec =
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */
   /** `nearest`: the course she lies at that, when the captain ordered one that rounds to it (T91): said as it is taken. */
-  | { kind: "full-and-by"; tack?: "starboard" | "larboard"; nearest?: number }
+  | { kind: "full-and-by"; tack?: "starboard" | "larboard"; nearest?: number; /** The course he ordered, when she would not lie so near as that. */ wanted?: number }
   /**
    * Go about. `regardless`: the captain has heard the master's doubt that she will stay, and means
    * it (out-of-irons.md); he does not question it again.

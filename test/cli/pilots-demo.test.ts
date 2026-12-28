@@ -34,18 +34,19 @@ function eye(s: Session) {
   };
 }
 
-/** From the offing to an anchor in the pool. */
-/** Full and by to the south-west, as she begins, till the spire bears what the pilot gives: the time to turn down on it (T248). */
+/** As the pilot says: off to the north-west full and by, about when he will come to the spire's line with a good half mile in hand, and on till she is on it. */
 function standAcross(s: Session): string {
-  let said = "";
-  for (let i = 0; i < 80; i++) {
-    const m = PILOTS_MARKS.find((x) => x.id === "spire")!, bears = (Math.atan2(m.x - me(s).ship.x, m.y - me(s).ship.y) * 180) / Math.PI;
-    if (bears <= 143) break;
+  const spire = PILOTS_MARKS.find((x) => x.id === "spire")!, to = { x: PILOTS_ENTRY.x - 950, y: PILOTS_ENTRY.y + 1160 }, way = (p: { x: number; y: number }) => norm360((Math.atan2(p.x - me(s).ship.x, p.y - me(s).ship.y) * 180) / Math.PI);
+  let said = say(s, "full and by on the larboard tack"), about = false;
+  for (let i = 0; i < 90; i++) {
+    if (!about && way(to) <= 190) { about = true; said += say(s, "tack"); }
+    if (about && way(spire) <= 143) break;
     said += `\n${say(s, "wait 1")}`;
   }
   return said;
 }
 
+/** From the offing to an anchor in the pool. */
 const inside = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), (s) => {
   say(s, "lay off the entry for me");
   standAcross(s);
@@ -74,7 +75,7 @@ const landed = keptGame(() => inside().s, (s) => {
 
 describe("the pilot's directions as they are written", () => {
   it("bring a captain who rules them on the chart to within a cable of the entry", () => {
-    const text = pilotsLevel(1).levelOrders!.lines.join(" "), m = /ruined spire to bear ([a-z ]+?) and the lone tree ([a-z ]+?), and you are at the entry/.exec(text)!;
+    const text = pilotsLevel(1).levelOrders!.notes!.map((n) => n.text).join(" "), m = /ruined spire to bear ([a-z ]+?) and the lone tree ([a-z ]+?), and you are at the entry/.exec(text)!;
     const mark = (id: string) => PILOTS_MARKS.find((x) => x.id === id)!;
     const at = crossBearings(mark("spire"), parseCourse(m[1]!)!, mark("tree"), parseCourse(m[2]!)!)!;
     expect(Math.hypot(at.x - PILOTS_ENTRY.x, at.y - PILOTS_ENTRY.y)).toBeLessThan(185);
@@ -95,15 +96,14 @@ const found = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-c
 });
 
 describe("the pilot's channel, played", () => {
-  // The user, 2026-12-27: "the ship comes down full and by heading south west ... and has to tack at least once to the south east to hit the entry".
-  it("she begins to the north and east of the entry, close-hauled to the south-west, and must turn to the south-east for it", () => {
+  // The user, 2026-12-27: "a west to east wind, start in the north east, beat down to get on the right answer with the spire, and then tack down towards the entry".
+  it("she begins to the north and east of the entry and must beat for it: off to the north-west, about, and down to the spire's line", () => {
     const s = createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), v = me(s), w = s.clock.world;
-    expect(v.ship.y).toBeGreaterThan(PILOTS_ENTRY.y + 3000); expect(v.ship.x).toBeGreaterThan(PILOTS_ENTRY.x);
-    expect(v.ship.heading).toBeCloseTo(225, 0);
-    expect(Math.abs(norm180(w.wind.meanDir - v.ship.heading) - v.crew.weatherliness.closeHauledTwa)).toBeLessThan(3);
-    standAcross(s);
+    expect(v.ship.y).toBeGreaterThan(PILOTS_ENTRY.y + 1500); expect(v.ship.x).toBeGreaterThan(PILOTS_ENTRY.x + 500);
+    expect(norm180(v.ship.heading - w.wind.meanDir)).toBeCloseTo(v.crew.weatherliness.closeHauledTwa, -1);
+    expect(standAcross(s)).toMatch(/[Tt]ack|about/);
     const p = me(s).ship, to = norm360((Math.atan2(PILOTS_ENTRY.x - p.x, PILOTS_ENTRY.y - p.y) * 180) / Math.PI);
-    expect(p.x).toBeLessThan(PILOTS_ENTRY.x); expect(to).toBeGreaterThan(125); expect(to).toBeLessThan(150);
+    expect(p.x).toBeLessThan(PILOTS_ENTRY.x); expect(to).toBeGreaterThan(125); expect(to).toBeLessThan(155);
     expect(hour(s)).toBeLessThan(16.25);
   }, 60_000);
 
@@ -132,7 +132,7 @@ describe("the pilot's channel, played", () => {
     expect(played.said).not.toMatch(/night's work is done|ten hundred/);
     expect(played.said).toMatch(/She has still to be got out/);
     say(s, "wait 1");
-    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel( under the sweeps)?, north by west, before the bar shuts/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel, north by west, before the bar shuts/);
   }, 120_000);
 
   it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {
@@ -152,7 +152,7 @@ describe("the pilot's channel, played", () => {
     const { s } = landed(), e = eye(s);
     let said = say(s, "weigh anchor");
     for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
-    said += say(s, "wait 1");
+    said += say(s, "set the topsails") + say(s, "wait 1");
     for (let i = 0; i < 200 && line(s).along > -2150 && !me(s).ship.aground; i++) e.make(norm360(PILOTS_LINE + 180 - Math.max(-25, Math.min(25, line(s).off * 0.4))), 0.34);
     expect(`${said}${e.said()}`).not.toMatch(/taken the ground/);
     expect(line(s).along).toBeLessThan(-2100);
@@ -175,6 +175,7 @@ describe("the way out between the lights (PC7)", () => {
     for (let i = 0; i < 40 && !/jolly boat's light/.test(said); i++) said += `\n${say(s, "wait 1")}`;
     said += say(s, "weigh anchor");
     for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
+    said += say(s, "set the topsails");
     let widest = 0, last = "";
     for (let i = 0; i < 120 && line(s).along > -2110 && !me(s).ship.aground; i++) {
       const lights = say(s, "how do the lights stand?"), to = /to the west/.test(lights) ? "steer NW by N" : /to the east/.test(lights) ? "steer N by E" : "steer N by W";
@@ -185,13 +186,13 @@ describe("the way out between the lights (PC7)", () => {
     return { said, widest, at: hour(s), out: line(s).along };
   });
 
-  it("she goes out by the sweeps between them, never near the edge, and picks up the jolly boat", () => {
+  it("she goes out under her topsails between them, never near the edge, and picks up the jolly boat", () => {
     const { s, played } = byLights();
     expect(played.said).not.toMatch(/taken the ground/);
     expect(played.out).toBeLessThan(-2100);
     expect(played.widest).toBeLessThan(60);
     expect(played.at).toBeLessThan(19.6);
-    let said = played.said + say(s, "in sweeps");
+    let said = played.said + say(s, "in sweeps") + say(s, "take in all sail");
     for (let i = 0; i < 15 && !/jolly boat's alongside/.test(said); i++) said += `\n${say(s, "wait 1")}`;
     expect(said).toMatch(/jolly boat's alongside/);
     expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);

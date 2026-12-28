@@ -12,7 +12,7 @@ import { briefPaper, ordersPage } from "./orders-panel.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
-import { layoutLabels } from "../../../src/core/labels.ts";
+import { flagLabels } from "../../../src/core/labels.ts";
 import { edgeText, inPicture, markHeight, offView, placeMarkers, type Edge } from "./edges.ts";
 import { EdgeHold, type Sighted } from "./edge-hold.ts";
 import { dialPoint, horizontalField, noGoZone, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
@@ -355,7 +355,7 @@ function connect(): void {
     else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); }
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); briefed = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
   };
 }
 
@@ -1016,6 +1016,12 @@ function drawShot(f: PovFrame): void {
 
 // --- The instruments and assists ---------------------------------------------------------------
 const labels = new Map<string, HTMLDivElement>();
+/** Where each name stood over its thing in the last picture, so that it does not jump about as she rolls (flagLabels). */
+const labelsKept = new Map<string, { dx: number; up: number }>();
+/** The thin lines from the names down to what they name (the user's UAT, 2026-12-28). */
+const leaders = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+leaders.id = "leaders";
+$("labels").appendChild(leaders);
 /**
  * Where a thing's name stands (scene): over her truck; but a vessel whose truck is out of the picture while some of her
  * is in it (the glass on her close aboard, T129: at a cable the Vigilante's name went to the top edge and what the
@@ -1043,9 +1049,20 @@ const edgeHold = new EdgeHold<EdgeWords>();
 const SEEN_LIGHT_AT = 3000;
 /** How far below the top of the window the labels keep: clear of the compass ribbon (px). */
 const LABELS_TOP = 38;
+/** One line from a name to its thing. */
+function leaderOf(l: { x1: number; y1: number; x2: number; y2: number }): SVGLineElement {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  for (const [k, v] of Object.entries(l)) el.setAttribute(k, v.toFixed(1));
+  return el;
+}
+/** How wide a thing shows from the deck (m): a vessel by her length and the way she lies to our line of sight. */
+function widthSeen(t: SeenThing): number {
+  const len = t.kind === "vessel" ? shapes[t.shape]?.hull.lwl ?? 0 : 0;
+  return Math.max(3, len * Math.abs(Math.sin(t.heading * RAD - Math.atan2(t.dx, t.dy))), len * 0.3);
+}
 function drawLabels(f: PovFrame): void {
   const box = $("labels"), w = window.innerWidth, h = window.innerHeight, used = new Set<string>();
-  const wanted: { key: string; el: HTMLDivElement; x: number; y: number; order: number }[] = [];
+  const wanted: { key: string; el: HTMLDivElement; x: number; y: number; order: number; thing: { x: number; y: number; w: number; h: number } }[] = [];
   const pinned: { key: string; el: HTMLDivElement; edge: Edge; x: number; order: number }[] = [];
   const labelOf = (key: string, cls: string) => {
     let el = labels.get(key);
@@ -1064,7 +1081,7 @@ function drawLabels(f: PovFrame): void {
   // Out of the picture, a thing goes to the keeper of the edge markers (T123, edge-hold.ts), by its id whether seen or
   // last seen, which says which markers are drawn, on which edge and in what order.
   const sighted: Sighted<EdgeWords>[] = [];
-  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number; stage?: string }) => {
+  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number; stage?: string }, size?: { foot: number; wide: number }) => {
     const p = projected(new THREE.Vector3(x, y, z), camera);
     const shown = inPicture(p, look.glass, w, h);
     if (edge) {
@@ -1074,7 +1091,10 @@ function drawLabels(f: PovFrame): void {
     if (!shown) return;
     const el = labelOf(key, cls);
     if (el.innerHTML !== html) el.innerHTML = html;
-    wanted.push({ key, el, x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h - 6, order });
+    // The box the thing fills in the picture, from the mark over it to its foot and as wide as it shows: no name is laid on it.
+    const px = ((p.x + 1) / 2) * w, py = ((1 - p.y) / 2) * h;
+    const foot = size ? projected(new THREE.Vector3(x, size.foot, z), camera) : p, tall = Math.max(4, ((1 - foot.y) / 2) * h - py), wide = Math.max(8, size && y > size.foot ? (tall * size.wide) / (y - size.foot) : 8);
+    wanted.push({ key, el, x: px, y: py, order, thing: { x: px - wide / 2, y: py, w: wide, h: tall } });
   };
   if (look.names) {
     for (const t of f.things) {
@@ -1086,7 +1106,7 @@ function drawLabels(f: PovFrame): void {
       const did = f.night?.did[t.id], inLine = !!f.night?.inLine.includes(t.id);
       const edge = { id: t.id, name: markName(t), words: did ? `${range}, ${didWords(did)}` : range, dx: t.dx, dy: t.dy, ...(t.stage !== undefined ? { stage: t.stage } : {}) };
       const mark = nameAt(t, top, w, h);
-      place(t.id, mark.x, mark.y, mark.z, `${esc(markName(t))} <small>${range}</small>${did ? `<span class="did">${didWords(did)}</span>` : ""}${inLine ? `<span class="in-line" title="She has us and their admiral on much the same bearing">in line with him</span>` : ""}${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
+      place(t.id, mark.x, mark.y, mark.z, `${esc(markName(t))} <small>${range}</small>${did ? `<span class="did">${didWords(did)}</span>` : ""}${inLine ? `<span class="in-line" title="She has us and their admiral on much the same bearing">in line with him</span>` : ""}${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge, { foot: at[1], wide: widthSeen(t) });
     }
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
     if (chartedShown && chartedNearest) {
@@ -1100,7 +1120,7 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${halfPointName(m.taken.bearing)}, ${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
       // In the sextant's right half is the mirror's picture, which has its own names (drawSextant).
       if (sextant.up && offView(trueBearing(m.dx, m.dy), centre) > 0) continue;
-      place(`landmark:${m.id}`, at[0], at[1] + m.top + 2, at[2], `${esc(capital(m.name))}${words ? ` <small>${words}</small>` : ""}`, "", Math.hypot(m.dx, m.dy), { id: `landmark:${m.id}`, name: capital(m.name), words, dx: m.dx, dy: m.dy });
+      place(`landmark:${m.id}`, at[0], at[1] + m.top + 2, at[2], `${esc(capital(m.name))}${words ? ` <small>${words}</small>` : ""}`, "", Math.hypot(m.dx, m.dy), { id: `landmark:${m.id}`, name: capital(m.name), words, dx: m.dx, dy: m.dy }, { foot: at[1] + m.foot, wide: (m.top - m.foot) * 0.8 });
     }
     // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
     for (const l of lightLabels(f.lights ?? [], f.things)) {
@@ -1151,7 +1171,9 @@ function drawLabels(f: PovFrame): void {
   // as drawn: the style centres a label over its mark and stands it on it.
   wanted.sort((a, b) => a.order - b.order);
   const sizes = wanted.map((l) => ({ w: l.el.offsetWidth, h: l.el.offsetHeight }));
-  const at = layoutLabels(wanted.map((l, i) => ({ key: l.key, x: l.x - sizes[i]!.w / 2, y: l.y - sizes[i]!.h, ...sizes[i]! })), { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, 3, [...panelBoxes(), ...markerBoxes]);
+  const at = flagLabels(wanted.map((l, i) => ({ key: l.key, ax: l.x, ay: l.y, ...sizes[i]!, thing: l.thing })), { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, { blocked: [...panelBoxes(), ...markerBoxes], kept: labelsKept });
+  for (const k of labelsKept.keys()) if (!at.has(k)) labelsKept.delete(k);
+  leaders.replaceChildren(...[...at.values()].flatMap((p) => (p.line ? [leaderOf(p.line)] : [])));
   wanted.forEach((l, i) => {
     const p = at.get(l.key)!;
     l.el.style.left = `${p.x + sizes[i]!.w / 2}px`;
@@ -1660,7 +1682,7 @@ function wireInput(): void {
     // The sextant raised or lowered, and the chart held up on deck, where the pilot's channel has them (the-pilots-channel.md, PC5).
     if (e.altKey && e.code === "KeyX") { e.preventDefault(); if (sextant.up) lowerSextant(true); else raiseSextant(); return; }
     if (e.altKey && e.code === "KeyC") { e.preventDefault(); holdChart(!chartUp); return; }
-    if (e.key === "Escape" && !$("brief").hidden) { e.preventDefault(); showBrief(false); return; }
+    if (e.key === "Escape" && !$("brief").hidden) { e.preventDefault(); showBrief(null); return; }
     if (e.key === "Escape" && chartUp) { e.preventDefault(); holdChart(false); return; }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
@@ -1789,6 +1811,7 @@ function boot(): void {
         flogging: f.own.sails.some((x) => x.flogging), t: f.t, running: !latestPaused, below: f.captain?.at === "below", wall, roll: f.own.roll, pitch: f.own.pitch ?? 0, yaw: look.yaw, force: f.wind.force,
       });
       stepHold(f, now);
+      camera.updateMatrixWorld(true); // the names are laid by where the camera looks in this picture, not the last
       drawLabels(f);
       drawRibbon(f);
       drawAim(f);
@@ -1922,33 +1945,36 @@ const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders")
   send: (line) => send(line),
   fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); },
   plan: (what) => {
-    if (what === "read") showBrief(true);
+    if (what === "read") showBrief(0);
     else if (what === "help") send("ask the master for help");
-    else { send("resume"); holdChart(false); }
+    else send("resume");
   },
 });
 
 /**
- * Where a level begins at the chart (the-pilots-channel.md, B2): the chart is up when the page opens, with the captain's orders laid over it to be read
- * first. Once for each game the page is told of; "Read the orders again" lays them there again.
+ * Where a level begins at the chart (the-pilots-channel.md, B2): he is in his cabin with the chart before him when the page opens, and his orders and then
+ * his notes laid over it, to be read first. Once for each game the page is told of. When the clock runs he is on deck, and the chart goes down.
  */
-let briefed = false;
-function showBrief(up: boolean): void {
+let briefed = false, inCabin = false;
+function showBrief(page: 0 | 1 | null): void {
   const c = chartPage.chart, box = $("brief");
-  if (up && c) { box.replaceChildren(...briefPaper(c, () => showBrief(false))); box.scrollTop = 0; }
-  box.hidden = !up;
-  if (!up) $<HTMLInputElement>("cmd-input").focus();
+  if (page !== null && c) { box.replaceChildren(...briefPaper(c, page, showBrief)); box.scrollTop = 0; }
+  box.hidden = page === null;
+  if (page === null) $<HTMLInputElement>("cmd-input").focus();
 }
 function openAtChart(): void {
-  if (chartPage.chart?.plan?.waiting) {
+  const plan = chartPage.chart?.plan;
+  if (plan?.waiting) {
     if (briefed || !feed.latest()?.landmarks) return;
     briefed = true;
-    if (feed.latest()!.captain?.at !== "below") holdChart(true);
-    if (chartPage.chart.written) showBrief(true);
-  } else if (!$("brief").hidden && !chartPage.chart?.plan) showBrief(false);
+    if (feed.latest()!.captain?.at !== "below") { holdChart(true); inCabin = true; }
+    showStation(feed.latest()!.captain);
+    if (chartPage.chart!.written) showBrief(0);
+  } else if (inCabin) { inCabin = false; if (!$("brief").hidden) showBrief(null); holdChart(false); }
 }
 /** The chart held up on deck, or put back by the binnacle: only where the pilot has it there. */
 function holdChart(up: boolean): void {
+  if (!up && inCabin) { addWords(["(You are in your cabin. Press \"Go on deck\" at the left, or give an order to the ship.)"]); return; }
   const f = feed.latest();
   if (up && (!f?.landmarks || f.captain?.at === "below")) { addWords([f?.captain?.at === "below" ? "(You are at the chart.)" : "(The chart is below: F6.)"]); return; }
   chartUp = up;
@@ -2018,7 +2044,7 @@ function showStation(c: PovFrame["captain"] | undefined): void {
   $("below").hidden = !below;
   if (!below && connected) $("conn").textContent = "on deck";
   document.body.classList.toggle("at-chart", atTable);
-  if (connected) $("conn").textContent = chartUp ? "on deck, at the chart" : below ? "below" : "on deck";
+  if (connected) $("conn").textContent = inCabin ? "in your cabin" : chartUp ? "on deck, at the chart" : below ? "below" : "on deck";
   if (!below) return;
   $("chart").hidden = !atTable;
   $("chart-orders").hidden = !atTable;

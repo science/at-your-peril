@@ -8000,6 +8000,28 @@
       ]
     },
     {
+      "id": "sweeps-alone",
+      "section": "deck",
+      "status": "active",
+      "canonical": "sweeps only",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "alone": true
+        }
+      },
+      "lexicon": [
+        "sweeps only",
+        "sweeps alone",
+        "under the sweeps",
+        "by the sweeps alone"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "sweeps-half",
       "section": "deck",
       "status": "active",

@@ -365,6 +365,9 @@ grow.
 ## Later realism (far down the road)
 
 Things the game assumes away for now, to be modelled once the rest is in place:
+- **Dividers on the chart** (the user, 2026-12-28: "generally helpful but not particularly critical for this mission"). A pair of dividers set to a distance on
+  the scale of miles, or to a time at her present speed, and walked along a line: it says how far she will go in the time, or how long the distance will
+  take her. One more tool above the chart (`tools/deck/src/chart.ts`, `ChartTool`), for every level.
 - **Ask the user about the wheel of orders** (the user, 2026-12-26: "unclear if it's useful at all but don't bring it back until I
   ask for it"). The right button held on the deck's picture opened a ring of eight common orders. It is put away behind
   `WHEEL_SHOWN` in `tools/deck/src/main.ts`, and its test is skipped. Ask once, when the game is played from the page alone

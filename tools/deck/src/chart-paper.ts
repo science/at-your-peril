@@ -13,6 +13,8 @@ import { gridStep, latLabel, lonLabel, printedLines, scaleBar, struckSoundings, 
  */
 export const TRACK = "#b02a1e";
 export const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47";
+/** The pilot's crosses, and what he has written by them. */
+export const CHARCOAL = "#2f2c2a";
 const GRID = "rgba(60, 85, 110, 0.32)";
 export const SERIF = "Georgia, 'Times New Roman', serif";
 
@@ -55,11 +57,17 @@ export function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: La
   segments(c.drying);
   g.setLineDash([]); g.lineWidth = 1.4;
   segments(c.shore);
+  if (c.hills) {
+    // The land tinted and its slopes shaded, and the water lined along the shore, as the time's engravers had them.
+    g.save(); g.lineWidth = 0.7; g.globalAlpha = 0.62; segments(c.hills); g.restore();
+    g.save(); g.lineWidth = 2.4; g.globalAlpha = 0.85; segments(c.shore); g.restore();
+  }
   g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle";
   // The sands stippled, and the words printed over them (a sheet whose shore is the high-water line).
   for (let k = 0; k + 1 < (c.sands?.length ?? 0); k += 2) { const p = at({ lat: c.sands![k]!, lon: c.sands![k + 1]! }); g.fillRect(p.px - 0.5, p.py - 0.5, 1, 1); }
   for (const w of c.words ?? []) {
     const p = at(w);
+    if (w.pencil) { g.font = `italic 13px 'Segoe Script', 'Comic Sans MS', ${SERIF}`; g.fillStyle = CHARCOAL; g.fillText(w.words, p.px, p.py); g.fillStyle = INK; continue; }
     g.font = `italic 12px ${SERIF}`;
     g.fillStyle = PAPER; const wide = g.measureText(w.words).width; g.fillRect(p.px - wide / 2 - 3, p.py - 8, wide + 6, 16);
     g.fillStyle = INK; g.fillText(w.words, p.px, p.py);
@@ -78,6 +86,36 @@ export function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: La
     g.font = `${r.dries ? 13 : 12}px ${SERIF}`;
     g.fillText(r.dries ? "*" : "+", p.px, p.py + (r.dries ? 3 : 0));
     if (r.doubtful) { g.font = `italic 9px ${SERIF}`; g.fillText("?", p.px + 7, p.py - 5); }
+  }
+  g.restore();
+}
+
+/** The sheet's title in its corner, in the engraver's capitals and italics, with a rule beneath. */
+export function drawTitle(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: LatLon) => { px: number; py: number }): void {
+  if (!c.title) return;
+  const p = at(c.title), lines = c.title.lines;
+  g.save();
+  g.fillStyle = INK; g.strokeStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  let y = p.py;
+  lines.forEach((l, k) => {
+    const last = k === lines.length - 1;
+    g.font = k === 0 ? `bold 19px ${SERIF}` : last ? `italic 11px ${SERIF}` : `italic 14px ${SERIF}`;
+    if (last) { g.lineWidth = 0.8; g.beginPath(); g.moveTo(p.px - 40, y - 6); g.lineTo(p.px + 40, y - 6); g.stroke(); y += 9; }
+    g.fillText(l, p.px, y);
+    y += k === 0 ? 20 : 17;
+  });
+  g.restore();
+}
+
+/** One of the pilot's crosses: two strokes of charcoal, gone over, and not quite alike from one to the next. */
+export function drawCross(g: CanvasRenderingContext2D, s: { px: number; py: number }, seed: number): void {
+  const j = (k: number) => (((seed * 37 + k * 101) % 17) / 17 - 0.5) * 3;
+  g.save();
+  g.strokeStyle = CHARCOAL; g.lineCap = "round";
+  for (const [w, a] of [[4.2, 0.28], [2.3, 0.85]] as const) {
+    g.lineWidth = w; g.globalAlpha = a;
+    g.beginPath(); g.moveTo(s.px - 7 + j(1), s.py - 7 + j(2)); g.quadraticCurveTo(s.px + j(3), s.py + j(4), s.px + 7 + j(5), s.py + 8 + j(6));
+    g.moveTo(s.px + 7 + j(7), s.py - 8 + j(8)); g.quadraticCurveTo(s.px + j(9), s.py + j(10), s.px - 7 + j(11), s.py + 7 + j(12)); g.stroke();
   }
   g.restore();
 }

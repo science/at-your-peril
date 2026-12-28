@@ -60,14 +60,14 @@ describe("going in", () => {
 describe("going out", () => {
   it("next, with the passengers landed and the ship in the pool, is not that there is nothing to wait for", () => {
     const s = session(put(-40, 0, at(18, 5), "out", 0));
-    say(s, "take in all sail"); say(s, "let go the anchor"); say(s, "wait 5");
+    say(s, "take in all sail"); say(s, "let go the anchor"); say(s, "wait 12");
     const said = say(s, "next");
     expect(said).not.toMatch(/nothing here to wait for/);
     expect(said).toMatch(/get her out/);
   });
 
   it("the wind too far ahead to come up to windward under sail, the aim and the advice are to go under the sweeps", () => {
-    const w = put(-600, 40, at(18, 15), "out");
+    const w = put(-600, 40, at(18, 15), "out"); w.wind.meanDir = 281.25;
     expect(channelStep(w)!.aim).toMatch(/under the sweeps/);
     w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) };
     expect(say(session(w), "what would you advise?")).toMatch(/go to the west.*out sweeps/s);

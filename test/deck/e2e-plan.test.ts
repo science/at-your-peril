@@ -48,9 +48,15 @@ describe.skipIf(!RUN)("the way in worked out on the chart before she sails", () 
   it("opens at the chart with his orders laid over it, the clock standing", async () => {
     await page.waitForSelector("#brief:not([hidden])", { timeout: 40 * SLOW });
     expect(await shown("#chart")).toBe(true);
-    expect(await page.evaluate(() => document.querySelector("#brief")!.textContent)).toMatch(/standing to the south-west.*lone tree.*64/s);
+    expect(await page.evaluate(() => document.querySelector("#brief")!.textContent)).toMatch(/required and directed.*at your peril/s);
     await shot("p0-the-orders");
-    await page.click("#brief button");
+    await page.click('#brief button:text-is("Turn over")');
+    expect(await page.evaluate(() => document.querySelector("#brief")!.textContent)).toMatch(/down in your cabin.*swamped.*Mark the entry.*lone tree.*64/s);
+    await shot("p0b-the-notes");
+    await page.click('#brief button:text-is("To the chart")');
+    expect(await page.evaluate(() => document.querySelector("#conn")!.textContent)).toBe("in your cabin");
+    await page.keyboard.press("Escape"); // he is not on deck till he goes there
+    expect(await shown("#chart")).toBe(true);
     expect(await shown("#brief")).toBe(false);
     for (const s of ["entry", "line", "pool"]) expect(await step(s)).toBe("not-begun");
     await shot("p1-the-chart");
@@ -111,8 +117,7 @@ describe.skipIf(!RUN)("the way in worked out on the chart before she sails", () 
     await until(() => !session.clock.paused);
     advance(session.clock, 2); // the terminal's own loop runs the clock, and there is none here
     await until(() => !world().channel!.planning);
-    await page.waitForTimeout(500);
-    expect(await shown("#below")).toBe(false);
+    await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 15 * SLOW });
     await shot("p5-under-sail");
     expect(errors).toEqual([]);
   }, 60 * SLOW);

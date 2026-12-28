@@ -121,11 +121,11 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     await until(() => !w.waypoints);
     // His orders: folded in the cabin's panel, and whole in the Orders tab.
     const heads = await page.evaluate(() => [...document.querySelectorAll("#chart-orders .written summary")].map((x) => x.textContent));
-    expect(heads).toEqual(w.levelOrders!.heads);
+    expect(heads).toEqual([...w.levelOrders!.heads, ...w.levelOrders!.notes!.map((n) => n.head)]);
     await page.click('#log-tabs button[data-filter="orders"]');
     await page.waitForTimeout(300);
     const whole = await page.evaluate(() => (document.querySelector("#written") as HTMLElement).innerText);
-    for (const p of w.levelOrders!.lines) expect(whole).toContain(p);
+    for (const p of [...w.levelOrders!.lines, ...w.levelOrders!.notes!.map((n) => n.text)]) expect(whole).toContain(p);
     await shot("m0d-orders-at-the-chart");
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 20 * SLOW });

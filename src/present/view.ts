@@ -21,7 +21,7 @@ import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { BECALMED, beaufortForce, beaufortName } from "../weather/beaufort.ts";
-import { sweepsState } from "../orders/sweeps.ts";
+import { sweepsKn, sweepsState } from "../orders/sweeps.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -49,6 +49,8 @@ export interface CaptainView {
   sails: string;
   /** How her sweeps stand, when they are not in (sweeps.md; 75's agent UAT): "sweeps out", "half the sweeps out", ... */
   sweeps?: string;
+  /** The most they will make her go in a calm, as they are manned (kn). */
+  sweepsKn?: number;
   sea: string;
   order: string | null;
   sailOrder: string | null;
@@ -401,11 +403,12 @@ function trialView(world: World): TrialView | null {
  * quarter, sailing large; a point on the quarter or right astern, running.
  */
 /** The sweeps on the status line: nothing until they are out, and nothing once laid in. */
-function sweepsSaid(world: World): { sweeps?: string } {
+const fmtKn = (kn: number) => String(Math.round(kn * 4) / 4);
+function sweepsSaid(world: World): { sweeps?: string; sweepsKn?: number } {
   const v = ours(world), state = sweepsState(world, v);
   if (state === null || state === "in") return {};
   const half = v.sweeps!.manned === "half";
-  return { sweeps: state === "going out" ? "getting the sweeps out" : state === "laying in" ? "laying in the sweeps" : half ? "half the sweeps out" : "sweeps out" };
+  return { sweeps: state === "going out" ? "getting the sweeps out" : state === "laying in" ? "laying in the sweeps" : `${half ? "half the sweeps out" : "sweeps out"}${v.sweeps!.pace === undefined ? "" : `, ${fmtKn(v.sweeps!.pace)} kn ordered`}`, ...(state === "laying in" ? {} : { sweepsKn: Math.round(sweepsKn(world, v) * 4) / 4 }) };
 }
 
 /** Her point of sail riding to an anchor at her hawse. */

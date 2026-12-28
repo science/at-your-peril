@@ -22,11 +22,14 @@ import { directionsFor, readDirections, sourceWords } from "../coast/directions.
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { beatOf, type ChartBeat } from "./beat-frame.ts";
+import type { PeriodChart } from "../coast/period-chart.ts";
 import { writtenOrders, type WrittenOrders } from "./written-orders.ts";
 import { orderBookNow, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
 import { levelAim, orderedPlace } from "../orders/level-orders.ts";
-import { ENTRY, POOL } from "../orders/channel-entry.ts";
+import { ENTRY, POOL, POOL_ANGLE } from "../orders/channel-entry.ts";
+import { halfPointWords } from "../core/angles.ts";
+import { ENTRY_BEARINGS } from "../coast/pilots-bay.ts";
 import { channelPlan, type Plan } from "../orders/channel-plan.ts";
 import { tagShown } from "../orders/known.ts";
 import { struckLabel } from "../orders/struck-known.ts";
@@ -54,7 +57,7 @@ export interface ChartFrame {
   /** The sheet's edges (deg), whole minutes of arc a mile beyond everything on it; null while it is blank. */
   sheet: ChartSheet | null;
   /** The buoys and boats laid for the level, and the places its orders name (kind "place"), printed in ink. */
-  printed: { id: string; name: string; kind: string; lat: number; lon: number }[];
+  printed: { id: string; name: string; kind: string; lat: number; lon: number; /** Marked by the pilot, with a cross in charcoal, and what he says of it (the user, 2026-12-28). */ note?: string }[];
   pencil: ChartPencil[];
   /** A trial's course: each mark with its side, and whether it has been reported passed. */
   course: { start: [string, string] | null; legs: (({ kind: "mark"; mark: string; side: string } | { kind: "gate"; ends: [string, string] }) & { passed: boolean })[]; finish: [string, string] | null } | null;
@@ -117,6 +120,15 @@ function sheetOf(points: LatLon[], marginM = MARGIN): ChartSheet | null {
   return { south: down(Math.min(...lats) - margin), north: up(Math.max(...lats) + margin), west: down(Math.min(...lons) - lonMargin), east: up(Math.max(...lons) + lonMargin) };
 }
 
+/** The sheet of a coast whose chart is cut close (ChartSpec.trim): a little beyond what is on it, and on the land's side no farther than the survey goes. */
+function trimmed(world: World, points: LatLon[]): ChartSheet | null {
+  const c = world.coast, chart = c?.chart as PeriodChart | undefined;
+  if (!c || !chart?.trim || !points.length) return null;
+  const sw = toLatLon(c.origin, { x: c.x0, y: c.y0 }), ne = toLatLon(c.origin, { x: c.x0 + c.cols * c.cell, y: c.y0 + c.rows * c.cell }), m = 1500 / NAUTICAL_MILE / 60;
+  const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+  return { south: Math.max(sw.lat, Math.min(...lats) - m), north: Math.max(...lats) + m, west: Math.min(sw.lon, ...lons), east: Math.max(ne.lon, ...lons) };
+}
+
 /** Her departure: where the master's reckoning began, or where she lies before he has begun it. */
 const departureOf = (world: World) => world.reckoned?.departure ?? reckonedOf(world);
 
@@ -126,7 +138,7 @@ const distance = (a: LatLon, b: LatLon) => Math.hypot((a.lat - b.lat) * 60 * NAU
 export function chartFrame(world: World): ChartFrame {
   // The places the level's orders name are on the chart in ink, as a chart names its coves and points (the landing at
   // the chart, found in play: the sheet held only where she had been, and the cove lay off it).
-  const places = (world.levelOrders?.places ?? []).map((p) => ({ id: p.id, name: p.name, kind: p.pencilled ? "marked" : "place", ...at(world, p) }));
+  const places = (world.levelOrders?.places ?? []).map((p) => ({ id: p.id, name: p.name, kind: p.pencilled ? "marked" : "place", ...at(world, p), ...(world.channel ? pilotsNote(p.id) : {}) }));
   const named = [...world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) })), ...places];
   // On a real coast, the coast's own towns, harbours and capes near what the level names are printed too, as a chart of
   // the bay names them (J6's UAT: the raid's sheet held the cape's batteries alone, and Erquy and its bay were off it).
@@ -177,7 +189,7 @@ export function chartFrame(world: World): ChartFrame {
   if (aims.length) orders.push({ key: "in-hand", parts: aims.map((a) => ({ id: a.id, words: a.words, state: "in hand" as const, t: a.at, when: clockTime(a.at), line: null, warnings: [] })) });
   const c = stationOf(world);
   return {
-    v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
+    v: CHART_VERSION, sheet: trimmed(world, points) ?? sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
     ...(waypoints.length ? { waypoints } : {}),
     ...writtenOf(world),
@@ -192,6 +204,13 @@ export function chartFrame(world: World): ChartFrame {
     ...withDirections(world),
     ...(world.nightFleet && !world.nightFleet.ended ? { night: nightChart(world)! } : {}),
   };
+}
+
+/** What the pilot has written beside each of his crosses. */
+function pilotsNote(id: string): { note?: string } {
+  const { spire, tree } = ENTRY_BEARINGS;
+  const note = { spire: `${halfPointWords(spire)} from the entry`, tree: `${halfPointWords(tree)} from the entry`, rock: "in line with the mill, the way in", mill: `${POOL_ANGLE}° from the spire, at the pool` }[id];
+  return note ? { note } : {};
 }
 
 function planOf(world: World): Pick<ChartFrame, "plan" | "toMark"> {

@@ -1,14 +1,14 @@
 /**
  * The pilot's channel played by plain captains over many nights (docs/design/the-pilots-channel.md, B7): how often each way in and each way out comes off.
  *
- *   npx tsx scripts/channel-nights.ts in|out|find [--seeds 1-6] [--every 20|60] [--west 0|15|30] [--out sweeps|lights|sail] [-v]
+ *   npx tsx scripts/channel-nights.ts in|out|find [--seeds 1-6] [--every 20|60] [--west 0|15|30] [--out sweeps|lights|sail] [--short 900] [-v]
  *
  * `find`: from the start to the entry, as the pilot's directions say. `in`: on from there to the pool. `out`: begun at anchor in the pool with the passengers landed.
  * The captain knows nothing but what he could see: a mark's bearing, the angle between two, and how far the marks in line are open.
  */
 import { createSession, execute, type Session } from "../src/cli/session.ts";
 import { pilotsLevel } from "../src/cli/pilots-level.ts";
-import { angleBetween, byTheLine, ENTRY_BEARINGS, onTheLine, PILOTS_LINE, PILOTS_MARKS } from "../src/coast/pilots-bay.ts";
+import { angleBetween, byTheLine, ENTRY_BEARINGS, onTheLine, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS } from "../src/coast/pilots-bay.ts";
 import { streamAt } from "../src/coast/streams.ts";
 import { norm180, norm360 } from "../src/core/angles.ts";
 import { ours } from "../src/orders/world.ts";
@@ -36,19 +36,30 @@ function helm(s: Session) {
   };
 }
 
-/** As the directions say: on to the south-west till the spire bears what he gives, then down that bearing till the tree is 84 degrees from it. */
-function toTheEntry(s: Session): { turned: string; off: number; along: number; at: string } {
+/** Where he would come to the spire's line: so far short of the entry (m), up the line from it. */
+const SHORT = Number(arg("short", "900"));
+
+/** As the directions say: off to the north-west till she will come to the spire's line on the other tack, about, and down that bearing till the tree is 84 degrees from it. */
+function toTheEntry(s: Session): { about: string; turned: string; off: number; along: number; at: string } {
   const steer = helm(s);
-  let turned = "";
+  let turned = "", about = "";
+  const w = s.clock.world, a = (ENTRY_BEARINGS.spire + 180) * Math.PI / 180, to = { x: PILOTS_ENTRY.x + Math.sin(a) * SHORT, y: PILOTS_ENTRY.y + Math.cos(a) * SHORT };
+  say(s, "full and by on the larboard tack");
   for (let i = 0; i < 200 && hour(s) < 17; i++) {
     const b = bears(s, "spire");
+    if (!about) {
+      // On the other tack: her course by the wind, and the stream with it.
+      const p = me(s).ship, st = streamAt(w, p), h = (w.wind.meanDir - 64) * Math.PI / 180, track = Math.atan2(Math.sin(h) * p.u + st.east, Math.cos(h) * p.u + st.north);
+      if (norm180(Math.atan2(to.x - p.x, to.y - p.y) * 180 / Math.PI - track * 180 / Math.PI) <= 0) { about = at(hour(s)); say(s, "tack"); }
+      say(s, "wait 0.5"); continue;
+    }
     if (!turned && b <= ENTRY_BEARINGS.spire + 3) turned = at(hour(s));
     if (turned) steer(ENTRY_BEARINGS.spire + Math.max(-30, Math.min(30, norm180(b - ENTRY_BEARINGS.spire) * 6)));
     if (turned && angleBetween("spire", "tree", me(s).ship) >= 84) break;
     say(s, "wait 0.5");
   }
   const { along, off } = line(s);
-  return { turned, along: Math.round(along), off: Math.round(off), at: at(hour(s)) };
+  return { about, turned, along: Math.round(along), off: Math.round(off), at: at(hour(s)) };
 }
 
 /** In by the marks, `west` metres to the west of them. */

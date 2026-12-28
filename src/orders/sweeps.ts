@@ -24,6 +24,8 @@
 import { norm180 } from "../core/angles.ts";
 import { desiredHeading } from "../crew/helmsman.ts";
 import { KNOT } from "../core/units.ts";
+import { knotsWords } from "../core/words.ts";
+import { isSet } from "../ship/ship.ts";
 import { drawParty, drawSurplus, gunsLeftWords, partyMen, partyOf, type Filled, type Party } from "./parties.ts";
 import { addPull } from "./pulls.ts";
 import { BECALMED } from "../weather/beaufort.ts";
@@ -71,6 +73,8 @@ export interface SweepsAt {
   laidIn?: number;
   /** When the men at them came fresh (s). */
   fresh: number;
+  /** The speed (kn) the captain wants of them, when it is less than all they can give: they pull no harder than that wants. */
+  pace?: number;
   /** "Sweeps out and manned" told. */
   told?: true;
   /** Gun crews with men back from the sweeps, and until when they load slower. */
@@ -107,6 +111,34 @@ export const sweepsOut = (v: Vessel): boolean => !!v.sweeps && v.sweeps.laidIn =
  */
 export const turnsAtAnchor = (v: Vessel, spec: OrderSpec | undefined): boolean =>
   !!v.crew.moored && sweepsOut(v) && spec?.kind === "steer" && spec.distanceNm === undefined && !spec.seaward && !(v.anchors ?? []).some((a) => a.work?.kind === "slip");
+
+/** She is rowed and not sailed: her sweeps out or going out, and no sail set but what is being taken in. A speed ordered is then the men's stroke. */
+export const underSweeps = (v: Vessel): boolean =>
+  sweepsOut(v) && !v.crew.moored && ((v.sailOrder?.spec.kind === "make-sail" && v.sailOrder.spec.preset === "bare poles") || !Object.values(v.ship.sails).some(isSet));
+
+/** What her sweeps will make her go (kn) in a flat calm, as they are manned, with the sea and the men as they are; the wind is not in it. */
+export function sweepsKn(world: World, v: Vessel): number {
+  const spec = v.cls.sweeps;
+  if (!spec) return 0;
+  const calm = spec.calmKn * KNOT;
+  return spec.calmKn * Math.sqrt(sweepsPush(v, 0, world.sea.waveHeight, world.t) / (v.cls.hull.resistanceCoeff * calm * calm));
+}
+
+/** A speed ordered of the men at the sweeps: they pull for that and no more; all they have, if it is as much as they can give. */
+export function setPace(world: World, v: Vessel, kn: number): void {
+  const s = v.sweeps!;
+  if (kn < sweepsKn(world, v) - 0.05) s.pace = kn; else delete s.pace;
+}
+
+const knotsSaid = (kn: number): string => knotsWords(Math.round(kn * 4) / 4);
+
+/** The master's answer to a speed ordered under the sweeps: that it shall be so, or how much they can give. */
+export function paceWords(world: World, v: Vessel, kn: number): string {
+  const can = sweepsKn(world, v), now = v.ship.u / KNOT, when = world.t < v.sweeps!.ready ? " when they're out" : "";
+  const down = now > Math.min(kn, can) + 0.5 ? ` She has ${knotsSaid(now)} on her yet, and will come down to it.` : "";
+  if (Math.round(kn * 4) > Math.round(can * 4)) return `She'll make ${knotsSaid(can)} under the sweeps, sir, and no more${v.sweeps!.manned === "half" ? " with half of them manned" : ""}: they'll give her all of that${when}.${down}`;
+  return `${knotsSaid(kn).replace(/^./, (c) => c.toUpperCase())} under the sweeps, aye aye, sir${when}.${down}`;
+}
 
 /** Her sweeps are pulling now. */
 export const sweepsPulling = (world: World, v: Vessel): boolean => sweepsOut(v) && world.t >= v.sweeps!.ready;
@@ -316,7 +348,10 @@ function pull(world: World, v: Vessel): void {
   const err = norm180(desiredHeading(v.crew.helm.order, envOf(world, ship), ship.heading) - ship.heading);
   const turn = Math.max(-1, Math.min(1, err / TURN_FULL));
   const h = (ship.heading * Math.PI) / 180, ahead = { x: Math.sin(h), y: Math.cos(h) }, starboard = { x: Math.cos(h), y: -Math.sin(h) };
-  const fwd = push * (1 - Math.abs(turn));
+  // A speed ordered: they pull what holds her at it, harder while she is below it and not at all above.
+  const want = v.sweeps!.pace === undefined ? Infinity : v.sweeps!.pace * KNOT;
+  const enough = want === Infinity ? push : Math.max(0, v.cls.hull.resistanceCoeff * want * want * (1 + 5 * (1 - ship.u / want)));
+  const fwd = Math.min(push, enough) * (1 - Math.abs(turn));
   if (fwd > 0) addPull(ship, { from: "sweeps", fx: fwd * ahead.x, fy: fwd * ahead.y, x: 0, y: 0 });
   if (turn) {
     // A couple: equal and opposite forces across her at bow and stern, no push either way, a moment of turn * push * TURN_ARM * L.

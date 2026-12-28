@@ -15,12 +15,17 @@ describe("the written orders on the page", () => {
     expect(new Set(o.parts.map((p) => p.head)).size).toBe(lo.lines.length);
     for (const p of o.parts) { expect(p.head.length).toBeGreaterThan(3); expect(p.head.length).toBeLessThan(34); }
     const printed = execute(createSession(w, { scenario: name, seed: 1, autoPause: "off" }), "orders").join("\n");
-    for (const p of o.parts) expect(printed).toContain(p.text);
+    for (const p of [...o.parts, ...(o.notes ?? [])]) expect(printed).toContain(p.text);
+    expect(o.notes).toEqual(lo.notes);
   });
 
   it("are on the chart's frame with the aims before the clock has run", () => {
     const f = chartFrame(SCENARIOS["pilots-channel"]!.create(1));
-    expect(f.written!.parts.length).toBeGreaterThan(4);
+    expect(f.written!.parts.length).toBeGreaterThan(2);
+    // What he is ordered to do is one thing, and how he stands and what he has to go by another (the user, 2026-12-28).
+    const order = f.written!.parts.map((p) => p.text).join(" "), notes = f.written!.notes!.map((p) => p.text).join(" ");
+    expect(order).toMatch(/required and directed.*at your peril.*Given under my hand/s); expect(order).not.toMatch(/degrees|spire/);
+    expect(notes).toMatch(/down in your cabin.*tide tables.*Renouf.*ruined spire/s);
     expect(f.orders.flatMap((s) => s.parts.map((p) => p.words)).join()).toMatch(/pilot's marks/);
   });
 

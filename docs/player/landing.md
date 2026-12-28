@@ -365,9 +365,10 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
-**It begins at the chart.** When the page opens, the clock is stopped, the chart is up, and your orders lie over it. Read them, and press **To the
-chart**. The list at the upper left has the three things to work out from the pilot's directions, how the next is done, and a tick against each that is
-done. Nothing you mark there starts the clock. **Make sail** does, or your first order to the ship. You may sail with nothing marked. The three are
+**It begins at the chart.** When the page opens you are in your cabin, with the clock stopped and the chart up. Two pages lie over it. The first
+is your order. The second says where you stand: what hangs upon taking the ship in, the tide, and what is to be done first. Press **To the chart**. The pilot has put
+a cross in charcoal on each of his landmarks, with what he gives of it. The list at the upper left has the three things to work out. Each opens to show what the pilot
+gives for it and how it is done, so that you need not go back to the orders, and is ticked when it is done. Nothing you mark there starts the clock. **Go on deck** does, or your first order to the ship. You may sail with nothing marked. The three are
 the entry, the line in, and the pool:
 
 **The entry is on no chart.** Lay it off yourself before you make for it. The pilot gives what two marks bear *from* the
@@ -388,9 +389,14 @@ two arms run from them to your pointer, with the angle between them. Put 64 in t
 that have that angle, and when you bring it near your line it goes to where the two meet. Click there, and press **the pool**. The master looks this
 over too. He tells you when he believes she is there, as he does at every place you have marked.
 
-She begins to the north and east, close-hauled to the south-west. Hold on until the spire comes to its bearing, and then bear up to the south-east for the
-entry. If you must be to one side of the line on the way in, be a little to the west: the wind blows her off that bank, and the making tide lifts her. On the east bank
-it holds her.
+**You must beat for the entry.** She begins to the north and east of it, close-hauled to the north-west, and the wind and the tide both set her to the east. Stand on. Do not go about
+until you can come, on the other tack, to where the spire has its bearing with half a mile or more of water between you and the sands. Then tack, run down till the spire bears south-east
+by half south, and turn down on it until the tree comes to its bearing too. If you go about too soon you will come to the sands to leeward of the entry, and must stand off and try again. **Tacks** on the
+chart shows where each tack will take you.
+
+Close by the sands, a course that she cannot lie is not argued about: the master puts her as near it as she will go, and says so.
+
+If you must be to one side of the line on the way in, be a little to the west: the wind blows her off that bank, and the making tide lifts her. On the east bank it holds her.
 
 **Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five
 or six knots she is on the sand before you have seen the marks open and brought her back.
@@ -424,9 +430,9 @@ She can lead instead: "have the jolly boat lead us out". She keeps two hundred y
 only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is
 nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside.
 
-Go out under the sweeps, with the sail off her, unless the wind is well abaft the beam. Under sail she can lie hardly
-higher than the channel runs, and if she is set to leeward of the line there is no bringing her back. Under the sweeps
-she goes where she is pointed. "What would you advise?" says which way she wants to go, and how.
+With her head turned to north by west, and the sweeps still out to hold it there, weigh, set the topsails, and go out under sail. The wind is on her beam, and she is clear in twenty minutes. The sweeps alone
+will take her out too, in fifty. If the wind has drawn ahead of the beam, use the sweeps, with the sail off her: under sail she cannot lie high enough, and once she is set to leeward of the line there
+is no bringing her back. "What would you advise?" says which way she wants to go, and how.
 
 Or do without her, and go out by compass, north by west. It saves nothing but the wait, and nobody is
 feeling the way.

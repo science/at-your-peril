@@ -3,7 +3,7 @@
  * another, each as near as it can be to where it was wanted. Used by the deck page and the god view.
  */
 import { describe, expect, it } from "vitest";
-import { layoutLabels, type LabelBox } from "../../src/core/labels.ts";
+import { flagLabels, layoutLabels, type Flag, type LabelBox } from "../../src/core/labels.ts";
 
 const VIEW = { left: 0, top: 36, right: 1400, bottom: 860 };
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
@@ -53,5 +53,66 @@ describe("labels laid out (T29)", () => {
     expect(overlap(a, panel)).toBe(false);
     expect(a.y).toBe(402);
     expect(at.size).toBe(1);
+  });
+});
+
+describe("names standing over what they name, each with a line down to it (T250)", () => {
+  /** The mill on its ridge, and the white rock under it, a little open: as the captain has them coming in. */
+  const mill: Flag = { key: "mill", ax: 700, ay: 380, w: 170, h: 22, thing: { x: 692, y: 380, w: 16, h: 24 } };
+  const rock: Flag = { key: "rock", ax: 704, ay: 412, w: 190, h: 22, thing: { x: 697, y: 412, w: 14, h: 12 } };
+  const crosses = (f: { x: number; y: number; w: number; h: number }, a: { x: number; y: number }, b: { x: number; y: number }) => {
+    for (let k = 0; k <= 200; k++) { const x = a.x + ((b.x - a.x) * k) / 200, y = a.y + ((b.y - a.y) * k) / 200; if (x > f.x && x < f.x + f.w && y > f.y && y < f.y + f.h) return true; }
+    return false;
+  };
+
+  it("lifts a name clear above its thing, and the line comes down to the top of it", () => {
+    const at = flagLabels([mill], VIEW).get("mill")!;
+    expect(at.y + mill.h).toBeLessThanOrEqual(mill.ay - 20);
+    expect(at.x).toBe(700 - 85);
+    expect(at.line).toEqual({ x1: 700, y1: at.y + mill.h, x2: 700, y2: mill.ay });
+  });
+
+  it("with two marks in one, neither name lies over either mark, and neither line crosses the other mark or its name", () => {
+    for (const flags of [[mill, rock], [rock, mill]]) {
+      const at = flagLabels(flags, VIEW), box = (f: Flag) => ({ ...at.get(f.key)!, w: f.w, h: f.h });
+      for (const f of flags) for (const o of flags) {
+        expect(overlap(box(f), o.thing), `${f.key} over ${o.key}`).toBe(false);
+        if (f === o) continue;
+        const l = at.get(f.key)!.line!;
+        expect(crosses(o.thing, { x: l.x1, y: l.y1 }, { x: l.x2, y: l.y2 }), `${f.key}'s line over ${o.key}`).toBe(false);
+        expect(crosses(box(o), { x: l.x1, y: l.y1 }, { x: l.x2, y: l.y2 }), `${f.key}'s line over ${o.key}'s name`).toBe(false);
+      }
+      expect(overlap(box(mill), box(rock))).toBe(false);
+    }
+  });
+
+  it("with the rock's top over the mill's foot, as they come into one in the glass, the rock's line comes in from the side and the mill is not covered", () => {
+    const m: Flag = { ...mill, thing: { x: 670, y: 330, w: 36, h: 45 }, ax: 688, ay: 330 }, k: Flag = { ...rock, thing: { x: 680, y: 362, w: 22, h: 16 }, ax: 691, ay: 362 };
+    for (const flags of [[m, k], [k, m]]) {
+      const at = flagLabels(flags, VIEW), l = at.get("rock")!;
+      for (const f of flags) for (const o of flags) expect(overlap({ ...at.get(f.key)!, w: f.w, h: f.h }, o.thing)).toBe(false);
+      expect(l.line).not.toBeNull();
+      expect(Math.abs(l.line!.x1 - k.ax)).toBeGreaterThan(40);
+    }
+  });
+
+  it("keeps a name where it stood while that serves, as the ship rolls", () => {
+    const kept = new Map<string, { dx: number; up: number }>();
+    const first = flagLabels([mill, rock], VIEW, { kept }).get("rock")!, side = Math.sign(first.line!.x1 - rock.ax);
+    for (const roll of [-3, 4, -5, 2]) {
+      const m = { ...mill, ax: mill.ax + roll, thing: { ...mill.thing, x: mill.thing.x + roll } };
+      const l = flagLabels([m, rock], VIEW, { kept }).get("rock")!;
+      expect(Math.sign(l.line!.x1 - rock.ax)).toBe(side);
+      expect(Math.abs(l.y - first.y)).toBeLessThan(1);
+    }
+  });
+
+  it("keeps whole in the window and off the panels; with no room at all it is placed as any label is, and still not lost", () => {
+    const panel = { x: 600, y: 300, w: 300, h: 60 };
+    const at = flagLabels([mill], VIEW, { blocked: [panel] }).get("mill")!;
+    expect(overlap({ ...at, w: mill.w, h: mill.h }, panel)).toBe(false);
+    const high: Flag = { key: "ship", ax: 1390, ay: 40, w: 160, h: 22, thing: { x: 900, y: 40, w: 500, h: 800 } };
+    const up = flagLabels([high], VIEW).get("ship")!;
+    expect(up.y).toBeGreaterThanOrEqual(VIEW.top); expect(up.x + 160).toBeLessThanOrEqual(VIEW.right);
   });
 });

@@ -21,6 +21,16 @@ settled questions.
 - **Staging does not choose tests by the functions they run** (decided here, from a measure): `docs/review/test-throughput.md`.
 - **The loop is for a history of tests that prove the system, and not for finding faults** (the user). What finds faults is measured of the runs before a landing and on staging.
 - **The types are checked first** (the user: the point of static types). coord runs `precheck` on a staged batch before its suite, and the smoke set stops at a type error.
+## 2026-12-28 (the user's UAT of the pilot's channel; T248, T250, T251)
+
+- **She beats to the entry and goes out under sail** (the user). The wind is west by south, she begins to the north-east close-hauled to the north-west, and the sweeps only turn her head before she weighs. This replaces the wind of 2026-12-27.
+- **The stream in that bay is halved** (decided here, and told to the user): at its old strength the beat could not be won.
+- **Close by the pilot's sands the master takes the nearest course she will lie, at once** (decided here, by the user's rule that an officer carries out an order). Elsewhere he still asks.
+- **The written order is one page and where the captain stands is another** (the user), the first in the form of the time, the second by the narrator.
+- **The chart is drawn as one of the time, with the pilot's landmarks as crosses in charcoal and their bearings by them** (the user). Decided here: the coast was reshaped with it, so that chart and view agree.
+- **Names on the deck view stand above what they name, with a thin line down to it** (the user, T250), for ships and everything else named. No name lies on any named thing.
+- **A speed ordered under the sweeps alone is the men's stroke** (the user, T251). The master makes no sail for it, and says the most they can do if more is asked. With bare poles ordered he does not say that he has the sails.
+- **The dividers go on the roadmap** (the user), for every level, not this mission.
 
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)
 

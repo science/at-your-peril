@@ -23,6 +23,8 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**The sweeps by themselves (2026-12-28), every level.** `sweeps` takes `alone?: true`: "sweeps only", "sweeps alone", "under the sweeps", for which the sail comes off her too. No new verb: Jev's `sweeps`, with "only" or "alone" read from the words (`sweepsValues`).
+
 Nothing.
 
 #### A boat recalled quietly, or with a gun (T247, 2026-12-27)

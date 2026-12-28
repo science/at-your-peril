@@ -5,8 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
-import { byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { barWater, channelStage, paceChecks } from "../../src/orders/channel.ts";
+import { ENTRY_BEARINGS, byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { barWater, channelStage, paceChecks, turnChecks } from "../../src/orders/channel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
@@ -56,10 +56,10 @@ describe("the pilot in his channel", () => {
   it("gives a course to close them, and says so again if she is put on one that does not (the user's game, 2026-12-26: told \"more to the west\", he ordered the line's own course)", () => {
     const line = (w: World) => { delete w.pilot!.seen; return [...pilotChecks(w)].find((f) => f.kind === "off-the-line")!; }, w = put(-1000, 40), byTheWind = { kind: "wind", twa: 68 } as const;
     ours(w).crew.helm.order = byTheWind;
-    expect(line(w)).toMatchObject({ matter: "right", facts: { steer: "199" } }); expect(line(w).facts.away).toBeUndefined();
+    expect(line(w)).toMatchObject({ matter: "right", facts: { steer: "191" } }); expect(line(w).facts.away).toBeUndefined();
     ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE };
-    expect(line(w)).toMatchObject({ matter: "right:away", facts: { away: "169", steer: "199" } });
-    ours(w).crew.helm.order = { kind: "course", heading: 199 };
+    expect(line(w)).toMatchObject({ matter: "right:away", facts: { away: "169", steer: "191" } });
+    ours(w).crew.helm.order = { kind: "course", heading: 191 };
     expect(line(w).matter).toBe("right");
   });
 
@@ -96,10 +96,10 @@ describe("the pilot in his channel", () => {
       expect(pace(out, 6)).toBeUndefined();
     });
     it("a yes has the master make it so, and he offers no more sail after", () => {
-      const w = put(-2850, -40, at(16, 8)); ours(w).ship.u = 3; const s = session(w);
+      const w = put(-3300, -40, at(16, 4)); ours(w).ship.u = 1.5; const s = session(w);
       let said = say(s, "steer 180");
-      for (let i = 0; i < 6 && !/Shall I/.test(said); i++) said += `\n${say(s, "wait 0.5")}`;
-      expect(said).toMatch(/standing down into the channel, sir, at (five|six) knots/);
+      for (let i = 0; i < 24 && !/Shall we make/.test(said); i++) said += `\n${say(s, "wait 0.5")}`;
+      expect(said).toMatch(/standing down into the channel, sir, at (four|five|six) knots/);
       expect(say(s, "yes")).toMatch(/three knots/i);
       const after = say(s, "wait 8");
       expect(ours(s.clock.world).ship.u / KNOT).toBeLessThan(3.8);
@@ -124,11 +124,14 @@ describe("the pilot in his channel", () => {
 
 describe("made for the entry", () => {
   it("he takes her to it, not seven cables short, and puts her head on the pilot's line without heaving to", () => {
-    const s = session(start()), me = () => ours(s.clock.world);
+    const w = start(), a = ((ENTRY_BEARINGS.spire + 180) * Math.PI) / 180;
+    // The beat done: on the spire's line, five cables short of it, with water on the bar.
+    Object.assign(ours(w).ship, { x: PILOTS_ENTRY.x + Math.sin(a) * 1200, y: PILOTS_ENTRY.y + Math.cos(a) * 1200, heading: ENTRY_BEARINGS.spire, u: 2, v: 0 }); w.t = at(16, 10); delete w.reckoned;
+    const s = session(w), me = () => ours(s.clock.world);
     say(s, "lay off the entry for me");
     let said = say(s, "make for the entry");
     for (let i = 0; i < 45 && !/We're at the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
-    expect(said).toMatch(/We're at the entry by my reckoning, sir.*south by west, to go south by east with this set.*marks/);
+    expect(said).toMatch(/We're at the entry by my reckoning, sir.*I'll steer south( by west)?, to go south by east with this set.*marks/);
     expect(said).not.toMatch(/short of the entry/);
     // Within a cable of it, and his reckoning's error (23 to 291 metres when measured over eight nights).
     expect(Math.hypot(me().ship.x - PILOTS_ENTRY.x, me().ship.y - PILOTS_ENTRY.y)).toBeLessThan(500);
@@ -195,10 +198,12 @@ describe("the master's advice at anchor in the pool (PC6)", () => {
 
   it("offers the turn alone when the sweeps are out already, and nothing once she is ordered round", () => {
     const s = anchored();
-    say(s, "wait 1"); say(s, "out sweeps");
-    expect(heard(s, /turn her/)).toMatch(/Shall I turn her head to north by west, sir\?/);
-    say(s, "yes");
-    expect(heard(s, /turn her/, 12)).not.toMatch(/turn her/);
+    say(s, "wait 1"); say(s, "out sweeps"); say(s, "wait 5");
+    // Lying to the wind with them out: he offers the turn, and not the sweeps again.
+    const w = s.clock.world; ours(w).ship.heading = 258; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
+    expect(turnChecks(w)[0]).toMatchObject({ kind: "turn-her-out", matter: "manned", proposal: { kind: "steer", heading: 348.75 } });
+    say(s, "steer north by west");
+    expect(turnChecks(w)).toEqual([]);
   }, 60_000);
 
   it("the aim tells what is left of the tide", () => {

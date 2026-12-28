@@ -33,6 +33,11 @@ export interface LevelOrders {
   /** A heading for each paragraph, for the page, where they are folded away one by one (written-orders.ts). */
   heads: string[];
   /**
+   * How he stands when it begins, and what his officers and the pilot have given him to do it by: not in the order, and read after it, each under its
+   * heading (the user, 2026-12-28: "what you are ordered to do, and where you are right now and what you are trying to accomplish").
+   */
+  notes?: { head: string; text: string; /** Long, and wanted a piece at a time: shut on the page till he opens it. */ shut?: true }[];
+  /**
    * The places they name, in the world's plane: framed with the ship in the god view at the start, and labelled. `anchor`:
    * she is to come to an anchor there, so the master, made for it, heaves to on it with less room to leeward (leeRoomPoint).
    * `through`: she is to pass through it and not to lie there. He takes her right to it, whatever is under its lee, and

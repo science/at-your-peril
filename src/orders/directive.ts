@@ -157,7 +157,7 @@ export type DeckIntent =
    */
   | { kind: "man-guns"; from: GunHandsFrom; side?: GunSide }
   /** The sweeps (docs/design/sweeps.md): out (all of them), half of them, in, or fresh men to them (src/orders/sweeps.ts). */
-  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve" }
+  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve"; /** By them alone: what sail she has is taken in. */ alone?: true }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted

@@ -192,12 +192,14 @@ const PUMP_WORDS = ["pumps", "pumping", "pumpers", "pump", "waisters", "trimmers
  */
 const SWEEPS_HALF = /^(?:man|out|get out|ship) half (?:of )?(?:our |her )?sweeps$|^half sweeps$|^(?:man|out) sweeps on one side in two$/;
 const SWEEPS_OUT = /^(?:out|ship) (?:all )?sweeps$|^(?:get|run|put) (?:our |her |all )?sweeps out$|^(?:get|run|put) out (?:our |her |all )?sweeps$|^man (?:all )?(?:our |her )?sweeps$|^sweep her(?: along| ahead| on| up)?$|^(?:take|go|hands|all hands|men) to sweeps$|^sweeps out$|^use (?:our |her )?sweeps$/;
+const SWEEPS_ALONE = /^(?:(?:by|on|under|use) )?(?:our |her )?sweeps (?:only|alone)$|^only (?:our |her )?sweeps$|^under (?:our |her )?sweeps$|^row her(?: in| out| along)?(?: with| by| under)? (?:our |her )?sweeps (?:only|alone)$/;
 const SWEEPS_IN = /^in sweeps$|^lay (?:in )?(?:our |her )?sweeps(?: in)?$|^(?:unship|secure|stow) (?:our |her )?sweeps$|^(?:take|bring|get) (?:our |her )?sweeps in$|^(?:take|bring|get) in (?:our |her )?sweeps$|^rest (?:men|hands|people) at sweeps$|^(?:avast|belay|stop|cease) sweeping$|^sweeps in$/;
 const SWEEPS_RELIEVE = /^relieve (?:men |hands |people |crews? )?(?:at |on )?sweeps$|^(?:fresh|new) (?:hands|men) (?:to|at|on) sweeps$|^change (?:men|hands) at sweeps$|^relieve sweepers$/;
 function readSweeps(said: string): DeckIntent | null {
   if (SWEEPS_HALF.test(said)) return { kind: "sweeps", work: "half" };
   if (SWEEPS_RELIEVE.test(said)) return { kind: "sweeps", work: "relieve" };
   if (SWEEPS_IN.test(said)) return { kind: "sweeps", work: "in" };
+  if (SWEEPS_ALONE.test(said)) return { kind: "sweeps", work: "out", alone: true };
   if (SWEEPS_OUT.test(said)) return { kind: "sweeps", work: "out" };
   return null;
 }
@@ -2457,7 +2459,7 @@ export function sweepsValues(clause: string, ctx: ParseContext): DeckIntent {
   if (/\bhalf\b|\bevery other\b/.test(clause)) return { kind: "sweeps", work: "half" };
   if (/\b(?:relieve|relief|fresh|change|new (?:hands|men)|worn out|tired)\b/.test(clause)) return { kind: "sweeps", work: "relieve" };
   if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|stop|cease|inboard)\b|\bsweeps in\b/.test(clause)) return { kind: "sweeps", work: "in" };
-  return { kind: "sweeps", work: "out" };
+  return { kind: "sweeps", work: "out", ...(/\b(?:only|alone)\b/.test(clause) ? { alone: true as const } : {}) };
 }
 
 /** Lights shown toward a light ashore: the count said, 1 to 4, else one. */

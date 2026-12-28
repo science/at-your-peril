@@ -273,6 +273,9 @@ through small ports low in her side. In a calm the sails do nothing and the rudd
 either, for no water passes it. The sweeps are then the only way to move her or turn her.
   out sweeps                  every sweep manned ("man the sweeps", "sweep her"). The Pelican's
                               take four minutes to get out, and 48 men: 2 knots in a flat calm
+  sweeps only                 the same, and the sail taken in ("under the sweeps")
+  make one knot               with no sail set: they pull for that and no harder, or he says what
+                              is the most they can do. He makes no sail for it
   man half the sweeps         every other sweep: half the men, about 0.7 of the speed
   lay in the sweeps           in two minutes; the men go back ("in sweeps", "rest the men")
   relieve the men at the sweeps  fresh men in their place ("fresh hands to the sweeps")
@@ -1666,7 +1669,7 @@ Finding a place: sail with one mark held on its bearing until the angle to the o
 Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.
   ask the master for help       he says how the entry is laid off, and then the line and the pool
   lay off the entry for me      he does it ("the line", "the pool", "the channel" for all three)
-The level begins at the chart, the clock stopped till "Make sail". The Station pointer there finds
+The level begins at the chart, the clock stopped till "Go on deck". The Station pointer there finds
 where two marks are so many degrees apart.
 
 On the deck page: hold the glass (Tab) on a mark for two seconds, and its bearing is taken. Alt+X
@@ -1687,7 +1690,7 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
                                 line; both to one side of you, go to that side
-With the wind abeam or ahead of it, go out under the sweeps: sail will not bring you up to windward.
+Turned by the sweeps before she weighs, she goes out under topsails, or by the sweeps in a head wind.
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.

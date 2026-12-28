@@ -31,7 +31,10 @@ export interface ChartCoast {
   rocks: { lat: number; lon: number; dries: boolean; doubtful?: true }[];
   /** On a sheet that prints the high-water line as its shore: dots on the ground that dries before it (lat, lon, two to a dot), and the words on the sheet. */
   sands?: number[];
-  words?: { lat: number; lon: number; words: string }[];
+  words?: { lat: number; lon: number; words: string; pencil?: true }[];
+  /** The strokes that shade the land's slopes, each from its top down (segments, as the shore's), and the sheet's title. */
+  hills?: number[];
+  title?: { lat: number; lon: number; lines: readonly string[] };
 }
 
 /** The dots of the sands lie so far apart (m), moved about as the soundings are. */
@@ -103,6 +106,27 @@ function sandDots(c: Coast, high: number, ll: (x: number, y: number) => [number,
   return out;
 }
 
+/**
+ * The land's slopes in short strokes down them: thick where it is steep, at the cliffs and the sides of the hills, and none where it is flat.
+ * Drawn from the ground's height smoothed over a cell or two, each stroke moved a little from its row.
+ */
+function hillStrokes(c: Coast, high: number, title: { x: number; y: number } | undefined, ll: (x: number, y: number) => [number, number]): number[] {
+  const out: number[] = [], at = (i: number, j: number) => -c.depth[Math.min(c.rows - 1, Math.max(0, j)) * c.cols + Math.min(c.cols - 1, Math.max(0, i))]! / 10;
+  for (let j = 1; j < c.rows - 1; j++) for (let i = 1; i < c.cols - 1; i++) {
+    const h = at(i, j);
+    if (h < high) continue;
+    const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * c.cell), gy = (at(i, j + 1) - at(i, j - 1)) / (2 * c.cell), steep = Math.hypot(gx, gy);
+    if (steep < 0.012) continue;
+    const n = steep > 0.05 ? 3 : 1, long = c.cell * (steep > 0.05 ? 0.95 : 0.7);
+    for (let k = 0; k < n; k++) {
+      const x = c.x0 + (i + fixedDraw(i, j, 41 + k)) * c.cell, y = c.y0 + (j + fixedDraw(i, j, 51 + k)) * c.cell, l = long * (0.6 + 0.6 * fixedDraw(i, j, 61 + k));
+      if (title && Math.abs(x - title.x) < 1150 && y < title.y + 260 && y > title.y - 800) continue; // the engraver left the paper clear for it
+      out.push(...ll(x, y), ...ll(x - (gx / steep) * l, y - (gy / steep) * l));
+    }
+  }
+  return out;
+}
+
 /** The chart's coast for a world on a coast; null on the open sea. */
 export function chartCoast(world: World): ChartCoast | null {
   return world.coast ? chartCoastOf(world.coast) : null;
@@ -139,6 +163,7 @@ export function chartCoastOf(coast: Coast): ChartCoast {
     v: CHART_COAST_VERSION, name: chart.name,
     graticule: { dLat: deg(g.dLat), dLon: deg(g.dLon) },
     shore: contour(chart, shore, ll), drying: contour(chart, 0, ll), soundings, rocks,
-    ...(high === undefined ? {} : { sands: sandDots(chart, high, ll) }), ...(period?.words ? { words: period.words.map((w) => { const [lat, lon] = ll(w.x, w.y); return { lat, lon, words: w.words }; }) } : {}),
+    ...(high === undefined ? {} : { sands: sandDots(chart, high, ll) }), ...(period?.words ? { words: period.words.map((w) => { const [lat, lon] = ll(w.x, w.y); return { lat, lon, words: w.words, ...(w.pencil ? { pencil: w.pencil } : {}) }; }) } : {}),
+    ...(period?.hills && high !== undefined ? { hills: hillStrokes(chart, high, period.title, ll) } : {}), ...(period?.title ? { title: { ...(([lat, lon]) => ({ lat, lon }))(ll(period.title.x, period.title.y)), lines: period.title.lines } } : {}),
   };
 }

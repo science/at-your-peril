@@ -72,9 +72,9 @@ import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
 import { guideChecks } from "./channel-lead.ts";
-import { paceChecks, turnChecks } from "./channel.ts";
+import { byTheSands, paceChecks, turnChecks } from "./channel.ts";
 import { waypointChecks } from "./waypoints.ts";
-import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut, turnsAtAnchor } from "./sweeps.ts";
+import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut, turnsAtAnchor, underSweeps } from "./sweeps.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
@@ -744,7 +744,8 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
 /**
  * A course ordered inside the wind that rounds to the nearest she will lie (T91, fault 23): the master takes it as full
  * and by on that tack without asking, the course refused being the course he would offer. The orders as they stand
- * otherwise. Judged as questionCourse judges, in the mean wind.
+ * otherwise. Judged as questionCourse judges, in the mean wind. Close by the pilot's sands he does so for any course inside the wind but dead into it, and says
+ * so: asked, she ran on by the old course while the question stood, and was on the bank before it was answered (scripts/channel-nights.ts, 2026-12-28).
  */
 export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   const o = world.officers, v = ours(world), first = specs[0];
@@ -755,8 +756,9 @@ export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   if (Math.abs(off) >= couldLie(v) || Math.abs(off) < POINT) return specs;
   const side = off > 0 ? 1 : -1;
   const point = (deg: number) => Math.round(norm360(deg) / POINT) % 32;
-  if (point(first.heading) !== point(wind - side * close)) return specs;
-  return [{ kind: "full-and-by", tack: side > 0 ? "starboard" : "larboard", nearest: norm360(wind - side * close) }, ...specs.slice(1)];
+  const same = point(first.heading) === point(wind - side * close), now = norm180(wind - v.ship.heading);
+  if (!same && !(byTheSands(world) && Math.sign(now) === side)) return specs;
+  return [{ kind: "full-and-by", tack: side > 0 ? "starboard" : "larboard", nearest: norm360(wind - side * close), ...(same ? {} : { wanted: first.heading }) }, ...specs.slice(1)];
 }
 
 /** Out of irons (out-of-irons.md, I4): she has lain in irons this long since she missed stays, and he tells the captain (s). */
@@ -1609,8 +1611,8 @@ function checks(world: World, twa: number): Seen[] {
   }
 
   // Darkened, standing in to be unseen (21's play of the pickup night), the master does not press for more sail.
-  // Nor standing in unsure of her place (T206).
-  if (current && !stemming && ours(world).lights !== "darkened" && !standingInUnsure(world)) {
+  // Nor standing in unsure of her place (T206), nor rowed by order with her sails furled (the user's UAT, 2026-12-28).
+  if (current && !stemming && !underSweeps(ours(world)) && ours(world).lights !== "darkened" && !standingInUnsure(world)) {
     const j = judge();
     const now = j.plans.find((p) => p.preset === current);
     const rec = j.plans.find((p) => p.preset === j.preset)!;

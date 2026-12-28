@@ -54,7 +54,7 @@ import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type Bac
 import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
-import { isSpilled, presetSet, spankerName } from "../ship/ship.ts";
+import { isSet, isSpilled, presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, closeInquiry, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall, askNow, noNearer } from "../orders/officers.ts";
@@ -1305,9 +1305,11 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "disguise" && order.how === "hail-french" && world.nightFleet) return [hailAnswer(world)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
   if (order.kind === "sweeps") {
-    const me = ours(world), said = orderSweeps(world, me, order.work);
+    const me = ours(world), said = orderSweeps(world, me, order.work), sails = order.alone && Object.values(me.ship.sails).some(isSet) && !!me.cls.presets["bare poles"];
     enforce(world, me);
-    return [said.master, ...(said.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
+    // By them alone: the sail comes off her, and nobody makes any for a speed.
+    if (sails) issueOrder(world, { kind: "make-sail", preset: "bare poles" });
+    return [sails ? `${said.master} I'll have the sail off her.` : said.master, ...(said.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
   }
   return trimAnswer(world, order);
 }

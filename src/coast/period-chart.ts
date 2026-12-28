@@ -61,7 +61,13 @@ export interface ChartSpec {
   /** The height (m above datum) whose line is printed as the shore, with the sands before it stippled; without it, half tide. */
   shore?: number;
   /** Words printed on the sheet, each at a place in the coast's plane (m). */
-  words?: readonly { x: number; y: number; words: string }[];
+  words?: readonly { x: number; y: number; words: string; /** Written on it since, by hand. */ pencil?: true }[];
+  /** The land's slopes shaded with short strokes down them, as an engraver of the time did. */
+  hills?: true;
+  /** The sheet is cut close: to what the survey covers, but to seaward as far as she goes. */
+  trim?: true;
+  /** The sheet's title, line by line, about a place on it (m). */
+  title?: { x: number; y: number; lines: readonly string[] };
 }
 
 /** The spacing of a chart's soundings (m), and areas sounded closer: within `radius` of (x, y), `every` apart. */
@@ -74,6 +80,9 @@ export interface PeriodChart extends Coast {
   /** The height whose line is its shore, and the words on it, as the spec gave them. */
   shore?: number;
   words?: ChartSpec["words"];
+  hills?: true;
+  trim?: true;
+  title?: ChartSpec["title"];
   /** Every survey danger and its fate, for the god view's errors and the tests. */
   rocks: ChartedRock[];
   /** Where the surveyor armed his lead, the centres of those blocks in the coast's plane (m); none, at every block. */
@@ -162,7 +171,7 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
   const { chart: _survey, ...rest } = coast;
   return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, also, dangers, sheet: spec.sheet, rocks,
     ...(armed ? { armed: armed.map(([I, J]) => ({ x: coast.x0 + (I + 0.5) * coast.cell * b, y: coast.y0 + (J + 0.5) * coast.cell * b })) } : {}),
-    ...(spec.soundings ? { soundings: spec.soundings } : {}), ...(spec.shore !== undefined ? { shore: spec.shore } : {}), ...(spec.words ? { words: spec.words } : {}) };
+    ...(spec.soundings ? { soundings: spec.soundings } : {}), ...(spec.shore !== undefined ? { shore: spec.shore } : {}), ...(spec.words ? { words: spec.words } : {}), ...(spec.hills ? { hills: spec.hills } : {}), ...(spec.trim ? { trim: spec.trim } : {}), ...(spec.title ? { title: spec.title } : {}) };
 }
 
 /**

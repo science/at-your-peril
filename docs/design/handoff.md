@@ -57,6 +57,13 @@ which `waypointChecks` turns into the finding `go-about`. The intent is `waypoin
 that they were shown our one light before the level began (the council's one in the morning). The first lieutenant's question at nine is the finding `friends-gone` (`goneChecks`, `src/orders/surf-counsel.ts`), and the master's on the last night
 is `leave-the-night`. `Service.unsignalled` now means one light and no boat. The career: `nightNotUsed` (`src/exercise/service.ts`). A test that wants the old rough 28th passes `{ rough: true }`. Test: `test/cli/three-nights.test.ts`.
 
+### The user's UAT of the pilot's channel, 2026-12-28 (T248, T250, T251)
+
+`the-pilots-channel.md`, "The beat to the entry", has the new wind, stream and start with the measures. **The coast** is `SHORELINE` and `wander` in `src/coast/pilots-bay.ts`; its chart has `hills`, `title` and `trim` (`ChartSpec`), drawn by
+`chart-paper.ts` for any coast that asks. **The pilot's crosses** are printed places with a `note` (`pilotsNote`, `chart-frame.ts`). **The two pages:** `LevelOrders.lines` is the order, and `LevelOrders.notes` where he stands (`shut` notes are folded). **Names over things:** `flagLabels` takes each
+name's thing as a box, and lays the names clear of all of them; `labelsKept` keeps each where it stood as she rolls. **Under the sweeps:** `underSweeps` is the test for "rowed and not sailed"; `SweepsAt.pace` the speed ordered.
+A test that sets the ship down somewhere must delete `world.reckoned`, or the master steers from where she was, and must give her a helm order, or she goes back to the course the level begins on.
+
 ### The pilot's channel begun at the chart (T248), and feet under the keel (T249) (2026-12-27)
 
 The level opens with the clock stopped and the captain over his chart: `channelPlan` (`src/orders/channel-plan.ts`) is the list of what he is to mark, sent as `ChartFrame.plan`; `channel.planning` is cleared by the first step of the world, and

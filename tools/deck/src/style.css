@@ -12,6 +12,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 #labels { position: fixed; inset: 0; pointer-events: none; }
 /* Labels sit on pale fog and sky as often as on the sea: a dark ground and near-white letters, so they read on either. */
 .label { position: absolute; transform: translate(-50%, -100%); padding: 2px 7px; border-radius: 3px; background: rgba(14, 18, 20, 0.8); color: #f6f4ee; font-size: 13px; white-space: nowrap; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
+/* The thin line from a name down to what it names: pale, with a dark edge, to be seen on sky and land alike. */
+#leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+#leaders line { stroke: #f6f4ee; stroke-width: 1; stroke-opacity: 0.8; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)); }
 .label.ghost { color: #e2fbe6; background: rgba(12, 32, 22, 0.8); font-style: italic; }
 .label small { color: #dfe3de; font-size: 12px; }
 .label .study { display: block; margin-top: 2px; color: #e8efe2; font-size: 12px; line-height: 1.3; text-align: left; }
@@ -65,12 +68,19 @@ body.at-chart #words { max-height: 24vh; }
 #chart-tools label input { width: 52px; padding: 2px 4px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; }
 /* What is to be worked out on the chart before she sails, and the orders laid over it to be read first (the-pilots-channel.md, B2). */
 #chart-orders .plan { margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px solid #b9a77a; }
-#chart-orders .plan .how { margin-left: 1.2em; font-size: 12.5px; }
+#chart-orders .plan summary { cursor: pointer; list-style: none; }
+#chart-orders .plan summary::after { content: " ▸"; color: #8a7a50; }
+#chart-orders .plan details[open] summary::after { content: " ▾"; }
+#chart-orders .plan .how { margin: 2px 0 4px 1.2em; font-size: 12.5px; }
 #chart-orders .plan button, #brief button { margin: 4px 6px 0 0; padding: 4px 10px; font: 13px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
 #brief { position: fixed; z-index: 30; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100vw - 40px)); max-height: calc(100vh - 60px); box-sizing: border-box; overflow-y: auto; padding: 18px 28px; background: #efe4c4; color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); font: 15px/1.5 Georgia, serif; }
 #brief[hidden] { display: none; }
-#brief h4 { margin: 12px 0 4px; }
+#brief h4, #brief h5 { margin: 12px 0 4px; }
 #brief p { margin: 0 0 8px; }
+#brief h5 { font-size: 15px; }
+#brief ol { margin: 0 0 12px; padding-left: 1.6em; }
+#brief details { margin: 0 0 6px; }
+#brief summary { cursor: pointer; }
 #brief .from { font-style: italic; }
 #brief button { font-size: 15px; }
 #brief .foot { position: sticky; bottom: -18px; margin: 0 -28px -18px; padding: 8px 28px 12px; background: #efe4c4; border-top: 1px solid #b9a77a; }

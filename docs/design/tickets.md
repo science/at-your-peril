@@ -17,6 +17,16 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T251. A speed ordered under the sweeps (scenes-16) (the user's UAT, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
+
+The user: "the sweeps, speed and sail info on the left panel is somewhat chaotic. Once bare poles are ordered and sweeps called for, asking for speed should be about the speed possible from sweeps". Two knots so ordered had set the storm staysails. `setPace`, `paceWords`, `underSweeps` (`src/orders/sweeps.ts`).
+
+**Still to build, in every level:** the master notices when the anchor is ordered up while she lies head to wind, and offers to turn her with the sweeps first (the user: "something the master can notice and suggest when the captain calls to weigh anchor while headed by the wind").
+
+### T250. Names above what they name (scenes-16) (the user's UAT, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
+
+The user: "the white rock is not visible and the mill really isn't either b/c the labels largely cover them up - probably we need labels that sit higher in the air and point down with thin lines". For every name on the deck view: `flagLabels` (`src/core/labels.ts`).
+
 ### T249. The water under her keel, in feet (scenes-16) (the user's UAT, 2026-12-27) *Built 2026-12-27; waiting on the user's play.*
 
 The user: "the draught of the ship is feet but the depth of the water is in fathoms ... it would be helpful when calling depths, to offer when it's getting tight ("only 6 feet of water under the keel ...") even if this breaks period a little bit b/c any modestly competent captain would know all this". In every level.

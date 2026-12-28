@@ -42,6 +42,9 @@ export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | nu
   return bound === "below" ? "go on deck" : "go below";
 }
 
+/** The sweeps on the slate: how they stand, the speed ordered of them, and the most they will give her. */
+const sweepsLine = (v: CaptainView): string => `${v.sweeps!.replace(/^getting the sweeps out/, "going out").replace(/^laying in the sweeps/, "being laid in").replace(/^half the sweeps out/, "half of them out").replace(/^sweeps out/, "out")}${v.sweepsKn ? `; ${fmt(v.sweepsKn)} kn at the most` : ""}`;
+
 /** The slate: what the captain is told of his own ship and his orders, line by line; his anchors' lines (A11) after. */
 export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = [], soundings: readonly string[] = []): string[] {
   const lines = [
@@ -54,9 +57,12 @@ export function slateLines(v: CaptainView, anchors: readonly string[] = [], aler
     `Wind ${v.wind.dirName}, ${v.wind.forceName} (force ${v.wind.force}), ${v.wind.relative}`,
     `${capital(v.pointOfSail)}; heel ${Math.round(Math.abs(v.heelDeg))}°`,
     `Sail: ${v.sails}`,
+    // Beside the sail, and what they can do for her beside the log (the user's UAT, 2026-12-28).
+    ...(v.sweeps ? [`Sweeps: ${sweepsLine(v)}`] : []),
   ];
   if (v.order) lines.push(`Order: ${v.order}`);
-  if (v.sailOrder) lines.push(`Sail order: ${v.sailOrder}`);
+  // An order that is done and says over again what is set is not said twice.
+  if (v.sailOrder && v.sailOrder !== v.sails) lines.push(`Sail order: ${v.sailOrder}`);
   if (v.activity) lines.push(`Doing: ${v.activity}`);
   if (v.quarters) lines.push(v.quarters);
   if (v.colours) lines.push(`Colours: ${v.colours}`);

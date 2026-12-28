@@ -21,7 +21,7 @@ import { withinWords } from "../../../src/core/words.ts";
 import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
-import { drawCoast, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "./chart-paper.ts";
+import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "./chart-paper.ts";
 import { distanceWords, endWords, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
@@ -90,6 +90,8 @@ export class ChartPage {
   private arms: { name: string; at: LatLon }[] = [];
   private setTo: number | null = null;
   private stood: { at: LatLon; deg: number; on: boolean } | null = null;
+  /** Which of the three tasks he has opened or shut himself. */
+  private stepsOpen = new Map<string, boolean>();
   /** His own lines and the bearings pencilled, as last drawn. */
   private lineSegs: Seg[] = [];
   /** The Tacks tool pressed on open paper: the boards are laid from there, and not from her place, till the button is let go. */
@@ -623,9 +625,9 @@ export class ChartPage {
         const was = this.openSet;
         this.openSet = openAfter(was, title, open);
         this.showOpen();
-        if (this.openSet && this.openSet !== was) [...this.panel.querySelectorAll("details")].find((d) => d.open)?.querySelector("summary")?.scrollIntoView({ block: "nearest" });
+        if (this.openSet && this.openSet !== was) [...this.panel.querySelectorAll<HTMLDetailsElement>("details[data-title]")].find((d) => d.open)?.querySelector("summary")?.scrollIntoView({ block: "nearest" });
       };
-      this.panel.replaceChildren(...planList(chart, ruled, this.hooks.plan), ...ordersList(chart), ...foldedOrders(chart, toggled), ...directionsList(chart, toggled));
+      this.panel.replaceChildren(...planList(chart, ruled, this.hooks.plan, this.stepsOpen), ...ordersList(chart), ...foldedOrders(chart, toggled), ...directionsList(chart, toggled));
       this.showOpen();
       this.panel.scrollTop = top;
     }
@@ -633,7 +635,7 @@ export class ChartPage {
 
   /** Every set of directions shut but the open one. */
   private showOpen(): void {
-    for (const d of this.panel.querySelectorAll("details")) { const open = d.dataset.title === this.openSet; if (d.open !== open) d.open = open; }
+    for (const d of this.panel.querySelectorAll<HTMLDetailsElement>("details[data-title]")) { const open = d.dataset.title === this.openSet; if (d.open !== open) d.open = open; }
   }
 
   /** The chart's coast from the server, or none on the open sea. */
@@ -672,7 +674,7 @@ export class ChartPage {
     const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
     g.save();
     g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
-    if (this.coast) drawCoast(g, this.coast, at, chart.notes ?? []);
+    if (this.coast) { drawCoast(g, this.coast, at, chart.notes ?? []); drawTitle(g, this.coast, at); }
     drawNotes(g, chart.notes ?? [], at);
     drawPilot(g, chart.pilot ?? [], at);
     drawCourse(g, chart, at);
@@ -1002,6 +1004,15 @@ function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatL
 
 function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][number], s: { px: number; py: number }, placed: readonly LabelBox[]): LabelBox {
   // A place he has marked for himself is in pencil: a ring with a dot in it, where his lines cross.
+  if (m.note) {
+    // The pilot's: a cross, and beside it the name and what he says of it.
+    drawCross(g, s, m.name.length);
+    g.fillStyle = CHARCOAL; g.textAlign = "left"; g.font = `italic 13px ${SERIF}`;
+    const wide = Math.max(g.measureText(m.name).width, g.measureText(m.note).width * 0.9), mine = dotBox(s), l = placeLabel(s, wide, 25, placed.filter((b) => b.x0 !== mine.x0 || b.y0 !== mine.y0));
+    if (l.leader) { const e = leaderEnd(s, l.box); g.save(); g.strokeStyle = CHARCOAL; g.lineWidth = 0.7; g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(e.px, e.py); g.stroke(); g.restore(); }
+    g.fillText(m.name, l.x, l.y - 13); g.font = `italic 11.5px ${SERIF}`; g.fillText(m.note, l.x, l.y);
+    return l.box;
+  }
   const own1 = m.kind === "marked", lead = own1 ? PENCIL : INK;
   g.fillStyle = lead; g.strokeStyle = lead; g.lineWidth = 1.5;
   if (own1) { g.beginPath(); g.arc(s.px, s.py, 7, 0, 2 * Math.PI); g.stroke(); }

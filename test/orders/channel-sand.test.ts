@@ -34,7 +34,7 @@ describe("hove on, aground in a tideway", () => {
     const w = start(), me = ours(w);
     Object.assign(me.ship, onTheLine(-1473, 150), { heading: PILOTS_LINE + 30, u: 0, v: 0 });
     for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
-    w.t = at(16, 26);
+    w.t = at(16, 26); delete w.reckoned; // his reckoning has her where she lies, and so the pilot's set for that place
     stepWorld(w);
     const out = layOut(w, me, "stream", { bearing: 270, distance: 180 });
     if (!out.ok) throw new Error(out.why);

@@ -30,7 +30,7 @@ describe("the way in worked out on the chart", () => {
     expect(p.waiting).toBe(true);
     expect(p.steps.map((x) => x.id)).toEqual(["entry", "line", "pool"]);
     expect(done(s)).toEqual([]);
-    expect(p.steps[0]!.how).toMatch(/lone tree.*southwest.*ruined spire.*southeast half south/s);
+    expect(p.steps[0]!.how).toMatch(/ruined spire bears southeast half south.*lone tree southwest.*84 degrees.*Rule, two points/s);
     expect(p.steps[1]!.how).toMatch(/mill.*white rock/s);
     expect(p.steps[2]!.how).toMatch(/spire.*64 degrees.*mill/s);
     expect(chartFrame(s.clock.world).toMark).toEqual(["the entry", "the pool"]);
@@ -77,7 +77,7 @@ describe("the way in worked out on the chart", () => {
     pause(s.clock);
     for (const l of ["lay off the entry for me", `mark a waypoint at ${clicked(s.clock.world, onTheLine(-500))}`, "how do I find the pool?", "what does the spire bear?", "ask the master for help"]) { say(s, l); expect(s.clock.paused, l).toBe(true); }
     expect(plan(s)!.waiting).toBe(true);
-    say(s, "steer south southwest"); expect(s.clock.paused).toBe(false);
+    say(s, "steer north"); expect(s.clock.paused).toBe(false);
   });
 
   it("stops nobody: she sails when he says, with nothing marked, and then no more is asked", () => {

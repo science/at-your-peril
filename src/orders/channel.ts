@@ -95,6 +95,13 @@ export function channelStage(world: World): ChannelStage | null {
   return along >= MOUTH && along < POOL_FROM && Math.abs(off) <= WIDE ? "line" : "offing";
 }
 
+/** In the channel, or so near its mouth that a minute on the wrong course puts her on the sands. */
+export function byTheSands(world: World): boolean {
+  if (!world.channel) return false;
+  const { along, off } = byTheLine(ours(world).ship);
+  return along >= MOUTH - 500 && along <= HEAD && Math.abs(off) <= 600;
+}
+
 /** The pilot is in the jolly boat, and not to be asked. */
 export const pilotAway = (world: World): boolean => (world.channel?.guide?.stage ?? "alongside") !== "alongside";
 /** The jolly boat shows her light, and the friends theirs. */
@@ -115,8 +122,9 @@ function wideOfIt(world: World): boolean {
   return !!world.channel && along >= MOUTH && along < POOL_FROM && Math.abs(off) > WIDE && Math.abs(off) <= 2 * WIDE;
 }
 
-/** Under sail she could come so little (deg) to windward of the way out, that a set to leeward could not be won back. ESTIMATE. */
-const IN_HAND = 25;
+/** Under sail she could come so little (deg) to windward of the way out, that a set to leeward could not be won back. ESTIMATE, between two winds measured (scripts/channel-nights.ts,
+ * out under sail): with 11 in hand one in three went on the sand, with 22 none in six. */
+const IN_HAND = 18;
 /** The way out wants the sweeps: she has them, and under sail could lie hardly any higher than the channel runs. */
 export function sweepsServe(world: World): boolean {
   const c = world.channel, v = ours(world);
