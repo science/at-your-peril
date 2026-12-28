@@ -529,6 +529,20 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
       (destroyed 47), 3.2 and 8.5, ours 1.1.
   - The measure times the boats' passages from passages rowed in the game; a boat that takes the ground on the ebb at the strand is not in it.
     `--real N` plays the raids with the boats steered.
+  - **With the coast's guns able to fire** (`npx tsx scripts/raid-guns.ts`, 2026-12-28; 40 raids a case, played whole, the boats steered, the ship at her anchor; to spike;
+    by day under French colours, by night darkened). The first lieutenant proposes the strand because the cove lies in the arc of the gun above the town. **By these figures the cove is the better place all the same.**
+    The battery carried in a hundred; then killed and wounded in the party; then hurt aboard the ship.
+    - By day, none of the royalists. The cove, the ship a mile off and that gun manned from the start: 65, 1.1 and 2.9, 1.2 aboard (some 43 shot fired, one of them into her). The cove, a mile and a half off, out of its reach: 55, 1.6 and 3.9, none.
+      The strand, half a mile off in no gun's arc: 63, 3.6 and 6.6 (and 3.3 taken), none. The strand, a mile off, which is in the arc: 63, 3.8 and 6.5 (3.9 taken), 1.8.
+    - By day with fifty: the cove a mile off 93, 1.8 and 5.0, 1.3; a mile and a half off 85, 2.3 and 6.2, none; the strand half a mile off 83, 6.0 and 15.6, none; a mile off 83, 6.0 and 15.5, 2.3.
+    - By night the gun, though manned, never saw the ship at a mile and never fired. The cove 65, 1.4 and 3.4; with fifty 98, 1.6 and 4.1. The strand 43, 5.0 and 9.1 (4.4 taken); with fifty 68, 6.1 and 16.3.
+    - **How sure:** the killed may be out by some 0.4 at the cove and 0.6 to 1.2 at the strand, the wounded by 1 and by 1 to 3, so the difference in losses is sure. The battery carried may be out by 15 in a hundred: by day the two places cannot be told apart
+      by it, nor a mile from a mile and a half; by night with fifty the cove is plainly the better, and with none it is likely.
+    - **What the game leaves out, and it bears on this.** (1) No battery fires on a boat (`enemyOfWar`), so the danger he and the master warn of, the boats under the gun, is not in the game. Made to fire on them by the script when it had no ship to fire on, the
+      gun put a ball into a boat about once in two raids by night. What that would do to those in her is not ruled. The gun cannot be lowered enough to reach the last 470 metres or so before it, the cove's beach among them.
+      (2) The village marches at the guns of the battery being stormed, and not at the others. If it marched at the gun above the town, firing on the ship from the start, the raid would fail by either place: the cove from a mile off 18,
+      6.5 and 12.3 (5.5 taken), with fifty 43, 8.2 and 22.4; the strand from a mile off 18, 7.0 and 9.7 (9.3 taken), with fifty 43, 8.8 and 23.8. So a captain who lies out of that gun's reach or arc is right to.
+      (3) The raid discovered alarms only the battery it is made on. The coast's signal posts are stepped before the raid in `stepWorld`, and its alarm never comes to them: in none of these raids was the gun above the town called out by the raid.
 - **The written orders and the aims (tickets.md T93, the user's UAT of 2026-12-17):** `raid` and `raid-night` open
   with the commodore's orders, after Smith's raid of 17 March 1796 (`raidOrders` in `src/cli/raid-level.ts`, on
   `World.levelOrders`): the convoy under the batteries, the cape's bearing and distance from her start, the three

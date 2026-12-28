@@ -17,6 +17,11 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The raid on Erquy with the guns able to fire: a measure (2026-12-28)
+
+`scripts/raid-guns.ts`; the figures are in `batteries.md`, under R4's. Nothing in the game was changed. The cove costs about half what the strand does, with the gun above the town manned and firing, and least of all with the ship out of its reach.
+**Found, and not mended:** no battery fires on a boat; the village does not march at the guns of any battery but the one stormed; and a raid discovered alarms that battery alone, because `stepWorld` steps the signal posts before the raid.
+
 ### An offer that cannot be carried out, an order in hand, and "come back tomorrow" (2026-12-28)
 
 **The stream anchor.** `launchNow` (`src/orders/anchors.ts`) says whether the launch can take an anchor out now, and begins nothing by asking; `agroundChecks` offers nothing when she cannot. The cause in every level was another boat lying on the boat rope: the hoisting out was refused,
