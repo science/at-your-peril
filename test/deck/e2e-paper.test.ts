@@ -8,6 +8,7 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { LEVELS } from "../../src/cli/levels.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
@@ -203,12 +204,12 @@ describe.skipIf(!RUN)("between levels, in the game as the terminal runs it", () 
     await d.readable();
     await d.shot("the-levels");
     // A new captain: born, named and commissioned, all by the paper's own buttons.
-    await d.page.click('#paper .choice:has-text("Your career")');
+    await d.page.click('#paper .level:has-text("Your career")');
     await d.titled(/^Your career$/);
     await d.shot("career-birth");
     await d.page.click("#paper .choice");
-    await d.page.waitForFunction(() => !document.querySelector("#paper .choice"), undefined, { timeout: 30_000 });
-    await d.page.click("#paper .foot button");
+    await d.titled(/^Your name$/);
+    await d.page.click("#paper form button"); // with none written, the name that stands there
     await d.titled(/^The commission/);
     await d.readable();
     await d.shot("career-the-commission");
@@ -244,18 +245,26 @@ describe.skipIf(!RUN)("the game just started, with no level named (P3)", () => {
     await d.titled(/^The levels$/);
     await d.readable();
     expect(await d.page.evaluate(() => ["#view", "#slate", "#ribbon", "#binnacle", "#clock"].every((q) => getComputedStyle(document.querySelector(q)!).display === "none"))).toBe(true);
+    // Every level can be chosen by its number, and none of it needs scrolling at this size.
+    const seen = await d.page.evaluate(() => { const t = document.querySelector("#paper .text")!; return { levels: [...document.querySelectorAll("#paper .level .n")].map((n) => Number(n.textContent)).sort((a, b) => a - b), over: t.scrollHeight - t.clientHeight }; });
+    expect(seen.levels).toEqual(LEVELS.map((_, i) => i + 1));
+    expect(seen.over).toBeLessThanOrEqual(0);
     await d.shot("p3-the-levels");
     await d.page.goto(url);
     await d.titled(/^The levels$/);
   }, 60_000);
 
   it("from there to the deck of the first mission, never touching the terminal, and back to the menu", async () => {
-    await d.page.click('#paper .choice:has-text("Your career")');
+    await d.page.click('#paper .level:has-text("Your career")');
     await d.titled(/^Your career$/);
     await d.page.click("#paper .choice");
-    await d.page.waitForFunction(() => !document.querySelector("#paper .choice"), undefined, { timeout: 30_000 });
+    await d.titled(/^Your name$/);
     await d.shot("p3-his-name");
-    await d.say("John Marlow");
+    // Written on the paper itself, where the pen is already.
+    expect(await d.page.evaluate(() => document.activeElement === document.querySelector("#paper form input"))).toBe(true);
+    await d.page.keyboard.type("John Marlow");
+    await d.shot("p3-his-name-written");
+    await d.page.keyboard.press("Enter");
     await d.titled(/^The commission/);
     expect(await d.text()).toMatch(/To John Marlow, Esquire/);
     for (let i = 0; i < 3; i++) {

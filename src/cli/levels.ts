@@ -12,6 +12,7 @@ import { BOARD_STATIONS } from "../exercise/parts.ts";
 import type { Progress } from "../exercise/progress.ts";
 import { betterGrade, type Grade, type TaskResult } from "../exercise/result.ts";
 import { duration } from "../present/text.ts";
+import type { MenuLevel, MenuSection } from "../present/reading.ts";
 
 export interface Level { name: string; title: string; kind: ScenarioKind }
 
@@ -102,25 +103,23 @@ export function levelStatus(level: Level, record: LevelRecord, progress: Progres
   return best ? { done: true, ...best } : { done: false, grade: null, total: null };
 }
 
-/** The menu: every level numbered under its heading, trials and working up marked [x] when done. */
-export function menuLines(record: LevelRecord, progress: Progress | null): string[] {
-  const out: string[] = [];
-  const width = String(LEVELS.length).length;
-  let heading: ScenarioKind | null = null;
+/** The menu: every level numbered under its heading, with what is done of the trials and of working up. */
+export function menuSections(record: LevelRecord, progress: Progress | null): MenuSection[] {
+  const out: MenuSection[] = [];
   for (const [i, level] of LEVELS.entries()) {
-    if (level.kind !== heading) {
-      heading = level.kind;
-      out.push(HEADINGS[heading]);
-    }
-    const n = `${String(i + 1).padStart(width + 2)}. `;
-    if (level.kind === "sailing" || level.name === CAREER_ENTRY) {
-      out.push(`${n}${level.title}`);
-      continue;
-    }
-    const st = levelStatus(level, record, progress);
-    const how = st.grade ? `: ${st.grade} (${duration(st.total!)})` : st.note ? ` (${st.note})` : "";
-    out.push(`${n}[${st.done ? "x" : " "}] ${level.title}${how}`);
+    if (out.at(-1)?.kind !== level.kind) out.push({ heading: HEADINGS[level.kind], kind: level.kind, levels: [] });
+    const [, name, about] = /^(.*?)(?:: (.*))?$/.exec(level.title)!, counted = level.kind !== "sailing" && level.name !== CAREER_ENTRY;
+    const st = levelStatus(level, record, progress), how = st.grade ? `${st.grade} (${duration(st.total!)})` : st.note;
+    out.at(-1)!.levels.push({ n: i + 1, name: name!, ...(about ? { about } : {}), ...(counted ? { done: st.done } : {}), ...(how ? { how } : {}) });
   }
+  return out;
+}
+
+/** The menu in lines: trials and working up marked [x] when done. */
+export function menuLines(record: LevelRecord, progress: Progress | null): string[] {
+  const width = String(LEVELS.length).length + 2;
+  const row = (l: MenuLevel): string => `${String(l.n).padStart(width)}. ${l.done === undefined ? "" : l.done ? "[x] " : "[ ] "}${LEVELS[l.n - 1]!.title}${!l.how ? "" : l.how.endsWith(")") && l.done ? `: ${l.how}` : ` (${l.how})`}`;
+  const out = menuSections(record, progress).flatMap((s) => [s.heading, ...s.levels.map(row)]);
   out.push("", "Choose a level: a number or a name (narrows), or quit.");
   return out;
 }

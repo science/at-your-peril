@@ -4,7 +4,7 @@
  * a time; the one it was opened from is a "Back" away. A button on it sends the line that would have been typed, and nothing else. Closed with Escape or
  * its own button. It stops no clock: while the clock runs it says so, with a button that stops it.
  */
-import { blocksOf, folds, type Block, type Reading } from "../../../src/present/reading.ts";
+import { blocksOf, folds, type Block, type MenuLevel, type MenuSection, type Reading } from "../../../src/present/reading.ts";
 
 export interface Paper extends Omit<Reading, "unasked"> {
   /** Made of the page's own things (the written orders), in place of the lines. */
@@ -53,7 +53,7 @@ export class Sheet {
   /** Enter, with nothing typed, where he is to go on from it: true if that was what it waited for. */
   enter(): boolean { if (!this.now?.on) return false; this.close(); return true; }
   /** An empty line means something to it: the page is to be turned. */
-  get takesEnter(): boolean { return between(this.now) && !!this.now!.buttons?.some((b) => b.line === ""); }
+  get takesEnter(): boolean { return between(this.now) && (!!this.now!.field || !!this.now!.buttons?.some((b) => b.line === "")); }
 
   open(p: Paper): void {
     // What he looks up from a paper has that paper under it; a page turned has not.
@@ -99,11 +99,14 @@ export class Sheet {
 
   private lay(p: Paper): void {
     this.now = p;
-    const blocks = p.made ? [] : blocksOf(p.lines, p.topics), headed = blocks[0]?.kind === "head" ? blocks.shift()! : null;
+    const blocks = p.made ? [] : blocksOf(p.menu ? p.lines.slice(0, p.menuAt) : p.lines, p.topics), headed = blocks[0]?.kind === "head" && !p.menu ? blocks.shift()! : null;
+    // Its own title is not told again within it.
+    const again = headed ? -1 : blocks.findIndex((b) => b.kind === "head" && b.text === p.title);
+    if (again >= 0) blocks.splice(again, 1);
     const text = el("div", undefined, "text"), foot = el("div", undefined, "foot"), shut = el("button", "×", "shut");
     shut.type = "button"; shut.title = "Close (Esc)"; shut.setAttribute("aria-label", "Close");
     shut.addEventListener("click", () => this.close());
-    text.append(...(p.made ? p.made() : this.set(blocks, p)));
+    text.append(...(p.made ? p.made() : this.set(blocks, p)), ...(p.menu ? [this.menu(p.menu)] : []), ...(p.field ? [this.field(p.field)] : []));
     const button = (words: string, press: () => void, cls?: string) => { const b = el("button", words, cls); b.type = "button"; b.addEventListener("click", press); foot.append(b); };
     const back = this.under.at(-1);
     if (back) button("Back", () => { this.under.pop(); this.lay(back); }, "back");
@@ -113,9 +116,11 @@ export class Sheet {
     button(p.on?.words ?? "Close", () => this.close(), p.on ? undefined : "close");
     this.box.replaceChildren(shut, el("h3", headed?.text ?? p.title), text, foot);
     this.box.setAttribute("aria-label", p.title);
+    this.box.classList.toggle("wide", !!p.menu);
     this.box.hidden = false;
     this.tellClock();
     text.scrollTop = 0;
+    text.querySelector<HTMLInputElement>("form input")?.focus();
   }
 
   private tellClock(): void {
@@ -127,6 +132,38 @@ export class Sheet {
     b.type = "button";
     b.addEventListener("click", () => this.o.send("pause"));
     at.append("The clock is running. ", b);
+  }
+
+  /** The levels to choose from: the career first, as it is the game; the sea trials beside the rest. */
+  private menu(sections: readonly MenuSection[]): HTMLElement {
+    const all = el("div", undefined, "levels");
+    const row = (l: MenuLevel): HTMLElement => {
+      const b = el("button", undefined, l.done ? "level done" : "level"), what = el("span", undefined, "what");
+      b.type = "button";
+      what.append(el("b", l.name), ...(l.about ? [el("span", ` ${l.about}`, "about")] : []), ...(l.how ? [el("span", ` ${l.how}`, "how")] : []));
+      b.append(el("span", `${l.n}`, "n"), what, ...(l.done ? [el("span", "✓ done", "tick")] : []));
+      b.addEventListener("click", () => this.o.send(`${l.n}`));
+      return b;
+    };
+    for (const s of [...sections].sort((a, b) => Number(b.kind === "career") - Number(a.kind === "career"))) {
+      const counted = s.levels.filter((l) => l.done !== undefined), box = el("section", undefined, s.kind), head = el("h4", s.heading);
+      if (counted.length > 1) head.append(el("span", `${counted.filter((l) => l.done).length} of ${counted.length} done`, "count"));
+      // His own career comes before a mission of it played by itself.
+      box.append(head, ...(s.kind === "career" ? [...s.levels].reverse() : s.levels).map(row));
+      all.append(box);
+    }
+    return all;
+  }
+
+  /** A field for words of his own, sent as they are; with nothing written, what stands is sent as an empty line. */
+  private field(f: NonNullable<Reading["field"]>): HTMLElement {
+    const form = el("form"), input = el("input"), go = el("button", f.words);
+    input.type = "text"; input.maxLength = 60; input.autocomplete = "off"; input.spellcheck = false; input.placeholder = f.empty; input.setAttribute("aria-label", f.label);
+    form.append(input, go);
+    form.addEventListener("submit", (e) => { e.preventDefault(); this.o.send(input.value.trim()); });
+    // What is typed here is no key of the deck's; Escape is the sheet's still.
+    input.addEventListener("keydown", (e) => { if (e.key !== "Escape") e.stopPropagation(); });
+    return form;
   }
 
   /** The blocks as the paper has them: things to type and what is said of them in two columns, what may be chosen as buttons. */

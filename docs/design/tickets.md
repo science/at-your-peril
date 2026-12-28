@@ -87,7 +87,7 @@ head down into the channel - 3 knots maybe?" Waypoints: `the-chart-instruments.m
 The user: "It would be useful with that protractor tool (or a similar one) to be able to calculate the best course made full and by to the wind, so help calculate tacking points. Consider a design system UX for this." Plan: `the-chart-instruments.md`, with eight rules that every
 tool on the chart keeps. The user said yes to both questions: the master calls the point to go about, and the terminal answers "how do we beat up to the entry?" (T244).
 
-### T242. All on the page: the game played from the deck, with no terminal (the user's UAT, 2026-12-26) *P1, P2 and the first part of P3 built 2026-12-27; P4 built 2026-12-28; the rest of P3, and P5 to P7, to be built with the joining of the mini-games.*
+### T242. All on the page: the game played from the deck, with no terminal (the user's UAT, 2026-12-26) *P1, P2 and the first part of P3 built 2026-12-27; the rest of P3, and P4, built 2026-12-28; P5 to P7 to be built with the joining of the mini-games.*
 
 The user: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will need to be fully playable in
 the deck view." Plan, with what is wrong now and the steps P1 to P7: `all-on-the-page.md`. **P1 to P4 come before the first mini-game is joined** to mission 2: the written orders as a paper, in the Orders tab and on the slate; a sheet for long readings; the menu and the career's

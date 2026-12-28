@@ -103,14 +103,14 @@ async function main(argv: string[]): Promise<void> {
   };
   /** Where the line being taken was typed: what is asked for at the terminal is not laid over the deck (viz-server.ts). */
   let typed: "page" | "terminal" = "terminal";
-  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. Between levels they are a paper on the page (between.ts). `here`: more, for the terminal alone. `read`: to be read before he goes on to another page. */
-  const print = (lines: string[], reply = false, aboard = !!level, { read, here = [] }: { read?: Reading; here?: string[] } = {}) => {
+  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. Between levels they are a paper on the page (between.ts). `here`: more, for the terminal alone. `read`: to be read before he goes on to another page. `drawn`: more of what the paper is. */
+  const print = (lines: string[], reply = false, aboard = !!level, { read, here = [], drawn }: { read?: Reading; here?: string[]; drawn?: Partial<Reading> } = {}) => {
     if (!lines.length) return;
     if (!aboard) viz?.place(placeNow(), read); // the pages go where he is, and what is told here is on the deck's in words
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K"); // clear the prompt line first
     for (const l of [...lines, ...here]) console.log(l);
     const paper = aboard ? undefined : betweenPaper(lines);
-    viz?.log(lines, reply, { typed, ...(paper ? { paper } : {}) });
+    viz?.log(lines, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
     prompt(true);
   };
 
@@ -127,8 +127,8 @@ async function main(argv: string[]): Promise<void> {
 
   const showMenu = (before: string[] = []) => {
     rl.setPrompt(MENU_PROMPT);
-    const { lines, problems } = readMenu(args.save);
-    print([...before, ...problems.map((p) => `(Could not read ${p})`), ...lines]);
+    const { lines, problems, sections } = readMenu(args.save), above = [...before, ...problems.map((p) => `(Could not read ${p})`)];
+    print([...above, ...lines], false, false, { drawn: { menu: sections, menuAt: above.length } });
   };
 
   /** A line from a page goes into the same queue as the terminal's, as if typed there. */

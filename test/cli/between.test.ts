@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { betweenPaper } from "../../src/cli/between.ts";
 import { flowLine, openCareer } from "../../src/cli/career-flow.ts";
-import { menuLines, newLevelRecord } from "../../src/cli/levels.ts";
+import { menuLines, menuSections, newLevelRecord, recordResult } from "../../src/cli/levels.ts";
 import { openWeek } from "../../src/cli/week-flow.ts";
 import { blocksOf } from "../../src/present/reading.ts";
 
@@ -16,12 +16,23 @@ describe("what is told between levels", () => {
     expect(blocksOf(menu).filter((b) => b.kind === "choice").length).toBeGreaterThan(10);
   });
 
+  it("the menu drawn: every level under its heading by its name, with what it is and what is done of it, and no more than the lines tell", () => {
+    const rec = recordResult(newLevelRecord(), { trial: "narrows", accomplished: true, grade: "creditable", total: 725 } as unknown as Parameters<typeof recordResult>[1]);
+    const menu = menuLines(rec, null), sections = menuSections(rec, null), all = sections.flatMap((s) => s.levels);
+    expect(sections.map((s) => s.heading)).toEqual(["Free sailing", "Sea trials", "Working up", "The career"]);
+    expect(all.map((l) => l.n)).toEqual(all.map((_, i) => i + 1));
+    expect(all.find((l) => l.name === "The narrows")).toMatchObject({ done: true, how: expect.stringMatching(/^creditable \(/) });
+    expect(all.find((l) => l.name === "The triangle")).toMatchObject({ done: false });
+    expect(all.find((l) => l.name === "The landing")).toEqual({ n: 4, name: "The landing", about: "passengers put ashore by night, 1796" });
+    for (const l of all) expect(menu.join("\n")).toContain(`${l.n}. ${l.done === undefined ? "" : l.done ? "[x] " : "[ ] "}${l.name}${l.about ? `: ${l.about}` : ""}${l.how ? (l.done ? `: ${l.how}` : ` (${l.how})`) : ""}`);
+  });
+
   it("a new career: his birth, his name, the pages one by one and the way to sea", () => {
     const o = openCareer(null);
     expect(betweenPaper(o.lines)).toMatchObject({ choose: "" });
     const name = betweenPaper(flowLine(o.flow, "1").lines)!;
-    expect(name.buttons).toHaveLength(1);
-    expect(name.buttons![0]!.line).toBe("");
+    expect(name.buttons).toBeUndefined();
+    expect(name.field).toEqual({ words: "That is my name", label: "Your name", empty: "James Darrow" });
     const first = betweenPaper(flowLine(o.flow, "").lines)!;
     expect(first.title).toBe("THE COMMISSION");
     expect(lines(first)).toEqual(["", "skip", "papers"]);

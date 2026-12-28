@@ -24,7 +24,8 @@ import { progressNow } from "../exercise/board.ts";
 import type { Session } from "./session.ts";
 import type { CommandLog } from "./record.ts";
 import type { World } from "../orders/world.ts";
-import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
+import type { MenuSection } from "../present/reading.ts";
+import { menuLines, menuSections, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, broughtBack, type Career } from "../exercise/career.ts";
 import { drawSeed, gameSeed } from "./args.ts";
@@ -255,14 +256,14 @@ export function countCareerAttempt(store: CareerStore, played: number): "counted
  * record of levels and the working-up save. A file that cannot be read counts as empty, and is
  * named in `problems` so the player can see why.
  */
-export function readMenu(save: string | null, dir = SAVES_DIR): { lines: string[]; problems: string[] } {
+export function readMenu(save: string | null, dir = SAVES_DIR): { lines: string[]; problems: string[]; sections: MenuSection[] } {
   const problems: string[] = [];
   let record = newLevelRecord(), progress: Progress | null = null;
   if (save !== null) {
     try { record = levelStore(save, dir).load(); } catch (err) { problems.push((err as Error).message); }
     try { progress = fileStore(save, dir).load(); } catch (err) { problems.push((err as Error).message); }
   }
-  return { lines: menuLines(record, progress), problems };
+  return { lines: menuLines(record, progress), problems, sections: menuSections(record, progress) };
 }
 
 /** A store in memory, for tests: every save is kept in `saved`. */

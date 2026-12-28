@@ -215,6 +215,31 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #paper .choice span { flex: 1 1 auto; }
 #paper .choice i { color: #6b4a1c; }
 #paper .choice:hover, #paper .choice:focus-visible, #paper .foot button:hover { border-color: #8a6d2c; background: #fffaea; }
+#paper form { display: flex; gap: 10px; margin: 6px 0 14px; }
+#paper form input { flex: 1 1 auto; min-width: 0; padding: 7px 10px; font: 19px Georgia, serif; color: var(--ink); background: #fbf6e6; border: 1px solid #8a6d2c; border-radius: 3px; }
+#paper form input::placeholder { color: #8c7b56; font-style: italic; }
+#paper form button { flex: 0 0 auto; padding: 4px 14px; font: 15px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+#paper form button:hover { border-color: #8a6d2c; background: #fffaea; }
+/* The menu lies beside what has been said, and not over it. */
+#paper.wide { left: calc((100vw - 350px) / 2); width: min(880px, calc(100vw - 390px)); }
+#paper .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+#paper.wide .text { padding-top: 4px; }
+#paper .levels section.career { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+#paper .levels section.career h4 { grid-column: 1 / -1; }
+#paper .levels section.trial { grid-column: 2; grid-row: 2 / span 2; }
+#paper .levels h4 { display: flex; justify-content: space-between; margin: 7px 0 3px; padding: 0 9px 2px; border-bottom: 1px solid #c9b88a; }
+#paper .levels .count { letter-spacing: 0; font-style: italic; }
+#paper .level { display: flex; align-items: baseline; gap: 9px; width: 100%; margin: 0; padding: 1px 9px; border: 1px solid transparent; border-radius: 3px; background: none; color: var(--ink); font: inherit; line-height: 1.28; text-align: left; cursor: pointer; }
+#paper .level:hover, #paper .level:focus-visible { border-color: #8a6d2c; background: #fffaea; }
+#paper .level .n { flex: 0 0 1.3em; text-align: right; font-size: 13px; color: #7a6433; }
+#paper .level .what { flex: 1 1 auto; }
+#paper .level b { font-weight: normal; }
+#paper .level .about, #paper .level .how { display: block; font-size: 13.5px; font-style: italic; color: #5d5038; }
+#paper .level .tick { flex: 0 0 auto; font-size: 13.5px; color: #2f5a2c; }
+#paper .levels .career .level:first-of-type { padding: 5px 9px; border-color: #b9a77a; background: #f6efd9; font-size: 18px; }
+#paper .levels .career .level:first-of-type:hover, #paper .levels .career .level:first-of-type:focus-visible { border-color: #8a6d2c; background: #fffaea; }
+@media (max-width: 1000px) { #paper.wide { left: 50%; width: calc(100vw - 40px); } }
+@media (max-width: 760px) { #paper .levels, #paper .levels section.career { display: block; } }
 #paper .foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 28px 11px; border-top: 1px solid #b9a77a; }
 #paper .foot button { padding: 4px 11px; font: 14px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
 #paper .foot .clock { flex: 1 1 auto; text-align: right; font-size: 13px; font-style: italic; }

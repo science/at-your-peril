@@ -24,7 +24,7 @@ read before he goes on (`FlowResult.read`): use it for whatever is told ahead of
 
 ### What is to be read, on paper (T242, P1 and P2, 2026-12-27)
 
-`all-on-the-page.md`, "As built". A command whose answer is to be read and not said wraps its lines in `reading(s, title, lines, ...)` or `ending(...)` (`src/cli/session.ts`), which notes them in `Session.readings` and returns them unchanged; do that in any new one. Between levels, `betweenPaper`
+`all-on-the-page.md`, "As built". A command whose answer is to be read and not said wraps its lines in `reading(s, title, lines, ...)` or `ending(...)` (`src/cli/session.ts`), which notes them in `Session.readings` and returns them unchanged; do that in any new one. The level menu goes to the page drawn (`Reading.menu`, from `menuSections`), and a question for words of his own as a field (`Reading.field`). Between levels, `betweenPaper`
 (`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
 The pages are up before any level (P3): `startVizServer(null)`, and `use(null)` when one is left; in `viz-server.ts` nothing may read `session` while `ashore`.
 A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.

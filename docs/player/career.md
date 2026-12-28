@@ -4,7 +4,7 @@
 
     npm start career
 
-or choose **Your career** from the level menu, last under "The career". The first command is the
+or choose **Your career** from the level menu (at the top of it on the page; last in the terminal's). The first command is the
 first step of a career (`docs/design/the-career-frame.md`). Your career is kept in
 `saves/<save>.career.json` (`--save name`; `--no-save` keeps none), and Your career carries on from
 wherever it stands: a new career, the first command, a scene between missions, or the next
@@ -12,7 +12,7 @@ mission.
 
 ## Your birth
 
-A new career asks your birth before your name. You choose one of three:
+A new career asks your birth before your name. On the page the name is written on the paper itself. You choose one of three:
 
 1. **A parson's son.** No money, no interest, and no enemies. The service knows you by your record
    alone.

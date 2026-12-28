@@ -16,9 +16,18 @@ export interface Reading {
   buttons?: PaperButton[];
   /** Its numbered things are choices: the line a click on one sends is this and the number ("directions 2"; at the menu and in the career, the number alone). */
   choose?: string;
+  /** The level menu, drawn: its levels under their headings. Lines before `menuAt` are told above it. */
+  menu?: MenuSection[];
+  menuAt?: number;
+  /** He is asked for words of his own: a field for them, its button, and what stands if he writes nothing. They are sent as they are. */
+  field?: { label: string; words: string; empty: string };
   /** Nobody asked for it (a letter come aboard, the end of a level): opened on the page whoever typed last. */
   unasked?: true;
 }
+
+/** A heading of the level menu, and its levels: each by its number, its name, what it is and what is done of it (`done` absent where nothing is counted). */
+export interface MenuSection { heading: string; kind: string; levels: MenuLevel[] }
+export interface MenuLevel { n: number; name: string; about?: string; done?: boolean; how?: string }
 
 export type Block =
   | { kind: "head"; text: string }

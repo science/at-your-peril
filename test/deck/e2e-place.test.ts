@@ -43,7 +43,7 @@ describe.skipIf(!RUN)("the page follows the game", () => {
   it("from a scene to the chart of the bay, to the deck, and to the evening's report", async () => {
     await page.goto(`${base}/deck/?view=old`);
     await titled(/^The levels$/);
-    await page.click('#paper .choice:has-text("Your career")');
+    await page.click('#paper .level:has-text("Your career")');
     await at("/scene/scene.html?career");
     await page.waitForSelector("#begin:not([disabled])", LONG);
     await shot("1-scene-title");
