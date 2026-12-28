@@ -18,7 +18,7 @@ import type { Pt } from "../core/relative.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import { chartDangers, chartSays, coastPoint, depthAt, tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
-import { HAWSE_HEIGHT, HEAVE_RATE, heaveTo, tackleOf, weigh, type AnchorState } from "./anchors.ts";
+import { freeIn, HAWSE_HEIGHT, HEAVE_RATE, heaveTo, tackleOf, weigh, type AnchorState } from "./anchors.ts";
 import { wayOut, weighedEarly } from "./channel.ts";
 import { ofKind } from "./findings.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
@@ -218,7 +218,7 @@ export function weighAim(world: World, aim: KeptAim): GameEvent[] {
   const isRound = world.t - aim.moved >= ROUND_FOR;
   if (!isRound && down.some((a) => a.work)) { aim.short = world.t; return []; }
   if (!isRound && world.t - Math.max(aim.short ?? aim.at, v.sweeps!.ready) < WAITS) return [];
-  const seconds = Math.max(...down.map((a) => a.out)) / HEAVE_RATE;
+  const seconds = Math.max(...down.map((a) => freeIn(world, a)));
   if (!weighNow(world, v, aim)) return say("WeighingHeld", { why: "no men" }, 2);
   return say("TurnedToWeigh", { heading: helm.heading, seconds, ...(isRound ? {} : { short: true }) }, 1);
 }

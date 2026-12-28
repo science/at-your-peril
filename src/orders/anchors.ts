@@ -35,6 +35,7 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { stepLayingBack } from "./lay-back.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { questionLine } from "./to-the-line.ts";
+import { wayOut } from "./channel.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -565,6 +566,12 @@ export function weigh(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no suc
 }
 
 /**
+ * How long till an anchor weighed now is off the bottom and she is free (s), with the full party at the bars. Catting it is `CAT_S` more, and holds her in
+ * nothing: told of the two together, a captain with a tide to catch thought weighing three times as long as it is (the newcomer's play, 2026-12-27).
+ */
+export const freeIn = (world: World, a: AnchorState): number => Math.max(0, (a.out ?? 0) - (a.at ? Math.max(0, depthAt(world, a.at)) + HAWSE_HEIGHT : 0)) / HEAVE_RATE;
+
+/**
  * Orders that mean her to sail, given at anchor (A10b; "get her under way"): the master weighs every anchor down
  * first (not one laid out to heave on), and gives the orders when the last is a-weigh. Null if she is not at
  * anchor, or no anchor can be weighed; else the seconds until the last is a-weigh.
@@ -576,7 +583,7 @@ export function weighThen(world: World, v: Vessel, specs: OrderSpec[]): { second
   let seconds = 0;
   for (const a of down) {
     if (a.work?.kind !== "heave" || !a.work.weigh) { if (!weigh(world, v, a.id).ok) return null; }
-    seconds = Math.max(seconds, (a.out ?? 0) / HEAVE_RATE);
+    seconds = Math.max(seconds, freeIn(world, a));
   }
   v.afterWeigh = specs;
   return { seconds };
@@ -595,7 +602,8 @@ export function weighingNow(v: Vessel): boolean {
  */
 function sailFor(world: World, v: Vessel, specs: OrderSpec[]): OrderSpec[] {
   const first = specs[0]?.kind;
-  if (first === "steer" && sweepsOut(v)) return specs; // she has the sweeps to go by, and no sail was ordered (the newcomer's play of the pilot's channel, fault 6)
+  // Between the pilot's sands she has the sweeps to go by, and no sail is set there that was not ordered (the newcomer's play, fault 6).
+  if (first === "steer" && sweepsOut(v) && v === ours(world) && wayOut(world) !== null) return specs;
   if (v !== ours(world) || Object.values(v.ship.sails).some((x) => isSet(x)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
   if (first === "heave-to") return [{ kind: "make-sail", preset: easySail(v.cls) }, ...specs];
   return first === "steer" || first === "full-and-by" || first === "tack" || first === "wear" ? [{ kind: "under-way" }, ...specs] : specs;

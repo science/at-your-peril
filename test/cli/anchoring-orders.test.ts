@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { chartedDepth } from "../../src/coast/coast.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { FATHOM } from "../../src/ship/ground-tackle.ts";
-import { tackleOf } from "../../src/orders/anchors.ts";
+import { freeIn, tackleOf } from "../../src/orders/anchors.ts";
 import { rideFor, sloopOnTheAnchorage } from "../anchoring/support.ts";
 
 /** The sloop on the test anchorage under topsails, standing north at `kn`; her bowers bent unless `unbent`. */
@@ -61,8 +61,14 @@ describe("the anchoring orders on deck (anchoring.md, A10)", () => {
 
   it("'weigh anchor': the capstan manned, and the time it will take said", () => {
     const { w, say, bower } = atAnchor();
-    expect(say("weigh anchor")).toMatch(/^First lieutenant: .*[a-z-]+ minutes?\./);
-    rideFor(w, 45);
+    expect(say("weigh anchor")).toMatch(/^First lieutenant: .*will be a-weigh in about [a-z-]+ minutes?, and catted five minutes after\./);
+    // Off the bottom when he said, or a little after, for the strain on the cable: she is free then, and not when it is catted (the newcomer's play).
+    const told = freeIn(w, bower()) / 60;
+    let took = 0;
+    while (bower().where === "down" && took < 60) { rideFor(w, 1); took++; }
+    expect(took).toBeGreaterThanOrEqual(told * 0.9);
+    expect(took).toBeLessThanOrEqual(told * 1.4 + 1);
+    rideFor(w, 20);
     expect(bower().where).toBe("stowed");
   });
 

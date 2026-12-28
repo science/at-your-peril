@@ -10,7 +10,7 @@ import { norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import {
-  BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
+  freeIn, BEND_S, CAT_S, HAWSE_HEIGHT, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
   anchorEndsSailing, comingUp, letGoHere, weighThen,
 } from "../orders/anchors.ts";
@@ -184,8 +184,8 @@ function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const sprung = them.some((x) => x.spring);
   const weighed = them.filter((x) => weigh(world, v, x.id).ok);
   if (!weighed.length) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
-  const minutes = minutesWords(Math.max(...weighed.map((x) => x.out)) / HEAVE_RATE + CAT_S);
-  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${sprung ? "the spring cast off, " : ""}${weighed.map((x) => anchorWords(x.id)).join(" and ")} will be a-weigh and catted in about ${minutes}.`;
+  const minutes = minutesWords(Math.max(...weighed.map((x) => freeIn(world, x))));
+  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${sprung ? "the spring cast off, " : ""}${weighed.map((x) => anchorWords(x.id)).join(" and ")} will be a-weigh in about ${minutes}, and catted ${minutesWords(CAT_S)} after.`;
 }
 
 /** What he says when his offer to turn her first is taken up, or not (T254, turn-first.ts), and the anchor weighed as it was answered. `then` words the orders that wait. */

@@ -144,8 +144,8 @@ first lieutenant asks about the buoy once she is brought up.
 ## Leaving
 
 - `weigh anchor` (or `up anchor`): the capstan heaves her up to it, breaks it out and brings it to
-  the cathead to be catted and fished. Twenty to forty minutes from a common scope. The first
-  lieutenant says how long. With no anchor named and two down, both are weighed, and a spring on
+  the cathead to be catted and fished. The first lieutenant says
+  how long till it is a-weigh, when she is free, and catting it is five minutes more, which holds her in nothing. With no anchor named and two down, both are weighed, and a spring on
   the cable is cast off.
 - **Give a course with it, or the master asks.** Free of the ground she lies head to wind, and nobody has told him where
   she is to go: "Shall I cast her on the larboard tack, clear of the land, and get her under way, sir?" Say `yes`, or

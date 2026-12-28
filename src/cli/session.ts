@@ -36,7 +36,7 @@ import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../c
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watch.ts";
-import { CAT_S, anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
+import { anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { knotsWords, numberWords } from "../core/words.ts";
 import { soundHerIn, tideAnswer, waterAlong } from "../orders/pilotage.ts";
@@ -1201,7 +1201,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (weighingNow(ours(world)) && !["make-sail", "handle-sail", "carry-sail", "shiver", "spill"].includes(specs[0]!.kind)) {
       const up = weighThen(world, ours(world), specs);
       resume(s.clock);
-      if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds + CAT_S)}.`)])];
+      if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds)}.`)])];
     }
     const said = issueAndAcknowledge(world, specs) + (there ? anchorThereSaid(world, there.anchor) : "");
     resume(s.clock); // an order answers the call for orders
@@ -1268,7 +1268,7 @@ const orderedWords = (specs: OrderSpec[]): string => specs.map((x) => (x.kind ==
 /** She is weighed, and the orders given when she is free (anchors.ts, weighThen): what the master says of it; null if she cannot be. */
 function weighFirst(world: World, specs: OrderSpec[]): string | null {
   const up = weighThen(world, ours(world), specs);
-  return up && spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(up.seconds + CAT_S)} at the capstan, then ${orderedWords(specs)}.`);
+  return up && spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(up.seconds)} at the capstan, then ${orderedWords(specs)}.`);
 }
 
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */

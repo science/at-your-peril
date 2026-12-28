@@ -337,7 +337,7 @@ An agent that had never seen the level played it, and lost her twice in the pool
 - **Pulled and not sailed, she steers the course ordered,** however near the wind: the master no longer makes it "full and by", nor says that she will not lie it.
 - **Whole nights** (`scripts/channel-nights.ts out --out sail`): 24 of 24 out under topsails, clear at about 18:36.
   No, and the sail is set as ordered. Sail ordered while she rides waits for the anchor as before, and he asks when she is free.
-- **A course ordered while the anchor came up** was turned into "get her under way": he took the ship and set the topsails, which nobody had ordered. With the sweeps manned the course is now steered under them, and no sail is set.
+- **A course ordered while the anchor came up** was turned into "get her under way": he took the ship and set the topsails, which nobody had ordered. With the sweeps manned the course is now steered under them in the channel, and no sail is set.
 
 ## Why the ship goes in: the men on the beach (the user, 2026-12-28; T252)
 

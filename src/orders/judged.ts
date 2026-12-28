@@ -41,7 +41,7 @@ export type Standing = "unanswered" | "coming-to-read" | "about-it" | "coming" |
 
 /** What the officer knows as he chooses. Nothing in it is what only the game knows: a boat out of sight has no distance, an alarm nobody aboard has seen or heard is not told. */
 export interface JudgedFacts {
-  aims: { want: KeptAim["want"]; name: string; owner: OfficerRole; ago: number; own?: true; stands: Standing; /** Seconds since she was last seen to gain on us. */ still?: number }[];
+  aims: { want: Exclude<KeptAim["want"], "on-the-line">; name: string; owner: OfficerRole; ago: number; own?: true; stands: Standing; /** Seconds since she was last seen to gain on us. */ still?: number }[];
   /** Why the order or the service is a quiet one; null, a loud one. */
   quiet: QuietWhy | null;
   /** The enemy has the alarm, and our people know it. */

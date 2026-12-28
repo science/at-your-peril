@@ -36,7 +36,7 @@ import { comingBackNow, NO_NEARER } from "./seeing-done.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
 import { judgedSpeech, type Due } from "./judged.ts";
 import { boatName } from "./boats.ts";
-import { CAT_S, HEAVE_RATE, LONG_SCOPE_KN, tackleOf } from "./anchors.ts";
+import { freeIn, LONG_SCOPE_KN, tackleOf } from "./anchors.ts";
 import { cableSlack, LEAST_WIND_KN, lies } from "./lay-back.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
@@ -749,7 +749,7 @@ function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): G
   const back = slack && slow && !v.layingBack && !v.comingTo && toKnots(world.wind.meanSpeed) >= LEAST_WIND_KN;
   const lie = lies(world, v);
   const facts: Record<string, string> = back ? { back: "yes", ...(toKnots(world.wind.meanSpeed) < LONG_SCOPE_KN ? { sail: "yes" } : {}) } : {
-    minutes: String(Math.max(1, Math.round((Math.max(...down.map((a) => a.out)) / HEAVE_RATE + CAT_S) / 60))),
+    minutes: String(Math.max(1, Math.round(Math.max(...down.map((a) => freeIn(world, a))) / 60))),
     ...(v.layingBack ? { laying: "yes" } : {}), ...(slack ? { slack: "yes" } : {}), ...(lie ? { lies: lie } : {}), ...(slow ? { slow: "yes" } : {}),
     ...(down.every((a) => a.buoyed) ? { buoyed: "yes" } : {}),
   };
