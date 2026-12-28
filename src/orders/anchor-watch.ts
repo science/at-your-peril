@@ -24,10 +24,11 @@ import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import { YARD } from "../core/units.ts";
-import { LONG_SCOPE, comingUp, holdingOf, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
+import { LONG_SCOPE, comingUp, holdingOf, launchNow, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
 import { bitesIn } from "./lay-back.ts";
 import { landInSight } from "./land-watch.ts";
 import { noticed } from "./findings.ts";
+import { aimAbout, ANCHORS } from "./kept.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import type { Seen } from "./officers.ts";
 import type { OrderSpec } from "./types.ts";
@@ -115,6 +116,8 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
   if (windOnBank(world, v) === "off" && world.t < g.since + PRESSING_FIRST) return [];
   const tackle = tackleOf(v);
   if (tackle.some((a) => a.where === "laying-out" || (a.where === "down" && a.lead))) return [];
+  // Ordered, and waiting for the launch: he sees it done, and asks no more (kept.ts).
+  if (aimAbout(world, ANCHORS)?.want === "lay-out") return [];
   const ready = (id: AnchorId) => tackle.find((a) => a.id === id && a.bent && (a.where === "stowed" || a.where === "cock-billed") && !a.work);
   const a = ready("stream") ?? ready("kedge");
   if (!a) {
@@ -123,6 +126,9 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
     if (!unbent || tackle.some((x) => (x.id === "stream" || x.id === "kedge") && x.work)) return [];
     return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(unbent.id), unbent: "yes" }, matter: `bend:${unbent.id}`, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend", anchor: unbent.id } } })];
   }
+  // An offer that cannot be carried out now is not made (2026-12-28): with the launch away he asked every minute, and answered each yes with why not.
+  const launch = launchNow(world, v);
+  if (launch !== null && launch !== "free" && launch !== "boat astern") return [];
   const ahead = g.at === "heel";
   const deck = { kind: "anchor" as const, what: "kedge" as const, anchor: a.id, ...(sand ? { toward: sand.clear } : ahead ? { ahead: true as const } : { astern: true as const }) };
   return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(a.id), way: sand ? (sand.side === "east" ? "to the westward" : "to the eastward") : ahead ? "ahead" : "astern" }, matter: a.id, proposal: { kind: "anchor", deck } })];

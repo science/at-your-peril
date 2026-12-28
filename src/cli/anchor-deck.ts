@@ -14,7 +14,7 @@ import {
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
   anchorEndsSailing, comingUp, letGoHere, weighThen,
 } from "../orders/anchors.ts";
-import { ANCHORS, dropAim, keepAim } from "../orders/kept.ts";
+import { aimAbout, ANCHORS, dropAim, keepAim } from "../orders/kept.ts";
 import { turningToWeigh, turnThenWeigh } from "../orders/turn-first.ts";
 import type { Inquiry } from "../orders/officers.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -325,6 +325,7 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const r = layOut(world, v, id, where);
   // The launch carries every anchor out (anchoring.md, Decided here 23); without one, the kedge goes in the cutter.
   const boat = id === "kedge" && !v.cls.boats?.some((b) => b.heavy && b.vessel) ? "the cutter" : "the launch";
+  if (r.ok && aimAbout(world, ANCHORS)?.want === "lay-out") dropAim(world, ANCHORS);
   if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${boat} will have ${anchorWords(id)} laid out a cable's length ${way} in about ${minutesWords(r.seconds ?? 0)}.`;
   switch (r.why) {
     case "not bent": {
@@ -333,6 +334,12 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
       if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${boat} will carry ${anchorWords(id)} out a cable's length ${way}.`;
       return kedgeRefused(id, b.why);
     }
+    // It only waits for the launch: kept, and done when she is free (seeing-done.ts), without being ordered again.
+    case "boat away": case "boat astern": case "boats busy":
+      keepAim(world, { about: ANCHORS, want: "lay-out", anchor: id, where: { ...where, way }, owner: "first-lieutenant", ...(v.ship.aground ? { hauls: true as const } : {}) });
+      return `${LIEUTENANT}${r.why === "boat away" ? `The launch is away, sir: I'll have ${anchorWords(id)} carried out as soon as she's back.`
+        : r.why === "boat astern" ? `The launch is in tow astern, sir: I'll have her hauled up, and ${anchorWords(id)} carried out in her.`
+          : `The hands are at the other boats, sir: the launch goes in after them, and I'll have ${anchorWords(id)} carried out in her.`}`;
     default: return kedgeRefused(id, r.why);
   }
 }
@@ -340,7 +347,6 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 function kedgeRefused(id: AnchorId, why: string): string {
   switch (why) {
     case "too much sea": return `${LIEUTENANT}Not in this sea, sir: the launch cannot carry ${anchorWords(id)} out in it.`;
-    case "boat away": return `${LIEUTENANT}The launch is away, sir: ${anchorWords(id)} must wait for her.`;
     case "no boat": return `${LIEUTENANT}We've no launch to carry it out, sir.`;
     case "too far": return `${LIEUTENANT}Its hawser will not reach so far, sir.`;
     case "not ready": return `${LIEUTENANT}${capital(anchorWords(id))} is in use, sir.`;

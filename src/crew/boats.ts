@@ -236,6 +236,9 @@ function wayStove(wayKn: number): number {
   return Math.min(WAY_STOVE_MOST, WAY_STOVE_AT_RISK + ((WAY_STOVE_MOST - WAY_STOVE_AT_RISK) * (way - RISKY_WAY)) / (RUINOUS_WAY - RISKY_WAY));
 }
 
+/** Whether it blows too hard to hoist a boat out or in. */
+export const tooMuchSeaToHoist = (windKn: number): boolean => beaufortForce(windKn) > WORST_FORCE;
+
 const seaStove = (windKn: number): number => SEA_STOVE[Math.min(WORST_FORCE, beaufortForce(windKn))]!;
 
 /**

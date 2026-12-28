@@ -37,7 +37,7 @@ export const CHOICES: readonly Choice[] = ["gun", "lantern", "raise", "first"];
 export interface MatterFacts { role: OfficerRole; kind: FindingKind; nature: Nature; facts: Record<string, string>; proposal: OrderSpec | null; /** In his words (present/judged-words.ts, `sayMatters`). */ said?: string }
 
 /** How an order in hand stands, so far as it is known aboard. `unseen`: she is out of our sight, and nobody can say. */
-export type Standing = "unanswered" | "coming-to-read" | "about-it" | "coming" | "standing-by" | "no-nearer" | "unseen" | "cable-bending" | "turning-her";
+export type Standing = "unanswered" | "coming-to-read" | "about-it" | "coming" | "standing-by" | "no-nearer" | "unseen" | "cable-bending" | "launch-awaited" | "turning-her";
 
 /** What the officer knows as he chooses. Nothing in it is what only the game knows: a boat out of sight has no distance, an alarm nobody aboard has seen or heard is not told. */
 export interface JudgedFacts {
@@ -156,7 +156,7 @@ function factsFor(world: World, q: Asked): JudgedFacts {
   const aims: JudgedFacts["aims"] = (world.kept ?? []).flatMap((a): JudgedFacts["aims"] => {
     if (a.want === "on-the-line") return []; // the ship's own, and none of a boat's or an anchor's
     const of = { want: a.want, name: a.want === "weigh" ? "anchor" : a.about === ANCHORS ? String(a.anchor) : boatName(me.cls, a.about), owner: a.owner, ago: t - a.at, ...(a.own ? { own: true as const } : {}) };
-    if (a.about === ANCHORS) return [{ ...of, stands: a.want === "weigh" ? ("turning-her" as const) : ("cable-bending" as const) }];
+    if (a.about === ANCHORS) return [{ ...of, stands: a.want === "weigh" ? ("turning-her" as const) : a.want === "lay-out" ? ("launch-awaited" as const) : ("cable-bending" as const) }];
     if (unansweredTo(world, a.about)) return [{ ...of, stands: "unanswered" as const }];
     if (!seen(a.about)) return [{ ...of, stands: "unseen" as const }];
     if (boatOfficerOf(boatVessel(world, a.about))?.toRead !== undefined) return [{ ...of, stands: "coming-to-read" as const }];

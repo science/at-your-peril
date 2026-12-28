@@ -1289,7 +1289,7 @@ export function clearRope(world: World, comer: string): boolean {
 }
 
 /** Whether the boat on the boat rope is one that cannot be moved: taking people in, making sail to go, or still being hauled in. */
-const ropeBusy = (world: World, comer: string): boolean => {
+export const ropeBusy = (world: World, comer: string): boolean => {
   const me = ours(world), rope = me.boatRope;
   return !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel);
 };

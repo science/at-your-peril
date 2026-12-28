@@ -797,6 +797,12 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.refused ? `The ${which}'s cable is bent, sir, but I can't let go here: ${d.refused === "aground" ? "she's aground" : "it's down already"}.`
         : `I've let go, sir: the ${which} is down in ${countWords(Math.round(Number(d.depth) / FATHOM))} fathoms, and I'll veer to ${countWords(Math.round(Number(d.to) / FATHOM))}.`;
     }
+    case "AnchorCarriedOut": {
+      const which = anchorName(d.anchor as AnchorId);
+      if (d.why === "afloat") return `She's afloat, sir, and I'll not send ${which} out.`;
+      if (d.why) return `${which.replace("the", "The")} can't be carried out, sir: ${d.why === "no boat" ? "we've no launch for it now" : d.why === "too much sea" ? "there's too much sea for the launch" : "it's not to be had"}.`;
+      return `The launch is free, sir, and she'll have ${which} laid out${d.way ? ` ${d.way}` : ""} in about ${minutesWords(Number(d.seconds))}.`;
+    }
     case "BoatComesIn": return `We're stopped, sir, and the ${d.name ?? "cutter"}'s coming in alongside.`;
     case "BoatDroppingAstern": return `The ${d.name ?? "cutter"} is dropping astern, sir: she cannot keep up with us.`;
     case "BoatCourseRun": return `The ${d.name ?? "cutter"} has run her ${boatDistanceWords(Number(d.miles))}, sir, and lies on her oars.`;

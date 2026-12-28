@@ -29,6 +29,8 @@ function stepWords(world: World, step: PrizeStep): string {
   }
 }
 
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 function boatStands(world: World, a: KeptAim): string {
   const o = boatOfficerOf(boatVessel(world, a.about));
   if (unansweredTo(world, a.about)) return `our ${a.want === "alongside" ? "recall" : "signal"} is flying, and she has not answered it`;
@@ -48,7 +50,8 @@ export function aimsInHand(world: World): AimWords[] {
     : [];
   return lit.concat((world.kept ?? []).filter((a) => !a.own).map((a) => {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
-    if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `The ${anchorName(a.anchor!)} to be let go`, stands: "its cable is being bent" };
+    if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
+    if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };
     if (a.about === LINE) return { id: a.about, at: a.at, words: a.then?.length ? "Sail to be set, once she is on the pilot's line" : "To be pulled up to the pilot's line", stands: "the sweeps are pulling her up to it" };
     const then = me.boats.hoistWhenIn === a.about ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
     const words = a.want === "alongside" ? `to come alongside${then}` : a.step ? stepWords(world, a.step) : a.prize ? `to take possession of the ${world.ships.find((v) => v.id === a.prize)?.ship.name ?? "prize"}` : "to do as she was signalled";

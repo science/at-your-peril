@@ -15,8 +15,8 @@
  * Nothing here is drawn by lot, and nothing is done in a copy of the world sailed for par, or in a forecast.
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { letGoHere, tackleOf } from "./anchors.ts";
-import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, seesLantern, whereSeen } from "./boat-officer.ts";
+import { launchNow, layOut, letGoHere, tackleOf } from "./anchors.ts";
+import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, recallBoat, seesLantern, whereSeen } from "./boat-officer.ts";
 import { boatName, boatVessel } from "./boats.ts";
 import { clarity, lightNow, vesselTarget } from "./clarity.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
@@ -101,7 +101,7 @@ export function seeDone(world: World): GameEvent[] {
     if (o?.duty === "returning" && !o.signalled && !aimAbout(world, boat.id)) keepAim(world, { about: boat.id, want: "alongside", owner: "first-lieutenant", own: true });
   }
   for (const a of [...(world.kept ?? [])]) {
-    if (a.about === ANCHORS) { out.push(...(a.want === "weigh" ? weighAim(world, a) : anchorAim(world, a))); continue; }
+    if (a.about === ANCHORS) { out.push(...(a.want === "weigh" ? weighAim(world, a) : a.want === "lay-out" ? layOutAim(world, a) : anchorAim(world, a))); continue; }
     if (a.about === LINE) { out.push(...lineAim(world, a)); continue; }
     const boat = boatVessel(world, a.about), o = boatOfficerOf(boat);
     const h = boat && unansweredTo(world, a.about);
@@ -126,6 +126,21 @@ function anchorAim(world: World, a: KeptAim): GameEvent[] {
   const r = letGoHere(world, me, id);
   return r.ok ? [{ t: world.t, type: "AnchorLetGo", significance: 2, data: { anchor: id, depth: r.depth, to: r.to } }]
     : [{ t: world.t, type: "AnchorLetGo", significance: 2, data: { anchor: id, refused: r.why } }];
+}
+
+/** An anchor ordered carried out while the launch was not free for it: done as soon as she is; and told of when it is not to be done after all. */
+function layOutAim(world: World, a: KeptAim): GameEvent[] {
+  const me = ours(world), id = a.anchor!, anchor = tackleOf(me).find((x) => x.id === id);
+  const tell = (data: Record<string, unknown>): GameEvent[] => { dropAim(world, ANCHORS); return [{ t: world.t, type: "AnchorCarriedOut", significance: 2, data: { anchor: id, ...data } }]; };
+  if (!anchor || (anchor.where !== "stowed" && anchor.where !== "cock-billed")) { dropAim(world, ANCHORS); return []; }
+  if (a.hauls && !me.ship.aground) return tell({ why: "afloat" });
+  const now = launchNow(world, me), launch = me.cls.boats?.find((b) => b.heavy && b.vessel)?.id;
+  if (now === "no boat") return tell({ why: "no boat" });
+  // In tow astern of us with nobody in her: hauled up alongside for it.
+  if (now === "boat astern" && launch && !boatOfficerOf(boatVessel(world, launch))?.send) recallBoat(world, launch);
+  if (now !== "free" || anchor.work) return [];
+  const r = layOut(world, me, id, a.where!);
+  return r.ok ? tell({ seconds: r.seconds ?? 0, way: a.where!.way }) : r.why === "boats busy" ? [] : tell({ why: r.why });
 }
 
 /**

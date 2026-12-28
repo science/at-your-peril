@@ -21,14 +21,16 @@ export const ANCHORS = "anchors";
 export interface KeptAim {
   /** What it is about: a boat's id, or ANCHORS. */
   about: string;
-  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent; the anchor weighed once her head is turned (turn-first.ts); she herself pulled to the pilot's line before sail is set (to-the-line.ts). */
-  want: "alongside" | "told" | "let-go" | "weigh" | "on-the-line";
+  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent; the anchor weighed once her head is turned (turn-first.ts); she herself pulled to the pilot's line before sail is set (to-the-line.ts); an anchor carried out as soon as the launch is free for it. */
+  want: "alongside" | "told" | "let-go" | "weigh" | "on-the-line" | "lay-out";
   /** What she was signalled to do. */
   step?: PrizeStep;
   /** Or the prize she was signalled to take possession of. */
   prize?: string;
-  /** The anchor to be let go. */
+  /** The anchor to be let go, or carried out; where to; and that it is to haul her off the ground. */
   anchor?: AnchorId;
+  where?: { bearing: number; distance: number; way?: string };
+  hauls?: true;
   /** The course her head is to be turned to first (deg true), the orders that wait till she is free, and when the cable was last hove in on (s). */
   heading?: number;
   then?: OrderSpec[];

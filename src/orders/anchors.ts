@@ -24,9 +24,9 @@ import { toKnots, YARD } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
-import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
+import { boatOfficerOf, clearRope, ropeBusy, seaRisk } from "./boat-officer.ts";
 import { boatVessel, hoistOut, hoistOutNext } from "./boats.ts";
-import { boatWorkInHand } from "../crew/boats.ts";
+import { boatWorkInHand, tooMuchSeaToHoist } from "../crew/boats.ts";
 import { setAllowed } from "./tide-set.ts";
 import { startLayingOut } from "./laying-out.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
@@ -1452,8 +1452,8 @@ export function bendAndLayOut(world: World, v: Vessel, id: AnchorId, where: Laid
   return r;
 }
 
-/** Why the launch cannot take an anchor out (A8b): away on other work, or lost. */
-export type LaunchWhy = "boat away" | "no boat";
+/** Why the launch cannot take an anchor out (A8b): away on other work, in tow astern of us, aboard and other boats' work before hers, or lost. */
+export type LaunchWhy = "boat away" | "boat astern" | "boats busy" | "no boat";
 
 /** The boat of ours that lays anchors out as a boat on the water: the launch (Decided here 23), if she is one. */
 function layingBoat(world: World, v: Vessel): string | null {
@@ -1461,16 +1461,31 @@ function layingBoat(world: World, v: Vessel): string | null {
   return v.cls.boats?.find((b) => b.heavy && b.vessel)?.id ?? null;
 }
 
+/**
+ * Whether the launch can take an anchor out now, and if not why; nothing is begun by asking. A boat lying idle on the boat rope is no hindrance: she is
+ * veered astern for her. Null where no launch of ours is a boat on the water, and the work is only timed.
+ */
+export function launchNow(world: World, v: Vessel): "free" | LaunchWhy | "too much sea" | null {
+  const id = layingBoat(world, v), st = id === null ? undefined : v.boats.boats[id];
+  if (id === null) return null;
+  if (!st || st.stage === "stove") return "no boat";
+  const afloat = boatVessel(world, id), o = boatOfficerOf(afloat);
+  if (afloat) return o?.duty === "in-tow" && o.towedBy === v.id ? "boat astern" : o || v.boatRope?.vessel !== id ? "boat away" : "free";
+  const w = v.boats.work, next = v.boats.next;
+  if ((w?.boat === id && w.kind === "hoist-out") || next?.boat === id) return "free";
+  if (tooMuchSeaToHoist(toKnots(world.wind.meanSpeed))) return "too much sea";
+  return ropeBusy(world, id) || next ? "boats busy" : "free";
+}
+
 /** The launch made ready to take the anchor: hoisted out (or next), or alongside already; else why not. */
 function launchReady(world: World, v: Vessel, boat: string): { ok: true; seconds: number } | { ok: false; why: LaunchWhy | "too much sea" } {
-  const st = v.boats.boats[boat];
-  if (!st || st.stage === "stove") return { ok: false, why: "no boat" };
-  const afloat = boatVessel(world, boat);
-  if (afloat) return boatOfficerOf(afloat) || v.boatRope?.vessel !== boat ? { ok: false, why: "boat away" } : { ok: true, seconds: 0 };
-  if (v.boats.work?.boat === boat || v.boats.next?.boat === boat) return { ok: true, seconds: boatWorkInHand(v.boats)?.left ?? 0 };
-  const r = v.boats.work ? hoistOutNext(world, boat) : hoistOut(world, boat);
-  if (r.ok) return { ok: true, seconds: r.seconds ?? 0 };
-  return { ok: false, why: r.why === "blowing too hard" ? "too much sea" : r.why === "stove" || r.why === "no such boat" || r.why === "not in use" ? "no boat" : "boat away" };
+  const now = launchNow(world, v), w = v.boats.work;
+  if (now !== "free") return { ok: false, why: now ?? "no boat" };
+  if (boatVessel(world, boat)) return { ok: true, seconds: 0 };
+  if ((w?.boat === boat && w.kind === "hoist-out") || v.boats.next?.boat === boat) return { ok: true, seconds: boatWorkInHand(v.boats)?.left ?? 0 };
+  if (!clearRope(world, boat)) return { ok: false, why: "boats busy" };
+  const r = w && !(w.kind === "clear-away" && w.boat === boat) ? hoistOutNext(world, boat) : hoistOut(world, boat);
+  return r.ok ? { ok: true, seconds: r.seconds ?? 0 } : { ok: false, why: "boats busy" };
 }
 
 /** Clearing the ship's side, before the launch pulls out (s; ESTIMATE). */

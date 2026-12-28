@@ -130,7 +130,7 @@ export function belayables(world: World): Belayable[] {
     if (at >= 0) out.splice(at, 1);
     out.push({ key: "anchor", label: "weighing", at: waits.at });
   }
-  if (waits?.anchor && !coming.length) out.push({ key: "anchor", label: `letting go ${anchorName(waits.anchor)}`, at: waits.at });
+  if (waits?.anchor && !coming.length) out.push({ key: "anchor", label: `${waits.want === "lay-out" ? "carrying out" : "letting go"} ${anchorName(waits.anchor)}`, at: waits.at });
   // The last given first; of two given together, in the order above.
   return out.map((b, i) => ({ b, i })).sort((p, q) => q.b.at - p.b.at || p.i - q.i).map((x) => x.b);
 }
@@ -225,6 +225,7 @@ export function belayThing(world: World, key: BelayKey): Belayed {
         return { after: "The anchor will be kept at the cathead." };
       }
       if (turningToWeigh(world)) dropAim(world, ANCHORS); // the capstan is stopped below, and the sweeps hold her head as it is
+      else if (aimAbout(world, ANCHORS)?.want === "lay-out") { dropAim(world, ANCHORS); return {}; }
       else if (aimAbout(world, ANCHORS)) { dropAim(world, ANCHORS); return { after: "The cable will be bent, and the anchor kept at the cathead." }; }
       const out = stopHeaving(v);
       delete v.afterWeigh;
