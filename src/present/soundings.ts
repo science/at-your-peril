@@ -7,7 +7,8 @@
 import { chartSays } from "../coast/coast.ts";
 import { withinWords } from "../core/words.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
-import { FATHOM } from "../orders/lead.ts";
+import { FATHOM, feetUnder } from "../orders/lead.ts";
+import { draughtOf } from "../orders/lighten.ts";
 import { ours, type World } from "../orders/world.ts";
 
 /** The chart's depth is said when it is under this (fathoms): in soundings, by the hand line. */
@@ -19,15 +20,24 @@ function figures(fathoms: number): string {
   return `${whole || !part ? whole : ""}${part} fathom${q > 4 || q === 0 ? "s" : ""}`;
 }
 
+/** Feet and inches in figures: "10 ft 10 in". */
+function feet(m: number): string {
+  const inches = Math.round(m / 0.0254);
+  return `${Math.floor(inches / 12)} ft${inches % 12 ? ` ${inches % 12} in` : ""}`;
+}
+
 export function soundingLines(world: World): string[] {
   if (!world.coast) return [];
   const cast = ours(world).casts?.at(-1), out: string[] = [];
   if (cast) {
     const min = Math.floor((world.t - cast.t) / 60), when = min < 1 ? "just now" : min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} h ${min % 60} min ago`;
-    out.push(`Lead: ${cast.fathoms === null ? "no bottom" : figures(cast.fathoms)}${cast.fathoms !== null && cast.bottom && cast.bottom !== "unknown" ? `, ${cast.bottom}` : ""} (${when})`);
+    const under = cast.fathoms === null ? null : feetUnder(cast.fathoms, draughtOf(ours(world)));
+    out.push(`Lead: ${cast.fathoms === null ? "no bottom" : figures(cast.fathoms)}${cast.fathoms !== null && cast.bottom && cast.bottom !== "unknown" ? `, ${cast.bottom}` : ""}${under === null ? "" : `, ${under} ft under the keel`} (${when})`);
   }
   const chart = chartSays(world, reckonedOf(world)) / FATHOM;
   if (chart > 0 && chart < IN_SOUNDINGS) out.push(`Chart: ${figures(Math.max(1, Math.round(chart)))} where the master has her`);
+  // What she draws, which a captain knows (the user, 2026-12-27): the lead is in fathoms and this in feet.
+  if (cast || (chart > 0 && chart < IN_SOUNDINGS)) out.push(`She draws ${feet(draughtOf(ours(world)))}`);
   // How closely the master has her place, which the chart draws as a circle (the user, the same day).
   if (world.reckoned?.doubt && doubtOf(world) > 0) out.push(`Place: within ${withinWords(doubtOf(world))}`);
   return out;

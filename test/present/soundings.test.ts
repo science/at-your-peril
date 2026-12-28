@@ -22,6 +22,15 @@ describe("the soundings on the slate", () => {
     keepCast(me, { t: w.t, ...at, fathoms: null });
     expect(soundingLines(w)[0]).toBe("Lead: no bottom (just now)");
   });
+  // The user, 2026-12-27: "I have to ask for the draught of the boat and a captain should already know this too".
+  it("give the water under the keel in feet when it is little, and always what she draws", () => {
+    const w = landingLevel(1), me = ours(w), at = { x: me.ship.x, y: me.ship.y };
+    keepCast(me, { t: w.t, ...at, fathoms: 2.5, bottom: "sand" });
+    expect(soundingLines(w)[0]).toBe("Lead: 2½ fathoms, sand, 4 ft under the keel (just now)");
+    expect(soundingLines(w)).toContain("She draws 10 ft 10 in");
+    keepCast(me, { t: w.t, ...at, fathoms: 7, bottom: "sand" });
+    expect(soundingLines(w)[0]).toBe("Lead: 7 fathoms, sand (just now)");
+  });
   it("give the chart's depth where the master has her, not where she is, while that is in soundings", () => {
     const w = landingLevel(1), r = w.reckoned!;
     r.x = 0; r.y = 600; const there = Math.round(chartSays(w, reckonedOf(w)) / FATHOM);

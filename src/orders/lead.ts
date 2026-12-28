@@ -102,6 +102,21 @@ export function leadCall(fathoms: number | null): string {
   return MARKS.has(whole) ? `By the mark ${numberWords(whole)}!` : `By the dip ${numberWords(whole)}!`;
 }
 
+/** Under this much water below her keel (feet), it is told in feet with each cast: two fathoms. ESTIMATE. */
+const TIGHT_FT = 12;
+const FOOT = 0.3048;
+
+/** The water under her keel by a cast (whole feet, none below nothing), when it is little enough to speak of; null when there is plenty (T249; the user, 2026-12-27). */
+export function feetUnder(fathoms: number, draught: number): number | null {
+  const ft = Math.max(0, Math.round((fathoms * FATHOM - draught) / FOOT));
+  return ft < TIGHT_FT ? ft : null;
+}
+
+/** It as it is sung out after the depth: the lead is in fathoms and her draught in feet, and a captain wants the difference. */
+export function underKeelWords(ft: number): string {
+  return ft <= 0 ? "No water to spare under the keel, sir!" : `Only ${ft === 1 ? "one foot" : `${numberWords(ft)} feet`} of water under the keel, sir.`;
+}
+
 /** What the arming brings up, as he says it. The kind the survey has no record of is taken for sand. */
 export function armingWords(bottom: Bottom): string {
   switch (bottom) {
@@ -158,6 +173,8 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   const read = truth + ERROR_FM * new Rng(seedFor(world.rng, `${v.id}:lead:${world.t}`)).normal();
   const fathoms = read > LINE_FATHOMS ? null : Math.max(0, Math.round(read * 4) / 4);
   const data: Record<string, unknown> = { fathoms, x: at.x, y: at.y };
+  const under = fathoms === null ? null : feetUnder(fathoms, draughtOf(v));
+  if (under !== null) data.under = under;
   let newBottom = false;
   if (fathoms !== null) {
     const bottom = bottomAt(world, at);
@@ -295,7 +312,7 @@ export function feetAndInches(m: number): string {
 
 /** A depth called in fathoms set beside what she draws (m): "fifteen feet, and she draws ten feet ten inches: about four feet under her". `sir` where he says it unasked. */
 export function besideDraught(fathoms: number, draught: number, sir = ""): string {
-  const half = Math.round(fathoms * 12) / 2, whole = Math.floor(half), feet = `${numberWords(whole)} feet${half > whole ? " and a half" : ""}`, under = Math.round((fathoms * FATHOM - draught) / 0.3048);
+  const half = Math.round(fathoms * 12) / 2, whole = Math.floor(half), feet = `${numberWords(whole)} feet${half > whole ? " and a half" : ""}`, under = Math.round((fathoms * FATHOM - draught) / FOOT);
   return `${feet}${sir}, and she draws ${feetAndInches(draught)}: ${under <= 0 ? "nothing to spare under her" : `about ${under === 1 ? "a foot" : `${numberWords(under)} feet`} under her`}`;
 }
 

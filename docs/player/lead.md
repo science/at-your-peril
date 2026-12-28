@@ -21,6 +21,10 @@ He calls the depth to the nearest quarter fathom, in the words seamen used in th
 - **"A quarter less five!"**: four and three quarters.
 - **"No bottom with this line!"**: deeper than twenty fathoms.
 
+**In little water he adds what is under her.** The lead is marked in fathoms, and a ship's draught is told in feet. So with less
+than two fathoms under her keel he gives the difference in feet with every cast: "And a half two! Only four feet of water under the
+keel, sir." With none left: "No water to spare under the keel, sir!" What she draws stands on the slate, below the soundings.
+
 His reading is good to a few tenths of a fathom. The depth he finds is the water she is in now,
 with the tide, not the depth printed on the chart.
 

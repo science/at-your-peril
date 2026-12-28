@@ -265,7 +265,8 @@ the hands stand and work.
   raised and standing, a question of danger or strain, the call for orders), until answered or
   gone. Then her head by the compass and the speed by the log. On a coast come the soundings: the last cast of
   the lead, with the ground it brought up and how long ago, and the depth the chart gives where the master
-  has her. Where the two disagree by more than the tide, she is probably not where he thinks. Then the wind, her point of sailing and
+  has her. Where the two disagree by more than the tide, she is probably not where he thinks. With little under her, the feet of water
+  under her keel stand beside the cast, and what she draws below it. Then the wind, her point of sailing and
   heel, the sail she carries, and the orders in force. Our boat in tow of another vessel is told
   in the words when it happens, and not kept on the slate.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.

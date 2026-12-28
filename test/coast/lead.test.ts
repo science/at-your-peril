@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
-import { armingWords, castLead, FATHOM, keepLead, leadCall, stopLead, withinAFathom } from "../../src/orders/lead.ts";
+import { armingWords, castLead, FATHOM, feetUnder, keepLead, leadCall, stopLead, underKeelWords, withinAFathom } from "../../src/orders/lead.ts";
 import { depthAt, type Coast } from "../../src/coast/coast.ts";
 import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -40,6 +40,22 @@ describe("the leadsman's calls (the-coast.md, section 4; Falconer)", () => {
     expect(leadCall(4.75)).toBe("A quarter less five!");
     expect(leadCall(4.6)).toBe("And a half four!"); // to the nearest quarter
     expect(leadCall(null)).toBe("No bottom with this line!");
+  });
+
+  // The user, 2026-12-27: "the draught of the ship is feet but the depth of the water is in fathoms".
+  it("tells the water under her keel in feet when there is less than two fathoms of it", () => {
+    expect(feetUnder(2.5, 3.3)).toBe(4);
+    expect(feetUnder(1.75, 3.3)).toBe(0);
+    expect(feetUnder(1, 3.3)).toBe(0); // the cast is out by a little: never less than nothing
+    expect(feetUnder(4, 3.3)).toBeNull();
+    expect(underKeelWords(4)).toBe("Only four feet of water under the keel, sir.");
+    expect(underKeelWords(1)).toBe("Only one foot of water under the keel, sir.");
+    expect(underKeelWords(0)).toBe("No water to spare under the keel, sir!");
+    const w = sloopAt(0, 200, 0), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    const cast = sail(w, 60).find((e) => e.type === "Sounding")!, ft = feetUnder(cast.data!.fathoms as number, ALBATROSS.hull.draught);
+    if (ft === null) expect(describeEvent(cast, w)).not.toMatch(/keel/);
+    else expect(describeEvent(cast, w)).toContain(underKeelWords(ft));
   });
 
   it("names the bottom by the arming, and a clean lead is rock", () => {

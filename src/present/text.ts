@@ -63,7 +63,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, takeFromGunsAsk, wellDepth, wellTrend, wellWords, wouldLeaveWords } from "../orders/water.ts";
-import { armingWords, besideDraught, fathomWords, leadCall } from "../orders/lead.ts";
+import { armingWords, besideDraught, fathomWords, leadCall, underKeelWords } from "../orders/lead.ts";
 import { deepSoundingWords } from "../orders/deep-sea.ts";
 import { rocky, bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
 import { anchorName, FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
@@ -626,7 +626,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MarksLost": return `I can't make out ${d.a} and ${d.b} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
     case "LightLost": return String(d.words);
-    case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
+    case "Sounding": return [leadCall(d.fathoms as number | null), d.under === undefined ? "" : underKeelWords(Number(d.under)), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
     case "LeadTooFast": return "Can't get bottom at this speed, sir.";
     case "LeadGoing": return "I've a man in the chains, sir.";
     case "DeepSounding": return `${deepSoundingWords(d.fathoms as number | null, d.bottom as Bottom | undefined)}${d.on ? ` I'll stand on for ${d.on}.` : ""}`;

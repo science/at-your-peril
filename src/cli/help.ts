@@ -1247,9 +1247,9 @@ ${more("night.md")}`,
     body: `THE LEAD
 
 On a coast a leadsman in the main chains heaves the hand lead about every 45 seconds and
-sings out the depth, to the quarter fathom (a fathom is six feet):
-  By the mark five!          five fathoms, at a mark on the line
-  By the dip four!           four fathoms, between the marks
+sings out the depth, to the quarter fathom (six feet to a fathom), and with little water adds
+"Only four feet of water under the keel, sir."
+  By the mark five!          five fathoms, at a mark; "by the dip four", between the marks
   And a half four!           four and a half
   A quarter less five!       four and three quarters
   No bottom with this line!  deeper than the line's twenty fathoms
