@@ -44,3 +44,13 @@ He agreed with the coded rules on 131 of 232 choices, and his answers turned on 
 9. Is a lantern shown to our own boat quiet enough to be done without asking?
 10. A boat that is recalled and cannot reach us: is the master to be heard before the midshipman?
 11. You have not answered about a boat that gets no nearer by night. Should you be told again sooner?
+
+**All on the page (T242)**
+
+13. A reading asked for at the terminal (help, a letter) now leaves only its title on the page, to be clicked. Should it open there of itself?
+14. In a career Sir Edmund's orders are read in the opening pages, and open again on deck as the day begins. Keep both?
+
+**Promises (T214, E5)**
+
+15. Sir Edmund lent twelve marines. Is the promise to bring them back broken when six are lost? Six is where the loss already cost his regard, so it was taken for this too.
+16. He asks for them in his letter after the service. Is that the right place, or should it wait for a scene in which you see him?
