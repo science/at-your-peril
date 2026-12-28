@@ -329,7 +329,9 @@ one; given the order again before then, he fires it at once (see [Signals](signa
 
 **He sees it done.** The recall is kept until she is alongside. She is "on her way back to us already" only while she is
 getting nearer. If she has gained nothing on you for six minutes the first lieutenant says so, and offers to heave to for her,
-or to run down to her if you are lying still. `orders` lists what you have ordered and has not come about yet, with how each
+or to run down to her if you are lying still. Say yes to that, and he does not ask you to heave to until you are up with her.
+To a ship lying hove to her crew take in the sails and pull, from as far as a mile, when the wind is foul for her side, or
+when they have run in under sail and missed it. `orders` lists what you have ordered and has not come about yet, with how each
 stands: "The cutter to come alongside, and be hoisted in, ordered 08:14: she is on her way." The Orders tab on the page lists
 them too.
 

@@ -113,9 +113,9 @@ const DEEPER_AHEAD = FATHOM / 4;
 
 /**
  * The first point ahead on a heading where he believes the water too little, within his look ahead (or `reach`),
- * along her track or a line `beside` it (m to starboard).
+ * along her track or a line `beside` it (m to starboard). `drift`: she lies there and is set along it, and over ground that dries that is a danger as deep as it is.
  */
-function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number; from?: { x: number; y: number }; leadOnly?: boolean } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
+function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number; from?: { x: number; y: number }; leadOnly?: boolean; drift?: true } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
   const need = draughtOf(v) + UNDER_KEEL;
   const reach = look.reach ?? Math.max(AHEAD_MIN, speed * AHEAD_S);
   const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
@@ -145,7 +145,7 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   // heading out to sea, she was hove to on it and drifted in (way-out.ts). That the tide will leave her there is `losingWater`'s.
   const over = overShoal(world, v, { x: ox, y: oy }, need, mine);
   const shoal = (b: { depth: number; by: "chart" | "lead" }, tide: number) => (!look.leadOnly || b.by === "lead") && (b.depth < need || b.depth - tide < 0)
-    && !(!look.from && b.depth >= need && over() !== null && b.depth - tide >= over()! - NO_SHOALER);
+    && !(!look.from && !look.drift && b.depth >= need && over() !== null && b.depth - tide >= over()! - NO_SHOALER);
   // Charted this deep, with no cast to say otherwise, it is no shoal at any tide: most of a line is, and is passed over
   // without the tide's height being reckoned for the moment she would be there (coast.ts, chartSaysAtLeast).
   const plenty = Math.max(1, need - tideAtLeast(world) + 0.01);
@@ -475,7 +475,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const drift = Math.hypot(g.east, g.north);
   if (drift < DRIFT_LEAST) return null;
   const towards = norm360((Math.atan2(g.east, g.north) * 180) / Math.PI);
-  const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v) });
+  const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v), drift: true });
   if (!shoal) return null;
   const seconds = shoal.distance / drift;
   if (v === world.ships[0] && waterSoon(world, seconds)) return null;

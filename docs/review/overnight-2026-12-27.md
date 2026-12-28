@@ -28,6 +28,10 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **"Wait until..."** takes water on the bar, high water, the turn of the tide, the moon, the boats back, the surf going down, and the ship floating off. An officer says when it has come, or why it is not to be had. "How many trips can we make?", "how long will the boats take?" and "will the wind hold?" are answered.
 - **The friends' light late, in the landing and the pickup:** "take us closer to the land" could heave her to at the same place all evening, because the master keeps a mile of room for his doubt of where she is.
   With no bottom at the last cast of the lead he now stands in without it, and Mr Ashby says why. The night on which this was found is now won by a captain who only does as he is told.
+- **Two offers no longer undo each other.** A captain who said yes to everything was asked by turns to heave to and to stand off, until the ship was on a rock. Now the master asks for the ship and works her out
+  from among the shoals. "Shall we run down to her?" and "shall we heave to for her?", of the cutter, did the same for two hours. I played 32 nights of the landing and the pickup that way: all are won, and none touches.
+- **The cutter is pulled home to a ship hove to,** when the wind is foul for her or she has missed the side once: sixteen minutes from half a mile, where it was half an hour, and often an hour.
+- **The master's reckoning at night is about twice as good** where he has found the stream for himself: he now allows for the stream turning later than the tide.
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.

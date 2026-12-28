@@ -32,9 +32,9 @@ describe("a captain who knows nothing of the sea, doing as he is told", () => {
     expect(said.filter((l) => /We've lost their light/.test(l))).toEqual([]);
     expect(p.w.service!.ended).toBe("landed");
   });
-  // Seed 12 on the 29th: a mile farther off than the master has her. Told to stand in closer, she was hove to at the same place all evening.
+  // Seed 26 on the 29th: a mile and a half farther off than the master has her. Told to stand in closer, she was hove to at the same place all evening (found at seed 12).
   it("feels in by the lead for a light that is late, and raises it", { timeout: 300_000 }, () => {
-    const p = play("landing", 12, 29), said = p.lines.join("\n").split("\n");
+    const p = play("landing", 26, 29), said = p.lines.join("\n").split("\n");
     const why = said.findIndex((l) => /There's no bottom with the hand line, so we may be farther off than we think.*\(take us closer to the land\)/.test(l)), light = said.findIndex((l) => /Three flashes/.test(l));
     expect(why).toBeGreaterThan(-1);
     expect(light).toBeGreaterThan(why);

@@ -117,7 +117,9 @@ her keel, and says so when he sees less:
 
 - **"Shoal water ahead, sir"**: as she stands, she will be in less water than that within a few
   minutes. He warns about two minutes before she would reach it and proposes altering course a
-  point or two toward the deeper side, or heaving to if no small alteration clears it. While he is
+  point or two toward the deeper side, or heaving to if no small alteration clears it. If there is shoal
+  water under her lee as well, heaving to would only drift her on to it: he asks to make for a place with
+  room to leeward, and works her out himself. While he is
   getting her under way himself to stand off, or turning her, he does not ask.
 - **"I'm not sure of our place, sir: I'd not swear to her within two miles, and we're standing in at
   eight knots, too fast for the lead. Shall I shorten sail and sound our way in?"**: she is standing
