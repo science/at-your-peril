@@ -26,6 +26,7 @@ import { cliffMarks } from "../orders/cliff-watch.ts";
 import { REACH as BATTERY_REACH } from "../orders/battery-commander.ts";
 import { marchFor } from "../orders/raid-ashore.ts";
 import type { Battery } from "../orders/battery.ts";
+import { onBeach, soldiersOf } from "../orders/ferry.ts";
 import { partyOf, placeOf } from "../orders/landing.ts";
 import { surfLine, waterEdge, type ShorePlace } from "../coast/beach.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
@@ -219,6 +220,9 @@ export interface RaidFrame {
   troops: "quiet" | "marching" | "up";
   troopsIn?: number;
 }
+
+/** Men brought off by loads (ferry.ts, T252): those in this boat, aboard us, still on the beach, and what the jolly boat is about. */
+export interface FerryFrame { inBoat: number; aboard: number; beach: number; jolly?: { stage: string; load: number } }
 
 export interface SkyFrame {
   lux: number;
@@ -628,7 +632,7 @@ export interface ShipFrame {
   /** Whether her lights show now (night-and-boats.md, model 4): only in a level on a real date. */
   lit?: boolean;
   /** A boat sent to land a party or take one off (model 7): what, where, and the stage it is at. */
-  errand?: { how: "land" | "take-off"; place: string; party: string; stage: string };
+  errand?: { how: "land" | "take-off"; place: string; party: string; stage: string; ferry?: FerryFrame };
   /** A boat: how she goes, under sail, under oars or lying on her oars (T167). */
   going?: BoatGoing;
   /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
@@ -1072,10 +1076,16 @@ function beachFrame(world: World, p: ShorePlace): BeachFrame {
   return { id: p.id, name: p.name, edge, surf: surf.length ? surf : null };
 }
 
+function ferryFrame(world: World, l: { party: string; load?: number }): { ferry?: FerryFrame } {
+  const p = soldiersOf(world), f = p?.ferried;
+  if (!f || p.id !== l.party) return {};
+  return { ferry: { inBoat: l.load ?? 0, aboard: f.aboard, beach: onBeach(world), ...(f.jolly ? { jolly: { stage: f.jolly.stage, load: f.jolly.load ?? 0 } } : {}) } };
+}
+
 function errandFrame(world: World, v: Vessel): { errand?: NonNullable<ShipFrame["errand"]> } {
   const l = boatOfficerOf(v)?.landing;
   if (!l) return {};
-  return { errand: { how: l.how, place: placeOf(world, l.place)?.name ?? l.place, party: partyOf(world, l.party)?.name ?? l.party, stage: l.stage } };
+  return { errand: { how: l.how, place: placeOf(world, l.place)?.name ?? l.place, party: partyOf(world, l.party)?.name ?? l.party, stage: l.stage, ...ferryFrame(world, l) } };
 }
 
 function beliefFrame(world: World): { belief?: BeliefFrame[] } {

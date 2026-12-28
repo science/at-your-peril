@@ -24,6 +24,8 @@ describe("the night's words in the god view", () => {
   it("says a boat's errand and its stage", () => {
     expect(errandText({ how: "land", place: "the cove", party: "the passengers", stage: "waiting-flood" }))
       .toBe("landing the passengers at the cove: waiting for the flood");
+    expect(errandText({ how: "take-off", place: "the cove", party: "the soldiers", stage: "pulling", ferry: { inBoat: 16, aboard: 22, beach: 16, jolly: { stage: "out", load: 6 } } }))
+      .toBe("taking off the soldiers from the cove: pulling; 16 in her, 22 aboard us, 16 on the beach; the jolly boat coming off, 6 in her");
     expect(errandText({ how: "take-off", place: "the cove", party: "the party", stage: "pulling" }))
       .toBe("taking off the party from the cove: pulling");
   });

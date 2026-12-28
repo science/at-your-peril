@@ -2,6 +2,7 @@
  * The men on the beach (docs/design/the-pilots-channel.md, "Why the ship goes in", RB1 to RB4; the user, 2026-12-28): sixty royalists brought off
  * the cove to the ship in the pool, a boat going to and fro till all are aboard, or till she is recalled.
  */
+import { snapshot } from "../../src/inspect/frame.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
@@ -184,5 +185,17 @@ describe("the soldiers aboard as the deck sees them", () => {
     expect(captainFrame(w).own.brought).toBeUndefined();
     soldiersOf(w)!.ferried!.aboard = 22;
     expect(captainFrame(w).own.brought).toBe(22);
+  });
+});
+
+describe("the soldiers in the god view", () => {
+  it("are told with the cutter's errand: in her, aboard and on the beach, sixty in all", () => {
+    const s = inPool(), w = s.clock.world;
+    say(s, "take off the soldiers");
+    const seen = () => snapshot(w).ships.map((x) => x.errand?.ferry).find((f) => f);
+    until(s, () => (seen()?.inBoat ?? 0) > 0, 40);
+    const f = seen()!;
+    expect(f.inBoat).toBe(16);
+    expect(f.inBoat + f.aboard + f.beach + (f.jolly?.load ?? 0)).toBe(SOLDIERS);
   });
 });

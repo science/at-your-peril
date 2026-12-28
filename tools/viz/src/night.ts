@@ -29,10 +29,13 @@ const STAGE_WORDS: Record<string, string> = {
   "shoving-off": "shoving off", "standing-out": "standing out from the shore",
 };
 
+const JOLLY_WORDS: Record<string, string> = { lowering: "being lowered", in: "pulling in", loading: "loading at the beach", out: "coming off", emptying: "alongside" };
+
 /** A boat's errand in words: "landing the passengers at the cove: pulling". */
 export function errandText(e: NonNullable<ShipFrame["errand"]>): string {
   const what = e.how === "land" ? `landing ${e.party} at ${e.place}` : `taking off ${e.party} from ${e.place}`;
-  return `${what}: ${STAGE_WORDS[e.stage] ?? e.stage}`;
+  const f = e.ferry, j = f?.jolly;
+  return `${what}: ${STAGE_WORDS[e.stage] ?? e.stage}${f ? `; ${f.inBoat} in her, ${f.aboard} aboard us, ${f.beach} on the beach${j ? `; the jolly boat ${JOLLY_WORDS[j.stage] ?? j.stage}, ${j.load} in her` : ""}` : ""}`;
 }
 
 /** How a lantern is drawn: filled while it shows, a ring between flashes; green once answered. */
