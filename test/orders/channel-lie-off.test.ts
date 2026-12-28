@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
-import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
+import { alertsOf, createSession, execute, tick, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
@@ -60,6 +60,17 @@ describe("told to lie off till there is water on the bar", () => {
   });
 });
 
+describe("the pilot's warning that there is no water yet", () => {
+  it("goes from the alerts when it is time to stand in again: it said stand off beside his own order to make for the entry", () => {
+    const w = put(-2900, at(15, 47)), s = session(w);
+    let said = execute(s, "steer south by east").join(" ");
+    for (let i = 0; i < 6 && !/not the water on the bar/.test(said); i++) said += ` ${execute(s, "wait 1").join(" ")}`;
+    const warned = () => alertsOf(s).filter((a) => a.kind === "danger" && /not? the water|no water/.test(a.text)).length;
+    expect(warned()).toBe(1);
+    w.t = at(16, 10); expect(warned()).toBe(0);
+  });
+});
+
 describe("where she is, with the marks in sight", () => {
   it.each(["where are we?", "take a fix", "prick off our position on the chart"])("%s: he offers the two bearings that would put her right", (line) => {
     const s = session(put(-2700, at(15, 47)));
@@ -79,5 +90,17 @@ describe("the pilot's question, once it is answered", () => {
     expect(alertsOf(s)[0]).toMatchObject({ kind: "question", answers: ["yes", "no"] });
     execute(s, "yes");
     expect(alertsOf(s).filter((a) => /Shall we stand in/.test(a.text))).toEqual([]);
+  });
+});
+
+describe("the marks coming in one", () => {
+  it("the master, asked how they stand, does not send her further the way she is going while the pilot has her turn along the line", () => {
+    const w = put(-2000, at(16, 27)); Object.assign(ours(w).ship, onTheLine(-2000, -80), { heading: 135, u: 5.5 * KNOT });
+    const s = session(w); execute(s, "steer southeast");
+    let said = "";
+    for (let i = 0; i < 90 && !/coming in one/.test(said); i++) said += tick(s, 1).join(" ");
+    expect(said).toMatch(/coming in one, Captain: steer south/);
+    const stand = execute(s, "how do the marks stand?").join(" ");
+    expect(stand).toMatch(/closing: she's coming to the line/); expect(stand).not.toMatch(/wants to go/);
   });
 });

@@ -133,6 +133,8 @@ export function marksStand(world: World): string {
   const right = open > 0, by = wide < 1 ? "by less than a degree" : `by ${degrees(half(wide))}`;
   // Right of the far mark as he looks at them: with the land to the southward, that is to the west.
   const side = Math.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";
+  // The pilot has just had her turn along the line: the master does not send her on across it (a play from the page, 2026-12-28).
+  if (world.officers.findings.some((f) => f.kind === "coming-in-one")) return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir, and closing: she's coming to the line.`;
   if (side === "east" && onWestSide(world)) return `${cap(near.name)} is open to the left of ${far.name} ${by}, sir: she's a little to the west of the line, and that's the side to be on.${sandNear(world, "west")}`;
   return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: she wants to go to the ${side}.${sandNear(world, side === "east" ? "west" : "east")}`;
 }

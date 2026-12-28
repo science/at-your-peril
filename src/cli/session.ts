@@ -71,7 +71,7 @@ import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
-import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
+import { channelStage, tooEarly, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
 import { channelAdvice, leftBehind, standOutAnswer } from "../present/channel-words.ts";
@@ -599,6 +599,8 @@ export function alertsOf(s: Session): Alert[] {
     const matter = matterOf(f), m = o.memory[matter];
     if (!m || m.goneSince !== null || told.has(matter) || (q && q.matter === matter)) continue;
     told.add(matter);
+    // The pilot's "stand off" is past when it is time to stand in, though there is no water yet: it stood beside his own order to make for the entry.
+    if (f.kind === "bar-water" && (f.facts.from || f.facts.early) && !tooEarly(world)) continue;
     const said = inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world), { text, answers } = said.includes("(") ? ordersPut(said, (order) => placed(s, order)) : { text: said, answers: [] };
     // Told yes, a matter that is put only as a question has nothing more in it: it stood there with no button, as if it had not been answered.
     if (m.accepted && text.endsWith("?")) continue;
