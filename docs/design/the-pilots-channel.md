@@ -271,6 +271,20 @@ The user: "the marks as to where the shore is are confusing and break the game f
 **Mended:** no charted shore on the deck in this level. The sheet's shore is the high-water line (`ChartSpec.shore`), with the sands stippled before it and named. The pilot speaks on the bar (`on-the-bar`), and asks once before she anchors short of the pool (`asksShortOfPool`, `short-of-pool`). At anchor there, the aim says when she will sit down.
 Tests: `test/orders/channel-short.test.ts`.
 
+## Begun at the chart (T248; the user, 2026-12-27)
+
+The user: "the ship should not be placed in its current starting location. It should be placed further north and east. So the ship comes down full and by heading south west on the opposite tack and has to tack at least once to the south east to hit the entry of the channel." And: "There should be a planning phase with the chart before the
+mission starts, where the intro text is provided in the game engine (rather than now in the terminal) and the task is to locate the desired entry point, the direction of the channel and the ultimate pool location. These can all be figured out from the chart and the directions from the pilot."
+
+- **B1. Where she begins, and the wind.** North and east of the entry, close-hauled to the south-west. With the wind west she can lie no nearer than south-south-west, so it is west-north-west. That wind is also fair for the line in. **One thing is not as the user put it:** the turn from south-west to south-east is not through the wind, for
+  a wind that made it so would come from the south, and be foul for the channel. She bears up for it. If the flood has put her down to the eastward she must go about in earnest to get back.
+- **B2. The chart first.** The level opens at the chart, on the page, with the clock stopped. The pilot's directions are there to read, and four things to do, each ticked as it is done: the entry marked; the line ruled through the rock and the mill; the pool marked; then sail. Nothing is refused if he sails without them.
+- **B3. The station pointer.** Two marks clicked, and the angle between them told at the pointer. With the angle set (64), its point runs round the places that have that angle and stops where it crosses a ruled line. A click marks a waypoint, to be named.
+- **B4. The master at each waypoint,** by its name, as now (T244): he believes that she is there, by his reckoning.
+- **B5. The west side.** The pilot's directions, the master's words and the calls keep her a little to the west of the line: the wind blows her off that bank, and the flood lifts her. On the east bank it holds her.
+- **B6. The water under her keel** in feet when it is little (T249), in every level.
+- **B7. Measured again** over many nights with the new beginning and the new wind, in and out, by each way of going out.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

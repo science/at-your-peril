@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)
+
+- **Orders as aims is built before any mini-game is joined to a mission** (the user).
+- **An officer given an order tries to carry it out** (the user). He picks his own means and goes on to the next when one fails. He does not come back for leave at each.
+- **Orders are quiet or loud** (the user). Under a quiet one he does nothing that can be heard or seen from far off (a gun, a rocket, a blue light), unless it is needed to defend his people and he cannot ask, as in a boat or on a raid. Decided here: an order is quiet when the captain says so, or when the
+  service is (the ship darkened, a party being landed, a boat sent in by night) and nothing has yet roused the coast. Any other order is loud, and he may fire a gun for it without asking.
+- **Two orders of the captain's that cannot both be kept are his to choose between** (decided here): to leave the course he has ordered so as to run down to a boat, the officer asks.
+- **Jev is to judge some of the officers' decisions** (the user), once the coded aims stand. Measured first against the coded answers; the coded rule answers whenever Jev does not.
+- **The pilot's channel begins with the chart** (the user): the orders read on the page, the clock stopped, and the entry, the line in and the pool worked out and marked. Then she sails.
+- **She begins to the north and east of the entry** (the user), comes down full and by to the south-west, and must turn to the south-east for it. Decided here: the wind is west-north-west, since with it west she can lie no nearer than south-south-west.
+- **A station pointer on the chart** (the user asked for a tool that holds an angle between two marks; the name is the period's). It finds the pool: the place on the line in from which the spire and the mill are 64 degrees apart.
+- **The pilot and the master keep her to the west side of the channel** (the user): the wind blows her off that bank and the flood lifts her.
+- **The water under her keel is told in feet when there is little of it** (the user), in every level: the lead is in fathoms and her draught in feet, "even if this breaks period a little bit". Her draught is on the slate too.
+
 ## 2026-12-27 (the user's game in the pilot's channel; T245)
 
 - **No charted shore on the deck in the pilot's channel** (the user: it "breaks the game for this level, which is supposed to be navigation"). Every other level keeps it at night.

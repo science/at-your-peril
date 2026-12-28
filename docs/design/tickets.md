@@ -17,7 +17,16 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
-### T247. Orders as aims: an officer sees a thing done (the user's UAT, 2026-12-27) *Planned; waiting on the user's go-ahead and three questions.*
+### T249. The water under her keel, in feet (scenes-16) (the user's UAT, 2026-12-27) *Being built.*
+
+The user: "the draught of the ship is feet but the depth of the water is in fathoms ... it would be helpful when calling depths, to offer when it's getting tight ("only 6 feet of water under the keel ...") even if this breaks period a little bit b/c any modestly competent captain would know all this". In every level.
+
+### T248. The pilot's channel begun at the chart (scenes-16) (the user's idea, 2026-12-27) *Being built.*
+
+She begins to the north and east and comes down full and by to the south-west. Before she sails, the clock stopped: the orders on the page, and the entry, the line in and the pool worked out on the chart, with a new tool that holds the angle between two marks. The pilot and the master keep her to the west side.
+`the-pilots-channel.md`, "Begun at the chart".
+
+### T247. Orders as aims: an officer sees a thing done (the user's UAT, 2026-12-27) *Go-ahead given 2026-12-27, before the joining of the mini-games; being built.*
 
 The user: "It makes me feel like the command system is brittle and algorithmic rather than agentic and goal oriented? Can you assess the overall approach". The assessment and the plan: `orders-as-aims.md`.
 
