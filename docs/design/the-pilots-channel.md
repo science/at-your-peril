@@ -429,7 +429,14 @@ What misled him, each now with a test in `test/orders/channel-early.test.ts`:
 - **"Make for the entry" under bare poles, with the master casting her already, went round for ever** (`issueSteps`, `orders.ts`), and the captain was told "I don't understand, sir". It could happen in any level.
 - **Clear of the sands, the last aim named no order,** and the night never ended for him.
 
-MEASURED
+- **"Ask the master for help" stood first in the first lieutenant's bracket after the help had been given,** so an obedient captain asked for it till the light went.
+- **The sail came off at four cables whatever her speed.** With three knots and a half on she died at the foot of the pool and swung on to the bank. The distance now goes by her way (`POOL_AT`).
+- **The stream anchor laid out to haul her off was still down when she floated,** and nobody said so: her sweeps pulled against it for forty minutes, till the bar shut. In every level the first lieutenant now
+  offers to slip it, or to weigh it (`hauledChecks`, `anchor-watch.ts`).
+
+**Measured** (`npx tsx scripts/channel-as-told.ts <output prefix> 1,2,3`, seeds 1 to 24; failures among all of them were read and mended, so it is no test on fresh seeds): of twenty-four evenings, twenty-one land the passengers, and eighteen of those have the ship out the same
+night. Two run out of light, set to leeward of the entry time after time, and come back tomorrow. One goes on the sand before the pool and lands nobody. He brings off sixteen of the sixty royalists, or thirty: a
+captain who thinks for himself, and has the boats out early, can do better.
 
 ## Not verified
 

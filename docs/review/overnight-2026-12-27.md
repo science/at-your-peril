@@ -6,7 +6,9 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 
 `npm start pilots-channel`, begun again, and the page loaded again. New since the last play:
 
-- **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. MEASURED
+- **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
+  he lands the passengers on twenty-one of twenty-four, and has the ship out the same night on eighteen. He brings off only sixteen of the sixty royalists, or thirty; that is left for you to better.
+- **An anchor laid out to haul her off the sand** is spoken of once she floats. It held her there before, and nobody said so.
 - **The shore is wooded,** thickest at the cove. A mark's name is not written over it till you have found it: hold the glass on it for two seconds, or ask for its bearing.
 - **The royalists sit along the bulwarks** when the boats have brought them off, in countrymen's dress.
 - **Going out,** the master turns her head before she weighs, and asks to pull her up to the line under the sweeps before sail is set, when she lies too near the east bank for it.
@@ -65,6 +67,14 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 
 24. "Send the boat when it is dark", "land them when you see the light": an order kept for later is a page of proposal, [`orders-for-later.md`](../design/orders-for-later.md), and nothing of it is built. Is it wanted
     before you play mission 2, or are the waits enough for now? When the moment comes, does the officer act and say so (proposed), or ask you first? The page has three smaller questions.
+
+**The prototypes, once each could be played from its page**
+
+25. The cutter game, if it is joined to the mission: while you are in the boat, should the ship's clock stand still, and jump forward afterwards by the time the errand took? That is proposed.
+    The other way, the ship's evening goes on under Mr Ashby, which is truer and much more work.
+26. In the cutter game the page now keeps in view that the patrol's lantern will be gone five minutes, and how long ago it went. Is that a fair reminder, or should you have to remember it?
+27. `called-on-deck`: a sloop wrecked now ends the day twenty minutes afterwards, on a page of its own. Are the ending and its words right?
+28. `false-lights` now ends when the moon rises, as you can no longer pass for one of them by its light. Is that right?
 
 **The inn's paintings (T210)**
 
