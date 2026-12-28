@@ -49,6 +49,18 @@ describe("told to lie off till there is water on the bar", () => {
   });
 });
 
+describe("where she is, with the marks in sight", () => {
+  it.each(["where are we?", "take a fix", "prick off our position on the chart"])("%s: he offers the two bearings that would put her right", (line) => {
+    const s = session(put(-2700, at(15, 47)));
+    expect(execute(s, line).join(" ")).toMatch(/By account.*bearings of the ruined spire and the lone tree.*\(take a bearing of the ruined spire; take a bearing of the lone tree\)/s);
+  });
+  it("and does not once they have been taken", () => {
+    const s = session(put(-2700, at(15, 47)));
+    execute(s, "take a bearing of the ruined spire"); execute(s, "take a bearing of the lone tree");
+    expect(execute(s, "where are we?").join(" ")).not.toMatch(/bearings of/);
+  });
+});
+
 describe("the pilot's question, once it is answered", () => {
   it("is no more among the alerts", () => {
     const s = session(put(-3000, at(16, 16)));

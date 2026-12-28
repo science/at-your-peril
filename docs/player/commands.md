@@ -1675,13 +1675,13 @@ spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by 
                                 (or: when the spire bears southeast half south) he sings out at it
   how do the marks stand?       whether the rock and the mill are in one, or which way to go
   is there water on the bar?    when, how far, and how long the light serves; "how far is the pool?"
+  lie off                       too early for the water: full and by off the land, and not hove to
 
 Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
 Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.
   ask the master for help       he says how the entry is laid off, and then the line and the pool
   lay off the entry for me      he does it ("the line", "the pool", "the channel" for all three)
-The level begins at the chart, the clock stopped till "Go on deck". The Station pointer there finds
-where two marks are so many degrees apart.
+The Station pointer at the chart finds where two marks are so many degrees apart.
 
 On the deck page: hold the glass (Tab) on a mark for two seconds. Its bearing is taken, and its
 name is over it from then on. Alt+X raises the sextant: its left half looks straight ahead, its

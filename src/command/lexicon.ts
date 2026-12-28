@@ -615,7 +615,7 @@ const FRAMES: Frame[] = [
     // Her position by the master's reckoning (T5, the user 2026-12-11): latitude and longitude by account, and from her last known point.
     verb: "ask",
     phrases: ["what's our position", "what is our position", "what's the ship's position", "what is the ship's position", "where are we",
-      "take a fix", "take a fix of our position", "fix our position", "get a fix", "where are we now", "where are we by account", "where are we by dead reckoning", "where do you make us", "where do you reckon we are",
+      "take a fix", "take a fix of our position", "prick off our position", "prick off our position on the chart", "prick our position on the chart", "prick off our place", "prick off our place on the chart", "plot our position", "plot our position on the chart", "fix our position", "get a fix", "where are we now", "where are we by account", "where are we by dead reckoning", "where do you make us", "where do you reckon we are",
       "where do you make our position", "our position", "our position master", "position", "what's our latitude", "what is our latitude",
       "our latitude and longitude", "what's our latitude and longitude", "give me our position", "report our position", "the ship's position",
       "where does the reckoning put us", "what's our reckoning", "what is our reckoning", "how far have we run", "how far have we come",

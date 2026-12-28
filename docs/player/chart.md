@@ -175,7 +175,7 @@ Above the chart is a small bar of tools:
 - **Tacks:** for a place that lies nearer the wind than she can go. Take it up and move the pointer to the
   place. The brass wedge at her pencilled position is what she cannot make good, with an arrow for the wind. The two
   boards to the place are drawn, meeting at a ring where she must go about. The label gives each board, its
-  course over the ground, its length and its time, and then what it was worked from: the wind as you have it, the
+  course over the ground, its length and its time, and then what it was worked from: her place and when it was pencilled (she has sailed on since), the wind as you have it, the
   speed the master looks for full and by, and the set if you have a pilot to give it. It begins on the tack she is
   on. Hold Shift to begin on the other. If she can lie the place, it says so. If the tide sets her back faster than she
   can beat, it says that she'll not get there. A click pencils both boards, puts the first in the

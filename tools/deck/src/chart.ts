@@ -276,6 +276,13 @@ export function placeLabel(dot: { px: number; py: number }, width: number, heigh
   return at(beside[0]!, 0);
 }
 
+/** The words of a bearing: beside its line, `out` pixels from her; or further along it, a little at a time and no more than `most`, to be clear of what is written already. */
+export function bearingWordsAt(from: { px: number; py: number }, u: { x: number; y: number }, out: number, most: number, width: number, height: number, placed: readonly LabelBox[]): { x: number; y: number } {
+  const at = (d: number) => ({ x: from.px + u.x * d + 6, y: from.py + u.y * d - 6 });
+  for (let d = out; d <= most; d += 6) { const l = at(d), box = { x0: l.x, y0: l.y - height, x1: l.x + width, y1: l.y + 2 }; if (!placed.some((p) => overlap(box, p))) return l; }
+  return at(out);
+}
+
 /**
  * Words written across a leg near one of its ends (`end`; `u` the way along it to the other): `inward` pixels in, or further, a little at a time and no more
  * than `most`, to be clear of what is written already. The pilot's two lines and the line in all meet at the entry, and were written there one over another.

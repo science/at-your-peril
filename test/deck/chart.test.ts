@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
-import { withPlace, alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, wordsOnLeg, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { type LabelBox, bearingWordsAt, withPlace, alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, wordsOnLeg, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -222,6 +222,15 @@ describe("the view kept when the sheet grows (75's play of the anchorage, 2026-1
       expect(b.px).toBeCloseTo(a.px, 0);
       expect(b.py).toBeCloseTo(a.py, 0);
     }
+  });
+});
+
+describe("the words of a bearing", () => {
+  const up = { x: 0, y: -1 }, words = (placed: LabelBox[]) => bearingWordsAt({ px: 100, py: 500 }, up, 160, 400, 60, 12, placed);
+  it("stand on its line, a little way out from her", () => expect(words([])).toMatchObject({ x: 106, y: 334 }));
+  it("go further along it where something is written already", () => {
+    const l = words([{ x0: 90, y0: 310, x1: 200, y1: 345 }]);
+    expect(l.x).toBe(106); expect(l.y).toBeLessThan(310); expect(l.y).toBeGreaterThan(270);
   });
 });
 

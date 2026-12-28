@@ -20,7 +20,7 @@ import { orderSweeps, sweepsOut } from "../orders/sweeps.ts";
 import { pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
-import { ENTRY, ENTRY_NOWHERE, entryAt, entryUnlaid, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
+import { ENTRY, ENTRY_NOWHERE, entryAt, entryMarks, entryUnlaid, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
 import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY, partLaidWords, poolHelp, poolMarkedWords } from "../present/entry-words.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
@@ -105,7 +105,7 @@ import { anchorAnswer } from "./anchor-deck.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
 import { asksToTurn } from "../orders/turn-first.ts";
-import { asksShortOfPool, marksSeen, pilotAway } from "../orders/channel.ts";
+import { asksShortOfPool, channelStage, marksSeen, pilotAway } from "../orders/channel.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
 import { markOf, marksStand, measureAngle, takeBearing, waitForAngle, waitForBearing } from "../orders/marks.ts";
 import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
@@ -249,8 +249,17 @@ export function sightAnswer(world: World): string {
 export function positionAnswer(world: World): string {
   const said = positionFigures(world);
   // On a coast, where it matters, how far he would trust it (the coordinator's follow-up, 2026-12-17).
-  return world.coast ? `${said} ${doubtWords(world)}` : said;
+  return world.coast ? `${said} ${doubtWords(world)}${byTheMarks(world)}` : said;
 }
+
+/** Off the pilot's channel with the marks in sight and neither a departure taken nor two of them crossed of late, the two bearings that would put her right: he was given a latitude, and never told how to better it (a play from the page, 2026-12-28). */
+function byTheMarks(world: World): string {
+  if (!world.channel || channelStage(world) !== "offing" || !marksSeen(world) || world.t - Math.max(world.reckoned?.fix?.t ?? -Infinity, world.reckoned?.departure?.t ?? -Infinity) < FIX_SERVES) return "";
+  const names = entryMarks(world).map((e) => e.mark.name);
+  return ` The bearings of ${list(names)} would put her right on the chart, sir. (${names.map((n) => `take a bearing of ${n}`).join("; ")})`;
+}
+/** A fix is good enough to go on by for so long (s). ESTIMATE. */
+const FIX_SERVES = 600;
 
 function positionFigures(world: World): string {
   const at = reckonedOf(world), r = world.reckoned;

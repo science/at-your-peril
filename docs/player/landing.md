@@ -445,7 +445,7 @@ pool the rock a degree open from the mill is most of the way from the line to th
 **If she touches,** the slate says AGROUND, which side the bank is, and the feet of water on either side of her. With the wind off the bank, make sail: "all plain sail" presses her off it in half the time that the tide would take. With the wind on to it, take the sail off her, and have an anchor carried out to the deep water. She will not
 answer her helm until she floats.
 
-**Too early for the water.** You begin with more than an hour in hand. Come to the entry before there is water on the bar, and the pilot has you stand off, close-hauled away from the land. He calls you back in
+**Too early for the water.** You begin with more than an hour in hand. Come to the entry before there is water on the bar, and the pilot has you stand off, close-hauled away from the land (`lie off` or `stand off` does it, till there is water). Do not heave her to there: the tide sets her past the entry, and she has it all to beat back. He calls you back in
 time to beat up to the entry against the wind and the tide, so do not wait for the hour itself. Anchored outside, you are told when to weigh. If the marks are open when you reach the entry, he gives you a course to bring them in one.
 
 **Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five

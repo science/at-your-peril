@@ -16,7 +16,7 @@ import { anglesAt, crossingOf, crossings, lineAt, type Line, type Seg } from "./
 import { beatTo, beatWords, overGround, type Board, type Boards } from "./tacks.ts";
 import { folded, foldedOrders, ordersList, planList } from "./orders-panel.ts";
 import { believedAt, inLineOf, marksTogether } from "./night-signals.ts";
-import { withPlace, isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
+import { bearingWordsAt, withPlace, isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
 import { withinWords } from "../../../src/core/words.ts";
 import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
@@ -1117,10 +1117,11 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
       const a = at(m.from), b = at(alongBearing(m.from, m.bearing, 12));
       pencilLine(g, a, b, m.id, [4, 2]);
       line(m.id, a, b);
-      const t = at(alongBearing(m.from, m.bearing, Math.min(12, 160 / ppm)));
       // A mark on the land he took the bearing of: its line runs back from it to the ship, and the figure is the one he read.
       const read = m.by === "glass" ? m.bearing + 180 : m.bearing;
-      write(m.id, `${m.name}, ${String(Math.round(read) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
+      const said = `${m.name}, ${String(Math.round(read) % 360).padStart(3, "0")}°, ${m.when}`, far = Math.hypot(b.px - a.px, b.py - a.py) || 1, out = Math.min(far, 160);
+      const t = bearingWordsAt(a, { x: (b.px - a.px) / far, y: (b.py - a.py) / far }, out, Math.min(far, 400), g.measureText(said).width, 12, placed);
+      write(m.id, said, t.x, t.y);
     }
   }
   // Her positions' times, last: folded where they bunch (foldTimes), each placed clear of the words already written.
