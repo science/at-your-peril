@@ -19,8 +19,7 @@ import { CABLE, toKnots } from "../core/units.ts";
 import { chartDangers, chartSays, coastPoint, depthAt, tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { HAWSE_HEIGHT, HEAVE_RATE, heaveTo, tackleOf, weigh, type AnchorState } from "./anchors.ts";
-import { wayOut } from "./channel.ts";
-import { reckonedOf } from "./dead-reckoning.ts";
+import { wayOut, weighedEarly } from "./channel.ts";
 import { ofKind } from "./findings.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
 import { lies } from "./lay-back.ts";
@@ -32,10 +31,11 @@ import type { GameEvent, OrderSpec } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
 /**
- * How far she drives to leeward of her anchor's place before she is under command, by the wind (m, and m to the knot), and how
- * far to either side as a share of that. ESTIMATES: the middle of the runs measured.
+ * How far she drives to leeward of her anchor's place before she is under command, by the wind (m, and m to the knot), and how far to
+ * either side as a share of that. ESTIMATES, fitted to 240 weighings by the brig-sloop and the gun-brig (anchoring.md): from 8 to 20 knots
+ * three in four kept inside the first, and all inside the second. In 5 knots only about half did: she may drift a long way there with no way on.
  */
-const DRIVES = 50, DRIVES_PER_KN = 20, TO_EITHER_SIDE = 2 / 3;
+const DRIVES = 180, DRIVES_PER_KN = 12, TO_EITHER_SIDE = 0.5;
 /** From the anchor's leaving the ground till she is under command (s): the stream carries her so long. ESTIMATE, measured with them. */
 const PAYING_OFF_S = 300;
 /** The sweeps are not offered in more wind than this (kn), nor in a sea in which they pull nothing. ESTIMATE: they were tried to 23. */
@@ -59,10 +59,10 @@ const windFrom = (world: World): number => norm360(world.wind.meanDir + world.wi
 const offWind = (world: World, heading: number): number => Math.abs(norm180(windFrom(world) - heading));
 const vertical = (world: World, a: AnchorState): number => Math.max(0, depthAt(world, a.at!)) + HAWSE_HEIGHT;
 
-/** The ground by his chart, about the place where he puts her anchor, at the time it would be off the bottom. */
+/** The ground by his chart, about the place where he pencilled her anchor, at the time it would be off the bottom. */
 interface Ground { from: Pt; tide: number; need: number }
 function groundAbout(world: World, v: Vessel, a: AnchorState): Ground {
-  const at = reckonedOf(world), from = { x: at.x + a.at!.x - v.ship.x, y: at.y + a.at!.y - v.ship.y };
+  const from = a.pencilled ?? a.at!;
   const tide = tideHeight(world, world.t + a.out / HEAVE_RATE, from), draught = draughtOf(v);
   // He wants a fathom under her; where she lies with little more than that, half of what she has there.
   return { from, tide, need: draught + Math.min(UNDER_KEEL, Math.max(0, chartSays(world, from) + tide - draught) / 2) };
@@ -131,6 +131,8 @@ function offer(world: World, v: Vessel, orders: OrderSpec[]): { heading: number;
   const o = world.officers, down = holding(v), helm = v.crew.helm.order, kn = toKnots(world.wind.meanSpeed), close = v.crew.weatherliness.closeHauledTwa;
   if (!o.enabled || world.forecast || o.silenced.includes("turn-first") || v.turnAsked || !v.cls.sweeps || v.ship.aground || !down.length) return null;
   if (askedInThePool(world) || down.some((a) => a.work?.kind === "slip" || (a.work?.kind === "heave" && a.work.weigh))) return null;
+  // A boat not back to her in the channel: the pilot speaks, and would have her wait at anchor (anchor-deck.ts).
+  if (weighedEarly(world)) return null;
   // One anchor named of two: the other holds her yet.
   const first = orders[0], named = first?.kind === "anchor" ? first.deck.anchor : undefined;
   if (named && down.some((a) => a.id !== named)) return null;

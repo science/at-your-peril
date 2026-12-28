@@ -206,6 +206,8 @@ export const FINDINGS = {
   // The master's (T93, item 4): sail or helm ordered while she rides to an anchor. He offers to weigh first; asked
   // once for the anchors she lies to (anchors.ts, `sailAsked`).
   "riding-sail": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
+  // The master's (T254): ordered to weigh while she lies head to wind with no room to leeward, he offers to turn her with the sweeps first (turn-first.ts).
+  "turn-first": { role: "master", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
   // The first lieutenant's (T62): a vessel struck, not yet ours, and no boat of ours to send to her; shall we hail
   // her to send her own boat? Asked once for each vessel; offered too when the captain's order needs a boat.
   "her-boat-offered": { role: "first-lieutenant", nature: "opportunity", about: "boats", closedBy: "cause" },

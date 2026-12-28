@@ -96,6 +96,12 @@ export function channelStage(world: World): ChannelStage | null {
   return along >= MOUTH && along < POOL_FROM && Math.abs(off) <= WIDE ? "line" : "offing";
 }
 
+/** At anchor in his channel, or in the pool: the course out (deg true). Null anywhere else. */
+export function wayOut(world: World): number | null {
+  const stage = channelStage(world);
+  return stage === "line" || stage === "pool" ? norm360(world.channel!.line + 180) : null;
+}
+
 /** In the channel, or so near its mouth that a minute on the wrong course puts her on the sands. */
 export function byTheSands(world: World): boolean {
   if (!world.channel) return false;

@@ -282,6 +282,7 @@ either, for no water passes it. The sweeps are then the only way to move her or 
 The helm still says where she is to head: with the sweeps out, the men on one side pull and the
 others back, and she turns on the spot, a quarter of the compass in about three minutes. At anchor
 too: with the sweeps manned, "steer north" turns her head to it, ready to weigh; a wind slows it.
+Ordered to weigh head to wind with a shoal close to leeward, the master offers to turn her so first.
 
 They help in a light air and do nothing once the sails draw: past 4 knots they no longer push
 her, and the master will not get them out. Nor in a sea of a metre and a half.
@@ -1239,17 +1240,17 @@ ANCHORING
 
 At anchor she swings to the wind and the tide. A long scope and good ground (sand, mud) hold best;
 rock worst. A strong wind and a sea can drag her anchor ("She's dragging, sir") or part the cable.
-An anchor let go holds nothing till she has drifted back and drawn its cable taut.
-At anchor she can't be sailed: given a speed or a course, heave to or full and by, he says so and
-offers to weigh first; a slow speed on a slack cable, he offers to lay her back on it.
-Riding hard or driving, he offers to veer to the long service, or let go another anchor. In
-soundings he asks to bend the cables; on rock he warns she will hold poorly. Losing ground
-on a lee shore, he offers to anchor while there is room to veer the cable. At anchor (below force 7)
-the first lieutenant offers to slip once a sail is made out an enemy, and a spring when a battery or
-an enemy at anchor in gun-shot bears on her. A gale blown out, he offers to leave the rest of the
-day to the officers: yes ends the level. The slate names her anchors; the chart, where.
-Hove to near the coast to wait for a boat, the master offers to anchor; in the open with the land
-under your lee, the first lieutenant would buoy the cable (yes does both).
+An anchor let go holds nothing till she has drifted back and drawn its cable taut. Weighing head to
+wind near a shoal to leeward, the master offers to turn her by the sweeps. At anchor she can't be
+sailed: given a speed or a course, heave to or full and by, he says so and offers to weigh first; a
+slow speed on a slack cable, he offers to lay her back on it. Riding hard or driving, he offers to
+veer to the long service, or let go another anchor. In soundings he asks to bend the cables; on rock
+he warns she will hold poorly. Losing ground on a lee shore, he offers to anchor while there is room
+to veer the cable. At anchor (below force 7) the first lieutenant offers to slip once a sail is made
+out an enemy, and a spring when a battery or an enemy at anchor in gun-shot bears on her. A gale
+blown out, he offers to leave the day to the officers: yes ends the level. The slate names her
+anchors; the chart, where. Hove to near the coast to wait for a boat, the master offers to anchor;
+in the open with the land under your lee, the first lieutenant would buoy the cable (yes does both).
 Aground, heave on the stream anchor or the kedge; in sand they often come home, and a bower (smooth
 water only) holds better. Hard aground: the flood; or "start the water", "heave 4 guns overboard".
 More: docs/player/anchoring.md

@@ -446,6 +446,8 @@ export interface Vessel {
   afterWeigh?: OrderSpec[];
   /** When she was last free of the ground with no orders waiting on it (T234): the master asks to cast her. */
   weighedAt?: number;
+  /** The master has asked whether to turn her with the sweeps before weighing (turn-first.ts): not again of this anchoring. */
+  turnAsked?: true;
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
   prize?: PrizeMaster;
   /** Nobody aboard: no helm and no sail (towing.md); a hulk in tow sheers. */

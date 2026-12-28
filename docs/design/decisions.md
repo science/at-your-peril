@@ -51,6 +51,8 @@ settled questions.
 - **The ship goes into the pilot's channel because a body of royalist soldiers, sixty as built, is to be brought off the beach the same night** (the user). Four people alone would be the cutter's work, and the last pickup is. The soldiers, armed by d'Auvergne, storm a battery or two in the week with our marines and an officer.
 - **A grounding on this service counts only if the service fails by it** (the user). D'Auvergne says that nothing of it will be reported or recorded, and the ship's log is false by his order: she was raiding along the coast.
 - **A ship aground is told which side the bank is, and sail presses her off it when the wind serves** (the user), in every level. Decided here: heel lifts her keel up to about seventeen degrees; the master makes the offer before the first lieutenant offers the anchor.
+- **Weighing head to wind with no room, the master offers to turn her first with the sweeps** (the user, T254), in every level. Decided here: "no room" is shoal water by his chart within the distance three weighings in four kept inside from 8 knots of wind up, measured on the engine (ESTIMATES, `anchoring.md`);
+  he asks once each time she anchors, never of slipping or cutting; and while the pilot warns that a boat is not back, the pilot speaks and not he.
 - **Nobody asks a ship aground to turn** (decided here): a course ordered is taken for when she floats, and her sails are left as the captain set them.
 
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)

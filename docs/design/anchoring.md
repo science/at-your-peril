@@ -705,6 +705,50 @@ Each step lands green; the game is unchanged by A0 and A1.
     once and then obeyed). An order that would sail her is explained and answered with the offer to weigh, every time. While
     the cable is slack the master will lay her back on it (`src/orders/lay-back.ts`). Shares and thresholds there are ESTIMATES.
     Decisions in `decisions.md`, measurements in `handoff.md`, both under T223.
+32. **Weighing head to wind** (T254, the user's decision, 2026-12-28): the section below.
+
+## Weighing head to wind (T254)
+
+The user: "I'm ok with sweeps to turn her - that's something the master can notice and suggest when the captain calls to weigh anchor while headed
+by the wind." In every level. The code is `src/orders/turn-first.ts`.
+
+**What happens to her.** Weighed head to wind, no sail draws and she has no way on. As the cable shortens under about 2.4 times the depth the anchor
+comes home, so she is already driving to leeward before it is off the bottom. Then her head falls off to one side, and she gathers way.
+
+**When he asks.** Every one of these must be so:
+
+1. She has sweeps, and they serve: a sea they can pull in, and no more than 21 knots of wind (ESTIMATE). The Albatross, the gun-brig and the lugger have them.
+2. She lies so near the wind that no sail would draw, and is not being turned already.
+3. There is no room. Round the place where he pencilled her anchor he takes the ground she would drive over: 180 metres to leeward and 12 more for each
+   knot of wind, half as much to either side, all of it moved by the stream of five minutes. If his chart, with the tide, shows less there than her draught
+   and a fathom, there is no room. (Where she lies in little more than that, it is her draught and half of what she has under her.) In the pilot's channel
+   the sand is always near enough.
+4. There is a course on which her sails would draw and she could stand on for two cables: the one ordered, if it is such, or the nearest to it.
+
+**He does not ask** twice of one anchoring; nor of slipping or cutting, which are done in haste; nor in the pilot's pool once he has offered there to turn
+her out (`turn-her-out`), or while the pilot warns that a boat is not back.
+
+**Yes:** the sweeps are got out, the cable is hove in to three times the depth, at which the anchor holds and she turns easily, and when her head is within
+three points of the course he weighs. If she is not round in ten minutes he heaves in all the same: the shorter the cable, the easier she turns.
+Orders given meanwhile wait until she is free. **Any other answer** weighs her as ordered.
+
+**The figures are ESTIMATES**, fitted to this engine and to no source. 240 weighings were measured, by the brig-sloop and the gun-brig, 24 of each in each wind,
+in one sandy berth, with the cable three and five times the depth. Three in four of them kept within this distance to leeward, for each class:
+
+- 5 knots: 315 and 965 metres. She may drift a long way with no way on her, and his 240 metres holds only about half. **In so light an air he is often silent when she would touch.**
+- 8 knots: 226 and 238. He allows 276.
+- 12 knots: 316 and 320. He allows 324.
+- 16 knots: 371 and 372. He allows 372.
+- 20 knots: 328 and 392. He allows 420.
+
+From 8 knots none went farther to either side than he allows. One in four went farther to leeward, so in every wind he will sometimes say nothing and she will touch.
+
+**What the offer is worth**, the brig-sloop, four games to each case, a bank 200 or 300 metres to leeward. With "get her under way", in 8 to 20 knots, no ship that was
+turned first touched (25 games), and of the same 25 weighed as she lay, 23 did. With "weigh anchor, then steer north" the turn saved her in 8 and 12 knots and with the bank at
+300 metres; with it at 200 she touched all the same in 7 games of 8 in 16 and 20 knots.
+
+**Not done.** Vessels lying to leeward are not counted among the dangers. In more wind or sea than the sweeps serve in he says nothing at all, though the danger is
+greater. The lugger was not measured under way: ordered under way she stops the game, for the engine looks for her "topsails", a sail plan she has not.
 
 ## The user's answers (2026-12-16)
 

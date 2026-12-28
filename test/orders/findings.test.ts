@@ -22,7 +22,7 @@ const KINDS: FindingKind[] = [
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "boat-no-nearer", "hook-on-with-way",
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
   "prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "wrong-ship", "guns-idle", "surf-counsel", "no-word-ashore", "no-light", "lights-showing", "call-offered", "stand-in-offered", "friends-gone", "leave-the-night", "make-for-port", "repel-offered", "battery-height", "battery-low",
-  "riding-hard", "anchor-driving", "press-off", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail",
+  "riding-hard", "anchor-driving", "press-off", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail", "turn-first",
   "shoal-water", "less-than-chart", "no-bottom-where-chart", "shoaling-fast", "little-under", "losing-water", "setting-down", "sound-in", "lee-shore", "enemy-shot",
   "pilot-chart", "pilots-ground", "set-off-course", "tide-against", "off-the-line", "coming-in-one", "pool-near", "on-the-bar", "short-of-pool", "bar-water", "on-the-sand", "tide-lost", "jolly-offered", "lights-open", "turn-her-out", "channel-pace", "go-about",
 ];
@@ -76,7 +76,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "pumps-wanted": "first-lieutenant", // new with real-damage.md, step 4b
   "men-from-guns": "first-lieutenant", // new with T131
   "hands-wanted": "first-lieutenant", // new with the-convoy-orders.md, 7
-  "tow-offered": "first-lieutenant", "riding-hard": "master", "anchor-driving": "master", "press-off": "master", "stream-offered": "first-lieutenant", "cables-unbent": "master", "slip-offered": "first-lieutenant", "leadsman-at-anchor": "master", "spring-offered": "first-lieutenant", "riding-sail": "master", // new with towing.md Q7
+  "tow-offered": "first-lieutenant", "riding-hard": "master", "anchor-driving": "master", "press-off": "master", "stream-offered": "first-lieutenant", "cables-unbent": "master", "slip-offered": "first-lieutenant", "leadsman-at-anchor": "master", "spring-offered": "first-lieutenant", "riding-sail": "master", "turn-first": "master", // new with towing.md Q7
   "her-boat-offered": "first-lieutenant", // new with T62
   "close-to-hail": "master", // new with T62
   "give-up-chase": "first-lieutenant", // new with T185
@@ -118,7 +118,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "pumps-wanted": "harm", // new with real-damage.md, step 4b
   "men-from-guns": "objective", // new with T131
   "hands-wanted": "harm", // new with the-convoy-orders.md, 7
-  "tow-offered": "opportunity", "riding-hard": "harm", "anchor-driving": "danger", "press-off": "harm", "stream-offered": "harm", "cables-unbent": "objective", "slip-offered": "danger", "spring-offered": "harm", "leadsman-at-anchor": "opportunity", "riding-sail": "danger", // new with towing.md Q7
+  "tow-offered": "opportunity", "riding-hard": "harm", "anchor-driving": "danger", "press-off": "harm", "stream-offered": "harm", "cables-unbent": "objective", "slip-offered": "danger", "spring-offered": "harm", "leadsman-at-anchor": "opportunity", "riding-sail": "danger", "turn-first": "danger", // new with towing.md Q7
   "her-boat-offered": "opportunity", // new with T62
   "close-to-hail": "objective", // new with T62
   "give-up-chase": "objective", // new with T185
@@ -166,7 +166,7 @@ describe("the table of the kinds of finding", () => {
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
     expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "repel-offered", "battery-height", "battery-low", "coming-up-hard", "run-out", "draw-shot", "allowance-fired", "false-colours", "pumps-wanted", "men-from-guns", "hands-wanted", "rake-coming", "rake-officer", "heel-against", "fighting-sail", "beyond-good-work", "yaw-beyond", "out-ranged", "sweeps-tiring", "guns-idle", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "enemy-shot"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
-    expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "becalmed", "sails-drawing", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered", "riding-hard", "anchor-driving", "press-off", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail"]);
+    expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "becalmed", "sails-drawing", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered", "riding-hard", "anchor-driving", "press-off", "stream-offered", "cables-unbent", "slip-offered", "spring-offered", "anchor-to-wait", "buoy-offered", "leadsman-at-anchor", "riding-sail", "turn-first"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "boat-no-nearer", "her-boat-offered", "close-to-hail", "surf-counsel", "no-word-ashore", "no-light", "lights-showing", "call-offered", "friends-gone", "leave-the-night", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
     expect(kindsAbout("convoy")).toEqual(["prize-waiting", "give-up-chase", "convoy-lost", "leave-the-day", "make-for-port", "wrong-ship"]);

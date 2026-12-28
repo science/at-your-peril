@@ -150,6 +150,12 @@ first lieutenant asks about the buoy once she is brought up.
 - **Give a course with it, or the master asks.** Free of the ground she lies head to wind, and nobody has told him where
   she is to go: "Shall I cast her on the larboard tack, clear of the land, and get her under way, sir?" Say `yes`, or
   give a course (`weigh, then steer north`).
+- **Head to wind with a danger close to leeward,** in a ship that has [sweeps](sails.md), the master asks before he weighs: "She lies head to wind,
+  sir, and there's shoal water two cables to the east of her: she'd drive on to it before she had way enough to steer. Shall I get the
+  sweeps out, and turn her head to north before I weigh?" Say `yes`: he heaves the cable in short, brings her head round and then
+  weighs, and any order you gave with it follows. Say `no` and he weighs her as she lies. He asks once each time she is anchored, and
+  not when there is room, nor in a strong breeze or a sea in which the sweeps do nothing. His silence is no promise that there is room,
+  above all in a light air: look at the chart.
 - `get her under way` at anchor: the master weighs first, says how long, and gets her under way
   himself as soon as the anchor is a-weigh.
 - `buoy the cable` (or `have the cable buoyed`): a rope and a buoy are passed to the cable's end while she still rides

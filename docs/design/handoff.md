@@ -77,6 +77,12 @@ which `waypointChecks` turns into the finding `go-about`. The intent is `waypoin
 that they were shown our one light before the level began (the council's one in the morning). The first lieutenant's question at nine is the finding `friends-gone` (`goneChecks`, `src/orders/surf-counsel.ts`), and the master's on the last night
 is `leave-the-night`. `Service.unsignalled` now means one light and no boat. The career: `nightNotUsed` (`src/exercise/service.ts`). A test that wants the old rough 28th passes `{ rough: true }`. Test: `test/cli/three-nights.test.ts`.
 
+### Weighing head to wind (T254, 2026-12-27)
+
+`src/orders/turn-first.ts`; the rule and measures are in `anchoring.md`, "Weighing head to wind". `asksToTurn` puts the finding `turn-first` before a weighing; it is called from `src/cli/deck.ts` (weigh) and `session.ts` (get her under way, and the yes to `riding-sail`). A yes is an aim in hand
+(`World.kept`, want "weigh"), worked by `weighAim`; `turningToWeigh` says it is in hand, and `waitsOnTurn` keeps orders until she is free. `Vessel.turnAsked` is cleared by `letGo`. Tests: `test/anchoring/turn-first.test.ts`; the pilot's part in `test/orders/channel-short.test.ts`.
+Found, not mended: a lugger ordered to weigh and get under way stops the game (`unknown sail plan "topsails"`, from `underWayOrder`), as her class has no such preset. Found: an anchor comes home once the cable is under about 2.4 times the depth, so a plain weighing slides her 30 to 230 m before it breaks out.
+
 ### The user's UAT of the pilot's channel, 2026-12-28 (T248, T250, T251)
 
 `the-pilots-channel.md`, "The beat to the entry", has the new wind, stream and start with the measures. **The coast** is `SHORELINE` and `wander` in `src/coast/pilots-bay.ts`; its chart has `hills`, `title` and `trim` (`ChartSpec`), drawn by

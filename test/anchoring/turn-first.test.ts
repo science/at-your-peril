@@ -35,7 +35,7 @@ function atAnchor(shoal: (east: number, north: number) => boolean = TO_LEEWARD, 
   const s = createSession(w, { autoPause: "off" });
   return { w, v, a, s, say: (l: string) => execute(s, l).join("\n") };
 }
-const ASKS = /^Master: She lies head to wind, sir, and there's shoal water .* to the [a-z ]+ of her: .* Shall I get the sweeps out, and turn her head to ([a-z ]+) before I weigh\? \(yes; or no, and I'll weigh her as she lies\)$/m;
+const ASKS = /^Master: She lies head to wind, sir, and there's shoal water .* to the [a-z -]+ of her: .* Shall I get the sweeps out, and turn her head to ([a-z -]+) before I weigh\? \(yes; or no, and I'll weigh her as she lies\)$/m;
 /** On till the anchor is off the bottom, and what was said. */
 function tillAweigh(p: ReturnType<typeof atAnchor>, most = 60): string {
   let said = "";
@@ -56,10 +56,10 @@ describe("weighing head to wind with a bank to leeward", () => {
     const p = atAnchor();
     p.say("weigh anchor");
     const yes = p.say("yes"), to = aimAbout(p.w, ANCHORS)!.heading!;
-    expect(yes).toMatch(/^Master: Out sweeps, aye aye, sir\. I'll heave the cable in short and bring her head round to [a-z ]+, and weigh as soon as she's round\.$/m);
+    expect(yes).toMatch(/^Master: Out sweeps, aye aye, sir\. I'll heave the cable in short and bring her head round to [a-z -]+, and weigh as soon as she's round\.$/m);
     expect(aimsInHand(p.w)[0]!.words).toMatch(/^To weigh, with her head turned first to /);
     const said = tillAweigh(p);
-    expect(said).toMatch(/Master: Her head's round to [a-z ]+, sir\. I'm heaving up the anchor now/);
+    expect(said).toMatch(/Master: Her head's round to [a-z -]+, sir\. I'm heaving up the anchor now/);
     expect(p.a.where).not.toBe("down");
     expect(offHead(p, to)).toBeLessThan(34);
     p.say("wait 10");
@@ -110,7 +110,7 @@ describe("weighing head to wind with a bank to leeward", () => {
     const p = atAnchor();
     p.say("out sweeps");
     p.v.crew.helm.order = { kind: "rudder", angle: 0 };
-    expect(p.say("weigh anchor")).toMatch(/Shall I turn her head to [a-z ]+ with the sweeps before I weigh\?/);
+    expect(p.say("weigh anchor")).toMatch(/Shall I turn her head to [a-z -]+ with the sweeps before I weigh\?/);
     const q = atAnchor();
     q.say("out sweeps");
     q.say("steer north");

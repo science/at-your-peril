@@ -49,7 +49,8 @@ import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.
 import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, taskAnswer } from "../present/service-answers.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
-import { anchorToWait } from "./anchor-deck.ts";
+import { anchorToWait, turnFirstAnswer } from "./anchor-deck.ts";
+import { asksToTurn, joinToQuestion, turningToWeigh, waitsOnTurn } from "../orders/turn-first.ts";
 import { carryOutDeck, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
@@ -101,7 +102,7 @@ import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.
 import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
 import { unseenWords } from "../orders/lanterns.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
-import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
@@ -1044,6 +1045,14 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         return [...deckSaid, ...drain(s)];
       }
     }
+    // "Weigh anchor, then steer east", and the master asks first whether to turn her (T254): the course waits on the answer with the weighing.
+    if (others && world.officers.inquiry?.kind === "turn-first" && world.officers.inquiry.at === world.t) {
+      const rest = compileDirective(world, others), before = inquiryWords(world.officers.inquiry, world);
+      if ("specs" in rest && joinToQuestion(world, rest.specs)) {
+        pause(s.clock);
+        return [...deckSaid.map((l) => l.replace(before, inquiryWords(world.officers.inquiry!, world))), ...drain(s)];
+      }
+    }
     const directive = others ?? reply.directive;
     // "Wait for the light" (T218): she lies to, and time runs on to it.
     if (directive.intent.kind === "wait-for") {
@@ -1133,13 +1142,19 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
     // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
+    // Being turned by the sweeps before she weighs (T254): what would sail her waits till she is free; another course is where she is turned.
+    if (turningToWeigh(world) && (specs[0]!.kind === "under-way" || sails(specs[0]!)) && !(specs.length === 1 && turnsAtAnchor(ours(world), specs[0])) && waitsOnTurn(world, specs)) {
+      resume(s.clock);
+      return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up.`)])];
+    }
     const heard = questionOrders(world, specs);
     if (heard?.type === "Inquiry") { pause(s.clock); return [...deckSaid, ...drain(s, [spoken(world.officers.inquiry!.role, inquiryWords(world.officers.inquiry!, world))])]; }
     // At anchor, an order to get her under way waits on the anchors: the master weighs first (anchors.ts, weighThen).
-    const weighing = specs[0]!.kind === "under-way" ? weighThen(world, ours(world), specs) : null;
+    if (specs[0]!.kind === "under-way" && asksToTurn(world, specs)) { pause(s.clock); return [...deckSaid, ...drain(s, [spoken("master", inquiryWords(world.officers.inquiry!, world))])]; }
+    const weighing = specs[0]!.kind === "under-way" ? weighFirst(world, specs) : null;
     if (weighing) {
       resume(s.clock);
-      return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then get her under way.`)])];
+      return [...deckSaid, ...drain(s, [weighing])];
     }
     if (weighingNow(ours(world)) && !["make-sail", "handle-sail", "carry-sail", "shiver", "spill"].includes(specs[0]!.kind)) {
       const up = weighThen(world, ours(world), specs);
@@ -1206,6 +1221,14 @@ const ANSWERED: Record<Exclude<ReplyKind, "yes">, string> = {
   "silence-kind": "Aye aye, sir. I'll not trouble you with such things again.",
 };
 
+/** The orders in words, as he repeats them. */
+const orderedWords = (specs: OrderSpec[]): string => specs.map((x) => (x.kind === "under-way" ? "get her under way" : describeOrder(x))).join(", then ");
+/** She is weighed, and the orders given when she is free (anchors.ts, weighThen): what the master says of it; null if she cannot be. */
+function weighFirst(world: World, specs: OrderSpec[]): string | null {
+  const up = weighThen(world, ours(world), specs);
+  return up && spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(up.seconds + CAT_S)} at the capstan, then ${orderedWords(specs)}.`);
+}
+
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
 function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const world = s.clock.world;
@@ -1237,9 +1260,14 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   if (asked?.kind === "riding-sail" && asked.proposal.kind === "anchor" && asked.proposal.deck.what === "lay-back") return drain(s, carryOutDeck(world, asked.proposal.deck));
   if (asked?.kind === "riding-sail" && asked.orders) {
-    const weighing = weighThen(world, ours(world), asked.orders);
-    const then = asked.orders.map((x) => describeOrder(x)).join(", then ");
-    if (weighing) return drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then ${then}.`)]);
+    if (asksToTurn(world, asked.orders)) { pause(s.clock); return drain(s, [spoken("master", inquiryWords(world.officers.inquiry!, world))]); }
+    const weighing = weighFirst(world, asked.orders);
+    if (weighing) return drain(s, [weighing]);
+  }
+  // His offer to turn her before he weighs (T254, turn-first.ts): any answer but yes weighs her as ordered.
+  if (asked?.kind === "turn-first") {
+    const said = answer === "yes" || answer === "no" ? [] : [spoken("master", ANSWERED[answer])];
+    return drain(s, [...said, ...turnFirstAnswer(world, asked, answer === "yes", orderedWords, (x) => { const l = weighFirst(world, x); return l ? [l] : []; })]);
   }
   // Yes to the first lieutenant's offer of an officer to the guns she will rake (T139, 3): the order on deck.
   if (specs.length === 1 && specs[0]!.kind === "rally") return drain(s, carryOutDeck(world, specs[0]!.deck));
@@ -2048,7 +2076,7 @@ function surfAnswer(world: World): string[] {
 const errandDone = (world: World): boolean => world.service?.ended === "landed" || world.service?.ended === "taken-off";
 
 /** Work at one of our anchors that will end of itself (T226): a cable bent, veered or hove in, an anchor weighed, catted, laid out; or she is laid back on her cable (T223). */
-const anchorInHand = (world: World): boolean => !!ours(world).layingBack || tackleOf(ours(world)).some((a) => a.work);
+const anchorInHand = (world: World): boolean => !!turningToWeigh(world) || !!ours(world).layingBack || tackleOf(ours(world)).some((a) => a.work);
 
 /**
  * A bare "next" with no definite end in sight: say so, and ask before running on. Run on, she

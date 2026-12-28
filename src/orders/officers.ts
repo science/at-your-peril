@@ -703,7 +703,7 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
 /** The orders that would sail her somewhere (T93, item 4; T223). Named sails set, taken in, filled or backed are work done at anchor. */
 const SAILS_HER: ReadonlySet<OrderSpec["kind"]> = new Set<OrderSpec["kind"]>(["steer", "full-and-by", "tack", "wear", "heave-to", "refit", "make-for", "chase", "sail-course", "round",
   "beat-to", "bring-to", "keep-station", "match-course", "lay-aboard", "keep-speed", "carry-sail"]);
-const sails = (x: OrderSpec): boolean => (x.kind === "make-sail" ? x.preset !== "bare poles" : SAILS_HER.has(x.kind));
+export const sails = (x: OrderSpec): boolean => (x.kind === "make-sail" ? x.preset !== "bare poles" : SAILS_HER.has(x.kind));
 
 /** A speed asked for at anchor of no more than this (kn) is a little way wanted on her, not a passage. ESTIMATE. */
 const SLOW_KN = 2;
