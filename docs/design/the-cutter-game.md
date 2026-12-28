@@ -13,7 +13,7 @@ It is a page by itself. Nothing in the main game knows of it, and nothing in the
 - **W**: give way; W again: pull hard, which tires the men. **S**: oars, that is, lie still. **Space**: back together.
 - **Q** held (or the right mouse button): look over your shoulder. The mouse looks about.
 - **H**: hail the friends on the beach. **K**: let go the kedge (a small anchor), and later cut its line. **F**: put the next passenger over. **1, 2**: when the bag goes adrift.
-- **M**: sound. **P**: pause. At the end **R** the same night, **B** the same night from outside the break, **N** another, **Esc** another sea.
+- **M**: sound. **P** or **Esc**: pause, with the keys, what was said last, and the ways out. Every order is a button on the screen too (2026-12-28). At the end **R** the same night, **B** the same night from outside the break, **N** another, **Esc** another sea.
 
 **The one thing to know:** she carries her way. Give the order to back four or five seconds before you want her stopped.
 
@@ -38,7 +38,7 @@ end on, and never across.
 
 - `src/exercise/cutter/`: the rules, pure, at a fixed step of a thirtieth of a second, all chance from one seed. `seas.ts` (sets, shoaling, breaking), `boat.ts` (the forces on her), `run.ts` (the stages, the patrol, the passengers), `report.ts` (the
   account), `players.ts` (the scripted officers). Tests in `test/exercise/cutter/`.
-- `tools/cutter/`: the page. `shoot.ts` there takes pictures of any second of any night; the address may name a sea, a night, a scripted officer and a second (the head of `src/main.ts` says how).
+- `tools/cutter/`: the page. `src/told.ts` is what it tells him: his aim, the orders he may give now, how things stand. `shoot.ts` there takes pictures of any second of any night; the address may name a sea, a night, a scripted officer and a second (the head of `src/main.ts` says how).
 - `npx tsx scripts/cutter.ts [--seeds N] [--sea heavy] [--officer careful]`: the scripted officers over many nights.
 
 ### The scripted officers
@@ -136,7 +136,7 @@ The boat game and the lugger want each other. If the player takes the boat, the 
 - Under about ten frames a second the game runs slower than the clock.
 - The seas rise and whiten but do not curl over. The people are plain shapes. The friends stand in the water and do not carry anybody.
 - The kedge's line shows only when it leads astern or to the side; from the stern sheets a line over the bow is hidden by the boat.
-- No touch or gamepad controls, and the page itself has no test: the rules under it have. A script pressed its keys once in a real browser, through a whole run to the reckoning and round again, without a fault.
+- No gamepad controls. The buttons should answer to a finger, but nobody has tried them on a touch screen. The page is played through by `./scripts/test.sh deck e2e-cutter` (2026-12-28; `all-on-the-page.md`, "The check of each prototype"), which also has how it would be joined to the one address.
 
 ## Questions for the user
 

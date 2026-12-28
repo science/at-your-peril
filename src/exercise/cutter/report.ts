@@ -62,7 +62,7 @@ export function reckon(r: Run): Reckoning {
     account.push(cause);
     const men = r.drowned;
     account.push(`${men === 0 ? "Everybody who was in her came ashore" : `${cap(COUNT[men]!)} of those who were in her ${men === 1 ? "was" : "were"} drowned, and the rest of us came ashore`}${r.bag === "lost" ? ", but the abbé's bag is gone" : ""}, and we must lie among the rocks till the ship can send for us tomorrow night.`);
-  } else if (r.finish === "gave up") {
+  } else if (r.finish === "gave up" && landed === 0) {
     cause = "I did not like the look of the surf, and brought them back."; another = "Another time I should lie longer off the break, and count two whole sets before I made up my mind.";
     account.push(`${cause} The friends will show their lights again tomorrow, if nobody has asked them what they were about tonight.`);
   } else {
@@ -72,6 +72,7 @@ export function reckon(r: Run): Reckoning {
     account.push(r.bag === "lost" ? "The abbé's bag is lost, with the letters in it, and I cannot say who may pick it up along the shore in the morning." : r.soaked ? "The abbé's bag went into the surf and was got out again, and he was drying the letters inside his shirt when I last saw him." : landed >= 3 ? "The abbé has his bag." : "The bag is still with us.");
     if (r.hurt.length) account.push(`${cap(COUNT[Math.min(14, r.hurt.length)]!)} hurt: ${r.hurt.map((h) => h.how).join("; ")}.`);
     if (r.seen !== null) account.push(`The man on the cliff made us out ${r.left && r.t - r.seen < 60 ? "as we were coming away" : "before we had done"} and gave the alarm, so that they will be looking along this shore for some days.`);
+    if (!r.left) account.push("We were ten minutes about it, and the most of them upon the sand, before I had her afloat again.");
     if (r.cut || r.kedge) account.push("I left the kedge behind, and some fathoms of good line for them to find at low water.");
     const how = { dry: "I should not wish to do it better.", wet: !knocked && !r.soaked ? "Another time I should not stop her in the place where they fall, but lie outside of it or go on through." : "Another time I should send them over just after a sea has run up the sand, and not before one.", seen: "Another time they shall lie on their oars whenever the lantern stops, and be off the beach before it comes back.", "bag lost": "Another time the abbé goes over on the back of a sea, when the water is running out.", hurt: "Another time I should keep her end on to them, and nobody in the water on the shore side of her.", "not landed": "Another time I should have them over the side quicker.", capsized: "" }[degree];
     another = how;

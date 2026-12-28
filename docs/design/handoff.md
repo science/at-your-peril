@@ -32,6 +32,8 @@ Jev's lines wait in `rerecord-queue.md`. Orders kept for later are a proposal, `
 Signals by night go in `nightSeen` (`src/present/night-seen.ts`), now for the patrol and the cliff as for the fleet: a `FlashSeen` with `what: "light"` and `said`, its name on the picture. The fleet alone has a `slate`. `levelAim` works the aim out when asked and does not wait for the next step.
 Called on deck: `turnBack` (`src/orders/yaw.ts`) comes back to "stand out to sea" after a dodge; a ship bilged ends the day (`GIVEN_UP_S`, `sortie-watch.ts`); aground, the well is held to the depth outside (`src/orders/water.ts`). The false lights end in `onEvent` (`session.ts`) at `FleetNight` "ended".
 In a browser test let the captain answer an officer's question before he goes on: `until`'s `meanwhile`.
+The cutter's page (`tools/cutter`) tells what it tells from `src/told.ts` (pure; `test/exercise/cutter/told.test.ts`): a new order in `run.ts` wants a line in `offers`. A button on it presses the key (`data-keys`, `data-hold`, `data-stroke` in `main.ts`), so the log is the same either way; it goes by `pointerdown` and never takes the keyboard. `put` writes only what
+has changed. `test/deck/e2e-cutter.test.ts` moves the page's clock itself (`__on`) and draws nothing but the pictures, so a whole night takes some twenty seconds. `./scripts/test.sh typecheck` does not cover `tools/cutter`: run `node_modules/typescript7/bin/tsc -p tools/cutter`.
 
 ### A newcomer's words on mission 2's coast (2026-12-28)
 

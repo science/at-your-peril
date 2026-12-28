@@ -23,6 +23,8 @@ export function drawPlan(canvas: HTMLCanvasElement, r: Run): void {
   if (worst && (r.boat.over || worst.x < r.outer + 20 && (worst.ran > 1 || worst.slew > 35 || worst.water > 260))) {
     const x = px(worst.y), y = py(worst.x), right = x < W * 0.55; g.strokeStyle = "#ff7a55"; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke(); g.fillStyle = "#ffb49c"; g.textAlign = right ? "left" : "right";
     const say = [`a sea of ${feetHigh(worst.height)}`, worst.ran > 1 ? `she ran with it ${Math.round(worst.ran)} s` : worst.off > 25 ? `${Math.round(worst.off)}° across it` : "it came aboard", ...(worst.slew > 35 && worst.ran > 1 ? [`and slewed ${Math.round(worst.slew)}°`] : [])];
+    // The words stand on a dark ground, or the line of the break strikes them out.
+    const wide = Math.max(...say.map((w) => g.measureText(w).width)) + 10, tall = say.length * 17 + 6; g.fillStyle = "rgba(10,20,28,.85)"; g.fillRect(x + (right ? 11 : -11 - wide), y - tall / 2, wide, tall); g.fillStyle = "#ffb49c";
     say.forEach((words, i) => g.fillText(words, x + (right ? 15 : -15), y + 5 + (i - (say.length - 1) / 2) * 17)); g.textAlign = "left";
   }
   if (r.boat.over) { const p = r.track.at(-1)!; g.strokeStyle = "#ff7a55"; g.lineWidth = 3; g.beginPath(); g.moveTo(px(p.y) - 7, py(p.x) - 7); g.lineTo(px(p.y) + 7, py(p.x) + 7); g.moveTo(px(p.y) + 7, py(p.x) - 7); g.lineTo(px(p.y) - 7, py(p.x) + 7); g.stroke(); }

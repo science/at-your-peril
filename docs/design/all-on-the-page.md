@@ -171,6 +171,20 @@ Two rounds on the path had the same name, and which of them was still to come co
 there is now a button for each signal on the slate that would lead a ship astray. "We can fight her, or run" had no buttons, and has two. The night had no end: after the moon rose "next" asked whether to run on for four hours. How they lie is now the night's last page, with the way out at its foot, and so it is if she is taken.
 He can no longer sail on after the moon is up. Nothing happened there, but it was allowed before: the user may want it back.
 
+**The cutter in the surf: passes** (`test/deck/e2e-cutter.test.ts`, the low swell, night 3: a whole night from the title to the reckoning, half by the keys and half by the mouse, each order given on what the page has just said). It is still a page by itself, `npm run cutter`; neither its rules nor its difficulty were touched. What was wrong on the page:
+with his people landed and the patrol on his way back he was told to shove off, and not by which key. The orders at the foot of the screen looked like buttons and were none. That she must be brought off again, and that he may give it up by pulling out to sea, were nowhere told, nor what a kedge is, nor why he should hail. What Brand had said of the lantern was gone
+in nine seconds. The pause had nothing on it, and there was no way out in the middle of a night.
+Now every order is a button as well as a key, those to be held too. How things stand is at the left of the picture: who is ashore, where the lantern is, whether he has been seen. A pause lays before him what he is at, the keys, what was said last, and the ways out, and a page left for another window stays paused till he says go on. The plan at the end has
+its colours explained. One thing was wrong in the account: ten minutes on the beach with all four landed were told as "I did not like the look of the surf, and brought them back".
+
+**How the cutter would be joined to the one address: a proposal, for the user** (nothing of it is built).
+
+1. **The game serves her page at `/boat/`,** as it does the scenes', and `placeNow` (`src/cli/main.ts`) sends him there when he has said that he will take her in himself. `src/present/place.ts` gains the address, and the page ends with `goOn()` where it now offers another night.
+2. **The page is told the night, and does not choose it:** the height of the surf, the seed, the tide's set, and who is in her. The choice of three seas stays on the page when it is opened by itself.
+3. **The page sends back what he pressed, and not what came of it.** The rules are pure, and a run plays the same again from its seed and its log (`cutter.log`). So the log is sent as one line, the game plays it over and reckons what came of it, and it is kept in the command log like any order: decision 5 holds, and a replay needs no page.
+4. **The ship's clock stands still meanwhile,** and is then moved on by as long as the errand took, with nobody giving orders aboard. *This is the one that needs the user:* the other way is that the ship's evening goes on with Mr Ashby in charge of her, which is truer and is a much larger piece.
+5. **At the terminal, or if he leaves the page,** Mr Lisle takes her in and today's dice stand.
+
 **Also mended, for every level:** the aim on the slate is by how things stand at the moment the clock stops. It was the aim of the step before.
 
 ## As built (P7, the first half, 2026-12-28)
