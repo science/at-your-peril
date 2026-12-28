@@ -343,21 +343,25 @@ function atTheEntry(world: World): boolean {
   return along >= EARLY_FROM && along < MOUTH && pilotConsIn(world) && !(o?.status === "active" && o.spec.kind === "make-for") && world.t >= (barWater(world)?.from ?? Infinity) - EARLY_BY * 2;
 }
 
+/** The order in hand is to make for the entry. */
+const entryOrdered = (v: Vessel): boolean => v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY;
+
 /** So far from the entry (m) he keeps her off and on for the water. */
 const OFF_AND_ON = 2 * NAUTICAL_MILE;
 /**
  * Off the entry under way, the marks in sight: the pilot has her stand off and on till there is water, and goes about in time. The master, who judges by the shore under her lee,
  * had her anchored there: half an hour to weigh again, and the light gone (three evenings of twelve, 2026-12-28). A shoal ahead he speaks of as ever.
+ * Making for the entry by order she is so with little way on her too: just gone about, she had half a knot, and he asked to anchor (evening 31).
  */
 export function offAndOn(world: World): boolean {
   const v = ours(world), c = world.channel;
-  if (!c || channelStage(world) !== "offing" || entryUnlaid(world) || !marksSeen(world) || v.ship.u < KNOT || world.t >= marksUntil(world)) return false;
+  if (!c || channelStage(world) !== "offing" || entryUnlaid(world) || !marksSeen(world) || (v.ship.u < KNOT && !entryOrdered(v)) || world.t >= marksUntil(world)) return false;
   const { along, off } = byTheLine(v.ship), mouth = byTheLine(onTheLine(-2100)).along;
   return Math.hypot(along - mouth, off) <= OFF_AND_ON;
 }
 
 /** The master is taking her up to the entry by order: the ground rises on the way there, as the chart says it does. `early`, whether or not there will be water when she comes to it. */
-export const boundForEntry = (world: World, early = false): boolean => { const o = ours(world).order; return offAndOn(world) && o?.status === "active" && o.spec.kind === "make-for" && o.spec.target === ENTRY && (early || !tooEarly(world)); };
+export const boundForEntry = (world: World, early = false): boolean => entryOrdered(ours(world)) && offAndOn(world) && (early || !tooEarly(world));
 
 /** He looks for this from here on the way in (m along the line), and so much early (s) is no matter. ESTIMATES. */
 const EARLY_FROM = -2500, EARLY_BY = 120;

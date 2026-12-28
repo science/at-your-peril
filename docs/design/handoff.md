@@ -121,6 +121,7 @@ Found by a scripted captain in the pilot's channel (four evenings; he overrules 
 - **Out under topsails, at the first lieutenant's word** (`sailServes`, `channel-aims.ts`; the master's "what would you advise?" says the same). He had named only the course, so that a captain who did as told crept out at a knot and a half with the wind on her beam. `sweepsServe` judges by the mean wind and not the wind of the moment, which wanders seven degrees and had him change his mind.
 - **A little to windward of the line she is let be** (`outCourse`): the master pulls her there on purpose, and the first lieutenant sent her back across.
 - **One boat more is one** (`heldFor`, `ferry.ts`): at the captain's word she had gone to and fro till the beach was empty. He is asked again after each, and told when another would shut the ship in (`lost`). After the warning nobody urges the boats on him.
+- **Up to the entry by order, the master leaves it to the pilot** (`boundForEntry`, `offAndOn`, `entryOrdered` in `channel.ts`; `shoalingFast`, `leeShore` in `pilotage.ts`). Before there was water on the bar he had her put about for nine fathoms, as often as the pilot asked to stand in (evenings 7 and 8); he now waits for five. With half a knot on her, just gone about, he asked to anchor (evening 31).
 
 ### What the royalists are worth: the user's rule (T256, 2026-12-28)
 

@@ -160,6 +160,18 @@ describe("off and on for the water, the pilot aboard and his marks in sight", ()
     expect(kinds(at(15, 40))).not.toContain("lee-shore");
     expect(kinds(at(17, 30))).toContain("lee-shore");
   });
+
+  it("nor just gone about on the way up to it by order, with half a knot on her (evening 31, which lost the light so)", () => {
+    const kinds = (bound: boolean) => {
+      const w = put(-2700, -300, at(16, 35), 193), me = ours(w);
+      if (bound) issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
+      me.ship.u = 0.5 * KNOT;
+      me.leeRoom = Array.from({ length: 21 }, (_, i) => ({ t: w.t - 600 + 30 * i, x: me.ship.x + 2 * (i - 20), y: me.ship.y, room: 900 - 20 * i, working: true })) as never;
+      return pilotageChecks(w).map((f) => f.kind);
+    };
+    expect(kinds(false)).toContain("lee-shore"); // stopped there with no order for the entry, he asks
+    expect(kinds(true)).not.toContain("lee-shore");
+  });
 });
 
 describe("the entry not laid off yet", () => {
