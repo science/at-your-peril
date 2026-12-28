@@ -153,6 +153,32 @@ describe("the verdict", () => {
   });
 });
 
+// The gate stops a check that outstays the quick lane and begins it again; a caller's own time limit ends one too. Such a run
+// used to print PASSED on its way out: bash gives a script that a signal ends the status of its last command, which was 0.
+describe("a run ended before it was done", () => {
+  for (const mode of [["check", "test/core/angles.test.ts"], ["typecheck"]]) {
+    it(`${mode[0]}: says it was stopped, and neither that it passed nor that it failed`, async () => {
+      const dir = mkdtempSync(join(tmpdir(), "test-sh-")), log = join(dir, "runs.log"), begun = join(dir, "begun"), tsc = join(dir, "tsc");
+      try {
+        writeFileSync(tsc, `#!/usr/bin/env bash\ntouch ${begun}\nexec sleep 60\n`);
+        chmodSync(tsc, 0o755);
+        const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("VITEST") && !k.startsWith("AYP_GATE")));
+        const p = spawn("bash", [join(ROOT, "scripts", "test.sh"), "--gated", ...mode], { cwd: ROOT, detached: true, stdio: ["ignore", "pipe", "ignore"], env: { ...env, TSC: tsc, RUNS_LOG: log, AYP_GATE_RUN: "r1" } });
+        let out = "";
+        p.stdout.on("data", (d) => { out += String(d); });
+        const closed = new Promise<void>((done) => p.on("close", () => done()));
+        while (!existsSync(begun)) await new Promise((r) => setTimeout(r, 20));
+        process.kill(-p.pid!, "SIGTERM"); // all of it, as the gate does
+        await closed;
+        expect(out).not.toMatch(/PASSED|FAILED/);
+        expect(out.trimEnd().split("\n").at(-1)).toMatch(/^test\.sh: STOPPED/);
+        const line = readFileSync(log, "utf8").trim().split("\t");
+        expect([line[0], line[2], line[4], line[5]]).toEqual(["end", "r1", mode[0], "stopped"]);
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    });
+  }
+});
+
 describe("check: one call for a red or green step", () => {
   it("wants the test files named", () => {
     const r = sh(["check"]);

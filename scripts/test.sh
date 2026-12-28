@@ -91,7 +91,8 @@
 # says in one line what it waits for. `scripts/gate.sh status` shows who holds what. AYP_GATE=off switches it off.
 #
 # What a run prints is short and whole: every failure in full, the summary, and on the last line
-# the verdict, "test.sh: PASSED" or "test.sh: FAILED (exit N)". Tests that passed or were skipped
+# the verdict, "test.sh: PASSED" or "test.sh: FAILED (exit N)". A run ended before it was done (by the gate, which then
+# begins it again, or by a time limit) says "test.sh: STOPPED", which is no verdict. Tests that passed or were skipped
 # are not listed. So read it as it comes: piped through tail or grep it loses the failure or the
 # verdict, and the run has to be made again. TEST_VERBOSE=1 prints every line.
 set -euo pipefail
@@ -308,10 +309,18 @@ ended() { # for the runs log: a run the gate let through has ended (scripts/gate
 }
 # The test files that failed, in vitest's report on stdin.
 failures() { sed 's/\x1b\[[0-9;]*m//g' | { grep -oE '^ *FAIL +[^ ]+\.test\.ts' || true; } | awk '{ print $2 }' | sort -u; }
+# Bash gives a script ended by a signal the status of the last command that finished, mostly 0. So a run has passed only if it
+# came to its end, which sets `finished`; and 130 and 143 are a part of the run ended by such a signal.
+finished=""
+came_to() { # what came of the run, from its exit status: that status, or "stopped"
+  if { [ "$1" -eq 0 ] && [ -z "$finished" ]; } || [ "$1" -eq 130 ] || [ "$1" -eq 143 ]; then echo stopped; else echo "$1"; fi
+}
 verdict() {
   local status=$?
+  status="$(came_to "$status")"
   ended "$status"
-  if [ "$status" -eq 0 ]; then echo "test.sh: PASSED"; else echo "test.sh: FAILED (exit $status)"; fi
+  if [ "$status" = "stopped" ]; then echo "test.sh: STOPPED before it was done. It has neither passed nor failed."
+  elif [ "$status" -eq 0 ]; then echo "test.sh: PASSED"; else echo "test.sh: FAILED (exit $status)"; fi
 }
 
 if [ "${1:-}" = "--rpc-check" ]; then only_rpc_timeouts "$2"; exit; fi # for testing the rule on a saved log
@@ -323,7 +332,7 @@ run_id="${AYP_GATE_RUN:-}" began_at="$(date +%s%3N)" kind_of_run="$mode"
 unset AYP_GATE_RUN # a run inside this one is not counted apart
 [[ "$mode" != */* ]] || kind_of_run="tests" # files or a folder named
 case "$mode" in
-  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap | traffic) trap 'ended $?' EXIT ;;
+  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap | traffic) trap 'ended "$(came_to "$?")"' EXIT ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -478,6 +487,7 @@ case "$mode" in
     npx tsx scripts/slow.ts "$report"
     rm -f "$report"
     [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
+    finished=1
     exit "$status"
     ;;
   heap)
@@ -487,6 +497,7 @@ case "$mode" in
     python3 scripts/heapreport.py "$log"
     echo "The probe's log: $log"
     [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
+    finished=1
     exit "$status"
     ;;
   counts)
@@ -495,6 +506,7 @@ case "$mode" in
     npx vitest list --json="$list" "${@:2}" > /dev/null || status=$?
     if [ "$status" -eq 0 ]; then npx tsx scripts/counts.ts "$list" || status=$?; fi
     rm -f "$list"
+    finished=1
     exit "$status"
     ;;
   live)
@@ -507,3 +519,4 @@ case "$mode" in
     vitest "$@"
     ;;
 esac
+finished=1

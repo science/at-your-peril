@@ -18,7 +18,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** A job at the gate, times in ms. `ran`, `mode` and `status` are null while it runs, and for a job that is not test.sh's. */
+/** A job at the gate, times in ms. `ran`, `mode` and `status` are null while it runs, if it was stopped, and for a job that is not test.sh's. */
 export interface Run { id: string; at: number; tree: string; label: string; mode: string | null; waited: number; ran: number | null; lane: string; behind: string[]; status: number | null; failed: string[]; over: string }
 /** A line of coord's: a check that ended, or a landing that left staging. */
 export interface Timing { kind: string; time: number; name?: string; what?: string; ok?: boolean; waitedMs?: number | null; ranMs?: number; id?: number; result?: string; reason?: string; stagedAt?: number }
@@ -44,7 +44,8 @@ export function readRuns(text: string): Run[] {
     const r = runs.get(id);
     if (!r) continue;
     if (kind === "over") r.over = f[0] ?? "";
-    if (kind === "end" && f.length >= 3) { r.mode = name; r.status = Number(f[0]); r.ran = Number(f[1]); r.failed = list(f[2]!, / /); }
+    // "stopped": ended before it was done. If the gate begins it again, that run's end follows.
+    if (kind === "end" && f.length >= 3 && f[0] !== "stopped") { r.mode = name; r.status = Number(f[0]); r.ran = Number(f[1]); r.failed = list(f[2]!, / /); }
   }
   return [...runs.values()];
 }

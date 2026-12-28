@@ -15,6 +15,12 @@ describe("the runs log", () => {
     expect(a).toEqual({ id: "r1", at: 1000, tree: "scenes", label: "check tack.test.ts", mode: "check", waited: 2500, ran: 87500, lane: "quick", behind: ["golden 1", "golden 2"], status: 1, failed: ["test/crew/tack.test.ts", "types"], over: "moved" });
     expect([b!.id, b!.ran, b!.status]).toEqual(["r2", null, null]);
   });
+
+  it("a run that was stopped has no outcome until it has run again to its end", () => {
+    const start = "start\t1000\tr1\tscenes\tcheck tack.test.ts\t0\t1374\t2\tquick\t", stopped = "end\t61000\tr1\tscenes\tcheck\tstopped\t60000\t", end = "end\t191000\tr1\tscenes\tcheck\t1\t87500\ttypes";
+    expect(readRuns([start, stopped].join("\n"))[0]).toMatchObject({ status: null, ran: null, mode: null });
+    expect(readRuns([start, stopped, end].join("\n"))[0]).toMatchObject({ status: 1, ran: 87500, mode: "check" });
+  });
 });
 
 describe("is it quicker", () => {
