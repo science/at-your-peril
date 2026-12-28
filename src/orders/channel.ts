@@ -98,6 +98,9 @@ const SETS_HER = 1.5;
 /** The marks are made out on the land down to this light (lux; the sun six degrees down gives about three). ESTIMATE. */
 const MARKS_LUX = 4;
 
+/** Anchored short of this along the line (m) and more than so far to the east of it, she swings on to the east bank, as the wind is (measured 2026-12-28: she drops thirty-five metres down the wind). */
+const BERTH_FROM = -120, BERTH_EAST = 15;
+
 /** Where she is in the evening's work, by where she lies; null with no channel. */
 export function channelStage(world: World): ChannelStage | null {
   if (!world.channel) return null;
@@ -363,7 +366,9 @@ export function channelChecks(world: World): Seen[] {
   if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
   }
-  if (stage === "pool" && world.t < barTop(world) && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
+  // At the foot of the pool and to the east of the line she would swing on to the bank: while she has way to carry her further up, he holds his tongue.
+  const foul = along < BERTH_FROM && off > BERTH_EAST && me.ship.u > 0.4;
+  if (stage === "pool" && !foul && world.t < barTop(world) && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
     // With another's question open he tells it, and does not ask: a question would wait behind the other while she ran through (`stepOfficers`).
     const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me), told = !!world.officers.inquiry && world.officers.inquiry.kind !== "pool-near";
     out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));

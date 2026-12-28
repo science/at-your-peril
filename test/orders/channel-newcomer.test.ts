@@ -266,9 +266,9 @@ describe("the light gone, and she still outside", () => {
 });
 
 describe("the bar before its water, and the pool come to", () => {
-  const put = (t: number, along: number, u: number, o: { heading?: number; bare?: boolean } = {}) => {
+  const put = (t: number, along: number, u: number, o: { heading?: number; bare?: boolean; east?: number } = {}) => {
     const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); say(s, "lay off the entry for me"); delete w.reckoned; w.t = t;
-    Object.assign(me.ship, onTheLine(along, 0), { heading: o.heading ?? 170, u, v: 0 }); if (o.bare) for (const x of Object.values(me.ship.sails)) (x as { stage: string }).stage = "furled";
+    Object.assign(me.ship, onTheLine(along, o.east ?? 0), { heading: o.heading ?? 170, u, v: 0 }); if (o.bare) for (const x of Object.values(me.ship.sails)) (x as { stage: string }).stage = "furled";
     return { w, s, me, found: (kind: string, matter: string) => pilotChecks(w).find((f) => f.kind === kind && f.matter === matter) };
   };
   it("standing in for a bar that has no water, she is told so in time to turn, and is not conned over it", () => {
@@ -298,6 +298,13 @@ describe("the bar before its water, and the pool come to", () => {
     other.w.officers.inquiry = { kind: "lights-showing", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "lights", show: "darkened" }, at: other.w.t, matter: "asked", offered: true } as never;
     const over = other.found("pool-near", "there"); expect(over!.proposal).toBeNull(); // another's question open: a word, which is said over it
     expect(pilotWords("pool-near", over!.facts)).toMatch(/in the pool.*let go/is);
+  });
+  // Let go thirty metres east of the line at the foot of the pool, she was on the east bank in four minutes (the newcomer's seed 5; 2026-12-28).
+  it("at the foot of the pool and to the east of the line he does not have her let go till she has room to swing", () => {
+    const at_ = (along: number, east: number, u = 0.8) => put(at(16, 40), along, u, { bare: true, east }).found("pool-near", "there");
+    expect(at_(-150, 30)).toBeUndefined();
+    expect(at_(-110, 30)).toBeDefined(); expect(at_(-150, 0)).toBeDefined(); expect(at_(-150, -30)).toBeDefined();
+    expect(at_(-150, 30, 0.2), "her way all but off, she will come to no better place").toBeDefined();
   });
   it("at the master's three knots he has nothing to say of her way", () => {
     expect(put(at(16, 30), -600, 1.6).found("pool-near", "in")).toBeUndefined();

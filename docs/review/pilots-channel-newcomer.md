@@ -77,7 +77,7 @@ By the number of the fault above.
 ## What was left, and why
 
 - **At the master's three knots the light can fail her.** Seed 11: the light went at 16:43 with her a quarter of a mile short of the pool, and she grounded at 16:49. It is the level's light and tide, which were not to be touched.
-- **The pool is narrow for a ship at anchor in this wind.** At seed 5, at both paces, she let go in the middle of its length and swung on to the east bank within a few minutes, some sixty metres off the line. It is the level's ground, not to be touched here.
+- *(Mended 2026-12-28, `BERTH_FROM` in `channel.ts`. Measured at seed 5 over eighteen berths: she drops thirty-five metres down the wind, and only one berth was foul that was not on the ground at once, thirty metres east of the line at the foot of the pool. The pilot does not say "let go" there while she has way on.)* **The pool is narrow for a ship at anchor in this wind.** At seed 5, at both paces, she let go in the middle of its length and swung on to the east bank within a few minutes, some sixty metres off the line. It is the level's ground, not to be touched here.
 - *(Mended 2026-12-28: `Morning.down` and `over`.)* **The night's end has a fixed hour in it:** it tells that she sits down "at about half past eight", whatever the hour. In one replay she had been on the sand since 18:33, and it was past ten.
 
 - **The four things under "Dull, or not to be known"** (the leadsman's repeated casts, the time told for weighing, the jolly boat offered late, and how far off the line she is by night) are with the coordinating session.

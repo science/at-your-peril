@@ -31,8 +31,6 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 19. A ship that takes the pilot's bar as it opens, at a quarter past four, has under half an hour of light for the marks. Kept to the master's three knots all the way,
     she can be left short of the pool in the dark: it happened once in five evenings. The pilot now says how long the light will serve when you ask about the water.
     Should the evening be made longer, or is the hurry the point of it?
-20. The pool is narrow, and at anchor she can swing on to the east bank with the wind as it is: once in five evenings. There she takes the ground. Is that wanted, or should he
-    choose her a better berth?
 
 **Weighing head to wind (T254)**
 
