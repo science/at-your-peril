@@ -29,7 +29,10 @@
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
 #   ./scripts/test.sh viz        build the god-view page and run its browser smoke test
-#   ./scripts/test.sh deck       build the captain's view and run its browser smoke test
+#   ./scripts/test.sh deck [pattern...]
+#                                build the captain's view and run its browser tests, or those of them whose names have
+#                                the pattern in them (mission2: mission 2 on the pages alone, in parts that DECK_WORKERS=2
+#                                runs two at a time)
 #                                (DECK_GPU=1: the graphics card draws and not the processor, for viz too;
 #                                DECK_WORKERS=N: that many files at once, a browser to each)
 #   ./scripts/test.sh command    the order parser against the commands fixture (offline, recorded)
@@ -438,7 +441,8 @@ case "$mode" in
     ;;
   deck)
     npx vite build --config tools/deck/vite.config.ts --logLevel warn
-    DECK_E2E=1 vitest --maxWorkers="${DECK_WORKERS:-1}" test/deck/e2e test/deck/fine-e2e.test.ts
+    named=("${@:2}"); [ ${#named[@]} -gt 0 ] || named=(test/deck/e2e test/deck/fine-e2e.test.ts)
+    DECK_E2E=1 vitest --maxWorkers="${DECK_WORKERS:-1}" "${named[@]}"
     ;;
   trials)
     vitest test/trials
