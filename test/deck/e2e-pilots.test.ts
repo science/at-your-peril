@@ -17,6 +17,7 @@ import { soldiersOf } from "../../src/orders/ferry.ts";
 import { errandBoat } from "../../src/orders/landing.ts";
 import { ours } from "../../src/orders/world.ts";
 import { pause } from "../../src/time/controller.ts";
+import { shoreAwaitsAnswer } from "../../src/orders/lanterns.ts";
 import { deckBrowser, deckPage, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
 
 type Handle = { __deck: DeckHandle };
@@ -121,9 +122,16 @@ describe.skipIf(!RUN)("the pilot's channel, played from the page alone", () => {
   it("the four landed and the soldiers coming off, each question answered by its button", async () => {
     await say("darken ship"); await say("hoist out the cutter");
     let said = "";
-    for (let i = 0; i < 90 && !/A light on the shore/.test(all); i++) { said += await say("wait 1"); if (s.clock.world.officers.inquiry?.kind !== "light-unanswered") await answer("yes"); }
+    for (let i = 0; i < 90 && !shoreAwaitsAnswer(s.clock.world); i++) { said += await say("wait 1"); if (s.clock.world.officers.inquiry?.kind !== "light-unanswered") await answer("yes"); }
+    // Behind him: the pointer at the picture's edge turns him to it, and it is answered by its button.
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLElement>(".edge")].some((e) => /light on the shore/i.test(e.textContent!)), undefined, poll(40_000));
+    await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".edge")].find((e) => /light on the shore/i.test(e.textContent!))!.click());
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLElement>("#labels *")].some((e) => /light on the shore/i.test(e.textContent!) && !e.classList.contains("edge")), undefined, poll(40_000));
     await shot("the-light");
-    await say("answer with one light"); await say("land the passengers at the cove");
+    await page.evaluate(() => ([...document.querySelectorAll("#alerts .alert button")].find((b) => b.textContent === "answer the light") as HTMLButtonElement).click());
+    for (let i = 0; i < 300 && shoreAwaitsAnswer(s.clock.world); i++) await page.waitForTimeout(20);
+    expect(s.clock.world.lanterns![0]!.answer, "answered with one light, by the button").toBe(1);
+    await say("land the passengers at the cove");
     for (let i = 0; i < 90 && !/The cutter's back/.test(all); i++) { said += await say("wait 1"); await answer("yes"); }
     expect(all).toMatch(/passengers landed, all four/);
     await say("send both boats for the soldiers");

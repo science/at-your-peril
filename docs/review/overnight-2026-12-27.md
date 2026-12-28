@@ -16,6 +16,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **"Send the cutter in"** sends the cutter in. It was read as a signal telling a prize to go into port, in every level of mission 2.
 - **"Stand out to sea" outside the bar** goes out to sea. It was steered back in over the sands, because the master reckoned her a thousand yards short of where she was.
 - **The master's reckoning counts her way at slow speeds,** under sweeps above all, in every level. He counted half of it before.
+- **When the friends' light shows,** "answer the light" is a button under Alerts. The watch only asked "your orders?" before, and offered to "stay the course" of a ship at anchor.
 - **The night's end is told on a page:** the men who came off, the four, and the log that you are asked to sign.
 - **The pilot says how long the light will serve** when you ask him about the water, and does not have you let go where she would swing on to the bank.
 - **The light missed,** and she is outside the sands in the dark with the friends' light showing: you are told what may still be done (come back tomorrow; send the four in from there by

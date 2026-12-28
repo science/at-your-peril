@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
-import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { alertsOf, createSession, execute, interruptPrompt, type Session } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
 import { knownPoint, reckonedOf } from "../../src/orders/dead-reckoning.ts";
 
@@ -48,6 +48,23 @@ describe("the friends' light", () => {
     expect(say(s, "did they see our light?")).toMatch(/not answered/);
     l.answered = world(s).t;
     expect(say(s, "did they see our light?")).toMatch(/^.*they've seen our answer/m);
+  });
+  it("the watch's report of it stops the clock: the order that answers it is put first, and once answered no more", () => {
+    const s = off(1400), l = world(s).lanterns![0]!;
+    s.clock.paused = true; s.clock.interrupt = { t: world(s).t, type: "ShoreLight", significance: 3, data: {} };
+    expect(interruptPrompt(s)).not.toMatch(/answer the light/);
+    l.watch = { group: 0, seen: 3, lit: false, told: true, reported: 3, bearing: 180, at: world(s).t };
+    expect(interruptPrompt(s)).toMatch(/\(answer the light; resume/);
+    expect(alertsOf(s).find((x) => x.kind === "orders")!.answers[0]).toBe("answer the light");
+    l.answered = world(s).t;
+    expect(interruptPrompt(s)).not.toMatch(/answer the light/);
+    expect(alertsOf(s).find((x) => x.kind === "orders")!.answers).not.toContain("answer the light");
+  });
+  it("a ship at anchor or aground has no course to stay", () => {
+    const s = off(1400), v = ours(world(s));
+    expect(interruptPrompt(s)).toMatch(/to stay the course/);
+    v.ship.aground = { since: world(s).t } as never;
+    expect(interruptPrompt(s)).toMatch(/\(resume(?: or next)? to lie as we are; belay/);
   });
 });
 

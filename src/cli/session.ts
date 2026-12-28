@@ -101,7 +101,8 @@ import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
 import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
-import { unseenWords } from "../orders/lanterns.ts";
+import { shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
+import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
@@ -563,6 +564,9 @@ function ticked(s: Session, wallSeconds: number): string[] {
   return drain(s, extra);
 }
 
+/** The order that answers a light seen ashore, put to the captain while it waits for one. */
+const ANSWER_THEM = "answer the light";
+
 /** The alerts open now, the question or the call for orders first, then the dangers. Reads the session; draws nothing. */
 export function alertsOf(s: Session): Alert[] {
   const world = s.clock.world, o = world.officers, q = o.inquiry, out: Alert[] = [];
@@ -577,7 +581,7 @@ export function alertsOf(s: Session): Alert[] {
   } else if (stopped) {
     out.push({
       kind: "orders", t: s.clock.interrupt!.t, who: SPEAKER_NAMES["officer-of-the-watch"], text: "Your orders, sir?",
-      answers: ["resume", ...(objectiveInHand(world) || errandBoat(world) ? ["next"] : []), "belay"], urgent: true,
+      answers: [...(shoreAwaitsAnswer(world) ? [ANSWER_THEM] : []), "resume", ...(objectiveInHand(world) || errandBoat(world) ? ["next"] : []), "belay"], urgent: true,
     });
   }
   // What an officer has laid before him with its orders, while the clock stands where it was said (laid.ts); a question put as one is above.
@@ -611,7 +615,8 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
     return `⚑ ${answerTo(q.role)}: ${answers}; or a new order`;
   }
   if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (${answers}; or a new order)`;
-  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) || errandBoat(s.clock.world) || anchorInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
+  const w = s.clock.world;
+  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (${shoreAwaitsAnswer(w) ? `${ANSWER_THEM}; ` : ""}resume${objectiveInHand(w) || errandBoat(w) || anchorInHand(w) ? " or next" : ""} to ${ridingToAnchor(ours(w)) ? "lie as we are" : "stay the course"}; belay; or a new order)`;
 };
 
 

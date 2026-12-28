@@ -172,7 +172,7 @@ A way to play it:
    **With nothing to do till their light,** the first lieutenant says so: when it is due, how long that is, what may come before it, and
    what he would call you sooner for. `yes`, `call me` or `next` runs time on to it. He asks once in the night. If you say `no`, `wait for the light` does the same later.
 3. At half past five, or soon after you come within sight of it, the officer of the watch reports the light on the shore and counts its flashes. If
-   it shows three, `answer with one light`. A lantern over the side carries about two and a half miles
+   it shows three, `answer with one light`, or press the button under Alerts. A lantern over the side carries about two and a half miles
    on a clear night, less than their light does, and only toward where their light last bore. If
    the signal midshipman doubts it was seen he says why, and their light goes on showing: close them
    (`take us closer to the land`), or wait for it to show again, and answer once more.

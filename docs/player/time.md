@@ -94,7 +94,8 @@ When the clock stops for you, the game asks for orders, marked with a flag:
 
     ⚑ Officer of the watch: Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
-- `resume` carries on at the rate set; `next` jumps ahead. ("next" is offered only when the
+- `answer the light` is put first when a light ashore has been counted and waits for its answer.
+- `resume` carries on at the rate set ("to lie as we are", at anchor or aground); `next` jumps ahead. ("next" is offered only when the
   order in hand has a definite end, or a boat of yours is away landing people or fetching them.)
 - `belay` stops what is in hand; with several things in hand he asks which
   ([Orders](orders.md)).
