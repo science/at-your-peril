@@ -2331,7 +2331,7 @@ Also found by: quarterdeck, 3d, first person, pov, view. The guide's page: [The 
 ```text
 THE CAPTAIN'S VIEW
 
-Open the address printed after Play: as a level starts, http://localhost:5174/deck/. You stand on
+Open the address printed after Play: as the game starts, http://localhost:5174/deck/. You stand on
 your own quarterdeck. You see what you could see from there and nothing more: the sea curves away
 and hides a far ship's hull, fog fades things and walls them off, a sail nobody has made out is a
 grey shape; at night lights are yellow points named as the ship knows them (or "a light"), the

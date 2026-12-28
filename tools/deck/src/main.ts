@@ -314,7 +314,7 @@ function connect(): void {
   const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/pov`;
   ws = new WebSocket(url);
   ws.onopen = () => { connected = true; status(); };
-  ws.onclose = () => { connected = false; status(); setTimeout(connect, 1500); };
+  ws.onclose = () => { connected = false; if (between(sheet.shown)) sheet.close(); status(); setTimeout(connect, 1500); };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "shapes") shapes = msg.shapes as Record<string, ShipShape>;
@@ -364,7 +364,7 @@ function connect(): void {
     else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); layOrders(); }
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; sheet.close(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
+    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.close(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
   };
 }
 
@@ -377,6 +377,18 @@ function status(): void {
   el.textContent = connected ? "on deck" : "no game: start it with npm start";
   el.className = connected ? "ok" : "bad";
 }
+
+/** Between levels, and before the first (all-on-the-page.md, P3): there is no ship, and the page is the paper, what has been said and the line he answers in. */
+function setAshore(is: boolean): void {
+  document.body.classList.toggle("ashore", is);
+  const input = $<HTMLInputElement>("cmd-input");
+  aboardHint ||= input.placeholder;
+  input.placeholder = is ? "Choose above, or answer here (Enter)." : aboardHint;
+  // The ship is not drawn meanwhile (boot's loop), and not heard.
+  if (is && heardBefore === null) { heardBefore = sound.muted; sound.setMuted(true); }
+  else if (!is && heardBefore !== null) { sound.setMuted(heardBefore); heardBefore = null; }
+}
+let aboardHint = "", heardBefore: boolean | null = null;
 
 /** Whatever is to be read and is not said aboard, on paper over the deck (paper.ts; all-on-the-page.md, P2). */
 const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("cmd-input").focus() });
@@ -1833,6 +1845,7 @@ function boot(): void {
   let lastSlate = 0, drawnAt = 0;
   const start = pageStart;
   renderer.setAnimationLoop(() => {
+    if (document.body.classList.contains("ashore")) return;
     const now = performance.now();
     const wall = (now - start) / 1000;
     const f = feed.at(wall);

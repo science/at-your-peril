@@ -19,11 +19,11 @@ const flat = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
 const start = (level: string): Session => { const s = createSession(SCENARIOS[level]!.create(1, { par: false }), { scenario: level, seed: 1, autoPause: "off" }); pause(s.clock); return s; };
 
 /** The page at 1280 by 720, and what these tests ask of the paper on it. */
-async function open(browser: Browser, url: string, errors: string[]) {
+async function open(browser: Browser, url: string, errors: string[], aboard = true) {
   const page: Page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(url);
-  await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0; }, undefined, { timeout: 30_000 });
+  await page.waitForFunction((on) => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && (!on || d.framesIn > 0); }, aboard, { timeout: 30_000 });
   const titled = (re: RegExp) => page.waitForFunction((r) => { const p = document.querySelector("#paper") as HTMLElement; return !p.hidden && new RegExp(r, "i").test(p.querySelector("h3")!.textContent!); }, re.source, { timeout: 30_000 });
   return {
     page, titled,
@@ -223,5 +223,53 @@ describe.skipIf(!RUN)("between levels, in the game as the terminal runs it", () 
     await d.titled(/^Your orders$/);
     expect(await d.text()).toMatch(/cruise between the Île de Batz/);
     expect(errors).toEqual([]);
+  }, 240_000);
+});
+
+describe.skipIf(!RUN)("the game just started, with no level named (P3)", () => {
+  let browser: Browser, game: ChildProcessWithoutNullStreams, d: Desk, said = "", url = "";
+  const errors: string[] = [];
+  beforeAll(async () => {
+    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "--seed", "1", "--viz", "0", "--no-save", "--offline", "--no-journal"], { cwd: mkdtempSync(join(tmpdir(), "deck-start-")) });
+    game.stdout.on("data", (b: Buffer) => { said += b.toString(); });
+    game.stderr.on("data", (b: Buffer) => { said += b.toString(); });
+    for (let i = 0; i < 600 && !/Play: (\S+)/.test(said); i++) await new Promise((ok) => setTimeout(ok, 100));
+    url = /Play: (\S+)/.exec(said)![1]!;
+    browser = await deckBrowser();
+    d = await open(browser, url, errors, false);
   }, 120_000);
+  afterAll(async () => { await browser?.close(); if (game && game.exitCode === null) game.kill(); });
+
+  it("the menu lies there, with no ship behind it, and a page loaded again finds it", async () => {
+    await d.titled(/^The levels$/);
+    await d.readable();
+    expect(await d.page.evaluate(() => ["#view", "#slate", "#ribbon", "#binnacle", "#clock"].every((q) => getComputedStyle(document.querySelector(q)!).display === "none"))).toBe(true);
+    await d.shot("p3-the-levels");
+    await d.page.goto(url);
+    await d.titled(/^The levels$/);
+  }, 60_000);
+
+  it("from there to the deck of the first mission, never touching the terminal, and back to the menu", async () => {
+    await d.page.click('#paper .choice:has-text("Your career")');
+    await d.titled(/^Your career$/);
+    await d.page.click("#paper .choice");
+    await d.page.waitForFunction(() => !document.querySelector("#paper .choice"), undefined, { timeout: 30_000 });
+    await d.shot("p3-his-name");
+    await d.say("John Marlow");
+    await d.titled(/^The commission/);
+    expect(await d.text()).toMatch(/To John Marlow, Esquire/);
+    for (let i = 0; i < 3; i++) {
+      const was = await d.page.textContent("#paper h3");
+      await d.page.press("#cmd-input", "Enter"); // the page turned as at the terminal
+      await d.page.waitForFunction((t) => document.querySelector("#paper h3")!.textContent !== t, was, { timeout: 30_000 });
+    }
+    await d.page.click('#paper .foot button:text-is("Go on deck")');
+    await d.titled(/^Your orders$/);
+    await d.page.waitForFunction(() => getComputedStyle(document.querySelector("#slate")!).display !== "none" && /Aim: /.test(document.querySelector("#slate")!.textContent!), undefined, { timeout: 30_000 });
+    await d.shot("p3-on-deck");
+    await d.say("quit");
+    await d.titled(/^The levels$/);
+    await d.page.waitForFunction(() => getComputedStyle(document.querySelector("#slate")!).display === "none", undefined, { timeout: 30_000 });
+    expect(errors).toEqual([]);
+  }, 180_000);
 });

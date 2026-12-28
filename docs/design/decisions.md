@@ -8,6 +8,7 @@ settled questions.
 - **What is to be read is laid on paper over the deck, and the words panel keeps what is said aboard** (the plan of 2026-12-26). Decided here, for the user to overrule: a paper opens of itself for what was typed on the page or what nobody asked for, and not for what was asked for at the terminal.
 - **A paper stops no clock** (decided here): it says that the clock is running, with a button to stop it. Laid open at a level's start, the orders are put away when the clock first runs.
 - **Alt+R is the key for the written orders** (decided here).
+- **Between levels the page shows no ship** (decided here): the paper lies on a dark table with what has been said beside it. The ship just left stood behind the menu before.
 - **The first command has written orders and an aim like every other mission's level** (the plan). Its aim reminds him of nothing (decided here): the day is his.
 
 ## 2026-12-27, evening (the loop, the lanes and the type check)

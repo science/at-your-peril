@@ -5,8 +5,7 @@
  * The chart of the whole bay, from which a day of the week is chosen, is served beside them at /scene/week in the same way (the-council.md, C1).
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import type { Book, Said } from "../exercise/lightbox.ts";
 import { LONGEST } from "../exercise/own-words.ts";
@@ -112,15 +111,4 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
     sendFile(res, o.dir, path.slice("/scene".length));
     return true;
   };
-}
-
-export interface SceneServer { url: string; close(): Promise<void> }
-/** The scenes served by themselves, while there is no level whose pages would serve them: only to this machine, as those are. */
-export async function startSceneServer(port: number, handle: ReturnType<typeof sceneHandler>): Promise<SceneServer> {
-  const http = createServer((req, res) => {
-    if (handle(req, res)) return;
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("There is no level being played: the scene that is open is at /scene/.");
-  });
-  await new Promise<void>((ok, fail) => { http.once("error", fail); http.listen(port, "127.0.0.1", () => ok()); });
-  return { url: `http://localhost:${(http.address() as AddressInfo).port}/`, close: () => new Promise((ok) => { http.close(() => ok()); http.closeAllConnections(); }) };
 }

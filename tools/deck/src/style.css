@@ -221,3 +221,6 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 /* A long reading put away: its title among the officers' words, to be opened again. */
 #words p.paper { cursor: pointer; font-style: italic; text-decoration: underline; text-underline-offset: 2px; }
 #words p.paper::before { content: "▤ "; font-style: normal; }
+/* Between levels there is no ship to stand on: a table in lamplight, the paper, what was said and the line he answers in. */
+body.ashore { background: radial-gradient(ellipse at 50% 35%, #4a3726, #1d150e 85%); }
+body.ashore > :not(#paper, #log, #cmd, #keys) { display: none; }

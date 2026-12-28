@@ -1,6 +1,6 @@
 # All on the page: the game played from the deck, with no terminal
 
-Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end); P3 to P7 planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
+Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; the rest of P3, and P4 to P7, planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
 
 The user, playing the pilot's channel, 2026-12-26: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will
 need to be fully playable in the deck view. So work on a plan/ticket so that this gets fixed during integration of the mini-games into main and secret-mission".
@@ -91,6 +91,10 @@ Between levels there is no session, and `src/cli/between.ts` makes papers of the
   `first-command` and `first-command-calm`, by their "Aim:" lines, and no other scenario).
 - **Sir Edmund's orders are held once** (`src/exercise/carrow-orders.ts`), for the career's page and for the level. In the level they are addressed to the sloop's commander, because the day played by itself does not know his name.
 
-**Left for P3:** the menu is a paper with buttons, but only after a level has been played: the page still does not exist until the first level starts. **Left for P4:** a page opened between levels, or loaded again there, finds the paper as a title in the words, and not laid open.
+**P3, the first part: the pages are up with the game.** The server is started before any level (`startVizServer(null, ...)`, `servePages` in `src/cli/main.ts`) and is told when a level is left (`use(null)`). The page is then told that the captain is ashore (`hello.ashore`): it puts away the ship and her instruments, and shows
+the paper, what has been said, and the line he answers in. A page opened or loaded again there finds the last paper lying open. So from a fresh start the menu, the captain's birth, name, pages and the deck of the first mission are played on the page. The separate server for the scenes, used before the first level, is gone: the one
+server has them. The god view's page waits for a level, with nothing to show.
 
-**Proof:** `test/deck/e2e-paper.test.ts` (the browser, 1280 by 720), `test/cli/readings.test.ts`, `between.test.ts`, `test/present/reading.test.ts` (no word lost from any help topic, letter or page), `test/exercise/carrow-orders.test.ts` (every mission's level has written orders and an aim), `test/deck/paper.test.ts`.
+**Left of P3:** the levels under their headings with what is done of each drawn better than a row and "done"; a field on the paper itself where words are wanted (his name goes in the order line). **Left for P4:** the scenes in paintings and the chart of the bay are still at their own addresses, printed for him.
+
+**Proof:** `test/deck/e2e-paper.test.ts` (the browser, 1280 by 720), `test/cli/readings.test.ts`, `between.test.ts`, `test/present/reading.test.ts` (no word lost from any help topic, letter or page), `test/exercise/carrow-orders.test.ts` (every mission's level has written orders and an aim), `test/deck/paper.test.ts`; for P3, `test/cli/ashore.test.ts`, and the last group of `e2e-paper.test.ts`.

@@ -8,9 +8,10 @@ same order line, and the officers answer as they do at the terminal.
 
 ## Opening it
 
-1. Start any level, for example `npm start -- thick-weather`. If the page's code has changed since
+1. Start the game: `npm start` for the level menu, or a level by name, for example `npm start -- thick-weather`. If the page's code has changed since
    it was built, the game builds it first and says so (`npm run build` builds both pages by hand).
-2. The game prints the deck's address first, after `Play:`: `http://localhost:5174/deck/`. Open it.
+2. The game prints the deck's address first, after `Play:`: `http://localhost:5174/deck/`. Open it. With no
+   level named, the menu lies there on paper: choose a level or your career from it, and the deck comes when the level begins.
    `--no-viz` starts the game in the terminal alone.
 
 ### If the picture is slow

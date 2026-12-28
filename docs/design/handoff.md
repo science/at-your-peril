@@ -21,6 +21,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 `all-on-the-page.md`, "As built". A command whose answer is to be read and not said wraps its lines in `reading(s, title, lines, ...)` or `ending(...)` (`src/cli/session.ts`), which notes them in `Session.readings` and returns them unchanged; do that in any new one. Between levels, `betweenPaper`
 (`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
+The pages are up before any level (P3): `startVizServer(null)`, and `use(null)` when one is left; in `viz-server.ts` nothing may read `session` while `ashore`.
 A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.
 
 ### The loop, the quick lane and the guard (2026-12-27)

@@ -70,8 +70,8 @@ export interface VizServer {
    * at the terminal is not laid over the deck. `paper`: the lines are all one reading, told between levels, where there is no session to say so.
    */
   log(lines: string[], reply?: boolean, o?: LogHow): void;
-  /** Watch another game from now on (the next level chosen from the menu): the page is greeted afresh. */
-  use(session: Session): void;
+  /** Watch another game from now on (the next level chosen from the menu), or none, between levels: the page is greeted afresh. */
+  use(session: Session | null): void;
   close(): Promise<void>;
 }
 
@@ -131,16 +131,17 @@ export function lineKinds(lines: readonly string[], reply = false): LineKind[] {
   });
 }
 
-export async function startVizServer(first: Session, opts: VizOptions = {}): Promise<VizServer> {
-  // The game being watched: `use` moves the server on to the next level's session (the level menu).
-  let session = first;
+/** `first`: the game to be watched; null, none yet, and the pages are up all the same (all-on-the-page.md, P3). */
+export async function startVizServer(first: Session | null, opts: VizOptions = {}): Promise<VizServer> {
+  // The game being watched: `use` moves the server on to the next level's session (the level menu). `ashore`: none is, and the session is not to be read.
+  let session = first as Session, ashore = first === null;
   const kept: Frame[] = [];
   let pending: Frame[] = [];
   let dirty = true;
   let ghostSeconds = 0, ghostT = -1, ghostAt = 0;
   // The world being shown. "Tomorrow" in working up puts a new world in the session: the page is
   // greeted again, and the kept history starts afresh with the new day.
-  let shown = session.clock.world, greet = false;
+  let shown = first?.clock.world as Session["clock"]["world"], greet = false;
   const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; greet = true; dirty = true; };
 
   const watch = (world: typeof shown, events: Parameters<Session["observers"][number]>[1]) => {
@@ -153,7 +154,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     if (kept.length > MAX_KEPT) kept.splice(0, kept.length - MAX_KEPT);
     pending.push(f);
   };
-  session.observers.push(watch);
+  first?.observers.push(watch);
 
   const http: Server = createServer((req, res) => {
     if (opts.scene?.(req, res)) return;
@@ -180,7 +181,8 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   let saidPapers: SaidPaper[] = [];
   /** The readings among these lines: those the session noted as it handed them out, or the whole of them. */
   const papersIn = (lines: string[], { typed, paper }: LogHow): SaidPaper[] => {
-    if (paper) return [{ ...paper, at: 0, n: lines.length, ...(typed === "terminal" ? {} : { open: true as const }) }];
+    if (paper) return [{ ...paper, at: 0, n: lines.length, ...(typed === "terminal" && !ashore ? {} : { open: true as const }) }];
+    if (ashore) return [];
     const found = session.readings.flatMap(({ lines: of, unasked, ...r }) => {
       const at = placeIn(lines, of);
       return at === null ? [] : [{ ...r, at, n: of.length, ...(unasked || typed !== "terminal" ? { open: true as const } : {}) }];
@@ -207,6 +209,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   let chartSent = "";
   const chartMessage = () => ({ type: "chart", chart: chartFrame(session.clock.world) });
   const chartIfChanged = () => {
+    if (ashore) return;
     const msg = chartMessage(), text = JSON.stringify(msg.chart);
     if (text !== chartSent) { chartSent = text; toAll(pov, msg); }
   };
@@ -217,13 +220,18 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     const msg = alertsMessage(), text = JSON.stringify(msg.alerts);
     if (text !== alertsSent) { alertsSent = text; toAll(wss, msg); toAll(pov, msg); }
   };
-  const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(session.clock.world.t === session.beganAt ? { fresh: true } : {}) });
+  const hello = () => ashore ? { type: "hello", v: POV_VERSION, ashore: true } : ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(session.clock.world.t === session.beganAt ? { fresh: true } : {}) });
   /** The chart's coast (the-coast.md, CS9) does not change within a world: worked once for each. */
   let coastOf: { world: unknown; coast: ChartCoast | null } | null = null;
   const coastMessage = () => {
     const world = session.clock.world;
     if (coastOf?.world !== world) coastOf = { world, coast: chartCoast(world) };
     return coastOf.coast ? { type: "chart-coast", coast: coastOf.coast } : null;
+  };
+  /** All that was said; ashore, the paper told last lies open before him, as it does on a page that was there when it came. */
+  const backlog = () => {
+    const last = saidPapers.length - 1, papers = saidPapers.map((p, i) => (ashore && i === last && p.choose === "" ? { ...p, open: true as const } : p));
+    return { type: "log", lines: [...said], kinds: [...saidKinds], ...(papers.length ? { papers } : {}), backlog: true };
   };
   /** The land for the quarterdeck (CS11): once for each world on a coast. */
   const landMessage = () => {
@@ -244,6 +252,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       void opts.onLine(line).then(() => { dirty = true; flush(); if (pov.clients.size) chartIfChanged(); });
       return;
     }
+    if (ashore) return;
     if (session.quit) {
       logAll([`> ${line}`, "That game is over: choose a level in the terminal."]);
       return;
@@ -261,22 +270,24 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   pov.on("connection", (ws) => {
     send(ws, hello());
     send(ws, { type: "shapes", shapes: allShapes() });
-    send(ws, povMessage());
-    const coast = coastMessage(), land = landMessage();
-    if (coast) send(ws, coast);
-    if (land) send(ws, land);
-    // Everyone is brought up to date if the chart has changed; otherwise only the new page needs it.
-    const chart = chartMessage(), text = JSON.stringify(chart.chart);
-    if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
-    if (said.length) send(ws, { type: "log", lines: [...said], kinds: [...saidKinds], ...(saidPapers.length ? { papers: saidPapers } : {}), backlog: true });
-    send(ws, alertsMessage());
+    if (!ashore) {
+      send(ws, povMessage());
+      const coast = coastMessage(), land = landMessage();
+      if (coast) send(ws, coast);
+      if (land) send(ws, land);
+      // Everyone is brought up to date if the chart has changed; otherwise only the new page needs it.
+      const chart = chartMessage(), text = JSON.stringify(chart.chart);
+      if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
+    }
+    if (said.length) send(ws, backlog());
+    if (!ashore) send(ws, alertsMessage());
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
       // The glass held on a vessel (the-captains-view.md, "Studying a ship through the glass"): a game control kept in
       // the command log, answered on her in the frame and not in words, so a hold does not fill the words panel.
-      else if (msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) {
+      else if (!ashore && msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) {
         const out = studyFromPage(session, msg.line);
         // Two of the pilot's marks crossed is the master's to say, as it moves his reckoning, and the lines are on the chart (the-pilots-channel.md, PC5).
         const crossed = out.filter((l) => l.includes(CROSSES));
@@ -288,10 +299,13 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   });
 
   wss.on("connection", (ws) => {
-    send(ws, godHello());
-    send(ws, { type: "frames", frames: kept });
-    send(ws, { type: "live", frame: snapshot(session.clock.world) });
-    send(ws, alertsMessage());
+    // With no game to be watched the god view waits, as it does for its first frame.
+    if (!ashore) {
+      send(ws, godHello());
+      send(ws, { type: "frames", frames: kept });
+      send(ws, { type: "live", frame: snapshot(session.clock.world) });
+      send(ws, alertsMessage());
+    }
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string; seconds?: number };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
@@ -306,6 +320,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   });
 
   const flush = () => {
+    if (ashore) return;
     if (session.clock.world !== shown) newWorld(session.clock.world);
     if (greet) {
       greet = false;
@@ -345,8 +360,10 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     port,
     log: (lines, reply, how) => { if (lines.length) logAll(lines, reply, how); },
     use: (next) => {
-      if (next === session) return;
-      session.observers = session.observers.filter((w) => w !== watch);
+      if (next === session && !ashore) return;
+      if (session) session.observers = session.observers.filter((w) => w !== watch);
+      ashore = next === null;
+      if (!next) { toAll(pov, hello()); alertsSent = ""; return; }
       session = next;
       session.observers.push(watch);
       ghostT = -1;

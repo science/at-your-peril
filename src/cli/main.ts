@@ -20,7 +20,7 @@ import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { bookEnded, bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
-import { sceneHandler, startSceneServer, type SceneServer } from "./scene-server.ts";
+import { sceneHandler } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
 import { openWeek, weekSaid, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { loadCoast } from "./coast-file.ts";
@@ -136,7 +136,7 @@ async function main(argv: string[]): Promise<void> {
     queue = done;
     return done;
   };
-  /** The scene in paintings that the career has open, for its page: by the game's own pages, or, before any level has begun, by a server of its own at the same port. */
+  /** The scene in paintings that the career has open, for its page, served with the game's own. */
   const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (week ? week.sat ?? null : flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
     week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) } });
   /** The scene that is open: the career's; or the officers' council, in the career's week or the week played by itself (T227). */
@@ -145,15 +145,14 @@ async function main(argv: string[]): Promise<void> {
   const chartNow = () => (week ? weekOpen(week) : flow ? chartOpen(flow) : null);
   /** Whether it has been said where the chart may be seen: once each time the week is opened. */
   let chartTold = false;
-  let sceneAlone: SceneServer | null = null;
   /** Where the scene may be seen, said as it is come to. */
   const sceneLines = async (): Promise<string[]> => {
     const book = sceneNow()?.said.length === 0, chart = !!chartNow(), first = chart && !chartTold;
     chartTold = chart;
     if (!args.viz || !(book || first)) return [];
-    try { if (!viz) sceneAlone ??= await startSceneServer(args.viz.port, scene); } catch { return []; }
-    if (first && !book) return ["", ...wrap(`(The chart itself, to choose from there or here: ${viz?.url ?? sceneAlone!.url}scene/week.html)`)];
-    return ["", `(In paintings, and played there or here: ${viz?.url ?? sceneAlone!.url}scene/)`];
+    if (!viz) return [];
+    if (first && !book) return ["", ...wrap(`(The chart itself, to choose from there or here: ${viz.url}scene/week.html)`)];
+    return ["", `(In paintings, and played there or here: ${viz.url}scene/)`];
   };
 
   /** What the career flow hands back: its lines printed, then the level it names begun, or the menu. */
@@ -208,6 +207,29 @@ async function main(argv: string[]): Promise<void> {
     return begin(name);
   };
 
+  /** The pages, up with the game and before any level (all-on-the-page.md, P3): the menu and the career's questions are played there. */
+  const servePages = async (): Promise<void> => {
+    if (!args.viz) return;
+    const port = args.viz.port;
+    viz = await startVizServer(null, {
+      port,
+      staticDir: PAGE_DIR,
+      deckDir: DECK_DIR,
+      // A line from either page goes into the same queue as the terminal's, as if typed there: "quit" in a level
+      // returns to the menu, at the menu it ends the game, and the menu's choices work (the user's UAT, 2026-12-17).
+      onLine: (line) => fromPage(line, "from the visualizer"),
+      scene,
+    }).catch((err: NodeJS.ErrnoException) => {
+      // Both pages are served by default (T112), so a second game finds the port taken: it goes on in the terminal.
+      noPages = [err.code === "EADDRINUSE"
+        ? `(Port ${port} is in use, perhaps by another game: this one has no pages. --viz <port> serves them on another.)`
+        : `(The pages could not be served: ${err.message})`];
+      console.log(noPages[0]);
+      args.viz = null;
+      return null;
+    });
+  };
+
   /** Start the level `name`; false (with the reason printed) if it cannot be. */
   const begin = async (name: string, service = false, fromCareer = false): Promise<boolean> => {
     const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
@@ -223,28 +245,7 @@ async function main(argv: string[]): Promise<void> {
       return false;
     }
     const { session } = started;
-    if (args.viz && !viz) {
-      const port = args.viz.port;
-      await sceneAlone?.close(); // the same port, from now on by the level's pages
-      sceneAlone = null;
-      viz = await startVizServer(session, {
-        port: args.viz.port,
-        staticDir: PAGE_DIR,
-        deckDir: DECK_DIR,
-        // A line from either page goes into the same queue as the terminal's, as if typed there: "quit" in a level
-        // returns to the menu, at the menu it ends the game, and the menu's choices work (the user's UAT, 2026-12-17).
-        onLine: (line) => fromPage(line, "from the visualizer"),
-        scene,
-      }).catch((err: NodeJS.ErrnoException) => {
-        // Both pages are served by default (T112), so a second game finds the port taken: it goes on in the terminal.
-        noPages = [err.code === "EADDRINUSE"
-          ? `(Port ${port} is in use, perhaps by another game: this one has no pages. --viz <port> serves them on another.)`
-          : `(The pages could not be served: ${err.message})`];
-        console.log(noPages[0]);
-        args.viz = null;
-        return null;
-      });
-    } else viz?.use(session);
+    viz?.use(session);
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
     viz?.log(started.lines, false, { typed: "terminal" }); // the level's opening, on the deck too; the page lays his orders before him of itself
@@ -299,6 +300,7 @@ async function main(argv: string[]): Promise<void> {
       level = null;
       for (const l of out) console.log(l);
       viz?.log([...out, LEVEL_ENDED], true, { typed });
+      viz?.use(null); // ashore: the ship just left is not shown behind the menu
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
       if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }
@@ -320,7 +322,6 @@ async function main(argv: string[]): Promise<void> {
         if (!level.session.quit) execute(level.session, "quit");
         level.career?.quit(); // an honest attempt is counted even when the input ends
       }
-      await sceneAlone?.close();
       await (viz?.close() ?? Promise.resolve());
       process.exit(0);
     });
@@ -330,6 +331,7 @@ async function main(argv: string[]): Promise<void> {
   console.log(tiers);
   if (captainLine) console.log(captainLine);
   if (officerLine) console.log(officerLine);
+  queue = queue.then(servePages);
   if (args.scenario) {
     const name = args.scenario;
     queue = queue.then(async () => {
@@ -337,7 +339,10 @@ async function main(argv: string[]): Promise<void> {
       if (log) process.exit(1); // a recording that cannot be replayed: nothing to choose instead
       showMenu();
     });
-  } else showMenu([""]);
+  } else queue = queue.then(() => {
+    if (viz) console.log(["", ...pagesLines(viz.url)].join("\n"));
+    showMenu([""]);
+  });
 }
 
 /** A new journal file for this game, under journal/ in the project (gitignored). */
