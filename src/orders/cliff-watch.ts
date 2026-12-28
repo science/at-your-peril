@@ -286,8 +286,11 @@ function pickupEnds(world: World, k: PickupNight): { type: string; significance:
   ];
 }
 
-/** What our people call a party's lanterns, once they have told the captain of them: on the beach only if they were seen to go down to it. */
-const lanternName = (p: CliffParty, k: Followed): string => `${p.lanterns === 1 ? "the lantern" : `${numberWords(p.lanterns)} lanterns`} on the ${k.passed && p.doing === "down" ? "beach" : "cliff"}`;
+/** What our people call a party's lanterns, once they have told the captain of them: on the beach only if they were seen to go down to it, and going away if they are. */
+const lanternName = (p: CliffParty, k: Followed): string => {
+  const down = k.passed && p.doing === "down", away = !down && ((k.gone?.x ?? p.x) - WAY_DOWN) * (k.gone?.way ?? k.way) > 0;
+  return `${p.lanterns === 1 ? "the lantern" : `${numberWords(p.lanterns)} lanterns`} on the ${down ? "beach" : "cliff"}${away && !k.gone ? ", going away" : ""}`;
+};
 
 /** Every light of the night that is not the friends': each lantern of a party, four metres apart, and the jolly boat's blue light; with its name if our people have told of it, one for those together. */
 export function cliffLights(world: World): { x: number; y: number; height: number; range: number; known: { id: string; name: string } | null }[] {

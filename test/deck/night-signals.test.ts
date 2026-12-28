@@ -33,6 +33,15 @@ describe("the false lights on the pages: each flash shown", () => {
     expect(s.all()).toEqual([]);
   });
 
+  it("lets go of a signal long past by the game's clock, when the game was run on to the next thing, and not of one that came while it ran", () => {
+    const s = createShow();
+    s.note([flash("light", 100, { said: "One flash from the beach" })], 5, false, 100);
+    s.note([flash("light", 100, { said: "One flash from the beach" })], 6, false, 160);
+    expect(s.named(6).map((x) => x.words)).toEqual(["One flash from the beach"]);
+    s.note([flash("light", 3000)], 7, false, 3001);
+    expect(s.named(7).map((x) => x.words)).toEqual(["A light"]);
+  });
+
   it("names a signal once, by its call and the guns so far, and two ships' apart", () => {
     const s = createShow();
     s.note([flash("rocket", 100)], 5);

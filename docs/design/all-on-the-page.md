@@ -162,4 +162,7 @@ Two of the officers' plans were in no words the game would take ("hold on", "mak
 A sloop bilged on the rocks had no ending: the well rose to 89 feet and "next" ran on. The well now rises no higher than the sea outside, and twenty minutes after she is stove in the day is over, with a page that says so. The words of that page are for the user to see.
 Found and not mended, for the user: in shoal water with the enemy on both sides the pilot and the master do not hear one another. "Heave her to", "fill and stand off" and "alter course seven points" came in turn, each from the officer whose matter it was and each undoing the last, for as long as the captain said yes.
 
+**The pickup on a roused coast: passes** (`test/deck/e2e-pickup.test.ts`, seed 1, at the ordinary alarm). What was wrong on the page: the flashes from the beach, which are all he hears of his boat for an hour, were told and not seen; they are now drawn over the beach and named.
+Two rounds on the path had the same name, and which of them was still to come could not be seen. A lantern going away from the beach is now named so. With "next" running on an hour in a moment, a signal's name stood by it long after; it goes when the signal is four minutes past.
+
 **Also mended, for every level:** the aim on the slate is by how things stand at the moment the clock stops. It was the aim of the step before.

@@ -35,7 +35,7 @@ export interface Played {
   paper(): Promise<{ title: string; text: string; foot: string } | null>;
   /** On by "next", pressed or typed, until these words are said; `meanwhile` sees to what is asked on the way, and gives true when it has. */
   until(words: RegExp, most?: number, meanwhile?: (said: string) => Promise<boolean>): Promise<string>;
-  /** The marker at the picture's edge whose words these are, clicked: he looks that way. */
+  /** The marker at the picture's edge whose words these are, clicked: he looks that way. Nothing is done if it is before him already. */
   lookAt(words: RegExp): Promise<void>;
   /** A name in the picture before him, and not at its edge. */
   sees(words: RegExp): Promise<void>;
@@ -103,8 +103,8 @@ export async function playOnPage(level: string, world: World, seed: number, o: {
       return said;
     },
     lookAt: async (words) => {
-      await page.waitForFunction((re) => [...document.querySelectorAll("#labels .edge")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(30_000));
-      await page.evaluate((re) => ([...document.querySelectorAll("#labels .edge")].find((x) => new RegExp(re, "i").test(x.textContent!)) as HTMLElement).click(), words.source);
+      await page.waitForFunction((re) => [...document.querySelectorAll("#labels .label, #labels .edge")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(30_000));
+      await page.evaluate((re) => ([...document.querySelectorAll("#labels .edge")].find((x) => new RegExp(re, "i").test(x.textContent!)) as HTMLElement | undefined)?.click(), words.source);
     },
     sees: async (words) => { await page.waitForFunction((re) => [...document.querySelectorAll("#labels .label:not(.edge)")].some((x) => new RegExp(re, "i").test(x.textContent!)), words.source, poll(30_000)); },
     glass: async (up) => { if (await page.evaluate(() => (window as unknown as Handle).__deck.look.glass) !== up) await page.keyboard.press("Tab"); },

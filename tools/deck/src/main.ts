@@ -741,7 +741,7 @@ function drawFrame(f: PovFrame, wall: number): void {
 /** What of the French signals has come in this frame: to be shown in its turn, and each gun heard when it is. */
 function noteNight(f: PovFrame): void {
   if (!f.night) return;
-  const wall = (performance.now() - pageStart) / 1000, added = flashShow.note(f.night.flashes, wall, f.t < nightT - 1);
+  const wall = (performance.now() - pageStart) / 1000, added = flashShow.note(f.night.flashes, wall, f.t < nightT - 1, f.t);
   nightT = f.t;
   for (const s of added) if (s.what === "gun") {
     const d = Math.max(12, Math.hypot(s.dx, s.dy));

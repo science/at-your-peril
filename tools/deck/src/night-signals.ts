@@ -10,6 +10,8 @@ import type { Did, FlashSeen, NightChart, NightSeen, SignalLine } from "../../..
 export const SHOWN_FOR = { rocket: 9, lanterns: 9, gun: 1.3, blue: 14, light: 0.9 } as const;
 /** Its words stand by it so long (s). */
 export const NAMED_FOR = 12;
+/** And no longer than this by the game's clock (s), which may be run on an hour in a moment ("next"). */
+const LONG_PAST = 240;
 /** One signal's parts shown so far apart (s) at the least, when the clock was run on past them. */
 const AFTER_CALL = 2.6, AFTER_GUN = 1.1;
 /** A lantern shown again: as far after the last time as it was, within these (s). */
@@ -34,8 +36,8 @@ export interface Shown extends FlashSeen { key: string; /** When it began to be 
 export function createShow() {
   let held: Shown[] = [];
   return {
-    note(flashes: readonly FlashSeen[], wall: number, fresh = false): Shown[] {
-      if (fresh) held = [];
+    note(flashes: readonly FlashSeen[], wall: number, fresh = false, t = -Infinity): Shown[] {
+      held = fresh ? [] : held.filter((h) => t - h.t < LONG_PAST);
       const added: Shown[] = [];
       for (const f of [...flashes].sort((a, b) => a.t - b.t)) {
         const key = `${f.what}:${f.t}:${f.of ?? ""}:${f.heard ? "heard" : Math.round(Math.atan2(f.dx, f.dy) * 10)}`;

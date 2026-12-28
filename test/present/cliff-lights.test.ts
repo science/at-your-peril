@@ -31,6 +31,15 @@ describe("lanterns on the cliff in the captain's frame", () => {
     expect(labels).toHaveLength(2);
     expect(HAND_LANTERN).toBeGreaterThan(1000); // metres: it had been shown him as "2778 miles"
   });
+  it("one going away from the beach is named so: with two rounds on the path, it is the other that matters", () => {
+    const w = createSession(pickupWatchedLevel(1), { scenario: "pickup-watched", seed: 1, autoPause: "off" }).clock.world, n = w.cliff!;
+    until(w, () => n.parties.some((p) => n.watch?.follows[p.id]?.told && !n.watch.follows[p.id]!.gone));
+    const p = n.parties.find((x) => n.watch!.follows[x.id]?.told && !n.watch!.follows[x.id]!.gone)!, k = n.watch!.follows[p.id]!, name = () => captainFrame(w).lights!.find((l) => l.id === `cliff:${p.id}`)!.name;
+    k.way = Math.sign(p.x) || 1;
+    expect(name()).toBe("the lantern on the cliff, going away");
+    k.way = -k.way;
+    expect(name()).toBe("the lantern on the cliff");
+  });
   it("put out, they are remembered where they were, and how they went", () => {
     const w = three().s.clock.world, k = () => w.cliff!.watch!.follows.company!;
     until(w, () => !!k().gone && w.t - k().gone!.t > 60);

@@ -21,6 +21,7 @@ A path runs along the top of the cliff on both sides of the cove, and behind the
 - **Soldiers**, some nights: thirty, from the westward, with two lanterns or three, and quicker still. They mostly cover their lanterns as they come near. They go down on to the sand, and stay an hour.
 
 Your watch tell you what they see: how many lanterns, how fast, how long until they are over the beach, and when one goes out. They cannot tell you whose they are.
+On the deck page each has its name over it, "The lantern on the cliff", with "going away" once it is past the beach. The boat's flashes from the sand are seen over the beach as they are told.
 Remember which way the last one went, and when.
 
 ## What you can do
