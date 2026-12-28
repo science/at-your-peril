@@ -56,7 +56,7 @@ const toward = (course: number) => `the ${WAYS[Math.round((((course % 360) + 360
 function ended(d: Record<string, unknown>): string {
   const astray = d.astray as Astray[], company = Number(d.company), nearest = d.nearest as number | null, sent = Number(d.sent);
   const near = nearest === null ? "The corvette never came looking for us." : nearest < 0.3 ? `The corvette was within ${guess(Math.max(0.1, Math.round(nearest * 10) / 10))} of us at one time, sir, and I should not care to have her nearer.` : nearest < 1 ? `The corvette came within ${guess(Math.round(nearest * 10) / 10)} of us.` : "The corvette hunted for us, and never came within a mile.";
-  if (d.why === "taken") return `She has the better of us, sir: ${d.by === "men" ? "we have not the hands left to fight the guns" : d.by === "guns" ? "there are not guns enough left to us to answer her" : d.by === "water" ? "the water gains on us, and she can't swim much longer" : "the wheel is gone, and the braces, and she lies under our stern and fires as she likes"}. We can neither fight her nor run. ${astray.length ? `${cap(numberWords(astray.length))} of them ${astray.length === 1 ? "is" : "are"} out of company for it.` : "Their fleet stands on together."} (The night is ended: the Pelican is taken.)`;
+  if (d.why === "taken") return `She has the better of us, sir: ${d.by === "men" ? "we have not the hands left to fight the guns" : d.by === "guns" ? "there are not guns enough left to us to answer her" : d.by === "water" ? "the water gains on us, and she can't swim much longer" : "the wheel is gone, and the braces, and she lies under our stern and fires as she likes"}. We can neither fight her nor run. ${astray.length ? `${cap(numberWords(astray.length))} of them ${astray.length === 1 ? "is" : "are"} out of company for it.` : "Their fleet stands on together."}`;
   const lying = astray.filter((a) => a.hove), going = astray.filter((a) => !a.hove);
   // Those that lie together and go together, told together.
   const bands: Astray[][] = [];
@@ -68,7 +68,7 @@ function ended(d: Record<string, unknown>): string {
   const each = bands.map((b) => `${ships(b.map((a) => a.name), 10)}, ${far(b[0]!.nm)} ${compassWords(b[0]!.bearing)} of him and standing${b.length > 1 ? " together" : ""} to ${toward(b[0]!.course)}`);
   const out = !astray.length ? "Every one of them is in company with their admiral" : `${cap(numberWords(company))} of the ten ${company === 1 ? "is" : "are"} in company with their admiral, and ${numberWords(astray.length)} ${astray.length === 1 ? "is" : "are"} not: ${[...each, ...lying.map((a) => `the ${a.name}, lying to by herself, ${far(a.nm)} ${compassWords(a.bearing)} of him`)].join("; ")}`;
   const k = Number(d.killed), w = Number(d.wounded), cost = k + w === 0 ? "" : ` It has cost us ${k ? `${numberWords(k)} killed` : ""}${k && w ? " and " : ""}${w ? `${numberWords(w)} wounded` : ""}.`;
-  return `There is the moon, sir, and we may see what we have done. ${out}. ${sent ? near : "We have made no signal, and they have done nothing tonight but what he told them."}${cost} It's light enough now for them to see us: I should haul our wind. (The night's work is done. Quit, or sail on as you like.)`;
+  return `There is the moon, sir, and we may see what we have done. ${out}. ${sent ? near : "We have made no signal, and they have done nothing tonight but what he told them."}${cost} It's light enough now for them to see us: I should haul our wind.`;
 }
 
 export function fleetNightWords(d: Record<string, unknown>): string {

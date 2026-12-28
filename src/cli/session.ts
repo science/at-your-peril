@@ -419,6 +419,13 @@ function attach(s: Session, clock: Clock): void {
 function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "Inquiry") s.lastAsked = { role: e.data!.role as Speaker, nature: String(e.data!.nature), t: e.t };
   const text = describeEvent(e, s.clock.world);
+  // The false lights over (the-false-lights.md): what the moon shows, or how she was taken, is the night's last page.
+  if (e.type === "FleetNight" && e.data?.what === "ended") {
+    s.pending.push("", ...ending(s, "The night is over", [text ?? ""]), "", `(The level is over${e.data.why === "taken" ? ": the Pelican is taken" : ""}. Quit to leave it.)`);
+    s.dayEnded = true;
+    pause(s.clock);
+    return;
+  }
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
   if (e.type === "ConvoyEnded") {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
@@ -2720,7 +2727,7 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
   // No board: the first command's day over (T79). Reports may still be read; nothing else is done.
   if (!world.board) {
     if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
-    return [spoken("first-lieutenant", world.convoy?.ended === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
+    return [spoken("first-lieutenant", world.convoy?.ended === "taken" || world.nightFleet?.ended?.why === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
       : "The day is done, sir: there is no more to be done today. (quit to leave the level)")];
   }
   const words = text.toLowerCase().replace(/[.!?]+$/, "");

@@ -33,7 +33,7 @@ ship did, and what a number means once the ships have shown it. The master, told
 
 **What his officers tell him is what they see.** They read nothing of a French captain's mind. When two signals come too close together, the midshipman says he cannot tell which the ships are at.
 
-**The end** is told by the first lieutenant when the moon rises: who is in company, who is not and where they lie, how near the corvette came, what it cost in men. It is no score.
+**The end** is told by the first lieutenant when the moon rises: who is in company, who is not and where they lie, how near the corvette came, what it cost in men. It is no score. That is the night's last page, and the level is over with it (2026-12-28).
 
 ## Measured
 

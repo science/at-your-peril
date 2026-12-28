@@ -317,7 +317,7 @@ function moonAndEnd(world: World, tell: Tell): void {
 export function falseLightsStep(world: World): { aim: string } | null {
   const n = world.nightFleet;
   if (!n) return null;
-  if (n.ended) return { aim: n.ended.why === "moon" ? "The moon is up: haul off to the eastward. The night's work is done." : "The Pelican is taken." };
+  if (n.ended) return { aim: n.ended.why === "moon" ? "The night is over." : "The Pelican is taken." };
   const m = Math.max(1, Math.round((n.moonrise - world.t) / 60)), known = Object.keys(n.watch.learned).length;
   return { aim: known ? `Lead them astray before the moon rises (${m} minutes): ${known} of their signals ${known === 1 ? "is" : "are"} on the slate.` : `Learn their signals, and lead them astray before the moon rises (${m} minutes).` };
 }

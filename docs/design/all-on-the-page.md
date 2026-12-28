@@ -1,6 +1,6 @@
 # All on the page: the game played from the deck, with no terminal
 
-Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; P6 and P7 planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
+Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; **the levels of P6 checked and mended 2026-12-28** ("The check of each prototype"), the cutter left; P7 planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
 
 The user, playing the pilot's channel, 2026-12-26: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will
 need to be fully playable in the deck view. So work on a plan/ticket so that this gets fixed during integration of the mini-games into main and secret-mission".
@@ -164,5 +164,9 @@ Found and not mended, for the user: in shoal water with the enemy on both sides 
 
 **The pickup on a roused coast: passes** (`test/deck/e2e-pickup.test.ts`, seed 1, at the ordinary alarm). What was wrong on the page: the flashes from the beach, which are all he hears of his boat for an hour, were told and not seen; they are now drawn over the beach and named.
 Two rounds on the path had the same name, and which of them was still to come could not be seen. A lantern going away from the beach is now named so. With "next" running on an hour in a moment, a signal's name stood by it long after; it goes when the signal is four minutes past.
+
+**The false lights: passes** (`test/deck/e2e-false-lights.test.ts`, seed 88: six of the ten led off, with one signal and one cask). The signals, the slate and "in line with him" were on the page already. What was wrong: when some would take a light of ours for his, the order was printed as "make their signal to ...", which is no order;
+there is now a button for each signal on the slate that would lead a ship astray. "We can fight her, or run" had no buttons, and has two. The night had no end: after the moon rose "next" asked whether to run on for four hours. How they lie is now the night's last page, with the way out at its foot, and so it is if she is taken.
+He can no longer sail on after the moon is up. Nothing happened there, but it was allowed before: the user may want it back.
 
 **Also mended, for every level:** the aim on the slate is by how things stand at the moment the clock stops. It was the aim of the step before.

@@ -2,6 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { falseLightsLevel } from "../../src/cli/false-lights-level.ts";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
+import { casualtiesOf } from "../../src/orders/damage.ts";
+import { levelAim } from "../../src/orders/level-orders.ts";
+import { corvette, hunterOf } from "../../src/orders/night-hunter.ts";
+import { ours } from "../../src/orders/world.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
 const fresh = (seed: number) => createSession(falseLightsLevel(seed), { scenario: "false-lights", seed, autoPause: "normal" });
@@ -40,5 +44,29 @@ describe("the false lights, played", () => {
     expect(laid(/on much the same bearing/)).toEqual(["make their signal to turn to larboard", "what does the slate say"]);
     on(s, /She knows us, sir!/);
     expect(laid(/She knows us/)).toEqual(["beat to quarters", "make all sail"]);
+  });
+
+  it("is over when the moon rises: how they lie is told on a page of its own, with the way out at its foot", () => {
+    const s = fresh(3), w = s.clock.world;
+    w.nightFleet!.moonrise = w.t + 5;
+    const read = say(s, "next");
+    expect(read.match(/There is the moon, sir/g)).toHaveLength(1);
+    expect(read).toMatch(/\(The level is over\. Quit to leave it\.\)/);
+    expect(s.dayEnded).toBe(true);
+    expect(s.readings.at(-1)).toMatchObject({ title: "The night is over", unasked: true, buttons: [{ words: "Leave the level" }] });
+    expect(levelAim(w)).toBe("The night is over.");
+    expect(say(s, "next")).toMatch(/quit to leave the level/);
+  });
+
+  it("is over too when she is taken, and says so", () => {
+    const s = fresh(3), w = s.clock.world, me = ours(w), v = corvette(w)!, r = casualtiesOf(me);
+    say(s, "next");
+    r.wheel = { tackles: Infinity, repaired: Infinity }; r.cut = (["fore", "main"] as const).map((group) => ({ group, until: Infinity })) as never;
+    Object.assign(hunterOf(v)!, { phase: "fighting", since: w.t, seenAt: w.t });
+    Object.assign(v.ship, { x: me.ship.x + 200, y: me.ship.y });
+    w.nightFleet!.watch.helpless = w.t - 299;
+    expect(on(s, /She has the better of us, sir/)).toMatch(/The level is over: the Pelican is taken\. Quit to leave it/);
+    expect(s.readings.at(-1)).toMatchObject({ title: "The night is over", buttons: [{ words: "Leave the level" }] });
+    expect(say(s, "next")).toMatch(/The sloop is the enemy's, sir/);
   });
 });
