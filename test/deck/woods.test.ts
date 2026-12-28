@@ -31,6 +31,12 @@ describe("the trees of a wild shore on the page", () => {
     const n = (plain: 0 | 1 | 2) => treeShape("oak", plain).getAttribute("position").count / 3;
     expect(n(2)).toBeLessThan(25); expect(n(1)).toBeLessThan(90); expect(n(0)).toBeGreaterThan(200); expect(n(0)).toBeLessThan(500);
   });
+  it("stand on the ground at any distance: a thorn's leaf is all at its head, so it has a trunk however plainly it is drawn", () => {
+    for (const kind of ["oak", "holm", "thorn", "gorse"] as const) for (const plain of [0, 1, 2] as const) {
+      const p = treeShape(kind, plain).getAttribute("position"), foot = Math.min(...Array.from({ length: p.count }, (_, i) => p.getY(i)));
+      expect(foot, `${kind} ${plain}`).toBeLessThan(0.3);
+    }
+  });
   it("are placed with the land, and taken away on the open sea", () => {
     const v = new WoodsView(meshGround);
     v.place(sheet, { dx: -500, dy: -3000, tide: 3 });

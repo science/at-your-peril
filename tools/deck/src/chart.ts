@@ -64,13 +64,12 @@ export function fromLocal(sheet: ChartSheet, p: En): LatLon {
 
 /**
  * The whole sheet on a canvas `w` by `h`, a margin of `pad` pixels round it, and besides that
- * `left` pixels kept clear at the left for the orders panel.
+ * `left` pixels kept clear at the left for the orders panel. With a panel there it lies against it: the room over is at the right, under the officers' words.
  */
 export function fit(sheet: ChartSheet, w: number, h: number, pad = 24, left = 0): ChartView {
   const a = local(sheet, { lat: sheet.north, lon: sheet.east });
   const pxPerMile = Math.min((w - left - 2 * pad) / (2 * a.e), (h - 2 * pad) / (2 * a.n));
-  // The sheet's middle sits in the middle of the clear part of the canvas.
-  return { e: -left / 2 / pxPerMile, n: 0, pxPerMile };
+  return { e: left ? (w / 2 - left - pad) / pxPerMile - a.e : 0, n: 0, pxPerMile };
 }
 
 /**

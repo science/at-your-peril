@@ -38,6 +38,14 @@ describe("the chart's geometry", () => {
     expect(ne.px).toBeLessThanOrEqual(1400 - 40 + 1e-6);
   });
 
+  it("lays the sheet against the orders panel, and what room is over is at the right, where the officers' words are", () => {
+    const v = fit(sheet, 2000, 860, 40, 370), west = toScreen(v, 2000, 860, local(sheet, { lat: sheet.south, lon: sheet.west })).px;
+    expect(west).toBeCloseTo(370 + 40, 6);
+    // With no panel it lies in the middle.
+    const m = fit(sheet, 2000, 860, 40);
+    expect(toScreen(m, 2000, 860, { e: 0, n: 0 }).px).toBeCloseTo(1000, 6);
+  });
+
   it("zooms about the pointer: the point under it stays under it; dragging pans", () => {
     const v = fit(sheet, 800, 600), under = fromScreen(v, 800, 600, { px: 200, py: 150 });
     const z = zoomAt(v, 800, 600, 2, 200, 150);

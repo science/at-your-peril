@@ -12,7 +12,7 @@ const SUNK = 0.8;
 /** The three ways of drawing one (woods.ts). */
 const WAYS: readonly Plain[] = [0, 1, 2];
 
-/** A tree one metre high and one broad, of rough lumps shaded as if round, dark underneath, on a trunk if near. */
+/** A tree one metre high and one broad, of rough lumps shaded as if round, dark underneath, on a trunk if near or a thorn. */
 export function treeShape(kind: TreeKind, plain: Plain): THREE.BufferGeometry {
   const near = plain === 0;
   const pos: number[] = [], nor: number[] = [], col: number[] = [];
@@ -34,7 +34,9 @@ export function treeShape(kind: TreeKind, plain: Plain): THREE.BufferGeometry {
     }
     add(g, (y) => { const s = 0.62 + 0.55 * Math.min(1, Math.max(0, (y - 0.3) / 0.6)); return [s, s, s]; });
   }
-  if (near && kind !== "gorse") add(new THREE.CylinderGeometry(0.022, 0.05, 0.75, 5, 1, true).translate(0, 0.3, 0), () => [0.55, 0.52, 0.55]);
+  // A thorn's leaf is all at its head: without a trunk it hangs in the air, however far off. There it is drawn stouter, to be seen at all.
+  const stout = near ? 1 : 2;
+  if (kind !== "gorse" && (near || kind === "thorn")) add(new THREE.CylinderGeometry(0.022 * stout, 0.05 * stout, 0.75, near ? 5 : 3, 1, true).translate(0, 0.3, 0), () => [0.55, 0.52, 0.55]);
   const out = new THREE.BufferGeometry();
   out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   return out;
