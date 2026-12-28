@@ -65,6 +65,10 @@ All decided here, by the agent that played it, for the user to undo.
 
 - **Sail ordered in the pool with the lee sand close, the master asks to pull her up to the line first** (decided here, from the newcomer's play and 40 runs). He asks once; told no, he sets it. `the-pilots-channel.md`, "Out of the pool under sail".
 
+- **"Wait for it", of the light on the shore, keeps the order** (decided here, by the user's rule of T247): the passengers go in when it shows, with the boat got ready against it, and he asks first if the surf has got up. This replaces T187's, by which waiting dropped the order.
+- **The times told are the ones a captain plans by** (decided here, from the newcomer's play): weighing is told till she is a-weigh, and the catting apart; a short pull in sheltered water is allowed half as much again (ESTIMATE) and named to the quarter hour.
+- **The leadsman does not call the same cast over again for two minutes** (decided here; ESTIMATE). Every cast is still kept and pencilled.
+
 - **She beats to the entry and goes out under sail** (the user). The wind is west by south, she begins to the north-east close-hauled to the north-west, and the sweeps only turn her head before she weighs. This replaces the wind of 2026-12-27.
 - **The stream in that bay is halved** (decided here, and told to the user): at its old strength the beat could not be won.
 - **Close by the pilot's sands the master takes the nearest course she will lie, at once** (decided here, by the user's rule that an officer carries out an order). Elsewhere he still asks.
