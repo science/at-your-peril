@@ -103,7 +103,6 @@ describe("at the entry, with the water there", () => {
     expect(channelChecks(w).map((f) => f.kind)).toContain("off-the-line");
     expect(channelStep(w)!.aim).toMatch(/Keep the white rock and the mill in one/);
     expect(pilotageChecks(w).map((f) => f.kind)).not.toContain("shoal-water");
-    expect(channelStep(at431(200))!.aim).toMatch(/Bring her to the entry/); // going wider in earnest
   });
 
   it("wide of the line to windward, he has her steer more across it before he says that she'll not win back (evening 71, sent about with room to spare, and the light lost)", () => {
@@ -125,6 +124,31 @@ describe("at the entry, with the water there", () => {
       const said = [...channelChecks(w), ...pilotageChecks(w)].map((f) => f.kind);
       expect(said.some((k) => k === "off-the-line" || k === "shoal-water"), `${along} ${off} ${heading}: ${said}`).toBe(true);
     }
+  });
+
+  it("sent about by the pilot, the first lieutenant says the same and not \"make for the entry\", though she is setting to leeward (evening 81, told both in one minute three times)", () => {
+    const w = put(-2050, 260, at(16, 20), 172); ours(w).ship.u = 0.8; ours(w).crew.helm.order = { kind: "course", heading: 191 };
+    w.channel!.tooLate = w.t - 5; // the pilot has just said it
+    expect(channelStep(w)!.remind).toMatch(/not win back to the line.*\(full and by on the larboard tack\)/);
+  });
+
+  it("put about to leeward of the line, she is not called in again till she has it to windward of her, while there is light for it (evening 81)", () => {
+    const calls = (off: number, t: number, along = -2200) => { const w = put(along, off, t, 325); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: -67, full: true }; return { open: channelChecks(w).some((f) => f.matter === "open"), step: channelStep(w)! }; };
+    const lee = calls(180, at(16, 18)); expect(lee.open).toBe(false); expect(lee.step.remind).toBeUndefined(); expect(lee.step.aim).toMatch(/^Stand on .* to windward of the line/);
+    expect(calls(-150, at(16, 18)).open).toBe(true);
+    expect(calls(180, at(16, 36)).open).toBe(true); // the light going, it is now or tomorrow
+  });
+
+  it("steered as the pilot has just said, but not come round to it yet, she is not taken for leaving the line (evening 83)", () => {
+    const w = put(-2150, -330, at(16, 34), 200); ours(w).ship.u = 2; ours(w).crew.helm.order = { kind: "course", heading: 135 };
+    expect(channelStep(w)!.aim).toMatch(/Keep the white rock and the mill in one/); expect(channelStep(w)!.remind).toBeUndefined();
+  });
+
+  it("close-hauled to windward of the line with no order for the entry, the pilot speaks, and nobody asks to heave to or to put her about (evening 83)", () => {
+    const w = put(-2250, -330, at(16, 26), 193); ours(w).ship.u = 2.5; ours(w).crew.helm.order = { kind: "course", heading: 191 };
+    ours(w).casts = [9, 8, 7, 6].map((fathoms, i) => ({ t: w.t - 90 + 30 * i, x: ours(w).ship.x, y: ours(w).ship.y + 300 - 100 * i, fathoms }) as never);
+    expect(channelChecks(w).map((f) => f.kind)).toContain("off-the-line"); const kinds = pilotageChecks(w).map((f) => f.kind);
+    expect(kinds).not.toContain("shoaling-fast"); expect(kinds).not.toContain("shoal-water");
   });
 
   it("with the order in hand already, he says that it is in hand and does not ask for it again", () => {

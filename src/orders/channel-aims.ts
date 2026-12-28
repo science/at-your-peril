@@ -5,7 +5,7 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, barLeft, barWater, channelStage, entryOrdered, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, barLeft, barWater, channelStage, entryOrdered, gainsRoom, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
@@ -181,6 +181,7 @@ export function channelStep(world: World): LevelStep | null {
     // What she is doing already he does not ask for (evenings as told, 2026-12-28).
     ...(standingOff(world, off) ? {} : { remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})` }),
   };
+  if (gainsRoom(world) && !entryOrdered(me)) return { aim: `Stand on till she is well to windward of the line, and then stand in for the entry again: the pilot will say when. The light serves till about a quarter to five.` };
   if (!early && pilotConsIn(world)) return marks;
   if (entryOrdered(me)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };
   // Asked at half past three from the offing, he said nothing of the water (a captain playing from the page, 2026-12-28).

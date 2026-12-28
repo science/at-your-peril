@@ -258,8 +258,8 @@ export function marksUntil(world: World): number {
   return Infinity;
 }
 
-/** Her way over the ground this far (deg) from the line on the side she is on, wide of it already, she is leaving it. ESTIMATE. */
-const GOING_WIDER = 10;
+/** Her way over the ground this far (deg) from the line on the side she is on, wide of it already, she is leaving it: beating up to the entry by order; and else more, for close-hauled to windward of it she makes 22 or so, and only he can bring her down to it (evening 83). ESTIMATES. */
+const GOING_WIDER = 10, LEAVING = 25;
 /**
  * She is at the entry, or in the channel by it, and standing in with the marks in sight: the pilot has the way in. There is no more to be told of making for the entry, and the
  * ground rises where he takes her (played as told, 2026-12-28: at every step in, the master had her put about for the lead, and the pilot had her stand in again).
@@ -270,7 +270,9 @@ export function pilotConsIn(world: World): boolean {
   const { along, off } = byTheLine(v.ship);
   // Wide of the line and going wider, he has not the conning of her: by her way over the ground, for her head allows for the stream (evening 31, 2026-12-28).
   const g = groundVelocity(v.ship, streamAt(world, v.ship)), made = (Math.atan2(g.east, g.north) * 180) / Math.PI;
-  if (Math.abs(off) > WIDE && norm180(c.line - made) * Math.sign(off) > GOING_WIDER) return false;
+  // Ordered across to the line, she is only not come round to it yet.
+  const helm = v.crew.helm.order, comes = helm.kind === "course" && norm180(c.line - helm.heading) * Math.sign(off) < 0;
+  if (Math.abs(off) > WIDE && !comes && norm180(c.line - made) * Math.sign(off) > (entryOrdered(v) ? GOING_WIDER : LEAVING)) return false;
   return along >= PACE_FROM && along <= HEAD && Math.abs(off) <= (along >= EARLY_FROM ? 4 * WIDE : PACE_WIDE) && Math.abs(norm180(v.ship.heading - c.line)) <= HEADED_IN && world.t < barTop(world);
 }
 
@@ -308,6 +310,7 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (channelStage(world) !== "offing" || world.t >= bar.until || !to || entryUnlaid(world) || v.ship.aground || !marksSeen(world)) return false;
   if (v.crew.moored) return world.t < marksUntil(world) - WEIGHING && !tackleOf(v).some((a) => a.work) && world.t >= bar.from - toTheBar(world, to) - WEIGHING;
   if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
+  if (gainsRoom(world)) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
   return world.t >= bar.from - toTheBar(world, to);
@@ -334,8 +337,21 @@ export function tooEarly(world: World): { from: number; off: boolean } | null {
   return (far <= OFF_THE_ENTRY && world.t < bar.from - toTheBar(world, to) - NO_MATTER) || standsOnEarly(world, bar) ? { from: bar.from, off } : null;
 }
 
-/** The pilot has said lately that she will not win back to the line before the sand, and she stands on yet. */
-export const mustGoRound = (world: World): boolean => { const c = world.channel; return !!c && c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && pilotConsIn(world); };
+/** The pilot has said lately that she will not win back to the line before the sand, and she stands on yet: whether or not he has the conning of her still (evening 81). */
+export const mustGoRound = (world: World): boolean => { const c = world.channel; return !!c && c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && marksSeen(world) && Math.abs(norm180(ours(world).ship.heading - c.line)) < 90; };
+
+/** To be to windward of the line and about again (s), over what the way to the bar takes. ESTIMATE. */
+const ROOM_TAKES = 300;
+/**
+ * She stands out from the entry to leeward of the line, and there is light enough to win to windward of it first: called in again from there, she came to leeward of
+ * it every time (evening 81).
+ */
+export function gainsRoom(world: World): boolean {
+  const v = ours(world), c = world.channel, to = orderedPlace(world, ENTRY);
+  if (!c || !to || channelStage(world) !== "offing" || !marksSeen(world) || v.crew.moored || v.ship.u < 0.5 || Math.abs(norm180(v.ship.heading - c.line)) < 90) return false;
+  const { along, off } = byTheLine(v.ship);
+  return off > 0 && along < MOUTH && along >= APPROACH && world.t < marksUntil(world) - toTheBar(world, to) - ROOM_TAKES;
+}
 
 /**
  * At the entry but wide of the line, standing in, and by nobody's order bound for it still: the marks are open and only the pilot can say how to bring them in one. He
