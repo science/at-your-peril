@@ -1,7 +1,16 @@
 /** The long readings taken out of the officers' words, each with a line in its place (docs/design/all-on-the-page.md, P2). */
 import { describe, expect, it } from "vitest";
 import { helpFor } from "../../src/cli/help.ts";
-import { between, withoutPapers } from "../../tools/deck/src/paper.ts";
+import { between, withoutPapers, withoutTyped } from "../../tools/deck/src/paper.ts";
+
+describe("words that a button on the paper says already", () => {
+  const leave = { buttons: [{ words: "Leave the level", line: "quit" }] };
+  it("he is not told to type what the button does", () => {
+    expect(withoutTyped("(The night is over: the passengers are ashore. Quit to leave it.)", leave)).toBe("(The night is over: the passengers are ashore.)");
+    expect(withoutTyped("(The night is over: the landing is left for tomorrow. Quit to leave it, and begin the level again to try it on the next.)", leave)).toBe("(The night is over: the landing is left for tomorrow. Begin the level again to try it on the next.)");
+  });
+  it("and with no such button the line stands", () => { expect(withoutTyped("(It is over. Quit to leave it.)", {})).toBe("(It is over. Quit to leave it.)"); });
+});
 
 describe("the officers' words without the long readings", () => {
   it("puts a line with its title where a reading was, and keeps what is said about it", () => {

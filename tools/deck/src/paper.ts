@@ -38,6 +38,12 @@ export function withoutPapers(lines: readonly string[], kinds: readonly string[]
   return { entries, papers };
 }
 
+/** A line without what the terminal's player is to type, where the paper has the button for it. */
+export function withoutTyped(line: string, p: Pick<Paper, "buttons">): string {
+  if (!p.buttons?.some((b) => b.line === "quit")) return line;
+  return line.replace(/ ?Quit to leave it, and (\w)/, (_, c: string) => ` ${c.toUpperCase()}`).replace(/ Quit to leave it\./, "");
+}
+
 /** Told between levels: it asks him something, or is a page to be turned, and lies there until the next. */
 export const between = (p: Paper | null): boolean => p?.choose === "" || !!p?.on;
 
@@ -99,7 +105,7 @@ export class Sheet {
 
   private lay(p: Paper): void {
     this.now = p;
-    const blocks = p.made ? [] : blocksOf(p.menu ? p.lines.slice(0, p.menuAt) : p.lines, p.topics), headed = blocks[0]?.kind === "head" && !p.menu ? blocks.shift()! : null;
+    const blocks = p.made ? [] : blocksOf((p.menu ? p.lines.slice(0, p.menuAt) : p.lines).map((l) => withoutTyped(l, p)), p.topics), headed = blocks[0]?.kind === "head" && !p.menu ? blocks.shift()! : null;
     // Its own title is not told again within it.
     const again = headed ? -1 : blocks.findIndex((b) => b.kind === "head" && b.text === p.title);
     if (again >= 0) blocks.splice(again, 1);
