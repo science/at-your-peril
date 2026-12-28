@@ -455,6 +455,7 @@ describe("the first lieutenant's reminder", () => {
     const s = inPool(at(19), false), w = s.clock.world, t = w.t;
     expect(say(s, "next")).toMatch(/Shall we get her out\?/);
     expect(say(s, "next")).toMatch(/Run on until something turns up/);
+    s.clock.autoPause = "normal"; // with it off he runs the four hours out, a minute's work for the machine
     say(s, "yes");
     expect(w.t).toBeGreaterThan(t);
   });

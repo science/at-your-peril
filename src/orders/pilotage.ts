@@ -113,9 +113,10 @@ const DEEPER_AHEAD = FATHOM / 4;
 
 /**
  * The first point ahead on a heading where he believes the water too little, within his look ahead (or `reach`),
- * along her track or a line `beside` it (m to starboard). `drift`: she lies there and is set along it, and over ground that dries that is a danger as deep as it is.
+ * along her track or a line `beside` it (m to starboard). `off`: under way over ground
+ * he would call a shoal, whether a course takes her off it is what is asked, and water no shoaler than hers is none.
  */
-function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number; from?: { x: number; y: number }; leadOnly?: boolean; drift?: true } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
+function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number; from?: { x: number; y: number }; leadOnly?: boolean; off?: true } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
   const need = draughtOf(v) + UNDER_KEEL;
   const reach = look.reach ?? Math.max(AHEAD_MIN, speed * AHEAD_S);
   const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
@@ -145,7 +146,7 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   // heading out to sea, she was hove to on it and drifted in (way-out.ts). That the tide will leave her there is `losingWater`'s.
   const over = overShoal(world, v, { x: ox, y: oy }, need, mine);
   const shoal = (b: { depth: number; by: "chart" | "lead" }, tide: number) => (!look.leadOnly || b.by === "lead") && (b.depth < need || b.depth - tide < 0)
-    && !(!look.from && !look.drift && b.depth >= need && over() !== null && b.depth - tide >= over()! - NO_SHOALER);
+    && !(look.off && b.depth >= need && over() !== null && b.depth - tide >= over()! - NO_SHOALER);
   // Charted this deep, with no cast to say otherwise, it is no shoal at any tide: most of a line is, and is passed over
   // without the tide's height being reckoned for the moment she would be there (coast.ts, chartSaysAtLeast).
   const plenty = Math.max(1, need - tideAtLeast(world) + 0.01);
@@ -200,9 +201,9 @@ function alterWords(points: number): string {
  * A heading clears the shoal when he sees no shoal water along it, nor half a cable either side of it, until she is
  * two cables past where the shoal lay: so the alteration he proposes is the whole of it, not a point at a time (T91).
  */
-function clears(world: World, v: Vessel, heading: number, speed: number, past: number): boolean {
+function clears(world: World, v: Vessel, heading: number, speed: number, past: number, off?: true): boolean {
   const reach = Math.max(AHEAD_MIN, speed * AHEAD_S, past + 2 * CABLE);
-  return [0, CABLE / 2, -CABLE / 2].every((beside) => !shoalAhead(world, v, heading, speed, { reach, beside }));
+  return [0, CABLE / 2, -CABLE / 2].every((beside) => !shoalAhead(world, v, heading, speed, { reach, beside, ...(off ? { off } : {}) }));
 }
 
 /** The shoal he has spoken of that this one is, or this one kept as new: its place names the matter. */
@@ -227,7 +228,7 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   if (v.crew.underWay || (v.crew.manoeuvre && !v.crew.manoeuvre.done && (v.crew.manoeuvre.kind === "tack" || v.crew.manoeuvre.kind === "wear"))) return null;
   // Steering his own way among the shoals (shoal-route.ts, CS8), he turns and tacks clear of them as he laid it.
   if (v.crew.route?.legs.some((l) => l.kind === "reach" && l.from)) return null;
-  const shoal = shoalAhead(world, v, v.ship.heading, speed, { leadOnly: lostByLead(world, v) });
+  const shoal = shoalAhead(world, v, v.ship.heading, speed, { leadOnly: lostByLead(world, v), off: true });
   if (!shoal || (v === world.ships[0] && standsOutOver(world) && shoal.depth >= draughtOf(v) + UNDER_KEEL)) return null;
   const windDir = world.wind.meanDir + world.wind.veer;
   // The deeper side first, by what he believes two cables off on either bow.
@@ -239,7 +240,7 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   for (const points of ALTERATIONS.flatMap((n) => [n * first, -n * first])) {
     const heading = norm360(v.ship.heading + points * POINT);
     if (Math.abs(norm180(windDir - heading)) < v.crew.weatherliness.closeHauledTwa) continue; // she won't lie it
-    if (!clears(world, v, heading, speed, shoal.distance)) continue;
+    if (!clears(world, v, heading, speed, shoal.distance, true)) continue;
     proposal = { kind: "steer", heading };
     facts.alter = alterWords(points);
     break;
@@ -475,7 +476,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const drift = Math.hypot(g.east, g.north);
   if (drift < DRIFT_LEAST) return null;
   const towards = norm360((Math.atan2(g.east, g.north) * 180) / Math.PI);
-  const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v), drift: true });
+  const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v) });
   if (!shoal) return null;
   const seconds = shoal.distance / drift;
   if (v === world.ships[0] && waterSoon(world, seconds)) return null;
