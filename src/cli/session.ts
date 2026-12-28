@@ -177,6 +177,8 @@ import { bendWords, BLOW_HARD, SURF_FAIR, SURF_OPINION, SURF_HARD, SURF_SHUT, sp
 const minutesSaid = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
+/** The whole of his aims is not said over within so long (s). ESTIMATE. */
+const AIMS_KEPT = 3600;
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
 /** What does not stop the clock: called at a time, waiting for their light, or on a passage and in a raid (run-on.ts). */
 type Quiet = true | "light" | "passage";
@@ -258,6 +260,8 @@ export interface Session {
   inFlight: number;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
+  /** When the whole of his aims was last told him (game time): asked again soon, he is told the step alone. */
+  aimsTold?: number;
   /** The officer's question that "next" put again in place of asking whether to run on (its key): each is so put once. */
   nextPut?: string | null;
   /** "Belay which, sir?" was asked, of these things: the next line may answer it; any other line drops it (belay.ts). */
@@ -1208,7 +1212,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "weather") return [...deckSaid, spoken("master", weatherAnswer(world))];
       if (compiled.ask === "surf") return [...deckSaid, ...(compiled.of === "boat" ? cutterOut(world) : []), ...surfAnswer(world)];
       // The night's service (T218): what is asked of us, the light, the passengers, the shore's eyes, and how near and how soon.
-      if (compiled.ask === "task") return [...deckSaid, taskAnswer(world) !== null ? spoken("first-lieutenant", taskAnswer(world)!) : spoken("master", advice(s))];
+      if (compiled.ask === "task") {
+        const told = s.aimsTold !== undefined && world.t - s.aimsTold < AIMS_KEPT, task = taskAnswer(world, told);
+        if (!told) s.aimsTold = world.t;
+        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", advice(s))];
+      }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
       if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : partyAnswer)(world))];
       if (compiled.ask === "hidden") return [...deckSaid, spoken("first-lieutenant", hiddenAnswer(world))];
