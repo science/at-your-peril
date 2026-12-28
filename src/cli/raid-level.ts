@@ -25,7 +25,7 @@ import { dayEpoch } from "../exercise/week.ts";
 import { REST } from "../exercise/week-attention.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
 import { windSea } from "../weather/sea-state.ts";
-import { MARINES_LENT, marinesLeft } from "../exercise/promises.ts";
+import { MARINES_LENT, marinesLeft, sergeantLost } from "../exercise/promises.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -51,7 +51,7 @@ const WIND_FROM = 292.5;
  * weather, on which par and the demos are measured.
  */
 export interface RaidLevelOptions {
-  night?: boolean; marines?: number; roused?: boolean; wind?: { from: number; kn: number }; waveHeight?: number;
+  night?: boolean; marines?: number; sergeantLost?: true; roused?: boolean; wind?: { from: number; kn: number }; waveHeight?: number;
   ship?: string; day?: number; orders?: "service";
   /** The week's first morning, in November (T170): the day's date counts from it; absent, the 30th. */
   first?: number;
@@ -59,7 +59,7 @@ export interface RaidLevelOptions {
   pilot?: true;
 }
 /** The options that make the level the career's day: kept in a command log's header (`raid`) so a replay is the same day. */
-export type RaidDay = Omit<RaidLevelOptions, "night" | "marines">;
+export type RaidDay = Omit<RaidLevelOptions, "night" | "marines" | "sergeantLost">;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -75,7 +75,7 @@ export function raidDescribed(world: World, describe: string, said: string): str
 
 /** The career's day of a raid's options (none if it is the level's own day): what a command log's header keeps. */
 export function raidDayOf(o: RaidLevelOptions): RaidDay | undefined {
-  const { night: _night, marines: _marines, ...day } = o;
+  const { night: _night, marines: _marines, sergeantLost: _sergeant, ...day } = o;
   return Object.keys(day).length ? day : undefined;
 }
 
@@ -93,7 +93,7 @@ export const ROUSED_AT = 0.5;
  * raises, and Erquy roused if the week has roused it.
  */
 export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career, "ship" | "service" | "log">>, opts: RaidLevelOptions = {}): RaidLevelOptions {
-  const out: RaidLevelOptions = marinesLeft(c) ? { ...opts, marines: marinesLeft(c) } : { ...opts };
+  const out: RaidLevelOptions = marinesLeft(c) ? { ...opts, marines: marinesLeft(c), ...(c.log && sergeantLost({ log: c.log }) ? { sergeantLost: true as const } : {}) } : { ...opts };
   const week = c.service?.week;
   if (!week) return out;
   const weather = week.weather[week.day - 1] ?? week.weather.at(-1)!, kn = forceToKnots(weather.force);
@@ -162,7 +162,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   world.raidGround = {
     climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60, troops: 60,
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS]] : []))),
-    ...(opts.marines ? { marines: opts.marines } : {}),
+    ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.sergeantLost ? { sergeantLost: true as const } : {}),
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service");

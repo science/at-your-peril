@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { ERQUY, MARINES_LENT, raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
 import { newCareer } from "../../src/exercise/career.ts";
+import { happened } from "../../src/exercise/career-log.ts";
 import { LENT_MARINES } from "../../src/exercise/interlude.ts";
 import { giveAlarm } from "../../src/orders/alarm.ts";
 import { batteryBears, batteryOf } from "../../src/orders/battery.ts";
@@ -16,7 +17,7 @@ import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { carryOn } from "../../src/orders/raid-council.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
-import { councilFlaws, openCouncil } from "../../src/orders/raid-council.ts";
+import { councilFlaws, councilOptions, openCouncil } from "../../src/orders/raid-council.ts";
 import { boatCarries, raidResult } from "../../src/orders/raid-ashore.ts";
 import { placeOf } from "../../src/orders/landing.ts";
 import { clockTime } from "../../src/present/text.ts";
@@ -181,6 +182,17 @@ describe("the marines lent from the flagship (the career's fitting)", () => {
     expect(raidOptionsFor(c, { night: true })).toEqual({ night: true });
     c.fittings.push(LENT_MARINES);
     expect(raidOptionsFor(c, { night: true })).toEqual({ night: true, marines: MARINES_LENT });
+  });
+
+  it("their sergeant lost on an earlier raid, those who are left come, and he is not offered to lead them", () => {
+    const c = newCareer("Test");
+    c.fittings.push(LENT_MARINES);
+    happened(c, { when: "a-particular-service", kind: "men-lost-ashore", who: ["sergeant"], facts: { marines: 2 } });
+    const opts = raidOptionsFor(c, {});
+    expect(opts).toEqual({ marines: MARINES_LENT - 3, sergeantLost: true });
+    const w = raidLevel(1, opts);
+    openCouncil(w);
+    expect(councilOptions(w, "leader")).toEqual(["first-lieutenant", "second-lieutenant"]);
   });
 
   it("go with the party at the council, and the sergeant may lead it", () => {

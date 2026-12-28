@@ -53,6 +53,8 @@ export interface RaidGround {
   troops: number;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
   marines?: number;
+  /** Their sergeant was lost on an earlier raid: he cannot lead. */
+  sergeantLost?: true;
   /** The officers' regard for the captain, from the career: those below -2 keep their doubts to themselves. */
   regard?: Partial<Record<string, number>>;
 }

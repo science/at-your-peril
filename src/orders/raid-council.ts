@@ -98,7 +98,7 @@ export function openCouncil(world: World, opts: { battery?: string; work?: RaidW
 export function councilOptions(world: World, item: CouncilItem): (string | number)[] {
   const c = world.council!, b = batteryFor(world, undefined);
   switch (item) {
-    case "leader": return ["first-lieutenant", "second-lieutenant", ...(world.raidGround?.marines ? ["sergeant"] : [])];
+    case "leader": return ["first-lieutenant", "second-lieutenant", ...(world.raidGround?.marines && !world.raidGround.sergeantLost ? ["sergeant"] : [])];
     case "men": return menFor(world, c.plan.boats[0] ?? RAID_BOAT);
     case "place": return placesFor(world, (world.batteries ?? []).find((x) => x.id === c.plan.battery) ?? b!);
     case "work": return ["spike", "destroy"];
