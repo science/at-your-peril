@@ -164,8 +164,8 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
   const lines = () => page.evaluate(() => [...document.querySelectorAll("#words p")].map((p) => p.textContent!));
   const typed = async () => (await lines()).filter((l) => l.startsWith("> ")).length;
   /** Whatever sends a line: done when it has been said back, and something after it. */
-  const answered = async (send: () => Promise<unknown>): Promise<string[]> => {
-    const n = await typed();
+  const answered = async (send: () => Promise<unknown>, before?: number): Promise<string[]> => {
+    const n = before ?? await typed();
     await send();
     for (let i = 0; i < 1200; i++) {
       const all = await lines().catch(() => []), at = all.map((l, k) => (l.startsWith("> ") ? k : -1)).filter((k) => k >= 0);
@@ -189,7 +189,15 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
       if (q) {
         if (!q.answers.length) throw new Error(`asked, with no button to answer: ${q.text}`);
         // The one question whose right answer is no: "shall we risk it, or come back tomorrow?".
-        await answered(() => (/risk it, or/.test(q.text) ? type("come back tomorrow") : page.click("#alerts .alert.question button")));
+        if (/risk it, or/.test(q.text)) { await type("come back tomorrow"); continue; }
+        // Pressed as it is seen: a question may settle itself between the look and the press, and then he looks again.
+        const n = await typed(), press = () => page.evaluate((text) => {
+          const a = document.querySelector("#alerts .alert.question"), b = a?.querySelector("p")!.textContent === text ? a.querySelector("button") : null;
+          b?.click();
+          return !!b;
+        }, q.text);
+        if (await press()) await answered(async () => undefined, n);
+        else await page.waitForTimeout(250);
         continue;
       }
       const told = [...(await type("what do I do now?")).join("\n").matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; then ")[0]!.split(";")[0]!.trim();
