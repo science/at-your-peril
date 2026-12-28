@@ -3,6 +3,7 @@
  * pickup a scene at Gorey and Mont Orgueil with the passengers and Captain d'Auvergne, then d'Auvergne's private letter
  * to Admiral Sir Edmund Carrow and Sir Edmund's answer; esteem in the service in place of the Gazette.
  */
+import { carrowLetter } from "../../src/exercise/service-close.ts";
 import { describe, expect, it } from "vitest";
 import { acquaintance, migrateCareer, newCareer, type Career } from "../../src/exercise/career.ts";
 import { pickupEnded } from "../../src/exercise/service.ts";
@@ -85,6 +86,12 @@ describe("Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears
     // The count cold, or his nephew killed: Mademoiselle Corlay tells it.
     expect(told(["saint-quay"], (c) => { c.ashore.find((a) => a.id === "kerhallec")!.regard = -1; })).toMatch(/Mademoiselle Corlay tells you what she would not/);
     expect(told(["saint-quay"], (c) => { c.service!.nephewKilled = true; })).toMatch(/Mademoiselle Corlay tells you/);
+  });
+
+  it("a week that did nothing is told of as it was: the coast in alarm where he stirred it, and left asleep where he lay in the offing", () => {
+    const letter = (...log: object[]) => { const c = pickupEnded(atPickup([]), "taken-off"); c.service!.week!.log = log.map((choice, i) => ({ day: i + 1, choice, how: "reported", outcome: "quiet", words: "" }) as never); return carrowLetter(c).lines.join(" "); };
+    expect(letter({ kind: "offing" }, { kind: "show", district: "brehat" })).toMatch(/kept that coast in alarm for a week, and struck nothing/);
+    const idle = letter({ kind: "offing" }, { kind: "offing" }, { kind: "anchorage" }); expect(idle).not.toMatch(/alarm/); expect(idle).toMatch(/lay a week off that coast/);
   });
 
   it("the day and the reason are the week's own: what drew the guard off, and when (a third newcomer's week)", () => {

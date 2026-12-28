@@ -31,10 +31,12 @@ function weekDone(c: Career) {
   const destroyed = week ? Object.entries(week.targets).filter(([, s]) => s === "destroyed").map(([id]) => BATTERY_NAMES[id] ?? id) : [];
   const prizes = week ? week.prizes.map((id) => week.temptations.find((t) => t.id === id)).filter((t) => !!t).map((t) => temptationWords(t!)) : [];
   const officers = c.people.filter((p) => p.fate);
+  // Whether he ever stood in to the land: a week in the offing or at anchor has alarmed nobody.
+  const stirred = !!week?.log.some((d) => !["offing", "anchorage", "stand"].includes(d.choice.kind));
   const st = c.service?.stranded, nights = (["landing", "pickup"] as const).filter((n) => st?.[n]);
   return {
     outcome: c.missions["a-particular-service"]?.outcome ?? "approved",
-    destroyed, prizes, killed: week?.killed ?? 0, officers, nights,
+    destroyed, prizes, killed: week?.killed ?? 0, officers, nights, stirred,
     rock: nights.some((n) => st![n] === "rock"),
   };
 }
@@ -252,7 +254,7 @@ export function carrowLetter(c: Career): Letter {
   const body = dead
     ? `I have had a letter from Captain d'Auvergne at Jersey. Of the four persons he put into your hands, three are returned to him. The count's nephew was killed upon the beach on the ${c.service?.landingNight ?? 29}th, covering the landing. They had been shown one light the night before, and had waited until near daylight for a boat that was not sent. ${done.length ? `He allows that you ${list(done)}. ` : ""}He says no more about you than that, and I have remarked it.`
     : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. ${done.length ? `He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. ` : ""}${privately}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
-    : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. You kept that coast in alarm for a week, and struck nothing on it that the French will miss.`
+    : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. ${w.stirred ? "You kept that coast in alarm for a week, and struck nothing on it that the French will miss." : "You lay a week off that coast, by your own account, and the French upon it cannot have known that they were at war."}`
     : `I have had a letter from Captain d'Auvergne at Jersey. His friends are safely returned to him, and I am to give you his thanks. ${done.length ? `He writes that you ${list(done)}. ` : ""}${privately}He is satisfied, and so am I, and it will not be forgotten at Plymouth.`;
   const ashore = w.nights.length ? ` The ${ship} was aground at the cove, he tells me, ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and he had rather they did not.` : "";
   const lost = [w.killed ? `${numberWords(w.killed)} of your men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
