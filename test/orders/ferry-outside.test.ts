@@ -1,6 +1,7 @@
 /**
  * The safe way on the landing night (docs/design/mission-2-finished.md, M2; T258; the user, 2026-12-28): the ship anchored outside the sands, and the boats sent
- * in from there. They bring back a load of the royalists, and no more, for those are off the beach by nine: the tide is off the sands soon after.
+ * in from there. They bring back a load of the royalists, and no more (the user: "only one boatload", about twenty): M. de Kergoat brings down to the open sand as many as
+ * two boats hold, and keeps the rest in the wood until there is a ship in the pool. Whoever is left is off the beach by nine: the tide is off the sands soon after.
  */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
@@ -71,6 +72,27 @@ describe("from outside the sands", () => {
     expect(channelStep(outside(at(19, 5)).clock.world)!.remind).toMatch(/soldiers.*Shall we send.*\(send both boats for the soldiers/s);
     expect(channelStep(outside(at(20, 50)).clock.world)!.remind).toMatch(/stand out/);
   });
+});
+
+describe("how many come down", () => {
+  it("to a ship outside, as many as her two boats hold; with an hour and a half in hand still no more come off, and he says where the rest are", () => {
+    const s = outside(at(18, 0)), w = s.clock.world; say(s, "wait 1"); expect(onBeach(w)).toBe(22); expect(ferryLeft(w)).toBe(22);
+    expect(say(s, "send both boats for the soldiers")).toMatch(/sixteen of them.*rest.*wood/s);
+    const said = until(s, (x) => aboard(x) >= 22 && !soldiersOf(x)!.ferried!.jolly, 170);
+    expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(20, 45)); expect(said).toMatch(/ninety-eight in the wood/); expect(said).not.toMatch(/last of them, sir|away again/);
+    expect(soldiersOf(w)!.where).toBe("ashore"); expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
+    // Nobody sends for more, and nine o'clock changes nothing.
+    expect(channelStep(w)!.remind).toMatch(/stand out/); expect(tripsAnswer(w)).toMatch(/wood/); expect(say(s, "bring off the soldiers")).toMatch(/wood/);
+    expect(until(s, (x) => x.t > at(21, 2), 200)).not.toMatch(/nine o'clock/);
+  }, 120_000);
+  it("to a ship in the pool, all of them; and they stay down for her when she has gone out over the bar", () => {
+    const s = outside(at(17, 30), { along: 0 }), w = s.clock.world; say(s, "wait 1"); expect(onBeach(w)).toBe(120);
+    Object.assign(ours(w).ship, onTheLine(-2350, 0)); say(s, "wait 1"); expect(onBeach(w)).toBe(120);
+  });
+  it("those who came off on the night before are not counted among them", () => {
+    const s = outside(at(18, 0)), w = s.clock.world; soldiersOf(w)!.ferried!.aboard = 16; say(s, "wait 1"); expect(onBeach(w)).toBe(22); expect(ferryLeft(w)).toBe(22);
+  });
+  it("asked before the four are landed, he counts on no more than a load from outside", () => { expect(tripsAnswer(outside(at(17, 35), { landed: false }).clock.world)).toMatch(/twenty-two men, at the most/); });
 });
 
 describe("standing out from there", () => {

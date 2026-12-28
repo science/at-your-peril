@@ -13,6 +13,7 @@ settled questions.
 - **His word is taken, and what he gives up is said once** (the user: "it's possible for the captain to anchor further out, send the cutter and jolly boat in ... So playing it safe isn't terrible"). No officer asks him to go in after that; he goes in by "make for the entry".
 - **Anchored there without a word of why, he is asked once** (decided here), since the same order serves a captain who only waits for the water.
 - **"Anchor off the entry" is taken to mean where she floats** (decided here): the master may choose the berth, and asks only when the captain has said "here".
+- **Once she has lain in the pool they all come down, and stay down till nine,** so that boats sent back in from outside the bar still find them.
 
 ## 2026-12-28 (T262: plain first advice)
 

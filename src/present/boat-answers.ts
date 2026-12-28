@@ -8,7 +8,7 @@ import { aboutWords, countWords, numberWords } from "../core/words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { channelStage, marksSeen } from "../orders/channel.ts";
-import { ferryLeft, soldiersGone, soldiersOf } from "../orders/ferry.ts";
+import { ferryLeft, inTheWood, oneLoad, soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { dueBack, errandBoat, placeOf, PULL_RECKONED } from "../orders/landing.ts";
 import { partySize, type RaidPlan } from "../orders/raid.ts";
 import { royalistsToGo } from "../orders/raid-council.ts";
@@ -32,13 +32,14 @@ const fromThePool = (world: World): BoatTrips[] | null => (channelStage(world) =
 export function tripsAnswer(world: World): string {
   const t = tripsFor(world), men = soldiersOf(world);
   if (men && !t && soldiersGone(world)) return "None, sir: the soldiers were to be off the beach by nine, and there's nobody there to fetch.";
+  if (men && !t && inTheWood(world)) return "No more tonight, sir, from out here: all who came down to the beach are aboard, and the rest are in the wood. They won't come down without a ship in the pool.";
   if (men && !t) return `There are no more to fetch, sir: we have all ${countWords(men.count)} of them aboard.`;
   if (!t) return oneTrip(world);
   const first = t.boats[0], still = `${countWords(t.left)} still to come`;
   if (!first) return `We've no boat left to send for them, sir, and there are ${still}.`;
   const pool = fromThePool(world);
   if (pool) {
-    const n = t.boats.reduce((k, b) => k + (b.trips ?? 0) * b.holds, 0), till = t.gone === undefined ? "" : n ? ` They'll be off the beach by nine, and till then there's time for ${list(t.boats.filter((b) => b.trips).map((b) => `${trips(b.trips!)} of the ${b.name}`))}: ${countWords(Math.min(n, t.left))} men, at the most.` : " They'll be off the beach by nine, and she'd not be there in time.";
+    const n = t.boats.reduce((k, b) => k + (b.trips ?? 0) * b.holds, 0), till = t.gone === undefined ? "" : n ? ` They'll be off the beach by nine, and till then there's time for ${list(t.boats.filter((b) => b.trips).map((b) => `${trips(b.trips!)} of the ${b.name}`))}: ${countWords(Math.min(n, t.left, men?.ferried?.seen ? Infinity : oneLoad(world)))} men, at the most${men?.ferried?.seen ? "" : ", for no more will come down without a ship in the pool"}.` : " They'll be off the beach by nine, and she'd not be there in time.";
     if (!marksSeen(world) || t.boats.every((b) => !b.trips)) return `From out here the ${first.name} would be ${long(first.takes)} upon each trip, sir.${till}`;
     return `From out here the ${first.name} would be ${long(first.takes)} upon each trip, sir. ${each(pool).replace(/^The (.*?), sir, and/, "From the pool the $1, and")}. That's ${trips(Math.ceil(t.left / first.holds))} for the ${first.name} alone, to bring off ${countWords(t.left)}.${till}`;
   }
