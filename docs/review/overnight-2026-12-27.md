@@ -28,15 +28,15 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 1. Are the names of the marks rightly kept back till they are found, or is that too hard?
 2. Are such woods wanted on the other shores of mission 2?
 3. The standing four, once it has been played: is it interesting or only fiddly; can the marks be told apart; does the failing light press you; is the grounding fair?
+19. A ship that takes the pilot's bar as it opens, at a quarter past four, has under half an hour of light for the marks. Kept to the master's three knots all the way,
+    she can be left short of the pool in the dark: it happened once in five evenings. The pilot now says how long the light will serve when you ask about the water.
+    Should the evening be made longer, or is the hurry the point of it?
+20. The pool is narrow, and at anchor she can swing on to the east bank with the wind as it is: once in five evenings. There she takes the ground. Is that wanted, or should he
+    choose her a better berth?
 
 **Weighing head to wind (T254)**
 
 12. When there is too much wind or sea for the sweeps, the master now says nothing of the danger. Should he warn you, though he has nothing to offer?
-19. A ship that takes the pilot's bar as it opens, at a quarter past four, has under half an hour of light for the marks. Kept to the master's three knots all the way,
-    she can be left short of the pool in the dark: it happened once in five evenings. The pilot now says how long the light will serve when you ask about the water.
-    Should the evening be made longer, or is the hurry the point of it?
-20. The pool is narrow, and at anchor she can swing on to the east bank with the wind as it is: once in five evenings. She takes no harm. Is that wanted, or should he
-    choose her a better berth?
 
 **Orders seen done (T247)**
 
