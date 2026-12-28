@@ -19,6 +19,7 @@ import { anchorageOptionsFor } from "../exercise/service.ts";
 import { RENOUF } from "../exercise/jersey.ts";
 import { GALE } from "./anchorage-level.ts";
 import type { CaptainMind } from "./captain-desk.ts";
+import type { OfficerMind } from "../command/officer-mind.ts";
 import { trialOpening } from "../exercise/orders.ts";
 import type { AutoPause } from "../time/controller.ts";
 import type { Providers } from "../command/interpret.ts";
@@ -53,6 +54,8 @@ export interface LevelOptions {
   par?: boolean;
   /** Whoever answers for the opposing captain (--live-captain); the coded rules if none. */
   captainMind?: CaptainMind | null;
+  /** Whoever judges our officers' choices (--officers-by-jev; T247, A7); the coded rules if none. A replay takes its log's answers. */
+  officerMind?: OfficerMind | null;
   /** Whose damage, overriding the level's (--damage; real-damage.md). A replay plays under its own, if it names one. */
   damage?: "umpires" | "real" | null;
   /** How the first command's escorts fight (--escorts; T71): together unless "as-now" (T72). A replay plays under its own. Levels without two escorts ignore it. */
@@ -206,6 +209,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),
+    ...(replay ? (replay.header.judged ? { judged: true as const } : {}) : o.officerMind ? { officerMind: o.officerMind } : {}),
   });
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);

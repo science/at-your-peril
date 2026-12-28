@@ -13,7 +13,9 @@ import type { Progress } from "../exercise/progress.ts";
 import type { Reply } from "../command/reply.ts";
 import type { ReplyKind } from "../orders/officers.ts";
 import { answerDecision } from "../orders/captain.ts";
+import { answerJudgement } from "../orders/judged.ts";
 import type { DecisionEntry } from "./captain-desk.ts";
+import type { JudgedEntry } from "./officer-desk.ts";
 import { execute, tick, type Session } from "./session.ts";
 
 /**
@@ -65,6 +67,8 @@ export interface CommandLogHeader {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). A log without it plays without. */
   nerve?: true;
+  /** Our officers' choices were put to a judge (--officers-by-jev; T247, A7): his answers are among the entries. */
+  judged?: true;
   /** Our officers' skills by role (K6a; World.skills). Absent, every officer at par. */
   skills?: Partial<Record<string, number>>;
   /** Why the people feel as they do, told by the first lieutenant (K5d; World.mood). Absent, nothing said. */
@@ -78,7 +82,7 @@ export interface CommandLogHeader {
  * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it
  * arrived: a replay puts it on the same decision and calls nothing (the-opposing-captain.md, P4).
  */
-export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind; decision?: DecisionEntry }
+export interface CommandEntry { t: number; line: string; reply?: Reply; answer?: ReplyKind; decision?: DecisionEntry; /** A judge's answer to an officer's choice (officer-desk.ts). */ judged?: JudgedEntry }
 export interface CommandLog { header: CommandLogHeader; entries: CommandEntry[]; end: number | null }
 
 export function readCommandLog(text: string): CommandLog {
@@ -96,6 +100,7 @@ export function readCommandLog(text: string): CommandLog {
       if (r.reply) e.reply = r.reply as Reply;
       if (r.answer) e.answer = r.answer as ReplyKind;
       if (r.decision) e.decision = r.decision as DecisionEntry;
+      if (r.judged) e.judged = r.judged as JudgedEntry;
       entries.push(e);
     }
   }
@@ -108,6 +113,7 @@ export function replayCommands(s: Session, log: CommandLog): string[] {
   for (const e of log.entries) {
     runTo(s.clock, e.t);
     if (e.decision) { answerDecision(s.clock.world, e.decision.vessel, e.decision.id, e.decision.answer); s.history.push(e); continue; }
+    if (e.judged) { answerJudgement(s.clock.world, e.judged.id, e.judged.answer); s.history.push(e); continue; }
     out.push(`> ${e.line}`, ...execute(s, e.line, e.reply, e.answer));
   }
   if (log.end !== null) runTo(s.clock, log.end);

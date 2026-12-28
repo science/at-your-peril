@@ -97,6 +97,7 @@ import { beginReckoning, keepReckoning, reckonedOf, type Reckoned } from "./dead
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
 import type { KeptAim } from "./kept.ts";
+import type { Judging } from "./judged.ts";
 import { seeDone } from "./seeing-done.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -351,6 +352,8 @@ export interface World {
   orderBook?: OrderSection[];
   /** The captain's orders that want an outcome, kept until it is reached (kept.ts; T247). Left out when there are none. */
   kept?: KeptAim[];
+  /** The officers' choices put to a judge (judged.ts; T247, A7). Left out unless the option is on. */
+  judging?: Judging;
   /** A level's briefing aims where it has no written orders: they stand, and are not judged. */
   aims?: string[];
 }
@@ -606,7 +609,7 @@ export interface VesselSetup {
  * classes are shared, since nothing changes them; each RNG continues the same stream.
  */
 export function cloneWorld(world: World): World {
-  const { ships, rng, umpires, coast, ...rest } = world;
+  const { ships, rng, umpires, coast, judging: _asked, ...rest } = world; // a copy goes by the coded rules
   return {
     ...structuredClone(rest),
     ...(coast ? { coast } : {}),

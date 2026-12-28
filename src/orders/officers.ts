@@ -34,6 +34,7 @@ import { couldLie, stoppedOnPurpose } from "./fuller.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { comingBackNow, NO_NEARER } from "./seeing-done.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
+import { judgedSpeech, type Due } from "./judged.ts";
 import { boatName } from "./boats.ts";
 import { CAT_S, HEAVE_RATE, LONG_SCOPE_KN, tackleOf } from "./anchors.ts";
 import { cableSlack, LEAST_WIND_KN, lies } from "./lay-back.ts";
@@ -196,6 +197,17 @@ function mayRaise(o: Officers, f: Finding, t: number, inAction: boolean): boolea
   if (r.accepted) return t >= r.at + REASK_GAP;
   const worse = (f.level ?? 0) >= r.level + (r.noted ? NOTED_LEVELS : 1);
   return t >= r.at + reaskWait(r, inAction) || (worse && t >= r.at + REASK_GAP);
+}
+
+/** A matter told and not taken up, that a judge may think worth saying again: not one the captain has said he knows of, or will hear no more of. */
+function mayBeSaidAgain(o: Officers, f: Finding): boolean {
+  const r = o.memory[matterOf(f)];
+  return !!r && !r.accepted && !r.noted && !r.silenced && !o.silenced.includes(f.kind);
+}
+/** A finding come due, as a judge is given it (judged.ts). */
+function dueOf(o: Officers, f: Finding): Due {
+  const r = o.memory[matterOf(f)];
+  return { role: f.role, kind: f.kind, nature: f.nature, facts: f.facts, proposal: f.proposal, matter: matterOf(f), raises: r?.raises ?? 0, ...(r ? { at: r.at, onceOnly: reaskWait(r) === Infinity } : {}) };
 }
 
 /** The matters he has raised: still present ones are kept, ones gone for long enough forgotten. */
@@ -501,7 +513,13 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     .filter((f) => t >= f.dueAt && mayRaise(o, f, t, inAction) && !(world.wounded && f.proposal))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)));
   // That there is nothing to do is said last, when no other question is due or soon will be (call-offer.ts).
-  const f = due.find((x) => x.kind !== "call-offered") ?? due[0];
+  let f = due.find((x) => x.kind !== "call-offered") ?? due[0];
+  if (world.judging) { // put to a judge (judged.ts; T247, A7)
+    const told = o.findings.filter((x) => t >= x.dueAt && x.proposal && !world.wounded && !inAction && !due.includes(x) && mayBeSaidAgain(o, x));
+    const ordered = f ? [f, ...due.filter((x) => x !== f)] : [];
+    const pick = judgedSpeech(world, ordered.map((x) => dueOf(o, x)), told.map((x) => dueOf(o, x)));
+    f = [...ordered, ...told].find((x) => matterOf(x) === pick);
+  }
   if (!f || (f.kind === "call-offered" && o.findings.some((x) => x !== f && x.proposal && x.dueAt <= t + SOON && mayRaise(o, x, t, inAction)))) return said;
   const matter = matterOf(f);
   const before = o.memory[matter];
@@ -616,6 +634,7 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
     const proposal: OrderSpec = q.proposal.kind === "handle-sail" ? { ...q.proposal, byOfficer: true } : q.proposal;
     return [proposal, ...(q.orders?.slice(1) ?? [])];
   }
+  if (world.judging) world.judging.refused = { kind: q.kind, at: world.t };
   // Told no to making for the place, he leaves her to the captain, and the first lieutenant's reminder of it comes by the hour.
   if (q.kind === "stand-in-offered" && world.levelOrders) world.levelOrders.toward = true;
   if (r && kind === "noted") r.noted = true;

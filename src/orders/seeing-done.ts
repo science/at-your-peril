@@ -20,6 +20,7 @@ import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, seesLantern 
 import { boatName, boatVessel } from "./boats.ts";
 import { clarity, lightNow, vesselTarget } from "./clarity.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
+import { judge, judgedPick } from "./judged.ts";
 import { quietly } from "./loudness.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { GLASS, haulDown, hoistsOf, inSight, legible, type Hoist } from "./signals.ts";
@@ -54,8 +55,9 @@ export function gunServes(world: World, boat: Vessel, h: Hoist): boolean {
   return Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= GUN_CARRIES && (inSight(world, me, boat) || boatSeesUs(world, boat));
 }
 
-/** He fires a gun with it of himself: a loud order, and a gun would serve. */
-export const gunOfHimself = (world: World, boat: Vessel, h: Hoist): boolean => gunServes(world, boat, h) && !quietly(world, aimAbout(world, boat.id));
+const aboutHoist = (boat: Vessel, h: Hoist): string => `${boat.id}#${h.serial}`;
+/** He fires a gun with it of himself: a loud order, and a gun would serve; and no judge has had him ask first (A7). */
+export const gunOfHimself = (world: World, boat: Vessel, h: Hoist): boolean => gunServes(world, boat, h) && !quietly(world, aimAbout(world, boat.id)) && judgedPick(world, "gun", aboutHoist(boat, h)) !== "ask";
 
 /** She makes out our signal from where she lies, by flags or by the light shown with it. */
 const canRead = (world: World, boat: Vessel, h: Hoist): boolean =>
@@ -75,11 +77,15 @@ function nextMeans(world: World, boat: Vessel, h: Hoist): GameEvent[] {
     return say("hail");
   }
   if (canRead(world, boat, h) || o.toRead === h.serial) return []; // she will answer; or is standing toward us to read it
+  const quiet = quietly(world, aimAbout(world, boat.id));
   if (!h.lantern && lightsShow(lightNow(world)) && !world.patrol && !world.cliff) {
-    h.lantern = true;
-    return say("lantern");
+    // Under a quiet order a light is his to doubt (A7): the coded rule shows it.
+    const pick = quiet ? judge(world, { choice: "lantern", about: aboutHoist(boat, h), options: ["show", "tell"], coded: "show", boat: boat.id, once: true }) : "show";
+    if (pick === null) return [];
+    if (pick === "show") { h.lantern = true; return say("lantern"); }
   }
-  if (flown < UNREAD || !gunOfHimself(world, boat, h)) return [];
+  if (flown < UNREAD || !gunServes(world, boat, h)) return [];
+  if (judge(world, { choice: "gun", about: aboutHoist(boat, h), options: ["fire", "ask"], coded: quiet ? "ask" : "fire", settled: quiet, boat: boat.id, once: true }) !== "fire") return [];
   fireSignalGun(world, "windward");
   return say("gun");
 }

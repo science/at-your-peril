@@ -41,7 +41,7 @@ export function aboutWords(seconds: number): string {
 }
 
 /** Figures that slipped into words (a buoy's number, a count of minutes) spelled out. */
-function noFigures(s: string): string {
+export function noFigures(s: string): string {
   return s.replace(/\d+/g, (d) => WORDS[Number(d)] ?? "many");
 }
 

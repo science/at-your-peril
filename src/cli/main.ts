@@ -40,6 +40,7 @@ import { loadKeys } from "../command/keys.ts";
 import type { Providers } from "../command/interpret.ts";
 import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
 import type { CaptainMind } from "./captain-desk.ts";
+import { JevOfficerMind, TypeSafeOfficer, type OfficerMind } from "../command/officer-mind.ts";
 import { execute, promptFor, submit, tick, type Session } from "./session.ts";
 import { startVizServer, type VizServer } from "./viz-server.ts";
 
@@ -73,6 +74,7 @@ async function main(argv: string[]): Promise<void> {
 
   const { providers, tiers } = paidTiers(args.offline, args.model);
   const { mind: captainMind, line: captainLine } = liveCaptain(args);
+  const { mind: officerMind, line: officerLine } = judgedOfficers(args);
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: MENU_PROMPT });
   let viz: VizServer | null = null;
   // Why there are no pages, told by the viz command: --no-viz, or the port taken.
@@ -211,7 +213,7 @@ async function main(argv: string[]): Promise<void> {
     // A level the career hands over takes its seed from the career's (J6's UAT), unless a replay fixes it.
     const { seed, drawn } = fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(service ? { service: true as const } : {}) });
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(service ? { service: true as const } : {}) });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -322,6 +324,7 @@ async function main(argv: string[]): Promise<void> {
   console.log("At Your Peril: a ship that sails.");
   console.log(tiers);
   if (captainLine) console.log(captainLine);
+  if (officerLine) console.log(officerLine);
   if (args.scenario) {
     const name = args.scenario;
     queue = queue.then(async () => {
@@ -359,6 +362,15 @@ function liveCaptain(args: { liveCaptain: boolean; offline: boolean; replay: str
   const mind = new LiveCaptainMind(keys.typesafe ? new TypeSafeCaptain() : null, keys.anthropic ? new AnthropicCaptain() : null);
   const who = [keys.typesafe && "Jev", keys.anthropic && (keys.typesafe ? "Claude when Jev is unsure" : "Claude")].filter(Boolean).join(", ");
   return { mind, line: `Her captain: ${who} (paid; not yet calibrated against your labels: the-opposing-captain.md, P7).` };
+}
+
+/** --officers-by-jev: Jev for the officers' choices, with his key; and a line saying so. */
+function judgedOfficers(args: { officersByJev: boolean; offline: boolean; replay: string | null }): { mind: OfficerMind | null; line: string | null } {
+  if (!args.officersByJev) return { mind: null, line: null };
+  if (args.offline) return { mind: null, line: "The officers' choices: the coded rules (--offline overrides --officers-by-jev)." };
+  if (args.replay) return { mind: null, line: "The officers' choices: as the recording has them." };
+  if (!loadKeys().typesafe) return { mind: null, line: "The officers' choices: the coded rules (no key for Jev)." };
+  return { mind: new JevOfficerMind(new TypeSafeOfficer()), line: "The officers' choices: Jev (a fraction of a cent each hour of play; docs/review/officers-judged.md)." };
 }
 
 void main(process.argv.slice(2));

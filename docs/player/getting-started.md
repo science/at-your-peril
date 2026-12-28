@@ -156,6 +156,12 @@ The levels:
   instead of the game's coded rules. It needs keys and costs a little money each fight, and it is
   not yet calibrated: see [The great guns](gunnery.md). Without it, or with `--offline`, the coded
   rules command her.
+- `--officers-by-jev`: where two of your officers' own rules pull apart (to fire a gun with a recall
+  nobody has answered, or to ask you first; to trouble you with a matter now, or to leave it; which of
+  two officers speaks), Jev judges which a good officer would do, and not the game's coded rules. It
+  needs his key and costs a small part of a cent in an evening. The clock stands still for each answer,
+  two seconds at the most, and with none the coded rule serves. Under a quiet order he never lets off a
+  gun, and danger to the ship is always told first. Off unless you ask for it.
 - `--replay file`: play back a recorded game, then carry on. See
   [Recording, replay and the journal](recording.md).
 - `--no-journal`: do not write the journal of what you typed.

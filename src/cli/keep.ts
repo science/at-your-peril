@@ -21,7 +21,7 @@ import { Rng } from "../core/rng.ts";
 import type { Session } from "./session.ts";
 
 /** The session's links to the world outside: the fresh session's own, never kept. */
-const LINKS = new Set(["clock", "trace", "observers", "record", "providers", "line", "journal", "note", "saveProgress", "desk"]);
+const LINKS = new Set(["clock", "trace", "observers", "record", "providers", "line", "journal", "note", "saveProgress", "desk", "officerDesk"]);
 /** The clock's: the world, kept apart, and its links to the session. */
 const CLOCK_LINKS = new Set(["world", "onEvent", "onStep"]);
 /** Objects the structured clone gives back whole. */

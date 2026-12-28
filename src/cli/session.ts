@@ -25,6 +25,9 @@ import { escortsNotStruck, leaveTheDay, makeForPort, mayMakeForPort } from "../o
 import { acceptYawBeyond } from "../orders/yaw-fire.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
+import { createOfficerDesk, officersWaiting, pollOfficers, type OfficerDesk } from "./officer-desk.ts";
+import type { OfficerMind } from "../command/officer-mind.ts";
+import { startJudging } from "../orders/judged.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { knownOf, nameOf, spokenName, toldByNight } from "../orders/known.ts";
 import { studyHer } from "../orders/study.ts";
@@ -250,6 +253,8 @@ export interface Session {
   saveProgress: (() => void) | null;
   /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
   desk: Desk | null;
+  /** Whoever judges our officers' choices (--officers-by-jev; officer-desk.ts); else the coded rules. */
+  officerDesk: OfficerDesk | null;
   /** A "next" stopped to wait for an answer: the game time still to run, taken up again once it comes. */
   resume: { left: number; stopOnCompletion: boolean; quiet?: true | "light" } | null;
   /** What she lies to and waits for by the captain's order (T218): an officer's question on the way answered, the wait goes on. */
@@ -331,17 +336,20 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
   return { ...reply, directive: { ...reply.directive, intent: { ...first, ...said } as Intent } };
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind; /** The officers' choices judged (A7): by this mind, or (`judged`) by the answers of a log played again. */ officerMind?: OfficerMind; judged?: true; officerWait?: OfficerDesk["wait"] } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.cove ? { cove: opts.cove } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
-    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null,
+    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, officerDesk: null, resume: null,
     naming: world.people?.length ? naming(castOf(world.people)) : null };
   attach(s, clock);
   if (opts.captainMind) attachMind(s, opts.captainMind);
+  if (opts.officerMind || opts.judged) startJudging(world, "ask", opts.seed);
+  if (opts.officerMind) s.officerDesk = createOfficerDesk(opts.officerMind, (t, judged) => logAnswer(s, { t, line: "", judged }), opts.officerWait);
+  if (s.desk || s.officerDesk) s.clock.waiting = () => (!!s.desk && deskWaiting(s.desk, s.clock.world)) || (!!s.officerDesk && officersWaiting(s.officerDesk, s.clock.world));
   if (s.journal) {
     appendFileSync(s.journal.file, JSON.stringify(startRecord(world, s.meta.scenario, s.meta.seed, s.meta.calm, s.meta.scenario ? gameHeader(s) : undefined)) + "\n");
     s.journal.nextState = world.t + STATE_EVERY;
@@ -350,13 +358,14 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
 }
 
 /** A live provider answers for the opposing captain: the clock waits for it, and each answer goes in the command log. */
-export function attachMind(s: Session, mind: CaptainMind): void {
-  s.desk = createDesk(mind, (t, decision) => {
-    const entry: CommandEntry = { t, line: "", decision };
-    s.history.push(entry);
-    if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
-  });
-  s.clock.waiting = () => !!s.desk && deskWaiting(s.desk, s.clock.world);
+function attachMind(s: Session, mind: CaptainMind): void {
+  s.desk = createDesk(mind, (t, decision) => logAnswer(s, { t, line: "", decision }));
+}
+
+/** A judge's or a captain's answer goes in the command log, for a replay to put in its place. */
+function logAnswer(s: Session, entry: CommandEntry): void {
+  s.history.push(entry);
+  if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
 }
 
 /** The day done in the career: what is left of it. */
@@ -425,6 +434,7 @@ function onStep(s: Session, w: World, events: GameEvent[]): void {
   for (const watch of s.observers) watch(w, events);
   if (s.journal) journalStep(s.journal, w, events);
   if (s.desk) poll(s.desk, w); // a decision raised in this step is sent at once
+  if (s.officerDesk) pollOfficers(s.officerDesk, w);
   if (s.trace) {
     const sh = ours(w).ship, tel = ours(w).tel!;
     s.trace.rows.push([w.t, sh.x, sh.y, sh.heading, sh.u, sh.v, sh.r, sh.rudder, sh.heel, tel.awa, tel.aws, tel.twa, tel.tws, tel.drive, tel.side]
@@ -497,7 +507,7 @@ export function tick(s: Session, wallSeconds: number): string[] {
 function ticked(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
   if (s.clock.world.council) return drain(s); // the raid's council sits: time stands still
-  if (s.clock.waiting?.()) { const alert = waitingAlert(s.desk!, s.clock.world); return drain(s, alert ? [alert] : []); }
+  if (s.clock.waiting?.()) { const alert = s.desk ? waitingAlert(s.desk, s.clock.world) : null; return drain(s, alert ? [alert] : []); }
   if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion, r.quiet); }
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
@@ -1594,6 +1604,7 @@ function gameHeader(s: Session): CommandLogHeader {
     ...(s.meta.escorts ? { escorts: s.meta.escorts } : {}),
     ...(s.meta.calm ? { calm: true as const } : {}),
     ...(s.clock.world.nerve ? { nerve: true as const } : {}),
+    ...(s.clock.world.judging ? { judged: true as const } : {}),
     ...(s.clock.world.temper ? { company: { ...s.clock.world.temper } } : {}),
     ...(s.clock.world.spirits ? { spirits: s.clock.world.spirits } : {}),
     ...(s.clock.world.mood ? { mood: { ...s.clock.world.mood } } : {}),

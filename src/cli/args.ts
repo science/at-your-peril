@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
+/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--officers-by-jev] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
@@ -25,6 +25,8 @@ export interface Args {
    * has been labelled and Jev found to agree (P7's gate).
    */
   liveCaptain: boolean;
+  /** Jev judges the officers' choices where two of their rules pull apart (--officers-by-jev; T247, A7): needs his key; off by default. */
+  officersByJev: boolean;
   /** The model reads the orders Jev cannot place (--model; jev-only-orders.md, T148): off by default, the model tier frozen. */
   model: boolean;
   /** Whose damage, overriding the level's: the umpires' rulings or real harm (real-damage.md); null, the level's own. */
@@ -63,7 +65,7 @@ export function parseSkills(s: string): Record<string, number> {
 }
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -79,6 +81,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (a === "--dev") args.dev = true;
     else if (a === "--offline") args.offline = true;
     else if (a === "--live-captain") args.liveCaptain = true;
+    else if (a === "--officers-by-jev") args.officersByJev = true;
     else if (a === "--model") args.model = true;
     else if (a === "--damage") {
       const d = argv[++i];
@@ -116,10 +119,10 @@ export function parseArgs(argv: string[]): Args {
  * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
  */
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
-  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "journal", "damage"]
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
     // npm sets a --no-x option to the empty string, a --x one to "true".
-    .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replace("_", "-")}`));
+    .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replaceAll("_", "-")}`));
   if (kept.length === 0) return null;
   const list = kept.length === 1 ? kept[0]! : `${kept.slice(0, -1).join(", ")} and ${kept.at(-1)}`;
   return `npm kept ${list} for itself, so the game did not get ${kept.length === 1 ? "it" : "them"}. Put -- before the game's options: npm start -- ${scenario ?? "<level>"} ${kept[0]}`;
