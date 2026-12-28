@@ -493,6 +493,11 @@ export interface Service {
   /** The friends left on the beach on the 28th with no word (T225): the beach is watched on the next night; and the count's nephew killed there, covering the landing. */
   unsignalled?: true;
   nephewKilled?: true;
+  /** The landing night is the pilot's channel, and not the older cove (the-night-joined.md): off, till the user has played it. */
+  channel?: true;
+  /** On that night: the royalist soldiers aboard already, from a night on which the four were not landed; and the coast warned, for she was seen on the sand by daylight. */
+  brought?: number;
+  warned?: true;
   /** Gone on without the gold, lost when the boat capsized on the 28th (T170). */
   goldLost?: true;
 }

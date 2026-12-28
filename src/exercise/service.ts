@@ -19,6 +19,8 @@ import { LENT_MARINES } from "./interlude.ts";
 import { goneOf } from "./lost-men.ts";
 import { happened, moveRegard } from "./career-log.ts";
 import { marinesCost, promised } from "./promises.ts";
+import { menCount, royalistsOf } from "./royalists.ts";
+import { countWords } from "../core/words.ts";
 
 export const SERVICE = "a-particular-service" as const;
 
@@ -53,6 +55,32 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
     out.service!.evening = `${off} She was holed forward on the rock: the carpenter will want the day.`;
   } else out.service!.evening = off;
   return out;
+}
+
+/** How the channel's night ended: the four landed, how many of the soldiers are aboard, and whether the shore saw her by daylight. */
+export interface ChannelNight { landed: boolean; brought: number; seen?: boolean }
+
+/**
+ * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the coast warned if she
+ * was seen. Not landed, the next night follows with those men still aboard. The ground touched costs him nobody's opinion: it is only what comes of it that
+ * does (the user, 2026-12-28: "Failing the mission is what matters").
+ */
+export function channelNightEnded(c: Career, night: ChannelNight, seed: number): Career {
+  const date = c.service?.landingNight ?? 28, out = structuredClone(c), { brought: _aboard, warned, ...service } = out.service ?? {}, seen = !!(warned || night.seen);
+  if (night.landed) {
+    out.service = { ...service, part: "week", landed: "landed", landingNight: date, week: createWeek(seed, date, { royalists: royalistsOf(night.brought), ...(seen ? { alarmed: true } : {}) }) };
+    return out;
+  }
+  if (date !== 30) {
+    const kept = night.brought ? ` M. de Kergoat has ${countWords(night.brought)} of his people aboard, and the rest will come down again.` : "";
+    const then = date === 28 ? "Our friends will come down again tonight, the second night of the three. The tide's later by better than half an hour, and the light is not: there'll be half an hour, no more, when she has water on the bar and marks to see it by."
+      : "Our friends will come down again tonight, the last night of the three. She can't be taken in: there'll not be the water on the bar until the marks are gone. We must lie outside, and do it with the boats.";
+    out.service = { ...service, landingNight: date === 28 ? 29 : 30, ...(night.brought ? { brought: night.brought } : {}), ...(seen ? { warned: true as const } : {}), evening: `Master: We've lain the day out of sight of the land, sir.${kept} ${then}` };
+    return out;
+  }
+  const tried = recordAttempt({ ...out, service }, SERVICE);
+  tried.service = { ...tried.service, landingNight: 28, evening: "The three nights are gone, and the friends ashore will not come down to the beach again: the landing has failed. (The service is to be played again, from the 28th.)" };
+  return tried;
 }
 
 /**
@@ -293,9 +321,10 @@ export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | n
     return pickupNotMade(c, c.service?.pickupNight ?? 6);
   }
   if (stranded && !stranded.floats) return wrecked(c);
-  if (stranded) { c = structuredClone(c); hazarded(c, stranded, "pickup"); }
+  if (stranded && !c.service?.channel) { c = structuredClone(c); hazarded(c, stranded, "pickup"); }
   const week = c.service?.week;
   const destroyed = week ? Object.values(week.targets).filter((s) => s === "destroyed").length : 0;
   const prizes = week?.prizes.length ?? 0;
-  return recordOutcome(c, SERVICE, destroyed >= 2 || (destroyed >= 1 && prizes > 0) ? "distinguished" : destroyed >= 1 ? "approved" : "empty", {});
+  const done = destroyed + menCount(c);
+  return recordOutcome(c, SERVICE, done >= 2 || (done >= 1 && prizes > 0) ? "distinguished" : done >= 1 ? "approved" : "empty", {});
 }

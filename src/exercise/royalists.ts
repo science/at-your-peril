@@ -3,6 +3,7 @@
  * less likely to result in marines or sailors injured and killed"; and, of what they are worth, the same day: fifty of them do all for a raid that any number can, and a raid costs as much with them as without, but it is they who pay for it). How many there are, how a landing party is made up with them, who is lost, and what is said of them. Their number is a fact of the ship, counted by people: nobody calls it a score.
  * Their officer is M. de Kergoat, who is invented: a Breton gentleman, once an officer in the King's regiment of his province. A week that has none is in every way as it was before there were any.
  */
+import type { Career } from "./career.ts";
 import { countWords } from "../core/words.ts";
 import type { Fates, LostMen } from "./lost-men.ts";
 import type { Week } from "./week.ts";
@@ -121,3 +122,6 @@ export function homeWords(w: Week): string {
   if (!aboard) return ` There is nobody left of the ${countWords(r.came).replace(/^a /, "")} soldiers but ${THEIR_OFFICER} himself. He goes home to Jersey with the four.`;
   return ` ${THEIR_OFFICER} has ${countWords(aboard)} of his people aboard${lost ? ` out of ${countWords(r.came)}` : ", every one who came off the beach"}${r.wounded ? `, ${countWords(r.wounded)} of them on the surgeon's list` : ""}. They go home to Jersey with the four.`;
 }
+
+/** What the men brought off the beach on that night count for in the mission's result: a hundred as much as two batteries, and fifty as much as one (the-night-joined.md, J5; the figures the user's own for the raids and for d'Auvergne's esteem). */
+export const menCount = (c: Career): number => { const came = c.service?.channel ? c.service.week?.royalists?.came ?? 0 : 0; return came >= 100 ? 2 : came >= 50 ? 1 : 0; };
