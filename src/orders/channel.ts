@@ -50,8 +50,12 @@ export interface Channel {
   shortAsked?: true;
   /** When the pilot last found that she could not win back to the line before the sand: it is not taken back in a moment (backToLine). */
   tooLate?: number;
-  /** The course (deg) the pilot gave when the marks went with the light: any other after it is that one altered. */
+  /** The course (deg) the pilot has given since the marks went with the light. */
   dark?: number;
+  /** He has given another since. */
+  darkAgain?: true;
+  /** Where the pilot last had her by the marks, in the channel (m along the line and to the east of it). */
+  lastSeen?: { along: number; off: number };
   /** The master has asked whether to pull her to the line before sail is set (to-the-line.ts): not again tonight. */
   lineAsked?: true;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
@@ -499,6 +503,13 @@ function backToLine(world: World, along: number, off: number): { steer: number; 
   return ACROSS.map(by).find((b) => !b.late) ?? by(STAND_IN);
 }
 
+/** With the wind abeam she makes so much leeway (deg). ESTIMATE: two to four in the plays. */
+const LEEWAY = 3;
+/** The course (deg) that takes her along a track by the line, the set allowed for and the leeway: without it she was let down on to the lee bank by half points (evening 79). */
+function steerAlong(world: World, track: number, set: { east: number; north: number }): number {
+  return norm360(headingToMake(track, ours(world).ship.u, set) + Math.sign(norm180(world.wind.meanDir - track)) * LEEWAY);
+}
+
 /** She will be on the line within so long (s), at an angle to it of more than so much (deg): he says so, for she is so long answering her helm. ESTIMATES. */
 const ON_IT_IN = 30, SLANT = 8;
 /** She closes the line at a slant and will run across it: the course that keeps her on it once she is there, the set allowed for. Null while there is time, or when she is steered along it. */
@@ -507,12 +518,22 @@ function crossing(world: World, off: number): number | null {
   const vx = v.ship.u * Math.sin(h) + v.ship.v * Math.cos(h) + s.east, vy = v.ship.u * Math.cos(h) - v.ship.v * Math.sin(h) + s.north;
   const eastward = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -Math.sign(off) * eastward, over = Math.hypot(vx, vy);
   if (closing <= 0 || over < 0.5 || Math.abs(off) / closing > ON_IT_IN || Math.asin(Math.min(1, closing / over)) < rad(SLANT)) return null;
-  const steer = headingToMake(c.line, v.ship.u, s), helm = v.crew.helm.order;
+  const steer = steerAlong(world, c.line, s), helm = v.crew.helm.order;
   return helm.kind === "course" && Math.abs(norm180(helm.heading - steer)) < CLOSES ? null : steer;
 }
 
 /** With the marks gone he gives the course to the half point (deg), by the stream so far on (m), and again as that alters. ESTIMATE. */
 const HALF_POINT = 5.625, DARK_AHEAD = 250;
+
+/** Lost to one side of the line, she is brought back to it by the head of the channel, and by no more than this (deg). ESTIMATE. */
+const BACK_AT_MOST = 10;
+/** With the marks gone, her track to the pool from where he last had her by them (deg). */
+function toThePoolFrom(world: World): number {
+  const c = world.channel!, last = c.lastSeen;
+  if (!last || last.along >= POOL_FROM - 100) return c.line;
+  const back = (Math.atan2(last.off, POOL_FROM - last.along) * 180) / Math.PI;
+  return c.line + Math.max(-BACK_AT_MOST, Math.min(BACK_AT_MOST, back));
+}
 
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
@@ -537,10 +558,16 @@ export function channelChecks(world: World): Seen[] {
     if (!doing && !turning) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : `${away !== null ? ":away" : ""}${near ? ":sand" : ""}`}`, proposal: null,
       facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}), ...(near ? { near: "yes" } : {}) } }));
   }
+  if (stage === "line" && marksSeen(world)) world.channel.lastSeen = { along, off };
   // The light gone with her in the channel: the last course he gave was for the marks, and the set eases as she goes on. Held so, she went on the bank (the second newcomer, two games in eight).
   if (stage === "line" && !marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground && ours(world).ship.u > 0.5 && Math.abs(norm180(ours(world).ship.heading - world.channel.line)) < 90) {
-    const s = streamAt(world, onTheLine(Math.min(along + DARK_AHEAD, POOL_FROM))), steer = Math.round(headingToMake(world.channel.line, ours(world).ship.u, s) / HALF_POINT) * HALF_POINT;
-    out.push(noticed("off-the-line", { grace: 0, matter: `dark:${steer}`, proposal: null, facts: { dark: "yes", ...(steer !== (world.channel.dark ??= steer) ? { again: "yes" } : {}), steer: String(steer), m: String(Math.round(-along)) } }));
+    const s = streamAt(world, onTheLine(Math.min(along + DARK_AHEAD, POOL_FROM))), want = steerAlong(world, toThePoolFrom(world), s), c = world.channel;
+    // The course he gave stands till another is well nearer the mark: it chopped between two half points.
+    const again = c.dark !== undefined && Math.abs(norm180(want - c.dark)) > HALF_POINT * 0.75;
+    if (c.dark === undefined || again) c.dark = Math.round(want / HALF_POINT) * HALF_POINT;
+    if (again) c.darkAgain = true;
+    const steer = c.dark;
+    out.push(noticed("off-the-line", { grace: 0, matter: `dark:${steer}`, proposal: null, facts: { dark: "yes", ...(c.darkAgain ? { again: "yes" } : {}), steer: String(steer), m: String(Math.round(-along)) } }));
   }
   const bar = barWater(world), me = ours(world);
   const keep = (stage === "line" || atTheEntry(world)) && marksSeen(world) && !ours(world).crew.moored && !ours(world).ship.aground ? crossing(world, off) : null;

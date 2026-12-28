@@ -19,6 +19,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { sandChecks } from "../../src/orders/channel-sand.ts";
 import { tideLostWords } from "../../src/present/sand-words.ts";
+import { pilotWords } from "../../src/present/pilot-words.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => { const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
@@ -149,6 +150,23 @@ describe("at the entry, with the water there", () => {
     ours(w).casts = [9, 8, 7, 6].map((fathoms, i) => ({ t: w.t - 90 + 30 * i, x: ours(w).ship.x, y: ours(w).ship.y + 300 - 100 * i, fathoms }) as never);
     expect(channelChecks(w).map((f) => f.kind)).toContain("off-the-line"); const kinds = pilotageChecks(w).map((f) => f.kind);
     expect(kinds).not.toContain("shoaling-fast"); expect(kinds).not.toContain("shoal-water");
+  });
+
+  it("the course he gives along the line allows for what she makes to leeward too, and is said to the half point (evening 79, let down on to the lee bank by half points)", () => {
+    const w = put(-900, 18, at(16, 34), 191); ours(w).ship.u = 3; ours(w).crew.helm.order = { kind: "course", heading: 191 };
+    const f = channelChecks(w).find((x) => x.kind === "coming-in-one")!;
+    // The line is 168¾: five degrees for the stream and three for the wind on her side.
+    expect(Number(f.facts.steer)).toBeGreaterThanOrEqual(174); expect(Number(f.facts.steer)).toBeLessThanOrEqual(180);
+    expect(pilotWords("coming-in-one", f.facts)).toMatch(/steer south(?: half east)? now/);
+    expect(pilotWords("coming-in-one", { steer: "174" })).toMatch(/steer south half east now/);
+  });
+
+  it("the marks lost with the light, he steers her for the pool from where he last had her, and not along beside the line (evening 79)", () => {
+    const steer = (off: number) => {
+      const w = put(-1200, off, at(16, 36), 172); ours(w).ship.u = 2.5; channelChecks(w);
+      Object.assign(ours(w).ship, onTheLine(-1150, off)); w.t = at(16, 52); return Number(channelChecks(w).find((x) => x.facts.dark)!.facts.steer);
+    };
+    expect(steer(70)).toBeGreaterThan(steer(-10));
   });
 
   it("with the order in hand already, he says that it is in hand and does not ask for it again", () => {

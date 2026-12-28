@@ -267,7 +267,7 @@ describe("the light gone with her in the channel", () => {
     expect(said.match(/I've lost the marks/g)).toHaveLength(1);
     const w = s.clock.world, dark = (along: number) => { Object.assign(ours(w).ship, onTheLine(along, 0), { heading: 170, u: 1.5 }); return channelChecks(w).find((f) => f.facts.dark)!; };
     expect(dark(-400).matter).not.toBe(dark(-1500).matter);
-    expect(pilotWords("off-the-line", dark(-400).facts)).toMatch(/^Steer south by east now, Captain/);
+    expect(pilotWords("off-the-line", dark(-400).facts)).toMatch(/^Steer south half east now, Captain/);
   }, 60_000);
 
   it("and says nothing of it going out", () => {

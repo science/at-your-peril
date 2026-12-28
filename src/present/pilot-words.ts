@@ -76,7 +76,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       if (f.toward === "east") return `They're opening, Captain: ${out}. The west is the side to be on, but that's far enough. A little more to the east: steer ${steer} till they're near one.`;
       return `They're opening, Captain: ${out}. That's the bank she'd not come off, with the wind on to it. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
     }
-    case "coming-in-one": return `They're coming in one, Captain: steer ${compassWords(Number(f.steer))} now, and hold them so.`;
+    case "coming-in-one": return `They're coming in one, Captain: steer ${halfPointWords(Number(f.steer))} now, and hold them so.`;
     case "pool-near":
       if (f.there) return f.way ? "We're in the pool, Captain, and there's little enough of it. Get the sail off her (take in all sail) and let go (let go the anchor), or she'll run through on to the beach." : `We're in the pool, Captain. ${f.told ? "Let go the anchor now, before she's through it. (let go the anchor)" : "Shall we let go the anchor?"}`;
       return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach. (take in all sail)`;

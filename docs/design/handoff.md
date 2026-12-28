@@ -175,6 +175,9 @@ Found by a scripted captain in the pilot's channel (four evenings; he overrules 
 - **Wide of the line he has her steer more across it** (`ACROSS`, `backToLine`): thirty degrees, else 45, else 60, before he says that she'll not win back. At thirty alone he sent her about when she had room (evening 71).
 - **Whoever has the conning of her speaks of the ground.** `knownGround` leaves it to the pilot where `pilotConsIn` is true, so `channelChecks` must speak wherever that is so: from 300 to 600 m off the line, inside the mouth, neither did for a few hours.
 - **What is in hand is not asked for** (`standingOff`, `entryOrdered` in `channel-aims.ts`): "what do I do now?" off the entry proposed the order she was carrying out.
+- **Three knots is asked for only on a board that fetches the entry at three knots** (`beatingUp`): by her head alone she fetched it, the stream set her to leeward, and she beat about at three knots till dark. It lost most of the evenings that were lost.
+- **Sent about to leeward she wins to windward of the line first** (`gainsRoom`), and is not called in again till then while there is light for it. `mustGoRound` no longer asks whether the pilot has the conning of her.
+- **The courses he gives along the line** allow for leeway (`steerAlong`, `LEEWAY`) and are said to the half point. With the marks gone he steers for the pool from where he last had her (`toThePoolFrom`), and holds a course till another is well nearer.
 
 ### What the royalists are worth: the user's rule (T256, 2026-12-28)
 

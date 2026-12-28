@@ -71,8 +71,8 @@ describe("the pilot in his channel", () => {
     const call = (off: number, heading: number, u = 2.2) => { const w = put(-900, off, at(16, 27)); Object.assign(ours(w).ship, { heading, u }); ours(w).crew.helm.order = { kind: "course", heading }; return pilotChecks(w).find((f) => f.kind === "coming-in-one"); };
     const c = call(18, 192)!;
     expect(c).toMatchObject({ proposal: null });
-    expect(Math.abs(norm180(Number(c.facts.steer) - PILOTS_LINE))).toBeLessThan(8);
-    expect(pilotWords("coming-in-one", c.facts)).toMatch(/^They're coming in one, Captain: steer south(?: by east)?(?:, a little .*)? now, and hold them so\.$/);
+    expect(Math.abs(norm180(Number(c.facts.steer) - PILOTS_LINE))).toBeLessThan(10);
+    expect(pilotWords("coming-in-one", c.facts)).toMatch(/^They're coming in one, Captain: steer south(?: by east| half east)?(?:, a little .*)? now, and hold them so\.$/);
     expect(call(60, 192)).toBeUndefined(); // time enough yet
     expect(call(18, 170)).toBeUndefined(); // along it already
     expect(call(-18, 192)).toBeUndefined(); // going from it: that is the marks opening
