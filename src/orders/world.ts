@@ -80,6 +80,7 @@ import { headingFor, layByReckoning, watchTheSet, type SetWatch } from "./tide-s
 import { stepFerry } from "./ferry.ts";
 import { watchLandings, teachNext, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
 import { watchOverdue, wreckBoat } from "./boat-lost.ts";
+import { adviseNext, type RunOn } from "./run-on.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
@@ -351,6 +352,8 @@ export interface World {
   chart?: ChartRecord;
   /** The captain has been told how `next` waits for a boat (T178 part 4), in this game or before it in his career. */
   nextTaught?: true;
+  /** On a long passage, the places the first lieutenant has said she may be let run on to (run-on.ts). */
+  runOn?: RunOn;
   /** Our own casts written onto the captain's chart while the master was sure of her place (chart-notes.ts, T103). */
   chartNotes?: ChartNote[];
   /** The captain's orders and how they stand, as he has been told (order-book.ts); begun at the first step. */
@@ -801,7 +804,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (world.shoreParties) hailed.push(...stepFerry(world)); // men brought off a beach by loads
   if (ours(world).boats.hoistWhenIn || ours(world).boats.towWhenIn) hailed.push(...hoistWaiting(world)); // and hoisted in, if that was ordered before she came
   hailed.push(...watchOverdue(world)); // a boat not back by the time her officer named (NB15)
-  hailed.push(...teachNext(world));
+  hailed.push(...teachNext(world), ...adviseNext(world));
   if (world.service) hailed.push(...watchService(world));
   stepSignals(world);
   const signalled = stepMidshipman(world);

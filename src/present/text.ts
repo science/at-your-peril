@@ -406,6 +406,12 @@ function beachWords(d: Record<string, unknown>): string {
 
 const theOf = (n: unknown) => (/^the /i.test(String(n)) ? String(n) : `the ${String(n)}`);
 
+/** A wait or a passage of some length: "forty minutes", "an hour and a quarter". */
+function longWords(seconds: number): string {
+  const mins = Math.round(seconds / 300) * 5;
+  return mins < 55 ? `${countWords(mins)} minutes` : hoursWords(seconds);
+}
+
 function eventWords(e: GameEvent, world: World): string | null {
   const d = namedByBook(e, world);
   if (d === null) return null;
@@ -691,6 +697,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CableSlipped": return `Cable slipped and buoyed, sir.`;
     case "CableBuoyed": return `The cable's buoyed, sir, and ready to slip.`;
     case "NextTaught": return `We'll keep a lookout for her, sir, and call you for anything that turns up. (next runs on until something happens: the boat sighted, a light, a change in the weather. That is how a captain waits.)`;
+    case "NextAdvised": return `The master has her, sir, and makes it ${longWords(Number(d.seconds))} yet to ${d.name}${d.tide ? ", if the tide lets us" : ""}. We might run on: I'll call you for anything that turns up. (next)`;
     case "BuoyAdvised": return `I'd buoy the cable, sir, so we can slip it if she drags.`;
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).
@@ -1702,7 +1709,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "surf-counsel":
       return end(`${f.hard === "blow" ? BLOW_HARD : f.hard === "surf" ? SURF_SHUT : SURF_HARD}${f.last ? " But it's the last night they'll wait for us." : ""}`);
     case "call-offered": {
-      const mins = Math.round(Number(f.seconds) / 300) * 5, long = mins < 55 ? `${countWords(mins)} minutes` : hoursWords(Number(f.seconds));
+      const long = longWords(Number(f.seconds));
       const tide = f.tide ? ` The tide turns about ${f.tide}${f.anchored ? ", and she'll swing to it" : ""}.` : "";
       return end(`There's nothing to do till their light, sir, at ${f.due}, and that's ${long} off.${tide} I'd call you sooner for a strange sail, or if ${f.anchored ? "she drags" : "we can't keep her here"}.`);
     }

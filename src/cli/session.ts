@@ -5,6 +5,7 @@
 import { aimsInHand } from "../present/aims-in-hand.ts";
 import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
 import { nightOutWords } from "../present/night-out-words.ts";
+import { landingOutWords } from "../present/landing-out-words.ts";
 import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
 import { comingWords } from "../present/patrol-words.ts";
@@ -86,6 +87,7 @@ import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
+import { runsOn, runsPast, withinPull } from "../orders/run-on.ts";
 import { ferryLeft, onBeach, soldiersOf } from "../orders/ferry.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
@@ -174,6 +176,8 @@ const minutesSaid = (s: number): string => { const n = Math.max(1, Math.round(s 
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
+/** What does not stop the clock: called at a time, waiting for their light, or on a passage and in a raid (run-on.ts). */
+type Quiet = true | "light" | "passage";
 
 interface Trace { file: string; rows: string[] }
 
@@ -281,7 +285,9 @@ export interface Session {
   /** Whoever judges our officers' choices (--officers-by-jev; officer-desk.ts); else the coded rules. */
   officerDesk: OfficerDesk | null;
   /** A "next" stopped to wait for an answer: the game time still to run, taken up again once it comes. */
-  resume: { left: number; stopOnCompletion: boolean; quiet?: true | "light" } | null;
+  resume: { left: number; stopOnCompletion: boolean; quiet?: Quiet } | null;
+  /** A bare "next" is running: the first lieutenant is not heard to advise it (run-on.ts). */
+  nexting?: true;
   /** What she lies to and waits for by the captain's order (T218): an officer's question on the way answered, the wait goes on. */
   waitingFor?: Extract<Intent, { kind: "wait-for" }>;
   waitUntil?: number;
@@ -403,8 +409,8 @@ const LEAVE = { words: "Leave the level", line: "quit" };
 /** How the level ended, told whoever is to read it, with the way out of it at the foot. */
 const ending = (s: Session, title: string, lines: string[], buttons = [LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
 
-/** What came of the night that he could not know on board, for its last page, whichever way he left it. */
-const lastOfNight = (world: World): string[] => cliffLast(world).flatMap((x) => [x, ""]);
+/** What came of the night that he could not know on board, and how the landing was left, for its last page, whichever way he left it. */
+const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world)].flatMap((x) => [x, ""]);
 
 /** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
 function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
@@ -425,6 +431,7 @@ function attach(s: Session, clock: Clock): void {
 }
 
 function onEvent(s: Session, e: GameEvent): void {
+  if (e.type === "NextAdvised" && s.nexting) return; // he has done it already
   if (e.type === "Inquiry") s.lastAsked = { role: e.data!.role as Speaker, nature: String(e.data!.nature), t: e.t };
   const text = describeEvent(e, s.clock.world);
   // The false lights over (the-false-lights.md): what the moon shows, or how she was taken, is the night's last page.
@@ -1742,7 +1749,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // Among the French fleet by night he waits for what is seen, not for a course to be steadied on or a sail set (the-false-lights.md).
     if (rest[0] === undefined && ((world.nightFleet && !world.nightFleet.ended) || (world.sortie && !world.sortie.watch.over))) return compress(s, NEXT_LIMIT, !!ours(world).order && !["steer", "make-sail", "full-and-by"].includes(ours(world).order!.spec.kind));
     // With a boat away on a landing, there is something to wait for, and no need to ask (T178 part 4).
-    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return compress(s, rest[0] !== undefined ? Number(rest[0]) * 60 : NEXT_LIMIT, true);
+    if (rest[0] !== undefined || objectiveInHand(world) || errandBoat(world) || anchorInHand(world) || (world.service && !world.service.ended)) return rest[0] !== undefined ? compress(s, Number(rest[0]) * 60, true) : runOn(s);
     s.askedNext = true;
     // Typed again from habit, it is no answer (the rule of 2026-12-03), and he says what is (T187, 8).
     // The night's work done, there is nothing to wait for but the run out to sea (T226).
@@ -1763,6 +1770,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     // An officer's question is open, with its own yes and no beside it: it is put again, once, and no other yes is asked for over it; "next" after that is to run on.
     const open = world.officers.inquiry;
     if (open && s.nextPut !== inquiryKey(open)) { s.askedNext = false; s.nextPut = inquiryKey(open); return [spoken(open.role, inquiryWords(open, world))]; }
+    if (runsOn(world)) { s.askedNext = false; return runOn(s); }
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
@@ -2231,13 +2239,13 @@ const NEXT_AGAIN = 'I wait for your "yes", sir, to run on: she has nothing in ha
 /** What does not stop the clock while the captain has asked to be called at a time: reminders, and the wind's reports; but waiting for their light, its being overdue does (T224: the stream carries her while she waits). */
 const QUIET_WHILE_CALLED = new Set(["LevelReminder", "WindShift", "WindRising", "WindFalling", "LandSighted"]);
 
-function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, quiet?: true | "light", till?: () => boolean): string[] {
+function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, quiet?: Quiet, till?: () => boolean): string[] {
   s.compressing = true;
   s.lastReport = perceive(s.clock.world);
   s.lastReportT = s.clock.world.t;
   const world = s.clock.world;
   const until = till ?? (stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : stopOnCompletion && anchorInHand(world) ? () => !anchorInHand(world) : undefined);
-  const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) && !(quiet === "light" && e.data?.late) } : {};
+  const hush = quiet === "passage" ? { quiet: runsPast } : quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) && !(quiet === "light" && e.data?.late) } : {};
   // Waiting for a boat, he is called as she is sighted again, and not only when she is alongside.
   // Weighing, he is called at each stage (T226, the user: "next" should take us to up and down): there he casts her, and makes sail.
   const call = stopOnCompletion ? { stopAt: (e: GameEvent) => (e.type === "SightedAgain" && e.data?.id === errandBoat(world)?.id) || e.type === "AnchorUpAndDown" || e.type === "AnchorAweigh" } : {};
@@ -2254,6 +2262,20 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
   if (r.reason === "interrupt") { if (!s.dayEnded) tail.push(interruptPrompt(s)); }
   else pause(s.clock);
   return drain(s, tail);
+}
+
+/**
+ * A bare "next" with something to wait for: on a long passage of the master's, and in a raid, past what is routine (run-on.ts). In a raid, steering in by a course
+ * of his own, he is called when she is near enough to send the party from, and told so.
+ */
+function runOn(s: Session): string[] {
+  const world = s.clock.world, on = runsOn(world), near = on && !objectiveInHand(world) && !anchorInHand(world) && !ours(world).boats.work && !withinPull(world) ? () => withinPull(world) : undefined;
+  s.nexting = true;
+  const out = compress(s, NEXT_LIMIT, true, on ? "passage" : undefined, near);
+  delete s.nexting;
+  const step = near?.() && !s.clock.interrupt && !s.dayEnded ? tellStep(world) : null;
+  if (step) out.splice(-1, 0, spoken("first-lieutenant", step));
+  return out;
 }
 
 /** The time named by "call me at ..." or "wait until ..." (J7 5), or null if the line is neither. */

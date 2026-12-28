@@ -125,7 +125,7 @@ export function runUntil(
     const from = events.length;
     const stop = stepAndCheck(clock, Infinity, events, opts.quiet);
     if (stop) return { reason: "interrupt", events, event: clock.interrupt! };
-    const done = events.slice(from).find((e) => e.type === "OrderCompleted");
+    const done = events.slice(from).find((e) => e.type === "OrderCompleted" && !opts.quiet?.(e));
     if (done && stopOnCompletion) return { reason: "completed", events, event: done };
     const at = opts.stopAt && events.slice(from).find(opts.stopAt);
     if (at) return { reason: "completed", events, event: at };
