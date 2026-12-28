@@ -9,7 +9,7 @@ import { Rng } from "../core/rng.ts";
 import { place } from "../coast/places.ts";
 import { DEFAULT_NAME, PELICAN_PEOPLE, type Career, type Person, type Role } from "./career.ts";
 import { DAY_HOURS, DISTRICTS, passage, passageHours, type DistrictId, type Station } from "./week-bay.ts";
-import { LENT_MARINES } from "./interlude.ts";
+import { marinesLeft, sergeantLost } from "./promises.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { weekChart, type WeekChart } from "./week-chart.ts";
 import { BATTERY_NAMES, dayName, GUARDS, NO_LANDING_FORCE, shelters, temptationWords } from "./week-day.ts";
@@ -27,8 +27,8 @@ export interface Company {
   captain: string; ship: string; sitters: Sitter[];
   /** Officers who would be here: killed, taken, or on the surgeon's list. */
   away: { name: string; seat: Seat; fate: "killed" | "taken" | "wounded" }[];
-  /** What she has been lent or given for this service that goes in with the boats: the flagship's marines, a launch. */
-  lent?: { marines?: true; launch?: true };
+  /** What she has been lent or given for this service that goes in with the boats: how many of the flagship's marines are left, a launch. */
+  lent?: { marines?: number; /** The sergeant is lost, and the corporal has them. */ corporal?: true; launch?: true };
 }
 
 /** Where a fact came from: the week's own sources, the captain's orders, the master's reckoning, the surgeon's list. */
@@ -61,7 +61,7 @@ export function companyOf(c: Career | null, week: Week): Company {
   };
   sit("order", order); sit("french", french); sit("master", people.find((p) => p.role === "master"));
   if (week.wounded > 0) sit("surgeon", people.find((p) => p.role === "surgeon"));
-  const marines = !!c?.fittings.includes(LENT_MARINES), launch = !!c?.fittings.includes("a launch"); if (marines || launch) out.lent = { ...(marines ? { marines } : {}), ...(launch ? { launch } : {}) };
+  const marines = c ? marinesLeft(c) : 0, launch = !!c?.fittings.includes("a launch"); if (marines || launch) out.lent = { ...(marines ? { marines, ...(sergeantLost(c!) ? { corporal: true as const } : {}) } : {}), ...(launch ? { launch } : {}) };
   if (!c || c.service?.pilot === "smuggler") out.sitters.push({ seat: "pilot", name: "Renouf" });
   return out;
 }

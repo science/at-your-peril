@@ -435,6 +435,8 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
     case "week": {
       const r = weekLine(st.flow, said);
       keep(f, weekKept(f.career!, st.flow.week));
+      // The next morning is his who has lost what he lost today: his marines are counted from it.
+      st.flow.career = f.career!;
       if (!r.then) return r;
       // A day taken in hand: its level begun, the choice kept until its end is written (J3).
       if ("level" in r.then && st.flow.play) {

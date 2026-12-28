@@ -25,7 +25,7 @@ function placeWords(world: World, id: string): string {
 function optionWords(world: World, item: CouncilItem, value: string | number, plan: RaidPlan): string {
   switch (item) {
     case "leader": return LEADER_NAMES[value as RaidLeader];
-    case "men": return `${countWords(Number(value))} men${plan.marines ? ` and the ${countWords(plan.marines)} marines` : ""}`;
+    case "men": return `${countWords(Number(value))} men${plan.marines ? ` and the ${countWords(plan.marines)} marine${plan.marines === 1 ? "" : "s"}` : ""}`;
     case "place": return placeWords(world, String(value));
     case "work": return value === "spike" ? "spike the guns" : "destroy them: spike them, burst them, burn the carriages and blow the magazine";
     // The dark to come when the plan does not yet name it (T90: the list said "after dark, about 13:00").
@@ -120,7 +120,7 @@ export function raidLetter(world: World): string[] {
   else if (!r || !res) parts.push(`I have the honour to acquaint you that, having looked into the bay of Erquy and found ${name} and the batteries about it, I did not judge it prudent to attempt them, and stood out again.`);
   else {
     const place = placeOf(world, r.plan.place)?.name ?? "a beach near it";
-    const men = `${countWords(r.plan.men)} seamen${r.plan.marines ? ` and ${countWords(r.plan.marines)} marines` : ""}`;
+    const men = `${countWords(r.plan.men)} seamen${r.plan.marines ? ` and ${countWords(r.plan.marines)} marine${r.plan.marines === 1 ? "" : "s"}` : ""}`;
     // Told in the order it happened: fired on standing in, then the party sent.
     if (fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy,${fight.replace(" as the sloop stood in", "")} Finding ${name} commanded the anchorage, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
     else parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);

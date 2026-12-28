@@ -7,6 +7,7 @@
 import { moonPhase, skyPlace } from "../core/sky.ts";
 import type { Rng } from "../core/rng.ts";
 import { place } from "../coast/places.ts";
+import { shareLost, type LostMen } from "./lost-men.ts";
 import { dayEpoch, type DayWeather } from "./week.ts";
 
 /** Who leads (the first of those who may, or the second), when she is boarded, how far off the boats are lowered, what they do if they are seen; and what he does himself when he sees something from the ship. */
@@ -28,7 +29,7 @@ export interface Night {
   moon: number | null;
   /** The chance in a hundred that they come up to her unseen, and that they carry her; and what the coast's watch adds to what it costs. Before anything is settled. */
   quiet: number; hold: number; danger: number;
-  dice: { seen: number; carry: number; sign: number; wounds: number[]; deaths: number[]; leader: number };
+  dice: { seen: number; carry: number; sign: number; wounds: number[]; deaths: number[]; leader: number; /** Whether each man lost was a marine. */ fell: number[] };
 }
 
 /** Harbours that dry at low water (particular to this bay, where the tide rises thirty feet and more): a vessel in one sits on the sand. */
@@ -61,7 +62,7 @@ export function nightOf(o: { kind: Night["kind"]; harbour: string; day: number; 
     // On a roused coast there are soldiers put aboard of her. A light air will not take her out, and a strong breeze makes the pull and the boarding harder.
     hold: Math.round((o.kind === "privateer" ? 72 : 68) * o.strength - 20 * o.roused) - (o.weather.force <= 1 ? 8 : o.weather.force >= 5 ? 6 : 0) + (o.battery ? 0 : 6),
     danger: Math.round(20 * o.roused) + 4 * o.armed - (o.battery ? 0 : 6),
-    dice: { seen: die("they are seen"), carry: die("she is carried"), sign: die("what is seen from the ship"), wounds: times(6, "a man wounded"), deaths: times(3, "a man killed"), leader: die("the officer who leads") },
+    dice: { seen: die("they are seen"), carry: die("she is carried"), sign: die("what is seen from the ship"), wounds: times(6, "a man wounded"), deaths: times(3, "a man killed"), leader: die("the officer who leads"), fell: times(9, "whether a man lost was a marine") },
   };
 }
 
@@ -84,6 +85,10 @@ export function costOf(n: { dice: Pick<Night["dice"], "wounds" | "deaths" | "lea
   const wounds = n.dice.wounds.filter((d) => d < danger).length, killed = n.dice.deaths.filter((d) => d < danger / 4).length, leader = n.dice.leader < danger / 20 ? "killed" : n.dice.leader < danger / 5 ? "wounded" : undefined;
   return { wounded: wounds + (leader === "wounded" ? 1 : 0), killed: killed + (leader === "killed" ? 1 : 0), ...(leader ? { leader } : {}) };
 }
+/** Her people away in the boats, any marines who are lent her among them. */
+export const BOATS_PARTY = 40;
+/** Who fell, if so many marines were in the boats. */
+export const lostInBoats = (n: Night, c: Came, marines: number): LostMen => shareLost(c, marines, BOATS_PARTY, n.dice.fell);
 /** Whether he who leads goes on when he may judge for himself: the second lieutenant always does. */
 export const willGoOn = (n: Night, p: Pick<NightPlan, "who" | "awake">): boolean => p.awake === "on" || (p.awake === "judge" && n.leaders[p.who - 1] === "second-lieutenant");
 export function dangerOf(n: Night, p: NightPlan, went: Went, seen: boolean): number {

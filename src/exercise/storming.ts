@@ -12,6 +12,7 @@ import { moonPhase, skyPlace } from "../core/sky.ts";
 import type { Rng } from "../core/rng.ts";
 import { place } from "../coast/places.ts";
 import { costOf, highWater, waterAt, type Leader, type Water } from "./cutting-out.ts";
+import { shareLost, type LostMen } from "./lost-men.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
 import { dayEpoch, type DayWeather } from "./week.ts";
 
@@ -49,7 +50,7 @@ export interface RaidNight {
   moon: number | null;
   /** In a hundred: that they come up to it unseen, that they carry it, and that they are off again before anybody can stop them; and what the coast's watch adds to the cost. Before anything is settled. */
   quiet: number; hold: number; clear: number; danger: number;
-  dice: { way: number; seen: number; carry: number; clear: number; work: number; sign: number; missing: number; wounds: number[]; deaths: number[]; leader: number };
+  dice: { way: number; seen: number; carry: number; clear: number; work: number; sign: number; missing: number; wounds: number[]; deaths: number[]; leader: number; /** Whether each man lost was a marine. */ fell: number[] };
 }
 
 /** What is so on the night; what is given is as in `nightOf` (cutting-out.ts). */
@@ -62,7 +63,7 @@ export function raidNightOf(o: { battery: string; day: number; first?: number | 
     battery: o.battery, site, force: o.weather.force, leaders: o.leaders, high, low: high + 6.21, moon: moon !== null && moon >= 18.5 ? moon : null,
     quiet: Math.round(60 - 40 * o.roused - 8 * o.armed), hold: Math.round(72 * o.strength - 20 * o.roused) - 4 * o.armed + site.hold - { "first-lieutenant": 0, "second-lieutenant": 5, "master's-mate": 10 }[o.leaders[0]],
     clear: Math.round(86 - 26 * o.roused) + site.clear - (o.weather.force >= 5 ? 6 : 0), danger: Math.round(20 * o.roused) + 4 * o.armed,
-    dice: { way: die("the way is lost"), seen: die("they are seen"), carry: die("it is carried"), clear: die("they are off in time"), work: die("the spikes are in when they are called"), sign: die("what is seen from the ship"), missing: die("somebody is left behind"), wounds: times(8, "a man wounded"), deaths: times(4, "a man killed"), leader: die("the officer who leads") },
+    dice: { way: die("the way is lost"), seen: die("they are seen"), carry: die("it is carried"), clear: die("they are off in time"), work: die("the spikes are in when they are called"), sign: die("what is seen from the ship"), missing: die("somebody is left behind"), wounds: times(8, "a man wounded"), deaths: times(4, "a man killed"), leader: die("the officer who leads"), fell: times(15, "whether a man lost was a marine") },
   };
 }
 
@@ -107,6 +108,11 @@ export interface RaidCame {
   fought: boolean; chased: boolean; boat?: true;
   wounded: number; killed: number; missing: number; leader?: "wounded" | "killed";
 }
+
+/** Those landed, any marines who are lent her among them; and those whom he may send after them. */
+const LANDED = 50, SENT = 20;
+/** Who fell, if so many marines were landed. */
+export const lostAshoreBy = (n: RaidNight, p: RaidPlan, c: RaidCame, marines: number): LostMen => shareLost(c, marines, LANDED + (p.then === "more" ? SENT : 0), n.dice.fell);
 
 /** What comes of a plan on this night. */
 export function comesOf(n: RaidNight, p: RaidPlan): RaidCame {

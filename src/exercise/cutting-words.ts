@@ -10,7 +10,9 @@ import { hoursWords } from "./week-chart.ts";
 import type { Company, Seat } from "./council-facts.ts";
 import type { Act, Book, Change, Line, Moment, Play, Saying, When } from "./lightbox.ts";
 import { is, pruned, toldOf, type Numbers } from "./night-book.ts";
-import { byHour, BY_PULL, byWho, comes, didBoats, HIS_JUDGEMENT, HOURS, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
+import { marinesWords } from "./lost-men.ts";
+import { MARINES_LENT } from "./promises.ts";
+import { byHour, BY_PULL, byWho, BOATS_PARTY, comes, didBoats, HIS_JUDGEMENT, HOURS, lostInBoats, SEEN, signOf, UNDER_GUNS, willGoOn, type Hour, type Leader, type Night, type NightPlan, type Sign, type Went } from "./cutting-out.ts";
 
 /** Who may lead, the best man for it first: the lieutenants who are on their legs, and to make up two of them the master's mate. */
 export function leadersOf(company: Company): { post: Leader; name: string }[] {
@@ -23,13 +25,13 @@ export const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 export const clock = (t: number) => aboutTimeWords((((t - 8) % 24) + 24) % 24 * 3600), hourOf = (t: number) => clock(t).replace(/ in the \w+$/, "");
 const HOUR_AT: Readonly<Record<Hour, string>> = { evening: "eight o'clock", middle: "one in the morning", morning: "five in the morning" };
 /** Her people away in the boats. */
-const PARTY = "forty";
+const PARTY = numberWords(BOATS_PARTY);
 
 export interface NightBook { book: Book; night: Night; names: readonly [string, string] }
 
 /** The book of the night. `guarded`: a corvette lies there, which nobody knows until they see her; `again`: the boats have been in before this week, and nobody says the same things twice. */
 export function cuttingOut(n: Night, company: Company, date: string, { guarded, home, again }: { guarded?: boolean; home?: { hours: number; late: readonly string[] } | undefined; again?: boolean } = {}): NightBook {
-  const seat = (s: Seat) => company.sitters.find((x) => x.seat === s)?.name, [one, two] = leadersOf(company).map((l) => l.name) as [string, string], names = [one, two] as const;
+  const seat = (s: Seat) => company.sitters.find((x) => x.seat === s)?.name, [one, two] = leadersOf(company).map((l) => l.name) as [string, string], names = [one, two] as const, marines = company.lent?.marines ?? 0;
   const master = seat("master") ?? "the quartermaster", pilot = seat("pilot"), where = place(n.harbour).name, she = n.kind === "privateer" ? "the privateer" : "the gun-boat", first = n.leaders[0] === "first-lieutenant" ? one : undefined;
   const dries = Object.values(n.water).includes("aground");
   const all = (...w: (When | undefined)[]): When => ({ all: w.filter((x): x is When => !!x) }), no = (w: When): When => ({ not: w });
@@ -119,7 +121,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     shows: "cutting-away",
     lines: [
       ...(["evening", "middle", "morning"] as const).flatMap((h, i) => (["near", "far"] as const).map((p) => line(`It is ${leaves(h, p)}, and the ship is hove to ${p === "near" ? "a mile" : "three miles"} from the land without a light in her. ${cap(PARTY)} men go down into three boats, all in blue, with no white to be seen on any of them and the oars wrapped in canvas where they work. The word for tonight is Gorey, and the answer is Castle.`, undefined, all(is("hour", i + 1), is("pull", p === "near" ? 1 : 2))))),
-      ...(company.lent?.marines && !again ? [line(`Sir Edmund's marines are among them in borrowed jackets, for a red coat is seen farther than it is heard, and the sergeant has buttoned his to the neck to make the best of it.`)] : []),
+      ...(marines && !again ? [line(marines === 1 ? `The one marine who is left of Sir Edmund's twelve is among them in a borrowed jacket, for a red coat is seen farther than it is heard.` : `Sir Edmund's marines${marines < MARINES_LENT ? `, ${numberWords(marines)} of them now,` : ""} are among them in borrowed jackets, for a red coat is seen farther than it is heard, and the ${company.lent?.corporal ? "corporal" : "sergeant"} has buttoned his to the neck to make the best of it.`)] : []),
       ...led((name) => `${cap(name)} is the last to go, and comes aft to you first, with an axe for the cable under his arm.`),
     ],
     says: ([1, 2] as const).flatMap((k): Saying[] => { const to = names[k - 1] === "the master's mate" ? "" : `, ${names[k - 1]}`; return [{ act: "luck", words: `Good luck to you${to}.`, when: is("who", k) }, { act: "back", words: `Bring them all back${to}.`, when: is("who", k) }]; }),
@@ -211,8 +213,9 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     const rest = c.leader === "wounded" ? c.wounded - 1 : c.wounded, dead = c.leader === "killed" ? c.killed - 1 : c.killed;
     const cost = !rest && !dead ? (c.leader ? `"Nobody else is hurt, sir."` : went === "called" && !c.seen ? null : `"There's nobody hurt, sir, and I have called the list over twice."`)
       : `"${[...(dead ? [`${some(dead, "killed")}${c.leader === "killed" ? " besides" : ""}`] : []), ...(rest ? [some(rest, `wounded${c.leader === "wounded" && !dead ? " besides" : ""}`).replace(/^./, (l) => (dead ? l.toLowerCase() : l))] : [])].join(", and ")}, sir${went === "quiet" ? ". There was some work below, when she began to move and they found out who had her" : ""}."`;
+    const whose = marinesWords(lostInBoats(n, c, marines)).replace(/\.$/, "");
     const last = went === "quiet" || went === "fight" ? `Ten men are put into her to take her to Jersey, and she is out of sight before the ${p.hour === "evening" ? "watch is changed" : "sun is up"}.` : went === "called" ? `"She lies there still, sir," says ${master}, "but they'll have seen your light, and I'd look for a better watch in her tomorrow."` : `"She lies there still, sir," says ${master}, "and she'll keep a better watch tomorrow."`;
-    return [comesUp ?? "", how[went], guns ?? "", cost ?? "", last].filter(Boolean);
+    return [comesUp ?? "", how[went], guns ?? "", cost ?? "", whose && `"${whose}, sir."`, last].filter(Boolean);
   }
 
   const END: Readonly<Record<string, When>> = { cancelled: is("stay", 1) };

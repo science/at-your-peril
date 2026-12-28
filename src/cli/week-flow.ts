@@ -18,6 +18,7 @@ import { plain, readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type DayLog, type Week } from "../exercise/week.ts";
 import { BATTERY_NAMES, dayName, firstLieutenantAway, morningReport, NO_LANDING_FORCE, reportDay, tooLate, weekReport, type Choice, type Settled } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
+import { marinesLeft } from "../exercise/promises.ts";
 import type { InHand } from "../exercise/service.ts";
 import { PELICAN_PEOPLE, type Career } from "../exercise/career.ts";
 import type { Ask } from "../core/questions.ts";
@@ -245,7 +246,7 @@ export function weekLines(week: Week): string[] {
 function doDay(flow: WeekFlow, c: Choice, settled?: Settled): FlowResult {
   delete flow.questioned; delete flow.asking;
   // Left to them, it is done by whoever is there to do it, as the first lieutenant would have it.
-  const r = reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined), !flow.career || flow.career.service?.pilot === "smuggler" ? pilotsWord(flow.week) : null);
+  const r = reportDay(flow.week, c, settled ?? (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c)) ? tonight(flow, c) : undefined), !flow.career || flow.career.service?.pilot === "smuggler" ? pilotsWord(flow.week) : null, flow.career ? marinesLeft(flow.career) : 0);
   const note = chanceNote(flow, flow.week.log.at(-1)!);
   const evening = ["", flow.week.log.at(-1)!.night || flow.week.log.at(-1)!.raid ? "THE NIGHT" : "THE EVENING", "", ...(note ? [...wrap(note), ""] : []), ...wrap(r.words)];
   if (flow.week.day <= weekDays(flow.week)) return { lines: [...evening, ...morningLines(flow.week)] };

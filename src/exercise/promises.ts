@@ -7,6 +7,7 @@ import { numberWords } from "../core/words.ts";
 import { FLAGSHIP } from "./calendar.ts";
 import type { Career } from "./career.ts";
 import { happened, moveRegard, tell, type CareerEvent, type Facts } from "./career-log.ts";
+import { LENT_MARINES } from "./interlude.ts";
 import type { StepId } from "./missions.ts";
 
 /** His word to Sir Edmund for the flag lieutenant's place; a sloop asked for; the flagship's marines brought back. */
@@ -30,11 +31,10 @@ const RULES: Record<Promised, { by: StepId | null; facts?: Facts; settled(c: Car
   sloop: { by: null, settled: (c, _p, step) => (step === "flagship" && saidOfAshby(c, "forward") ? { kept: true } : null) },
   marines: {
     by: "a-particular-service", facts: { lent: MARINES_LENT },
-    settled(c, p, step) {
+    settled(c, _p, step) {
       if (step !== "a-particular-service") return null;
-      const since = c.log.events.slice(c.log.events.indexOf(p)).filter((e) => e.kind === "men-lost-ashore");
-      const lost = Math.min(MARINES_LENT, since.reduce((n, e) => n + Number(e.facts?.marines ?? 0) + (e.who?.includes("sergeant") ? 1 : 0), 0)), cost = marinesCost(lost);
-      return { kept: !cost, facts: { lent: MARINES_LENT, back: MARINES_LENT - lost }, by: "others", cost };
+      const back = marinesLeft(c), cost = marinesCost(MARINES_LENT - back);
+      return { kept: !cost, facts: { lent: MARINES_LENT, back }, by: "others", cost };
     },
   },
 };
@@ -47,10 +47,20 @@ export function promise(c: Career, { to, what }: Promise, when: string): void {
 }
 
 /** The last promise of this kind that he made; and how it came out, if it has. */
-export const promised = (c: Career, what: Promised): CareerEvent | undefined => c.log.events.filter((e) => e.kind === "promised" && e.facts?.what === what).at(-1);
+export const promised = (c: Pick<Career, "log">, what: Promised): CareerEvent | undefined => c.log.events.filter((e) => e.kind === "promised" && e.facts?.what === what).at(-1);
 const outcomeOf = (c: Career, p: CareerEvent): CareerEvent | undefined => c.log.events.find((e) => e.of === p.id && (e.kind === "promise-kept" || e.kind === "promise-broken"));
 /** Every promise not yet kept or broken. */
 export const owed = (c: Career): CareerEvent[] => c.log.events.filter((e) => e.kind === "promised" && !outcomeOf(c, e));
+
+/** The raids in which men were lost since the marines came aboard: since he promised them back, or, in a career from before there were promises, all of them. */
+const raidsSince = (c: Pick<Career, "log">): CareerEvent[] => { const p = promised(c, "marines"); return c.log.events.slice(p ? c.log.events.indexOf(p) : 0).filter((e) => e.kind === "men-lost-ashore"); };
+/** How many of the lent marines are still with her, neither killed nor left on shore, their sergeant counted; none, if none were lent. */
+export function marinesLeft(c: Pick<Career, "fittings"> & Partial<Pick<Career, "log">>): number {
+  if (!c.fittings.includes(LENT_MARINES)) return 0;
+  return Math.max(0, MARINES_LENT - (c.log ? raidsSince({ log: c.log }) : []).reduce((n, e) => n + Number(e.facts?.marines ?? 0) + (e.who?.includes("sergeant") ? 1 : 0), 0));
+}
+/** Whether their sergeant is lost. */
+export const sergeantLost = (c: Pick<Career, "log">): boolean => raidsSince(c).some((e) => e.who?.includes("sergeant"));
 
 /** A step of the career over: what he had promised and this settles, kept or broken, in the career given, which is changed. */
 export function settlePromises(c: Career, step: StepId): void {

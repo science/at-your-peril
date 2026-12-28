@@ -141,7 +141,7 @@ For Bréhat, Saint-Quay, the Pointe du Roselier and Fort-la-Latte you may have t
 You do not go with them. From the deck you will see something that may mean one thing or another, and must decide: let them alone, call them back with rockets, or send in the twenty men who are waiting in the last boat. If there is
 nothing to be seen at all, you may show a light for them to steer by, which others will see too. When they are back, you are told what came of what you did, even if it was nothing.
 
-If you were lent marines by the flagship, or took a launch at Plymouth, they go in with the party. They are counted among its men, and do not change the odds.
+If you were lent marines by the flagship, or took a launch at Plymouth, they go in with the party. They are counted among its men, and do not change the odds. You are told if any of the men lost were marines, and only those who are left go in the next time; the admiral will want to know how many come back.
 
 Fort-la-Latte is a castle, and is far harder than the rest. A district that you have already roused is harder than a quiet one.
 

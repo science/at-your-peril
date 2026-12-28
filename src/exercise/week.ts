@@ -8,6 +8,7 @@ import { Rng } from "../core/rng.ts";
 import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
+import type { LostMen } from "./lost-men.ts";
 import type { NightPlan, Went } from "./cutting-out.ts";
 import type { RaidPlan, RaidWent } from "./storming.ts";
 import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
@@ -98,6 +99,8 @@ export interface DayLog {
   raid?: { went: RaidWent; plan: RaidPlan; settled?: true };
   /** How many turned out for her when she looked into a harbour: none, a guard, or a company (`GUARDS`, week-day.ts); by how awake the place truly was, so that a look is worth something. Absent on other days and in older weeks. */
   saw?: 0 | 1 | 2;
+  /** Who fell, on a day left to the officers on which anybody did (T214): the marines from the flagship apart from the seamen. Absent on a day in hand, and in older weeks. */
+  lost?: LostMen;
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };
 }

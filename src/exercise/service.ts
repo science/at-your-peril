@@ -15,6 +15,7 @@ import { anchoragePlayed, endDay, homewardAtLast, NO_LANDING_FORCE, raidPlayed, 
 import { raise } from "./week-attention.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
+import { goneOf } from "./lost-men.ts";
 import { happened, moveRegard } from "./career-log.ts";
 import { marinesCost, promised } from "./promises.ts";
 
@@ -237,7 +238,16 @@ export function weekKept(c: Career, week: Week): Career {
   counselJudged(out, week);
   // An officer lost in the boats, cutting a vessel out, is gone from her people as one is who was lost in a raid.
   const gone = (week.officers ?? []).filter((o) => o.fate !== "wounded").flatMap((o) => { const p = out.people.find((x) => x.role === o.role && !x.fate); if (!p) return []; p.fate = o.fate as "killed" | "taken"; return [o.role]; });
-  if (gone.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", who: gone, facts: { marines: 0, seamen: 0 } });
+  // Those lost on a day left to the officers, written once: the marines apart, for Sir Edmund wants them back (promises.ts).
+  const told: string[] = [];
+  for (const l of week.log) {
+    if (!l.lost || out.log.events.some((e) => e.kind === "men-lost-ashore" && e.facts?.day === l.day)) continue;
+    const who = l.lost.leader === "killed" && l.led ? [l.led] : [], marines = goneOf(l.lost.marines), seamen = goneOf(l.lost.seamen);
+    if (marines || seamen || who.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", ...(who.length ? { who } : {}), facts: { marines, seamen, day: l.day } });
+    told.push(...who);
+  }
+  const rest = gone.filter((r) => !told.includes(r));
+  if (rest.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", who: rest, facts: { marines: 0, seamen: 0 } });
   // A raid left to chance and given up for the sea on the beach is as much to his credit as one that he had in hand (T233).
   const l = week.log.at(-1), force = l ? week.weather[l.day - 1]!.force : 0, kept = l?.choice.kind === "raid" && l.how === "reported" && l.outcome === "withdrawn" && !l.raid && force >= NO_LANDING_FORCE ? credited(out, force) : out;
   return { ...kept, service: { ...c.service, week: structuredClone(week) } };

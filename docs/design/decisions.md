@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (T214, E5: who fell)
+
+- **Sir Edmund's number is true of every raid in the week** (asked for by the session that coordinates the work, from what E5 had found). Where the game draws the losses of a party and not the men, each man lost is a marine by the share of marines in it (ESTIMATE): twelve in the forty of the boats, in the fifty landed against a battery (seventy, with the twenty sent after them), and besides thirty seamen at Erquy.
+- **The losses themselves are as they were:** the marines alter no odds, and the sharing has dice of its own. What the marines cost Sir Edmund's regard goes by the same rule as before, and now counts these raids.
+- **Fewer than twelve, the words say how many** (decided here), as they go down into the boats and in the report of Erquy; and if the sergeant was lost, the corporal has them.
+
 ## 2026-12-27 (T214, E5: promises)
 
 - **A promise is an event, and its keeping or breaking another that points back at it** (the ticket). Which it is is worked out by a rule from what the log says was done, and is never asked of the player.

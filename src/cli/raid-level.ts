@@ -25,8 +25,7 @@ import { dayEpoch } from "../exercise/week.ts";
 import { REST } from "../exercise/week-attention.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
 import { windSea } from "../weather/sea-state.ts";
-import { LENT_MARINES } from "../exercise/interlude.ts";
-import { MARINES_LENT } from "../exercise/promises.ts";
+import { MARINES_LENT, marinesLeft } from "../exercise/promises.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -89,12 +88,12 @@ export { MARINES_LENT };
 export const ROUSED_AT = 0.5;
 
 /**
- * The level's options for a career: the marines the admiral lent, if he lent them (the flagship scene), and, in the
+ * The level's options for a career: the marines the admiral lent, if he lent them (the flagship scene), as many as are left, and, in the
  * week (J6, finding 4), the career's day: her name, the day, the orders of the service, the day's wind and the sea it
  * raises, and Erquy roused if the week has roused it.
  */
-export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career, "ship" | "service">>, opts: RaidLevelOptions = {}): RaidLevelOptions {
-  const out: RaidLevelOptions = c.fittings.includes(LENT_MARINES) ? { ...opts, marines: MARINES_LENT } : { ...opts };
+export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career, "ship" | "service" | "log">>, opts: RaidLevelOptions = {}): RaidLevelOptions {
+  const out: RaidLevelOptions = marinesLeft(c) ? { ...opts, marines: marinesLeft(c) } : { ...opts };
   const week = c.service?.week;
   if (!week) return out;
   const weather = week.weather[week.day - 1] ?? week.weather.at(-1)!, kn = forceToKnots(weather.force);

@@ -15,8 +15,9 @@ import { COVE_DISTRICT, NOISE, quietDay, raise, REST, type Attention } from "./w
 import { dayEpoch, isLeeShore, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 import type { PilotsWord } from "./council-facts.ts";
-import { comes, didBoats, hisPlan, HOURS, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
-import { comesOf, didOf, hisRaid, isStormed, raidNightOf, type RaidCame, type RaidDid, type RaidNight, type RaidPlan } from "./storming.ts";
+import { goneOf, marinesWords, shareLost, type LostMen } from "./lost-men.ts";
+import { comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
+import { comesOf, didOf, hisRaid, isStormed, lostAshoreBy, raidNightOf, type RaidCame, type RaidDid, type RaidNight, type RaidPlan } from "./storming.ts";
 
 export type { Choice } from "./week.ts";
 
@@ -228,6 +229,8 @@ const PATROL_GUARDS = 0.25;
 
 /** What a raid costs: so many chances of a man wounded and of a man killed, each likelier where the coast is roused (ESTIMATES). */
 const WOUND_ROLLS = 4, KILL_ROLLS = 2;
+/** The seamen in a party that the officers take in at Erquy, as the first lieutenant proposes when the raid is played (raid-council.ts); any marines go besides (ESTIMATE). */
+const SEAMEN_LANDED = 30;
 
 /** So long a passage brings her there as the light goes (the master's "with the last of the light", council-words.ts). */
 const LAST_LIGHT = 7;
@@ -247,18 +250,22 @@ function costWords(wounded: number, killed: number): string {
   return `${capital(men(killed))} killed${wounded ? ` and ${men(wounded)} wounded` : ""}, sir.`;
 }
 
+/** Who fell, for the day's log, if anybody did; and which of them were marines, after the losses in a report. */
+const fell = (l: LostMen): Pick<DayLog, "lost"> => (l.leader || [l.marines, l.seamen].some((f) => goneOf(f) + f.wounded) ? { lost: l } : {});
+const whom = (l: LostMen): string => { const w = marinesWords(l); return w && ` ${w}`; };
+
 /** What is so on a night's work with the boats, and, if the captain has settled it, his plan. */
 export type Settled = { night: Night; plan?: NightPlan } | { raid: RaidNight; plan?: RaidPlan };
 
 /**
  * A day left to the officers: the choice must be one offered this morning. It is resolved by the day's dice, the
  * week changed by it (where she lies, the attention, the battery's state, her hurt), the quiet districts settle, the
- * day logged, and the week goes on to the next morning. The evening report in the first lieutenant's words. `settled`: how a vessel is to be cut out, or a raid made, as the captain has it; else as the first lieutenant would.
+ * day logged, and the week goes on to the next morning. The evening report in the first lieutenant's words. `settled`: how a vessel is to be cut out, or a raid made, as the captain has it; else as the first lieutenant would. `marines`: how many of the flagship's she has still, who go in with the rest.
  */
-export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?: PilotsWord | null): { outcome: Outcome; words: string } {
+export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?: PilotsWord | null, marines = 0): { outcome: Outcome; words: string } {
   if (!morningChoices(week).some((c) => JSON.stringify(c) === JSON.stringify(choice))) throw new Error(`not offered this morning: ${JSON.stringify(choice)}`);
   const rng = diceOf(week), att = week.attention;
-  let outcome: Outcome, said: string, met: DayLog["met"], led: DayLog["led"], done: Pick<DayLog, "night" | "raid" | "saw"> = {};
+  let outcome: Outcome, said: string, met: DayLog["met"], led: DayLog["led"], done: Pick<DayLog, "night" | "raid" | "saw" | "lost"> = {};
   if (choice.kind === "anchorage") {
     const roll = rng.next();
     outcome = roll < LOSES_ANCHOR ? "lost-anchor" : roll < LOSES_ANCHOR + DRAGS ? "dragged" : "rode-it-out";
@@ -327,7 +334,8 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         }
         const own = settled && "night" in settled ? settled : undefined, night = own?.night ?? nightFor(week, choice), plan = own?.plan ?? hisPlan(night, inTime(week, choice.district).boats), came = comes(night, plan), carried = came.went === "quiet" || came.went === "fight", called = came.went === "called", did = didBoats(night, plan);
         led = night.leaders[plan.who - 1]!;
-        done = { night: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) } };
+        const lost = lostInBoats(night, came, marines);
+        done = { night: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) }, ...fell(lost) };
         week.wounded += came.wounded;
         week.killed += came.killed;
         if (came.leader) (week.officers ??= []).push({ role: led, fate: came.leader, ...(came.leader === "wounded" ? { until: week.day + 1 + OFFICER_MENDS } : {}) });
@@ -335,7 +343,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         alarmAlong(att);
         if (carried) { t.state = "taken"; week.prizes.push(t.id); }
         outcome = carried ? "taken" : called ? "withdrawn" : "failed";
-        said = `${nightWords(came, plan, t.kind === "privateer" ? "the privateer" : "the gun-boat", harbour)}${did ? BOATS_DID[did][night.battery ? 0 : 1] : ""} ${costWords(came.wounded, came.killed)}${came.leader ? ` The ${led.replace(/-/g, " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
+        said = `${nightWords(came, plan, t.kind === "privateer" ? "the privateer" : "the gun-boat", harbour)}${did ? BOATS_DID[did][night.battery ? 0 : 1] : ""} ${costWords(came.wounded, came.killed)}${whom(lost)}${came.leader ? ` The ${led.replace(/-/g, " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
       }
     } else {
       const name = BATTERY_NAMES[choice.battery] ?? choice.battery, blows = week.weather[week.day - 1]!.force;
@@ -347,7 +355,8 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       if (isStormed(choice.battery)) {
         const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night, inTime(week, choice.district).raid), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought;
         led = night.leaders[0];
-        done = { raid: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) } };
+        const lost = lostAshoreBy(night, plan, came, marines);
+        done = { raid: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) }, ...fell(lost) };
         week.wounded += came.wounded;
         week.killed += came.killed + came.missing;
         if (came.leader) (week.officers ??= []).push({ role: led, fate: came.leader, ...(came.leader === "wounded" ? { until: week.day + 1 + OFFICER_MENDS } : {}) });
@@ -356,7 +365,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
         if (!quiet) alarmAlong(att);
         if (came.state === "destroyed") week.targets[choice.battery] = "destroyed";
         outcome = came.state === "destroyed" ? "destroyed" : came.state === "spiked" ? "spiked" : came.went === "beaten" ? "beaten-off" : "withdrawn";
-        said = `${raidWords(came, plan, name, led === "first-lieutenant" && !came.leader ? "I" : `The ${led.replace("-", " ")}`, didOf(night, plan))} ${costWords(came.wounded, came.killed)}${came.missing ? ` ${capital(men(came.missing))} missing ashore.` : ""}${came.leader ? ` The ${led.replace("-", " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
+        said = `${raidWords(came, plan, name, led === "first-lieutenant" && !came.leader ? "I" : `The ${led.replace("-", " ")}`, didOf(night, plan))} ${costWords(came.wounded, came.killed)}${came.missing ? ` ${capital(men(came.missing))} missing ashore.` : ""}${whom(lost)}${came.leader ? ` The ${led.replace("-", " ")} is ${came.leader === "killed" ? "dead" : "among the wounded"}.` : ""}`;
         if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery${quiet ? (plan.then === "signal" || plan.then === "light" ? `, and did not stir, though they must have seen your ${plan.then === "light" ? "light" : "rockets"}` : ", and never knew that we were there") : " and gave the alarm"}.`; }
         return endDay(week, choice, "reported", outcome, said, met, led, done);
       }
@@ -369,13 +378,16 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance(0.05 + 0.15 * r, "week: a man killed")) killed++;
       week.wounded += wounded;
       week.killed += killed;
+      // Drawn last, and only if there are any with them, so that no other die is moved.
+      const lost = shareLost({ wounded, killed }, marines, SEAMEN_LANDED + marines, marines ? Array.from({ length: WOUND_ROLLS + KILL_ROLLS }, () => 1 + Math.floor(rng.next() * 100)) : []), party = marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
+      done = fell(lost);
       raise(att, d.id, carried ? "destroyed" : "raid");
       alarmAlong(att);
       if (carried) week.targets[choice.battery] = "destroyed";
       outcome = carried ? "destroyed" : "beaten-off";
       said = carried
-        ? `${he} took the party in under ${name} after dark, sir, at seven in the evening, and we carried it: the guns spiked and the magazine blown. ${costWords(wounded, killed)}`
-        : `${he} took the party in to try ${name} after dark, sir, at seven in the evening, and we were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}`;
+        ? `${he} took ${party} in under ${name} after dark, sir, at seven in the evening, and we carried it: the guns spiked and the magazine blown. ${costWords(wounded, killed)}${whom(lost)}`
+        : `${he} took ${party} in to try ${name} after dark, sir, at seven in the evening, and we were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}${whom(lost)}`;
       if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`; }
     }
     if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") {
@@ -390,7 +402,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
 }
 
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. */
-export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met?: DayLog["met"], led?: DayLog["led"], done: Pick<DayLog, "night" | "raid" | "saw"> = {}): { outcome: Outcome; words: string } {
+export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string, met?: DayLog["met"], led?: DayLog["led"], done: Pick<DayLog, "night" | "raid" | "saw" | "lost"> = {}): { outcome: Outcome; words: string } {
   // Standing for a place in the offing, she has been nowhere that anyone saw.
   const seen = "district" in choice && choice.kind !== "stand" ? choice.district : undefined;
   quietDay(week.attention, seen ? [seen] : []);
@@ -484,11 +496,18 @@ export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>
   raise(att, choice.district, r.state === "destroyed" ? "destroyed" : "raid");
   if (r.seen !== false) alarmAlong(att);
   if (r.state === "destroyed") week.targets[choice.battery] = "destroyed";
-  const cost = costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "");
+  const cost = costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "") + (r.lost ? whom(lostInHand(r, r.lost)) : "");
   if (r.state === "destroyed") return endDay(week, choice, "in-hand", "destroyed", `${capital(name)} is done for, sir: the guns spiked and the magazine blown. ${cost}`);
   if (r.state === "spiked") return endDay(week, choice, "in-hand", "spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again within the day. ${cost}`);
   if (r.ended === "left" && !lost && !r.wounded) return endDay(week, choice, "in-hand", "withdrawn", `We went in for ${name}, sir, and brought the party off again without carrying it. ${cost}`);
   return endDay(week, choice, "in-hand", "beaten-off", `We tried ${name}, sir, and were beaten off. ${cost}`);
+}
+
+/** Who fell on a raid in hand, as the level counts them, their sergeant among the marines if he led. */
+function lostInHand(r: RaidPlayed, { marines: m, officers }: NonNullable<RaidPlayed["lost"]>): LostMen {
+  const sergeant = (fate: string) => officers.filter((o) => o.role === "sergeant" && o.fate === fate).length;
+  const marines = { killed: m.killed + sergeant("killed"), wounded: m.wounded + sergeant("wounded"), missing: m.taken + sergeant("taken") };
+  return { marines, seamen: { killed: r.killed - marines.killed, wounded: r.wounded - marines.wounded, missing: r.missing - marines.missing } };
 }
 
 /** The ship's state at eight: never all well while any are lost or hurt (J7 2; J6: "All well aboard" after 22 lost). */

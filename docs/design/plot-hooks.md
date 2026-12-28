@@ -80,6 +80,7 @@ For the *Furet* to be a hook, that answer must be written again for a letter tha
 - **It is a promise, and not in `HOOKS`:** nothing is kept from him, so it is certain and has one place. `src/exercise/promises.ts` writes "promised" when he lends them, and "promise-kept" or "promise-broken" when the service is over, with how many come back.
 - **He asks for them in the letter after the service** (`asksForMarines`, in `carrowLetter` and `goldLostAnswer`), and not to the captain's face as was planned, because no scene after the service has him in it yet. When one is written, the event is there for it.
 - **It costs what it did:** 1 of his regard for six lost and 2 for twelve, now because of the broken promise. Fewer than six lost is a promise kept (ESTIMATE).
+- **His number is of every raid in the week** (2026-12-28), and not only of the one that the captain has in hand: where the game draws the losses and not the men, they are shared by how many marines and seamen went (`lost-men.ts`, ESTIMATE), and only those who are left go in again.
 
 ## The words that were taken out, and are mostly used again now
 
