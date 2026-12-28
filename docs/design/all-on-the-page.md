@@ -157,4 +157,9 @@ Now those together have one name, the glass shows them apart to be counted, and 
 Now she is named as soon as the watch say who she is, and her two lights are drawn one over the other, as the fleet's are. A signal is seen when it is told: a light once, twice and once again; the gun, the blue light and the two rockets; a lantern low on the water. "Shall we bear out of her road?" gives the course.
 The aim was wrong twice: "send the passengers" when they had just gone, and "keep the ship unseen" with the lugger hove to and waiting for an answer.
 
+**Called on deck: passes** (`test/deck/e2e-called.test.ts`, seed 2, drawn off, turned upon and fought). What was wrong on the page: with three enemies the button "fire as they bear" was answered "At which vessel, sir? Name her", so that a captain who pressed what he was offered fought the whole action with his guns silent; the button now names the ship that bears.
+Two of the officers' plans were in no words the game would take ("hold on", "make all sail and steer off"). Yes to the master's turn away from a rake lost the order to stand out to sea; he now stands out again after it. The aim went on saying that they were running for their guns when the day was over.
+A sloop bilged on the rocks had no ending: the well rose to 89 feet and "next" ran on. The well now rises no higher than the sea outside, and twenty minutes after she is stove in the day is over, with a page that says so. The words of that page are for the user to see.
+Found and not mended, for the user: in shoal water with the enemy on both sides the pilot and the master do not hear one another. "Heave her to", "fill and stand off" and "alter course seven points" came in turn, each from the officer whose matter it was and each undoing the last, for as long as the captain said yes.
+
 **Also mended, for every level:** the aim on the slate is by how things stand at the moment the clock stops. It was the aim of the step before.

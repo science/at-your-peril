@@ -33,7 +33,7 @@ The master would draw them off under easy sail and turn on them three miles on. 
 **The pilot** keeps her off the ground while she chases (`src/orders/sortie-pilot.ts`). Without him, the order "make for the gun-brig" put her on the Roches de Saint-Quay inside twenty minutes.
 
 **The end** says in words what the day gained and cost: what was taken or driven ashore; the men hurt, and the men gone away in prizes; whether she is fit to be off the cove on the sixth; and where the guns were heard. Guns on this side of the bay draw the troops
-away from the cove. Guns within five miles of the cove bring them to it. It is no score.
+away from the cove. Guns within five miles of the cove bring them to it. It is no score. If she is stove in on the rocks, the day is over twenty minutes after, and it says so (2026-12-28).
 
 ## Measured
 

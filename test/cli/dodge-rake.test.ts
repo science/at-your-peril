@@ -100,6 +100,21 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: course });
   });
 
+  it("standing out to sea, he stands out again after the minute, and after a second turn within it (the page's play of called on deck, 2026-12-28)", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    const course = Math.round(ours(w).ship.heading);
+    issueOrder(w, { kind: "steer", heading: course, distanceNm: 3, seaward: true });
+    run(w, 30);
+    for (const by of [315, 60]) {
+      offer(w, Math.round((course + by) % 360));
+      expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then stand out to sea again\./);
+      run(w, 20);
+    }
+    run(w, 60);
+    expect(ours(w).order?.spec).toMatchObject({ kind: "steer", heading: course, seaward: true });
+  });
+
   it("closing another vessel, he names the order he goes back to, not the raking ship (T83, career-parson-1 09:55)", () => {
     const w = scene();
     const s = createSession(w, { autoPause: "off" });

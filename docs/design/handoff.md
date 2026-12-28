@@ -30,6 +30,7 @@ Jev's lines wait in `rerecord-queue.md`. Orders kept for later are a proposal, `
 `all-on-the-page.md`, "The check of each prototype". An order put in brackets after an officer's words is a button under Alerts (`laidIn`, `src/cli/laid.ts`), if `placed` (`session.ts`) says that the game would take it as it stands. `test/deck/e2e-play.ts` plays a level from the page: `playOnPage(level, world, seed)`, then `say`, `press`,
 `until`, `lookAt`, `glass`, `shot`; DECK_LOG=<file> keeps all that the page said. A light the frame gives with an `id` and a `name` has one name and one marker, however many lights share the id (`lightLabels`); one remembered has the same id in `lightsSeen`. Lights ashore are drawn short of the land (`shortOfLand`): the frame says what is seen, not the drawn hills.
 Signals by night go in `nightSeen` (`src/present/night-seen.ts`), now for the patrol and the cliff as for the fleet: a `FlashSeen` with `what: "light"` and `said`, its name on the picture. The fleet alone has a `slate`. `levelAim` works the aim out when asked and does not wait for the next step.
+Called on deck: `turnBack` (`src/orders/yaw.ts`) comes back to "stand out to sea" after a dodge; a ship bilged ends the day (`GIVEN_UP_S`, `sortie-watch.ts`); aground, the well is held to the depth outside (`src/orders/water.ts`). In a browser test let the captain answer an officer's question before he goes on: `until`'s `meanwhile`.
 
 ### A newcomer's words on mission 2's coast (2026-12-28)
 

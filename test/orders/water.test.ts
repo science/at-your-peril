@@ -34,6 +34,15 @@ describe("water in the hull", () => {
     expect(inflowTph(D18, -0.1)).toBe(0);
   });
 
+  it("on the ground with her bottom stove in, the water in her comes no higher than the sea outside", () => {
+    const w = frigateAtSea(), me = ours(w), draught = me.cls.hull.draught / 0.3048;
+    rulingsOf(me).holes = [{ z: -4, side: "starboard", d: 0.5, at: 0, unreachable: true }];
+    me.ship.aground = { since: 0, at: "midships", lacking: 1, borne: 1e6, bottom: "rock", bilged: 0 } as never;
+    for (let i = 0; i < 6 * 7200; i++) { w.t += 0.5; stepWater(w, me, 0.5); }
+    expect(wellFeet(me)).toBeGreaterThan(draught - 1);
+    expect(wellFeet(me)).toBeLessThan(draught + 0.1);
+  });
+
   it("a hole near the waterline is under only while she heels toward it", () => {
     const beam = 8;
     expect(holeDepth({ z: 0.2, side: "starboard" }, 0, beam)).toBeLessThan(0);

@@ -133,6 +133,8 @@ export function stepWater(world: World, v: Vessel, dt: number): GameEvent[] {
   // The pumps take it out again, as far as a dry well.
   tph -= pumpingTph(v.cls, menAtPumps(v));
   v.ship.water = Math.max(0, (v.ship.water ?? 0) + (tph * 1000 / 3600) * dt);
+  // Fast on the ground she sinks no further: the water in her stands no higher than the sea outside.
+  if (v.ship.aground) v.ship.water = Math.min(v.ship.water, Math.max(0, v.cls.hull.draught / 0.3048 - DRY_FEET) * tonsPerFoot(v.cls) * 1000);
   // The well, sounded every SOUND_S from the first hole.
   const due = (r.sounded?.t ?? r.holes[0]!.at) + SOUND_S;
   if (world.t + 1e-9 < due) return [];

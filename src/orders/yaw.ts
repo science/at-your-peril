@@ -55,6 +55,7 @@ export function turnBack(v: Vessel): { spec: OrderSpec; words: string } | null {
   if (next) return backTo(next);
   if (crew.manoeuvre?.kind === "heave-to" || spec?.kind === "heave-to") return { spec: { kind: "heave-to" }, words: "heave her to again" };
   if (spec && spec.kind !== "steer" && spec.kind !== "full-and-by") return null;
+  if (spec?.kind === "steer" && spec.seaward) return backTo(spec);
   if (spec?.kind === "steer" && spec.distanceNm !== undefined) return null;
   const helm = crew.helm.order;
   if (helm.kind === "course") return { spec: { kind: "steer", heading: Math.round(helm.heading) }, words: `come back to ${compassName(helm.heading)}` };
@@ -67,6 +68,7 @@ function backTo(next: OrderSpec): { spec: OrderSpec; words: string } | null {
   if (next.kind === "heave-to") return { spec: next, words: "heave her to again" };
   if (next.kind === "full-and-by") return { spec: next, words: "bring her to the wind again" };
   if (next.kind === "steer" && next.forS === undefined && next.distanceNm === undefined) return { spec: next, words: `come back to ${compassName(next.heading)}` };
+  if (next.kind === "steer" && next.seaward && next.forS === undefined) return { spec: next, words: "stand out to sea again" };
   if (next.kind === "make-for" || next.kind === "chase") return { spec: next, words: "take up the chase again" };
   return null;
 }

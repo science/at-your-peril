@@ -4,7 +4,8 @@ import type { World } from "./world.ts";
 
 export function sortieStep(world: World): LevelStep | null {
   const s = world.sortie;
-  if (!s || s.watch.over) return null;
+  if (!s) return null;
+  if (s.watch.over) return { aim: "The day is over." };
   const fit = "and be fit for the night of the sixth.";
   switch (s.mood) {
     case "coming": case "looking": return { aim: `Fight them, draw them off, cut one off from the others, or leave them; ${fit}` };

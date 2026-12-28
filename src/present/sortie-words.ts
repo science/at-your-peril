@@ -39,6 +39,9 @@ function her(world: World, id: string): string {
 /** The bare name an order takes. */
 const orderName = (world: World, id: string) => her(world, id).replace(/ (on|to|fine|broad|right|abeam|astern).*$/, "");
 
+/** Out of the reach of their guns: off on the course that takes her furthest from any battery, with all she will carry. */
+const getClear = (world: World): string => `steer ${compassWords(counselFacts(world).draw.heading)}, then make all sail`;
+
 export function sortieWords(d: Record<string, unknown>, world: World): string {
   const where = d.rel === undefined ? "" : describeRelative(Number(d.rel)), off = guess(Number(d.nm ?? 0));
   const seen = (d.seen ?? []) as Seen[], home = String(d.home ?? "");
@@ -54,8 +57,8 @@ export function sortieWords(d: Record<string, unknown>, world: World): string {
       : d.french
       ? `They've brought to within hail, sir, ${where}. They take us for one of their own, for the moment.`
       : `They've brought to, sir, ${where}, ${off} off, and are having a good look at us. ${cap(numberWords(seen.length))} of them, and not one inside our reach: their long guns will carry a deal further than our carronades.`;
-    case "following": return `They've made sail after us, sir, ${where}, ${off} off. They think we're running. The further they come, the further they have to go back. ${d.slack ? `(make for ${orderName(world, String(d.lead))}; or hold on)` : `If we were to let our yards hang anyhow, as if we'd half a crew, they'd come the bolder. (look like a slack ship; or make for ${orderName(world, String(d.lead))})`}`;
-    case "fighting": return `They mean to fight, sir: ${her(world, String(d.lead))} has cleared for action, ${where}, ${off} off. They'll keep their distance if we let them, and knock us about with their long guns. It's close to, or not at all. (engage ${orderName(world, String(d.lead))}; or make all sail and steer off)`;
+    case "following": return `They've made sail after us, sir, ${where}, ${off} off. They think we're running. The further they come, the further they have to go back. ${d.slack ? `(make for ${orderName(world, String(d.lead))}; or hold your course)` : `If we were to let our yards hang anyhow, as if we'd half a crew, they'd come the bolder. (look like a slack ship; or make for ${orderName(world, String(d.lead))})`}`;
+    case "fighting": return `They mean to fight, sir: ${her(world, String(d.lead))} has cleared for action, ${where}, ${off} off. They'll keep their distance if we let them, and knock us about with their long guns. It's close to, or not at all. (engage ${orderName(world, String(d.lead))}; or ${getClear(world)})`;
     case "home": return goingHome(d, world);
     case "could-cut": return couldCut(d, world);
     case "drawn": return `We've brought them ${guess(Number(d.far))} from ${home} now, sir. ${cap(her(world, seen[0]!.id))} is the nearest of them, ${guess(seen[0]!.nm)} off${seen.length > 1 ? `, and ${her(world, seen.at(-1)!.id)} the last, ${guess(seen.at(-1)!.nm)}` : ""}.${Number(d.coveNm) < 7 ? " And we're drawing near the cove: I'd sooner we didn't bring guns that way." : ""}`;
@@ -70,7 +73,7 @@ export function sortieWords(d: Record<string, unknown>, world: World): string {
     case "near-cove": return "They'll hear that at the cove, sir. It's our own passengers' road we're waking.";
     case "ground": return "Shoal ahead, Captain, inside half a mile. I've put her on the clear side of it. We go after them again when there's water for it.";
     case "all-in": return Number(d.left)
-      ? "That's the last of them in, sir, and I doubt they'll put their noses out again today. We can leave them, or go in after them under the battery. (stand out to sea; or make for one of them)"
+      ? `That's the last of them in, sir, and I doubt they'll put their noses out again today. We can leave them, or go in after them under the battery. (stand out to sea${counselFacts(world).ships[0] ? `; or make for ${orderName(world, counselFacts(world).ships[0]!.id)}` : ""})`
       : "That's all of them, sir. There's nothing left out here to fight.";
     default: return "";
   }
@@ -103,7 +106,7 @@ function goingHome(d: Record<string, unknown>, world: World): string {
 
 function couldCut(d: Record<string, unknown>, world: World): string {
   const seen = d.seen as Seen[], names = seen.map((x) => her(world, x.id)), best = [...seen].sort((a, b) => b.cut!.off - a.cut!.off)[0]!;
-  return `If we went about this minute, sir, I believe we'd have ${d.all && names.length > 1 ? "any one of them" : listed(names)} before ${names.length > 1 ? "they" : "she"} could get under any battery of theirs. Hold on, and they'll come further, or they'll think better of it. (make for ${orderName(world, best.id)}; or hold on)`;
+  return `If we went about this minute, sir, I believe we'd have ${d.all && names.length > 1 ? "any one of them" : listed(names)} before ${names.length > 1 ? "they" : "she"} could get under any battery of theirs. Hold on, and they'll come further, or they'll think better of it. (make for ${orderName(world, best.id)}; or hold your course)`;
 }
 
 /** What the captain is advised now, when he asks: the counsel of the moment, in the master's voice. */
@@ -112,7 +115,7 @@ export function sortieAdvice(world: World): string | null {
   if (!s || s.watch.over || s.watch.counsel === undefined) return null;
   const f = counselFacts(world), cut = f.ships.filter((x) => x.cut);
   if (!f.ships.length) return null;
-  if (s.mood === "fighting") return `Close her, sir, or get out of it altogether: at this distance they can hit us and we can't hit them. (engage ${orderName(world, f.ships[0]!.id)}; or make all sail and steer off)`;
+  if (s.mood === "fighting") return `Close her, sir, or get out of it altogether: at this distance they can hit us and we can't hit them. (engage ${orderName(world, f.ships[0]!.id)}; or ${getClear(world)})`;
   if (cut.length) return `We could cut off ${listed(cut.map((x) => her(world, x.id)))} as we lie now, sir. (make for ${orderName(world, cut[0]!.id)})`;
   if (s.mood === "home") return "They'll be in before we could stop them, sir. I'd not go in under a battery of 24-pounders for the sake of a gun-brig.";
   return mastersCounsel(f, world);
@@ -128,6 +131,7 @@ function talk(world: World): string {
 /** The day as it is told when it is over. */
 export function meetingReport(world: World): string[] {
   const o = sortieOutcome(world), me = ours(world).ship.name;
+  if (world.sortie!.watch.over?.how === "wrecked") return ["The Pelican lies on the rock with her bottom stove in, and as the tide leaves her the French come out along the shore with field guns and two companies of foot, so that there is nothing to be done but to haul down her colours and see the wounded carried to the beach. Her people are marched inland. On the night of the sixth a lantern will be shown at the cove below the Cap d'Erquy, and nobody will come to it."];
   if (o.lost) return ["The Pelican is taken into Saint-Brieuc with French colours over her own, and her people are marched inland. On the night of the sixth a lantern will be shown at the cove below the Cap d'Erquy, and nobody will come to it."];
   const out: string[] = [], known = (ids: string[]) => listed(ids.map((id) => her(world, id))), many = (ids: string[]) => ids.length > 1;
   const crew = o.taken.reduce((n, id) => n + prizeCrewFor(shipOf(world, id)!.cls), 0), home = o.away.length ? `${known(o.away)} ${many(o.away) ? "are" : "is"} in under ${many(o.away) ? "their" : "her"} own guns` : "";

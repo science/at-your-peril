@@ -717,7 +717,7 @@ Cleared for action against a ship, the officers tell you what they see without b
 
 - The lieutenant of the main deck, as she comes into a battery's arc (25 degrees either side of the
   beam) within what the guns carry at full elevation: "Starboard guns bear, sir." If that side is
-  not run out he says so, and which side is: "The Circe bears to starboard, sir, and our guns are
+  not run out he says so, with the order that fires on her (a button under Alerts: "Our guns are not run out. (fire at the Sentinelle as they bear)"), and which side is: "The Circe bears to starboard, sir, and our guns are
   run out to larboard." He says nothing while you fire as they bear on that side, for the guns say
   it, and nothing again until she has been out of the arc for a minute. When another ship comes to
   bear than the last he spoke of, he names her: "Larboard guns bear on the Furet, sir."

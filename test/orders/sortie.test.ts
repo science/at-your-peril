@@ -7,6 +7,8 @@ import { showColours } from "../../src/orders/colours.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { canCut, refugeOf, sailingTime, shipOf } from "../../src/orders/sortie.ts";
+import { sortieOutcome } from "../../src/orders/sortie-watch.ts";
+import { meetingReport } from "../../src/present/sortie-words.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 
 const WEST = { from: 260, kn: 13 };
@@ -98,5 +100,18 @@ describe("the three of them", () => {
     issueOrder(w, { kind: "steer", heading: 60 }); // the captain has given her another course: he is after nobody
     runOn(w, 20);
     expect(w.convoy!.ended).toBeTruthy();
+  });
+});
+
+describe("our own ship on a rock", () => {
+  test("bilged, she is lost, and the day ends with it", () => {
+    const w = calledOnDeckLevel(1, WEST);
+    runOn(w, 60);
+    ours(w).ship.aground = { since: w.t, at: "forward", lacking: 2, borne: 1e6, bottom: "rock", bilged: w.t } as never;
+    w.sortie!.watch.wrecked = w.t - 1800;
+    runOn(w, 5, (x) => !!x.sortie!.watch.over);
+    expect(w.sortie!.watch.over?.how).toBe("wrecked");
+    expect(sortieOutcome(w).lost).toBe(true);
+    expect(meetingReport(w).join(" ")).toMatch(/on the rock.*nobody will come to it/);
   });
 });

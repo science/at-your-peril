@@ -39,7 +39,9 @@ export interface SortieWatch {
   done?: number;
   doneTold?: true;
   /** The day's end, and how. */
-  over?: { t: number; how: "in" | "left" | "dusk" | "all" };
+  over?: { t: number; how: "in" | "left" | "dusk" | "all" | "wrecked" };
+  /** Our own ship bilged on a rock: since when. */
+  wrecked?: number;
 }
 
 /** Guns are heard by people ashore over water so far (m): the week's figure, five miles. */
@@ -177,9 +179,15 @@ function whileGoingHome(world: World, tell: Tell): void {
   }
 }
 
+/** Bilged this long (s), she is given up. ESTIMATE. */
+const GIVEN_UP_S = 1200;
+
 function ends(world: World, theirs: string[], tell: Tell, out: GameEvent[]): void {
   const s = world.sortie!, w = s.watch, c = world.convoy, me = ours(world);
   if (!c || c.ended) return;
+  // Bilged, she will not come off: when they have had time to see it, the day is over with her.
+  if (me.ship.aground?.bilged !== undefined) w.wrecked ??= world.t;
+  if (w.wrecked !== undefined) { if (world.t - w.wrecked >= GIVEN_UP_S) over(world, "wrecked", out); return; }
   // A prize not yet taken possession of is waited for while we are by her; left alone, she hoists her colours again.
   const waiting = c.vessels.some((x) => x.state === "struck" && rangeTo(shipOf(world, x.id)!.ship, me.ship) < LEFT + NAUTICAL_MILE);
   const near = Math.min(...theirs.map((id) => rangeTo(shipOf(world, id)!.ship, me.ship)), Infinity);
@@ -217,6 +225,6 @@ export function sortieOutcome(world: World): {
     ashore: ids.filter((id) => sortieShip(world, id)!.ashore !== undefined), taken: ids.filter((id) => cv(id) === "taken"), struck: ids.filter((id) => cv(id) === "struck"),
     beaten: ids.filter((id) => { const v = shipOf(world, id)!; return !!v.rulings?.beaten || hasStruck(world, v); }), away: ids.filter((id) => inPlay(world, shipOf(world, id)!)),
     masts: [...new Set(log.flatMap((r) => (r.mast && r.away ? [r.section ?? r.mast] : [])))], men, share: men / me.cls.complement,
-    west: s.heard.filter((h) => rangeTo(h, s.cove) >= GUNS_HEARD).length, near: s.heard.filter((h) => rangeTo(h, s.cove) < GUNS_HEARD).length, lost: world.convoy?.ended === "taken",
+    west: s.heard.filter((h) => rangeTo(h, s.cove) >= GUNS_HEARD).length, near: s.heard.filter((h) => rangeTo(h, s.cove) < GUNS_HEARD).length, lost: world.convoy?.ended === "taken" || s.watch.over?.how === "wrecked",
   };
 }
