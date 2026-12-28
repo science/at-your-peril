@@ -50,6 +50,7 @@ import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
+import { refitWanted } from "./refit.ts";
 import { colours, nationOf } from "./colours.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { pursued } from "./chase.ts";
@@ -538,6 +539,9 @@ function beyondGoodWork(world: World): Seen | null {
   const held: Partial<Record<ShotKind, number>> = {};
   for (const s of Object.values(st.state)) { const h = s.busy?.load?.shot ?? s.loaded?.shot; if (h) held[h] = (held[h] ?? 0) + 1; }
   const shot = (Object.entries(held) as [ShotKind, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "round";
+  // Her rig so cut that he would have her haul off and refit: he does not ask to close as well, unless the captain has said no to that.
+  if (me.order?.spec.kind === "refit" && me.order.status === "active") return null;
+  if (refitWanted(world, me) && !pressing(world, me) && !Object.values(world.officers.memory).some((r) => r.kind === "refit-wanted" && !r.accepted)) return null;
   const good = goodWork(me, shot), range = rangeTo(me.ship, her.ship);
   if (!good.m || range <= good.m * (1 + BEYOND_GOOD_WORK)) return null;
   // Beyond every gun's reach none fires, and there is nothing to warn of (the user's journal replayed: a mile and a half off).

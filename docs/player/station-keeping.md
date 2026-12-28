@@ -398,7 +398,8 @@ station would need less, he sheers off her course, up to eight points, rather th
 to it. On a merchant or a prize he keeps her pace as usual, and lies to with her if she lies to.
 
 When the master asks to turn from a rake and you say yes, the turn is for the minute: then he takes up
-his station again, or, with none, comes back to what she was doing: lying to, her course, or full and by.
+his station again. With no station, he comes back to what she was doing (lying to, her course, or full and by), but
+not until doing it would no longer have her raked again: till then he keeps the enemy abeam.
 
 ## Lost in fog
 

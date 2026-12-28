@@ -84,10 +84,10 @@ const doing = (w: World, p: OrderSpec): string => (p.kind === "steer" ? `steer t
 
 /** How the game stands when he leaves it. */
 function endOf(w: World, over: boolean): string {
-  const x = w.exercise as { kind: string; progress: { state?: string; phase?: string }; ended?: unknown } | undefined | null;
+  const r = w.exercise?.result;
   const how = [
     w.service?.ended, w.raidLevel?.ended, w.sortie ? JSON.stringify(sortieOutcome(w)) : w.convoy?.ended, w.nightFleet ? `led ${JSON.stringify(w.nightFleet.ended ?? null)}` : null,
-    x ? `${x.kind} ${x.progress.state ?? x.progress.phase ?? ""}` : null,
+    r ? (r.accomplished ? `accomplished in ${Math.round(r.total! / 60)} min, ${r.grade}` : `not accomplished: ${r.reason}`) : null,
   ].filter(Boolean);
   return `${how.join(", ") || "-"}${over ? "" : " (not over)"}`;
 }
@@ -105,8 +105,11 @@ export function playYes(k: Task): Played {
     }
   });
   let error: string | undefined;
+  /** Thrown to leave a trial that is done: its sea goes on for as long as he likes. */
+  const done = new Error("done");
   try {
     const say = (line: string): string => {
+      if (w.exercise?.result) throw done;
       const q = w.officers.inquiry, t = w.t;
       if (q && line === "yes") taken.push({ t, key: `${q.kind} > ${doing(w, q.proposal)}`, does: doing(w, q.proposal) });
       else if (!q && !/^next|^what do I|^carry on$/.test(line)) taken.push({ t, key: `told "${line}"`, does: line });
@@ -117,9 +120,9 @@ export function playYes(k: Task): Played {
     };
     for (const line of OPENINGS[k.level] ?? []) say(line);
     doAsTold(s, say, k.turns, true);
-  } catch (e) { error = (e as Error).stack ?? String(e); lines.push(error); }
+  } catch (e) { if (e !== done) { error = (e as Error).stack ?? String(e); lines.push(error); } }
   if (k.out) writeFileSync(join(k.out, `${k.level.replace(":", "-")}.${k.seed}.txt`), lines.join("\n"));
-  return { level: k.level, seed: k.seed, end: endOf(w, s.dayEnded), hours: (w.t - began) / 3600, struck, loops: loopsIn(taken), repeats: repeatsIn(taken), unread: [...new Set(unread)], ...(error ? { error: error.split("\n")[0]! } : {}) };
+  return { level: k.level, seed: k.seed, end: endOf(w, s.dayEnded || !!w.exercise?.result), hours: (w.t - began) / 3600, struck, loops: loopsIn(taken), repeats: repeatsIn(taken), unread: [...new Set(unread)], ...(error ? { error: error.split("\n")[0]! } : {}) };
 }
 
 /** The game in lines. */

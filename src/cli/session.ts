@@ -59,6 +59,7 @@ import { isDeckIntent, type DeckIntent, type Directive, type Intent, type Intent
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, compassWords, norm180, parseCompass } from "../core/angles.ts";
+import { holdsFor } from "../orders/dodge.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -1435,7 +1436,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const back = dodge?.kind === "steer" ? (yawing ? yawing.back ?? null : turnBack(ours(world)) ?? chaseAgain(ours(world))) : null;
   if (dodge?.kind === "steer" && back) {
     issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
-    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} till she's past raking us, and then ${back.words}.`)]);
+    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} ${holdsFor(back.spec) ? "till she's past raking us" : "for the minute"}, and then ${back.words}.`)]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.

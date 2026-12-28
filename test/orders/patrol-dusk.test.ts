@@ -11,6 +11,7 @@ import { noteShown, patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
 import { berthCosts, nightFacts } from "../../src/orders/patrol-counsel.ts";
 import { friendsAgain, settle, SETTLES_S, WATCHMAN_SURE } from "../../src/orders/patrol-shore.ts";
 import { liesBetween } from "../../src/orders/patrol-boat.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { patrolStep } from "../../src/orders/patrol-aims.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { knownOf, nameOf } from "../../src/orders/known.ts";
@@ -54,6 +55,22 @@ describe("the night drawn", () => {
   it("covered, lets through less of the stars' light", () => {
     const a = dark(clear()), b = dark(thick());
     expect(lightNow(b)).toBeLessThan(lightNow(a) / 3);
+  });
+});
+
+describe("lying at the berth the captain has chosen", () => {
+  it("the master keeping her there, he is not asked again where she is to lie (scripts/yes-man.ts, 2026-12-28: six times in an hour, she lying at it)", () => {
+    const w = clear(), outer = BERTHS[0]!;
+    expect(patrolStep(w)!.remind).toMatch(/Where shall we lie/);
+    issueOrder(w, { kind: "make-for", target: outer.id, name: outer.name });
+    expect(patrolStep(w)!.remind).toBeUndefined();
+    Object.assign(ours(w).ship, { x: outer.x, y: outer.y });
+    ours(w).order = null;
+    w.keepOff = { spec: { kind: "make-for", target: outer.id, name: outer.name }, x: outer.x, y: outer.y } as World["keepOff"];
+    expect(patrolStep(w)!.aim).toMatch(/dark/);
+    expect(patrolStep(w)!.remind ?? "").not.toMatch(/Where shall we lie/);
+    ours(w).lights = "darkened";
+    expect(patrolStep(w)!.remind).toBeUndefined();
   });
 });
 

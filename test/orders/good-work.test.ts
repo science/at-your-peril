@@ -14,6 +14,9 @@ import { goodWorkOf } from "../../src/orders/gun-range.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { refitWanted } from "../../src/orders/refit.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { outOfAction } from "../../src/trials/damaged.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 
@@ -65,6 +68,17 @@ describe("beyond our guns' good work", () => {
     expect(said).toMatch(/carronades/);
     expect(said).toMatch(/close her to three cables\?/);
     expect(q!.proposal).toMatchObject({ kind: "keep-station", target: "vigilante", mode: "station", at: { range: 3 * CABLE } });
+  });
+
+  it("with her rig so cut that he would have her haul off and refit, he does not ask to close as well (scripts/yes-man.ts, 2026-12-28: the two asked by turns, each yes undoing the last)", () => {
+    const w = abeam(4), kinds = new Set<string>();
+    rulingsOf(ours(w)).cut = (["fore", "main", "mizzen"] as const).map((group) => ({ group, done: 0 }));
+    outOfAction(ours(w).ship, ["fore-topsail", "main-topsail"]);
+    expect(refitWanted(w, ours(w))).toBe(true);
+    w.officers.silenced.push("fighting-sail", "hands-wanted", "spares-below", "spare-wanted");
+    for (let i = 0; i < 360; i++) { stepWorld(w); if (w.officers.inquiry) kinds.add(w.officers.inquiry.kind); }
+    expect([...kinds]).toContain("refit-wanted");
+    expect([...kinds]).not.toContain("beyond-good-work");
   });
 
   it("within it, nothing is said", () => {

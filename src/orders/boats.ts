@@ -188,8 +188,8 @@ export function hoistOutNext(world: World, id: string, tow = false): HoistAnswer
  */
 export function boatBoundFor(world: World, vessel: string): boolean {
   const me = ours(world);
-  if (world.boardPrize?.target === vessel || me.boats.sendTo?.vessel === vessel || me.boats.sendTo?.then === vessel) return true;
-  if (Object.keys(me.boats.boats).some((b) => { const o = officerOf(world, b); return (o?.prize === vessel && o.duty !== "lying-by") || o?.next === vessel; })) return true;
+  if (world.boardPrize?.target === vessel || me.boats.sendTo?.vessel === vessel || me.boats.sendTo?.then?.includes(vessel)) return true;
+  if (Object.keys(me.boats.boats).some((b) => { const o = officerOf(world, b); return (o?.prize === vessel && o.duty !== "lying-by") || o?.next?.includes(vessel); })) return true;
   return hoistsOf(me).some((h) => h.kind === "possess" && h.indicated === vessel && h.down === undefined);
 }
 
@@ -313,6 +313,23 @@ export function crewToPut(men: number, need: number): { men: number; last: boole
   return men - give < PULL_MEN ? { men, last: true } : { men: give, last: false };
 }
 
+/**
+ * The men a boat will have left for prizes when she has crewed every vessel already given her (the one she goes to, or is
+ * hoisted out for, and those she goes on to after): 0 when they will take all she has, and she can be given no more.
+ */
+export function menLeft(world: World, id: string): number {
+  const me = ours(world), o = officerOf(world, id), out = me.boats.sendTo?.boat === id ? me.boats.sendTo : undefined;
+  const going = o && (o.duty === "possessing" || o.duty === "making-sail") && o.prize !== undefined ? [o.prize] : [];
+  let men = o?.men ?? prizeMenOf(me.cls, id);
+  for (const v of out ? [out.vessel, ...(out.then ?? [])] : [...going, ...(o?.next ?? [])]) {
+    const cls = world.ships.find((x) => x.id === v)?.cls;
+    if (!cls) continue;
+    const put = crewToPut(men, prizeCrewFor(cls));
+    men = put.last ? 0 : men - put.men;
+  }
+  return men;
+}
+
 /** Who commands the boat away, in the officers' words. */
 export const boatOfficerName = (cls: ShipClass, id: string): string => cls.boats?.find((x) => x.id === id)?.officer ?? LISLE;
 
@@ -364,7 +381,8 @@ export function boatToSend(world: World, vessel?: string): BoatChoice | null {
     // In tow astern of us she is free (T36): hauled up and manned, she goes; in tow of a prize she has no men left.
     const astern = o?.duty === "in-tow";
     if (o && (astern ? o.towedBy !== us.id : (o.men ?? 1) <= 0)) return [];
-    const men = astern ? prizeMenOf(cls, b.id) : o?.men ?? prizeMenOf(cls, b.id), away = !!v && !!o && !astern;
+    const men = astern ? prizeMenOf(cls, b.id) : menLeft(world, b.id), away = !!v && !!o && !astern;
+    if (men <= 0) return []; // all her men are for the prizes she has been given already
     return [{
       choice: { boat: b.id, name: boatName(cls, b.id), officer: boatOfficerName(cls, b.id), men, need, ...(away ? { off: rangeTo(us.ship, v.ship) } : {}) },
       rank: [men >= need ? 0 : 1, o?.duty === "possessing" ? 1 : 0, her ? rangeTo((away ? v : us).ship, her.ship) : 0],

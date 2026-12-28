@@ -47,10 +47,12 @@ export function beamTurns(world: World, me: Vessel, her: { x: number; y: number 
     .map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
 }
 
-/** The heading she would go back to, where that is a course or the wind: no other order is one he would keep her from. */
+/** Whether he holds the turn past its minute before going back to this: a course, the wind, or lying to. From a chase he would not keep her. */
+export const holdsFor = (next: OrderSpec): boolean => next.kind === "steer" || next.kind === "full-and-by" || next.kind === "heave-to";
+/** The heading she would go back to, where he would hold the turn for it. */
 function goesBackTo(world: World, v: Vessel, next: OrderSpec | undefined): number | null {
-  if (next?.kind === "steer") return next.heading;
-  if (next?.kind !== "full-and-by" && next?.kind !== "heave-to") return null;
+  if (!next || !holdsFor(next)) return null;
+  if (next.kind === "steer") return next.heading;
   const wind = world.wind.meanDir + world.wind.veer, side = norm180(wind - v.ship.heading) >= 0 ? 1 : -1;
   return norm360(wind - side * v.crew.weatherliness.closeHauledTwa);
 }

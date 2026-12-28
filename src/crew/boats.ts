@@ -94,7 +94,7 @@ export interface BoatsState {
   /** The evolution in hand, if any. */
   work: BoatWork | null;
   /** Hoisted out to take possession of a struck vessel: when manned she goes to her (orders/boats.ts). */
-  sendTo?: { boat: string; vessel: string; then?: string } | null;
+  sendTo?: { boat: string; vessel: string; then?: string[] } | null;
   /**
    * Hoisted out to land people or take them off (night-and-boats.md, NB16; T89 item 5): when manned she is sent on the
    * errand (orders/boats.ts). The party and the place by their ids. `light`: not till the light on the shore has been seen, as was ordered at `at`.

@@ -65,7 +65,7 @@ import { OWN_BOAT } from "../orders/compile.ts";
 import { keepAim } from "../orders/kept.ts";
 import { comingBackNow, gunOfHimself, gunServes, unansweredTo } from "../orders/seeing-done.ts";
 import { signalChecks } from "../orders/midshipman.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, menLeft, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -665,16 +665,15 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
   // A second prize ordered while the boat is hoisted out for another, or on her way to her (T83, item 5): she goes on
   // to this one when she has put her first prize crew aboard, if she has men for two (T174: crews by the prize's class).
   const hoisting = me.boats.sendTo?.boat === id ? me.boats.sendTo : undefined, bo = officerOf(world, id);
-  const forTwo = (men: number, first: string) => {
-    const cls = world.ships.find((v) => v.id === first)?.cls;
-    return !!cls && !crewToPut(men, prizeCrewFor(cls)).last;
-  };
-  const first = hoisting?.vessel ?? (bo && (bo.duty === "possessing" || bo.duty === "making-sail") && bo.prize !== undefined && forTwo(bo.men ?? 0, bo.prize) ? bo.prize : undefined);
-  if (first && first !== her.id && (hoisting ? forTwo(prizeMenOf(me.cls, id), first) : true)) {
-    if (hoisting) hoisting.then = her.id; else bo!.next = her.id;
-    const firstName = spokenName(world, first) ?? world.ships.find((v) => v.id === first)?.ship.name ?? "her";
-    const how = hoisting ? `The ${name} is being hoisted out for the ${firstName}` : `The ${name}'s on her way to the ${firstName}`;
-    return [`Aye aye, sir. ${how}: when ${boatOfficerName(me.cls, id)} has put a prize crew aboard her, he'll go on to the ${hers}.`];
+  const given = hoisting?.then ?? bo?.next ?? [];
+  const first = hoisting?.vessel ?? (bo && (bo.duty === "possessing" || bo.duty === "making-sail") ? bo.prize : undefined);
+  if (first && first !== her.id && (given.includes(her.id) || menLeft(world, id) > 0)) {
+    // Kept in the order given: the last given took the place of the one before, and two struck escorts were offered by turns
+    // for an hour, each yes undoing the last (scripts/yes-man.ts, 2026-12-28).
+    const order = [...given.filter((v) => v !== her.id), her.id], names = [first, ...order].map((v) => the(spokenName(world, v) ?? world.ships.find((x) => x.id === v)?.ship.name ?? "her"));
+    if (hoisting) hoisting.then = order; else bo!.next = order;
+    const how = hoisting ? `The ${name} is being hoisted out for ${names[0]}` : `The ${name}'s on her way to ${names[0]}`;
+    return [`Aye aye, sir. ${how}: when ${boatOfficerName(me.cls, id)} has put a prize crew aboard her, he'll go on to ${names.slice(1).join(", and then ")}.`];
   }
   const r = possess(world, her.id, id);
   if (r.ok && r.how === "from-tow") return fromTowAnswer(world, id, `${boatOfficerName(me.cls, id)} will take possession of ${hers}`);

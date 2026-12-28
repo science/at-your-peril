@@ -32,6 +32,11 @@ export function patrolStep(world: World): LevelStep | null {
   if (party?.where === "ship" && (n.roused || (n.before && (n.before.over || !n.before.again || lantern?.watch?.reported === undefined)))) return secondHour(world);
   const cove = world.shorePlaces?.[0];
   if (cove && lantern && world.t < lantern.from && choosingBerth(world) && !lyingOff(world, cove)) {
+    // At the berth he chose, or on her way to it: the choice is made, and the master has the keeping of her there.
+    const bound = world.keepOff?.spec ?? (me.order?.status === "active" && me.order.spec.kind === "make-for" ? me.order.spec : undefined);
+    const chosen = n.berths?.find((b) => b.id === bound?.target), by = eveningHour(lantern.from).hour;
+    if (chosen && !world.keepOff) return { aim: `Be at ${chosen.name}, dark, by ${by}.` };
+    if (chosen) return { aim: `Lie at ${chosen.name}, dark, and watch for the friends' light at ${by}.`, ...(me.lights === "darkened" ? {} : { remind: "We're showing our lights, sir: they can be seen for miles. (darken ship)" }) };
     return { aim: `Choose where she is to lie while the boat is in, and be there, dark, by ${eveningHour(lantern.from).hour}.`, remind: `Where shall we lie, sir, while the boat's in? By my reckoning ${(n.berths ?? []).map((b) => `${b.name} bears ${bearingWords(world, reckonedOf(world), b)}`).join("; ")}. (make for ${n.berths?.[0]?.name ?? "the cove"})` };
   }
   if (lantern && world.t < lantern.from && me.crew.moored && party?.where === "ship") return { aim: `Lie at your anchor, dark, and watch for the friends' light at ${eveningHour(lantern.from).hour}.` };

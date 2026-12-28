@@ -17,7 +17,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { boatsLost, createFirstCommand, firstCommandReport, recordFirstCommand } from "../../src/exercise/first-command.ts";
 import { papers } from "../../src/exercise/papers.ts";
-import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
+import { boatBoundFor, boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { fireWarningShot } from "../../src/orders/firing.ts";
 import { showColours } from "../../src/orders/colours.ts";
@@ -86,6 +86,16 @@ describe("a second prize ordered while the boat goes to the first (T83, item 5)"
     for (let i = 0; i < 60 && state(w, "deux-freres") !== "taken"; i++) execute(s, "wait 1");
     expect(state(w, "marie-jeanne")).toBe("taken");
     expect(state(w, "deux-freres")).toBe("taken");
+  });
+
+  it("a third given him after the second: he keeps both, in the order given (scripts/yes-man.ts, 2026-12-28: two struck escorts offered by turns for an hour, each yes undoing the last)", () => {
+    const s = twoStruck(), w = s.clock.world;
+    struckAt(w, "vigilante", 4 * CABLE, 0);
+    execute(s, "send the cutter to take possession of the Marie-Jeanne");
+    execute(s, "take possession of the Deux Frères");
+    const said = execute(s, "take possession of the Vigilante").join("\n");
+    expect(said).toMatch(/go on to the Deux Frères, and then the Vigilante\./);
+    expect(boatBoundFor(w, "deux-freres") && boatBoundFor(w, "vigilante")).toBe(true);
   });
 });
 

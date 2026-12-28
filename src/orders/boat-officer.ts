@@ -86,8 +86,8 @@ export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "p
 export interface BoatOfficer extends Clearing {
   /** His kind of commander (orders/commander.ts). */
   kind: "boat";
-  /** The struck vessel he goes on to once he has put a prize crew aboard his first (T83, item 5). */
-  next?: string;
+  /** The struck vessels he goes on to, in the order they were given him, once he has put a prize crew aboard his first (T83, item 5). */
+  next?: string[];
   duty: BoatDuty;
   /** When the duty began (s). */
   since: number;
@@ -640,8 +640,10 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
     o.men = (o.men ?? prizeMenOf(ours(world).cls, boat.id)) - put.men;
     const last = put.last, men = put.men;
     said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id, men, officer: boatOfficerName(ours(world).cls, boat.id), ...(last ? { last: true } : {}) } });
+    const on = last ? [] : (o.next ?? []).filter((id) => world.convoy?.vessels.some((x) => x.id === id && x.state === "struck"));
+    delete o.next;
     if (last) takeInTow(world, boat, o, her);
-    else if (o.next && world.convoy?.vessels.some((x) => x.id === o.next && x.state === "struck")) { o.prize = o.next; delete o.next; o.since = world.t; }
+    else if (on.length) { o.prize = on[0]; if (on.length > 1) o.next = on.slice(1); o.since = world.t; }
     else lieBy(world, boat, o);
     return;
   }

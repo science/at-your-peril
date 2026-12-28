@@ -78,7 +78,7 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     run(w, 240);
     const away = Math.round((w.wind.meanDir + 120) % 360);
     offer(w, away);
-    expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then heave her to again/);
+    expect(execute(s, "yes").join("\n")).toMatch(/till she's past raking us, and then heave her to again/);
     run(w, 40);
     expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: away });
     run(w, 300);
@@ -93,7 +93,7 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     run(w, 30);
     const away = Math.round((course + 315) % 360);
     offer(w, away);
-    expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then come back to/);
+    expect(execute(s, "yes").join("\n")).toMatch(/till she's past raking us, and then come back to/);
     run(w, 30);
     expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: away });
     run(w, 60);
@@ -108,7 +108,7 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     run(w, 30);
     for (const by of [315, 60]) {
       offer(w, Math.round((course + by) % 360));
-      expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then stand out to sea again\./);
+      expect(execute(s, "yes").join("\n")).toMatch(/till she's past raking us, and then stand out to sea again\./);
       run(w, 20);
     }
     run(w, 60);
