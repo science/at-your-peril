@@ -188,7 +188,7 @@ export interface Career {
   ledger: LedgerEntry[];
   /** What happened, who knows of it, and what each made of it (career-log.ts). */
   log: CareerLog;
-  /** What the ship has been given beyond her establishment ("a launch"). */
+  /** What the ship has been given beyond her establishment, by the key the saves keep ("a launch" is the larger launch, "a second cutter" the third: `GIVEN`, papers.ts). */
   fittings: string[];
   /** Boats and stores lost in the service, gone from her establishment until made good (T83, Q5: "the cutter"). */
   lost?: string[];

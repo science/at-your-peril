@@ -3,6 +3,7 @@
  * each on how they stand, never a number of standing.
  */
 import { describe, expect, it } from "vitest";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { papers } from "../../src/exercise/papers.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
@@ -52,7 +53,10 @@ describe("his papers", () => {
 
   it("the ship and what she has been given", () => {
     expect(text).toMatch(/sixteen 32-pounder carronades/);
-    expect(text).toMatch(/Given beyond her establishment: a launch\./);
+    // The sloop has a launch and two cutters of her own: what the yard gave him is a larger launch, or a third cutter, as the dockyard's scene offers it.
+    expect(ALBATROSS.boats!.map((b) => b.name)).toEqual(["launch", "first cutter", "second cutter", "jolly boat"]);
+    expect(text).toMatch(/Given beyond her establishment: a larger launch\./);
+    expect(papers({ ...played(), fittings: ["a second cutter"] }).join("\n")).toMatch(/Given beyond her establishment: a third cutter\./);
   });
 
   it("never a number of standing: the only figures are pounds and dates", () => {

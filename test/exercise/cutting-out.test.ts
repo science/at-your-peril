@@ -42,6 +42,10 @@ describe("the night", () => {
 });
 
 describe("what the captain settles", () => {
+  it("sends the launch and two cutters, which is so whether or not the yard has given him a third", () => {
+    const told = JSON.stringify(cuttingOut(night(1), company(), "Thursday 1 December").book);
+    expect(told).toMatch(/launch and two cutters/); expect(told).not.toMatch(/both the cutters/);
+  });
   it("is no sure thing at its best, and no hopeless one at its worst", () => {
     const all = PLANS.filter((p) => p.then === "leave" && p.awake !== "off").map((p) => measured(p).carried); expect(Math.max(...all)).toBeLessThan(75); expect(Math.min(...all)).toBeGreaterThan(15); expect(Math.max(...all) - Math.min(...all)).toBeGreaterThan(20);
   });
