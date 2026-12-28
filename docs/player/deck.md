@@ -274,7 +274,7 @@ the hands stand and work.
   place of the words, what is open and wants you: the question put to you, a danger raised and still
   standing, what an officer has just told you may be done (a button for each order he gave in brackets),
   or the call for orders when the clock has stopped, each with its time, who raised it,
-  the urgent first and marked ⚑, and a button for each answer, sent as if typed. The plan of a raid has a button for each thing in it that you may change. Its tab counts
+  the urgent first and marked ⚑, and a button for each answer, sent as if typed. The plan of a raid has a button for each thing in it that you may change, and the box grows to show them all. Its tab counts
   them: "Alerts (2)". Its ground is thin, so the sea
   shows through it. **Size it** by dragging its left edge (narrower or wider), its foot (shorter or
   taller) or the brass corner between them, down to a narrow strip a few lines high; when narrow,

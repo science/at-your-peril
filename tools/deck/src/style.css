@@ -116,7 +116,8 @@ body.at-chart #words { max-height: 24vh; }
 #words { max-height: var(--words-h, 220px); overflow-y: auto; padding: 6px 10px; background: rgba(28, 34, 38, 0.62); border-radius: 0 0 4px 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 #log.narrow #words { padding: 4px 6px; font-size: 12px; }
 /* The open alerts (T145): in the log's place under the Alerts filter, the urgent marked, each answer a button. */
-#alerts { max-height: var(--words-h, 220px); overflow-y: auto; padding: 6px 10px; background: rgba(28, 34, 38, 0.62); border-radius: 0 0 4px 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+/* As tall as what is open wants, to well down the window: a plan with a button for each thing in it was cut off at its fourth, and nothing showed that there was more. */
+#alerts { max-height: max(var(--words-h, 220px), 60vh); overflow-y: auto; padding: 6px 10px; background: rgba(28, 34, 38, 0.62); border-radius: 0 0 4px 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 #written { max-height: max(var(--words-h, 220px), 46vh); overflow-y: auto; padding: 6px 12px; background: rgba(28, 34, 38, 0.82); border-radius: 0 0 4px 4px; font: 13px/1.45 Georgia, serif; }
 body.at-chart #written { max-height: 24vh; }
 #written[hidden] { display: none; }
@@ -135,7 +136,7 @@ body.at-chart #written { max-height: 24vh; }
 #alerts .none { color: var(--dim); margin: 0; }
 #log-tabs button.urgent { color: #ff8a7a; }
 #log.collapsed #words { max-height: none; overflow: hidden; }
-#words p { margin: 0 0 4px; }
+#words p { margin: 0 0 4px; white-space: pre-line; } /* a plan's lines, a line to each */
 #words p.typed { color: var(--brass); }
 #log-grip-w { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; }
 #log-grip-h { position: absolute; left: 0; right: 0; bottom: -4px; height: 8px; cursor: ns-resize; }

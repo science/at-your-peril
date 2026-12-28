@@ -104,7 +104,7 @@ run over several lines: run the file whole.
 ### Mission 2 played by a newcomer (T242, P7, second half, 2026-12-28)
 
 `docs/review/mission-2-newcomer.md`; `all-on-the-page.md`, "As built (P7, the second half)". A prompt worded anew between levels wants its words in `PROMPTED` (`tools/deck/src/paper.ts`), or they stand on the page beside their own button. In a scene's book, `{ post, not }` in `Known` asks whether another man has the post now (`src/exercise/lightbox.ts`): use it for any
-picture or memory that belongs to one man. The log is hove as often as before and sung out at most once in five minutes (`SUNG_APART`, `src/orders/dead-reckoning.ts`): the reckoning does not hang on the event. `menFor` (`src/orders/raid-council.ts`) keeps the seamen offered within the boat's room beside the marines.
+picture or memory that belongs to one man. The log is hove as often as before and sung out at most once in five minutes (`SUNG_APART`, `src/orders/dead-reckoning.ts`): the reckoning does not hang on the event. `menFor` (`src/orders/raid-council.ts`) keeps the seamen offered within the boat's room beside the marines. The Alerts box is as tall as what is open wants, up to 60% of the window (`style.css`); `test/deck/e2e-raid-council.test.ts` settles the raid's plan by the mouse and fails on a button out of sight.
 
 ### Mission 2 on the pages alone (T242, P7, first half, 2026-12-28)
 
