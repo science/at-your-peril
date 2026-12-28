@@ -1122,7 +1122,7 @@ An agent's play of the career from the inn to Sir Edmund's letter, by the pool; 
 - **`Session.inCareer`,** set by `startLevel` for a level come to in a career (a replay knows it by the people in its header): for words about beginning again. `BEING_BUILT` (`scenarios.ts`) is taken out of a level's opening there.
 - **The last night they come** is asked of `mayComeAgain` (`surf-counsel.ts`) in `answerReminder`.
 - Tests: `test/cli/channel-career-words.test.ts`, and others beside the files they are about.
-- **Found, not mended:** on the 30th the channel's aims take her in, though she cannot go; at anchor short of the pool `next` never asks for the four to be sent in; `tripTakes` reckons a boat's trip to the beach, while the boats pull only to the water's edge, which comes out to them as the tide falls.
+- **Found, not mended:** on the 30th the master still steers her in from the entry, though she cannot go; at anchor short of the pool `next` never asks for the four to be sent in; `tripTakes` reckons a boat's trip to the beach, while the boats pull only to the water's edge, which comes out to them as the tide falls.
 
 ### The coast's pilotage, the calm, the parser and the slowest tests made quicker (2026-12-25)
 

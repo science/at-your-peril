@@ -32,20 +32,18 @@ The whole hangs together, and the week, the letters and the scenes after it foll
 
 ## Left, the most important first
 
-The play was made on the code of the morning. Since then `main` has had more of the pilot and the master at the entry. All three nights were tried again on that (seed 7): 1, 2, 4 and 6 are as told. Most of 5 is mended: "next" now brings her to the entry when there is water, on the 28th and on the 29th. On the 29th the master says that they are at the entry three minutes after the pilot has said that she is coming over the bar.
+The play was made on the code of the morning. Since then `main` has had more of the channel. The 28th and the 30th were tried again on it (seed 7), and the 29th on the `main` of an hour before. What was mended meanwhile is said at 1, 5 and 6. On the 28th, 4 is as told; 2 was not played again, but the code that causes it is unchanged. The rest was not tried again.
 
 The first eight are in the channel's own code (`src/orders/channel*.ts`, `src/cli/pilots-level.ts`), which another session holds.
 
-1. **The last night's officers do not know that she cannot go in.** The orders, the master at breakfast and the opening say to lie outside and send the boats. On deck the first lieutenant's aim is to lay off the entry and take her in by the marks; when the light has gone it is "go in by the compass, or stand off and come back tomorrow",
-   and there is no tomorrow. The master brings her to the entry and steers her in, though his own note says that he would not. (`channelStep`)
+1. **The last night: mostly mended since.** The first lieutenant had been for taking her in by the marks, and then for coming back tomorrow, when there is no tomorrow. Now he says to anchor her outside, and offers the boats. Left: the master, told to make for the entry, still hands her over there steering south for the bar in the dark, though his own note says that he would not take her in.
 2. **At anchor in the channel short of the pool, "next" passes the night away.** With their light answered and the cutter manned alongside, "next" ran an hour and forty minutes, and then another hour and a half, and nobody asked whether to send the four in. The aim says it, and no officer does. `channel-aims.ts`, the step
    "She lies in the channel, short of the pool", gives an aim with no `remind`; taking the landing's own `remind` with its `aim` would mend it.
 3. **"Anchor off the entry" puts her on ground that dries.** The master says that she is at the entry, the captain anchors as the guide tells him to, and she lies in four fathoms where she will sit down at ten. Only the aim says so. The master might ask to anchor farther out.
 4. **The safe way is offered only after dark.** Before that the pilot asks to weigh as the anchor goes down, and the first lieutenant asks again every forty minutes till the marks have gone. "Anchor outside the sands and send the boats in" is not understood, offline. A captain who chose it at the council has no words for it, and nobody agrees with him till half past five,
    when Mr Sayle puts it very well.
-5. **At the entry too soon.** The pilot says that there is no water, and to stand off; "next" lets the master carry on to the entry, where he hands her over steering south for the bar, half an hour early on the 28th and nine minutes early on the 29th. Then the pilot wants eight points to larboard, the master south by east and the first lieutenant to stand off, all in the same minute.
-   On the 29th there is only half an hour in which to go in, and this costs most of it.
-6. **"What do I do now?" gives the whole order every time.** Four lines of it come before the one that answers, and they are the same at half past eight, when all is done ("take her in by the pilot's marks before the light goes"). Twice the answer was to do what was being done already.
+5. **At the entry too soon: mostly mended since.** "Next" now brings her there when there is water. On the 29th the master says that they are at the entry three minutes after the pilot has said that she is coming over the bar.
+6. **"What do I do now?" gave the whole order every time: mended since.** Asked again within the hour, he gives the step alone.
 7. **In the channel:** "we'll be on the shoal water in about a minute" from the master while she is on the pilot's line; "steer south" when she steers south. In the pool the aim and Mr Lisle say that the light comes at half past five and that there is nothing to do, and it came at eleven minutes to five, as the orders say; and the aim is still to pick up the jolly boat after the night is over.
 8. **Turning her head in the pool** put her on the ground aft for a minute.
 9. **The boats bring more from outside than anybody says.** See the first question.
