@@ -59,10 +59,10 @@ export function nextDark(world: World): number | null {
   return null;
 }
 
-/** The first moment from now that it is day (game time), or null within a day. */
-export function nextDay(world: World): number | null {
-  const epoch = world.epoch ?? 0;
-  for (let t = world.t; t <= world.t + DARK_WITHIN; t += DARK_STEP) if (luxAt(world.origin, epoch + t * 1000) >= DAYLIGHT_LUX) return t;
+/** The first moment from now that it is day (game time), or null if it is not within a day, or not by `by` where that is all that is asked. */
+export function nextDay(world: World, by = Infinity): number | null {
+  const epoch = world.epoch ?? 0, last = Math.min(by, world.t + DARK_WITHIN);
+  for (let t = world.t; t <= last; t += DARK_STEP) if (luxAt(world.origin, epoch + t * 1000) >= DAYLIGHT_LUX) return t;
   return null;
 }
 

@@ -123,7 +123,11 @@ export function eclipticOf(body: Body, ms: number): Ecliptic {
  * surface at a place: the moon lowered by her parallax. No refraction: the rising and setting allow for it.
  */
 export function skyPlace(body: Body, ms: number, place: LatLon): { altitude: number; bearing: number } {
-  const ecl = eclipticOf(body, ms);
+  return seenFrom(eclipticOf(body, ms), ms, place);
+}
+
+/** As skyPlace, of a body whose place on the ecliptic at that moment is known already. */
+export function seenFrom(ecl: Ecliptic, ms: number, place: LatLon): { altitude: number; bearing: number } {
   const { ra, dec } = equatorial(ecl, ms);
   const H = siderealTime(ms) + place.lon - ra;
   const phi = place.lat;
@@ -156,7 +160,11 @@ export function isUp(body: Body, ms: number, place: LatLon): boolean {
 
 /** The moon's lit fraction (0 new, 1 full), whether she is waxing, and her age in days since new. */
 export function moonPhase(ms: number): { fraction: number; waxing: boolean; age: number } {
-  const m = moonEcliptic(ms), s = sunEcliptic(ms);
+  return phaseOf(moonEcliptic(ms), sunEcliptic(ms));
+}
+
+/** As moonPhase, the moon's and the sun's places on the ecliptic known already. */
+export function phaseOf(m: Ecliptic, s: Ecliptic): { fraction: number; waxing: boolean; age: number } {
   const elong = norm(m.lon - s.lon);
   const psi = Math.acos(cos(m.lat) * cos(m.lon - s.lon)) / RAD;
   const i = Math.atan2(s.km * sin(psi), m.km - s.km * cos(psi)) / RAD;

@@ -8,7 +8,7 @@
  * about a hundredth; a full moon high in a clear sky about a quarter; a clear starlit night about a thousandth.
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { moonPhase, skyPlace } from "../core/sky.ts";
+import { moonEcliptic, phaseOf, seenFrom, skyPlace, sunEcliptic } from "../core/sky.ts";
 import type { LatLon } from "../core/geo.ts";
 
 export interface SkyLight {
@@ -56,9 +56,11 @@ function moonLux(altitude: number, fraction: number): number {
 
 /** The light of the sky at a place and a moment (Unix ms); an overcast sky lets through a fifth of the moon and stars. */
 export function skyLight(place: LatLon, ms: number, overcast = false): SkyLight {
-  const sun = skyPlace("sun", ms, place).altitude;
-  const m = skyPlace("moon", ms, place);
-  const { fraction } = moonPhase(ms);
+  // Each body's place on the ecliptic worked out once, for where it stands and for the moon's phase: the moon's is the cost of it.
+  const sunAt = sunEcliptic(ms), moonAt = moonEcliptic(ms);
+  const sun = seenFrom(sunAt, ms, place).altitude;
+  const m = seenFrom(moonAt, ms, place);
+  const { fraction } = phaseOf(moonAt, sunAt);
   const veil = overcast ? OVERCAST : 1;
   return { lux: sunLux(sun) + veil * (moonLux(m.altitude, fraction) + STARLIGHT_LUX), sun, moon: { altitude: m.altitude, bearing: m.bearing, fraction } };
 }

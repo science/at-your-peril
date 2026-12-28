@@ -44,9 +44,11 @@ export function cliffStep(world: World): LevelStep | null {
 
 /** With their light seen, that day will break before the boat could be alongside again, if it will: he says so before she is sent. Null while there is time. */
 function tooLate(world: World): string | null {
-  const party = world.shoreParties?.find((p) => p.id === world.service?.party), place = world.shorePlaces?.find((p) => p.id === world.service?.place), day = nextDay(world);
+  const party = world.shoreParties?.find((p) => p.id === world.service?.party), place = world.shorePlaces?.find((p) => p.id === world.service?.place);
   const back = party && place ? dueBack(world, "take-off", party, place, false) : undefined;
-  if (day === null || back === undefined || back <= day) return null;
+  if (back === undefined) return null;
+  const day = nextDay(world, back); // asked at every step of the night while their light is in sight: no further ahead than it matters
+  if (day === null || back <= day) return null;
   return `That's their light, sir, but it's late. She couldn't be back before ${aboutTimeWords(back)}, and it will be day by ${aboutTimeWords(day)}. Every man on that cliff would see her on the sand. I'd show them two lights, and come back tomorrow. (show two lights; or answer with one light)`;
 }
 
