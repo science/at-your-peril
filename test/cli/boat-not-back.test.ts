@@ -16,6 +16,9 @@ import { patrolStep } from "../../src/orders/patrol-aims.ts";
 import { patrolOf, patrolVessel } from "../../src/orders/patrol.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
+import { ANCHORS, dropAim, keepAim } from "../../src/orders/kept.ts";
+import { landingStep } from "../../src/orders/landing-aims.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { sendToLand } from "../../src/orders/landing.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { taskAnswer } from "../../src/present/service-answers.ts";
@@ -80,6 +83,28 @@ describe("the boat taken where nobody aboard could see or hear it", () => {
     const w = taken(false), o = errandBoat(w)!.officer!;
     Object.assign(o, { due: w.t - 7200 });
     expect(patrolStep(w)!.remind).toMatch(/long overdue, sir, and no sign of her\. Shall we stand in closer/);
+  });
+});
+
+describe("the order he asks for, already in hand (a captain who does as he is told, 2026-12-28)", () => {
+  const overdue = () => { const w = away(); luggerOff(w); Object.assign(errandBoat(w)!.officer!, { due: w.t - 7200 }); return w; };
+  const closer = { kind: "make-for" as const, target: "cove", name: "the cove" };
+  it("the anchor coming up for it, or she standing in already, he does not ask for it again", () => {
+    const w = overdue(), me = ours(w);
+    expect(landingStep(w)!.remind).toMatch(/Shall we stand in closer/);
+    me.afterWeigh = [closer];
+    expect(landingStep(w)!.remind).toBeUndefined(); expect(landingStep(w)!.aim).toMatch(/^Wait for the cutter/);
+    delete me.afterWeigh; keepAim(w, { about: ANCHORS, want: "weigh", heading: 0, then: [closer], owner: "master" });
+    expect(landingStep(w)!.remind).toBeUndefined();
+    dropAim(w, ANCHORS); me.afterWeigh = [{ kind: "steer", heading: 0 }]; // weighing for something else
+    expect(landingStep(w)!.remind).toMatch(/Shall we stand in closer/);
+    delete me.afterWeigh; issueOrder(w, closer as never);
+    expect(landingStep(w)!.remind).toBeUndefined();
+  });
+  it("nor does he say there is no sign of her when she is in sight", () => {
+    const w = overdue(), b = errandBoat(w)!, me = ours(w).ship;
+    Object.assign(b.ship, { x: me.x + 60, y: me.y });
+    expect(landingStep(w)).toEqual({ aim: "Wait for the cutter to come back from the cove: she is in sight." });
   });
 });
 

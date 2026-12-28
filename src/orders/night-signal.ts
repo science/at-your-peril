@@ -11,22 +11,26 @@ import { ofKind } from "./findings.ts";
 import { onErrand } from "./landing.ts";
 import { LATE } from "./feel-in.ts";
 import { lyingOff } from "./landing-aims.ts";
+import { friendsHome } from "./patrol-watch.ts";
 import { lastSeenLantern, NOT_TONIGHT, showLight, toldTomorrow } from "./lanterns.ts";
 import { landingToMake, leaveForTonight, mayComeAgain } from "./surf-counsel.ts";
 import { tackleOf } from "./anchors.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { LEAST_WAIT } from "./call-offer.ts";
 import { eveningHour } from "../core/clock.ts";
-import { toKnots } from "../core/units.ts";
+import { CABLE, toKnots } from "../core/units.ts";
 
 
 /** Whether the friends ashore have seen our two lights, and gone home till tomorrow. */
 export { NOT_TONIGHT, toldTomorrow };
 
-/** Whether the friends would be left on the beach tonight looking for a boat: a landing still to make, our one light shown them, and not told tomorrow. */
+/** Whether the friends would be left on the beach tonight looking for a boat: a landing still to make, our one light shown them, not told tomorrow, and not gone home at an alarm we know of. */
 export function owedWord(world: World): boolean {
-  return !!landingToMake(world) && !!world.lanterns?.some((l) => l.expecting || l.answer === 1) && !toldTomorrow(world) && !world.service!.unsignalled && !onErrand(world, "land");
+  return !!landingToMake(world) && !!world.lanterns?.some((l) => l.expecting || l.answer === 1) && !toldTomorrow(world) && !world.service!.unsignalled && !onErrand(world, "land") && !friendsHome(world);
 }
+
+/** So much nearer the cove (m) the two lights are worth showing again. ESTIMATE. */
+const NEARER = 3 * CABLE;
 
 /** The first lieutenant's offer to show them two lights before the night is left: whether he asked. */
 export function offerToSignal(world: World): boolean {
@@ -35,6 +39,9 @@ export function offerToSignal(world: World): boolean {
   const l = world.lanterns![0]!, seen = lastSeenLantern(world);
   // He has lain here for it already, and it is overdue: told again to leave the night he does not ask to lie here for it once more (T224).
   if (world.service!.tellTomorrow && !seen && world.t >= l.from + LATE) { world.service!.unsignalled = true; return false; }
+  // The two shown from about here already, and their light not seen since: told again to leave the night he leaves it, and does not offer them once more (2026-12-28).
+  const un = world.service!.twoUnseen;
+  if (un && !((seen?.watch?.at ?? 0) > un.t) && offThem(world) > un.off - NEARER) { world.service!.unsignalled = true; return false; }
   const facts: Record<string, string> = seen ? { seen: "yes" } : {};
   o.inquiry = { ...ofKind("no-word-ashore"), facts, proposal: { kind: "tell-tomorrow" }, at: world.t, matter: "our friends on the beach", offered: true };
   return true;
@@ -45,6 +52,7 @@ export function tellTomorrow(world: World): "told" | "wait" | ReturnType<typeof 
   if (!lastSeenLantern(world)) { world.service!.tellTomorrow = true; return "wait"; }
   const r = showLight(world, NOT_TONIGHT);
   if (toldTomorrow(world)) return "told";
+  world.service!.twoUnseen = { t: world.t, off: offThem(world) };
   world.service!.tellTomorrow = true; // tried again as their light shows again
   return r;
 }

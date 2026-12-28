@@ -4,7 +4,7 @@
  */
 import { feelsIn, LATE } from "./feel-in.ts";
 import { errandBoat, onErrand } from "./landing.ts";
-import { boatOfficerOf } from "./boat-officer.ts";
+import { boatOfficerOf, whereSeen } from "./boat-officer.ts";
 import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
@@ -66,6 +66,9 @@ export function boatAwayStep(world: World, from: string): LevelStep {
   const boat = errandBoat(world), o = boatOfficerOf(boat), name = boatName(ours(world).cls, boat?.id ?? "first-cutter"), aim = `Wait for the ${name} to come back ${from}.`;
   if (o?.due === undefined || world.t < o.due + LONG_OVERDUE) return { aim };
   if (world.service?.ended) return { aim: `It is day, and the ${name} is not back: leave her, or wait.`, remind: `It's day, sir, and the ${name}'s not back. Shall we stand out to sea before we're seen? (stand out to sea)` };
+  // In sight, there is a sign of her, and it is for her to come to us; standing in already, or weighing to do it, he does not ask for it again.
+  if (boat && whereSeen(world, boat).where !== "unseen") return { aim: `${aim.slice(0, -1)}: she is in sight.` };
+  if (makingFor(world)) return { aim };
   return { aim, remind: `The ${name}'s long overdue, sir, and no sign of her. Shall we stand in closer, and look for her? (take us closer to the land)` };
 }
 

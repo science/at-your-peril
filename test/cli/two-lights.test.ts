@@ -60,6 +60,19 @@ describe("two lights: not tonight, tomorrow (T225)", () => {
     expect(p.w.service!.ended).toBeUndefined();
   });
 
+  it("told again to leave it, the two shown and no sign that they were seen, he goes, and does not offer them over and over", () => {
+    const p = lit(2.35); p.light.watch!.at = p.w.t; Object.assign(p.light, { answer: 1, answered: p.w.t }); ours(p.w).ship.y += 900;
+    p.say("come back tomorrow"); p.say("yes");
+    expect(p.say("come back tomorrow")).toMatch(/We've left them on that beach looking for our boat, sir\./);
+    expect(p.w.service!.ended).toBe("refused"); expect(p.w.service!.unsignalled).toBe(true);
+  });
+
+  it("but a mile nearer in, he offers them again: they may be seen from there", () => {
+    const p = lit(2.35); p.light.watch!.at = p.w.t; Object.assign(p.light, { answer: 1, answered: p.w.t }); ours(p.w).ship.y += 900;
+    p.say("come back tomorrow"); p.say("yes"); Object.assign(p.w.reckoned!, { y: p.w.reckoned!.y - 1852 });
+    expect(p.say("come back tomorrow")).toMatch(OFFER); expect(p.w.service!.ended).toBeUndefined();
+  });
+
   it("told tomorrow, there is nobody on the beach to land them to", () => {
     const p = lit(); p.say("show two lights");
     expect(p.say("land the passengers")).toMatch(/First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to\. \(come back tomorrow\)/);

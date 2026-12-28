@@ -124,6 +124,14 @@ export const knownByLights = (world: World, id: string): boolean => world.patrol
 
 /** The coast roused, and our people know it: they heard the gun, or saw the rockets. */
 export const coastUp = (n: NonNullable<World["patrol"]>): boolean => !!n.roused && !n.roused.unheard;
+/**
+ * The friends are not on the beach, for all our people can tell: they went home at the alarm, and come down again only at their second hour and on a quiet coast,
+ * when their light would be seen again.
+ */
+export function friendsHome(world: World): boolean {
+  const n = world.patrol, b = n?.before;
+  return !!n && (coastUp(n) || (!!b && !n.roused && (!!b.over || !b.again || !world.lanterns?.some((l) => l.watch?.reported !== undefined))));
+}
 /** Gone by, she is coming up with us again only if she would be nearest so long from now (s): not for our swinging at our anchor. */
 const COMES_AGAIN = 300;
 /** The boat left her this near a berth (m): it is named as the place to make for. */

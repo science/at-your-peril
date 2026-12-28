@@ -19,6 +19,7 @@ import { falseLightsStep } from "./night-fleet-watch.ts";
 import { sortieStep } from "./sortie-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
+import { aimAbout, ANCHORS } from "./kept.ts";
 import { leeRoomPoint } from "./pilotage.ts";
 import { waypointName, type Passing } from "./waypoints.ts";
 
@@ -224,9 +225,13 @@ export function proposedOrders(world: World): { order: string; then: string[] } 
   return order && order !== "next" ? { order, then: rest.some((x) => x.startsWith("or ")) ? [] : rest } : null;
 }
 
-/** She is making for a place by the captain's order: and not by the master's own, working her back to where he keeps her (keep-off.ts). */
+/**
+ * She is making for a place by the captain's order, or weighing her anchor to do it (2026-12-28: he asked for the order he had just been given): and not by the
+ * master's own, working her back to where he keeps her (keep-off.ts).
+ */
 export function makingFor(world: World): boolean {
-  const o = ours(world).order;
+  const me = ours(world), o = me.order;
+  if ([...(me.afterWeigh ?? []), ...(aimAbout(world, ANCHORS)?.then ?? [])].some((x) => x.kind === "make-for")) return true;
   return o?.spec.kind === "make-for" && o.status === "active" && !world.keepOff;
 }
 

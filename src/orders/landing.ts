@@ -603,6 +603,8 @@ export interface Service {
   capsize?: number;
   /** Two lights to be shown as soon as the friends' own is seen (T225); the plan of the night told; and the friends left on the beach all night with no word. */
   tellTomorrow?: true;
+  /** The two lights shown and, for all we saw, not made out: when, and how far off the cove the master had her (m). */
+  twoUnseen?: { t: number; off: number };
   planTold?: true;
   unsignalled?: true;
   goldLost?: true;

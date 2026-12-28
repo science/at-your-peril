@@ -14,6 +14,7 @@ import { friendsAgain, settle, SETTLES_S, WATCHMAN_SURE } from "../../src/orders
 import { liesBetween } from "../../src/orders/patrol-boat.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { patrolStep } from "../../src/orders/patrol-aims.ts";
+import { owedWord } from "../../src/orders/night-signal.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { knownOf, nameOf } from "../../src/orders/known.ts";
 import { lightNow } from "../../src/orders/clarity.ts";
@@ -233,6 +234,19 @@ describe("the coast roused", () => {
     expect(patrolStep(w)!.remind).toMatch(/\(heave to\)$/);
     issueOrder(w, { kind: "make-for", target: outer.id, name: outer.name } as never);
     expect(patrolStep(w)!.remind).toBeUndefined();
+  });
+
+  it("told to come back tomorrow he goes, for they went home at the alarm: he offered to show two lights to an empty beach, a dozen times till day (2026-12-28)", () => {
+    const night = () => { const w = clear(), l = w.lanterns![0]!; dark(w); w.lanterns = [l]; Object.assign(l, { answered: w.t, answer: 1, watch: { at: w.t, seen: w.t, reported: 3, bearing: 180 } }); return w; };
+    const quiet = night(), unheard = roused(night()), up = roused(night());
+    unheard.patrol!.roused!.unheard = true;
+    expect(owedWord(quiet)).toBe(true); expect(owedWord(unheard)).toBe(true); // nobody aboard knows that they are gone
+    expect(owedWord(up)).toBe(false);
+    const said = execute(createSession(up, { scenario: "landing-patrol", seed: 1, autoPause: "off" }), "come back tomorrow").join("\n");
+    expect(said).not.toMatch(/two lights/); expect(up.service!.ended).toBe("refused"); expect(up.service!.unsignalled).toBeUndefined();
+    // Quiet again, and their second hour not come or nothing seen of them at it, they are not on the beach either; seen there, they are.
+    const later = roused(night()); settle(later); expect(owedWord(later)).toBe(false);
+    later.patrol!.before!.again = true; expect(owedWord(later)).toBe(true);
   });
 
   it("the second hour gone by, he names first the order that ends the night, and not the one that only sails her: it was given him every twenty minutes till day", () => {
