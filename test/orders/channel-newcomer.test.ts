@@ -434,6 +434,7 @@ describe("the first lieutenant's reminder", () => {
 
   it("with more than one thing to be done, does the first and says what comes after", () => {
     const s = inPool(at(19), false), w = s.clock.world;
+    w.wind.meanDir += 22; // west by north: too near the way out for her to lie it, so that the sweeps come first
     expect(say(s, "next")).toMatch(/Shall we get her out\?/);
     const said = say(s, "yes");
     expect(said).toMatch(/And then, sir\? \(.*steer north by west\)/);
