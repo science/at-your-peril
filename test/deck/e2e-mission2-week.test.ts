@@ -11,9 +11,17 @@ import { careerAt, onThePageAlone, type PageGame } from "./page-only.ts";
 describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
   let g: PageGame;
   const LONG = { timeout: 60_000 };
+  /** What is known of each place is on the chart, under the place: each looked at. (The deck may have been told of them too, or have been left already.) */
+  const everyPlace = async () => {
+    for (const place of ["Bréhat", "Saint-Quay", "Saint-Brieuc", "Erquy", "Fréhel", "Saint-Cast"]) {
+      await g.page.click(`#places button:has-text("${place}")`, LONG);
+      await g.page.waitForSelector(`#here h2:text-is("${place}")`, LONG);
+    }
+  };
   const morning = async (day: number) => {
     await g.pressOn((o) => o.path === "/scene/week.html");
     await g.page.waitForFunction((d) => new RegExp(`day ${d} of`).test(document.querySelector("#day")?.textContent ?? ""), day, LONG);
+    await everyPlace();
   };
   const told = () => g.page.evaluate(() => document.querySelector("#told")!.textContent!);
   /** A place on the chart, and then what is pressed there, one thing after another. */
@@ -55,8 +63,7 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
     await g.at("/scene/scene.html");
     await g.pressOn((o) => o.path === "/scene/week.html" || o.path.startsWith("/deck/"));
     await g.shot("after-the-council");
-    // What is known of each place is on the chart, under the place.
-    for (const place of ["Bréhat", "Saint-Quay", "Saint-Brieuc", "Erquy", "Fréhel", "Saint-Cast"]) { await choose(place); await g.page.waitForSelector(`#here h2:text-is("${place}")`, LONG); await g.page.waitForTimeout(250); }
+    await everyPlace();
     expect(await g.unsent()).toEqual([]);
   }, 600_000);
 
