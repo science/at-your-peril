@@ -88,6 +88,17 @@ describe("the anchorage's aim of the moment", () => {
     expect(anchorageStep(w)?.aim).toBe("Ride out the gale at your anchors, and keep her off the rocks.");
   });
 
+  it("slipped to go out to the stranger in sight: she comes first and not the anchorage, or he would be asked to anchor and to slip by turns", () => {
+    const w = anchorageLevel(1), id = w.convoy!.vessels[0]!.id, her = w.ships.find((v) => v.id === id)!.ship, me = ours(w);
+    riding(w, 5);
+    tackleOf(me).find((x) => x.id === "best-bower")!.where = "slipped";
+    // Out of sight, the berth is what there is to go to.
+    expect(anchorageStep(w)?.remind).toMatch(/\(anchor in nine fathoms\)$/);
+    her.x = me.ship.x + 4 * CABLE; her.y = me.ship.y;
+    run(w, 60);
+    expect(anchorageStep(w)?.remind).toMatch(/^We've slipped, sir, and .* bears .*\. \(make for .*; or anchor in nine fathoms\)$/);
+  });
+
   it("the stranger taken: done", () => {
     const w = anchorageLevel(1);
     riding(w, 7);
