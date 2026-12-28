@@ -69,12 +69,16 @@ By the number of the fault above.
 - **21, the heaviest of all, and in the game from the start: a question left unanswered silenced the pilot.** The master asked whether to anchor, the captain said "next", and from then on the pilot said nothing of the marks or the bar till she struck. His word for the helm is now said over an open question, and the question stands (`stepOfficers`, `src/orders/officers.ts`).
 - **22: he conned her over a bar with no water on it.** Standing in too early, she is now told so in time to turn, and to put about. He calls her in again so that she does not come too soon.
 - **23: nobody said that she was in the pool,** and "next" ran her through it on to the sand beyond. The pilot says so, and asks whether to let go; with way on, that the sail should come off her first.
+- **24: the pilot undid the master's three knots.** At three knots, four cables short of the pool, he would have the sail off her, and she drifted on the tide till the light was gone. He speaks of her way now only above three knots and a half; from three she brings up well enough.
+- **25: "Shall we let go?" waited behind another question** ("Shall I darken ship?") while she ran through the pool. With a question open he tells it, and does not ask.
 
-**The proof:** a captain who does only what the pilot tells him, with nothing but "next" between, at seeds 23, 11, 1, 5 and 8. Before 21 to 23, five of ten such runs came to anchor in the pool. Now all five do at her own speed, between 16:25 and 16:35, and four of five at the master's three knots, between 16:37 and 16:43. Two seeds are kept as a test.
+**What it comes to:** a captain who does only what the pilot tells him, with nothing but "next" between, and lies afloat ten minutes after letting go, at seeds 23, 11, 1, 5 and 8. At her own speed, four of five, let go between 16:30 and 16:35. At the master's three knots, three of five, let go between 16:38 and 16:43. Three such runs are kept as tests (`test/orders/channel-newcomer.test.ts`, "the pilot obeyed").
 
 ## What was left, and why
 
-- **At the master's three knots the light can fail her.** Seed 11, standing off for the water and then easing to three knots: the light went at 16:43 with her a quarter of a mile short of the pool, and she grounded at 16:49. It is the level's light and tide, which were not to be touched.
+- **At the master's three knots the light can fail her.** Seed 11: the light went at 16:43 with her a quarter of a mile short of the pool, and she grounded at 16:49. It is the level's light and tide, which were not to be touched.
+- **The pool is narrow for a ship at anchor in this wind.** At seed 5, at both paces, she let go in the middle of its length and swung on to the east bank within a few minutes, some sixty metres off the line. It is the level's ground, not to be touched here.
+- **The night's end has a fixed hour in it:** it tells that she sits down "at about half past eight", whatever the hour. In one replay she had been on the sand since 18:33, and it was past ten.
 
 - **The four things under "Dull, or not to be known"** (the leadsman's repeated casts, the time told for weighing, the jolly boat offered late, and how far off the line she is by night) are with the coordinating session.
 - **The cutter's first trip,** told as "back by seven o'clock", and she was back at 18:11. The estimate is the landing's, in every level.

@@ -84,8 +84,11 @@ export function onWestSide(world: World): boolean {
   const { along, off } = byTheLine(ours(world).ship);
   return !!world.channel && along >= MOUTH && -off >= WEST_SIDE[0] && -off < WEST_SIDE[1];
 }
-/** The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: four cables, two and a half knots. */
-const POOL_NEAR = 750, TOO_MUCH_WAY = 1.3;
+/**
+ * The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: four cables, three and a half knots. More than the master's three, from which she
+ * brings up well enough: told at three to have the sail off her, she drifted short of the pool till the light went (a newcomer's play, 2026-12-28).
+ */
+const POOL_NEAR = 750, TOO_MUCH_WAY = 1.8;
 /** He wants this much under her keel on the bar (m). ESTIMATE: a foot. */
 const TO_SPARE = 0.3;
 /** He speaks of the bar's shutting when it is this near (s). ESTIMATE. */
@@ -361,8 +364,9 @@ export function channelChecks(world: World): Seen[] {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
   }
   if (stage === "pool" && world.t < barTop(world) && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
-    const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me);
-    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(way ? { way: "yes" } : {}) }, proposal: way ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
+    // With another's question open he tells it, and does not ask: a question would wait behind the other while she ran through (`stepOfficers`).
+    const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me), told = !!world.officers.inquiry && world.officers.inquiry.kind !== "pool-near";
+    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
   }
   if (bar && world.t >= bar.from && stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground) {
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(world) }));

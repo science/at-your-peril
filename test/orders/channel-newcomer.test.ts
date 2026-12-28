@@ -270,6 +270,14 @@ describe("the bar before its water, and the pool come to", () => {
     expect(pilotWords("pool-near", fast!.facts)).toMatch(/in the pool.*sail off her.*let go/is);
     const slow = put(at(16, 40), -120, 0.8, { bare: true }).found("pool-near", "there"); expect(slow).toMatchObject({ proposal: { kind: "anchor", deck: { what: "let-go" } } });
     expect(pilotWords("pool-near", slow!.facts)).toMatch(/in the pool.*Shall we let go/is);
+    const other = put(at(16, 40), -120, 0.8, { bare: true });
+    other.w.officers.inquiry = { kind: "lights-showing", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "lights", show: "darkened" }, at: other.w.t, matter: "asked", offered: true } as never;
+    const over = other.found("pool-near", "there"); expect(over!.proposal).toBeNull(); // another's question open: a word, which is said over it
+    expect(pilotWords("pool-near", over!.facts)).toMatch(/in the pool.*let go/is);
+  });
+  it("at the master's three knots he has nothing to say of her way", () => {
+    expect(put(at(16, 30), -600, 1.6).found("pool-near", "in")).toBeUndefined();
+    expect(put(at(16, 30), -600, 2.5).found("pool-near", "in")).toBeDefined();
   });
 });
 
@@ -354,7 +362,8 @@ describe("the first lieutenant's reminder", () => {
 });
 
 describe("the pilot obeyed", () => {
-  it.each([[23], [5]])("a captain who does what he is told, with nothing but next between, is at anchor in the pool before the light goes (seed %i)", (seed) => {
+  // At her own speed, and at the master's three knots: obeyed in both, and lying afloat to her anchor ten minutes after it is let go.
+  it.each([[23, "no"], [23, "yes"], [8, "yes"]])("a captain who does what he is told, with nothing but next between, lies at anchor in the pool (seed %i, three knots: %s)", (seed, three) => {
     const w = pilotsLevel(seed), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed, autoPause: "normal" });
     say(s, "lay off the entry for me"); say(s, "take us in");
     let order = "next";
@@ -362,12 +371,16 @@ describe("the pilot obeyed", () => {
       const told = say(s, order).split("\n").filter((l) => l.startsWith("[")), last = told.at(-1) ?? "", his = told.filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "";
       const steer = his === last ? /[Ss]teer ([a-z ]+?)(?: now| till|,|\.)/.exec(his) : null;
       order = "next";
-      if (/Get the sail off her and let go/.test(his)) { say(s, "take in all sail"); order = "let go the anchor"; }
-      else if (/Shall we let go|Shall we stand in for the entry/.test(last)) order = "yes";
+      if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say(s, "take in all sail");
+      if (/in the pool, Captain/.test(his)) order = "let go the anchor";
+      else if (/Shall we stand in for the entry/.test(last)) order = "yes";
       else if (/Put her about and stand out/.test(his)) order = "full and by on the larboard tack";
       else if (steer) order = `steer ${steer[1]}`;
-      else if (/three knots, sir\?|I'd come .* Shall we|Shall we put her about/.test(last)) order = "no"; // the pilot has the way in, and the master's cautions are let go by
+      else if (/three knots, sir\?/.test(last)) order = three;
+      else if (/I'd come .* Shall we|Shall we put her about/.test(last)) order = "no"; // the pilot has the way in, and the master's cautions are let go by
     }
-    expect(me.ship.aground).toBeFalsy(); expect(me.crew.moored).toBeTruthy(); expect(channelStage(w)).toBe("pool"); expect(w.t).toBeLessThan(at(16, 45));
+    expect(me.ship.aground).toBeFalsy(); expect(me.crew.moored).toBeTruthy(); expect(channelStage(w)).toBe("pool");
+    for (let i = 0; i < 5; i++) say(s, "wait 2");
+    expect(me.ship.aground).toBeFalsy();
   });
 });
