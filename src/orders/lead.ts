@@ -61,6 +61,8 @@ export interface Leadsmen {
 
 /** With no way on her, he calls again after this long (s) though the water is the same (T91, fault 21). */
 const STILL_CALL_S = 300;
+/** With way on her in pilot water, a cast that is the last called over again, to the quarter fathom, is not called for so long (s). ESTIMATE. */
+const SAME_CALL_S = 120;
 /** No bottom again, the leadsman calls it no oftener than this (s). */
 const NO_BOTTOM_AGAIN_S = 1800;
 /** Under this through the water (knots) she has no way on her, for his calls. */
@@ -185,7 +187,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   // changed by a mark or a deep, when the bottom changes, or every five minutes. Every cast is kept all the same.
   const still = !!v.crew.moored || !!v.ship.aground || v.crew.manoeuvre?.kind === "heave-to" || kn < NO_WAY_KN;
   // Under way outside pilot water the same: every cast in seventeen fathoms buried the officers' words at the chart
-  // (the raid by night, 2026-12-18). Inside ten fathoms every cast is called.
+  // (the raid by night, 2026-12-18). Inside ten fathoms every cast is called, but one that is the last over again.
   const quiet = still || (fathoms !== null && fathoms >= PILOT_FM);
   // A change is a whole fathom from the depth last called, not a new whole number: hove to in eight fathoms the lead
   // swung between "the dip eight" and "a quarter less eight", and each crossing of the line was called (the raid by night).
@@ -194,7 +196,8 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   // No bottom again he calls only after half an hour: once bottom is found and lost, he calls it afresh (the landing at
   // the chart, found in play; every five minutes was still a dozen calls an hour, ce's play of 2026-12-18).
   const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < NO_BOTTOM_AGAIN_S;
-  if (!(quiet && same) && !deepAgain) {
+  const over = !!last && last.fathoms === fathoms && !newBottom && world.t - last.t < SAME_CALL_S;
+  if (!(quiet && same) && !over && !deepAgain) {
     events.push({ t: world.t, type: "Sounding", significance: 1, data });
     lead.called = { t: world.t, fathoms };
   }

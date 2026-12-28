@@ -71,8 +71,9 @@ describe("the lead kept going (CS6)", () => {
     keepLead(w, v, { by: "captain" });
     const events = sail(w, 300);
     const casts = events.filter((e) => e.type === "Sounding");
-    expect(casts.length).toBeGreaterThanOrEqual(6);
-    expect(casts.length).toBeLessThanOrEqual(7);
+    expect(w.ships[0]!.casts!.length).toBeGreaterThanOrEqual(6);
+    expect(w.ships[0]!.casts!.length).toBeLessThanOrEqual(7);
+    expect(casts.length).toBeGreaterThanOrEqual(3); // the same over again is not called
     for (const c of casts) {
       const truth = depthAt(w, { x: c.data!.x as number, y: c.data!.y as number }, c.t) / FATHOM;
       expect(Math.abs((c.data!.fathoms as number) - truth)).toBeLessThanOrEqual(0.5);
@@ -110,11 +111,15 @@ describe("the lead kept going (CS6)", () => {
     expect(calls.length).toBeLessThanOrEqual(2);
   });
 
-  it("under way inside ten fathoms, calls every cast", () => {
+  // In the pilot's channel the same call came three and four times over, forty lines on the way out (the newcomer's play, 2026-12-27).
+  it("under way inside ten fathoms, calls every cast that is not the one before it over again, and that one every two minutes", () => {
     const w = sloopAt(-800, 300, 0, { speedKn: 4, kn: 6 }), v = w.ships[0]!;
     keepLead(w, v, { by: "captain" });
-    const calls = said(w, sail(w, 280), "Sounding");
-    expect(calls.length).toBe(v.casts!.length);
+    const events = sail(w, 280), called = events.filter((e) => e.type === "Sounding").map((e) => ({ t: e.t, fathoms: e.data!.fathoms }));
+    let last: { t: number; fathoms: unknown } | null = null;
+    const expected = v.casts!.filter((c) => { const calls = !last || last.fathoms !== c.fathoms || c.t - last.t >= 120; if (calls) last = c; return calls; });
+    expect(called.map((c) => Math.floor(c.t))).toEqual(expected.map((c) => Math.floor(c.t))); // told at the end of the step he cast in
+    expect(called.length).toBeLessThan(v.casts!.length);
   });
 
   it("brings up a clean lead over rock", () => {
@@ -126,8 +131,8 @@ describe("the lead kept going (CS6)", () => {
   it("casts twice as often with a man in each chains", () => {
     const w = sloopAt(0, 200, 2), v = w.ships[0]!;
     keepLead(w, v, { by: "captain", chains: 2 });
-    const casts = sail(w, 300).filter((e) => e.type === "Sounding");
-    expect(casts.length).toBeGreaterThanOrEqual(12);
+    sail(w, 300);
+    expect(v.casts!.length).toBeGreaterThanOrEqual(12);
   });
 
   it("cannot get bottom above six knots, and says so once", () => {

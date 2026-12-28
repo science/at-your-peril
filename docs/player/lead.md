@@ -10,7 +10,8 @@ On a coast a leadsman stands in the main chains, a platform outside the ship's s
 the hand lead: a lead weight of eight or nine pounds on a line twenty fathoms long. A fathom is
 six feet, about 1.8 metres. He swings it forward so that the line is straight up and down when the
 lead reaches the bottom, reads the depth from the marks on the line, and sings it out. One man
-casts about every 45 seconds; with a man in each chains, the casts come twice as often.
+casts about every 45 seconds; with a man in each chains, the casts come twice as often. A cast that is
+the last one over again he does not call for two minutes, so silence from the chains means no change.
 
 He calls the depth to the nearest quarter fathom, in the words seamen used in the 1790s:
 
