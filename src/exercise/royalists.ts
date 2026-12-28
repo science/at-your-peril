@@ -1,0 +1,104 @@
+/**
+ * The royalist soldiers brought off the beach on the landing night, as the week has them (docs/design/the-royalists.md, R2 and R3; the user, 2026-12-28: "the more royalists you have the easier the fort-raid missions should be ... and
+ * less likely to result in marines or sailors injured and killed"). How many there are, how a landing party is made up with them, who is lost, and what is said of them. Their number is a fact of the ship, counted by people: nobody calls it a score.
+ * Their officer is M. de Kergoat, who is invented: a Breton gentleman, once an officer in the King's regiment of his province. A week that has none is in every way as it was before there were any.
+ */
+import { countWords } from "../core/words.ts";
+import type { Fates, LostMen } from "./lost-men.ts";
+import type { Week } from "./week.ts";
+
+/** How many came aboard, how they stand now, and how many were left on the beach: `came` is the sum of the four after it. */
+export interface Royalists { came: number; fit: number; wounded: number; dead: number; missing: number; left: number }
+export const THEIR_OFFICER = "M. de Kergoat";
+/** So many wait on the beach (the-royalists.md, "Settled from that"; ESTIMATE). */
+export const ON_THE_BEACH = 120;
+export const royalistsOf = (came: number, left = Math.max(0, ON_THE_BEACH - came)): Royalists => ({ came, fit: came, wounded: 0, dead: 0, missing: 0, left });
+
+/** How the officers think of their number (ESTIMATES, by what it is measured to be worth in storming.ts): with fewer than thirty they only spare our own people; with sixty or more a place may be thought of that nobody would try without them. */
+export const FEW = 30, MANY = 60;
+
+/** Those landed when there are none of them; and of ours with them, the officer, the marines and those who lay the powder. If that does not come to fifty in all, our own make up the number. */
+export const LANDED = 50, OURS_WITH_THEM = 20;
+/** The party that lands: how many of ours, how many of theirs, and how many twenties it has over fifty. */
+export function partyOf(fit: number): { ours: number; theirs: number; all: number; over: number } {
+  const ours = fit ? Math.max(OURS_WITH_THEM, LANDED - fit) : LANDED, all = ours + fit;
+  return { ours, theirs: fit, all, over: (all - LANDED) / 20 };
+}
+
+/** Those lost, taken from the fit. */
+export function takeOff(r: Royalists, f: Fates): void { r.fit = Math.max(0, r.fit - f.killed - f.wounded - f.missing); r.wounded += f.wounded; r.dead += f.killed; r.missing += f.missing; }
+
+/** A party that has lost more than this share of its number killed has lost too many to carry them down to the boats (ESTIMATE). */
+const TOO_MANY = 0.1;
+/** What became of the dead of a raid: brought off to be buried at sea, unless the party was driven off or had too many to carry (the user, 2026-12-28). Undefined, if nobody was killed. */
+export function deadOf(l: LostMen, beaten: boolean, party: number): "brought" | "left" | undefined {
+  const n = l.marines.killed + l.seamen.killed + (l.leader === "killed" ? 1 : 0) + (l.royalists?.killed ?? 0);
+  return n ? (beaten || n > party * TOO_MANY ? "left" : "brought") : undefined;
+}
+
+const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`, some = (n: number, one: string, many: string) => (n === 1 ? one : many);
+const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+/** "two killed and one wounded"; empty, if nobody was lost. */
+const fates = (f: Fates, hurt: string): string => list([[f.killed, "killed"], [f.wounded, hurt], [f.missing, "missing"]].flatMap(([n, w]) => (n ? [`${countWords(n as number)} ${w}`] : [])));
+/** Our own losses, the marines, the seamen and the officer who led together. */
+export const oursOf = (l: LostMen): Fates => ({ killed: l.marines.killed + l.seamen.killed + (l.leader === "killed" ? 1 : 0), wounded: l.marines.wounded + l.seamen.wounded + (l.leader === "wounded" ? 1 : 0), missing: l.marines.missing + l.seamen.missing });
+/** What it cost, ours and theirs told apart, in one of two ways; of ours, besides the officer who led, if he fell and has been spoken of already. */
+export function costApart(l: LostMen, way = 0, leader?: "killed" | "wounded"): string {
+  const all = oursOf(l), besides = leader ? " besides" : "", ours = fates({ ...all, ...(leader ? { [leader]: all[leader] - 1 } : {}) }, way ? "hurt" : "wounded"), theirs = fates(l.royalists ?? { killed: 0, wounded: 0, missing: 0 }, way ? "hurt" : "wounded"), K = THEIR_OFFICER;
+  if (!ours && !theirs) return leader ? (way ? `The others are whole, sir, and so are ${K}'s.` : `There's nobody else hurt, sir, of ours or of ${K}'s.`) : way ? `Everybody is aboard, sir, theirs and ours, and nobody has a scratch.` : `Nobody is hurt, sir, of ours or of ${K}'s.`;
+  if (!ours) return way ? `${K} has ${theirs}, sir, and we have nobody${leader ? " else" : ""} so much as scratched.` : `None ${leader ? "else " : ""}of ours is hurt, sir; ${K} has ${theirs}.`;
+  if (!theirs) return way ? `We have ${ours}${besides}, sir, and ${K} has not lost a man.` : `Of our own people, ${ours}${besides}, sir, and none of ${K}'s.`;
+  return way ? `${K} has ${theirs}, sir, and we have ${ours}${besides}.` : `Of our own people, ${ours}${besides}, sir; of ${K}'s, ${theirs}.`;
+}
+/** What was done with the dead, after the losses. */
+export const deadWords = (d: "brought" | "left" | undefined, n: number): string => (!d ? "" : d === "brought" ? ` The dead ${some(n, "man was", "were")} brought off.` : ` The dead ${some(n, "man was", "were")} left where ${some(n, "he", "they")} fell, for there was no carrying ${some(n, "him", "them")}.`);
+
+/** The day on which the first lieutenant speaks of the crowd on his deck: the first morning on which there are orders to give. */
+const firstDay = (w: Week) => (w.log[0]?.outcome === "repaired" ? 2 : 1);
+
+/** What is said of them at eight, by the first lieutenant, after the state of the ship. */
+export function musterWords(w: Week): string {
+  const r = w.royalists; if (!r?.came) return "";
+  if (w.day === firstDay(w)) return r.came >= MANY ? ` We've ${countWords(r.came)} of ${THEIR_OFFICER}'s soldiers asleep on the deck between the guns, sir, and the watch can't get to a brace without treading on a Breton. She's a hard ship to work with so many in her, but I'll manage it.`
+    : r.came >= FEW ? ` There are ${countWords(r.came)} of ${THEIR_OFFICER}'s soldiers asleep between the guns, sir, with their wet clothes hung on everything that will hold them. She's the harder to work for it, but I'll manage it.`
+    : ` ${cap(countWords(r.came))} of ${THEIR_OFFICER}'s soldiers ${some(r.came, "is", "are")} asleep under the boats, sir, and in the way of everybody who wants a rope. I'll manage it.`;
+  const ill = r.wounded ? `, and ${countWords(r.wounded)} with the surgeon` : "";
+  return r.fit ? ` ${THEIR_OFFICER} has ${countWords(r.fit)} fit to land${ill}.` : ` ${THEIR_OFFICER} has nobody left who is fit to land${ill}.`;
+}
+
+/** The horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
+export function alarmWords(w: Week): string | undefined {
+  if (!w.alarmed || w.day !== firstDay(w)) return undefined;
+  const rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";
+  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, Captain. ${rest} I would not take my people against any one of them this week, and it is not my habit to say so.`
+    : `First lieutenant: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} I'd not land a man against any one of them this week.`;
+}
+
+/** The dead of the last night buried at sea, told as the captain does it. */
+export function burialWords(w: Week): string | undefined {
+  const l = w.log.at(-1); if (l?.dead !== "brought" || !l.lost || l.day !== w.day - 1) return undefined;
+  const ours = oursOf(l.lost).killed, theirs = l.lost.royalists?.killed ?? 0, again = w.log.slice(0, -1).some((x) => x.dead === "brought"), man = (n: number) => `${countWords(n)} ${some(n, "man", "men")}`;
+  const who = ours && theirs ? `${countWords(ours)} of your own people and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : ours ? `${man(ours)} of your own` : "", shot = ours + theirs > 1 ? "one after another, each with a round shot at his feet" : "with a round shot at his feet";
+  if (!ours) return again ? `At daylight ${theirs > 1 ? `${countWords(theirs)} more of the Bretons go` : "another of the Bretons goes"} over the side, and ${THEIR_OFFICER} says the prayers over ${some(theirs, "him", "them")} in Latin, without the book.`
+    : `At daylight she lies to, and ${countWords(theirs)} of ${THEIR_OFFICER}'s men ${some(theirs, "goes", "go")} over the side, ${shot}. There is no priest aboard, and he has said the prayers himself, while the watch on deck stood by with their hats off.`;
+  return again ? `You read the service again at daylight, over ${who}, and there are few on deck this time who need to be told when to say Amen.`
+    : `At daylight she lies to, and you read the service over ${who}, who ${some(ours + theirs, "goes", "go")} over the side ${shot}. The Bretons kneel for it on the wet deck, and say their own prayers in Latin underneath yours.`;
+}
+
+/** Those left on the beach are heard of on the fourth morning, or on the first after it that a fishing boat could have been out on the day before. */
+const HEARD = 4, NO_FISHING = 6;
+export function leftWords(w: Week): string | undefined {
+  const r = w.royalists; if (!r?.left || !w.weather[HEARD - 2]) return undefined;
+  let day = HEARD; while (day < w.weather.length && w.weather[day - 2]!.force >= NO_FISHING) day++;
+  if (w.day !== day) return undefined;
+  return `${r.came ? THEIR_OFFICER : "First lieutenant"}: The fishing boat that we spoke yesterday was from Erquy, ${r.came ? "Captain" : "sir"}, and her master had it from the priest that ${r.left === 1 ? "the man whom we left on the beach was taken in the woods on the second day, and has been shot at Saint-Brieuc"
+    : `the ${countWords(r.left).replace(/^a /, "")} whom we left on the beach were taken in the woods on the second day, and that those of them who had been in the army of the princes were shot at Saint-Brieuc, and the others marched to the prison at Brest`}.`;
+}
+
+/** What is said of them as the week ends. */
+export function homeWords(w: Week): string {
+  const r = w.royalists; if (!r?.came) return "";
+  const aboard = r.fit + r.wounded, lost = r.dead + r.missing;
+  if (!aboard) return ` There is nobody left of the ${countWords(r.came).replace(/^a /, "")} soldiers but ${THEIR_OFFICER} himself. He goes home to Jersey with the four.`;
+  return ` ${THEIR_OFFICER} has ${countWords(aboard)} of his people aboard${lost ? ` out of ${countWords(r.came)}` : ", every one who came off the beach"}${r.wounded ? `, ${countWords(r.wounded)} of them on the surgeon's list` : ""}. They go home to Jersey with the four.`;
+}

@@ -11,6 +11,7 @@ import type { PatrolKind } from "./week-patrols.ts";
 import type { LostMen } from "./lost-men.ts";
 import type { NightPlan, Went } from "./cutting-out.ts";
 import type { RaidPlan, RaidWent } from "./storming.ts";
+import type { Royalists } from "./royalists.ts";
 import type { Counsel, CouncilsHeld, Plan } from "./council-plans.ts";
 
 /** The days of a week from the landing on the 29th: the morning after it to the morning before the pickup's night. */
@@ -101,6 +102,8 @@ export interface DayLog {
   saw?: 0 | 1 | 2;
   /** Who fell, on a day left to the officers on which anybody did (T214): the marines from the flagship apart from the seamen. Absent on a day in hand, and in older weeks. */
   lost?: LostMen;
+  /** What was done with the dead of a raid, in a week that has royalists: brought off, and buried at sea the next morning; or left (royalists.ts). */
+  dead?: "brought" | "left";
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };
 }
@@ -142,6 +145,10 @@ export interface Week {
   plan?: Plan;
   counsel?: Counsel[];
   council?: CouncilsHeld;
+  /** The royalist soldiers brought off the beach on the landing night (the-royalists.md, R3). Absent in a week that has none, in which nothing is changed by there being such a thing. */
+  royalists?: Royalists;
+  /** She lay on the sand by daylight on the landing night, and was seen from the shore: every battery has been warned (R3). */
+  alarmed?: true;
   /** The last day by whose result those who advised it have been judged. */
   judged?: number;
 }

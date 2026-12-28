@@ -13,6 +13,11 @@ const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", 
 /** "thirteen", "twenty-two"; from a hundred, the figures. */
 export const numberWords = (n: number): string => NUMBER_WORDS[n] ?? (Number.isInteger(n) && n > 0 && n < 100 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${NUMBER_WORDS[n % 10]}` : ""}` : String(n));
 
+/** Men counted, in words past a hundred too: "a hundred and four". `numberWords` keeps the figures there, for tons and yards. */
+export const countWords = (n: number): string => n < 100 || n > 999 ? numberWords(n) : `${n < 200 ? "a" : numberWords(Math.floor(n / 100))} hundred${n % 100 ? ` and ${numberWords(n % 100)}` : ""}`;
+/** So many of them, all: "the sixty", "the hundred and twenty". */
+export const theCount = (n: number): string => `the ${countWords(n).replace(/^a /, "")}`;
+
 /**
  * A name's possessive: "the Furet's", and a name ending in s only the apostrophe, "the Deux Frères' pendant"
  * (ticket T30: "the Deux Frères's pendant").
