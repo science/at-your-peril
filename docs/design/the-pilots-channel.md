@@ -216,7 +216,7 @@ aground going out. What it found, and what was done (tests `test/orders/channel-
 - **Wide of the line at the mouth the pilot asked to heave her to for the shoal.** He says which way the line is.
 - **"We must lighten her", said in every level with a coast, answered to no order.** `lighten` is a new one: "start the water", "heave four guns overboard".
 - **Asked for and now answered:** the water on the bar, the way to the pool, where the jolly boat is, and the officers' own "have the sail off her".
-- **Left:** a question the first lieutenant has asked can be lost under another order, until "next" brings it back; and the offers of more sail on the way in are a nuisance on an approach against the clock.
+- **Left:** a question the first lieutenant has asked can be lost under another order, until "next" brings it back. *(The offers of more sail on the way in, which were a nuisance, are not heard now: three evenings listened to, 2026-12-28.)*
 
 ### The entry laid off, and what the user's game of 2026-12-26 found
 

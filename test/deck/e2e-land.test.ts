@@ -20,6 +20,8 @@ const mark = (id: string) => PILOTS_MARKS.find((m) => m.id === id)!;
 describe.skipIf(!RUN)("the pilot's bay from the quarterdeck", () => {
   let browser: Browser, page: Page, server: VizServer, session: Session;
   const errors: string[] = [];
+  /** What the last picture cost the card: its batches and its triangles. */
+  const cost = () => page.evaluate(() => (window as unknown as { __deck: { cost(): { calls: number; triangles: number } } }).__deck.cost());
   const shot = async (name: string) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${NEW ? "new" : "old"}-${name}.png`), timeout: 90_000 }); } };
   /** Her place, and the eye on a bearing or a mark, with the glass or without; then a picture or two for it to be drawn. */
   const stand = async (p: { x: number; y: number }, to: string | number, glass: boolean, hour = 16.2) => {
@@ -63,6 +65,8 @@ describe.skipIf(!RUN)("the pilot's bay from the quarterdeck", () => {
     await stand(onTheLine(-1400), "mill", false, 16.3); await shot("3-bar");
     await stand(onTheLine(-1400), "rock", true, 16.3); await shot("3b-bar-glass-rock");
     await stand(onTheLine(0), 190, false, 16.6); await shot("4-pool");
+    // 150 batches and 440,000 triangles as measured 2026-12-28 in today's view: light work for a card, and to be kept so.
+    if (!NEW) { const c = await cost(); expect(c.calls).toBeLessThan(250); expect(c.triangles).toBeLessThan(700_000); }
     await stand(onTheLine(0), 187, true, 16.6); await shot("4b-pool-glass-cove");
     expect(await page.evaluate(() => (window as unknown as { __deck: { woods(): number } }).__deck.woods())).toBeGreaterThan(1500);
     expect(errors).toEqual([]);

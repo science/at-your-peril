@@ -2143,6 +2143,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   get land() { return landView.shown; },
   /** How many trees are drawn (e2e-land.test.ts). */
   woods: () => woodsView.shown,
+  /** What the last picture cost the card: its batches and its triangles. */
+  cost: () => benchHost.info(),
   /** Whether the moon is drawn now, and the sails' glow (night.ts). */
   get night() { return { moon: moonUp, glow: glowNow }; },
   get chartDraws() { return chartPage.draws; },
