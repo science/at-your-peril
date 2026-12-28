@@ -46,7 +46,7 @@ export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | nu
 const sweepsLine = (v: CaptainView): string => `${v.sweeps!.replace(/^getting the sweeps out/, "going out").replace(/^laying in the sweeps/, "being laid in").replace(/^half the sweeps out/, "half of them out").replace(/^sweeps out/, "out")}${v.sweepsKn ? `; ${fmt(v.sweepsKn)} kn at the most` : ""}`;
 
 /** The slate: what the captain is told of his own ship and his orders, line by line; his anchors' lines (A11) after. */
-export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = [], soundings: readonly string[] = []): string[] {
+export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = [], soundings: readonly string[] = [], aim?: string): string[] {
   const lines = [
     `Head ${v.headingName}`,
     `Log ${fmt(v.speedKn)} kn`,
@@ -58,6 +58,8 @@ export function slateLines(v: CaptainView, anchors: readonly string[] = [], aler
     // Beside the sail, and what they can do for her beside the log (the user's UAT, 2026-12-28).
     ...(v.sweeps ? [`Sweeps: ${sweepsLine(v)}`] : []),
   ];
+  // What his written orders ask of him just now (all-on-the-page.md, P1).
+  if (aim) lines.push(`Aim: ${aim}`);
   if (v.order) lines.push(`Order: ${v.order}`);
   // An order that is done and says over again what is set is not said twice.
   if (v.sailOrder && v.sailOrder !== v.sails) lines.push(`Sail order: ${v.sailOrder}`);

@@ -8,7 +8,8 @@ import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import type { ChartTool } from "./chart.ts";
-import { briefPaper, ordersPage } from "./orders-panel.ts";
+import { briefPaper, ordersPage, ordersPaper } from "./orders-panel.ts";
+import { between, Sheet, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
@@ -352,15 +353,18 @@ function connect(): void {
     else if (msg.type === "log") {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
-      addWords(msg.lines as string[], msg.kinds as string[] | undefined);
+      const papers = addWords(msg.lines as string[], msg.kinds as string[] | undefined, msg.papers as SaidPaper[] | undefined);
+      // A question between levels gives place to the next, wherever that was answered.
+      const lay = papers.filter((p) => p.open || (between(sheet.shown) && between(p.paper))).at(-1);
+      if (lay) sheet.open(lay.paper);
       const no = msg.backlog ? null : ladderRefusal(msg.lines as string[]);
       if (no) ladderNo = { words: no, until: performance.now() + LADDER_NO_MS };
     }
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
-    else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); }
+    else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); layOrders(); }
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; sheet.close(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
   };
 }
 
@@ -374,21 +378,41 @@ function status(): void {
   el.className = connected ? "ok" : "bad";
 }
 
-/** Lines for the officers' words, each with who it is from (the server's kinds; the page's own notes are the ship's). */
-function addWords(lines: string[], kinds?: string[]): void {
-  const box = $("words");
-  lines.forEach((l, i) => {
-    if (!l.trim()) return;
-    words.push(l);
+/** Whatever is to be read and is not said aboard, on paper over the deck (paper.ts; all-on-the-page.md, P2). */
+const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("cmd-input").focus() });
+/** The level has just begun, and his orders are still to be laid before him (P1). */
+let ordersDue = false;
+function layOrders(): void {
+  const c = chartPage.chart;
+  if (!ordersDue || !c) return;
+  ordersDue = false;
+  if (c.written && !c.plan) readOrders(true);
+}
+/** His written orders on the paper: as the level begins, by Alt+R, or from the Orders tab. Where he has the chart to work first, they are laid over it as they were. */
+function readOrders(opening = false): void {
+  const c = chartPage.chart;
+  if (c?.plan) { showBrief(0); return; }
+  if (c?.written) sheet.open({ title: "Your orders", lines: [], made: () => ordersPaper(chartPage.chart!), ...(opening ? { opening: true as const } : {}) });
+  else addWords(["(There are no written orders, sir.)"]);
+}
+
+/** Lines for the officers' words, each with who it is from (the server's kinds; the page's own notes are the ship's); a long reading is put away under its title, and all of them are given back. */
+function addWords(lines: string[], kinds?: string[], said?: SaidPaper[]): { paper: Paper; open: boolean }[] {
+  const box = $("words"), { entries, papers } = withoutPapers(lines, kinds, said);
+  words.push(...lines.filter((l) => l.trim()));
+  for (const { text, kind, paper } of entries) {
+    if (!text.trim()) continue;
     const p = document.createElement("p");
-    p.textContent = l;
-    p.dataset.kind = kinds?.[i] ?? "ship";
-    if (l.startsWith("> ")) p.className = "typed";
+    p.textContent = text;
+    p.dataset.kind = kind ?? "ship";
+    if (text.startsWith("> ")) p.className = "typed";
+    if (paper) { p.className = "paper"; p.title = "Read it again"; p.addEventListener("click", () => sheet.open(paper)); }
     box.appendChild(p);
-  });
+  }
   while (box.childElementCount > 500) box.firstElementChild!.remove();
   $("log").hidden = box.childElementCount === 0 && !chartPage.chart?.written;
   showWords();
+  return papers;
 }
 
 /** The filter on the officers' words (the user, 2026-12-10): the bar above them, or F4 for the next. */
@@ -416,6 +440,8 @@ function showWords(): void {
   }
   box.scrollTop = box.scrollHeight;
 }
+/** What is asked of him just now, for the slate. */
+const aim = (): string | undefined => chartPage.chart?.written?.aim;
 /** The Orders tab (the user's UAT, 2026-12-26): what is asked of him just now, and his written orders whole; made again only when they change, and he is left at the place where he was reading. */
 let ordersShown = "";
 function showOrders(): void {
@@ -423,7 +449,7 @@ function showOrders(): void {
   if (says === ordersShown) return;
   ordersShown = says;
   const box = $("written"), top = box.scrollTop;
-  box.replaceChildren(...ordersPage(c));
+  box.replaceChildren(...ordersPage(c, () => readOrders()));
   box.scrollTop = top;
 }
 /** What is open and wants the captain (T145), as the server last sent it. */
@@ -459,7 +485,7 @@ function showAlerts(): void {
     tab.classList.toggle("urgent", open.some((a) => a.urgent));
   }
   const now = feed.latest();
-  if (now) $("slate").textContent = slateLines(now.told, now.anchors?.slate, alerts, now.soundings).join("\n");
+  if (now) $("slate").textContent = slateLines(now.told, now.anchors?.slate, alerts, now.soundings, aim()).join("\n");
 }
 function buildWordsTabs(): void {
   const bar = $("log-tabs");
@@ -1590,7 +1616,7 @@ function wireInput(): void {
     // The sextant's arm is the page's own: "set the sextant to 84" goes no further (the-pilots-channel.md, PC5).
     const arm = feed.latest()?.landmarks ? angleSet(line) : null;
     if (arm !== null) { sextant.deg = arm; if (!sextant.up) raiseSextant(); showArm(); }
-    else if (line) send(line);
+    else if (line || sheet.takesEnter) { sheet.typed(); send(line); }
     input.value = "";
   });
   // Its arm by the mouse's wheel: a degree, or with Shift a tenth.
@@ -1661,6 +1687,8 @@ function wireInput(): void {
     if (e.key === "Escape" && bench?.running) { e.preventDefault(); bench.stop(); return; }
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
+    if (sheet.key(e, typing)) return;
+    if (e.altKey && e.code === "KeyR") { e.preventDefault(); readOrders(); return; }
     // F6, the ladder: below to the chart or up on deck, sent as typed so it is in the log (the user, 2026-12-17).
     if (e.key === "F6") { e.preventDefault(); send(ladderOrder(feed.latest()?.captain)); return; }
     if (e.key === "F9") { e.preventDefault(); sound.setMuted(!sound.muted); addWords([sound.muted ? "(The deck's sounds silenced: F9 for them again.)" : "(The deck's sounds again.)"]); return; }
@@ -1827,7 +1855,7 @@ function boot(): void {
         const latest = feed.latest()!;
         showStation(latest.captain);
         chartPage.setTime(latest.t);
-        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts, latest.soundings).join("\n");
+        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts, latest.soundings, aim()).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
         drawNightSlate(latest);
       }
@@ -2063,7 +2091,7 @@ function showStation(c: PovFrame["captain"] | undefined): void {
     : c!.to === "below" ? "Going below…" : "Going on deck…";
 }
 const push = feed.push.bind(feed);
-feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); if (!briefed) openAtChart(); };
+feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; sheet.clock(paused); push(frame, rate, paused); if (!briefed) openAtChart(); };
 
 /** For the browser test (test/deck/e2e.test.ts). */
 (window as unknown as { __deck: object }).__deck = {

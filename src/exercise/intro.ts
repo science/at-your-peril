@@ -5,7 +5,8 @@
  * texts follow the forms quoted in docs/references/first-command-setting.md, written for the game:
  * period-style, not copies of any one document. The persons are invented (career.ts).
  */
-import { COMMISSIONED, ORDERED } from "./calendar.ts";
+import { COMMISSIONED } from "./calendar.ts";
+import { carrowOrders, GIVEN } from "./carrow-orders.ts";
 import { personIn, type Career } from "./career.ts";
 
 export interface IntroPage {
@@ -86,15 +87,8 @@ function orders(c: Career): IntroPage {
     title: "Your orders",
     lines: paragraphs(
       "By Admiral Sir Edmund Carrow, K.B., Commander-in-Chief of His Majesty's ships and vessels employed in the Channel Soundings.",
-      `You are hereby required and directed to proceed without loss of time in His Majesty's Sloop the ${c.ship.name} under `
-        + "your command off the coast of Brittany, and to cruise between the Île de Batz and the Penmarks for the space of five "
-        + "weeks, intercepting the enemy's armed vessels and coasting trade bound for Brest, which you are to take, sink, burn or "
-        + "otherwise destroy. You are to gather what intelligence you can of the enemy's ships in Brest and the movements of his "
-        + "convoys, and to rejoin me at the rendezvous off Ushant at the end of that time, or sooner should you learn anything "
-        + "of consequence. Hereof you are not to fail, as you will answer the contrary at your peril. For which this shall "
-        + "be your order.",
-      `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${c.ship.name}. Given under my hand in Plymouth Sound, `
-        + `${ORDERED}.`,
+      carrowOrders(c.ship.name).join(" "),
+      `To ${c.name}, Esquire, Commander of His Majesty's Sloop the ${c.ship.name}. ${GIVEN}`,
     ),
   };
 }

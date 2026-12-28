@@ -93,8 +93,19 @@ export function foldedOrders(chart: ChartFrame, toggled: (title: string, open: b
   return [box, notes];
 }
 
-/** The Orders tab: what is asked of him just now, then his orders whole. */
-export function ordersPage(chart: ChartFrame | null): HTMLElement[] {
+/** His orders on the sheet of paper (paper.ts): as they were written, and then what they ask just now and how they stand. */
+export function ordersPaper(chart: ChartFrame): HTMLElement[] {
+  const w = chart.written!, stand = chart.orders.length ? ordersList(chart) : [];
+  return [
+    ...(w.from ? [el("p", `From ${w.from}`, "from")] : []), ...w.parts.flatMap((p) => p.text.split("\n\n").map((t) => el("p", t))),
+    ...notesOf({ ...w, notes: w.notes?.filter((n) => !n.shut) }), ...(w.notes ?? []).filter((n) => n.shut).map((n) => folded(`paper: ${n.head}`, n.head, n.text.split("\n\n"), () => {})),
+    ...(w.aim ? [el("h5", "Just now"), el("p", w.aim, "aim")] : []),
+    ...stand,
+  ];
+}
+
+/** The Orders tab: what is asked of him just now, then his orders whole. `read`: lays them on paper. */
+export function ordersPage(chart: ChartFrame | null, read?: () => void): HTMLElement[] {
   const w = chart?.written;
   if (!chart || (!w && !chart.orders.length)) return [el("p", "There are no written orders, sir.", "none")];
   return [

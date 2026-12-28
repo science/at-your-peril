@@ -30,6 +30,7 @@ import { belowParMet, convoyCount, createConvoy, dayComplete, mayMakeForPort, pa
 import { drawMaster } from "../orders/merchant-master.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { firstCommandOrders } from "./carrow-orders.ts";
 import { addVessel, createWorld, ours, type World } from "../orders/world.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { showColours } from "../orders/colours.ts";
@@ -122,6 +123,7 @@ export function createFirstCommand(seed = 1, o: { armament?: SloopArmament } = {
     names: FRENCH.map((b) => ({ id: b.id, name: b.name, rig: rigWord(b.cls) })),
     escorts: FRENCH.filter((b) => b.cls === GUN_BRIG || b.cls === LUGGER).map((b) => ({ id: b.id, name: b.name, rig: rigWord(b.cls), kind: kindWord(b.cls) })),
   };
+  world.levelOrders = firstCommandOrders("Pelican");
   world.officers = createOfficers(world);
   return world;
 }

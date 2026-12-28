@@ -188,3 +188,35 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #bench-saved { margin-left: 8px; font-size: 13px; }
 #bench-text { flex: 1; overflow: auto; margin: 0; padding: 10px 14px; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
 
+
+/* The sheet of paper for whatever is to be read (paper.ts; all-on-the-page.md, P1 and P2): between the slate and the words, above the order line. */
+#paper { position: fixed; z-index: 28; top: calc(50% - 6px); left: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100vw - 40px)); max-height: calc(100vh - 112px); display: flex; flex-direction: column; background: #efe4c4; color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); font: 15px/1.5 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+#paper h3 { flex: 0 0 auto; margin: 0; padding: 14px 52px 10px 28px; border-bottom: 1px solid #b9a77a; font-size: 17px; font-weight: normal; letter-spacing: 0.03em; line-height: 1.35; }
+#paper .shut { position: absolute; top: 9px; right: 12px; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: #6b5a34; font: 24px/1 Georgia, serif; cursor: pointer; }
+#paper .text { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 28px 6px; }
+#paper h4 { margin: 14px 0 4px; font-size: 14px; font-weight: normal; letter-spacing: 0.06em; color: #6b4a1c; }
+#paper h5 { margin: 12px 0 2px; font-size: 15px; font-style: italic; font-weight: normal; color: #6b4a1c; }
+#paper .text > :first-child { margin-top: 0; }
+#paper p { margin: 0 0 9px; }
+#paper p.item { margin: 0 0 6px 1.4em; }
+#paper p.note, #paper .from { font-style: italic; color: #4c4232; }
+#paper dl { display: grid; grid-template-columns: fit-content(38%) 1fr; gap: 5px 16px; margin: 2px 0 12px; }
+#paper dt { font-style: italic; color: #3b2a10; }
+#paper dd { margin: 0; }
+#paper ul { margin: 0 0 8px; padding: 0; list-style: none; }
+#paper li { margin: 0 0 4px; }
+#paper li .told, #paper li .warning { margin-left: 1.3em; font-size: 14px; font-style: italic; color: #4c4232; }
+#paper details { margin: 0 0 6px; }
+#paper summary { cursor: pointer; }
+#paper .link { padding: 0; border: 0; border-bottom: 1px solid #a5884a; background: none; color: #6b3d0c; font: inherit; font-style: italic; cursor: pointer; }
+#paper .choice { display: flex; gap: 10px; width: 100%; margin: 0 0 3px; padding: 4px 9px; border: 1px solid transparent; border-radius: 3px; background: #f6efd9; color: var(--ink); font: inherit; line-height: 1.4; text-align: left; cursor: pointer; }
+#paper .choice b { flex: 0 0 1.5em; font-weight: normal; color: #7a6433; text-align: right; }
+#paper .choice span { flex: 1 1 auto; }
+#paper .choice i { color: #6b4a1c; }
+#paper .choice:hover, #paper .choice:focus-visible, #paper .foot button:hover { border-color: #8a6d2c; background: #fffaea; }
+#paper .foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 28px 11px; border-top: 1px solid #b9a77a; }
+#paper .foot button { padding: 4px 11px; font: 14px Georgia, serif; color: var(--ink); background: #f6efd9; border: 1px solid #b9a77a; border-radius: 3px; cursor: pointer; }
+#paper .foot .clock { flex: 1 1 auto; text-align: right; font-size: 13px; font-style: italic; }
+/* A long reading put away: its title among the officers' words, to be opened again. */
+#words p.paper { cursor: pointer; font-style: italic; text-decoration: underline; text-underline-offset: 2px; }
+#words p.paper::before { content: "▤ "; font-style: normal; }

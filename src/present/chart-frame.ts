@@ -26,7 +26,7 @@ import type { PeriodChart } from "../coast/period-chart.ts";
 import { writtenOrders, type WrittenOrders } from "./written-orders.ts";
 import { orderBookNow, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
-import { levelAim, orderedPlace } from "../orders/level-orders.ts";
+import { levelAim, levelStep, orderedPlace } from "../orders/level-orders.ts";
 import { ENTRY, POOL, POOL_ANGLE } from "../orders/channel-entry.ts";
 import { halfPointWords } from "../core/angles.ts";
 import { ENTRY_BEARINGS } from "../coast/pilots-bay.ts";
@@ -221,7 +221,7 @@ function planOf(world: World): Pick<ChartFrame, "plan" | "toMark"> {
 function beatKnown(world: World): Pick<ChartFrame, "beat"> { const beat = beatOf(world); return beat ? { beat } : {}; }
 
 function writtenOf(world: World): Pick<ChartFrame, "written"> {
-  const w = writtenOrders(world), aim = levelAim(world);
+  const w = writtenOrders(world), aim = levelAim(world) ?? levelStep(world)?.aim;
   return w ? { written: { ...w, ...(aim ? { aim } : {}) } } : {};
 }
 

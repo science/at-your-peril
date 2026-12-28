@@ -12,6 +12,7 @@ import { landingStep } from "./landing-aims.ts";
 import { patrolStep } from "./patrol-aims.ts";
 import { channelStep } from "./channel-aims.ts";
 import { cliffStep } from "./cliff-aims.ts";
+import { convoyStep } from "./convoy-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
 import { falseLightsStep } from "./night-fleet-watch.ts";
@@ -84,6 +85,7 @@ export interface LevelStep {
 
 /** Each level's step function, by its id: one line each. */
 const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> = {
+  "first-command": convoyStep,
   pickup: pickupStep,
   landing: landingStep,
   "landing-patrol": patrolStep,
