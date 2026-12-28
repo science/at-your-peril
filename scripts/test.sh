@@ -441,6 +441,8 @@ case "$mode" in
     ;;
   deck)
     npx vite build --config tools/deck/vite.config.ts --logLevel warn
+    # The scenes too, once and first: each game that a test starts would build pages older than their source, two of them at a time.
+    npx vite build --config tools/scene/vite.config.ts --logLevel warn
     named=("${@:2}"); [ ${#named[@]} -gt 0 ] || named=(test/deck/e2e test/deck/fine-e2e.test.ts)
     DECK_E2E=1 vitest --maxWorkers="${DECK_WORKERS:-1}" "${named[@]}"
     ;;

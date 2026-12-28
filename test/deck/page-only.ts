@@ -21,7 +21,12 @@ interface Heard {
 /** Said at the terminal of the program itself, and not of the game: the addresses of the pages, the echo of a line that a page sent, and that the program was begun and is ended. */
 const OF_THE_PROGRAM = [/^(Play|God view \(the truth\)|The deck in the older view[^:]*): http/, /\(from (the|a) [^)]*\)$/, /^\(In paintings, and played there or here:/, /^\(The chart itself, to choose from there or here:/, /^At Your Peril: a ship that sails\.$/, /^Orders:/,
   // How a number or a page of his papers is asked for by typing: the page has buttons.
-  /^\(Choose [\d to]+; papers to read your papers\./, /^\(Carry on where you were\.\)$/];
+  /^\(Choose [\d to]+; papers to read your papers\./, /^\(Carry on where you were\.\)$/, /^\((Choose [\d to]+|1 to go on)(\.|; leave to break it off\.)\)$/, /^\(A place, by its number or its name,/,
+  /^\(Settled: .* Type go for that, or chart for the chart of$/, /^the bay: any other day's work may still be chosen\.\)$/,
+  // The heading of a scene, whose name is on its card, and of a morning, whose date is over the chart; and the chart itself, which is drawn.
+  /^[^a-z]+ {2}\([^)]*179\d\)$/, /^THE MORNING OF [^a-z]+ {2}\(day \d of \d\)$/, /^The chart of the bay is on the table\./,
+  // A page older than its source, built as the game begins.
+  /^Building the .* page, /];
 const PROMPT = /^(?:(?:level|captain(?: \([^)]*\))?)?> )+/;
 /** The words alone, however they are broken into lines or set about with marks. */
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -72,6 +77,10 @@ const offer = (): Offered => {
   };
 };
 
+/** In a scene, whatever may be pressed and does not stand wholly in the window. */
+const outOfSight = (): string[] => (location.pathname.startsWith("/scene/") ? [...document.querySelectorAll<HTMLElement>("#choices button, #on")] : [])
+  .filter((e) => e.checkVisibility() && (e.getBoundingClientRect().bottom > innerHeight || e.getBoundingClientRect().top < 0)).map((e) => e.textContent!);
+
 /** The career played on from where it stands, as at the terminal and with the first thing offered him, to the step named. */
 export function careerAt(from: Career, step: Career["path"][number]): Career {
   let c = structuredClone(from);
@@ -104,13 +113,18 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
     if (!location.pathname.startsWith("/scene/")) return;
     let was = "";
     setInterval(() => {
-      const now = document.body?.textContent ?? "";
+      // A space between one element's words and the next's, which stand apart on the page.
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), all: string[] = [];
+      while (texts.nextNode()) all.push(texts.currentNode.textContent!);
+      const now = all.join(" ");
       if (now !== was) { was = now; (window as unknown as { __shown(t: string): void }).__shown(now); }
     }, 100);
   });
   await page.goto(`${base}/deck/${o.view ?? "?view=old"}`, LONG);
   const path = () => page.evaluate(() => location.pathname + location.search);
   const shot = async (name: string) => { if (SHOTS) { const dir = join(SHOTS, o.shots); mkdirSync(dir, { recursive: true }); await page.waitForTimeout(1500); await page.screenshot({ path: join(dir, `${name}.png`), timeout: 240_000 }); } };
+  /** Whether a page had this line: whole, or, where a page sets it out in its own way, each sentence of it. */
+  const told = (l: string) => heard.includes(words(l)) || l.split(/[.:,] /).every((part) => heard.includes(words(part)));
   // A page that is being left has nothing to say of itself.
   const offered = () => page.evaluate(offer).catch(() => ({ path: "", title: "", words: "", choices: [], on: "" }));
   let pictures = 0;
@@ -123,6 +137,8 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
       if (/^\/scene\/index\.html/.test(o.path) && !/quick/.test(o.path)) { await page.goto(`${base}${o.path}&quick`, LONG); continue; }
       const now = JSON.stringify(o);
       if ((o.choices.length || o.on) && now !== was) {
+        const hidden = await page.evaluate(outOfSight).catch(() => []);
+        if (hidden.length) throw new Error(`Out of sight on the page: ${hidden.join("; ")}`);
         await shot(`${String(++pictures).padStart(2, "0")}-${(o.title || "scene").toLowerCase().replace(/[^a-z]+/g, "-").slice(0, 30)}`);
         const deck = o.path.startsWith("/deck/");
         await page.evaluate(([d, n]) => {
@@ -180,7 +196,7 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
     page, base, store, errors, path, offered, pressOn, shot,
     type, doAsTold,
     printed: () => said,
-    unsent: async () => { await page.waitForTimeout(1500); return said.split("\n").map((l) => l.replace(/\r|\x1b\[K/g, "").replace(PROMPT, "").replace(/^\s*\d+\. /, "").trim()).filter((l) => words(l) && !OF_THE_PROGRAM.some((r) => r.test(l)) && !heard.includes(words(l))); },
+    unsent: async () => { await page.waitForTimeout(1500); return said.split("\n").map((l) => l.replace(/\r|\x1b\[K/g, "").replace(PROMPT, "").replace(/^\s*\d+\. /, "").trim()).filter((l) => words(l) && !OF_THE_PROGRAM.some((r) => r.test(l)) && !told(l)); },
     at: (p) => page.waitForFunction((x) => (location.pathname + location.search).startsWith(x), p, LONG),
     end: async () => { await browser.close(); if (game.exitCode === null) game.kill(); },
   };
