@@ -16,7 +16,7 @@ import { KNOT, YARD } from "../core/units.ts";
 import { barLeft, barWater, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
-import { GETTING_OUT, soldiersOf } from "./ferry.ts";
+import { fromTheWater, GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { onErrand } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { DT, ours, type GameEvent, type World } from "./world.ts";
@@ -59,6 +59,7 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
   const jolly = soldiersOf(world)?.ferried?.jolly;
   if (jolly) { jolly.then = want; return { ok: true, minutes: pull(along), after: true }; }
   if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
+  fromTheWater(world);
   c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + LOWERED_IN };
   return { ok: true, minutes: Math.round(LOWERED_IN / 60) + pull(along) };
 }

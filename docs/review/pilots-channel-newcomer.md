@@ -108,3 +108,52 @@ By the number of the fault above.
 - That the jolly boat wants half an hour to be at the bar. The master offers her at about seven, and her light is then seen with eighteen minutes of water left; under the sweeps the way out is forty.
 - That the cutter looks to be back "by seven o'clock" from the first trip. She was back at 18:11.
 - How far off the line she is by night: "They both lie to larboard" is said a yard off and half a cable off.
+
+# The second newcomer (2026-12-28)
+
+Another agent, four evenings, offline, as main stood at 36c88c20 with everything above mended. It read nothing but the written orders, `help` and what the officers said until it had played.
+
+## The evenings, and whether they were fun
+
+- **Seed 11, played as well as it could: on the sand, no soldiers.** At the entry at 16:09, four minutes before the water. A yes to "I'd fill and stand off" cost the line, and the light went as she came back to it. Aground at 16:50 in the dark, kedged and floated several times, aground for the night at 18:02. The four were landed. It was tense, and the night on the sand is told well. It was also vexing, for it was the officers' advice that lost the light.
+- **Seed 23, asking everything: out over the bar, 32 of the 60 brought off.** In by the marks at three knots, in the pool at 16:41, out at 19:45 by the two lights. This was real fun, and the way out by the lights is the best of the level.
+- **Seed 31, careless: on the sand at 18:55,** gone in blind at five knots. The four were landed. The cutter, with sixteen soldiers in her, spent forty minutes half a cable off and never got back.
+- **Seed 47, no to every offer: nobody landed.** The warnings were good, and she came off the bank. From 17:03 to 20:12 nothing happened at all.
+
+## Mended
+
+- **The jolly boat asked for four times after his yes.** "Shall I send her?", "The jolly boat, aye aye, sir, as soon as she has put her soldiers aboard", and a minute later "Shall I send her?".
+- **"I've left off pulling her up to the line, sir. The sail's not set yet",** a second after the captain had said yes to it. The course that the master himself had advised with the weighing was given as the anchor broke out, and ended the pull. She was on the east bank in eight minutes.
+- **"The cutter's trying to come back to us, sir, and has got no nearer these forty-four minutes",** the ship being on the sand. The boat was beating about in shoal water under sail. She pulls home now, as to a ship at anchor.
+- **"Shall we run down to her?"**, with the ship on the sand, or fast to a kedge.
+- **"What would you advise?" with the light gone** was answered with the cove: "stand in ... and lie off in about ten fathoms", which is over the sands. He speaks of the channel now, or of tomorrow. "We should darken ship before dusk" is no longer said after it.
+- **The marks gone, with her in the channel, and no course given.** This was the heaviest. The pilot's last word was "steer south now, and hold them so", the tide eased, and a captain who held it went on the bank (seeds 11 and 31, in eight). The pilot now gives the course by the compass, and again as the set alters. Both now reach the pool.
+- **"The white rock and the mill are in one, sir",** from the master, and in the same minute "They're opening, Captain", from the pilot. They go by one measure now. West of the line the pilot has her come back till the marks are "near one", for the west is "the side to be on".
+- **The pilot silent while the marks opened for ten minutes,** until she struck. He speaks again when the sand is close.
+- **"Put her about and stand out", and within a minute "Steer south by west".** He does not call her back while she is standing out. Nor does he say "she'll not win back to the line" when she is within ten metres of doing it.
+- **"I'd fill and stand off", with the water four minutes away.** He lets her lie, and the pilot says when there is water, though she lies at the entry with her head in.
+- **"Shoal water ahead, Captain: no more than three fathoms and a quarter, and ten yards off. I'd heave her to",** as she stood out over ground that floated her. Heaving to there would have put her on the bank.
+- **"You'll have the marks through the glass",** said at the entry in the dark.
+- **"There's nothing to do till their light, sir",** with her hanging to a kedge on the bank.
+- **"The jolly boat bears south by east, ten yards off",** when she lay at the bar with the pilot. Hoisted out beforehand, she was in two places.
+- **"She sits down in the pool", "lies to her anchor",** of a ship on the bank under sail.
+- **"Until eight o'clock", of a bar that shuts at six minutes to.** It is "a little before eight o'clock".
+- **Small ones:** "Are we afloat?", "No, sir: she's afloat"; "with no aboard"; the leadsman's "And a half no!"; "land the passengers from where she lies" when they had gone.
+- **Lines read now:** "hold the course"; "when should we tack for the entry?"; "can we lay the entry on this tack?"; "when does the bar shut?"; "when must we be out?"; "how deep is the channel?"; "how does the tide run?"; "what are the marks?"; "ask the pilot what to do"; "what should I steer?"; "how do we go out?"; "how do we get under way?".
+
+**The captain who does only as the pilot says,** at the master's three knots or at her own speed, eight games at seven seeds: seven lie to their anchor afloat, where six did. In the eighth (seed 11) she let go in the pool in the dark, and swung on to the sand at the edge of it with the tide still making.
+
+## Left, and why
+
+- **"Take her out by the channel under the sweeps", told to a captain who is under sail.** It is the master's advice for that wind, and a test holds it.
+- **"Should lift in about nine minutes", then twelve, fourteen, nineteen.** Each is true when it is said: the wind walks her up the bank as the water rises.
+- **"By nine o'clock there'll be a thousand and twenty fathoms of wet sand".** It is true of this bay. "A mile" would be a better word.
+- **"She's losing ground to leeward, sir",** with an offer to anchor, while the master is beating to the entry by order. The danger is true, so it was not silenced.
+- **"Mr Lisle is away to land the passengers",** for the twelve minutes in which they are going down into the cutter. That is the landing's, in every level.
+- **"Pull her up to the line"** is not read, though the words are the master's own; nor are "how many trips can we make?", "how long will the boats take?", "how many can the boats carry?", "heave to until there's water on the bar" and "will the wind hold?". The first and the last two want orders or answers of their own, and Jev to learn them.
+
+## For the user
+
+- **The good ending is one line in brackets, and the bad one a page.** Is the way out over the bar, with the soldiers aboard, to be told as the night on the sand is?
+- **Three hours with nothing to decide,** for a captain who misses the light and will not say "tomorrow". Is the first lieutenant to ask again, say at six, when the friends' light has shown and she is still outside?
+- **No soldier is spoken of in the endings that lose them.** Sixteen men in a cutter that did not get back are worth a sentence.

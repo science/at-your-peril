@@ -1,6 +1,6 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
 import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
-import { aboutTimeWords } from "../core/clock.ts";
+import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
@@ -39,10 +39,30 @@ function withTide(world: World, step: LevelStep | null): LevelStep | null {
 /** She is on the sand and the tide will lift her: in how long, once it can be told. */
 const lifting = (world: World, sand: OnSand): string => sand.at === undefined ? "She is on the sand, with the tide making" : `She is on the sand, and should lift in about ${aboutWords(sand.at - world.t).replace(/^about /, "")}`;
 
+/** On her way in, or outside yet, with the marks gone with the light; null while they are seen, and in the pool. */
+export function darkStep(world: World): LevelStep | null {
+  const c = world.channel, me = ours(world), stage = channelStage(world);
+  if (!c || marksSeen(world) || stage === "pool") return null;
+  // Not yet in the pool: by the compass, the set allowed for, and the lead.
+  if (stage === "line") {
+    const steer = compassWords(me.ship.u >= 1 ? headingFor(world, c.line) : c.line);
+    return {
+      aim: `The marks are gone with the light. Go on by the compass, ${compassWords(c.line)} over the ground, with the lead going, and anchor in the pool.`,
+      remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
+    };
+  }
+  // Outside yet, neither the entry nor the line can be found by eye. By the compass and the lead, or another night (a newcomer's play, 2026-12-28: he
+  // was told at five minutes past five that there was light till a quarter to).
+  return {
+    aim: "The light is gone, and the marks with it. Go in by the compass and the lead, with the master's reckoning for the entry, or stand off and come back tomorrow.",
+    remind: `The light's gone, sir, and the marks with it: we can only go in by the compass and the lead. Shall we come back tomorrow? (come back tomorrow; or ${entryUnlaid(world) ? "lay off the entry for me" : "make for the entry"})`,
+  };
+}
+
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
   if (!c) return null;
-  const me = ours(world), stage = channelStage(world), sweeps = sweepsServe(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? aboutTimeWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
+  const me = ours(world), stage = channelStage(world), sweeps = sweepsServe(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? tillWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
@@ -66,7 +86,7 @@ export function channelStep(world: World): LevelStep | null {
       remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out? (${outOrders(world, sweeps).join("; ")})`,
     };
   }
-  if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };
+  if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : onErrand(world, "land") ? "She is on the sand till the morning tide. The passengers are on their way in to the beach." : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };
   // At anchor in the channel and not in the pool: the landing goes on from there, but the ground dries under her.
   const sits = me.crew.moored && stage === "line" && !landed ? sitsDownAt(world) : null;
   if (sits !== null) return { aim: `She lies in the channel, short of the pool, on ground that dries: she will sit down there at ${aboutTimeWords(sits)}. ${landingStep(world)?.aim ?? ""}`.trim() };
@@ -77,21 +97,10 @@ export function channelStep(world: World): LevelStep | null {
   }
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
-  // The marks gone with the light, and she not yet in the pool: by the compass, the set allowed for, and the lead.
-  if (stage === "line" && !marksSeen(world)) {
-    const steer = compassWords(me.ship.u >= 1 ? headingFor(world, c.line) : c.line);
-    return {
-      aim: `The marks are gone with the light. Go on by the compass, ${compassWords(c.line)} over the ground, with the lead going, and anchor in the pool.`,
-      remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
-    };
-  }
+  const dark = darkStep(world);
+  if (stage === "line" && dark) return dark;
   if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
-  // Outside yet, and the light gone: neither the entry nor the line can be found by eye. By the compass and the lead, or another night (a newcomer's play, 2026-12-28: he
-  // was told at five minutes past five that there was light till a quarter to).
-  if (!marksSeen(world)) return {
-    aim: "The light is gone, and the marks with it. Go in by the compass and the lead, with the master's reckoning for the entry, or stand off and come back tomorrow.",
-    remind: `The light's gone, sir, and the marks with it: we can only go in by the compass and the lead. Shall we come back tomorrow? (come back tomorrow; or ${entryUnlaid(world) ? "lay off the entry for me" : "make for the entry"})`,
-  };
+  if (dark) return dark;
   const bearings = `the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}`;
   if (entryUnlaid(world)) return {
     aim: `Lay off the entry on the chart: from it ${bearings}. Then bring her to it, once there is water on the bar.`,

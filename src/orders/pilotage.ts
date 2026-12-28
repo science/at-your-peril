@@ -32,7 +32,7 @@ export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
-import { channelStage, knownGround, pilotAway } from "./channel.ts";
+import { channelStage, knownGround, pilotAway, standsOutOver, waterSoon } from "./channel.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
@@ -210,7 +210,7 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   // Steering his own way among the shoals (shoal-route.ts, CS8), he turns and tacks clear of them as he laid it.
   if (v.crew.route?.legs.some((l) => l.kind === "reach" && l.from)) return null;
   const shoal = shoalAhead(world, v, v.ship.heading, speed, { leadOnly: lostByLead(world, v) });
-  if (!shoal) return null;
+  if (!shoal || (v === world.ships[0] && standsOutOver(world) && shoal.depth >= draughtOf(v) + UNDER_KEEL)) return null;
   const windDir = world.wind.meanDir + world.wind.veer;
   // The deeper side first, by what he believes two cables off on either bow.
   const mine = v === world.ships[0] && !!world.reckoned, from = mine ? reckonedOf(world) : v.ship;
@@ -455,6 +455,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v) });
   if (!shoal) return null;
   const seconds = shoal.distance / drift;
+  if (v === world.ships[0] && waterSoon(world, seconds)) return null;
   const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
   const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
   const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));

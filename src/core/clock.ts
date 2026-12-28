@@ -39,6 +39,12 @@ export function aboutTimeWords(t: number): string {
   return `${said} ${part}`;
 }
 
+/** An hour that something lasts until, never given as later than it is: "a little before eight o'clock in the evening" (the second newcomer: told eight of a bar that shut at six minutes to). */
+export function tillWords(t: number): string {
+  const said = aboutTimeWords(t), quarter = Math.round(secondOfDay(t) / 900) * 900;
+  return quarter > secondOfDay(t) + 60 ? `a little before ${said}` : said;
+}
+
 /**
  * An evening's hour as an order or an officer names it, and the part of the night it falls in: "half past five" and "in
  * the evening", "eleven" and "at night".

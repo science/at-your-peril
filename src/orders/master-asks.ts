@@ -60,7 +60,7 @@ export function agroundAnswer(world: World, v: Vessel): string {
   if (!a) {
     const last = v.sounded;
     const cast = last && world.t - last.t <= FRESH_S && last.fathoms !== null ? `, with ${numberWords(Math.round(last.fathoms))} fathoms at the last cast` : "";
-    return `No, sir: she's afloat${cast}.`;
+    return `She's afloat, sir${cast}.`;
   }
   const bilged = a.bilged !== undefined ? ", and bilged" : "";
   const side = bankSide(world, v), w = waterAbout(world, v), ft = (m: number) => { const n = inFeet(m); return n < 1 ? "no water" : numberWords(n); };

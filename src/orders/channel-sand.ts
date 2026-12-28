@@ -79,7 +79,7 @@ export function sandChecks(world: World): Seen[] {
   }
   const shut = shutIn(world);
   if (((sand && !sand.lifts) || shut) && landingDone(world)) {
-    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !shut ? { sand: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
+    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
   }
   return out;
 }

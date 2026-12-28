@@ -1,7 +1,7 @@
 /** What is said of the jolly boat in the pilot's channel, and of the two lights (channel-lead.ts; the-pilots-channel.md, PC7). By docs/references/period-language.md. Invented. */
 import { numberWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
-import { aboutTimeWords } from "../core/clock.ts";
+import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { barLeft, barWater, channelStage, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
@@ -9,7 +9,7 @@ import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
-import { outOrders } from "../orders/channel-aims.ts";
+import { darkStep, outOrders } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
 import { onBeach, soldiersOf } from "../orders/ferry.ts";
 import { errandBoat } from "../orders/landing.ts";
@@ -28,7 +28,7 @@ export function barWords(world: World): string {
   if (!world.channel) return "There's no bar here that I know of, sir.";
   if (!bar) return asked(world, "Not on this tide, Captain.", "Not on this tide, sir.");
   if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.${lightToo(world, true)}${far}`, `There is, sir, and there will be for ${left} yet.${lightToo(world, false)}${far}`);
-  const from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
+  const from = aboutTimeWords(bar.from), until = tillWords(bar.until);
   return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`);
 }
 
@@ -121,6 +121,9 @@ export function channelAdvice(world: World): string | null {
   if (c && !v.ship.aground && channelStage(world) === "offing" && (entryUnlaid(world) || c.planning) && marksSeen(world) && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return planHelp(world);
   const inward = adviceIn(world);
   if (inward) return inward;
+  // The light gone before she was in the pool: of the channel still, and not of the cove, which is over the sands from here (the second newcomer: sent in to it).
+  const dark = v.crew.moored || v.ship.aground || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") ? null : darkStep(world);
+  if (dark) return dark.remind ?? dark.aim;
   if (!c || v.ship.aground || (channelStage(world) ?? "offing") === "offing" || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
   if (v.crew.moored) return levelStep(world)?.remind ?? null;
   const out = c.line + 180, l = lightsLie(world), under = sweepsServe(world) && sailsSet(v);

@@ -4,8 +4,8 @@
  * (docs/references/period-language.md, sections 1 to 3). Every line is invented.
  */
 import { onSandWords } from "./sand-words.ts";
-import { compassWords } from "../core/angles.ts";
-import { aboutTimeWords } from "../core/clock.ts";
+import { compassWords, halfPointWords } from "../core/angles.ts";
+import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { aboutWords, numberWords, withinWords } from "../core/words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
@@ -65,9 +65,12 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       return `The tide turns against you in ${aboutWords(Number(f.seconds))}, Captain, and then it sets ${setTowards(Number(f.toward))}, ${rateWords(Number(f.kn))}. You're ${aboutWords(Number(f.pull))} from ${f.place} as she goes: more sail, or anchor and wait for the next.`;
     // The nearer mark is the one to follow (the-pilots-channel.md): he says what he sees, and which way that sends her.
     case "off-the-line": {
-      const out = `the rock's out to the ${f.go} of the mill`, steer = compassWords(Number(f.steer));
+      if (f.dark && f.again) return `Steer ${halfPointWords(Number(f.steer))} now, Captain: that's the line, as the set is here. The pool's ${rangeWords(Number(f.m) / 1852)} on.`;
+      if (f.dark) return `I've lost the marks, Captain. Go on by the compass: steer ${halfPointWords(Number(f.steer))}, which is the line with this set. The pool's ${rangeWords(Number(f.m) / 1852)} on. Keep the lead going: the deeper water is the channel.`;
+      const out = `the rock's out to the ${f.go} of the mill`, steer = compassWords(Number(f.steer)), sand = f.near ? `, and the sand's close to the ${f.toward === "east" ? "west" : "east"} of you` : "";
       if (f.late) return `They're open, Captain: ${out}, and with this tide she'll not win back to the line before the sand. Put her about and stand out, and come at it again from the ${f.toward}ward.`;
-      if (f.away) return `${compassWords(Number(f.away)).replace(/^./, (x) => x.toUpperCase())} won't bring them together, Captain: ${out} yet. Steer ${steer} till they're in one, and then come to the line.`;
+      if (f.away) return `${compassWords(Number(f.away)).replace(/^./, (x) => x.toUpperCase())} won't bring them together, Captain: ${out} yet${sand}. Steer ${steer} till they're ${f.toward === "east" ? "near one" : "in one"}, and then come to the line.`;
+      if (f.near) return `They're open yet, Captain: ${out}${sand}. More to the ${f.toward}, and now: steer ${steer} till they're ${f.toward === "east" ? "near one" : "in one"}.`;
       if (f.toward === "east") return `They're opening, Captain: ${out}. The west is the side to be on, but that's far enough. A little more to the east: steer ${steer} till they're near one.`;
       return `They're opening, Captain: ${out}. That's the bank she'd not come off, with the wind on to it. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
     }
@@ -82,7 +85,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       if (f.early) return `There's no water on the bar for her yet, Captain, nor will be till ${aboutTimeWords(Number(f.early))}: stand on, and you'll put her on it. Put her about and stand out, and come back to the entry then.`;
       if (f.open) return `${f.now ? "There's water on the bar for her now" : "There'll be water on the bar for her by the time she's back to it"}, Captain, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we stand in for the entry?`;
       return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}: lie off, or take the way off her.`
-        : `Mind the bar, Captain. There's water on it for you till ${aboutTimeWords(Number(f.until))}, and after that you're here till morning.`;
+        : `Mind the bar, Captain. There's water on it for you till ${tillWords(Number(f.until))}, and after that you're here till morning.`;
     default: return "";
   }
 }

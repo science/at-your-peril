@@ -45,6 +45,8 @@ export interface Channel {
   shortAsked?: true;
   /** When the pilot last found that she could not win back to the line before the sand: it is not taken back in a moment (backToLine). */
   tooLate?: number;
+  /** The course (deg) the pilot gave when the marks went with the light: any other after it is that one altered. */
+  dark?: number;
   /** The master has asked whether to pull her to the line before sail is set (to-the-line.ts): not again tonight. */
   lineAsked?: true;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
@@ -84,6 +86,28 @@ export function onWestSide(world: World): boolean {
   const { along, off } = byTheLine(ours(world).ship);
   return !!world.channel && along >= MOUTH && -off >= WEST_SIDE[0] && -off < WEST_SIDE[1];
 }
+/** She is so far off the line that he speaks of it: what the master says of the marks agrees with him (marks.ts). */
+export function opened(world: World): boolean {
+  const { along, off } = byTheLine(ours(world).ship);
+  return !!world.channel && along >= MOUTH && (off >= OPEN.east || -off >= OPEN.west);
+}
+/** So far off it (m), the sand is close, and he speaks again though he has spoken of the marks. ESTIMATE, with `FLOATS` at the bar. */
+const SAND_BY = 55;
+/** Water on the bar so soon (s), he would not have her fill and stand off from it, if she will be so long (s) drifting on to the sand after that. ESTIMATES. */
+const SOON = 600, TO_GATHER_WAY = 60;
+/** She drifts by the entry, with the water due before there is any harm in it. The pilot has told him to take the way off her. */
+export function waterSoon(world: World, ashoreIn: number): boolean {
+  const bar = world.channel ? barWater(world) : null, wait = bar ? bar.from - world.t : 0;
+  return wait > 0 && wait <= SOON && channelStage(world) === "offing" && marksSeen(world) && ashoreIn > wait + TO_GATHER_WAY;
+}
+/** Standing out over the sands' edge, her head within so much of the way out (deg), and so near the line (m). ESTIMATES. */
+const OUTWARD = 60, EDGE = 900;
+/** She is standing out from the sands, the water deepening before her: ground that dries is no news if it floats her now (the second newcomer: asked to heave to on it). */
+export function standsOutOver(world: World): boolean {
+  const c = world.channel, me = ours(world).ship, { along, off } = byTheLine(me);
+  return !!c && along >= APPROACH && along <= HEAD && Math.abs(off) <= EDGE && Math.abs(norm180(me.heading - c.line - 180)) < OUTWARD;
+}
+
 /**
  * The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: four cables, three and a half knots. More than the master's three, from which she
  * brings up well enough: told at three to have the sail off her, she drifted short of the pool till the light went (a newcomer's play, 2026-12-28).
@@ -225,7 +249,7 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (channelStage(world) !== "offing" || world.t >= bar.until || !to || entryUnlaid(world) || v.ship.aground || v.crew.moored || !marksSeen(world)) return false;
   if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
-  if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
+  if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
   return world.t >= bar.from - (far + BAR_FROM - byTheLine(to).along) / BACK_AT;
 }
 
@@ -313,6 +337,8 @@ export function barLeft(world: World): string | null {
 const STAND_IN = 30, CLOSES = 6;
 /** The channel's floor and what of its side she floats over (m to either side), at the bar. ESTIMATE. */
 const FLOATS = 70;
+/** Within so much of floating water (m) and closing the line, he does not tell her that she is too late for it: she was within two metres, and won it (the second newcomer). ESTIMATE. */
+const AS_GOOD_AS = 10;
 /** She runs on so far (m) before a new course tells. ESTIMATE. */
 const TURNS = 100;
 
@@ -327,7 +353,7 @@ function backToLine(world: World, along: number, off: number): { steer: number; 
   // Over the ground, by the line: how fast she closes it, and how far in she has gone by the time she is on water that floats her.
   const s = streamAt(world, v.ship), ship = Math.max(1, v.ship.u), rad = (d: number) => (d * Math.PI) / 180, vx = ship * Math.sin(rad(steer)) + s.east, vy = ship * Math.cos(rad(steer)) + s.north;
   const inward = vx * Math.sin(rad(c.line)) + vy * Math.cos(rad(c.line)), east = -vx * Math.cos(rad(c.line)) + vy * Math.sin(rad(c.line)), closing = -side * east;
-  return { steer: Math.round(steer), late: closing <= 0 || along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - TURNS };
+  return { steer: Math.round(steer), late: closing <= 0 || Math.abs(off) > FLOATS + AS_GOOD_AS && along + (inward * (Math.abs(off) - FLOATS)) / closing > c.bar.along - TURNS };
 }
 
 /** She will be on the line within so long (s), at an angle to it of more than so much (deg): he says so, for she is so long answering her helm. ESTIMATES. */
@@ -342,12 +368,15 @@ function crossing(world: World, off: number): number | null {
   return helm.kind === "course" && Math.abs(norm180(helm.heading - steer)) < CLOSES ? null : steer;
 }
 
+/** With the marks gone he gives the course to the half point (deg), by the stream so far on (m), and again as that alters. ESTIMATE. */
+const HALF_POINT = 5.625, DARK_AHEAD = 250;
+
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
   const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
   if ((stage === "line" || wideOfIt(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= (off > 0 ? OPEN.east : OPEN.west)) {
-    const go = off > 0 ? "right" : "left";
+    const go = off > 0 ? "right" : "left", near = Math.abs(off) >= SAND_BY;
     const c = world.channel, back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
     // What the stream lets her do is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
     if (back.late) c.tooLate = world.t;
@@ -357,8 +386,16 @@ export function channelChecks(world: World): Seen[] {
       && (norm180(helm.heading - c.line) * Math.sign(off) >= STAND_IN - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
     // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.
     const away = !back.late && helm.kind === "course" && norm180(helm.heading - world.channel.line) * Math.sign(off) < CLOSES ? helm.heading : null;
-    if (!doing) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : away !== null ? ":away" : ""}`, proposal: null,
-      facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}) } }));
+    const about = ours(world).crew.manoeuvre, turning = !!about && !about.done && (about.kind === "tack" || about.kind === "wear")
+      // Put about and standing out, as he told her to: he does not call her back to the marks before she is clear (the second newcomer: told both within a minute).
+      || (Math.abs(norm180(ours(world).ship.heading - c.line)) > 90 && !(helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) <= 90));
+    if (!doing && !turning) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : `${away !== null ? ":away" : ""}${near ? ":sand" : ""}`}`, proposal: null,
+      facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}), ...(near ? { near: "yes" } : {}) } }));
+  }
+  // The light gone with her in the channel: the last course he gave was for the marks, and the set eases as she goes on. Held so, she went on the bank (the second newcomer, two games in eight).
+  if (stage === "line" && !marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground && ours(world).ship.u > 0.5 && Math.abs(norm180(ours(world).ship.heading - world.channel.line)) < 90) {
+    const s = streamAt(world, onTheLine(Math.min(along + DARK_AHEAD, POOL_FROM))), steer = Math.round(headingToMake(world.channel.line, ours(world).ship.u, s) / HALF_POINT) * HALF_POINT;
+    out.push(noticed("off-the-line", { grace: 0, matter: `dark:${steer}`, proposal: null, facts: { dark: "yes", ...(steer !== (world.channel.dark ??= steer) ? { again: "yes" } : {}), steer: String(steer), m: String(Math.round(-along)) } }));
   }
   const bar = barWater(world), me = ours(world);
   const keep = stage === "line" && marksSeen(world) && !ours(world).crew.moored && !ours(world).ship.aground ? crossing(world, off) : null;
@@ -373,7 +410,7 @@ export function channelChecks(world: World): Seen[] {
     const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me), told = !!world.officers.inquiry && world.officers.inquiry.kind !== "pool-near";
     out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
   }
-  if (bar && world.t >= bar.from && stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground) {
+  if (bar && world.t >= bar.from && stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground && me.ship.u > 0 && Math.abs(norm180(me.ship.heading - world.channel.line)) < 90) {
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(world) }));
   }
   if (bar && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));

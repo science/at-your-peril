@@ -48,6 +48,10 @@ In every level: a waypoint is called once until she has been six cables from it 
 **A remark that stops a fast run:** `helm: true` in `FINDINGS` (`off-the-line`, `coming-in-one`) gives the remark significance 2, and it is said over an open question (`stepOfficers`; `remarked`, `raised`); `pool-near` and `bar-water` have it too. **Called in again:** `standsInNow` (`src/orders/channel.ts`), the `bar-water` matter `open`.
 **Words:** a mark's bearing waited for (`waitForBearing`, `src/orders/marks.ts`); `sweeps.turn`, "turn her head out" (`turnHead`, `src/cli/deck.ts`).
 Tests: `test/orders/channel-newcomer.test.ts`, `channel-told-true.test.ts`, `two-boats-in.test.ts`.
+**The second newcomer (2026-12-28; `test/orders/channel-second-newcomer.test.ts`).** In every level: `ridingToAnchor` (`src/orders/boat-officer.ts`) is now true of a ship aground or fast to an anchor laid out, so a boat pulls home to her under oars, whatever the wind if she is aground, and nobody offers to run down to the boat. `tillWords` (`src/core/clock.ts`) is for an hour that something lasts until: never later than the truth.
+In the channel (`src/orders/channel.ts`): `opened` is the pilot's own measure of the marks, read by the master's answer too; `off-the-line` has the matters `:sand` (within `SAND_BY` of the bank) and `dark:<course>` (the marks gone with the light, the course by the compass), and is silent while she goes about or stands out; `waterSoon` stops "fill and stand off" with the water minutes off; `standsOutOver` stops the shoal alarm as she stands out.
+`darkStep` (`channel-aims.ts`) is the advice once the light is gone. `pullToTheLine` takes the way out that waited for the anchor in with the orders for the line. `fromTheWater` (`ferry.ts`): a jolly boat already hoisted out is the one that goes.
+Found: a captain who does only as the pilot says is worth playing at several seeds after any change to his words. At seeds 11 and 31 that captain went on the bank in the dark, holding the last course given.
 
 ### The loop, the quick lane and the guard (2026-12-27)
 

@@ -62,6 +62,8 @@ const WHERE_WHAT = ["cove", "land", "shore", "coast", "beach", "landing place", 
   "battery(?: (?:on|above|at|by|in|of) (?:the )?[a-z']+)?", "[a-z']+ battery", "guns?(?: (?:on|above|at|by|in) (?:the )?[a-z']+)?", "fort",
   ...PLACES.map((p) => plain(p.name))].join("|");
 const BEAT_UP = /^how (?:do|should|can|would|shall|must|might|are|will) (?:we|i|you|she)(?: to)?(?: best)? (?:beat|work|tack|get|come|beat her|work her|bring her)(?: up| to windward)* (?:to|towards|for) (.+)$/;
+/** Whether she fetches it on this board, and when to go about for it: the same boards answer both (the second newcomer in the pilot's channel). */
+const CAN_LAY = /^(?:(?:can|will|do|does|could) (?:we|she|i) (?:lay|fetch|lie)(?: (?:up )?(?:to|for))?|when (?:should|do|shall|must|can|will) (?:we|i|she) (?:tack|go about|put (?:her|the ship) about)(?: (?:for|to (?:lay|fetch|make)|to get to))) (.+?)(?: (?:on this (?:tack|board)|as she (?:lies|goes)|now|from here|yet))*$/;
 const WHERE_IS = new RegExp(`^(?:where(?: is| are| lies| does)?|where's|where away is|which way is|which way does|how does|how far (?:off |away )?is|how far are we from|how far off are we from|what is (?:the )?bearing of|what's (?:the )?bearing of|bearing of|what is (?:the )?distance to|what's (?:the )?distance to|how far to) (?:the )?(${WHERE_WHAT})(?: bear| lie| lies| from us| from here| away| off)?$|^how far (?:off|from) (?:the )?(${WHERE_WHAT}) are we$`);
 
 /**
@@ -133,7 +135,7 @@ const FRAMES: Frame[] = [
   {
     verb: "steer",
     phrases: ["steady as she goes", "steady as you go", "steady so", "steady her", "steady", "keep her so",
-      "hold her steady", "hold your course", "as she goes", "meet her and steady"],
+      "hold her steady", "hold your course", "hold the course", "hold this course", "keep this course", "keep her as she goes", "as she goes", "meet her and steady"],
     read: nothing({ kind: "steer", course: { kind: "relative", deg: 0 } }),
   },
   // The captain at the glass, calling the way to go (the-pilots-channel.md, PC4): a little is three degrees, plainly six, a good deal twelve.
@@ -720,7 +722,7 @@ const FRAMES: Frame[] = [
       "when does the tide make", "how is the tide", "how's the tide", "what is the tide doing", "what's the tide doing", "is the tide rising", "is the tide falling",
       "is the tide making", "is the tide ebbing", "is it flood or ebb", "high water", "low water",
       // How it sets (T224): the same answer, for he says both.
-      "how is the tide setting", "how's the tide setting", "how does the tide set", "how is the stream setting", "how does the stream set", "how is the current setting",
+      "how does the tide run", "how is the tide running", "how is the tide setting", "how's the tide setting", "how does the tide set", "how is the stream setting", "how does the stream set", "how is the current setting",
       "which way is the tide setting", "which way does the tide set", "which way is the tide running", "which way is the stream setting", "which way is the current running",
       "what is the set of the tide", "what's the set of the tide", "what is the current doing", "what's the current doing", "what is the stream doing", "what is the current", "what's the current",
       "is there a current", "is there a current here", "is there any current", "is there a stream", "is there a stream here", "is there a tide running", "is there a set here",
@@ -803,7 +805,7 @@ const FRAMES: Frame[] = [
     phrases: [""],
     whole: true,
     read: (rest, ctx) => {
-      const m = BEAT_UP.exec(rest), to = m && parseMark(m[1]!, ctx);
+      const m = BEAT_UP.exec(rest) ?? CAN_LAY.exec(rest), to = m && parseMark(m[1]!, ctx);
       return typeof to === "string" ? { kind: "ask", about: "beat", of: to } : null;
     },
   },
@@ -841,6 +843,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what would you advise", "what do you advise", "your advice", "what is your advice", "what would serve", "what will serve", "what do you recommend",
       "what would you recommend", "what would you do", "what should we do", "what do you suggest", "what would you suggest", "advise me", "what do you think", "what do you think we should do",
+      "ask the pilot what to do", "ask the pilot for help", "what he thinks", "what he advises", "ask what he thinks", "what should i steer", "what do i steer", "what should we steer", "how do we go out", "how do we get out", "how do we get under way",
       "for help", "for advice", "what to do", "ask for help", "i need help", "ask for help from the master", "ask for the master's help", "get help from the master", "help from the master", "master help me", "help me master"],
     read: nothing({ kind: "ask", about: "advice" }),
   },

@@ -132,7 +132,7 @@ function aground(): Session {
 describe("the master's new questions: aground, floating, the moon, the bottom (fault 30)", () => {
   it("are we aground? when will she float?", () => {
     const afloat = createSession(anchorageLevel(1), { autoPause: "off" });
-    expect(say(afloat, "are we aground?")).toBe("Master: No, sir: she's afloat.");
+    expect(say(afloat, "are we aground?")).toBe("Master: She's afloat, sir.");
     expect(say(afloat, "when will she float?")).toBe("Master: She's afloat, sir.");
     const s = aground();
     expect(say(s, "are we aground?")).toMatch(/^Master: Yes, sir: she's fast on the sand (forward|amidships|aft), wanting [a-z -]+ of water\.$/);

@@ -11,7 +11,7 @@ import { bearingTo } from "../core/relative.ts";
 import { halfPointWords, norm180 } from "../core/angles.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
 import { ruleBearing } from "./chart.ts";
-import { channelStage, marksSeen, onWestSide, pilotAway } from "./channel.ts";
+import { channelStage, marksSeen, onWestSide, opened, pilotAway } from "./channel.ts";
 import { depthAt } from "../coast/coast.ts";
 import { YARD } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
@@ -128,7 +128,8 @@ export function marksStand(world: World): string {
   const [near, far] = leading(world);
   if (!marksSeen(world)) return `I can't make out the marks in this light, sir.`;
   const open = norm180(trueBearing(world, near) - trueBearing(world, far)), wide = Math.abs(open);
-  if (wide <= IN_ONE) return `${cap(near.name)} and ${far.name} are in one, sir.`;
+  // Open by enough for the pilot to say so, they are not in one to the master (the second newcomer: told both in a minute).
+  if (wide <= IN_ONE && !opened(world)) return `${cap(near.name)} and ${far.name} are in one, sir.`;
   const right = open > 0, by = wide < 1 ? "by less than a degree" : `by ${degrees(half(wide))}`;
   // Right of the far mark as he looks at them: with the land to the southward, that is to the west.
   const side = Math.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";

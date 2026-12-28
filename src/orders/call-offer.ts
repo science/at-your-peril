@@ -28,7 +28,8 @@ export function callChecks(world: World): Seen[] {
   const place = world.shorePlaces?.find((p) => p.id === sv.place);
   if (!place || me.quarters || me.boats.work || me.layingBack || me.comingTo || me.ship.aground || onErrand(world, "land") || onErrand(world, "take-off") || counselUnanswered(world)) return [];
   const tackle = tackleOf(me), anchored = tackle.some((a) => a.where === "down" && (a.bitten || a.upTold));
-  if (tackle.some((a) => a.work)) return [];
+  // An anchor laid out by boat to heave her off the ground: there is something to do (the second newcomer).
+  if (tackle.some((a) => a.work || a.where === "laying-out" || (a.where === "down" && a.lead))) return [];
   if (anchored ? me.lights !== "darkened" || offThem(world) > LANTERN_RANGE : !lyingTo(world) || !lyingOff(world, place)) return [];
   if (!lo.call || world.t - lo.call.t >= LOOK) lo.call = { t: world.t, facts: whatHeSays(world, light.from, anchored) };
   return [noticed("call-offered", { due: world.t, facts: lo.call.facts, matter: "waiting for their light", proposal: { kind: "call-for-light" } })];

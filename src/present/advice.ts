@@ -94,10 +94,10 @@ function coveAdvice(world: World): string | null {
   const hour = eveningHour(lantern.from).hour, making = lantern.from > world.t ? makingAt(world, lantern.from) : null; // an hour gone by is no use to him
   const surf = surfNow(world), beach = !surf ? "" : surf === "too far" ? " I can't tell the surf from here." : surf.rough ? "" : " There's some surf on the beach, but the boat can be run in.";
   const tide = making === null ? "" : ` At ${hour} the tide will be ${making ? "making" : "ebbing"}.`;
-  const darken = v.lights === "darkened" ? "" : " We should darken ship before dusk.";
+  const dark = nextDark(world), after = dark === null || dark <= world.t;
+  const darken = v.lights === "darkened" ? "" : after ? " We should darken ship." : " We should darken ship before dusk.";
   // Too much surf for the boat, and he has said so (T178 part 2): his advice is the first lieutenant's.
   if (counselUnanswered(world)) return "I'd not send the boat in through that surf, sir: come back tomorrow, when the sea's gone down.";
-  const dark = nextDark(world);
   if (dark !== null && dark > world.t) {
     return `I'd keep the offing until dark, about ${aboutTimeWords(dark)}, sir, and then stand in: ${where}, and from the heights they'd see our topsails by daylight.${tide}${darken}${beach}`;
   }

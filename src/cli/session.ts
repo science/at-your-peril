@@ -2074,7 +2074,7 @@ function nightOver(s: Session): string[] {
 /** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */
 function nightOnSand(s: Session): string[] {
   const world = s.clock.world, m = morningTide(world), landed = !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
-  const sand = !shutIn(world) || !!onSand(world) && channelStage(world) !== "pool";
+  const sand = !shutIn(world) || !!onSand(world) && !ours(world).crew.moored;
   closeInquiry(world);
   s.dayEnded = true;
   pause(s.clock);

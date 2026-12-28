@@ -425,6 +425,11 @@ the entry where the tree bears southwest and the spire bears 141" serves as well
 line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
 so ask how the marks stand at once, and go on asking.
 
+**If the light goes while you are in the channel,** the marks go with it. The pilot then gives the course by the compass, with the tide allowed for, and gives it again when the tide wants another.
+He cannot tell any more which side of the line she is. The leadsman can help: the deeper water is the channel.
+
+**What to ask on the way.** "Can we lay the entry on this tack?" and "when should we tack for the entry?" have the master give the boards to it. "When does the bar shut?" has the pilot give the hours of water on the bar.
+
 **When you don't know what to do.** "What would you advise?" gives the boards to the entry by daylight, and at the entry the line and the course for it. "Take us in" makes for the entry, and there gives the line. "Next" has the first
 lieutenant say once what is to be done. "Yes" does what he proposed, and "next" again runs on.
 

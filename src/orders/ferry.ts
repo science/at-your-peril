@@ -9,7 +9,7 @@ import { barWater } from "./channel.ts";
 import { boatInPlace, boatName, boatVessel } from "./boats.ts";
 import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { partyOf, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, type Landing, type ShoreParty } from "./landing.ts";
-import { DT, ours, type World } from "./world.ts";
+import { DT, ours, removeVessel, type World } from "./world.ts";
 import { depthAt } from "../coast/coast.ts";
 import type { Pt } from "../core/shapes.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -103,8 +103,16 @@ export function sendJolly(world: World): "sent" | "at it" | "pilot" {
   if ((world.channel?.guide?.stage ?? "alongside") !== "alongside") return "pilot";
   if (f.jolly && !f.jolly.then) return "at it";
   if (f.jolly) delete f.jolly.then;
-  else f.jolly = { stage: "lowering", x: me.x, y: me.y, until: world.t + LOWERED_IN };
+  else { fromTheWater(world); f.jolly = { stage: "lowering", x: me.x, y: me.y, until: world.t + LOWERED_IN }; }
   return "sent";
+}
+
+/** Hoisted out already, and lying alongside or astern: it is that boat that goes, and none is left there (the second newcomer: told that she was ten yards off, when she lay at the bar). */
+export function fromTheWater(world: World): void {
+  const b = ours(world).boats.boats[JOLLY];
+  if (!b || !boatVessel(world, JOLLY)) return;
+  removeVessel(world, JOLLY);
+  b.stage = "stowed";
 }
 
 /** Where a boat takes the ground, pulling from the ship to the place. */

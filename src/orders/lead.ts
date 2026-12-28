@@ -98,6 +98,8 @@ export function withinAFathom(a: number | null, b: number | null): boolean {
 export function leadCall(fathoms: number | null): string {
   if (fathoms === null) return "No bottom with this line!";
   const q = Math.round(fathoms * 4) / 4, whole = Math.floor(q), part = q - whole;
+  // Under a fathom, as she lies aground: he has no whole one to call.
+  if (whole === 0 && part !== 0.75) return part === 0.5 ? "Half a fathom!" : part === 0.25 ? "A quarter of a fathom!" : "No water, sir!";
   if (part === 0.75) return `A quarter less ${numberWords(whole + 1)}!`;
   if (part === 0.5) return `And a half ${numberWords(whole)}!`;
   if (part === 0.25) return `And a quarter ${numberWords(whole)}!`;
