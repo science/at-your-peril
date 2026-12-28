@@ -30,19 +30,23 @@ function part(g: THREE.BufferGeometry, color: number, x: number, y: number, z: n
   return n;
 }
 
+/** The countrymen's undyed wool: white, grey and brown (fine/dress.ts). */
+const UNDYED = [0x9d9484, 0x6b645a, 0x5a4636, 0x463a30];
+
 /** One man: legs, body, arms, head and hat, facing local +x, his feet at the origin. */
 export function figure(role: Role, id: string): THREE.BufferGeometry {
   const h = hash(id);
   const skin = SKIN[h % SKIN.length]!;
   const officer = role === "officer" || role === "master" || role === "midshipman";
-  const coat = officer ? 0x1c2541 : role === "marine" ? 0xa82420 : SHIRTS[(h >>> 3) % SHIRTS.length]!;
+  const country = role === "countryman";
+  const coat = country ? UNDYED[(h >>> 3) % UNDYED.length]! : officer ? 0x1c2541 : role === "marine" ? 0xa82420 : SHIRTS[(h >>> 3) % SHIRTS.length]!;
   const legs = officer || role === "marine" ? 0xe6e1d3 : TROUSERS[(h >>> 7) % TROUSERS.length]!;
   const tall = 0.94 + ((h >>> 11) % 13) / 100;
   const parts: THREE.BufferGeometry[] = [];
   for (const z of [-0.1, 0.1]) parts.push(part(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 6), legs, 0, 0.43, z));
   // The body: an officer's coat skirted below the waist.
   parts.push(part(new THREE.CylinderGeometry(0.19, officer ? 0.24 : 0.17, officer ? 0.78 : 0.62, 8), coat, 0, officer ? 1.13 : 1.16, 0));
-  for (const z of [-0.25, 0.25]) parts.push(part(new THREE.CylinderGeometry(0.055, 0.05, 0.6, 6), officer || role === "marine" ? coat : skin, 0, 1.17, z));
+  for (const z of [-0.25, 0.25]) parts.push(part(new THREE.CylinderGeometry(0.055, 0.05, 0.6, 6), officer || country || role === "marine" ? coat : skin, 0, 1.17, z));
   parts.push(part(new THREE.SphereGeometry(0.115, 10, 8), skin, 0.01, 1.6, 0));
   if (officer) {
     // A cocked hat, worn athwartships: a flattened disc standing on edge, its lower half in the head.
@@ -56,6 +60,9 @@ export function figure(role: Role, id: string): THREE.BufferGeometry {
     // His musket, shouldered.
     const musket = new THREE.CylinderGeometry(0.02, 0.025, 1.5, 4);
     parts.push(part(musket, 0x3a2a1b, 0.05, 1.3, 0.29));
+  } else if (country) {
+    // A wide black hat.
+    parts.push(part(new THREE.CylinderGeometry(0.105, 0.12, 0.1, 8), 0x1d1a17, 0, 1.7, 0)); parts.push(part(new THREE.CylinderGeometry(0.24, 0.24, 0.015, 12), 0x1d1a17, 0, 1.66, 0));
   } else if (h % 3 !== 0) {
     // A tarred round hat with its brim, or a kerchief.
     if (h % 2) { parts.push(part(new THREE.CylinderGeometry(0.115, 0.12, 0.1, 8), 0x1a1a1a, 0, 1.7, 0)); parts.push(part(new THREE.CylinderGeometry(0.17, 0.17, 0.015, 10), 0x1a1a1a, 0, 1.66, 0)); }

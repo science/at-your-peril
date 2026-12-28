@@ -8,7 +8,7 @@ import type { ShipShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
 import { stationAt } from "./stations.ts";
 
-export type Role = "helmsman" | "master" | "officer" | "midshipman" | "marine" | "hand" | "gunner" | "lookout";
+export type Role = "helmsman" | "master" | "officer" | "midshipman" | "marine" | "hand" | "gunner" | "lookout" | "countryman";
 
 export interface Post {
   id: string;
@@ -59,7 +59,7 @@ export function broughtAboard(shape: ShipShape, men: number): Post[] {
     const guns = shape.guns.filter((g) => Math.sign(g.y) === side).map((g) => g.x).sort((a, b) => a - b);
     return guns.slice(1).flatMap((x, i) => { const mid = (x + guns[i]!) / 2; return mid > main.x - 3 ? [{ x: mid - 0.32, side }, { x: mid + 0.32, side }] : []; });
   }).sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
-  return spots.slice(0, Math.min(men, SIT_ON_DECK)).map((s, i) => ({ id: `soldier-${i}`, role: "hand" as const, x: s.x, y: s.side * roomAt(shape, s.x), z: shape.hull.deck, facing: -s.side * 90 + ((i * 37) % 50) - 25, fixed: true, sits: true as const }));
+  return spots.slice(0, Math.min(men, SIT_ON_DECK)).map((s, i) => ({ id: `soldier-${i}`, role: "countryman" as const, x: s.x, y: s.side * roomAt(shape, s.x), z: shape.hull.deck, facing: -s.side * 90 + ((i * 37) % 50) - 25, fixed: true, sits: true as const }));
 }
 
 /** A crouching man's height, a share of his standing height: down on his hams by the carriage. */

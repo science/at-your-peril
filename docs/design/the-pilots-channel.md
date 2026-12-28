@@ -414,6 +414,7 @@ light comes from) so the approach is more complex. Don't add houses or smoke - t
 
 ## Not verified
 
+- **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.
 - **Whether a brig-sloop could be turned by her sweeps in such a pool** with nine knots of wind blowing. In the game it takes about ten minutes, against three in a calm.
 - **How well a sextant serves in the last of the light.** Its mirrors lose some of it. The rule in the game will be that a mark must be plainly seen, not only made out.
