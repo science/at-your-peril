@@ -152,8 +152,9 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
         const deck = o.path.startsWith("/deck/");
         await page.evaluate(([d, n]) => {
           const all = [...document.querySelectorAll<HTMLElement>(d ? "#paper .choice" : "#choices button")].filter((e) => e.checkVisibility());
-          const begin = document.querySelector<HTMLElement>("#begin");
-          if (begin?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) begin.click();
+          const begin = document.querySelector<HTMLButtonElement>("#begin");
+          // Pressed once, it is still there as its card fades, and the first choice may be under it already.
+          if (begin && !begin.disabled && begin.checkVisibility({ opacityProperty: true, visibilityProperty: true })) begin.click();
           else if (n) all[0]!.click();
           else (d ? [...document.querySelectorAll<HTMLElement>("#paper .foot button:not(.back):not(.close)")].filter((e) => !/^(Your papers|The chart itself|In paintings|Stop the clock)$/.test(e.textContent!.trim()))[0]! : document.querySelector<HTMLElement>("#on")!).click();
         }, [deck, o.choices.length] as const).catch(() => undefined);
@@ -214,7 +215,13 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
     page, base, store, errors, path, offered, pressOn, shot,
     type, doAsTold,
     printed: () => said,
-    unsent: async () => { await page.waitForTimeout(1500); return said.split("\n").map((l) => l.replace(/\r|\x1b\[K/g, "").replace(PROMPT, "").replace(/^\s*\d+\. /, "").trim()).filter((l) => words(l) && !OF_THE_PROGRAM.some((r) => r.test(l)) && !told(l)); },
+    unsent: async () => {
+      const left = () => said.split("\n").map((l) => l.replace(/\r|\x1b\[K/g, "").replace(PROMPT, "").replace(/^\s*\d+\. /, "").trim()).filter((l) => words(l) && !OF_THE_PROGRAM.some((r) => r.test(l)) && !told(l));
+      // What was printed last has a moment to come, and then a page that is slow to show it has half a minute.
+      await page.waitForTimeout(1500);
+      for (const by = Date.now() + 30_000; left().length && Date.now() < by;) await page.waitForTimeout(250);
+      return left();
+    },
     at: (p) => page.waitForFunction((x) => (location.pathname + location.search).startsWith(x), p, LONG),
     end: async () => { await browser.close(); if (game.exitCode === null) game.kill(); },
   };
