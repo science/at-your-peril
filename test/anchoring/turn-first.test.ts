@@ -4,6 +4,8 @@
  * the master offers to turn her head with the sweeps before the anchor is off the bottom. Yes gets them out, turns her and then
  * weighs; no weighs as ordered. In open water he says nothing, and he asks once.
  */
+import { judge, openJudgements, startJudging } from "../../src/orders/judged.ts";
+import { judgedState } from "../../src/present/judged-words.ts";
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { norm180 } from "../../src/core/angles.ts";
@@ -217,4 +219,16 @@ describe("in the pilot's pool", () => {
     p.say("no"); headToWind(p.w);
     expect(p.say("weigh anchor")).toMatch(/Man the capstan/);
   }, 60_000);
+});
+
+describe("the weighing as a judge of the officers' choices is told of it (T247, A7)", () => {
+  it("is an anchor to be weighed, her head being turned first, and no cable being bent", () => {
+    const p = atAnchor();
+    p.say("weigh anchor"); p.say("yes");
+    startJudging(p.w, "ask");
+    judge(p.w, { choice: "gun", about: "x", options: ["fire", "ask"], coded: "fire" });
+    const [j] = openJudgements(p.w);
+    expect(j!.facts.aims).toEqual([expect.objectContaining({ want: "weigh", stands: "turning-her" })]);
+    expect(judgedState("gun", j!.facts).orders).toMatch(/the captain ordered the anchor to be weighed: the sweeps are bringing her head round first\./);
+  });
 });

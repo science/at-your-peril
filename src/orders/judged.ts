@@ -23,7 +23,7 @@ import { boatOfficerOf } from "./boat-officer.ts";
 import { boatName, boatVessel } from "./boats.ts";
 import { lightNow, shipSees, vesselTarget } from "./clarity.ts";
 import { specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
-import { ANCHORS } from "./kept.ts";
+import { ANCHORS, type KeptAim } from "./kept.ts";
 import { knownRoused, quietWhy, type QuietWhy } from "./loudness.ts";
 import { comingBackNow, unansweredTo } from "./seeing-done.ts";
 import type { OrderSpec } from "./types.ts";
@@ -37,11 +37,11 @@ export const CHOICES: readonly Choice[] = ["gun", "lantern", "raise", "first"];
 export interface MatterFacts { role: OfficerRole; kind: FindingKind; nature: Nature; facts: Record<string, string>; proposal: OrderSpec | null; /** In his words (present/judged-words.ts, `sayMatters`). */ said?: string }
 
 /** How an order in hand stands, so far as it is known aboard. `unseen`: she is out of our sight, and nobody can say. */
-export type Standing = "unanswered" | "coming-to-read" | "about-it" | "coming" | "standing-by" | "no-nearer" | "unseen" | "cable-bending";
+export type Standing = "unanswered" | "coming-to-read" | "about-it" | "coming" | "standing-by" | "no-nearer" | "unseen" | "cable-bending" | "turning-her";
 
 /** What the officer knows as he chooses. Nothing in it is what only the game knows: a boat out of sight has no distance, an alarm nobody aboard has seen or heard is not told. */
 export interface JudgedFacts {
-  aims: { want: "alongside" | "told" | "let-go"; name: string; owner: OfficerRole; ago: number; own?: true; stands: Standing; /** Seconds since she was last seen to gain on us. */ still?: number }[];
+  aims: { want: KeptAim["want"]; name: string; owner: OfficerRole; ago: number; own?: true; stands: Standing; /** Seconds since she was last seen to gain on us. */ still?: number }[];
   /** Why the order or the service is a quiet one; null, a loud one. */
   quiet: QuietWhy | null;
   /** The enemy has the alarm, and our people know it. */
@@ -154,8 +154,8 @@ function factsFor(world: World, q: Asked): JudgedFacts {
   const me = ours(world), t = world.t;
   const seen = (id: string): boolean => { const v = boatVessel(world, id); return !!v && shipSees(world, me, vesselTarget(v)); };
   const aims: JudgedFacts["aims"] = (world.kept ?? []).map((a) => {
-    const of = { want: a.want, name: a.about === ANCHORS ? String(a.anchor) : boatName(me.cls, a.about), owner: a.owner, ago: t - a.at, ...(a.own ? { own: true as const } : {}) };
-    if (a.about === ANCHORS) return { ...of, stands: "cable-bending" as const };
+    const of = { want: a.want, name: a.want === "weigh" ? "anchor" : a.about === ANCHORS ? String(a.anchor) : boatName(me.cls, a.about), owner: a.owner, ago: t - a.at, ...(a.own ? { own: true as const } : {}) };
+    if (a.about === ANCHORS) return { ...of, stands: a.want === "weigh" ? ("turning-her" as const) : ("cable-bending" as const) };
     if (unansweredTo(world, a.about)) return { ...of, stands: "unanswered" as const };
     if (!seen(a.about)) return { ...of, stands: "unseen" as const };
     if (boatOfficerOf(boatVessel(world, a.about))?.toRead !== undefined) return { ...of, stands: "coming-to-read" as const };
