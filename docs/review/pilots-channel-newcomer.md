@@ -141,7 +141,7 @@ Another agent, four evenings, offline, as main stood at 36c88c20 with everything
 - **Small ones:** "Are we afloat?", "No, sir: she's afloat"; "with no aboard"; the leadsman's "And a half no!"; "land the passengers from where she lies" when they had gone.
 - **Lines read now:** "hold the course"; "when should we tack for the entry?"; "can we lay the entry on this tack?"; "when does the bar shut?"; "when must we be out?"; "how deep is the channel?"; "how does the tide run?"; "what are the marks?"; "ask the pilot what to do"; "what should I steer?"; "how do we go out?"; "how do we get under way?".
 
-**The captain who does only as the pilot says,** at the master's three knots or at her own speed, eight games at seven seeds: seven lie to their anchor afloat, where six did. In the eighth (seed 11) she let go in the pool in the dark, and swung on to the sand at the edge of it with the tide still making.
+**The captain who does only as the pilot says,** eight games at seven seeds, at the master's three knots or at her own speed: all eight lie afloat to their anchor, where six did before (with the coordinating session's mend of where she lets go in the pool). **Whole evenings** (`scripts/channel-nights.ts out`, seeds 1 to 4, under sail and by the lights): all eight come out over the bar.
 
 ## Left, and why
 
