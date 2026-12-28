@@ -20,6 +20,7 @@ import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { normalise } from "./normalise.ts";
+import { NOT_READ, plainAfter, plainFirst } from "./plain-service.ts";
 import { readBeGone, readServiceAsk, readStandIn, readWait } from "./service-words.ts";
 
 export type ClauseParse =
@@ -1154,8 +1155,24 @@ function runOn(text: string): Intent | null {
   return nm ? { kind: "steer", course: { kind: "relative", deg: 0 }, distanceNm: nm } : null;
 }
 
-/** Parse one normalised clause with the lexicon alone. */
+/**
+ * Parse one normalised clause with the lexicon alone. A newcomer's words on mission 2's coast are put into its own first where it would take them
+ * for something else, and after it where it cannot read them (plain-service.ts).
+ */
 export function parseClause(text: string, ctx: ParseContext): ClauseParse {
+  const first = plainFirst(text, ctx);
+  if (first === NOT_READ) return { status: "none" };
+  const read = parseWords(first ?? text, ctx);
+  if (read.status === "exact" || read.status === "clarify") return read;
+  for (const line of plainAfter(text, ctx)) {
+    const r = parseWords(line, ctx);
+    if (r.status === "exact" || r.status === "clarify") return r;
+  }
+  return read;
+}
+
+/** The clause read as it stands. */
+function parseWords(text: string, ctx: ParseContext): ClauseParse {
   // The orders on deck first: one that reads the clause whole is the order, as when they were read ahead of the parser.
   const deck = readDeck(text, ctx);
   if (deck) return { status: "exact", intent: deck };

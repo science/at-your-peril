@@ -17,6 +17,7 @@ import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
 import type { OfKind } from "./kinds.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
+import { mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
 export interface MarkRef {
@@ -34,6 +35,10 @@ export interface MarkRef {
 export interface ParseContext {
   /** A party to be landed or taken off by the orders in hand, done or not (T218): "take them in" is the boat's, "home" is out to sea. */
   service?: "land" | "take-off";
+  /** A battery to be taken from the land side: the party not yet sent, or away (raid-ashore.ts). "Send the men in" is theirs, and "fall back" their recall. */
+  raid?: "ahead" | "ashore";
+  /** A night when lights shown to the boat have meanings of their own (the cliff path, the patrol lugger): one calls her off. */
+  boatLights?: true;
   presets: string[];
   marks: MarkRef[];
   /** The vessel to be laid aboard, when a boarding is in hand: "lay her aboard" means her. */
@@ -150,6 +155,9 @@ export function contextFor(world: World): ParseContext {
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place ? "take-off" : world.service.how ?? "land";
+  if (world.raidDue || (world.raid && world.raid.stage !== "over")) ctx.raid = "ashore";
+  else if (mayLeaveRaid(world)) ctx.raid = "ahead";
+  if (world.cliff || world.patrol) ctx.boatLights = true;
   if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;
   const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);
