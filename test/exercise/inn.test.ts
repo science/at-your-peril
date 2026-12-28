@@ -1,5 +1,5 @@
 /**
- * Mr Ashby at the inn on the night she is home (T210, the-flagships-offer.md): he always comes; credit given to others does not hurt him; he asks to be recommended for a
+ * Mr Ashby at the inn on the afternoon of the day she is home (T210, the-flagships-offer.md): he always comes; credit given to others does not hurt him; he asks to be recommended for a
  * flag lieutenant's place in the Mediterranean; and how it ends goes by where the captain leaves him: pushed to go, he goes; ordered to stay, he says nothing and gets the place another way; asked to stay, he goes and is the better friend for it; helped to think it out
  * and left free, he stays.
  */
@@ -74,18 +74,32 @@ describe("Captain Pendarves's letter, and the hour", () => {
     t = after(t, recommends); while (t.at !== "time") t = after(t, jest); expect(there(t)).toBe(false); expect(lines(after(t, refuses))).toMatch(/Aye aye[\s\S]*buttons his coat/); expect(all(after(t, refuses)).match(/in his coat/g)).toHaveLength(1);
     const stays = after(innOpened(LETTERS.people), jest, ...helps, recommends, frees); if (stays.end === "stay") expect(talkFrame(stays).lines.join(" ")).toMatch(/taken Captain Pendarves's letter out of his coat again/);
   });
-  it("comes to him in the evening of a day whose forenoon she came in on", () => { expect(all(innOpened(LETTERS.people))).toMatch(/not twelve hours at her moorings/); });
+  it("comes to him in the afternoon of a day whose forenoon she came in on, and Pendarves's letter between the two", () => {
+    expect(all(innOpened(LETTERS.people))).toMatch(/not six hours at her moorings/); expect(all(after(innOpened(LETTERS.people), jest))).toMatch(/only came at noon/);
+  });
   it("has two admirals in it, and what he says of the one asked about is true of either", () => { expect(all(after(innOpened(LETTERS.people), jest, reads("asks", "none", "admiral")))).toMatch(/One of them spoke to me once/); });
 });
 
 describe("whatever is said at the inn", () => {
-  it("is said on the night she is home, of the Mediterranean, and before the Gazette is out", () => {
+  it("is said on the day she is home, of the Mediterranean, and before the Gazette is out", () => {
     expect(innOpened(LETTERS.people).set).toBe("october");
     expect(talkFrame(innOpened(LETTERS.people)).place).toMatch(/Fountain.*21 October 1796/);
     for (const [k, c] of Object.entries(LETTERS)) for (const t of paths(c)) {
       const words = [all(t), ...talkFrame(t).lines, ...talkFrame(t).things.map((x) => x.words)].join("\n");
       expect(words, k).toMatch(/Mediterranean/); expect(words, k).not.toMatch(/Ramillies|Lydford|January|March|Saturday's post|October's|Gazette|undefined/);
     }
+  });
+  it("is said by daylight, as the room is painted: the candle not lit, no lamps in the harbour, and nobody bidden good night (T259)", () => {
+    expect(talkFrame(innOpened(LETTERS.people)).place).toMatch(/the afternoon of 21 October 1796/);
+    for (const [k, c] of Object.entries(LETTERS)) for (const t of paths(c)) {
+      const f = talkFrame(t), words = [all(t), ...f.things.map((x) => x.words)].join("\n");
+      expect(f.hour, k).toBe("day"); expect(words, k).not.toMatch(/\blamps?\b|\blit\b(?! yet)|trim the candle|to the candle|at the candle|good night|at night|shutters|\brain\b|told me that tonight|in the dark, and/);
+      expect(f.things.find((x) => x.id === "candle")!.words, k).toMatch(/not lit yet/);
+    }
+  });
+  it("leaves on the table what the painting has there when he has slipped away: his gloves, and his wine not finished; and otherwise nothing of his", () => {
+    const left = (t: Talk) => talkFrame(t).things.map((x) => x.id);
+    for (const c of Object.values(LETTERS)) for (const t of paths(c)) { expect(left(t).includes("gloves"), t.end).toBe(t.end === "slips"); expect(left(t)).not.toContain("hat"); }
   });
   it("brings him to ask it outright, and to every end, saying nothing twice", () => {
     const ends = new Set<string>();

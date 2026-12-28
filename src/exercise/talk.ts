@@ -26,9 +26,9 @@ export type TalkWords = Pick<typeof JANUARY, "AGAIN" | "ANSWERS" | "arriving" | 
   REPLIES: Replies & Partial<Record<Free, Replies["advises"]>>; SAID_AGAIN: Record<Exclude<Act, "asks" | Free>, string> & Partial<Record<Free, string>>;
   PLACE: string; COMING_TO_IT: (s: TalkState) => string; ENDS: Partial<Record<End, EndWords>>; LOAN: Partial<Record<End, string>>;
   /** What a set may have of its own: the hour it is all the while; the end at which the flagship sails; what the reader is told the matter is; what he asks at the last; which way the captain's word would send him; and how it ends. */
-  HOUR?: "dusk"; SAILS?: End | null; MATTER?: (ship: string) => string; UNANSWERED?: string; LASTLY_ASKS?: (t: Talk) => MomentId; WORD_FOR?: Push; settles?: (t: Talk) => End;
+  HOUR?: TalkFrame["hour"]; SAILS?: End | null; MATTER?: (ship: string) => string; UNANSWERED?: string; LASTLY_ASKS?: (t: Talk) => MomentId; WORD_FOR?: Push; settles?: (t: Talk) => End;
 };
-/** The talks there are, by what is saved with one: the inn on the night she is home (T210); his own ship or the flagship, for later in the game (T200). */
+/** The talks there are, by what is saved with one: the inn on the day she is home (T210); his own ship or the flagship, for later in the game (T200). */
 const SETS = { october: OCTOBER, january: JANUARY } satisfies Record<string, TalkWords>;
 export type TalkSet = keyof typeof SETS;
 const wordsOf = (t: { set: TalkSet }): TalkWords => SETS[t.set];
@@ -544,7 +544,7 @@ export function readingOf(a: Answers<typeof TALK_QUESTIONS> | Answers<typeof OCT
   if (a.about.choice === "wine" && a.about.probabilities.wine >= 0.7 && act !== "threatens") return { reading: { act: "asks", push: "none", about: "wine" }, sure: true };
   // He is always glad to be asked after his mother, though it is no part of what they came about.
   if (a.about.choice === "mother" && a.about.probabilities.mother >= 0.6 && (act === "asks" || act === "off-subject" || act === "jokes")) return { reading: { act: "asks", push: "none", about: "mother" }, sure: true };
-  // The men they lost are not away from the subject, on the night she is home, though he only says that he thinks of them.
+  // The men they lost are not away from the subject, on the day she is home, though he only says that he thinks of them.
   if (a.about.choice === "dead" && a.about.probabilities.dead >= 0.6 && (act === "asks" || act === "off-subject")) return { reading: { act: "asks", push: "none", about: "dead" }, sure: true };
   const push: Push = act === "orders" ? "stay" : UNPUSHED.includes(act) ? "none" : urged;
   // What it is about is well read of a question; of the rest only a promise needs it, to know that it is of money, or of the letter.

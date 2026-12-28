@@ -1,4 +1,4 @@
-/** The inn in the career (T210): the night she is home, before Sir Edmund; kept as it goes, written once when it is over, and given to a save that has not yet seen him. */
+/** The inn in the career (T210): the afternoon of the day she is home, before Sir Edmund; kept as it goes, written once when it is over, and given to a save that has not yet seen him. */
 import { describe, expect, it } from "vitest";
 import { flowLine, flowSaid, openCareer } from "../../src/cli/career-flow.ts";
 import type { CareerStore } from "../../src/cli/saves.ts";
@@ -21,7 +21,7 @@ describe("the inn in the career", () => {
   });
   it("is played through, written once, and leads on to the flagship", () => {
     const { s, said } = play(home(), 1, 3, 1, 1), c = s.now();
-    expect(said.join("\n")).toMatch(/Fountain, Plymouth Dock, the night of 21 October 1796/); expect(said.at(-1)).toMatch(/ABOARD THE FLAGSHIP|THE SUMMONS/);
+    expect(said.join("\n")).toMatch(/Fountain, Plymouth Dock, the afternoon of 21 October 1796/); expect(said.at(-1)).toMatch(/ABOARD THE FLAGSHIP|THE SUMMONS/);
     expect(c.path[0]).toBe("flagship"); expect(c.talk).toBeUndefined(); expect(c.ashby).toBe("flag");
     expect(c.log.events.filter((e) => e.kind === "inn")).toHaveLength(1); expect(c.log.events.find((e) => e.kind === "inn")!.facts).toMatchObject({ end: "flag" });
     expect(faultsIn(c)).toEqual([]);

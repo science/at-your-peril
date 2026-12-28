@@ -41,11 +41,11 @@ export const ASHBY_ROOMS = ["ashby-inn", "inn-flag", "inn-hurt", "inn-stay", "in
 type Table = "step" | "stay" | "flag" | "hurt";
 /**
  * The room when he has gone, by how the talk ended: painted as it is told, and after; null after, when what they do in the harbour is watched from the window instead; and how the
- * table is rendered. The career's talk is by night (exercise/inn.ts), and ends in ways that have no painting of their own: it has the two dark ones, his glass empty or, if he
- * slipped away, not.
+ * table is rendered. The career's talk (exercise/inn-words.ts) is by daylight, and the flagship does nothing after it to be watched for. It ends in ways that have no painting of
+ * their own: if he slipped away it has the room with his wine not finished and his gloves left, and the same by dusk; and else the room with nothing of his in it, which has no dusk.
  */
-export function roomLeft(end: Table | "cool" | "slips" | "parts", night: boolean): { painting: string; after: string | null; table: Table } {
-  if (night || end === "cool" || end === "slips" || end === "parts") { const table = end === "slips" || end === "hurt" ? "hurt" : "step", dark = `inn-${table}-dusk`; return { painting: dark, after: dark, table }; }
+export function roomLeft(end: Table | "cool" | "slips" | "parts", career: boolean): { painting: string; after: string | null; table: Table } {
+  if (career || end === "cool" || end === "slips" || end === "parts") return end === "slips" || end === "hurt" ? { painting: "inn-hurt", after: "inn-hurt-dusk", table: "hurt" } : { painting: "inn-flag", after: "inn-flag", table: "flag" };
   return { painting: `inn-${end}`, after: end === "flag" || end === "stay" ? null : `inn-${end}-dusk`, table: end };
 }
 export const CARROW_ROOMS = ["carrow-cabin", "carrow-orders"] as const;

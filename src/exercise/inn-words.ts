@@ -1,10 +1,13 @@
 /**
- * The words of Mr Ashby's talk with the captain at the inn on the night she is home, 21 October 1796 (the-flagships-offer.md, "The talk as a grid"; T210). The engine is the
+ * The words of Mr Ashby's talk with the captain at the inn on the afternoon of the day she is home, 21 October 1796 (the-flagships-offer.md, "The talk as a grid"; T210). The engine is the
  * January talk's (talk.ts), and what is not said here is said as it is there (talk-words.ts).
  *
  * What is true of him before a word is said: a rear-admiral going out to the Mediterranean wants a flag lieutenant, and he wants the place. He has a mother and two sisters to
  * keep, and has seen how long a lieutenant without interest may wait. It hangs on his captain's word to Sir Edmund, who sees the captain at ten the next morning. He does not
  * grudge anybody the credit the letter gave them.
+ *
+ * It is about four o'clock, as the room is painted (the user, 2026-12-28; T259): the sun is getting low over the Cornish side, the candle is on the table and not lit, and the ships are
+ * plain to be seen. She came in that forenoon, and Captain Pendarves's letter at noon. Nothing here may want a lamp, a lit candle or the dark.
  */
 import type { Talk } from "./talk.ts";
 import * as LATER from "./talk-words.ts";
@@ -16,14 +19,14 @@ export { PARDON, stepGranted } from "./talk-words.ts";
 const by = (s: TalkState, trusting: string, wary: string) => (s.trust >= 0 ? trusting : wary);
 const say = (words: string, act: Act, push: Push, about: Topic): Saying => ({ words, reads: { act, push, about } });
 
-export const PLACE = "The Fountain, Plymouth Dock, the night of 21 October 1796";
-export const HOUR = "dusk" as const;
+export const PLACE = "The Fountain, Plymouth Dock, the afternoon of 21 October 1796";
+export const HOUR = "day" as const;
 export const SAILS: End | null = null;
 export const MATTER = (ship: string) => `Mr Ashby is first lieutenant of the ${ship}. A place as flag lieutenant is to be had in the flagship of an admiral who is going to the Mediterranean, and he wants his captain to recommend him for it to Admiral Sir Edmund. He is talking of it with his captain, at an inn.`;
 
 export const arriving = (s: TalkState): string[] => [
-  `The Fountain keeps its upstairs room for captains, on account of the window, though there is nothing to be seen from it at this hour but the lamps of the ships, and among them, low down and by herself, the one at the ${s.ship}'s gangway.`,
-  "Mr Ashby has come ashore after you, in his best coat, with the ship not twelve hours at her moorings, and has asked for an hour with you, which he never did before. He gets up when you come in, and does not sit down again until you have.",
+  `The Fountain keeps its upstairs room for captains, on account of the window, which has the whole of the Hamoaze in it. The sun is getting low over the Cornish side, and among the men-of-war at their moorings you can pick out the ${s.ship}, which lies by herself, and looks a good deal smaller than she does from her own quarterdeck.`,
+  "Mr Ashby has come ashore after you, in his best coat, with the ship not six hours at her moorings, and has asked for an hour with you, which he never did before. He gets up when you come in, and does not sit down again until you have.",
 ];
 
 /** What he says of a letter in which he was not named, by whom it thanked. */
@@ -63,7 +66,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
   },
   offer: {
     lines: (s) => [
-      `He takes a letter out of his coat, and it opens by itself, though it only came this afternoon. "It is from Captain Pendarves, sir. He is going out to the Mediterranean, to Sir John Jervis, with a rear-admiral's flag; and the admiral has no flag lieutenant."${s.letter === "praised" || s.letter === "named" ? " He looks at the letter, and not at you. \"Pendarves had heard my name at Sir Edmund's table. That is your doing, sir.\"" : ""}`,
+      `He takes a letter out of his coat, and it opens by itself, though it only came at noon. "It is from Captain Pendarves, sir. He is going out to the Mediterranean, to Sir John Jervis, with a rear-admiral's flag; and the admiral has no flag lieutenant."${s.letter === "praised" || s.letter === "named" ? " He looks at the letter, and not at you. \"Pendarves had heard my name at Sir Edmund's table. That is your doing, sir.\"" : ""}`,
       by(s, `"I have a favour to ask, and I do it badly," says Mr Ashby. "You know how it is with me at Bideford, sir. There are three of them, and they live on what I send. If I wait for a sloop I may wait ten years; and out there an admiral fills his own vacancies, and he fills them with the man he sees at breakfast. Would you recommend me to Sir Edmund for it?"`,
         `"I would not trouble you with it if I could help it, sir," says Mr Ashby. "But there are three of them at Bideford who live on what I send, and out there an admiral fills his own vacancies. It wants my captain's word to Sir Edmund. I have to ask whether you would recommend me."`),
     ],
@@ -91,7 +94,7 @@ export const MOMENTS: Record<MomentId, Moment> = {
     ],
   },
   shut: {
-    lines: () => ["You wait for the rest of it, but Mr Ashby only looks at the lamps. \"No, sir,\" he says, though you have not asked him anything. \"I believe that is all.\""],
+    lines: () => ["You wait for the rest of it, but Mr Ashby only looks out at the ships. \"No, sir,\" he says, though you have not asked him anything. \"I believe that is all.\""],
     says: (s) => [
       refusedNow(s) ? say("I spoke too soon, and I spoke for myself. I beg your pardon. Go on with what you were saying.", "owns", "none", "captain") : say("I have not been fair to you, and I do not believe I have heard the half of it. Say it now.", "owns", "none", "captain"),
       say("There is something else. What is it?", "asks", "none", "leaning"),
@@ -134,10 +137,10 @@ export const ANSWERS: Record<Topic, (s: TalkState) => string> = {
   letter: (s) => (s.letter === "blamed" || s.letter === "alone" ? "\"It said what it said, sir. I have no complaint of the grammar.\"" : "\"I thought it a very fair letter, sir. I have known captains who fought the whole of an action by themselves.\""),
   offer: () => "\"One carries his messages, sir, and stands behind him, and knows what is in the wind before the captains do. And when a sloop falls vacant one is there, and has one's boots on.\"",
   leaning: (s) => by(s, "\"I want it, sir,\" he says, and seems to be hearing it for the first time. \"I should be sorry to leave her. I should be sorrier to be forty, and her first lieutenant.\"", "\"I want it, sir. I should not have asked, if I had not.\""),
-  ship: (s) => `"She is stiff in the mornings, sir, and she gripes, and she eats cordage. I would know her in the dark." He looks for the ${s.ship}'s lamp among the others, and finds it at once.`,
+  ship: (s) => `"She is stiff in the mornings, sir, and she gripes, and she eats cordage. I would know her in the dark." He looks for the ${s.ship} among the ships at their moorings, and finds her at once.`,
   // There are two admirals in it, Sir Edmund and the one who wants a flag lieutenant, and he may be asked about either.
   admiral: () => "\"I do not know much of admirals, sir. One of them spoke to me once. He asked me to move. I was in his light.\"",
-  harbour: () => "\"That is the Cambridge, sir, with all her stern windows lit. I have been trying to make out which of them is his.\"",
+  harbour: () => "\"That is the Cambridge, sir. I have been counting her stern windows, and trying to make out which of them is his.\"",
 };
 export const AGAIN: Partial<Record<Topic, (s: TalkState) => string>> = {
   money: LATER.AGAIN.money!, ready: LATER.AGAIN.ready!,
@@ -160,11 +163,11 @@ export const SAID_AGAIN: typeof LATER.SAID_AGAIN & Record<"frees" | "weighs", st
 };
 export const REPLIES: Replies & Record<"frees" | "weighs", Replies["advises"]> = {
   ...WAS,
-  frees: { none: (s) => by(s, "\"For me to say,\" says Mr Ashby. He looks at the candle for some time. \"I had not got anything ready for that, sir.\"", "\"For me to say, sir.\" He looks at you to see what is behind it, and does not find anything.") },
-  weighs: { none: (s) => by(s, "\"I have only been over it the one way, sir,\" says Mr Ashby. He moves the candle, to make room for it on the table. \"Out there I might be made in a year, and I might be handing plates in five. Here there are prizes, and I know where everything is.\"", "\"If you like, sir.\" He sets it out in order, like a list of stores: what he would get by it, and what he would leave. He reads the second part rather faster.") },
+  frees: { none: (s) => by(s, "\"For me to say,\" says Mr Ashby. He looks out at the harbour for some time. \"I had not got anything ready for that, sir.\"", "\"For me to say, sir.\" He looks at you to see what is behind it, and does not find anything.") },
+  weighs: { none: (s) => by(s, "\"I have only been over it the one way, sir,\" says Mr Ashby. He moves the candlestick, to make room for it on the table. \"Out there I might be made in a year, and I might be handing plates in five. Here there are prizes, and I know where everything is.\"", "\"If you like, sir.\" He sets it out in order, like a list of stores: what he would get by it, and what he would leave. He reads the second part rather faster.") },
   advises: {
     ...WAS.advises,
-    stay: (s) => by(s, "\"I dare say, sir,\" says Mr Ashby, and he says it to the candle. \"One might do a great deal worse.\"", "\"Stay as I am, sir. Yes. I have had some practice at that.\""),
+    stay: (s) => by(s, "\"I dare say, sir,\" says Mr Ashby, and he says it to his glass. \"One might do a great deal worse.\"", "\"Stay as I am, sir. Yes. I have had some practice at that.\""),
     step: (s) => by(s, "\"A ship of my own,\" says Mr Ashby. He tries it over again without the voice. \"It is good of you to say it, sir. I do not think Sir Edmund would hear it from either of us yet.\"", "\"That is good of you, sir. I do not think that Sir Edmund would hear of it.\""),
     flag: (s) => by(s, "He nods slowly. \"I had hoped you would say that, sir. I had not thought I should mind.\"", "\"Yes, sir. I thought you might be able to spare me.\""),
   },
@@ -179,29 +182,29 @@ export const REPLIES: Replies & Record<"frees" | "weighs", Replies["advises"]> =
   "asks-to-stay": { none: (s) => by(s, "Mr Ashby says nothing for some time. \"Nobody has ever asked me to stay in a ship, sir,\" he says. \"They have generally just not mentioned my going.\"", "\"You are the first who has asked it, sir.\" He considers this. \"I wish it had been put to me before.\"") },
   orders: { none: (s) => (s.refusedOnce ? LATER.SAID_AGAIN.orders : `"Aye aye, sir," says Mr Ashby. He has sat up straight, as he would at a court martial.${s.paper ? " He folds the letter up small, along folds that it had not got before." : ""}`) },
   "puts-off": { none: (s) => by(s, "\"As you like, sir. It is only that you see him at ten.\"", "\"No, sir,\" he says. \"There is never any hurry about it.\"") },
-  praises: { ...WAS.praises, step: (s) => by(s, "He has gone red to the ears. \"I wish you had not told me that tonight, sir,\" he says. \"I had it all quite clear, coming ashore.\"", "\"Do you say so, sir?\" He wants to believe it, and looks at it all round, like a man buying a horse.") },
+  praises: { ...WAS.praises, step: (s) => by(s, "He has gone red to the ears. \"I wish you had not told me that today, sir,\" he says. \"I had it all quite clear, coming ashore.\"", "\"Do you say so, sir?\" He wants to believe it, and looks at it all round, like a man buying a horse.") },
 };
 
 export const HARBOUR = [
   "A boat goes by under the window with somebody singing in it, and somebody else asking him not to.",
   "The flagship's bell strikes, and every ship in the Hamoaze agrees with her, one after another, in order of seniority.",
-  "The girl comes in to trim the candle, looks at the two of you, and goes out again on her toes, as if somebody were ill.",
-  "It has come on to rain, and the lamps of the ships have each a ring round them.",
-  "The landlord can be heard putting up his shutters, a good deal louder than he need.",
+  "The girl comes in to make up the fire, looks at the two of you, and goes out again on her toes, as if somebody were ill.",
+  "The sun has got down below the clouds, and comes in at the window as far as the wine.",
+  "The landlord can be heard rolling a cask across his yard, a good deal louder than he need.",
 ];
 
 export function thingsAt(s: TalkState, _offered: boolean, _lit: boolean, end?: End): Thing[] {
-  const kept: Thing[] = LATER.thingsAt(s, false, true).filter((x) => ["wine", "settle", "bottle", "hulk"].includes(x.id)), out: Thing[] = [];
+  const kept: Thing[] = LATER.thingsAt(s, false, false).filter((x) => ["wine", "settle", "bottle", "hulk", "candle"].includes(x.id)), out: Thing[] = [];
   if (!end) out.push({ id: "hat", name: "his hat", words: "His best hat. He has brushed it, and has put it down where he can reach it." });
-  if (!end) out.push({ id: "gloves", name: "his gloves", words: "New gloves, laid one on the other. He does not wear them aboard." });
+  // Where he slips away they are left behind him in the painting (inn-hurt).
+  if (!end || end === "slips") out.push({ id: "gloves", name: "his gloves", words: end ? "Mr Ashby's gloves. He has gone without them." : "New gloves, laid one on the other. He does not wear them aboard." });
   out.push({ id: "glass", name: "his glass", words: end === "slips" ? "He has not finished it." : end ? "Empty. He has set it back in its own ring." : s.drank ? "He has drunk some of it, and looks at the rest as if somebody else had." : "He has moved it several times, and has not drunk any." }, ...kept);
-  out.push({ id: "candle", name: "the candle", words: "Tallow, and it smells of the sheep. Wax is for the captains of frigates." });
-  if (s.paper && !end) out.push({ id: "paper", name: "a letter", words: "Captain Pendarves's letter. It came at three this afternoon, and has been opened so often since that it no longer shuts." });
+  if (s.paper && !end) out.push({ id: "paper", name: "a letter", words: "Captain Pendarves's letter. It came at noon, and has been opened so often since that it no longer shuts." });
   out.push({ id: "chair", name: end ? "his chair" : "Mr Ashby's chair", words: end === "slips" ? "He has set it square to the table. He would do that if the house were on fire." : end ? "It is pushed back, and nobody is in it." : "At the end of the table, side-on to the window. There were five others to choose from." });
-  out.push({ id: "spyglass", name: "a spyglass", words: "The landlord's, for the use of captains. There is nothing to be seen through it at night, and somebody has tried." });
-  out.push({ id: "window", name: "the window", words: "The Hamoaze in the dark, and the lamps of forty ships." });
-  out.push({ id: "flagship", name: "the Cambridge", words: "The Cambridge, with Sir Edmund's flag, and every stern window lit. You are to be there at ten." });
-  out.push({ id: "sloop", name: `the ${s.ship}`, words: `The ${s.ship}, with one lamp at the gangway. Mr Lisle has the watch.` });
+  out.push({ id: "spyglass", name: "a spyglass", words: "The landlord's, for the use of captains. You can make out Mr Lisle with it, walking the quarterdeck of the " + s.ship + " by himself." });
+  out.push({ id: "window", name: "the window", words: "The Hamoaze, with the sun getting low over the Cornish side, and the men-of-war and the hulks lying at their moorings." });
+  out.push({ id: "flagship", name: "the Cambridge", words: "The Cambridge, with Sir Edmund's flag. You are to be aboard of her at ten tomorrow." });
+  out.push({ id: "sloop", name: `the ${s.ship}`, words: `The ${s.ship}, at the moorings she came to this forenoon. Mr Lisle has the watch.` });
   return out;
 }
 
@@ -223,14 +226,14 @@ export const ENDS: Record<InnEnd, EndWords> = {
   },
   // He never says that he will stay. He speaks of the ship (the user, 2026-12-24).
   stay: {
-    lines: (s) => [`He does not answer at once. He finishes his wine, and gets up, and goes to the window, and looks along the lamps until he has found the ${s.ship}'s.`,
-      "\"Her fore shrouds have stretched, sir,\" he says. \"They want setting up again before the dockyard sees them.\" He looks at the lamp a little longer, and then for his hat. \"And there is only Mr Lisle aboard with the mids. If they are left alone too long there will be hell to pay.\""],
+    lines: (s) => [`He does not answer at once. He finishes his wine, and gets up, and goes to the window, and looks along the ships until he has found the ${s.ship}.`,
+      "\"Her fore shrouds have stretched, sir,\" he says. \"They want setting up again before the dockyard sees them.\" He looks at her a little longer, and then for his hat. \"And there is only Mr Lisle aboard with the mids. If they are left alone too long there will be hell to pay.\""],
     after: (s) => [`He had ${s.paper ? "left Captain Pendarves's letter on the table, beside his glass" : "taken Captain Pendarves's letter out of his coat again, and left it on the table beside his glass"}. By seven in the morning the hands were setting up the fore rigging, and there were two midshipmen at the masthead, for reasons which nobody told you. Your boat was manned for the flagship at half past nine.`],
     effects: () => [{ regard: "first-lieutenant", by: 2 }, { treatment: { kind: "kindness", cause: "Mr Ashby might have gone to an admiral, and stayed in her", by: 1 } }, friend("he-owes", "you left him free to go to the Mediterranean, and he stayed with you")],
   },
   // Asked, and not ordered. He is wanted, and his chance is elsewhere, and he can see both (the user, 2026-12-25).
   parts: {
-    lines: (s) => [`"I was quite sure of it, sir, until you said that," says Mr Ashby. He looks for the ${s.ship}'s lamp, and finds it, and does not look at it again. "But I must go. I shall not get a better chance of a ship, and in a year or two you would wonder why I had let it by. I should like to go with your good will."`,
+    lines: (s) => [`"I was quite sure of it, sir, until you said that," says Mr Ashby. He looks for the ${s.ship}, and finds her, and does not look at her again. "But I must go. I shall not get a better chance of a ship, and in a year or two you would wonder why I had let it by. I should like to go with your good will."`,
       "He has it, and he shakes your hand upon it, which he has never done. \"If there should be anything I can do for you out there, sir,\" he says, and stops, for he cannot think what it would be. \"Well. You would only have to write.\""],
     after: (s) => [`He had been all round the ${s.ship} with Mr Lisle before breakfast, showing him where things are, and had your boat manned for the flagship at half past nine. He had told Mr Kitto, and nobody else, that you had asked him to stay; and by the time you went over the side the whole ship's company knew it.`],
     effects: () => [{ regard: "first-lieutenant", by: 3 }, friend("owes-him", "you asked him to stay with you, and let him go with your good will when he could not")],
@@ -238,7 +241,7 @@ export const ENDS: Record<InnEnd, EndWords> = {
   // He says neither the one nor the other, and what he does about it the captain hears next morning from Sir Edmund.
   slips: {
     lines: (s) => [`${s.refused ? "\"Very good, sir,\"" : "\"I will think of it, sir,\""} says Mr Ashby. He ${s.paper ? "puts Pendarves's letter away in his coat, and buttons the coat over it" : "gets up, and buttons his coat"}, and thanks you for the wine.`,
-      "He is perfectly civil, and wishes you a good night. He is half way down the stairs before you notice that he has not said what he will do."],
+      "He is perfectly civil, and wishes you a good afternoon. He is half way down the stairs before you notice that he has not said what he will do."],
     after: () => ["There was a light in his cabin until past two. At six in the morning a shore boat came alongside for a letter, and at half past nine your own was manned for the flagship, to the minute. Mr Ashby reported it to you, and called you sir twice in doing so."],
     effects: (_granted, s) => (s.refused ? [{ regard: "first-lieutenant", by: -2 }, friend("grudge", "he asked you to speak for him to Sir Edmund, and you would not, because you wanted him yourself")] : [{ regard: "first-lieutenant", by: -1 }]),
   },

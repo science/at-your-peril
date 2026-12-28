@@ -5101,6 +5101,9 @@ plays it and writes it; `scene-server.ts` serves the page, by the level's own se
   - `Talk.amends`, the captain's word to put the letter right with Sir Edmund, becomes the promise `amends` (`promises.ts`), read by the flagship's book as a fact of that name. The act `amends` there `stays`: he is answered, and what is to become of Mr Ashby is still asked.
   - `creditIn` (`letter.ts`): a letter that only finds fault credits nobody, when Jev is not sure.
   - `faultsOf` (`lightbox.ts`) takes two ways of having come to a scene for one from the moment that nothing asks about their difference any longer: the flagship's book is read through in 5 seconds, and had come to 75.
+- **It is an afternoon (T259, 2026-12-28):** the paintings show the sun low over the harbour and the candle not lit, and the user chose that the words change. She comes in that forenoon, Pendarves's letter comes at noon, and the talk is at about four (`PLACE`, `HOUR`, `arriving`, `thingsAt`
+  in `inn-words.ts`). A new line there may want no lamp, no lit candle and no dark; `inn.test.ts` goes through every path of the written sayings for it. When he has gone, `roomLeft` (`tools/scene/src/stills.ts`) gives the career's talk the room by day: `inn-hurt` if he slipped away (his wine not finished and
+  his gloves left, and the words say so), and `inn-flag` else. His last words before a typed answer are sent to Jev with it (`talkAbout`), and some of those lines have a clause of narration changed; the matter and the questions are as they were tried.
 
 **T212, the days after the convoy (2026-12-24):** `src/exercise/calendar.ts` holds the days. `afterFirst` (`missions.ts`) puts the flagship before the letters and the yard; an older save that has come to none of the three is put in the new order
 (`withAdmiralFirst`, `career.ts`).

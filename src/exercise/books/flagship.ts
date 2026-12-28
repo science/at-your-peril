@@ -12,7 +12,7 @@ const WELL: When = { count: "opinion", least: 1 }, CIVIL: When = { count: "opini
 const FREE: When = { count: "gifts", most: 1 }, NOTHING: When = { count: "gifts", most: 0 };
 const after = (...is: string[]): When => ({ fact: "day", is }), of = (is: string): When => ({ fact: "ashby", is }), born = (is: string): When => ({ fact: "birth", is });
 const both = (...all: When[]): When => ({ all }), GOOD = after("notable", "creditable"), SAID = (fact: string, is: string): When => ({ fact, is });
-/** What was settled with Mr Ashby at the inn the night before (inn.ts). */
+/** What was settled with Mr Ashby at the inn the day before (inn.ts). */
 const INN = (...is: string[]): When => ({ fact: "inn", is }), atInn = (end: string): Known => ({ event: "inn", has: { end } });
 /** He has said that he would put the letter right with Sir Edmund, and has not yet. */
 const OWED: When = { all: [{ fact: "amends", is: "owed" }, { count: "amended", most: 0 }] };
@@ -137,7 +137,7 @@ export const flagship: Book = {
         { act: "credits", words: "The best I have sailed with, sir, and I should be very sorry to lose him.", when: INN("nothing") }, { act: "forward", words: "He is ready for a ship of his own, sir, and he does not know it.", when: INN("nothing") }, { act: "holds", words: "A sound officer, sir. He wants another year.", when: INN("nothing") },
         { act: "recommends", words: "He is the best I have sailed with, sir. I recommend him with all my heart, and I shall be very sorry to lose him.", when: INN("goes", "asked") }, { act: "recommends", words: "He is worth a good deal more than that, sir. But it is what he wants, and I ask it for him.", when: INN("goes", "asked") }, { act: "recommends", words: "I asked him to stay, sir, and he would not. He was right, and I recommend him to you.", when: INN("asked") }, { act: "vouches", words: "He asked me to speak for him, sir, and I said that I would. He will do it well.", when: INN("goes") },
         { act: "keeps", words: "Nothing, sir. I left it to him.", when: INN("stays") }, { act: "keeps", words: "That I would speak for him to you, sir, if he wished to go.", when: INN("stays") }, { act: "forward", words: "That he will be fit for a ship of his own, sir, and that I should say so to you.", when: INN("stays") },
-        { act: "spares", words: "I had time, sir. I did not want to lose him.", when: INN("slipped") }, { act: "belated", words: "He will do it very well, sir. I ought to have told him so last night.", when: INN("slipped") }, { act: "pleads", words: "He might have had the goodness to tell me of it, sir.", when: INN("slipped") },
+        { act: "spares", words: "I had time, sir. I did not want to lose him.", when: INN("slipped") }, { act: "belated", words: "He will do it very well, sir. I ought to have told him so yesterday.", when: INN("slipped") }, { act: "pleads", words: "He might have had the goodness to tell me of it, sir.", when: INN("slipped") },
       ],
       next: [{ to: "service" }],
     },

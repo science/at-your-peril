@@ -131,13 +131,13 @@ because something was typed at the terminal, is told so, says nothing, and opens
 
 - **"In words"** stands in the corner of both, as in the other scenes.
 - **How the day ended is read before the letter,** when he ends the day by quitting it: it was told only as he left, and the page would have gone below at once.
-- **The room when Mr Ashby has gone** is one of the two that were painted dark: the talk on the night she is home ends in three ways that the page had no painting for (he goes coolly, he goes with good will, he slips away), and it would have stopped there (`roomLeft`, `tools/scene/src/stills.ts`).
+- **The room when Mr Ashby has gone** is one of the two that were painted dark (changed by T259, below): the talk on the day she is home ends in three ways that the page had no painting for (he goes coolly, he goes with good will, he slips away), and it would have stopped there (`roomLeft`, `tools/scene/src/stills.ts`).
 - **What a scene's own page has told is not told again on the deck** (`FlowResult.told`): the summons is laid before him by itself, and the end of the talk is a paper of its own under it. This goes for every scene in paintings.
 - **`npm start career` prints the page's address.** It did not, as nothing but the menu or a level did; nor did `npm start the-week`.
 - **Offline, or with no key for Jev,** the inn has no field for his own words. The letter has none either; its wordings may be changed on the paper all the same.
 
-**Found, and left to the user: at the inn the words and the paintings do not agree.** The words are of the night of 21 October, with nothing to be seen from the window but the ships' lamps. The paintings were made for the talk of the winter after, and show an afternoon, with the sun over the harbour; only the last two (`inn-step-dusk`, `inn-hurt-dusk`) are dark.
-Either the paintings of the room and of Mr Ashby are made again by candlelight (some fifteen, paid), or the words are moved to the afternoon.
+**Settled by the user, 2026-12-28 (T259): the words were moved to the afternoon, and the paintings stay.** What had been found: at the inn the words and the paintings did not agree. The words were of the night of 21 October, with nothing to be seen from the window but the ships' lamps. The paintings were made for the talk of the winter after, and show an afternoon, with the sun over the harbour; only the last two (`inn-step-dusk`, `inn-hurt-dusk`) are dark.
+Now it is about four o'clock at the Fountain, and when he has gone the room is one of those painted by day (`roomLeft`).
 
 **Proof:** `test/deck/e2e-evening.test.ts` (the browser, from `npm start career` on the evening after a clean day, to the summons, each page loaded afresh or left for the words on the way); `test/cli/room-page.test.ts`; `test/cli/make-for-port.test.ts` (the ending that is told as he quits). The inn's room takes half a minute to come up where there is no graphics card, so its test takes
 minutes.

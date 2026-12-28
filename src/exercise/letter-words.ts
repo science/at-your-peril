@@ -325,7 +325,7 @@ const ofTheDead = (r: LetterReading, d: LetterDay) => (r.count !== undefined ? M
 
 export const ASK_PARTS: Record<Asked, (d: LetterDay, c: Career, r: LetterReading) => string> = {
   nothing: (_d, _c, r) => (r.manner === "humble" ? "" : "You ask for nothing, which I have remarked."),
-  // Passed over: it is for the inn that night, and the clerk does not offer it (the user, 2026-12-24).
+  // Passed over: it is for the inn, the day she is home, and the clerk does not offer it (the user, 2026-12-24).
   ashby: () => "",
   ship: (d) => (good(d) ? "The yard has my order to be quick with you. The men you must find as everybody finds them." : "The yard will take you in your turn."),
   people: (d) => (d.killed

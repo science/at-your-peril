@@ -6,7 +6,7 @@
 
 - **He goes to the Mediterranean,** to a ship in Sir John Jervis's fleet, and not to the flagship. The captain loses touch with him altogether, and meets him again in a later mission, and gains by it. There is no letter from him meanwhile, and no
   friend near the admiral.
-- **The talk is on the night she is home,** Friday 21 October 1796, the night before the captain sees Sir Edmund, and not in the refit. Whatever is said in it is behind him when Sir Edmund asks what kind of officer Mr Ashby is.
+- **The talk is on the day she is home,** Friday 21 October 1796, the day before the captain sees Sir Edmund (in the afternoon, as the room is painted: T259, 2026-12-28; it was that night till then), and not in the refit. Whatever is said in it is behind him when Sir Edmund asks what kind of officer Mr Ashby is.
 - So the offer reaches Mr Ashby that afternoon, by the boat that brings Sir Edmund's answer: the letter named him, and Sir John Jervis has written for lieutenants.
 - Sir Edmund's answer names the day and the hour. That part, the dates and the order of the scenes are built (T212).
 

@@ -1,4 +1,4 @@
-/** Mr Ashby at the inn on the night she is home, and the career (T210, the-flagships-offer.md): how he stood in the captain's letter, and the talk opened from it. The words are in inn-words.ts. Pure. */
+/** Mr Ashby at the inn on the afternoon of the day she is home, and the career (T210, the-flagships-offer.md): how he stood in the captain's letter, and the talk opened from it. The words are in inn-words.ts. Pure. */
 import type { Career } from "./career.ts";
 import { killedThatDay } from "./letter-log.ts";
 import { applyEffects, spent, type Effect } from "./scenes.ts";

@@ -87,13 +87,13 @@ describe("after an honest attempt that did not pass", () => {
     expect(lines.join("\n")).toMatch(/Skip it/);
   });
 
-  it("skipped: counted as par, the par letter shown, Mr Ashby at the inn that night, and Sir Edmund sends for him", () => {
+  it("skipped: counted as par, the par letter shown, Mr Ashby at the inn that afternoon, and Sir Edmund sends for him", () => {
     const store = memory(tried());
     const { flow } = openCareer(store);
     const r = type(flow, "2");
     expect(r.text).toMatch(/skipped, and counted as par/);
     expect(r.text).toMatch(/great satisfaction/);
-    expect(r.text).toContain("The Fountain, Plymouth Dock, the night of 21 October 1796");
+    expect(r.text).toContain("The Fountain, Plymouth Dock, the afternoon of 21 October 1796");
     expect(store.now()!.missions["first-command"]!.outcome).toBe("skipped");
     expect(type(flow, "1", "2", "1", "1").text).toContain("THE SUMMONS  (The Cambridge, Hamoaze, 22 October 1796)");
     expect(store.now()!.path[0]).toBe("flagship");

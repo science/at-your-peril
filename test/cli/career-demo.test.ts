@@ -46,7 +46,7 @@ describe("the career frame's demo", () => {
 
     // 3. Skipped: the par letter, the action gazetted, and Sir Edmund sends for him.
     expect(say("2").lines.join("\n")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*The Fountain, Plymouth Dock/);
-    // Mr Ashby asks to be spoken for, the night she is home (T210).
+    // Mr Ashby asks to be spoken for, the afternoon of the day she is home (T210).
     expect(["1", "2", "1", "1"].map((x) => say(x).lines.join("\n")).join("\n")).toMatch(/recommend me to Sir Edmund[\s\S]*THE SUMMONS/);
 
     // 4. The flagship: the talk with Sir Edmund, and marines asked for; and his orders. The letters: borrow against the

@@ -87,7 +87,7 @@ typed as its number. Each choice is written into your career, and some of them m
 enemies. After the first command (18 October 1796), in this order; a captain who lost his ship sees the Admiral
 after the letters, in November:
 
-- **The inn** (the night of 21 October 1796, the night you are home): Mr Ashby, your first lieutenant, asks for an hour of your
+- **The inn** (the afternoon of 21 October 1796, the day you are home): Mr Ashby, your first lieutenant, asks for an hour of your
   time and a favour. It has its own page too, with the same **In words** in the corner. There is a place for a flag lieutenant with an admiral going out to the Mediterranean, and he wants you to
   recommend him for it to Sir Edmund, whom you see in the morning. Say one of the three things offered, or, with a key for Jev,
   anything you like. What you say, and how, settles whether he goes or stays, and what he thinks of you afterwards. If he goes, he

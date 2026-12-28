@@ -531,7 +531,7 @@ function withAdmiralFirst(c: Career): Career {
   return a === "letters" && b === "dockyard" && d === "flagship" && c.missions["first-command"]?.outcome !== "lost" ? { ...c, path: ["flagship", "letters", "dockyard", ...then] } : c;
 }
 
-/** A career saved waiting to see Sir Edmund before Mr Ashby came to the inn (T210) is given it, on the night before. */
+/** A career saved waiting to see Sir Edmund before Mr Ashby came to the inn (T210) is given it, on the day before. */
 function withInn(c: Career): Career {
   return c.path[0] === "flagship" && c.path[1] === "letters" && !c.ashby ? { ...c, path: ["inn", ...c.path] } : c;
 }
