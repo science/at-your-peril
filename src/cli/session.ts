@@ -1425,7 +1425,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   // Yes to his offer to turn away from a rake while he cons a station: a step within it (ticket T20), not the end.
   const dodge = asked?.kind === "rake-coming" && specs.length === 1 && specs[0]!.kind === "steer" ? specs[0]! : null;
-  if (dodge?.kind === "steer" && dodgeWithin(ours(world).crew, dodge.heading, world.t)) {
+  if (dodge?.kind === "steer" && dodgeWithin(ours(world).crew, dodge.heading, world.t, undefined, dodge.rake)) {
     const st = ours(world).crew.station!, name = spokenName(world, st.vessel) ?? String(asked!.facts.name ?? "her"); // the order he goes back to (T83)
     const then = st.mode === "close" ? `close ${name} again` : `take up our station on ${name} again`;
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);

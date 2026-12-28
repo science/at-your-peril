@@ -407,7 +407,7 @@ function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: 
   };
   // Turning from a rake by the captain's yes: from hers, the master keeps her abeam himself, and asks no more while he can
   // (dodge.ts); from another's, the turn away from hers would undo it, and he only warns.
-  const from = spec?.kind === "steer" && spec.forS !== undefined ? spec.rake : undefined;
+  const step = me.crew.station?.dodge, from = spec?.kind === "steer" && spec.forS !== undefined ? spec.rake : step && world.t < step.until ? step.rake : undefined;
   const turns = beamTurns(world, me, seen).filter(({ h }) => (from === undefined || from === her.id) && (fought || !(inHand || openTo(h))));
   if (turns.length && from === her.id) return null;
   const best = turns[0], cost = best && fought ? openTo(best.h) : null;

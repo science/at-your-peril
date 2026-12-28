@@ -74,4 +74,10 @@ describe("an enemy under our stern", () => {
     yesTo(s, "rake-coming", 120);
     expect(us.crew.helm.order).toMatchObject({ kind: "course", heading: base });
   });
+  it.each([[undefined, 1], ["furet", 0]])("turning within a station from the rake of %s, he offers a turn from hers %i times: the one turn undid the other, to and fro between two escorts", (rake, times) => {
+    const { w, us, base, follow, s } = raked();
+    issueOrder(w, { kind: "keep-station", target: "vigilante", name: "the Vigilante", mode: "station", at: { bearing: -90, range: 2 * CABLE } });
+    const turning = () => { follow(); us.crew.station!.dodge = { heading: base, until: w.t + 60, ...(rake ? { rake } : {}) }; };
+    expect(yesTo(s, "rake-coming", 8, turning)).toBe(times);
+  });
 });

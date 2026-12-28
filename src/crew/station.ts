@@ -160,7 +160,7 @@ export interface StationTask extends StationOrder {
    * Turning away from a rake, at the captain's yes to his offer (ticket T20): he steers this heading, the sail as it
    * is, until `until` (s), and then takes up the station again. `judged`: he has seen whether she has the way to turn.
    */
-  dodge?: { heading: number; until: number; judged?: true };
+  dodge?: { heading: number; until: number; /** The vessel whose rake it turns her from (orders/dodge.ts). */ rake?: string; judged?: true };
 }
 
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
@@ -225,10 +225,10 @@ export const DODGE_S = 60;
  * The captain's yes to his offer to turn away from a rake, while he cons a station (ticket T20): a step within the
  * station, not the end of it. False if he cons none, and the turn is then the captain's helm.
  */
-export function dodgeWithin(crew: CrewState, heading: number, now: number, seconds = DODGE_S): boolean {
+export function dodgeWithin(crew: CrewState, heading: number, now: number, seconds = DODGE_S, rake?: string): boolean {
   const task = crew.station;
   if (!task?.conned) return false;
-  task.dodge = { heading, until: now + seconds };
+  task.dodge = { heading, until: now + seconds, ...(rake !== undefined ? { rake } : {}) };
   return true;
 }
 
