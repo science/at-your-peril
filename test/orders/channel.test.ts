@@ -113,8 +113,9 @@ describe("the pilot in his channel", () => {
     it("later, to four: at three the marks would be gone before the pool", () => {
       expect(pace(put(-2800, 0, at(16, 18)), 6)).toMatchObject({ facts: { kn: "4", light: "yes" }, proposal: { kind: "keep-speed", kn: 4 } });
     });
-    it("and nothing with no time to go slower, nor when she goes slowly already, is ordered a speed, is not standing in, or is outward bound", () => {
-      expect(pace(put(-2800, 0, at(16, 32)), 6)).toBeUndefined();
+    it("with no time to go slower, he says why she must run on; and nothing when she goes slowly already, is ordered a speed, is not standing in, or is outward bound", () => {
+      expect(pace(put(-2800, 0, at(16, 32)), 6)).toMatchObject({ proposal: null, facts: { haste: "yes", now: "6" } });
+      expect(pace(put(-2800, 0, at(16, 32)), 4)).toBeUndefined();
       expect(pace(put(-2800, 0, at(16, 8)), 3.4)).toBeUndefined();
       const s = session(put(-2800, 0, at(16, 8))); say(s, "make 3 knots");
       expect(pace(s.clock.world, 6)).toBeUndefined();

@@ -17,6 +17,8 @@ import { channelChecks, paceChecks } from "../../src/orders/channel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { sandChecks } from "../../src/orders/channel-sand.ts";
+import { tideLostWords } from "../../src/present/sand-words.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => { const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
@@ -150,5 +152,23 @@ describe("the entry not laid off yet", () => {
     expect(channelStep(w)!.remind).toMatch(/\(ask the master for help; or lay off the entry for me\)/);
     execute(s, "ask the master for help");
     expect(channelStep(w)!.remind).toMatch(/\(lay off the entry for me\)/);
+  });
+});
+
+/** Left by the captain who played from the page alone (docs/review/pilots-channel-page.md, "Left"; 2026-12-28). */
+describe("what nobody said, and what was said too often", () => {
+  const anchored = (t: number): World => { const w = put(0, 0, t); Object.assign(ours(w).ship, { u: 0 }); for (const s of Object.values(ours(w).ship.sails)) s.stage = "furled"; execute(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), "let go the anchor"); return w; };
+  it("shut in with the four aboard yet: the first lieutenant says so, and the landing goes on", () => {
+    const w = anchored(at(20, 10)), lost = () => sandChecks(w).filter((x) => x.kind === "tide-lost");
+    expect(lost()).toMatchObject([{ proposal: null, facts: { yet: "yes" } }]);
+    expect(tideLostWords(lost()[0]!.facts as Record<string, string>)).toMatch(/bar's shut.*time to land them/);
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+    expect(lost()).toMatchObject([{ proposal: { kind: "morning-tide" } }]);
+  });
+  it("the men at the sweeps are not to be relieved while she lies at anchor", () => {
+    const w = anchored(at(18, 0)), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    execute(s, "out sweeps"); execute(s, "wait 6"); ours(w).sweeps!.fresh = w.t - 2 * 3600; w.officers.inquiry = null;
+    execute(s, "wait 1");
+    expect(w.officers.findings.map((f) => f.kind)).not.toContain("sweeps-tiring");
   });
 });

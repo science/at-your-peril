@@ -1608,7 +1608,8 @@ function sweepsChecks(world: World, stopped: boolean): Seen[] {
     // and shortening sail in a breeze neither stops the sails drawing nor rests the men (found in the sweeps' demo).
     const since = (kind: FindingKind) => world.officers.findings.find((f) => f.kind === kind)?.since ?? world.t;
     if (v.ship.u > SAILS_DRAWING_KN * KNOT) return [noticed("sails-drawing", { due: since("sails-drawing") + GRACE.harm, facts: {}, proposal: { kind: "sweeps", work: "in" } })];
-    if (world.t - s.fresh >= FATIGUE_AFTER) return [noticed("sweeps-tiring", { due: since("sweeps-tiring") + GRACE.harm, matter: String(s.fresh), facts: {}, proposal: { kind: "sweeps", work: "relieve" } })];
+    // Lying at anchor or on the ground there is nothing for them to pull at (2026-12-28: asked for every hour of a night on the sand).
+    if (world.t - s.fresh >= FATIGUE_AFTER && !v.crew.moored && !v.ship.aground) return [noticed("sweeps-tiring", { due: since("sweeps-tiring") + GRACE.harm, matter: String(s.fresh), facts: {}, proposal: { kind: "sweeps", work: "relieve" } })];
     return [];
   }
   if (stopped || v.ship.aground || envOf(world).wind.speed >= BECALMED) return [];

@@ -384,7 +384,7 @@ function beatingUp(world: World): boolean {
 
 /**
  * The master's, as she heads down into the channel under a press of sail (the user, 2026-12-26: "I was struggling ... to figure out how far to run into the
- * channel"): to ease her to three knots, or to four if at three the light would be gone before the pool. With no time for that, nothing: she must go as she is.
+ * channel"): to ease her to three knots, or to four if at three the light would be gone before the pool. With no time for that he says so: she must go as she is.
  */
 export function paceChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
@@ -394,6 +394,8 @@ export function paceChecks(world: World): Seen[] {
   // Being put about, she is not going in; nor is she before there is water on the bar when she comes to it (played as told, 2026-12-28).
   if (beatingUp(world) || (v.crew.manoeuvre && !v.crew.manoeuvre.done) || (barWater(world)?.from ?? 0) > world.t + Math.max(0, BAR_FROM - along) / (PACES[0]! * KNOT)) return [];
   const light = marksUntil(world), kn = PACES.find((k) => world.t + (MARKS_TO - along) / (k * KNOT) + LIGHT_IN_HAND <= light);
+  // No time to go slower: he says why she must run on as she is (a captain playing from the page, 2026-12-28: he ran in at six knots and was never told).
+  if (kn === undefined && world.t < light && now >= PACES[1]! + TOO_FAST) return [noticed("channel-pace", { grace: 0, matter: "haste", proposal: null, facts: { haste: "yes", now: String(Math.round(now)) } })];
   if (kn === undefined || now < kn + TOO_FAST) return [];
   return [noticed("channel-pace", { grace: 0, matter: "in", proposal: { kind: "keep-speed", kn }, facts: { kn: String(kn), now: String(Math.round(now)), ...(kn > PACES[0]! ? { light: "yes" } : {}) } })];
 }

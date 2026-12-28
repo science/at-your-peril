@@ -78,6 +78,8 @@ export function sandChecks(world: World): Seen[] {
     }));
   }
   const shut = shutIn(world);
+  // Shut in with the four aboard yet (a captain playing from the page, 2026-12-28: nobody told him): it is told, and the landing goes on.
+  if (shut && !sand && !landingDone(world)) out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "yet", facts: { yet: "yes" }, proposal: null }));
   if (((sand && !sand.lifts) || shut) && landingDone(world)) {
     out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
   }

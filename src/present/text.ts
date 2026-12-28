@@ -1817,6 +1817,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.how === "opposite") return `The two lights are opposite, sir: she's on the line again. (steer ${f.steer})`;
       return `The lights are opening, sir: they both lie to ${f.hand}, and I judge us ${yardsSaid(Number(f.yards))} off the line. She wants to go to the ${f.toward}. (steer ${f.steer})`;
     case "channel-pace":
+      if (f.haste) return end(`We're standing down into the channel at ${numberWords(Number(f.now))} knots, sir, and I can't ask you to ease her: any slower, and the light would be gone before the pool. We must watch the marks the closer for it.`);
       return end(`We're standing down into the channel, sir, at ${numberWords(Number(f.now))} knots. If the marks open at this pace, we'll be on the sand before we can bring her back. ${f.light ? "I'd have her at four: any slower, and we'd lose the light before the pool." : "I'd take her in at three, and watch the marks as we go."}`);
     case "go-about":
       return end("We're at your mark to go about, sir.");
