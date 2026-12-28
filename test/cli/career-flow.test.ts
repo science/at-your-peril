@@ -91,7 +91,7 @@ describe("after an honest attempt that did not pass", () => {
     const store = memory(tried());
     const { flow } = openCareer(store);
     const r = type(flow, "2");
-    expect(r.text).toMatch(/skipped, and counted as par/);
+    expect(r.text).toMatch(/skipped, and taken to have gone fairly well/);
     expect(r.text).toMatch(/great satisfaction/);
     expect(r.text).toContain("The Fountain, Plymouth Dock, the afternoon of 21 October 1796");
     expect(store.now()!.missions["first-command"]!.outcome).toBe("skipped");

@@ -114,7 +114,7 @@ describe("what is to be read before he goes on, in the career", () => {
   it("the letter for a mission skipped", () => {
     const { flow } = at({ missions: { "first-command": { attempts: 1, honest: true, outcome: "empty" } } as unknown as Career["missions"] });
     const r = flowLine(flow, "2");
-    expect(first(r)).toMatch(/skipped, and counted as par[\s\S]*Gazette/);
+    expect(first(r)).toMatch(/skipped, and taken to have gone fairly well[\s\S]*Gazette/);
     expect(first(r)).not.toMatch(/THE SUMMONS/);
   });
 });

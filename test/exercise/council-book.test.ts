@@ -8,10 +8,12 @@ import { councilClosed, councilOf, type Council } from "../../src/exercise/counc
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { planStands } from "../../src/exercise/council-plans.ts";
 import { councilTrial } from "../../src/exercise/council-trials.ts";
+import { place } from "../../src/coast/places.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { followedBy } from "../../src/exercise/following.ts";
 import { begin, faultsOf, frameOf, hear, ownOf, say, sayingsOf, type Play } from "../../src/exercise/lightbox.ts";
 import { morningChoices, raidPlayed, reportDay } from "../../src/exercise/week-day.ts";
+import { districtOf } from "../../src/exercise/week-bay.ts";
 import { createWeek, weekDays, type Week } from "../../src/exercise/week.ts";
 
 const PICTURES = new Set(Object.keys((JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: Record<string, unknown> }).pictures));
@@ -141,6 +143,14 @@ describe("each man, from one end of a breakfast to the other (a player's diary, 
   });
   it("nobody makes a danger of going to look where they went to look and came away", () => {
     all((w, _o, _p, k, what) => { for (const d of new Set(w.log.filter((l) => l.outcome === "looked").map((l) => (l.choice as { district: string }).district))) { const at = k.book.moments[`at-${d}`]!; const aims = Object.entries(k.plans).filter(([, y]) => (y.plan.aims[0] as { district?: string }).district === d); for (const [id, y] of aims) if (y.against?.seat === "master") expect(JSON.stringify(k.book.acts[id] ?? k.book.moments.plans), `${what} ${at ? d : ""}`).not.toMatch(/printed before I was born|two men in the chains/); } });
+  });
+  it("asked what is to be said against the others, each answer has the name of the place that it is about (a playtest, 2026-12-28)", () => {
+    let n = 0; all((_w, _o, _p, k, what) => {
+      if (!k.plans["plan-3"]) return;
+      const at = (id: string): string => { const a = k.plans[id]!.plan.aims[0]!; return "harbour" in a ? place(a.harbour).name : "district" in a ? districtOf(a.district).name : ""; };
+      const said = [k.book.acts.against!.answers[0]!.words, k.book.moments.weighed!.lines[0]!.words];
+      (["plan-2", "plan-3"] as const).filter((id) => k.plans[id]!.heard === "said against").forEach((id, i) => { n++; expect(said[i], what).toContain(at(id)); });
+    }); expect(n).toBeGreaterThan(20);
   });
   it("the same man does not speak against both of the others, if there is another to do it", () => {
     let twice = 0, n = 0; all((_w, _o, _p, k) => { const a = k.book.acts.against!.answers[0]!.words, b = k.book.moments.weighed!.lines[0]!.words, who = (t: string) => /(?:says|,) ((?:Mr )?[A-Z][a-z]+)/.exec(t.replace(/"[^"]*"/g, ""))?.[1]; if (who(a) && who(b)) { n++; if (who(a) === who(b)) twice++; } }); expect(n).toBeGreaterThan(20); expect(twice / n).toBeLessThan(0.1);

@@ -90,13 +90,13 @@ export function councilOf(week: Week, company: Company): Council {
   });
 
   // What each of them would do, what is said against it, and what the captain has in his own mind.
-  const spoken: string[] = [], men: string[] = [];
+  const spoken: string[] = [], men: string[] = []; let answered = 0;
   const contra = mine.map((plan, i): Line | undefined => {
     const all = objections(week, company, plan.aims[0]!, plan.by, facts), o = all.find((y) => !spoken.includes(y.why) && !men.includes(y.sitter.name)) ?? all.find((y) => !spoken.includes(y.why)) ?? all[0], heard = i ? "said against" : "plans";
     if (o) { spoken.push(o.why); if (i) men.push(o.sitter.name); }
     plans[`plan-${i + 1}`] = { plan, ...(o ? { against: o.sitter, heard } : {}) };
     ofCove(o, plan.aims[0]!, heard);
-    return o && at(heard, () => W.against(x, o, plan.aims[0]!));
+    return o && at(heard, () => (i && mine.length > 2 ? W.about(W.against(x, o, plan.aims[0]!), plan.aims[0]!, answered++ > 0) : W.against(x, o, plan.aims[0]!)));
   });
   // Asked, in his own words, about one of the plans: something that has not been said against it yet.
   mine.forEach((plan, i) => {

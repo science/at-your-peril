@@ -567,6 +567,12 @@ export function decision(x: Ctx, mine: readonly { plan: Plan; stands: Stands }[]
 // The captain's answers, and the end of it.
 
 /** How a plan is taken up, when it is another man's: "We'll do as Mr Ashby says, and go in against the battery at Bréhat." */
+/** What is said against one of two plans, with the place that it is about, where he has not named it himself (a playtest, 2026-12-28: "against which?"). */
+export function about(l: Line, c: Choice, second: boolean): Line {
+  const at = c.kind === "look" ? place(c.harbour).name : "district" in c ? placeName(c) : "";
+  return !at || l.words.includes(at) ? l : { ...l, words: `${second ? `Then ${at}.` : `They take ${at} first.`} ${l.words}` };
+}
+
 export function takes(x: Ctx, plan: Plan, stands: Stands): string {
   const a = plan.aims[0]!, now = stands.today, waits = stands.state === "wait", how = !waits ? doing(x.week, a) : stands.tomorrow ? `${doing(x.week, a)}${stands.why === "far" ? " tomorrow" : `, if the ${stands.why === "lee-shore" ? "wind goes round" : "sea goes down"} by tomorrow`}` : now.kind === "stand" ? `stand for ${placeName(a)} tonight` : `${doing(x.week, a)} when the weather lets us`;
   return `We'll do as ${plan.name} says, and ${how}.`;
