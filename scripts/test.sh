@@ -37,6 +37,9 @@
 #                                each; `save` keeps them as the baseline, `check` fails if any
 #                                differs from it (scripts/golden.ts: for changes that must not
 #                                alter the game)
+#   ./scripts/test.sh orders-table [--state words] [--order words] [-v]
+#                                every state the cutter and the anchors can be in, against every order about them: what came
+#                                of each, and what nobody spoke of (scripts/order-table.ts; about half a minute)
 #   ./scripts/test.sh bench [case...]
 #                                what one step of the world costs, in microseconds, and how long
 #                                par takes (scripts/bench.ts: before and after a change to the engine)
@@ -387,6 +390,16 @@ case "$mode" in
     ;;
   golden)
     npx tsx scripts/golden.ts "${@:2}"
+    ;;
+  orders-table)
+    # Every state against every order (docs/design/orders-as-aims.md, A6), in six parts; what follows goes to each: --state, --order, -v.
+    out=$(mktemp -d)
+    for k in 1 2 3 4 5 6; do
+      scripts/gate.sh --mb 500 --cores 1 --label "orders table $k/6" -- bash -c 'npx tsx scripts/order-table.ts boats "$0/6" "${@}" && npx tsx scripts/order-table.ts anchors "$0/6" "${@}"' "$k" "${@:2}" > "$out/$k.txt" 2>&1 &
+    done
+    wait
+    sort "$out"/*.txt | grep -v "^count"
+    grep -h -v "^count" "$out"/*.txt | cut -d' ' -f1 | sort | uniq -c
     ;;
   bench)
     npx tsx scripts/bench.ts "${@:2}"
