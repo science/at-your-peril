@@ -1,6 +1,6 @@
 /** Which tests the TDD loop runs (scripts/loop.ts): those added or changed since the work began, and no others. */
 import { describe, expect, it } from "vitest";
-import { addedLines, loopTests } from "../../scripts/loop.ts";
+import { addedLines, loopTests, shutBy } from "../../scripts/loop.ts";
 
 const FILE = [
   'import { expect, it, describe } from "vitest";', // 1
@@ -34,6 +34,22 @@ describe("the tests of the loop", () => {
 
   it("imports, blank lines and the brackets of a describe are no change outside", () => {
     expect(loopTests("a.test.ts", FILE, [1, 3, 11, 5])).toEqual({ lines: [4], outside: false });
+  });
+
+  it("a test in a suite that is switched off here is left out, by what would switch it on: vitest calls it no test at all if it is named", () => {
+    const file = ['it("always", () => {});', 'describe.skipIf(!RUN)("in the browser", () => {', '  it("draws", () => {});', '  it("draws again", () => {});', "});"].join("\n");
+    expect(loopTests("x.test.ts", file, [1, 3, 4], () => "DECK_E2E")).toEqual({ lines: [1], outside: false, shut: { DECK_E2E: 2 } });
+    expect(loopTests("x.test.ts", file, [1, 3], () => undefined)).toEqual({ lines: [1, 3], outside: false });
+  });
+
+  it("what switches a suite on is read from its condition, there or where the name in it is given its value, here or in a file beside it", () => {
+    const beside = (path: string) => (path === "./e2e-support.ts" ? 'export const RUN = process.env.DECK_E2E === "1";' : "");
+    const here = 'import { PAGE, RUN } from "./e2e-support.ts";\nconst LIVE = process.env.LIVE_JEV === "1";';
+    expect(shutBy('process.env.VIZ_E2E !== "1"', "", beside, {})).toBe("VIZ_E2E");
+    expect(shutBy("!LIVE", here, beside, {})).toBe("LIVE_JEV");
+    expect(shutBy("!RUN", here, beside, {})).toBe("DECK_E2E");
+    expect(shutBy("!RUN", here, beside, { DECK_E2E: "1" }), "switched on").toBeUndefined();
+    expect(shutBy("!LIVE && !existsSync(FILE)", here, beside, {}), "not by the environment alone: vitest is asked").toBeUndefined();
   });
 
   it("the added lines are read from git's diff, by file", () => {
