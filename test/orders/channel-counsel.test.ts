@@ -64,9 +64,9 @@ describe("going out", () => {
     say(s, "take in all sail"); say(s, "let go the anchor"); say(s, "wait 12");
     const said = say(s, "next");
     expect(said).not.toMatch(/nothing here to wait for/);
-    expect(said).toMatch(/royalists are to be brought off, sir, sixty of them.*Shall we send the boats/);
+    expect(said).toMatch(/royalists are to be brought off, sir, a hundred and twenty of them.*Shall we send the boats/);
     // With the men aboard, it is the ship.
-    Object.assign(soldiersOf(s.clock.world)!, { where: "ship" }); soldiersOf(s.clock.world)!.ferried!.aboard = 60;
+    Object.assign(soldiersOf(s.clock.world)!, { where: "ship" }); soldiersOf(s.clock.world)!.ferried!.aboard = 120;
     expect(channelStep(s.clock.world)!.remind).toMatch(/get her out/);
   });
 

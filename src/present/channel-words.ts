@@ -1,5 +1,5 @@
 /** What is said of the jolly boat in the pilot's channel, and of the two lights (channel-lead.ts; the-pilots-channel.md, PC7). By docs/references/period-language.md. Invented. */
-import { numberWords } from "../core/words.ts";
+import { countWords, numberWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
@@ -8,7 +8,7 @@ import { entryUnlaid } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
-import { lightsLie, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
+import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
 import { darkStep, outOrders } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
 import { onBeach, soldiersOf } from "../orders/ferry.ts";
@@ -96,7 +96,7 @@ export function leftBehind(world: World): string | null {
   const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
   const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" ? onBeach(world) : 0;
   if (!away.length && !men) return null;
-  const boats = away.length ? `The ${away.join(" and the ")}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${numberWords(men)} of the soldiers on the beach yet` : "";
+  const boats = away.length ? `The ${away.join(" and the ")}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
   return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;
 }
 
@@ -128,8 +128,7 @@ export function channelAdvice(world: World): string | null {
   if (v.crew.moored) return levelStep(world)?.remind ?? null;
   const out = c.line + 180, l = lightsLie(world), under = sweepsServe(world) && sailsSet(v);
   const off = l && Math.abs(l.off) >= ON_THE_LINE ? l : null, up = off && Math.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
-  // West of the way out is to the left of it: a point and a half toward the side she wants.
-  const steer = compassWords(norm360(out + (off ? (off.toward === "west" ? -1 : 1) * 1.5 * POINT : 0)));
+  const steer = compassWords(outCourse(world));
   if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
   if (off) return `She wants to go to the ${off.toward}, sir. I'd steer ${steer} till the lights come opposite.`;
   return `I'd steer ${steer}, sir${l ? ", and keep the two lights opposite" : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;
@@ -171,5 +170,4 @@ export function lightsWords(l: { off: number; hand: string; toward: string }): s
   return Math.abs(l.off) < ON_THE_LINE ? "The two lights are opposite each other, sir: she's on the line."
     : `They both lie to ${l.hand}, sir: I judge us ${yardsSaid(yardsOff(l.off))} off the line. She wants to go to the ${l.toward}.`;
 }
-/** So near the line (m), nobody could say that the lights are not opposite. ESTIMATE: a degree or so, half-way between them. */
-const ON_THE_LINE = 15;
+

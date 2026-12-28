@@ -76,9 +76,27 @@ R1 to R4 change nothing in the career. R5 does, and waits for the user's word th
 **Settled from that, for the user to overrule**
 
 - **A hundred and twenty on the beach** (ESTIMATE). With the signal as she anchors, a prompt captain who sent no boat against the first lieutenant's warning brought off 88 to 104 (eight evenings). So the last of them can only be had by overruling him.
-- **His warning must be true.** On three of those eight evenings he was obeyed and she still took the ground going out. His allowance of forty minutes for getting out (`GETTING_OUT`) is too short, and R1 mends it.
+- **His warning must be true.** On three of those eight evenings he was obeyed and she still took the ground going out. It was thought at first that his allowance of forty minutes (`GETTING_OUT`) was too short. It is not: see R1 as built.
 - **Their leader is M. de Kergoat,** invented: a Breton gentleman who served in the King's regiment of his province before the war. He speaks for them aboard.
 - **The scout:** a horseman of the garrison, on the cliff at first light. M. de Kergoat sees him look at the ship and go off at a gallop, and says what it means. The week then begins with every district roused.
+
+## As built: R1 (2026-12-28)
+
+`src/orders/ferry.ts` (`watchForHer`, `SOLDIERS`), `channel-lead.ts` (`outCourse`), `sand-words.ts`; `test/orders/royalists.test.ts`.
+
+- **The signal** shows a minute after she lies at anchor among the sands, from sunset. For a ship that has not come in, the friends keep to half past five, as was agreed.
+- **M. de Kergoat** comes off with the first boat, and counts the rest at the gangway. When the first lieutenant keeps a boat alongside for the tide, he asks for one more.
+- **The scout** comes down on to the sand with a lantern at his saddle, before four in the morning, looks at her, and goes off at a gallop. At first light, as first written, she would have been gone: she floats at about five.
+- **The way out.** The groundings were not from too short an allowance. The master said which way she wanted to go, and gave no course; and when she had come back to the line he said nothing, so that she ran on across it to the other bank, sixty yards off. He gives the course now, both times, and a clock run on fast stops for it.
+
+**Measured, after that**
+
+- **A prompt captain who heeds the warning,** fourteen evenings, six of them on seeds not used while it was mended: thirteen in the pool, all thirteen out the same night, none aground. He brought off 88 on ten evenings, and 104, 104 and 110 on the other three. On one evening he ran out of light before the entry, and came back another night.
+- **A slow one who does as he is told,** four evenings: 64 on each, and out on each.
+- **One who overrules the warning** and keeps the boats at it till the beach is empty, six evenings: all 120 on every one, and shut in till morning on every one.
+- From the last boat to the bar took thirty-one to thirty-seven minutes.
+
+Not measured: one trip more and no further, which is the likeliest thing for a player to try.
 
 ## The names the steps share
 

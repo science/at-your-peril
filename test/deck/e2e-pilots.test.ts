@@ -152,7 +152,7 @@ describe.skipIf(!RUN)("the pilot's channel, played from the page alone", () => {
     await say("stand out to sea");
     for (let i = 0; i < 3 && !s.dayEnded; i++) { await answer("yes"); await say("stand out to sea"); }
     await page.waitForFunction(() => /night is over/i.test(document.querySelector("#paper h3")?.textContent ?? "") && !(document.querySelector("#paper") as HTMLElement).hidden, undefined, poll(30_000));
-    expect(flat(await page.textContent("#paper .text"))).toMatch(/of the sixty are between decks.*log to sign.*passengers are ashore/);
+    expect(flat(await page.textContent("#paper .text"))).toMatch(/of the hundred and twenty are between decks.*log to sign.*passengers are ashore/);
     expect(flat(await page.textContent("#paper .foot"))).toMatch(/Leave the level/);
     await shot("the-night-is-over");
     expect(errors).toEqual([]);

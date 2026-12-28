@@ -4,7 +4,7 @@
  */
 import { PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
-import { aboutWords, numberWords } from "../core/words.ts";
+import { aboutWords, countWords, numberWords } from "../core/words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { channelStage } from "../orders/channel.ts";
@@ -28,18 +28,18 @@ const fromThePool = (world: World): BoatTrips[] | null => (channelStage(world) =
 /** "How many trips can we make?" */
 export function tripsAnswer(world: World): string {
   const t = tripsFor(world), men = soldiersOf(world);
-  if (men && !t) return `There are no more to fetch, sir: we have all ${numberWords(men.count)} of them aboard.`;
+  if (men && !t) return `There are no more to fetch, sir: we have all ${countWords(men.count)} of them aboard.`;
   if (!t) return oneTrip(world);
-  const first = t.boats[0], still = `${numberWords(t.left)} still to come`;
+  const first = t.boats[0], still = `${countWords(t.left)} still to come`;
   if (!first) return `We've no boat left to send for them, sir, and there are ${still}.`;
   const pool = fromThePool(world);
-  if (pool) return `From out here the ${first.name} would be ${long(first.takes)} upon each trip, sir. ${each(pool).replace(/^The (.*?), sir, and/, "From the pool the $1, and")}. That's ${trips(Math.ceil(t.left / first.holds))} for the ${first.name} alone, to bring off ${numberWords(t.left)}.`;
+  if (pool) return `From out here the ${first.name} would be ${long(first.takes)} upon each trip, sir. ${each(pool).replace(/^The (.*?), sir, and/, "From the pool the $1, and")}. That's ${trips(Math.ceil(t.left / first.holds))} for the ${first.name} alone, to bring off ${countWords(t.left)}.`;
   if (t.shut) return `As many as we please, sir, now the bar has shut on us: we can't have her out before the next tide. ${each(t.boats).replace(", sir,", ",")}. There are ${still}.`;
   if (t.by === undefined) return `${each(t.boats)}. There are ${still}.`;
   const room = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
   if (!room) return `There's no time for another, sir, if the ship's to be out over the bar on this tide. There are ${still}.`;
   const can = list(t.boats.map((b) => `${trips(b.trips!)} ${b.trips ? "of" : "for"} the ${b.name}`));
-  const end = room >= t.left ? `That's time enough for the ${still}, if we keep them at it` : `That's ${numberWords(room)} at the most, and there are ${still}`;
+  const end = room >= t.left ? `That's time enough for the ${still}, if we keep them at it` : `That's ${countWords(room)} at the most, and there are ${still}`;
   return `${each(t.boats)}. To be out over the bar we must weigh by ${tillWords(t.by)}, and till then there's time for ${can}. ${end}.`;
 }
 

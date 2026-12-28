@@ -40,7 +40,7 @@ import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watch.ts";
 import { anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
-import { knotsWords, numberWords } from "../core/words.ts";
+import { countWords, knotsWords, numberWords, theCount } from "../core/words.ts";
 import { soundHerIn, tideAnswer, waterAlong } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
@@ -2124,7 +2124,7 @@ const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonigh
 /** How many of the men on the beach were brought off, where the level has any (ferry.ts). */
 function broughtOff(world: World): string {
   const p = soldiersOf(world), n = p?.ferried!.aboard ?? 0;
-  return p ? `, and ${n === p.count ? `all ${numberWords(n)} of` : n ? `${numberWords(n)} of the ${numberWords(p.count)} men of` : "none of"} ${p.name} brought off` : "";
+  return p ? `, and ${n === p.count ? `all ${countWords(n)} of` : n ? `${countWords(n)} of ${theCount(p.count)} men of` : "none of"} ${p.name} brought off` : "";
 }
 
 /** The night ended by standing out to sea: the master says so, and nothing more happens. */
@@ -2141,8 +2141,8 @@ function nightOver(s: Session): string[] {
 /** The night's work done, outside the story: and in the pilot's channel, what is left of it. */
 function workDone(world: World): string {
   const within = (channelStage(world) ?? "offing") !== "offing", left = ferryLeft(world), men = soldiersOf(world)?.name ?? "";
-  if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${numberWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
-  if (left) return `(The passengers are landed, and it counts. The ${numberWords(left)} ${men.replace(/^the /, "")} are left upon the beach, for they cannot come off without the ship. Stand out to sea before daylight, or quit now to leave it.)`;
+  if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${countWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
+  if (left) return `(The passengers are landed, and it counts. T${theCount(left).slice(1)} ${men.replace(/^the /, "")} are left upon the beach, for they cannot come off without the ship. Stand out to sea before daylight, or quit now to leave it.)`;
   return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
 }
 

@@ -13,6 +13,9 @@ settled questions.
 - **No agent waits for its landing to be tested** (the user: "changing the landing rule so that agents aren't waiting around for tests to run or code to be accepted. It's fine to find bugs, send the branch back to the worktree and have them incorporate fixes into the next release"). A worker reports when its work is staged. Whoever started it sees it to `main`, or sends it back.
 - **The loop, then the guard, then staging** (the user: "a small set of smoke tests along with the TDD recently-written tests would provide a 'did I break something major?' answer, while waiting to run the full suite for major integration points"). The smoke test is the guard, the minute of tests nearest the change, and not a fixed list: of 27 landings that broke something the fixed list had stopped none, and the guard would have stopped 5.
 - **A check is a minute of the files named, and the suite runs on six landings or 30 minutes** (decided here, by the measures in `docs/review/test-throughput.md`). More faults may reach staging for it; `traffic` counts them.
+## 2026-12-28 (T256: the royalists)
+
+- **The number of royalists brought off is the measure of the landing night, and nobody calls it a score** (the user, 2026-12-28; `the-royalists.md`, T256). They go ashore in the raids in the place of our own people; they come back aboard with their wounded, and go home to Jersey at the end. The friends show their light as she anchors in the pool. More men wait than the tide allows, so that the captain must leave some or risk the ship. A ship left on the sand till dawn warns the coast, and the week's raids are all but hopeless.
 
 ## 2026-12-28 (T214, E5: who fell)
 

@@ -26,7 +26,7 @@ import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
 import { shotAimWords } from "../present/aim-words.ts";
 import { stormAnswer, withdrawAnswer } from "./raid-deck.ts";
-import { numberWords, possessive } from "../core/words.ts";
+import { countWords as headCount, numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { recallToGuns } from "../orders/recall.ts";
@@ -1892,11 +1892,11 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   if (f.held) f.held = "go"; // told of the tide, he sends her
   if (boatId === JOLLY) switch (sendJolly(world)) {
     case "pilot": return "The jolly boat's away with the pilot in her, sir. (recall the jolly boat)";
-    case "at it": return `The jolly boat's at it, sir: ${numberWords(left)} to come yet.`;
-    case "sent": return `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${numberWords(left)} to come yet. We'll want her back for the pilot before we go out.`;
+    case "at it": return `The jolly boat's at it, sir: ${headCount(left)} to come yet.`;
+    case "sent": return `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${headCount(left)} to come yet. We'll want her back for the pilot before we go out.`;
   }
-  if (f.boat === boatId) return `The ${name}'s at it, sir: ${numberWords(left)} to come yet.`;
-  const go = `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${numberWords(left)} to come`;
+  if (f.boat === boatId) return `The ${name}'s at it, sir: ${headCount(left)} to come yet.`;
+  const go = `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
   if (f.emptied !== undefined) { f.boat = boatId; return `${go}.`; }
   const r = sendToLand(world, "take-off", boatId, party.id, place.id);
   if (r.ok) { f.boat = boatId; return `${go}.`; }

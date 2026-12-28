@@ -11,7 +11,7 @@
  * She is a place and a light and no vessel: nothing can run into her. She is hailed clear instead. Figures marked ESTIMATE are decided here.
  */
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
-import { norm180 } from "../core/angles.ts";
+import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { KNOT, YARD } from "../core/units.ts";
 import { barLeft, barWater, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
@@ -91,6 +91,16 @@ export function lightsLie(world: World): { off: number; hand: "larboard" | "star
   return { off, hand: norm180(square - me.heading) < 0 ? "larboard" : "starboard", toward: west ? "west" : "east" };
 }
 
+/** So near the line (m), nobody could say that the lights are not opposite. ESTIMATE: a degree or so, half-way between them. */
+export const ON_THE_LINE = 15;
+/** The course for the way out as the lights lie: a point and a half toward the side that she wants, and the line's own when they are opposite, or not shown. */
+export function outCourse(world: World): number {
+  const l = lightsLie(world), across = !l || Math.abs(l.off) < ON_THE_LINE ? 0 : l.toward === "west" ? -1 : 1;
+  return norm360(world.channel!.line + 180 + across * 16.875);
+}
+/** The course ordered is so far (deg) across the line: she was sent over to it, and is to be called back when she has come there. */
+const ACROSS = 10;
+
 /** How far off the line she is, as he judges it by how wide the lights are open: to the ten yards near it, and the fifty when they are wide. */
 export function yardsOff(off: number): number {
   const y = Math.abs(off) / YARD;
@@ -108,8 +118,9 @@ export function guideChecks(world: World): Seen[] {
   const told = ["lie", "lead"].includes(soldiersOf(world)?.ferried?.jolly?.then ?? "");
   if (v.crew.moored) return !c.guide && !told && !wanted && gone && channelStage(world) === "pool" && barLeft(world)
     ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, proposal: { kind: "guide", want: "lie" } })] : [];
-  const l = channelStage(world) === "offing" ? null : lightsLie(world);
-  return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward, yards: String(yardsOff(l.off)) } })] : [];
+  const l = channelStage(world) === "offing" ? null : lightsLie(world), steer = compassWords(outCourse(world)), helm = v.crew.helm.order;
+  if (l && Math.abs(l.off) < ON_THE_LINE && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line - 180)) > ACROSS && Math.abs(norm180(helm.heading - c.line - 180)) < 60) return [noticed("lights-open", { grace: 0, matter: "opposite", proposal: null, facts: { how: "opposite", steer } })];
+  return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward, steer, yards: String(yardsOff(l.off)) } })] : [];
 }
 
 /** One step of the jolly boat. */

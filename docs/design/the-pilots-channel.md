@@ -369,6 +369,8 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 - **RB6. Measured:** how many come off by one boat, by two, and with the jolly boat sent to the bar in time, over several nights.
 - **RB7. The week and the pickup** (now `the-royalists.md`, T256) (the career), with the storming by the soldiers added to `storming.ts`. After the user has played the night, and by the rule that nothing is joined until it can be played from the page (T242).
 
+**Changed the same day, T256:** the men are a hundred and twenty now, and the light shows as she anchors. `the-royalists.md` has it, with the figures; those below are of the evening as it was.
+
 **As built, 2026-12-28 (RB1 to RB6)** (`src/orders/ferry.ts`, `test/orders/ferry.test.ts`)
 
 - The party `soldiers` (`ShoreParty.ferried`) is ashore from the start, and comes down to the cove when the four have been landed: at once if they were met, twenty minutes later if not.

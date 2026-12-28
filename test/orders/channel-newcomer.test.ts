@@ -107,7 +107,7 @@ describe("called when the light shows", () => {
     Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 }); for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
     w.t = at(17, 10); me.lights = "darkened";
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause });
-    say(s, "let go the anchor"); say(s, "wait 4"); w.officers.inquiry = null;
+    w.lanterns![0]!.from = at(17, 30); w.t = at(17, 25); say(s, "let go the anchor"); say(s, "wait 0.2"); w.lanterns![0]!.from = Math.max(w.lanterns![0]!.from, w.t + 60); w.officers.inquiry = null;
     let said = "";
     for (let i = 0; i < 5 && w.t < at(17, 29); i++) said += say(s, "call me when the light shows");
     expect(said).toMatch(/A light on the shore/); expect(w.t).toBeLessThan(at(17, 33));
@@ -348,7 +348,7 @@ describe("running on in the channel", () => {
 describe("her place, once she is anchored", () => {
   // "Place: within a mile", in the pool with the pilot's marks in one, all the evening (2026-12-28). A master takes his bearings at an anchor.
   const anchored = (h: number, m: number) => {
-    const w = start(), me = ours(w); w.t = at(h, m); delete w.channel!.planning; delete w.reckoned;
+    const w = start(), me = ours(w); delete w.lanterns; w.t = at(h, m); delete w.channel!.planning; delete w.reckoned;
     Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
     for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
     const s = session(w); say(s, "wait 0.1");
@@ -361,7 +361,7 @@ describe("her place, once she is anchored", () => {
     expect(said).toMatch(/Master\)?: I've the .* and the .* in plain sight, sir, and good bearings of both.*moved her/);
     expect(off).toBeLessThan(120); expect(doubtOf(w)).toBeLessThan(200);
   });
-  it("in the dark he cannot", () => { const { said, off } = anchored(17, 10); expect(said).not.toMatch(/bearings of both/); expect(off).toBeGreaterThan(900); });
+  it("in the dark he cannot, with no light on the shore", () => { const { said, off } = anchored(17, 10); expect(said).not.toMatch(/bearings of both/); expect(off).toBeGreaterThan(900); });
 });
 
 describe("the first lieutenant's reminder", () => {
@@ -388,19 +388,19 @@ describe("the first lieutenant's reminder", () => {
   it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes comes back tomorrow", () => {
     const s = outside(), w = s.clock.world;
     const step = channelStep(w)!;
-    expect(step.aim).toMatch(/outside the sands.*tomorrow.*cutter.*sixty/s);
+    expect(step.aim).toMatch(/outside the sands.*tomorrow.*cutter.*soldiers/s);
     expect(step.remind).toMatch(/Shall we come back tomorrow\?.*\(come back tomorrow; or answer with one light, and land the passengers.*\)/s);
     say(s, "next"); expect(say(s, "yes")).toMatch(/night is over/);
   });
 
-  it("the four landed from there, he is told that the sixty are left", () => {
+  it("the four landed from there, he is told that the soldiers are left", () => {
     const s = outside(), w = s.clock.world;
     say(s, "answer with one light"); say(s, "land the passengers"); say(s, "wait 5");
     // Swayed out ready, she waits for the way to come off the ship: he asked four times whether to hoist her out (2026-12-28).
     expect(channelStep(w)!.aim).toMatch(/Heave to.*cutter/); expect(channelStep(w)!.remind).toMatch(/swayed out.*Shall we heave to\? \(heave to\)/);
     say(s, "heave to");
     let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
-    expect(said).toMatch(/passengers are landed, and it counts\. The sixty royalists are left upon the beach.*come off without the ship/s);
+    expect(said).toMatch(/passengers are landed, and it counts\. The hundred and twenty royalists are left upon the beach.*come off without the ship/s);
     expect(said).not.toMatch(/night's work is done/);
   }, 120_000);
 

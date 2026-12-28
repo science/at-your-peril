@@ -7,8 +7,10 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 `npm start pilots-channel`, begun again, and the page loaded again. New since the last play:
 
 - **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
-  he lands the passengers on twenty-one of twenty-four, and has the ship out the same night on eighteen. He brings off only sixteen of the sixty royalists, or thirty. One who acts
-  at once and sends both boats has thirty-eight, or forty-four.
+  he lands the passengers on twenty-one of twenty-four.
+- **The friends show their light as soon as you anchor in the pool,** and a hundred and twenty men wait on the beach (your decision of 28 December). A prompt captain who stops when the first lieutenant warns him has 88, or a few more, and is out the same night. One who goes on till the beach is empty has them all, and
+  was shut in till morning on six evenings of six. Then a horseman sees her, and M. de Kergoat, their officer, says what it means for the raids.
+- **Going out by the two lights,** the master names the course when they open, and again when you are back on the line. The clock stops for it.
 - **An anchor laid out to haul her off the sand** is spoken of once she floats. It held her there before, and nobody said so.
 - **The shore is wooded,** thickest at the cove. A mark's name is not written over it till you have found it: hold the glass on it for two seconds, or ask for its bearing.
 - **The royalists sit along the bulwarks** when the boats have brought them off, in countrymen's dress.
@@ -69,9 +71,12 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 
 21. The two endings of this level are written, by the style guide, and not seen by you: the ship got out, and the ship left on the sand. Do they say what you want said? In the good one the master brings you a false log to sign.
 
-29. The sixty royalists: a captain who acts at once and sends both boats brings off thirty-eight, or forty-four, before the bar shuts. Should all sixty be possible on a good night, or is it right that some are left on the beach?
-
+29. *Answered 2026-12-28 (T256): a hundred and twenty wait on the beach now, and some must be left or the ship risked.*
 30. Mission 2's castle, passengers and councils are still cards with words. Shall they be painted? That is paid work: $9.63 of the $20 for pictures is spent.
+
+31. In a fight the master asks about the next turn away from raking fire every minute or two. Should one yes let him make those turns himself for the rest of the fight?
+32. In the first command and in thick weather, "what do I do now?" names no order, so that a newcomer who does only as he is told never begins. Should the officers name a first step?
+33. On the night with the patrol lugger, a captain who lies still at the outer berth lands them unseen on 21 nights of 24. Should the lieutenant advise lying still, or is judging his doubtful advice a part of that game?
 
 **Orders in plain words**
 

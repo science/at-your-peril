@@ -309,7 +309,7 @@ export const FINDINGS = {
   "on-the-sand": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 } },
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
-  "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
+  "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   // Sail ordered in the channel with no way on her and the lee sand close: he would pull her to the line under the sweeps first (to-the-line.ts).
   "line-first": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },

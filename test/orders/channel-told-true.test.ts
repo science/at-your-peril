@@ -67,7 +67,7 @@ describe("nobody is left without a word", () => {
     const s = there(); ferrying(s.clock.world, "loading", 6);
     expect(say(s, "weigh anchor")).toMatch(/jolly boat's not back yet/);
     const two = there();
-    expect(say(two, "weigh anchor")).toMatch(/Ashby.*sixty of the .*on the beach yet/s);
+    expect(say(two, "weigh anchor")).toMatch(/Ashby.*a hundred and twenty of the .*on the beach yet/s);
   });
 
   it("with the pilot gone ahead in the jolly boat and nobody else away, there is nothing to say", () => {
@@ -109,13 +109,13 @@ describe("the night over, told", () => {
     return say(s, "stand out to sea");
   };
   it("the men who came off, by their number, the four, and the log to be signed", () => {
-    expect(out(60)).toMatch(/The sixty are between decks.*their officer.*lantern.*ten miles inland.*log to sign.*\(The night is over/s);
-    expect(out(44)).toMatch(/Forty-four of the sixty are between decks.*names of the sixteen who are still ashore/s);
-    expect(out(59)).toMatch(/the name of the one who is still ashore/);
-    expect(out(0)).toMatch(/The sixty waited on the beach.*tell him so to his face/s);
+    expect(out(120)).toMatch(/The hundred and twenty are between decks.*M\. de Kergoat.*lantern.*ten miles inland.*log to sign.*\(The night is over/s);
+    expect(out(104)).toMatch(/A hundred and four of the hundred and twenty are between decks.*names of the sixteen who are still ashore/s);
+    expect(out(119)).toMatch(/the name of the one who is still ashore/);
+    expect(out(0)).toMatch(/The hundred and twenty waited on the beach.*tell him so to his face/s);
   });
   it("and the pilot, if he was left to pull after her", () => {
-    expect(out(60)).not.toMatch(/Renouf/); expect(out(60, { pilot: true })).toMatch(/Renouf and the jolly boat's crew were still pulling/);
+    expect(out(120)).not.toMatch(/Renouf/); expect(out(60, { pilot: true })).toMatch(/Renouf and the jolly boat's crew were still pulling/);
   });
 });
 

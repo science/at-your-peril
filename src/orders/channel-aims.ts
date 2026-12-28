@@ -10,7 +10,8 @@ import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { headingFor } from "./tide-set.ts";
-import { aboutWords, numberWords } from "../core/words.ts";
+import { aboutWords, countWords } from "../core/words.ts";
+import { outCourse } from "./channel-lead.ts";
 import { ferryLeft, soldiersOf } from "./ferry.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -29,7 +30,7 @@ function sitsDownAt(world: World): number | null {
 /** What the captain is to order, to have her out of the pool, each as the parser reads it: nothing that is done already. */
 export function outOrders(world: World, sweeps: boolean): string[] {
   const me = ours(world), by = sweeps && !sweepsOut(me);
-  return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored ? ["weigh anchor"] : []), `steer ${compassWords(world.channel!.line + 180)}`];
+  return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored ? ["weigh anchor"] : []), `steer ${compassWords(outCourse(world))}`];
 }
 
 /**
@@ -41,8 +42,8 @@ function outsideStep(world: World): LevelStep | null {
   if (stage === "pool" || stage === "line" || marksSeen(world) || !l || l.answered !== undefined || friendsGone(world) || world.service?.ended || !mayComeAgain(world)) return null;
   const open = barLeft(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
   return withTide(world, {
-    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Come back tomorrow for all of them, or send the four in from here in the cutter and leave the sixty${open ? ", or feel the way in by the compass and the lead" : ""}.`,
-    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The cutter could take the four in from here, and be the better part of two hours about it; but the sixty can't come off without the ship. Shall we come back tomorrow? (come back tomorrow; or answer with one light, and land the passengers${open ? `; or ${entry}` : ""})`,
+    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Come back tomorrow for all of them, or send the four in from here in the cutter and leave the soldiers${open ? ", or feel the way in by the compass and the lead" : ""}.`,
+    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The cutter could take the four in from here, and be the better part of two hours about it; but the soldiers can't come off without the ship. Shall we come back tomorrow? (come back tomorrow; or answer with one light, and land the passengers${open ? `; or ${entry}` : ""})`,
   });
 }
 
@@ -93,10 +94,10 @@ export function channelStep(world: World): LevelStep | null {
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world);
     if (men?.where === "ashore" && f!.held !== "told" && me.crew.moored && !shut) {
-      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${numberWords(left)} to come. Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}.` });
+      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}.` });
       return withTide(world, {
-        aim: `Bring off ${men.name} from the beach, ${numberWords(left)} of them, in as many trips as the tide allows.`,
-        remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${numberWords(left)} of them, and every trip is twenty minutes. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
+        aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows.`,
+        remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${countWords(left)} of them, and every trip is twenty minutes. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
         ...(pilotAway(world) ? {} : { yes: "send both boats for the soldiers" }),
       });
     }
@@ -114,9 +115,9 @@ export function channelStep(world: World): LevelStep | null {
   const sits = me.crew.moored && stage === "line" && !landed ? sitsDownAt(world) : null;
   if (sits !== null) return { aim: `She lies in the channel, short of the pool, on ground that dries: she will sit down there at ${aboutTimeWords(sits)}. ${landingStep(world)?.aim ?? ""}`.trim() };
   // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
-  const light = world.lanterns?.[0]?.from;
-  if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light !== undefined && world.t < light) {
-    return withTide(world, { aim: `Darken ship, have her head turned to ${out}, and watch for the friends' light at ${aboutTimeWords(light)}.` });
+  const light = world.lanterns?.[0];
+  if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light && light.answered === undefined) {
+    return withTide(world, { aim: `Darken ship, have her head turned to ${out}, and watch for the friends' light: they show it when they see her at anchor.` });
   }
   const outside = outsideStep(world);
   if (outside) return outside;

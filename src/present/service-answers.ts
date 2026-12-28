@@ -6,7 +6,7 @@ import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { numberWords } from "../core/words.ts";
+import { countWords, numberWords } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
@@ -85,8 +85,8 @@ const upperFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Our people for the shore. */
 export function partyAnswer(world: World): string {
   const men = soldiersOf(world);
-  if (men && (men.place || men.where === "ship")) return men.where === "ship" ? `${upperFirst(numberWords(men.count))} of ${men.name}, sir, and all of them aboard.`
-    : `The passengers are ashore, sir, and there are ${numberWords(ferryLeft(world))} of ${men.name} to come yet, with ${men.ferried!.aboard ? numberWords(men.ferried!.aboard) : "none"} aboard.`;
+  if (men && (men.place || men.where === "ship")) return men.where === "ship" ? `${upperFirst(countWords(men.count))} of ${men.name}, sir, and all of them aboard.`
+    : `The passengers are ashore, sir, and there are ${countWords(ferryLeft(world))} of ${men.name} to come yet, with ${men.ferried!.aboard ? countWords(men.ferried!.aboard) : "none"} aboard.`;
   const p = partyInHand(world), sv = world.service, me = ours(world);
   if (!p) return "We've nobody aboard for the shore, sir.";
   const who = p.names?.length ? `${p.names.slice(0, -1).join(", ")} and ${p.names.at(-1)}` : `${numberWords(p.count)} of them`;
@@ -173,9 +173,10 @@ export function arrivalAnswer(world: World): string {
 /** The count of the men brought off by loads, as each boatload is up the side (ferry.ts). */
 export function ferryWords(d: Record<string, unknown>): string {
   const load = Number(d.load), left = Number(d.left), upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), boat = String(d.name);
-  if (d.how === "all") return `That's the last of them, sir: ${numberWords(Number(d.aboard))} aboard, and nobody left on the beach.`;
-  const count = load ? `${upper(numberWords(load))} of them up the side, sir, and ${numberWords(left)} on the beach yet.` : `She has brought nobody, sir, and there are ${numberWords(left)} to come yet.`;
-  if (d.how === "again") return `${count} The ${boat}'s away again.`;
-  if (d.how === "late") return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: we might not get the ship out. I've kept her alongside. (bring off the soldiers sends her again)`;
-  return count;
+  if (d.how === "all") return `That's the last of them, sir: ${countWords(Number(d.aboard))} aboard, and nobody left on the beach.`;
+  const count = load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} on the beach yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;
+  const his = d.officer ? " Their officer is with them, M. de Kergoat, and he'll stand at the gangway to count the rest." : "";
+  if (d.how === "again") return `${count} The ${boat}'s away again.${his}`;
+  if (d.how === "late") return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: we might not get the ship out. I've kept her alongside. M. de Kergoat asks you for one boat more. (bring off the soldiers sends her again)`;
+  return count + his;
 }

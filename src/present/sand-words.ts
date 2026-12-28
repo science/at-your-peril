@@ -3,7 +3,7 @@
  * docs/references/period-language.md, the scene by narrator-style-guide.md. Invented.
  */
 import { aboutTimeWords } from "../core/clock.ts";
-import { numberWords } from "../core/words.ts";
+import { countWords, theCount } from "../core/words.ts";
 import type { Morning } from "../orders/channel-sand.ts";
 
 type Facts = Record<string, string>;
@@ -27,14 +27,16 @@ export function tideLostWords(f: Facts): string {
 /** The soldiers of the evening (ferry.ts): all of them, those aboard, and those in boats not yet back. */
 export interface Men { all: number; aboard: number; boats: number }
 
+const upper = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
 /** What became of them in the night. The boats have twelve hours to find a ship that does not move. */
 function menWords(m: Men, aboard: boolean): string {
   const n = m.aboard + m.boats, left = m.all - n;
   const sees = "who can see as well as you can what has happened to the ship, takes them home before low water, so that they shall not be found near her";
-  if (!n) return `The ${numberWords(m.all)} are still ${aboard ? "in the wood above the cove, waiting to be sent for" : "upon the beach"}, and their officer, ${sees}.`;
-  const boats = m.boats ? `The boats find you before ten, with ${numberWords(m.boats)} of the soldiers in them, wet through and very glad to be on anything that keeps still. ` : "";
-  const work = `The ${numberWords(n)} soldiers ${m.boats ? "now aboard" : "aboard"} can go nowhere until the ship does, as their officer has seen for himself, and he offers them to Mr Ashby, who has them hauling with the hands for the rest of the night.`;
-  return `${boats}${work}${left ? ` The ${numberWords(left)} who are left upon the beach go home.` : ""}`;
+  if (!n) return `${upper(theCount(m.all))} are still ${aboard ? "in the wood above the cove, waiting to be sent for" : "upon the beach"}, and their officer, ${sees}.`;
+  const boats = m.boats ? `The boats find you before ten, with ${countWords(m.boats)} of the soldiers in them, wet through and very glad to be on anything that keeps still. ` : "";
+  const work = `${upper(theCount(n))} soldiers ${m.boats ? "now aboard" : "aboard"} can go nowhere until the ship does, as M. de Kergoat, their officer, has seen for himself, and he offers them to Mr Ashby, who has them hauling with the hands for the rest of the night.`;
+  return `${boats}${work}${left ? ` ${upper(theCount(left))} who are left upon the beach go home.` : ""}`;
 }
 
 /** The night till she is off, or till it is plain that she will not be. */
@@ -47,19 +49,22 @@ export function nightOnSandWords(m: Morning, o: { sand: boolean; aboard: boolean
     ? `At low water, ${low}, you go down the side on to the sand yourself, and walk out to the edge of the channel, where sixty men are bringing the first of the bowers along on spars, with a midshipman going up and down beside them to see that nobody speaks.${did("dig") ? " The rest are digging the sand from under her with the ballast shovels, and with mess kids when there are no more shovels." : ""}`
     : `At low water, ${low}, you come on deck to look about you, and find wet sand on every side of her, and the channel that she came in by shrunk to a stream which a boy could wade.`;
   const seen = "While you are looking at it two lanterns come out from the beach, where the people of the place go down for shellfish on these tides. They come on until they must be able to see her masts against the sky, stop, and then go back to the shore much faster than they came.";
+  // The user, 2026-12-28: "after seeing an army scout see the ship and gallop off".
+  const aboard = !!o.men && o.men.aboard + o.men.boats > 0;
+  const scout = `An hour afterwards a horseman comes down on to the sand with a lantern at his saddle, near enough for you to hear the bit in the horse's mouth. He looks at the ship for as long as it would take a man to count her ports, and then turns and goes up the beach at a gallop.${aboard ? " “That is a chasseur, from the garrison,” says M. de Kergoat, who has come to stand beside you. “By noon every battery in the bay will have its guard doubled, Captain, and a man awake beside every gun. You will not surprise one of them this week.”" : ""}`;
   const men = o.men ? [menWords(o.men, o.aboard)] : [];
-  if (m.off === null) return [ready, ...men, work, seen, "The flood comes round her before four, and you have every man who can find room at the capstan bars, and heave until the messenger parts. The tide turns with her still fast, and in half an hour it is light enough to count the people on the beach."];
+  if (m.off === null) return [ready, ...men, work, seen, scout, "The flood comes round her before four, and you have every man who can find room at the capstan bars, and heave until the messenger parts. The tide turns with her still fast, and in half an hour it is light enough to count the people on the beach."];
   const off = `at about ${hour(m.off)}`;
   const away = o.sand
     ? `The flood is round her before four. You have every man who can find room at the capstan bars, and ${off} she comes upright, stays so for as long as it takes to say it, and goes off stern first into the channel, where Renouf has a boat lying to show him the edge of it.`
     : `She floats again before four, and lies to her anchor in the pool until there is water on the bar. Renouf goes away in the jolly boat to feel for it himself, and ${off} he comes back and tells you that you may go.`;
-  return [ready, ...men, work, seen, `${away} You are over the bar before it is day${o.aboard ? ", with your four passengers still aboard" : ""}.`];
+  return [ready, ...men, work, seen, scout, `${away} You are over the bar before it is day${o.aboard ? ", with your four passengers still aboard" : ""}.`];
 }
 
 /** The evening closed, outside the story: what was done and what it cost. */
 export function nightOnSandEnd(m: Morning, o: { landed: boolean; men?: Men }): string {
   const n = o.men ? o.men.aboard + o.men.boats : 0;
-  const men = !o.men ? "" : `, ${n === o.men.all ? `all the ${numberWords(n)} royalists are aboard` : n ? `${numberWords(n)} of the ${numberWords(o.men.all)} royalists ${n === 1 ? "is" : "are"} aboard` : "none of the royalists was brought off"}`;
+  const men = !o.men ? "" : `, ${n === o.men.all ? `all the ${countWords(n)} royalists are aboard` : n ? `${countWords(n)} of ${theCount(o.men.all)} royalists ${n === 1 ? "is" : "are"} aboard` : "none of the royalists was brought off"}`;
   const how = `${o.landed ? "the passengers are ashore" : "the landing was not made"}${men}`;
   if (m.off === null) return `(The night is over: ${how}, and she lies fast on the sand at daylight, in sight of the shore. Quit to leave it.)`;
   const cost = m.means.includes("water") ? ", with her fresh water gone over the side" : "";

@@ -131,9 +131,9 @@ describe("the pilot's channel, played", () => {
     expect(played.at).toBeLessThan(18.6);
     // Landed is not done: she is in the pool yet, with the tide to beat.
     expect(played.said).not.toMatch(/night's work is done|ten hundred/);
-    expect(played.said).toMatch(/royalists are coming down to the beach, sixty of them to be brought off; and she has still to be got out/);
+    expect(played.said).toMatch(/royalists are coming down to the beach, a hundred and twenty of them to be brought off; and she has still to be got out/);
     say(s, "wait 1");
-    expect(s.clock.world.levelOrders!.aim).toMatch(/Bring off the royalists from the beach, sixty of them/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/Bring off the royalists from the beach, a hundred and twenty of them/);
   }, 120_000);
 
   it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {
