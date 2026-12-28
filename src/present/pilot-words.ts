@@ -68,7 +68,8 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       const out = `the rock's out to the ${f.go} of the mill`, steer = compassWords(Number(f.steer));
       if (f.late) return `They're open, Captain: ${out}, and with this tide she'll not win back to the line before the sand. Put her about and stand out, and come at it again from the ${f.toward}ward.`;
       if (f.away) return `${compassWords(Number(f.away)).replace(/^./, (x) => x.toUpperCase())} won't bring them together, Captain: ${out} yet. Steer ${steer} till they're in one, and then come to the line.`;
-      return `They're opening, Captain: ${out}. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
+      if (f.toward === "east") return `They're opening, Captain: ${out}. The west is the side to be on, but that's far enough. A little more to the east: steer ${steer} till they're near one.`;
+      return `They're opening, Captain: ${out}. That's the bank she'd not come off, with the wind on to it. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
     }
     case "pool-near": return `The pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach.`;
     case "on-the-bar": return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet: the spire's ${f.now} degrees from the mill, and it's ${f.want} you want.`;

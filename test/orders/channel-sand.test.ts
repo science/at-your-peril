@@ -19,6 +19,7 @@ function touched(h: number, m: number, side: "east" | "west", way = 1): World {
   const w = start(), me = ours(w), by = side === "east" ? 1 : -1;
   // On the weather bank she must be put well at it, or the wind takes her across to the other.
   Object.assign(me.ship, onTheLine(-700, by * (side === "east" ? 55 : 62)), { heading: PILOTS_LINE - by * (side === "east" ? 15 : 50), u: way, v: 0 });
+  me.crew.helm.order = { kind: "course", heading: me.ship.heading }; // and not the course she began the evening on
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   w.t = at(h, m);
   me.lights = "darkened";
@@ -138,7 +139,7 @@ describe("the tide lost", () => {
 
 describe("the night on the sand, told", () => {
   it("what it costs her is worked from the water she wants at the top of the morning tide", () => {
-    const early = morningTide(ashore(touched(18, 48, "east", 2))), top = morningTide(ashore(touched(18, 6, "east", 2)));
+    const early = morningTide(ashore(touched(18, 48, "east", 2))), top = morningTide(ashore(touched(18, 6, "east", 2.6)));
     expect(early.wants).toBeLessThan(top.wants);
     expect(early.means).toEqual(["water", "bowers"]);
     expect(top.means).toEqual(["water", "bowers", "dig"]);

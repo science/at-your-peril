@@ -61,8 +61,17 @@ export const OUT = -2100;
 const MOUTH = -1950, POOL_FROM = -170, HEAD = 300, WIDE = 150;
 /** Standing for it, from this far out (m). */
 const APPROACH = -3000;
-/** The marks open by so much ground (m to one side), he speaks of it. ESTIMATE: half the water she has on that side at half past four. */
-const OPEN = 28;
+/**
+ * The marks open by so much ground (m), he speaks of it: sooner to the east, the lee bank, that she does not come off, and later to the west, from which the wind
+ * blows her clear (the user, 2026-12-27). ESTIMATES: about half the water she has on each side at half past four.
+ */
+const OPEN = { east: 22, west: 34 };
+/** So far to the west of the line (m) is the side to be on. ESTIMATE. */
+const WEST_SIDE = [4, OPEN.west] as const;
+export function onWestSide(world: World): boolean {
+  const { along, off } = byTheLine(ours(world).ship);
+  return !!world.channel && along >= MOUTH && -off >= WEST_SIDE[0] && -off < WEST_SIDE[1];
+}
 /** The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: four cables, two and a half knots. */
 const POOL_NEAR = 750, TOO_MUCH_WAY = 1.3;
 /** He wants this much under her keel on the bar (m). ESTIMATE: a foot. */
@@ -250,7 +259,7 @@ function backToLine(world: World, along: number, off: number): { steer: number; 
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
   const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
-  if ((stage === "line" || wideOfIt(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= OPEN) {
+  if ((stage === "line" || wideOfIt(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= (off > 0 ? OPEN.east : OPEN.west)) {
     const go = off > 0 ? "right" : "left";
     const back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
     // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.

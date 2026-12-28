@@ -618,7 +618,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "WaypointPassed": {
       const off = Number(d.off), name = String(d.name), doubt = Number(d.doubt ?? 0) >= UNSURE_AT_MARK ? ` I'd not swear to it within ${withinWords(Number(d.doubt))}.` : "";
-      const on = d.on !== undefined ? ` The line in is ${compassWords(Number(d.on))} from here, with the rock and the mill in one.` : d.out ? " She's standing out, with the channel astern of her." : "";
+      const on = d.on !== undefined ? ` The line in is ${compassWords(Number(d.on))} from here, with the rock and the mill in one. If she must be to a side of it, let it be the west: the wind will blow her off that bank, and on to the other.` : d.out ? " She's standing out, with the channel astern of her." : "";
       return off < AT_MARK ? `We're at ${name}, sir, by my reckoning.${on}${doubt}` : `${cap(name)}'s abeam, sir, by my reckoning: ${orderedDistanceWords(off / NAUTICAL_MILE)} to ${d.hand}.${on}${doubt}`;
     }
     case "MarksApart": return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");

@@ -66,7 +66,7 @@ export function channelStep(world: World): LevelStep | null {
       remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
     };
   }
-  if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
+  if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
   const bearings = `the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}`;
   if (entryUnlaid(world)) return {
     aim: `Lay off the entry on the chart: from it ${bearings}. Then bring her to it, once there is water on the bar.`,

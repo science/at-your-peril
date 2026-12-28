@@ -35,8 +35,20 @@ function eye(s: Session) {
 }
 
 /** From the offing to an anchor in the pool. */
+/** Full and by to the south-west, as she begins, till the spire bears what the pilot gives: the time to turn down on it (T248). */
+function standAcross(s: Session): string {
+  let said = "";
+  for (let i = 0; i < 80; i++) {
+    const m = PILOTS_MARKS.find((x) => x.id === "spire")!, bears = (Math.atan2(m.x - me(s).ship.x, m.y - me(s).ship.y) * 180) / Math.PI;
+    if (bears <= 143) break;
+    said += `\n${say(s, "wait 1")}`;
+  }
+  return said;
+}
+
 const inside = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), (s) => {
   say(s, "lay off the entry for me");
+  standAcross(s);
   const e = eye(s), entry = s.clock.world.levelOrders!.places!.find((p) => p.id === "entry")!;
   while (line(s).along < -2150 && hour(s) < 17) e.make(norm360((Math.atan2(entry.x - me(s).ship.x, entry.y - me(s).ship.y) * 180) / Math.PI), 1);
   let widest = 0, furled = false;
@@ -71,7 +83,7 @@ describe("the pilot's directions as they are written", () => {
 
 /** The entry found as the written orders say: the spire held on its bearing, and the sextant's angle waited for. */
 const found = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "normal" }), (s) => {
-  let said = say(s, "tell me when the spire and the tree are 84 degrees apart");
+  let said = standAcross(s) + say(s, "tell me when the spire and the tree are 84 degrees apart");
   for (let i = 0; i < 80 && !/Mark!/.test(said); i++) {
     const bears = Number(/, (\d+) degrees/.exec(say(s, "what does the spire bear?"))?.[1]);
     // She must go to the side the bearing calls for: the spire bearing too little, she is west of the line to it, and goes east.
@@ -83,6 +95,18 @@ const found = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-c
 });
 
 describe("the pilot's channel, played", () => {
+  // The user, 2026-12-27: "the ship comes down full and by heading south west ... and has to tack at least once to the south east to hit the entry".
+  it("she begins to the north and east of the entry, close-hauled to the south-west, and must turn to the south-east for it", () => {
+    const s = createSession(pilotsLevel(1), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), v = me(s), w = s.clock.world;
+    expect(v.ship.y).toBeGreaterThan(PILOTS_ENTRY.y + 3000); expect(v.ship.x).toBeGreaterThan(PILOTS_ENTRY.x);
+    expect(v.ship.heading).toBeCloseTo(225, 0);
+    expect(Math.abs(norm180(w.wind.meanDir - v.ship.heading) - v.crew.weatherliness.closeHauledTwa)).toBeLessThan(3);
+    standAcross(s);
+    const p = me(s).ship, to = norm360((Math.atan2(PILOTS_ENTRY.x - p.x, PILOTS_ENTRY.y - p.y) * 180) / Math.PI);
+    expect(p.x).toBeLessThan(PILOTS_ENTRY.x); expect(to).toBeGreaterThan(125); expect(to).toBeLessThan(150);
+    expect(hour(s)).toBeLessThan(16.25);
+  }, 60_000);
+
   it("the entry is found by one mark held on its bearing and the angle to the other, and nothing else", () => {
     const { played } = found();
     expect(played.said).toMatch(/Mark! The ruined spire and the lone tree are 84 degrees apart/);

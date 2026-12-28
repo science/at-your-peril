@@ -10,6 +10,7 @@ import { barWater, channelStage, paceChecks } from "../../src/orders/channel.ts"
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
+import { pilotWords } from "../../src/present/pilot-words.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 import { norm180, norm360 } from "../../src/core/angles.ts";
@@ -39,6 +40,17 @@ describe("the pilot in his channel", () => {
     const east = [...pilotChecks(put(-1000, 40))].find((f) => f.kind === "off-the-line")!;
     expect(east.facts.go).toBe("right");
     expect([...pilotChecks(put(-1000, -40))].find((f) => f.kind === "off-the-line")!.facts.go).toBe("left");
+  });
+
+  it("would have her a little to the west side, from where the wind blows her clear: he speaks sooner of the other, and says why (the user, 2026-12-27)", () => {
+    expect(kinds(put(-1000, 25))).toContain("off-the-line");
+    expect(kinds(put(-1000, -25))).not.toContain("off-the-line");
+    const word = (off: number) => { const w = put(-1000, off); ours(w).crew.helm.order = { kind: "wind", twa: 68 }; return pilotWords("off-the-line", [...pilotChecks(w)].find((f) => f.kind === "off-the-line")!.facts); };
+    expect(word(40)).toMatch(/the bank she'd not come off.*more to the west/s);
+    expect(word(-40)).toMatch(/west is the side to be on, but that's far enough/);
+    const s = session(put(-1000, -22)); // twenty-two metres to the west
+    expect(say(s, "how do the marks stand?")).toMatch(/open to the left.*a little to the west of the line, and that's the side to be on/);
+    expect(say(session(put(-1000, 22)), "how do the marks stand?")).toMatch(/wants to go to the west/);
   });
 
   it("gives a course to close them, and says so again if she is put on one that does not (the user's game, 2026-12-26: told \"more to the west\", he ordered the line's own course)", () => {

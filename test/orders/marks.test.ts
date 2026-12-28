@@ -98,6 +98,6 @@ describe("the captain's calls to the helm", () => {
     expect(called("more to the west").said).toMatch(/aye aye/i);
   });
   it("going out, west is the other way round", () => {
-    expect(called("a little more west", 349).by).toBe(-3);
+    expect(called("a little more west", 10).by).toBe(-3);
   });
 });
