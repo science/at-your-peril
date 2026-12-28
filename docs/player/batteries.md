@@ -102,6 +102,8 @@ Fifty of them go at the most, and the rest stay aboard.
 - **In your own words,** in the order or at the plan: `storm the battery with thirty royalists`, `send the royalists in`,
   `storm the battery without the royalists`; and then `forty of them`, `half the royalists`, `all of them`, `leave the
   royalists aboard`.
+- **"How many royalists have we aboard?"** is answered by the first lieutenant, and how many of them he would send. A note after your orders says that they are
+  in the ship. The orders themselves never name them.
 - **If the boats are seen** on a later trip, or the alarm is given for any other reason, nobody else is sent in, and those
   ashore go up at once.
 - **The report tells ours and theirs apart.** The dead are brought off to be buried at sea, unless the party was beaten back

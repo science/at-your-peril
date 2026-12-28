@@ -1468,10 +1468,11 @@ npm start raid -- --royalists 60                  Erquy's raid, played (or raid-
   twenty of them are on their feet. The plan has a sixth item, how many go; or say it:
     storm the battery with thirty royalists       with all the royalists, without the royalists
     forty of the royalists                        all of them, none of them, half the royalists
+    how many royalists have we aboard?            asked at any time
   With a boat stove they may want two trips, and those who wait on the beach are the likeliest lost.
 
 See docs/player/the-week.md and docs/player/batteries.md`,
-    examples: { orders: ["storm the battery with thirty royalists", "storm the battery without the royalists"] },
+    examples: { orders: ["storm the battery with thirty royalists", "storm the battery without the royalists", "how many royalists have we aboard?"] },
   },
   {
     id: "landing", title: "Landing people on a beach", aliases: ["land", "beach", "surf", "take-off", "ashore", "passengers"],
