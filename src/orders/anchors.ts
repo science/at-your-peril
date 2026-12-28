@@ -18,7 +18,7 @@ import { drawInOrder, drawParty, partyMen, partyOf, releaseParty } from "./parti
 import { atQuarters } from "./quarters.ts";
 import { belay, issueOrder, issueOrders, stopAlongside, stopSpeed, stopStation } from "./orders.ts";
 import { orderHelm } from "../crew/master.ts";
-import { isSet, presetSet } from "../ship/ship.ts";
+import { easySail, isSet, presetSet } from "../ship/ship.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { toKnots, YARD } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
@@ -594,7 +594,7 @@ export function weighingNow(v: Vessel): boolean {
 function sailFor(world: World, v: Vessel, specs: OrderSpec[]): OrderSpec[] {
   const first = specs[0]?.kind;
   if (v !== ours(world) || Object.values(v.ship.sails).some((x) => isSet(x)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
-  if (first === "heave-to" && v.cls.presets.topsails) return [{ kind: "make-sail", preset: "topsails" }, ...specs];
+  if (first === "heave-to") return [{ kind: "make-sail", preset: easySail(v.cls) }, ...specs];
   return first === "steer" || first === "full-and-by" || first === "tack" || first === "wear" ? [{ kind: "under-way" }, ...specs] : specs;
 }
 
@@ -953,8 +953,8 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
   v.comingTo = o.depth === undefined
     ? { anchor: named.id, phase: "rounding-to" }
     : { anchor: named.id, depth: o.depth, phase: "standing-on", side: Math.sign(here - o.depth) || 1 };
-  const set = presetSet(v.ship, v.cls);
-  if (set !== "topsails" && set !== "bare poles" && v.cls.presets.topsails) issueOrder(world, { kind: "make-sail", preset: "topsails", own: true }, v);
+  const set = presetSet(v.ship, v.cls), easy = easySail(v.cls);
+  if (set !== easy && set !== "bare poles") issueOrder(world, { kind: "make-sail", preset: easy, own: true }, v);
   // A depth asked: he chooses the berth by his chart, its swing clear (berthFor), and takes her there; with none in
   // reach he stands on her heading with the lead going, as before. Hove to, standing on her heading she only drifted
   // (the seed 3 play: an hour and a half before the drift found nine fathoms, and then by the western point's rocks).

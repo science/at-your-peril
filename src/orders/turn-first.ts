@@ -11,7 +11,7 @@
  * - **Once her head is round** the anchor is weighed, and any order that waited is given when she is free (anchors.ts, `afterWeigh`).
  * - **Any other answer** weighs her as ordered (anchor-deck.ts).
  *
- * The figures marked ESTIMATE were measured on the brig-sloop and the gun-brig weighing in 5 to 20 knots (anchoring.md).
+ * The figures marked ESTIMATE were measured on the brig-sloop, the gun-brig and the lugger weighing in 5 to 20 knots (anchoring.md).
  */
 import { norm180, norm360 } from "../core/angles.ts";
 import type { Pt } from "../core/relative.ts";
@@ -32,8 +32,8 @@ import { ours, type Vessel, type World } from "./world.ts";
 
 /**
  * How far she drives to leeward of her anchor's place before she is under command, by the wind (m, and m to the knot), and how far to
- * either side as a share of that. ESTIMATES, fitted to 240 weighings by the brig-sloop and the gun-brig (anchoring.md): from 8 to 20 knots
- * three in four kept inside the first, and all inside the second. In 5 knots only about half did: she may drift a long way there with no way on.
+ * either side as a share of that. ESTIMATES, fitted to 240 weighings by the brig-sloop and the gun-brig, the lugger within them (anchoring.md): from 8 to 20 knots
+ * three in four kept inside the first, and all inside the second. In 5 knots only about half of the brigs' did: she may drift a long way there with no way on.
  */
 const DRIVES = 180, DRIVES_PER_KN = 12, TO_EITHER_SIDE = 0.5;
 /** From the anchor's leaving the ground till she is under command (s): the stream carries her so long. ESTIMATE, measured with them. */

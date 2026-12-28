@@ -17,7 +17,7 @@ import { bottomAt, depthAt } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { orderHelm } from "../crew/master.ts";
 import { FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
-import { isSet, presetSet } from "../ship/ship.ts";
+import { easySail, isSet, presetSet } from "../ship/ship.ts";
 import { currentWind } from "../weather/wind.ts";
 import { HAWSE_HEIGHT, LONG_SCOPE_KN, SLIDING, VEER_RATE, hawseOf, holdingOf, tackleOf, veerTo, type AnchorState } from "./anchors.ts";
 import { belay, issueOrder } from "./orders.ts";
@@ -82,7 +82,7 @@ export function layBack(world: World, v: Vessel): LayBackAnswer {
   delete a.work;
   v.layingBack = { anchor: a.id, to, since: world.t, sail };
   if (sail) {
-    if (presetSet(v.ship, v.cls) !== "topsails" && v.cls.presets.topsails) issueOrder(world, { kind: "make-sail", preset: "topsails", own: true }, v);
+    if (presetSet(v.ship, v.cls) !== easySail(v.cls)) issueOrder(world, { kind: "make-sail", preset: easySail(v.cls), own: true }, v);
     issueOrder(world, { kind: "heave-to" }, v);
   } else takeIn(world, v);
   return { ok: true, sail, to };

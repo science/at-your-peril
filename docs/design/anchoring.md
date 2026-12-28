@@ -732,23 +732,23 @@ her out (`turn-her-out`), or while the pilot warns that a boat is not back.
 three points of the course he weighs. If she is not round in ten minutes he heaves in all the same: the shorter the cable, the easier she turns.
 Orders given meanwhile wait until she is free. **Any other answer** weighs her as ordered.
 
-**The figures are ESTIMATES**, fitted to this engine and to no source. 240 weighings were measured, by the brig-sloop and the gun-brig, 24 of each in each wind,
+**The figures are ESTIMATES**, fitted to this engine and to no source. 360 weighings were measured, by the brig-sloop, the gun-brig and the lugger, 24 of each in each wind,
 in one sandy berth, with the cable three and five times the depth. Three in four of them kept within this distance to leeward, for each class:
 
-- 5 knots: 315 and 965 metres. She may drift a long way with no way on her, and his 240 metres holds only about half. **In so light an air he is often silent when she would touch.**
-- 8 knots: 226 and 238. He allows 276.
-- 12 knots: 316 and 320. He allows 324.
-- 16 knots: 371 and 372. He allows 372.
-- 20 knots: 328 and 392. He allows 420.
+- 5 knots: 315, 965 and 126 metres. Either brig may drift a long way with no way on her, and his 240 metres holds only about half of theirs; it held all the lugger's. **In so light an air he is often silent when she would touch.**
+- 8 knots: 226, 238 and 226. He allows 276.
+- 12 knots: 316, 320 and 256. He allows 324.
+- 16 knots: 371, 372 and 265. He allows 372.
+- 20 knots: 328, 392 and 329. He allows 420.
 
-From 8 knots none went farther to either side than he allows. One in four went farther to leeward, so in every wind he will sometimes say nothing and she will touch.
+From 8 knots none went farther to either side than he allows. As many as one in four of the brigs went farther to leeward, so in every wind he will sometimes say nothing and she will touch.
 
 **What the offer is worth**, the brig-sloop, four games to each case, a bank 200 or 300 metres to leeward. With "get her under way", in 8 to 20 knots, no ship that was
 turned first touched (25 games), and of the same 25 weighed as she lay, 23 did. With "weigh anchor, then steer north" the turn saved her in 8 and 12 knots and with the bank at
 300 metres; with it at 200 she touched all the same in 7 games of 8 in 16 and 20 knots.
 
 **Not done.** Vessels lying to leeward are not counted among the dangers. In more wind or sea than the sweeps serve in he says nothing at all, though the danger is
-greater. The lugger was not measured under way: ordered under way she stops the game, for the engine looks for her "topsails", a sail plan she has not.
+greater.
 
 ## The user's answers (2026-12-16)
 

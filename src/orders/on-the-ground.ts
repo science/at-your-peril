@@ -8,7 +8,7 @@
 import { depthAt } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
-import { isSet, presetArea, planSailArea } from "../ship/ship.ts";
+import { easySail, isSet, presetArea, planSailArea } from "../ship/ship.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import type { OrderSpec } from "./types.ts";
@@ -64,7 +64,7 @@ export function pressChecks(world: World, v: Vessel): Seen[] {
   if (wind !== "off") return [];
   const kn = toKnots(world.wind.meanSpeed), awa = Math.abs(norm180(world.wind.meanDir - v.ship.heading));
   if (awa < DRAWS.from || awa > DRAWS.to || kn > TOPSAILS) return [];
-  const preset = kn <= ALL_PLAIN ? "plain sail" : "topsails";
+  const preset = kn <= ALL_PLAIN ? "plain sail" : easySail(v.cls);
   const plan = v.crew.sails.plan, carried = plan ? v.cls.sails.reduce((n, s) => n + planSailArea(s, { set: plan[s.id]!.stage === "set", reef: plan[s.id]!.reef }), 0) : set.reduce((n, s) => n + s.area, 0);
   return carried < 0.9 * presetArea(v.cls, preset) ? offer("off", preset, { side: bankSide(world, v)! }) : [];
 }

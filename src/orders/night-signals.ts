@@ -3,6 +3,7 @@
  * guns after it, a gun put in on the tail of one of the admiral's, and a cask with a lantern on it. What it costs: rockets
  * and casks are few, and every light and gun shows us to all who are near.
  */
+import { easySail } from "../ship/ship.ts";
 import { bearingTo, interceptTime, rangeTo, type Pt } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -148,7 +149,7 @@ export function stepBetween(world: World): { what: "between-there" | "between-re
     b.heading = h;
   }
   delete b.lying;
-  const plan = there ? "topsails" : off > 5 * CABLE || b.sail === undefined ? "plain sail" : null;
+  const plan = there ? easySail(me.cls) : off > 5 * CABLE || b.sail === undefined ? "plain sail" : null;
   if (plan && b.sail !== plan && !b.captains) { b.sail = plan; order({ kind: "make-sail", preset: plan }); }
   if (there && !b.there && !b.lost) { b.there = true; return { what: "between-there", n: wouldBelieve(world, me.ship).length, ...(name ? { name } : {}) }; }
   if (!there && off > 6 * CABLE) delete b.there;

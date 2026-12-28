@@ -17,6 +17,7 @@
  * What is SOURCED is the habit: armed vessels came out of the ports by day to look at a cruiser and to protect the coasters,
  * and ran back under batteries or ashore when chased (docs/references/first-command-setting.md, particular-service.md).
  */
+import { easySail } from "../ship/ship.ts";
 import { CHALLENGE_RANGE } from "./private-signal.ts";
 import { bearingTo, headingToMake, rangeTo, relativeBearing, type Pt } from "../core/relative.ts";
 import { norm180, norm360 } from "../core/angles.ts";
@@ -421,7 +422,7 @@ function meets(world: World, lead: Vessel): void {
 
 /** One vessel's part in what they are about. */
 function sails(world: World, v: Vessel, x: SortieShip, lead: Vessel): void {
-  const s = world.sortie!, us = ours(world), all = mostSail(world, v), easy = v.cls.presets["topsails"] ? "topsails" : v.cls.presets["reefed lugs"] ? "reefed lugs" : all;
+  const s = world.sortie!, us = ours(world), all = mostSail(world, v), easy = easySail(v.cls);
   if (s.mood === "home") { goesHome(world, v, x); return; }
   if (s.mood === "fighting" && x.part !== "scout") { giveToCaptain(world, v, x); return; }
   takeFromCaptain(world, v, x);
@@ -503,7 +504,7 @@ function goesHome(world: World, v: Vessel, x: SortieShip): void {
   if (d < IN) x.in = true; else if (d > 3 * IN) delete x.in;
   const cv = world.convoy?.vessels.find((y) => y.id === x.id);
   if (cv?.role === "merchant" && cv.state !== "struck" && cv.state !== "taken") cv.state = x.in ? "escaped" : "sheltering";
-  if (x.in) { carry(world, v, x, v.cls.presets["topsails"] ? "topsails" : v.cls.sailLadder[Math.min(2, v.cls.sailLadder.length - 1)]!); lieBy(world, v, x); }
+  if (x.in) { carry(world, v, x, easySail(v.cls)); lieBy(world, v, x); }
   else { carry(world, v, x, mostSail(world, v)); steerFor(world, v, x, to); }
   firesAsTheyBear(world, v, x);
 }

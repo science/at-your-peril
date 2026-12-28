@@ -14,6 +14,7 @@
  *
  * Her marks and times are ESTIMATES. She works from what her own people see (known.ts, clarity.ts), and from what she reckons of her admiral.
  */
+import { easySail } from "../ship/ship.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -211,7 +212,7 @@ export function commandHunter(world: World, v: Vessel): Said[] {
       break;
     }
     case "searching": {
-      carry(world, v, c, "topsails");
+      carry(world, v, c, easySail(v.cls));
       lookForCask(world, v, c);
       if (goesToCask(world, v, c)) break;
       const p = c.points?.[0];
@@ -236,7 +237,7 @@ export function commandHunter(world: World, v: Vessel): Said[] {
     }
     case "hailing": {
       const h = c.hail!;
-      carry(world, v, c, "topsails");
+      carry(world, v, c, easySail(v.cls));
       steer(world, v, c, d > 1.5 * CABLE ? bearingTo(v.ship, along(me.ship, me.ship.heading, 150)) : me.ship.heading);
       if (h.answered === true) {
         delete c.hail;
@@ -271,7 +272,7 @@ function enforce(world: World, v: Vessel, c: NightHunter): void {
   else if (c.eyes?.id !== astray.id) c.eyes = { id: astray.id, t: world.t };
   if (astray && world.t - c.eyes!.t >= 70 && world.t - c.flag.seen < 600 && world.t - c.since > 60 && world.t - (c.signalled ?? -Infinity) > 300) { c.after = astray.id; turnTo(world, c, "speaking"); return; }
   const to = along(c.flag, c.flag.course + 180, 0.9 * NAUTICAL_MILE), off = rangeTo(v.ship, to);
-  carry(world, v, c, off > 5 * CABLE ? "plain sail" : "topsails");
+  carry(world, v, c, off > 5 * CABLE ? "plain sail" : easySail(v.cls));
   steer(world, v, c, off > 2.5 * CABLE ? bearingTo(v.ship, along(to, c.flag.course, Math.min(900, off / 2))) : c.flag.course);
 }
 

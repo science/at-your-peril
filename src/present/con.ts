@@ -7,6 +7,7 @@
 import { letsHerLie } from "../orders/keep-off.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
+import { easySail } from "../ship/ship.ts";
 import { compassName } from "../core/angles.ts";
 import { alongsideStage } from "../crew/alongside.ts";
 import { planOf } from "../crew/under-way.ts";
@@ -100,7 +101,7 @@ export function underWayAim(world: World): string | null {
   const env = envOf(world);
   const m = v.crew.manoeuvre;
   const plan = planOf(task, v.ship, env, v.crew.weatherliness.closeHauledTwa);
-  const first = !task.madeSail || task.t !== 0 ? "" : task.madeSail === "topsails" ? "set the topsails, " : `make ${task.madeSail}, `;
+  const first = !task.madeSail || task.t !== 0 ? "" : task.madeSail === easySail(v.cls) ? `set the ${task.madeSail}, ` : `make ${task.madeSail}, `;
   const working = !!m && !m.done && m.kind !== "heave-to";
   // The tack a manoeuvre in hand puts her on, or the one his plan does.
   const onto: 1 | -1 = working ? (m.targetTwa >= 0 ? 1 : -1) : plan.onto;

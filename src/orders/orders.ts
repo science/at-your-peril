@@ -33,7 +33,7 @@ import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
-import { effectiveSailArea, isSet, isSpilled } from "../ship/ship.ts";
+import { easySail, effectiveSailArea, isSet, isSpilled } from "../ship/ship.ts";
 /** Standing off a danger, he makes sail when the plan she will bear spreads this much more than she has. */
 const STAND_OFF_MORE = 1.1;
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
@@ -427,10 +427,10 @@ function underWayOrder(world: World, v: Vessel, order: Order, spec: Extract<Orde
   if (m && m.kind !== "heave-to") { crew.manoeuvre = null; for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto"; }
   const onto = chooseCourse(ship, crew.helm.order, env, crew.weatherliness.closeHauledTwa, spec.tack, spec.heading);
   crew.underWay = startUnderWay(onto.tack, onto.heading, spec.about === true);
-  // No square sail drawing to drive her: the topsails are set first (under-way.md, U2).
-  if (!v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!))) {
-    makeSail(crew, ship, v.cls, "topsails", toKnots(env.wind.speed));
-    crew.underWay.madeSail = "topsails";
+  // No square sail nor lug drawing to drive her: the topsails, or what serves for them, are set first (under-way.md, U2).
+  if (!v.cls.sails.some((s) => /-(topsail|course|lug)$/.test(s.id) && isSet(ship.sails[s.id]!))) {
+    crew.underWay.madeSail = easySail(v.cls);
+    makeSail(crew, ship, v.cls, crew.underWay.madeSail, toKnots(env.wind.speed));
   }
   // Standing off a danger, he makes the sail she will bear to claw off, darkened or not: under the night's topsails she
   // would not come round (the landing at seeds 1, 2 and 7, after the officers stopped offering sail while darkened).

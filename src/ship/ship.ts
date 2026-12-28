@@ -86,6 +86,14 @@ export function presetSet(ship: ShipState, cls: ShipClass): string | null {
   return null;
 }
 
+/**
+ * The easy working sail of a class: what she gets under way, heaves to and lies about under. A square-rigger's topsails; for a vessel
+ * without that plan, a lugger or a boat, her lugs with a reef in them, about as much of her canvas; failing both, the third step of her ladder.
+ */
+export function easySail(cls: ShipClass): string {
+  return ["topsails", "reefed lugs"].find((p) => p in cls.presets) ?? cls.sailLadder[Math.min(2, cls.sailLadder.length - 1)]!;
+}
+
 /** Set a preset instantly (scenario setup; in play the crew does this over time). Lost sails stay lost. */
 export function applyPreset(ship: ShipState, cls: ShipClass, preset: string): void {
   const plan = presetPlan(cls, preset);

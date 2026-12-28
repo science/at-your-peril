@@ -90,7 +90,9 @@ is `leave-the-night`. `Service.unsignalled` now means one light and no boat. The
 
 `src/orders/turn-first.ts`; the rule and measures are in `anchoring.md`, "Weighing head to wind". `asksToTurn` puts the finding `turn-first` before a weighing; it is called from `src/cli/deck.ts` (weigh) and `session.ts` (get her under way, and the yes to `riding-sail`). A yes is an aim in hand
 (`World.kept`, want "weigh"), worked by `weighAim`; `turningToWeigh` says it is in hand, and `waitsOnTurn` keeps orders until she is free. `Vessel.turnAsked` is cleared by `letGo`. Tests: `test/anchoring/turn-first.test.ts`; the pilot's part in `test/orders/channel-short.test.ts`.
-Found, not mended: a lugger ordered to weigh and get under way stops the game (`unknown sail plan "topsails"`, from `underWayOrder`), as her class has no such preset. Found: an anchor comes home once the cable is under about 2.4 times the depth, so a plain weighing slides her 30 to 230 m before it breaks out.
+Mended with it: a vessel of a class with no plan called "topsails" (the lugger, the chasse-marée, the cutter) stopped the game when ordered under way, and hove to from her anchor with no sail set. `easySail(cls)` (`src/ship/ship.ts`) names the plan that serves in its place, "reefed lugs";
+ask it, and never name "topsails" to a vessel whose class may be any. `test/anchoring/every-class.test.ts` weighs every class. `night-fleet.ts` still names topsails, for a fleet of two-deckers and frigates only.
+Found: an anchor comes home once the cable is under about 2.4 times the depth, so a plain weighing slides her 30 to 230 m before it breaks out.
 
 ### The user's UAT of the pilot's channel, 2026-12-28 (T248, T250, T251)
 
