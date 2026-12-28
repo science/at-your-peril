@@ -249,7 +249,7 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
-  it("shows what is open under the Alerts filter, with a button for each answer, and the urgent at the top of the slate (T145)", async () => {
+  it("shows what is open under the Alerts filter, with a button for each answer, and the urgent at the foot of the slate (T145)", async () => {
     const w = session.clock.world;
     w.officers.inquiry = { kind: "to-quarters", role: "first-lieutenant", nature: "danger", facts: { object: "x", name: "the brig" }, proposal: { kind: "quarters", beat: "to" }, at: w.t, matter: "e2e" };
     await page.waitForFunction(() => /\(1\)/.test(document.querySelector('#log-tabs button[data-filter="alerts"]')?.textContent ?? ""), undefined, { timeout: 10_000 });
@@ -258,12 +258,12 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     const alert = await page.textContent("#alerts .alert.urgent p");
     expect(alert).toMatch(/^\[\d\d:\d\d\] First lieutenant: .*beat to quarters/i);
     expect(await page.evaluate(() => [...document.querySelectorAll("#alerts .alert button")].map((b) => b.textContent))).toEqual(["yes", "no"]);
-    await page.waitForFunction(() => (document.querySelector("#slate")?.textContent ?? "").startsWith("⚑ ["), undefined, { timeout: 5_000 });
+    await page.waitForFunction(() => (document.querySelector("#slate")?.textContent ?? "").split("\n").at(-1)!.startsWith("⚑ ["), undefined, { timeout: 5_000 });
     await shot("t145-alerts");
     await page.click("#alerts .alert button:nth-of-type(2)");
     await page.waitForFunction(() => document.querySelector("#alerts .none")?.textContent === "Nothing open, sir.", undefined, { timeout: 10_000 });
     expect(w.officers.inquiry).toBeNull();
-    expect((await page.textContent("#slate")) ?? "").not.toMatch(/^⚑/);
+    expect((await page.textContent("#slate")) ?? "").not.toMatch(/⚑/);
     await page.click('#log-tabs button[data-filter="all"]');
     expect(await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.shownWords())).toContain("> no");
     expect(errors).toEqual([]);

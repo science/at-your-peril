@@ -1690,7 +1690,7 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
                                 line; both to one side of you, go to that side
-Turned by the sweeps before she weighs, she goes out under topsails, or by the sweeps in a head wind.
+Turned by the sweeps before she weighs, she goes out under topsails; in a head wind, by the sweeps.
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.
