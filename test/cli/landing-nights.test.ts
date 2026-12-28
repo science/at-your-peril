@@ -18,6 +18,9 @@ function seaAtEight(w: World): number {
   return w.sea.waveHeight;
 }
 
+/** The 29th's at seed 1, sailed once: two tests ask for it. */
+const the29th = (() => { let sea: number | null = null; return () => (sea ??= seaAtEight(landingLevel(1, 29))); })();
+
 /**
  * Put a mile and a half off the cove (the ship's handling is not what this tests) and anchored there in twenty
  * fathoms, as the user designed the night (T178 part 1: "sail in, drop anchor and then put the cutter in the water"),
@@ -58,7 +61,7 @@ describe("the landing's nights (T170)", () => {
     expect(LANDING_NIGHTS[28]).toEqual(LANDING_NIGHTS[29]);
     const w = landingLevel(1, 28);
     expect(w.service?.capsize).toBeUndefined();
-    expect(seaAtEight(w)).toBeCloseTo(seaAtEight(landingLevel(1, 29)), 1);
+    expect(seaAtEight(w)).toBeCloseTo(the29th(), 1);
   });
 
   it("the rough night of the tests: at eight, surf a boat would run in stern-first, near the most; the same on every seed", () => {
@@ -70,7 +73,7 @@ describe("the landing's nights (T170)", () => {
   });
 
   it("the 29th feasible, not calm: stern-first surf, the same on every seed", () => {
-    const a = seaAtEight(landingLevel(1, 29)), b = seaAtEight(landingLevel(7, 29));
+    const a = the29th(), b = seaAtEight(landingLevel(7, 29));
     expect(a).toBeGreaterThanOrEqual(SURF_RUN);
     expect(a).toBeLessThan(0.9);
     expect(b).toBeCloseTo(a, 2);

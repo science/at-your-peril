@@ -13,14 +13,18 @@ import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { hoistOnHerBeam } from "./ruse.ts";
+import { keptGame } from "../support/kept.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
-/** At seed 1 the Marie-Jeanne taken; then the cutter put in tow astern of her, as when her last crew goes aboard. */
-function cutterInTow(): Session {
+function seedOne(): Session {
   const r = knownLevel(startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null }));
   if ("error" in r) throw new Error(r.error);
-  const s = r.session;
+  return r.session;
+}
+
+/** At seed 1 the Marie-Jeanne taken; then the cutter put in tow astern of her, as when her last crew goes aboard. Played once, each test given its own copy. */
+const inTowOnce = keptGame(seedOne, (s) => {
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
     "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) execute(s, line);
   hoistOnHerBeam(s);
@@ -30,8 +34,8 @@ function cutterInTow(): Session {
   // Stand-in for her last crew gone aboard: the boat in tow astern of the Marie-Jeanne.
   o.duty = "in-tow";
   o.towedBy = "marie-jeanne";
-  return s;
-}
+});
+const cutterInTow = (): Session => inTowOnce().s;
 const prize = (w: World) => w.ships.find((v) => v.id === "marie-jeanne")!;
 
 describe("recovering the cutter from tow", () => {
