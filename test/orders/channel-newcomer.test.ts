@@ -345,6 +345,37 @@ describe("running on in the channel", () => {
 describe("the first lieutenant's reminder", () => {
   const boats = (s: Session) => { const f = soldiersOf(s.clock.world)!.ferried; return [!!f?.boat, !!f?.jolly]; };
 
+  /** Hove to half a mile outside the bar with their light showing, seen by the watch. */
+  const outside = (): Session => {
+    const w = start(), me = ours(w); w.t = at(17, 40); me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning;
+    Object.assign(me.ship, onTheLine(-2900, 0), { heading: 330, u: 0.3, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 330 };
+    const s = session(w);
+    for (let i = 0; i < 8 && w.lanterns![0]!.watch?.reported === undefined; i++) say(s, "wait 1");
+    w.officers.inquiry = null;
+    return s;
+  };
+
+  // The tide left on the bar is told in the aim, and began his twenty minutes again every quarter of an hour: he never spoke (2026-12-28).
+  it("comes after twenty minutes, though the tide left on the bar is told anew meanwhile", () => {
+    const s = inPool(at(18, 20)), w = s.clock.world, aims = new Set<string>(); delete w.levelOrders!.toward;
+    let told = 0;
+    for (const t0 = w.t; w.t < t0 + 25 * 60; w.t += 30) { told += stepLevelOrders(w).length; aims.add(channelStep(w)!.aim); }
+    expect(aims.size).toBeGreaterThan(1); expect(told).toBe(1);
+  });
+
+  it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes comes back tomorrow", () => {
+    const s = outside(), w = s.clock.world;
+    const step = channelStep(w)!;
+    expect(step.aim).toMatch(/outside the sands.*tomorrow.*cutter.*sixty/s);
+    expect(step.remind).toMatch(/Shall we come back tomorrow\?.*\(come back tomorrow; or answer with one light, and land the passengers.*\)/s);
+    say(s, "next"); expect(say(s, "yes")).toMatch(/night is over/);
+  });
+
+  it("and with the light answered, he is sending the four in: the landing's own steps", () => {
+    const s = outside(), w = s.clock.world; w.lanterns![0]!.answered = w.t;
+    expect(channelStep(w)!.aim).toMatch(/passengers/);
+  });
+
   it("told in answer to next, is answered yes: he does what he proposed", () => {
     const s = inPool();
     expect(say(s, "next")).toMatch(/Shall we send the boats\?/);

@@ -55,6 +55,7 @@ export interface LevelOrders {
   heldShort?: { place: string; x: number; y: number };
   /** Kept by `stepLevelOrders`: the aim of the moment, since when it has stood unchanged with no order, the last reminder. */
   aim?: string;
+  same?: string;
   quietSince?: number;
   /** The course the captain last ordered (a steer order), kept after the order is done and the helm holds it. */
   steered?: number;
@@ -80,6 +81,8 @@ export interface LevelOrders {
 /** What a level's orders ask now: the aim, and the next step the first lieutenant reminds the captain of, if any. */
 export interface LevelStep {
   aim: string;
+  /** The aim without what the clock alone changes in it (the tide left on the bar): while this stands it is the same aim, and his quiet is counted on. */
+  same?: string;
   remind?: string;
   /** What a yes to the reminder orders, where it is not the first of the orders in its parenthesis. */
   yes?: string;
@@ -232,7 +235,8 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const lo = world.levelOrders;
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
-  if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
+  lo.aim = step.aim;
+  if ((step.same ?? step.aim) !== lo.same) { lo.same = step.same ?? step.aim; lo.quietSince = world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   const making = ours(world).order;
   if (makingFor(world)) lo.quietSince = world.t;

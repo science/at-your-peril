@@ -15,6 +15,8 @@ import { ferryLeft, soldiersOf } from "./ferry.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
+import { friendsGone, lastSeenLantern } from "./lanterns.ts";
+import { mayComeAgain } from "./surf-counsel.ts";
 import { ours, type World } from "./world.ts";
 
 /** When the falling tide leaves her on the ground where she lies (game time, s), looked for over the next twelve hours; null if it does not. */
@@ -30,10 +32,24 @@ export function outOrders(world: World, sweeps: boolean): string[] {
   return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored ? ["weigh anchor"] : []), `steer ${compassWords(world.channel!.line + 180)}`];
 }
 
+/**
+ * Their light showing, and she outside the sands with the marks gone (a newcomer's evening, 2026-12-28: he was told to answer the light and land them, as if
+ * she lay in the pool, and then nothing for three hours). The four may go in from the offing by the cutter; the sixty want the ship.
+ */
+function outsideStep(world: World): LevelStep | null {
+  const l = lastSeenLantern(world), stage = channelStage(world);
+  if (stage === "pool" || stage === "line" || marksSeen(world) || !l || l.answered !== undefined || friendsGone(world) || world.service?.ended || !mayComeAgain(world)) return null;
+  const open = barLeft(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
+  return withTide(world, {
+    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Come back tomorrow for all of them, or send the four in from here in the cutter and leave the sixty${open ? ", or feel the way in by the compass and the lead" : ""}.`,
+    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The cutter could take the four in from here, and be the better part of two hours about it; but the sixty can't come off without the ship. Shall we come back tomorrow? (come back tomorrow; or answer with one light, and land the passengers${open ? `; or ${entry}` : ""})`,
+  });
+}
+
 /** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
 function withTide(world: World, step: LevelStep | null): LevelStep | null {
   const left = barLeft(world);
-  return step && left ? { ...step, aim: `${step.aim} There is water on the bar for ${left} yet.` } : step;
+  return step && left ? { ...step, same: step.aim, aim: `${step.aim} There is water on the bar for ${left} yet.` } : step;
 }
 
 /** She is on the sand and the tide will lift her: in how long, once it can be told. */
@@ -95,6 +111,8 @@ export function channelStep(world: World): LevelStep | null {
   if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light !== undefined && world.t < light) {
     return withTide(world, { aim: `Darken ship, have her head turned to ${out}, and watch for the friends' light at ${aboutTimeWords(light)}.` });
   }
+  const outside = outsideStep(world);
+  if (outside) return outside;
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   const dark = darkStep(world);
