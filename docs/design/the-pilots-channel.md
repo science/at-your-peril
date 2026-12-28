@@ -376,7 +376,7 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 - The party `soldiers` (`ShoreParty.ferried`) is ashore from the start, and comes down to the cove when the four have been landed: at once if they were met, twenty minutes later if not.
 - The cutter's trips are the landing's own errand (`landing.ts`), each with a load. The jolly boat is a place on the water and no vessel (`Shuttle`), as she is when she lies at the bar, because there is one boat rope and the cutter has it.
 - **Timed:** a trip is eighteen minutes for the cutter and fifteen for the jolly boat, the men up and down the side counted. With both boats at it from six o'clock, fifty and more are aboard by seven; the cutter alone brings off forty-eight by ten past.
-- **The tide:** he reckons forty minutes to weigh and be out over the bar (`GETTING_OUT`). A boat that would be back later than that is kept alongside, and the captain is told once. His order sends her.
+- **The tide:** he reckons forty minutes to weigh and be out over the bar (`GETTING_OUT`). A boat that would be back later than that is kept alongside, and the captain is told. His order sends her once more, and he is told again (2026-12-28; until then it sent her to and fro till the beach was empty).
 - **The master's suggestion of the jolly boat for the pilot** waits until seventy minutes before the bar shuts (she wants half an hour to be there; it was fifty-five, and a newcomer had her light for the last quarter of an hour only) while there are soldiers on the beach.
 - **Not built:** soldiers seen on the beach or on deck; the boats' loads on the god view; RB7. A boat still away when the ship weighs is as in any level.
 

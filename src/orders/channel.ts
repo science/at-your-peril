@@ -186,10 +186,11 @@ function wideOfIt(world: World): boolean {
 /** Under sail she could come so little (deg) to windward of the way out, that a set to leeward could not be won back. ESTIMATE, between two winds measured (scripts/channel-nights.ts,
  * out under sail): with 11 in hand one in three went on the sand, with 22 none in six. */
 const IN_HAND = 18;
-/** The way out wants the sweeps: she has them, and under sail could lie hardly any higher than the channel runs. */
+/** The way out wants the sweeps: she has them, and under sail could lie hardly any higher than the channel runs. Judged by the wind of the night and not of the moment: it wanders seven
+ * degrees either way, the measure above has that in it, and by it he changed from sail to sweeps and back (2026-12-28). */
 export function sweepsServe(world: World): boolean {
   const c = world.channel, v = ours(world);
-  return !!c && !!v.cls.sweeps && Math.abs(norm180(world.wind.meanDir + world.wind.veer - (c.line + 180))) - v.crew.weatherliness.closeHauledTwa < IN_HAND;
+  return !!c && !!v.cls.sweeps && Math.abs(norm180(world.wind.meanDir - (c.line + 180))) - v.crew.weatherliness.closeHauledTwa < IN_HAND;
 }
 
 /** The hours there is water on the bar for her, on the tide nearest now (game time, s); null with no channel, or if there never is. */

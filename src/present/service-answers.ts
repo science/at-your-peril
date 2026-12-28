@@ -177,6 +177,7 @@ export function ferryWords(d: Record<string, unknown>): string {
   const count = load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} on the beach yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;
   const his = d.officer ? " Their officer is with them, M. de Kergoat, and he'll stand at the gangway to count the rest." : "";
   if (d.how === "again") return `${count} The ${boat}'s away again.${his}`;
+  if (d.how === "late" && d.lost) return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: there'd be no getting the ship out before the morning tide. I've kept her alongside. M. de Kergoat says that he won't ask it of you. (bring off the soldiers sends her again)`;
   if (d.how === "late") return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: we might not get the ship out. I've kept her alongside. M. de Kergoat asks you for one boat more. (bring off the soldiers sends her again)`;
   return count + his;
 }

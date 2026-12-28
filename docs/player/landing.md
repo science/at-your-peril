@@ -481,7 +481,7 @@ Their friends watch for you from sunset. They show their light a minute or so af
 the jolly boat to it too, with six at a time. The first lieutenant counts them up the side: "Sixteen of them up the side, sir, and a hundred and four on the beach yet." "How many soldiers are left?" asks him.
 
 Two things limit it. The bar shuts at about eight o'clock, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
-again all the same, and that is your risk to take: you are most unlikely to have all of them and be out the same night. Shut in, she lies on the sand till the morning, and she will be seen. And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
+once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and she will be seen. And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
 work. Those who are left are left.
 
 **Do not weigh too soon.** With the anchor up and no sail or sweeps to hold her, the wind sets her across the channel on to the sand in a few minutes. Wait for the boat at anchor. The pilot says so if you

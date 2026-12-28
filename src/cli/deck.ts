@@ -43,7 +43,7 @@ import { lyingFast } from "../orders/anchor-watch.ts";
 import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal.ts";
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
-import { endFerry, ferryLeft, holdsOf, JOLLY, sendJolly } from "../orders/ferry.ts";
+import { endFerry, ferryLeft, holdsOf, JOLLY, sendJolly, tooLateFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -1889,14 +1889,15 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
 function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId: string): string {
   const me = ours(world), f = party.ferried!, name = boatName(me.cls, boatId), officer = boatOfficerName(me.cls, boatId), left = ferryLeft(world);
   if (!party.place) return "They won't come down to the beach till the passengers are ashore, sir.";
-  if (f.held) f.held = "go"; // told of the tide, he sends her
+  const more = !!f.held && tooLateFor(world, party, boatId), one = (id: string) => `${headCount(Math.min(holdsOf(me.cls, id), left))} of them, and I'll ask you again when she's back`;
+  if (f.held) f.held = "go"; // told of the tide, he sends one boat more
   if (boatId === JOLLY) switch (sendJolly(world)) {
     case "pilot": return "The jolly boat's away with the pilot in her, sir. (recall the jolly boat)";
     case "at it": return `The jolly boat's at it, sir: ${headCount(left)} to come yet.`;
-    case "sent": return `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${headCount(left)} to come yet. We'll want her back for the pilot before we go out.`;
+    case "sent": return more ? `One trip more for the jolly boat, aye aye, sir, for ${one(JOLLY)}.` : `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${headCount(left)} to come yet. We'll want her back for the pilot before we go out.`;
   }
   if (f.boat === boatId) return `The ${name}'s at it, sir: ${headCount(left)} to come yet.`;
-  const go = `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
+  const go = more ? `One boat more, aye aye, sir. ${upper(officer)} will go in the ${name} for ${one(boatId)}` : `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
   if (f.emptied !== undefined) { f.boat = boatId; return `${go}.`; }
   const r = sendToLand(world, "take-off", boatId, party.id, place.id);
   if (r.ok) { f.boat = boatId; return `${go}.`; }

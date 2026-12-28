@@ -8,6 +8,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { OUT } from "../../src/orders/channel.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
+import { lightsLie, outCourse } from "../../src/orders/channel-lead.ts";
 import { sandChecks, shutIn } from "../../src/orders/channel-sand.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { stepWaypoints } from "../../src/orders/waypoints.ts";
@@ -180,6 +181,32 @@ describe("the master", () => {
   });
 });
 
+describe("the course out, between the two lights", () => {
+  const out = PILOTS_LINE + 180;
+  const lying = (off: number, helm = out): number => {
+    const w = there({ along: -300, t: at(19, 0), men: false }).clock.world, me = ours(w);
+    Object.assign(me.ship, onTheLine(-300, off)); me.crew.helm.order = { kind: "course", heading: helm }; pilotGone(w); w.t = at(19, 0);
+    expect(lightsLie(w)).not.toBeNull();
+    return Math.round(norm180(outCourse(w) - out));
+  };
+  it("pulled a little to windward of the line on purpose, she is not sent back across it", () => {
+    expect(lying(-20)).toBe(0);
+    expect(lying(-35)).toBeGreaterThan(0); // too far, and the sand is on that side as well
+    expect(lying(-20, out + 17)).toBeGreaterThan(0); // on her way back from there, she goes on till they are opposite
+  });
+  it("to leeward of it she is sent up", () => {
+    expect(lying(20)).toBeLessThan(0); expect(lying(5)).toBe(0);
+  });
+});
+
+describe("the ending's count of the men", () => {
+  it.each([[120, /and all the hundred and twenty royalists brought off/], [64, /and sixty-four of the hundred and twenty royalists brought off/], [0, /and none of the royalists brought off/]] as const)("%i of them", (n, words) => {
+    const s = there({ along: OUT - 200 }), w = s.clock.world;
+    soldiersOf(w)!.ferried!.aboard = n; delete w.channel!.guide;
+    expect(say(s, "stand out to sea")).toMatch(words);
+  });
+});
+
 /** A scripted evening (2026-12-28): anchored on the seaward side of the bar, she was told to hold on, and then that the bar had shut her in till morning. */
 describe("at anchor to seaward of the bar", () => {
   it("she is not shut in when the bar shuts: nothing is asked about the morning tide, and she is to weigh and stand out", () => {
@@ -195,5 +222,40 @@ describe("at anchor to seaward of the bar", () => {
   it("and on the bar itself or within it, she is", () => {
     const s = there({ along: -1500, t: at(19, 40), men: false }); s.clock.world.t = at(20, 10);
     expect(shutIn(s.clock.world)).not.toBeNull();
+  });
+});
+
+/** The same evenings: told only "steer north by west", he went out at a knot and a half under the sweeps with the wind on her beam, and the bar shut before her. */
+describe("the way out, the anchor up and the wind serving", () => {
+  const away = (o: { along?: number; veer?: number } = {}): Session => {
+    const s = there({ along: o.along ?? 0, t: at(19, 0), men: false }), w = s.clock.world;
+    say(s, "out sweeps"); say(s, "wait 6"); say(s, "weigh anchor"); say(s, "wait 8"); w.officers.inquiry = null;
+    if (o.veer) w.wind.meanDir += o.veer;
+    return s;
+  };
+  it("the first lieutenant asks for the topsails, and a yes to the master pulls her to the line and sets them there", () => {
+    const s = away(), w = s.clock.world, me = ours(w), step = channelStep(w)!;
+    expect(me.crew.moored).toBeFalsy();
+    expect(step.aim).toMatch(/Set the topsails.*north by west/);
+    expect(step.remind).toMatch(/\(set the topsails; steer north by west\)/);
+    expect(say(s, "what would you advise?")).toMatch(/set the topsails/);
+    Object.assign(me.ship, onTheLine(0, 30), { u: 0 }); // to leeward of the line, and no way on her
+    expect(say(s, "set the topsails")).toMatch(/line.*Shall I\?/s);
+    say(s, "yes");
+    expect(aim(s)).toMatch(/pulling her up to the line, and will make sail there/);
+    say(s, "wait 9");
+    expect(effectiveArea(me)).toBeGreaterThan(0);
+    expect(aim(s)).not.toMatch(/Set the topsails/);
+  }, 60_000);
+  it("the sail ordered and the hands aloft, he does not ask for it again; nor does a shift of the wind's change his mind", () => {
+    const s = away(), w = s.clock.world;
+    Object.assign(ours(w).ship, onTheLine(0, -40)); w.wind.veer = 9;
+    expect(aim(s)).toMatch(/Set the topsails/);
+    say(s, "set the topsails"); if (w.officers.inquiry) say(s, "no");
+    expect(aim(s)).not.toMatch(/Set the topsails|under the sweeps/);
+  }, 60_000);
+  it("with the wind too near the way out for her to lie it, the sweeps take her out, as before", () => {
+    const s = away({ veer: 34 });
+    expect(aim(s)).toMatch(/under the sweeps/); expect(aim(s)).not.toMatch(/topsails/);
   });
 });

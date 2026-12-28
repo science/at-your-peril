@@ -26,7 +26,7 @@ export interface Ferried {
   emptied?: number;
   /** When they come down to the beach, unmet (game time). */
   downAt?: number;
-  /** The boats held alongside for the tide, and the captain told of it; at his word they go again, and it is not said twice. */
+  /** The boats held alongside for the tide, and the captain told of it; at his word one boat more goes, and he is asked again. */
   held?: "told" | "go";
   /** The jolly boat put to it too. */
   jolly?: Shuttle;
@@ -167,13 +167,20 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
 const toPilot = (world: World, want: "lie" | "lead"): void => { const me = ours(world).ship; world.channel!.guide = { stage: "going", want, x: me.x, y: me.y }; };
 const allAboard = (p: ShoreParty): void => { p.where = "ship"; delete p.place; delete p.ferried!.boat; };
 
-/** Kept from going in again by the tide: what the captain is told the first time, and nothing after; null where she may go. */
-function heldFor(world: World, p: ShoreParty, id: string): { first?: true; back?: number; shuts?: number } | null {
+/** From the last of them up the side to her being out over the bar under her topsails, at the quickest (s): sixteen to twenty minutes, by scripted evenings. ESTIMATE. */
+const AT_THE_QUICKEST = 960;
+
+/**
+ * Kept from going in again by the tide: what the captain is told, and nothing after till he has sent one again; null where she may go. His word sends one boat more, as
+ * M. de Kergoat asks, and then he is told again, and whether the ship would be shut in for it (`lost`): she used to go to and fro till the beach was empty, and the bar shut.
+ */
+function heldFor(world: World, p: ShoreParty, id: string): { first?: true; back?: number; shuts?: number; lost?: true } | null {
   const f = p.ferried!;
-  if (f.held === "go" || !f.held && !tooLateFor(world, p, id)) return null;
-  if (f.held) return {};
+  if (f.held === "told") return {};
+  if (!tooLateFor(world, p, id)) return null;
   f.held = "told";
-  return { first: true, back: world.t + tripTakes(world, p, id), shuts: barWater(world)!.until };
+  const back = world.t + tripTakes(world, p, id), shuts = barWater(world)!.until;
+  return { first: true, back, shuts, ...(back + AT_THE_QUICKEST > shuts ? { lost: true as const } : {}) };
 }
 
 /** Called off the work: she comes back with whom she has, and goes in no more. False if she is not at it. */

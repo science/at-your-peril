@@ -93,10 +93,17 @@ export function lightsLie(world: World): { off: number; hand: "larboard" | "star
 
 /** So near the line (m), nobody could say that the lights are not opposite. ESTIMATE: a degree or so, half-way between them. */
 export const ON_THE_LINE = 15;
-/** The course for the way out as the lights lie: a point and a half toward the side that she wants, and the line's own when they are opposite, or not shown. */
+/**
+ * The course for the way out as the lights lie: a point and a half toward the side that she wants, and the line's own when they are opposite, or not shown. A little to windward
+ * of the line she is let be, unless she is on her way back to it: the master pulls her there on purpose before he sets sail (to-the-line.ts), and the first lieutenant sent her
+ * back across it in the same minute (2026-12-28).
+ */
 export function outCourse(world: World): number {
-  const l = lightsLie(world), across = !l || Math.abs(l.off) < ON_THE_LINE ? 0 : l.toward === "west" ? -1 : 1;
-  return norm360(world.channel!.line + 180 + across * 16.875);
+  const l = lightsLie(world), out = world.channel!.line + 180, helm = ours(world).crew.helm.order, wind = world.wind;
+  if (!l) return norm360(out);
+  const across = l.toward === "west" ? -1 : 1, windward = Math.sin(((wind.meanDir - out) * Math.PI) / 180) * across < 0;
+  const back = helm.kind === "course" && norm180(helm.heading - out) * across > ACROSS;
+  return norm360(out + (Math.abs(l.off) < (windward && !back ? OPEN : ON_THE_LINE) ? 0 : across * 16.875));
 }
 /** The course ordered is so far (deg) across the line: she was sent over to it, and is to be called back when she has come there. */
 const ACROSS = 10;

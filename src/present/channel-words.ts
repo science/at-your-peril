@@ -9,7 +9,7 @@ import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
-import { darkStep, outOrders } from "../orders/channel-aims.ts";
+import { darkStep, outOrders, sailServes } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
 import { onBeach, soldiersOf } from "../orders/ferry.ts";
 import { errandBoat } from "../orders/landing.ts";
@@ -130,6 +130,7 @@ export function channelAdvice(world: World): string | null {
   const off = l && Math.abs(l.off) >= ON_THE_LINE ? l : null, up = off && Math.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
   const steer = compassWords(outCourse(world));
   if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
+  if (sailServes(world)) return `I'd set the topsails, sir: she'll lie the channel under them, and make twice what she does under the sweeps. (set the topsails; steer ${steer})`;
   if (off) return `She wants to go to the ${off.toward}, sir. I'd steer ${steer} till the lights come opposite.`;
   return `I'd steer ${steer}, sir${l ? ", and keep the two lights opposite" : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;
 }

@@ -5,13 +5,15 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, barLeft, barWater, channelStage, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, barLeft, barWater, channelStage, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { headingFor } from "./tide-set.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
+import { aimAbout } from "./kept.ts";
+import { LINE } from "./to-the-line.ts";
 import { ferryLeft, soldiersOf } from "./ferry.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -25,6 +27,17 @@ function sitsDownAt(world: World): number | null {
   const me = ours(world), low = me.ship, wants = draughtOf(me) + tideHeight(world, world.t, low) - Math.max(0, depthAt(world, low));
   for (let t = world.t + 300; t < world.t + 12 * 3600; t += 300) if (tideHeight(world, t, low) < wants) return t;
   return null;
+}
+
+/**
+ * Her anchor up, bound out under the sweeps, and the wind such that she can lie the channel: sail is to be set (scripted evenings, 2026-12-28: told only the course,
+ * the captain went out at a knot and a half, and with her anchor up twenty-nine minutes before the bar shut she was shut in). Where she lies must be known: the
+ * master pulls her to the line first, if she is to leeward of it (to-the-line.ts).
+ */
+export function sailServes(world: World, sweeps = sweepsServe(world)): boolean {
+  const me = ours(world), helm = me.crew.helm.order, head = helm.kind === "course" ? helm.heading : me.ship.heading;
+  return !sweeps && !me.crew.moored && !me.ship.aground && !sailsSet(me) && me.sailOrder?.status !== "active" && sweepsOut(me) && Math.abs(norm180(head - outCourse(world))) < 60
+    && (channelStage(world) === "pool" || marksSeen(world) || lightsOut(world));
 }
 
 /** What the captain is to order, to have her out of the pool, each as the parser reads it: nothing that is done already. */
@@ -93,7 +106,8 @@ export function channelStep(world: World): LevelStep | null {
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: "They're ashore, sir, and she's clear of the sands: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)" };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world);
-    if (men?.where === "ashore" && f!.held !== "told" && me.crew.moored && !shut) {
+    // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
+    if (men?.where === "ashore" && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut) {
       if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}.` });
       return withTide(world, {
         aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows.`,
@@ -107,6 +121,11 @@ export function channelStep(world: World): LevelStep | null {
       remind: `She's outside the bar already, sir, and may go when you like. Shall we weigh, and stand out? (${outOrders(world, sweeps).join("; ")})`,
     };
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
+    if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
+    if (sailServes(world, sweeps)) return {
+      aim: `Set the topsails, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+      remind: `She's slow under the sweeps, sir, and she'll lie the channel under her topsails: there's water on the bar till ${shuts}, and none after it. Shall I set them? (set the topsails; ${outOrders(world, sweeps).join("; ")})`,
+    };
     const soon = !!bar && !!barLeft(world) && bar.until - world.t < 3600;
     if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
     return {

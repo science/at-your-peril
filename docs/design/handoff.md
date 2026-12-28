@@ -118,6 +118,9 @@ A page that connects at a level's first moment (`hello.fresh`) lays the written 
 Found by a scripted captain in the pilot's channel (four evenings; he overrules the first lieutenant and sends the boats once more).
 - **Coming to an anchor outlived the order** (`countermanded`, `anchors.ts`): "anchor here", then a course: the master sailed her as he was told and let go at the next tack, when her way came off; on the way to a berth he had chosen, he hove her to against the new course. Now an order for the helm since his own last one (`ComingTo.since`), or her filling away, ends it, and he says so (`AnchoringGivenUp`). Sail orders, the boats and the lights do not end it. "Coming to an anchor" is one thing to belay, in place of "heaving to".
 - **To seaward of the bar she is not shut in** (`shutIn`: from `BAR_FROM` in, or in the pool). At anchor there the first lieutenant has her weigh and stand out; he had told her to hold on, and then that she would sit there till morning.
+- **Out under topsails, at the first lieutenant's word** (`sailServes`, `channel-aims.ts`; the master's "what would you advise?" says the same). He had named only the course, so that a captain who did as told crept out at a knot and a half with the wind on her beam. `sweepsServe` judges by the mean wind and not the wind of the moment, which wanders seven degrees and had him change his mind.
+- **A little to windward of the line she is let be** (`outCourse`): the master pulls her there on purpose, and the first lieutenant sent her back across.
+- **One boat more is one** (`heldFor`, `ferry.ts`): at the captain's word she had gone to and fro till the beach was empty. He is asked again after each, and told when another would shut the ship in (`lost`). After the warning nobody urges the boats on him.
 
 ### What the royalists are worth: the user's rule (T256, 2026-12-28)
 

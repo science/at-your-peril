@@ -2128,7 +2128,7 @@ const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonigh
 /** How many of the men on the beach were brought off, where the level has any (ferry.ts). */
 function broughtOff(world: World): string {
   const p = soldiersOf(world), n = p?.ferried!.aboard ?? 0;
-  return p ? `, and ${n === p.count ? `all ${countWords(n)} of` : n ? `${countWords(n)} of ${theCount(p.count)} men of` : "none of"} ${p.name} brought off` : "";
+  return p ? `, and ${n === p.count ? `all ${theCount(n)} ${p.name.replace(/^the /, "")}` : n ? `${countWords(n)} of ${theCount(p.count)} ${p.name.replace(/^the /, "")}` : `none of ${p.name}`} brought off` : "";
 }
 
 /** The night ended by standing out to sea: the master says so, and nothing more happens. */

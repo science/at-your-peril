@@ -1490,7 +1490,8 @@ Hoist out a boat first. She must be alongside to take the party in.
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro
-                                    till all are aboard; "send the jolly boat for the soldiers"
+                                    till all are aboard, or the tide is short: then one trip at a
+                                    time, at your word; "send the jolly boat for the soldiers"
 Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
 "where are they?", "call off the landing" (another night).
 The party and the place may be left out when there is only one. Ordered while she is being hoisted

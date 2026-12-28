@@ -2,6 +2,7 @@
  * The men on the beach (docs/design/the-pilots-channel.md, "Why the ship goes in", RB1 to RB4; the user, 2026-12-28): a hundred and twenty royalists brought off
  * the cove to the ship in the pool, a boat going to and fro till all are aboard, or till she is recalled.
  */
+import { ferryWords } from "../../src/present/service-answers.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { describe, expect, it } from "vitest";
@@ -123,10 +124,28 @@ describe("a boat sent for them", () => {
     expect(said).toMatch(/If the cutter goes in again she'll not be back till .*the bar shuts at .*I've kept her alongside/);
     until(s, () => false, 3);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
-    say(s, "bring off the soldiers");
+    // One boat more is one, and he is asked again (scripted evenings, 2026-12-28: at his word she went to and fro till the beach was empty and the bar shut).
+    expect(say(s, "bring off the soldiers")).toMatch(/One boat more, aye aye, sir.*sixteen of them.*ask you again/);
     expect(boatOfficerOf(boatVessel(w, "first-cutter"))?.duty).toBe("landing");
-    expect(until(s, () => ferryLeft(w) === 88, 40)).toMatch(/The cutter's away again/);
+    expect(until(s, () => ferryLeft(w) === 88, 40)).toMatch(/If the cutter goes in again she'll not be back till .*I've kept her alongside/);
+    until(s, () => false, 3);
+    expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
   }, 120_000);
+
+  it("called in after one boat more, he does not urge the captain to send again, but to get her out", () => {
+    const s = inPool(at(19, 5)), w = s.clock.world, f = soldiersOf(w)!.ferried!;
+    say(s, "wait 8"); expect(ours(w).crew.moored).toBeTruthy(); w.officers.inquiry = null; f.held = "told";
+    say(s, "bring off the soldiers"); say(s, "hoist in the cutter");
+    expect(channelStep(w)!.remind).toMatch(/Shall we get her out\?/);
+    expect(channelStep(w)!.remind).not.toMatch(/bring off the soldiers/);
+  });
+
+  it("says so plainly when another trip would keep the ship there till morning", () => {
+    const late = { load: 16, left: 16, name: "cutter", how: "late", back: at(19, 50), shuts: at(19, 53) };
+    expect(ferryWords({ ...late, lost: true })).toMatch(/there'd be no getting the ship out before the morning tide\. I've kept her alongside/);
+    expect(ferryWords({ ...late, lost: true })).toMatch(/Kergoat says that he won't ask it of you\. \(bring off the soldiers/);
+    expect(ferryWords(late)).toMatch(/we might not get the ship out.*asks you for one boat more/);
+  });
 
   it("ordered to be hoisted in, is off the work", () => {
     const s = inPool(), w = s.clock.world;
