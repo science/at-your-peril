@@ -51,6 +51,9 @@ describe("the pilot in his channel", () => {
     const s = session(put(-1000, -22)); // twenty-two metres to the west
     expect(say(s, "how do the marks stand?")).toMatch(/open to the left.*a little to the west of the line, and that's the side to be on/);
     expect(say(session(put(-1000, 22)), "how do the marks stand?")).toMatch(/wants to go to the west/);
+    // How near the bank that is, which a degree on the marks does not tell a stranger (the user's grounding, 2026-12-28).
+    expect(say(session(put(-600, 40, at(16, 25))), "how do the marks stand?")).toMatch(/The sand is about (ten|twenty|thirty|forty) yards to the east of her\./);
+    expect(say(session(put(-600, 0, at(16, 25))), "how do the marks stand?")).not.toMatch(/The sand is/);
   });
 
   it("gives a course to close them, and says so again if she is put on one that does not (the user's game, 2026-12-26: told \"more to the west\", he ordered the line's own course)", () => {

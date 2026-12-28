@@ -85,6 +85,7 @@ export function guideWords(want: "lie" | "lead", r: GuideAnswer): string {
     }
   }
   const takes = `${numberWords(r.minutes)} minute${r.minutes === 1 ? "" : "s"}`, go = "The jolly boat, aye aye, sir, with the pilot in her, a pole and a dark lantern.";
+  if (r.after) return `The jolly boat, aye aye, sir, as soon as she has put her soldiers aboard. The pilot will go down into her then with a pole and a dark lantern, and she'll want about ${takes} more to ${want === "lie" ? "get down to the bar" : "be in her place ahead of us"}.`;
   return want === "lie" ? `${go} She'll want about ${takes} to get down to the bar, sounding as she goes, and she'll show her light to us and to nobody else.`
     : `${go} She'll be in her place in about ${takes}, and keep two hundred yards ahead of us. She pulls two knots and a half, sir, and no better: we mustn't go faster.`;
 }

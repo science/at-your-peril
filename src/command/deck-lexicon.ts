@@ -1102,7 +1102,7 @@ export function possessedVessel(clause: string, ctx: ParseContext, find: (c: str
  * "put the party ashore", "send the cutter to land them", "take off the shore party", "bring the party off the
  * beach". The boat named, else the cutter; the party and the place as said, matched on deck.
  */
-const LANDING_PARTIES = "(?:(?:our )?passengers|count(?: and (?:the )?(?:others|rest|family))?|gentlemen|everyone|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|men|people|seamen)";
+const LANDING_PARTIES = "(?:(?:our )?passengers|count(?: and (?:the )?(?:others|rest|family))?|gentlemen|everyone|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|soldiers|royalists|troops|men|people|seamen)";
 const LANDING_BOAT = new RegExp(`^send (${Object.keys(BOAT_WORDS).join("|")}|boat) (?:in )?to `);
 const LANDING_IN = new RegExp(` (?:in|into|by) (${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 /** "Load the landing party in the cutter", "load the cutter" (T93, the user's UAT): the party into a boat named is landing them. */

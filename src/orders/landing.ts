@@ -12,6 +12,7 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import { ferryBack, loadFor, type Ferried } from "./ferry.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
 import { cliffEnds } from "./cliff-watch.ts";
 import { norm180 } from "../core/angles.ts";
@@ -46,6 +47,8 @@ export interface ShoreParty {
    * is theirs. Phase 5 reads it for the passengers' safety.
    */
   met?: boolean;
+  /** Brought off by loads, a boat going to and fro for them (ferry.ts): how that stands. `count` is all of them. */
+  ferried?: Ferried;
 }
 
 export type LandingStage = "embarking" | "clearing" | "pulling" | "lying-off" | "bailing" | "beached" | "hauling" | "waiting-flood" | "shoving-off" | "standing-out";
@@ -91,6 +94,8 @@ export interface Landing {
   cut?: { why: "hailed" | "called" | "seen" | "coming"; out: string[] };
   /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
   afloat?: true;
+  /** Men brought off by loads (ferry.ts): how many are in her. */
+  load?: number;
 }
 
 /** Muffled oars pull a tenth slower (ESTIMATE). */
@@ -148,6 +153,7 @@ function answersTo(name: string, words: string): boolean {
 }
 
 const PRONOUNS = new Set(["them", "they", "people", "everyone"]);
+const SOLDIERS_WORDS = new Set(["men", "soldiers", "royalists", "troops", "party", "shore party", "friends", "our friends"]);
 /** A party in general words: the only one that can go, when none is named so (T93: "load the landing party"). */
 const ANY_PARTY = new Set(["party", "landing party", "shore party", "boat party", "boarding party"]);
 
@@ -157,6 +163,9 @@ const ANY_PARTY = new Set(["party", "landing party", "shore party", "boat party"
  */
 export function partyFor(world: World, how: Landing["how"], words?: string): ShoreParty | null {
   const can = (world.shoreParties ?? []).filter((p) => (how === "land" ? p.where === "ship" : p.where === "ashore"));
+  // Men to be brought off by loads are who is meant by taking them off, whoever else is ashore (ferry.ts).
+  const loads = how === "take-off" && can.find((p) => p.ferried);
+  if (loads && (!words || PRONOUNS.has(words) || SOLDIERS_WORDS.has(words))) return loads;
   if (!words || PRONOUNS.has(words)) return can.length === 1 ? can[0]! : null;
   const named = can.find((p) => p.id === words || answersTo(p.name, words));
   if (named) return named;
@@ -213,7 +222,7 @@ const DUE_TO = 1800;
  * clock. None when she waits off the beach for the party: when she comes back is theirs.
  */
 export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean): number | undefined {
-  if (wait) return undefined;
+  if (wait || party.ferried) return undefined; // going to and fro, she has no time to be back by
   const me = ours(world).ship, d = Math.hypot(place.x - me.x, place.y - me.y);
   const handling = (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind];
   const back = world.t + handling + (2 * d) / PULL_RECKONED + DUE_ALLOWED;
@@ -392,7 +401,9 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
   if (l.done) return;
   const takingOff = l.how === "take-off" || !!l.broughtOff;
   if (takingOff && !(party.where === "ashore" && party.place === l.place)) return;
-  if (l.until === undefined) { l.until = world.t + party.count * PER_HEAD[party.kind]; return; }
+  // Of men brought off by loads she takes her fill, or what is left (ferry.ts); the rest wait for her on the beach.
+  const by = takingOff && party.ferried ? (l.load ??= loadFor(world, boat.id)) : party.count;
+  if (l.until === undefined) { l.until = world.t + by * PER_HEAD[party.kind]; return; }
   if (world.t < l.until) return;
   delete l.until;
   l.done = true;
@@ -407,7 +418,7 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
     soldiersComeDown(world, party);
   }
-  else { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
+  else if (!party.ferried) { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
 }
 
 /** Soldiers sent to watch the beach come upon the landing this often, and the count's nephew is killed holding them off (T225, the user: "maybe the Chevalier is killed"; an ESTIMATE). */
@@ -529,6 +540,8 @@ export function watchLandings(world: World): Said[] {
     if (!home) continue;
     world.landingsDue = world.landingsDue!.filter((d) => d !== due);
     const party = partyOf(world, due.landing.party);
+    // A load of the men she goes to and fro for: counted when they are up the side (ferry.ts).
+    if (party?.ferried && !due.landing.gaveUp) { ferryBack(world, due.landing); continue; }
     if (party?.where === "boat" && party.boat === due.boat) { party.where = "ship"; delete party.boat; }
     said.push(landingReport(world, due.boat, due.landing));
   }

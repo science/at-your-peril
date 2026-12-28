@@ -5949,6 +5949,47 @@
       "model": []
     },
     {
+      "id": "take-off-soldiers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bring off the soldiers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-off",
+          "boat": "first-cutter",
+          "party": "soldiers"
+        }
+      },
+      "lexicon": [
+        "bring off the soldiers",
+        "take off the soldiers",
+        "fetch the soldiers off"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "take-off-soldiers-jolly",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the jolly boat to bring off the soldiers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-off",
+          "boat": "jolly-boat",
+          "party": "soldiers"
+        }
+      },
+      "lexicon": [
+        "send the jolly boat to bring off the soldiers",
+        "bring off the soldiers in the jolly boat"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "take-off-party",
       "section": "deck",
       "status": "active",

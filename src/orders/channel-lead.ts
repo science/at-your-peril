@@ -13,9 +13,10 @@
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { norm180 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
-import { barLeft, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
+import { barLeft, barWater, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
+import { GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { onErrand } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { DT, ours, type GameEvent, type World } from "./world.ts";
@@ -34,10 +35,12 @@ const HOOKS_ON = 45, HOOKS_AT = 2 * KNOT;
 const OPEN = 28;
 /** He lets the turning of her head be seen to before he speaks of the boat (s). ESTIMATE. */
 const OFFERS_AFTER = 120;
+/** So long before the ship must be got under way (s) he asks for the jolly boat, if she may be at the beach. ESTIMATE. */
+const BEFORE_OUT = 900;
 /** The friends' lantern on the white rock (m along the line), and the lights' heights above the water (m). */
 const ASTERN_AT = 610, ASTERN_HIGH = 14, BOAT_HIGH = 2;
 
-export type GuideAnswer = { ok: true; minutes: number } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
+export type GuideAnswer = { ok: true; minutes: number; after?: true } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
 
 /** The jolly boat sent: to lie at the bar, or to lead. Away already, she does the other instead. */
 export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
@@ -52,6 +55,9 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
     if (g.stage !== "lowering") g.stage = "going";
     return { ok: true, minutes: pull(byTheLine(g).along) };
   }
+  // Going to and fro for the soldiers (ferry.ts): she puts what she has aboard first, and the pilot goes down into her.
+  const jolly = soldiersOf(world)?.ferried?.jolly;
+  if (jolly) { jolly.then = want; return { ok: true, minutes: pull(along), after: true }; }
   if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
   c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + LOWERED_IN };
   return { ok: true, minutes: Math.round(LOWERED_IN / 60) + pull(along) };
@@ -89,7 +95,9 @@ export function guideChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
   if (!c || v.ship.aground) return [];
   const gone = onErrand(world, "land") || world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
-  if (v.crew.moored) return !c.guide && gone && channelStage(world) === "pool" && barLeft(world)
+  // The jolly boat is wanted at the beach too (ferry.ts): he asks for her when it is time that she went down to the bar.
+  const wanted = soldiersOf(world)?.where === "ashore" && soldiersOf(world)!.ferried!.held !== "told" && world.t < (barWater(world)?.until ?? 0) - GETTING_OUT - BEFORE_OUT;
+  if (v.crew.moored) return !c.guide && !wanted && gone && channelStage(world) === "pool" && barLeft(world)
     ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, proposal: { kind: "guide", want: "lie" } })] : [];
   const l = channelStage(world) === "offing" ? null : lightsLie(world);
   return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward } })] : [];

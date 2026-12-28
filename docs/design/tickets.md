@@ -23,7 +23,7 @@ The user: "we should have some info if we are touching ... on the larboard or st
 
 ### T252. The men on the beach (scenes-16) (the user, 2026-12-28) *Being built.*
 
-Why the ship and not the cutter: a hundred royalist soldiers to be brought off the same night. RB1 to RB7 in `the-pilots-channel.md`, "Why the ship goes in".
+Why the ship and not the cutter: sixty royalist soldiers to be brought off the same night. RB1 to RB7 in `the-pilots-channel.md`, "Why the ship goes in".
 
 ### T251. A speed ordered under the sweeps (scenes-16) (the user's UAT, 2026-12-28) *Built 2026-12-28; waiting on the user's play.*
 

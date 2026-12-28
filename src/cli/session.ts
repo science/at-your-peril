@@ -77,6 +77,7 @@ import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
+import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
@@ -398,7 +399,7 @@ function onEvent(s: Session, e: GameEvent): void {
   // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever).
   if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world)) s.pending.push(...nightOver(s));
   // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
-  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", (channelStage(s.clock.world) ?? "offing") !== "offing" ? "(The passengers are landed, and it counts. She has still to be got out.)" : "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
+  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", (channelStage(s.clock.world) ?? "offing") !== "offing" ? ferryLeft(s.clock.world) ? `(The passengers are landed, and it counts. ${soldiersOf(s.clock.world)!.name.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${numberWords(ferryLeft(s.clock.world))} of them to be brought off; and she has still to be got out.)` : "(The passengers are landed, and it counts. She has still to be got out.)" : "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
@@ -1925,6 +1926,12 @@ function nightAground(world: World): boolean {
 }
 const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonight but get her off: I'll have every anchor and every hand at it with the flood.";
 
+/** How many of the men on the beach were brought off, where the level has any (ferry.ts). */
+function broughtOff(world: World): string {
+  const p = soldiersOf(world), n = p?.ferried!.aboard ?? 0;
+  return p ? `, and ${n === p.count ? `all ${numberWords(n)} of` : n ? `${numberWords(n)} of the ${numberWords(p.count)} men of` : "none of"} ${p.name} brought off` : "";
+}
+
 /** The night ended by standing out to sea: the master says so, and nothing more happens. */
 function nightOver(s: Session): string[] {
   const sv = s.clock.world.service!;
@@ -1933,7 +1940,7 @@ function nightOver(s: Session): string[] {
   closeInquiry(s.clock.world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", `(The night is over: ${how}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`]);
+  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`]);
 }
 
 /** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */

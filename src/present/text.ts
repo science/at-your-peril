@@ -19,6 +19,7 @@ import { masterTides } from "../orders/pilotage.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { boatDistanceWords } from "../orders/boat-officer.ts";
+import { ferryWords } from "./service-answers.ts";
 import { aboutWords, numberWords, possessive, withinWords } from "../core/words.ts";
 import { partyMen, partyOf } from "../orders/parties.ts";
 import { mastWork } from "../orders/work.ts";
@@ -893,6 +894,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MasterStandsOff": return `${fathomWords(Number(d.fathoms))}, sir: ${d.low === undefined ? "five" : lowWords(Number(d.low))} at low water, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I'm putting her about to stand back the way we came.`;
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
+    case "FerryCount": return ferryWords(d);
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${cap(String(d.officer))} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "NightPatrol": return patrolWords(d);
     case "SeaMeeting": return sortieWords(d, world);

@@ -347,13 +347,22 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 
 **The steps**
 
-- **RB1. The men on the beach.** A second party, ashore from the start: a hundred royalists (ESTIMATE), who come down when the four have landed and been met. "Bring off the soldiers" sends the boat for them.
+- **RB1. The men on the beach.** A second party, ashore from the start: sixty royalists (ESTIMATE: at first a hundred, and changed on 2026-12-28 when the trips were timed at eighteen minutes, for no management of the boats could have brought off a hundred on one tide), who come down when the four have landed and been met. "Bring off the soldiers" sends the boat for them.
 - **RB2. To and fro.** A boat sent for more than she holds goes to and fro until all are off or she is recalled, as an order kept until it is done (T247). Sixteen in the cutter, six in the jolly boat. The first lieutenant tells the count as each load comes up the side.
 - **RB3. Two boats.** The cutter and the jolly boat at once. The jolly boat has another use, for the pilot must be at the bar in her with his lantern before the ship goes out: so the captain chooses when to take her from the one work for the other.
 - **RB4. The last trip.** The first lieutenant counts what is left against the water on the bar, and says when a boat sent now would not be back in time. Those left behind are left behind, and it is the captain who says so.
 - **RB5. The orders and the notes:** the four, the gold, the soldiers, the arms, the keel and the log. The page of notes says plainly why the ship must go in, in numbers of trips.
 - **RB6. Measured:** how many come off by one boat, by two, and with the jolly boat sent to the bar in time, over several nights.
 - **RB7. The week and the pickup** (the career), with the storming by the soldiers added to `storming.ts`. After the user has played the night, and by the rule that nothing is joined until it can be played from the page (T242).
+
+**As built, 2026-12-28 (RB1 to RB6)** (`src/orders/ferry.ts`, `test/orders/ferry.test.ts`)
+
+- The party `soldiers` (`ShoreParty.ferried`) is ashore from the start, and comes down to the cove when the four have been landed: at once if they were met, twenty minutes later if not.
+- The cutter's trips are the landing's own errand (`landing.ts`), each with a load. The jolly boat is a place on the water and no vessel (`Shuttle`), as she is when she lies at the bar, because there is one boat rope and the cutter has it.
+- **Timed:** a trip is eighteen minutes for the cutter and fifteen for the jolly boat, the men up and down the side counted. With both boats at it from six o'clock, fifty and more are aboard by seven; the cutter alone brings off forty-eight by ten past.
+- **The tide:** he reckons forty minutes to weigh and be out over the bar (`GETTING_OUT`). A boat that would be back later than that is kept alongside, and the captain is told once. His order sends her.
+- **The master's suggestion of the jolly boat for the pilot** waits until fifty-five minutes before the bar shuts while there are soldiers on the beach.
+- **Not built:** soldiers seen on the beach or on deck; the boats' loads on the god view; RB7. A boat still away when the ship weighs is as in any level.
 
 ## Aground: which side, and sail to press her off (the user's UAT, 2026-12-28; T253)
 

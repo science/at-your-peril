@@ -1,0 +1,198 @@
+/**
+ * Men brought off a beach by loads (docs/design/the-pilots-channel.md, "Why the ship goes in", RB1 to RB4; the user, 2026-12-28): more than the
+ * boat holds, so that she goes to and fro until all are aboard, or the captain calls her off it. How many have come is known as they climb the side.
+ *
+ * They come down to the beach once the passengers have been landed and met. A boat ordered in for them is kept to the work: alongside, she is emptied
+ * and goes again. Once she could not be back in time for the ship to be got out over the bar, she lies alongside, and it is the captain who sends her.
+ */
+import { barWater } from "./channel.ts";
+import { boatInPlace, boatName, boatVessel } from "./boats.ts";
+import { boatOfficerOf, type Said } from "./boat-officer.ts";
+import { partyOf, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, type Landing, type ShoreParty } from "./landing.ts";
+import { DT, ours, type World } from "./world.ts";
+import { depthAt } from "../coast/coast.ts";
+import type { Pt } from "../core/shapes.ts";
+import type { ShipClass } from "../ship/types.ts";
+
+/** What a party brought off by loads has besides (`ShoreParty.ferried`). */
+export interface Ferried {
+  /** How many are aboard the ship, up the side and counted. */
+  aboard: number;
+  /** The boat kept going to and fro for them. */
+  boat?: string;
+  /** Alongside with so many in her, and when the last of them is up the side (game time). */
+  load?: number;
+  emptied?: number;
+  /** When they come down to the beach, unmet (game time). */
+  downAt?: number;
+  /** The boats held alongside for the tide, and the captain told of it; at his word they go again, and it is not said twice. */
+  held?: "told" | "go";
+  /** The jolly boat put to it too. */
+  jolly?: Shuttle;
+}
+
+/**
+ * The jolly boat going to and fro. There is one place on the boat rope, and it is the cutter's: she comes to the other side, and is a place on the
+ * water and no vessel, as when she lies at the bar (channel-lead.ts).
+ */
+export interface Shuttle {
+  stage: "lowering" | "in" | "loading" | "out" | "emptying";
+  x: number;
+  y: number;
+  until?: number;
+  load?: number;
+  /** Called off it: alongside and emptied, she is done; or she takes the pilot to the bar, to lie there or to lead. */
+  then?: "home" | "lie" | "lead";
+}
+
+/** How many of them there are (the user: many trips): what both boats can bring off on this tide if neither is kept idle, and one cannot. ESTIMATE. */
+export const SOLDIERS = 60;
+/** Men in a boat of so many feet, her own people among them, in moderate weather: May gives 26 for a 20 ft cutter; the jolly boat narrower. ESTIMATE for her. */
+const CARRIES: { ft: number; men: number }[] = [{ ft: 20, men: 26 }, { ft: 0, men: 11 }];
+/** The passengers with nobody to meet them, the soldiers are this much longer in coming down (s). ESTIMATE. */
+const UNMET_LATE = 1200;
+/** To weigh, turn her head and take her out over the bar (s): he reckons on it when he counts the tide. ESTIMATE, from the nights measured (thirty-three minutes from the pool). */
+export const GETTING_OUT = 2400;
+
+/** The party to be brought off by loads, if the level has one. */
+export const soldiersOf = (world: World): ShoreParty | null => world.shoreParties?.find((p) => p.ferried) ?? null;
+
+/** How many soldiers a boat carries at a time, beside the men who pull and steer her. */
+export function holdsOf(cls: ShipClass, boatId: string): number {
+  const b = cls.boats?.find((x) => x.id === boatId);
+  return b ? Math.max(1, CARRIES.find((c) => b.lengthFt >= c.ft)!.men - (b.crew ?? 10)) : 0;
+}
+
+/** How many are still to come aboard, those in a boat among them. */
+export function ferryLeft(world: World): number {
+  const p = soldiersOf(world);
+  return p ? p.count - p.ferried!.aboard : 0;
+}
+
+/** How many are on the beach, those in the boats left out. */
+export function onBeach(world: World): number {
+  const f = soldiersOf(world)?.ferried;
+  if (!f) return 0;
+  const inBoats = world.ships.reduce((n, v) => n + (boatOfficerOf(v)?.landing?.load ?? 0), 0) + (world.landingsDue ?? []).reduce((n, d) => n + (d.landing.load ?? 0), 0);
+  return ferryLeft(world) - (f.load ?? 0) - (f.jolly?.load ?? 0) - inBoats;
+}
+
+/** How many a boat at the beach takes in: her fill, or what is left there. */
+export const loadFor = (world: World, boatId: string): number => Math.min(holdsOf(ours(world).cls, boatId), onBeach(world));
+
+/** A trip there and back, and up the side (s), as he reckons it. */
+export function tripTakes(world: World, party: ShoreParty, boatId: string): number {
+  const me = ours(world).ship, place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0];
+  if (!place) return 0;
+  return (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * loadFor(world, boatId) * PER_HEAD.armed;
+}
+
+/** Whether a boat sent now would be back too late for the ship to go out over the bar on this tide; false where there is no bar, or it has shut already. */
+export function tooLateFor(world: World, party: ShoreParty, boatId: string): boolean {
+  const bar = barWater(world);
+  return !!bar && world.t >= bar.from && world.t < bar.until && world.t + tripTakes(world, party, boatId) + GETTING_OUT > bar.until;
+}
+
+export const JOLLY = "jolly-boat";
+/** To lower her with her crew (s), as when she takes the pilot (channel-lead.ts); and the least water she floats in, laden (m). ESTIMATES. */
+const LOWERED_IN = 240, FLOATS_IN = 0.5;
+
+/** The jolly boat put to it. False if she is away with the pilot, or at it already. */
+export function sendJolly(world: World): "sent" | "at it" | "pilot" {
+  const f = soldiersOf(world)!.ferried!, me = ours(world).ship;
+  if ((world.channel?.guide?.stage ?? "alongside") !== "alongside") return "pilot";
+  if (f.jolly && !f.jolly.then) return "at it";
+  if (f.jolly) delete f.jolly.then;
+  else f.jolly = { stage: "lowering", x: me.x, y: me.y, until: world.t + LOWERED_IN };
+  return "sent";
+}
+
+/** Where a boat takes the ground, pulling from the ship to the place. */
+function edgeAt(world: World, place: Pt): Pt {
+  const me = ours(world).ship, d = Math.hypot(place.x - me.x, place.y - me.y) || 1, at = (m: number) => ({ x: me.x + ((place.x - me.x) * m) / d, y: me.y + ((place.y - me.y) * m) / d });
+  for (let m = 0; m < d; m += 5) if (depthAt(world, at(m)) < FLOATS_IN) return at(m);
+  return place;
+}
+
+function pullTo(b: Shuttle, to: Pt): boolean {
+  const d = Math.hypot(to.x - b.x, to.y - b.y), step = PULL_RECKONED * DT;
+  if (d <= step) { b.x = to.x; b.y = to.y; return true; }
+  b.x += ((to.x - b.x) / d) * step; b.y += ((to.y - b.y) / d) * step;
+  return false;
+}
+
+function stepJolly(world: World, p: ShoreParty): Said[] {
+  const f = p.ferried!, b = f.jolly!, me = ours(world).ship, due = b.until !== undefined && world.t >= b.until;
+  if (b.stage === "lowering") { b.x = me.x; b.y = me.y; if (due) { b.stage = "in"; delete b.until; } return []; }
+  if (b.stage === "in") {
+    if (b.then) { b.stage = "out"; return []; } // called back before she was in
+    if (pullTo(b, edgeAt(world, placeOf(world, p.place!)!))) { b.stage = "loading"; b.load = loadFor(world, JOLLY); b.until = world.t + b.load * PER_HEAD.armed; }
+    return [];
+  }
+  if (b.stage === "loading") { if (due) { b.stage = "out"; delete b.until; } return []; }
+  if (b.stage === "out") { if (pullTo(b, me)) { b.stage = "emptying"; b.until = world.t + (b.load ?? 0) * PER_HEAD.armed; } return []; }
+  if (!due) return [];
+  const load = b.load ?? 0;
+  f.aboard += load; delete b.load; delete b.until;
+  const data = { load, left: ferryLeft(world), aboard: f.aboard, name: "jolly boat" }, then = b.then;
+  if (data.left === 0) { delete f.jolly; allAboard(p); if (then && then !== "home") toPilot(world, then); return [told({ ...data, how: "all" })]; }
+  if (then) { delete f.jolly; if (then !== "home") toPilot(world, then); return load ? [told({ ...data, how: "stopped" })] : []; }
+  const late = heldFor(world, p, JOLLY);
+  if (late || onBeach(world) === 0) { delete f.jolly; return [told({ ...data, ...late, how: late?.first ? "late" : "stopped" })]; }
+  b.stage = "in";
+  return [told({ ...data, how: "again" })];
+}
+
+/** The pilot goes down into her, and she is away to the bar. */
+const toPilot = (world: World, want: "lie" | "lead"): void => { const me = ours(world).ship; world.channel!.guide = { stage: "going", want, x: me.x, y: me.y }; };
+const allAboard = (p: ShoreParty): void => { p.where = "ship"; delete p.place; delete p.ferried!.boat; };
+
+/** Kept from going in again by the tide: what the captain is told the first time, and nothing after; null where she may go. */
+function heldFor(world: World, p: ShoreParty, id: string): { first?: true; back?: number; shuts?: number } | null {
+  const f = p.ferried!;
+  if (f.held === "go" || !f.held && !tooLateFor(world, p, id)) return null;
+  if (f.held) return {};
+  f.held = "told";
+  return { first: true, back: world.t + tripTakes(world, p, id), shuts: barWater(world)!.until };
+}
+
+/** Called off the work: she comes back with whom she has, and goes in no more. False if she is not at it. */
+export function endFerry(world: World, boatId: string): boolean {
+  const f = soldiersOf(world)?.ferried;
+  if (f?.jolly && boatId === JOLLY && !f.jolly.then) { f.jolly.then = "home"; return true; }
+  if (f?.boat !== boatId) return false;
+  delete f.boat;
+  if (ours(world).boats.landAfter?.boat === boatId) ours(world).boats.landAfter = null;
+  return true;
+}
+
+/** A boat back alongside with a load of them (landing.ts, `watchLandings`): they begin to climb the side, and the count is given when they are up. */
+export function ferryBack(world: World, l: Landing): void {
+  const f = partyOf(world, l.party)!.ferried!;
+  f.load = l.load ?? 0;
+  f.emptied = world.t + f.load * PER_HEAD.armed;
+}
+
+/** One step of it. */
+export function stepFerry(world: World): Said[] {
+  const p = soldiersOf(world);
+  if (!p || p.where !== "ashore") return [];
+  const f = p.ferried!, pass = world.shoreParties!.find((x) => x.kind === "passengers");
+  if (!p.place && pass?.where === "ashore" && pass.place) {
+    f.downAt ??= world.t + (pass.met === false ? UNMET_LATE : 0);
+    if (world.t >= f.downAt) { p.place = pass.place; delete f.downAt; }
+  }
+  const jolly = f.jolly && p.place ? stepJolly(world, p) : [];
+  if (jolly.length || f.emptied === undefined || world.t < f.emptied) return jolly;
+  const load = f.load ?? 0, id = boatInPlace(world) ?? undefined;
+  delete f.emptied; delete f.load;
+  f.aboard += load;
+  const left = ferryLeft(world), data = { load, left, aboard: f.aboard, name: id ? boatName(ours(world).cls, id) : "" };
+  if (left === 0) { allAboard(p); return [told({ ...data, how: "all" })]; }
+  if (!f.boat || !id || f.boat !== id || boatOfficerOf(boatVessel(world, id))) return [told({ ...data, how: "stopped" })];
+  const late = heldFor(world, p, id);
+  if (late || onBeach(world) === 0) { delete f.boat; return [told({ ...data, ...late, how: late?.first ? "late" : "stopped" })]; }
+  return [told({ ...data, how: sendToLand(world, "take-off", id, p.id, p.place!).ok ? "again" : "stopped" })];
+}
+
+const told = (data: Record<string, unknown>): Said => ({ type: "FerryCount", significance: data.how === "again" ? 1 : 2, data });

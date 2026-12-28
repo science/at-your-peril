@@ -7,6 +7,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { channelLights, guideChecks } from "../../src/orders/channel-lead.ts";
+import { soldiersOf } from "../../src/orders/ferry.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
@@ -124,7 +125,8 @@ describe("the jolly boat brought home", () => {
 
 describe("the master's suggestion", () => {
   it("is made at anchor with the passengers gone in, and a yes sends her", () => {
-    const s = session(outward(-40, 0, 0));
+    const w = outward(-40, 0, 0), s = session(w);
+    Object.assign(soldiersOf(w)!, { where: "ship" }); soldiersOf(w)!.ferried!.aboard = soldiersOf(w)!.count; // the soldiers brought off, and the boat free (ferry.test.ts has her at the beach)
     say(s, "take in all sail"); say(s, "let go the anchor"); say(s, "wait 2"); say(s, "out sweeps"); say(s, "steer north by west");
     let said = until(s, () => s.clock.world.officers.inquiry?.kind === "jolly-offered", 25);
     expect(said).toMatch(/Penhallow \(Master\): .*jolly boat.*lantern.*Shall I send her/s);

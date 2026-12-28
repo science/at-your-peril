@@ -16,6 +16,7 @@ import { gunTarget } from "../orders/firing.ts";
 import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
 import type { OfKind } from "./kinds.ts";
+import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
 import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
 export interface MarkRef {
@@ -147,7 +148,8 @@ export function contextFor(world: World): ParseContext {
   if (world.channel && !marks.some((m) => m.id === "entry")) marks.push({ id: "entry", name: "the entry", aliases: [], place: true });
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
-  if (world.service) ctx.service = world.service.how ?? "land";
+  // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
+  if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place ? "take-off" : world.service.how ?? "land";
   if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;
   const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);

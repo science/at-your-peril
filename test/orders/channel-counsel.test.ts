@@ -2,6 +2,7 @@
  * What the officers tell the captain in the pilot's channel, and what he may ask (docs/design/the-pilots-channel.md, PC9): from the game a
  * newcomer played on 2026-12-26, who was given times gone by, marks he could not see, and advice no order would carry out.
  */
+import { soldiersOf } from "../../src/orders/ferry.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -63,7 +64,10 @@ describe("going out", () => {
     say(s, "take in all sail"); say(s, "let go the anchor"); say(s, "wait 12");
     const said = say(s, "next");
     expect(said).not.toMatch(/nothing here to wait for/);
-    expect(said).toMatch(/get her out/);
+    expect(said).toMatch(/royalists are to be brought off, sir, sixty of them.*Shall we send the boats/);
+    // With the men aboard, it is the ship.
+    Object.assign(soldiersOf(s.clock.world)!, { where: "ship" }); soldiersOf(s.clock.world)!.ferried!.aboard = 60;
+    expect(channelStep(s.clock.world)!.remind).toMatch(/get her out/);
   });
 
   it("the wind too far ahead to come up to windward under sail, the aim and the advice are to go under the sweeps", () => {

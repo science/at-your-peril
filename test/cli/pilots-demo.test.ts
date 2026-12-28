@@ -3,6 +3,7 @@
  * PC2): in by the marks before the light goes, the passengers landed at the top of the tide, and out before the bar shuts.
  * The eye at the marks is the test's own: it steers by how far they are open, as a captain at the glass would.
  */
+import { ferryLeft, soldiersOf } from "../../src/orders/ferry.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -130,9 +131,9 @@ describe("the pilot's channel, played", () => {
     expect(played.at).toBeLessThan(18.6);
     // Landed is not done: she is in the pool yet, with the tide to beat.
     expect(played.said).not.toMatch(/night's work is done|ten hundred/);
-    expect(played.said).toMatch(/She has still to be got out/);
+    expect(played.said).toMatch(/royalists are coming down to the beach, sixty of them to be brought off; and she has still to be got out/);
     say(s, "wait 1");
-    expect(s.clock.world.levelOrders!.aim).toMatch(/Take her out by the channel, north by west, before the bar shuts/);
+    expect(s.clock.world.levelOrders!.aim).toMatch(/Bring off the royalists from the beach, sixty of them/);
   }, 120_000);
 
   it("at anchor in the pool nobody says that she is too far off, and the master's offer turns her head out at a yes", () => {
@@ -159,6 +160,34 @@ describe("the pilot's channel, played", () => {
     expect(s.clock.world.t).toBeLessThan(barWater(s.clock.world)?.until ?? Infinity);
     expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);
   }, 120_000);
+});
+
+/** The evening as it is meant to go (T252): the four ashore, both boats to and fro for the soldiers, the jolly boat given up to the pilot when the master asks for her, and out on the tide. */
+describe("the soldiers brought off, and the ship out after them", () => {
+  const evening = keptGame(() => landed().s, (s) => {
+    const w = s.clock.world, e = eye(s);
+    let said = say(s, "bring off the soldiers") + say(s, "send the jolly boat for the soldiers"), asked = 0;
+    for (let i = 0; i < 80 && ferryLeft(w) > 0 && soldiersOf(w)!.ferried!.held === undefined; i++) {
+      said += `\n${say(s, "wait 1")}`;
+      if (w.officers.inquiry?.kind === "jolly-offered") { asked = hour(s); said += `\n${say(s, "yes")}`; }
+    }
+    for (let i = 0; i < 25 && soldiersOf(w)!.ferried!.boat; i++) said += `\n${say(s, "wait 1")}`;
+    const off = w.shoreParties![1]!.ferried!.aboard, from = hour(s);
+    said += say(s, "hoist in the cutter") + say(s, "wait 4") + say(s, "weigh anchor");
+    for (let i = 0; i < 14 && me(s).crew.moored; i++) said += say(s, "wait 1");
+    said += say(s, "set the topsails") + say(s, "wait 1");
+    for (let i = 0; i < 200 && line(s).along > -2150 && !me(s).ship.aground; i++) e.make(norm360(PILOTS_LINE + 180 - Math.max(-25, Math.min(25, line(s).off * 0.4))), 0.34);
+    return { said: said + e.said(), off, asked, from, at: hour(s), out: line(s).along };
+  });
+
+  it("most of them are aboard, and she is over the bar while there is water on it", () => {
+    const { s, played } = evening();
+    expect(played.off, `at ${played.from}, asked ${played.asked}, out ${played.at}`).toBeGreaterThanOrEqual(38);
+    expect(played.said).toMatch(/up the side, sir/);
+    expect(played.said).not.toMatch(/taken the ground/);
+    expect(played.out).toBeLessThan(-2100);
+    expect(me(s).ship.aground).toBeFalsy();
+  }, 180_000);
 });
 
 /**

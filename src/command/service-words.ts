@@ -44,6 +44,8 @@ const LIGHT_ASKED = [
 
 /** Our people for the shore: where they are, who they are, who takes them, how long, and their gold. */
 const PARTY_ASKED = [
+  // The men brought off by loads (ferry.ts): "how many soldiers are left?", "how many have we aboard?"
+  /^how many (?:more )?(?:of )?(?:the )?(?:soldiers|royalists|men|troops|of them)?(?: ?(?:are|have|remain))?(?: (?:we|there|they))?(?: (?:left|still|yet|to come|aboard|on board|ashore|on (?:the )?beach|brought off|got off|got aboard|come aboard|come off))+$/,
   new RegExp(`^(?:where|how|who|what)(?:'s| is| are| about|'re| of)? (?:the |our |their )?${PEOPLE}(?: (?:now|doing|getting on|at))?$`),
   /^who(?:'s| is| are) (?:going|to go|to be landed|being landed|landing|we landing|they)(?: (?:ashore|in|in the boat|on shore|over the side))?$|^who(?:'s| is)? (?:aboard|on board) (?:to land|for the shore)$|^how (?:did|have) (?:they|the passengers|our friends) (?:fare|fared|got? on|get on|done|do)(?: (?:ashore|on shore|in france))?$|^how many (?:are (?:they|there|going)(?: ashore)?|passengers(?: (?:are there|have we))?)$/,
   /^who(?:'s| is| will| shall)? (?:commands?|commanding|in command of|in charge of|takes?|taking|to take|has|be in|goes in|going in|steers?|leads?) (?:the |them |our )?(?:boat|cutter|launch|landing|landing party|in|ashore|passengers)(?: (?:in|ashore))?$/,

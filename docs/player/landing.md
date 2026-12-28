@@ -354,7 +354,7 @@ and no other.
   work as they do below.
 
 **A line.** Two marks, one behind the other, are in one only when you are on the line through them.
-"How do the marks stand?" says whether they are, and which way to go if they are not. Follow the nearer
+"How do the marks stand?" says whether they are, which way to go if they are not, and how many yards off the sand is if it is near. Follow the nearer
 one: if it goes out to the right of the farther, go to the right. The course of the line itself does not bring you back
 to it: you sail beside it, as far off as before. The pilot gives you a course that will, and tells you if it is too
 late for that and you had better stand out and come at it again. Call the way to the master, "a little
@@ -417,6 +417,14 @@ so ask how the marks stand at once, and go on asking.
 **How far in.** As she comes over the bar the pilot says so, and how far on the pool is. The spire's angle from the mill tells you: about 33 degrees on the
 bar, and 64 in the pool. The lead gives little more water in the pool than on the bar, so do not go by the lead alone. Order the anchor down short of the pool and he asks first: that ground dries.
 
+**The soldiers.** Landing the four is the lesser part. When they have been met, sixty royalists come down to the beach to be brought off, and it is for their sake that the ship is in the pool and not in the offing.
+"Bring off the soldiers" puts the cutter to it. She takes sixteen at a time beside her own people, and goes to and fro without another order till all are aboard. A trip takes her nearly twenty minutes. "Send the jolly boat for the soldiers" puts
+the jolly boat to it too, with six at a time. The first lieutenant counts them up the side: "Sixteen of them up the side, sir, and forty-four on the beach yet." "How many soldiers are left?" asks him.
+
+Two things limit it. The bar shuts at about eight o'clock, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
+again all the same, and that is your risk to take. And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
+work. Those who are left are left.
+
 **Do not weigh too soon.** With the anchor up and no sail or sweeps to hold her, the wind sets her across the channel on to the sand in a few minutes. Wait for the boat at anchor. The pilot says so if you
 order the anchor up with a boat still away, and `belay weighing` stops it.
 
@@ -430,7 +438,7 @@ boat: the pilot goes in her with a pole and a dark lantern, which shows on one s
 the bar. The friends leave a second light on the white rock, astern of you. When the two lights are opposite
 each other, you are on the line. When both lie to one side of you, go to that side. "How do the lights
 stand?" says how they are, and the master calls it when they open. She takes about half an hour to pull
-down to the bar, so send her while the passengers are going in.
+down to the bar. While there is time for her at the beach the master does not ask for her; he does when it is time that she went.
 
 She can lead instead: "have the jolly boat lead us out". She keeps two hundred yards ahead, but she pulls at
 only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is

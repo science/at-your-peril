@@ -1451,8 +1451,10 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     to windward with ground near
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
-The party and the place may be left out when there is only one. Given while she is being hoisted
-out, the order is kept and she goes as soon as she is manned.
+  bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro
+                                    till all are aboard; "send the jolly boat for the soldiers"
+The party and the place may be left out when there is only one. Ordered while she is being hoisted
+out, she goes when she is manned.
 
 At the surf line her officer judges the surf:
   under two feet                    he runs straight in

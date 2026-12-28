@@ -1,0 +1,178 @@
+/**
+ * The men on the beach (docs/design/the-pilots-channel.md, "Why the ship goes in", RB1 to RB4; the user, 2026-12-28): sixty royalists brought off
+ * the cove to the ship in the pool, a boat going to and fro till all are aboard, or till she is recalled.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { boatVessel } from "../../src/orders/boats.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { channelStep } from "../../src/orders/channel-aims.ts";
+import { guideChecks as pilotChecksOf } from "../../src/orders/channel-lead.ts";
+import { ferryLeft, holdsOf, onBeach, SOLDIERS, soldiersOf } from "../../src/orders/ferry.ts";
+import { partyFor } from "../../src/orders/landing.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { keptWorld } from "../support/kept.ts";
+
+const start = keptWorld(() => pilotsLevel(1));
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const until = (s: Session, done: () => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
+
+/** At anchor in the pool at six, darkened, the four ashore and met, and the soldiers down on the beach. */
+function inPool(t = at(18, 0)): Session {
+  const w = start(), me = ours(w);
+  Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 });
+  for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+  me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 90 };
+  w.t = t; me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning;
+  Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+  soldiersOf(w)!.place = "cove";
+  const s = session(w);
+  say(s, "let go the anchor");
+  return s;
+}
+
+describe("the soldiers", () => {
+  it("are sixty, inland till the four have been landed and met, and then on the beach", () => {
+    const w = start(), men = soldiersOf(w)!;
+    expect(men).toMatchObject({ count: SOLDIERS, where: "ashore", kind: "armed" });
+    expect(SOLDIERS).toBe(60);
+    expect(men.place).toBeUndefined();
+    stepWorld(w); expect(men.place).toBeUndefined();
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+    stepWorld(w); expect(men.place).toBe("cove");
+  });
+  it("are the people meant by taking them off, though the four are ashore too", () => {
+    const w = inPool().clock.world;
+    for (const words of [undefined, "them", "soldiers", "royalists", "men"]) expect(partyFor(w, "take-off", words)?.id, String(words)).toBe("soldiers");
+  });
+  it("go sixteen in the cutter and six in the jolly boat, beside the men who pull her", () => {
+    expect(holdsOf(ALBATROSS, "first-cutter")).toBe(16);
+    expect(holdsOf(ALBATROSS, "jolly-boat")).toBe(6);
+  });
+});
+
+describe("a boat sent for them", () => {
+  it("goes to and fro till she has them all, and the first lieutenant counts them up the side", () => {
+    const s = inPool(at(17, 45)), w = s.clock.world, from = w.t;
+    expect(say(s, "bring off the soldiers")).toMatch(/cutter.*sixteen at a time/s);
+    const said = until(s, () => ferryLeft(w) === 44, 40);
+    expect(said).toMatch(/Ashby.*Sixteen of them up the side, sir, and forty-four on the beach yet\. The cutter's away again\./);
+    const first = w.t, more = until(s, () => ferryLeft(w) === 12, 60);
+    expect(more).toMatch(/twelve on the beach yet/);
+    // From the pool a trip is a matter of a quarter of an hour or so, and from the offing it would be two hours.
+    expect((w.t - first) / 2 / 60).toBeGreaterThan(10);
+    expect((w.t - first) / 2 / 60).toBeLessThan(25);
+    expect((first - from) / 60).toBeLessThan(35);
+  }, 120_000);
+
+  it("brings off the last of them, and then lies alongside with nothing more to do", () => {
+    const s = inPool(), w = s.clock.world;
+    soldiersOf(w)!.count = 20;
+    say(s, "bring off the soldiers");
+    const said = until(s, () => ferryLeft(w) === 0 && !boatOfficerOf(boatVessel(w, "first-cutter")), 70);
+    expect(said).toMatch(/Ashby.*That's the last of them, sir: twenty aboard/);
+    expect(soldiersOf(w)).toMatchObject({ where: "ship" });
+    expect(ours(w).boatRope?.vessel).toBe("first-cutter");
+  }, 120_000);
+
+  it("recalled with men in her, comes back with those, and does not go in again", () => {
+    const s = inPool(), w = s.clock.world;
+    say(s, "bring off the soldiers");
+    until(s, () => (boatOfficerOf(boatVessel(w, "first-cutter"))?.landing?.load ?? 0) > 0, 40);
+    say(s, "recall the cutter");
+    const said = until(s, () => ferryLeft(w) === 44, 40);
+    expect(said).toMatch(/Sixteen.*forty-four on the beach/s);
+    until(s, () => false, 3);
+    expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
+    expect(ferryLeft(w)).toBe(44);
+  }, 120_000);
+
+  it("before the passengers are ashore the soldiers will not come down, and she is not sent", () => {
+    const s = inPool(), w = s.clock.world;
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ship" }); delete soldiersOf(w)!.place;
+    expect(say(s, "bring off the soldiers")).toMatch(/won't come down to the beach till the passengers are ashore/);
+    expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
+  });
+
+  it("is kept alongside once she could not be back in time for the bar, and goes again at the captain's word", () => {
+    const s = inPool(at(18, 45)), w = s.clock.world;
+    say(s, "bring off the soldiers");
+    const said = until(s, () => ferryLeft(w) === 44, 40);
+    expect(said).toMatch(/If the cutter goes in again she'll not be back till .*the bar shuts at .*I've kept her alongside/);
+    until(s, () => false, 3);
+    expect(boatOfficerOf(boatVessel(w, "first-cutter"))).toBeFalsy();
+    say(s, "bring off the soldiers");
+    expect(boatOfficerOf(boatVessel(w, "first-cutter"))?.duty).toBe("landing");
+    expect(until(s, () => ferryLeft(w) === 28, 40)).toMatch(/The cutter's away again/);
+  }, 120_000);
+
+  it("ordered to be hoisted in, is off the work", () => {
+    const s = inPool(), w = s.clock.world;
+    say(s, "bring off the soldiers"); say(s, "wait 1");
+    say(s, "hoist in the cutter");
+    expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
+  });
+});
+
+describe("the jolly boat put to it as well", () => {
+  it("goes to and fro with six at a time beside the cutter, and neither counts the other's men twice", () => {
+    const s = inPool(), w = s.clock.world, f = soldiersOf(w)!.ferried!;
+    soldiersOf(w)!.count = 30;
+    say(s, "bring off the soldiers");
+    expect(say(s, "send the jolly boat for the soldiers")).toMatch(/jolly boat.*six at a time/s);
+    const said = until(s, () => ferryLeft(w) === 0, 90);
+    expect(said).toMatch(/Six of them up the side/);
+    expect(said).toMatch(/That's the last of them, sir: thirty aboard/);
+    expect(f.aboard).toBe(30);
+    expect(onBeach(w)).toBe(0);
+  }, 120_000);
+
+  it("ordered to the bar with the pilot, brings her load to the ship first, and then goes", () => {
+    const s = inPool(), w = s.clock.world;
+    say(s, "send the jolly boat for the soldiers");
+    until(s, () => (soldiersOf(w)!.ferried!.jolly?.load ?? 0) > 0, 30);
+    expect(say(s, "send the jolly boat to the bar with a lantern")).toMatch(/as soon as she has put her soldiers aboard/);
+    until(s, () => !!w.channel!.guide, 30);
+    expect(ferryLeft(w)).toBe(54);
+    expect(w.channel!.guide).toMatchObject({ want: "lie" });
+    expect(soldiersOf(w)!.ferried!.jolly).toBeUndefined();
+    expect(say(s, "send the jolly boat for the soldiers")).toMatch(/pilot in her/);
+  }, 120_000);
+});
+
+describe("what the officers say of it", () => {
+  const master = (w: World) => pilotChecksOf(w).find((f) => f.kind === "jolly-offered");
+  it("the evening's work is the soldiers once the four are ashore, then the way out", () => {
+    const s = inPool(), w = s.clock.world;
+    say(s, "wait 6");
+    expect(channelStep(w)).toMatchObject({ aim: expect.stringMatching(/royalists.*sixty.*water on the bar/s), remind: expect.stringMatching(/bring off the soldiers; send the jolly boat for the soldiers/) });
+    say(s, "bring off the soldiers");
+    expect(channelStep(w)!.aim).toMatch(/sixty to come/);
+    expect(channelStep(w)!.remind).toBeUndefined();
+    soldiersOf(w)!.ferried!.held = "told"; delete soldiersOf(w)!.ferried!.boat;
+    expect(channelStep(w)!.aim).toMatch(/Take her out by the channel/);
+  });
+  it("the master does not ask for the jolly boat for the pilot while there is time for her at the beach, and then he does", () => {
+    const s = inPool(), w = s.clock.world;
+    say(s, "wait 6");
+    expect(master(w)).toBeUndefined();
+    w.t = at(19, 2);
+    expect(master(w)).toBeDefined();
+  });
+  it("asked how the passengers are, or how many are to come, he gives the count", () => {
+    const s = inPool();
+    expect(say(s, "how many soldiers are left?")).toMatch(/sixty of the royalists/i);
+  });
+  it("the written order asks for them, and d'Auvergne says what will never be recorded", () => {
+    const o = start().levelOrders!, all = [...o.lines, ...o.notes!.map((n) => n.text)].join("\n");
+    expect(all).toMatch(/sixty/);
+    expect(all).toMatch(/keel/);
+    expect(all).toMatch(/ever be reported or recorded/);
+    expect(all).not.toMatch(/swamped/);
+  });
+});

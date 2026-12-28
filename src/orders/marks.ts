@@ -11,7 +11,11 @@ import { bearingTo } from "../core/relative.ts";
 import { halfPointWords, norm180 } from "../core/angles.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
 import { ruleBearing } from "./chart.ts";
-import { marksSeen, onWestSide } from "./channel.ts";
+import { channelStage, marksSeen, onWestSide, pilotAway } from "./channel.ts";
+import { depthAt } from "../coast/coast.ts";
+import { YARD } from "../core/units.ts";
+import { numberWords } from "../core/words.ts";
+import { draughtOf } from "./lighten.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { crossBearings, fixByMarks } from "./departure.ts";
 import type { GameEvent } from "./types.ts";
@@ -93,6 +97,21 @@ export function waitForAngle(world: World, a: Landmark, b: Landmark, deg: number
 /** The two marks of the line: the nearer, that is followed, and the farther. */
 const leading = (world: World): [Landmark, Landmark] => [markOf(world, "rock")!, markOf(world, "mill")!];
 
+/** The sand spoken of when it is within so far of her (yd), to the ten. ESTIMATE. */
+const SAND_NEAR = 80;
+/** How near the sand is on the side she has gone to: the pilot knows his channel, and a degree on the marks tells a stranger nothing. Empty with him away, or room enough. */
+function sandNear(world: World, side: "east" | "west"): string {
+  if (channelStage(world) === "offing" || pilotAway(world)) return "";
+  const s = ours(world).ship, line = (world.channel!.line * Math.PI) / 180, k = side === "east" ? -1 : 1, wants = draughtOf(ours(world));
+  for (let m = 0; m <= SAND_NEAR * YARD; m += 2) {
+    // Square off the line, which runs in to the southward: to the west of it is to the right.
+    if (depthAt(world, { x: s.x + k * m * Math.cos(line), y: s.y - k * m * Math.sin(line) }) > wants) continue;
+    const yd = Math.round(m / YARD / 10) * 10;
+    return yd < 10 ? ` The sand is close aboard to the ${side} of her.` : ` The sand is about ${numberWords(yd)} yards to the ${side} of her.`;
+  }
+  return "";
+}
+
 /** "How do the marks stand?" */
 export function marksStand(world: World): string {
   const [near, far] = leading(world);
@@ -102,8 +121,8 @@ export function marksStand(world: World): string {
   const right = open > 0, by = wide < 1 ? "by less than a degree" : `by ${degrees(half(wide))}`;
   // Right of the far mark as he looks at them: with the land to the southward, that is to the west.
   const side = Math.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";
-  if (side === "east" && onWestSide(world)) return `${cap(near.name)} is open to the left of ${far.name} ${by}, sir: she's a little to the west of the line, and that's the side to be on.`;
-  return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: she wants to go to the ${side}.`;
+  if (side === "east" && onWestSide(world)) return `${cap(near.name)} is open to the left of ${far.name} ${by}, sir: she's a little to the west of the line, and that's the side to be on.${sandNear(world, "west")}`;
+  return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: she wants to go to the ${side}.${sandNear(world, side === "east" ? "west" : "east")}`;
 }
 
 /** The angle he waits for, reached: told once. If the light goes first, that is told instead. */

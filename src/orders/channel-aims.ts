@@ -8,7 +8,8 @@ import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sweepsServe } from "./channel.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { headingFor } from "./tide-set.ts";
-import { aboutWords } from "../core/words.ts";
+import { aboutWords, numberWords } from "../core/words.ts";
+import { ferryLeft, soldiersOf } from "./ferry.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
@@ -39,6 +40,14 @@ export function channelStep(world: World): LevelStep | null {
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight." };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : "She is on the sand till the morning tide. The first lieutenant will see to her for it at your word." };
+    const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world);
+    if (men?.where === "ashore" && f!.held !== "told" && me.crew.moored && !shut) {
+      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${numberWords(left)} to come. Have her head turned to ${out} meanwhile, and the jolly boat back in time for the pilot.` });
+      return withTide(world, {
+        aim: `Bring off ${men.name} from the beach, ${numberWords(left)} of them, in as many trips as the tide allows.`,
+        remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${numberWords(left)} of them, and every trip is twenty minutes. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
+      });
+    }
     if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
     return {
       aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts at ${shuts}${barLeft(world) ? `, ${barLeft(world)} from now` : ""}.`,

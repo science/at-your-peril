@@ -62,6 +62,8 @@ is `leave-the-night`. `Service.unsignalled` now means one light and no boat. The
 `the-pilots-channel.md`, "The beat to the entry", has the new wind, stream and start with the measures. **The coast** is `SHORELINE` and `wander` in `src/coast/pilots-bay.ts`; its chart has `hills`, `title` and `trim` (`ChartSpec`), drawn by
 `chart-paper.ts` for any coast that asks. **The pilot's crosses** are printed places with a `note` (`pilotsNote`, `chart-frame.ts`). **The two pages:** `LevelOrders.lines` is the order, and `LevelOrders.notes` where he stands (`shut` notes are folded). **Names over things:** `flagLabels` takes each
 name's thing as a box, and lays the names clear of all of them; `labelsKept` keeps each where it stood as she rolls. **Under the sweeps:** `underSweeps` is the test for "rowed and not sailed"; `SweepsAt.pace` the speed ordered.
+**The men on the beach (T252):** `src/orders/ferry.ts`: `stepFerry` counts each load up the side and sends the boat again; `Landing.load`; `heldFor` keeps her for the tide; `Shuttle` is the jolly boat; `partyFor` takes the ferried party for "them" and "the men". A constant that another module of the landing's ring exports must not be read
+at the top of `ferry.ts`: the modules load in a circle, and it is undefined there.
 **Aground (T253):** `src/orders/on-the-ground.ts` (`bankSide`, `waterAbout`, `windOnBank`, the finding `press-off`); heel in `keelOnGround`; the pilot's `coming-in-one` (`crossing`, `src/orders/channel.ts`).
 A test that sets the ship down somewhere must delete `world.reckoned`, or the master steers from where she was, and must give her a helm order, or she goes back to the course the level begins on.
 

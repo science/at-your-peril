@@ -21,6 +21,7 @@ import { nearestLand } from "../orders/land-watch.ts";
 import { levelStep, servicePlace, standInPoint } from "../orders/level-orders.ts";
 import { nearWhy } from "../orders/compile.ts";
 import { madeForPoint } from "../orders/orders.ts";
+import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
 import { ours, type World } from "../orders/world.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { timeWords } from "../exercise/orders.ts";
@@ -78,8 +79,13 @@ function partyInHand(world: World): ShoreParty | undefined {
   return world.shoreParties?.find((p) => p.id === world.service?.party) ?? world.shoreParties?.[0];
 }
 
+const upperFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 /** Our people for the shore. */
 export function partyAnswer(world: World): string {
+  const men = soldiersOf(world);
+  if (men && (men.place || men.where === "ship")) return men.where === "ship" ? `${upperFirst(numberWords(men.count))} of ${men.name}, sir, and all of them aboard.`
+    : `The passengers are ashore, sir, and there are ${numberWords(ferryLeft(world))} of ${men.name} to come yet, with ${numberWords(men.ferried!.aboard)} aboard.`;
   const p = partyInHand(world), sv = world.service, me = ours(world);
   if (!p) return "We've nobody aboard for the shore, sir.";
   const who = p.names?.length ? `${p.names.slice(0, -1).join(", ")} and ${p.names.at(-1)}` : `${numberWords(p.count)} of them`;
@@ -161,4 +167,14 @@ export function arrivalAnswer(world: World): string {
   if (!place) return "We're not making for any place, sir: she holds her course until you alter it.";
   const at = reckonedOf(world), nm = Math.hypot(place.x - at.x, place.y - at.y) / NAUTICAL_MILE;
   return `We're not making for ${place.name} yet, sir: it bears ${bearingWords(world, at, place)}.${nm > 0.3 ? ` At four knots it's ${about((nm / 4) * 3600)}.` : ""} (make for ${place.name})`;
+}
+
+/** The count of the men brought off by loads, as each boatload is up the side (ferry.ts). */
+export function ferryWords(d: Record<string, unknown>): string {
+  const load = Number(d.load), left = Number(d.left), upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), boat = String(d.name);
+  if (d.how === "all") return `That's the last of them, sir: ${numberWords(Number(d.aboard))} aboard, and nobody left on the beach.`;
+  const count = load ? `${upper(numberWords(load))} of them up the side, sir, and ${numberWords(left)} on the beach yet.` : `She has brought nobody, sir, and there are ${numberWords(left)} to come yet.`;
+  if (d.how === "again") return `${count} The ${boat}'s away again.`;
+  if (d.how === "late") return `${count} If the ${boat} goes in again she'll not be back till ${aboutTimeWords(Number(d.back))}, and the bar shuts at ${aboutTimeWords(Number(d.shuts))}: we might not get the ship out. I've kept her alongside. (bring off the soldiers sends her again)`;
+  return count;
 }
