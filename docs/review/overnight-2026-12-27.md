@@ -9,7 +9,12 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **The shore is wooded,** thickest at the cove. A mark's name is not written over it till you have found it: hold the glass on it for two seconds, or ask for its bearing.
 - **The royalists sit along the bulwarks** when the boats have brought them off, in countrymen's dress.
 - **Going out,** the master turns her head before she weighs, and asks to pull her up to the line under the sweeps before sail is set, when she lies too near the east bank for it.
+- **The leadsman** no longer sings out the same depth over and over: silence from the chains means that nothing has changed.
+- **By night the master says how far off the line she is,** in yards, and he asks for the jolly boat early enough for her to be at the bar.
+- **The times told are nearer the truth:** weighing is told till she is free, and the cutter's first trip to the quarter hour.
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
+
+**In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.
 
 ## Questions
 
@@ -18,6 +23,10 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 1. Are the names of the marks rightly kept back till they are found, or is that too hard?
 2. Are such woods wanted on the other shores of mission 2?
 3. The standing four, once it has been played: is it interesting or only fiddly; can the marks be told apart; does the failing light press you; is the grounding fair?
+
+**Weighing head to wind (T254)**
+
+12. When there is too much wind or sea for the sweeps, the master now says nothing of the danger. Should he warn you, though he has nothing to offer?
 
 **Orders seen done (T247)**
 

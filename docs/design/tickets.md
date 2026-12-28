@@ -31,7 +31,7 @@ The user: "I'm ok with sweeps to turn her - that's something the master can noti
 
 The user: "we should have some info if we are touching ... on the larboard or starboard side"; "putting up more sails would pull her off the ground - or help do that"; and that "grounded" and "no water under the keel" be told apart. `the-pilots-channel.md`, "Aground". Also the pilot's call as she comes on to his line.
 
-### T252. The men on the beach (scenes-16) (the user, 2026-12-28) *Being built.*
+### T252. The men on the beach (scenes-16) (the user, 2026-12-28) *RB1 to RB6 built 2026-12-28; waiting on the user's play. RB7, the four fetched from the open shore on another night, waits for that play.*
 
 Why the ship and not the cutter: sixty royalist soldiers to be brought off the same night. RB1 to RB7 in `the-pilots-channel.md`, "Why the ship goes in".
 

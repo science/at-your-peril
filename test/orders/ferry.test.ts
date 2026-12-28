@@ -59,6 +59,21 @@ describe("the soldiers", () => {
 });
 
 describe("a boat sent for them", () => {
+  // She was back in twenty minutes from the first trip, and her officer had named an hour (the newcomer's play, 2026-12-27).
+  it("the first trip, with the passengers: her officer names an hour she will keep, and no long way after it", () => {
+    const s = inPool(), w = s.clock.world, four = w.shoreParties!.find((p) => p.kind === "passengers")!;
+    four.where = "ship"; delete four.place; delete four.met;
+    say(s, "land the passengers in the cutter");
+    if (w.officers.inquiry) say(s, "send her in"); // with no light seen yet, he asks
+    const officer = () => boatOfficerOf(boatVessel(w, "first-cutter"));
+    until(s, () => officer()?.due !== undefined, 40);
+    const due = officer()!.due!, sent = w.t;
+    until(s, () => four.where === "ashore", 60);
+    until(s, () => officer()?.duty !== "landing" && officer()?.duty !== "returning", 60);
+    expect(w.t).toBeLessThanOrEqual(due + 60);
+    expect(due - sent).toBeLessThanOrEqual((w.t - sent) * 2 + 60);
+  });
+
   it("goes to and fro till she has them all, and the first lieutenant counts them up the side", () => {
     const s = inPool(at(17, 45)), w = s.clock.world, from = w.t;
     expect(say(s, "bring off the soldiers")).toMatch(/cutter.*sixteen at a time/s);

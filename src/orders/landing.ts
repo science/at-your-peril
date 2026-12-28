@@ -215,19 +215,21 @@ export const PULL_PLAIN = 2.5 * 0.514444;
 const DUE_ALLOWED = 1800;
 /** He names the time to the half hour, later rather than sooner (s). */
 const DUE_TO = 1800;
+/** A trip reckoned shorter than this (s) is out of sheltered water close in: he allows half as much again, and names the quarter hour. ESTIMATE. */
+const SHORT_TRIP = 2400;
 
 /**
  * When her officer looks to be back alongside (NB15): the party into the boat, the pull in and out at muffled oars'
  * pace, the party out of the boat or into it, and half an hour for the beach, named at the next half hour of the
- * clock. None when she waits off the beach for the party: when she comes back is theirs.
+ * clock; for a short pull, as from the pilot's pool, half as much again and the quarter hour. None when she waits off the beach for the party: when she comes back is theirs.
  */
 export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean): number | undefined {
   if (wait || party.ferried) return undefined; // going to and fro, she has no time to be back by
   const me = ours(world).ship, d = Math.hypot(place.x - me.x, place.y - me.y);
   const handling = (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind];
-  const back = world.t + handling + (2 * d) / PULL_RECKONED + DUE_ALLOWED;
-  const clock = back + START_HOUR * 3600;
-  return Math.ceil(clock / DUE_TO) * DUE_TO - START_HOUR * 3600;
+  const trip = handling + (2 * d) / PULL_RECKONED, short = trip < SHORT_TRIP, to = short ? DUE_TO / 2 : DUE_TO;
+  const clock = world.t + trip + (short ? trip / 2 : DUE_ALLOWED) + START_HOUR * 3600;
+  return Math.ceil(clock / to) * to - START_HOUR * 3600;
 }
 
 export function sendToLand(world: World, how: Landing["how"], boatId: string, partyId: string, placeId: string, opts: { wait?: boolean } = {}): LandingAnswer {

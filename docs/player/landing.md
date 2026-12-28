@@ -17,7 +17,8 @@ alongside, on the boat rope, for the party to go down into her.
   the cutter to land the passengers`, `load the cutter`, `load the landing party in the cutter`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
   aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past nine in
   the evening." The time he names is the pull there and back at muffled oars, the party handled on
-  the beach, and half an hour more, to the next half hour. A boat told to wait for the party names
+  the beach, and half an hour more, to the next half hour (for a short pull
+  in sheltered water, half as long again, to the quarter hour). A boat told to wait for the party names
   none.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
