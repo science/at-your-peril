@@ -54,7 +54,7 @@ export function boatsLine(flow: WeekFlow, said: string): { lines: string[]; over
   st.play = playSaid(st.play, [k]); st.said.push(k);
   const lines = playLines(st.play, false, gone(st.play));
   if (!st.play.end) return { lines };
-  flow.sat = { book: st.book.id, made: st.book, facts: {}, names: {}, said: [...st.said], next: "/scene/week.html" }; delete flow.boats;
+  flow.sat = { book: st.book.id, made: st.book, facts: {}, names: {}, said: [...st.said] }; delete flow.boats;
   if (st.play.end === "cancelled") return { lines: [...lines, "", `(${raid ? "Nobody is landed" : "No boats are sent"}. The day is still to be settled.)`], over: true };
   return { lines, done: { choice: st.choice, ...settledIn(st) } };
 }

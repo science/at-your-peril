@@ -29,9 +29,12 @@
  *                                                  the captain's chart prints of it (present/chart-coast.ts)
  *   land    { land }                               likewise: the coast's heights for the quarterdeck to draw, in a
  *                                                  plane of their own that each pov frame's land places (present/land.ts)
+ *   go      { to, read? }                          the page he should be at has changed, or is not this one (all-on-the-page.md, P4): a scene, the chart of the bay,
+ *                                                  or the deck again; `read`, what is to be read before he goes on
  * From the deck page: command { line }, as from the god view.
  */
 import { answering, attributed } from "../present/speaker.ts";
+import { DECK } from "../present/place.ts";
 import { placeIn, type Reading } from "../present/reading.ts";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -72,6 +75,8 @@ export interface VizServer {
   log(lines: string[], reply?: boolean, o?: LogHow): void;
   /** Watch another game from now on (the next level chosen from the menu), or none, between levels: the page is greeted afresh. */
   use(session: Session | null): void;
+  /** The page that he should be at, and what is to be read there before he goes on: told to the deck pages as it changes, and to each that comes. */
+  place(to: string, read?: Reading): void;
   close(): Promise<void>;
 }
 
@@ -221,6 +226,10 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
     if (text !== alertsSent) { alertsSent = text; toAll(wss, msg); toAll(pov, msg); }
   };
   const hello = () => ashore ? { type: "hello", v: POV_VERSION, ashore: true } : ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(session.clock.world.t === session.beganAt ? { fresh: true } : {}) });
+  let placed: { to: string; read?: Reading } = { to: DECK };
+  const goMessage = () => ({ type: "go", ...placed });
+  /** Worth telling to a page that has just been greeted: what was to be read before a level is not laid there once her clock has run. */
+  const placeDue = () => placed.to !== DECK || (!!placed.read && (ashore || session.clock.world.t === session.beganAt));
   /** The chart's coast (the-coast.md, CS9) does not change within a world: worked once for each. */
   let coastOf: { world: unknown; coast: ChartCoast | null } | null = null;
   const coastMessage = () => {
@@ -269,6 +278,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
 
   pov.on("connection", (ws) => {
     send(ws, hello());
+    if (placeDue()) send(ws, goMessage());
     send(ws, { type: "shapes", shapes: allShapes() });
     if (!ashore) {
       send(ws, povMessage());
@@ -327,6 +337,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       broadcast(godHello());
       broadcast({ type: "frames", frames: kept });
       toAll(pov, hello());
+      if (placeDue()) toAll(pov, goMessage());
       const coast = coastMessage(), land = landMessage();
       if (coast) toAll(pov, coast);
       if (land) toAll(pov, land);
@@ -359,6 +370,11 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
     wsUrl: `ws://localhost:${port}/ws`,
     port,
     log: (lines, reply, how) => { if (lines.length) logAll(lines, reply, how); },
+    place: (to, read) => {
+      const same = to === placed.to && !read && !placed.read;
+      placed = { to, ...(read ? { read } : {}) };
+      if (!same) toAll(pov, goMessage());
+    },
     use: (next) => {
       if (next === session && !ashore) return;
       if (session) session.observers = session.observers.filter((w) => w !== watch);

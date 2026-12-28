@@ -1,6 +1,6 @@
 # All on the page: the game played from the deck, with no terminal
 
-Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; the rest of P3, and P4 to P7, planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
+Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **P4 built, 2026-12-28**; the rest of P3, and P5 to P7, planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
 
 The user, playing the pilot's channel, 2026-12-26: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will
 need to be fully playable in the deck view. So work on a plan/ticket so that this gets fixed during integration of the mini-games into main and secret-mission".
@@ -95,6 +95,22 @@ Between levels there is no session, and `src/cli/between.ts` makes papers of the
 the paper, what has been said, and the line he answers in. A page opened or loaded again there finds the last paper lying open. So from a fresh start the menu, the captain's birth, name, pages and the deck of the first mission are played on the page. The separate server for the scenes, used before the first level, is gone: the one
 server has them. The god view's page waits for a level, with nothing to show.
 
-**Left of P3:** the levels under their headings with what is done of each drawn better than a row and "done"; a field on the paper itself where words are wanted (his name goes in the order line). **Left for P4:** the scenes in paintings and the chart of the bay are still at their own addresses, printed for him.
-
+**Left of P3:** the levels under their headings with what is done of each drawn better than a row and "done"; a field on the paper itself where words are wanted (his name goes in the order line). 
 **Proof:** `test/deck/e2e-paper.test.ts` (the browser, 1280 by 720), `test/cli/readings.test.ts`, `between.test.ts`, `test/present/reading.test.ts` (no word lost from any help topic, letter or page), `test/exercise/carrow-orders.test.ts` (every mission's level has written orders and an aim), `test/deck/paper.test.ts`; for P3, `test/cli/ashore.test.ts`, and the last group of `e2e-paper.test.ts`.
+
+## As built (P4, 2026-12-28)
+
+**How it goes.** The game works out the page he should be at from where he is (`placeNow`, `src/cli/main.ts`): a scene that is open, the chart of the bay on a morning of the week, and otherwise the deck. Nothing of it is kept, so it cannot be out of step. The deck page is told over its own line (`go`, `VizServer.place`), as it changes and
+when it is opened; the pages of the scenes ask, at `/scene/where`, when they are done with (`tools/deck/src/follow.ts`, used by all three). So the deck's address is the only one he opens. Loaded afresh, a page comes back to where he is: a scene to the last thing said, the chart with the same place open, the deck with the same paper.
+
+**What was chosen, where the plan left it open:**
+
+- **What is told on no other page is read before he goes on.** The week's report, the letter for a mission skipped, what the officers saw the night before: these were lines above the next scene or level, and a page that went on at once would have hidden them. The career says how many of its lines are such (`FlowResult.read`), and the deck lays them before him with one
+  button, "Go on" or "Go on deck". Closing the paper goes on too. An evening that the chart tells of itself is not told twice.
+- **"In words"**, a small link in the corner of a scene and of the chart, gives the same thing in words on the deck's page (`/deck/?words`), with a button back to the paintings. It lasts until she is next at sea. Without it, going by hand to `/deck/` in the middle of a scene goes to the scene.
+- **The view asked for is kept** (`?view=old`, `?quality=low`) for the browser's tab, while he is on the other pages.
+- **The browser's Back does not go back into a scene that is over:** the pages take each other's place in its history.
+- **The god view does not follow.** It is for looking at the truth, and waits as it did.
+- **The terminal prints the addresses of the scenes as before.** They are no longer among the words on the page.
+
+**Proof:** `test/deck/e2e-place.test.ts` (the browser: the council before the landing, the chart, the raid on Erquy begun and left, the evening's report on the next morning's chart, each page loaded afresh on the way; then in words and back; then the week's report before the night of the pickup); `test/cli/place.test.ts`; `test/present/place.test.ts`.

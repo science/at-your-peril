@@ -9,6 +9,8 @@ import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-fr
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import type { ChartTool } from "./chart.ts";
 import { briefPaper, ordersPage, ordersPaper } from "./orders-panel.ts";
+import { deck, goTo, keepDeck } from "./follow.ts";
+import { CHART, DECK, inWords } from "../../../src/present/place.ts";
 import { between, Sheet, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
@@ -35,6 +37,7 @@ import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, lad
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
+import type { Reading } from "../../../src/present/reading.ts";
 import type { LandSheet } from "../../../src/present/land.ts";
 import { LandView } from "./land3d.ts";
 import { ground } from "./fine/ground.ts";
@@ -314,7 +317,7 @@ function connect(): void {
   const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/pov`;
   ws = new WebSocket(url);
   ws.onopen = () => { connected = true; status(); };
-  ws.onclose = () => { connected = false; if (between(sheet.shown)) sheet.close(); status(); setTimeout(connect, 1500); };
+  ws.onclose = () => { connected = false; if (between(sheet.shown)) sheet.clear(); status(); setTimeout(connect, 1500); };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "shapes") shapes = msg.shapes as Record<string, ShipShape>;
@@ -354,9 +357,9 @@ function connect(): void {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
       if (msg.backlog) { words.length = 0; $("words").replaceChildren(); }
       const papers = addWords(msg.lines as string[], msg.kinds as string[] | undefined, msg.papers as SaidPaper[] | undefined);
-      // A question between levels gives place to the next, wherever that was answered.
-      const lay = papers.filter((p) => p.open || (between(sheet.shown) && between(p.paper))).at(-1);
-      if (lay) sheet.open(lay.paper);
+      // A question between levels gives place to the next, wherever that was answered; what he is to read before he goes on lies there until he has.
+      const lay = sheet.shown?.on ? undefined : papers.filter((p) => p.open || (between(sheet.shown) && between(p.paper))).at(-1);
+      if (lay && (!away || asWords)) sheet.open({ ...lay.paper, ...(away && between(lay.paper) ? { also: elsewhere(away) } : {}) });
       const no = msg.backlog ? null : ladderRefusal(msg.lines as string[]);
       if (no) ladderNo = { words: no, until: performance.now() + LADDER_NO_MS };
     }
@@ -364,8 +367,21 @@ function connect(): void {
     else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); layOrders(); }
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
-    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.close(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
+    else if (msg.type === "go") follow(msg.to as string, msg.read as Reading | undefined);
+    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
   };
+}
+
+/** The page that has the game just now, if it is not this one (all-on-the-page.md, P4); and whether he asked to have it here in words. */
+let away: string | null = null, asWords = inWords(location.search);
+const elsewhere = (to: string) => ({ words: to === CHART ? "The chart itself" : "In paintings", act: () => goTo(to) });
+/** He is to be at `to`: this page goes there, when he has read what there is to read first. */
+function follow(to: string, read?: Reading): void {
+  away = to === DECK ? null : to;
+  if (!away && asWords) { asWords = false; history.replaceState(null, "", deck()); }
+  if (read && !asWords) sheet.open({ ...read, on: away ? { words: "Go on", act: () => goTo(to) } : { words: "Go on deck", act: layOrders } });
+  else if (away && !asWords) goTo(away);
+  else if (sheet.shown?.on) sheet.clear();
 }
 
 function send(line: string): void {
@@ -396,7 +412,7 @@ const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("c
 let ordersDue = false;
 function layOrders(): void {
   const c = chartPage.chart;
-  if (!ordersDue || !c) return;
+  if (!ordersDue || !c || sheet.shown?.on) return;
   ordersDue = false;
   if (c.written && !c.plan) readOrders(true);
 }
@@ -1628,6 +1644,7 @@ function wireInput(): void {
     // The sextant's arm is the page's own: "set the sextant to 84" goes no further (the-pilots-channel.md, PC5).
     const arm = feed.latest()?.landmarks ? angleSet(line) : null;
     if (arm !== null) { sextant.deg = arm; if (!sextant.up) raiseSextant(); showArm(); }
+    else if (!line && sheet.enter()) { /* he has read it, and goes on */ }
     else if (line || sheet.takesEnter) { sheet.typed(); send(line); }
     input.value = "";
   });
@@ -1841,6 +1858,7 @@ function boot(): void {
   wirePanel();
   $("log").hidden = true;
   status();
+  keepDeck(location.search);
   connect();
   let lastSlate = 0, drawnAt = 0;
   const start = pageStart;

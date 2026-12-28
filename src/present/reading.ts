@@ -32,7 +32,7 @@ export type Block =
 
 /** A line this long, with the word that begins the next, was broken by the terminal's edge and not by the writer. */
 const FULL = 78;
-const HEAD = /^[^a-z]*[A-Z][^a-z]*(\(\d+ of \d+\))?$/;
+const HEAD = /^[^a-z(]*[A-Z][^a-z(]*(\s\([^()]*\))?$/;
 
 /** The lines set as paragraphs, headings, columns and choices. Every word of them is kept, in its order. `topics`: names that may stand at the head of a row with one space after them. */
 export function blocksOf(lines: readonly string[], topics: readonly string[] = []): Block[] {

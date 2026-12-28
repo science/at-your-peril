@@ -2008,7 +2008,7 @@ It counts as par: the par letter, and nothing better.
 
 Scenes between missions: choices, typed as numbers; at the inn, and at the great moments at Jersey,
 your own words will do, with a key for Jev. Mr Ashby at the inn, with a favour to ask; the Admiral
-(in paintings too, at the address the game prints); the letters; the dockyard's refit; and Jersey:
+(in paintings, on the page); the letters; the dockyard's refit; and Jersey:
 a pilot if you ask for one, the passengers, and the tide the boat goes in on.
 Some choices trade one good for another: the contractor's bad beef condemned pleases your people
 and makes the yard at Plymouth slow for you; let pass, the other way about. The next mission, A
@@ -2334,12 +2334,12 @@ Also found by: quarterdeck, 3d, first person, pov, view. The guide's page: [The 
 ```text
 THE CAPTAIN'S VIEW
 
-Open the address printed after Play: as the game starts, http://localhost:5174/deck/. You stand on
-your own quarterdeck. You see what you could see from there and nothing more: the sea curves away
-and hides a far ship's hull, fog fades things and walls them off, a sail nobody has made out is a
-grey shape; at night lights are yellow points named as the ship knows them (or "a light"), the
-shore as charted a pencilled line, hatched as tall as the master's doubt. On a coast the land stands
-where it is, its shore at the tide, the sea breaking on rock.
+Open the address printed after Play: http://localhost:5174/deck/. It is the only one you need: the
+page goes to a scene, or the chart of the bay, and back. On your quarterdeck you see what you could
+see from there and no more: the sea curves away and hides a far ship's hull, fog walls things off, a
+sail nobody has made out is a grey shape; at night lights are yellow points, named as the ship knows
+them, the shore as charted a pencilled line, hatched as tall as the master's doubt. On a coast the
+land stands where it is, its shore at the tide, the sea breaking on rock.
 
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
   Home                        look ahead again

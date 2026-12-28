@@ -95,8 +95,8 @@ after the letters, in November:
   come away with marines, a word to the yard, or neither. If there is anything that your letter ought
   to have told him and did not, this is the time to say so. He has not all morning. It ends with his
   orders: to refit, and to be at Jersey by the 24th of November on a particular service. **The scene is told in paintings:**
-  the game prints an address when you come to it, and you may answer there or in the terminal, by the
-  same numbers. It is written into your career when it is over; leave it half-way, and it begins again.
+  the page you play on goes to it when you come to it, and on to whatever follows when it is over. You may answer there or in the
+  terminal, by the same numbers. *In words*, in the corner, gives you the same scene in words on the deck's page. It is written into your career when it is over; leave it half-way, and it begins again.
 - **The letters** (Plymouth, November 1796): the *Gazette*, or its silence, and what your people make of
   it; then the prize agent, asking what to do about your prize money.
 - **The dockyard** (four weeks' refit, to the day you must sail for Jersey): one boat more for the sloop, and the contractor's bad
@@ -113,7 +113,7 @@ after the letters, in November:
   signals, the nights and the nights to fall back on. How your first command went colours how he
   receives you. Nothing of it goes in the *Gazette*. Ask him what you like before you go. He knows that coast and
   you do not, and he notices what a captain thinks to ask for. What you learn of your pilot here may save you money later. This scene and the two after it are told in paintings,
-  as the flagship is, at the address the game prints.
+  as the flagship is.
 - **The passengers** come aboard at night, four people whom nobody has named to you. Talk to them at supper if you
   want to know who they are: they will tell you more than anybody else will. Where you berth them, what you
   tell the one who asks a favour of you, and how much you tell your first lieutenant are remembered, and will tell ashore.

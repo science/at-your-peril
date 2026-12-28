@@ -10,6 +10,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import type { Book, Said } from "../exercise/lightbox.ts";
 import { LONGEST } from "../exercise/own-words.ts";
 import type { ChartCoast } from "../present/chart-coast.ts";
+import { CHART, SCENE, WHERE } from "../present/place.ts";
 import type { WeekAt } from "./week-flow.ts";
 
 const TYPES: Record<string, string> = {
@@ -29,9 +30,9 @@ export function sendFile(res: ServerResponse, root: string, asked: string): void
 
 /**
  * Where the career's scene stands: its book, how it was come to, and what has been said in it; `own`, if there is somebody to read the captain's own words. `made`: a book made for the
- * occasion, which the page has not got (the officers' council, T227); `next`: the page that is gone to when it is over, if not the terminal.
+ * occasion, which the page has not got (the officers' council, T227).
  */
-export interface SceneAt { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book; next?: string }
+export interface SceneAt { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book }
 
 export interface SceneOptions {
   /** The built pages (tools/scene/dist). */
@@ -44,6 +45,8 @@ export interface SceneOptions {
   ended?: () => SceneAt | null;
   /** The chart of the bay on a morning of the week (the-council.md, C1), at /scene/week. */
   week?: WeekOptions;
+  /** The page that he should be at (all-on-the-page.md, P4): asked for by a page that is done with, and the way in at /scene/. */
+  where?: () => string;
 }
 export interface WeekOptions {
   /** Where the week stands; null when its chart is not open. */
@@ -97,8 +100,9 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
   let coast: ChartCoast | null = null;
   return (req, res) => {
     const path = (req.url ?? "/").split("?")[0]!;
-    if (path === "/scene" || path === "/scene/") { res.writeHead(301, { location: !o.at() && o.week?.at() ? "/scene/week.html" : "/scene/scene.html?career" }).end(); return true; }
+    if (path === "/scene" || path === "/scene/") { res.writeHead(302, { location: o.where?.() ?? (!o.at() && o.week?.at() ? CHART : SCENE), "cache-control": "no-store" }).end(); return true; }
     if (!path.startsWith("/scene/")) return false;
+    if (path === WHERE && o.where) { json(res, 200, { to: o.where() }); return true; }
     if (path === "/scene/at") { const now = o.at(); json(res, now ? 200 : 404, now ?? { error: "no scene is open" }); return true; }
     if (path === "/scene/say" && req.method === "POST") { posted(req, res, take); return true; }
     if (o.week) {

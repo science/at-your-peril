@@ -11,7 +11,12 @@ export interface Paper extends Omit<Reading, "unasked"> {
   made?: () => HTMLElement[];
   /** Laid there as the level began: put away of itself when the clock first runs. */
   opening?: true;
+  /** What follows when it has been read (P4): its button, Enter in the order line, and putting it away all do it. */
+  on?: Way;
+  /** Another way to go on with what it asks: on another page. */
+  also?: Way;
 }
+export interface Way { words: string; act: () => void }
 
 /** A reading as the server marks it among the lines of a message (viz-server.ts, SaidPaper). */
 export interface SaidPaper extends Omit<Reading, "lines" | "unasked"> { at: number; n: number; open?: true }
@@ -34,7 +39,7 @@ export function withoutPapers(lines: readonly string[], kinds: readonly string[]
 }
 
 /** Told between levels: it asks him something, or is a page to be turned, and lies there until the next. */
-export const between = (p: Paper | null): boolean => p?.choose === "";
+export const between = (p: Paper | null): boolean => p?.choose === "" || !!p?.on;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 
@@ -45,6 +50,8 @@ export class Sheet {
   constructor(private readonly box: HTMLElement, private readonly o: { send: (line: string) => void; closed: () => void }) {}
 
   get shown(): Paper | null { return this.now; }
+  /** Enter, with nothing typed, where he is to go on from it: true if that was what it waited for. */
+  enter(): boolean { if (!this.now?.on) return false; this.close(); return true; }
   /** An empty line means something to it: the page is to be turned. */
   get takesEnter(): boolean { return between(this.now) && !!this.now!.buttons?.some((b) => b.line === ""); }
 
@@ -55,6 +62,12 @@ export class Sheet {
     this.lay(p);
   }
   close(): void {
+    const on = this.now?.on;
+    this.clear();
+    on?.act();
+  }
+  /** Put away by the game, and not by him: nothing follows of it. */
+  clear(): void {
     if (!this.now) return;
     this.now = null;
     this.under = [];
@@ -95,8 +108,9 @@ export class Sheet {
     const back = this.under.at(-1);
     if (back) button("Back", () => { this.under.pop(); this.lay(back); }, "back");
     for (const b of p.buttons ?? []) button(b.words, () => this.o.send(b.line));
+    if (p.also) button(p.also.words, p.also.act);
     foot.append(el("span", undefined, "clock"));
-    button("Close", () => this.close(), "close");
+    button(p.on?.words ?? "Close", () => this.close(), p.on ? undefined : "close");
     this.box.replaceChildren(shut, el("h3", headed?.text ?? p.title), text, foot);
     this.box.setAttribute("aria-label", p.title);
     this.box.hidden = false;

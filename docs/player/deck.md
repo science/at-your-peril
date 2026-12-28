@@ -13,6 +13,9 @@ same order line, and the officers answer as they do at the terminal.
 2. The game prints the deck's address first, after `Play:`: `http://localhost:5174/deck/`. Open it. With no
    level named, the menu lies there on paper: choose a level or your career from it, and the deck comes when the level begins.
    `--no-viz` starts the game in the terminal alone.
+3. That one address is enough. When the game comes to a scene in paintings, or to the chart of the bay in the week, the page goes there, and it
+   comes back to the deck when she sails. Load the page again at any time and it comes back to where you are. A page with *In words* in its corner
+   gives you the same thing in words, on the deck's page.
 
 ### If the picture is slow
 

@@ -21,7 +21,7 @@ describe("a vessel cut out", () => {
   });
   it("is settled with the officers, seen from the deck, and reported by the plan he made; the page has the same scene", () => {
     const f = flow(); expect(said(f, "cut out the privateer", "1")).toMatch(/THE BOATS AT SAINT-QUAY/); expect(weekOpen(f)).toMatchObject({ sitting: true, key: "1 boats" });
-    const at = councilAt(f)!; expect(at).toMatchObject({ book: "cutting-out", said: [], next: "/scene/week.html" }); expect(at.made!.id).toBe("cutting-out");
+    const at = councilAt(f)!; expect(at).toMatchObject({ book: "cutting-out", said: [] }); expect(at.made!.id).toBe("cutting-out");
     expect(said(f, "7")).toMatch(/Choose 1 to 3/); said(f, "1", "2", "1", "3"); expect(councilAt(f)!.said).toEqual([1, 2, 1, 3]);
     expect(said(f, "leave")).toMatch(/The boats are away/); expect(said(f, "1")).toMatch(/blue light.*\(Choose 1 to 3\.\)/i); const last = said(f, "1"), end = said(f, "1");
     expect(last).toMatch(/1\. (What have you brought me|Well), Mr Ashby\?/); expect(end).toMatch(/THE NIGHT First lieutenant: The boats/); expect(end).toMatch(/at one o'clock in the morning/); expect(end).toMatch(/THE MORNING OF/);
@@ -46,7 +46,7 @@ describe("a raid on a battery that cannot be played", () => {
   const near = (o: Parameters<typeof flow>[0] = {}) => { const f = flow(o); f.week.station = "brehat"; return f; };
   it("is settled with the officers, seen from the deck, and reported by the plan he made; the page has the same scene", () => {
     const f = near(); expect(said(f, raid, "1")).toMatch(/THE BATTERY AT BRÉHAT/); expect(weekOpen(f)).toMatchObject({ sitting: true, key: "1 boats" });
-    expect(councilAt(f)).toMatchObject({ book: "battery", said: [], next: "/scene/week.html" }); said(f, "1", "2", "1", "2", "1");
+    expect(councilAt(f)).toMatchObject({ book: "battery", said: [] }); said(f, "1", "2", "1", "2", "1");
     expect(councilAt(f)!.said).toEqual([1, 2, 1, 2, 1]); expect(said(f, "leave")).toMatch(/The party has gone, and it must be seen out/); said(f, "1");
     const end = said(f, "1"); expect(end).toMatch(/THE NIGHT First lieutenant: I took the party in/); expect(end).toMatch(/THE MORNING OF/);
     expect(f.week.log[0]).toMatchObject({ led: "first-lieutenant", raid: { plan: { beach: "near", hour: "midnight", stay: "many", work: "burst", then: "wait" }, settled: true } }); expect(weekOpen(f)!.evening).toMatchObject({ night: true }); expect(f.boats).toBeUndefined(); expect(f.sat!.said).toHaveLength(7);

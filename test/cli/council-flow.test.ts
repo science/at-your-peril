@@ -67,12 +67,12 @@ describe("the council on its page", () => {
   it("is called from the chart's page, which is told that they are sitting; and its scene comes with the book in it, and where to go when it is over", async () => {
     const f = week(), url = await serve(f), chart = weekOpen(f)!; expect(chart.says).toContain(chart.council); 
     expect(await (await post(`${url}/week/say`, { line: chart.council, after: chart.key })).json()).toMatchObject({ key: "1 council", sitting: true, says: [] });
-    expect(await (await fetch(`${url}/`)).text()).toBe("scene"); const at = (await (await fetch(`${url}/at`)).json()) as SceneAt; expect(at).toMatchObject({ book: "breakfast", said: [], next: "/scene/week.html" });
+    expect(await (await fetch(`${url}/`)).text()).toBe("scene"); const at = (await (await fetch(`${url}/at`)).json()) as SceneAt; expect(at).toMatchObject({ book: "breakfast", said: [] });
     // The page plays the book that it was sent to the same place.
     const r = (await (await post(`${url}/say`, { n: 2, after: 0 })).json()) as SceneAt; expect(r.said).toEqual([2]); expect(frameOf(say(begin(at.made!), 2))).toEqual(frameOf(f.sitting!.play));
   });
   it("closes with the last thing said, and the chart has what was settled on it", async () => {
-    const f = week(), url = await serve(f); weekLine(f, "council"); weekLine(f, nth(f, /would you have/)); const last = (await (await post(`${url}/say`, { n: Number(nth(f, /^We'll do as/)), after: 1 })).json()) as SceneAt; expect(last.said).toHaveLength(2); expect(last.next).toBe("/scene/week.html");
+    const f = week(), url = await serve(f); weekLine(f, "council"); weekLine(f, nth(f, /would you have/)); const last = (await (await post(`${url}/say`, { n: Number(nth(f, /^We'll do as/)), after: 1 })).json()) as SceneAt; expect(last.said).toHaveLength(2);
     expect(await (await fetch(`${url}/`)).text()).toBe("week"); expect(weekOpen(f)!).toMatchObject({ key: "1 settled", settled: expect.stringMatching(/^Go on with what was settled/) });
   });
 });

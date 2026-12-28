@@ -39,7 +39,15 @@ export interface FlowResult {
   kept?: string;
   /** Nothing was made of the line, and it is not to be kept: typed again when the flow is come to by its lines, it might be taken for something. */
   unread?: true;
+  /**
+   * How many of the lines, from the first, tell of what is past (the evening's report, the week's, a letter) and are on no page but the deck's: laid before him
+   * there before the page goes on to a scene, the chart or the next level (all-on-the-page.md, P4).
+   */
+  read?: number;
 }
+
+/** What follows, with `lines` told before it; `toRead`: they are to be read before he goes on. */
+const after = (lines: string[], next: FlowResult, toRead = false): FlowResult => ({ ...next, lines: [...lines, ...next.lines], ...(toRead || next.read ? { read: lines.length + (next.read ?? 0) } : {}) });
 
 type Stage =
   | { kind: "background" }
@@ -136,8 +144,7 @@ function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, it: Said
   keep(f, { ...(b.effects ? applyEffects(c, b.effects, c.path[0]!, { kind: "orders" }) : c), path: c.path.slice(1) });
   st.over = true;
   if (st.beat < st.beats.length - 1) { st.beat++; delete st.play; return { lines: [...lines, ...beatLines(st)] }; }
-  const next = proceed(f);
-  return { ...next, lines: [...lines, ...next.lines] };
+  return after(lines, proceed(f));
 }
 
 /** The beat at hand; a book in it begun as the career has come to it. */
@@ -190,18 +197,20 @@ function service(f: CareerFlow): FlowResult {
     f.stage = { kind: "week", flow };
     // The evening's report of a day played as a level, shown once.
     const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];
+    // The chart of the bay tells of the day before; what else is told of it is read before the chart is come to.
+    const read = !!evening.length && c.service.evening !== flow.week.log.at(-1)?.words;
     if (c.service.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
     if (flow.week.day > weekDays(flow.week)) return weekEnded(f, evening);
-    return { lines: [...title, ...evening, ...weekLines(flow.week)] };
+    return after([...title, ...evening], { lines: weekLines(flow.week) }, read);
   }
   f.stage = { kind: "done" };
   // A night to be played again, and why (J7 1: not floated by the flood), shown once.
-  const said = c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
+  const said = c.service?.evening ? ["", ...wrap(c.service.evening)] : [], toRead = said.length ? { read: title.length + said.length } : {};
   if (c.service?.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
   // The pickup's night (J5; T170: the 6th to the 9th of December), and the landing's (the 28th or the 29th of November).
   const date = serviceDate(c);
-  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of December: she goes back to the cove for the passengers.`)], then: { level: "pickup", service: true } };
-  return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of November: your orders are read to you as she lies off the coast.`)], then: { level: MISSIONS[SERVICE].level!, service: true } };
+  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of December: she goes back to the cove for the passengers.`)], then: { level: "pickup", service: true }, ...toRead };
+  return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of November: your orders are read to you as she lies off the coast.`)], then: { level: MISSIONS[SERVICE].level!, service: true }, ...toRead };
 }
 
 /** "once", "twice", "three times" (T83, C3). */
@@ -264,8 +273,7 @@ function weekEnded(f: CareerFlow, before: string[]): FlowResult {
   const week = f.career!.service!.week!;
   const report = before.some((l) => l === "THE WEEK'S END") ? [] : ["", "THE WEEK'S END", "", ...weekReport(week).flatMap((p) => [...wrap(p), ""])];
   keep(f, weekDone(f.career!));
-  const next = proceed(f);
-  return { ...next, lines: [...before, ...report, ...next.lines] };
+  return after([...before, ...report], proceed(f), true);
 }
 
 const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
@@ -274,8 +282,7 @@ const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 function skip(f: CareerFlow, c: Career, mission: MissionId): FlowResult {
   keep(f, skipMission(c, mission));
   const letter = f.career!.letters.at(-1);
-  const next = proceed(f);
-  return { ...next, lines: ["", `${MISSIONS[mission].title}: skipped, and counted as par.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : []), ...next.lines] };
+  return after(["", `${MISSIONS[mission].title}: skipped, and counted as par.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : [])], proceed(f), true);
 }
 
 /** The evening moved on: kept as it stands, or, once the answer is put away, written into the career and the next step begun. */
@@ -334,8 +341,7 @@ export function openCareer(store: CareerStore | null, o: { own?: boolean } = {})
   const career = store?.load() ?? null;
   const flow: CareerFlow = { store, career, stage: { kind: "background" }, ...(o.own ? { own: true } : {}) };
   if (!career) return { flow, lines: backgroundLines() };
-  const r = proceed(flow);
-  return { flow, ...r, lines: [`The career of ${career.name}, ${career.rank}.`, ...r.lines] };
+  return { flow, ...after([`The career of ${career.name}, ${career.rank}.`], proceed(flow)) };
 }
 
 /** One line typed while the career flow is open. */
@@ -426,11 +432,10 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       }
       if (st.beat < st.beats.length - 1) {
         st.beat++;
-        return { lines: [...reply, ...beatBegun(f, st)] };
+        return after(reply, { lines: beatBegun(f, st) }, !!reply.length);
       }
       if (!st.over) keep(f, { ...f.career!, path: f.career!.path.slice(1) });
-      const next = proceed(f);
-      return { ...next, lines: [...reply, ...next.lines] };
+      return after(reply, proceed(f), !!reply.length);
     }
     case "week": {
       const r = weekLine(st.flow, said);

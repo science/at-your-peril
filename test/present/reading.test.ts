@@ -40,6 +40,10 @@ describe("a reading set on paper", () => {
     expect(blocksOf(["THE COMMISSION   (1 of 4)", "", "By the Commissioners."])[0]).toEqual({ kind: "head", text: "THE COMMISSION (1 of 4)" });
   });
 
+  it("a heading with the day or the place after it is one heading, and not a row", () => {
+    for (const h of ["THE MORNING OF THURSDAY 1 DECEMBER 1796  (day 2 of 6)", "THE COUNCIL  (The cabin, Gorey roads, 27 November)"]) expect(blocksOf(["", h, "", "Master: Aye."])[0]).toEqual({ kind: "head", text: h.replace("  ", " ") });
+  });
+
   it("knows a topic at the head of its row, however long its name", () => {
     expect(blocksOf(["  prize-signals flag signals to our prizes"], ["prize-signals"])).toEqual([{ kind: "row", term: "prize-signals", text: "flag signals to our prizes" }]);
   });

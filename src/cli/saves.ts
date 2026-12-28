@@ -33,7 +33,8 @@ import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLo
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 import { withDay } from "../exercise/day-log.ts";
 
-export const SAVES_DIR = join(import.meta.dirname, "..", "..", "saves");
+/** `saves/` in the project; AYP_SAVES names another, so that a test which starts the game itself writes none of the player's. */
+export const SAVES_DIR = process.env.AYP_SAVES || join(import.meta.dirname, "..", "..", "saves");
 
 export interface ProgressStore {
   /** Where it is kept, for messages. */

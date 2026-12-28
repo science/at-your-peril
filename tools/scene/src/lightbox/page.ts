@@ -5,12 +5,13 @@
 import { BOOKS } from "../../../../src/exercise/books/index.ts";
 import { bookNamed } from "../../../../src/exercise/council-trials.ts";
 import { begin, frameOf, paintingsAt, play as playSaid, type Book, type Drawn, type Play, type Said } from "../../../../src/exercise/lightbox.ts";
+import { deck, goOn } from "../../../deck/src/follow.ts";
 import { freshHere } from "../stills.ts";
 import { OwnWords } from "./own.ts";
 import { $, query, Stage } from "./stage.ts";
 
 const stage = new Stage(), { album } = stage, career = query.has("career");
-interface At { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book; next?: string }
+interface At { book: string; facts: Record<string, string>; names: Record<string, string>; said: Said[]; own?: true; made?: Book }
 /** Where the game's scene stands; null, when none is open or the game is not there. */
 const asked = async (): Promise<At | null> => { try { const r = await fetch("at", { cache: "no-store" }); return r.ok ? ((await r.json()) as At) : null; } catch { return null; } };
 const at0 = career ? await asked() : null, book = at0?.made ?? bookNamed(at0?.book ?? query.get("book") ?? "", { morning: query.get("morning") }) ?? Object.values(BOOKS)[0]!, facts = at0?.facts ?? Object.fromEntries(Object.keys(book.facts).map((f) => [f, query.get(f)]));
@@ -25,8 +26,8 @@ let play: Play = from(said);
 const NOT_NOW = "No scene is open in the game just now. When you come to one, the game says so, and this page plays it.", GOES_ON = "Go back to the terminal: the game goes on there.";
 const closed = (words: string) => { $("card").classList.remove("gone"); $("begin").hidden = true; $("days").replaceChildren(); $("notice").textContent = words; };
 
-/** The scene is over in the game: on to the page that follows it, or back to the terminal. */
-const over = () => { if (at0?.next) location.href = at0.next; else closed(GOES_ON); };
+/** The scene is over in the game: on to wherever he is now. */
+const over = async (): Promise<void> => { if (!(await goOn())) closed(GOES_ON); };
 
 /** The nth thing said, or his own words: here, or, in the career, by the game, which may have been told something else in the meantime. */
 let sending = false;
@@ -39,7 +40,7 @@ async function choose(it: number | string): Promise<void> {
   try {
     const r = await (career ? post("say", { ...(typeof it === "string" ? { words: it } : { n: it }), after: said.length }) : post("scene/read", { book: book.id, facts: play.facts, said, words: it }));
     if (r.status === 503) note("That could not be read just now, and nothing has been said. Say it again, or choose.");
-    else if (r.status === 404) over(); else if (!career && r.ok) caught([...said, (await r.json()) as Said]); else if (r.ok || r.status === 409) caught(((await r.json()) as At).said);
+    else if (r.status === 404) await over(); else if (!career && r.ok) caught([...said, (await r.json()) as Said]); else if (r.ok || r.status === 409) caught(((await r.json()) as At).said);
   } catch { note("The game does not answer. If it is still running, say it again."); }
   finally { sending = false; field.waits(false); }
 }
@@ -51,7 +52,7 @@ function caught(now: readonly Said[]): void {
   play = from(said); void show(mine);
 }
 /** Something may be typed at the terminal while the page waits: it is looked at now and then. The last thing said closes the scene there, and it is not known what it was. */
-if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) caught(now.said); else over(); })(), 1500);
+if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) caught(now.said); else await over(); })(), 1500);
 
 async function show(mine?: { words: string; told?: string }): Promise<void> {
   const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at, cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);
@@ -64,7 +65,7 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
     if (l.toward) { const { seconds, ...view } = l.toward; album.glide(view, seconds); }
     stage.line(l.words, cls(l)); await stage.wait(Stage.read(l.words) * 0.8);
   }
-  if (f.end) { stage.onward(f.leave, () => (career ? over() : location.reload())); return; }
+  if (f.end) { stage.onward(f.leave, () => (career ? void over() : location.reload())); return; }
   $("choices").replaceChildren(...f.says.map((s, i) => stage.button(s.words, () => void choose(i + 1), i + 1)), ...(f.own && reads ? [field.fresh()] : []));
 }
 /** While a moment waits on him, what was told in it is put away, to be read again if he likes. */
@@ -76,7 +77,8 @@ function before(): HTMLElement {
 $("room").addEventListener("click", () => stage.hurry());
 
 async function open(): Promise<void> {
-  if (career && !at0) { $("cardline").textContent = ""; closed(NOT_NOW); return; }
+  if (career && !at0) { $("cardline").textContent = ""; if (!(await goOn())) closed(NOT_NOW); return; }
+  if (career) { const a = document.createElement("a"); a.href = deck(true); a.textContent = "In words"; a.title = "The same, in words on the deck's page"; $("tools").prepend(a); }
   document.title = `At Your Peril: ${book.title}`; await album.show(book.opens, 0.01);
   stage.title(book.title, book.enter, (career ? [] : book.trials).map((t) => ({ words: t.words, query: { book: book.id, ...t.facts }, here: Object.entries(t.facts).every(([k, v]) => play.facts[k] === v) })), () => { stage.sound.place({ day: true, pumps: false }); void show(); });
   album.ready([...new Set([...all, ...Object.values(book.moments).flatMap((m) => m.lines.flatMap((l) => (typeof l.shows === "object" ? l.shows : []))), ...Object.values(book.acts).flatMap((a) => a.answers.flatMap((l) => (typeof l.shows === "object" ? l.shows : [])))])]);

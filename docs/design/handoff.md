@@ -17,6 +17,11 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### One address (T242, P4, 2026-12-28)
+
+`all-on-the-page.md`, "As built (P4)". `placeNow` (`src/cli/main.ts`) says which page he should be at; a new page of its own (P5's letter and inn, a mini-game's) wants a line there, an address in `src/present/place.ts`, and `goOn()` (`tools/deck/src/follow.ts`) where it ends. In the career's flow, `after(lines, next, true)` marks lines that are to be
+read before he goes on (`FlowResult.read`): use it for whatever is told ahead of a scene, the chart or a level, or it is not seen. On the deck page `Paper.on` is what follows when a paper is put away. A test that starts the game itself passes `AYP_SAVES=<folder>`, so as to write none of the player's saves.
+
 ### What is to be read, on paper (T242, P1 and P2, 2026-12-27)
 
 `all-on-the-page.md`, "As built". A command whose answer is to be read and not said wraps its lines in `reading(s, title, lines, ...)` or `ending(...)` (`src/cli/session.ts`), which notes them in `Session.readings` and returns them unchanged; do that in any new one. Between levels, `betweenPaper`

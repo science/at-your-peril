@@ -6,6 +6,7 @@
 import type { WeekAt } from "../../../../src/cli/week-flow.ts";
 import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
+import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
 import { Sheet } from "./sheet.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -15,8 +16,12 @@ const AWAY = "The chart is put away. If the day is yours to sail, she is on deck
 let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
 const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
 
+/** The place that lies open, kept for the browser's tab and the day, so that the page loaded afresh comes back to it. */
+function keep(): void { try { sessionStorage.setItem("ayp-place", `${at?.chart.day} ${chosen ?? ""}`); } catch { /* kept nowhere, then */ } }
+function kept(day: number): string | null { try { const [d, id] = (sessionStorage.getItem("ayp-place") ?? "").split(" "); return Number(d) === day && id ? id : null; } catch { return null; } }
+
 /** A place pressed: opened, or put by if it was open, and all that may be done there brought into view. */
-function choose(id: string): void { chosen = id === chosen ? null : id; draw(); $("here").scrollIntoView({ block: "nearest" }); }
+function choose(id: string): void { chosen = id === chosen ? null : id; keep(); draw(); $("here").scrollIntoView({ block: "nearest" }); }
 
 /** Null when the chart is not open in the game; undefined when the game does not answer. */
 async function asked(): Promise<WeekAt | null | undefined> {
@@ -27,11 +32,12 @@ async function asked(): Promise<WeekAt | null | undefined> {
 function told(now: WeekAt | null): void {
   const text = JSON.stringify(now);
   if (text === shown) return;
-  if (now?.chart.day !== at?.chart.day) { chosen = null; $("table").scrollTop = 0; }
-  // The officers are sitting: their council is a scene, and is played on the scenes' page.
-  if (now?.sitting) { location.href = "/scene/scene.html?career"; return; }
+  if (now?.chart.day !== at?.chart.day) { chosen = at || !now ? null : kept(now.chart.day); $("table").scrollTop = 0; }
+  // The officers are sitting, and their council is a scene, played on the scenes' page; or the chart is put away, and he is on deck or wherever the game has him.
+  if (!now || now.sitting) void goOn().then((gone) => { if (!gone) { at = null; draw(); } });
+  if (now?.sitting) return;
   shown = text; at = now; $("notice").replaceChildren();
-  draw();
+  if (now) draw();
 }
 
 async function send(line: string): Promise<void> {
@@ -57,7 +63,7 @@ function placeWords(p: ChartPlace): HTMLElement[] {
 function draw(): void {
   if (!at) {
     for (const id of ["told", "places", "here", "apart"]) $(id).replaceChildren();
-    const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = "/deck/";
+    const deck = el("a", "Go on deck.") as HTMLAnchorElement; deck.href = deckAt();
     $("notice").replaceChildren(`${AWAY} `, deck); $("sheet").classList.add("away"); return; // the last sheet stays on the table, faint
   }
   const { chart, question, evening, first } = at; $("sheet").classList.remove("away");
@@ -78,6 +84,7 @@ function draw(): void {
 }
 
 async function open(): Promise<void> {
+  ($("in-words") as HTMLAnchorElement).href = deckAt(true);
   const coast = await fetch("week/coast"); if (coast.ok) sheet.coast = (await coast.json()) as ChartCoast;
   await document.fonts.ready;
   told((await asked()) ?? null); if (!at) draw();
