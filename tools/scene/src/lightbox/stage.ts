@@ -28,8 +28,15 @@ export class Stage {
       if ((e.key === "Enter" || e.key === " ") && !(on instanceof HTMLButtonElement) && !(on instanceof HTMLAnchorElement) && !(on instanceof HTMLInputElement)) { e.preventDefault(); if (this.skip) this.skip(); else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
     });
   }
-  /** The words made smaller, if they must be, to go into the window. */
-  private fit(): void { const w = $("words"); w.style.fontSize = ""; for (let k = 0.90; k >= 0.64 && w.scrollHeight > w.clientHeight + 1; k -= 0.03) w.style.fontSize = `${k}em`; }
+  /** The words made smaller, if they must be, to go into the window. If they will not go in however small, they scroll under what may be chosen, which is never out of sight, and stand at the last thing told. */
+  private fit(): void {
+    const w = $("words"), l = $("lines"), over = (e: HTMLElement) => e.scrollHeight > e.clientHeight + 1, foot = l.scrollHeight - l.scrollTop - l.clientHeight < 40;
+    w.style.fontSize = "";
+    for (let k = 0.90; k >= 0.64 && (over(w) || over(l)); k -= 0.03) w.style.fontSize = `${k}em`;
+    const more = over(l), more0 = l.classList.contains("more");
+    if (more !== more0) l.classList.toggle("more", more);
+    if (more) { l.tabIndex = 0; if (foot || !more0) l.scrollTop = l.scrollHeight; } else l.removeAttribute("tabindex");
+  }
   hurry(): void { this.skip?.(); }
   wait(s: number): Promise<void> { return quick ? Promise.resolve() : new Promise((go) => { const done = () => { clearTimeout(t); this.skip = null; go(); }, t = setTimeout(done, s * 1000); this.skip = done; }); }
   /** How long a line is given to be read (s). */

@@ -76,7 +76,7 @@ function before(): HTMLElement {
   b.className = "again"; b.textContent = "What was said before"; b.setAttribute("aria-expanded", "false"); b.onclick = () => { const open = lines[0]!.hidden; for (const p of lines) p.hidden = !open; b.setAttribute("aria-expanded", String(open)); b.blur(); };
   all.append(b, ...lines); return all;
 }
-$("room").addEventListener("click", () => stage.hurry());
+for (const id of ["room", "lines"]) $(id).addEventListener("click", () => stage.hurry());
 
 async function open(): Promise<void> {
   if (career && !at0) { $("cardline").textContent = ""; if (!(await goOn())) closed(NOT_NOW); return; }

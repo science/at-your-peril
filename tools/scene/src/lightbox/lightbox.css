@@ -2,6 +2,10 @@
 #days { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; margin-top: 1.4rem; max-width: 40rem; font-size: .82em; }
 #days a { color: #b7a37f; text-decoration: none; border-bottom: 1px solid transparent; }
 #days a:hover, #days a:focus-visible, #days a[aria-current] { color: #fff6e0; border-color: #c9843a; outline: none; }
+/* What is told may be too long for the window: it scrolls, and what may be chosen under it stays in sight. */
+body.scene.talking #words > * { flex: none; }
+body.scene.talking #lines { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(233, 220, 194, .35) transparent; }
+body.scene.talking #lines.more { min-height: 7rem; pointer-events: auto; padding-right: .6rem; outline: none; mask-image: linear-gradient(transparent, #000 1.4rem); }
 #lines p { animation: come .55s ease-out both; }
 #lines .mine { color: #b7a37f; border-left: 2px solid rgba(201, 132, 58, .6); padding-left: .7rem; margin-bottom: .7rem; }
 #choices button { animation: come .5s ease-out both; }
