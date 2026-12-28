@@ -146,7 +146,7 @@ import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from ".
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
-import { readWait } from "../command/service-words.ts";
+import { readWait, waitMinutes } from "../command/service-words.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
@@ -1499,6 +1499,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (endsTheDay(cmd, rest) && !s.clock.world.convoy) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
+  if (cmd === "wait" && waitMinutes(rest.join(" ")) !== null) return true;
   if (callWords(cmd, rest) !== null) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
   if (cmd === "autopause" && (alone || (rest.length === 1 && ["on", "off", ...AUTO_PAUSE_MODES].includes(rest[0]!)))) return true;
@@ -1587,7 +1588,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   }
   const call = callWords(cmd, rest);
   if (call !== null) return callAt(s, call);
-  if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
+  if (cmd === "wait") return compress(s, (rest.length === 0 ? 10 : waitMinutes(rest.join(" "))!) * 60, false);
   const ask = readBelay([cmd, ...rest].join(" "));
   if (ask) return belayLine(s, ask);
   if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }

@@ -11,6 +11,7 @@ import { orderedPlace } from "./level-orders.ts";
 import { angleBetween, byTheLine, ENTRY_BEARINGS, PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { bearingTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { fromLatLon } from "../core/geo.ts";
 import type { World } from "./world.ts";
 
@@ -28,10 +29,13 @@ export const entryMarks = (world: World) => (world.channel?.marks ?? []).flatMap
 /** The channel's entry is wanted, and is on the chart nowhere yet. */
 export const entryUnlaid = (world: World): boolean => !!world.channel && !orderedPlace(world, ENTRY);
 
-/** Where a captain's words put it: a point on the chart, or what two marks bear from it; null if those two do not cross well. */
+/** Where a captain's words put it: a point on the chart, what one mark bears from it and how far off, or what two bear; null if those two do not cross well. */
 export function entryAt(world: World, by: DepartureBy): Pt | null {
   if (by.kind === "position") return fromLatLon(world.origin, chartToTrue(world, { lat: by.lat, lon: by.lon }));
-  if (by.kind !== "cross") return null;
+  if (by.kind === "bearing") {
+    const p = orderedPlace(world, by.place), r = (by.bearing * Math.PI) / 180, m = by.nm * NAUTICAL_MILE;
+    return p ? { x: p.x - m * Math.sin(r), y: p.y - m * Math.cos(r) } : null;
+  }
   const a = orderedPlace(world, by.a.place), b = orderedPlace(world, by.b.place);
   return a && b ? crossBearings(a, by.a.bearing, b, by.b.bearing) : null;
 }

@@ -5,7 +5,8 @@
  */
 import type { ParseContext } from "./context.ts";
 import type { Intent } from "../orders/directive.ts";
-import { findOffPlace } from "./slots.ts";
+import { numberWords } from "./normalise.ts";
+import { findOffPlace, parseMark } from "./slots.ts";
 
 const any = (fs: readonly RegExp[], said: string) => fs.some((f) => f.test(said));
 
@@ -17,6 +18,7 @@ const LIGHT = "(?:light|lights|lantern|signal|signals|flash|flashes)";
 const TASK = [
   /^what(?: do| must| have| should| am| are)? (?:we|i)(?: have| got| supposed| meant| ordered| need| to)* (?:to )?(?:do|be doing)(?: (?:here|next|first|tonight|then|now))?$/,
   /^what(?:'s| is| are|'re)? (?:my|our|the|your|his) (?:orders?|mission|task|job|objectives?|goals?|aims?|business|purpose|instructions|assignment)(?: (?:here|now|tonight|again))?$/,
+  /^what(?:'s| is) (?:my|our|the) situation(?: (?:here|now))?$|^(?:how|where) do we stand(?: now)?$/,
   /^what(?:'s| is)? (?:next|now|to do(?: (?:now|next))?|to be done(?: (?:now|next))?|left(?: to do)?|the plan|the next (?:thing|step))$/,
   /^(?:what|and) (?:now|next)$|^now what$|^and now$/,
   /^is there (?:anything|something) (?:else|more|left)(?: (?:to do|to be done|for us(?: to do)?|we (?:need|have) to do))?$|^(?:anything|what) else(?: to do)?$/,
@@ -97,6 +99,9 @@ const HOW_CLOSE = [
 const HOW_FAR_OUT = /^how far (?:out|off|away|off shore|offshore|off the shore|from shore)(?: (?:are|is) (?:we|she))?(?: (?:now|here))?$/;
 const SAFE = /^(?:is it|would it be|will it be) (?:too )?(?:safe|dangerous|risky|fit|possible)(?: enough)?(?: (?:to|for the boat to|for them to) (?:land|go in|go ashore|send (?:them|her|the (?:boat|cutter|passengers)) in|get ashore))?(?: (?:tonight|now|them|here|yet))*$|^can we land(?: (?:them|the passengers))?(?: (?:tonight|now|here|yet))*$/;
 
+/** To be got off the ground: what the master would do about it, or would have done. */
+const GET_OFF = /^(?:how (?:do|can|shall|will|might|are) (?:we|i)(?: to)? )?(?:get|press|work|bring) (?:(?:her|us|the ship|ship|the sloop) )?off(?: (?:again|now|(?:of )?(?:the |this )?(?:sand|bank|ground|mud|shoal|bottom)))*$/;
+
 /** Whether the boat can be sent, from the ship to the beach (T225): getting her into the water, and the surf at the other end. */
 const BOAT_OUT = [
   /^(?:can|could|should|shall|may|will|would) (?:we|i|the boat|the cutter|she) (?:be )?(?:able to )?(?:safely )?(?:send|launch|put|hoist|lower|get|go|use|take|lowered|launched|hoisted)(?: out)?(?: (?:the |our |a )?(?:boats?|cutter))?(?: (?:out|in|off|away|ashore|into the water|in the water|to the (?:beach|shore|cove)))*(?: in (?:this|the|these|such) (?:weather|sea|seas|wind|swell|surf|waves))?(?: (?:tonight|now|yet|here|safely))*$/,
@@ -118,6 +123,12 @@ const SURF_ASKED = [
 export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   // "Renouf, will the surf go down?": whoever it is asked of, it is answered by the man who knows.
   const said = ctx.service ? line.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) (?=(?:will|would|is|are|what|what's|how|when|where|which|can|could|do|does) )/, "") : line;
+  if (GET_OFF.test(said)) return { kind: "ask", about: "advice" };
+  // The master's advice (lexicon.ts), with "now" at the end of it or without.
+  if (/^what should we do\b/.test(said)) return null;
+  // "Are we at the entry?" is asked of where it lies (the pilot's channel): only of a place that the orders or the chart name.
+  const at = /^are we (?:at|near|off|close to|up with|abreast of) (.+?)(?: yet| now)?$/.exec(said)?.[1], there = at && parseMark(at, { ...ctx, marks: ctx.marks.filter((m) => m.place) });
+  if (there) return { kind: "ask", about: "bearing", of: there };
   if (HOW_FAR_OUT.test(said)) return { kind: "ask", about: "bearing", of: ctx.marks.find((m) => m.place)?.id ?? "land" };
   if (ctx.service && any(BOAT_OUT, said) && !SAFE.test(said)) return { kind: "ask", about: "surf", of: "boat" };
   if (/^will (?:the )?(?:weather|wind) /.test(said) && any(SURF_ASKED, said)) return { kind: "ask", about: "weather" };
@@ -194,6 +205,14 @@ export function readWait(said: string): Intent | null {
   // The normaliser drops the colon of an hour.
   const hour = at?.replace(/^(\d{1,2}) (\d{2})$/, "$1:$2").replace(/^at /, "");
   return hour && /^(?:(?:half past|a? ?quarter (?:past|to)) )?(?:\d{1,2}(?::\d{2})?|\d{4}|noon|midnight|midday)(?: o'?clock)?(?: (?:in the \w+|am|pm|tonight|this evening))?$/.test(hour) ? { kind: "wait-for", what: "hour", at: hour } : null;
+}
+
+/** "Wait 28 minutes", "wait for a quarter of an hour", "wait an hour and a half": so many minutes of the clock, or null. The game's own command, said as it is spoken. */
+export function waitMinutes(words: string): number | null {
+  const said = numberWords(words.toLowerCase().trim()).replace(/^for /, "").replace(/^(?:another|a further) (?=\d)/, "");
+  const m = /^(\d+(?:\.\d+)?)(?: ?(minutes?|mins?|hours?))?$/.exec(said);
+  if (m) return Number(m[1]) * (m[2]?.startsWith("h") ? 60 : 1);
+  return ({ "a minute": 1, "half a minute": 0.5, "an hour": 60, "half an hour": 30, "a quarter of an hour": 15, "quarter of an hour": 15, "3 quarters of an hour": 45, "an hour and a half": 90 } as Record<string, number>)[said] ?? null;
 }
 
 /** What Jev's `wait_for` waits for, read from the words in any order; null when they do not say. */

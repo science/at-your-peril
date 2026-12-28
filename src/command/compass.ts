@@ -20,8 +20,16 @@ const letters = (tok: string): string | null =>
   WORD_LETTERS[tok] ?? (/^[nsew]{1,3}$/.test(tok) ? tok : null);
 
 const FRACTIONS: [string[], number][] = [
-  [["three", "quarters"], 0.75], [["¾"], 0.75], [["quarter"], 0.25], [["¼"], 0.25], [["half"], 0.5], [["½"], 0.5],
+  [["three", "quarters"], 0.75], [["3", "quarters"], 0.75], [["¾"], 0.75], [["quarter"], 0.25], [["¼"], 0.25], [["half"], 0.5], [["½"], 0.5],
 ];
+
+/** The point a fraction is counted toward, where it is more than a cardinal: "s by w", "southwest". Null for a cardinal alone, or a point no way from where it is counted. */
+function fractionToward(toks: string[], i: number, from: number): { sign: number; end: number } | null {
+  let name = letters(toks[i] ?? "") ?? "", end = i + 1;
+  if (toks[end] === "by" && (letters(toks[end + 1] ?? "") ?? "").length === 1) { name += ` by ${letters(toks[end + 1]!)}`; end += 2; }
+  const to = name.length > 1 ? POINTS.get(name) : undefined, sign = to === undefined ? 0 : Math.sign(norm180(to - from));
+  return sign ? { sign, end } : null;
+}
 
 /** A compass expression starting at token i: its bearing and the index just past it. */
 function compassAt(toks: string[], i: number): { deg: number; end: number } | null {
@@ -44,16 +52,17 @@ function compassAt(toks: string[], i: number): { deg: number; end: number } | nu
     deg = by;
     j += 2;
   }
-  // A fraction of a point towards a cardinal point: "a quarter north", "½ s"
+  // A fraction of a point towards another: "a quarter north", "½ s", "one half west", "one half s by w".
   let k = j;
   if (toks[k] === "and") k++;
-  if (toks[k] === "a") k++;
+  if (toks[k] === "a" || (toks[k] === "1" && /^(?:half|quarter)$/.test(toks[k + 1] ?? ""))) k++;
   for (const [words, frac] of FRACTIONS) {
     if (words.every((w, n) => toks[k + n] === w)) {
-      const toward = letters(toks[k + words.length] ?? "");
+      const from = k + words.length, toward = letters(toks[from] ?? ""), far = fractionToward(toks, from, deg);
+      if (far) return { deg: norm360(deg + far.sign * frac * POINT), end: far.end };
       if (toward && toward.length === 1) {
         const sign = Math.sign(norm180(CARDINAL_DEG[toward]! - deg)) || 1;
-        return { deg: norm360(deg + sign * frac * POINT), end: k + words.length + 1 };
+        return { deg: norm360(deg + sign * frac * POINT), end: from + 1 };
       }
     }
   }

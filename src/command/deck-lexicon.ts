@@ -17,8 +17,9 @@ import type { AnchorId } from "../ship/ground-tackle.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "../orders/deck.ts";
+import { norm360 } from "../core/angles.ts";
 import { herVessel, type ParseContext } from "./context.ts";
-import { findStationDistance, parseMark } from "./slots.ts";
+import { findOffPlace, findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { canonicalSails } from "../ship/groups.ts";
 
@@ -712,7 +713,7 @@ function readDrawOff(said: string): DeckIntent | null {
  */
 const JOLLY = "(?:jolly[ -]?boat|pilot(?: (?:ahead|down|off|away))? in (?:the )?(?:jolly[ -]?boat|boat))";
 const GUIDE_LEADS = new RegExp(`^(?:have|let|send|get|tell|order|put|bid) (?:the )?${JOLLY} (?:to )?(?:lead|guide|show|light|go ahead of|pull ahead of|take)(?: us)?(?: (?:way|out|ahead|down|through|the|of|channel|by|with|a|lantern|light|dark))*$`);
-const GUIDE_LIES = new RegExp(`^(?:have|let|send|get|tell|order|put|bid|lay|station|post) (?:the )?${JOLLY}(?= .*\\b(?:bar|channel|lantern|light|mark)\\b)(?: (?:to|at|on|in|down|off|out|ahead|away|lie|wait|anchor|as|for|with|and|show|showing|the|a|an|us|bar|channel|mouth|of|end|dark|lantern|light|mark|pole|line))+$`);
+const GUIDE_LIES = new RegExp(`^(?:have|let|send|get|tell|order|put|bid|lay|station|post) (?:the )?${JOLLY}(?= .*\\b(?:bar|channel|lantern|light|mark)\\b)(?: (?:to|at|on|in|down|off|out|ahead|away|lie|wait|anchor|as|for|with|and|show|showing|the|a|an|us|pilot|bar|channel|mouth|of|end|dark|lantern|light|mark|pole|line))+$`);
 function readGuide(said: string): DeckIntent | null {
   return GUIDE_LEADS.test(said) ? { kind: "guide", want: "lead" } : GUIDE_LIES.test(said) ? { kind: "guide", want: "lie" } : null;
 }
@@ -737,7 +738,7 @@ function placeIn(words: string, ctx: ParseContext): string | null {
 }
 /** The bar, the pool and the jolly boat are the pilot's channel's, and asked after only where the orders name its entry. */
 const BAR_WATER = /^(?:(?:is there|have we|will there be|when is there|when will there be|how long is there|how much|what) (?:enough )?(?:water|depth)(?: is(?: there)?)?|how (?:deep|much) is(?: water)?|what is depth|what is water|is it deep enough) (?:on|over|at) (?:bar|entry|entrance)(?: (?:now|yet|for her|for us))?$/;
-const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor) in pool)(?: now)?$/;
+const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
 /** "Start the water", "heave four guns overboard", "lighten her" (lighten.ts). */
@@ -754,7 +755,7 @@ function readLighten(said: string): DeckIntent | null {
 /** The pilot's entry laid off on the chart (channel-entry.ts): "mark the entry at 48°39.22'N 2°28.45'W", "mark the entry where the tree bears southwest and the spire southeast by half south", "lay off the entry for me", "how do I find the entry?". */
 const MARK_ENTRY = /^(?:mark|put|pencil|plot|set|lay|lay off|lay down)(?: down)? (entry|pool)(?: down)? (?:at|where|by|from|with) (.+)$/;
 const MASTER_LAYS = /^(?:(?:you|master|have master|let master|get master to|please|will you|ask master to) )*(?:lay off|lay down|lay|find|work out|plot|mark|show|rule)(?: me| us)? (entry|line(?: in)?|pool|channel|way in)(?: (?:for (?:me|us)|yourself|on chart|by pilots? bearings|by bearings))+$|^(?:(?:you|master|have master|let master|get master to|please|ask master to) )*(?:lay off|lay down|work out|find) (entry|line(?: in)?|pool|channel|way in)$/;
-const HOW_ENTRY = /^(?:(?:tell me |show me |explain |ask master )?how (?:do|can|should|would|am) (?:i|we)(?: to)? (?:find|lay off|lay down|mark|work out|plot|get to)|(?:show me|tell me|explain) how to (?:find|lay off|lay down|mark|work out|plot)|(?:help|help me|help us)(?: to)? (?:find|with|lay off|mark|plot)|(?:tell me|show me|explain) how (?:i|we) (?:find|lay off|mark)|mark|plot) (entry|line(?: in)?|pool|channel|way in)(?: on chart)?$/;
+const HOW_ENTRY = /^(?:(?:tell me |show me |explain |ask master )?how (?:do|can|should|would|am) (?:i|we)(?: to)? (?:find|lay off|lay down|mark|work out|plot)|(?:show me|tell me|explain) how to (?:find|lay off|lay down|mark|work out|plot)|(?:help|help me|help us)(?: to)? (?:find|with|lay off|mark|plot)|(?:tell me|show me|explain) how (?:i|we) (?:find|lay off|mark)|mark|plot) (entry|line(?: in)?|pool|channel|way in)(?: on chart)?$/;
 const LAID_PART: Record<string, "line" | "pool" | "way"> = { line: "line", "line in": "line", pool: "pool", channel: "way", "way in": "way" };
 function readLayOff(said: string, ctx: ParseContext): DeckIntent | null {
   const part = (m: RegExpExecArray) => { const p = LAID_PART[m.slice(1).find((x) => x !== undefined) ?? ""]; return p ? { part: p } : {}; };
@@ -772,7 +773,7 @@ function readLayOff(said: string, ctx: ParseContext): DeckIntent | null {
  * the larboard tack", "call waypoint B the gap", "rename waypoint the gap to the corner". Read from the line before its articles are taken out: a name keeps its own.
  */
 const WAYPOINT = "(?:waypoint|way point)";
-const MARK_WAYPOINT = new RegExp(`^(?:mark|drop|put|set|pencil|place|lay|lay down|put down|add|make)(?: (?:a|an|1|another|the))? ${WAYPOINT}(?: down)?(?: on (?:the |my )?chart)?(?: (here|at our position|where we are|where she is)| (?:at|where|by) (.+))?$`);
+const MARK_WAYPOINT = new RegExp(`^(?:mark|drop|put|set|pencil|place|lay|lay down|put down|add|make)(?: (?:a|an|1|another|the))? ${WAYPOINT}(?: down)?(?: on (?:the |my )?chart)?(?: (here|at our position|where we are|where she is)| (?:(?:at|where|by) )?(.+))?$`);
 const WAYPOINT_NAMED = / (?:called|named|labelled|labeled|(?:and )?(?:call|name|label) it) (.+)$/, WAYPOINT_TACK = / (?:to|where we|where she is to|and) go about on to (?:the )?(starboard|larboard|port) tack$| (?:to|where we|where she is to|and) go about on (?:the )?(starboard|larboard|port) tack$/;
 const RENAME_WAYPOINT = new RegExp(`^(?:call|name|rename|label) (?:the )?${WAYPOINT} (?:([a-z0-9]{1,2})(?: (?:as|to))? (.+)|(.+?) (?:as|to) (.+))$`);
 function readWaypoint(text: string, ctx: ParseContext): DeckIntent | null {
@@ -781,7 +782,9 @@ function readWaypoint(text: string, ctx: ParseContext): DeckIntent | null {
   const name = WAYPOINT_NAMED.exec(text)?.[1], line = name ? text.replace(WAYPOINT_NAMED, "") : text, tack = WAYPOINT_TACK.exec(line), on = tack && (tack[1] ?? tack[2]);
   const m = MARK_WAYPOINT.exec(on ? line.replace(WAYPOINT_TACK, "") : line);
   if (!m) return null;
-  const by = m[2] ? readDeparture(wordsOf(m[2]).join(" "), ctx) : null;
+  // "A mile north of the entry": the entry bears south from it, a mile (a newcomer's play, 2026-12-27).
+  const off = m[2] ? findOffPlace(m[2], { ...ctx, marks: ctx.marks.filter((x) => x.place) }) : null;
+  const by: DeckIntent | null = off ? { kind: "departure", by: { kind: "bearing", place: off.target, bearing: norm360(off.off.bearing + 180), nm: off.off.nm } } : m[2] ? readDeparture(wordsOf(m[2]).join(" "), ctx) : null;
   if (m[2] && !(by?.kind === "departure" && by.by)) return null;
   return { kind: "waypoint", what: "mark", ...(by?.kind === "departure" && by.by ? { at: by.by } : {}), ...(name ? { name } : {}), ...(on ? { tack: on === "starboard" ? "starboard" : "larboard" } : {}) };
 }
@@ -1130,6 +1133,7 @@ const TAKE_OFF = [
 ];
 
 const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her|mr \\S+)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring back|take off|bring|pick) )?${LANDING_PARTIES}|(?:go (?:and |in and )?)?(?:get|fetch|collect|pick up|bring|bring back|bring off) ${LANDING_PARTIES})(?: (?:up|off|back|aboard|on board|home|from (?:beach|shore|cove)|from there))*(?: now)?$`);
+const FETCH_SOLDIERS = new RegExp(`^send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|take off|bring) )?(soldiers|royalists)(?: (?:off|aboard|on board|now|from beach|from (?:the )?cove))*$`);
 const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
 
 function readLanding(said: string): DeckIntent | null {
@@ -1836,6 +1840,9 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (ctx.service && SERVICE_BOAT.test(said)) return { kind: ctx.service, boat: BOAT_WORDS[SERVICE_BOAT.exec(said)![1] ?? ""] ?? "first-cutter" };
   // The people ashore to be taken off (T218): "send the boat to get them", "fetch the passengers", "go and get them", "bring them aboard".
   if (ctx.service === "take-off" && FETCH_THEM.test(said)) return { kind: "take-off", boat: BOAT_WORDS[FETCH_THEM.exec(said)![1] ?? ""] ?? "first-cutter" };
+  // The soldiers named before they are to be had (the pilot's channel): the order is read, and why not yet is answered on deck.
+  const men = ctx.service ? FETCH_SOLDIERS.exec(said) : null;
+  if (men) return { kind: "take-off", boat: BOAT_WORDS[men[1] ?? ""] ?? "first-cutter", party: men[2]! };
   // "Answer" with the light in sight, and at the capstan "heave".
   if (ctx.service && /^(?:answer|reply|signal|show (?:a |one |our )?(?:single )?(?:light|lantern)|answer (?:their|them|their signal|friends))$/.test(said)) return { kind: "show-light", count: 1 };
   const landed = readLanding(said);

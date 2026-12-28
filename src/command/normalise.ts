@@ -71,6 +71,8 @@ export function normalise(line: string): Normalised {
     .replace(/\bchass?e{1,2} mar(?:ie|ee|e|y)\b(?! jeanne)/g, "chasse maree")
     // "Fire both broadsides" (T147's offline words): a broadside each side, two orders joined by "and".
     .replace(/^fire (?:both (?:broadsides|sides)|(?:a |the )?broadsides? (?:on|to|from) both sides)$/, "fire the larboard broadside and fire the starboard broadside")
+    // "Send both boats for the soldiers" (the pilot's channel): two orders likewise.
+    .replace(/^send (?:in )?(?:both|the|both the|both of the|our) boats(?: in| ashore)? (?:for|to (?:fetch|bring off|take off)) (?:the )?(soldiers|royalists)(?= *[.!?]*$)/, "send the cutter for the $1 and send the jolly boat for the $1")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
     .replace(/<dot>/g, ".")
     .replace(/(^|\s)'+|'+(?=\s|$)/g, "$1")

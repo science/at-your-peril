@@ -24,6 +24,12 @@ describe("parseCourse (the whole text is a course)", () => {
     ["east by south a half south", 106.875],
     ["west south west", 247.5],
     ["n ¾ e", 8.4375],
+    // As the master says it, with the number, and toward a point as the slate writes it (a newcomer's play, 2026-12-27).
+    ["south 1 half west", 185.625],
+    ["south 1 half s by w", 185.625],
+    ["south 1 quarter east", 177.1875],
+    ["south 3 quarters west", 188.4375],
+    ["south by west half southwest", 196.875],
   ])("%s → %s°", (text, deg) => {
     expect(parseCourse(text)).toBeCloseTo(deg, 6);
   });

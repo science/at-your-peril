@@ -202,6 +202,30 @@
       "model": []
     },
     {
+      "id": "steer-half-toward-a-point",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer south one half west",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 185.625
+          }
+        }
+      },
+      "lexicon": [
+        "steer south one half west",
+        "south one half sbw",
+        "south one half south by west",
+        "come to south a half west"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "steer-nne",
       "section": "conning",
       "status": "active",
@@ -3212,7 +3236,10 @@
         "what would serve?",
         "what do you recommend?",
         "what would you do, master?",
-        "what do you suggest?"
+        "what do you suggest?",
+        "what should we do now?",
+        "how do we get her off the sand?",
+        "get us off"
       ],
       "jev": [
         "what's your counsel, master?",
@@ -5990,6 +6017,27 @@
       "model": []
     },
     {
+      "id": "take-off-soldiers-early",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the jolly boat for the soldiers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-off",
+          "boat": "jolly-boat",
+          "party": "soldiers"
+        }
+      },
+      "lexicon": [
+        "send the jolly boat for the soldiers",
+        "send the jolly boat in to fetch the soldiers off"
+      ],
+      "jev": [],
+      "model": [],
+      "service": "land"
+    },
+    {
       "id": "take-off-party",
       "section": "deck",
       "status": "active",
@@ -7031,7 +7079,8 @@
         "have the jolly boat lie in the channel",
         "put the jolly boat out as a mark",
         "send the pilot in the jolly boat to the bar",
-        "station the jolly boat at the end of the channel"
+        "station the jolly boat at the end of the channel",
+        "send the jolly boat to the bar with the pilot"
       ],
       "jev": [],
       "model": []
@@ -12330,7 +12379,10 @@
         "what are our orders?",
         "what do I do now?",
         "what next?",
-        "what is my mission?"
+        "what is my mission?",
+        "what's our situation?",
+        "what is the situation?",
+        "how do we stand?"
       ],
       "jev": [
         "remind me what we've come here for",

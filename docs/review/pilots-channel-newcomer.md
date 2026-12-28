@@ -1,0 +1,66 @@
+# The pilot's channel, played by a newcomer (2026-12-27)
+
+An agent played `pilots-channel` from the command line (`src/cli/play.ts`), as main stood at 9c937b13, before it had read the source or the plan. It went by the
+written orders, `help` and what the officers said, in the words of a captain who is no seaman. Offline: a line the lexicon does not
+know got "I don't understand, sir", where a player with a key would have had Jev read it.
+
+## The evenings
+
+- **First, seed 11: the light missed.** The master, told "take us to the entry", was there at 15:52, twenty-three minutes before there was water on the bar.
+  She hove to on the pilot's word, and drifted four cables to leeward. Of the next twenty-five minutes most went in answering the pilot's "I'd fill and stand off":
+  a yes to it turned her to the south, toward the sand, twice. The marks went at 16:41 with her five cables to windward of the entry. "Try again tomorrow night"
+  ended it. Nobody landed, no soldiers.
+- **Second, seed 23: in, and nobody off.** Beaten to by the directions, the entry was abeam at 16:12. In by the marks at three knots, she touched the west bank at 16:26 and
+  16:35, lifted, went on by the compass, and took the ground again at the beach side of the pool at 16:56, where she stayed. The kedge was laid out by the launch; when the launch
+  came alongside the cutter was let go from the ship's side, with the passengers not yet in her, and drifted off to be lost in the dark. No order would fetch her. Nobody landed, no soldiers, not out.
+- **The second again from 16:23, with the course eased when the pilot said so.** In the pool at 16:37. The four landed 17:45 to 18:11.
+  The cutter alone brought off 16 at 18:29, 16 at 18:47, 16 at 19:05, and the last 12 at 19:21. How she then went out, tried five ways from the same evening:
+  - All sixty aboard, the jolly boat not sent till 19:05, topsails set at her anchor, the cable slipped at 19:39: aground on the east bank at 19:40.
+  - Forty-eight aboard, weighed at 19:05, topsails set at 19:13: aground on the east bank at 19:16.
+  - All sixty, the jolly boat sent at 18:11, weighed at 19:21, topsails set: aground on the east bank at 19:29.
+  - Forty-eight, the jolly boat sent at 18:11, a course of north-west ordered while the anchor was coming up: the master set the topsails of himself, and she was aground on the east bank at 19:13.
+  - Forty-eight, under the sweeps alone, steered by the two lights: over the bar at 19:49, the pilot picked up at 19:57. **Out, forty-eight of the sixty.**
+- **Third, out of order, from the pool (seed 23).** Soldiers asked for before the passengers were ashore: refused, and well ("They won't come down to the beach till the passengers are ashore, sir").
+  Landed with the ship's lights showing: told at the end, and it counted. The jolly boat sent to the bar at once, then wanted for soldiers: the first lieutenant said where she was
+  and what would fetch her. Weighed with both boats at the beach: not a word from anybody, and she went off down the channel with the boats pulling after her. Stood out to sea with the pilot and the
+  jolly boat lying at the bar: not a word either.
+
+## Faults, the heaviest first
+
+1. **The cutter let go from the ship's side and lost for good.** A second boat coming under the lee cast her off adrift. Nothing was said, and from then "land the passengers" got "The cutter must be alongside", "hoist out the cutter" got "The cutter's in the water already", and "recall the cutter" got "The cutter's not away", while the first lieutenant asked every forty minutes whether she should take the passengers in.
+2. **"What would you advise?" on the way to the entry** was answered with the landing's counsel: "I'd keep the offing until dark". The marks are seen only by daylight, so a captain who took it lost the evening.
+3. **"Take us in"** was answered "She's as near as I'd lay her, sir ... The boat can pull that."
+4. **The pilot gave two contrary orders in one minute**, at 16:16 and again at 16:19 and 16:20: "Put her about and stand out", and "Follow the rock: steer south by west till they're in one". She was steering south by west at the time, and the marks were closing.
+5. **"I'd fill and stand off. Shall we?"**, answered yes, put her on the larboard tack and then turned her to the course last ordered, south, on to the sand he was standing off from.
+6. **Ordered to steer while the anchor was coming up**, under the sweeps, the master took the ship, dropped the course given for the one before it, and set the topsails against his own counsel to keep the sail off her.
+7. **Topsails set in the pool cast her head off** from north by west to north by east within two minutes, and she was on the east bank in three, four times of four, from a berth half a cable to the east of the line.
+8. **`next` stopped for good.** With the soldiers to fetch, or the ship to get out, every `next` printed the same reminder and the clock never moved. "Yes" to the reminder was not understood.
+9. **Words not true of the boats.** The jolly boat at the bar with the pilot: "hoist in the jolly boat" got "The jolly boat's on the booms, sir". At the beach for the soldiers: "where is the jolly boat?" got "The jolly boat's aboard, sir".
+10. **Weighing, or standing out to sea, with boats and men left behind,** and nobody saying so.
+11. **The aim at odds with the officers.** "She is on the sand till the morning tide" while the master asked to press her off with sail; "the jolly boat back in time for the pilot" when she lay at the bar with him in her; "before the bar shuts at eight o'clock in the evening, about forty-eight minutes from now", said at five minutes past seven; "take her out by the channel" in five fathoms outside the bar, with the first lieutenant saying the night's work was done.
+12. **The master called the entry abeam again and again** (16:12 and 16:14, and at every drift past it hove to).
+13. **"She'll not lie north-northwest, sir"** under bare poles and the sweeps, which can point her there.
+14. **Aground, the master "keeping three knots" set all plain sail,** and seven minutes later reported that she would not make three knots.
+15. **"Shall we make sail: bare poles?"**, when a question was put a second time.
+16. **"How do we get to the entry?"**, once it was marked, still told how to lay it off.
+
+## Lines not understood
+
+- "What's our situation?"; "what should we do now?" (while "what do we do now?" was); "are we at the entry?"; "can we still go in?"; "is it too late to go in?"; "can we go in by night?"
+- "South one half sbw"; "wait 28 minutes" (while "wait 28" was); "take a fix"; "do the marks stand in line?"
+- "Tell me when the spire bears southeast half south", which is what the written directions ask a captain to watch for.
+- "Turn her head out" and "turn her head to north by west", which are the aim's own words, and the master's.
+- "Get her off", the aim's own words aground; "get us off"; "how do we get off the sand?"; "press her off with sail".
+- "Send the boats", the first lieutenant's own words; "send both boats for the soldiers"; "send the cutter in again"; "send in the four"; "send the jolly boat to the bar with the pilot".
+- "How far is the bar?"; "how far are we from the bar?"; "how far is it from the entry to the pool?"; "how long have we till the light goes?"; "tell me when we are in the pool".
+- "Anchor in the pool" was read as "how far is the pool?", and she was not anchored.
+- "Leave the soldiers" was answered "I see no soldiers hereabouts, sir. Which mark?"
+- "Mark a waypoint a mile north of the entry".
+
+## Dull, or not to be known
+
+- The leadsman's cast every forty-five seconds in the channel, the same one three and four times over, some forty lines on the way out.
+- That weighing takes four or five minutes, and not the twelve or thirteen told, which count the anchor's being catted. It decides whether there is a last trip in it.
+- That the jolly boat wants half an hour to be at the bar. The master offers her at about seven, and her light is then seen with eighteen minutes of water left; under the sweeps the way out is forty.
+- That the cutter looks to be back "by seven o'clock" from the first trip. She was back at 18:11.
+- How far off the line she is by night: "They both lie to larboard" is said a yard off and half a cable off.

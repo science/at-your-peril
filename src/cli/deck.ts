@@ -19,7 +19,7 @@ import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
-import { entryAt, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
+import { ENTRY, ENTRY_NOWHERE, entryAt, entryUnlaid, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
 import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY, partLaidWords, poolHelp, poolMarkedWords } from "../present/entry-words.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
@@ -1923,6 +1923,7 @@ function waypointAnswer(world: World, o: Extract<DeckIntent, { kind: "waypoint" 
     w.name = name!;
     return `${was.charAt(0).toUpperCase()}${was.slice(1)} is ${waypointName(w)} now, aye aye, sir.`;
   }
+  if (o.at?.kind === "bearing" && o.at.place === ENTRY && entryUnlaid(world)) return ENTRY_NOWHERE;
   const at = o.at ? entryAt(world, o.at) : reckonedOf(world);
   if (!at) return "I can't put my finger on that place, sir. (mark a waypoint here; or on the chart, take Waypoint and click where you want it)";
   if (marked) return markedAs(world, marked, at);
