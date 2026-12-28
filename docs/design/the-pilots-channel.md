@@ -364,6 +364,10 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 - **The master's suggestion of the jolly boat for the pilot** waits until fifty-five minutes before the bar shuts while there are soldiers on the beach.
 - **Not built:** soldiers seen on the beach or on deck; the boats' loads on the god view; RB7. A boat still away when the ship weighs is as in any level.
 
+**Seen aboard (built 2026-12-28).** As they are counted up the side the soldiers sit down along the bulwarks, between the guns and out of the way of the hands, in both views of the deck
+(`broughtAboard` in `tools/deck/src/crew.ts`, from `own.brought` in the captain's frame). No more than twenty stay on deck; the rest are taken to be below. At quarters all of them are. They wear what our own hands
+wear, for the page has no countryman's dress yet. On the beach they are not drawn: it is dark by the time they come down to it.
+
 ## Aground: which side, and sail to press her off (the user's UAT, 2026-12-28; T253)
 
 - **Which side the bank is** is told as she touches, on the slate, and in answer to "are we aground?", with the feet of water on either side (`src/orders/on-the-ground.ts`). In every level.

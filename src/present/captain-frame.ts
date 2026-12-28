@@ -34,6 +34,7 @@ import { inIrons } from "../crew/under-way.ts";
 import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
+import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
 import { byEye } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -195,6 +196,8 @@ export interface OwnShip {
    * loaded and not yet primed and pointed). What the captain sees of his own deck: on the page they stand to the gun.
    */
   working: string[];
+  /** Men brought off a beach by loads and aboard now (T252, ferry.ts), as counted up the side. Absent: none. */
+  brought?: number;
   /**
    * The heading she is steered for (deg, whole), for the ribbon of bearings (the user's UAT, 2026-12-17; T165): the
    * captain's compass course, or the master's aim (full and by, the wind less the angle she lies at; keeping station,
@@ -403,6 +406,7 @@ function ownShip(world: World, me: Vessel): OwnShip {
     colours: colours(me),
     chase: chaseGuns(me),
     working: gunsWorked(world, me),
+    ...(soldiersOf(world)?.ferried?.aboard ? { brought: soldiersOf(world)!.ferried!.aboard } : {}),
     ...courseOf(world, me),
   };
 }

@@ -7,7 +7,7 @@ import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
-import { asideOf, clearOfCaptain, crewPosts, crouches, crouchStep, deckAt, dwellStep, offGaze, roomAt, stepsAside, walk, CAPTAIN_ROOM, CROUCH, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+import { SIT_ON_DECK, asideOf, clearOfCaptain, crewPosts, crouches, crouchStep, deckAt, dwellStep, offGaze, roomAt, stepsAside, walk, CAPTAIN_ROOM, CROUCH, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
 import { stationAt } from "../../tools/deck/src/stations.ts";
 
 describe("the people on deck", () => {
@@ -21,6 +21,21 @@ describe("the people on deck", () => {
       expect(helm.every((p) => p.fixed)).toBe(true);
       expect(Math.sign(posts.find((p) => p.role === "officer")!.y)).toBe(weather);
     }
+  });
+
+  it("has the men brought off a beach sit by the bulwarks between the guns, no more than there is room for, and clears them below at quarters (T252)", () => {
+    const sat = (n: number, quarters = false) => crewPosts(brig, 1, quarters, n).filter((p) => p.sits);
+    expect(sat(0)).toEqual([]);
+    expect(sat(6)).toHaveLength(6);
+    const all = sat(60);
+    expect(all.length).toBeGreaterThan(9); expect(all.length).toBeLessThanOrEqual(SIT_ON_DECK);
+    for (const p of all) {
+      expect(Math.min(...brig.guns.filter((g) => Math.sign(g.y) === Math.sign(p.y)).map((g) => Math.abs(g.x - p.x)))).toBeGreaterThan(0.6);
+      expect(Math.hypot(p.x - stationAt(brig, 1, 2).x, p.y - stationAt(brig, 1, 2).y)).toBeGreaterThan(CAPTAIN_ROOM);
+    }
+    // Those already sat down keep their places as more come up the side.
+    expect(all.slice(0, 6)).toEqual(sat(6));
+    expect(sat(60, true)).toEqual([]);
   });
 
   it("keeps the captain's room: no man stands within reach of him at any of his places, and none off her deck (T29)", () => {

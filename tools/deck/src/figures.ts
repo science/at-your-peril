@@ -81,6 +81,8 @@ export interface CrewState {
   /** How long his gaze has rested there (s). */
   held: number;
   onDeck: boolean;
+  /** Men brought off a beach and aboard now (T252). Absent: none. */
+  brought?: number;
   /** The guns whose crews are at work on them now, by id (T142): they stand to them. Absent: none. */
   working?: ReadonlySet<string>;
 }
@@ -123,7 +125,7 @@ export function stepMan(shape: ShipShape, m: Man, s: CrewState): { z: number; tu
   m.x = w.x; m.y = w.y;
   // A gun's crew in his line of sight crouch by the gun while his eye rests there, and stand to work it (T142).
   const working = !!m.post.gun && !!s.working?.has(m.post.gun);
-  m.low = crouchStep(m.low, free && crouches(shape, p, s.eye.x, s.eye.y, s.gaze, s.held, working), s.dt);
+  m.low = crouchStep(m.low, !!m.post.sits || free && crouches(shape, p, s.eye.x, s.eye.y, s.gaze, s.held, working), s.dt);
   return { z: p.z, turned, moving: w.moving, working };
 }
 
@@ -139,11 +141,11 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   const men = new Map<string, Man & { at: number }>();
   let batch: THREE.BatchedMesh | null = null;
   let key = "";
-  const ensure = (weather: 1 | -1, quarters: boolean) => {
-    const k = `${weather}:${quarters}`;
+  const ensure = (weather: 1 | -1, quarters: boolean, brought = 0) => {
+    const k = `${weather}:${quarters}:${brought}`;
     if (k === key) return;
     key = k;
-    const posts = crewPosts(shape, weather, quarters);
+    const posts = crewPosts(shape, weather, quarters, brought);
     // A new batch for the new posts; a man still at his post keeps where he stood.
     const was = new Map(men);
     men.clear();
@@ -165,7 +167,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   return {
     root,
     update(s) {
-      ensure(s.weather, s.quarters);
+      ensure(s.weather, s.quarters, s.brought);
       let i = 0;
       for (const m of men.values()) {
         const { z, turned, moving } = stepMan(shape, m, s);

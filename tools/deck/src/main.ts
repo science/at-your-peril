@@ -636,7 +636,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   crew?.update({
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
     eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
-    working: new Set(f.own.working ?? []),
+    working: new Set(f.own.working ?? []), brought: f.own.brought ?? 0,
   });
   // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
   // Up to a second a picture, so a slow page steadies and tires at the same pace as a quick one.

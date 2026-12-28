@@ -20,6 +20,8 @@ export interface Post {
   facing: number;
   /** He keeps his place whatever the captain does: the helmsmen at the wheel, the lookouts aloft. */
   fixed: boolean;
+  /** He sits on the deck, out of the way of the hands. */
+  sits?: true;
   /** A gun's crew: the gun's id in her armament (T142: they stand to work it). */
   gun?: string;
 }
@@ -41,6 +43,23 @@ export function stepsAside(p: Post): boolean {
  */
 export function crouches(shape: ShipShape, p: Post, eyeX: number, eyeY: number, gaze: number, held: number, working: boolean): boolean {
   return p.role === "gunner" && !working && held >= DWELL && asideOf(shape, p, eyeX, eyeY, gaze) !== null;
+}
+
+/** So many of the men brought off a beach stay on deck where the captain sees them (T252); the rest are sent below, clear of the working of her. ESTIMATE. */
+export const SIT_ON_DECK = 20;
+
+/**
+ * Where men brought off a beach sit: by the bulwarks between the guns, in pairs, before the captain's part of the deck, filled from amidships where they
+ * come up the side. None at quarters, when the guns are worked.
+ */
+export function broughtAboard(shape: ShipShape, men: number): Post[] {
+  const main = shape.masts.find((m) => m.id === "main") ?? shape.masts[0];
+  if (shape.hull.open || !main) return [];
+  const spots = [-1, 1].flatMap((side) => {
+    const guns = shape.guns.filter((g) => Math.sign(g.y) === side).map((g) => g.x).sort((a, b) => a - b);
+    return guns.slice(1).flatMap((x, i) => { const mid = (x + guns[i]!) / 2; return mid > main.x - 3 ? [{ x: mid - 0.32, side }, { x: mid + 0.32, side }] : []; });
+  }).sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
+  return spots.slice(0, Math.min(men, SIT_ON_DECK)).map((s, i) => ({ id: `soldier-${i}`, role: "hand" as const, x: s.x, y: s.side * roomAt(shape, s.x), z: shape.hull.deck, facing: -s.side * 90 + ((i * 37) % 50) - 25, fixed: true, sits: true as const }));
 }
 
 /** A crouching man's height, a share of his standing height: down on his hams by the carriage. */
@@ -75,9 +94,9 @@ export function roomAt(shape: ShipShape, x: number): number {
 
 /**
  * Who stands where on a decked ship. `weather` is the weather side (+1 starboard, −1 larboard): the
- * officer of the watch keeps it; `quarters` puts the guns' crews at their guns. Open boats carry none.
+ * officer of the watch keeps it; `quarters` puts the guns' crews at their guns; `brought`, men brought off a beach, sit about the deck. Open boats carry none.
  */
-export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean): Post[] {
+export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean, brought = 0): Post[] {
   const h = shape.hull, L = h.lwl, out: Post[] = [];
   if (h.open) return out;
   const add = (id: string, role: Role, x: number, y: number, facing: number, fixed = false, z?: number, gun?: string) => {
@@ -125,6 +144,7 @@ export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean):
     const heel = -0.85 * h.draught, top = cap - 0.139 * (cap - heel), cross = topCap - 0.111 * (topCap - top);
     add(`lookout-${m.id}`, "lookout", m.x - (cross - h.deck) * Math.tan((m.rake * Math.PI) / 180) - 0.3, 0.6, 0, true, cross + 0.1);
   }
+  if (brought > 0 && !quarters) out.push(...broughtAboard(shape, brought));
   // At quarters, a crew at each gun's breech on the deck the captain can see (the waist's under the gangways are hidden).
   if (quarters) {
     shape.guns.forEach((g, i) => {

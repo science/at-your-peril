@@ -2,6 +2,7 @@
  * The men on the beach (docs/design/the-pilots-channel.md, "Why the ship goes in", RB1 to RB4; the user, 2026-12-28): sixty royalists brought off
  * the cove to the ship in the pool, a boat going to and fro till all are aboard, or till she is recalled.
  */
+import { captainFrame } from "../../src/present/captain-frame.ts";
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
@@ -174,5 +175,14 @@ describe("what the officers say of it", () => {
     expect(all).toMatch(/keel/);
     expect(all).toMatch(/ever be reported or recorded/);
     expect(all).not.toMatch(/swamped/);
+  });
+});
+
+describe("the soldiers aboard as the deck sees them", () => {
+  it("are in the captain's frame once they have been counted up the side, and not before", () => {
+    const w = pilotsLevel(1);
+    expect(captainFrame(w).own.brought).toBeUndefined();
+    soldiersOf(w)!.ferried!.aboard = 22;
+    expect(captainFrame(w).own.brought).toBe(22);
   });
 });
