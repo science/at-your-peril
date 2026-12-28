@@ -285,7 +285,7 @@ function dayTold(flow: WeekFlow, dated: boolean): string[] {
 
 /** The week goes on from where it stands until he is to be asked something: the days that pass, or on which she only does what was ordered, are done and told, and then comes the morning, or the question of a second day, or the end. */
 function goesOn(flow: WeekFlow, told: string[] = []): FlowResult {
-  const { week } = flow, lines = [...told]; delete flow.asking; delete flow.found;
+  const { week } = flow, lines = [...told]; delete flow.asking; delete flow.found; delete flow.rouses;
   for (;;) {
     const s = nextStep(week);
     if (s.do === "over") return { lines: [...lines, "", "THE WEEK'S END", "", ...paras(weekReport(week)), ""], then: MENU };

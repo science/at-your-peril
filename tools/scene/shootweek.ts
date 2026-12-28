@@ -35,7 +35,7 @@ await page.goto(`${server.url}scene/`); await page.waitForFunction("window.week 
 await page.click("#apart .do:has-text('Call the officers')"); await page.waitForSelector("#begin:not([disabled])", { timeout: 40000 }); await snapScene("council"); await page.click("#begin");
 for (const press of ["2", "4", "1"]) { await page.waitForFunction("document.getElementById('choices').children.length > 0", undefined, { timeout: 90000 }); await page.waitForTimeout(1200); await snapScene("council-sits"); await page.keyboard.press(press); await page.waitForTimeout(300); }
 await page.waitForSelector("#on", { state: "visible", timeout: 90000 }); await snapScene("council-over"); await page.click("#on"); await page.waitForFunction("window.week && week.at"); await snap("settled");
-if (!flow.week.plan || !(await page.locator("#apart .do:has-text('Go on with what was settled')").count())) bad.push("nothing was settled");
+if (!flow.week.plan || !(await page.locator("#here .do:has-text('Go on with what was settled')").count())) bad.push("nothing was settled");
 const p = await page.evaluate("week.sheet.numberAt('erquy')") as { px: number; py: number }, box = (await page.locator("#sheet").boundingBox())!;
 await page.mouse.click(box.x + p.px, box.y + p.py); await snap("erquy");
 await page.click("#here .do:has-text('Raid the battery')"); await page.waitForFunction("week.at && !!week.at.question"); await snap("how-the-raid-is-done"); await page.click("#here .do:has-text('Back to the chart')"); await page.waitForFunction("week.at && !week.at.question");

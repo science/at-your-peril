@@ -52,6 +52,10 @@ describe("the week by three choices, at the chart", () => {
     const f = flow([LIGHT, LIGHT], { ...FAR, plan: { by: "captain" as const, name: "", day: 1, aims: [{ kind: "raid" as const, district: "saint-quay" as const, battery: "saint-quay" }] } }); expect(weekOpen(f)!.settled).toBeDefined();
     const told = said(f, "raid bréhat"); expect(told).not.toMatch(/settled (stands|is off)|We settled/); const at = weekOpen(f)!; expect(at.settled).toBeUndefined(); expect(at.stands).toBeUndefined(); expect(at.plan).toBeUndefined();
   });
+  it("what a raid at Erquy does to the cove is said once, though he went back to the chart after hearing it", () => {
+    const f = flow([LIGHT, LIGHT, NORTH, LIGHT]); expect(said(f, "raid erquy")).toMatch(/rouse the whole place/); said(f, "back"); said(f, "lie in the offing");
+    expect(said(f, "raid erquy")).toMatch(/THE MORNING OF SATURDAY/); expect(text(weekOpen(f)!.question!.words)).not.toMatch(/rouse the whole place/);
+  });
   it("a thing pressed on the page is that thing, though its name begins with go", () => {
     const f = flow([], { temptations: [{ id: "convoy", kind: "convoy", district: "saint-brieuc", harbour: "le-legue", state: "there", known: 1 }] }), label = weekOpen(f)!.chart.places.flatMap((p) => p.things).find((t) => /^Go after the convoy/.test(t.label))!.label;
     expect(said(f, label)).toMatch(/THE EVENING.*corvette/); expect(f.week.log[0]!.choice.kind).toBe("take");

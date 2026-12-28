@@ -9,6 +9,12 @@ settled questions.
 - **When he may ask again** (decided here): of another ship, once for her too; in a new fight, which is a new beat to quarters; and of the same ship if he was told to turn away, since the captain has shown that he wants it, then in fewer words. Not because she now rakes the other end, nor because time has passed.
 - **After a no he still says it** (decided here): "The Vigilante is raking us across the stern, sir!", not oftener than every 5, 10 and then 15 minutes. It asks nothing and stops no clock under normal auto-pause at any speed; aggressive stops for it up to x5.
 - **No other officer goes on where the master has left off** (decided here): the first lieutenant's offer of an officer to the raked guns (`--nerve`) and his word that the escort comes down on us no longer stop the clock.
+## 2026-12-28 (T260: mission 2's week by three choices)
+
+- **Three choices, each of two days' work** (the user, by interview), on the first, third and fifth mornings. What is ordered is done on the first of its two days that allows it, and nobody spends a choice on getting to a place. If neither day allows it, the choice is spent and the captain is told why (`the-week.md`, "Three choices").
+- **A week already begun in a save keeps its choice each morning** until it ends.
+- **A vessel found by looking is asked about in one question** (decided here): how she is to be cut out, or "Let her be". Two questions, one after the other, would have asked the same thing twice.
+- **The raids were measured before and after, and nothing was tuned.**
 
 ## 2026-12-28 (T256: what the royalists are worth)
 
