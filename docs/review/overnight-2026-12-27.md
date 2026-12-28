@@ -26,6 +26,8 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **The night on the sand** says what became of the soldiers.
 - **Mission 2's orders:** a test agent put 3,187 lines through the parser, as a landsman would type them, and 140 were taken for something else than they said. All of those are mended. The worst was "pump out the water", which threw her fresh water over the side. ([`misread-orders.md`](misread-orders.md))
 - **"Wait until..."** takes water on the bar, high water, the turn of the tide, the moon, the boats back, the surf going down, and the ship floating off. An officer says when it has come, or why it is not to be had. "How many trips can we make?", "how long will the boats take?" and "will the wind hold?" are answered.
+- **The friends' light late, in the landing and the pickup:** "take us closer to the land" could heave her to at the same place all evening, because the master keeps a mile of room for his doubt of where she is.
+  With no bottom at the last cast of the lead he now stands in without it, and Mr Ashby says why. The night on which this was found is now won by a captain who only does as he is told.
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.
