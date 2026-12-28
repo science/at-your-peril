@@ -32,6 +32,8 @@ import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
 import { couldLie, stoppedOnPurpose } from "./fuller.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
+import { comingBackNow, NO_NEARER } from "./seeing-done.ts";
+import { aimAbout, ANCHORS } from "./kept.ts";
 import { boatName } from "./boats.ts";
 import { CAT_S, HEAVE_RATE, LONG_SCOPE_KN, tackleOf } from "./anchors.ts";
 import { cableSlack, LEAST_WIND_KN, lies } from "./lay-back.ts";
@@ -421,8 +423,10 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor with a boat in the tackles, lying alongside on her boat rope, or recalled and coming back: she is stopped on purpose.
   const inAction = atQuarters(world);
   // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
-  const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
-  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
+  // Nor waiting to let go an anchor as soon as its cable is bent, or for a slipped cable's end (T247): sail made would carry her off it.
+  const stopped = !!ours(world).stopping || !!aimAbout(world, ANCHORS) || tackleOf(ours(world)).some((a) => a.work?.kind === "recover") || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
+  const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning")
+    || !!world.kept?.some((a) => a.want === "alongside"); // recalled, and not yet answering (T247): more sail would take us from her
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...goneChecks(world), ...lightsChecks(world),
@@ -1030,7 +1034,8 @@ function boatChecks(world: World): Seen[] {
     const bo = boatOfficerOf(boat);
     if (!bo) continue;
     const name = boatName(me.cls, boat.id);
-    if (bo.duty === "lying-to" && bo.recalled === undefined && inSight(world, me, boat)) {
+    // Lying to because he told her to, or told to do another thing since, she is not waiting for the recall (T247).
+    if (bo.duty === "lying-to" && bo.recalled === undefined && !bo.signalled && aimAbout(world, boat.id)?.want !== "told" && inSight(world, me, boat)) {
       const hail = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL ? "yes" : "no";
       out.push(noticed("boat-waiting", { matter: `waiting ${boat.id}`, due: bo.since + BOAT_WAITING, facts: { name, hail }, proposal: { kind: "recall-boat", boat: boat.id } }));
     }
@@ -1043,6 +1048,9 @@ function boatChecks(world: World): Seen[] {
     if (world.patrol && !inSight(world, me, boat)) continue;
     if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
+    } else {
+      const stuck = noNearer(world, boat.id);
+      if (stuck) out.push(stuck);
     }
     if (bo.duty === "returning" && bo.standingOff && !bo.signalled && bo.standingSince !== undefined && !wayNoMatter(world)) {
       const way = Math.abs(toKnots(me.ship.u));
@@ -1050,6 +1058,38 @@ function boatChecks(world: World): Seen[] {
     }
   }
   return out;
+}
+
+/** A question put this short a time ago (s) is the same breath. */
+const JUST_ASKED = 120;
+/** The master has just asked whether to heave to for this boat, and has no answer yet: he has said it for the first lieutenant too (T247). */
+export function wayAsked(world: World, boat: string): boolean {
+  const q = world.officers.inquiry;
+  return !!q && world.t - q.at < JUST_ASKED && q.kind === "way-on-for-boat" && q.matter === `recall ${boat}`;
+}
+
+/**
+ * A boat of ours coming back to us that has gained nothing for some minutes (T247): set down by the tide or the wind, or we are
+ * going away from her. Who asks it was already asked to heave to for her (`boat-coming-back`) is not heard on top of it. With way on the ship,
+ * he would heave to; lying still, he would run down to her; at anchor he can only say so.
+ */
+export function noNearer(world: World, id: string): Seen | null {
+  const me = ours(world), boat = world.ships.find((v) => v.id === id), bo = boatOfficerOf(boat);
+  if (!boat || bo?.duty !== "returning" || bo.signalled || bo.standingOff || bo.bailing !== undefined || boat.ship.aground) return null;
+  const now = comingBackNow(world, id);
+  if (now.state !== "stuck") return null;
+  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = lyingFast(me) || standingOffDanger(me);
+  const proposal: OrderSpec | null = fast ? null : way ? { kind: "heave-to" }
+    : { kind: "keep-station", target: id, name: `the ${name}`, mode: "station", at: { astern: CABLE } };
+  const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: fast ? "" : way ? "heave-to" : "close" };
+  return noticed("boat-no-nearer", { matter: `no nearer ${id}`, due: now.since + NO_NEARER, facts, proposal });
+}
+
+/** A matter put to the captain now, at his order, whatever its clock (T247): the question stands as if it had come due. */
+export function askNow(world: World, f: Seen): void {
+  const o = world.officers, matter = matterOf(f), before = o.memory[matter];
+  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: world.t, level: f.level ?? 0, goneSince: null };
+  if (f.proposal) o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: world.t, matter };
 }
 
 /**

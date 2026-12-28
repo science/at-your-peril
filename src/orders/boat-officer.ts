@@ -60,6 +60,9 @@ import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { boatOnCliffNight } from "./cliff-boat.ts";
+import { keepAim } from "./kept.ts";
+import { boatSeesUs } from "./seeing-done.ts";
+import { wayAsked } from "./officers.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
@@ -187,6 +190,8 @@ export interface BoatOfficer extends Clearing {
   /** The ship's signal to him (a "prize" hoist with his pendant), as he has seen it flying; and those he has answered. */
   reading?: { serial: number; lookAt: number };
   answered?: number[];
+  /** Coming toward the ship to make out a signal he cannot read, a gun fired or a lantern shown with it (T247): its serial. */
+  toRead?: number;
   /** What he has to report at the next step. */
   say: Said[];
   /** Laying out one of the ship's anchors (laying-out.ts, duty "laying-out"; anchoring.md, Decided here 23). */
@@ -255,7 +260,7 @@ export const BOAT_STEPS: ReadonlySet<PrizeStep["kind"]> = new Set(["heave-to", "
  * vessel is. Come up within CAUGHT_UP of us and then beyond DROPPING, the officer of the watch says she cannot keep up,
  * once until she comes up again. ESTIMATES: "a cable or two astern" (the user), half a mile (the ticket).
  */
-const FOLLOW_ASTERN = 1.5 * CABLE, DROPPING = NAUTICAL_MILE / 2, CAUGHT_UP = 3 * CABLE;
+const FOLLOW_ASTERN = 1.5 * CABLE, READING_ASTERN = 0.7 * CABLE, DROPPING = NAUTICAL_MILE / 2, CAUGHT_UP = 3 * CABLE;
 /**
  * Lying by a vessel (T155, item 3): her station is LIE_BY off the vessel, on the side toward us; at least ESCORT_CLEAR
  * from an escort that has not struck (half as much again as `MUSKET_SHOT`, convoy.ts, a cable). She makes for it when
@@ -265,7 +270,7 @@ const LIE_BY = CABLE, ESCORT_CLEAR = 1.5 * CABLE, STATION_SLACK = 0.4 * CABLE, S
 /** Keeping her distance, she stands away until this much further off before she lies to again (m). */
 const KEEP_CLEAR = 0.1 * NAUTICAL_MILE;
 /** A boat keeps from a vessel a mile, with no distance signalled (as a prize does). */
-const BOAT_KEEP_MILES = 1;
+export const BOAT_KEEP_MILES = 1;
 
 export type AwayAnswer = { ok: true; fromTow?: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
@@ -604,6 +609,7 @@ export function possess(world: World, prize: string, id: string = FIRST_CUTTER):
     if (o.duty !== "lying-by") return { ok: false, why: o.duty === "possessing" || o.duty === "making-sail" ? "on her way" : "away" };
     if (hoistsOf(ours(world)).some((h) => (h.kind === "possess" || h.kind === "recall") && h.down === undefined)) return { ok: false, why: "hoisted" };
     makeHoist(world, ours(world), { kind: "possess", indicated: prize, dice: boat!, boat: id });
+    keepAim(world, { about: id, want: "told", prize, owner: "signal-midshipman" });
     return { ok: true, how: "signal" };
   }
   const r = awayBoat(world, id);
@@ -1120,7 +1126,14 @@ const signalsTo = (world: World, id: string): Hoist[] => hoistsOf(ours(world)).f
  * "Recall the cutter". On her boat rope she is hailed: her sails come down and she lies as she lay. Away,
  * the recall is hoisted (the cutter's pendant over the weft), and she obeys it when her officer sees it.
  */
-export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswer {
+export function recallBoat(world: World, id: string = FIRST_CUTTER, how: { quiet?: true } = {}): RecallAnswer {
+  const r = recall(world, id);
+  // Kept till she is alongside (T247); a recall flying already is the same order, given again.
+  if (r.ok && boatOfficerOf(boatVessel(world, id))) keepAim(world, { about: id, want: "alongside", owner: "first-lieutenant", ...how });
+  return r;
+}
+
+function recall(world: World, id: string): RecallAnswer {
   const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (!boat || !o) return { ok: false, why: "not away" };
   // On her way back, and told nothing since (T246): told to follow us or to lie to, she is not coming, and is recalled like any other.
@@ -1345,16 +1358,12 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     if (!told) delete o.told;
     else if (o.told?.serial !== told.serial) {
       const dice = rngOf(world, boat);
-      if (inSight(world, me, boat)) o.told = { serial: told.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
-    } else if (world.t >= o.told.lookAt && legible(world, me, boat, GLASS).ok) {
-      makeHoist(world, boat, { kind: "answer", answers: told });
-      o.prize = told.indicated;
-      delete o.signalled; // a new errand
-      o.duty = "possessing";
-      o.since = world.t;
-      delete o.told;
-      setSail(world, boat, o.plan);
-      said.push({ type: "BoatTakesSignal", significance: 1, data: { ...named(world, boat.id), vessel: told.indicated, prize: world.ships.find((v) => v.id === told.indicated)?.ship.name } });
+      if (called(world, me, boat, told)) o.told = { serial: told.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    } else if (world.t >= o.told.lookAt) {
+      if (legible(world, me, boat, GLASS).ok) {
+        makeHoist(world, boat, { kind: "answer", answers: told });
+        said.push(goToTake(world, boat, o, told));
+      } else comeToRead(world, boat, o, told, said);
     }
   }
   // A signal carried out comes down a little after its preparative. ("My course is completed" flies until answered.)
@@ -1372,8 +1381,9 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       if (inSight(world, me, boat) || seesLantern(world, boat, recall)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
     } else if (world.t >= o.recall.lookAt && (legible(world, me, boat, GLASS).ok || seesLantern(world, boat, recall))) obeyRecall(world, boat, o, recall);
     // A gun fired with it (T147, 6): heard, he looks to the ship and takes it as the recall, unread or not, so long as he
-    // can see her; some seconds to turn his glass on her (GUN_HEEDED).
-    else if (recall.gun !== undefined && inSight(world, me, boat)) {
+    // can see her (the ship, if not her flags; T247); some seconds to turn his glass on her (GUN_HEEDED).
+    const reading = boat.officer === o && (o.duty !== "returning" || !!o.signalled); // not obeyed just now
+    if (reading && recall?.gun !== undefined && (inSight(world, me, boat) || boatSeesUs(world, boat))) {
       const r = (o.recall ??= { serial: recall.serial, lookAt: Infinity });
       r.gunAt ??= recall.gun + Math.round(rngOf(world, boat).range(GUN_HEEDED[0], GUN_HEEDED[1]));
       if (world.t >= r.gunAt) obeyRecall(world, boat, o, recall);
@@ -1461,9 +1471,11 @@ export function signalBoat(world: World, id: string, steps: readonly PrizeStep[]
   for (const h of hoistsOf(me)) if (h.down === undefined && ((h.kind === "prize" && h.to?.includes(id)) || (h.kind === "recall" && (h.boat ?? id) === id))) haulDown(world, h);
   if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= HAIL) {
     carryOutSignal(world, boat, steps, null);
+    keepAim(world, { about: id, want: steps[0]!.kind === "close" ? "alongside" : "told", step: steps[0]!, owner: "first-lieutenant" });
     return { ok: true, hailed: true };
   }
   makeHoist(world, me, { kind: "prize", flags: ["cutter-pendant", ...stepFlags(world, steps, true)], dice: boat, to: [id], boat: id, steps: [...steps] });
+  keepAim(world, { about: id, want: "told", step: steps[0]!, owner: "signal-midshipman" });
   return { ok: true, hailed: false };
 }
 
@@ -1473,7 +1485,7 @@ export function signalledWords(world: World, o: BoatOfficer): string | null {
   if (!sg) return null;
   if (sg.kind === "heave-to") return "lying to by our signal";
   if (sg.kind === "lie-by") return `lying by the ${world.ships.find((v) => v.id === sg.vessel)?.ship.name ?? "vessel"} by our signal`;
-  if (sg.kind === "follow") return "following in our wake by our signal";
+  if (sg.kind === "follow") return o.toRead !== undefined ? "closing us to make out our signal" : "following in our wake by our signal";
   if (sg.kind === "course") return sg.run ? `making ${boatDistanceWords(sg.run.miles)} ${compassWords(sg.heading)} by our signal` : `steering ${compassWords(sg.heading)} by our signal`;
   const from = world.ships.find((v) => v.id === sg.vessel), miles = sg.miles ?? BOAT_KEEP_MILES;
   const who = !from ? "the vessel" : from === ours(world) ? "us" : `the ${from.ship.name}`;
@@ -1499,6 +1511,7 @@ function lieTo(world: World, boat: Vessel): void {
 export function carryOutSignal(world: World, boat: Vessel, steps: readonly PrizeStep[], hoist: Hoist | null): void {
   const o = boatOfficerOf(boat), step = steps.find((x) => BOAT_STEPS.has(x.kind));
   if (!o || !step) return;
+  delete o.toRead;
   if (step.kind === "close") {
     delete o.signalled;
     o.recalled = world.t;
@@ -1558,15 +1571,45 @@ function watchSignal(world: World, boat: Vessel, o: BoatOfficer, said: Said[]): 
   if (!h) { delete o.reading; return; }
   if (o.reading?.serial !== h.serial) {
     const dice = rngOf(world, boat);
-    if (inSight(world, me, boat)) o.reading = { serial: h.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    if (called(world, me, boat, h)) o.reading = { serial: h.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
     return;
   }
-  if (world.t < o.reading.lookAt || !legible(world, me, boat, GLASS).ok) return;
+  if (world.t < o.reading.lookAt) return;
+  if (!legible(world, me, boat, GLASS).ok) { comeToRead(world, boat, o, h, said); return; }
   (o.answered ??= []).push(h.serial);
   delete o.reading;
   const close = h.steps?.some((x) => x.kind === "close");
   carryOutSignal(world, boat, h.steps ?? [], h);
   if (!close) said.push({ type: "BoatAnswersSignal", significance: 1, data: named(world, boat.id) });
+}
+
+/** He takes the signal to possess another prize, read or hailed to him, and makes sail for her: a new errand. */
+export function goToTake(world: World, boat: Vessel, o: BoatOfficer, told: Hoist): Said {
+  o.prize = told.indicated;
+  delete o.signalled;
+  delete o.toRead;
+  delete o.told;
+  o.duty = "possessing";
+  o.since = world.t;
+  setSail(world, boat, o.plan);
+  return { type: "BoatTakesSignal", significance: 1, data: { ...named(world, boat.id), vessel: told.indicated, prize: world.ships.find((v) => v.id === told.indicated)?.ship.name } };
+}
+
+/** He notices our hoist: he sees the flags, or the lantern shown with it, or hears the gun and looks to the ship. */
+const called = (world: World, me: Vessel, boat: Vessel, h: Hoist): boolean => inSight(world, me, boat) || seesLantern(world, boat, h) || (h.gun !== undefined && boatSeesUs(world, boat));
+
+/**
+ * A signal he cannot make out, and a gun fired with it that he hears, or a lantern shown with it that he sees (T247): he takes
+ * it that he is wanted, and stands toward the ship till he can read her, or she can hail him.
+ */
+function comeToRead(world: World, boat: Vessel, o: BoatOfficer, h: Hoist, said: Said[]): void {
+  if (o.toRead === h.serial) return;
+  const wanted = (h.gun !== undefined && world.t >= h.gun + GUN_HEEDED[0] && boatSeesUs(world, boat)) || seesLantern(world, boat, h);
+  if (!wanted) return;
+  o.toRead = h.serial;
+  o.signalled = { kind: "follow" };
+  delete o.away;
+  said.push({ type: "BoatComesToRead", significance: 1, data: named(world, boat.id) });
 }
 
 /** One step of a signal in hand: lie to, steer the course, or keep the distance. */
@@ -1672,7 +1715,8 @@ function keepBy(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSign
  */
 function followUs(world: World, boat: Vessel, o: BoatOfficer, sg: Extract<BoatSignalled, { kind: "follow" }>, env: Env, said: Said[]): void {
   const me = ours(world).ship, h = (me.heading * Math.PI) / 180;
-  const at = { x: me.x - FOLLOW_ASTERN * Math.sin(h), y: me.y - FOLLOW_ASTERN * Math.cos(h) };
+  const astern = o.toRead !== undefined ? READING_ASTERN : FOLLOW_ASTERN; // near enough to be hailed
+  const at = { x: me.x - astern * Math.sin(h), y: me.y - astern * Math.cos(h) };
   const off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y), r = Math.hypot(boat.ship.x - me.x, boat.ship.y - me.y);
   if (r < CAUGHT_UP) sg.up = true;
   else if (r > DROPPING && sg.up) {
@@ -1923,7 +1967,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     const riding = ridingToAnchor(me);
     const again = o.standingSaid !== undefined && world.t - o.standingSaid < STANDING_AGAIN;
     if (!again) o.standingSaid = world.t;
-    if (!again) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
+    if (!again && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is

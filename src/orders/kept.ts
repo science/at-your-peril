@@ -1,0 +1,60 @@
+/**
+ * The captain's orders that want an outcome, kept until it is reached (docs/design/orders-as-aims.md, A1; T247).
+ *
+ * An order to a boat or about an anchor is not finished with when it has been given: what the captain wanted is kept here, with
+ * the officer who has charge of it, when it was ordered, and when it was last seen to move. A newer order about the same boat, or
+ * about the anchors, takes the older one's place. How each stands is judged from the world and not from here
+ * (`seeing-done.ts`), and so is what the officer does when it is stuck.
+ *
+ * Kept too, though nobody ordered it: a boat of ours on her way back of herself (`own`), so that "she's on her way back to us
+ * already" is said only of one that is getting nearer.
+ */
+import type { AnchorId } from "../ship/ground-tackle.ts";
+import type { OfficerRole } from "./findings.ts";
+import type { PrizeStep } from "./prizes.ts";
+import type { World } from "./world.ts";
+
+/** The anchors are one matter, whichever is spoken of. */
+export const ANCHORS = "anchors";
+
+export interface KeptAim {
+  /** What it is about: a boat's id, or ANCHORS. */
+  about: string;
+  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent. */
+  want: "alongside" | "told" | "let-go";
+  /** What she was signalled to do. */
+  step?: PrizeStep;
+  /** Or the prize she was signalled to take possession of. */
+  prize?: string;
+  /** The anchor to be let go. */
+  anchor?: AnchorId;
+  owner: OfficerRole;
+  at: number;
+  /** Nobody ordered it: she is coming back of herself. */
+  own?: true;
+  /** The captain said "quietly": nothing is to be heard or seen from far off (loudness.ts). */
+  quiet?: true;
+  /** The nearest she has been to the ship since (m), and when she was last seen to gain anything on that. */
+  best?: number;
+  moved: number;
+}
+
+/** The aim in hand about a boat or the anchors, if there is one. */
+export function aimAbout(world: World, about: string): KeptAim | undefined {
+  return world.kept?.find((a) => a.about === about);
+}
+
+/** An aim kept, in place of any older one about the same thing. */
+export function keepAim(world: World, aim: Omit<KeptAim, "at" | "moved">): KeptAim {
+  dropAim(world, aim.about);
+  const kept: KeptAim = { ...aim, at: world.t, moved: world.t };
+  (world.kept ??= []).push(kept);
+  return kept;
+}
+
+/** Reached, belayed, or overtaken: no longer in hand. */
+export function dropAim(world: World, about: string): void {
+  if (!world.kept) return;
+  world.kept = world.kept.filter((a) => a.about !== about);
+  if (!world.kept.length) delete world.kept;
+}

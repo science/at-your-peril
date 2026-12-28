@@ -171,10 +171,10 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
 });
 
 describe("R7: the orders a captain reaches for", () => {
-  it("hoist in the cutter, she not alongside: the first lieutenant offers the recall, and yes makes it", () => {
+  it("hoist in the cutter, she not alongside: the first lieutenant recalls her, to hoist her in when she comes (T247)", () => {
     const s = createSession(cutterLyingBy(0, 400));
-    expect(say(s, "hoist in the cutter")).toBe("First lieutenant: The cutter's not alongside, sir. Shall I make her recall?");
-    expect(say(s, "yes")).toMatch(/Her pendant over the weft/);
+    expect(say(s, "hoist in the cutter")).toBe("First lieutenant: Recall the cutter, aye aye, sir. Her pendant over the weft, at the main. We'll hoist her in when she's alongside.");
+    expect(ours(s.clock.world).boats.hoistWhenIn).toBe("first-cutter");
     expect(recallFlying(s)).toBe(true);
   });
 

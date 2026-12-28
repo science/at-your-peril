@@ -26,6 +26,10 @@ settled questions.
 - **An officer given an order tries to carry it out** (the user). He picks his own means and goes on to the next when one fails. He does not come back for leave at each.
 - **Orders are quiet or loud** (the user). Under a quiet one he does nothing that can be heard or seen from far off (a gun, a rocket, a blue light), unless it is needed to defend his people and he cannot ask, as in a boat or on a raid. Decided here: an order is quiet when the captain says so, or when the
   service is (the ship darkened, a party being landed, a boat sent in by night) and nothing has yet roused the coast. Any other order is loud, and he may fire a gun for it without asking.
+- **False colours near a convoy make the service a quiet one** (decided here; the user may think otherwise): a gun would draw every eye to a ship passing for a friend. So the midshipman asks before he fires one with a recall.
+- **A boat that cannot read a signal stands toward us at a gun or a lantern** (decided here): she knows she is wanted, and not for what. The recall alone is taken by the gun itself, as before.
+- **"Hoist in the cutter" recalls her** (decided here), where the first lieutenant used to ask. He still asks where a recall would undo something: a prize, a landing, an anchor being laid out.
+- **Slip or cut with two anchors down and neither named is of both** (decided here), as weighing has been since T90.
 - **Two orders of the captain's that cannot both be kept are his to choose between** (decided here): to leave the course he has ordered so as to run down to a boat, the officer asks.
 - **Jev is to judge some of the officers' decisions** (the user), once the coded aims stand. Measured first against the coded answers; the coded rule answers whenever Jev does not.
 - **The pilot's channel begins with the chart** (the user): the orders read on the page, the clock stopped, and the entry, the line in and the pool worked out and marked. Then she sails.

@@ -10,6 +10,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { officerOf, possess, recallBoat } from "../../src/orders/boat-officer.ts";
+import { aimAbout } from "../../src/orders/kept.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -109,12 +110,26 @@ describe("the cutter not answering: what he would do (T147, 6)", () => {
     expect(describeEvent(q[0]!, w)).toMatch(/she is too far off to read it\. Shall we close her, sir\?$/);
   });
 
-  it("our flags edge-on to her: he proposes a station she can read them from", () => {
+  it("our flags edge-on to her: a gun is fired with it of himself, she stands toward us, reads it, and takes the prize (T247)", () => {
     const w = cutterFarOff();
     struckAt(w, "deux-freres", 3 * CABLE, -3 * CABLE);
     possess(w, "deux-freres");
     edgeOn(w, 3);
+    const said = run(w, 3600, has("PrizeTaken", "deux-freres"));
+    expect(said.some((e) => e.type === "NextMeans" && e.data?.means === "gun")).toBe(true);
+    expect(inquiries(said)).toEqual([]);
+    expect(said.some((e) => e.type === "PrizeTaken" && e.data?.vessel === "deux-freres")).toBe(true);
+  });
+
+  it("the same under a quiet order: he asks for the gun, and told no proposes a station she can read our flags from", () => {
+    const w = cutterFarOff();
+    struckAt(w, "deux-freres", 3 * CABLE, -3 * CABLE);
+    possess(w, "deux-freres");
+    aimAbout(w, boatVessel(w)!.id)!.quiet = true;
+    edgeOn(w, 3);
     expect(legible(w, ours(w), boatVessel(w)!, GLASS)).toMatchObject({ ok: false, why: "edge-on" });
+    expect(inquiries(run(w, 300, (es) => inquiries(es).length > 0))[0]!.data!.proposal).toEqual({ kind: "signal-gun", to: "windward" });
+    answerQuestion(w, false);
     const q = inquiries(run(w, 300, (es) => inquiries(es).length > 0));
     expect(q).toHaveLength(1);
     expect(q[0]!.data!.facts).toMatchObject({ why: "edge-on" });

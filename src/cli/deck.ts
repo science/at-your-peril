@@ -57,8 +57,11 @@ import type { World } from "../orders/world.ts";
 import { isSpilled, presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, closeInquiry, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, closeInquiry, askStrikeSpares, offerCloseToHail, offerColoursToSummon, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerMenFromGuns, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall, askNow, noNearer } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
+import { keepAim } from "../orders/kept.ts";
+import { comingBackNow, gunOfHimself, gunServes, unansweredTo } from "../orders/seeing-done.ts";
+import { signalChecks } from "../orders/midshipman.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, crewToPut, prizeCrewFor, prizeMenOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
@@ -372,7 +375,8 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
       case "no such boat": return [`We carry no ${name}, sir.`];
       case "not in use": return [`Only the ${inUse(me.cls)} ${me.cls.boats?.filter((b) => b.vessel).length === 1 ? "is" : "are"} in use, sir.`];
       case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
-      case "in hand": return ["The hands are at the tackles already, sir."];
+      // Being hoisted out: she goes on into the water, and comes in again as soon as she lies there (T247).
+      case "in hand": return [way === "in" && hoistWhenIn(world, id) ? `The ${name}'s going out at this moment, sir: we'll have her in again as soon as she's down.` : "The hands are at the tackles already, sir."];
       // With no boat to send (T62): where each boat is, and the offer to hail a struck vessel for hers.
       case "not stowed": return way === "out" && !boatToSend(world) ? [boatsWhere(world), ...herBoatOffer(world)] : [`The ${name}'s in the water already, sir.`];
       case "not afloat": return [`The ${name}'s on the booms, sir.`];
@@ -380,8 +384,13 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
       case "not alongside":
         // On her way back already: the order is kept till she comes (the user's UAT, 2026-12-25).
         if (hoistWhenIn(world, id)) return ["Hoist her in when she's alongside, aye aye, sir."];
+        // Away and not coming: he recalls her himself, and hoists her in when she comes (T247; he used to ask, and wait).
+        if (callable(world, id)) return recallFor(world, id, "hoist");
         return [offerRecall(world, id, "not-alongside") ? lieutenantAsks(world) : `The ${name}'s not alongside, sir.`];
-      case "making sail": return [`The ${name}'s making sail to go away, sir: recall her first.`];
+      case "making sail": { // her sails come down again, and he goes on
+        const r = recallBoat(world, id);
+        return r.ok && !boatOfficerOf(boatVessel(world, id)) ? hoistAnswer(world, "in", id) : [`The ${name}'s making sail to go away, sir: recall her first.`];
+      }
       case "rope taken": return [`The ${boatName(me.cls, me.boatRope!.vessel)} lies on the boat rope, sir: she must go away or come in first.`];
       case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];
       case "cleared away": return [`The ${name}'s cleared away already, sir.`];
@@ -425,6 +434,19 @@ function waitsForWay(world: World): string {
   if (wayKn <= SAFE_WAY) return "";
   return lyingFast(ours(world)) ? ` The tide's running past us at ${knotsWords(wayKn)}, sir: I'll lower her when it eases, or now, if you'll take the risk. (lower her now)`
     : ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.`;
+}
+
+/** Away on nothing that a recall would undo, she may be called back by the officer who wants her (T247): not from a prize, a beach, or an anchor she carries. */
+function callable(world: World, id: string): boolean {
+  const o = officerOf(world, id);
+  return !!o && (o.duty === "leading" || o.duty === "lying-to" || (o.duty === "returning" && !!o.signalled));
+}
+
+/** The boat recalled because the order given wants her alongside, and what is to be done with her then. */
+function recallFor(world: World, id: string, then: "hoist" | "tow"): string[] {
+  const said = boatAnswer(world, "recall", id);
+  hoistWhenIn(world, id, then);
+  return [`${said[0]} ${then === "hoist" ? "We'll hoist her in when she's alongside." : "We'll veer her astern when she's been alongside."}`, ...said.slice(1)];
 }
 
 /** The danger of hoisting as things are, said after the aye aye: the way on her or a sea running; null if there is none. */
@@ -669,7 +691,7 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
 }
 
 /** The answer to "away the cutter" or "recall the cutter". */
-function boatAnswer(world: World, what: "away" | "recall" | "possess", id: string, vessel?: string, named?: string): string[] {
+function boatAnswer(world: World, what: "away" | "recall" | "possess", id: string, vessel?: string, named?: string, how: { quiet?: true; gun?: true } = {}): string[] {
   // In the pilot's channel, away with a lantern (channel-lead.ts): called back by the light shown her.
   if (what === "recall" && id === "jolly-boat" && recallGuide(world)) return ["A light to the jolly boat, aye aye, sir: she's to come back to us."];
   const name = boatName(ours(world).cls, id);
@@ -690,7 +712,7 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
   }
   // On the beach by night no recall is seen but the light agreed (the-cliff-path.md).
   if (world.cliff && what === "recall" && errandBoat(world)?.id === id) return [cliffLight(world, 1)!];
-  const r = recallBoat(world, id);
+  const r = recallBoat(world, id, how.quiet ? { quiet: true } : {});
   // In tow astern of us (T36): hauled up alongside, now or when the way is off the ship.
   if (r.ok && r.hauled === "now") return [`Haul the ${name} up alongside, aye aye, sir.`];
   if (r.ok && r.hauled === "way-off") {
@@ -703,10 +725,11 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
   if (r.ok) {
     // The ship's way is the master's: keeping station on her he heaves to of himself; else, with too much on, he offers to.
     // Within hail she is called by trumpet and answers; close under the lee a line is hove to her (recalling-the-boat.md, R4, R5).
-    const how = r.lantern ? "She'll read no flags in this light: a lantern shown toward her." : !r.hailed ? "Her pendant over the weft, at the main."
+    const called = r.lantern ? "She'll read no flags in this light: a lantern shown toward her." : !r.hailed ? "Her pendant over the weft, at the main."
       : ours(world).boatRope?.vessel === id ? `“${capital(name)} ahoy! Come alongside!” She's close under our lee, sir: they're heaving her a line.`
       : `“${capital(name)} ahoy! Come alongside!” She answers the hail, sir.`;
-    const said = [`Recall the ${name}, aye aye, sir. ${how}`];
+    const gun = how.gun && !r.hailed && !ours(world).boatRope ? fireSignalGun(world, "windward") : null;
+    const said = [`Recall the ${name}, aye aye, sir. ${called}${gun?.ok ? " And a gun with it." : ""}${how.quiet && !r.hailed ? " Quietly, sir: no gun." : ""}`];
     const his = wayAtRecall(world, id, name);
     if (his === "heave-to") {
       issueOrder(world, { kind: "heave-to" });
@@ -714,14 +737,40 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
     } else if (his === "asked") said.push(`${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`);
     return said;
   }
-  if (r.why === "returning") return ["She's on her way back to us already, sir."];
+  if (r.why === "returning") return alreadyComing(world, id, name);
   if (r.why === "in tow") {
     const o = officerOf(world, id), prize = world.ships.find((v) => v.id === o?.towedBy)?.ship.name ?? "her prize";
     return [`There's nobody in the ${name} to answer a signal, sir: her people are all prize crews, and she's in tow astern of the ${prize}, with nobody in her. Lay us within hail of the ${prize}, with the way off both, and her people will veer the ${name} down to us; or signal her to close.`];
   }
-  if (r.why === "hoisted") return ["The recall's flying, sir: she has not answered it yet."];
+  if (r.why === "hoisted") return recallAgain(world, id, name, how);
   if (boatAlongside(world) !== id) return [`The ${name}'s not away, sir.`];
   return [boatInPlace(world) === id ? `The ${name}'s alongside, sir.` : `The ${name} has our line, sir: they're hauling her alongside.`];
+}
+
+/** "Recall the cutter", and she is coming (T247): said only while she gains on us; kept off by our way, or making nothing of it, that is said, and what would help. */
+function alreadyComing(world: World, id: string, name: string): string[] {
+  const now = comingBackNow(world, id);
+  if (now.state === "moving") return ["She's on her way back to us already, sir."];
+  if (now.state === "standing-by") {
+    const asked = wayAtRecall(world, id, name) === "asked";
+    return [`She's come back, sir, and is standing by: she'll not come alongside while we've this way on.`, ...(asked ? [`${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : [])];
+  }
+  const f = noNearer(world, id);
+  if (!f) return [`She's trying to come back to us, sir, and has got no nearer these ${minutesWords(world.t - now.since)}.`];
+  askNow(world, f);
+  return [inquiryWords(world.officers.inquiry!, world)];
+}
+
+/** "Recall the cutter" again, the recall flying and unanswered (T247): he goes on to the next thing that would serve, at once. */
+function recallAgain(world: World, id: string, name: string, how: { quiet?: true; gun?: true }): string[] {
+  const boat = boatVessel(world, id), h = unansweredTo(world, id), flying = "The recall's flying, sir, and she has not answered it.";
+  if (how.quiet) keepAim(world, { about: id, want: "alongside", owner: "first-lieutenant", quiet: true });
+  if (boat && h && gunServes(world, boat, h)) {
+    if (how.gun || gunOfHimself(world, boat, h)) return fireSignalGun(world, "windward").ok ? [`${flying} I'll fire a gun with it.`] : [flying];
+    const f = signalChecks(world).find((x) => x.kind === "recall-unanswered" && x.proposal);
+    if (f) { askNow(world, f); return [inquiryWords(world.officers.inquiry!, world)]; }
+  }
+  return ["The recall's flying, sir: she has not answered it yet."];
 }
 
 type GunWork = "cast-loose" | "run-out" | "run-in" | "secure";
@@ -1146,7 +1195,9 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     aimAt(world, order.aim);
     // His word on the shot in the guns, laid so (the user's UAT, 2026-12-18): once, with the order.
     const word = heldShot(world) ? shotAimWords(world, heldShot(world)!) : "";
-    return [`Aim at her ${order.aim}, aye aye, sir.${word ? ` ${word}` : ""}`];
+    // With nothing told to fire, that is said (T247): "fire at her rigging" lays the guns, and fires none.
+    const g = ours(world).guns, waits = g?.fire === "held" ? " They wait for your word to fire." : !g?.fire && !g?.broadside ? " They've no order to fire yet." : "";
+    return [`Aim at her ${order.aim}, aye aye, sir.${word ? ` ${word}` : ""}${waits}`];
   }
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
   // Quietly, with the people below for a disguise (T120): bringing them up shows them, so he asks first.
@@ -1157,9 +1208,13 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   // A boat in tow astern of a prize is got back first: the recall veers her down to us, or says how (the user, 2026-12-11).
-  if (order.kind === "hoist" && order.way === "in" && officerOf(world, order.boat)?.duty === "in-tow") return boatAnswer(world, "recall", order.boat);
+  if (order.kind === "hoist" && order.way === "in" && officerOf(world, order.boat)?.duty === "in-tow") {
+    const said = boatAnswer(world, "recall", order.boat);
+    // Hauled up, and then hoisted in as he was ordered (T247: she was hauled up and left there).
+    return hoistWhenIn(world, order.boat) ? [`${said[0]} We'll hoist her in when she's there.`, ...said.slice(1)] : said;
+  }
   if (order.kind === "hoist") return order.tow ? towBoatAnswer(world, order.boat) : hoistAnswer(world, order.way, order.boat);
-  if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel, order.named);
+  if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel, order.named, { ...(order.quietly ? { quiet: true as const } : {}), ...(order.gun ? { gun: true as const } : {}) });
   if (order.kind === "signal") {
     if (order.what === "stall") return stallAnswer(world, order.ruse);
     // The private signal has no answer of ours (the-private-signal.md, PS2).
@@ -1917,6 +1972,9 @@ function veerAnswer(world: World, id: string): string {
   const name = `the ${boatName(ours(world).cls, id)}`, v = veerAstern(world, id);
   if (v.ok) return `Veer ${name} astern, aye aye, sir: she'll tow on her painter.`;
   if (v.why === "already") return `${capital(name)} is in tow astern already, sir.`;
+  // Away: recalled, or on her way, and veered astern when she comes (T247).
+  if (hoistWhenIn(world, id, "tow")) return `Veer ${name} astern when she's alongside, aye aye, sir.`;
+  if (callable(world, id)) return recallFor(world, id, "tow").join("\n");
   return `${capital(name)} is away, sir: recall her first, and she can be veered astern when she's alongside.`;
 }
 

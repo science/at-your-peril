@@ -22,6 +22,10 @@ it once after the rebase, because where both sides changed the same lines both v
 How tests are run, nothing in the game. `scripts/loop.ts` finds the tests added or changed on the branch, by git's diff against `main`, and `./scripts/test.sh loop` runs those alone. `scripts/gate.sh --quick` is the lane for short jobs: `watch_quick` keeps the job
 in a process group of its own, and at 60 s `leave_lane` moves it to the ordinary line or stops it to begin again. `./scripts/test.sh guard` (`near.ts --strict`) is what `coord land` runs. `precheck` in `.coord.json` is the type check on a staged batch.
 Found: `near` takes a test it has no time for as 2 s, so a guard with new, slow tests can run past its minute. The measures: `docs/review/test-throughput.md`, the last two sections.
+### Orders as aims (T247, 2026-12-27)
+
+`orders-as-aims.md`, "As built". The aims are `World.kept` (`src/orders/kept.ts`; `World.aims` is a level's briefing and another thing). `seeDone` (`src/orders/seeing-done.ts`) runs before `stepOfficers` each step: it drops what is done and goes on to the next means of what is stuck. `quietly` (`loudness.ts`) says whether he may be loud. `signalChecks` (`midshipman.ts`) asks only what `gunOfHimself` does not do. `BoatsState.towWhenIn` is beside `hoistWhenIn`. `letGoHere` (`anchors.ts`) lets go and veers to the service. `nothingToSteerBy` (`src/cli/session.ts`) is what the master adds to a helm order with no way on her. The table's rows for sail, guns and shore are in `test/support/order-table-ship.ts`.
+A new order about a boat or an anchor wants a column in `test/support/order-table.ts`, and a new state a row; a case known to be broken goes in the test's `OWED`, which fails when it comes right. A test that wants the recall left unread passes `{ quiet: true }` to `recallBoat`, or a gun is fired.
 
 ### The captain's last word to a boat (T246, 2026-12-27)
 

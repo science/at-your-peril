@@ -56,7 +56,8 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   near where he lies, he says so and anchors where she is. Sent elsewhere on the way, she does not anchor.
 - `let go the anchor` (or `drop anchor`, `let go the small bower`, `drop our best bower`): at once, where she is; if she was being sailed
   anywhere, that is ended, and the sail comes off her. The master veers a common
-  scope after it. Never where she lies aground: she would strike on it.
+  scope after it. Never where she lies aground: she would strike on it. With its cable not bent, he has it bent first and lets
+  go as soon as it is, about ten minutes on; `belay the anchor` before then keeps it at the cathead.
 
 - Let go on rock and the master warns: "The bottom's rock here, sir: she'll hold poorly, and it will
   chafe the cable." Sand and mud are what he looks for.
@@ -159,6 +160,7 @@ first lieutenant asks about the buoy once she is brought up.
 - `slip the cable` (or `slip and buoy it`): a buoy on the cable's end, and she is free in a minute.
   The anchor stays where it lay. `recover the anchor` sends a boat to the buoy when she is within two
   cables of it with no way on her, and the anchor is weighed.
+- With two anchors down and neither named, slipping or cutting is of both, for either would hold her.
 - `cut the cable` (or `cut and run`): at once. The anchor keeps its buoy; the cable outboard is lost.
 
 ## An anchor lost

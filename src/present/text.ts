@@ -776,6 +776,18 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatBoardsStruck": return `The ${d.prize ?? "vessel"} has struck, sir: the ${d.name ?? "cutter"} is going alongside to take possession of her.`;
     case "BoatNoPrizeCrew": return `The ${d.prize ?? "vessel"} has struck, sir, but the ${d.name ?? "cutter"} has no prize crew left in her. Recall her, and she can take more men.`;
     case "SummonsRefused": return `${capital(theOf(String(d.name ?? "the vessel")))} makes no answer to our hail, sir.${d.runs ? " She's making sail." : ""}`;
+    case "NextMeans": {
+      const signal = d.recall ? "recall" : "signal";
+      if (d.means === "hail") return `The ${d.name} hasn't made out our ${signal}, sir, and she's within hail. She answers the hail.`;
+      if (d.means === "lantern") return `The ${d.name} will read no flags in this light, sir: I'm showing her a lantern.`;
+      return `The ${d.name} hasn't answered our ${signal}, sir: I'm firing a gun with it.`;
+    }
+    case "BoatComesToRead": return `The ${d.name}'s standing toward us, sir, to make out our signal.`;
+    case "AnchorLetGo": {
+      const which = String(d.anchor).replace("-", " ");
+      return d.refused ? `The ${which}'s cable is bent, sir, but I can't let go here: ${d.refused === "aground" ? "she's aground" : "it's down already"}.`
+        : `I've let go, sir: the ${which} is down in ${countWords(Math.round(Number(d.depth) / FATHOM))} fathoms, and I'll veer to ${countWords(Math.round(Number(d.to) / FATHOM))}.`;
+    }
     case "BoatComesIn": return `We're stopped, sir, and the ${d.name ?? "cutter"}'s coming in alongside.`;
     case "BoatDroppingAstern": return `The ${d.name ?? "cutter"} is dropping astern, sir: she cannot keep up with us.`;
     case "BoatCourseRun": return `The ${d.name ?? "cutter"} has run her ${boatDistanceWords(Number(d.miles))}, sir, and lies on her oars.`;
@@ -849,7 +861,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const lost = Number(d.lost ?? 0);
       return `The ${d.name}'s swamped, sir! Her people are bailing her out.${lost ? ` ${lost === 1 ? "One man is" : `${numberWords(lost).replace(/^./, (c) => c.toUpperCase())} men are`} lost.` : ""}`;
     }
-    case "BoatVeered": return `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
+    case "BoatVeered": return d.back ? `The ${d.name}'s veered astern, sir: she tows on her painter.` : `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
     case "BoatClearedAway": return d.officer ? `The ${d.name}'s cleared away, sir, her crew mustered and armed, ${d.officer} to command.` : `The ${d.name}'s cleared away, sir: ready to hoist out.`;
     case "LaidAback": {
@@ -1216,7 +1228,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
-  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
+  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to", "boat-no-nearer": "the boat no nearer to us",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
   stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "spares-aloft": "the spare topsails still in the tops", "refit-wanted": "the rig badly cut, the enemy not pressing", "refit-in-reach": "an enemy within reach while refitting", "refit-followed": "not getting clear of an enemy to refit", "stay-gone": "a mast unstayed", becalmed: "becalmed, her sweeps in", "sails-drawing": "the sails drawing, the sweeps out", "out-ranged": "an enemy's long guns reaching us in a calm", "sweeps-tiring": "the men at the sweeps tiring", "cannot-lie": "a course she will not lie",
 };
@@ -1261,7 +1273,7 @@ function remedyWords(f: Record<string, string>): [string, string] {
     case "leeward": return [" Shall we bear away to leeward of her wake, sir?", "Shall we bear away to leeward of her wake?"];
     // Our own flags to our boat (T147, 6): the ship put where they stand open to her.
     case "abeam": return [" Shall we take station on her beam, sir, where she can read our flags?", "Shall we take station on her beam?"];
-    case "gun": return [" Shall I fire a gun with the recall, sir?", "Shall I fire a gun with the recall?"];
+    case "gun": return [` Shall I fire a gun with ${f.signal || f.prize ? "it" : "the recall"}, sir?${f.quiet ? " It will be heard for miles." : ""}`, `Shall I fire a gun with ${f.signal || f.prize ? "the signal" : "the recall"}?`];
     case "quarter": return [" Shall we take station on her quarter, sir, where she can read our flags?", "Shall we take station on her quarter?"];
     default: return ["", ""];
   }
@@ -1744,6 +1756,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
     case "boat-coming-back":
       return end(`The ${f.name ?? "boat"}'s coming back to us, sir, and we're not hove to. Hove to on the ${f.tack} tack she'll come to our ${f.lee} side, and I'll have the boat rope ready there.`);
+    case "boat-no-nearer":
+      return `The ${f.name}'s trying to come back to us, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes.${f.remedy === "heave-to" ? " Shall we heave to for her?" : f.remedy === "close" ? " Shall we run down to her?" : ""}`;
     case "boat-waiting":
       // Waiting at the end of her course; or the captain ordered her hoisted in, or laid aboard or grappled (R7).
       if (f.why === "not-alongside") return end(`The ${f.name ?? "boat"}'s not alongside, sir.`);

@@ -136,6 +136,18 @@ function boatIn(said: string, frames: string[]): string | null {
   return null;
 }
 
+/** "Quietly recall the cutter", "recall her without a gun" (T247): nothing is to be heard or seen from far off. */
+const QUIET_RECALL = /^quietly | (?:and |but )?(?:quietly|without (?:a |any )?(?:gun|noise)|with no (?:gun|noise)|no guns?|make no noise)$/g;
+/** "Fire a gun to recall her", "recall the cutter with a gun" (T247): the recall, and a gun with it at once. */
+const GUN_RECALL = /^(?:fire |give (?:her|them) )?(?:a |one )?(?:signal )?gun to (?=(?:recall|call|bring) )| (?:with|and fire) (?:a |one )?(?:signal )?gun$/;
+
+function readRecallHow(said: string): DeckIntent | null {
+  const quiet = said.replace(QUIET_RECALL, "").trim(), gun = said.replace(GUN_RECALL, "").trim();
+  if (quiet !== said) { const boat = boatIn(quiet, RECALL_FRAMES); if (boat) return { kind: "boat", what: "recall", boat, quietly: true }; }
+  if (gun !== said) { const boat = boatIn(gun, RECALL_FRAMES); if (boat) return { kind: "boat", what: "recall", boat, gun: true }; }
+  return null;
+}
+
 /**
  * Gaining time against a private signal (the-private-signal.md, PS4): the plain phrasings. The many other
  * ways a captain may say it are Jev's and the model's, at the re-record.
@@ -218,11 +230,11 @@ const PORT_NAMES: Record<string, string> = { plymouth: "Plymouth", falmouth: "Fa
 const STEP_SPLIT = /\s*(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+then\s+|\s+then\s+|\s+and\s+)/;
 
 function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
-  const c = clause.replace(/^(?:to|please)\s+/, "").replace(/\s+(?:at once|immediately|now)$/, "").trim();
+  const c = clause.replace(/^(?:to|please)\s+/, "").replace(/\s+(?:at once|immediately|now)$/, "").replace(/\bhalf (?:a |an )?(mile|cable|league)\b/, "0.5 $1s").trim();
   if (/^(?:heave to|heave-to|lie to|bring to|lay to|stop|heave her to|lie by|(?:drop|lower|down|take in) (?:her |your |the |their )?sails?)$/.test(c)) return { kind: "heave-to" };
   if (/^(?:close|close me|close us|close with (?:me|us)|close on (?:me|us)|close the sloop|come within hail|come to (?:me|us)|come down to (?:me|us)|join (?:me|us)|rejoin|rejoin (?:me|us)|close up)$/.test(c)) return { kind: "close" };
   if (/^(?:follow|follow me|follow us|follow (?:in )?(?:my|our) wake|keep (?:in )?(?:my|our) wake|keep company|keep company with (?:me|us)|stay with (?:me|us)|follow the sloop|come after (?:me|us)|follow astern)$/.test(c)) return { kind: "follow" };
-  if (/^(?:annul|annul (?:that|the|last|my) signal|annul it|belay that signal|cancel (?:that|the|last) signal|disregard (?:that|the|last) signal)$/.test(c)) return { kind: "annul" };
+  if (/^(?:annul|annul (?:that|the|last|my) signal|annul it|belay|belay that|belay that signal|cancel (?:that|the|last) signal|disregard (?:that|the|last) signal)$/.test(c)) return { kind: "annul" };
   const port = c.match(/^(?:make|sail|head|steer|stand|proceed|bear up|go|run|carry her|take her)(?: away)?(?: for| to| into)? (?:(?:the )?nearest port|port|home|england|harbour|(plymouth|falmouth|portsmouth))$/);
   if (port) return port[1] ? { kind: "port", port: PORT_NAMES[port[1]]! } : { kind: "port" };
   const keep = c.match(/^(?:keep|stay|stand|hold|keep her distance|keep (?:her )?station)(?: (?:at least|no less than))?(?: (\d+(?:\.\d+)?|a|one) (miles?|nm|cables?|leagues?))?(?: (?:away|clear|off|distant|out))?(?: (?:from|of)) (.+)$/)
@@ -295,8 +307,10 @@ function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
     // The names as the line was normalised ("marie-jeanne" is "marie jeanne").
     const known = Object.entries(watchNames(ctx)).map(([n, id]) => [normalise(n).text.replace(/^the /, ""), id] as const);
     const found = known.sort((a, b) => b[0].length - a[0].length).find(([n]) => rest === n || rest.startsWith(`${n} `));
-    if (!found) return null;
-    const [name, id] = found;
+    // A boat still aboard is no vessel in sight, and is named so all the same: he says that she is not away (T247).
+    const aboard = found ? undefined : Object.entries(BOAT_WORDS).sort((a, b) => b[0].length - a[0].length).find(([n]) => rest.startsWith(`${n} `));
+    if (!found && !aboard) return null;
+    const [name, id] = (found ?? aboard)!;
     // Our own boat away is signalled so too (T38): she reads a prize master's signals that a boat can carry out.
     to = [id];
     after = rest.slice(name.length).trim().replace(HAIL_TELL, "");
@@ -1468,6 +1482,8 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   if (words[0] === "sweep" || words[0] === "fire") {
     const rest = words.slice(1).filter((w) => w !== "at" && w !== "into" && w !== "her" && w !== "the" && w !== "on" && w !== "with" && w !== "guns");
     if (rest.length === 1 && DECK_AIM_WORDS.has(rest[0]!)) return { kind: "aim", aim: "decks" };
+    // "Fire at her rigging", "fire into her hull" (T247): where the guns are laid, as "aim at her rigging" is; nobody answers to such a name.
+    if (words[0] === "fire" && rest.length === 1 && words.length > 2 && rest[0] !== "high" && rest[0] !== "low" && AIM_WORDS[rest[0]!]) return { kind: "aim", aim: AIM_WORDS[rest[0]!]! };
     if (words[0] === "sweep") return null;
   }
   if (words[0] === "aim" || words[0] === "point") {
@@ -1649,11 +1665,8 @@ const GUN_FRAMES: RegExp[] = [
  * "Fire a gun with the recall", "a gun to call the cutter back", "fire a gun to draw her attention" (T147, 6, the user's
  * choice): a gun to draw our boat's eye to our signal, fired to windward; she takes it as the recall if she can see us.
  */
-const RECALLED = "(?:our )?(?:cutter|jolly boat|launch|pinnace|barge|boat|her)"; // "the" is gone (wordsOf)
 const GUN_WITH_SIGNAL: RegExp[] = [
   /^(?:fire |give (?:her|them) )?(?:a |one )?(?:signal )?gun (?:with|for) (?:our |my )?(?:recall|signal|hoist)$/,
-  new RegExp(`^(?:fire )?(?:a |one )?(?:signal )?gun to (?:recall|call back|bring back) ${RECALLED}$`),
-  new RegExp(`^(?:fire )?(?:a |one )?(?:signal )?gun to call ${RECALLED} back$`),
   /^(?:fire )?(?:a |one )?(?:signal )?gun to draw (?:her|their|(?:cutter|jolly boat|launch|pinnace|barge|boat)(?: ?'?s)?) (?:attention|eye)(?: to (?:our )?(?:recall|signal))?$/,
 ];
 
@@ -1858,6 +1871,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const away = boatIn(said, AWAY_FRAMES), recall = away ? null : boatIn(said, RECALL_FRAMES);
   if (away) return { kind: "boat", what: "away", boat: away };
   if (recall) return { kind: "boat", what: "recall", boat: recall };
+  const how = readRecallHow(said);
+  if (how) return how;
   return readTrim(words);
 }
 

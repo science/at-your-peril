@@ -109,7 +109,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "bend": return i.storm !== undefined ? typeof i.storm === "boolean" && i.sails === undefined && i.up === undefined && i.down === undefined
       : i.up === true ? i.sails === undefined && i.down === undefined : i.down === true ? i.sails === undefined && i.up === undefined
       : i.up === undefined && i.down === undefined && (i.sails === undefined || canonicalSails(i.sails) === i.sails);
-    case "signal-vessel": return (i.to === "prizes" || (Array.isArray(i.to) && i.to.length > 0 && i.to.every((id) => known(id) || mark(id)))) && Array.isArray(i.steps) && i.steps.length > 0
+    case "signal-vessel": return (i.to === "prizes" || (Array.isArray(i.to) && i.to.length > 0 && i.to.every((id) => known(id) || mark(id) || BOAT_IDS.has(id)))) && Array.isArray(i.steps) && i.steps.length > 0
       && i.steps.every((s) => ["heave-to", "close", "follow", "annul"].includes(s.kind)
         || (s.kind === "course" && Number.isFinite(s.heading) && s.heading >= 0 && s.heading < 360 && (s.miles === undefined || (s.miles > 0 && s.miles <= 60)))
         || (s.kind === "port" && (s.port === undefined || ["Plymouth", "Falmouth", "Portsmouth"].includes(s.port)))

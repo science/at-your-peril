@@ -1,0 +1,46 @@
+/**
+ * The captain's orders in hand that want an outcome (kept.ts, T247), in words: what was wanted, and how it stands. Shown with his
+ * written orders, on the page and in the text game. Only what he has ordered: a boat coming back of herself is not among them.
+ */
+import { anchorName } from "../ship/ground-tackle.ts";
+import { compassWords } from "../core/angles.ts";
+import { boatDistanceWords, boatOfficerOf, BOAT_KEEP_MILES } from "../orders/boat-officer.ts";
+import { boatName, boatVessel } from "../orders/boats.ts";
+import { ANCHORS, type KeptAim } from "../orders/kept.ts";
+import type { PrizeStep } from "../orders/prizes.ts";
+import { comingBackNow, unansweredTo } from "../orders/seeing-done.ts";
+import { ours, type World } from "../orders/world.ts";
+import { minutesWords } from "./view.ts";
+
+export interface AimWords { id: string; at: number; words: string; stands: string }
+
+function stepWords(world: World, step: PrizeStep): string {
+  const who = (id: string) => (id === "us" || id === ours(world).id ? "us" : `the ${world.ships.find((v) => v.id === id)?.ship.name ?? "vessel"}`);
+  switch (step.kind) {
+    case "follow": return "to follow us";
+    case "heave-to": return "to lie to";
+    case "course": return `to steer ${compassWords(step.heading)}${step.miles ? ` for ${boatDistanceWords(step.miles)}` : ""}`;
+    case "keep-from": return `to keep ${boatDistanceWords(step.miles ?? BOAT_KEEP_MILES)} from ${who(step.vessel)}`;
+    case "lie-by": return `to lie by ${who(step.vessel)}`;
+    default: return "to do as she was signalled";
+  }
+}
+
+function boatStands(world: World, a: KeptAim): string {
+  const o = boatOfficerOf(boatVessel(world, a.about));
+  if (unansweredTo(world, a.about)) return `our ${a.want === "alongside" ? "recall" : "signal"} is flying, and she has not answered it`;
+  if (o?.toRead !== undefined) return "she is standing toward us to make out our signal";
+  if (a.want === "told") return "she is about it";
+  const now = comingBackNow(world, a.about);
+  return now.state === "moving" ? "she is on her way" : now.state === "standing-by" ? "she is standing by till the way is off us" : `she has got no nearer these ${minutesWords(world.t - now.since)}`;
+}
+
+export function aimsInHand(world: World): AimWords[] {
+  const me = ours(world);
+  return (world.kept ?? []).filter((a) => !a.own).map((a) => {
+    if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `The ${anchorName(a.anchor!)} to be let go`, stands: "its cable is being bent" };
+    const then = me.boats.hoistWhenIn === a.about ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
+    const words = a.want === "alongside" ? `to come alongside${then}` : a.step ? stepWords(world, a.step) : a.prize ? `to take possession of the ${world.ships.find((v) => v.id === a.prize)?.ship.name ?? "prize"}` : "to do as she was signalled";
+    return { id: a.about, at: a.at, words: `The ${boatName(me.cls, a.about)} ${words}`, stands: boatStands(world, a) };
+  });
+}

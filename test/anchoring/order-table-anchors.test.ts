@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { ANCHOR_COLUMNS, ANCHOR_ROWS, broken } from "../support/order-table.ts";
 
-const OWED = ["belay weighing | weighing, at the bow", "cut | two anchors down"];
+const OWED: string[] = [];
 
 describe("every order about the anchors, in every state", () => {
   it("comes about, or somebody says why not", () => {

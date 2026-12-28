@@ -1,12 +1,14 @@
 /**
  * Every state against every order (docs/design/orders-as-aims.md, A6): play the whole table and print what came of each. `./scripts/test.sh orders-table`
- * runs it in as many parts as there is room for.
- *   npx tsx scripts/order-table.ts boats|anchors [part/of] [--state words] [--order words] [-v]
+ * runs them all in as many parts as there is room for.
+ *   npx tsx scripts/order-table.ts boats|anchors|sail|guns|shore [part/of] [--state words] [--order words] [-v]
  */
+import { GUN_COLUMNS, GUN_ROWS, SAIL_COLUMNS, SAIL_ROWS, SHORE_COLUMNS, SHORE_ROWS } from "../test/support/order-table-ship.ts";
 import { ANCHOR_COLUMNS, ANCHOR_ROWS, BOAT_COLUMNS, BOAT_ROWS, cases, play } from "../test/support/order-table.ts";
 
 const args = process.argv.slice(2), flag = (n: string) => { const i = args.indexOf(n); return i < 0 ? undefined : args[i + 1]; };
-const [rows, cols] = args[0] === "anchors" ? [ANCHOR_ROWS, ANCHOR_COLUMNS] : [BOAT_ROWS, BOAT_COLUMNS];
+const TABLES = { boats: [BOAT_ROWS, BOAT_COLUMNS], anchors: [ANCHOR_ROWS, ANCHOR_COLUMNS], sail: [SAIL_ROWS, SAIL_COLUMNS], guns: [GUN_ROWS, GUN_COLUMNS], shore: [SHORE_ROWS, SHORE_COLUMNS] } as const;
+const [rows, cols] = TABLES[args[0] as keyof typeof TABLES] ?? TABLES.boats;
 const [part, of] = (args[1]?.match(/^(\d+)\/(\d+)$/)?.slice(1).map(Number) ?? [1, 1]) as [number, number];
 const count: Record<string, number> = {};
 let i = 0;

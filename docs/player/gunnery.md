@@ -200,13 +200,14 @@ ceases. The fourth is one broadside, now.
   run out the starboard guns?" He names the side the target bears on, or the lee side when it lies
   ahead or astern. `yes` runs them out and keeps your order: they fire as they bear, or the
   broadside goes once they are all out. Not at quarters, he offers to beat to quarters instead.
-- `aim at her rigging` (or `aim high`, `aim at her masts`), `aim at her hull` (or `aim low`), and
+- `aim at her rigging` (or `aim high`, `aim at her masts`, `fire at her rigging`), `aim at her hull` (or `aim low`), and
   `sweep her decks` (or `aim at her people`, `fire into her waist`), laid level at her bulwarks, where
   her people are.
 - **The aim follows the shot unless you give one.** With no aim given, chain and bar are laid for
   her rigging, grape and canister for her decks, round and double shot for her hull, and the first
   lieutenant says so when you order the shot: "Load with chain shot, aye aye, sir. We'll lay for her
-  rigging." An aim you give stands for every shot until you give another.
+  rigging." An aim you give stands for every shot until you give another. It lays the guns and
+  fires none: "They've no order to fire yet."
 - **His advice on a poor match,** said once with the order, which is still obeyed:
   - chain or bar at her hull: "Chain will do little to her hull, sir: round shot would serve." They
     are two half-balls joined, and go through a side only very close;

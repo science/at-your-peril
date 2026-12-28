@@ -9,6 +9,7 @@
  * are charted, and the pencil where the ship believed things were. No world coordinates and no
  * origin are sent, so the page cannot place anything the chart does not hold.
  */
+import { aimsInHand } from "./aims-in-hand.ts";
 import { BOTTOM_LETTERS, type Bottom } from "../coast/coast.ts";
 import type { PilotNote } from "../coast/pilot-notes.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
@@ -171,6 +172,9 @@ export function chartFrame(world: World): ChartFrame {
       warnings: p.warnings.map((w) => ({ t: w.t, when: clockTime(w.t), line: line(w.event) ?? "" })),
     })),
   }));
+  // His own orders in hand (T247). How each stands is left to the text game's "orders": the frame is sent whenever it changes.
+  const aims = aimsInHand(world);
+  if (aims.length) orders.push({ key: "in-hand", parts: aims.map((a) => ({ id: a.id, words: a.words, state: "in hand" as const, t: a.at, when: clockTime(a.at), line: null, warnings: [] })) });
   const c = stationOf(world);
   return {
     v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },

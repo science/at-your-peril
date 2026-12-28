@@ -8780,6 +8780,76 @@
       }
     },
     {
+      "id": "boat-keep-half-mile",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the cutter to keep half a mile from us",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "first-cutter"
+          ],
+          "steps": [
+            {
+              "kind": "keep-from",
+              "vessel": "us",
+              "miles": 0.5
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the cutter to keep half a mile from us"
+      ],
+      "jev": [],
+      "model": [],
+      "places": [
+        {
+          "id": "first-cutter",
+          "name": "the cutter",
+          "aliases": [
+            "cutter"
+          ]
+        }
+      ],
+      "vessels": [
+        "first-cutter"
+      ],
+      "ours": {
+        "boats": [
+          "first-cutter"
+        ],
+        "prizes": []
+      }
+    },
+    {
+      "id": "boat-aboard-follow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the cutter to heave to",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": [
+            "first-cutter"
+          ],
+          "steps": [
+            {
+              "kind": "heave-to"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the cutter to heave to"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "prize-hail-follow",
       "section": "deck",
       "status": "active",
@@ -9534,6 +9604,53 @@
       "model": [
         "bring the cutter back to us"
       ]
+    },
+    {
+      "id": "boat-recall-quietly",
+      "section": "deck",
+      "status": "active",
+      "canonical": "recall the cutter quietly",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "recall",
+          "boat": "first-cutter",
+          "quietly": true
+        }
+      },
+      "lexicon": [
+        "recall the cutter quietly",
+        "quietly recall the cutter",
+        "recall the cutter without a gun",
+        "call her back quietly"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "boat-recall-gun",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire a gun to recall the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "recall",
+          "boat": "first-cutter",
+          "gun": true
+        }
+      },
+      "lexicon": [
+        "fire a gun to recall the cutter",
+        "fire a gun to call the boat back",
+        "fire a gun to recall her",
+        "recall the cutter with a gun",
+        "recall her and fire a gun"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "boat-tow-cutter",
@@ -11292,8 +11409,6 @@
         "fire a gun with the recall",
         "fire a gun with the signal",
         "a gun with our recall",
-        "fire a gun to recall the cutter",
-        "fire a gun to call the boat back",
         "fire a gun to draw her attention",
         "fire a gun to draw the cutter's attention to our signal"
       ],

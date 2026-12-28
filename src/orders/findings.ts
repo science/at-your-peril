@@ -161,6 +161,8 @@ export const FINDINGS = {
   // The first lieutenant's (recalling-the-boat.md, R8): the boat recalled and the ship not hove to for her. He
   // names the side she will come to, where he must have the boat rope ready, and offers to heave to.
   "boat-coming-back": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
+  // The first lieutenant's (T247): she is coming back to us and has got no nearer for some minutes; he offers to heave to for her, or run down to her.
+  "boat-no-nearer": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
   // The master's (under-way.md, U3 and U5), the captain conning her: she lies stalled under orders that
   // mean her to sail, and he offers to get her under way; or, the sails the captain's, she gripes up and
   // carries her helm hard a-weather, and he asks to brail up the spanker.

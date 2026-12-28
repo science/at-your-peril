@@ -736,22 +736,19 @@ The preparative flag flies above the number as a warning. When she hauls it down
 What you hear:
   Lookout: Deck there! The cutter's made a signal.
                               5 to 20 seconds after it flies
-  Signal midshipman: Signal from the cutter, sir: number 33, alter course in succession,
-  three points to larboard. I have answered it.
+  Signal midshipman: Signal from the cutter, sir: number 33, alter course in succession, three
+  points to larboard. I have answered it.
                               10 to 30 seconds later. He hoists the answering pendant himself.
                               Answered, she turns at her point; if not, she stands on a minute
   Signal midshipman: The cutter's preparative is down, sir: she alters course.
 Normal auto-pause stops for the reading, and for the preparative only if you are conning.
 
 When he cannot read her flags he tells you, and why:
-  - "her flags blow straight toward us" (or "away from us"). A flag streams down the wind its
-    own vessel feels. Seen within 20 degrees of end-on it cannot be read at any distance.
-  - "she is too far off for my glass": beyond about a mile broadside on, less at an angle.
+  - "her flags blow straight toward us" (or "away"): within 20 degrees of end-on, unreadable.
+  - "she is too far off for my glass": beyond about a mile broadside on, less at an angle. He
+    warns of it, and of her flags end-on, before she signals: "Should the cutter signal now".
   - He asks what to do: "Shall we take station astern of her, sir?", "Shall we haul out to
     windward of her wake, sir?" or "Shall we close her, sir?". Yes gives the master the order.
-  - If the flags come readable while they fly he reads them then: "Answered, though late."
-  - With nothing flying, a minute where he could not read a hoist brings a warning: "Should
-    the cutter signal now, sir, I could not read it".
 
   what was her signal?        (or what's the signal?) the midshipman says the last one again: its
                               number, its words and when he read it, and whether she has turned
@@ -764,8 +761,11 @@ Your own signals to her:
 The recall (recall the cutter) is your signal to her: her pendant over a weft, at the main.
   - Her officer sees it 5 to 20 seconds after it flies, within about 1.7 miles, and has read it
     10 to 30 seconds later unless your flags are end-on to him. Then he answers and turns back:
-    "The cutter answers our recall, sir." Within a cable no flag goes up: she is hailed.
-  - Unanswered after 90 s, the midshipman says why, and offers a gun (fire a gun with the recall).
+    "The cutter answers our recall, sir." Within a cable she is hailed instead.
+  - Unanswered after 90 s, he fires a gun with it (by night, shows a lantern) and says so. Any
+    other signal she cannot read is given the same, and she stands toward you till she can.
+  - recall the cutter quietly: no gun without your word. So too, of itself, darkened at night, with
+    a boat gone in to land, or under false colours. fire a gun to recall her: both at once.
 ${more("signals.md")}`,
     examples: { commands: ["away the cutter", "answer it", "repeat", "what was her signal?", "recall the cutter", "fire a gun with the recall", "status"], replies: [["yes", "yes"], ["no", "no"]] },
   },

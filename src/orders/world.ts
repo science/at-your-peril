@@ -95,6 +95,8 @@ import { shoalStop } from "./shoal-stop.ts";
 import { beginReckoning, keepReckoning, reckonedOf, type Reckoned } from "./dead-reckoning.ts";
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
+import type { KeptAim } from "./kept.ts";
+import { seeDone } from "./seeing-done.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { LatLon } from "../core/geo.ts";
@@ -346,6 +348,8 @@ export interface World {
   chartNotes?: ChartNote[];
   /** The captain's orders and how they stand, as he has been told (order-book.ts); begun at the first step. */
   orderBook?: OrderSection[];
+  /** The captain's orders that want an outcome, kept until it is reached (kept.ts; T247). Left out when there are none. */
+  kept?: KeptAim[];
   /** A level's briefing aims where it has no written orders: they stand, and are not judged. */
   aims?: string[];
 }
@@ -780,7 +784,7 @@ export function stepWorld(world: World): GameEvent[] {
   hailed.push(...holdBoat(world));
   hailed.push(...holdInTow(world));
   if (world.landingsDue?.length) hailed.push(...watchLandings(world)); // a boat back from the beach, alongside
-  if (ours(world).boats.hoistWhenIn) hailed.push(...hoistWaiting(world)); // and hoisted in, if that was ordered before she came
+  if (ours(world).boats.hoistWhenIn || ours(world).boats.towWhenIn) hailed.push(...hoistWaiting(world)); // and hoisted in, if that was ordered before she came
   hailed.push(...watchOverdue(world)); // a boat not back by the time her officer named (NB15)
   hailed.push(...teachNext(world));
   if (world.service) hailed.push(...watchService(world));
@@ -976,6 +980,7 @@ export function stepWorld(world: World): GameEvent[] {
   // The captain below wounded (--nerve) is not conning her: who has the helm is the first lieutenant's business.
   const changed = world.wounded ? null : handsChanged(t, hands, conOf(world, me), events);
   if (changed) events.push(changed);
+  events.push(...seeDone(world)); // the captain's orders in hand, judged by the world, and the next means where one is stuck (T247)
   events.push(...stepOfficers(world, events, tel, DT));
   // Making for a place in the orders, the master stands in no closer than the lead allows (shoal-stop.ts).
   if (!world.forecast && world.levelOrders) events.push(...shoalStop(world, events));

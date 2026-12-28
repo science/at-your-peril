@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { aimsInHand } from "../present/aims-in-hand.ts";
 import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
 import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
@@ -67,12 +68,14 @@ import { levelStep } from "../orders/level-orders.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { channelAdvice } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
+import { lyingFast } from "../orders/anchor-watch.ts";
+import { isSet } from "../ship/ship.ts";
 import { sweepsOut, turnsAtAnchor } from "../orders/sweeps.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
-import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
+import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
@@ -1520,7 +1523,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "night" && rest.join(" ") === "orders") return [nightOrdersWords(world)];
   if (cmd === "orders") {
     const text = ordersText(world);
-    const written = text.flatMap((p, i) => (i ? ["", p] : [p])), standing = howTheyStand(world);
+    const written = text.flatMap((p, i) => (i ? ["", p] : [p])), standing = [...howTheyStand(world), ...inHand(world)];
     if (!written.length && !standing.length) return [spoken("first-lieutenant", "There are no written orders, sir.")];
     return [...written, ...(written.length && standing.length ? [""] : []), ...standing];
   }
@@ -1786,6 +1789,12 @@ function howTheyStand(world: World): string[] {
     for (const w of p.warnings) { const said = describeEvent(w.event, world); if (said) out.push(`    ${clockTime(w.t)}: ${said}`); }
   }
   return out;
+}
+
+/** What he has ordered and has not come about yet (T247): the boat recalled, the anchor to be let go. */
+function inHand(world: World): string[] {
+  const aims = aimsInHand(world);
+  return aims.length ? ["In hand:", ...aims.map((a) => `  ${a.words}, ordered ${clockTime(a.at)}: ${a.stands}.`)] : [];
 }
 
 /** The chart in words (the text game's chart table): each pencil mark by its number, with the time written beside it. */
@@ -2254,8 +2263,17 @@ function canvasInHand(world: World): number {
  */
 function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
   const before = vesselWork(world), was = conOf(world);
-  const said = issueAndSay(world, specs);
+  const said = issueAndSay(world, specs) + nothingToSteerBy(world, specs[0]!);
   return replyWithHands(said, leftOff(before, world, specs), was, world);
+}
+
+/** Steering, turning or a speed ordered with no way on her, and nothing that would give her any (T247): he takes the order, and says why it will not come about yet. */
+function nothingToSteerBy(world: World, spec: OrderSpec): string {
+  const me = ours(world), still = Math.abs(me.ship.u) < 0.5 && !sweepsOut(me) && !lyingFast(me);
+  const turns = spec.kind === "steer" || spec.kind === "full-and-by" || spec.kind === "wear" || spec.kind === "tack";
+  if (!still || !(turns || spec.kind === "keep-speed")) return "";
+  if (world.wind.meanSpeed < CALM) return " But there's not a breath, and she has no way on her to steer by.";
+  return turns && me.crew.sails.plan === null && !Object.values(me.ship.sails).some(isSet) ? " But she's under bare poles, with no way on her to steer by: she wants sail first." : "";
 }
 
 const ON_A_VESSEL = new Set<OrderSpec["kind"]>(["lay-aboard", "keep-station", "match-course"]);

@@ -238,6 +238,11 @@ sails, sir: she lies to, waiting for our signal to come alongside and be hoisted
 hold her with the oars, so she makes no way ahead or astern and only drifts slowly to leeward,
 as your ship does when hove to. She stays there until you recall her.
 
+**Wanted alongside, she is called.** Told to hoist her in, or to veer her astern, while she is standing on, lying to or
+following, the first lieutenant recalls her himself and does it when she comes. He asks first only where a recall would undo
+something: a prize taken, a party landed, an anchor being laid out. A boat ordered in while she is still being hoisted out goes
+into the water and is hoisted in again.
+
 **Your last order to her is the one she keeps.** `recall the cutter` (or `hail the cutter to come aboard`) brings her
 alongside whatever you told her before: to follow, to heave to, to steer a course or to keep off. By night, beyond a
 hail, she can read no flags, and is shown a lantern, which she sees at two miles and a half. Told to follow you when
@@ -316,10 +321,14 @@ nautical miles, and has read it with his glass 10 to 30 seconds after that, unle
 are end-on to him (see [Signals](signals.md)). Then he hoists the answering pendant, hauls down
 any signal of his own, and turns back. Your recall comes down when his answer is seen, and you
 hear "The cutter answers our recall, sir." So she turns back between 35 and 90 seconds after
-your order. If you give the order again before then you are told "The recall's flying, sir: she
-has not answered it yet." If a minute and a half passes and she cannot read it from where she
-is, the signal midshipman tells you why, and proposes where the ship might lie for her to read it
-(see [Signals](signals.md)).
+your order. If a minute and a half passes and she has not answered it, a gun is fired with it, unless the order is a quiet
+one; given the order again before then, he fires it at once (see [Signals](signals.md)).
+
+**He sees it done.** The recall is kept until she is alongside. She is "on her way back to us already" only while she is
+getting nearer. If she has gained nothing on you for six minutes the first lieutenant says so, and offers to heave to for her,
+or to run down to her if you are lying still. `orders` lists what you have ordered and has not come about yet, with how each
+stands: "The cutter to come alongside, and be hoisted in, ordered 08:14: she is on her way." The Orders tab on the page lists
+them too.
 
 A cutter still on her boat rope making sail is within hail, so she is told by voice: her sails
 come down again and no flags are used.

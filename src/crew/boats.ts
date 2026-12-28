@@ -106,6 +106,8 @@ export interface BoatsState {
   next?: { boat: string; tow?: true; at?: number } | null;
   /** A boat coming back, to be hoisted in as soon as she lies alongside (orders/boats.ts, hoistWaiting). */
   hoistWhenIn?: string;
+  /** The same, to be veered astern on her painter when she comes (T247). */
+  towWhenIn?: string;
 }
 
 interface StageSpec {

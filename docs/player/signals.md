@@ -185,18 +185,30 @@ from his side:
   recall, sir."
 
 If the recall has flown a minute and a half and she cannot read it from where she is, the
-signal midshipman tells you why: "The cutter has not answered our recall, sir: our flags blow
-straight toward her", or "...she is too far off to read it." He proposes where the ship might
+signal midshipman first does what he can of himself (below). If that will not serve, he tells you
+why: "The cutter has not answered our recall, sir: our flags blow straight toward her", or "...she is too far off to read it." He proposes where the ship might
 lie for her to read it: too far, "Shall we close her, sir?"; our flags edge-on to her, a station
 on her beam or her quarter, "where she can read our flags". Yes puts the master to it. No, and
 he asks again after a quarter of an hour, then half an hour, then each hour while she has not
 answered. A signal sending her to take possession of a prize is the same.
 
-For the recall he offers a gun first, if she can see the ship: "Shall I fire a gun with the recall,
-sir?" A gun to windward, powder only, draws her eye to us, and she takes it as the recall within a
-minute or so, even with our flags edge-on to her. Any gun fired while the recall flies does the
-same: "fire a gun with the recall", "fire a gun to call the cutter back", or "fire a gun to
-windward".
+**He tries again before he asks.** An order to a boat is kept until it is done. If she can see the ship, he does not ask first:
+a minute and a half after the recall flew he fires a gun with it. "The cutter hasn't answered our recall, sir: I'm firing a
+gun with it." A gun to windward, powder only, draws her eye to us, and she takes it as the recall within a minute or so, even
+with our flags edge-on to her. By night she is shown a lantern, and within a cable she is hailed. Give the recall again while
+it flies, and the gun is fired at once.
+
+Any other signal she has not read (to follow, to heave to, a course, another prize to take) is given the gun or the lantern
+too. She cannot tell from a gun what is wanted, so she stands toward you until she can read the flags or hear a hail, and then does it.
+
+**Quiet orders.** A gun is heard for miles. `recall the cutter quietly` (or "recall her without a gun") has none fired without
+your word, and the midshipman asks: "Shall I fire a gun with the recall, sir? It will be heard for miles." Told no, he goes on
+to the next thing that would serve. The first lieutenant treats every order so, said or not, while the service itself is a
+quiet one: the ship darkened at night, a boat gone in to land a party or fetch one off, or the ship under false colours near a
+convoy. Once the coast or the convoy has the alarm there is nothing left to keep quiet for.
+
+`fire a gun to recall her` (or "recall the cutter with a gun") makes the recall and fires the gun at once. "Fire a gun with the
+recall" fires one with a recall that is flying already.
 
 ## Other signals to a boat away
 

@@ -25,6 +25,7 @@
  * and the weather's exactly as they would have been (test/orders/boat-officer.test.ts).
  */
 import { boatOfficerOf, seesLantern } from "./boat-officer.ts";
+import { gunOfHimself, gunServes, UNREAD } from "./seeing-done.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -150,7 +151,7 @@ export function stepMidshipman(world: World): GameEvent[] {
   // Once she is recalled her course is over, and what she might signal on it no longer matters.
   const leader = world.ships.slice(1).find((v) => { const o = boatOfficerOf(v); return o?.duty === "leading" && o.clear; });
   const flying = leader ? hoistsOf(leader).some((h) => h.kind === "signal" && h.up <= t && h.down === undefined) : false;
-  const recalled = hoistsOf(me).some((h) => h.kind === "recall" && h.down === undefined);
+  const recalled = hoistsOf(me).some((h) => h.down === undefined && (h.kind === "recall" || (h.kind === "prize" && h.boat !== undefined))); // or told to do another thing
   if (!leader || flying || recalled) m.blind = null;
   else {
     const l = legible(world, leader, me, GLASS);
@@ -255,11 +256,13 @@ function ourRemedy(world: World, boat: Vessel, why: Unreadable): { proposal: Ord
  * nor with no gun or no powder.
  */
 function gunRemedy(world: World, boat: Vessel, recall: Hoist): { proposal: OrderSpec; remedy: string } | null {
-  const me = ours(world), g = me.guns;
-  if (recall.gun !== undefined || !me.cls.armament?.length || g?.signalGun || (g?.powder && g.powder.left <= 0)) return null;
-  if (!inSight(world, me, boat)) return null;
+  if (!gunServes(world, boat, recall)) return null;
+  // Asked under a quiet order and told no: he does not ask it again, but what else would serve (T247).
+  if (world.officers.memory[gunMatter(boat, recall)] && world.officers.inquiry?.matter !== gunMatter(boat, recall)) return null;
   return { proposal: { kind: "signal-gun", to: "windward" }, remedy: "gun" };
 }
+
+const gunMatter = (boat: Vessel, h: Hoist): string => `recall-unanswered|${boat.id}#${h.serial} gun`;
 
 /** The facts behind his words: whose flags, why they cannot be read, and what he would do. */
 function matter(world: World, v: Vessel, why: Unreadable): { facts: Record<string, string>; proposal: OrderSpec | null } {
@@ -289,16 +292,20 @@ export function signalChecks(world: World): Seen[] {
       const bo = boatOfficerOf(boat);
       // A boat coming back has no use for the recall, but reads our other signals (T45).
       if (!bo || (bo.duty === "returning" && !bo.signalled && r.kind !== "prize") || (r.boat !== undefined && r.boat !== boat.id)) continue;
-      if (r.kind === "recall" && seesLantern(world, boat, r)) continue; // the light is enough
+      if (seesLantern(world, boat, r)) continue; // the light is enough
+      if (bo.toRead === r.serial) continue; // she is coming to read it (T247)
+      // A gun just fired with it, or one he fires of himself under a loud order (seeing-done.ts): nothing to ask yet (T247).
+      if (me.guns?.signalGun || (r.gun !== undefined && world.t < r.gun + UNREAD) || gunOfHimself(world, boat, r)) continue;
       const why: Unreadable | null = !inSight(world, me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
       if (!why) continue; // she can read it: her answer is only a matter of seconds
       const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes", ...(r.kind === "possess" && r.indicated ? { prize: nameOf(world, r.indicated) } : {}), ...(r.kind === "prize" ? { signal: "yes" } : {}) };
       if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";
       // Where the ship might lie for her to read it (T147, 6: at seed 1 he said so once and offered nothing for 86 minutes);
       // the recall, a gun fired with it, which she takes as the recall if she can see us (the user's choice, T147, 6).
-      const fix = r.kind === "recall" ? gunRemedy(world, boat, r) ?? ourRemedy(world, boat, why) : ourRemedy(world, boat, why);
+      const fix = gunRemedy(world, boat, r) ?? ourRemedy(world, boat, why);
       if (fix) facts.remedy = fix.remedy;
-      out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: fix?.proposal ?? null }));
+      if (fix?.remedy === "gun") facts.quiet = "yes"; // asked only under a quiet order
+      out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}${fix?.remedy === "gun" ? " gun" : ""}`, due: Math.max(r.up + RECALL_UNANSWERED, (world.officers.memory[gunMatter(boat, r)]?.at ?? -Infinity) + 60), facts, proposal: fix?.proposal ?? null }));
     }
   }
   return out;

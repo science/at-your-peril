@@ -119,7 +119,8 @@ she comes in sight again the watch on her begins again from nothing.
   steers for her and stops at a distance. A knot on her leaves the helm with
   you and stops nowhere.
 - **A speed of our own.** `make four knots`, `give me five knots`, `hold six knots`, `keep her at
-  four knots`, `slow to three knots`, `reduce speed to four knots`.
+  four knots`, `slow to three knots`, `reduce speed to four knots`. Ordered while she lies hove to, he fills her away first,
+  as he does for a sail order.
   No vessel is named. The master holds that speed through the water with the sails, by the same
   means as he matches a vessel's: sail made or shortened by his table, and sails spilled for the
   rest. The helm stays yours.

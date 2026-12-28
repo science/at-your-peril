@@ -1,6 +1,6 @@
 # Orders as aims: officers who see a thing done
 
-Status: **being built (T247). The user's go-ahead, 2026-12-27,** with the answers at the end.
+Status: **A1 to A6 built (T247), 2026-12-27, A7 not begun; "As built" is at the end. The user's go-ahead, 2026-12-27,** with the answers at the end.
 
 The user, of the pilot's channel: "It makes me feel like the command system is brittle and algorithmic rather than agentic and goal oriented? Can you assess the overall approach to how commands are undertaken?"
 
@@ -56,3 +56,29 @@ It is coded, and needs no model: it plays the same from the same seed. The words
 2. **How much an officer may do unasked:** "Officers should try to carry out orders when they are given them ... I think there are quiet orders and loud ones - if the order is classed as quiet, then the officer should avoid going loud unless necessary for defense in circumstances when he can't ask for further permission (such as on a
    cutter mission or a raid)."
 3. **Jev:** "Yes - worth having Jev judge some of the decisions that officers make."
+
+## As built (2026-12-27): A6, then A1 to A4, for boats and anchors
+
+**What was measured.** `./scripts/test.sh orders-table` gives every order about the cutter and the anchors in every state they can be in: 616 cases, about half a minute. Before: 410 came about, 76 were refused and the captain told why, 45 ended in a question, 58 were not understood and 27 were accepted and came to nothing without a word. After: 521, 79, 16, none and none. `test/orders/order-table-boats.test.ts` and `test/anchoring/order-table-anchors.test.ts` hold it.
+
+- **A1.** `World.kept` holds the aims (`src/orders/kept.ts`): a boat alongside, a boat doing as she was signalled, an anchor let go when its cable is bent. One for each boat and one for the anchors; a newer order takes the older one's place. A boat coming back of herself has one too, marked as nobody's order. `orders` and the page's Orders tab show the captain's own (`src/present/aims-in-hand.ts`).
+- **A2.** `comingBackNow` (`src/orders/seeing-done.ts`): moving, standing by for our way, or stuck, which is no nearer by twenty metres in six minutes. "Already" is answered only of one that is moving. Stuck, the first lieutenant offers to heave to for her, or to run down to her (`boat-no-nearer`).
+- **A3.** `seeDone`, each step: a hail within a cable, a lantern when it is too dark for flags, and a gun after a minute and a half if the order is not a quiet one. A boat that cannot read a signal, one to take another prize among them, stands toward us at the gun or the lantern till she can. What wants her alongside first (hoist in, veer astern) recalls her and is done when she comes. An anchor ordered let go before its cable was bent is let go when it is.
+- **Quiet** (`src/orders/loudness.ts`): the captain's "quietly"; the ship darkened by night; a landing service not ended, or a boat gone in on one; the patrol's and the cliff's nights; and, decided here, false colours with a convoy in sight of us. Loud again once the coast or the convoy has the alarm.
+- **A4.** No offer of sail with a recall unanswered, an anchor waiting for its cable, or a slipped cable being fetched. A boat told to lie to is not said to be waiting for a recall. The master's question about our way stands for the first lieutenant's remark on it. Told no to the gun, the midshipman leaves a minute before the next thing.
+- **No level played by the golden check moved:** none of them has an order that was stuck.
+
+- **A5, the helm and sail, the guns, the shore party.** The same table for them (`test/support/order-table-ship.ts`; 284 cases, held by `test/orders/order-table-ship.test.ts` and `order-table-guns.test.ts`) showed little broken, and only that was mended. A speed ordered as she lay hove to was taken and never made: the master fills her away first. A course, a turn or a speed ordered with no way on her, in a calm or under bare poles, was taken without a word: he says what stands in the way. "Fire at her rigging" was not understood: it is an aim, and an aim given with nothing told to fire now says so. No aims are kept for these: the master's own orders (`ours().order`, `sailOrder`) are kept until done already.
+
+**The whole table now:** 900 cases, 727 done, 109 told why not, 64 asked, none unheard, none silent.
+
+**Left of A5, written down and not mended:**
+
+- **"Fire as they bear" with the guns not run out is still answered with a question,** "Shall I run out the starboard guns?" (25 of the 64 that ask are the guns). That was settled on 2026-12-07 (`decisions.md`). By the user's answer 2 he would run them out and fire. It is the user's to say.
+- "Tack" with no way on her offers to wear, and in a calm or under bare poles that will not come about either.
+- "Belay the landing", the boat on her way in, answers "There's nothing in hand to belay, sir". "Recall the cutter" works.
+- The table plays the raid's party ashore, and a party already landed, not at all.
+
+**What Jev would need to judge by (A7), nothing of it built:** for each choice, the aims in hand (what, whose, ordered when, last seen to move), whether the order is quiet and why, whether the coast is roused, the light and the distance, what has been tried and when, the means left with what each would break, the captain's last order and the last question he said no to. All are in `World.kept`, `loudness.ts`, `seeing-done.ts`, `Officers.memory` and the hoists. The choices worth asking about first: gun or ask, under an order nobody called quiet; heave to for her or hold the course; which of two officers speaks.
+
+**Going loud in defence.** Under a quiet order an officer in a boat or ashore may fire to defend his people where he cannot ask. No boat's officer or party fires of himself today, but as a level scripts it (the patrol lugger, the cliff path), so nothing had to be held back, and nothing was added.

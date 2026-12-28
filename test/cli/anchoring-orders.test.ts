@@ -43,9 +43,9 @@ describe("the anchoring orders on deck (anchoring.md, A10)", () => {
     expect(chartedDepth(w, bower().at!) / FATHOM).toBeCloseTo(7, 0);
   });
 
-  it("with the cables not bent, the first lieutenant says so", () => {
+  it("with the cables not bent, they are bent first, and the master says how long (T247)", () => {
     const { say } = onDeck({ unbent: true });
-    expect(say("come to an anchor")).toMatch(/^First lieutenant: .*not bent/);
+    expect(say("come to an anchor")).toMatch(/^Master: Aye aye, sir\. I'll bring her to here, once the cables are bent: ten minutes\./);
   });
 
   it("'veer to the long service' and 'heave in to a short stay'", () => {

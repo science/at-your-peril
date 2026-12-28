@@ -134,6 +134,9 @@ tack and fill away and steer W."
   half a knot of sternway outside a tack or a wear (sails left aback, or pinched up into the
   wind until she stops), the helm is put amidships and you are told: "She has sternway, sir: the
   helm is amidships." It is steered again when she has headway.
+- **With nothing to steer by.** A course, a turn or a speed ordered with no way on her is taken, and the master says in the
+  same breath why it will not come about yet: "But she's under bare poles, with no way on her to steer by: she wants sail
+  first", or "But there's not a breath".
 - `heave to`: stop her by bracing some sails to drive and others to push back. The crew spill
   the courses and haul them up, and lay the main and mizzen yards aback while she has way on.
   That takes her way off quickly: she is under two knots in about a minute from the order,

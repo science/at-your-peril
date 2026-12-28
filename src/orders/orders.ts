@@ -126,6 +126,8 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     v.sailOrder = order;
     holdSpeed(crew, spec.kn, stationLimits(world, v), carried);
     if (v === ours(world)) tellSpeed(crew, ship);
+    // Hove to, no sail he sets would give her a knot: he fills away first, as for a sail order (T247: he took the order, and she lay there).
+    if (crew.manoeuvre?.kind === "heave-to" && v === ours(world)) { const lying = crew.manoeuvre; delete lying.sailAfter; fillAway(world, v, lying); }
     return order;
   }
   if (spec.kind === "fill") {
@@ -371,7 +373,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
 }
 
 /** Under this much wind (m/s, a knot: Beaufort's calm) there is nothing to fill her (under-way.md, U2). */
-const CALM = KNOT;
+export const CALM = KNOT;
 
 /** Whether she is under command now: headway on a course she can lie, nothing aback or lifting, no manoeuvre in hand. */
 export function underCommand(v: Vessel, env: ReturnType<typeof envOf>): boolean {

@@ -12,8 +12,9 @@ import { numberWords } from "../core/words.ts";
 import {
   BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
-  anchorEndsSailing,
+  anchorEndsSailing, comingUp, letGoHere,
 } from "../orders/anchors.ts";
+import { ANCHORS, keepAim } from "../orders/kept.ts";
 import { layBack, lyingTo } from "../orders/lay-back.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
@@ -92,9 +93,6 @@ function bendAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   return `${LIEUTENANT}Aye aye, sir. ${what} will be bent and ${begun.length > 1 ? "the anchors" : "the anchor"} cock-billed within ${minutesWords(most)}.`;
 }
 
-/** The common or the long service, by the wind now. */
-const serviceFor = (world: World): number => (toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE);
-
 function notBent(v: Vessel): string {
   const bower = tackleOf(v).find((a) => BOWERS.includes(a.id));
   const s = bower?.work?.kind === "bend" ? undefined : BEND_S[bower?.id ?? "best-bower"];
@@ -103,6 +101,9 @@ function notBent(v: Vessel): string {
 
 function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const depth = o.fathoms !== undefined ? o.fathoms * FATHOM : undefined;
+  // Not bent, and nobody at it: they are bent first (T247; the master's own offer did so already, anchorToWait).
+  if (!o.anchor && !tackleOf(v).some((a) => BOWERS.includes(a.id) && (a.bent || a.work?.kind === "bend"))) for (const id of BOWERS) bendCable(world, v, id);
+  else if (o.anchor && BOWERS.includes(o.anchor)) bendCable(world, v, o.anchor);
   const r = comeTo(world, v, { ...(depth !== undefined ? { depth } : {}), ...(o.anchor ? { anchor: o.anchor } : {}) });
   if (!r.ok) return r.why === "not bent" ? notBent(v) : r.why === "already" ? `${MASTER}We are coming to now, sir.` : `${LIEUTENANT}She has no such anchor, sir.`;
   const a = tackleOf(v).find((x) => x.id === v.comingTo!.anchor)!;
@@ -114,17 +115,21 @@ function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = chosen(v, o, ["cock-billed"]) ?? tackleOf(v).find((x) => BOWERS.includes(x.id));
   if (!a) return `${LIEUTENANT}She has no such anchor, sir.`;
-  const depth = Math.max(0, depthAt(world, hawseOf(v)));
-  const r = letGo(world, v, a.id, depth + HAWSE_HEIGHT + 2);
+  const r = letGoHere(world, v, a.id);
   if (!r.ok) {
-    if (r.why === "not bent") return notBent(v);
+    // Bent first, and then let go (T247): he was refused, and nobody bent them.
+    if (r.why === "not bent") {
+      const w = a.work?.kind === "bend" ? { seconds: a.work.until - world.t } : bendCable(world, v, a.id);
+      const s = "seconds" in w ? w.seconds ?? 0 : 0;
+      keepAim(world, { about: ANCHORS, want: "let-go", anchor: a.id, owner: "first-lieutenant" });
+      return `${LIEUTENANT}Aye aye, sir: ${anchorWords(a.id)}'s cable to be bent first, ${minutesWords(s)}, and I'll let go as soon as it is.`;
+    }
     if (r.why === "already down") return `${MASTER}${capital(anchorWords(a.id))} is down already, sir.`;
     if (r.why === "aground") return `${MASTER}She's aground, sir: let go where she lies, she'd strike on it.`;
     return `${LIEUTENANT}She has no such anchor, sir.`;
   }
-  veerTo(world, v, a.id, Math.round((serviceFor(world) * depth) / FATHOM) * FATHOM);
   const sail = anchorEndsSailing(world, v) ? ` And I'll get the sail off her.` : "";
-  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(depth)}: I'll veer to ${fathomWords(serviceFor(world) * depth)}.${sail}${badGround(world, v)}`;
+  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(r.depth)}: I'll veer to ${fathomWords(r.to)}.${sail}${badGround(world, v)}`;
 }
 
 /** The master's warning of foul ground where she lets go (A9b): rock holds poorly and chafes the cable. */
@@ -132,11 +137,17 @@ function badGround(world: World, v: Vessel): string {
   return rocky(bottomAt(world, hawseOf(v))) ? " The bottom's rock here, sir: she'll hold poorly, and it will chafe the cable." : "";
 }
 
-const notAnchored = `${MASTER}We're not at anchor, sir.`;
+/** Why there is no cable to work at: never let go, coming up already, being brought to, or slipped (T247: only the first was ever said). */
+function notAnchored(world: World, v: Vessel): string {
+  const up = comingUp(world, v);
+  if (up && up.stage !== "hove in") return `${MASTER}It's off the bottom, sir: ${anchorWords(up.id)} will be catted in ${minutesWords(up.seconds)}.`;
+  if (v.comingTo) return `${MASTER}We're not at anchor yet, sir: I'm bringing her to now.`;
+  return `${MASTER}We're not at anchor, sir${tackleOf(v).some((a) => a.where === "slipped") ? ": we've slipped" : ""}.`;
+}
 
 function veerAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = chosen(v, o, ["down"]);
-  if (!a || a.where !== "down" || !a.at) return notAnchored;
+  if (!a || a.where !== "down" || !a.at) return notAnchored(world, v);
   const depth = Math.max(0, depthAt(world, a.at));
   const to = o.fathoms !== undefined ? o.fathoms * FATHOM : o.scope === "long" ? LONG_SCOPE * depth : a.out + MORE_CABLE;
   veerTo(world, v, a.id, to);
@@ -145,7 +156,7 @@ function veerAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 
 function heaveInAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = chosen(v, o, ["down"]);
-  if (!a || a.where !== "down" || !a.at) return notAnchored;
+  if (!a || a.where !== "down" || !a.at) return notAnchored(world, v);
   const vertical = Math.max(0, depthAt(world, a.at)) + HAWSE_HEIGHT;
   const to = o.fathoms !== undefined ? o.fathoms * FATHOM : SHORT_STAY * vertical;
   const r = heaveTo(world, v, a.id, to);
@@ -158,7 +169,7 @@ function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const all = o.anchor ? [] : tackleOf(v).filter((x) => x.where === "down" && !x.lead);
   const a = chosen(v, o, ["down"]);
   const them = all.length > 1 ? all : a && a.where === "down" ? [a] : [];
-  if (!them.length) return notAnchored;
+  if (!them.length) return notAnchored(world, v);
   const sprung = them.some((x) => x.spring);
   const weighed = them.filter((x) => weigh(world, v, x.id).ok);
   if (!weighed.length) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
@@ -168,10 +179,17 @@ function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 
 function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = chosen(v, o, ["down"]);
-  if (!a || a.where !== "down") return notAnchored;
+  if (!a || a.where !== "down") return notAnchored(world, v);
+  // With none named and two down, both: one gone would leave her held by the other (T247), as "weigh" takes up every one (T90).
+  const both = o.anchor ? [a] : tackleOf(v).filter((x) => x.where === "down" && !x.lead && x.work?.kind !== "slip");
+  const them = both.length ? both : [a], names = them.map((x) => anchorWords(x.id)).join(" and ");
   if (o.what === "cut") {
-    cut(world, v, a.id);
-    return `${LIEUTENANT}Cut, sir. ${capital(anchorWords(a.id))} is gone, with its buoy.`;
+    for (const x of them) cut(world, v, x.id);
+    return `${LIEUTENANT}Cut, sir. ${capital(names)} ${them.length > 1 ? "are gone, with their buoys" : "is gone, with its buoy"}.`;
+  }
+  if (them.length > 1) {
+    for (const x of them) slip(world, v, x.id);
+    return `${LIEUTENANT}Slip both cables, aye aye, sir: a buoy on the end of each, and she'll be free of them in a minute.`;
   }
   if (a.buoyed) {
     slip(world, v, a.id);
@@ -189,7 +207,7 @@ function layBackAnswer(world: World, v: Vessel): string {
     return `${MASTER}Aye aye, sir. ${sail}: the cable checked as it runs, so she comes to it without a jerk${r.sail ? ", and the sail in as the anchor bites" : ""}.`;
   }
   switch (r.why) {
-    case "not anchored": return notAnchored;
+    case "not anchored": return notAnchored(world, v);
     case "aground": return `${MASTER}She's aground, sir: she can't go back on it.`;
     case "bitten": return `${MASTER}The anchor's bitten already, sir, and she's back on her cable.`;
     case "already": return `${MASTER}I'm laying her back on it now, sir.`;
@@ -220,14 +238,14 @@ function buoyAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = chosen(v, o, ["down"]) ?? coming;
   // Not at anchor yet (T193): the order is kept for the anchor to come (anchors.ts, stepAnchors).
   if (!a) {
-    if (v.ship.aground || !tackleOf(v).some((x) => BOWERS.includes(x.id))) return notAnchored;
+    if (v.ship.aground || !tackleOf(v).some((x) => BOWERS.includes(x.id))) return notAnchored(world, v);
     v.buoyNext = true;
     return `${LIEUTENANT}Aye aye, sir: we'll buoy it when we let go.`;
   }
   delete v.buoyNext;
   const r = buoyCable(world, v, a.id);
   if (r.ok) return `${LIEUTENANT}Buoy the cable, aye aye, sir: a rope and a buoy on its end, within ${minutesWords(r.seconds!)}.`;
-  return r.why === "already" ? `${LIEUTENANT}It's buoyed already, sir, and ready to slip.` : r.why === "in hand" ? `${LIEUTENANT}They're about it now, sir.` : notAnchored;
+  return r.why === "already" ? `${LIEUTENANT}It's buoyed already, sir, and ready to slip.` : r.why === "in hand" ? `${LIEUTENANT}They're about it now, sir.` : notAnchored(world, v);
 }
 
 /**
@@ -247,10 +265,10 @@ export function anchorToWait(world: World, buoy: boolean): string[] {
 function springAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = chosen(v, o, ["down"]) ?? chosen(v, o, ["cock-billed"]);
   if (o.how === "rig" || !o.how) {
-    if (!a) return notAnchored;
+    if (!a) return notAnchored(world, v);
     const r = rigSpring(world, v, a.id, 1);
     if (!r.ok) return r.why === "already" ? `${LIEUTENANT}There's a spring on the cable already, sir.`
-      : r.why === "too much sea" ? `${LIEUTENANT}Not in this sea, sir: a boat could not live alongside the cable to pass it.` : notAnchored;
+      : r.why === "too much sea" ? `${LIEUTENANT}Not in this sea, sir: a boat could not live alongside the cable to pass it.` : notAnchored(world, v);
     return r.seconds
       ? `${LIEUTENANT}Aye aye, sir: the boat will have a spring on ${anchorWords(a.id)}'s cable, from the starboard quarter, within ${r.seconds === 1200 ? "twenty minutes" : minutesWords(r.seconds)}.`
       : `${LIEUTENANT}Aye aye, sir: a spring is bent to ${anchorWords(a.id)} from the starboard quarter, to go down with it.`;

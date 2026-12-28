@@ -23,18 +23,20 @@ const F5 = { closeHauledTwa: 61.875, madeGoodTwa: 68 };
 /** `done`, it came about; `asked`, he put a question on it, and has had no answer; `told`, he said why not; `HEARD`, the order was not understood; `SILENT`, nothing of these. */
 export type Verdict = "done" | "asked" | "told" | "HEARD" | "SILENT";
 export interface Outcome { state: string; order: string; verdict: Verdict; minutes: number; answer: string; later: string[] }
-export interface Row { state: string; make: () => World }
+export interface Row { state: string; make: () => World; /** What a later line must speak of to count (the boat and the anchors, left out). */ about?: RegExp }
 export interface Column { order: string; say: string; /** He has what he wanted. */ done: (w: World, from: World0) => boolean; /** It must hold so long (min) to count. */ holds?: number; /** Left alone so long (min). */ most?: number }
 /** What is wanted of the world as it was when the order was given. */
 export interface World0 { x: number; y: number; t: number; out: number }
 
-const say = (s: Session, l: string): string => execute(s, l).join("\n");
-const cutter = (w: World) => boatVessel(w);
-const off = (w: World): number => { const b = cutter(w); return b ? Math.hypot(b.ship.x - ours(w).ship.x, b.ship.y - ours(w).ship.y) : 0; };
-const roped = (w: World): boolean => ours(w).boatRope?.vessel === "first-cutter" && !ours(w).boatRope?.to;
+export const say = (s: Session, l: string): string => execute(s, l).join("\n");
+export const cutter = (w: World) => boatVessel(w);
+export const off = (w: World): number => { const b = cutter(w); return b ? Math.hypot(b.ship.x - ours(w).ship.x, b.ship.y - ours(w).ship.y) : 0; };
+export const roped = (w: World): boolean => ours(w).boatRope?.vessel === "first-cutter" && !ours(w).boatRope?.to;
 
 /** An answer that takes the order, or says that it is being done or has been. Anything else says why it cannot be. */
-const TAKEN = /aye aye|already|answers the hail|flying, sir|making sail now|on her way back|hailing the|Let go, sir|Cut, sir|We are coming to now|now, sir\b/i;
+const TAKEN = /aye aye|already(?!, sir: to stop)|answers the hail|flying, sir|making sail now|on her way back|hailing the|Let go, sir|Cut, sir|We are coming to now|now, sir\b/i;
+/** Taken, with what stands in the way said in the same breath. */
+const BUT = /\. But |no order to fire yet|wait for your word|when we beat to quarters/;
 /** Lines that are only the routine of it, and tell the captain nothing of an order gone wrong. */
 const ROUTINE = /Should the cutter signal|answers our (?:recall|signal)|answers the signal|hoisted out|manned|she casts off|is away|made a signal|Signal from the|preparative|could carry|more sail|under way|sail\b.*set/i;
 
@@ -43,7 +45,7 @@ export function play(row: Row, col: Column): Outcome {
   const w = row.make(), s = createSession(w, { autoPause: "off" });
   say(s, "wait 1");
   const v = ours(w), from: World0 = { x: v.ship.x, y: v.ship.y, t: w.t, out: tackleOf(v)[0]?.out ?? 0 };
-  const answer = say(s, col.say), later: string[] = [], about = /cutter|boat|anchor|cable|capstan|recall|Mr Lisle/i;
+  const answer = say(s, col.say), later: string[] = [], about = row.about ?? /cutter|boat|anchor|cable|capstan|recall|Mr Lisle/i;
   if (/don't understand/.test(answer)) return { state: row.state, order: col.order, answer, verdict: "HEARD", minutes: 0, later };
   let minutes = 0, held = 0;
   const most = col.most ?? 30, holds = col.holds ?? 0;
@@ -53,7 +55,7 @@ export function play(row: Row, col: Column): Outcome {
     for (const l of say(s, "wait 1").split("\n")) if (/^\[/.test(l.trim()) && about.test(l) && !ROUTINE.test(l)) later.push(`+${minutes + 1} ${l.trim()}`);
   }
   const all = [answer, ...later].join("\n");
-  return { ...at, verdict: /[Ss]hall (?:I|we)\b/.test(all) ? "asked" : !TAKEN.test(answer) || later.length ? "told" : "SILENT", minutes, later };
+  return { ...at, verdict: /[Ss]hall (?:I|we)\b/.test(all) ? "asked" : !TAKEN.test(answer) || BUT.test(answer) || later.length ? "told" : "SILENT", minutes, later };
 }
 
 /* ---- the boat ---- */
@@ -65,11 +67,11 @@ const TOLD: Told[] = [
 ];
 
 const sea = (kn: number, hour = 8): World => createWorld({ cls: APOLLO, name: "Apollo", preset: kn ? "topsails" : "bare poles", heading: 0, speedKn: kn, wind: { from: 270, kn: 9 }, seed: 3, weatherliness: F5, t: (hour - 8) * 3600 });
-function until(w: World, done: () => boolean, most = 3600): World { for (let i = 0; i < most * 2 && !done(); i++) stepWorld(w); if (!done()) throw new Error("the state was not reached"); return w; }
+export function until(w: World, done: () => boolean, most = 3600): World { for (let i = 0; i < most * 2 && !done(); i++) stepWorld(w); if (!done()) throw new Error("the state was not reached"); return w; }
 /** The frigate under bare poles, her cutter manned alongside. */
-const alongside = (hour?: number): World => { const w = sea(0, hour); if (!hoistOut(w).ok) throw new Error("not hoisted out"); return until(w, () => roped(w) && !ours(w).boats.work); };
+export const alongside = (hour?: number): World => { const w = sea(0, hour); if (!hoistOut(w).ok) throw new Error("not hoisted out"); return until(w, () => roped(w) && !ours(w).boats.work); };
 /** The cutter so far off (m), on her errand, and told what she was told since. */
-function away(duty: "leading" | "returning" | "lying-to", told: Told[1], o: { m?: number; hour?: number; kn?: number } = {}): World {
+export function away(duty: "leading" | "returning" | "lying-to", told: Told[1], o: { m?: number; hour?: number; kn?: number } = {}): World {
   const w = alongside(o.hour), m = (o.m ?? 300) * Math.SQRT1_2;
   if (!awayBoat(w, undefined, [{ x: 0, y: 6000 }]).ok) throw new Error("not sent away");
   const a = officerOf(w)!, me = ours(w), b = cutter(w)!;
@@ -117,7 +119,7 @@ export const BOAT_COLUMNS: Column[] = [
 /* ---- the anchors ---- */
 
 /** The sloop at her anchorage, eleven fathoms over sand, a moderate westerly; her cables bent or not. */
-const roads = (o: { bent?: boolean; kn?: number } = {}): World => {
+export const roads = (o: { bent?: boolean; kn?: number } = {}): World => {
   const w = createWorld({ cls: ALBATROSS, name: "Pelican", preset: o.kn ? "topsails" : "bare poles", heading: o.kn ? 0 : 270, speedKn: o.kn ?? 0, wind: { from: 270, kn: 12 }, seed: 1, weatherliness: F5, origin: TEST_ORIGIN, coast: anchorage() });
   Object.assign(ours(w).ship, { x: bandX("sand"), y: 0 });
   if (o.bent ?? true) for (const a of tackleOf(ours(w))) if (a.id !== "sheet") { a.bent = true; a.where = a.id.endsWith("bower") ? "cock-billed" : a.where; }
@@ -156,7 +158,7 @@ export const ANCHOR_COLUMNS: Column[] = [
   { order: "weigh", say: "weigh anchor", done: got, most: 60 },
   { order: "slip", say: "slip the cable", done: got, most: 15 },
   { order: "cut", say: "cut the cable", done: got, most: 5 },
-  { order: "recover", say: "recover the anchor", done: (w) => tackleOf(ours(w)).every((a) => a.where === "stowed" || a.where === "cock-billed"), most: 60 },
+  { order: "recover", say: "recover the anchor", done: (w) => tackleOf(ours(w)).every((a) => a.where === "stowed" || a.where === "cock-billed"), most: 75 },
   { order: "belay weighing", say: "belay weighing", done: (w) => !tackleOf(ours(w)).some((a) => a.work?.kind === "heave"), holds: 2, most: 5 },
   { order: "get her under way", say: "get her under way", done: (w) => got(w) && ours(w).ship.u > 0.7, holds: 2, most: 75 },
   { order: "heave to", say: "heave to", done: (w) => ours(w).crew.manoeuvre?.kind === "heave-to" || fast(w), holds: 2, most: 30 },

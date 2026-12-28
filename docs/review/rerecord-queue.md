@@ -25,6 +25,12 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 Nothing.
 
+#### A boat recalled quietly, or with a gun (T247, 2026-12-27)
+
+No new intent and no new verb. `boat` with `what: "recall"` takes `quietly` ("recall the cutter quietly", "recall her without a gun") and `gun` ("fire a gun to recall her", "recall the cutter with a gun"); fixture groups `boat-recall-quietly` and
+`boat-recall-gun`. For Jev: these wordings added to `recall_boat`, and the two words read from the line in `decide.ts` as `quietly` is for the quarters. "Fire a gun to recall the cutter" was a gun to windward, and recalled nobody unless the recall flew
+already; "fire a gun with the recall" is that still. And a boat told to keep "half a mile" from us (`boat-keep-half-mile`).
+
 ## Done
 
 ### The re-record of 2026-12-26 (scenes-16 worktree)

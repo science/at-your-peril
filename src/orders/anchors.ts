@@ -309,6 +309,19 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
 }
 
 /**
+ * "Let go the anchor" (the deck's answer, and an order kept till the cable was bent; T247): let go where she is, and the cable
+ * veered to the service the wind wants. The depth there, and the cable to be veered to (m).
+ */
+export function letGoHere(world: World, v: Vessel, id: AnchorId): { ok: true; depth: number; to: number } | Extract<LetGoAnswer, { ok: false }> {
+  const depth = Math.max(0, depthAt(world, hawseOf(v)));
+  const r = letGo(world, v, id, depth + HAWSE_HEIGHT + 2);
+  if (!r.ok) return r;
+  const to = serviceNow(world) * depth;
+  veerTo(world, v, id, Math.round(to / FATHOM) * FATHOM);
+  return { ok: true, depth, to };
+}
+
+/**
  * Each step, before the ships are stepped (after `clearPulls`): every anchor down pulls her by its cable; it
  * holds, drags or bites; its cable chafes, and parts past its strength.
  */
@@ -849,6 +862,9 @@ const WAY_ON_WAIT = 60;
 export function plannedScope(world: World): number {
   return toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN || world.levelOrders?.galeLooked ? LONG_SCOPE : COMMON_SCOPE;
 }
+
+/** The common or the long service, by the wind now. */
+export const serviceNow = (world: World): number => (toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE);
 
 /**
  * What fouls the circle she would swing in, riding at `at` with `scope` times the depth veered, as his chart gives
