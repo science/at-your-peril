@@ -41,6 +41,13 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.
 
+Officers no longer make by turns two offers that undo each other, nor repeat one that is being carried out (`npx tsx scripts/yes-man.ts <level>` plays a captain who says yes to everything). "Make for" a place under bare poles, with the master casting her already,
+is carried out; before, you were told "I don't understand, sir". The same seed now gives the same game, whatever was played before it: how close a ship lies to the wind could differ.
+
+**Mission 2 is played whole on its pages,** from the summons to the last page, in a browser test. The raid on Erquy can now be won by doing as the first lieutenant says. The boats go round the rocks, and come home past them.
+
+**The six prototypes** can each be played from the page alone: the cutter game, the patrol lugger, the cliff path, the watched pickup, called on deck, and the false lights. None is joined to the career.
+
 **In the career.** Ten evenings with Mr Ashby at the inn were played by a test agent, and the fourteen faults it found are mended ([`inn-players.md`](inn-players.md)). A promise is now kept in the career's log, and judged. The twelve marines Sir Edmund lent are counted in every raid, whoever leads it.
 
 **On the page.** `npm start` with no level puts the menu on the deck page, and the page follows the game from there at one address: the written orders, the scenes, the chart of the bay, the deck and the reports.
@@ -63,6 +70,8 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 21. The two endings of this level are written, by the style guide, and not seen by you: the ship got out, and the ship left on the sand. Do they say what you want said? In the good one the master brings you a false log to sign.
 
 29. The sixty royalists: a captain who acts at once and sends both boats brings off thirty-eight, or forty-four, before the bar shuts. Should all sixty be possible on a good night, or is it right that some are left on the beach?
+
+30. Mission 2's castle, passengers and councils are still cards with words. Shall they be painted? That is paid work: $9.63 of the $20 for pictures is spent.
 
 **Orders in plain words**
 
