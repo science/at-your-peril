@@ -29,6 +29,6 @@ Set aside, not deleted. Each is still a level by its name.
 - **M2. The safe way** (T258): the ship anchored outside the sands, one boatload brought off. Today the soldiers' signal waits for a ship in the pool, so from outside none come.
 - **M3. The inn in the afternoon** (T259).
 - **M4. The user plays the channel,** both ways. Then the night joins the career in place of the older landing (`the-royalists.md`, R5).
-- **M5. The week as three choices** (T260). To be designed: which mornings, and what the days between say.
+- **M5. The week as three choices** (T260). Designed in `the-week-in-three.md`: each choice is two days' work.
 - **M6. The user plays the mission from the inn to Jersey again.** The script and the choices are settled from that.
 - **M7. The pictures,** only after M6 (the user: "Wait until I've played"). About $7.50 to $8.50 of the $10.37 left, with `dev-1` shut down.

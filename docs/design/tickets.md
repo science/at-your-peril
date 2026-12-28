@@ -7339,7 +7339,7 @@ The words at the inn say it is night. The paintings show an afternoon, and stay.
 
 ### T260. Mission 2's week as three choices (the user, 2026-12-28)
 
-Three mornings with a council, and the days between in a few lines. To be designed first.
+Three mornings with a council, and the days between in a few lines. Designed: `the-week-in-three.md`.
 
 ### T261. Raking fire told once (the user, 2026-12-28)
 
