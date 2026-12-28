@@ -54,8 +54,8 @@ export function trialAdvice(world: World): string | null {
       if (!hove || off) return `We're to bring to by ${o.name}, sir: it bears ${bears(o)}. (bring to by ${o.name})`;
       if (st.fire) return null;
       const side = relativeBearing(me.ship, o) < 0 ? "larboard" : "starboard";
-      if (!still) return null;
-      return Object.values(st.state).some((s) => s.want === "run-out") ? "The guns may begin when you please, sir. (fire as they bear)" : `${The(o.name)} lies to ${side}, sir. (run out the ${side} guns)`;
+      // Told of the guns as soon as she is brought to: she drifts down on the mark from then, and an order at a time she was on to it before the first shot.
+      return Object.values(st.state).some((s) => s.want === "run-out") ? "The guns may begin when you please, sir. (fire as they bear)" : `${The(o.name)} lies to ${side}, sir. (run out the ${side} guns and fire as they bear)`;
     }
     case "engage": {
       const her = world.ships.find((v) => v.id === ex.engage.enemy);
