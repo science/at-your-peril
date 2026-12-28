@@ -4,6 +4,7 @@
  * nothing in hand, for nobody had said that nothing was coming. She lies where she should, the last order carried out: he
  * says how long it is, and what might come before it, and asks whether to call him. Once for each wait: the light's.
  */
+import { channelStage, marksSeen } from "./channel.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { tackleOf } from "./anchors.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
@@ -25,6 +26,8 @@ const LOOK = 60;
 export function callChecks(world: World): Seen[] {
   const lo = world.levelOrders, sv = world.service, light = world.lanterns?.[0], me = ours(world);
   if (!lo || lo.called || !sv || sv.ended || !light || light.watch?.reported !== undefined || light.answered !== undefined || world.t > light.from - LEAST_WAIT) return [];
+  // Off the pilot's entry with the marks in sight there is the way in to be made first: called at the light, he had lost it (played as told, 2026-12-28).
+  if (world.channel && channelStage(world) === "offing" && marksSeen(world)) return [];
   const place = world.shorePlaces?.find((p) => p.id === sv.place);
   if (!place || me.quarters || me.boats.work || me.layingBack || me.comingTo || me.ship.aground || onErrand(world, "land") || onErrand(world, "take-off") || counselUnanswered(world)) return [];
   const tackle = tackleOf(me), anchored = tackle.some((a) => a.where === "down" && (a.bitten || a.upTold));

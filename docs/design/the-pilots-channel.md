@@ -216,7 +216,7 @@ aground going out. What it found, and what was done (tests `test/orders/channel-
 - **Wide of the line at the mouth the pilot asked to heave her to for the shoal.** He says which way the line is.
 - **"We must lighten her", said in every level with a coast, answered to no order.** `lighten` is a new one: "start the water", "heave four guns overboard".
 - **Asked for and now answered:** the water on the bar, the way to the pool, where the jolly boat is, and the officers' own "have the sail off her".
-- **Left:** a question the first lieutenant has asked can be lost under another order, until "next" brings it back. *(The offers of more sail on the way in, which were a nuisance, are not heard now: three evenings listened to, 2026-12-28.)*
+- **Left:** a question the first lieutenant has asked is closed by another order, and he asks again later: that is by design (T162, T193). *(The offers of more sail on the way in, which were a nuisance, are not heard now: three evenings listened to, 2026-12-28.)*
 
 ### The entry laid off, and what the user's game of 2026-12-26 found
 
@@ -414,6 +414,22 @@ light comes from) so the approach is more complex. Don't add houses or smoke - t
 - **On the page:** the land sheet sends this coast in blocks of 50 m (others 200) with its trees, once. `tools/deck/src/woods.ts` and `woods3d.ts` draw them in both views; a tree within 700 m has a trunk and boughs, and one
   beyond 2300 m is plainer still, for they cost a picture drawn without a graphics card a third of its time. While the chart covers the deck, the deck is no longer drawn behind it.
 - **Not built:** the shadow of the woods upon the ground, and trees upon any other coast.
+
+## Played as told (2026-12-28)
+
+A scripted captain says yes to every question, gives the order an officer puts in brackets, and steers the course the pilot names. He knows nothing else. Of twelve evenings, two reached the pool.
+What misled him, each now with a test in `test/orders/channel-early.test.ts`:
+
+- **The pilot called her back too late.** He reckoned five knots and a half in a straight line. She had to beat back against the wind, with the stream setting her east. `timeTo` (`channel.ts`) now reckons the boards
+  with the master's table, the wind and the set, as the chart's "how do we beat up to it?" does.
+- **The first lieutenant had her stand in while the pilot had her stand off.** `tooEarly` is the one answer that both read. She stands off full and by, and not on the course out, so that she keeps her place to windward.
+- **The master turned her back for the lead** on the pilot's own way in, and asked for three knots half an hour before there was water. `pilotConsIn` and `boundForEntry` say when the ground is the pilot's to speak of.
+- **The master had her anchored** under his lee, off and on for the water: half an hour to weigh again, and the light gone (`offAndOn`). At anchor outside, the pilot now says when to weigh.
+- **At the entry but wide of the line, nobody gave a course.** The pilot now speaks of the marks from half a mile outside the mouth, and says when to steer along the line (`atTheEntry`).
+- **"Make for the entry" under bare poles, with the master casting her already, went round for ever** (`issueSteps`, `orders.ts`), and the captain was told "I don't understand, sir". It could happen in any level.
+- **Clear of the sands, the last aim named no order,** and the night never ended for him.
+
+MEASURED
 
 ## Not verified
 

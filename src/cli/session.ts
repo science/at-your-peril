@@ -73,6 +73,7 @@ import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark 
 import { levelAim, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
 import { channelStage, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { ordersText } from "../present/written-orders.ts";
+import { entryUnlaid } from "../orders/channel-entry.ts";
 import { channelAdvice, leftBehind, standOutAnswer } from "../present/channel-words.ts";
 import { markOf, takeBearing } from "../orders/marks.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
@@ -2645,6 +2646,7 @@ function advice(s: Session): string {
   const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
   const first = lee ? inquiryWords({ kind: lee.kind, facts: lee.facts, proposal: null }, world) : "";
   const channel = channelAdvice(world);
+  if (channel && world.channel && entryUnlaid(world)) world.channel.shown = true; // how the entry is laid off (channel-aims.ts)
   if (channel) return channel;
   // The lugger upon us comes before anything else he might advise (the-patrol-lugger.md).
   const lugger = ours(world).ship.aground ? null : luggerComing(world);

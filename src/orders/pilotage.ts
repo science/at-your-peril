@@ -33,7 +33,7 @@ export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
-import { channelStage, knownGround, pilotAway, standsOutOver, waterSoon } from "./channel.ts";
+import { boundForEntry, channelStage, knownGround, offAndOn, pilotAway, pilotConsIn, standsOutOver, tooEarly, waterSoon } from "./channel.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
@@ -396,6 +396,8 @@ export function standBackHeading(world: World, v: Vessel, way = v.ship.heading +
 function shoalingFast(world: World, v: Vessel): Seen | null {
   if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo || v.crew.underWay) return null;
+  // By the pilot's marks, with the water there, the ground rises where he takes her in: it is his to speak of.
+  if (v === world.ships[0] && (boundForEntry(world) || (pilotConsIn(world) && !tooEarly(world)))) return null;
   // In stays or wearing, she is being put about already (the user's UAT, 2026-12-26: asked in the middle of the tack he had ordered, his "no" seemed to have stopped it).
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
   const run = (v.casts ?? []).filter((c) => c.fathoms !== null).slice(-4);
@@ -763,6 +765,7 @@ function makingFor(world: World, v: Vessel): { place: string; offNm: string; pul
 
 function leeShore(world: World, v: Vessel): Seen | null {
   if (v.crew.moored || v.comingTo || tackleOf(v).some((a) => a.where === "down")) { delete v.leeRoom; return null; }
+  if (v === world.ships[0] && offAndOn(world)) return null;
   const notes = (v.leeRoom ??= []);
   if (!notes.length || world.t - notes[notes.length - 1]!.t >= LEE_NOTE - 1e-9) {
     // Not working to windward, the note says so and no more: no window that holds it is judged, so her place by the land and

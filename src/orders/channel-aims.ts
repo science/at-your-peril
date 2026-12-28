@@ -3,9 +3,9 @@ import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
-import { compassWords, halfPointWords } from "../core/angles.ts";
+import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sailsSet, sweepsServe } from "./channel.ts";
+import { BAR_FROM, barLeft, barWater, channelStage, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
@@ -75,6 +75,13 @@ export function darkStep(world: World): LevelStep | null {
   };
 }
 
+/** The order that has her stand off the entry: full and by on the tack that takes her off the land, so that she holds her place to windward and comes back with the wind free; else the course out. */
+function standOff(world: World): string {
+  const { closeHauledTwa } = ours(world).crew.weatherliness, wind = world.wind.meanDir, out = norm360(world.channel!.line + 180);
+  const off = (h: number) => Math.abs(norm180(h - out)), tack = off(wind - closeHauledTwa) < off(wind + closeHauledTwa) ? "starboard" : "larboard";
+  return off(tack === "starboard" ? wind - closeHauledTwa : wind + closeHauledTwa) < 60 ? `full and by on the ${tack} tack` : `steer ${compassWords(out)}`;
+}
+
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
   if (!c) return null;
@@ -82,7 +89,7 @@ export function channelStep(world: World): LevelStep | null {
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
-    if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight." };
+    if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: "They're ashore, sir, and she's clear of the sands: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)" };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world);
     if (men?.where === "ashore" && f!.held !== "told" && me.crew.moored && !shut) {
@@ -113,17 +120,36 @@ export function channelStep(world: World): LevelStep | null {
   }
   const outside = outsideStep(world);
   if (outside) return outside;
+  // At anchor outside, with the marks in sight: the way in is to be made yet, and there is an hour for it.
+  if (me.crew.moored && stage === "offing" && marksSeen(world) && bar && world.t < bar.until) return {
+    aim: `She lies at anchor outside. Weigh in time to be at the entry when there is water on the bar, at ${aboutTimeWords(bar.from)}: the pilot will say when.`,
+    ...(weighsNow(world) ? { remind: "It's time we were under way, sir, if she's to be at the entry with the water and the light. Shall we weigh? (weigh anchor)" } : {}),
+  };
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   if (stage === "pool") return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   const dark = darkStep(world);
   if (stage === "line" && dark) return dark;
-  if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
+  const marks: LevelStep = { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
+  if (mustGoRound(world) && !me.crew.moored) return {
+    aim: "Put her about and stand out: she cannot win back to the line before the sand. Then come at the entry again, from the westward.",
+    remind: `She'll not win back to the line this time, sir, and there's sand ahead. Shall we put her about, and come at it again? (${standOff(world)})`,
+  };
+  if (stage === "line") return marks;
   if (dark) return dark;
   const bearings = `the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}`;
   if (entryUnlaid(world)) return {
     aim: `Lay off the entry on the chart: from it ${bearings}. Then bring her to it, once there is water on the bar.`,
-    remind: "The entry's on no chart, sir. It must be laid off from the spire and the tree, and we've the light till about a quarter to five. Shall the master show how it's done? (ask the master for help; or lay off the entry for me)",
+    remind: c.shown ? "The entry's not laid off yet, sir, and we've the light till about a quarter to five. Rule the two lines as he showed you; or shall the master lay it off? (lay off the entry for me)"
+      : "The entry's on no chart, sir. It must be laid off from the spire and the tree, and we've the light till about a quarter to five. Shall the master show how it's done? (ask the master for help; or lay off the entry for me)",
   };
+  // The pilot has him lie off till there is water, and the first lieutenant says the same (channel-early.test.ts).
+  const early = tooEarly(world), off = early && !early.off ? standOff(world) : "";
+  if (early?.off) return { aim: `Stand on as she goes, off the land, till there is water on the bar at ${aboutTimeWords(early.from)}. The pilot will say when it is time to turn back for the entry.` };
+  if (early) return {
+    aim: `Stand off the entry till there is water on the bar, at ${aboutTimeWords(early.from)}.`,
+    remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})`,
+  };
+  if (!early && pilotConsIn(world)) return marks;
   return {
     aim: `Bring her to the entry, where the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}, once there is water on the bar.`,
     remind: `The entry's where the spire bears ${halfPointWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${halfPointWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,

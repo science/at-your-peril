@@ -227,6 +227,8 @@ written beside it, from the chart's soundings and the tide tables.
   stern. Say yes and it is done as `carry out the stream anchor astern`. It can go any way you like:
   `carry out the stream anchor to windward`, or `to the westward`, is the thing on a bank under your lee. If neither is bent, he
   offers first to have the stream's cable bent, and the offer to carry it out follows once it is.
+- **Afloat again with that anchor still out,** she can go nowhere: the first lieutenant says so, and offers to slip it with a buoy on its end if she is riding to a bower, or else to weigh it. `recover the
+  stream anchor` fetches it afterwards, if there is time.
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
   a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.

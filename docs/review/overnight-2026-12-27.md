@@ -6,6 +6,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 
 `npm start pilots-channel`, begun again, and the page loaded again. New since the last play:
 
+- **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. MEASURED
 - **The shore is wooded,** thickest at the cove. A mark's name is not written over it till you have found it: hold the glass on it for two seconds, or ask for its bearing.
 - **The royalists sit along the bulwarks** when the boats have brought them off, in countrymen's dress.
 - **Going out,** the master turns her head before she weighs, and asks to pull her up to the line under the sweeps before sail is set, when she lies too near the east bank for it.

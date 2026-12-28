@@ -234,7 +234,7 @@ describe("three knots into the channel", () => {
   it("is not asked for while the master is beating up to the entry, which at three knots he would not reach by daylight; it is on the board that fetches it", () => {
     const asks = (along: number, east: number, heading: number, bound = true) => {
       const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); say(s, "lay off the entry for me"); if (bound) say(s, "make for the entry");
-      delete w.reckoned; w.t = at(15, 47); Object.assign(me.ship, onTheLine(along, east), { heading, u: 5 * KNOT, v: 0 });
+      delete w.reckoned; w.t = at(16, 4); Object.assign(me.ship, onTheLine(along, east), { heading, u: 5 * KNOT, v: 0 });
       return paceChecks(w).length;
     };
     expect(asks(-2620, 345, 190)).toBe(0); // a board of the beat, which passes the entry most of a cable to leeward
@@ -328,6 +328,8 @@ describe("the bar before its water, and the pool come to", () => {
   it("at the master's three knots he has nothing to say of her way", () => {
     expect(put(at(16, 30), -600, 1.6).found("pool-near", "in")).toBeUndefined();
     expect(put(at(16, 30), -600, 2.5).found("pool-near", "in")).toBeDefined();
+    // The less way she has, the nearer: told at four cables with three knots and a half on, she died at the foot of the pool and swung on to the bank (played as told, 2026-12-28).
+    expect(put(at(16, 30), -700, 1.9).found("pool-near", "in")).toBeUndefined(); expect(put(at(16, 30), -500, 1.9).found("pool-near", "in")).toBeDefined();
   });
 });
 

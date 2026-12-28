@@ -70,6 +70,11 @@ read before he goes on (`FlowResult.read`): use it for whatever is told ahead of
 (`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
 The pages are up before any level (P3): `startVizServer(null)`, and `use(null)` when one is left; in `viz-server.ts` nothing may read `session` while `ashore`.
 A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.
+### The pilot's channel played as told (2026-12-28)
+
+`the-pilots-channel.md`, "Played as told": what the officers told a captain that misled him. In `src/orders/channel.ts`: `timeTo` (how long she will be to a place, in boards if she must beat), `tooEarly`, `standsInNow`, `weighsNow`, `pilotConsIn`
+(the ground is his to speak of), `boundForEntry`, `offAndOn` (no `lee-shore` there), `atTheEntry` (the marks spoken of outside the mouth), `mustGoRound`. In every level: `issueSteps` (`orders.ts`) does not get her under way a second time for the same order.
+
 ### The pilot's channel played by a newcomer (2026-12-27)
 
 `docs/review/pilots-channel-newcomer.md`: the plays, twenty-five faults, what was mended and what was left. **The way in:** `wayIn` (`src/orders/channel-way.ts`) is where she is to go now, or what the master says of it; "take us in" (`standIn`) and `channelAdvice` read it.

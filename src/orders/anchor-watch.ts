@@ -93,10 +93,21 @@ function watchChecks(world: World, v: Vessel): Seen[] {
   return [noticed("riding-hard", { due: world.t, facts: { anchor: anchorName(hard.id), ...facts, ...(holding.length > 1 ? { both: "yes" } : {}) }, matter: hard.id, proposal })];
 }
 
+/**
+ * She floats, and the anchor laid out to haul her off is out yet: it holds her where she is, and nobody said so. Her sweeps pulled against it for forty minutes, till the bar
+ * shut on her (played as told, 2026-12-28). Riding to a bower, or among the pilot's sands, he would slip it, for to weigh it hauls her to it; with nothing else down, weigh it.
+ */
+function hauledChecks(v: Vessel): Seen[] {
+  const tackle = tackleOf(v), a = tackle.find((x) => x.hauls && x.where === "down" && !x.work);
+  if (!a) return [];
+  const slip = tackle.some((x) => x.where === "down" && !x.lead);
+  return [noticed("stream-offered", { grace: 0, facts: { anchor: anchorName(a.id), holds: slip ? "slip" : "weigh" }, matter: `holds:${a.id}`, proposal: { kind: "anchor", deck: { kind: "anchor", what: slip ? "slip" : "weigh", anchor: a.id } } })];
+}
+
 /** The first lieutenant, she fast aground: the stream anchor (else the kedge) carried out the way she came on. */
 function agroundChecks(world: World, v: Vessel): Seen[] {
   const g = v.ship.aground;
-  if (!g) return [];
+  if (!g) return hauledChecks(v);
   // In the pilot's channel it goes across to the deep water, and is offered only where it can serve (channel-sand.ts).
   const sand = onSand(world);
   if (sand && !(sand.lee && sand.lifts)) return [];

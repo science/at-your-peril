@@ -10,7 +10,7 @@ import { wayAtLowering } from "../../src/orders/officers.ts";
 import { isSet } from "../../src/ship/ship.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
-import { frigateAtSea, sail } from "./support.ts";
+import { brigInTheWind, frigateAtSea, sail } from "./support.ts";
 
 /** Head to wind with sternway, the captain conning her: ordered to steer into the wind's eye, and taken aback. */
 function inIrons(opts: { windKn?: number; seed?: number; jibGone?: boolean } = {}): World {
@@ -224,3 +224,11 @@ describe("standing off a danger, a boat to be lowered (75's wayAtLowering)", () 
   });
 });
 
+describe("a passage ordered under bare poles while the master is casting her already", () => {
+  it("is put in hand, and does not send him round for ever (an evening off the pilot's entry, 2026-12-28)", () => {
+    const w = brigInTheWind({ off: 5 }), me = ours(w);
+    for (const s of Object.values(me.ship.sails)) s.stage = "furled";
+    me.crew.manoeuvre = { kind: "tack", phase: "in irons", done: false, inIrons: w.t } as never;
+    expect(issueOrders(w, [{ kind: "beat-to", heading: 90 } as never]).spec.kind).toBe("beat-to");
+  });
+});

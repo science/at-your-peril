@@ -1638,6 +1638,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.on) return "The wind's setting her on, sir, and her sails with it. Shall I take the sail off her?";
       return `The wind's off the bank, sir, and would take her off it if we gave it something to work on: she'd lie over a little, too, and draw the less. Shall I make ${proposed === "plain sail" ? "all plain sail" : proposed}, to press her off?`;
     case "stream-offered":
+      if (f.holds) return `She's afloat, sir, and ${f.anchor ?? "the stream anchor"}'s still out that was to haul her off: she can go nowhere while it holds her. Shall I ${f.holds === "slip" ? "slip it, with a buoy on the end" : "weigh it"}?`;
       return end(f.unbent ? `She's fast aground, sir, and ${f.anchor ?? "the stream anchor"} not bent.` : "She's fast aground, sir.");
     case "cables-unbent":
       return end("We're in soundings, sir, and the cables are not bent.");

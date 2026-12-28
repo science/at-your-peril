@@ -86,6 +86,28 @@ describe("the officers at anchor (anchoring.md, A9)", () => {
   });
 });
 
+describe("afloat again, with the anchor still out that was to haul her off (2026-12-28)", () => {
+  /** She floated of herself on the tide, and nobody spoke of it: her sweeps pulled against it for forty minutes, till the bar shut on her. */
+  const afloat = (bower: boolean, hauls = true) => {
+    const { w, v, a } = riding({ windKn: 10, scope: 5 }), st = tackleOf(v).find((x) => x.id === "stream")!;
+    Object.assign(st, { bent: true, where: "down", lead: "stern", at: { x: v.ship.x, y: v.ship.y - 150 }, out: 180, bitten: true, dragging: false, tension: 0, mean: 0, watch: 0, peak: 0, phase: 0 });
+    if (hauls) st.hauls = true;
+    if (!bower) { a.where = "stowed"; delete a.at; a.out = 0; }
+    return { w, v, st };
+  };
+  it("riding to a bower, he offers to slip it with a buoy on the end; and it is slipped", () => {
+    const { w, st } = afloat(true), q = asked(rideFor(w, 4), "stream-offered")!;
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: "stream" } });
+    expect(describeEvent(q, w)).toMatch(/^First lieutenant: She's afloat, sir, and the stream anchor's still out .* Shall I slip it, with a buoy on the end\?$/);
+    const s = createSession(w, { autoPause: "off" }); execute(s, "yes"); execute(s, "wait 2");
+    expect(st.where).toBe("slipped");
+  });
+  it("with nothing else down, he offers to weigh it; and one laid out for some other purpose he leaves alone", () => {
+    expect(asked(rideFor(afloat(false).w, 4), "stream-offered")!.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "weigh", anchor: "stream" } });
+    expect(asked(rideFor(afloat(true, false).w, 4), "stream-offered")).toBeUndefined();
+  });
+});
+
 describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
   it("in soundings with the cables not bent, the master asks to bend them; told no, he does not ask again", () => {
     const w = sloopOnTheAnchorage({ heading: 0, speedKn: 3, windKn: 10, windFrom: 270 });

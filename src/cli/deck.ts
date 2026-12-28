@@ -1955,7 +1955,11 @@ function cliffLight(world: World, count: number): string | null {
 /** The pilot's entry on the chart (channel-entry.ts): marked where the captain says, laid off by the master, or how to do it. */
 function layOffAnswer(world: World, o: Extract<DeckIntent, { kind: "lay-off" }>): string {
   if (!world.channel) return NO_ENTRY;
-  if (o.what === "how") return o.part && o.part !== "way" ? poolHelp(world) : entryHelp(world);
+  if (o.what === "how") {
+    if (o.part && o.part !== "way") return poolHelp(world);
+    world.channel.shown = true;
+    return entryHelp(world);
+  }
   if (o.what === "master") {
     if (o.part !== "line" && o.part !== "pool") layOffEntry(world);
     if (!o.part) return entryLaidWords(world);

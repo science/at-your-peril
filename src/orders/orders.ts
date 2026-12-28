@@ -650,15 +650,17 @@ export function issueOrders(world: World, specs: OrderSpec[], v: Vessel = ours(w
  * order, never on the sail: making sail takes minutes, and the captain who says "and steer east"
  * does not mean "once the sail is set". Returns the last order issued.
  */
-export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world)): Order {
-  specs = withSail(world, underWayOnto(world, specs, v), v);
+export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world), sail = true): Order {
+  specs = underWayOnto(world, specs, v);
+  if (sail) specs = withSail(world, specs, v);
   const together = stepsTogether(specs);
   let order: Order | undefined;
   for (const spec of specs.slice(0, together)) order = issueOrder(world, spec, v);
   if (!order) throw new Error("no orders");
   const rest = specs.slice(together);
-  // Getting her under way with nothing to do (she is under command already, or cannot be), what follows is put in hand at once.
-  if (rest.length && order.spec.kind === "under-way" && order.status === "completed") return issueSteps(world, rest, v);
+  // Getting her under way with nothing to do (she is under command already, or cannot be, or he is about it), what follows is put in hand at once, and
+  // is not got under way for again: under bare poles, he casting her already, it went round for ever (off the pilot's entry, 2026-12-28).
+  if (rest.length && order.spec.kind === "under-way" && order.status === "completed") return issueSteps(world, rest, v, false);
   if (rest.length) v.queue = { after: order.id, specs: rest };
   return order;
 }

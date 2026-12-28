@@ -57,6 +57,8 @@ export interface AnchorState {
   out: number;
   /** On the bottom (down or slipped): its place in the world (m). */
   at?: { x: number; y: number };
+  /** Laid out by boat while she was aground, to haul her off: afloat again, it only holds her (anchor-watch.ts). */
+  hauls?: true;
   /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
   slid?: number;
   /** Down: the master has offered to take the captain's leadsman out of the chains (anchor-watch.ts), not to ask again. */
@@ -135,6 +137,8 @@ export interface LaidWhere { bearing: number; distance: number; way?: string }
  */
 export interface LayOutWork {
   kind: "lay-out";
+  /** She was aground when it was ordered: it is to haul her off. */
+  hauls?: true;
   until: number;
   to: Pt;
   lead: Lead;
@@ -297,6 +301,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   a.at = at;
   pencil(world, v, a);
   delete a.lead;
+  delete a.hauls;
   a.out = Math.min(out, spec.cable.length);
   a.bitten = false;
   a.dragging = true;
@@ -661,6 +666,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.at = { ...at };
     pencil(world, v, a);
     a.lead = w.lead;
+    if (w.hauls) a.hauls = true; else delete a.hauls;
     a.out = Math.hypot(flat, vertical) + LAID_SLACK;
     a.bitten = false;
     a.dragging = true;
@@ -697,6 +703,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.where = "down";
     a.bent = true;
     delete a.lead;
+    delete a.hauls;
     a.out = Math.hypot(Math.hypot(hawse.x - at.x, hawse.y - at.y), vertical) + 2;
     a.bitten = true;
     a.dragging = false;
@@ -1487,13 +1494,13 @@ export function layOut(world: World, v: Vessel, id: AnchorId, where: LaidWhere):
     const ready = launchReady(world, v, launch);
     if (!ready.ok) return ready;
     const seconds = Math.round(ready.seconds + CLEARING_S + pulling(world, where.distance, where.bearing, bower ? LAY_OUT.slung.pull : LAY_OUT.launch.pull));
-    a.work = { kind: "lay-out", until: world.t + seconds, to, lead, boat: launch, from: a.where, ...(where.way ? { way: where.way } : {}) };
+    a.work = { kind: "lay-out", until: world.t + seconds, to, lead, boat: launch, from: a.where, ...(where.way ? { way: where.way } : {}), ...(v.ship.aground ? { hauls: true as const } : {}) };
     a.where = "laying-out";
     return { ok: true, seconds };
   }
   const boat = id === "kedge" ? LAY_OUT.cutter : LAY_OUT.launch;
   const seconds = Math.round(boat.hoistS + pulling(world, where.distance, where.bearing, bower ? LAY_OUT.slung.pull : boat.pull));
   a.where = "laying-out";
-  a.work = { kind: "lay-out", until: world.t + seconds, to, lead, ...(where.way ? { way: where.way } : {}) };
+  a.work = { kind: "lay-out", until: world.t + seconds, to, lead, ...(where.way ? { way: where.way } : {}), ...(v.ship.aground ? { hauls: true as const } : {}) };
   return { ok: true, seconds };
 }
