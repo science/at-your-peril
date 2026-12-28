@@ -5,10 +5,12 @@ import { Rng } from "../../src/core/rng.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { begin, faultsOf, frameOf, say, sayingsOf, type Book } from "../../src/exercise/lightbox.ts";
 import { goneOf, marinesWords, shareLost } from "../../src/exercise/lost-men.ts";
-import { oursOf, partyOf, royalistsOf } from "../../src/exercise/royalists.ts";
+import { oursOf, partyOf, royalistsOf, type Royalists } from "../../src/exercise/royalists.ts";
 import { ashore, comesOf, hisRaid, lostAshoreBy, plansOf, raidNightOf, SITES, strays, type RaidNight, type RaidPlan } from "../../src/exercise/storming.ts";
 import { actsOf, planOf, storming } from "../../src/exercise/storming-words.ts";
-import { createWeek } from "../../src/exercise/week.ts";
+import { DISTRICTS, type DistrictId } from "../../src/exercise/week-bay.ts";
+import { morningReport, raidNightFor, raidPlayed, reportDay, weekReport } from "../../src/exercise/week-day.ts";
+import { createWeek, weekDays, type Choice, type Week } from "../../src/exercise/week.ts";
 
 type Given = Parameters<typeof raidNightOf>[0];
 const night = (seed: number, o: Partial<Given> = {}): RaidNight => raidNightOf({ battery: "brehat", day: 2, weather: { from: 260, force: 3 }, leaders: ["first-lieutenant", "second-lieutenant"], roused: 0.2, armed: 0, strength: 1, ...o }, new Rng(seed));
@@ -73,5 +75,76 @@ describe("the scene of a raid with royalists in it", () => {
     const said = (battery: string, again: number) => { const all = new Set<string>(); for (const s of [1, 2, 3, 5, 8, 13]) { const { book: b } = storming(night(s, { battery, royalists: 90, roused: 0.4 }), company(90), DATE, { again });
       for (const w of [...Object.values(b.moments).flatMap((m) => [...m.lines.map((l) => l.words), ...(m.says ?? []).map((x) => x.words)]), ...Object.values(b.acts).flatMap((a) => a.answers.map((l) => l.words))]) for (const x of w.replace(/["“”]/g, "").split(/(?<=[.?!]) /)) if (x.trim().split(" ").length > 3) all.add(x.trim()); } return all; };
     const one = said("brehat", 0), same = [...said("saint-quay", 1)].filter((x) => one.has(x)); expect(same, same.join("\n")).toEqual([]);
+  });
+});
+
+const whole = (r: Royalists) => r.fit + r.wounded + r.dead + r.missing, raidOf = (battery: string, district: DistrictId): Extract<Choice, { kind: "raid" }> => ({ kind: "raid", district, battery });
+/** A week with so many aboard, on a day that boats can land. */
+const weekWith = (seed: number, came: number, alarmed = false, left?: number): Week => { const w = createWeek(seed, 29, { ...(came >= 0 ? { royalists: royalistsOf(came, left) } : {}), alarmed }); w.weather = w.weather.map(() => ({ from: 260, force: 3 })); return w; };
+describe("the week with royalists aboard", () => {
+  it("has none by default, and says nothing of them", () => {
+    const w = createWeek(4); expect(w).not.toHaveProperty("royalists"); expect(w).not.toHaveProperty("alarmed"); expect(createWeek(4, 29, {})).toEqual(w); expect(morningReport(w).join(" ")).not.toMatch(/Kergoat|soldiers asleep/);
+  });
+  it("takes them on the raids left to chance, and the losses off them; and ours are counted apart", () => {
+    let theirs = 0, dead = 0;
+    for (let s = 1; s <= 60; s++) for (const [battery, d] of [["brehat", "brehat"], ["erquy", "erquy"]] as const) {
+      const w = weekWith(s, 90), before = w.killed; w.station = d; const { words } = reportDay(w, raidOf(battery, d), undefined, null, 12), r = w.royalists!, l = w.log[0]!;
+      expect(whole(r)).toBe(90); expect(words).not.toMatch(/undefined|NaN|  /);
+      if (l.lost) { const o = oursOf(l.lost); expect(w.killed - before).toBe(goneOf(o)); expect(w.wounded).toBe(o.wounded); expect(r.dead).toBe(l.lost.royalists!.killed); expect(r.wounded).toBe(l.lost.royalists!.wounded); }
+      if (90 - r.fit) { theirs++; expect(words, words).toMatch(/M\. de Kergoat/); } dead += r.dead;
+    }
+    expect(theirs).toBeGreaterThan(60); expect(dead).toBeGreaterThan(5);
+  });
+  it("has fewer of them for the next raid, and none left when they are all gone", () => {
+    const w = weekWith(3, 60); w.royalists!.fit = 25; w.royalists!.wounded = 35; expect(raidNightFor(w, raidOf("brehat", "brehat")).royalists).toBe(25);
+    w.royalists!.fit = 0; expect(raidNightFor(w, raidOf("brehat", "brehat"))).not.toHaveProperty("royalists");
+  });
+  it("mends their wounded in the offing, and tells of them apart", () => {
+    const w = weekWith(2, 60); Object.assign(w.royalists!, { fit: 48, wounded: 12 }); const { words } = reportDay(w, { kind: "offing" }); expect(w.royalists!.fit).toBeGreaterThan(48); expect(whole(w.royalists!)).toBe(60); expect(words).toMatch(/M\. de Kergoat has \w+ of his own on their feet again/);
+  });
+  it("destroys Erquy's battery the oftener with many of them, when it is left to chance", () => {
+    const broken = (r: number) => { let k = 0; for (let s = 1; s <= 500; s++) { const w = weekWith(s, r); w.station = "erquy"; reportDay(w, raidOf("erquy", "erquy"), undefined, null, 12); if (w.targets.erquy === "destroyed") k++; } return k / 5; };
+    expect(broken(110)).toBeGreaterThan(broken(-1) + 8);
+  });
+  it("takes them off a raid that was played, whose count has them in it", () => {
+    const w = weekWith(1, 60); raidPlayed(w, raidOf("erquy", "erquy"), { ended: "back", state: "destroyed", killed: 3, wounded: 5, missing: 1, lost: { officers: [], marines: { killed: 1, wounded: 0, taken: 0 }, seamen: { killed: 0, wounded: 1, taken: 0 }, royalists: { killed: 2, wounded: 4, taken: 1 } } });
+    expect(w).toMatchObject({ killed: 1, wounded: 1, royalists: { came: 60, fit: 53, wounded: 4, dead: 2, missing: 1 } }); expect(w.log[0]!.lost).toMatchObject({ royalists: { killed: 2, wounded: 4, missing: 1 } });
+    expect(w.log[0]!.words).toMatch(/Of our own people, one killed and one wounded, sir; of M\. de Kergoat's, two killed, four wounded and one missing\. The dead were brought off\./); expect(w.log[0]!.dead).toBe("brought");
+    expect(morningReport(w)[0]).toMatch(/one of your own people and two of M\. de Kergoat's/);
+  });
+  it("buries the dead at sea the next morning, and leaves them if the party was beaten or lost too many; once", () => {
+    let brought = 0, left = 0;
+    for (let s = 1; s <= 200; s++) {
+      const w = weekWith(s, 90); w.station = "brehat"; reportDay(w, raidOf("brehat", "brehat")); const l = w.log[0]!, said = morningReport(w).join("\n"), n = l.lost ? oursOf(l.lost).killed + l.lost.royalists!.killed : 0;
+      if (!n) { expect(l.dead).toBeUndefined(); expect(said).not.toMatch(/over the side/); continue; }
+      if (l.outcome === "beaten-off") expect(l.dead).toBe("left"); else expect(l.dead).toBe("brought");
+      if (l.dead === "brought") { brought++; expect(said).toMatch(/over the side/); expect(said).not.toMatch(/undefined|  /); } else { left++; expect(said).not.toMatch(/over the side/); expect(l.words).toMatch(/left where/); }
+      reportDay(w, { kind: "offing" }); expect(morningReport(w).join("\n")).not.toMatch(/over the side/);
+    }
+    expect(brought).toBeGreaterThan(5); expect(left).toBeGreaterThan(5);
+  });
+  it("is told once by the first lieutenant what they do to his deck, and each morning how many are fit", () => {
+    for (const [came, said] of [[100, /a hundred of M\. de Kergoat's soldiers asleep/], [40, /forty of M\. de Kergoat's/], [16, /Sixteen of M\. de Kergoat's/]] as const) {
+      const w = weekWith(1, came), one = morningReport(w).join("\n"); expect(one).toMatch(said); expect(one).toMatch(/I'll manage it/);
+      reportDay(w, { kind: "offing" }); const two = morningReport(w).join("\n"); expect(two).not.toMatch(/manage it/); expect(two).toMatch(/M\. de Kergoat has [a-z- ]+ fit to land\./);
+    }
+  });
+  it("hears on one morning, and no other, what became of those who were left", () => {
+    for (const [came, left] of [[100, 20], [119, 1], [0, 120]] as const) {
+      const w = weekWith(1, came, false, left), said: string[] = []; while (w.day <= weekDays(w)) { if (morningReport(w).some((x) => /left on the beach/.test(x))) said.push(String(w.day)); reportDay(w, { kind: "offing" }); }
+      expect(said).toEqual(["4"]);
+    }
+    const all = weekWith(1, 120); all.day = 4; expect(morningReport(all).join(" ")).not.toMatch(/left on the beach/);
+  });
+  it("ends with them going home to Jersey, and nothing of them where there were none", () => {
+    const end = (w: Week) => { while (w.day <= weekDays(w)) reportDay(w, { kind: "offing" }); return weekReport(w).join("\n"); }, w = weekWith(1, 60); Object.assign(w.royalists!, { fit: 50, dead: 10 });
+    expect(end(w)).toMatch(/fifty of his people aboard out of sixty.*Jersey with the four/s); expect(end(weekWith(1, -1))).not.toMatch(/Kergoat|Jersey/);
+  });
+  it("is told by its captain's guest that a coast which has seen her on the sand will not be surprised", () => {
+    const w = weekWith(1, 100, true), said = morningReport(w).join("\n"); expect(said).toMatch(/M\. de Kergoat: That horseman.*went off at a gallop/); expect(DISTRICTS.every((d) => w.attention[d.id] > 0.8)).toBe(true);
+    expect(morningReport(weekWith(1, -1, true)).join("\n")).toMatch(/First lieutenant: That horseman/); expect(raidNightFor(w, raidOf("brehat", "brehat")).quiet).toBeLessThan(10);
+    reportDay(w, { kind: "offing" }); expect(morningReport(w).join("\n")).not.toMatch(/horseman/);
+    let k = 0; for (let s = 1; s <= 300; s++) for (const [b, d] of [["erquy", "erquy"], ["brehat", "brehat"]] as const) { const x = weekWith(s, 120, true); x.day = 5; x.station = d; for (const e of DISTRICTS) x.attention[e.id] = 0.25; reportDay(x, raidOf(b, d)); if (x.targets[b] === "destroyed") k++; }
+    expect(k / 6).toBeLessThan(10);
   });
 });

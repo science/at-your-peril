@@ -24,13 +24,15 @@ export const NOISE = {
   /** The alarm given at a district's post (model 4). */
   alarm: 0.05,
 } as const;
+/** Every district's, when she has lain on the sand by daylight on the landing night, and was seen (ESTIMATE; the-royalists.md). It wears off as any noise does; the batteries' double guards do not (`Week.alarmed`). */
+export const WARNED_ATTENTION = 0.9;
 export type Noise = keyof typeof NOISE;
 
 /** The district where the passengers were landed: the cove is below the Cap d'Erquy. */
 export const COVE_DISTRICT: DistrictId = "erquy";
 
-export function restingAttention(): Attention {
-  return Object.fromEntries(DISTRICTS.map((d) => [d.id, REST])) as Attention;
+export function restingAttention(at = REST): Attention {
+  return Object.fromEntries(DISTRICTS.map((d) => [d.id, at])) as Attention;
 }
 
 const indexOf = (id: DistrictId) => DISTRICTS.findIndex((d) => d.id === id);

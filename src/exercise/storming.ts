@@ -76,8 +76,8 @@ export function raidNightOf(o: { battery: string; day: number; first?: number | 
  * that is followed (`more`, below) as the wait is against it, so that nothing is added or taken off for that. Every twenty more are so much the likelier to be heard (`NOISE`), and are twenty more to be hit (`MORE_TO_HIT`).
  */
 const BOATS_TAKE = 70, SECOND_TRIP = 0.6, NOISE = 4;
-/** With a double guard awake at every gun (ESTIMATE, by the user, 2026-12-28: "making raids basically impossible"). */
-const WARNED = { quiet: 20, hold: 45 };
+/** With a double guard awake at every gun, all the week (ESTIMATE, by the user, 2026-12-28: "making raids basically impossible"). */
+const WARNED = { quiet: 60, hold: 75 };
 /** Whether they are too many for the boats, and go in two lots. */
 export const twoTrips = (n: Pick<RaidNight, "royalists">): boolean => partyOf(n.royalists ?? 0).all > BOATS_TAKE;
 const overOf = (n: RaidNight) => partyOf(n.royalists ?? 0).over;

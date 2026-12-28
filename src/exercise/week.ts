@@ -6,7 +6,7 @@
  */
 import { Rng } from "../core/rng.ts";
 import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
-import { restingAttention, type Attention } from "./week-attention.ts";
+import { restingAttention, WARNED_ATTENTION, type Attention } from "./week-attention.ts";
 import type { PatrolKind } from "./week-patrols.ts";
 import type { LostMen } from "./lost-men.ts";
 import type { NightPlan, Went } from "./cutting-out.ts";
@@ -240,13 +240,13 @@ export function weatherAfter(last: DayWeather, seed: number, days: number): DayW
   return days > 0 ? { from: norm(from), force } : last;
 }
 
-/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). */
-export function createWeek(seed: number, landed = 29): Week {
+/** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. */
+export function createWeek(seed: number, landed = 29, { royalists, alarmed }: { royalists?: Royalists; alarmed?: boolean } = {}): Week {
   const rng = new Rng(seed * 7919 + 88), first = landed + 1;
   const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }));
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
-  return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],
+  return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(alarmed ? WARNED_ATTENTION : undefined), targets, wounded: 0, killed: 0, log: [],
     patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]>,
-    temptations, known: [], prizes: [] };
+    temptations, known: [], prizes: [], ...(royalists ? { royalists: { ...royalists } } : {}), ...(alarmed ? { alarmed } : {}) };
 }
