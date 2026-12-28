@@ -249,8 +249,9 @@ function standIn(world: World): OrderSpec | string {
   const place = servicePlace(world);
   if (!place) return "Stand in to what, sir? Give me a course, or a place to make for.";
   const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y);
-  if (d > STAND_IN_WHOLE) return { kind: "make-for", target: place.id, name: place.name };
   const p = nearerPoint(world, place);
+  // Two miles off and a little more, and he would lay her no nearer: said, and not hove to again where she lies (light-search.ts).
+  if (d > STAND_IN_WHOLE && (p || !world.lanterns?.length)) return { kind: "make-for", target: place.id, name: place.name };
   if (!p) return `She's as near as I'd lay her, sir: ${place.name} bears ${bearingWords(world, at, place)}, and ${nearWhy(world)}. The boat can pull that.`;
   const near = Math.hypot(p.x - place.x, p.y - place.y), nm = Math.max(0.05, Math.round((near / NAUTICAL_MILE) * 20) / 20), bearing = norm360(Math.round((Math.atan2(p.x - place.x, p.y - place.y) * 180) / Math.PI));
   return { kind: "make-for", target: place.id, name: `${offWords({ bearing, nm })} of ${place.name}`, off: { bearing, nm } };

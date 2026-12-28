@@ -61,9 +61,9 @@ describe("the patrol lugger, played", () => {
     on(s, /She has taken it, sir|there go two rockets/);
   });
 
-  // Seed 16 of the plan "nothing, further out" (scripts/patrol-plans.ts): a clear night.
+  // Seed 13 of the plan "nothing, further out" (scripts/patrol-plans.ts; unseen on 21 nights of 24, 2026-12-28): the lugger never within three quarters of a mile.
   it("from dusk: the berths asked again, the outer chosen, and the passengers landed unseen from it", () => {
-    const s = createSession(patrolLevel(16), { scenario: "landing-patrol", seed: 16, autoPause: "normal" }), w = s.clock.world;
+    const s = createSession(patrolLevel(13), { scenario: "landing-patrol", seed: 13, autoPause: "normal" }), w = s.clock.world;
     on(s, /There are three berths on the chart, sir/);
     expect(say(s, "what would you advise?")).toMatch(/I'd lie in the outer/);
     expect(say(s, "make for the outer berth")).toMatch(/Make for the outer berth, aye aye, sir/);

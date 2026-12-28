@@ -17,6 +17,7 @@
  * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
 import { doubtMargin, doubtOf, reckonedOf, UNSURE_DOUBT, widenDoubt } from "./dead-reckoning.ts";
+import { feelsIn } from "./feel-in.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { PULL_PLAIN } from "./landing.ts";
 import { placeTarget } from "./level-orders.ts";
@@ -567,8 +568,8 @@ export function sailedTo(v: Vessel, up: number, to: { x: number; y: number }, fr
  */
 export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }, anchor = false): { x: number; y: number } {
   const up = world.wind.meanDir, lee = norm360(up + 180);
-  // Our own ship's master wants half his doubt of her place more (doubtMargin, J7 4; agreed with 75).
-  const reach = (anchor ? LEE_ROOM_READY : LEE_ROOM) + (v === world.ships[0] ? doubtMargin(world) : 0);
+  // Our own ship's master wants half his doubt of her place more (doubtMargin, J7 4; agreed with 75), unless he feels in by the lead (feel-in.ts).
+  const reach = (anchor ? LEE_ROOM_READY : LEE_ROOM) + (v === world.ships[0] && !feelsIn(world) ? doubtMargin(world) : 0);
   // The place is where his reckoning has it, and the chart is read in the reckoning's frame.
   const mine = v === world.ships[0] && !!world.reckoned, r = reckonedOf(world), ox = mine ? v.ship.x - r.x : 0, oy = mine ? v.ship.y - r.y : 0;
   const clear = (p: { x: number; y: number }) => {

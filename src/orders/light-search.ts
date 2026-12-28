@@ -18,10 +18,13 @@ import type { Pt } from "../core/relative.ts";
 /** Farther than this (m) from the place, "take us in" is to the place itself; nearer, half the distance left. */
 export const STAND_IN_WHOLE = 2 * NAUTICAL_MILE;
 
-/** Where he would lie, asked to stand in from within `STAND_IN_WHOLE` of the place: half as near again; null if that is no nearer than she is. */
+/** Set off his place by the stream less than this (m), she gains nothing by standing in to it again: what the master lets her be set before he works her back (keep-off.ts), and a cable. */
+const SET_BACK = 4 * CABLE;
+
+/** Where he would lie, asked to stand in: at the place from beyond `STAND_IN_WHOLE`, half as near again from within it; null if that is no nearer than she is. */
 export function nearerPoint(world: World, place: Pt): Pt | null {
-  const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y), p = standInPoint(world, place, d / 2);
-  return d - Math.hypot(p.x - place.x, p.y - place.y) < CABLE ? null : p;
+  const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y), whole = d > STAND_IN_WHOLE, p = standInPoint(world, place, whole ? 0 : d / 2);
+  return d - Math.hypot(p.x - place.x, p.y - place.y) < (whole ? SET_BACK : CABLE) ? null : p;
 }
 
 /** Where he would look for it: points off the line out to sea from the cove (deg, to either side) and miles from it. From each the light shows two miles along the shore. */
@@ -57,7 +60,7 @@ function searchAlong(world: World): string | null {
   const seaward = place ? seawardOf(world, place.id) : undefined;
   if (!place || !w?.searched || seaward === undefined) return null;
   const at = reckonedOf(world);
-  if (Math.hypot(at.x - place.x, at.y - place.y) > STAND_IN_WHOLE || nearerPoint(world, place)) return null;
+  if (Math.hypot(at.x - place.x, at.y - place.y) > STAND_IN_WHOLE + SET_BACK || nearerPoint(world, place)) return null;
   const set = w.first === undefined ? 0 : Math.sin(((w.first - seaward) * Math.PI) / 180);
   const side = set ? -Math.sign(set) : along(world, place, seaward) > 0 ? -1 : 1;
   for (const look of LOOKS) for (const s of [side, -side]) {

@@ -2,6 +2,7 @@
  * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
+import { feelsIn, LATE } from "./feel-in.ts";
 import { errandBoat, onErrand } from "./landing.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { tackleOf } from "./anchors.ts";
@@ -44,13 +45,13 @@ export function closeItWords(world: World, cove: { x: number; y: number; name: s
   return say.length ? ` (${say.join("; then ")})` : "";
 }
 
-/** This long past the hour of their light with nothing seen (s), she is too far off, or the cove is not where the master has it: two of its showings missed. */
-export const LATE = 1500;
-
 /** What the first lieutenant makes of a light that is late (T218: anchored where it could not be seen, she waited for it all night). Null before that. */
 export function lateLight(world: World, from: number): string | null {
   if (world.t < from + LATE || makingFor(world)) return null;
-  return world.tideSet?.along?.say ?? "we should have seen it by now if we lay where we think. Shall we stand in closer? (take us closer to the land)";
+  if (world.tideSet?.along?.say) return world.tideSet.along.say;
+  // No bottom so near in, by his reckoning: she may well be farther off, and the lead will tell them before she is too near (feel-in.ts).
+  const lead = feelsIn(world) ? " There's no bottom with the hand line, so we may be farther off than we think, and it will find us bottom before we're too near." : "";
+  return `we should have seen it by now if we lay where we think.${lead} Shall we stand in closer? (take us closer to the land)`;
 }
 
 /** Overdue this long (s), the boat is spoken of again (T218: said once at eleven, and nothing more till daylight). */

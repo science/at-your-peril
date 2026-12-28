@@ -23,13 +23,21 @@ describe("a captain who knows nothing of the sea, doing as he is told", () => {
     expect(p.w.service!.ended).toBe("landed");
     expect(p.s.dayEnded).toBe(true);
   });
-  // Seed 12 on the 29th: the master has her nearer than she is, and she raises the friends' light a signal and more late (light-lost.ts).
+  // Seed 8 on the 29th: the master has her nearer than she is, and she raises the friends' light a signal and more late (light-lost.ts).
   it("raises the light late, the master doubting his distance for it, and lands them all the same", { timeout: 300_000 }, () => {
-    const p = play("landing", 12, 29), said = p.lines.join("\n").split("\n");
+    const p = play("landing", 8, 29), said = p.lines.join("\n").split("\n");
     const doubt = said.findIndex((l) => /It's only now come in sight, sir, and such a light carries two miles and a half/.test(l)), light = said.findIndex((l) => /Three flashes/.test(l));
     expect(light).toBeGreaterThan(-1);
     expect(doubt).toBeGreaterThan(light);
     expect(said.filter((l) => /We've lost their light/.test(l))).toEqual([]);
+    expect(p.w.service!.ended).toBe("landed");
+  });
+  // Seed 12 on the 29th: a mile farther off than the master has her. Told to stand in closer, she was hove to at the same place all evening.
+  it("feels in by the lead for a light that is late, and raises it", { timeout: 300_000 }, () => {
+    const p = play("landing", 12, 29), said = p.lines.join("\n").split("\n");
+    const why = said.findIndex((l) => /There's no bottom with the hand line, so we may be farther off than we think.*\(take us closer to the land\)/.test(l)), light = said.findIndex((l) => /Three flashes/.test(l));
+    expect(why).toBeGreaterThan(-1);
+    expect(light).toBeGreaterThan(why);
     expect(p.w.service!.ended).toBe("landed");
   });
   it("lands them on the 28th, no worse a night than the 29th", { timeout: 300_000 }, () => {
