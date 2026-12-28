@@ -90,7 +90,7 @@ her berth, and "after" is one that has to reach it.
 
 - **Does nothing, middle berth:** before 4 (17; 2). After 4 (17; 0).
 - **Does nothing, inner berth:** before 22 (1; 1). After 4 (18; 0).
-- **Does nothing, outer berth:** new. 16 (2; 3).
+- **Does nothing, outer berth:** new. 16 (2; 3). Measured again on 2026-12-28, after the master came to reckon a slow ship rightly: 21 (0; 1), and landed with the coast roused on 2 more. The other plans have not been measured again.
 - **Warns the boat by lantern, middle:** before 4 (16; 2). After 3 (17; 2).
 - **Warns the boat by lantern, outer:** new. 2 (16; 3). The lugger is between the ship and the cove, and sees the lantern first. The officer of the watch now says so.
 - **Waits for her to pass:** before 2 (20; 0). After 2 (19; 3).

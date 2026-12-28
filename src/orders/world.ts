@@ -486,6 +486,8 @@ export interface Vessel {
   pilotSeen?: { at: number; seen: Seen[] };
   /** The shoals the master has spoken of, each where he first found it: one matter however her head goes (T91). */
   shoals?: { x: number; y: number }[];
+  /** Where the master would take her for room to leeward, as he last thought it out (way-out.ts); null, nowhere. */
+  wayOut?: { t: number; spec: (OrderSpec & { kind: "make-for" }) | null };
   /**
    * Her sea room under her lee as the master noted it, the last ten minutes (pilotage.ts, T100): where he judged her (by
    * the land, `byLand`, or by his reckoning), the room (m, null with no shoal in his look), and whether it is the land.

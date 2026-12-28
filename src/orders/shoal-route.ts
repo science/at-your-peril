@@ -12,7 +12,7 @@ import { CABLE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { chartDangers, tideHeight } from "../coast/coast.ts";
-import { believedDepth, UNDER_KEEL } from "./pilotage.ts";
+import { believedDepth, NO_SHOALER, UNDER_KEEL } from "./pilotage.ts";
 import { doubtMargin } from "./dead-reckoning.ts";
 import { draughtOf } from "./lighten.ts";
 import { envOf, type Vessel, type World } from "./world.ts";
@@ -88,6 +88,12 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
     const depth = believedDepth(world, v, p, tLow).depth;
     return depth < need || depth - tideHeight(world, tLow, p) < 0;
   };
+  // Over such ground already, he may take her off it over any that floats her and is no shoaler than where she is (way-out.ts).
+  const under = shoalAt(from) ? believedDepth(world, v, from).depth - tideHeight(world, world.t, from) : null;
+  const offIt = (p: Pt): boolean => {
+    const depth = believedDepth(world, v, p).depth;
+    return depth >= need && depth - tideHeight(world, world.t, p) >= under! - NO_SHOALER;
+  };
 
   // The shoal squares: the water at the square's middle and its corners' halfway points, and every danger in it.
   const shoal = new Uint8Array(n);
@@ -127,13 +133,14 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
 
   // Our own ship's master widens the room he keeps by half his doubt of her place (doubtMargin, J7 4): where there is room.
   const room = (ROOM + (v === world.ships[0] ? doubtMargin(world) : 0)) / sq;
-  const open = (k: number) => !shoal[k] && far[k]! >= 1;
+  const leaves = (k: number) => under !== null && !!shoal[k] && offIt(centre(k));
+  const clear = (k: number) => !shoal[k] && far[k]! >= 1, open = (k: number) => clear(k) || (under !== null && offIt(centre(k)));
   const start = index(from);
   // The end: the place itself if it floats her, else the nearest square that does.
   let goal = index(to);
-  if (!open(goal)) {
+  if (!clear(goal)) {
     let best = -1, bd = Infinity;
-    for (let k = 0; k < n; k++) if (open(k)) {
+    for (let k = 0; k < n; k++) if (clear(k)) {
       const c = centre(k), d = Math.hypot(c.x - to.x, c.y - to.y);
       if (d < bd) { bd = d; best = k; }
     }
@@ -191,7 +198,7 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, beneath = 
       const q = a + Math.round(((b - a) * s) / Math.max(d, 1));
       let here = Infinity;
       for (let u = Math.max(a, q - 2); u <= Math.min(b, q + 2); u++) here = Math.min(here, roomOf(u));
-      if (shoal[k] || far[k]! < Math.min(1, here) || far[k]! < here - 0.5) return null;
+      if ((shoal[k] && !leaves(k)) || far[k]! < Math.min(1, here) || far[k]! < here - 0.5) return null;
       room = Math.min(room, far[k]! * sq);
     }
     const upwind = d > 0 && Math.abs(norm180(wind - (Math.atan2(r.x - p.x, r.y - p.y) * 180) / Math.PI)) < made;

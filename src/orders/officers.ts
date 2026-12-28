@@ -1069,6 +1069,13 @@ function standingOffDanger(v: Vessel): boolean {
   return !!v.crew.underWay && v.order?.spec.kind === "under-way" && v.order.spec.standOff === true;
 }
 
+/** Up with a boat we run down to (m): two cables. */
+const UP_WITH_HER = 2 * CABLE;
+/** Running down to a boat of ours that could not come to us, and not up with her yet. */
+function runsDownTo(me: Vessel, boat: Vessel): boolean {
+  return me.crew.station?.vessel === boat.id && Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) > UP_WITH_HER;
+}
+
 function boatChecks(world: World): Seen[] {
   const me = ours(world), out: Seen[] = [];
   for (const boat of world.ships.slice(1)) {
@@ -1087,6 +1094,8 @@ function boatChecks(world: World): Seen[] {
     // Nor while the master stands her off a danger (the landing at seed 7: yes to each in turn, and she drifted ashore).
     // By night with the patrol lugger about (patrol-watch.ts) nobody aboard knows she is coming off till she is seen.
     if (world.patrol && !inSight(world, me, boat)) continue;
+    // Nor while we run down to her at the captain's yes, till we are up with her (seed 12, 2026-12-28: "run down to her?", "heave to?", a yes to each, by turns till past ten).
+    if (runsDownTo(me, boat)) continue;
     if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     } else {
@@ -1129,8 +1138,8 @@ export function noNearer(world: World, id: string): Seen | null {
   if (now.state !== "stuck" && !(unseen && world.t - now.since >= NO_NEARER)) return null;
   // Kept off by our way, she is the master's to speak of (boatChecks); at anchor, or with too little way for him to speak, she is told of here.
   if (bo.standingOff && (!wayNoMatter(world) || me.crew.manoeuvre?.kind === "heave-to")) return null;
-  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me);
-  const proposal: OrderSpec | null = fast || (unseen && !way) ? null : way ? { kind: "heave-to" }
+  const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me), by = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= UP_WITH_HER;
+  const proposal: OrderSpec | null = fast || ((unseen || by) && !way) ? null : way ? { kind: "heave-to" }
     : { kind: "keep-station", target: id, name: `the ${name}`, mode: "station", at: { astern: CABLE } };
   const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: proposal === null ? "" : way ? "heave-to" : "close", ...(unseen ? { unseen: "yes" } : {}) };
   return noticed("boat-no-nearer", { matter: `no nearer ${id}`, due: now.since + NO_NEARER, facts, proposal });

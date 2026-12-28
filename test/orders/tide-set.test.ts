@@ -91,7 +91,7 @@ describe("allowing for it", () => {
     watch(w, 30, land);
     expect(east(setAllowed(w))).toBeGreaterThan(0.9);
     expect(east(setAllowed(w, 13.5 * HOUR))).toBeLessThan(-0.9); // the ebb, five hours on
-    expect(Math.abs(east(setAllowed(w, 10.05 * HOUR)))).toBeLessThan(0.2); // high water
+    expect(Math.abs(east(setAllowed(w, 10.8 * HOUR)))).toBeLessThan(0.2); // slack, by his reckoning: three quarters of an hour after high water
   });
 
   it("puts into the reckoning what it carried her while he looked", () => {

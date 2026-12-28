@@ -40,6 +40,7 @@ import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 import { issueOrder, stopSpeed } from "./orders.ts";
 import type { OrderSpec } from "./types.ts";
+import { wayOut } from "./way-out.ts";
 
 /** The water he wants under her keel (m, ESTIMATE: a fathom). */
 export const UNDER_KEEL = FATHOM;
@@ -95,6 +96,18 @@ function belief(world: World, pt: { x: number; y: number }, tide: number, cast: 
   return { depth: cast.fathoms * FATHOM + since, by: "lead" };
 }
 
+/** Water shoaler than hers by less than this is no shoaler (m, ESTIMATE). */
+export const NO_SHOALER = 0.3;
+/** What the ground she lies over has on it at low water (m; under none, it dries), if it is ground he would call a shoal; null if not. Worked out once, when it is asked. */
+function overShoal(world: World, v: Vessel, at: { x: number; y: number }, need: number, mine: boolean): () => number | null {
+  let known: number | null | undefined;
+  return () => {
+    if (known !== undefined) return known;
+    const tide = tideHeight(world, world.t, at), depth = belief(world, at, tide, castNear(v.casts, at, mine)).depth;
+    return (known = depth < need || depth - tide < 0 ? depth - tide : null);
+  };
+}
+
 /** The chart a cable ahead deeper than where she is by more than this (m): she is standing out (ESTIMATE). */
 const DEEPER_AHEAD = FATHOM / 4;
 
@@ -128,7 +141,11 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   // Too little water, or ground that dries at low water: a reef or a bank the tide covers is a danger at every tide (J6:
   // hove to beside the east point's reef, covered on that tide, the master wore her onto it).
   // With the lead telling him she is not where he reckons her (`leadOnly`), only what the lead gives is a shoal.
-  const shoal = (b: { depth: number; by: "chart" | "lead" }, tide: number) => (!look.leadOnly || b.by === "lead") && (b.depth < need || b.depth - tide < 0);
+  // But over such ground already, water no shoaler than she floats in is not news, and is her way off it: warned of it on a
+  // heading out to sea, she was hove to on it and drifted in (way-out.ts). That the tide will leave her there is `losingWater`'s.
+  const over = overShoal(world, v, { x: ox, y: oy }, need, mine);
+  const shoal = (b: { depth: number; by: "chart" | "lead" }, tide: number) => (!look.leadOnly || b.by === "lead") && (b.depth < need || b.depth - tide < 0)
+    && !(!look.from && b.depth >= need && over() !== null && b.depth - tide >= over()! - NO_SHOALER);
   // Charted this deep, with no cast to say otherwise, it is no shoal at any tide: most of a line is, and is passed over
   // without the tide's height being reckoned for the moment she would be there (coast.ts, chartSaysAtLeast).
   const plenty = Math.max(1, need - tideAtLeast(world) + 0.01);
@@ -226,6 +243,11 @@ function shoalWater(world: World, v: Vessel): Seen | null {
     proposal = { kind: "steer", heading };
     facts.alter = alterWords(points);
     break;
+  }
+  // No course clears it, and hove to she would drift on to another: he asks for the ship, to work her out (way-out.ts).
+  if (proposal.kind === "heave-to" && v === world.ships[0]) {
+    const out = wayOut(world);
+    if (out) { proposal = out; facts.lee = "yes"; }
   }
   const arrive = world.t + shoal.distance / speed;
   // One matter for each shoal, however her head goes: told no, he asks again only once she is within a cable of it.

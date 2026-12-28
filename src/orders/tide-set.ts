@@ -11,7 +11,7 @@
  *
  * Having found it he says so once, and again when it has turned (`SetNoticed`); he allows for it in the reckoning and the
  * course, scaled by the tide's rate of rise from his tables, as he does a stream the directions give (`setAllowed`). He
- * does not know how it lags the tide nor how it slackens inshore: that stays his error.
+ * does not know how much it lags the tide, for which he allows a middling figure (`LATE`), nor how it slackens inshore: that stays his error.
  *
  * What he finds is the truth over the look, out by what such a judgement is out (`OUT`), in the quarter knots and points he
  * would say it in. Nothing is drawn from the world's own chances. The figures marked ESTIMATE are decided here.
@@ -83,6 +83,12 @@ export const SET_WORTH_TELLING = 0.5;
 const RUNS_HARD = 0.7;
 /** Half a tide (s), over which he looks in his tables for its hardest. */
 const HALF_TIDE = 6.2 * 3600;
+/**
+ * How long after the tide the stream runs, as he allows for one he has found (s). It may be anything from nothing to an hour
+ * and a half, by the Pilot (dead-reckoning.ts, STREAM_LAGS), and he takes the middle of it. With none allowed, as it was, he had the stream turned an
+ * hour before it did, on every such night, and was two miles and more out by eight o'clock; with this, half that (16 landings, 2026-12-28).
+ */
+const LATE = 2700;
 /** Nor holds it as found for longer than this (s). */
 const HOLDS = 3600;
 /** With little way she lies over her lead (kn). */
@@ -109,13 +115,14 @@ export function setAllowed(world: World, t: number = world.t): Current {
   const from = k.part >= RUNS_HARD ? k : world.tideSet?.strong;
   if (from !== k && t - k.t <= HOLDS) return { east: k.east, north: k.north };
   if (!from) return { east: 0, north: 0 };
-  const at = reckonedOf(world), share = tideRun(world, at, t) / tideRun(world, at, from.t);
+  const at = reckonedOf(world), share = tideRun(world, at, t - LATE) / tideRun(world, at, from.t - LATE);
   return { east: from.east * share, north: from.north * share };
 }
 
 /** How hard the tide runs by his tables at a time, as a share of its hardest within half a tide either way. */
 function partOf(world: World, t: number): number {
   const at = reckonedOf(world);
+  t -= LATE;
   let most = 0;
   for (let s = -HALF_TIDE; s <= HALF_TIDE; s += 1200) most = Math.max(most, Math.abs(tideRun(world, at, t + s)));
   return most > 0 ? Math.abs(tideRun(world, at, t)) / most : 0;

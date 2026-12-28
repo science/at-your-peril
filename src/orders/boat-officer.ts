@@ -157,6 +157,8 @@ export interface BoatOfficer extends Clearing {
   towedBy?: string;
   /** Pulling the last stretch to his prize under oars, her sails down (ticket T24). */
   oars?: boolean;
+  /** Coming alongside, he has run in to the ship's side under sail and missed it. */
+  missed?: true;
   /** In irons under sail (T41): since when she has lain head to wind with no way; then the heading her oars pull her head to. */
   irons?: { since: number; to?: number };
   /**
@@ -1053,6 +1055,7 @@ export function swampBoat(world: World, boat: Vessel): Said[] {
   o.clear = true;
   o.standingOff = false;
   o.runIn = false;
+  delete o.missed;
   delete o.wayIn;
   o.bailing = world.t + BAIL_TIME;
   boat.crew.route = null;
@@ -1236,6 +1239,7 @@ export function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: H
   o.clear = true;
   o.standingOff = false;
   o.runIn = false;
+  delete o.missed;
   delete o.wayIn;
   boat.crew.route = null;
 }
@@ -2009,6 +2013,16 @@ export function ridingToAnchor(v: Vessel): boolean {
 const RIDER_FROM = 2 * NAUTICAL_MILE, RIDER_LEAVE = 2.5 * NAUTICAL_MILE;
 
 /**
+ * To a ship lying hove to he pulls home from this far (m, ESTIMATE), half an hour's pull, if her place lies too near the wind to fetch; and whatever the
+ * wind, from this near, once he has run in under sail and missed her side. Under way at the oars he keeps to them till she is this many times as far.
+ * (Seed 12 of the landing, 2026-12-28: recalled, the cutter ran at the side at four knots under both lugs, missed it, and went round again, for an hour. From half a
+ * mile dead to leeward she was an hour about it, in force 3, where she pulls it in twenty minutes.)
+ */
+const LYING_FROM = NAUTICAL_MILE, MISSED_FROM = 3 * CABLE, LYING_LEAVE = 1.5;
+/** Whether our ship lies hove to, with no more way on than a boat may come alongside in. */
+const liesTo = (world: World): boolean => ours(world).crew.manoeuvre?.kind === "heave-to" && toKnots(Math.abs(ours(world).ship.u)) <= TOO_MUCH_WAY;
+
+/**
  * Coming back to a ship riding to her anchor (T141; the landing's 28th): she lies head to wind and drifts down to nobody,
  * so a boat to leeward cannot fetch her under sail, and beat up to her for hours while the stream set her away. With her
  * place too near the wind to fetch, he lowers his sails and pulls, as to a prize (T24), until he is alongside. To a ship
@@ -2017,6 +2031,8 @@ const RIDER_FROM = 2 * NAUTICAL_MILE, RIDER_LEAVE = 2.5 * NAUTICAL_MILE;
 function pullsToRider(world: World, boat: Vessel, o: BoatOfficer, place: Pt): boolean {
   const off = Math.hypot(boat.ship.x - place.x, boat.ship.y - place.y);
   if (ridingToAnchor(ours(world)) && ((off <= RIDER_FROM && (upWind(world, boat, place) || !!ours(world).ship.aground)) || (o.oars && off <= RIDER_LEAVE))) { delete o.homeOars; return true; }
+  const near = o.oars ? LYING_LEAVE : 1;
+  if (liesTo(world) && (o.missed ? off <= MISSED_FROM * near : off <= LYING_FROM * near && (o.oars || upWind(world, boat, place)))) { delete o.homeOars; return true; }
   // Set away again, or the anchor weighed: under sail as before (pulling home along a coast is oarsHome's to end).
   if (o.oars && !o.homeOars) { o.oars = false; setSail(world, boat, o.plan); }
   return false;
@@ -2054,7 +2070,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const off = Math.hypot(b.x - place.x, b.y - place.y);
   if (!o.runIn) o.runIn = Math.hypot(b.x - gate.x, b.y - gate.y) < GATE_REACHED;
   // He has missed it, and goes round to the gate again: past his place, inside the line of her side, or driven off.
-  else if ((b.x - place.x) * track.x + (b.y - place.y) * track.y > OVERSHOT || out < beam - 1 || off > RUN_IN + 30) o.runIn = false;
+  else if ((b.x - place.x) * track.x + (b.y - place.y) * track.y > OVERSHOT || out < beam - 1 || off > RUN_IN + 30) { o.runIn = false; o.missed = true; }
   if (o.standingOff) o.runIn = false;
   // Making for the gate he keeps clear of her, for a boat tacking or turning under a ship's side is in her way:
   // to windward of her, he goes round her stern, well astern of it; close under her lee, or astern of her, he
@@ -2073,7 +2089,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   let threat = false;
   for (let t = 0; t <= LOOK_AHEAD && !threat; t++) threat = Math.abs(b.x + vx * t) < half + BOX_FORE_AFT && Math.abs(b.y + vy * t) < beam + BOX_ABEAM;
   const toPlace = Math.hypot(b.x - place.x, b.y - place.y);
-  if (threat && o.runIn && over > Math.max(RUN_IN_WAY_LEAST, RUN_IN_TOO_FAST * wayFor(toPlace))) o.runIn = false; // too fast to go on in
+  if (threat && o.runIn && over > Math.max(RUN_IN_WAY_LEAST, RUN_IN_TOO_FAST * wayFor(toPlace))) { o.runIn = false; o.missed = true; } // too fast to go on in
   const avoid = threat && !o.runIn;
   if (avoid) aim = out >= 0 ? { x: b.x, y: lee * (out + 100) } : { x: b.x - 100, y: b.y };
   let to = bodyToWorld(T, aim.x, aim.y);

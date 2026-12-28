@@ -1523,7 +1523,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "shoal-water": {
       const fm = Number(f.fathoms);
       const depth = fm <= 0 ? "it dry" : `no more than ${fathomWords(fm).toLowerCase()}`;
-      return end(`Shoal water ahead, sir: the ${f.by === "lead" ? "lead" : "chart"} gives ${depth} ${cablesWords(Number(f.metres), true)} ahead.`);
+      return end(`Shoal water ahead, sir: the ${f.by === "lead" ? "lead" : "chart"} gives ${depth} ${cablesWords(Number(f.metres), true)} ahead${f.lee ? ", and there's more of it under our lee if we heave to" : ""}.`);
     }
     case "shoaling-fast": {
       const fm = (n: number) => (Number.isInteger(n) ? numberWords(n) : fathomWords(n).toLowerCase());
