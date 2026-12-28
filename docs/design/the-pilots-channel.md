@@ -445,6 +445,10 @@ while he takes her up to the entry by order (`boundForEntry`); no offer to ancho
 master points to windward for the stream (`pilotConsIn`). Of sixteen evenings all sixteen land the passengers and are out the same night, none aground. Eight (seeds 1, 5, 7, 8, 31, 35, 39
 and 43) had been played before, four of them read while mending; the eight from 51 to 65 were fresh.
 
+**"All sixteen" was luck.** Later the same day, on seeds never played before, each time after further mends: nine evenings of eleven (seeds 85 to 105), thirteen of fourteen (107 to 133), and fourteen of fourteen (135 to 161).
+
+**These figures are of a pilot who knew too much.** He steered her by the true stream, and in the dark by her true place. The user saw it from the play (2026-12-28), and it is to be taken from him (T257): they do not hold after that, and are to be measured again.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.

@@ -15,6 +15,18 @@ settled questions.
 - **A week already begun in a save keeps its choice each morning** until it ends.
 - **A vessel found by looking is asked about in one question** (decided here): how she is to be cut out, or "Let her be". Two questions, one after the other, would have asked the same thing twice.
 - **The raids were measured before and after, and nothing was tuned.**
+## 2026-12-28 (the interview: mission 2 narrowed, and what the pilot may know)
+
+- **Mission 2 is narrowed and finished before anything else** (the user): `mission-2-finished.md` has its shape, what is left out, and the order of the work.
+- **The pilot knows what we know** (the user: "All he should know is what we know: keep the rock and mill lined up from the entry point to the angles marking the pool. Why would he know more than that?"). When the marks separate he complains, and names the course that brings them back. He had been using the true stream, her true track, and in the dark her true place.
+- **The landing night is the channel, with a safe way on the same map** (the user): anchored further out, the boats bring off one boatload, about twenty.
+- **Three choices in the week** (the user), and no lugger, cliff path, watched cove or cutter game in the mission.
+- **No pictures are painted till the user has played the scenes** (the user).
+- **The inn is in the afternoon** (the user): the words change and the paintings stay.
+- **Raking fire is told, and not asked about again and again** (the user): "The [name] looks to be on course to rake us. If you intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say so." After a no, normal auto-pause does not stop for it again; aggressive may.
+- **Asked for advice at the start, the officers offer something plain** (the user: "we could close with the warships and sink or capture them"), and not the better way of taking the merchants first. A player is told as he begins that he can ask "what do I do now?".
+- **In the quiet hours of a passage an officer says that "next" would serve** (the user), and nothing is added to fill them.
+- **Orders kept for later are wanted, on the roadmap and not now** (the user).
 
 ## 2026-12-28 (T256: what the royalists are worth)
 

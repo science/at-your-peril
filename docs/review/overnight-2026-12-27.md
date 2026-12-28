@@ -7,7 +7,8 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 `npm start pilots-channel`, begun again, and the page loaded again. New since the last play:
 
 - **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
-  he lands the passengers and is out the same night on sixteen evenings of sixteen.
+  he does so on most of them. The figure given here before, sixteen of sixteen, was too good: on fresh evenings it was nine of eleven and thirteen of fourteen, and after more mends fourteen of fourteen.
+- **Wait for the pilot to be put right before playing this** (T257). He knew things that nobody on deck could know, and is being changed to see only the marks.
 - **The friends show their light as soon as you anchor in the pool,** and a hundred and twenty men wait on the beach (your decision of 28 December). A prompt captain who stops when the first lieutenant warns him has 88, or a few more, and is out the same night.
 - **One boat more** after that warning is yours to risk, and he asks you again when she is back. Of ten evenings nine came off, with 104 men or all of them. Where he says that there would be no getting out before the morning tide, he is right. Shut in, she is seen by a horseman, and M. de Kergoat, their officer, says what it means for the raids.
 - **Out under topsails.** The first lieutenant asks for them once her anchor is up. She is clear about twenty minutes sooner than under the sweeps.
@@ -73,13 +74,13 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 21. The two endings of this level are written, by the style guide, and not seen by you: the ship got out, and the ship left on the sand. Do they say what you want said? In the good one the master brings you a false log to sign.
 
 29. *Answered 2026-12-28 (T256): a hundred and twenty wait on the beach now, and some must be left or the ship risked.*
-30. Mission 2's castle, passengers and councils are still cards with words. Shall they be painted? That is paid work: $9.63 of the $20 for pictures is spent.
+30. *Answered 2026-12-28: not until the user has played the scenes.* Mission 2's castle, passengers and councils are still cards with words. Shall they be painted? That is paid work: $9.63 of the $20 for pictures is spent.
 
-31. In a fight the master asks about the next turn away from raking fire every minute or two. Should one yes let him make those turns himself for the rest of the fight?
-32. In the first command and in thick weather, "what do I do now?" names no order, so that a newcomer who does only as he is told never begins. Should the officers name a first step?
-33. On the night with the patrol lugger, a captain who lies still at the outer berth lands them unseen on 21 nights of 24. Should the lieutenant advise lying still, or is judging his doubtful advice a part of that game?
+31. *Answered 2026-12-28 (T261).* In a fight the master asks about the next turn away from raking fire every minute or two. Should one yes let him make those turns himself for the rest of the fight?
+32. *Answered 2026-12-28 (T262).* In the first command and in thick weather, "what do I do now?" names no order, so that a newcomer who does only as he is told never begins. Should the officers name a first step?
+33. *Closed 2026-12-28: the lugger is not in the mission.* On the night with the patrol lugger, a captain who lies still at the outer berth lands them unseen on 21 nights of 24. Should the lieutenant advise lying still, or is judging his doubtful advice a part of that game?
 
-34. On the way into the pilot's channel he names a course fourteen times in eleven minutes, so that nothing is left to be made out from the marks. Should he hold back, and speak only when asked or when she is near the sand? Advised: yes.
+34. *Answered 2026-12-28 (T257): he knows what we know.* On the way into the pilot's channel he names a course fourteen times in eleven minutes, so that nothing is left to be made out from the marks. Should he hold back, and speak only when asked or when she is near the sand? Advised: yes.
 35. *Answered 2026-12-28: yes. He says it when that raid is first chosen on the chart, unless he has said it at the council.*
 36. *Answered 2026-12-28, and built: "Run on to events, and have the first LT or master notice that "next" is a reasonable choice while the ship is sailed towards its destination."*
 37. *Answered 2026-12-28, and built: yes. (The pickup has no such ending of its own yet: it closes on the bare line too.)*
@@ -88,18 +89,18 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 40, 41 and 42, on what the royalists are worth, were answered on 2026-12-28 (`the-royalists.md`, "The rule").
 43. *Answered 2026-12-28: yes. It is to the cove, or to the strand once you have settled on it.*
 44. At Erquy the first lieutenant proposes the strand, and the cove costs fewer men and is carried more often, with the town battery left out. That is being measured with its gun firing. If it still holds, should he propose the cove?
-45. By day, with no land in the picture, a quiet marker at the edge of the page says "The land, south-southeast", and turns you to it. It is on every level with a coast. Should it stay on all of them? Advised: yes.
+45. *Answered 2026-12-28: it stays on all of them.* By day, with no land in the picture, a quiet marker at the edge of the page says "The land, south-southeast", and turns you to it. It is on every level with a coast. Should it stay on all of them? Advised: yes.
 
 **Orders in plain words**
 
 22. "Take down the sails", "lower the sails" and "drop the sails" only shorten sail, as the table in [`words-aboard.md`](../design/words-aboard.md) has it. Should they take in every sail, or should the officer ask which is meant?
 
-24. "Send the boat when it is dark", "land them when you see the light": an order kept for later is a page of proposal, [`orders-for-later.md`](../design/orders-for-later.md), and nothing of it is built. Is it wanted
+24. *Answered 2026-12-28: wanted, on the roadmap and not now.* "Send the boat when it is dark", "land them when you see the light": an order kept for later is a page of proposal, [`orders-for-later.md`](../design/orders-for-later.md), and nothing of it is built. Is it wanted
     before you play mission 2, or are the waits enough for now? When the moment comes, does the officer act and say so (proposed), or ask you first? The page has three smaller questions.
 
 **The prototypes, once each could be played from its page**
 
-25. The cutter game, if it is joined to the mission: while you are in the boat, should the ship's clock stand still, and jump forward afterwards by the time the errand took? That is proposed.
+25. *Closed 2026-12-28: the cutter game is not in the mission for now.* The cutter game, if it is joined to the mission: while you are in the boat, should the ship's clock stand still, and jump forward afterwards by the time the errand took? That is proposed.
     The other way, the ship's evening goes on under Mr Ashby, which is truer and much more work.
 26. In the cutter game the page now keeps in view that the patrol's lantern will be gone five minutes, and how long ago it went. Is that a fair reminder, or should you have to remember it?
 27. `called-on-deck`: a sloop wrecked now ends the day twenty minutes afterwards, on a page of its own. Are the ending and its words right?
@@ -107,7 +108,7 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 
 **The inn's paintings (T210)**
 
-23. The words at the inn say that it is night, with only the ships' lamps outside; the paintings show an afternoon. Shall about fifteen of them be painted again by candlelight, which is paid for, or shall the words be moved to the afternoon?
+23. *Answered 2026-12-28 (T259): the words move to the afternoon.* The words at the inn say that it is night, with only the ships' lamps outside; the paintings show an afternoon. Shall about fifteen of them be painted again by candlelight, which is paid for, or shall the words be moved to the afternoon?
 
 **Weighing head to wind (T254)**
 

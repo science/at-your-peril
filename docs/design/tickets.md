@@ -7325,6 +7325,30 @@ The user (2026-12-11, chasers Q6): its own order. The chase guns fire as they be
 holds its fire, loaded, for when she yaws. Today it is read as fire as they bear with every gun. Its
 Jev verb and model kind are queued for the re-record (T11).
 
+### T257. The pilot in his channel knows what we know (the user, 2026-12-28)
+
+He sees the two marks, and the angles that mark the pool. When the marks separate he complains, and names a plain course back towards them. Nothing he says may come from the true stream, her true track, or her true place when no mark can be seen. In the dark he has the compass and the lead, as we have. Test: with the marks looking the same, he says the same whatever the stream. Measured again with `scripts/channel-as-told.ts`; fewer evenings will succeed for a captain who only obeys, and that is no reason to tell him more.
+
+### T258. The safe way on the landing night (the user, 2026-12-28)
+
+In `pilots-channel`, the ship may anchor outside the sands and send the cutter and the jolly boat in. They land the four and bring back one boatload of royalists, about twenty. `mission-2-finished.md`, M2.
+
+### T259. The inn in the afternoon (the user, 2026-12-28)
+
+The words at the inn say it is night. The paintings show an afternoon, and stay. The words change.
+
+### T260. Mission 2's week as three choices (the user, 2026-12-28)
+
+Three mornings with a council, and the days between in a few lines. To be designed first.
+
+### T261. Raking fire told once (the user, 2026-12-28)
+
+The master says: "The [name] looks to be on course to rake us. If you intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say so." After a no he does not ask again in that fight, and normal auto-pause does not stop for it; aggressive may. The user's reason: "most naval tactics I've used involve trying to close the distance so carronades are effective, and the master is constantly fighting that."
+
+### T262. Something plain to begin with (the user, 2026-12-28)
+
+In the first command and in thick weather, "what do I do now?" is answered with a basic step, such as closing with the warships to sink or capture them. The better way, the merchants first, is not suggested. As a game begins the player is told once that he can ask "I'd welcome your advice on our situation", or "what do I do now?".
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.

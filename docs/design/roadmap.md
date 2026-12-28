@@ -514,6 +514,7 @@ RNG.
 
 ## Tickets: found and not yet mended
 
+- **Orders kept for later** (the user, 2026-12-28: wanted, "but on the roadmap not now"): "send the boat when it is dark", "land them when you see the light" (`orders-for-later.md`).
 - **Take out the landing's capsized night** (2026-12-26): since the 28th was made fair, nothing in a career reaches `Service.capsize`, `goldLost`, the ending `capsized`, or the scene `gold-lost`
   (`src/exercise/gold-lost.ts`, `service.ts`, `career-flow.ts`, `landing.ts`). Take them out once the user has played the landing so, reading old saves that hold them.
 
