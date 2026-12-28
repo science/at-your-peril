@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daylight, lightLabels, moonLit, sailGlow, SAIL_NIGHT, skyVector, sunStrength, smallAtNight } from "../../tools/deck/src/night.ts";
+import { daylight, lightLabels, moonLit, sailGlow, SAIL_NIGHT, shortOfLand, skyVector, sunStrength, smallAtNight } from "../../tools/deck/src/night.ts";
 
 describe("the quarterdeck at night", () => {
   it("draws full day by day, nothing under starlight, and between by the log of the light", () => {
@@ -89,5 +89,11 @@ describe("the lights named (the user's UAT, 2026-12-17: knowledge, not sight)", 
     const out = lightLabels([light({ id: "cutter", name: "the cutter", range: 0.4, dx: 500 }), light({ range: null, dx: -900 }), light({ name: "a light", dx: 2000, dy: 10 })], [{ dx: 2010, dy: 0 }]);
     expect(out.map((l) => [l.name, l.words])).toEqual([["the cutter", "four cables"], ["a light", ""]]);
     expect(new Set(out.map((l) => l.key)).size).toBe(2);
+  });
+
+  it("draws a light ashore on the line of sight to it and well short of the land that carries it", () => {
+    const eye: [number, number, number] = [3, 5, -2], light: [number, number, number] = [1000, 40, 2000], p = shortOfLand(eye, light), way = (a: number[]) => { const v = a.map((x, i) => x - eye[i]!), n = Math.hypot(...v); return { v: v.map((x) => x / n), n }; };
+    way(p).v.forEach((x, i) => expect(x).toBeCloseTo(way(light).v[i]!, 9));
+    expect(way(p).n).toBeLessThan(way(light).n / 2);
   });
 });

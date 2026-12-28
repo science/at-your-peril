@@ -6,7 +6,7 @@ import { clockWithSeconds } from "../core/clock.ts";
 
 /** Something open that wants the captain (T145, docs/design/alerts.md): what the pages' Alerts filter and status show. */
 export interface Alert {
-  kind: "question" | "danger" | "orders";
+  kind: "question" | "danger" | "orders" | "choice";
   /** When it was raised (game s): the question's asking, the matter's first telling, the clock's stop. */
   t: number;
   /** Who raised it, as the log names him: "Master", "First lieutenant". */

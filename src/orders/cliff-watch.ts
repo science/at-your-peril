@@ -9,6 +9,7 @@ import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
+import { numberWords } from "../core/words.ts";
 import { eyeOf, lightClarity, POSTS } from "./clarity.ts";
 import { clearAt, offTheSand, groundAt, HAND_LANTERN, lanternOf, PACE, stepParties, WAY_DOWN, type CliffParty } from "./cliff.ts";
 import { beachSentry, boatHome, downTheSand, fireOf, stepPickup, stepPickupWatch, type PickupNight } from "./cliff-pickup.ts";
@@ -225,6 +226,17 @@ function choices(world: World, w: CliffWatch, p: CliffParty, mins: number, tell:
 /** One of the night's parties, as the letter afterwards tells of it: who they were, when they came by, and whether they went down. */
 const told = (p: CliffParty) => ({ kind: p.kind, men: p.men, lanterns: p.lanterns, ...(p.covers ? { covers: true } : {}), ...(p.wentDown !== undefined ? { down: p.wentDown } : {}), ...(p.wasDrawn ? { drawn: true } : {}) });
 
+/** What was not known on board, as it stands now: who walked the cliff, and what became of those landed or to be fetched. Told in the letter when the night's work ends, and on the last page of the night. */
+export function cliffLetter(world: World): Record<string, unknown> {
+  const n = world.cliff!, k = n.pickup, party = world.shoreParties?.find((p) => p.id === world.service!.party);
+  if (k) {
+    const p = k.people, left = (party?.where === "ashore" ? party.names ?? [] : []).filter((x) => !p.taken.includes(x)), taken = n.boatTaken ? [...p.taken, ...p.inBoat] : [...p.taken];
+    return { what: "letter", who: "first-lieutenant", stop: true, pickup: true, saved: [...p.saved], left: left.filter((x) => !taken.includes(x)), taken, boatTaken: !!n.boatTaken, watch: k.watch, ...(k.picket ? { picket: { men: k.picket.men, woke: !!k.picket.roused } } : {}), ...(k.sent !== undefined ? { sent: true } : {}), ...(n.roused ? { roused: n.roused.by } : {}) };
+  }
+  const free = n.landed.filter((x) => !x.taken), late = free.filter((x) => n.roused && n.roused.soldiers < clearAt(x));
+  return { what: "letter", who: "first-lieutenant", stop: true, free: free.filter((x) => !late.includes(x)).map((x) => x.who), hunted: late.map((x) => x.who), taken: n.landed.filter((x) => x.taken).map((x) => x.who), boatTaken: !!n.boatTaken, ...(party?.met === false ? { unmet: n.parties.some((p) => p.kind === "company" && p.wentDown !== undefined) ? "driven" : "alone" } : {}), roused: n.roused?.by, parties: n.parties.filter((p) => p.walked).map(told) };
+}
+
 /**
  * The night's end, in place of the landing's (`watchService`): the boat home, or taken, or the day come. What our people can
  * know is said at once; what they could not, who walked the cliff and what became of those landed, comes in a letter after.
@@ -242,10 +254,9 @@ export function cliffEnds(world: World): { type: string; significance: 1 | 2 | 3
   else if (day) how = party?.where === "ashore" ? "boat-out" : n.landed.length ? "part-landed" : "not-landed";
   if (!how) return [];
   sv.ended = how;
-  const free = n.landed.filter((x) => !x.taken), late = free.filter((x) => n.roused && n.roused.soldiers < clearAt(x));
   return [
     { type: "ServiceEnded", significance: 2, data: { cliff: true, how, party: party?.name ?? "", ashore, aboard: party?.where === "ship" ? all.filter((x) => !ashore.includes(x)) : [], ...(n.roused ? { roused: n.roused.by } : {}), ...(day ? { day: true } : {}) } },
-    { type: "CliffNight", significance: 2, data: { what: "letter", who: "first-lieutenant", stop: true, free: free.filter((x) => !late.includes(x)).map((x) => x.who), hunted: late.map((x) => x.who), taken: n.landed.filter((x) => x.taken).map((x) => x.who), boatTaken: !!n.boatTaken, ...(party?.met === false ? { unmet: n.parties.some((p) => p.kind === "company" && p.wentDown !== undefined) ? "driven" : "alone" } : {}), roused: n.roused?.by, parties: n.parties.filter((p) => p.walked).map(told) } },
+    { type: "CliffNight", significance: 2, data: cliffLetter(world) },
   ];
 }
 
@@ -265,21 +276,35 @@ function pickupEnds(world: World, k: PickupNight): { type: string; significance:
   else if (day && (!out || world.t - (k.day ??= world.t) > DAY_WAITED)) how = "left-ashore";
   if (!how) return [];
   sv.ended = how;
-  const left = (party.where === "ashore" ? party.names ?? [] : []).filter((x) => !p.taken.includes(x)), taken = n.boatTaken ? [...p.taken, ...p.inBoat] : [...p.taken];
   return [
     { type: "ServiceEnded", significance: 2, data: { cliff: true, pickup: true, how, saved: [...p.saved], ...(out ? { out: true } : {}), ...(day ? { day: true } : {}) } },
-    { type: "CliffNight", significance: 2, data: { what: "letter", who: "first-lieutenant", stop: true, pickup: true, saved: [...p.saved], left: left.filter((x) => !taken.includes(x)), taken, boatTaken: !!n.boatTaken, watch: k.watch, ...(k.picket ? { picket: { men: k.picket.men, woke: !!k.picket.roused } } : {}), ...(k.sent !== undefined ? { sent: true } : {}), ...(n.roused ? { roused: n.roused.by } : {}) } },
+    { type: "CliffNight", significance: 2, data: cliffLetter(world) },
   ];
 }
 
-/** Every light of the night that is not the friends': each lantern of a party, four metres apart, and the jolly boat's blue light. */
-export function cliffLights(world: World): { x: number; y: number; height: number; range: number }[] {
-  const n = world.cliff!, out: { x: number; y: number; height: number; range: number }[] = [];
-  for (const p of n.parties) { const f = lanternOf(world, p); if (f) for (let i = 0; i < p.lanterns; i++) out.push({ ...f, x: f.x + 4 * i }); }
+/** What our people call a party's lanterns, once they have told the captain of them: on the beach only if they were seen to go down to it. */
+const lanternName = (p: CliffParty, k: Followed): string => `${p.lanterns === 1 ? "the lantern" : `${numberWords(p.lanterns)} lanterns`} on the ${k.passed && p.doing === "down" ? "beach" : "cliff"}`;
+
+/** Every light of the night that is not the friends': each lantern of a party, four metres apart, and the jolly boat's blue light; with its name if our people have told of it, one for those together. */
+export function cliffLights(world: World): { x: number; y: number; height: number; range: number; known: { id: string; name: string } | null }[] {
+  const n = world.cliff!, out: ReturnType<typeof cliffLights> = [];
+  for (const p of n.parties) {
+    const f = lanternOf(world, p), k = n.watch?.follows[p.id], known = k?.told ? { id: `cliff:${p.id}`, name: lanternName(p, k) } : null;
+    if (f) for (let i = 0; i < p.lanterns; i++) out.push({ ...f, x: f.x + 4 * i, known });
+  }
   const fire = fireOf(world);
-  if (fire) out.push(fire);
-  if (n.decoy.stage === "noise") out.push({ x: n.decoy.x, y: n.decoy.y, height: 3, range: BLUE_LIGHT });
+  if (fire) out.push({ ...fire, known: n.pickup?.told?.fire ? { id: "cliff:fire", name: "the fire at the head of the beach" } : null });
+  if (n.decoy.stage === "noise") out.push({ x: n.decoy.x, y: n.decoy.y, height: 3, range: BLUE_LIGHT, known: { id: "cliff:blue-light", name: "the jolly boat's blue light" } });
   return out;
+}
+/** The lanterns told and gone from sight within the last quarter of an hour: where from us they were last seen, and how they went, by what our people said of it. */
+export function cliffLightsSeen(world: World): { id: string; name: string; bearing: number; ago: number; character: string }[] {
+  const n = world.cliff!;
+  return n.parties.flatMap((p) => {
+    const k = n.watch?.follows[p.id], g = k?.told ? k.gone : undefined, ago = g ? world.t - g.t : 0;
+    if (!k || !g || ago < GONE || ago > 900) return [];
+    return [{ id: `cliff:${p.id}`, name: lanternName(p, k), bearing: (bearingTo(ours(world).ship, path(g.x)) + 360) % 360, ago, character: g.inDoors ? "gone in" : g.shut ? "gone behind the land" : "gone out" }];
+  });
 }
 /** For the god view: where each party is, its lantern filled while it shows, and the jolly boat when she is away. */
 export function cliffMarks(world: World): { id: string; name: string; x: number; y: number; lit: boolean; answered: boolean }[] {

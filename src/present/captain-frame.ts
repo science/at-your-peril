@@ -45,7 +45,7 @@ import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
 import { nightSeen, type NightSeen } from "./night-seen.ts";
 import { channelLights } from "../orders/channel-lead.ts";
-import { cliffLights } from "../orders/cliff-watch.ts";
+import { cliffLights, cliffLightsSeen } from "../orders/cliff-watch.ts";
 import { knownByName, nameOf, tagShown, type Known } from "../orders/known.ts";
 
 /** Her letter for a page (T150), while it is shown; and her stage (T157). */
@@ -348,8 +348,8 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "l
   const sky = { lux: s.lux, sun: { bearing: sun.bearing, altitude: s.sun }, moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction } };
   const at = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
   const lights: NonNullable<PovFrame["lights"]> = [];
-  const look = (kind: "ship" | "lantern", x: number, y: number, height: number, known: { id: string; name: string } | null, range?: number | null) => {
-    const c = lightClarity(world, at, { x, y, range: LANTERN_RANGE, height });
+  const look = (kind: "ship" | "lantern", x: number, y: number, height: number, known: { id: string; name: string } | null, range?: number | null, carries = LANTERN_RANGE) => {
+    const c = lightClarity(world, at, { x, y, range: carries, height });
     if (c > 0) lights.push({ kind, dx: x - me.ship.x, dy: y - me.ship.y, height, clarity: c, ...(known ?? { name: "a light" }), ...(range !== undefined ? { range } : {}) });
   };
   for (const v of world.ships) {
@@ -358,11 +358,11 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "l
     look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye, k && named ? { id: v.id, name: nameOf(world, k) } : null, judgedRange(world, me, v.id));
   }
   // Lanterns on the cliff path, a few feet apart where there are two or three together (cliff.ts); the jolly boat's blue light.
-  if (world.cliff) for (const p of cliffLights(world)) look("lantern", p.x, p.y, p.height, null, p.range);
+  if (world.cliff) for (const p of cliffLights(world)) look("lantern", p.x, p.y, p.height, p.known, undefined, p.range);
   // The jolly boat's at the bar and the friends' on the white rock, that we go out between (channel-lead.ts): known for what they are.
   for (const l of channelLights(world)) look("lantern", l.x, l.y, l.height, { id: l.id, name: l.name });
   // The friends' lantern is theirs once our watch has counted its signal: the flashes the orders said to look for.
-  const lightsSeen: NonNullable<PovFrame["lightsSeen"]> = [];
+  const lightsSeen: NonNullable<PovFrame["lightsSeen"]> = world.cliff ? cliffLightsSeen(world) : [];
   for (const l of world.lanterns ?? []) {
     const known = l.watch?.reported === l.flashes ? { id: l.id, name: l.name } : null, before = lights.length;
     if (lanternLit(l, world.t)) look("lantern", l.x, l.y, l.height, known);

@@ -5,7 +5,7 @@
 import { describeRelative } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
 import { PACE } from "../orders/cliff.ts";
-import { lanternsNow } from "../orders/cliff-watch.ts";
+import { cliffLetter, lanternsNow } from "../orders/cliff-watch.ts";
 import type { World } from "../orders/world.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -80,7 +80,7 @@ function choicesWords(d: Record<string, unknown>): string {
     : out === undefined ? `The cutter's not on the sand yet, that we know of. Once she is she'll want twelve minutes to land the four of them, ${walk}.`
     : `By the clock ${out >= of ? "they should all be" : out === 0 ? "there's nobody" : `there ${out === 1 ? "is one" : `are ${numberWords(out)}`} of the ${numberWords(of)}`} out of the cutter, at three minutes for each, ${walk}.`;
   const decoy = d.decoy === undefined ? "" : Number(d.decoy) < 1 ? " The jolly boat's lying off the point, and would begin as soon as we showed her a light. (draw them off)" : ` The jolly boat would want ${minutes(Number(d.decoy))} to get to the ${d.side} point and begin. (draw them off)`;
-  return `${d.dark ? "I don't like that, sir. If they're coming on in the dark, they'll" : "Whoever it is, sir, they'll"} be over the beach in ${minutes(Number(d.mins))}. ${boat}${d.loading ? "" : " One light calls her off, with whoever's in her; but it may be seen from the cliff. (show one light)"}${decoy} Or ${d.loading ? "let her go in" : "leave her to it"}.`;
+  return `${d.dark ? "I don't like that, sir. If they're coming on in the dark, they'll" : "Whoever it is, sir, they'll"} be over the beach in ${minutes(Number(d.mins))}. ${boat}${d.loading ? "" : " One light calls her off, with whoever's in her; but it may be seen from the cliff. (show one light)"}${decoy} Or ${d.loading ? "let her go in" : "leave her to it"}. (leave her to it)`;
 }
 
 const list = (who: string[]): string => (who.length < 2 ? who.join("") : `${who.slice(0, -1).join(", ")} and ${who.at(-1)}`);
@@ -125,6 +125,9 @@ function pickupEnd(d: Record<string, unknown>): string {
   if (d.how === "taken-off") return saved.length >= 4 ? "They're all four aboard, sir, and the boat is back: taken off." : `We've ${list(saved)} aboard, sir, and the boat is back. I don't think there's anybody left there for us to fetch.`;
   return `${d.day ? "Day's breaking, sir" : "There's no more to be done, sir"}${d.out ? ", and the boat is not back" : ""}. ${saved.length ? `We've ${list(saved)} safe with us, and the rest are on that shore.` : "We've not one of them aboard."} We must stand off before we're seen.`;
 }
+
+/** The last page of the night, whichever way he left it: what the letter had to tell. Nothing in a level without the cliff. */
+export const cliffLast = (world: World): string[] => (world.cliff ? [cliffWords(cliffLetter(world))] : []);
 
 /** What was not known on board: told in the cabin by whoever was fetched, or else by a letter from Jersey. */
 function pickupLetter(d: Record<string, unknown>): string {

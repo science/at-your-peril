@@ -13,7 +13,7 @@ import { deck, goTo, keepDeck } from "./follow.ts";
 import { CHART, DECK, inWords } from "../../../src/present/place.ts";
 import { between, Sheet, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
 import { createFeed } from "./feed.ts";
-import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
+import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, type P3, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
 import { flagLabels } from "../../../src/core/labels.ts";
 import { edgeText, inPicture, markHeight, offView, placeMarkers, type Edge } from "./edges.ts";
@@ -23,7 +23,7 @@ import { studyPlot, type Plot } from "./plot.ts";
 import { courseGlide, ribbonAt, ribbonTicks, type Glide } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
-import { daylight, lightLabels, sailGlow, skyVector, smallAtNight, sunStrength } from "./night.ts";
+import { daylight, lightLabels, sailGlow, shortOfLand, skyVector, smallAtNight, sunStrength } from "./night.ts";
 import { bandQuads, bandStrength, chartedOpacity, chartedReach, chartedSegments, chartedWords, lineSharpness } from "./charted.ts";
 import { CHARTED_ORDER, ChartedShore } from "./charted3d.ts";
 import { centred, GlassHold, studyAlpha, studyLines, StudyShown } from "./study.ts";
@@ -623,9 +623,6 @@ function drawFrame(f: PovFrame, wall: number): void {
   sun.position.copy(toSun).multiplyScalar(120);
   sun.intensity = 1.9 * (f.sky ? sunStrength(f.sky.sun.altitude) : 1);
   hemi.intensity = 1.6 * (0.03 + 0.97 * day);
-  const lit = f.night ? (f.lights ?? []).filter((l) => l.kind !== "ship") : (f.lights ?? []);
-  nightLights.geometry.setAttribute("position", new THREE.Float32BufferAttribute(lit.flatMap((l) => { const p = offsetToScene(l.dx, l.dy); return [p[0], p[1] + l.height, p[2]]; }), 3));
-  nightLights.visible = lit.length > 0;
   drawCharted(f, dark);
   sea.fog(fogColour, fogDensity(seen));
   wakeMat.uniforms.uFogColour!.value.copy(fogColour);
@@ -681,6 +678,9 @@ function drawFrame(f: PovFrame, wall: number): void {
   const eye = own.root.localToWorld(station.clone());
   camera.position.copy(eye);
   if (eyeOff) camera.position.add(new THREE.Vector3(...eyeOff));
+  const lit = f.night ? (f.lights ?? []).filter((l) => l.kind !== "ship") : (f.lights ?? []), from: P3 = [camera.position.x, camera.position.y, camera.position.z];
+  nightLights.geometry.setAttribute("position", new THREE.Float32BufferAttribute(lit.flatMap((l) => { const p = offsetToScene(l.dx, l.dy), at: P3 = [p[0], p[1] + l.height, p[2]]; return l.kind === "lantern" ? shortOfLand(from, at) : at; }), 3));
+  nightLights.visible = lit.length > 0;
   // Her people: anyone in the captain's way steps aside once his eye has rested a moment.
   const dt = Math.max(0, Math.min(1, wall - lastWall));
   lastWall = wall;
@@ -1185,7 +1185,7 @@ function drawLabels(f: PovFrame): void {
     // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
     for (const l of lightLabels(f.lights ?? [], f.things)) {
       const at = offsetToScene(l.light.dx, l.light.dy), d = Math.hypot(l.light.dx, l.light.dy);
-      const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || (/light/i.test(l.name) ? "" : "a light"), dx: l.light.dx, dy: l.light.dy } : undefined;
+      const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || (/light|lantern|fire/i.test(l.name) ? "" : "a light"), dx: l.light.dx, dy: l.light.dy } : undefined;
       place(l.key, at[0], at[1] + l.light.height + 3, at[2], `${esc(capital(l.name))}${l.words ? ` <small>${l.words}</small>` : ""}`, "light", d, edge);
     }
     // The signals: each by its name while it shows and a little after, and at the edge when it is out of the picture.
@@ -1202,7 +1202,7 @@ function drawLabels(f: PovFrame): void {
     for (const s of f.lightsSeen ?? []) {
       const b = (s.bearing * Math.PI) / 180, dx = Math.sin(b) * SEEN_LIGHT_AT, dy = Math.cos(b) * SEEN_LIGHT_AT;
       const at = offsetToScene(dx, dy), words = `${s.character}, ${minutes(s.ago)} ago`;
-      const edge = { id: `seen:${s.id}`, name: capital(s.name), words, dx, dy };
+      const edge = { id: s.id, name: capital(s.name), words, dx, dy }; // one marker for it, showing or not
       place(`seen:${s.id}`, at[0], at[1] + 12, at[2], `${esc(capital(s.name))} <small>${words}</small>`, "ghost", 1e9, edge);
     }
     for (const g of f.ghosts) {
@@ -1366,9 +1366,16 @@ function turnToMarker(el: HTMLDivElement): void {
     return;
   }
   // A shore light between its flashes: the eye turns to the bearing it was reported on.
-  const seen = el.dataset.id?.startsWith("seen:") ? f.lightsSeen?.find((s) => `seen:${s.id}` === el.dataset.id) : undefined;
+  const seen = f.lightsSeen?.find((s) => s.id === el.dataset.id);
   if (seen) {
     look.yaw = ((seen.bearing - f.own.heading + 540) % 360) - 180;
+    if (!look.glass) look.pitch = -2;
+    return;
+  }
+  // A light showing now: the lanterns on a cliff, or one he has been told to look for.
+  const lit = f.lights?.find((l) => l.id !== undefined && l.id === el.dataset.id && !f.things.some((x) => x.id === l.id));
+  if (lit) {
+    look.yaw = relativeBearing(lit.dx, lit.dy, f.own.heading);
     if (!look.glass) look.pitch = -2;
     return;
   }

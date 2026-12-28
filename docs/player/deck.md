@@ -65,7 +65,9 @@ You see only what you could see from the deck, and nothing more.
   to, she is a dim shape on the black water, with the water broken at her oars, and she thins away to
   nothing at the distance where the watch lose sight of her. Each light is named as your ship knows it:
   a ship known by name by hers, the friends' lantern once the watch has counted its signal, and
-  any other "a light", with its distance when the deck can judge it. A stranger seen only by her
+  any other "a light", with its distance when the deck can judge it. Lanterns that the watch has told you of have one
+  name between them ("Three lanterns on the cliff"), and the glass shows them apart; when they are gone from sight, where they were
+  last seen and how they went is marked for a quarter of an hour. Click a light's marker at the edge of the picture to look its way. A stranger seen only by her
   light is "a light", not "a strange sail", until her hull can be made out. On a coast at night
   the shore **as your chart has it** is drawn as a thin pale line on the sea (the drying edge
   dashed), labelled "The shore, as charted" (in the pilot's channel it is not drawn: you go by the marks there): it is laid off from where the master reckons she is,
@@ -265,7 +267,8 @@ the hands stand and work.
   in full, with a button to lay them on paper; **Captain**, what you have ordered and the answers to it; **Officers and crew**, everything said by anyone aboard;
   **Ship**, the rest (the ship's state, the clock, the briefing); **Alerts** (⚑ when narrow), in
   place of the words, what is open and wants you: the question put to you, a danger raised and still
-  standing, or the call for orders when the clock has stopped, each with its time, who raised it,
+  standing, what an officer has just told you may be done (a button for each order he gave in brackets),
+  or the call for orders when the clock has stopped, each with its time, who raised it,
   the urgent first and marked ⚑, and a button for each answer, sent as if typed. Its tab counts
   them: "Alerts (2)". Its ground is thin, so the sea
   shows through it. **Size it** by dragging its left edge (narrower or wider), its foot (shorter or

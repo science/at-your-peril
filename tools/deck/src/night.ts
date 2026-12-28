@@ -76,6 +76,15 @@ export function sunStrength(altitude: number): number {
   return Math.max(0, Math.min(1, altitude / 8));
 }
 
+/**
+ * Where a light ashore is drawn: on the line from the eye to it, and short of the land. Whether he sees it is the game's to say (the frame has only those
+ * that he does), and the drawn land, coarser than the game's, hid a lantern carried a yard above the path.
+ */
+export function shortOfLand(eye: P3, light: P3): P3 {
+  const k = 0.4;
+  return [eye[0] + (light[0] - eye[0]) * k, eye[1] + (light[1] - eye[1]) * k, eye[2] + (light[2] - eye[2]) * k];
+}
+
 /** A light this near a thing on the picture is hers (m). */
 const SAME_PLACE = 30;
 
@@ -90,6 +99,7 @@ export interface LightSeen { kind: "ship" | "lantern"; dx: number; dy: number; h
 export function lightLabels(lights: readonly LightSeen[], things: readonly { dx: number; dy: number }[], within = SAME_PLACE): { key: string; name: string; words: string; light: LightSeen }[] {
   const out: { key: string; name: string; words: string; light: LightSeen }[] = [];
   lights.forEach((l, i) => {
+    if (l.id && out.some((o) => o.light.id === l.id)) return; // lanterns together have one name between them
     if (things.some((t) => Math.hypot(t.dx - l.dx, t.dy - l.dy) <= within)) return;
     out.push({ key: `light:${l.id ?? `${l.kind}-${i}`}`, name: l.name, words: l.range ? rangeWords(l.range) : "", light: l });
   });

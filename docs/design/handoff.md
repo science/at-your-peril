@@ -25,6 +25,10 @@ The words are `src/present/wait-words.ts`, the reading `src/command/wait-words.t
 **"Pull her up to the line"** is `sweeps` with `to: "line"`: a yes to the master's question if it stands, else the same aim with no sail waiting (`whyNotPulled`, `src/orders/to-the-line.ts`).
 **Found and mended:** "what's the weather like?" said on every landing night that the glass was falling, with no gale coming; "when does it get light?" was answered with the hour of the friends' light; told to wait just after letting go the anchor, the master hove her to; a wait that was over was announced again at the captain's next "no" to a question.
 Jev's lines wait in `rerecord-queue.md`. Orders kept for later are a proposal, `orders-for-later.md`.
+### The prototypes played from the page (T242, P6, 2026-12-28)
+
+`all-on-the-page.md`, "The check of each prototype". An order put in brackets after an officer's words is a button under Alerts (`laidIn`, `src/cli/laid.ts`), if `placed` (`session.ts`) says that the game would take it as it stands. `test/deck/e2e-play.ts` plays a level from the page: `playOnPage(level, world, seed)`, then `say`, `press`,
+`until`, `lookAt`, `glass`, `shot`; DECK_LOG=<file> keeps all that the page said. A light the frame gives with an `id` and a `name` has one name and one marker, however many lights share the id (`lightLabels`); one remembered has the same id in `lightsSeen`. Lights ashore are drawn short of the land (`shortOfLand`): the frame says what is seen, not the drawn hills.
 
 ### A newcomer's words on mission 2's coast (2026-12-28)
 

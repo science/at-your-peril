@@ -2464,6 +2464,7 @@ On the page: drag to pan, the wheel to zoom, double-click to follow the ship aga
 measures range and bearing; click the ship to inspect her; click the water for a bearing line;
 layers on the right turn on and off. Orders can be typed in the page's order box too. The log's
 Alerts shows what is open, with a button for each answer; urgent ones lead the heads-up (⚑).
+So does what an officer has just laid before you, a button for each order he gave in brackets.
 
 In the sham fight it shows her captain's mind (his plan, the decision in hand, his reckoning of
 you) and the damage the umpires have ruled. The captain's eye, in the layer controls, hides his

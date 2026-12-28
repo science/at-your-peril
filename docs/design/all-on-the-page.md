@@ -139,3 +139,17 @@ Either the paintings of the room and of Mr Ashby are made again by candlelight (
 
 **Proof:** `test/deck/e2e-evening.test.ts` (the browser, from `npm start career` on the evening after a clean day, to the summons, each page loaded afresh or left for the words on the way); `test/cli/room-page.test.ts`; `test/cli/make-for-port.test.ts` (the ending that is told as he quits). The inn's room takes half a minute to come up where there is no graphics card, so its test takes
 minutes.
+
+## The check of each prototype (P6)
+
+Each is played through by a browser test that types in the page's order line and presses the buttons under Alerts, and by reading its pictures as a player would who has only the page (`test/deck/e2e-play.ts` is the hand they share). Passing it joins nothing to the career: that is the user's word, prototype by prototype.
+
+**Mended for all of them, 2026-12-28:**
+
+- **What an officer lays before the captain has buttons** (`src/cli/laid.ts`; `alerts.md`). Most of what these levels turn on is told so, with the orders in brackets, and it was no question by the officers' rules: Alerts had "resume; belay" and nothing else.
+- **A night that is over says how to leave it.** With the work not done, "next" asked whether to run on for four hours, and the aim said that it was day when it was nine in the evening.
+- **What came of it is on the last page,** where the level knows: in the cliff's levels, the letter that says who was there, whichever way the night was left.
+
+**Lanterns on the cliff path: passes** (`test/deck/e2e-cliff.test.ts`, seed 3). What was wrong on the page and in no words: every lantern was named by itself, "A light, 2778 miles" (how far a lantern carries, in metres, read as his distance in miles); the land as it is drawn hid most of them; a click on a light's marker did nothing.
+Now those together have one name, the glass shows them apart to be counted, and when they are gone from sight the place is marked, with how they went, by what the watch has said and no more.
+

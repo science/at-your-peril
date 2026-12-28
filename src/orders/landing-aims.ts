@@ -64,11 +64,16 @@ export function boatAwayStep(world: World, from: string): LevelStep {
   return { aim, remind: `The ${name}'s long overdue, sir, and no sign of her. Shall we stand in closer, and look for her? (take us closer to the land)` };
 }
 
-/** Daybreak, and the night's work not done (T218): nothing more is to be done of it, and what ends it. */
+/** The night's work not done, and nothing more to be done of it, and what ends it: at daybreak (T218), or in the night with the coast up. */
 export function dayStep(world: World): LevelStep | null {
   const how = world.service?.ended;
   if (how !== "left-ashore" && how !== "not-landed") return null;
   const at = tackleOf(ours(world)).some((a) => a.where === "down") ? "weigh, and stand" : "stand";
+  // The coast up in the middle of the night (the-cliff-path.md) is not daybreak.
+  if (world.sky?.dark) return {
+    aim: "There is no more to be done of it tonight. Stand out to sea before daylight.",
+    remind: `${how === "left-ashore" ? "We can't take them off tonight" : "There's no landing them tonight"}, sir. Shall we ${at} out to sea before daylight? (stand out to sea)`,
+  };
   return {
     aim: "It is day, and there is no more to be done of it tonight. Stand out to sea.",
     remind: `It's day, sir, and ${how === "left-ashore" ? "we can't take them off now" : "there's no landing them now"}. Shall we ${at} out to sea before we're seen? (stand out to sea)`,

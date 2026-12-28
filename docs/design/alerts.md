@@ -15,7 +15,7 @@ This applies to the deck page and the god view both.
 ## What an alert is
 
 An alert is something open that wants the captain now. It comes from the game's own state, not from the lines in the
-log, so it is open exactly as long as the game holds it open. There are three kinds:
+log, so it is open exactly as long as the game holds it open. There are four kinds (three until 2026-12-28):
 
 - **A question.** An officer's question waiting for the captain's answer (`world.officers.inquiry`): "She'll rake us
   from astern, sir. Shall I send Mr Lisle to the after guns as well?". It carries its answers: "yes" and "no", or the
@@ -27,6 +27,12 @@ log, so it is open exactly as long as the game holds it open. There are three ki
   longer see it. It has no answer of its own: the captain answers it with an order.
 - **The call for orders.** The clock stopped for the captain ("Your orders, sir?"), with no question open. Its answers
   are "resume" (and "next" when an order with an end is in hand) and "belay". It closes when the clock runs again.
+
+- **What is laid before him** (2026-12-28, `all-on-the-page.md`, P6). An officer who tells the captain what may be done puts
+  the order after it in brackets ("One light calls her off. (show one light)"). While the clock stands where he said it, his words are an
+  alert, without the brackets and with a button for each order; it is not urgent, and the call for orders stands beside it. "(a; or b)" is a button
+  for each; "(a; b)" is one order and then the other, and one button. Only words that the game would take as they stand make a button
+  (`src/cli/laid.ts`), so a new line needs nothing but its brackets. When a night's work is over, "stand out to sea" and "quit" are laid there too.
 
 Each alert has the time it was raised (the question's or the matter's first telling, the stop's time), who raised it,
 its words, and its answers, if it has any.

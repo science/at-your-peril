@@ -8,13 +8,14 @@ import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
 import { comingWords } from "../present/patrol-words.ts";
 import { lanternsNow } from "../orders/cliff-watch.ts";
-import { lanternsWords } from "../present/cliff-words.ts";
+import { cliffLast, lanternsWords } from "../present/cliff-words.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import { leaveRaid, mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { aboutTimeWords, secondsUntil } from "../core/clock.ts";
 import { ladderPhrase, ladderSecondsLeft } from "../core/ladder.ts";
+import { laidAfter, type Laid } from "./laid.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { chartFrame } from "../present/chart-frame.ts";
@@ -218,6 +219,8 @@ export interface Session {
    */
   readings: Reading[];
   marked: Reading[];
+  /** What his officers have laid before him with its orders, at the moment the clock stands at (laid.ts). */
+  laid: Laid[];
   /** The world's time when the level, or the day of working up, began: his orders are laid before him on the page while it is still that. */
   beganAt: number;
   /** What is being played, for viewers and recordings. */
@@ -353,7 +356,7 @@ function keepFirstWords(reply: Reply, open: string | undefined, kinds: readonly 
 export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: number; hour?: "flood" | "middle-watch"; cove?: CoveNight; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; chartNotes?: ChartNote[]; nextTaught?: true; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind; /** The officers' choices judged (A7): by this mind, or (`judged`) by the answers of a log played again. */ officerMind?: OfficerMind; judged?: true; officerWait?: OfficerDesk["wait"] } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
-  const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], readings: [], marked: [], beganAt: world.t, lastReport: null, lastReportT: 0, compressing: false, observers: [],
+  const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], readings: [], marked: [], laid: [], beganAt: world.t, lastReport: null, lastReportT: 0, compressing: false, observers: [],
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}), ...(opts.night ? { night: opts.night } : {}), ...(opts.hour ? { hour: opts.hour } : {}), ...(opts.cove ? { cove: opts.cove } : {}), ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false as const } : {}), ...(opts.raid ? { raid: opts.raid } : {}), ...(opts.pickup ? { pickup: opts.pickup } : {}), ...(opts.anchorage ? { anchorage: opts.anchorage } : {}), ...(opts.chartNotes?.length ? { chartNotes: opts.chartNotes } : {}), ...(opts.nextTaught ? { nextTaught: true as const } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
@@ -392,9 +395,13 @@ const LEAVE = { words: "Leave the level", line: "quit" };
 /** How the level ended, told whoever is to read it, with the way out of it at the foot. */
 const ending = (s: Session, title: string, lines: string[], buttons = [LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
 
+/** What came of the night that he could not know on board, for its last page, whichever way he left it. */
+const lastOfNight = (world: World): string[] => cliffLast(world).flatMap((x) => [x, ""]);
+
 /** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
 function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
   s.readings = s.marked.flatMap((r) => { const i = placeIn(raw, r.lines); return i === null ? [] : [{ ...r, lines: out.slice(i, i + r.lines.length) }]; });
+  if (raw.length) { const t = s.clock.world.t; s.laid = laidAfter(s.laid, raw, t, shipsTime(t).slice(0, 5), (order) => placed(s, order)); }
   // One told in a step whose lines are still to be handed out waits for them.
   s.marked = s.pending.length ? s.marked.filter((r) => placeIn(raw, r.lines) === null) : [];
   return out;
@@ -433,7 +440,7 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "ServiceEnded" && e.data?.how === "refused") {
     // The landing left for another night (T178 part 2): nothing more happens tonight.
     const last = !!e.data.last, taking = s.clock.world.service?.how === "take-off";
-    s.pending.push("", ...ending(s, "The night is over", [last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${s.clock.world.channel ? ", and begin the level again to try it on the next" : ""}.)`]));
+    s.pending.push("", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${s.clock.world.channel ? ", and begin the level again to try it on the next" : ""}.)`]));
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -564,6 +571,12 @@ export function alertsOf(s: Session): Alert[] {
       kind: "orders", t: s.clock.interrupt!.t, who: SPEAKER_NAMES["officer-of-the-watch"], text: "Your orders, sir?",
       answers: ["resume", ...(objectiveInHand(world) || errandBoat(world) ? ["next"] : []), "belay"], urgent: true,
     });
+  }
+  // What an officer has laid before him with its orders, while the clock stands where it was said (laid.ts); a question put as one is above.
+  if (s.clock.paused && !s.dayEnded && !s.quit) for (const l of s.laid) if (l.t === world.t && !(q && ROLE_NAMES[q.role] === l.who)) out.push({ kind: "choice", ...l, urgent: false });
+  // The night's work over, however it went, and the ship free to go: the way out of it is laid before him, whoever has spoken of it.
+  if (s.clock.paused && !s.dayEnded && !s.quit && nightDone(world) && (channelStage(world) ?? "offing") === "offing" && !out.some((a) => a.answers.includes("stand out to sea"))) {
+    out.push({ kind: "choice", t: world.t, who: ROLE_NAMES["first-lieutenant"], text: `There's nothing more for us to do here, sir. Shall we stand out to sea${world.sky?.dark ? " before daylight" : ""}, or leave it there?`, answers: ["stand out to sea", "quit"], urgent: false });
   }
   const told = new Set<string>();
   for (const f of o.findings) {
@@ -1703,7 +1716,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       const step = tellStep(world);
       if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
     }
-    if (errandDone(world) && !inChannel) return [spoken("first-lieutenant", "The night's work is done, sir, and there's nothing here to wait for. Shall we stand out to sea? (stand out to sea; or quit)")];
+    if (nightDone(world) && !inChannel) return [spoken("first-lieutenant", `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`)];
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);
@@ -2079,7 +2092,7 @@ function nightOver(s: Session): string[] {
   closeInquiry(s.clock.world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [`(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
+  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
 }
 
 /** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */
