@@ -7,6 +7,7 @@ import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
+import { lastSeenLantern } from "../../src/orders/lanterns.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 const ASK = /First lieutenant: We've not had their light, sir\. Shall we wait for it\?/;
@@ -20,6 +21,13 @@ function ready(): { s: Session; w: World; say: (l: string) => string } {
   for (let i = 0; i < 12; i++) { if (w.officers.inquiry) say("no"); say("wait 1"); }
   if (w.officers.inquiry) say("no");
   return { s, w, say };
+}
+/** On to the hour of their light, off the cove, and the light seen as the watch sees it. */
+function lit(p: { w: World; say: (l: string) => string }): void {
+  Object.assign(ours(p.w).ship, { x: 0, y: 500 });
+  p.w.t = p.w.lanterns![0]!.from + 60;
+  for (let i = 0; i < 25 && !lastSeenLantern(p.w); i++) p.say(p.w.officers.inquiry ? "no" : "wait 1");
+  if (p.w.officers.inquiry) p.say("no");
 }
 const sent = (w: World) => w.shoreParties!.find((p) => p.kind === "passengers")!.where !== "ship" || w.ships.length > 1 && !ours(w).boatRope;
 
@@ -79,6 +87,27 @@ describe("the passengers ordered in with no light seen (T187, 2)", () => {
     p.say("risk it");
     p.say("wait 1");
     expect(boatOfficerOf(boatVessel(p.w, "first-cutter"))?.landing?.how).toBe("land");
+  });
+
+  // The boat went in with their light never answered, and nobody told the captain: his friends were not on the beach (the pilot's pool, 2026-12-28).
+  it("the boat going in with their light unanswered, the first lieutenant asks to show them one, once", () => {
+    const p = ready();
+    lit(p);
+    p.say(LAND);
+    let said = "";
+    for (let i = 0; i < 4 && p.w.officers.inquiry?.kind !== "light-unanswered"; i++) said += p.say(p.w.officers.inquiry ? "no" : "wait 1");
+    expect(p.w.officers.inquiry?.kind).toBe("light-unanswered");
+    expect(said).toMatch(/First lieutenant: We've not answered their light, sir, and the cutter's going in: they'll not know to come down to her\. Shall I show them one light\?/);
+    expect(p.say("yes")).toMatch(/One light toward the shore, aye aye, sir/);
+    expect(p.w.lanterns![0]!.answered).toBeDefined();
+  });
+  it("and told no, or answered already, he does not", () => {
+    const p = ready();
+    lit(p);
+    p.say("answer with one light");
+    expect(p.w.lanterns![0]!.answered).toBeDefined();
+    p.say(LAND);
+    for (let i = 0; i < 4; i++) { expect(p.w.officers.inquiry?.kind).not.toBe("light-unanswered"); p.say(p.w.officers.inquiry ? "no" : "wait 1"); }
   });
 
   it("ordered again before it shows, he asks again (T218): told to send her in, he asks no more", () => {

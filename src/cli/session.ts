@@ -1338,6 +1338,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to making her ready for the ground in the pilot's channel (channel-sand.ts): the night told, and the evening over.
   if (specs.length === 1 && specs[0]!.kind === "morning-tide") return nightOnSand(s);
   if (specs.length === 1 && specs[0]!.kind === "guide") return drain(s, carryOutDeck(world, { kind: "guide", want: specs[0]!.want }));
+  if (specs.length === 1 && specs[0]!.kind === "answer-light") return drain(s, carryOutDeck(world, { kind: "show-light", count: 1 }));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
   if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
   // Yes to yawing and firing beyond the guns' best work (T107 part 3): held until the range changes band.
@@ -2268,7 +2269,7 @@ function thenDone(s: Session, w: Extract<Intent, { kind: "wait-for" }>, lines: s
 }
 
 /** An officer's proposals that leave her lying where she waits. */
-const WAITS_ON = new Set<string>(["anchor", "lead", "deep-sea-lead", "leadsman-out", "bend", "repair", "pumps", "darken"]);
+const WAITS_ON = new Set<string>(["anchor", "lead", "deep-sea-lead", "leadsman-out", "bend", "repair", "pumps", "darken", "answer-light"]);
 
 /** `marks`: the buoys and boats in sight, nearest first. */
 function marks(s: Session): string[] {
@@ -2467,7 +2468,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "hail-boat": return "Aye aye, sir.";
     case "signal-gun": return `A gun to ${spec.to}, aye aye, sir.`;
     case "deep-sea-lead": return "Aye aye, sir.";
-    case "leadsman-out": case "sound-in": case "darken": case "guide": case "morning-tide": return "Aye aye, sir.";
+    case "leadsman-out": case "sound-in": case "darken": case "answer-light": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
     case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";

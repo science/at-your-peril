@@ -12,8 +12,8 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
-import { noBoatLeft } from "./boats.ts";
-import { partyFor, SURF_MOST, type Service } from "./landing.ts";
+import { boatName, noBoatLeft } from "./boats.ts";
+import { errandBoat, partyFor, SURF_MOST, type Service } from "./landing.ts";
 import type { Seen } from "./officers.ts";
 import { showsLights } from "./clarity.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
@@ -153,6 +153,14 @@ export function goneChecks(world: World): Seen[] {
 export function lightsChecks(world: World): Seen[] {
   if (!world.service || world.service.ended || !world.sky?.dark || !showsLights(ours(world))) return [];
   return [noticed("lights-showing", { due: world.t, facts: {}, matter: "our lights", proposal: { kind: "darken" } })];
+}
+
+/** The boat going in to our friends, their light seen and never answered: they will not look for her, and will be late upon the beach (T241). */
+export function answerChecks(world: World): Seen[] {
+  const l = lastSeenLantern(world), sv = world.service, boat = errandBoat(world);
+  if (!l || !boat || !sv || sv.ended || sv.how === "take-off" || l.answered !== undefined || l.met !== undefined || friendsGone(world)) return [];
+  if (boatOfficerOf(boat)?.duty !== "landing" || world.patrol || world.cliff) return [];
+  return [noticed("light-unanswered", { due: world.t, facts: { name: boatName(ours(world).cls, boat.id) }, matter: "their light unanswered", proposal: { kind: "answer-light" } })];
 }
 
 /** Whether the officers have spoken of a surf too rough for the boat, and the captain has not said to risk her. */

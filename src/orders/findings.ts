@@ -242,6 +242,7 @@ export const FINDINGS = {
   "no-word-ashore": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "no-light": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (T218; surf-counsel.ts): dark, on a coast where she is not to be seen, and her lights showing.
+  "light-unanswered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   "lights-showing": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   // The master's, at the start of a night off the cove (stand-in-offer.ts): shall he make for it? Once; an order for the helm answers it.
   // Nothing to do but wait (call-offer.ts): once for each wait, whatever he is told.

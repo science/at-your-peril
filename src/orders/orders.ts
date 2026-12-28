@@ -811,6 +811,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "call-for-light":
     case "tell-tomorrow":
     case "darken":
+    case "answer-light":
     case "guide":
     case "morning-tide":
     case "another-night":
