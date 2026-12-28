@@ -25,6 +25,8 @@ log, so it is open exactly as long as the game holds it open. There are four kin
   matter he has spoken of): shoal water ahead, standing into danger, a ship about to rake us. It stays open after the
   captain has said no to the officer's proposal, because the danger is still there. It closes when the officers no
   longer see it. It has no answer of its own: the captain answers it with an order.
+- **The raid's council** (T242, P7). While it sits, its plan is a question of the first lieutenant's, answered by "carry on", a number or "belay"; with a
+  thing in the plan being changed, the question is that thing and its answers the numbers of its choices (`councilOpen`, `src/cli/raid-deck.ts`).
 - **The call for orders.** The clock stopped for the captain ("Your orders, sir?"), with no question open. Its answers
   are "resume" (and "next" when an order with an end is in hand) and "belay". It closes when the clock runs again.
 

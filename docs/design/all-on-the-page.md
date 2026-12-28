@@ -1,6 +1,6 @@
 # All on the page: the game played from the deck, with no terminal
 
-Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; **the levels of P6 checked and mended 2026-12-28** ("The check of each prototype"), the cutter left; P7 planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
+Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; **the levels of P6 checked and mended 2026-12-28** ("The check of each prototype"), the cutter left; **P7 begun the same day: mission 2 is played in the browser from its opening to its last page, and what it found is mended ("As built (P7, the first half)"); the newcomer's play is still to come**; for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
 
 The user, playing the pilot's channel, 2026-12-26: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will
 need to be fully playable in the deck view. So work on a plan/ticket so that this gets fixed during integration of the mini-games into main and secret-mission".
@@ -170,3 +170,25 @@ there is now a button for each signal on the slate that would lead a ship astray
 He can no longer sail on after the moon is up. Nothing happened there, but it was allowed before: the user may want it back.
 
 **Also mended, for every level:** the aim on the slate is by how things stand at the moment the clock stops. It was the aim of the step before.
+
+## As built (P7, the first half, 2026-12-28)
+
+**Mission 2 is played on the pages alone, in the browser, from the summons to the last page the career has.** `test/deck/page-only.ts` plays it: it starts the game, opens the one address, presses what is there to be pressed and types only in the page's order line. At sea it is a captain who knows nothing: he answers what is asked with the first
+button under Alerts, asks "what do I do now?", does it, and waits. It fails when there is nothing to press for two minutes, when a choice in a scene stands out of sight, and, by `unsent()`, when a line was printed that no page was sent or showed. The few lines that belong to the terminal alone (addresses, how a number is typed) are listed at its head.
+
+It is in four parts, each from a career of its own, so that they run side by side: `./scripts/test.sh deck mission2` (`DECK_WORKERS=2` for two at a time), or one of them by `mission2-opening`, `-landing`, `-week` and `-pickup`; two to ten minutes each. The talk at the inn at Plymouth comes before the mission and has its own test (`e2e-evening.test.ts`).
+
+**Found, and mended:**
+
+- **The page stood still at the end of Mont Orgueil.** Another scene follows it at once, and the page took the next scene's place for its own.
+- **On a small window the last choices of a long scene were below its edge,** with no way to scroll to them (the officers at breakfast, 1280 by 720). What is told now scrolls, and the choices stay.
+- **The raid on Erquy could not be made by doing as the first lieutenant said.** He said to heave to where she already lay hove to, four miles off. He now takes her in, order by order: French colours by day, the cove, heave to, the cutter, the party. The raid's council is under Alerts with its answers.
+- **The boat put the raiding party ashore on the rocks.** At low water, with no straight way in to the strand, the cutter pulled over the rocks off the cape, took the ground there three miles short, and the game had the party landed at the strand; the boat was not there when they came down, and in seven careers of eight on that day some or all of them were left there. She goes round the
+  ground now by the master's search, as she always has coming back, lays off for the tide by the way she has, and gets off any ground she touches that is not the beach (`wayIn`, `src/orders/landing.ts`). Coming back, from water too thin to find a way from, she pulls to deeper water and looks again (`offGround`, `boat-officer.ts`): she had gone on and off the sand all night. And the first lieutenant calls the captain back when the ship leaves her boat behind: told to stand off a shoal, she had run fifteen miles to sea.
+- **Coming back to a ship with the rocks between, she was lost on them, or never came.** Measured with the ship held still at four berths, five hours of the tide and two starts, west wind force 3: before P7 none of 40 was back in three hours; now 38 are, none is wrecked, and two are still out. She keeps twenty metres clear on either side of her way,
+  takes a way with half a metre under her where there is none with a fathom, and pulls where a tack has not that room (`wayRound`, `oarsHome`). The raid played as the first lieutenant says, with the Jersey pilot aboard, brings the party off in eight careers of eight; the same without this last mend, three.
+- **The cutter swayed out and the ship under way** (filled to clear a shoal): nobody said that she could not be lowered, and the ship sailed out of the bay with her at the yards. The first lieutenant now asks to heave to, or to stand in again (`waitsFor`, `raid-aims.ts`).
+- **The officers at breakfast** put all the men lost in the week down to the last place she had been (`deadMatter`, `council-words.ts`).
+- **The first morning of the week** said six days to the pickup when there were seven.
+
+**Not mended, and for the user:** the castle, the passengers and the councils are still cards with words, to be painted; the paper at the end of a night says "Quit to leave it." beside its button "Leave the level".

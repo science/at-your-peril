@@ -1817,7 +1817,7 @@ The plan's items, each changed by its number and then the number of your choice:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
 The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope
 and as many as she carries (the cutter, standing for the cutter and the launch, forty; the jolly
-boat ten); with none alongside they go as soon as one is. "belay" gives it up.
+boat ten); with none alongside they go as soon as one is. "belay" gives it up. Its buttons: Alerts.
   recall the party           (or fall back, bring them off): ashore, they fall back to the boat;
                              still in the boat, she comes back
   what work is in hand?      (or how goes the raid?) says where the party is

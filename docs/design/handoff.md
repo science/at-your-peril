@@ -39,6 +39,12 @@ In a browser test let the captain answer an officer's question before he goes on
 to the table of its moment and a line to `test/command/misread-orders.test.ts`. The context says which moment: `ParseContext.raid`, `outward`, `boatLights` beside `service`. A battery is found by its aliases (`batteryFor`, `raid-council.ts`). A vessel hidden in fog since the start is no longer "that ship" (`metWith`, `context.ts`). `loop` does not find an `it.each([` whose rows
 run over several lines: run the file whole.
 
+### Mission 2 on the pages alone (T242, P7, first half, 2026-12-28)
+
+`all-on-the-page.md`, "As built (P7, the first half)". `test/deck/page-only.ts` plays a career from the page and nothing else (`onThePageAlone`, `careerAt` for a career at any step of the path); `unsent()` gives the lines printed that no page had. A new scene, level or question in a mission wants a line in one of `test/deck/e2e-mission2-*.test.ts`, run by `./scripts/test.sh deck mission2`. A line that belongs to the
+terminal alone goes into `OF_THE_PROGRAM` there, and nothing else should.
+A scene's page sends the book it stands in (`Sent.book`, `src/cli/scene-server.ts`), so that one scene may follow another at once. The words of a scene scroll above its choices when they are too long for the window (`fit`, `tools/scene/src/lightbox/stage.ts`). `councilOpen` (`src/cli/raid-deck.ts`) is the raid's council under Alerts. A boat going in with no clear way straight to the beach goes round by `wayRound` (`test/orders/boat-round-the-rocks.test.ts`).
+
 ### The letter and the inn on their pages (T242, P5, 2026-12-28)
 
 `all-on-the-page.md`, "As built (P5)". `src/cli/rooms.ts` is what the game tells the two pages; `roomOpen` and `roomEnded` (`career-flow.ts`) say which is open and how the last one ended; `tools/scene/src/career.ts` is what the two pages share when the career has them (`?career`). A change to what either scene can be sent is a change to `roomLine`.

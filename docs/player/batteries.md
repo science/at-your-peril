@@ -69,7 +69,8 @@ The plan as it stands is laid out in numbered items:
 Type a number to change an item, then the number of the choice you want. The officers say the flaws they see as the
 plan stands: the daylight, a long climb with the troops near, too few men for the guard, the boats under the guns.
 An officer who thinks poorly of you keeps his doubts to himself. Type `carry on` to send them, or `belay` to give it
-up.
+up. On the deck page the plan is under **Alerts**, with a button for each of these. If you do not know how to begin,
+ask "what do I do now?": the first lieutenant gives you the next order at each step, from the offing to the boat.
 
 ## While the party is ashore
 
