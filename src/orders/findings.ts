@@ -309,6 +309,8 @@ export const FINDINGS = {
   "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 } },
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
+  // Sail ordered in the channel with no way on her and the lee sand close: he would pull her to the line under the sweeps first (to-the-line.ts).
+  "line-first": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
   // The master's, heading down into the channel with too much way on her (the user, 2026-12-26): once. The clock stops: the bar is five minutes off.
   "channel-pace": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },

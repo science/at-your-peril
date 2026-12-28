@@ -147,6 +147,7 @@ import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from ".
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
+import { pullToTheLine, waitsOnTheLine } from "../orders/to-the-line.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
@@ -1171,6 +1172,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
     if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
+    // Being pulled up to the pilot's line, the way out and more sail are for when she is there (to-the-line.ts).
+    if (waitsOnTheLine(world, specs)) {
+      resume(s.clock);
+      return [...deckSaid, ...drain(s, [spoken("master", "Aye aye, sir: as soon as she's up to the line.")])];
+    }
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
     // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
     // Being turned by the sweeps before she weighs (T254): what would sail her waits till she is free; another course is where she is turned.
@@ -1299,6 +1305,11 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (asked?.kind === "turn-first") {
     const said = answer === "yes" || answer === "no" ? [] : [spoken("master", ANSWERED[answer])];
     return drain(s, [...said, ...turnFirstAnswer(world, asked, answer === "yes", orderedWords, (x) => { const l = weighFirst(world, x); return l ? [l] : []; })]);
+  }
+  // Yes to pulling her to the pilot's line before sail is set on her (to-the-line.ts): the orders wait till she is there.
+  if (asked?.kind === "line-first" && answer === "yes") {
+    pullToTheLine(world, asked.orders!);
+    return drain(s, [spoken("master", "Aye aye, sir. I'll pull her up to it under the sweeps, and set the sail as soon as she's there.")]);
   }
   // Yes to the first lieutenant's offer of an officer to the guns she will rake (T139, 3): the order on deck.
   if (specs.length === 1 && specs[0]!.kind === "rally") return drain(s, carryOutDeck(world, specs[0]!.deck));

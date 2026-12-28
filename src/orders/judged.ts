@@ -153,15 +153,16 @@ export function answerJudgement(world: World, id: number, answer: JudgedAnswer):
 function factsFor(world: World, q: Asked): JudgedFacts {
   const me = ours(world), t = world.t;
   const seen = (id: string): boolean => { const v = boatVessel(world, id); return !!v && shipSees(world, me, vesselTarget(v)); };
-  const aims: JudgedFacts["aims"] = (world.kept ?? []).map((a) => {
+  const aims: JudgedFacts["aims"] = (world.kept ?? []).flatMap((a): JudgedFacts["aims"] => {
+    if (a.want === "on-the-line") return []; // the ship's own, and none of a boat's or an anchor's
     const of = { want: a.want, name: a.want === "weigh" ? "anchor" : a.about === ANCHORS ? String(a.anchor) : boatName(me.cls, a.about), owner: a.owner, ago: t - a.at, ...(a.own ? { own: true as const } : {}) };
-    if (a.about === ANCHORS) return { ...of, stands: a.want === "weigh" ? ("turning-her" as const) : ("cable-bending" as const) };
-    if (unansweredTo(world, a.about)) return { ...of, stands: "unanswered" as const };
-    if (!seen(a.about)) return { ...of, stands: "unseen" as const };
-    if (boatOfficerOf(boatVessel(world, a.about))?.toRead !== undefined) return { ...of, stands: "coming-to-read" as const };
-    if (a.want === "told") return { ...of, stands: "about-it" as const };
+    if (a.about === ANCHORS) return [{ ...of, stands: a.want === "weigh" ? ("turning-her" as const) : ("cable-bending" as const) }];
+    if (unansweredTo(world, a.about)) return [{ ...of, stands: "unanswered" as const }];
+    if (!seen(a.about)) return [{ ...of, stands: "unseen" as const }];
+    if (boatOfficerOf(boatVessel(world, a.about))?.toRead !== undefined) return [{ ...of, stands: "coming-to-read" as const }];
+    if (a.want === "told") return [{ ...of, stands: "about-it" as const }];
     const now = comingBackNow(world, a.about);
-    return { ...of, stands: ({ moving: "coming", "standing-by": "standing-by", stuck: "no-nearer", unseen: "unseen" } as const)[now.state], ...(now.state === "stuck" ? { still: t - now.since } : {}) };
+    return [{ ...of, stands: ({ moving: "coming", "standing-by": "standing-by", stuck: "no-nearer", unseen: "unseen" } as const)[now.state], ...(now.state === "stuck" ? { still: t - now.since } : {}) }];
   });
   const out: JudgedFacts = {
     aims, quiet: quietWhy(world, q.boat ? world.kept?.find((a) => a.about === q.boat) : undefined), roused: knownRoused(world), dark: lightsShow(lightNow(world)),

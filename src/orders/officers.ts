@@ -73,6 +73,7 @@ import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
 import { guideChecks } from "./channel-lead.ts";
+import { questionLine } from "./to-the-line.ts";
 import { byTheSands, paceChecks, turnChecks } from "./channel.ts";
 import { waypointChecks } from "./waypoints.ts";
 import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut, turnsAtAnchor, underSweeps } from "./sweeps.ts";
@@ -698,6 +699,8 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
   if (specs.length === 1 && turnsAtAnchor(v, first)) return null; // the sweeps turn her where she lies
   const riding = first ? questionAtAnchor(world, first, specs) : null;
   if (riding) return riding;
+  const line = questionLine(world, specs);
+  if (line) return line;
   if (first?.kind === "steer") return questionCourse(world, first, specs);
   if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;

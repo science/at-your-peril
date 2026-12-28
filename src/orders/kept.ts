@@ -21,8 +21,8 @@ export const ANCHORS = "anchors";
 export interface KeptAim {
   /** What it is about: a boat's id, or ANCHORS. */
   about: string;
-  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent; the anchor weighed once her head is turned (turn-first.ts). */
-  want: "alongside" | "told" | "let-go" | "weigh";
+  /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent; the anchor weighed once her head is turned (turn-first.ts); she herself pulled to the pilot's line before sail is set (to-the-line.ts). */
+  want: "alongside" | "told" | "let-go" | "weigh" | "on-the-line";
   /** What she was signalled to do. */
   step?: PrizeStep;
   /** Or the prize she was signalled to take possession of. */

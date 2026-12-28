@@ -624,6 +624,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "MarksApart": if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
+    case "OnTheLine": return `She's up to the line, sir, with way on her: I'm setting the sail now, and steering ${compassWords(Number(d.out))}.`;
+    case "LineHeld": return "I've left off pulling her up to the line, sir. The sail's not set yet: give the word for it when you want it.";
     case "MarksLost": return `I can't make out ${d.a}${d.b ? ` and ${d.b}` : ""} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
     case "LightLost": return String(d.words);
@@ -1222,7 +1224,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1808,6 +1810,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We're standing down into the channel, sir, at ${numberWords(Number(f.now))} knots. If the marks open at this pace, we'll be on the sand before we can bring her back. ${f.light ? "I'd have her at four: any slower, and we'd lose the light before the pool." : "I'd take her in at three, and watch the marks as we go."}`);
     case "go-about":
       return end("We're at your mark to go about, sir.");
+    case "line-first":
+      return `${f.off ? `She lies to the ${f.side} of the line, sir, and there's no way on her.` : "There's little or no way on her, sir."} Set sail now, and she'll fall off to leeward before she gathers any, with the sand close to the ${f.side} of her. I'd pull her up to the line with the sweeps first, and set the sail when she's moving. Shall I? (yes; or no, and the sail's set now)`;
     case "turn-her-out":
       return end(`She lies with her head the wrong way for going out, sir, and it takes ten minutes and more to turn her. I'd sooner have it done than be about it when the ebb makes.`);
     case "out-ranged":

@@ -106,6 +106,8 @@ at the top of `ferry.ts`: the modules load in a circle, and it is undefined ther
 **The land (T255):** `src/coast/pilots-woods.ts` (`pilotsTrees`, `clearSight`), `VALLEYS` and `hill` in `pilots-bay.ts`, `Coast.grows`, `LandSheet.trees`; `tools/deck/src/woods.ts`, `woods3d.ts`; the new view's ground takes `uWild` (no fields, bracken).
 Pictures from the offing to the pool: `test/deck/e2e-land.test.ts`. The page draws nothing of the deck while the chart covers it (`covered` in `main.ts`): in software the chart went from one picture a second to sixty, and the browser tests of the chart from four minutes to twenty seconds. A picture of a ship put somewhere by hand is stale unless the server's observers are told (`stand` there).
 
+**Out of the pool under sail:** `src/orders/to-the-line.ts` (`questionLine`, `pullToTheLine`, `lineAim`, `waitsOnTheLine`), an aim in hand about `LINE`; `giveWaiting` (`anchors.ts`) returns the question he asks when she is free; `sailFor` sets nothing for a course with the sweeps manned. Tests: `test/orders/channel-out.test.ts`.
+
 **Aground (T253):** `src/orders/on-the-ground.ts` (`bankSide`, `waterAbout`, `windOnBank`, the finding `press-off`); heel in `keelOnGround`; the pilot's `coming-in-one` (`crossing`, `src/orders/channel.ts`).
 A test that sets the ship down somewhere must delete `world.reckoned`, or the master steers from where she was, and must give her a helm order, or she goes back to the course the level begins on.
 

@@ -26,6 +26,7 @@ import { fireSignalGun } from "./signal-gun.ts";
 import { GLASS, haulDown, hoistsOf, inSight, legible, type Hoist } from "./signals.ts";
 import { weighAim } from "./turn-first.ts";
 import { lightsShow } from "../weather/light.ts";
+import { LINE, lineAim } from "./to-the-line.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** A signal of ours unread this long after it flew (s): the officer goes on to his next means, or says so. */
@@ -101,6 +102,7 @@ export function seeDone(world: World): GameEvent[] {
   }
   for (const a of [...(world.kept ?? [])]) {
     if (a.about === ANCHORS) { out.push(...(a.want === "weigh" ? weighAim(world, a) : anchorAim(world, a))); continue; }
+    if (a.about === LINE) { out.push(...lineAim(world, a)); continue; }
     const boat = boatVessel(world, a.about), o = boatOfficerOf(boat);
     const h = boat && unansweredTo(world, a.about);
     // Alongside, hoisted in, stove or lost; or, told to do a thing and told to leave it, or gone on some other errand.

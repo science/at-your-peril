@@ -453,8 +453,13 @@ She can lead instead: "have the jolly boat lead us out". She keeps two hundred y
 only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is
 nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside.
 
-With her head turned to north by west, and the sweeps still out to hold it there, weigh, set the topsails, and go out under sail. The wind is on her beam, and she is clear in twenty minutes. The sweeps alone
-will take her out too, in fifty. If the wind has drawn ahead of the beam, use the sweeps, with the sail off her: under sail she cannot lie high enough, and once she is set to leeward of the line there
+With her head turned to north by west, and the sweeps still out to hold it there, weigh, set the topsails, and
+go out under sail. With no way on her she falls off to the east as the sails fill, and the sand is close there.
+So if she lies on the line, or to the east of it, the master asks to pull her up with the sweeps before any sail
+is set. Say yes: it takes about five minutes. The wind is on her beam, and she is clear in twenty minutes more.
+
+The sweeps alone will take her out too, in fifty. If the wind has drawn ahead of the beam, use the sweeps, with the
+sail off her: under sail she cannot lie high enough, and once she is set to leeward of the line there
 is no bringing her back. "What would you advise?" says which way she wants to go, and how.
 
 Or do without her, and go out by compass, north by west. It saves nothing but the wait, and nobody is

@@ -325,6 +325,17 @@ The user: "Why can't we have a west to east wind, start in the north east, beat 
 
 **The chart** is drawn as a surveyor of the time drew one: a worn coast with a headland on either side of the cove, the hills shaded with short strokes, a title, and the sands with no channel in them. The pilot's crosses are in charcoal with his bearings beside them, and across the sands he has written that there is a channel and a pool. The coast itself was reshaped and not only its picture (`shoreAt`, `src/coast/pilots-bay.ts`), so the land seen from the deck is the land on the chart. The marks, the channel, the pool and the beach are where they were.
 
+### Out of the pool under sail (the newcomer's play, 2026-12-28; as built)
+
+An agent that had never seen the level played it, and lost her twice in the pool. Both faults are mended.
+
+- **Sail set with no way on her.** Her head falls off to leeward while she gathers way, and she drives 15 to 60 m to the east. The sand is within 80. From 30 m west of the line she went out clear 6 times of 6;
+  from 10 to 40 m east of it, 11 of 16. Pulled up to the line by the sweeps first, and the sail set when she was moving, she went out clear 12 of 12, from the line and from 45 and 65 m east of it.
+- **So the master asks first** (`src/orders/to-the-line.ts`, the finding `line-first`), once in a night, when sail is ordered with the sweeps manned and she lies less than 20 m west of the line. Yes, and he pulls her up to 20 m
+  west of it, about five minutes, and then sets the sail and steers north by west. It is an aim in hand (`orders-as-aims.md`). The way out ordered meanwhile waits with the sail. Another course ends it, and he says the sail is not set.
+  No, and the sail is set as ordered. Sail ordered while she rides waits for the anchor as before, and he asks when she is free.
+- **A course ordered while the anchor came up** was turned into "get her under way": he took the ship and set the topsails, which nobody had ordered. With the sweeps manned the course is now steered under them, and no sail is set.
+
 ## Why the ship goes in: the men on the beach (the user, 2026-12-28; T252)
 
 The user, playing: "we need some decent reason for why we wouldn't just send the cutter in on the same wind". They were right. Four people and their bags are one trip for a cutter, which can cross the sands anywhere near high water.

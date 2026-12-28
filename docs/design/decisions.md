@@ -63,6 +63,8 @@ All decided here, by the agent that played it, for the user to undo.
 
 ## 2026-12-28 (the user's UAT of the pilot's channel; T248, T250, T251)
 
+- **Sail ordered in the pool with the lee sand close, the master asks to pull her up to the line first** (decided here, from the newcomer's play and 40 runs). He asks once; told no, he sets it. `the-pilots-channel.md`, "Out of the pool under sail".
+
 - **She beats to the entry and goes out under sail** (the user). The wind is west by south, she begins to the north-east close-hauled to the north-west, and the sweeps only turn her head before she weighs. This replaces the wind of 2026-12-27.
 - **The stream in that bay is halved** (decided here, and told to the user): at its old strength the beat could not be won.
 - **Close by the pilot's sands the master takes the nearest course she will lie, at once** (decided here, by the user's rule that an officer carries out an order). Elsewhere he still asks.

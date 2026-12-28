@@ -1,13 +1,15 @@
 /**
  * Out of the pilot's pool (docs/design/the-pilots-channel.md, "Out of the pool under sail"): a course ordered while the anchor comes up
- * is steered under the sweeps, and no sail is set that nobody ordered.
+ * is steered under the sweeps, and no sail is set that nobody ordered; and sail ordered with no way on her waits, if the captain will, till she is pulled
+ * up to the line (to-the-line.ts).
  */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
-import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { sailsSet } from "../../src/orders/channel.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { aimsInHand } from "../../src/present/aims-in-hand.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
@@ -42,5 +44,62 @@ describe("a course ordered while the anchor is coming up, the sweeps manned", ()
     expect(me().crew.underWay ?? null).toBeNull();
     expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
     expect(sailsSet(me())).toBe(false);
+  }, 60_000);
+});
+
+describe("sail ordered with no way on her and the lee sand close", () => {
+  const aweigh = (off: number) => { const s = turned(off); say(s, "weigh anchor"); until(s, () => !ours(s.clock.world).crew.moored, 15); return s; };
+
+  it("he asks to pull her up to the line first; yes, and the topsails are set there with way on her, and she goes out clear", () => {
+    const s = aweigh(50), me = () => ours(s.clock.world);
+    expect(say(s, "set the topsails")).toMatch(/to the east of the line.*fall off to leeward.*sweeps first.*Shall I\?/s);
+    expect(sailsSet(me())).toBe(false);
+    expect(say(s, "yes")).toMatch(/pull her up to it under the sweeps, and set the sail/);
+    expect(aimsInHand(s.clock.world).map((a) => a.words)).toContain("Sail to be set, once she is on the pilot's line");
+    const said = until(s, () => sailsSet(me()), 12);
+    expect(said).toMatch(/up to the line, sir, with way on her/);
+    expect(byTheLine(me().ship).off).toBeLessThan(0);
+    until(s, () => byTheLine(me().ship).along < -1200, 20);
+    expect(me().ship.aground ?? false).toBe(false);
+    expect(byTheLine(me().ship).along).toBeLessThan(-1200);
+  }, 60_000);
+
+  it("told no, he sets them as ordered, and does not ask again", () => {
+    const s = aweigh(50);
+    say(s, "set the topsails");
+    say(s, "no");
+    expect(ours(s.clock.world).sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "topsails" });
+    say(s, "take in all sail");
+    expect(say(s, "set the topsails")).not.toMatch(/Shall I\?/);
+  }, 60_000);
+
+  it("well up to windward of the line there is nothing to ask", () => {
+    expect(say(aweigh(-35), "set the topsails")).not.toMatch(/Shall I\?/);
+  }, 60_000);
+
+  it("ordered while she rides, he weighs first, and asks when she is free", () => {
+    const s = turned(50);
+    expect(say(s, "set the topsails")).toMatch(/weigh/);
+    say(s, "yes");
+    const said = until(s, () => s.clock.world.officers.inquiry?.kind === "line-first", 20);
+    expect(said).toMatch(/I'd pull her up to the line with the sweeps first/);
+    expect(sailsSet(ours(s.clock.world))).toBe(false);
+  }, 60_000);
+
+  it("the way out ordered meanwhile is for when she is on the line", () => {
+    const s = aweigh(50);
+    say(s, "set the topsails"); say(s, "yes");
+    expect(say(s, "steer north by west")).toMatch(/as soon as she's up to the line/);
+    expect(s.clock.world.kept![0]!.then!.map((x) => x.kind)).toEqual(["make-sail", "steer"]);
+    until(s, () => sailsSet(ours(s.clock.world)), 12);
+    expect(ours(s.clock.world).crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+  }, 60_000);
+
+  it("another course ordered ends it, and he says the sail is not set", () => {
+    const s = aweigh(50);
+    say(s, "set the topsails"); say(s, "yes"); say(s, "wait 1");
+    const said = say(s, "steer north west") + say(s, "wait 1");
+    expect(said).toMatch(/left off pulling her up to the line, sir\. The sail's not set yet/);
+    expect(s.clock.world.kept ?? []).toEqual([]);
   }, 60_000);
 });

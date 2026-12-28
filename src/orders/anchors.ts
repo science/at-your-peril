@@ -34,6 +34,7 @@ import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { stepLayingBack } from "./lay-back.ts";
 import { sweepsOut } from "./sweeps.ts";
+import { questionLine } from "./to-the-line.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -601,12 +602,14 @@ function sailFor(world: World, v: Vessel, specs: OrderSpec[]): OrderSpec[] {
 }
 
 /** Free of her last anchor, the orders that waited on it are given (weighThen; or a course ordered as the cable was slipped). */
-function giveWaiting(world: World, v: Vessel): boolean {
-  if (!v.afterWeigh || tackleOf(v).some((x) => x.where === "down" && !x.lead)) return false;
+function giveWaiting(world: World, v: Vessel): GameEvent[] | null {
+  if (!v.afterWeigh || tackleOf(v).some((x) => x.where === "down" && !x.lead)) return null;
   const specs = v.afterWeigh;
   delete v.afterWeigh;
+  const asks = v === ours(world) ? questionLine(world, specs) : null; // free, and sail waiting to be set close to the lee sand: he asks first
+  if (asks) return [asks];
   issueOrders(world, sailFor(world, v, specs), v);
-  return true;
+  return [];
 }
 
 function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
@@ -675,8 +678,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.watch = 0;
     if (v.comingTo?.anchor === a.id) delete v.comingTo;
     const slipped = say("CableSlipped", {}, 2);
-    giveWaiting(world, v);
-    return slipped;
+    return [...slipped, ...(giveWaiting(world, v) ?? [])];
   }
   if (w.kind === "recover") {
     if (world.t < w.until - 1e-9) return [];
@@ -737,7 +739,8 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.mean = 0;
   a.watch = 0;
   // The last anchor a-weigh with orders waiting on it (weighThen): she is free, and they are given now.
-  if (giveWaiting(world, v)) return say("AnchorAweigh", { then: "under-way" });
+  const given = giveWaiting(world, v);
+  if (given) return given.length ? [...say("AnchorAweigh"), ...given] : say("AnchorAweigh", { then: "under-way" });
   if (ours && !tackleOf(v).some((x) => x.where === "down" && !x.lead)) v.weighedAt = world.t;
   return say("AnchorAweigh");
 }

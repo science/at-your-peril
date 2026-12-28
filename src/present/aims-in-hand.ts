@@ -10,6 +10,7 @@ import { boatName, boatVessel } from "../orders/boats.ts";
 import { ANCHORS, type KeptAim } from "../orders/kept.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
 import { comingBackNow, unansweredTo } from "../orders/seeing-done.ts";
+import { LINE } from "../orders/to-the-line.ts";
 import { ours, type World } from "../orders/world.ts";
 import { minutesWords } from "./view.ts";
 
@@ -43,6 +44,7 @@ export function aimsInHand(world: World): AimWords[] {
   return (world.kept ?? []).filter((a) => !a.own).map((a) => {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `The ${anchorName(a.anchor!)} to be let go`, stands: "its cable is being bent" };
+    if (a.about === LINE) return { id: a.about, at: a.at, words: "Sail to be set, once she is on the pilot's line", stands: "the sweeps are pulling her up to it" };
     const then = me.boats.hoistWhenIn === a.about ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
     const words = a.want === "alongside" ? `to come alongside${then}` : a.step ? stepWords(world, a.step) : a.prize ? `to take possession of the ${world.ships.find((v) => v.id === a.prize)?.ship.name ?? "prize"}` : "to do as she was signalled";
     return { id: a.about, at: a.at, words: `The ${boatName(me.cls, a.about)} ${words}`, stands: boatStands(world, a) };

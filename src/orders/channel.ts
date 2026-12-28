@@ -45,6 +45,8 @@ export interface Channel {
   shortAsked?: true;
   /** When the pilot last found that she could not win back to the line before the sand: it is not taken back in a moment (backToLine). */
   tooLate?: number;
+  /** The master has asked whether to pull her to the line before sail is set (to-the-line.ts): not again tonight. */
+  lineAsked?: true;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
   planning?: true;
   /** The line in has been ruled by the master (channel-entry.ts); a captain at the page rules it for himself, and the page knows it. */
