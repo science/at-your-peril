@@ -12,6 +12,7 @@ import { interpretOffline } from "../../src/command/interpret.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { ordersPut } from "../../src/cli/laid.ts";
 import { pilotWords } from "../../src/present/pilot-words.ts";
+import { tellStep } from "../../src/orders/level-orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { channelAdvice } from "../../src/present/channel-words.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -114,5 +115,19 @@ describe("coming up to the pool with sail on her", () => {
     expect(ordersPut(pilotWords("pool-near", { there: "yes", way: "yes" }), read).answers).toEqual(["take in all sail", "let go the anchor"]); // two buttons: in one order the anchor goes first, with her way on
     expect(ordersPut(pilotWords("pool-near", { there: "yes", told: "yes" }), read).answers).toEqual(["let go the anchor"]);
     expect(pilotWords("pool-near", { there: "yes" })).toMatch(/Shall we let go the anchor\?$/);
+  });
+});
+
+describe("the step the first lieutenant has put to him", () => {
+  it("lies among the alerts, with its order, till it is done or the aim has moved on: told with the clock running, its button was gone in a moment, and the boat was not sent for two hours", () => {
+    const w = put(-7000, at(15, 5)), s = session(w), step = () => alertsOf(s).filter((a) => a.answers.includes("make for the entry"));
+    execute(s, "steer north by west"); tick(s, 1);
+    expect(step()).toEqual([]);
+    expect(tellStep(w)).toMatch(/\(make for the entry\)/);
+    for (let i = 0; i < 5; i++) tick(s, 1);
+    expect(s.clock.paused).toBe(false);
+    expect(step()).toHaveLength(1); expect(step()[0]).toMatchObject({ kind: "choice", who: "First lieutenant" });
+    execute(s, "make for the entry"); tick(s, 1);
+    expect(step()).toEqual([]);
   });
 });

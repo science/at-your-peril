@@ -70,7 +70,7 @@ import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
+import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
 import { channelStage, tooEarly, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
@@ -589,6 +589,12 @@ export function alertsOf(s: Session): Alert[] {
   }
   // What an officer has laid before him with its orders, while the clock stands where it was said (laid.ts); a question put as one is above.
   if (s.clock.paused && !s.dayEnded && !s.quit) for (const l of s.laid) if (l.t === world.t && !(q && ROLE_NAMES[q.role] === l.who)) out.push({ kind: "choice", ...l, urgent: false });
+  // The step the first lieutenant has put to him lies there till it is done or the aim has moved on, the clock running or not.
+  const put = s.dayEnded || s.quit || makingFor(world) || ours(world).boats.work ? undefined : world.levelOrders?.proposed, step = put && levelStep(world)?.remind;
+  if (put && step) {
+    const { text, answers } = ordersPut(step, (order) => placed(s, order)), told = ordersPut(put.words, (order) => placed(s, order)).answers;
+    if (answers.length && answers.join() === told.join() && !(q?.role === "first-lieutenant") && !out.some((a) => answers.every((x) => a.answers.includes(x)))) out.push({ kind: "choice", t: put.t, who: ROLE_NAMES["first-lieutenant"], text, answers, urgent: false });
+  }
   // The night's work over, however it went, and the ship free to go: the way out of it is laid before him, whoever has spoken of it.
   if (s.clock.paused && !s.dayEnded && !s.quit && nightDone(world) && (channelStage(world) ?? "offing") === "offing" && !out.some((a) => a.answers.includes("stand out to sea"))) {
     out.push({ kind: "choice", t: world.t, who: ROLE_NAMES["first-lieutenant"], text: `There's nothing more for us to do here, sir. Shall we stand out to sea${world.sky?.dark ? " before daylight" : ""}, or leave it there?`, answers: ["stand out to sea", "quit"], urgent: false });
