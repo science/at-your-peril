@@ -23,6 +23,9 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**"Are we close enough?" in a raid (2026-12-28).** No new intent and no new verb: `ask` about `how-close`, which the lexicon read only in a night's service, is read in a raid too (`RAID_AT`, `RAID_CLOSE`, `src/command/service-words.ts`; fixture group
+`ask-how-close-raid`, which has no Jev lines yet). Jev's `ask_how_close` description wants "or a battery to be attacked" after "the land". Jev lines to add, with `"raid": "ahead"`: "would the men have a long pull of it from where we are", "is this as near as you'd take her to those guns".
+
 **Waits and plain questions (2026-12-28), every level.** No new intent and no new verb. `wait-for` takes eleven new values of `what`: `bar`, `afloat`, `high-water`, `low-water`, `tide`, `ebb`, `flood`, `moonset`, `moonrise`, `boats`, `surf`
 (fixture groups `wait-for-*`, `wait-until-afloat`). Jev's `wait_for` description wants "the tide, water on a bar, the moon, the boats or the surf" beside the light, the dark, the boat and an hour; the thing is read from the words in any order (`thingIn`,
 `src/command/wait-words.ts`). Jev lines to add: "let us bide till she can get over the bar", "we'll go when the tide has turned", "sit tight while that surf quietens", "hold on till that moon's gone in", "we'll stop for the two boats". `ask` takes an `of`:

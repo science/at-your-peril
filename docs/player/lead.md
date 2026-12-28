@@ -197,6 +197,19 @@ points that takes her clear of the shoal with half a cable to spare, until she i
 Told no, he does not ask again about that shoal, however her head goes, until she is within a cable
 of it.
 
+### Going back to what you ordered
+
+A yes to the master turns her from the danger, and she stands on as he turned her. He does not leave her so. Once she is clear he
+tells you how she is standing, and asks to go back: "We're clear of the shoal water, sir, and she's standing north. Shall we make
+for the cove, sir?" A yes does it.
+
+- **A course** is offered again when the way is clear along it for a mile. If the ground still lies across it, he offers the place
+  you were bound for, or else to heave to where she has room, so that she does not run to sea.
+- **A place** is offered again when she has stood off about half a mile. He does the same when he has put her about himself, for the lead.
+- **Below,** you are called for it, whatever your night orders say.
+- **He asks once.** Turned from the same place a second time, he tells you how she stands, and the next order is yours.
+- Any order you give for the helm in the meantime ends it. So does no.
+
 ## Making for a place among the shoals
 
 Ordered to make for a place on a coast ("make for the buoy"), the master lays her way himself. He

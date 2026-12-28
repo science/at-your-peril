@@ -216,6 +216,8 @@ export interface WeekAt {
   sitting?: true;
   stands?: string;
   settled?: string;
+  /** What was settled, on the chart: the place it is done at, if at one, and the thing as it is offered there. */
+  plan?: { at?: DistrictId; as: string };
   says: string[];
 }
 
@@ -225,7 +227,7 @@ export function weekOpen(flow: WeekFlow): WeekAt | null {
   if (week.day > weekDays(week) || flow.play) return null;
   const chart = weekChart(week), question = questionOf(flow), now = settledToday(week), more = councilThings(week).map((t) => t.label), sitting = !!flow.sitting || !!flow.boats, last = week.log.at(-1), note = last && chanceNote(flow, last);
   return {
-    key: `${week.day}${flow.playing ? " playing" : flow.asking ? " asking" : flow.questioned ? " questioned" : flow.boats ? " boats" : sitting ? " council" : now?.report === "" ? " settled" : ""}`, chart, ...(sitting ? { sitting } : {}), ...(canCall(week) && !sitting ? { council: CALL } : {}), ...(now?.report ? { stands: now.report } : {}), ...(now?.label && !sitting ? { settled: now.label } : {}), ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
+    key: `${week.day}${flow.playing ? " playing" : flow.asking ? " asking" : flow.questioned ? " questioned" : flow.boats ? " boats" : sitting ? " council" : now?.report === "" ? " settled" : ""}`, chart, ...(sitting ? { sitting } : {}), ...(canCall(week) && !sitting ? { council: CALL } : {}), ...(now?.report ? { stands: now.report } : {}), ...(now?.label && !sitting ? { settled: now.label, plan: { ...("district" in now.choice! ? { at: now.choice.district } : {}), as: choiceLabel(week, now.choice!) } } : {}), ...(week.day === 1 ? { first: firstMorning(weekDays(week)) } : {}), ...(question ? { question: { of: choiceLabel(week, (flow.asking ?? flow.questioned)!), ...question } } : {}),
     ...(last ? { evening: { date: dayName(last.day, false, week.first), words: last.words, ...(note ? { note } : {}), ...(last.night || last.raid ? { night: true as const } : {}) } } : {}),
     says: sitting ? [] : question ? question.answers.map((_, i) => String(i + 1)) : [...[...chart.places.flatMap((p) => p.things), ...chart.apart].map((t) => t.label), ...more],
   };

@@ -275,6 +275,7 @@ function calledFor(d: Record<string, unknown>): string {
     case "shoal": return `we have ${fathomWords(Number(d.fathoms)).toLowerCase()} by the lead`;
     case "wind": return `the wind has ${d.shifted ? `shifted to ${compassWords(Number(d.from))}` : "freshened"}, force ${d.force}`;
     case "boat": return d.overdue ? `the ${d.name} is overdue` : `the ${d.name} is alongside`;
+    case "clear": return "she's clear again, and waits for your orders";
     default: return "you're wanted on deck";
   }
 }
@@ -356,6 +357,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   if (asked.kind === "call-offered") return "We'll lie as we are, and I'll wait on your orders.";
   if (asked.kind === "stand-in-offered") return "I'll leave her to you.";
   if (asked.kind === "sound-in") return "She stands on as she goes.";
+  if (asked.kind === "course-again") return "She stands on as she goes, then.";
   if (asked.kind === "setting-down") return "We'll hold on as we are, then.";
   if (asked.kind === "buoy-offered") return "We'll leave the cable as it is.";
   if (asked.kind === "give-up-chase") return "We'll stand on after her, then.";
@@ -1231,7 +1233,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
   "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
-  "shoal-water": "shoal water ahead", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "give-up-chase": "giving up the chase", "board-done": "every exercise performed", "next-station": "the next station",
@@ -1312,7 +1314,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
   const master = role === "first-lieutenant" ? "Shall the master" : null;
   switch (p.kind) {
     case "round": return master ? q(`${master} take her round ${p.name}, leaving it to ${p.side}`, `${master} round ${p.name} to ${p.side}`) : q(`Shall we take her round it, leaving it to ${p.side}`, `Shall we round ${p.name} to ${p.side}`);
-    case "steer": if (f.out) return q(`Shall I turn her head to ${compassWords(p.heading)}`);
+    case "steer": if (f.clearOf) return q(`Shall we come back to ${compassWords(p.heading)}`);
+      if (f.out) return q(`Shall I turn her head to ${compassWords(p.heading)}`);
       return f.back ? q("Shall we put her about and stand back the way we came") : f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
     case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
@@ -1822,6 +1825,11 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "channel-pace":
       if (f.haste) return end(`We're standing down into the channel at ${numberWords(Number(f.now))} knots, sir, and I can't ask you to ease her: any slower, and the light would be gone before the pool. We must watch the marks the closer for it.`);
       return end(`We're standing down into the channel, sir, at ${numberWords(Number(f.now))} knots. If the marks open at this pace, we'll be on the sand before we can bring her back. ${f.light ? "I'd have her at four: any slower, and we'd lose the light before the pool." : "I'd take her in at three, and watch the marks as we go."}`);
+    case "course-again": {
+      const clear = `We're clear of ${f.clearOf}`, heads = f.lying ? "lying to" : `she's standing ${compassWords(Number(f.heading))}`;
+      if (f.again) return `${clear} again, sir, and ${heads}. She'll ${f.lying ? "lie" : "stand on"} so till you give her another course.`;
+      return end(`${clear}, sir, and ${heads}.`);
+    }
     case "go-about":
       return end("We're at your mark to go about, sir.");
     case "line-first":

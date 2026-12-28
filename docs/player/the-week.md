@@ -74,6 +74,7 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 
 What you settle is a plan for the week. `go` goes on with it, and so does a plain `yes` straight after the council. On each later morning they tell you whether it still stands, must wait
 for the wind, or is off, and you may go on with it, call them again and change it, or do any other thing on the chart.
+On the chart itself the place it is to be done at lies open, with *Go on with what was settled* at the head of it: one press does it.
 
 Hearing a man and deciding otherwise costs you nothing with him. How it turns out does: a man whose advice you took, and who was
 right, stands better with you; a man whom you did not listen to, and who was right, remembers it.

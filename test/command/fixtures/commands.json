@@ -12778,6 +12778,29 @@
       "service": "land"
     },
     {
+      "id": "ask-how-close-raid",
+      "section": "questions",
+      "status": "active",
+      "canonical": "are we close enough?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "how-close"
+        }
+      },
+      "lexicon": [
+        "how close can we get?",
+        "are we close enough to send the boats?",
+        "how close can we get to the battery?",
+        "are we near enough to attack?",
+        "can we go any nearer?"
+      ],
+      "jev": [],
+      "model": [],
+      "raid": "ahead"
+    },
+    {
       "id": "ask-hour",
       "section": "questions",
       "status": "active",

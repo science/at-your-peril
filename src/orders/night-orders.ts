@@ -53,13 +53,15 @@ export function callTheCaptain(world: World, events: GameEvent[]): GameEvent[] {
     world.nightOrders = { ...orders, called: { since: went, for: [] } };
   }
   const called = world.nightOrders.called!;
-  const call = (why: CallFor, data: Record<string, unknown>): GameEvent[] => {
-    if (why !== "shoal") called.for.push(why);
+  const call = (why: CallFor | "clear", data: Record<string, unknown>): GameEvent[] => {
+    if (why !== "shoal" && why !== "clear") called.for.push(why);
     return [{ t: world.t, type: "CaptainCalled", significance: 3, data: { why, ...data } }];
   };
   const wants = (why: CallFor) => orders.for.includes(why) && (why === "shoal" || !called.for.includes(why));
   for (const e of events) {
     const d = (e.data ?? {}) as Record<string, unknown>;
+    // Clear of a danger and standing on, she waits for his orders: he is called for it whatever his night orders name (course-again.ts).
+    if ((e.type === "Inquiry" || e.type === "Remark") && d.kind === "course-again") return call("clear", {});
     // The call carries the watch's report of the light, flashes and all, and the report is not told as well (found
     // playing the landing from the chart: the light was said twice at once).
     if (e.type === "ShoreLight" && !d.again && wants("light")) { d.inCall = true; return call("light", { rel: d.rel, flashes: d.flashes }); }

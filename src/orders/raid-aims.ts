@@ -12,7 +12,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { lyingFast } from "./anchor-watch.ts";
 
 /** Near enough to the cove to send the party from (m): a boat's pull of under an hour (ESTIMATE). */
-const NEAR_ENOUGH = 3 * NAUTICAL_MILE;
+export const NEAR_ENOUGH = 3 * NAUTICAL_MILE;
 /** Lying to: under a knot and a half through the water (m/s). */
 const LYING_TO = 0.77;
 

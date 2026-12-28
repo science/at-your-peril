@@ -43,6 +43,10 @@ about ten minutes and reaches the magazine in about fifteen, and the ship is los
 
 ## Taking a battery from the land side
 
+Ask first whether she is near enough: `are we close enough?`, `how close can we get?`. The first lieutenant says how far she lies
+from the landing place and from the battery, how long the boat would be pulling in, and whether the guns reach her. The master
+says how near the water lets him take her. Within three miles of the landing place is near enough for the boats.
+
 Hoist out a boat first. It must be alongside on the boat rope for the party to go down into it.
 
 - `storm the battery` (or `land the party to take the battery`, `send the boats to spike the guns`,

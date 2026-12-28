@@ -99,6 +99,9 @@ const HOW_CLOSE = [
   new RegExp(`^how ${NEAR.replace("closer|", "").replace("|nearer|further in|farther in", "|far in")}(?: in)? (?:can|may|could|should|shall|dare|will|do|must) (?:we|you|she|i)(?: (?:get|go|stand|lie|take her|bring her|come|be|need to be|safely|dare))*(?: in)?(?: ${LAND_AT})?(?: safely)?$`),
   new RegExp(`^(?:is it|are we|is this|is that|is she) (?:close|near) enough(?: in)?(?: (?:to (?:send|land).*|${LAND_AT}))?$|^(?:are we|is she) too (?:close|far|near)(?: (?:in|out|off))?(?: ${LAND_AT})?$`),
 ];
+/** The same asked in a raid (a newcomer's play, 2026-12-28): of the battery as well as the beach, and of an attack; and the short ways of asking. */
+const RAID_AT = / (?:to|of|from|for) (?:(?:the |their )?(?:battery|batteries|guns?|fort|cape|town|village|strand|enemy|french|men|marines|party|boats?|cutter)(?: (?:on|above|under|below) the (?:cape|town|point))?|(?:attack|storm|strike|take|raid|begin|start)(?: .*)?)$/;
+const RAID_CLOSE = /^(?:close|near) enough(?: yet| now)?$|^can (?:we|she|i|you) (?:get|go|lie|come|stand|take her) any (?:closer|nearer)(?: in)?$/;
 const HOW_FAR_OUT = /^how far (?:out|off|away|off shore|offshore|off the shore|from shore)(?: (?:are|is) (?:we|she))?(?: (?:now|here))?$/;
 const SAFE = /^(?:is it|would it be|will it be) (?:too )?(?:safe|dangerous|risky|fit|possible)(?: enough)?(?: (?:to|for the boat to|for them to) (?:land|go in|go ashore|send (?:them|her|the (?:boat|cutter|passengers)) in|get ashore))?(?: (?:tonight|now|them|here|yet))*$|^can we land(?: (?:them|the passengers))?(?: (?:tonight|now|here|yet))*$/;
 
@@ -138,6 +141,7 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   if (ctx.service && any(BOAT_OUT, said) && !SAFE.test(said)) return { kind: "ask", about: "surf", of: "boat" };
   if (/^will (?:the )?(?:weather|wind) /.test(said) && any(SURF_ASKED, said)) return { kind: "ask", about: "weather" };
   if (SAFE.test(said) || any(SURF_ASKED, said)) return { kind: "ask", about: "surf" };
+  if (ctx.raid && !ctx.service && (RAID_CLOSE.test(said) || any(HOW_CLOSE, said.replace(RAID_AT, "")))) return { kind: "ask", about: "how-close" };
   if (ctx.service && any(HOW_CLOSE, said)) return { kind: "ask", about: "how-close" };
   if (DEEP_WHERE.test(said)) return { kind: "ask", about: "depth", of: "deep" };
   if (DEEP_ENOUGH.test(said)) return { kind: "ask", about: "depth" };

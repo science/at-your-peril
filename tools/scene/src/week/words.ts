@@ -1,5 +1,6 @@
 /** The few words written on the sheet itself (sheet.ts), kept short: what is told in full stands beside it. Pure: test/scene/week-sheet.test.ts. */
-import type { Mark, WeekChart } from "../../../../src/exercise/week-chart.ts";
+import type { WeekAt } from "../../../../src/cli/week-flow.ts";
+import type { ChartPlace, Mark, WeekChart } from "../../../../src/exercise/week-chart.ts";
 
 /** The hours, short: "4 hours", "7½ hours", "½ hour"; "here" when she lies there. */
 export function hoursShort(h: number): string {
@@ -26,3 +27,22 @@ export function soundingsApart<T>(all: readonly T[], at: readonly { px: number; 
   const kept: { px: number; py: number }[] = [];
   return all.filter((_, i) => { const p = at[i]!; if (kept.some((k) => Math.hypot(k.px - p.px, k.py - p.py) < apart)) return false; kept.push(p); return true; });
 }
+
+/** The morning, and what stands settled on it: a place kept open is kept for this and no longer. */
+export const stampOf = (now: WeekAt): string => `${now.chart.day} ${now.settled ?? ""}`;
+
+/**
+ * The place that lies open: the one he pressed, for as long as nothing new is settled; and when the council has settled something, or a plan of theirs stands
+ * on a new morning, the place it is to be done at, chosen already (a newcomer's play, 2026-12-28). `was` is what the page drew before, and `kept` what the
+ * browser's tab remembers, for a page loaded afresh.
+ */
+export function openedAt(now: WeekAt, was: WeekAt | null, chosen: string | null, kept: { stamp: string; id: string } | null): string | null {
+  const stamp = stampOf(now);
+  if (was && stampOf(was) === stamp) return chosen;
+  if (!was && kept?.stamp === stamp) return kept.id || null;
+  // The plan off, or done, in the same morning: whatever he was looking at stays open.
+  return now.plan?.at ?? (was && was.chart.day === now.chart.day ? chosen : null);
+}
+
+/** What else may be done at a place: not what was settled over again, which has its own button. */
+export const thingsBeside = (now: WeekAt, p: ChartPlace): ChartPlace["things"] => p.things.filter((t) => t.label !== now.plan?.as);

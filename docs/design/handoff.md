@@ -41,6 +41,15 @@ of them spare our own people and do little for the raid; past fifty it is the ot
 - **Found:** a party of more than one load came off as it had gone in, six men in boats for sixty-four, while the rest lay under fire: mended (`fillBoats`). The
   measure's first figures for the strand were false (its passage home was taken from one raid in which nobody came home) and were thrown away.
 - Not done: the royalists' own voice while they are ashore, and a covering party on the beach.
+### A turn away that is taken back, and two more faults of a newcomer's mission 2 (2026-12-28)
+
+**Turned from a danger, and brought back** (`src/orders/course-again.ts`). A yes to the master's turn from shoal water, or from something ahead, replaced the captain's order, and she stood on out to sea till someone spoke. Now the order is kept in `World.turnedOff`; clear of the danger, he who turned her says how she
+stands and asks to go back (finding `course-again`): to the course when it is clear for a mile, to the place she was bound for (never the same course when the lead turned her), or to heave to with room under her lee. The master's own turn for the lead with no `keepOff` (`shoal-stop.ts`) is treated the same. Turned
+again before she is back, what is kept is still the captain's order and not the master's turn. He offers each thing once (`World.coursesAgain`); after that he only says how she stands, or two yeses would take her to and fro. Any other order for the helm ends it (`helmOrdered`, called in `issueOrder`). The captain below is
+called for it whatever his night orders name. Nothing is kept in the pilot's channel, which has its own rule. A heave-to agreed to for a danger is not questioned after. There is no sleep in the game beyond being below.
+**"Are we close enough?" in a raid** (`src/present/raid-answers.ts`): the first lieutenant on the pull and the guns, the master on the water. The old answer in the landing is unchanged. Found and left: "take us in closer" and "can we get closer?" in a raid make for the battery on the cape, the first place its orders name (`servicePlace`), and not
+for the cove.
+**What the council settled is on the chart as chosen**, with one button (`the-council.md`, "As built").
 
 ### Every level played by a captain who says yes (2026-12-28)
 

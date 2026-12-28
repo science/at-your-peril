@@ -76,6 +76,7 @@ import { guideChecks } from "./channel-lead.ts";
 import { questionLine } from "./to-the-line.ts";
 import { byTheSands, paceChecks, turnChecks } from "./channel.ts";
 import { waypointChecks } from "./waypoints.ts";
+import { courseAgainChecks, turnAgreed, turnDeclined } from "./course-again.ts";
 import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut, turnsAtAnchor, underSweeps } from "./sweeps.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
@@ -475,7 +476,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...goneChecks(world), ...answerChecks(world), ...lightsChecks(world),
-    ...turnChecks(world), ...paceChecks(world), ...waypointChecks(world), ...guideChecks(world), ...sandChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...turnChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...sandChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -520,7 +521,8 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     o.inquiry = null;
   }
   // His offer to take her in can wait on any danger, and is not put again after it (stand-in-offer.ts); so can the first lieutenant's to call him (call-offer.ts).
-  if ((o.inquiry?.kind === "stand-in-offered" || o.inquiry?.kind === "call-offered") && comeDue("danger")) o.inquiry = null;
+  // Nor can going back to what she was turned from (course-again.ts).
+  if ((o.inquiry?.kind === "stand-in-offered" || o.inquiry?.kind === "call-offered" || o.inquiry?.kind === "course-again") && comeDue("danger")) o.inquiry = null;
   // Unsure of her place and not answered (T206), his question gives way to a nearer danger, and is not put again after it.
   if (o.inquiry?.kind === "sound-in" && comeDue("danger")) o.inquiry = null;
   // The surf's question gives way in its turn to a danger come due, as her setting down on the shoal while it stood open
@@ -665,11 +667,13 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   if (!q) return null;
   const r = o.memory[q.matter];
   if (kind === "yes") {
+    turnAgreed(world, q);
     o.memory[q.matter] = { kind: q.kind, nature: specOf(q.kind).nature, level: 0, raises: 0, ...r, goneSince: null, at: world.t, accepted: true, did: q.proposal };
     // An officer's offer to work a sail, taken, keeps any station he holds (21's nerve playtest, 2026-12-19).
     const proposal: OrderSpec = q.proposal.kind === "handle-sail" ? { ...q.proposal, byOfficer: true } : q.proposal;
     return [proposal, ...(q.orders?.slice(1) ?? [])];
   }
+  turnDeclined(world, q);
   if (world.judging) world.judging.refused = { kind: q.kind, at: world.t };
   // Told no to making for the place, he leaves her to the captain, and the first lieutenant's reminder of it comes by the hour.
   if (q.kind === "stand-in-offered" && world.levelOrders) world.levelOrders.toward = true;

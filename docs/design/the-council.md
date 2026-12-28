@@ -95,6 +95,8 @@ may be put forward. The likely next uses are the morning before the convoy fight
 **What differs from the plan, or was decided in building it.**
 
 - **The council is a book made each morning,** and so it is sent to the page with the scene (`SceneAt.made`), and not looked up there. When it is over the page goes back to the chart (`SceneAt.next`).
+- **What was settled is on the chart as chosen** (a newcomer's play, 2026-12-28, who had to look for it and press it again): the place it is to be done at lies open, with the one button to go on with it above what is known there, and the same thing is not
+  offered a second time below (`openedAt`, `thingsBeside`, `tools/scene/src/week/words.ts`; `WeekAt.plan`). It is not done without that press: the captain confirms or changes it (Decided 4). A raid is still asked how it is to be done, and the master still speaks on a lee shore.
 - **It is held once in a morning.** They have their duties. Broken off, it may be called again.
 - **A place out of reach may be stood for through the night** (`Choice` "stand"). This is the choice that a morning with nothing in reach was missing: she is off the place at daylight, unseen, and the wounded do not mend. The
   master says so at the council, and says what wind would serve. It is not offered on the last day, nor with the wind on the land.

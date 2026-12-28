@@ -8,6 +8,7 @@ import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
 import { Sheet } from "./sheet.ts";
+import { openedAt, stampOf, thingsBeside } from "./words.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
 function el(tag: string, words = "", cls = ""): HTMLElement { const e = document.createElement(tag); e.textContent = words; if (cls) e.className = cls; return e; }
@@ -16,9 +17,9 @@ const AWAY = "The chart is put away. If the day is yours to sail, she is on deck
 let at: WeekAt | null = null, shown = "", chosen: string | null = null, sending = false;
 const sheet = new Sheet($("sheet") as HTMLCanvasElement, (id) => choose(id));
 
-/** The place that lies open, kept for the browser's tab and the day, so that the page loaded afresh comes back to it. */
-function keep(): void { try { sessionStorage.setItem("ayp-place", `${at?.chart.day} ${chosen ?? ""}`); } catch { /* kept nowhere, then */ } }
-function kept(day: number): string | null { try { const [d, id] = (sessionStorage.getItem("ayp-place") ?? "").split(" "); return Number(d) === day && id ? id : null; } catch { return null; } }
+/** The place that lies open, kept for the browser's tab, the day and what is settled, so that the page loaded afresh comes back to it. */
+function keep(): void { try { if (at) sessionStorage.setItem("ayp-place", JSON.stringify({ stamp: stampOf(at), id: chosen ?? "" })); } catch { /* kept nowhere, then */ } }
+function kept(): { stamp: string; id: string } | null { try { return JSON.parse(sessionStorage.getItem("ayp-place") ?? "null") as { stamp: string; id: string } | null; } catch { return null; } }
 
 /** A place pressed: opened, or put by if it was open, and all that may be done there brought into view. */
 function choose(id: string): void { chosen = id === chosen ? null : id; keep(); draw(); $("here").scrollIntoView({ block: "nearest" }); }
@@ -28,16 +29,20 @@ async function asked(): Promise<WeekAt | null | undefined> {
   try { return (await (await fetch("week/at", { cache: "no-store" })).json()) as WeekAt | null; } catch { return undefined; }
 }
 
-/** What stands on the table now: a new morning puts the last one's place away. */
+/** What stands on the table now: a new morning puts the last one's place away, and what the officers have settled opens its own (words.ts). */
 function told(now: WeekAt | null): void {
   const text = JSON.stringify(now);
   if (text === shown) return;
-  if (now?.chart.day !== at?.chart.day) { chosen = at || !now ? null : kept(now.chart.day); $("table").scrollTop = 0; }
   // The officers are sitting, and their council is a scene, played on the scenes' page; or the chart is put away, and he is on deck or wherever the game has him.
   if (!now || now.sitting) void goOn().then((gone) => { if (!gone) { at = null; draw(); } });
   if (now?.sitting) return;
+  const was = at; chosen = now && openedAt(now, was, chosen, kept());
   shown = text; at = now; $("notice").replaceChildren();
-  if (now) draw();
+  if (!now) return;
+  draw();
+  if (now.chart.day !== was?.chart.day) $("table").scrollTop = 0;
+  // Settled this morning, and so the day's report is read already: the button to go on with it is brought into view.
+  if (now.settled && !now.stands && !now.question && was?.settled !== now.settled) $("here").scrollIntoView({ block: "start" });
 }
 
 async function send(line: string): Promise<void> {
@@ -57,7 +62,7 @@ function placeWords(p: ChartPlace): HTMLElement[] {
   const facts = el("ul");
   for (const f of p.known) { const li = el("li"); li.append(el("span", f.date ? `${f.date}. ` : "By the chart. ", "from"), f.words); facts.append(li); }
   if (p.unseen) facts.append(el("li", p.unseen));
-  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.reach ? p.hoursWords : "out of reach today"}.`, "lies"), facts, ...(p.why ? [el("p", p.why, "why")] : []), ...p.things.map((t) => thing(t.label, t.label))];
+  return [el("h2", p.name), el("p", `${p.fromCove.words}: ${p.reach ? p.hoursWords : "out of reach today"}.`, "lies"), facts, ...(p.why ? [el("p", p.why, "why")] : []), ...thingsBeside(at!, p).map((t) => thing(t.label, t.label))];
 }
 
 function draw(): void {
@@ -78,8 +83,8 @@ function draw(): void {
   }));
   const p = chart.places.find((x) => x.id === chosen);
   $("here").replaceChildren(...(question ? [el("h2", question.of), ...question.words.map((w) => el("p", w)), ...question.answers.map((a, i) => thing(a, String(i + 1)))]
-    : p ? placeWords(p) : [el("p", "What are your orders for the day, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")]));
-  $("apart").replaceChildren(...(question ? [] : [...(at.settled ? [at.settled] : []), ...(at.council ? [at.council] : []), ...chart.apart.map((t) => t.label)].map((l) => thing(l, l))));
+    : [...(at.settled ? [el("h2", "Settled with your officers"), thing(at.settled, at.settled), el("p", "Or choose any other thing on the chart.", "or")] : []), ...(p ? placeWords(p) : at.settled ? [] : [el("p", "What are your orders for the day, sir? Press a place, on the chart or here, to see what is known of it and what may be done there.")])]));
+  $("apart").replaceChildren(...(question ? [] : [...(at.council ? [at.council] : []), ...chart.apart.map((t) => t.label)].map((l) => thing(l, l))));
   sheet.show(chart, chosen);
 }
 

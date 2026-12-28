@@ -43,6 +43,7 @@ import { routeFor, stationLeg } from "../exercise/exercise.ts";
 import { CABLE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { repelBoarders } from "./repel.ts";
+import { helmOrdered } from "./course-again.ts";
 import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
 import { planNamed, sailsOrdered } from "./sails-kept.ts";
@@ -103,6 +104,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const carried = isSpeedOrder(spec) ? takeKeeper(world, v, spec) : null;
   // A speed of our own ends with any sail order, and with whatever works the sails itself (a station, laying aboard, heaving to).
   const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to" || spec.kind === "under-way";
+  if (spec.kind === "under-way" && isOurs(world, v)) helmOrdered(world, spec);
   if (spec.kind === "under-way") return underWayOrder(world, v, order, spec);
   // Under her sweeps alone a speed is what the men are to pull for, and no sail is made for it (the user's UAT, 2026-12-28).
   if (spec.kind === "keep-speed" && underSweeps(v)) {
@@ -274,6 +276,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // Heave to again while she is heaving to, or hove to: she carries on as she is, not starting over.
   const heaving = crew.manoeuvre?.kind === "heave-to" ? crew.manoeuvre : null;
   if (mine && world.levelOrders) world.levelOrders.sent = true;
+  if (mine) helmOrdered(world, spec);
   if (mine) delete world.keepOff; // sent elsewhere, or hove to by the captain's own word (keep-off.ts)
   if (spec.kind === "heave-to" && mine) world.officers.hoveByOrder = true; // the master may offer to anchor (T178, anchor-watch.ts)
   if (spec.kind === "heave-to" && heaving) {

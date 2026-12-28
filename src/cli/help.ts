@@ -1288,11 +1288,11 @@ The master wants a fathom under her keel, by every cast and the chart where he r
   "We'll lose the water here before long, sir"         lying still on a falling tide
   "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
   "There's a stream setting us to the eastward, sir"   found by the land, the lead or her anchor
-Told no of a shoal, he asks again only within a cable. Still or past ten fathoms: calls on a change.
+Turned from it with your yes, and clear, he asks to go back to your order. Told no, he asks again
+only within a cable. Lying still, or past ten fathoms, the leadsman calls only on a change.
 
 Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
 tide's lowest in two hours, more for his doubt of her place; with no such way he says so.
-
 The Breton chart is old: rocks left off, half a mile out. Trust the lead. ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "get a cast of the deep-sea lead", "what water have we?", "when is high water?", "how is the tide setting?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
@@ -1406,7 +1406,7 @@ master's hours to it in this wind, what the chart prints there and what has been
                             (by number; in the chart's words, look into binic; or with a key for
                             Jev in your own). Ask there: shall we be back at the cove in time?
   go                        go on with what was settled (or yes, straight after the council)
-The game prints the address of the chart itself: press a place on it, then what is to be done.
+The game prints the chart's address: press a place, then what to do; what was settled has a button.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
@@ -1774,11 +1774,11 @@ its smoke. A hot ball lodged in her may set her on fire. At quarters the firemen
 unfought it spreads in about ten minutes and reaches the magazine in about fifteen.
 
 Taking it from the land side (hoist out a boat first):
+  are we close enough?       the boats' pull, their guns' reach, and how near the water lets her go
   storm the battery          (or land the party at the cove to take the battery, send the boats to
                              spike the guns): the first lieutenant lays the plan before you, paused
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
-Plain words will do: "attack the battery", "send the men in", "blow up the guns".
-The plan's items, each changed by its number and then the number of your choice:
+("Attack the battery" and "send the men in" do too.) The plan's items, changed by their numbers:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
 The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope
 and as many as she carries (the cutter, standing for the cutter and the launch, forty; the jolly
@@ -1800,7 +1800,7 @@ strand below the town (out of the guns, but beside the village). Damage is real:
 shot kills and wounds. It ends with the party back aboard or lost ashore, the ship lost, or the
 raid given up ("stand out to sea", twice, with nobody sent), and your letter to the admiral.
 ${more("batteries.md")}`,
-    examples: { orders: ["storm the battery", "land the party to destroy the battery", "recall the party", "how does the battery bear?", "how far is the cape?", "where are the batteries?"] },
+    examples: { orders: ["are we close enough?", "how close can we get?", "storm the battery", "land the party to destroy the battery", "recall the party", "how does the battery bear?", "how far is the cape?", "where are the batteries?"] },
   },
   {
     id: "chasers", title: "Bow and stern chasers", aliases: ["chaser", "chase-guns", "bow-chasers", "stern-chasers", "pitch"],
