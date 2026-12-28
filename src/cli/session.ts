@@ -455,7 +455,7 @@ function onEvent(s: Session, e: GameEvent): void {
   // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever).
   if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world)) s.pending.push(...nightOver(s));
   // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
-  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", (channelStage(s.clock.world) ?? "offing") !== "offing" ? ferryLeft(s.clock.world) ? `(The passengers are landed, and it counts. ${soldiersOf(s.clock.world)!.name.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${numberWords(ferryLeft(s.clock.world))} of them to be brought off; and she has still to be got out.)` : "(The passengers are landed, and it counts. She has still to be got out.)" : "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)");
+  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", workDone(s.clock.world));
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
@@ -2101,6 +2101,14 @@ function nightOver(s: Session): string[] {
   s.dayEnded = true;
   pause(s.clock);
   return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
+}
+
+/** The night's work done, outside the story: and in the pilot's channel, what is left of it. */
+function workDone(world: World): string {
+  const within = (channelStage(world) ?? "offing") !== "offing", left = ferryLeft(world), men = soldiersOf(world)?.name ?? "";
+  if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${numberWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
+  if (left) return `(The passengers are landed, and it counts. The ${numberWords(left)} ${men.replace(/^the /, "")} are left upon the beach, for they cannot come off without the ship. Stand out to sea before daylight, or quit now to leave it.)`;
+  return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
 }
 
 /** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */

@@ -371,6 +371,17 @@ describe("the first lieutenant's reminder", () => {
     say(s, "next"); expect(say(s, "yes")).toMatch(/night is over/);
   });
 
+  it("the four landed from there, he is told that the sixty are left", () => {
+    const s = outside(), w = s.clock.world;
+    say(s, "answer with one light"); say(s, "land the passengers"); say(s, "wait 5");
+    // Swayed out ready, she waits for the way to come off the ship: he asked four times whether to hoist her out (2026-12-28).
+    expect(channelStep(w)!.aim).toMatch(/Heave to.*cutter/); expect(channelStep(w)!.remind).toMatch(/swayed out.*Shall we heave to\? \(heave to\)/);
+    say(s, "heave to");
+    let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
+    expect(said).toMatch(/passengers are landed, and it counts\. The sixty royalists are left upon the beach.*come off without the ship/s);
+    expect(said).not.toMatch(/night's work is done/);
+  }, 120_000);
+
   it("and with the light answered, he is sending the four in: the landing's own steps", () => {
     const s = outside(), w = s.clock.world; w.lanterns![0]!.answered = w.t;
     expect(channelStep(w)!.aim).toMatch(/passengers/);

@@ -17,7 +17,7 @@ export function nightOutWords(world: World): string[] {
   const four = world.shoreParties?.find((p) => p.kind === "passengers"), men = soldiersOf(world);
   if (!world.channel || !men || four?.where !== "ashore") return [];
   const n = men.ferried!.aboard, all = numberWords(men.count), left = men.count - n;
-  const away = `By ${hour(world.t + OUT_OF_SIGHT)} the land is out of sight astern, and the hands who have been at the sweeps and the lead since the afternoon are sent below. You give Mr Ashby his course for Jersey, and stay on deck until you are sure that nothing has come out after you.`;
+  const away = `By ${hour(world.t + OUT_OF_SIGHT)} the land is out of sight astern, and the hands who have been at the braces and the lead since the afternoon are sent below. You give Mr Ashby his course for Jersey, and stay on deck until you are sure that nothing has come out after you.`;
   const below = (who: string) => `${who} are between decks, sitting wherever there is room for a man to sit, and the galley fire has been lit again to give them something hot, for most of them came over the gunwale wet to the waist.`;
   const soldiers = !left
     ? `${below(`The ${all}`)} The arms that Captain d'Auvergne has found for them are in the hold under their feet, and when their officer hears of it he takes a lantern and goes down to look at the cases before he will eat.`

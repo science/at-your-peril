@@ -117,6 +117,11 @@ export function landingStep(world: World): LevelStep | null {
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {
     const id = shoreBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
+    // Hoisting out by order: he does not ask for it again; and swayed out ready, she wants only the way off the ship.
+    const work = me.boats.work;
+    if (work?.kind === "hoist-out" && work.boat === id) return work.held
+      ? { aim: `Heave to, so that the ${boat} can be lowered, and land the passengers at the cove.`, remind: `The ${boat}'s swayed out, sir, and there's too much way on the ship to lower her. Shall we heave to? (heave to)` }
+      : { aim: `Wait for the ${boat} to be hoisted out, and land the passengers at the cove.` };
     if (!boatVessel(world, id)) return { aim: `Hoist out the ${boat} and land the passengers at the cove.`, remind: `Their light's answered, sir: shall we hoist out the ${boat} and send the passengers in? (hoist out the ${boat})` };
     return { aim: `Send the passengers in to the cove in the ${boat}.`, remind: `The ${boat}'s in the water, sir: shall ${officer} take the passengers in? (land the passengers at the cove)` };
   }

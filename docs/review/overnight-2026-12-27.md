@@ -18,6 +18,12 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **The master's reckoning counts her way at slow speeds,** under sweeps above all, in every level. He counted half of it before.
 - **The night's end is told on a page:** the men who came off, the four, and the log that you are asked to sign.
 - **The pilot says how long the light will serve** when you ask him about the water, and does not have you let go where she would swing on to the bank.
+- **The light missed,** and she is outside the sands in the dark with the friends' light showing: you are told what may still be done (come back tomorrow; send the four in from there by
+  the cutter, and leave the sixty; or feel the way in), and Mr Ashby asks you again after twenty minutes. He was silent for three hours before. His reminders never came in this level after half past
+  five, because the tide left on the bar is told in the aim, and each new telling began his twenty minutes afresh.
+- **When the marks go with the light and you are in the channel,** the pilot gives you a course by the compass, and another as the stream alters. A second test agent held his last course and went on the bank; now both its evenings reach the pool.
+- **The night on the sand** says what became of the soldiers.
+- **Mission 2's orders:** a test agent put 3,187 lines through the parser, as a landsman would type them, and 140 were taken for something else than they said. All of those are mended. The worst was "pump out the water", which threw her fresh water over the side. ([`misread-orders.md`](misread-orders.md))
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.
@@ -40,6 +46,16 @@ Kept by the session that has the pilot's channel, for the user's next interview.
     there is water on the bar from 16:13 and the marks can be made out until 16:41. On the 30th the water comes at 16:48 and on the 1st at 17:22, both after the light has
     gone. The career's first night is the 28th, and the water comes some thirty-five minutes earlier then. Proposed: begin on the 28th, with an hour of light; the 29th is
     then the night you have been playing; and on the 30th he must go in by the compass, the lead and the friends' lantern on the white rock. Each night missed makes the next one harder. Is that right?
+
+21. The two endings of this level are written, by the style guide, and not seen by you: the ship got out, and the ship left on the sand. Do they say what you want said? In the good one the master brings you a false log to sign.
+
+**Orders in plain words**
+
+22. "Take down the sails", "lower the sails" and "drop the sails" only shorten sail, as the table in [`words-aboard.md`](../design/words-aboard.md) has it. Should they take in every sail, or should the officer ask which is meant?
+
+**The inn's paintings (T210)**
+
+23. The words at the inn say that it is night, with only the ships' lamps outside; the paintings show an afternoon. Shall about fifteen of them be painted again by candlelight, which is paid for, or shall the words be moved to the afternoon?
 
 **Weighing head to wind (T254)**
 
