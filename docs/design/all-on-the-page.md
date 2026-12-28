@@ -192,7 +192,7 @@ its colours explained. One thing was wrong in the account: ten minutes on the be
 **Mission 2 is played on the pages alone, in the browser, from the summons to the last page the career has.** `test/deck/page-only.ts` plays it: it starts the game, opens the one address, presses what is there to be pressed and types only in the page's order line. At sea it is a captain who knows nothing: he answers what is asked with the first
 button under Alerts, asks "what do I do now?", does it, and waits. It fails when there is nothing to press for two minutes, when a choice in a scene stands out of sight, and, by `unsent()`, when a line was printed that no page was sent or showed. The few lines that belong to the terminal alone (addresses, how a number is typed) are listed at its head.
 
-It is in four parts, each from a career of its own, so that they run side by side: `./scripts/test.sh deck mission2` (`DECK_WORKERS=2` for two at a time), or one of them by `mission2-opening`, `-landing`, `-week` and `-pickup`; two to ten minutes each. The talk at the inn at Plymouth comes before the mission and has its own test (`e2e-evening.test.ts`).
+It is in four parts, each from a career of its own, so that they run side by side: `./scripts/test.sh deck mission2` (`DECK_WORKERS=2` for two at a time), or one of them by `mission2-opening`, `-landing`, `-week` and `-pickup`; about seven minutes for all four. The talk at the inn at Plymouth comes before the mission and has its own test (`e2e-evening.test.ts`).
 
 **Found, and mended:**
 

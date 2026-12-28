@@ -112,13 +112,16 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
   await also.addInitScript(() => {
     if (!location.pathname.startsWith("/scene/")) return;
     let was = "";
-    setInterval(() => {
+    // At each change, and not now and then: a button pressed at once takes the page away within a tenth of a second.
+    const look = () => {
+      if (!document.body) return;
       // A space between one element's words and the next's, which stand apart on the page.
       const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), all: string[] = [];
       while (texts.nextNode()) all.push(texts.currentNode.textContent!);
       const now = all.join(" ");
       if (now !== was) { was = now; (window as unknown as { __shown(t: string): void }).__shown(now); }
-    }, 100);
+    };
+    new MutationObserver(look).observe(document, { subtree: true, childList: true, characterData: true });
   });
   // With no graphics card a frame of the deck may take seconds, and whatever is asked of the page waits for it: while he plays, one is drawn now and then.
   await also.addInitScript(() => {
