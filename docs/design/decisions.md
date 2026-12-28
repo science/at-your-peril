@@ -16,6 +16,8 @@ settled questions.
   Of 27 landings ejected since 18 December it would have stopped 5; the smoke set, with eight times the work, had passed them all. The smoke set was red 6 times in 392 landings; some of those faults will now be found on staging.
   To go back: `"smoke"` in `.coord.json`.
 - **Watched for: a mend that is itself ejected.** Of 24 landings ejected and since landed, 20 went through at the next try and 4 at the one after. If that grows, the guard is too light.
+- **The testing and landing are measured all the time** (the user: to see whether they speed up the work, and to notice jams). `./scripts/test.sh traffic` reports. Decided here: nobody has to remember to look, for the guard says what has got worse;
+  "worse" is half as slow again as the week before, or more time spent waiting than running (`jams` in `scripts/traffic.ts`).
 - **Staging does not choose tests by the functions they run** (decided here, from a measure): `docs/review/test-throughput.md`.
 - **The loop is for a history of tests that prove the system, and not for finding faults** (the user). What finds faults is measured of the runs before a landing and on staging.
 - **The types are checked first** (the user: the point of static types). coord runs `precheck` on a staged batch before its suite, and the smoke set stops at a type error.

@@ -447,3 +447,15 @@ Measured on the landings coord ejected from staging since 18 December: 27 of the
   It is safe: every failing test of the 27 would have been run. But it saves little. Over the last 41 rounds that changed the game, a round needs 70% of the test work in place of 90%, and the median round 96%: most rounds alter
   a function that every step of the game runs. That did not seem worth a record that each run of staging must keep fresh. It would be worth another look if the step were changed less often.
 - **What would shorten the suite** is in the tests themselves: 50 files of about 1,000 are half its work.
+
+## Traffic: measured as the work goes on (from 2026-12-27)
+
+`./scripts/test.sh traffic` answers two questions from what is recorded of itself: is the work getting quicker, and where is it held up?
+
+- **What is recorded.** The gate writes a line as each job starts: how long it waited, and behind whom. `test.sh` writes one as a run ends: how it came out, how long it ran, which files failed. coord writes one for each check before a
+  landing and each suite, with waiting apart from running, and one for each landing as it reaches `main` or is ejected.
+- **What came before** was read once from coord's old logs (lines with `"from":"logs"` in `timings.log`), back to 18 December. There waiting and running are one figure, and the time of staging is known for 336 of 468 landings.
+  Waiting at the gate, the loop and the checks have no figures before 27 December, 22:00.
+- **What to be careful of.** Landings a day says as much about how much work there was, and of what size, as about the tools. The time from staged to `main`, the check before a landing, and the waiting are the tools' own.
+  A day with a long measure running beside the work is not a fair day: the evening of the 27th had one of 47 minutes.
+- **What is not seen:** the time a session spends thinking or writing, and a job run outside both the gate and coord.

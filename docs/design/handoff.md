@@ -21,6 +21,7 @@ it once after the rebase, because where both sides changed the same lines both v
 
 How tests are run, nothing in the game. `scripts/loop.ts` finds the tests added or changed on the branch, by git's diff against `main`, and `./scripts/test.sh loop` runs those alone. `scripts/gate.sh --quick` is the lane for short jobs: `watch_quick` keeps the job
 in a process group of its own, and at 60 s `leave_lane` moves it to the ordinary line or stops it to begin again. `./scripts/test.sh guard` (`near.ts --strict`) is what `coord land` runs. `precheck` in `.coord.json` is the type check on a staged batch.
+`scripts/traffic.ts` reports on all of it from two logs in the shared .git: `ayp-runs.log` (`note` in `gate.sh`, `ended` in `test.sh`) and coord's `coord/timings.log`. A kind of run is named by `kindOf`; what counts as a jam is in `jams`.
 Found: `near` takes a test it has no time for as 2 s, so a guard with new, slow tests can run past its minute. The measures: `docs/review/test-throughput.md`, the last two sections.
 ### Orders as aims (T247, 2026-12-27)
 

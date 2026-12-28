@@ -157,7 +157,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
     --first) first=1; shift ;;
     --quick) quick=1; shift ;;
     --quick-for) quick=1 quick_seconds="$2"; shift 2 ;; # with longer in the lane than the rest have
-    --label) label="$2"; shift 2 ;;
+    --label) label="${2//[$'\t\n']/ }"; shift 2 ;;
     *) echo "gate: no such option: $1" >&2; exit 2 ;;
   esac
 done
@@ -167,6 +167,21 @@ if [ "${1:-}" != "--" ] || [ $# -lt 2 ]; then
 fi
 shift
 [ -n "$label" ] || label="$1"
+
+# The runs log (scripts/traffic.ts, `./scripts/test.sh traffic`): a line, its fields parted by tabs, for each job as it starts
+# and for each quick job that runs over; test.sh adds one as it ends. In the repository's shared .git, for every worktree.
+# A gate of a test's own (GATE_DIR) keeps none, unless RUNS_LOG names it. Nothing fails for want of it.
+runs_log="${RUNS_LOG:-}"
+[ -n "$runs_log" ] || [ -n "${GATE_DIR:-}" ] || runs_log="$(git rev-parse --path-format=absolute --git-common-dir 2> /dev/null || true)"
+[ -z "$runs_log" ] || [ -n "${RUNS_LOG:-}" ] || runs_log="$runs_log/ayp-runs.log"
+unset AYP_GATE_RUN # a job inside another is not counted apart
+note() { # note <kind> <fields after the job's name>...
+  [ -n "$runs_log" ] || return 0
+  local line="$1" f at; at="$(date +%s%3N)"
+  for f in "$at" "$run_id" "${PWD##*/}" "$label" "${@:2}"; do line+=$'\t'"${f//[$'\t\n']/ }"; done
+  { printf '%s\n' "$line" >> "$runs_log"; } 2> /dev/null || true
+}
+run_id="$(date +%s%N).$$"
 
 # Already answered for, or switched off: straight through.
 if [ -n "${AYP_GATE_HELD:-}" ]; then
@@ -256,6 +271,7 @@ try() {
   why="held now: ${others//$'\n'/, }"
   [ -n "$others" ] || why="held now by processes that jobs left behind (scripts/gate.sh status names them)"
   [ -n "$first" ] || ahead="$(first_waits || true)"
+  in_the_way="${ahead:+$ahead$'\n'}$others"
   [ -z "$ahead" ] || why="$ahead waits first; $why"
   local quick_or_not=0; [ -z "$quick" ] || quick_or_not=1
   for (( w = workers_max; w >= workers_min; w-- )); do
@@ -313,14 +329,18 @@ try() {
   return 1
 }
 
+asked_at="$(date +%s%3N)" behind=""
 granted_workers=0 granted_mb=0 granted_cores=0 wait_mb=0 wait_cores=0
 until try; do
   if [ -z "$said" ]; then
     echo "gate: $label waits for $wait_mb MB and $(plural "$wait_cores" core); $slow$why"
-    said=1 waited_since=$(date +%s)
+    said=1 waited_since=$(date +%s) behind="$(sed -E '/^$/d; s/ \([0-9]+ MB, .*//' <<< "$in_the_way" | paste -sd, | sed 's/,/, /g')"
   fi
   sleep "$poll"
 done
+if [ -n "$quick" ]; then in_line=quick; elif [ -n "$first" ]; then in_line=first; elif [ -n "$background" ]; then in_line=background; else in_line=line; fi
+note start "$([ -z "$said" ] && echo 0 || echo $(( $(date +%s%3N) - asked_at )))" "$granted_mb" "$granted_cores" "$in_line" "$behind"
+[ -z "$runs_log" ] || export AYP_GATE_RUN="$run_id"
 [ -n "$said" ] && echo "gate: $label starts after waiting $(( $(date +%s) - waited_since )) s"
 
 # A quick job runs under this script's eye until it ends or its time is up. It is a process group of its own, and has none of
@@ -344,6 +364,7 @@ watch_quick() {
     over=1
     touch "$slow_note"
     if leave_lane; then
+      note over moved
       echo "gate: $label has run over $quick_seconds s, and goes on in the ordinary line: the quick lane is for jobs of less"
     else
       kill -TERM -- "-$child" 2> /dev/null
@@ -351,6 +372,7 @@ watch_quick() {
       kill -KILL -- "-$child" 2> /dev/null
       wait "$child" 2> /dev/null
       release; rm -f "$dir/holders/$me"
+      note over stopped
       trap - TERM INT HUP; trap cleanup EXIT
       echo "gate: $label has run over $quick_seconds s in the quick lane and is stopped, for the ordinary line has no room for it: it waits its turn there and begins again"
       return 1

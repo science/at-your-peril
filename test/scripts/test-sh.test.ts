@@ -218,6 +218,41 @@ function withStandInTsc(body: (tsc: string, calls: string, dir: string) => void)
   }
 }
 
+// For `./scripts/test.sh traffic` (scripts/traffic.ts): what came of each run the gate let through.
+describe("the runs log", () => {
+  const ended = (args: string[], env: Record<string, string> = {}) => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-runs-")), log = join(dir, "runs.log");
+    try {
+      const r = sh(["--gated", ...args], { env: { RUNS_LOG: log, AYP_GATE_RUN: "r1", ...env } });
+      return { r, line: existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t")) : [] };
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  };
+
+  it("a run that ends leaves what it was, its status and how long it ran", () => {
+    const { r, line } = ended(["test/core/angles.test.ts"]);
+    expect(r.last).toBe("test.sh: PASSED");
+    expect(line).toHaveLength(1);
+    expect([line[0]![0], line[0]![2], line[0]![4], line[0]![5], line[0]![7]]).toEqual(["end", "r1", "tests", "0", ""]);
+    expect(Number(line[0]![6])).toBeGreaterThan(0);
+  });
+
+  it("a type error is named among what failed", () => {
+    withStandInTsc((tsc) => {
+      writeFileSync(tsc, `#!/usr/bin/env bash\necho "src/x.ts(1,1): error TS2322: wrong"; exit 2\n`);
+      const { line } = ended(["guard"], { TSC: tsc });
+      expect(line[0]!.slice(4, 6).concat(line[0]![7]!)).toEqual(["guard", "1", "types"]);
+    });
+  });
+
+  it("the files that failed are read from vitest's report, each once", () => {
+    expect(sh(["--failed-files"], { input: FAILED }).out.trim()).toBe("test/crew/tack.test.ts");
+  });
+
+  it("a run inside another leaves nothing", () => {
+    expect(ended(["test/core/angles.test.ts"], { AYP_GATE_RUN: "" }).line).toEqual([]);
+  });
+});
+
 // What `coord land` runs before a landing is staged (.coord.json, "smoke"): the types, then a minute of the tests nearest the change.
 describe("guard: the type check, then a minute of the tests nearest the change", () => {
   it("stops at a type error, before any test is chosen or run", () => {

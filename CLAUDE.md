@@ -418,6 +418,10 @@ are fair game.
 - `./scripts/test.sh near [seconds] [--list]`: the tests nearest to what differs from main, up to so many seconds of
   work (120): those that import the changed files, the rarest first, and any test changed itself
   (`scripts/near.ts`). It says what it left out; `--list` runs nothing.
+- `./scripts/test.sh traffic [days] [--before days] [--jams]`: where the time goes (`scripts/traffic.ts`): how long landings take
+  to reach `main`, what waits and behind what, which runs find the faults, the last day against the week before. Every run of
+  `test.sh` and every landing is recorded of itself. The guard prints "Held up in the last day" when something has got worse, at most once in
+  twelve hours: pass that on to the user in a line.
 - `./scripts/test.sh counts [pattern...]`: how many tests there are, in all and in each folder,
   without running them (`scripts/counts.ts`, two or three seconds).
 - `./scripts/test.sh command`: the order parser against the commands fixture, offline from

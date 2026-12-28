@@ -321,11 +321,38 @@ describe("the gate for heavy jobs", () => {
     expect(await check.done).toBe(0);
   });
 
+  // For `./scripts/test.sh traffic` (scripts/traffic.ts): who waited, how long, and behind whom.
+  it("keeps a line for each job in the runs log: how long it waited, behind whom, and in which lane", async () => {
+    const g = gate(1024, 4), log = join(g.dir, "runs.log"), more = { RUNS_LOG: log };
+    const first = g.hold("a", ["--mb", "768", "--cores", "1", "--label", "a long\tjob"], more);
+    await until(() => g.started("a"));
+    const second = g.run(["--mb", "768", "--cores", "1", "--label", "check b"], 'echo "run=$AYP_GATE_RUN"', more);
+    await until(() => /waits/.test(second.out()));
+    await new Promise((r) => setTimeout(r, 300));
+    g.letGo("a");
+    await first.done; await second.done;
+    const [a, b] = readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t"));
+    expect(a!.slice(0, 1).concat(a!.slice(4))).toEqual(["start", "a long job", "0", "768", "1", "line", ""]);
+    expect([b![0], b![4], b![8], b![9]]).toEqual(["start", "check b", "line", "a long job"]);
+    expect(Number(b![5])).toBeGreaterThanOrEqual(300);
+    expect(second.out()).toContain(`run=${b![2]}`);
+  });
+
+  it("writes to no log from a gate of a test's own, nor for a job inside another", async () => {
+    const g = gate(), log = join(g.dir, "runs.log");
+    await g.run(["--mb", "128", "--cores", "1"], "true").done;
+    const inner = g.run(["--mb", "128", "--cores", "1"], 'echo "run=[$AYP_GATE_RUN]"', { RUNS_LOG: log, AYP_GATE_HELD: "1", AYP_GATE_RUN: "outer" });
+    await inner.done;
+    expect(inner.out()).toContain("run=[]");
+    expect(existsSync(log)).toBe(false);
+  });
+
   // The user, 2026-12-27: whoever thinks his job quick may try; one that is not, by the clock, goes to the long line.
   it("a quick job that runs over its time goes on in the ordinary line when there is room, and its lane is free again", async () => {
-    const g = gate(2048, 2), lane = { ...LANE, GATE_QUICK_SECONDS: "1" };
+    const g = gate(2048, 2), log = join(g.dir, "runs.log"), lane = { ...LANE, GATE_QUICK_SECONDS: "1", RUNS_LOG: log };
     const slow = g.hold("slow", ["--quick", "--mb", "512", "--cores", "1", "--label", "a long check"], lane);
     await until(() => /a long check has run over 1 s/.test(slow.out()));
+    expect(readFileSync(log, "utf8")).toMatch(/^over\t\d+\t\S+\t\S+\ta long check\tmoved$/m);
     expect(slow.out()).toMatch(/goes on in the ordinary line/);
     const next = g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a check"], "echo ran", lane);
     expect(await next.done).toBe(0);

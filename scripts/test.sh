@@ -21,6 +21,9 @@
 #                                (scripts/near.ts); --list says which and runs nothing
 #   ./scripts/test.sh guard      the type check, then a minute of those nearest tests: what `coord land` runs
 #                                before a landing is staged. GUARD_SECONDS=N for more or less
+#   ./scripts/test.sh traffic [days] [--before days] [--jams]
+#                                where the time goes: landings, waiting and what found the faults in the last day (or
+#                                so many), against the week before (scripts/traffic.ts); --jams, only what has got worse
 #   ./scripts/test.sh unit       unit tests only
 #   ./scripts/test.sh staged     typecheck + the tests that what differs from main can break (coord's runs on staging)
 #   ./scripts/test.sh typecheck  TypeScript type check only
@@ -132,6 +135,7 @@ gate_needs() {
     deck) # A browser to each worker: one, unless DECK_WORKERS says more (the test worker on the host). The card drawing, 1.5 GB at most (2026-12-25).
       [ "${DECK_GPU:-}" = "1" ] && each=1536 || each=2304
       printf '%s\n' --mb $(( each * ${DECK_WORKERS:-1} )) --cores $(( 3 * ${DECK_WORKERS:-1} )) --label "the deck's browser test" ;;
+    traffic) ;; # reads a few small files
     escorts) ;; # asked for nothing here: the tool shares its games among workers and asks the gate itself (T173 part 4)
     golden | bench | profile | keeper | ways | stages | balance) printf '%s\n' --mb 640 --cores 1 --label "$mode$(rest "${@:2}")" ;;
     counts) printf '%s\n' --mb 384 --cores 1 --label "counts" ;;
@@ -207,6 +211,8 @@ vitest() {
     echo "All tests passed; the only errors were vitest's RPC timeouts on a loaded machine (onTaskUpdate). Treated as a pass."
     status=0
   fi
+  [ "$status" -eq 0 ] || failed_files="$failed_files $(failures < "$log" | head -20 | tr '\n' ' ')"
+  failed_files="${failed_files# }" failed_files="${failed_files% }"
   rm -f "$log"
   return "$status"
 }
@@ -266,6 +272,7 @@ together() {
   wait "$pid" || typed=$?
   cat "$types"
   rm -f "$types"
+  [ "$typed" -eq 0 ] || failed_files="${failed_files:+$failed_files }types"
   if [ "$tests" -ne 0 ]; then return "$tests"; fi
   return "$typed"
 }
@@ -292,17 +299,31 @@ smoke_files() {
 }
 
 # The last line of a run of tests: what came of it, in the same words every time.
+failed_files="" # what failed, as far as is known: test files, and "types"
+ended() { # for the runs log: a run the gate let through has ended (scripts/gate.sh, `note`)
+  local status="$1" log="${RUNS_LOG:-}"
+  [ -n "$run_id" ] || return 0
+  [ -n "$log" ] || log="$(git rev-parse --path-format=absolute --git-common-dir)/ayp-runs.log"
+  { printf 'end\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%s%3N)" "$run_id" "${PWD##*/}" "$kind_of_run" "$status" "$(( $(date +%s%3N) - began_at ))" "$failed_files" >> "$log"; } 2> /dev/null || true
+}
+# The test files that failed, in vitest's report on stdin.
+failures() { sed 's/\x1b\[[0-9;]*m//g' | { grep -oE '^ *FAIL +[^ ]+\.test\.ts' || true; } | awk '{ print $2 }' | sort -u; }
 verdict() {
   local status=$?
+  ended "$status"
   if [ "$status" -eq 0 ]; then echo "test.sh: PASSED"; else echo "test.sh: FAILED (exit $status)"; fi
 }
 
 if [ "${1:-}" = "--rpc-check" ]; then only_rpc_timeouts "$2"; exit; fi # for testing the rule on a saved log
+if [ "${1:-}" = "--failed-files" ]; then failures; exit; fi # for testing it on a saved report
 if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a saved report
 
 mode="${1:-all}"
+run_id="${AYP_GATE_RUN:-}" began_at="$(date +%s%3N)" kind_of_run="$mode"
+unset AYP_GATE_RUN # a run inside this one is not counted apart
+[[ "$mode" != */* ]] || kind_of_run="tests" # files or a folder named
 case "$mode" in
-  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap) ;;
+  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap | traffic) trap 'ended $?' EXIT ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -379,7 +400,7 @@ case "$mode" in
   near | guard)
     asked=("${@:2}")
     if [ "$mode" = "guard" ]; then
-      typecheck || exit 1 # a few seconds: with a type wrong there is no use in a minute of tests
+      typecheck || { failed_files=types; exit 1; } # a few seconds: with a type wrong there is no use in a minute of tests
       asked=("${GUARD_SECONDS:-60}" --strict)
     fi
     # The choice is said on stderr as it is made; the files come back on stdout.
@@ -392,12 +413,15 @@ case "$mode" in
       mapfile -t files <<< "$chosen"
       vitest "${files[@]}"
     fi
+    # Once in twelve hours at most, and only if something has got worse: where work is held up.
+    [ "$mode" != "guard" ] || [ -z "$run_id" ] || node scripts/traffic.ts --jams --seldom 2> /dev/null || true
     ;;
+  traffic) node scripts/traffic.ts "${@:2}" ;;
   unit)
     vitest
     ;;
   typecheck)
-    typecheck
+    typecheck || { failed_files=types; exit 1; }
     ;;
   viz)
     npx vite build --config tools/viz/vite.config.ts --logLevel warn
