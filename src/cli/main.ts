@@ -19,7 +19,7 @@ import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
-import { bookEnded, bookOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
 import { openWeek, weekSaid, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
@@ -32,7 +32,7 @@ import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
 import { betweenPaper } from "./between.ts";
-import { CHART, DECK, SCENE } from "../present/place.ts";
+import { CHART, DECK, INN, LETTER, SCENE } from "../present/place.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { askJev } from "../command/ask.ts";
 import { askNobody } from "../core/questions.ts";
@@ -103,14 +103,19 @@ async function main(argv: string[]): Promise<void> {
   };
   /** Where the line being taken was typed: what is asked for at the terminal is not laid over the deck (viz-server.ts). */
   let typed: "page" | "terminal" = "terminal";
-  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. Between levels they are a paper on the page (between.ts). `here`: more, for the terminal alone. `read`: to be read before he goes on to another page. `drawn`: more of what the paper is. */
-  const print = (lines: string[], reply = false, aboard = !!level, { read, here = [], drawn }: { read?: Reading; here?: string[]; drawn?: Partial<Reading> } = {}) => {
+  /** It came from a scene's own page, which tells the end of the scene itself. */
+  let fromScene = false;
+  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. Between levels they are a paper on the page (between.ts). `here`: more, for the terminal alone. `read`: to be read before he goes on to another page. `drawn`: more of what the paper is. `told`: how many of the lines a scene's page has told. */
+  const print = (lines: string[], reply = false, aboard = !!level, { read, here = [], drawn, told = 0 }: { read?: Reading; here?: string[]; drawn?: Partial<Reading>; told?: number } = {}) => {
     if (!lines.length) return;
     if (!aboard) viz?.place(placeNow(), read); // the pages go where he is, and what is told here is on the deck's in words
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K"); // clear the prompt line first
     for (const l of [...lines, ...here]) console.log(l);
-    const paper = aboard ? undefined : betweenPaper(lines);
-    viz?.log(lines, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
+    // What a scene's page has told already is a paper by itself, under the one that he comes to.
+    for (const part of [lines.slice(0, told), lines.slice(told)]) {
+      const paper = aboard || !part.length ? undefined : betweenPaper(part);
+      if (part.length) viz?.log(part, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
+    }
     prompt(true);
   };
 
@@ -132,39 +137,48 @@ async function main(argv: string[]): Promise<void> {
   };
 
   /** A line from a page goes into the same queue as the terminal's, as if typed there. */
-  const fromPage = (line: string, where: string): Promise<void> => {
+  const fromPage = (line: string, where: string, from: "page" | "scene" = "page"): Promise<void> => {
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
     console.log(`> ${line} (${where})`);
-    const done = queue.then(() => take(line, true));
+    const done = queue.then(() => take(line, from));
     queue = done;
     return done;
   };
   /** The scene in paintings that the career has open, for its page, served with the game's own. */
-  const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (week ? week.sat ?? null : flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page"),
+  const scene = sceneHandler({ dir: SCENE_DIR, at: () => sceneNow(), ended: () => (week ? week.sat ?? null : flow ? bookEnded(flow) : null), say: (what) => fromPage(String(what), "from the scene's page", "scene"),
+    rooms: { at: () => roomNow(), ended: () => (flow ? roomEnded(flow) : null), say: (line) => fromPage(line, roomNow()?.room === "inn" ? "from the inn's page" : "from the letter's page", "scene") },
     week: { at: () => chartNow(), say: (line) => fromPage(line, "from the chart"), coast: () => chartCoastOf(loadCoast()) }, where: () => (toRead ? DECK : placeNow()) });
   /** The scene that is open: the career's; or the officers' council, in the career's week or the week played by itself (T227). */
   const sceneNow = () => (week ? councilAt(week) : flow ? bookOpen(flow) : null);
+  /** The letter after the first command, or the talk at the inn (P5). */
+  const roomNow = () => (!week && flow ? roomOpen(flow) : null);
   /** The chart of the bay, when a morning of the week is open: the career's week, or the week played by itself. */
   const chartNow = () => (week ? weekOpen(week) : flow ? chartOpen(flow) : null);
   /** The page that he should be at (all-on-the-page.md, P4); the deck's too for a scene whose page is not built. */
-  const placeNow = (): string => (level || !existsSync(join(SCENE_DIR, "scene.html")) ? DECK : sceneNow() ? SCENE : chartNow() ? CHART : DECK);
+  const placeNow = (): string => (level || !existsSync(join(SCENE_DIR, "scene.html")) ? DECK : sceneNow() ? SCENE : chartNow() ? CHART : roomNow() ? (roomNow()!.room === "inn" ? INN : LETTER) : DECK);
   /** Whether what was told last is still to be read before he goes on: the deck lays it before him. */
   let toRead = false;
   /** Whether it has been said where the chart may be seen: once each time the week is opened. */
   let chartTold = false;
+  /** Whether the pages' addresses have been said: with the menu or a level they are; the career or the week, opened by name, says them with its first lines. */
+  let pagesTold = false;
   /** Where the scene may be seen, said at the terminal as it is come to: a page goes there of itself. */
   const sceneLines = (): string[] => {
-    const book = sceneNow()?.said.length === 0, chart = !!chartNow(), first = chart && !chartTold;
+    const book = sceneNow()?.said.length === 0 || !!roomNow()?.fresh, chart = !!chartNow(), first = chart && !chartTold;
     chartTold = chart;
-    if (!args.viz || !(book || first)) return [];
     if (!viz) return [];
-    if (first && !book) return ["", ...wrap(`(The chart itself, to choose from there or here: ${viz.url}scene/week.html)`)];
-    return ["", `(In paintings, and played there or here: ${viz.url}scene/)`];
+    const way = pagesTold ? [] : ["", ...pagesLines(viz.url)];
+    pagesTold = true;
+    if (!(book || first)) return way;
+    if (first && !book) return [...way, "", ...wrap(`(The chart itself, to choose from there or here: ${viz.url}scene/week.html)`)];
+    return [...way, "", `(In paintings, and played there or here: ${viz.url}scene/)`];
   };
 
   /** What the career flow hands back: its lines printed, then the level it names begun, or the menu. */
-  const follow = async (r: FlowResult): Promise<boolean> => {
-    const past = r.lines.slice(0, r.read ?? 0), read = past.some((l) => l.trim()) ? { title: betweenPaper(past)?.title ?? "Your career", lines: past } : undefined;
+  const follow = async (r: FlowResult, ended?: Reading): Promise<boolean> => {
+    const told = fromScene ? r.told ?? 0 : 0, past = r.lines.slice(told, r.read ?? 0), before = past.some((l) => l.trim()) ? { title: betweenPaper(past)?.title ?? "Your career", lines: past } : undefined;
+    // How the level ended comes before it, if it is told only as he leaves.
+    const read = ended ? { title: ended.title, lines: [...ended.lines, ...(before ? ["", ...before.lines] : [])] } : before;
     if (r.then) { flow = null; chartTold = false; }
     if (r.then && "level" in r.then) {
       if (r.lines.length) print(r.lines);
@@ -173,19 +187,19 @@ async function main(argv: string[]): Promise<void> {
     if (r.then) { showMenu([...r.lines, ""]); return true; }
     rl.setPrompt("> ");
     toRead = !!read && placeNow() !== DECK;
-    print(r.lines, false, false, { here: sceneLines(), ...(toRead ? { read } : {}) });
+    print(r.lines, false, false, { here: sceneLines(), ...(toRead ? { read } : {}), told });
     return true;
   };
 
   /** The career saved under --save, opened at the step it stands at (the-career-frame.md, "The career flow"). */
-  const toCareer = async (before: string[] = []): Promise<boolean> => {
+  const toCareer = async (before: string[] = [], ended?: Reading): Promise<boolean> => {
     let r: ReturnType<typeof openCareer>;
     try { r = openCareer(args.save ? careerStore(args.save) : null, { own: !!ask }); } catch (err) {
       print([`(Could not read the career: ${(err as Error).message})`]);
       return false;
     }
     flow = r.flow;
-    return follow({ ...r, lines: [...before, ...r.lines] });
+    return follow({ ...r, lines: [...before, ...r.lines], ...(r.read ? { read: before.length + r.read } : {}) }, ended);
   };
 
   /** Whether the career level `name` would be practice: a career is saved and has gone past it, or ended. */
@@ -259,7 +273,7 @@ async function main(argv: string[]): Promise<void> {
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
     viz?.log(started.lines, false, { typed: "terminal" }); // the level's opening, on the deck too; the page lays his orders before him of itself
-    if (viz) console.log(pagesLines(viz.url).join("\n"));
+    if (viz) { console.log(pagesLines(viz.url).join("\n")); pagesTold = true; }
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
     rl.setPrompt(promptFor(session));
     if (replay) {
@@ -274,11 +288,12 @@ async function main(argv: string[]): Promise<void> {
   };
 
   /** One line typed: a choice at the menu, or a line for the game. */
-  const take = async (line: string, fromPage = false): Promise<void> => {
-    typed = fromPage ? "page" : "terminal";
+  const take = async (line: string, from: "terminal" | "page" | "scene" = "terminal"): Promise<void> => {
+    typed = from === "terminal" ? "terminal" : "page";
+    fromScene = from === "scene";
     toRead = false;
     // A line from a page between levels is shown there as typed; in a level the game's own echo does it.
-    if (fromPage && !level) viz?.log([`> ${line}`]);
+    if (from !== "terminal" && !level) viz?.log([`> ${line}`]);
     if (line.trim() === "viz") {
       print(viz ? pagesLines(viz.url) : noPages, false, true);
       return;
@@ -309,12 +324,13 @@ async function main(argv: string[]): Promise<void> {
       clearInterval(timer);
       const keeper = level.career;
       level = null;
+      const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before
       for (const l of out) console.log(l);
       viz?.log([...out, LEVEL_ENDED], true, { typed });
       viz?.use(null); // ashore: the ship just left is not shown behind the menu
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
-      if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }
+      if (after === "written" || after === "counted") { if (!(await toCareer([""], ended))) showMenu(); }
       // A day of the week left unfinished: the career asks what he will do, and does not end there (T229).
       else if (after === "not-counted" && keeper?.service && (session.meta.scenario ?? "").startsWith("raid")) { if (!(await toCareer([""]))) showMenu(); }
       else if (after === "not-counted" && keeper?.service) showMenu(["", "(The night was left unfinished: the career waits at it.)", ""]);
@@ -351,7 +367,7 @@ async function main(argv: string[]): Promise<void> {
       showMenu();
     });
   } else queue = queue.then(() => {
-    if (viz) console.log(["", ...pagesLines(viz.url)].join("\n"));
+    if (viz) { console.log(["", ...pagesLines(viz.url)].join("\n")); pagesTold = true; }
     showMenu([""]);
   });
 }

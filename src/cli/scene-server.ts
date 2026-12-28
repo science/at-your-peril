@@ -2,6 +2,7 @@
  * The scenes in paintings, served by the game at /scene/ (the-lightbox.md, T213): the page itself, where the career's scene stands, and what is said there. The
  * scene is the career's own (career-flow.ts): the page is told what has been said, plays the same book to the same place, and sends back the number of what is
  * said next, which is taken as if it had been typed; or, where the captain is heard there, his own words (T219). So it may be begun in the terminal and gone on with on the page, or the other way about.
+ * The letter after the first command and the talk at the inn, which have pages of their own, stand under /scene/evening (rooms.ts, P5).
  * The chart of the whole bay, from which a day of the week is chosen, is served beside them at /scene/week in the same way (the-council.md, C1).
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -11,6 +12,7 @@ import type { Book, Said } from "../exercise/lightbox.ts";
 import { LONGEST } from "../exercise/own-words.ts";
 import type { ChartCoast } from "../present/chart-coast.ts";
 import { CHART, SCENE, WHERE } from "../present/place.ts";
+import { roomLine, type RoomAt } from "./rooms.ts";
 import type { WeekAt } from "./week-flow.ts";
 
 const TYPES: Record<string, string> = {
@@ -45,8 +47,18 @@ export interface SceneOptions {
   ended?: () => SceneAt | null;
   /** The chart of the bay on a morning of the week (the-council.md, C1), at /scene/week. */
   week?: WeekOptions;
+  /** The letter or the inn (all-on-the-page.md, P5), at /scene/evening. */
+  rooms?: RoomOptions;
   /** The page that he should be at (all-on-the-page.md, P4): asked for by a page that is done with, and the way in at /scene/. */
   where?: () => string;
+}
+export interface RoomOptions {
+  /** The one that is open; null, if neither is. */
+  at: () => RoomAt | null;
+  /** The one that was played last, as it ended. */
+  ended: () => RoomAt | null;
+  /** A line of the page's (`roomLine`), taken as if typed; done when the career has taken it. */
+  say: (line: string) => Promise<void>;
 }
 export interface WeekOptions {
   /** Where the week stands; null when its chart is not open. */
@@ -92,6 +104,16 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
     // Null when the day is to be sailed, or the week is over: the chart is put away.
     json(res, 200, o.week!.at());
   };
+  /** A line from the letter's page or the inn's. At the end of it the page is told the last of it, whatever the career has gone on to. */
+  const takeRoom = async (body: string, res: ServerResponse, id: string | null): Promise<void> => {
+    const now = o.rooms!.at(), line = roomLine(body);
+    if (!now) return json(res, 404, { error: "neither the letter nor the inn is open" });
+    if (id !== now.id) return json(res, 409, now);
+    if (line === null) return json(res, 400, { error: "not a thing that can be said" });
+    await o.rooms!.say(line);
+    const then = o.rooms!.at();
+    json(res, 200, then?.room === now.room ? then : o.rooms!.ended());
+  };
   const posted = (req: IncomingMessage, res: ServerResponse, taken: (body: string, res: ServerResponse) => Promise<void>): void => {
     let body = "";
     req.setEncoding("utf8"); req.on("data", (d: string) => { if (body.length <= MOST) body += d; });
@@ -105,6 +127,10 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
     if (path === WHERE && o.where) { json(res, 200, { to: o.where() }); return true; }
     if (path === "/scene/at") { const now = o.at(); json(res, now ? 200 : 404, now ?? { error: "no scene is open" }); return true; }
     if (path === "/scene/say" && req.method === "POST") { posted(req, res, take); return true; }
+    if (o.rooms && path.startsWith("/scene/evening/")) {
+      if (path === "/scene/evening/say" && req.method === "POST") { const id = new URL(req.url!, "http://game").searchParams.get("id"); posted(req, res, (body, r) => takeRoom(body, r, id)); return true; }
+      if (path === "/scene/evening/at" || path === "/scene/evening/new") { const now = o.rooms.at(); json(res, now ? 200 : 404, now ?? { error: "neither the letter nor the inn is open" }); return true; }
+    }
     if (o.week) {
       if (path === "/scene/week") { res.writeHead(301, { location: "/scene/week.html" }).end(); return true; }
       if (path === "/scene/week/at") { json(res, 200, o.week.at()); return true; }

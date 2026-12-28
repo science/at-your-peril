@@ -1,10 +1,11 @@
 /**
- * The evening after the first command, told in paintings (docs/design/the-stills.md, "The letter"): `letter.html?day=costly`. The server holds the evening
+ * The evening after the first command, told in paintings (docs/design/the-stills.md, "The letter"): `letter.html?day=costly`, or `?career`, the career's own evening (career.ts). The server holds the evening
  * (src/exercise/evening.ts), as it does for the live room; here nothing is written stroke by stroke. Each thing the captain puts in his letter stands in words beside a
  * painting of the day that it brings back (memories.ts). When it is all written the letter itself is on the desk, in his own hand, to be read over
  * and changed on the paper (paper.ts).
  */
 import { actWords, curled, isAct, LONGEST, reply, type SceneFrame } from "../frame.ts";
+import { career, inWordsLink, keepWith, onFrom } from "../career.ts";
 import { $, query, Stage } from "../lightbox/stage.ts";
 import { CLOSING, MEMORIES, memoriesOf, PAPERS, roomOf, ROOMS, THINGS, thingIn } from "./memories.ts";
 import { Paper, type Paragraph } from "./paper.ts";
@@ -15,7 +16,11 @@ const onward = (words: string | null, act: () => void = () => void say("")): voi
 
 let id = "", frame!: SceneFrame, busy = false, live = false;
 async function post(path: string, said = ""): Promise<void> {
-  const r = await fetch(path, { method: "POST", body: said }); if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  const r = await fetch(path, { method: "POST", body: said });
+  // The game's own evening has gone on without this page: opened afresh where it is, or left.
+  if (career && r.status === 409) { location.reload(); await new Promise(() => {}); }
+  if (career && r.status === 404) { await onFrom((w) => { $("notice").textContent = w; line(w, "left"); }); await new Promise(() => {}); }
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
   ({ id, frame, live = live } = (await r.json()) as { id: string; frame: SceneFrame; live?: boolean });
 }
 
@@ -76,7 +81,7 @@ async function show(was: string | null): Promise<void> {
       if (was !== "answer") { await album.dark(1, 1.4); await album.show(room, 0.05); sound.place({ day: true, pumps: false }); album.again(); $("place").textContent = f.place; for (const l of f.lines) line(l); await album.dark(0, 2.0); await pressed("Break the seal"); clear(); sound.rustle(0.09, 2300, 0.6); }
       { const ps = f.answer!, n = paper.answer(ps); await album.show(f.room.hole ? "letter-answer-hole" : "letter-answer-whole", 1.4, paper.written); print(ps); for (let i = 1; i < n; i++) { await pressed("Turn it over"); sound.rustle(0.06, 2300, 0.4); paper.side(i); } }
       onward("Put it away with your papers"); return;
-    case "done": void album.show(room, 1.8); for (const l of f.lines) line(l); onward("Another evening", () => { location.search = `?day=${f.room.hole ? "clean" : "costly"}`; });
+    case "done": void album.show(room, 1.8); for (const l of f.lines) line(l); if (career) { onward("Go on", () => void onFrom((w) => line(w, "left"))); return; } onward("Another evening", () => { location.search = `?day=${f.room.hole ? "clean" : "costly"}`; });
   }
 }
 
@@ -161,8 +166,10 @@ function keys(e: KeyboardEvent): boolean {
 
 const DAYS: Record<string, string> = { costly: "After a costly day", clean: "After a good one", unboarded: "With no prize taken", "unboarded-hole": "With no prize, and a hole in the cabin" };
 async function open(): Promise<void> {
-  await post(`evening/new?day=${day}`); await album.show(roomOf(frame.room), 0.01);
-  stage.title("The evening after", "Go below", Object.entries(DAYS).map(([d, words]) => ({ words, query: { day: d }, here: d === day })), () => { sound.place({ day: false, pumps: frame.room.pumps }); void show(null); });
+  await post(`evening/new?day=${day}`);
+  if (career) { inWordsLink(); keepWith("letter", () => (busy || frame.beat === "done" ? null : id)); }
+  await album.show(roomOf(frame.room), 0.01);
+  stage.title("The evening after", "Go below", career ? [] : Object.entries(DAYS).map(([d, words]) => ({ words, query: { day: d }, here: d === day })), () => { sound.place({ day: false, pumps: frame.room.pumps }); void show(null); });
   album.ready([...MEMORIES, ...CLOSING, ...PAPERS.filter((p) => p === "letter-paper" || p.endsWith(frame.room.hole ? "-hole" : "-whole")), roomOf({ ...frame.room, day: true })]);
 }
 open().catch((e: unknown) => { $("notice").textContent = `The cabin will not open: ${String(e)}`; console.error(e); });

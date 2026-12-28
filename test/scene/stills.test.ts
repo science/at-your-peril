@@ -2,12 +2,25 @@
 import { CLOSING, MEMORIES, PAPERS, ROOMS } from "../../tools/scene/src/letter/memories.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ANSWERS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
-import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, fresh, freshHere, glassAt, isHim } from "../../tools/scene/src/stills.ts";
+import { ENDS as BY_NIGHT } from "../../src/exercise/inn-words.ts";
+import { ANSWERS, ENDS, MOMENTS, type TalkState } from "../../src/exercise/talk-words.ts";
+import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, fresh, freshHere, glassAt, isHim, roomLeft } from "../../tools/scene/src/stills.ts";
 
 const he: TalkState = { letter: "named", trust: 1, killed: 0, ship: "Pelican" } as TalkState;
 const at = (id: keyof typeof MOMENTS, had: string[] = [], s: Partial<TalkState> = {}) => ashbyStill(MOMENTS[id].lines({ ...he, ...s }), had);
 const shots = JSON.parse(readFileSync(new URL("../../tools/scene/shots.json", import.meta.url), "utf8")) as Record<string, { man: string }>;
+
+describe("the room when he has gone", () => {
+  const stills = readdirSync(new URL("../../tools/scene/public/stills/", import.meta.url)), plates = readdirSync(new URL("../../tools/scene/public/plates/", import.meta.url));
+  it("is painted for every way that either talk may end, the career's by night (T242, P5)", () => {
+    const all = [...Object.keys(ENDS).map((e) => roomLeft(e as never, false)), ...Object.keys(BY_NIGHT).map((e) => roomLeft(e as never, true))];
+    expect(all.length).toBeGreaterThan(8);
+    for (const r of all) { for (const p of [r.painting, r.after]) if (p) expect(stills).toContain(`${p}.webp`); expect(plates).toContain(`inn-wide-${r.table}`); }
+    expect(roomLeft("slips", true)).toMatchObject({ painting: "inn-hurt-dusk", after: "inn-hurt-dusk" }); // his wine not finished
+    expect(roomLeft("flag", true).painting).toBe("inn-step-dusk");
+    expect(roomLeft("flag", false)).toEqual({ painting: "inn-flag", after: null, table: "flag" });
+  });
+});
 
 describe("the still for a moment", () => {
   it("shows what is being told: his doubt as he turns the glass, his face at the window as he speaks of the flagship, the room when he is thinking", () => {

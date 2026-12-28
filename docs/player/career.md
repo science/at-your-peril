@@ -50,6 +50,9 @@ When the day is over, `quit` takes you below to your cabin, unless the sloop was
 to Admiral Sir Edmund Carrow while you say what is to go in it. He asks one matter at a time: how the day is told, to whom it is
 owing, what went wrong if anything did, the dead if there were any, and whether you ask for anything.
 
+On the page the evening is told in paintings: point to a wording to take it, or choose **Write it yourself**. **In words**, in the
+corner, has the same on the deck's page. In the terminal it is all in words, as here.
+
 At each he offers three wordings. Type `1`, `2` or `3` to take one as it stands, or type your own words, and he puts them down as
 you typed them. When it is all written you may mend any matter before he copies it fair.
 
@@ -85,7 +88,7 @@ enemies. After the first command (18 October 1796), in this order; a captain who
 after the letters, in November:
 
 - **The inn** (the night of 21 October 1796, the night you are home): Mr Ashby, your first lieutenant, asks for an hour of your
-  time and a favour. There is a place for a flag lieutenant with an admiral going out to the Mediterranean, and he wants you to
+  time and a favour. It has its own page too, with the same **In words** in the corner. There is a place for a flag lieutenant with an admiral going out to the Mediterranean, and he wants you to
   recommend him for it to Sir Edmund, whom you see in the morning. Say one of the three things offered, or, with a key for Jev,
   anything you like. What you say, and how, settles whether he goes or stays, and what he thinks of you afterwards. If he goes, he
   sails in November, and you choose who is first lieutenant after him: Mr Lisle moved up, or a stranger over him.

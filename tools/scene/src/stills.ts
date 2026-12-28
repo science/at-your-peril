@@ -38,6 +38,16 @@ export function ashbyStill(lines: readonly string[], had: readonly string[]): st
 
 /** The rooms themselves, painted wider than a screen and at twice the size: the inn with him in it, and as he leaves it by each of the ways it may end; the cabin, and with the orders on the table. */
 export const ASHBY_ROOMS = ["ashby-inn", "inn-flag", "inn-hurt", "inn-stay", "inn-step", "inn-hurt-dusk", "inn-step-dusk"] as const;
+type Table = "step" | "stay" | "flag" | "hurt";
+/**
+ * The room when he has gone, by how the talk ended: painted as it is told, and after; null after, when what they do in the harbour is watched from the window instead; and how the
+ * table is rendered. The career's talk is by night (exercise/inn.ts), and ends in ways that have no painting of their own: it has the two dark ones, his glass empty or, if he
+ * slipped away, not.
+ */
+export function roomLeft(end: Table | "cool" | "slips" | "parts", night: boolean): { painting: string; after: string | null; table: Table } {
+  if (night || end === "cool" || end === "slips" || end === "parts") { const table = end === "slips" || end === "hurt" ? "hurt" : "step", dark = `inn-${table}-dusk`; return { painting: dark, after: dark, table }; }
+  return { painting: `inn-${end}`, after: end === "flag" || end === "stay" ? null : `inn-${end}-dusk`, table: end };
+}
 export const CARROW_ROOMS = ["carrow-cabin", "carrow-orders"] as const;
 
 const pan = (from: readonly [number, number, number], to: readonly [number, number, number], seconds = 28): Move => ({ from: { x: from[0], y: from[1], z: from[2] }, to: { x: to[0], y: to[1], z: to[2] }, seconds });

@@ -17,9 +17,14 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### The letter and the inn on their pages (T242, P5, 2026-12-28)
+
+`all-on-the-page.md`, "As built (P5)". `src/cli/rooms.ts` is what the game tells the two pages; `roomOpen` and `roomEnded` (`career-flow.ts`) say which is open and how the last one ended; `tools/scene/src/career.ts` is what the two pages share when the career has them (`?career`). A change to what either scene can be sent is a change to `roomLine`.
+The lines that end a scene are counted in `FlowResult.told`, so that the deck does not tell them again. In a browser test with no graphics card add `&quick` to the inn's address: without it a move of the eye takes minutes.
+
 ### One address (T242, P4, 2026-12-28)
 
-`all-on-the-page.md`, "As built (P4)". `placeNow` (`src/cli/main.ts`) says which page he should be at; a new page of its own (P5's letter and inn, a mini-game's) wants a line there, an address in `src/present/place.ts`, and `goOn()` (`tools/deck/src/follow.ts`) where it ends. In the career's flow, `after(lines, next, true)` marks lines that are to be
+`all-on-the-page.md`, "As built (P4)". `placeNow` (`src/cli/main.ts`) says which page he should be at; a new page of its own (a mini-game's) wants a line there, an address in `src/present/place.ts`, and `goOn()` (`tools/deck/src/follow.ts`) where it ends. In the career's flow, `after(lines, next, true)` marks lines that are to be
 read before he goes on (`FlowResult.read`): use it for whatever is told ahead of a scene, the chart or a level, or it is not seen. On the deck page `Paper.on` is what follows when a paper is put away. A test that starts the game itself passes `AYP_SAVES=<folder>`, so as to write none of the player's saves.
 
 ### What is to be read, on paper (T242, P1 and P2, 2026-12-27)

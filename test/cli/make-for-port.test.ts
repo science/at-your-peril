@@ -56,6 +56,14 @@ describe("ending the first command's day once both escorts have struck (T132)", 
     for (const x of w.convoy!.vessels.filter((v) => v.role === "merchant" && v.id !== "marie-jeanne")) expect(x.state).toBe("escaped");
   });
 
+  it("left with quit, the day ends then, and how it ended is a thing to be read: it is told nowhere else (T242, P5)", () => {
+    const s = play();
+    escortsStruck(s.clock.world);
+    expect(say(s, "quit")).toMatch(/Your letter to Admiral Sir Edmund Carrow/);
+    expect(s.quit).toBe(true);
+    expect(s.readings).toMatchObject([{ title: "The day is done", unasked: true }]);
+  });
+
   it("not while a struck vessel waits for a boat; told no, he asks again later, not at once", () => {
     const s = play(), w = s.clock.world;
     escortsStruck(w);

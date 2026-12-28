@@ -2,6 +2,7 @@
  * The evening after the first command, in a room (docs/design/scenes-in-pictures.md). The server holds the evening; this
  * page draws what it is told and sends back what a player could type.
  */
+import { career, inWordsLink, keepWith, onFrom } from "./career.ts";
 import { letterIsPainted, lookOf } from "./look.ts";
 import * as THREE from "three";
 import admiralFont from "../fonts/Society.json";
@@ -24,7 +25,7 @@ import { goingFrom } from "./going.ts";
 import { photograph, type Place } from "./panes.ts";
 import { Album } from "./album.ts";
 import { OPENINGS } from "./openings.ts";
-import { ASHBY_ROOMS, ASHBY_STILLS, ashbyStill, glassAt, isHim } from "./stills.ts";
+import { ASHBY_ROOMS, ASHBY_STILLS, ashbyStill, glassAt, isHim, roomLeft } from "./stills.ts";
 import { onHim, outline, sitter } from "./sitter.ts";
 import { CabinSound } from "./sound.ts";
 import { ease, fitted, flicker, held, pictureOf, plumb, roll } from "./view.ts";
@@ -38,14 +39,19 @@ document.body.classList.toggle("quick", quick);
 /** Come straight from the letter (`&from=letter`), he is in the middle of a story: no second title, and no second notice of what he has read once. */
 const fromLetter = meeting !== null && query.get("from") === "letter";
 if (fromLetter) document.querySelector("#card h1")!.textContent = "The winter after";
-if (meeting !== null) { document.title = "At Your Peril: the winter after"; $("cardline").textContent = "At the Fountain"; $("begin").textContent = "Going up..."; }
+if (meeting !== null) { document.title = `At Your Peril: ${career ? "the Fountain" : "the winter after"}`; $("cardline").textContent = "At the Fountain"; $("begin").textContent = "Going up..."; }
 
 // ---------------------------------------------------------------- the evening, from the server
 
 let id = "", frame!: SceneFrame, plain: string[] = [], standin: Answer | null = null, live = true;
+/** What the page has to say when the game is not there. */
+const lost = (words: string): void => { $("notice").textContent = words; lines(words); };
 async function ask(path: string, line = ""): Promise<void> {
   if (standin) { frame = standin(line); return; }
   const r = await fetch(path, { method: "POST", body: line });
+  // The career's own talk has gone on without this page: opened afresh where it is, or left.
+  if (career && r.status === 409) { location.reload(); await new Promise(() => {}); }
+  if (career && r.status === 404) { await onFrom(lost); await new Promise(() => {}); }
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   ({ id, frame, text: plain, live = live } = (await r.json()) as { id: string; frame: SceneFrame; text: string[]; live?: boolean });
   $("plain").querySelector("pre")!.textContent = plain.join("\n");
@@ -484,14 +490,14 @@ function parting(): void {
   const end = frame.end!, last = { ...frame, lines: [] }, said = frame.said ?? [];
   $("stand").hidden = true;
   // He is gone as it is told, and the table is as he left it.
-  table = end;
+  table = roomLeft(end, career).table;
   if (album) {
     const first = said.slice(0, goingFrom(said)); let hurried = false;
     talk.said({ ...last, said: first }); fit(); onward("Go on", () => { onward(null); hurried = true; });
     void (async () => {
       for (let s = 0; s < Math.min(14, 2.5 + first.join(" ").length / 24) && !hurried; s += 0.25) await pause(0.25);
       onward(null); if (spying) await spyPainted(false);
-      await album.show(`inn-${end}`, 2.6); await pause(first.length < said.length ? 1.4 : 0); talk.said(last); fit(); await goTo("wide", 0.05); afterwards(end);
+      await album.show(roomLeft(end, career).painting, 2.6); await pause(first.length < said.length ? 1.4 : 0); talk.said(last); fit(); await goTo("wide", 0.05); afterwards(end);
     })();
     return;
   }
@@ -515,7 +521,7 @@ function afterwards(end: NonNullable<SceneFrame["end"]>): void {
   onward("Go on", () => {
     onward(null);
     void (async () => {
-      const there = end === "flag" || end === "stay";
+      const { after } = roomLeft(end, career), there = after === null;
       await load(nameOf("wide"));
       if (spying) await spyPainted(false);
       if (album) { await album.dark(1, 1.6); film.u.uDark.value = 1; } else await dark(1, 1.6);
@@ -525,10 +531,11 @@ function afterwards(end: NonNullable<SceneFrame["end"]>): void {
       from = null; now = undefined as unknown as Plate;
       await goTo(there ? "window" : "wide"); atWindow(there);
       // What they do in the harbour is seen as it happens, from the window; the room at dusk is a painting too.
-      if (album && !there) { await album.show(`inn-${end}-dusk`, 0.05); await pause(0.1); album.again(); await album.dark(0, 2.4); }
+      if (album && !there) { await album.show(after!, 0.05); await pause(0.1); album.again(); await album.dark(0, 2.4); }
       else { if (album) { album.hide(0); await album.dark(0, 0.01); } await dark(0, 2.4); }
       await pause(there ? 2.6 : 2);
       lines(...frame.lines);
+      if (career) { onward("Go on", () => void onFrom(lost)); return; }
       onward("Another talk", () => { const all = ["named", "praised", "leftout", "blamed", "unprinted"]; location.search = `?talk=${all[(all.indexOf(meeting ?? "named") + 1) % all.length]}${MIXED ? "" : "&look=plain"}${ASHBY ? "&ashby=1" : MIXED && !STILLS ? "&ashby=0" : ""}`; }, 4);
     })();
   });
@@ -891,6 +898,7 @@ const NOBODY = "There is nobody here to read words of your own, so you will choo
 async function begin(): Promise<void> {
   resize();
   await ask(meeting === null ? `evening/new?day=${day}` : `evening/new?talk=${encodeURIComponent(meeting)}`);
+  if (career) { inWordsLink(); keepWith("inn", () => (busy || frame.end || !$("choices").children.length ? null : id)); }
   if (trial === "letter") { const base = frame; standin = letter({ ...base, steps: base.steps ?? STEPS, cover: base.cover ?? ["To", "Admiral Sir Edmund Carrow, K.B.", "Plymouth"] }); let k = 0; const real = standin; standin = (l) => (k++ < 1 ? { ...base, beat: "about", lines: ["The clerk has laid out paper, and waits."] } : real(k === 2 ? "" : l)); await ask(""); }
   if (trial === "talk") { standin = talkStandin(frame); await ask(""); }
   if (inInn()) { port = await harbour(renderer, MIXED ? "mix/inn-roofs.webp" : undefined); hours.set(frame, true); $("read").textContent = "What was said"; }

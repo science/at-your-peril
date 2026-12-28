@@ -1,6 +1,6 @@
 # All on the page: the game played from the deck, with no terminal
 
-Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, and P4, built 2026-12-28**; P5 to P7 planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
+Status: **P1 and P2 built, 2026-12-27** (ticket T242; "As built", at the end), and the first part of P3; **the rest of P3, P4 and P5 built 2026-12-28**; P6 and P7 planned, for the joining of the mini-games into mission 2 (the user, below). What follows under "What is wrong now" is as it was on 2026-12-26.
 
 The user, playing the pilot's channel, 2026-12-26: "the orders are still coming in via terminal and not visible in the game anywhere (the orders tab doesn't show anything). I'll work from the terminal but when we starting integrating the components, the game will
 need to be fully playable in the deck view. So work on a plan/ticket so that this gets fixed during integration of the mini-games into main and secret-mission".
@@ -116,3 +116,26 @@ when it is opened; the pages of the scenes ask, at `/scene/where`, when they are
 - **The terminal prints the addresses of the scenes as before.** They are no longer among the words on the page.
 
 **Proof:** `test/deck/e2e-place.test.ts` (the browser: the council before the landing, the chart, the raid on Erquy begun and left, the evening's report on the next morning's chart, each page loaded afresh on the way; then in words and back; then the week's report before the night of the pickup); `test/cli/place.test.ts`; `test/present/place.test.ts`.
+
+## As built (P5, 2026-12-28)
+
+**The letter and the inn are opened by the career on their own pages.** After the first command the page goes from the deck to the cabin (`/scene/letter.html?career`), where the letter is written, sealed and answered; then to the Fountain (`/scene/index.html?talk&career`); and then back to the deck for the summons. They are the pages that were
+made to be tried by themselves with `npm run scene`, which still serves them.
+
+**How it goes.** The career holds both scenes, as it did in the terminal, and keeps them after every line. `src/cli/rooms.ts` makes of either what its page draws, with a mark of just where it stands. The page sends a line with that mark, and it is taken as if it had been typed (`/scene/evening/say`, `scene-server.ts`). A page that has fallen behind,
+because something was typed at the terminal, is told so, says nothing, and opens afresh where the game is. The last words of the letter, and what came of the talk, are told on their own page before it goes on.
+
+**What was chosen, where the plan left it open:**
+
+- **"In words"** stands in the corner of both, as in the other scenes.
+- **How the day ended is read before the letter,** when he ends the day by quitting it: it was told only as he left, and the page would have gone below at once.
+- **The room when Mr Ashby has gone** is one of the two that were painted dark: the talk on the night she is home ends in three ways that the page had no painting for (he goes coolly, he goes with good will, he slips away), and it would have stopped there (`roomLeft`, `tools/scene/src/stills.ts`).
+- **What a scene's own page has told is not told again on the deck** (`FlowResult.told`): the summons is laid before him by itself, and the end of the talk is a paper of its own under it. This goes for every scene in paintings.
+- **`npm start career` prints the page's address.** It did not, as nothing but the menu or a level did; nor did `npm start the-week`.
+- **Offline, or with no key for Jev,** the inn has no field for his own words. The letter has none either; its wordings may be changed on the paper all the same.
+
+**Found, and left to the user: at the inn the words and the paintings do not agree.** The words are of the night of 21 October, with nothing to be seen from the window but the ships' lamps. The paintings were made for the talk of the winter after, and show an afternoon, with the sun over the harbour; only the last two (`inn-step-dusk`, `inn-hurt-dusk`) are dark.
+Either the paintings of the room and of Mr Ashby are made again by candlelight (some fifteen, paid), or the words are moved to the afternoon.
+
+**Proof:** `test/deck/e2e-evening.test.ts` (the browser, from `npm start career` on the evening after a clean day, to the summons, each page loaded afresh or left for the words on the way); `test/cli/room-page.test.ts`; `test/cli/make-for-port.test.ts` (the ending that is told as he quits). The inn's room takes half a minute to come up where there is no graphics card, so its test takes
+minutes.

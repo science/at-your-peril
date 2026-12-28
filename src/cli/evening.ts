@@ -26,9 +26,10 @@ import { bookNamed } from "../exercise/council-trials.ts";
 import { newCareer } from "../exercise/career.ts";
 import { begin, frameOf, play, type Said } from "../exercise/lightbox.ts";
 import { LONGEST as SAID_MOST, readIn } from "../exercise/own-words.ts";
-import { asText, frameLine, letterFrom, openTalk, step } from "./talk.ts";
+import { innRoom, letterRoom } from "./rooms.ts";
+import { letterFrom, openTalk, step, type TalkAt } from "./talk.ts";
 import { sendFile } from "./scene-server.ts";
-import { dayOf, eveningFrame, eveningText, playEvening, startEvening, typed, type Evening } from "../exercise/evening.ts";
+import { dayOf, eveningText, playEvening, startEvening, typed, type Evening } from "../exercise/evening.ts";
 import { OWN_WORDS_MOST } from "../exercise/letter.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
 import { readerOf } from "../exercise/talk.ts";
@@ -62,8 +63,8 @@ const LETTERS = ["named", "praised", "leftout", "blamed", "unprinted"] as const;
 
 /** What one page has open: an evening or a talk, as it is now, and what a line makes of it. */
 interface Open { frame: unknown; text: string[]; say(line: string): Promise<Open>; }
-const anEvening = (e: Evening, ask: Ask): Open => ({ frame: eveningFrame(e), text: eveningText(e), say: async (line) => anEvening(await playEvening(e, line, ask), ask) });
-const aTalk = (t: ReturnType<typeof openTalk>, ask: Ask | null): Open => ({ frame: aloud(JSON.parse(frameLine(t)), ask), text: asText(t), say: async (line) => aTalk(await step(t, line, ask ? readerOf(ask) : undefined), ask) });
+const anEvening = (e: Evening, ask: Ask): Open => ({ ...letterRoom(e, ask !== askNobody), say: async (line) => anEvening(await playEvening(e, line, ask), ask) });
+const aTalk = (t: TalkAt, ask: Ask | null): Open => ({ ...innRoom(t, !!ask), say: async (line) => aTalk(await step(t, line, ask ? readerOf(ask) : undefined), ask) });
 
 /** The longest line taken: a captain's own words, and the mark before them. */
 const LONGEST = OWN_WORDS_MOST + 1;
@@ -79,8 +80,6 @@ async function readAlone(body: string, ask: Ask): Promise<{ code: number; body: 
   } catch { return { code: 400, body: null }; }
 }
 
-/** With nobody to read them he is not asked for his own words in a talk. A letter may be changed all the same: it is read by the clerk's wording nearest to it. */
-const aloud = (f: Record<string, unknown>, ask: Ask | null) => (ask ? f : { ...f, own: false });
 /** The page and its evenings and talks. Each page opened has its own, and its lines are taken one after another. `ask`: who reads what he writes and says himself. */
 export function eveningServer(root = join(SCENE, "dist"), ask: Ask | null = null): Server {
   const open = new Map<string, Promise<Open>>();

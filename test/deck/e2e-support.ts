@@ -21,7 +21,7 @@ export const SHOTS = process.env.DECK_SHOTS ?? "";
 export interface Page {
   on(ev: "pageerror", fn: (e: Error) => void): void;
   on(ev: "console", fn: (m: { type(): string; text(): string }) => void): void;
-  goto(url: string): Promise<unknown>;
+  goto(url: string, o?: { timeout: number }): Promise<unknown>;
   waitForFunction<A>(fn: (arg: A) => unknown, arg?: A, opts?: { timeout: number }): Promise<unknown>;
   waitForSelector(sel: string, opts?: { timeout: number }): Promise<unknown>;
   waitForTimeout(ms: number): Promise<void>;
@@ -33,7 +33,7 @@ export interface Page {
   keyboard: { press(key: string): Promise<void>; down(key: string): Promise<void>; up(key: string): Promise<void>; type(text: string): Promise<void> };
   inputValue(sel: string): Promise<string>;
   mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void>; click(x: number, y: number, opts?: { button?: "left" | "right" }): Promise<void>; wheel(dx: number, dy: number): Promise<void> };
-  click(sel: string): Promise<void>;
+  click(sel: string, o?: { timeout: number }): Promise<void>;
   /** Playwright's own: a page's WebSocket routed through the test, its messages seen and changed on the way. */
   routeWebSocket(url: RegExp, fn: (ws: RoutedSocket) => void): Promise<void>;
 }

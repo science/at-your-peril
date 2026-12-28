@@ -13,6 +13,7 @@ import { applyEffects, type Beat } from "../exercise/scenes.ts";
 import { eveningKept, eveningOpened, eveningText, heard, playEvening, sayEvening, toAsk, typed, type Evening } from "../exercise/evening.ts";
 import { innOpened, innWritten } from "../exercise/inn.ts";
 import { readerOf } from "../exercise/talk.ts";
+import { innRoom, letterRoom, type RoomAt } from "./rooms.ts";
 import { asText, chosen, step, type TalkAt } from "./talk.ts";
 import { askNobody, type Ask } from "../core/questions.ts";
 import { SCENES } from "../exercise/interlude.ts";
@@ -44,6 +45,8 @@ export interface FlowResult {
    * there before the page goes on to a scene, the chart or the next level (all-on-the-page.md, P4).
    */
   read?: number;
+  /** How many of the lines, from the first, are the end of a scene that has a page of its own, and are told there: the deck does not tell them again to one who has come from it. */
+  told?: number;
 }
 
 /** What follows, with `lines` told before it; `toRead`: they are to be read before he goes on. */
@@ -61,7 +64,7 @@ type Stage =
   /** The evening after the first command: his letter to the admiral, and the answer (evening.ts; T200, W4). */
   | { kind: "evening"; evening: Evening }
   /** Mr Ashby at the inn (inn.ts, T210): the talk is kept in the career. */
-  | { kind: "talk" }
+  | { kind: "talk"; /** Why the last thing said could not be taken. */ stop?: string }
   /** The boat capsized on the 28th (T170): the night again, or the service let fail (T175). */
   | { kind: "capsized" }
   /** A day of the week taken in hand and left unfinished (T229): in again, or come away. */
@@ -76,6 +79,8 @@ export interface CareerFlow {
   own?: boolean;
   /** The book that was played last, as it stood when it was over: for its page, which said the last thing in it. */
   played?: SceneAt;
+  /** The letter or the inn that was played last, as it was when it was over, for its page (all-on-the-page.md, P5). */
+  left?: RoomAt;
 }
 
 const NEXT = "(Enter for the next page; skip to go to sea; papers to read your papers.)";
@@ -132,6 +137,15 @@ export const bookEnded = (f: CareerFlow): SceneAt | null => (f.stage.kind === "w
 /** The chart of the bay, if a morning of the week is open just now, for its page (scene-server.ts); null, if none is. */
 export const chartOpen = (f: CareerFlow): WeekAt | null => (f.stage.kind === "week" ? weekOpen(f.stage.flow) : null);
 
+/** The letter or the talk at the inn that is open just now, for its page (all-on-the-page.md, P5); null, if neither is. */
+export function roomOpen(f: CareerFlow): RoomAt | null {
+  const st = f.stage, talk = f.career?.talk;
+  if (st.kind === "evening") return letterRoom(st.evening, !!f.own);
+  return st.kind === "talk" && talk ? innRoom({ talk, ...(st.stop ? { stop: st.stop } : {}) }, !!f.own) : null;
+}
+/** The one that was played last, with what is told at the end of it. */
+export const roomEnded = (f: CareerFlow): RoomAt | null => f.left ?? null;
+
 /** One thing said in the book, by its number or in his own words as they were read. When it is over it is written to the career, and the path moved on, so that it is never played twice; what is left of the scene is read. */
 function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, it: Said): FlowResult {
   const was = st.play!, told = typeof it === "number" ? frameOf(was).says[it - 1]!.told : undefined, b = st.beats[st.beat]!;
@@ -143,8 +157,8 @@ function bookSaid(f: CareerFlow, st: Extract<Stage, { kind: "scene" }>, it: Said
   const c = careerAfter(st.play, f.career!);
   keep(f, { ...(b.effects ? applyEffects(c, b.effects, c.path[0]!, { kind: "orders" }) : c), path: c.path.slice(1) });
   st.over = true;
-  if (st.beat < st.beats.length - 1) { st.beat++; delete st.play; return { lines: [...lines, ...beatLines(st)] }; }
-  return after(lines, proceed(f));
+  if (st.beat < st.beats.length - 1) { st.beat++; delete st.play; return { lines: [...lines, ...beatLines(st)], told: lines.length }; }
+  return { ...after(lines, proceed(f)), told: lines.length };
 }
 
 /** The beat at hand; a book in it begun as the career has come to it. */
@@ -292,11 +306,12 @@ function eveningOn(f: CareerFlow, e: Evening): FlowResult {
     keep(f, eveningKept(e));
     return { lines: ["", ...eveningText(e)] };
   }
+  f.left = letterRoom(e, !!f.own);
   // A day in which nothing was struck or taken does not stand, and is played again: nor does what its letter did, unless it ended him.
   const { evening: _done, ...before } = f.career!;
   keep(f, before.missions["first-command"]?.outcome === "empty" && !e.insisted ? before : e.career);
-  const next = proceed(f);
-  return { ...next, lines: ["", ...eveningText(e), ...next.lines] };
+  const lines = ["", ...eveningText(e)];
+  return { ...after(lines, proceed(f)), told: lines.length };
 }
 
 /** The talk as it stands, and what he may type. */
@@ -309,12 +324,13 @@ function talkLines(f: CareerFlow, s: TalkAt): string[] {
 /** The talk moved on by a line, and kept; once it is over its end is written into the career, and the next step begun. */
 function talkOn(f: CareerFlow, s: TalkAt): FlowResult {
   const lines = talkLines(f, s);
+  f.stage = { kind: "talk", ...(s.stop ? { stop: s.stop } : {}) };
   if (s.stop) return { lines };
   keep(f, { ...f.career!, talk: s.talk });
   if (!s.talk.end) return { lines };
+  f.left = innRoom(s, !!f.own);
   keep(f, innWritten(f.career!));
-  const next = proceed(f);
-  return { ...next, lines: [...lines, ...next.lines] };
+  return { ...after(lines, proceed(f)), told: lines.length };
 }
 
 /** One line typed, with whoever is to be asked asked (Jev, of what the captain writes himself): what the terminal calls. */

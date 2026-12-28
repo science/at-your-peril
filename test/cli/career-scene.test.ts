@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { bookEnded, bookOpen, flowLine, flowSaid, openCareer, type CareerFlow } from "../../src/cli/career-flow.ts";
+import { bookEnded, bookOpen, flowLine, flowSaid, openCareer, type CareerFlow, type FlowResult } from "../../src/cli/career-flow.ts";
 import type { Ask } from "../../src/core/questions.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { sceneHandler, type SceneAt } from "../../src/cli/scene-server.ts";
@@ -69,9 +69,10 @@ describe("the visit to Sir Edmund in the career", () => {
 
   it("is written to the career once, when it is over; then the orders are read, and kept in his papers", () => {
     const { store, flow } = inCabin(), before = store.load()!;
-    let out = "";
-    for (let i = 0; bookOpen(flow) && i < 9; i++) { expect(store.load()).toEqual(before); out = flowLine(flow, "1").lines.join("\n"); }
+    let out = "", r: FlowResult | null = null;
+    for (let i = 0; bookOpen(flow) && i < 9; i++) { expect(store.load()).toEqual(before); r = flowLine(flow, "1"); out = r.lines.join("\n"); }
     expect(out).toMatch(/YOUR ORDERS[\s\S]*make good the hull and rigging/);
+    expect(r!.lines.slice(r!.told).join("\n")).toMatch(/^\s*YOUR ORDERS/); // what comes before it was told on the scene's page
     const c = store.load()!;
     expect(c.letters.at(-1)).toMatchObject({ from: "Admiral Sir Edmund Carrow", date: "22 October 1796" }); expect(c.log.events.filter((e) => e.kind === "talk")).toHaveLength(1);
     // The game left with the orders on the table: it is not played again.

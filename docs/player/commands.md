@@ -2008,8 +2008,8 @@ The skip: a mission tried honestly once (to the day's end, or for half an hour) 
 It counts as par: the par letter, and nothing better.
 
 Scenes between missions: choices, typed as numbers; at the inn, and at the great moments at Jersey,
-your own words will do, with a key for Jev. Mr Ashby at the inn, with a favour to ask; the Admiral
-(in paintings, on the page); the letters; the dockyard's refit; and Jersey:
+your own words will do, with a key for Jev. Mr Ashby at the inn, with a favour to ask, and the
+Admiral (both in paintings, on the page); the letters; the dockyard's refit; and Jersey:
 a pilot if you ask for one, the passengers, and the tide the boat goes in on.
 Some choices trade one good for another: the contractor's bad beef condemned pleases your people
 and makes the yard at Plymouth slow for you; let pass, the other way about. The next mission, A
@@ -2040,7 +2040,7 @@ YOUR LETTER TO THE ADMIRAL
 When the first command's day is over in your career, quit the level and you go below, where Mr
 Kitto, your clerk, writes your letter to Admiral Sir Edmund Carrow. He asks a matter at a time:
 how it is told, to whom the day is owing, what went wrong, the dead, and whether you ask for
-anything. A matter the day does not have is not asked.
+anything. A matter the day does not have is not asked. On the page it is told in paintings.
 
   2                           take the second of his three wordings
   She struck to the people.   your own words, put down as you type them

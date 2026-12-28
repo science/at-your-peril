@@ -13,6 +13,11 @@ settled questions.
 - **A captain who told Mr Ashby that he would put the letter right with Sir Edmund to his face may do so,** before he is asked anything else of him, and nobody else is offered it. It is a promise in the log, kept or broken. Kept, Mr Ashby hears of it from Sir Edmund and it is worth one of his regard; broken, nobody tells him (decided here, ESTIMATE).
 - **A letter that only finds fault credits nobody,** when it is not certain whom it credits (decided here). It had been read as the captain's praise of himself.
 - **Of a very long speech he answers the end** (decided here), and the player is told so.
+## 2026-12-28 (the letter and the inn on their pages; `all-on-the-page.md`, T242, P5)
+
+- **The career opens them, and holds them** (the plan of 2026-12-26): a page sends what a player could type, and the terminal may carry on either scene at any line.
+- **How the day ended is read on the deck before the letter,** when it is told only as he quits (decided here).
+
 ## 2026-12-28 (one address; `all-on-the-page.md`, T242, P4)
 
 - **The game says which page he should be at, and whichever is open goes there** (the plan of 2026-12-26). The place is worked out from where he is, and never kept, so no page can be out of step with the game.
