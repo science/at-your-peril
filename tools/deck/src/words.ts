@@ -77,8 +77,15 @@ export function slateLines(v: CaptainView, anchors: readonly string[] = [], aler
   }
   for (const d of v.damage) lines.push(`Damage: ${d}`);
   // What cannot wait, flagged (T145): an open question about danger, a danger, the call for orders. Last, so that no line moves as it comes and goes.
-  lines.push(...alerts.filter((a) => a.urgent).map((a) => `⚑ ${alertLine(a)}`));
+  lines.push(...alerts.filter((a) => a.urgent).map((a) => `⚑ ${alertParts(a).text[0]}`));
   return lines;
+}
+
+/** An alert as its box has it: what he says, a paragraph to a line, and its answers, each a button; a thing numbered in what he says ("1. Who leads: I do, sir") is the button for its number. */
+export function alertParts(a: Alert): { text: string[]; answers: { line: string; words: string; long?: true }[] } {
+  const all = alertLine(a).split("\n"), numbered = (l: string) => { const n = /^(\d+)\. /.exec(l)?.[1]; return n !== undefined && a.answers.includes(n) ? n : null; };
+  const things = all.flatMap((l) => { const n = numbered(l); return n ? [{ line: n, words: l, long: true as const }] : []; });
+  return { text: all.filter((l) => !numbered(l)), answers: [...things, ...a.answers.filter((x) => !things.some((t) => t.line === x)).map((x) => ({ line: x, words: x }))] };
 }
 
 /** The clock: the ship's time of day as hh:mm:ss (T29), and its rate or that it is stopped. */

@@ -35,7 +35,7 @@ const PARTY = 30;
 
 /** The seamen who go with so many royalists: enough of ours to make the party what it would have been without them, and never fewer than twenty of ours in all. */
 function seamenWith(world: World, royalists: number, boat: string): number {
-  const marines = world.raidGround?.marines ?? 0, sizes = menFor(world, boat), alone = sizes.includes(PARTY) ? PARTY : sizes.at(-1)!;
+  const marines = world.raidGround?.marines ?? 0, sizes = menFor(world, boat, 0), alone = Math.max(sizes[0]!, ...sizes.filter((n) => n <= PARTY));
   if (!royalists) return alone;
   const party = Math.min(alone + marines, boatCarries(world, boat));
   return Math.max(0, Math.max(OURS_WITH_THEM, party - royalists) - marines);
@@ -50,7 +50,10 @@ export function royalistsGo(world: World, said: number | "all" | "half"): number
   c.asking = null;
   if (n) c.plan.royalists = n;
   else delete c.plan.royalists;
-  if (!c.menSet && aboard) c.plan.men = seamenWith(world, n, c.plan.boats[0] ?? RAID_BOAT);
+  const boat = c.plan.boats[0] ?? RAID_BOAT;
+  if (!c.menSet && aboard) c.plan.men = seamenWith(world, n, boat);
+  // Without them the party goes in the one boat, and no more of ours than she has room for.
+  else c.plan.men = Math.min(c.plan.men, menFor(world, boat).at(-1)!);
   return n;
 }
 
@@ -118,10 +121,11 @@ function raidBoat(world: World): string {
   return ours(world).boatRope?.vessel ?? RAID_BOAT;
 }
 
-/** The party's sizes offered: twenty, thirty, forty, as many as the boat carries; if fewer than twenty, all she carries. */
-function menFor(world: World, boat: string): number[] {
-  const most = boatCarries(world, boat), sizes = [20, 30, 40].filter((n) => n <= most);
-  return sizes.length ? sizes : [most];
+/** The seamen offered: twenty, thirty, forty, as many as there is room for beside the marines; and all there is room for, where that is none of these. With royalists the party goes in every boat. */
+function menFor(world: World, boat: string, royalists = world.council?.plan.royalists ?? 0): number[] {
+  const carries = royalists ? tripCarries(world, boat) : boatCarries(world, boat);
+  const most = Math.max(0, Math.min(40, carries - (world.raidGround?.marines ?? 0)));
+  return [...[20, 30, 40].filter((n) => n < most), most];
 }
 
 /**

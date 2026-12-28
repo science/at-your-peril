@@ -9,6 +9,15 @@ import { offErquyPoint, RAID_COVE } from "./battery-support.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 
 describe("the raid's council (BA8b)", () => {
+  it("with marines aboard, offers no more seamen than the boat has room for beside them: thirty were offered, and twenty-eight went (the newcomer's mission 2)", () => {
+    const w = raidLevel(1);
+    w.raidGround!.marines = 12;
+    openCouncil(w);
+    expect(w.council!.plan).toMatchObject({ men: 28, marines: 12 });
+    councilPick(w, 2);
+    expect(councilOptions(w, "men")).toEqual([20, 28]);
+  });
+
   it("opens on the battery with the plan's defaults: the first lieutenant, thirty men, the place out of its arc, spike, now", () => {
     const w = offErquyPoint();
     const r = openCouncil(w);

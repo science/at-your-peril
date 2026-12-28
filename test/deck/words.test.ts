@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockLine, compassPoint, ladderOrder, ladderRefusal, ladderWords, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { alertParts, clockLine, compassPoint, ladderOrder, ladderRefusal, ladderWords, markName, orderName, pencilName, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { alertLine, byUrgency, type Alert } from "../../src/present/alerts.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
@@ -49,6 +49,16 @@ describe("alerts on the deck page (T145)", () => {
     expect(lines.at(-1)).toBe("⚑ [09:02] Master: Shoal water ahead, sir.");
     expect(lines.slice(0, -1)).toEqual(slateLines(told()));
     expect(lines.join("\n")).not.toMatch(/spare topsails/);
+  });
+
+  it("things numbered in it, to be answered by their numbers, are the buttons, and stand off the slate (the newcomer's raid: a paragraph run together, and buttons that said 1 to 5)", () => {
+    const plan: Alert = { kind: "question", t: 3725, who: "First lieutenant", text: 'To take the battery, sir: I lead them.\n1. Who leads: I do, sir\n2. How many: thirty men\nGive me a number to change it, sir, or "carry on".', answers: ["carry on", "1", "2", "belay"], urgent: true };
+    expect(alertParts(plan)).toEqual({
+      text: ["[09:02] First lieutenant: To take the battery, sir: I lead them.", 'Give me a number to change it, sir, or "carry on".'],
+      answers: [{ line: "1", words: "1. Who leads: I do, sir", long: true }, { line: "2", words: "2. How many: thirty men", long: true }, { line: "carry on", words: "carry on" }, { line: "belay", words: "belay" }],
+    });
+    expect(alertParts(waits)).toEqual({ text: ["[09:00] First lieutenant: Shall I get the spare topsails up, sir?"], answers: [{ line: "yes", words: "yes" }, { line: "no", words: "no" }] });
+    expect(slateLines(told(), [], [plan]).at(-1)).toBe("⚑ [09:02] First lieutenant: To take the battery, sir: I lead them.");
   });
 
   it("leaves another vessel's routine business off the slate: our boat in a prize's tow", () => {

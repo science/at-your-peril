@@ -55,8 +55,8 @@ const DECK_DIR = join(import.meta.dirname, "..", "..", "tools", "deck", "dist");
 /** The scenes in paintings, served at /scene/ (the-lightbox.md). */
 const SCENE_DIR = join(import.meta.dirname, "..", "..", "tools", "scene", "dist");
 const MENU_PROMPT = "level> ";
-/** Told in the pages when a level or the game ends, wherever it was quit from (the user's UAT, 2026-12-17). */
-const LEVEL_ENDED = "Level ended: back at the level menu (it is shown here and in the terminal).", GAME_ENDED = "The game is ended. Start it again at the terminal.";
+/** Told in the pages when a level or the game ends, wherever it was quit from (the user's UAT, 2026-12-17). Not in a career: what comes next there is not the menu. */
+const LEVEL_ENDED = "Level ended: back at the level menu.", GAME_ENDED = "The game is ended. Start it again at the terminal.";
 
 async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
@@ -327,7 +327,7 @@ async function main(argv: string[]): Promise<void> {
       level = null;
       const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before
       for (const l of out) console.log(l);
-      viz?.log([...out, LEVEL_ENDED], true, { typed });
+      viz?.log(keeper ? out : [...out, LEVEL_ENDED], true, { typed });
       viz?.use(null); // ashore: the ship just left is not shown behind the menu
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();

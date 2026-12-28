@@ -28,14 +28,28 @@ export function withoutPapers(lines: readonly string[], kinds: readonly string[]
   const entries: Entry[] = [], papers: { paper: Paper; open: boolean }[] = [];
   for (let i = 0; i < lines.length; i++) {
     const p = said.find((x) => x.at === i), kind = kinds?.[i], put = (text: string, paper?: Paper) => entries.push({ text, ...(kind ? { kind } : {}), ...(paper ? { paper } : {}) });
-    if (!p) { put(lines[i]!); continue; }
+    if (!p) { put(ofTheProgram(lines[i]!)); continue; }
     const { at, n, open, ...rest } = p, paper: Paper = { ...rest, lines: lines.slice(at, at + n) };
     papers.push({ paper, open: !!open });
-    if (!folds(paper.lines)) { put(lines[i]!); continue; }
-    put(paper.title, paper);
+    if (folds(paper.lines)) put(calledFor(paper), paper);
+    // A short one is said in the words too, without what its buttons do; where it has any, its first line opens it again.
+    else for (let k = at, opens = !!paper.buttons?.length; k < at + n; k++) {
+      const text = withoutTyped(lines[k]!, paper);
+      entries.push({ text, ...(kinds?.[k] ? { kind: kinds[k] } : {}), ...(opens && text.trim() ? { paper } : {}) });
+      if (text.trim()) opens = false;
+    }
     i += n - 1;
   }
   return { entries, papers };
+}
+
+/** Without where the program keeps the save on the disk, and the switch that keeps none: they are the terminal's. */
+const ofTheProgram = (line: string): string => (/^(?:Career|Progress): .*--no-save keeps none\)$/.test(line) ? "" : line.replace(/^Career: \S+ has gone past/, "Your career has gone past"));
+
+/** What a long reading goes by among the words: its title, or, for a page of the career that has none of its own, what it asks. */
+function calledFor(p: Paper): string {
+  if (!between(p) || p.title !== "Your career") return p.title;
+  return blocksOf(p.lines).filter((b) => b.kind === "para" && b.text.endsWith("?")).at(-1)?.text ?? p.title;
 }
 
 /** A line without what the terminal's player is to type, where the paper has the button for it. */
@@ -44,8 +58,40 @@ export function withoutTyped(line: string, p: Pick<Paper, "buttons">): string {
   return line.replace(/ ?Quit to leave it, and (\w)/, (_, c: string) => ` ${c.toUpperCase()}`).replace(/ Quit to leave it\./, "");
 }
 
+/** What the terminal's prompt has in brackets, where the paper has a button for each thing in it: only what no button does is left. */
+export function withoutPrompt(text: string): string {
+  const inner = /^\((.*)\)$/.exec(text)?.[1];
+  if (inner === undefined) return text;
+  const left = inner.split(/(?<=\.)\s+/).map((s) => {
+    const parts = s.replace(/\.$/, "").split("; "), kept = parts.filter((c) => !PROMPTED.test(c));
+    return kept.length === parts.length ? s : kept.length ? `${kept.join("; ")}.` : "";
+  }).filter((s) => s).join(" ");
+  return left ? `(${left})` : "";
+}
+const PROMPTED = /^(?:Choose \d(?: to \d+| or \d|, \d or \d)?|Enter (?:to go on|to go on deck|for .+)|papers to read your papers|skip to go to sea|council to call the officers.*|back for the chart.*)$/;
+
 /** Told between levels: it asks him something, or is a page to be turned, and lies there until the next. */
 export const between = (p: Paper | null): boolean => p?.choose === "" || !!p?.on;
+
+/** It asks him something, and there is nothing but the paper to answer on: it cannot be put away. */
+export const waits = (p: Paper | null): boolean => p?.choose === "" && !p.on;
+
+/** It has something to press that answers the game as it stands just now. */
+export const asks = (p: Paper): boolean => p.choose === "" || !!p.buttons?.length || !!p.field;
+/** The same only to be read, when the game has gone on from it. */
+export function asRead(p: Paper): Paper { const { choose: _c, buttons: _b, field: _f, on: _o, also: _a, ...rest } = p; return rest; }
+
+/** A paper as it is laid: its heading, what is under it, and, between levels, what came of his last choice, which is told before the next heading and stands above it. */
+export function laidOut(p: Paper): { before: Block[]; head: string; blocks: Block[] } {
+  const all = p.made ? [] : blocksOf((p.menu ? p.lines.slice(0, p.menuAt) : p.lines).map((l) => withoutTyped(l, p)), p.topics);
+  const blocks = waits(p) ? all.map((b) => (b.kind === "para" ? { ...b, text: withoutPrompt(b.text) } : b)).filter((b) => b.text) : all;
+  if (p.menu) return { before: [], head: p.title, blocks };
+  if (blocks[0]?.kind === "head") return { before: [], head: blocks[0].text, blocks: blocks.slice(1) };
+  // Its own title is not told again within it.
+  const at = blocks.findIndex((b) => b.kind === "head" && b.text.replace(/\s*\(.*\)$/, "") === p.title);
+  if (at < 0) return { before: [], head: p.title, blocks };
+  return between(p) ? { before: blocks.slice(0, at), head: blocks[at]!.text, blocks: blocks.slice(at + 1) } : { before: [], head: p.title, blocks: blocks.filter((_, i) => i !== at) };
+}
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 
@@ -68,6 +114,10 @@ export class Sheet {
     this.lay(p);
   }
   close(): void {
+    // What waits for an answer lies there till it has it, and comes back from under what he looked up from it.
+    const asked = this.under.filter(waits).at(-1);
+    if (waits(this.now)) return;
+    if (asked) { this.under = []; this.lay(asked); return; }
     const on = this.now?.on;
     this.clear();
     on?.act();
@@ -105,13 +155,13 @@ export class Sheet {
 
   private lay(p: Paper): void {
     this.now = p;
-    const blocks = p.made ? [] : blocksOf((p.menu ? p.lines.slice(0, p.menuAt) : p.lines).map((l) => withoutTyped(l, p)), p.topics), headed = blocks[0]?.kind === "head" && !p.menu ? blocks.shift()! : null;
-    // Its own title is not told again within it.
-    const again = headed ? -1 : blocks.findIndex((b) => b.kind === "head" && b.text === p.title);
-    if (again >= 0) blocks.splice(again, 1);
+    const { before, head, blocks } = laidOut(p);
     const text = el("div", undefined, "text"), foot = el("div", undefined, "foot"), shut = el("button", "×", "shut");
     shut.type = "button"; shut.title = "Close (Esc)"; shut.setAttribute("aria-label", "Close");
     shut.addEventListener("click", () => this.close());
+    // What came before the heading is read before it: the heading then stands among the rest.
+    const title = el("h3", head);
+    if (before.length) text.append(...this.set(before, p), title);
     text.append(...(p.made ? p.made() : this.set(blocks, p)), ...(p.menu ? [this.menu(p.menu)] : []), ...(p.field ? [this.field(p.field)] : []));
     const button = (words: string, press: () => void, cls?: string) => { const b = el("button", words, cls); b.type = "button"; b.addEventListener("click", press); foot.append(b); };
     const back = this.under.at(-1);
@@ -119,8 +169,8 @@ export class Sheet {
     for (const b of p.buttons ?? []) button(b.words, () => this.o.send(b.line));
     if (p.also) button(p.also.words, p.also.act);
     foot.append(el("span", undefined, "clock"));
-    button(p.on?.words ?? "Close", () => this.close(), p.on ? undefined : "close");
-    this.box.replaceChildren(shut, el("h3", headed?.text ?? p.title), text, foot);
+    if (!waits(p)) button(p.on?.words ?? "Close", () => this.close(), p.on ? undefined : "close");
+    this.box.replaceChildren(...(waits(p) ? [] : [shut]), ...(before.length ? [] : [title]), text, foot);
     this.box.setAttribute("aria-label", p.title);
     this.box.classList.toggle("wide", !!p.menu);
     this.box.hidden = false;

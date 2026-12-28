@@ -51,7 +51,7 @@ export function councilOpen(world: World): { text: string; answers: string[] } |
   if (!c) return null;
   const [said] = c.asking ? councilAskLines(world, c.asking) : councilLines(world), number = (_: unknown, i: number) => String(i + 1);
   return {
-    text: said!.replace(/^First lieutenant: /, "").replace(/\s+/g, " "),
+    text: said!.replace(/^First lieutenant: /, "").split("\n").map((l) => l.trim()).join("\n"),
     answers: c.asking ? councilOptions(world, c.asking).map(number) : ["carry on", ...councilItems(world).map(number), "belay"],
   };
 }

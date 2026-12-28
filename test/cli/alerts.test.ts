@@ -77,9 +77,9 @@ describe("alerts: what is open and wants the captain (T145)", () => {
     openCouncil(w);
     const [a] = alertsOf(s);
     expect(a).toMatchObject({ kind: "question", who: "First lieutenant", urgent: true, answers: ["carry on", "1", "2", "3", "4", "5", "belay"] });
-    expect(a!.text).toMatch(/^To take the battery on the cape from the land side, sir: .* 3\. Where: .*"carry on" to send them/);
+    expect(a!.text).toMatch(/^To take the battery on the cape from the land side, sir: .*\n1\. Who leads: .*\n2\. .*\n3\. Where: .*\n4\. .*\n5\. .*\n.*"carry on" to send them/);
     execute(s, "3");
-    expect(alertsOf(s)[0]).toMatchObject({ answers: ["1", "2"], text: expect.stringMatching(/^Where, sir\? 1\. .* 2\. /) });
+    expect(alertsOf(s)[0]).toMatchObject({ answers: ["1", "2"], text: expect.stringMatching(/^Where, sir\?\n1\. .*\n2\. /) });
     execute(s, "2"); execute(s, "belay");
     expect(alertsOf(s).filter((x) => x.kind === "question")).toEqual([]);
   });

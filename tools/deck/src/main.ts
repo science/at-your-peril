@@ -11,7 +11,7 @@ import type { ChartTool } from "./chart.ts";
 import { briefPaper, ordersPage, ordersPaper } from "./orders-panel.ts";
 import { deck, goTo, keepDeck } from "./follow.ts";
 import { CHART, DECK, inWords } from "../../../src/present/place.ts";
-import { between, Sheet, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
+import { asks, asRead, between, Sheet, waits, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, type P3, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
@@ -30,10 +30,10 @@ import { centred, GlassHold, studyAlpha, studyLines, StudyShown } from "./study.
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
-import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
+import { byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
 import { glow, NightShow } from "./night3d.ts";
-import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { alertParts, compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
@@ -432,17 +432,22 @@ function readOrders(opening = false): void {
   else addWords(["(There are no written orders, sir.)"]);
 }
 
+/** The last paper told that asks him something; and whether one taken up again from the words may still be answered, or only read: what was asked between levels is past when he is at sea. */
+let asking: Paper | null = null;
+const liveYet = (p: Paper): boolean => !asks(p) || (p === asking && (!waits(p) || document.body.classList.contains("ashore")));
+
 /** Lines for the officers' words, each with who it is from (the server's kinds; the page's own notes are the ship's); a long reading is put away under its title, and all of them are given back. */
 function addWords(lines: string[], kinds?: string[], said?: SaidPaper[]): { paper: Paper; open: boolean }[] {
   const box = $("words"), { entries, papers } = withoutPapers(lines, kinds, said);
   words.push(...lines.filter((l) => l.trim()));
+  asking = papers.filter((p) => asks(p.paper)).at(-1)?.paper ?? asking;
   for (const { text, kind, paper } of entries) {
     if (!text.trim()) continue;
     const p = document.createElement("p");
     p.textContent = text;
     p.dataset.kind = kind ?? "ship";
     if (text.startsWith("> ")) p.className = "typed";
-    if (paper) { p.className = "paper"; p.title = "Read it again"; p.addEventListener("click", () => sheet.open(paper)); }
+    if (paper) { p.className = "paper"; p.title = "Read it again"; p.addEventListener("click", () => sheet.open(liveYet(paper) ? paper : asRead(paper))); }
     box.appendChild(p);
   }
   while (box.childElementCount > 500) box.firstElementChild!.remove();
@@ -501,13 +506,13 @@ function showAlerts(): void {
   for (const a of open) {
     const div = document.createElement("div");
     div.className = `alert ${a.kind}${a.urgent ? " urgent" : ""}`;
-    const p = document.createElement("p");
-    p.textContent = alertLine(a);
-    div.appendChild(p);
-    for (const answer of a.answers) {
+    const { text, answers } = alertParts(a);
+    for (const line of text) { const p = document.createElement("p"); p.textContent = line; div.appendChild(p); }
+    for (const { line: answer, words: said, long } of answers) {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = answer;
+      b.textContent = said;
+      if (long) b.className = "long";
       b.addEventListener("click", () => { send(answer); $<HTMLInputElement>("cmd-input").focus(); });
       div.appendChild(b);
     }

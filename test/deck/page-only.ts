@@ -195,7 +195,7 @@ export async function onThePageAlone(career: Career, o: { shots: string; seed?: 
         if (/risk it, or/.test(q.text)) { await type("come back tomorrow"); continue; }
         // Pressed as it is seen: a question may settle itself between the look and the press, and then he looks again.
         const n = await typed(), press = () => page.evaluate((text) => {
-          const a = document.querySelector("#alerts .alert.question"), b = a?.querySelector("p")!.textContent === text ? a.querySelector("button") : null;
+          const a = document.querySelector("#alerts .alert.question"), b = a?.querySelector("p")!.textContent === text ? a.querySelector("button:not(.long)") ?? a.querySelector("button") : null;
           b?.click();
           return !!b;
         }, q.text);

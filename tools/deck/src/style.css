@@ -130,6 +130,7 @@ body.at-chart #written { max-height: 24vh; }
 #alerts .alert.urgent { border-left-color: #e0574a; }
 #alerts .alert p { margin: 0 0 4px; }
 #alerts .alert button { margin: 0 6px 0 0; padding: 1px 10px; font: inherit; color: var(--chalk); background: #3a4648; border: 1px solid #5b6a6b; border-radius: 3px; cursor: pointer; }
+#alerts .alert button.long { display: block; width: 100%; margin: 0 0 4px; padding: 2px 8px; text-align: left; }
 #alerts .alert button:hover { background: #4a5a5c; }
 #alerts .none { color: var(--dim); margin: 0; }
 #log-tabs button.urgent { color: #ff8a7a; }
@@ -204,6 +205,7 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #paper h4 { margin: 14px 0 4px; font-size: 14px; font-weight: normal; letter-spacing: 0.06em; color: #6b4a1c; }
 #paper h5 { margin: 12px 0 2px; font-size: 15px; font-style: italic; font-weight: normal; color: #6b4a1c; }
 #paper .text > :first-child { margin-top: 0; }
+#paper .text > h3 { margin: 12px -28px 12px; padding: 12px 28px 8px; border-top: 1px solid #b9a77a; }
 #paper p { margin: 0 0 9px; }
 #paper p.item { margin: 0 0 6px 1.4em; }
 #paper p.note, #paper .from { font-style: italic; color: #4c4232; }
