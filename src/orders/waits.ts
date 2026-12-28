@@ -41,10 +41,10 @@ const moonUp = (world: World): boolean => (world.sky?.dark ? world.sky.moonUp : 
 
 /** The jolly boat away with the pilot, to lie at the bar or lead: she does not come back to us. */
 const jollyLies = (world: World): boolean => ["lowering", "going", "lying", "leading"].includes(world.channel?.guide?.stage ?? "");
-/** A boat of ours still to come back: on an errand to the shore, kept going to and fro (ferry.ts), or coming from the bar. */
+/** A boat of ours still to come back: on an errand to the shore or about to go on one, kept going to and fro (ferry.ts), or coming from the bar. */
 export function boatsOut(world: World): boolean {
   const f = soldiersOf(world)?.ferried, more = ferryLeft(world) > 0;
-  return !!errandBoat(world) || !!f?.jolly || (more && !!f?.boat) || world.channel?.guide?.stage === "coming" || !!world.raidDue || (!!world.raid && world.raid.stage !== "over");
+  return !!errandBoat(world) || !!ours(world).boats.landAfter || !!f?.jolly || (more && !!f?.boat) || world.channel?.guide?.stage === "coming" || !!world.raidDue || (!!world.raid && world.raid.stage !== "over");
 }
 
 /** The next turn of the kind, as it is and as the master has it. */

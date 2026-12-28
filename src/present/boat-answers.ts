@@ -3,7 +3,7 @@
  * lieutenant's answers, by the figures the boats go by (orders/trips.ts). By docs/references/period-language.md. Invented.
  */
 import { PILOTS_POOL } from "../coast/pilots-bay.ts";
-import { aboutTimeWords } from "../core/clock.ts";
+import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { aboutWords, numberWords } from "../core/words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
@@ -40,7 +40,7 @@ export function tripsAnswer(world: World): string {
   if (!room) return `There's no time for another, sir, if the ship's to be out over the bar on this tide. There are ${still}.`;
   const can = list(t.boats.map((b) => `${trips(b.trips!)} ${b.trips ? "of" : "for"} the ${b.name}`));
   const end = room >= t.left ? `That's time enough for the ${still}, if we keep them at it` : `That's ${numberWords(room)} at the most, and there are ${still}`;
-  return `${each(t.boats)}. To be out over the bar we must weigh by ${aboutTimeWords(t.by)}, and till then there's time for ${can}. ${end}.`;
+  return `${each(t.boats)}. To be out over the bar we must weigh by ${tillWords(t.by)}, and till then there's time for ${can}. ${end}.`;
 }
 
 /** One boatload, and one trip. */

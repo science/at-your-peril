@@ -150,7 +150,7 @@ Another agent, four evenings, offline, as main stood at 36c88c20 with everything
 - **"By nine o'clock there'll be a thousand and twenty fathoms of wet sand".** It is true of this bay. "A mile" would be a better word.
 - **"She's losing ground to leeward, sir",** with an offer to anchor, while the master is beating to the entry by order. The danger is true, so it was not silenced.
 - **"Mr Lisle is away to land the passengers",** for the twelve minutes in which they are going down into the cutter. That is the landing's, in every level.
-- **"Pull her up to the line"** is not read, though the words are the master's own; nor are "how many trips can we make?", "how long will the boats take?", "how many can the boats carry?", "heave to until there's water on the bar" and "will the wind hold?". The first and the last two want orders or answers of their own, and Jev to learn them.
+- **"Pull her up to the line"**, "how many trips can we make?", "how long will the boats take?", "how many can the boats carry?", "heave to until there's water on the bar" and "will the wind hold?" were not read. All are, since 2026-12-28 (`help waiting`; the handoff log, "Waits, plain questions"). Jev is still to learn them.
 
 ## For the user
 
