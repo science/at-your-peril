@@ -4,8 +4,9 @@
  * evening's report, the master's question on a lee-shore day, and the week's end.
  */
 import { describe, expect, it } from "vitest";
+import { createWeek } from "../../src/exercise/week.ts";
 import { playedInHand } from "../../src/exercise/service.ts";
-import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
+import { openWeek, weekLine, weekLines, weekOpen } from "../../src/cli/week-flow.ts";
 
 const text = (ls: string[]) => ls.join("\n");
 /** The offing, the first of what is offered apart from the places. */
@@ -229,5 +230,12 @@ describe("how a raid is to be done", () => {
     const flow = career();
     flow.week.weather[0] = { from: 270, force: 5 };
     expect(flat(weekLine(flow, "raid erquy").lines)).not.toMatch(/no boat can land/);
+  });
+});
+
+describe("the first morning", () => {
+  it("counts the days to the pickup from the night they were landed (T242, P7: landed on the 28th, it said six for seven)", () => {
+    expect(weekLines(createWeek(3, 28)).join(" ").replace(/\s+/g, " ")).toMatch(/landed at the cove last night; in seven days she goes back for them/);
+    expect(weekLines(createWeek(3, 29)).join(" ").replace(/\s+/g, " ")).toMatch(/landed at the cove last night; in six days she goes back for them/);
   });
 });

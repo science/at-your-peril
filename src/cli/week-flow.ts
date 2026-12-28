@@ -238,7 +238,7 @@ export function openWeek(seed: number): { flow: WeekFlow; lines: string[] } {
 
 /** The week's pages at its morning: on the first, the opening; on a later one, taken up again, the morning alone. */
 export function weekLines(week: Week): string[] {
-  const opening = "The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in six days she goes back for them.";
+  const opening = `The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in ${numberWords(weekDays(week))} days she goes back for them.`;
   return week.day === 1 && !week.log.length ? ["", ...wrap(opening), ...morningLines(week)] : morningLines(week);
 }
 
