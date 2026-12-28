@@ -15,6 +15,7 @@ import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "
 import { aboutWords } from "../core/words.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { ENTRY, entryUnlaid } from "./channel-entry.ts";
@@ -217,7 +218,8 @@ export function knownGround(world: World, kind: FindingKind): boolean {
   const { along, off } = byTheLine(ours(world).ship);
   if (channelStage(world) !== "offing") return true;
   const bar = barWater(world);
-  return (wideOfIt(world) || (along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE)) && !!bar && (world.t >= bar.from || (pilotConsIn(world) && !standsOnEarly(world, bar)));
+  const conned = pilotConsIn(world);
+  return (conned || wideOfIt(world) || (along >= APPROACH && along < MOUTH && Math.abs(off) <= 2 * WIDE)) && !!bar && (world.t >= bar.from || (conned && !standsOnEarly(world, bar)));
 }
 
 /** Her head this far (deg) from the way out at her anchor, she is to be turned; the sweeps hold her within three points of it. ESTIMATE. */
@@ -256,7 +258,7 @@ export function marksUntil(world: World): number {
   return Infinity;
 }
 
-/** Her head this far (deg) from the line on the side she is on, wide of it already, she is leaving it. ESTIMATE. */
+/** Her way over the ground this far (deg) from the line on the side she is on, wide of it already, she is leaving it. ESTIMATE. */
 const GOING_WIDER = 10;
 /**
  * She is at the entry, or in the channel by it, and standing in with the marks in sight: the pilot has the way in. There is no more to be told of making for the entry, and the
@@ -266,8 +268,9 @@ export function pilotConsIn(world: World): boolean {
   const v = ours(world), c = world.channel;
   if (!c || !marksSeen(world) || v.crew.moored || v.ship.aground || v.ship.u < 0.5) return false;
   const { along, off } = byTheLine(v.ship);
-  // Wide of the line and going wider, he has not the conning of her.
-  if (Math.abs(off) > WIDE && norm180(c.line - v.ship.heading) * Math.sign(off) > GOING_WIDER) return false;
+  // Wide of the line and going wider, he has not the conning of her: by her way over the ground, for her head allows for the stream (evening 31, 2026-12-28).
+  const g = groundVelocity(v.ship, streamAt(world, v.ship)), made = (Math.atan2(g.east, g.north) * 180) / Math.PI;
+  if (Math.abs(off) > WIDE && norm180(c.line - made) * Math.sign(off) > GOING_WIDER) return false;
   return along >= PACE_FROM && along <= HEAD && Math.abs(off) <= (along >= EARLY_FROM ? 4 * WIDE : PACE_WIDE) && Math.abs(norm180(v.ship.heading - c.line)) <= HEADED_IN && world.t < barTop(world);
 }
 

@@ -97,6 +97,15 @@ describe("at the entry, with the water there", () => {
     expect(kinds([9, 7, 6, 4.5])).toContain("shoaling-fast");
   });
 
+  it("to windward of the line, steered to allow for the stream, she is not leaving it: the pilot cons her across, and nobody asks to heave to (evening 31)", () => {
+    const at431 = (heading: number) => { const w = put(-2150, -321, at(16, 30), heading); ours(w).ship.u = 4 * KNOT; return w; };
+    const w = at431(181); // twelve degrees off the line by her head, three over the ground
+    expect(channelChecks(w).map((f) => f.kind)).toContain("off-the-line");
+    expect(channelStep(w)!.aim).toMatch(/Keep the white rock and the mill in one/);
+    expect(pilotageChecks(w).map((f) => f.kind)).not.toContain("shoal-water");
+    expect(channelStep(at431(200))!.aim).toMatch(/Bring her to the entry/); // going wider in earnest
+  });
+
   it("a few minutes too soon at five knots and in time at three, she is not turned back for it", () => {
     const told = (t: number) => channelChecks(put(-2250, 100, t)).map((f) => `${f.kind}:${f.matter}`);
     expect(told(at(16, 6))).not.toContain("bar-water:early");
