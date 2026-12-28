@@ -17,6 +17,19 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### Royalist soldiers in the week (2026-12-28)
+
+`npm start the-week -- --royalists 100 [--alarmed]`, by name only; the career has none. The plan is `the-royalists.md` (R2, R3, R6, R7). `Week.royalists { came, fit, wounded, dead, missing, left }` and `Week.alarmed` are absent
+unless given (`createWeek`'s third argument), and then nothing draws a die or says a word that it did not before.
+**`src/exercise/royalists.ts`** has who they are, how a party is made up (`partyOf`: twenty of ours, or enough to make fifty), and all that is said of them. **The odds** are in `storming.ts`: each twenty over fifty is worth what the twenty in reserve were
+(`TWENTY`), nobody strays, and against that `BOATS_TAKE`, `SECOND_TRIP`, `NOISE` and `MORE_TO_HIT` are what a large party costs, and `WARNED` is a coast on its guard. All are ESTIMATES. Erquy left to chance has its own (`TWENTY_CARRIES`, `week-day.ts`).
+**Losses** are shared by who was there (`shareLost`). `RaidPlayed.lost.royalists` is what a played raid reports, and its totals include them; `week.killed` and `week.wounded` are ours alone.
+**The council:** M. de Kergoat is the seat `royalist`; he has no regard kept. Fort-la-Latte is put forward only with sixty fit or more, and no raid on a warned coast. **On a warned coast** the batteries' double guards last all week, while the coast's attention
+(`WARNED_ATTENTION`) wears off as it always does, so that the pickup is not spoiled by it.
+**The close:** `inPrivate` in `service-close.ts` is the only place where the number is spoken of. Nothing of them may be in Sir Edmund's letter, the papers or the career's log: `test/exercise/service-close.test.ts` holds it.
+**Measured** (`npx tsx scripts/royalist-weeks.ts`, half a minute; whole weeks, the captain taking the first plan put to him): batteries destroyed in a week with 0, 16, 50, 90 and 120 aboard: 0.97, 0.97, 1.06, 1.19, 1.25; our killed 0.81, 0.52, 0.29, 0.28, 0.29; our wounded 6.3, 4.0, 2.1, 1.9, 1.8. Few
+of them spare our own people and do little for the raid; past fifty it is the other way about.
+
 ### Every level played by a captain who says yes (2026-12-28)
 
 `npx tsx scripts/yes-man.ts [level...] [--seeds 1-3] [--turns 150] [--out folder]` plays a level doing as the officers say (`doAsTold`, `scripts/plain-captain.ts`, with `heeds`: he gives the order an officer puts in brackets), and tells how each game ended, whether she touched anything, and each LOOP: two offers taken by turns three times in half an hour.

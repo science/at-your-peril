@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (royalist soldiers in the week, `the-royalists.md`)
+
+- **The number brought off the beach is the measure of that night** (the user): the more there are, the likelier the week's raids, and the fewer of our own people hurt. It is felt in the week and never shown as a score.
+- **More men cost something too** (decided here, ESTIMATES): past seventy the boats go twice, a large party is more easily heard, and there are more of them to be hit. So the gain from each twenty is smaller than the men alone would give.
+- **Nothing of them is in the log or in Sir Edmund's letter** (the user). Captain d'Auvergne speaks of the number once, in private, and his regard moves by it: up for sixty who came home, down for fewer than thirty (decided here, ESTIMATE).
+
 ## 2026-12-28 (T214, E5: who fell)
 
 - **Sir Edmund's number is true of every raid in the week** (asked for by the session that coordinates the work, from what E5 had found). Where the game draws the losses of a party and not the men, each man lost is a marine by the share of marines in it (ESTIMATE): twelve in the forty of the boats, in the fifty landed against a battery (seventy, with the twenty sent after them), and besides thirty seamen at Erquy.
