@@ -285,6 +285,23 @@ mission starts, where the intro text is provided in the game engine (rather than
 - **B6. The water under her keel** in feet when it is little (T249), in every level.
 - **B7. Measured again** over many nights with the new beginning and the new wind, in and out, by each way of going out.
 
+### As built (B1 to B6, 2026-12-27)
+
+- **The list has three things and not four:** the entry, the line in, the pool. Sailing is the button beneath them, "Make sail". The game keeps the list (`src/orders/channel-plan.ts`), and the page ticks the line for itself when one of the captain's own lines lies over both the mill and the rock, for his lines are the page's alone.
+- **The clock** stands while he marks the chart, measures or asks the master about it, and runs at his first order to the ship (`channel.planning`, cleared by the first step of the world). A question to another officer starts it, as in every level.
+- **The orders** are a paper laid over the chart when the page opens, once for each game, with a paragraph by the narrator before them. In the terminal they are printed as they were.
+- **The rule** laid from one mark lies against a second that it passes close by, so that the line through the mill and the rock is true without a steady hand (`layOver`, `tools/deck/src/station.ts`).
+- **The station pointer** (`tools/deck/src/station.ts`) does what the user asked for in the way of the instrument: two arms on two marks. It serves on every chart. A real one has three arms and was coming into use in the 1790s for surveying (NOT VERIFIED how common it was aboard a sloop).
+- **The master** looks over the pool as he does the entry: more than 4 degrees out, or more than 80 metres off the line, and he says so. He never moves it.
+- **Her place at the start** is pencilled on the chart.
+
+**Measured (B7, `npx tsx scripts/channel-nights.ts`), twelve nights each, a scripted captain who follows the pilot's directions:**
+
+- **In,** calling the way every twenty seconds: 12 of 12 in the pool, between 16:23 and 16:36, at most 36 metres off the line. Calling it once a minute: 12 of 12, at most 22 metres off. Holding fifteen metres to the west: 12 of 12, at most 33 off.
+- **Out,** under the sweeps with the jolly boat leading, and between the two lights: 12 of 12 each, clear at about 19:03. **Under topsails, 0 of 3:** the wind is only 56 degrees off the way out, so she cannot lie it, and is set on to the east bank.
+- **Held thirty metres to the west** (six nights, once a minute): all six got in, and two touched the west bank at 16:11 and blew clear. So the directions say "a little" to the west.
+- These say that the directions are enough, and not that a player will find it easy: the script reads its place truly and never dawdles.
+
 ## Not verified
 
 - **The sands, the channel and the tide's streams in it** are invented for this place. Channels of this kind are on that coast: the bay of Saint-Brieuc dries for miles. The width and the slopes are ESTIMATES.

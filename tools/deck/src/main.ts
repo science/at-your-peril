@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import type { ChartTool } from "./chart.ts";
-import { ordersPage } from "./orders-panel.ts";
+import { briefPaper, ordersPage } from "./orders-panel.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel, wheelPlace } from "./ship3d.ts";
@@ -352,10 +352,10 @@ function connect(): void {
       if (no) ladderNo = { words: no, until: performance.now() + LADDER_NO_MS };
     }
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
-    else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); }
+    else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); }
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); briefed = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
   };
 }
 
@@ -1660,6 +1660,7 @@ function wireInput(): void {
     // The sextant raised or lowered, and the chart held up on deck, where the pilot's channel has them (the-pilots-channel.md, PC5).
     if (e.altKey && e.code === "KeyX") { e.preventDefault(); if (sextant.up) lowerSextant(true); else raiseSextant(); return; }
     if (e.altKey && e.code === "KeyC") { e.preventDefault(); holdChart(!chartUp); return; }
+    if (e.key === "Escape" && !$("brief").hidden) { e.preventDefault(); showBrief(false); return; }
     if (e.key === "Escape" && chartUp) { e.preventDefault(); holdChart(false); return; }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
@@ -1920,7 +1921,32 @@ let latestRate = 1, latestPaused = false;
 const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"), $("chart-tools"), $("chart-readout"), $<HTMLFormElement>("chart-name"), {
   send: (line) => send(line),
   fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); },
+  plan: (what) => {
+    if (what === "read") showBrief(true);
+    else if (what === "help") send("ask the master for help");
+    else { send("resume"); holdChart(false); }
+  },
 });
+
+/**
+ * Where a level begins at the chart (the-pilots-channel.md, B2): the chart is up when the page opens, with the captain's orders laid over it to be read
+ * first. Once for each game the page is told of; "Read the orders again" lays them there again.
+ */
+let briefed = false;
+function showBrief(up: boolean): void {
+  const c = chartPage.chart, box = $("brief");
+  if (up && c) { box.replaceChildren(...briefPaper(c, () => showBrief(false))); box.scrollTop = 0; }
+  box.hidden = !up;
+  if (!up) $<HTMLInputElement>("cmd-input").focus();
+}
+function openAtChart(): void {
+  if (chartPage.chart?.plan?.waiting) {
+    if (briefed || !feed.latest()?.landmarks) return;
+    briefed = true;
+    if (feed.latest()!.captain?.at !== "below") holdChart(true);
+    if (chartPage.chart.written) showBrief(true);
+  } else if (!$("brief").hidden && !chartPage.chart?.plan) showBrief(false);
+}
 /** The chart held up on deck, or put back by the binnacle: only where the pilot has it there. */
 function holdChart(up: boolean): void {
   const f = feed.latest();
@@ -2003,7 +2029,7 @@ function showStation(c: PovFrame["captain"] | undefined): void {
     : c!.to === "below" ? "Going below…" : "Going on deck…";
 }
 const push = feed.push.bind(feed);
-feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); };
+feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused; push(frame, rate, paused); if (!briefed) openAtChart(); };
 
 /** For the browser test (test/deck/e2e.test.ts). */
 (window as unknown as { __deck: object }).__deck = {
@@ -2028,6 +2054,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   chartAt: (at: { lat: number; lon: number }) => chartPage.screenAt(at),
   chartAngles: () => chartPage.measured(),
   chartTacks: () => chartPage.tacksShown(),
+  chartStation: () => chartPage.stationShown(),
   get chartLegs() { return chartPage.legs.length; },
   words: () => [...words],
   /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */

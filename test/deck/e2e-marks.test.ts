@@ -34,6 +34,7 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     const w = pilotsLevel(1);
     Object.assign(ours(w).ship, PILOTS_ENTRY, { heading: PILOTS_LINE, u: 2, v: 0 });
     w.t = 8.25 * 3600;
+    delete w.channel!.planning; // she has long since sailed
     session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: false });
     server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
     browser = await deckBrowser();

@@ -87,7 +87,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "draw-off": return (i.side === undefined || i.side === "east" || i.side === "west") && (i.ready === undefined || i.ready === true);
     case "guide": return i.want === "lie" || i.want === "lead";
     case "lighten": return (i.what === undefined || i.what === "water" || i.what === "guns") && (i.count === undefined || (Number.isInteger(i.count) && i.count > 0));
-    case "lay-off": return ["mark", "master", "how"].includes(i.what) && (i.at ? i.what === "mark" && departureValid(i.at, mark) : i.what !== "mark");
+    case "lay-off": return ["mark", "master", "how"].includes(i.what) && (i.part === undefined || (["line", "pool", "way"].includes(i.part) && (i.what !== "mark" || i.part === "pool"))) && (i.at ? i.what === "mark" && departureValid(i.at, mark) : i.what !== "mark");
     case "waypoint": return i.what === "name" ? typeof i.which === "string" && nameValid(i.name) : i.what === "mark" && i.which === undefined && (i.name === undefined || nameValid(i.name)) && (i.at === undefined || departureValid(i.at, mark)) && (i.tack === undefined || i.tack === "starboard" || i.tack === "larboard");
     case "measure": return ["bearing", "angle", "wait", "line", "bar", "pool", "jolly-boat"].includes(i.what) && [i.of, i.and].every((x) => x === undefined || mark(x)) && (i.deg === undefined || (i.deg > 0 && i.deg <= 180));
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;

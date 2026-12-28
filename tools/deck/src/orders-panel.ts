@@ -25,6 +25,44 @@ export function ordersList(chart: ChartFrame): HTMLElement[] {
   });
 }
 
+type Plan = NonNullable<ChartFrame["plan"]>;
+
+/** What he is to work out on the chart before she sails: ticked when it is done, and how the next is found. `ruled`, that he has ruled the line in at the page. */
+export function planList(chart: ChartFrame, ruled: boolean, press: (what: "read" | "help" | "sail") => void): HTMLElement[] {
+  const plan = chart.plan;
+  if (!plan) return [];
+  const box = el("section", undefined, "plan"), list = el("ul"), steps = planSteps(plan, ruled), next = steps.find((s) => !s.done);
+  for (const s of steps) {
+    const li = el("li", undefined, s.done ? "done" : "not-begun");
+    li.dataset.step = s.id;
+    li.append(el("div", `${STATE_MARK[s.done ? "done" : "not begun"]} ${s.words}`));
+    if (s === next) li.append(el("div", s.how, "how"));
+    list.append(li);
+  }
+  const button = (words: string, what: "read" | "help" | "sail") => { const b = el("button", words) as HTMLButtonElement; b.type = "button"; b.dataset.plan = what; b.addEventListener("click", () => press(what)); return b; };
+  box.append(el("h4", plan.waiting ? "On the chart, before she sails" : "On the chart"), list,
+    ...(next ? [] : [el("p", plan.waiting ? "That's all the pilot gives. The master will tell you when she's at each place you have marked." : "All marked.")]),
+    button("Read the orders again", "read"), ...(next ? [button("Ask the master for help", "help")] : []), ...(plan.waiting ? [button("Make sail", "sail")] : []));
+  return [box];
+}
+
+/** The steps as they stand: the line in is done when he has ruled it at the page, too. */
+export const planSteps = (plan: Plan, ruled: boolean): Plan["steps"] => plan.steps.map((s) => (s.id === "line" && ruled ? { ...s, done: true } : s));
+
+/** The paper laid over the chart before she sails: how she lies, and his orders whole. */
+export function briefPaper(chart: ChartFrame, shut: () => void): HTMLElement[] {
+  const w = chart.written, b = el("button", "To the chart") as HTMLButtonElement;
+  b.type = "button";
+  b.addEventListener("click", shut);
+  const foot = el("div", undefined, "foot");
+  foot.append(b);
+  return [
+    ...(chart.plan ? [el("p", chart.plan.scene, "scene")] : []),
+    ...(w ? [...(w.from ? [el("p", `Your orders, from ${capital(w.from)}`, "from")] : []), ...w.parts.flatMap((p) => [el("h4", p.head), ...p.text.split("\n\n").map((t) => el("p", t))])] : []),
+    foot,
+  ];
+}
+
 /** One thing folded under its title, in the cabin's panel; `toggled` is told of it opened or shut. */
 export function folded(title: string, summary: string, text: readonly string[], toggled: (title: string, open: boolean) => void): HTMLDetailsElement {
   const d = document.createElement("details");

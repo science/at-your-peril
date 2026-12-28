@@ -1,6 +1,7 @@
 /** What is said of the pilot's entry while it is laid off on the chart (src/orders/channel-entry.ts). By docs/references/period-language.md. Invented. */
 import { compassWords, halfPointWords, norm360 } from "../core/angles.ts";
-import { entryMarks, entryUnlaid, entryWrong } from "../orders/channel-entry.ts";
+import { entryMarks, entryUnlaid, entryWrong, POOL, POOL_ANGLE, poolWrong } from "../orders/channel-entry.ts";
+import { orderedPlace } from "../orders/level-orders.ts";
 import type { World } from "../orders/world.ts";
 
 export const NO_ENTRY = "I know of no entry here to lay off, sir.";
@@ -24,5 +25,31 @@ export function entryMarkedWords(world: World, at: { x: number; y: number }): st
 }
 
 export const entryLaidWords = (world: World): string => entryUnlaid(world) ? NO_ENTRY : "I've laid off both lines, sir, and marked the entry where they cross. (make for the entry)";
+
+/** How the line in is ruled, and how the pool is found upon it. */
+export function poolHelp(world: World): string {
+  if (!world.channel) return NO_ENTRY;
+  return `The line in is by the mill and the white rock in one, sir: rule from the mill, over the rock, and on out to sea, and it runs ${compassWords(norm360(world.channel.line + 180))} past the entry. The pool is on that line, where the spire is ${POOL_ANGLE} degrees from the mill. `
+    + `(At the chart: take "Rule, two points", press on the mill and drag over the rock and out. Then take the Station pointer, click the spire and then the mill, and set it to ${POOL_ANGLE}: bring it to the line, click, and in the box that opens press "the pool". Or say: lay off the pool for me)`;
+}
+
+/** "Ask the master for help", over the chart: what is next to be done there. */
+export const planHelp = (world: World): string => entryUnlaid(world) || orderedPlace(world, POOL) ? entryHelp(world) : poolHelp(world);
+
+/** The pool marked by the captain: whether the master makes it the same, or what is wrong with it. */
+export function poolMarkedWords(at: { x: number; y: number }): string {
+  const wrong = poolWrong(at);
+  if (!wrong) return `The pool, aye aye, sir. I make it the same: the rock and the mill in one, and the spire ${POOL_ANGLE} degrees from the mill.`;
+  const off = wrong.off ? "it's off the line of the rock and the mill" : "";
+  const deg = Math.abs(wrong.deg - POOL_ANGLE) > 1 ? `${off ? "from there " : "From there "}the spire would be ${wrong.deg} degrees from the mill, and the pilot gives ${POOL_ANGLE}` : "";
+  return `I've marked it, sir, but I don't make it the same. ${cap([off, deg].filter(Boolean).join("; and "))}. (ask the master for help; or mark it again)`;
+}
+
+/** What the master has laid off at a word. */
+export function partLaidWords(world: World, part: "line" | "pool" | "way"): string {
+  if (part === "line") return `I've ruled the line in, sir, from the mill over the white rock and out to sea: ${compassWords(world.channel!.line)} going in.`;
+  if (part === "pool") return `I've marked the pool, sir, on the line of the rock and the mill, where the spire is ${POOL_ANGLE} degrees from the mill.`;
+  return `I've laid it all off, sir: the entry where the spire's line and the tree's cross; the line in, ${compassWords(world.channel!.line)}, by the rock and the mill; and the pool on it, where the spire is ${POOL_ANGLE} degrees from the mill. (make for the entry)`;
+}
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

@@ -736,14 +736,19 @@ function readLighten(said: string): DeckIntent | null {
 }
 
 /** The pilot's entry laid off on the chart (channel-entry.ts): "mark the entry at 48°39.22'N 2°28.45'W", "mark the entry where the tree bears southwest and the spire southeast by half south", "lay off the entry for me", "how do I find the entry?". */
-const MARK_ENTRY = /^(?:mark|put|pencil|plot|set|lay|lay off|lay down)(?: down)? entry(?: down)? (?:at|where|by|from|with) (.+)$/;
-const MASTER_LAYS = /^(?:(?:you|master|have master|let master|get master to|please|will you|ask master to) )*(?:lay off|lay down|lay|find|work out|plot|mark|show)(?: me| us)? entry(?: (?:for (?:me|us)|yourself|on chart|by pilots? bearings|by bearings))+$|^(?:(?:you|master|have master|let master|get master to|please|ask master to) )*(?:lay off|lay down|work out|find) entry$/;
-const HOW_ENTRY = /^(?:(?:tell me |show me |explain |ask master )?how (?:do|can|should|would|am) (?:i|we)(?: to)? (?:find|lay off|lay down|mark|work out|plot|get to)|(?:show me|tell me|explain) how to (?:find|lay off|lay down|mark|work out|plot)|(?:help|help me|help us)(?: to)? (?:find|with|lay off|mark|plot)|(?:tell me|show me|explain) how (?:i|we) (?:find|lay off|mark)|mark|plot) entry(?: on chart)?$/;
+const MARK_ENTRY = /^(?:mark|put|pencil|plot|set|lay|lay off|lay down)(?: down)? (entry|pool)(?: down)? (?:at|where|by|from|with) (.+)$/;
+const MASTER_LAYS = /^(?:(?:you|master|have master|let master|get master to|please|will you|ask master to) )*(?:lay off|lay down|lay|find|work out|plot|mark|show|rule)(?: me| us)? (entry|line(?: in)?|pool|channel|way in)(?: (?:for (?:me|us)|yourself|on chart|by pilots? bearings|by bearings))+$|^(?:(?:you|master|have master|let master|get master to|please|ask master to) )*(?:lay off|lay down|work out|find) (entry|line(?: in)?|pool|channel|way in)$/;
+const HOW_ENTRY = /^(?:(?:tell me |show me |explain |ask master )?how (?:do|can|should|would|am) (?:i|we)(?: to)? (?:find|lay off|lay down|mark|work out|plot|get to)|(?:show me|tell me|explain) how to (?:find|lay off|lay down|mark|work out|plot)|(?:help|help me|help us)(?: to)? (?:find|with|lay off|mark|plot)|(?:tell me|show me|explain) how (?:i|we) (?:find|lay off|mark)|mark|plot) (entry|line(?: in)?|pool|channel|way in)(?: on chart)?$/;
+const LAID_PART: Record<string, "line" | "pool" | "way"> = { line: "line", "line in": "line", pool: "pool", channel: "way", "way in": "way" };
 function readLayOff(said: string, ctx: ParseContext): DeckIntent | null {
-  if (HOW_ENTRY.test(said)) return { kind: "lay-off", what: "how" };
-  if (MASTER_LAYS.test(said)) return { kind: "lay-off", what: "master" };
-  const where = MARK_ENTRY.exec(said)?.[1], by = where ? readDeparture(where, ctx) : null;
-  return by?.kind === "departure" && by.by && by.by.kind !== "bearing" ? { kind: "lay-off", what: "mark", at: by.by } : null;
+  const part = (m: RegExpExecArray) => { const p = LAID_PART[m.slice(1).find((x) => x !== undefined) ?? ""]; return p ? { part: p } : {}; };
+  const how = HOW_ENTRY.exec(said), lays = how ? null : MASTER_LAYS.exec(said);
+  // Only the entry is spoken of so where there is no channel: "the line" and "the pool" are other things elsewhere.
+  const here = (p: object) => !("part" in p) || ctx.marks.some((m) => m.place && m.id === "spire");
+  if (how && here(part(how))) return { kind: "lay-off", what: "how", ...part(how) };
+  if (lays && here(part(lays))) return { kind: "lay-off", what: "master", ...part(lays) };
+  const m = MARK_ENTRY.exec(said), by = m ? readDeparture(m[2]!, ctx) : null;
+  return m && by?.kind === "departure" && by.by && by.by.kind !== "bearing" ? { kind: "lay-off", what: "mark", at: by.by, ...(m[1] === "pool" ? { part: "pool" as const } : {}) } : null;
 }
 
 /**

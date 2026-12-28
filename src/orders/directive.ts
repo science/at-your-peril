@@ -223,7 +223,7 @@ export type DeckIntent =
   /** To float higher: her fresh water started, or so many guns hove overboard (lighten.ts); with nothing named, what may go is asked. */
   | { kind: "lighten"; what?: "water" | "guns"; count?: number }
   /** The pilot's entry laid off on the chart (channel-entry.ts): marked by the captain at a point or by two bearings, laid off by the master, or how it is done. */
-  | { kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy }
+  | { kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy; /** The entry, unless he names another part of the way in, or the whole of it. */ part?: "line" | "pool" | "way" }
   /** A place of the captain's own on his chart (waypoints.ts): marked at a point, or where she is; `tack`, where she is to go about on to that tack; or named again. */
   | { kind: "waypoint"; what: "mark" | "name"; at?: DepartureBy; which?: string; name?: string; tack?: Hand }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }

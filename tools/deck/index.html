@@ -30,6 +30,8 @@
       <button data-tool="rule-ship" title="Bearing and distance from her place on the chart to the pointer; click to pencil the line">Rule from the ship</button>
       <button data-tool="rule" title="Press on one point and drag to another (or shift-drag with any tool): the bearing of each end from the other is written there">Rule, two points</button>
       <button data-tool="protractor" title="Click one line and then another, or drag from one to the other: the four angles where they cross">Protractor</button>
+      <button data-tool="station" title="Click one mark and then another: the angle between them, wherever you bring the point. Set an angle, and the point keeps to the places that have it, and goes to where one of your lines meets it. Click to mark the place">Station pointer</button>
+      <label id="station-angle" hidden>Set to <input type="number" min="1" max="179" step="0.5" placeholder="any" aria-label="The angle between the two marks, in degrees">°</label>
       <button data-tool="tacks" title="To a place she cannot lie: where to go about, from her place to the pointer (or drag from any point). Shift: the other way round. Click to pencil it">Tacks</button>
       <button data-tool="eraser" title="Click a pencil mark to rub it out (or click it with the right button, whatever the tool)">Eraser</button>
       <button data-tool="fix" title="Click where she is: her position goes in the order line, for the master">Fix</button>
@@ -47,9 +49,10 @@
       </select>
     </div>
     <div id="chart-readout" hidden></div>
-    <form id="chart-name" hidden autocomplete="off"><label>Name <input maxlength="32" spellcheck="false" aria-label="The waypoint's name"></label><button type="button" hidden></button></form>
+    <form id="chart-name" hidden autocomplete="off"><label>Name <input maxlength="32" spellcheck="false" aria-label="The waypoint's name"></label><span></span></form>
     <div id="below-words"></div>
   </div>
+  <div id="brief" hidden></div>
   <form id="cmd"><input id="cmd-input" autocomplete="off" spellcheck="false" placeholder="Give an order, sir (Enter). Drag to look round; F1 for the keys."></form>
   <div id="keys" hidden>
     <h3>On the quarterdeck</h3>

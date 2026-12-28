@@ -365,6 +365,11 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
+**It begins at the chart.** When the page opens, the clock is stopped, the chart is up, and your orders lie over it. Read them, and press **To the
+chart**. The list at the upper left has the three things to work out from the pilot's directions, how the next is done, and a tick against each that is
+done. Nothing you mark there starts the clock. **Make sail** does, or your first order to the ship. You may sail with nothing marked. The three are
+the entry, the line in, and the pool:
+
 **The entry is on no chart.** Lay it off yourself before you make for it. The pilot gives what two marks bear *from* the
 entry: the lone tree south-west, the ruined spire south-east by half south. You work from the land, so each line goes down
 the other way about: from the tree to the north-east, from the spire to the north-west by half north. Where the two cross is
@@ -374,10 +379,23 @@ shows the angles where the lines cross; the pilot's own figure is 84 degrees. Th
 and click, and in the small box that opens press **the entry**. The master looks it over: "I make it the same", or what each mark would bear from where you put it. You may mark it
 again as often as you like, and where you marked it is where he will take her.
 
+**The line in** goes by the mill and the white rock. With **Rule, two points**, press on the mill and drag over the rock and on out to sea, past the
+entry. When it passes close by the rock the rule lies against it, and the words by the pointer say "Laid over the white rock". It
+should pass close by the entry you marked: if it does not, one of the two is wrong.
+
+**The pool** is on that line, where the ruined spire is 64 degrees from the mill. Take the **Station pointer**. Click the spire and then the mill, and
+two arms run from them to your pointer, with the angle between them. Put 64 in the box **Set to** beside the button. Now the point keeps to the places
+that have that angle, and when you bring it near your line it goes to where the two meet. Click there, and press **the pool**. The master looks this
+over too. He tells you when he believes she is there, as he does at every place you have marked.
+
+She begins to the north and east, close-hauled to the south-west. Hold on until the spire comes to its bearing, and then bear up to the south-east for the
+entry. If you must be to one side of the line on the way in, be a little to the west: the wind blows her off that bank, and the making tide lifts her. On the east bank
+it holds her.
+
 **Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five
 or six knots she is on the sand before you have seen the marks open and brought her back.
 
-"Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it. With no chart before you, "mark
+"Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it, and so with "the line", "the pool", or "the channel" for all three. With no chart before you, "mark
 the entry where the tree bears southwest and the spire bears 141" serves as well.
 
 **Have the master take her there.** "Make for the entry", once it is marked, has him take her there by his reckoning, and put her on the pilot's

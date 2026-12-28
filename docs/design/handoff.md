@@ -46,6 +46,13 @@ which `waypointChecks` turns into the finding `go-about`. The intent is `waypoin
 that they were shown our one light before the level began (the council's one in the morning). The first lieutenant's question at nine is the finding `friends-gone` (`goneChecks`, `src/orders/surf-counsel.ts`), and the master's on the last night
 is `leave-the-night`. `Service.unsignalled` now means one light and no boat. The career: `nightNotUsed` (`src/exercise/service.ts`). A test that wants the old rough 28th passes `{ rough: true }`. Test: `test/cli/three-nights.test.ts`.
 
+### The pilot's channel begun at the chart (T248), and feet under the keel (T249) (2026-12-27)
+
+The level opens with the clock stopped and the captain over his chart: `channelPlan` (`src/orders/channel-plan.ts`) is the list of what he is to mark, sent as `ChartFrame.plan`; `channel.planning` is cleared by the first step of the world, and
+orders that only mark or measure do not start the clock (`session.ts`, `atChart`). A browser test that sets a ship down mid-channel deletes `planning`, or the orders are laid over its page. The pool is marked and looked over as the entry is (`channel-entry.ts`:
+`markPool`, `poolWrong`). On the page: `#brief` (`briefPaper`), `planList`, the station pointer and the rule laid over two marks (`tools/deck/src/station.ts`). Browser test: `test/deck/e2e-plan.test.ts`. Measures: `scripts/channel-nights.ts`, and
+`the-pilots-channel.md`, "Begun at the chart". T249: `feetUnder`, `underKeelWords` (`src/orders/lead.ts`).
+
 ### The pilot's channel, PC1 to PC8 (T241, 2026-12-26)
 
 The level `pilots-channel` (`src/cli/pilots-level.ts`), by name only: the ship taken over the sands by a pilot's marks, her passengers landed, and out before the bar shuts. Plan and

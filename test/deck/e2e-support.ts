@@ -23,6 +23,7 @@ export interface Page {
   on(ev: "console", fn: (m: { type(): string; text(): string }) => void): void;
   goto(url: string): Promise<unknown>;
   waitForFunction<A>(fn: (arg: A) => unknown, arg?: A, opts?: { timeout: number }): Promise<unknown>;
+  waitForSelector(sel: string, opts?: { timeout: number }): Promise<unknown>;
   waitForTimeout(ms: number): Promise<void>;
   evaluate<T, A = undefined>(fn: (arg: A) => T, arg?: A): Promise<T>;
   textContent(sel: string): Promise<string | null>;

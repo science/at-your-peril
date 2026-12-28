@@ -58,7 +58,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { beatAnswer } from "../present/beat-words.ts";
-import { ENTRY, eraseEntry } from "../orders/channel-entry.ts";
+import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, makingFor, noteCaptain, orderedPlace, stepForNext } from "../orders/level-orders.ts";
@@ -990,7 +990,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       }
       // Every order starts the clock (T115), but an officer's question still open waits on the captain (T95).
       if (!others) {
-        if (!world.officers.inquiry) resume(s.clock);
+        // Over his chart before she sails, what he marks there and asks of it lets her lie (T248): the clock runs at his first order to the ship.
+        const atChart = !!world.channel?.planning && acts.every((a) => a.kind === "lay-off" || a.kind === "waypoint" || a.kind === "measure");
+        if (!world.officers.inquiry) { if (!atChart) resume(s.clock); }
         // The surf (T178 part 2): the clock waits for his answer, as when the question is put unordered.
         else if (world.officers.inquiry.at === world.t && questionCannotWait(world.officers.inquiry.kind)) pause(s.clock);
         // "Come back tomorrow" on a night too rough for the boat: the night is over.
@@ -1758,7 +1760,7 @@ function erase(s: Session, rub: Rub): string[] {
   const name = rub.name, same = (x: string) => x.toLowerCase().replace(/^the /, "") === name;
   const waypoint = waypointOf(world, name);
   if (waypoint) { eraseWaypoint(world, waypoint); return [rubbedOut(1)]; }
-  if (name === ENTRY && eraseEntry(world)) return [rubbedOut(1)];
+  if (eraseMarked(world, name)) return [rubbedOut(1)];
   const printed = world.objects.find((o) => same(o.name) || o.aliases.some(same));
   if (printed) return [`(${printed.name} is printed in ink.)`];
   const of = chartOf(world).marks.find((m) => same(m.name) || m.of === name)?.of;

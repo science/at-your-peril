@@ -39,6 +39,10 @@ export interface Channel {
   sights?: Sights;
   /** He has asked whether to let go the anchor short of the pool: not asked again. */
   shortAsked?: true;
+  /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
+  planning?: true;
+  /** The line in has been ruled by the master (channel-entry.ts); a captain at the page rules it for himself, and the page knows it. */
+  lineRuled?: true;
   /** The jolly boat, once she has been sent (channel-lead.ts). */
   guide?: Guide;
 }

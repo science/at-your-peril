@@ -1649,9 +1649,8 @@ Also found by: mark, bearing, bearings, sextant, angle, leading marks, channel. 
 ```text
 STEERING BY MARKS ON THE LAND
 
-A pilot brings a ship to a place that no chart shows by things on the land that can be seen from the
-sea: a spire, a tree, a rock, a mill. This is used in the level pilots-channel. By day only: the
-marks must be plainly seen.
+A pilot brings a ship to a place that no chart shows by things on the land seen from the sea: a
+spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by day only.
 
   take a bearing of the spire   (what does the spire bear?): its bearing, ruled on the chart. When a
                                 second mark's is taken within ten minutes, the lines cross where the
@@ -1665,8 +1664,10 @@ marks must be plainly seen.
 
 Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
 Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.
-  ask the master for help       he says how the entry is laid off, line by line
-  lay off the entry for me      he does it; then "make for the entry"
+  ask the master for help       he says how the entry is laid off, and then the line and the pool
+  lay off the entry for me      he does it ("the line", "the pool", "the channel" for all three)
+The level begins at the chart, the clock stopped till "Make sail". The Station pointer there finds
+where two marks are so many degrees apart.
 
 On the deck page: hold the glass (Tab) on a mark for two seconds, and its bearing is taken. Alt+X
 raises the sextant. Its left half looks straight ahead, and its right half as many degrees to the
@@ -1688,9 +1689,8 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 line; both to one side of you, go to that side
 With the wind abeam or ahead of it, go out under the sweeps: sail will not bring you up to windward.
 
-A tide across the line carries her off it, though her head points along it. Point her up into the
-tide until the marks stay in one. If the master offers the nearest course that she can lie, say
-yes, or she keeps the old one. Say yes when he asks to slow her, too: go in at three or four knots.
+A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
+If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.
 More: docs/player/landing.md
 ```
 

@@ -4,17 +4,15 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { draughtOf } from "./lighten.ts";
 import { compassWords, halfPointWords } from "../core/angles.ts";
-import { angleBetween, ENTRY_BEARINGS, byTheLine, PILOTS_POOL } from "../coast/pilots-bay.ts";
+import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { barLeft, barWater, channelStage, marksSeen, OUT, pilotAway, sweepsServe } from "./channel.ts";
-import { entryUnlaid } from "./channel-entry.ts";
+import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { headingFor } from "./tide-set.ts";
 import { aboutWords } from "../core/words.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
 import { ours, type World } from "./world.ts";
-
-const POOL_ANGLE = Math.round(angleBetween("spire", "mill", PILOTS_POOL));
 
 /** When the falling tide leaves her on the ground where she lies (game time, s), looked for over the next twelve hours; null if it does not. */
 function sitsDownAt(world: World): number | null {

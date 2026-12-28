@@ -24,7 +24,9 @@ import { beatOf, type ChartBeat } from "./beat-frame.ts";
 import { writtenOrders, type WrittenOrders } from "./written-orders.ts";
 import { orderBookNow, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
-import { levelAim } from "../orders/level-orders.ts";
+import { levelAim, orderedPlace } from "../orders/level-orders.ts";
+import { ENTRY, POOL } from "../orders/channel-entry.ts";
+import { channelPlan, type Plan } from "../orders/channel-plan.ts";
 import { tagShown } from "../orders/known.ts";
 import { struckLabel } from "../orders/struck-known.ts";
 import { clockTime, describeEvent } from "./text.ts";
@@ -61,8 +63,10 @@ export interface ChartFrame {
   written?: WrittenOrders & { aim?: string };
   /** The places he has marked for himself (orders/waypoints.ts): `tack`, she is to go about there, on to that tack. None till he marks one. */
   waypoints?: { id: string; name: string; lat: number; lon: number; tack?: "starboard" | "larboard" }[];
-  /** A place that he is to work out and mark for himself (channel-entry.ts): the page has a tool for it. */
-  toMark?: string;
+  /** Places that he is to work out and mark for himself (channel-entry.ts), by name, less those he has marked: the page offers them as a waypoint's name. */
+  toMark?: string[];
+  /** What he is to work out on the chart before she sails, how, and what is done (channel-plan.ts). In the pilot's channel alone, till she is in it. */
+  plan?: Plan;
   captain: { at: Where; to: Where | null };
   /** The casts of the lead, pencilled where the master reckoned she was, with the depth found (null: no bottom). */
   casts?: { lat: number; lon: number; fathoms: number | null; when: string; bottom: string | null }[];
@@ -173,7 +177,7 @@ export function chartFrame(world: World): ChartFrame {
     ...(casts.length ? { casts } : {}),
     ...(waypoints.length ? { waypoints } : {}),
     ...writtenOf(world),
-    ...(world.channel ? { toMark: "the entry" } : {}),
+    ...planOf(world),
     ...notesOf(world),
     ...pilotOf(world),
     ...(c.at === "below" && !world.wounded ? { heading: (Math.round(ours(world).ship.heading / POINT) * POINT) % 360 } : {}),
@@ -184,6 +188,11 @@ export function chartFrame(world: World): ChartFrame {
     ...withDirections(world),
     ...(world.nightFleet && !world.nightFleet.ended ? { night: nightChart(world)! } : {}),
   };
+}
+
+function planOf(world: World): Pick<ChartFrame, "plan" | "toMark"> {
+  const plan = channelPlan(world), toMark = world.channel ? [ENTRY, POOL].filter((id) => !orderedPlace(world, id)).map((id) => `the ${id}`) : [];
+  return { ...(toMark.length ? { toMark } : {}), ...(plan ? { plan } : {}) };
 }
 
 function beatKnown(world: World): Pick<ChartFrame, "beat"> { const beat = beatOf(world); return beat ? { beat } : {}; }

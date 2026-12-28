@@ -19,8 +19,8 @@ import { takeDeparture } from "../orders/departure.ts";
 import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
-import { entryAt, layOffEntry, markEntry } from "../orders/channel-entry.ts";
-import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY } from "../present/entry-words.ts";
+import { entryAt, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
+import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY, partLaidWords, poolHelp, poolMarkedWords } from "../present/entry-words.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
 import { shotAimWords } from "../present/aim-words.ts";
@@ -1800,21 +1800,34 @@ function cliffLight(world: World, count: number): string | null {
 /** The pilot's entry on the chart (channel-entry.ts): marked where the captain says, laid off by the master, or how to do it. */
 function layOffAnswer(world: World, o: Extract<DeckIntent, { kind: "lay-off" }>): string {
   if (!world.channel) return NO_ENTRY;
-  if (o.what === "how") return entryHelp(world);
-  if (o.what === "master") { layOffEntry(world); return entryLaidWords(world); }
+  if (o.what === "how") return o.part && o.part !== "way" ? poolHelp(world) : entryHelp(world);
+  if (o.what === "master") {
+    if (o.part !== "line" && o.part !== "pool") layOffEntry(world);
+    if (!o.part) return entryLaidWords(world);
+    if (o.part !== "pool") layOffLine(world);
+    if (o.part !== "line") layOffPool(world);
+    return partLaidWords(world, o.part);
+  }
   const at = o.at ? entryAt(world, o.at) : null;
   if (!at) return "Those two lines don't cross, sir, on the side they're ruled. (ask the master for help)";
+  return markedAs(world, o.part === "pool" ? "the pool" : "the entry", at);
+}
+
+/** The entry or the pool marked by the captain, and what the master makes of it. */
+function markedAs(world: World, name: "the entry" | "the pool", at: { x: number; y: number }): string {
+  if (name === "the pool") { markPool(world, at); return poolMarkedWords(at); }
   markEntry(world, at);
   return entryMarkedWords(world, at);
 }
 
-/** The captain's waypoints (waypoints.ts, T244): marked at a point on his chart or where he reckons her, and named. One he calls the entry, in the pilot's channel, is the entry. */
+/** The captain's waypoints (waypoints.ts, T244): marked at a point on his chart or where he reckons her, and named. One he calls the entry or the pool, in the pilot's channel, is that. */
 function waypointAnswer(world: World, o: Extract<DeckIntent, { kind: "waypoint" }>): string {
-  const name = o.name && /^(?:the )?entry$/i.test(o.name) ? "the entry" : o.name?.length === 1 ? o.name.toUpperCase() : o.name, entry = name === "the entry" && !!world.channel;
+  const his = world.channel && /^(?:the )?(entry|pool)$/i.exec(o.name ?? ""), marked = his ? (his[1]!.toLowerCase() === "pool" ? "the pool" : "the entry") : null;
+  const name = marked ?? (o.name?.length === 1 ? o.name.toUpperCase() : o.name);
   if (o.what === "name") {
     const w = waypointOf(world, o.which!);
     if (!w) return `I've no such waypoint on the chart, sir.${world.waypoints?.length ? ` There's ${world.waypoints.map(waypointName).join(", ")}.` : " (mark a waypoint here)"}`;
-    if (entry) { eraseWaypoint(world, w); markEntry(world, w); return entryMarkedWords(world, w); }
+    if (marked) { eraseWaypoint(world, w); return markedAs(world, marked, w); }
     if (nameTaken(world, name!, w)) return `There's a ${name!.replace(/^the /, "")} on the chart already, sir.`;
     const was = waypointName(w);
     w.name = name!;
@@ -1822,7 +1835,7 @@ function waypointAnswer(world: World, o: Extract<DeckIntent, { kind: "waypoint" 
   }
   const at = o.at ? entryAt(world, o.at) : reckonedOf(world);
   if (!at) return "I can't put my finger on that place, sir. (mark a waypoint here; or on the chart, take Waypoint and click where you want it)";
-  if (entry) { markEntry(world, at); return entryMarkedWords(world, at); }
+  if (marked) return markedAs(world, marked, at);
   if (name && nameTaken(world, name)) return `There's a ${name.replace(/^the /, "")} on the chart already, sir.`;
   const w = markWaypoint(world, at, name, o.tack);
   if (!w) return "The chart's full of waypoints, sir: we've no letter left for another. (erase waypoint P)";

@@ -160,13 +160,18 @@ Above the chart is a small bar of tools:
   you drag does the same with any tool. The readout gives the way back as well, or, begun on a mark, what
   that mark bears from the pointer ("From here the lone tree bears SW, 225°"), and each end of the line drawn
   is marked with the way it lies from the other. The rule goes to the exact place when the pointer is near a mark, or near
-  where two of your lines cross. A leg that starts on her latest plotted position puts its
+  where two of your lines cross. Begun on a mark and drawn close by another, it lies against both. A leg that starts on her latest plotted position puts its
   order in the order line: "set a course ENE 1.1 miles", or "make for No. 2 buoy" when it ends on
   a buoy. Nothing is sent until you press Enter, so you can change it first. Your legs are your
   own scratch work: nobody aboard sees them, and they go when you rub them out or leave the page.
 - **Protractor:** click one line and then another, or press on one and drag to the other. The four angles
   where they cross are written there, and the two figures by the pointer. Lines that stop short of each
   other are carried on, dotted, to where they would meet. It serves for your own lines, bearings and tracks.
+- **Station pointer:** the angle between two marks from any place on the chart. Click one mark and then the
+  other. An arm runs from each to the pointer, and the angle between them is written there. Set an angle in
+  the box beside the button, and the point keeps to the places that have it: they lie on a curve through
+  both marks. Near one of your lines it goes to where the line meets that curve. A click marks a waypoint
+  there. Click a mark to begin again.
 - **Tacks:** for a place that lies nearer the wind than she can go. Take it up and move the pointer to the
   place. The brass wedge at her pencilled position is what she cannot make good, with an arrow for the wind. The two
   boards to the place are drawn, meeting at a ring where she must go about. The label gives each board, its

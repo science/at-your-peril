@@ -1,10 +1,11 @@
 /**
  * The pilot's channel (docs/design/the-pilots-channel.md, PC2; the user's idea, 2026-12-26; started by name,
- * `pilots-channel`): HMS Pelican under topsails three miles off a bay whose head dries, at a quarter to four in the afternoon
+ * `pilots-channel`): HMS Pelican under topsails two miles and a half off a bay whose head dries, at twenty past three in the afternoon
  * of the 29th of November 1796, a light westerly, with the passengers and a Jersey pilot aboard. A channel that is on no chart
  * goes in through the sands to a pool a quarter of a mile from the beach. The captain takes her into it by marks on the land
  * before the light goes, lands his passengers at the top of the tide, and has her out again before the ebb leaves her there.
  *
+ * She begins with the clock standing and the captain over his chart (T248): the entry, the line in and the pool are his to work out before she sails.
  * She begins with the master sure of his place, the land in sight and Jersey just left: there is no landfall error.
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -19,6 +20,7 @@ import type { LevelOrders } from "../orders/level-orders.ts";
 import { angleBetween, ENTRY_BEARINGS, PILOTS_BAR, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS, PILOTS_ORIGIN, PILOTS_POOL, pilotsBay } from "../coast/pilots-bay.ts";
 import { PELICAN_PEOPLE } from "../exercise/career.ts";
 import { barWater } from "../orders/channel.ts";
+import { plotBrief } from "../orders/chart.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180 } from "../core/angles.ts";
 import { FRIENDS_LEAVE, landingEpoch } from "./landing-level.ts";
@@ -63,8 +65,9 @@ export function pilotsLevel(seed = 1): World {
   world.coast = { ...world.coast!, pencilled: { ...world.coast!, chart: undefined } };
   world.officers = createOfficers(world);
   world.pilot!.charted = true;
-  world.channel = { line: PILOTS_LINE, marks: PILOTS_MARKS, bar: PILOTS_BAR };
+  world.channel = { line: PILOTS_LINE, marks: PILOTS_MARKS, bar: PILOTS_BAR, planning: true };
   world.levelOrders = pilotsOrders(world);
+  plotBrief(world); // where she lies, on the chart he begins at
   return world;
 }
 
