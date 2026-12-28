@@ -1,0 +1,80 @@
+/**
+ * The master's turn away from a rake (gunnery.md, D10; T83), while an enemy hangs under our stern.
+ *
+ * He turned her for the minute, came back to her course, and so gave the enemy her stern again; and asked again, and turned her
+ * the other way: twenty-odd yeses in half an hour, starboard and larboard by turns, and a hundred and eleven men down (a captain who says yes to
+ * everything, called on deck at seed 2, 2026-12-28). So he keeps the enemy abeam as she tries to come round, for which he has the captain's yes
+ * already, and comes back to the course only when that course would not have us raked again.
+ *
+ * He turns her on to no shoal: of a rake and the ground, the ground is the worse.
+ */
+import { norm180, norm360, POINT } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
+import { KNOT, toKnots } from "../core/units.ts";
+import { orderHelmRound } from "../crew/master.ts";
+import type { GunSide } from "../ship/guns.ts";
+import { armedEnemy } from "./enemies.ts";
+import { gunPace } from "./guns.ts";
+import { clearCourse } from "./pilotage.ts";
+import { clearedForAction } from "./quarters.ts";
+import { sightOf } from "./sight.ts";
+import { factsOf } from "./tactics.ts";
+import type { Order, OrderSpec } from "./types.ts";
+import { envOf, type Vessel, type World } from "./world.ts";
+
+/** The longest he holds the turn (s, ESTIMATE): past it he goes back to the captain's course, and says again if she is raked. */
+const HOLDS_MOST = 600;
+/** How often he looks (s), and how far she must have drawn from abeam before he alters for it (deg). ESTIMATES. */
+const LOOKS = 5, DRAWN = 2 * POINT;
+/** The way he judges the water by, for a ship with next to none on her yet (m/s). */
+const TURNING_WAY = 3 * KNOT;
+
+/**
+ * An enemy who can fire on us (T171, 4): armed, unstruck, no merchant, cleared for action, and with a gun she can still
+ * serve on a side (`side`, or either). All of it shows from our deck within her guns' reach: her ports, and her people.
+ */
+export function ableToRake(world: World, me: Vessel, v: Vessel, side?: GunSide): boolean {
+  if (!armedEnemy(world, me, v) || !clearedForAction(world, v) || world.convoy?.vessels.some((c) => c.id === v.id && c.role === "merchant")) return false;
+  const st = v.guns;
+  return !!st && (v.cls.armament ?? []).some((g) => (!side || g.side === side) && !st.state[g.id]?.dismounted && gunPace(v, st, g) !== null);
+}
+
+/** The headings that bring her abeam, the nearer first: such as our ship will lie, and has the water for. */
+export function beamTurns(world: World, me: Vessel, her: { x: number; y: number }): { h: number; turn: number }[] {
+  const wind = world.wind.meanDir + world.wind.veer, at = bearingTo(me.ship, her);
+  return [norm360(at - 90), norm360(at + 90)]
+    .filter((h) => Math.abs(norm180(wind - h)) >= me.crew.weatherliness.closeHauledTwa && clearCourse(world, me, h, Math.max(me.ship.u, TURNING_WAY)))
+    .map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
+}
+
+/** The heading she would go back to, where that is a course or the wind: no other order is one he would keep her from. */
+function goesBackTo(world: World, v: Vessel, next: OrderSpec | undefined): number | null {
+  if (next?.kind === "steer") return next.heading;
+  if (next?.kind !== "full-and-by" && next?.kind !== "heave-to") return null;
+  const wind = world.wind.meanDir + world.wind.veer, side = norm180(wind - v.ship.heading) >= 0 ? 1 : -1;
+  return norm360(wind - side * v.crew.weatherliness.closeHauledTwa);
+}
+
+/**
+ * The turn in hand: she is kept abeam as she draws from it, and true while it is to be held past its minute, for on
+ * the course it goes back to she would rake us, now or within the minute.
+ */
+export function holdsHerAbeam(world: World, v: Vessel, o: Order): boolean {
+  const spec = o.spec;
+  if (spec.kind !== "steer" || !spec.rake || world.t - o.issuedAt >= HOLDS_MOST) return false;
+  const her = world.ships.find((x) => x.id === spec.rake), seen = her && ableToRake(world, v, her) ? sightOf(world, v, her) : null;
+  if (!seen || seen.lost !== undefined) return false;
+  if (world.t % LOOKS < 0.5 && !(v.crew.manoeuvre && !v.crew.manoeuvre.done)) {
+    const best = beamTurns(world, v, seen)[0];
+    if (best && Math.abs(norm180(best.h - spec.heading)) > DRAWN) {
+      const heading = Math.round(best.h);
+      o.spec = { ...spec, heading };
+      orderHelmRound(v.crew, v.ship, envOf(world, v.ship), { kind: "course", heading, ordered: heading }, v.cls);
+    }
+  }
+  const back = goesBackTo(world, v, v.queue?.after === o.id ? v.queue.specs[0] : undefined);
+  if (back === null) return false;
+  const me = sightOf(world, v, v)!, way = Math.hypot(me.east, me.north), a = (back * Math.PI) / 180;
+  const f = factsOf({ ...me, heading: back, east: way * Math.sin(a), north: way * Math.cos(a) }, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
+  return !!(f.sheRakes ?? f.sheWillRake);
+}

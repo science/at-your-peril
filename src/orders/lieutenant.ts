@@ -38,6 +38,7 @@ import { gunPace, gunsOf } from "./guns.ts";
 import { shotAllowed, withinWill } from "./firing.ts";
 import { factsOf, heelAgainst, rakeOf, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
+import { ableToRake, beamTurns } from "./dodge.ts";
 import { armedEnemy } from "./enemies.ts";
 import { CLOSE_ABOARD, fightingCourses, FIGHTING_SAIL_RANGE, HALF_MILE } from "./fighting-sail.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
@@ -373,19 +374,9 @@ function rakesComing(world: World): Seen[] {
 }
 
 /**
- * An enemy who can fire on us (T171, 4): armed, unstruck, no merchant, cleared for action, and with a gun she can still
- * serve on a side (`side`, or either). All of it shows from our deck within her guns' reach: her ports, and her people.
- */
-function ableToRake(world: World, me: Vessel, v: Vessel, side?: GunSide): boolean {
-  if (!armedEnemy(world, me, v) || !clearedForAction(world, v) || world.convoy?.vessels.some((c) => c.id === v.id && c.role === "merchant")) return false;
-  const st = v.guns;
-  return !!st && (v.cls.armament ?? []).some((g) => (!side || g.side === side) && !st.state[g.id]?.dismounted && gunPace(v, st, g) !== null);
-}
-
-/**
  * In a fight, the master (gunnery.md, section 8; D10): she will cross our bow or stern
  * within the minute and rake us, by dead reckoning, or rakes us now. He proposes the turn that brings
- * her abeam, the nearer way she will lie: our broadside toward her, and our bow and stern away.
+ * her abeam, the nearer way she will lie with the water for it: our broadside toward her, and our bow and stern away.
  *
  * `foes` is every enemy able to rake us (T171, 4), and `fought` whether she is the one we fight. The two turns that bring
  * her abeam are opposite headings, so another of them who would rake us on the one would on the other, by the other end:
@@ -413,9 +404,11 @@ function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: 
     }
     return null;
   };
-  const windDir = world.wind.meanDir + world.wind.veer, her_ = norm360(me.ship.heading + f.herBearing);
-  const lies = (h: number) => Math.abs(norm180(windDir - h)) >= me.crew.weatherliness.closeHauledTwa;
-  const turns = [norm360(her_ - 90), norm360(her_ + 90)].filter((h) => lies(h) && (fought || !(inHand || openTo(h)))).map((h) => ({ h, turn: norm180(h - me.ship.heading) })).sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn));
+  // Turning from a rake by the captain's yes: from hers, the master keeps her abeam himself, and asks no more while he can
+  // (dodge.ts); from another's, the turn away from hers would undo it, and he only warns.
+  const from = spec?.kind === "steer" && spec.forS !== undefined ? spec.rake : undefined;
+  const turns = beamTurns(world, me, seen).filter(({ h }) => (from === undefined || from === her.id) && (fought || !(inHand || openTo(h))));
+  if (turns.length && from === her.id) return null;
   const best = turns[0], cost = best && fought ? openTo(best.h) : null;
   const n = best ? Math.min(POINTS_WORDS.length - 1, Math.max(1, Math.round(Math.abs(best.turn) / POINT))) : 0;
   return noticed("rake-coming", {
@@ -424,7 +417,7 @@ function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: 
     // minute later because she has come on to rake us (playtest 2026-12-11).
     facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}), ...cost },
     matter: her.id,
-    proposal: best ? { kind: "steer", heading: Math.round(best.h) } : null,
+    proposal: best ? { kind: "steer", heading: Math.round(best.h), rake: her.id } : null,
   });
 }
 
@@ -942,10 +935,17 @@ function convoyChecks(world: World): Seen[] {
     const gone = world.t - (seen?.last.t ?? 0);
     if (gone >= CONVOY_LOST_S) {
       const base = { due: world.t, matter: "convoy", level: Math.floor(gone / 3600), facts: { hours: String(Math.floor(gone / 3600)) } };
-      out.push(seen ? noticed("convoy-lost", { ...base, proposal: { kind: "steer", heading: Math.round(norm360(bearingTo(me.ship, seen.last))) } }) : noticed("convoy-lost", { ...base, proposal: null }));
+      const bearing = seen ? bearingTo(me.ship, seen.last) : 0, heading = Math.round(seen ? layToward(world, bearing) : 0), beat = Math.abs(norm180(heading - bearing)) >= 1;
+      out.push(noticed("convoy-lost", { ...base, facts: { ...base.facts, ...(seen && beat ? { bearing: String(Math.round(norm360(bearing))) } : {}) }, proposal: seen ? { kind: "steer", heading } : null }));
     }
   }
   return out;
+}
+
+/** The course for a point on this bearing: straight for it, or on the wind on the tack that points nearer, where she can't lie it. */
+function layToward(world: World, bearing: number): number {
+  const wind = windDirOf(world), close = ours(world).crew.weatherliness.closeHauledTwa, off = norm180(bearing - wind);
+  return norm360(Math.abs(off) >= close ? bearing : wind + (off >= 0 ? close : -close));
 }
 
 /**

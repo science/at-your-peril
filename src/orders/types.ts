@@ -17,6 +17,8 @@ export type OrderSpec =
     seaward?: true;
       /** Hold it this long (s), then the order queued after it: the turn from a rake, for the minute (T83). */
       forS?: number;
+      /** The turn from this vessel's rake: she is kept abeam, and it is held past `forS` while on the course it goes back to she would rake us (dodge.ts). */
+      rake?: string;
       /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */

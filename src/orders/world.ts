@@ -70,6 +70,7 @@ import type { Sortie } from "./sortie.ts";
 import { stepSortie } from "./sortie-watch.ts";
 import type { NightFleet } from "./night-fleet.ts";
 import type { NightHunter } from "./night-hunter.ts";
+import { holdsHerAbeam } from "./dodge.ts";
 import { stepNightFleet } from "./night-fleet-watch.ts";
 import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { markSearched } from "./light-search.ts";
@@ -1461,7 +1462,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       break;
     case "steer":
       if (spec.forS !== undefined) {
-        done = world.t - o.issuedAt >= spec.forS;
+        done = !holdsHerAbeam(world, v, o) && world.t - o.issuedAt >= spec.forS;
         break;
       }
       if (spec.distanceNm !== undefined) {

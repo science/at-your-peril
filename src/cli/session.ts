@@ -1427,7 +1427,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     const then = st.mode === "close" ? `close ${name} again` : `take up our station on ${name} again`;
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
   }
-  // With no station, the turn is for the minute and then back to the helm order in force (T83: hove to, she sailed on).
+  // With no station, the turn is for the minute, or longer while she would rake us again (dodge.ts), and then back to the helm order in force (T83: hove to, she sailed on).
   // In the middle of a yaw, what the yaw would have gone back to, the yaw given up; chasing her, the chase again (the
   // agent's UAT, 2026-12-19: "steer ENE for the minute, and then come back to ENE", the yaw's heading, and the chase lost).
   const yawing = dodge?.kind === "steer" && ours(world).yaw && !ours(world).yaw!.conned ? ours(world).yaw! : null;
@@ -1435,7 +1435,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const back = dodge?.kind === "steer" ? (yawing ? yawing.back ?? null : turnBack(ours(world)) ?? chaseAgain(ours(world))) : null;
   if (dodge?.kind === "steer" && back) {
     issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
-    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${back.words}.`)]);
+    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} till she's past raking us, and then ${back.words}.`)]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.

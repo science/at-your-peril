@@ -206,6 +206,11 @@ function clears(world: World, v: Vessel, heading: number, speed: number, past: n
   return [0, CABLE / 2, -CABLE / 2].every((beside) => !shoalAhead(world, v, heading, speed, { reach, beside, ...(off ? { off } : {}) }));
 }
 
+/** Whether a course is clear of shoal water as far as he looks, for a turn made for another reason than the ground (dodge.ts). */
+export function clearCourse(world: World, v: Vessel, heading: number, speed: number): boolean {
+  return !world.coast || clears(world, v, heading, speed, 0);
+}
+
 /** The shoal he has spoken of that this one is, or this one kept as new: its place names the matter. */
 function shoalKnown(v: Vessel, at: { x: number; y: number }): { x: number; y: number } {
   const kept = (v.shoals ??= []);
