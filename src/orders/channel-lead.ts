@@ -12,7 +12,7 @@
  */
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { norm180 } from "../core/angles.ts";
-import { KNOT } from "../core/units.ts";
+import { KNOT, YARD } from "../core/units.ts";
 import { barLeft, barWater, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
@@ -35,8 +35,8 @@ const HOOKS_ON = 45, HOOKS_AT = 2 * KNOT;
 const OPEN = 28;
 /** He lets the turning of her head be seen to before he speaks of the boat (s). ESTIMATE. */
 const OFFERS_AFTER = 120;
-/** So long before the ship must be got under way (s) he asks for the jolly boat, if she may be at the beach. ESTIMATE. */
-const BEFORE_OUT = 900;
+/** So long before the ship must be got under way (s) he asks for the jolly boat, if she may be at the beach: she wants half an hour to be lowered and to pull to the bar. */
+const BEFORE_OUT = 1800;
 /** The friends' lantern on the white rock (m along the line), and the lights' heights above the water (m). */
 const ASTERN_AT = 610, ASTERN_HIGH = 14, BOAT_HIGH = 2;
 
@@ -90,6 +90,12 @@ export function lightsLie(world: World): { off: number; hand: "larboard" | "star
   return { off, hand: norm180(square - me.heading) < 0 ? "larboard" : "starboard", toward: west ? "west" : "east" };
 }
 
+/** How far off the line she is, as he judges it by how wide the lights are open: to the ten yards near it, and the fifty when they are wide. */
+export function yardsOff(off: number): number {
+  const y = Math.abs(off) / YARD;
+  return y < 100 ? Math.max(10, Math.round(y / 10) * 10) : Math.round(y / 50) * 50;
+}
+
 /** The master's: the boat suggested at anchor, with the passengers gone in; and the lights called when they open. */
 export function guideChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
@@ -100,7 +106,7 @@ export function guideChecks(world: World): Seen[] {
   if (v.crew.moored) return !c.guide && !wanted && gone && channelStage(world) === "pool" && barLeft(world)
     ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, proposal: { kind: "guide", want: "lie" } })] : [];
   const l = channelStage(world) === "offing" ? null : lightsLie(world);
-  return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward } })] : [];
+  return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward, yards: String(yardsOff(l.off)) } })] : [];
 }
 
 /** One step of the jolly boat. */

@@ -8,7 +8,7 @@ import { entryUnlaid } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
-import { lightsLie, type GuideAnswer } from "../orders/channel-lead.ts";
+import { lightsLie, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
 import { outOrders } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
 import { onBeach, soldiersOf } from "../orders/ferry.ts";
@@ -146,10 +146,13 @@ export function guideWords(want: "lie" | "lead", r: GuideAnswer): string {
     : `${go} She'll be in her place in about ${takes}, and keep two hundred yards ahead of us. She pulls two knots and a half, sir, and no better: we mustn't go faster.`;
 }
 
+/** Yards, as he says them: "fifty yards", "a hundred and fifty yards". */
+export const yardsSaid = (y: number): string => `${y < 100 ? numberWords(y) : `${y < 200 ? "a" : numberWords(Math.floor(y / 100))} hundred${y % 100 ? ` and ${numberWords(y % 100)}` : ""}`} yards`;
+
 /** "How do the lights stand?" */
 export function lightsWords(l: { off: number; hand: string; toward: string }): string {
   return Math.abs(l.off) < ON_THE_LINE ? "The two lights are opposite each other, sir: she's on the line."
-    : `They both lie to ${l.hand}, sir: she wants to go to the ${l.toward}.`;
+    : `They both lie to ${l.hand}, sir: I judge us ${yardsSaid(yardsOff(l.off))} off the line. She wants to go to the ${l.toward}.`;
 }
 /** So near the line (m), nobody could say that the lights are not opposite. ESTIMATE: a degree or so, half-way between them. */
 const ON_THE_LINE = 15;

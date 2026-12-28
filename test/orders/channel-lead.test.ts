@@ -67,7 +67,8 @@ describe("the line between the two lights", () => {
   const by = (off: number) => { const w = outward(-900, off); w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) }; return w; };
   it("how do the lights stand? opposite each other on the line, and both to one side of us off it", () => {
     expect(say(session(by(0)), "how do the lights stand?")).toMatch(/opposite each other/);
-    expect(say(session(by(50)), "how do the lights stand?")).toMatch(/both.*larboard.*to the west/);
+    expect(say(session(by(50)), "how do the lights stand?")).toMatch(/both lie to larboard, sir: I judge us fifty yards off the line\. She wants to go to the west/);
+    expect(say(session(by(-140)), "how do the lights stand?")).toMatch(/starboard.*a hundred and fifty yards off the line/);
     expect(say(session(by(-50)), "how do the marks stand?")).toMatch(/both.*starboard.*to the east/);
   });
   it("the master calls it when they open, and is silent on the line", () => {

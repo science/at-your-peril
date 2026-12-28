@@ -375,7 +375,7 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 - The cutter's trips are the landing's own errand (`landing.ts`), each with a load. The jolly boat is a place on the water and no vessel (`Shuttle`), as she is when she lies at the bar, because there is one boat rope and the cutter has it.
 - **Timed:** a trip is eighteen minutes for the cutter and fifteen for the jolly boat, the men up and down the side counted. With both boats at it from six o'clock, fifty and more are aboard by seven; the cutter alone brings off forty-eight by ten past.
 - **The tide:** he reckons forty minutes to weigh and be out over the bar (`GETTING_OUT`). A boat that would be back later than that is kept alongside, and the captain is told once. His order sends her.
-- **The master's suggestion of the jolly boat for the pilot** waits until fifty-five minutes before the bar shuts while there are soldiers on the beach.
+- **The master's suggestion of the jolly boat for the pilot** waits until seventy minutes before the bar shuts (she wants half an hour to be there; it was fifty-five, and a newcomer had her light for the last quarter of an hour only) while there are soldiers on the beach.
 - **Not built:** soldiers seen on the beach or on deck; the boats' loads on the god view; RB7. A boat still away when the ship weighs is as in any level.
 
 **In the god view (built 2026-12-28)** the cutter's errand says how many are in her, aboard us and on the beach, and what the jolly boat is about.

@@ -6,7 +6,7 @@
  */
 import { tideLostWords } from "./sand-words.ts";
 import { pilotAway, channelStage, sailsSet, sweepsServe } from "../orders/channel.ts";
-import { jollyWords } from "./channel-words.ts";
+import { yardsSaid, jollyWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { sortieWords } from "./sortie-words.ts";
 import { cliffEndWords, cliffReport, cliffWords } from "./cliff-words.ts";
@@ -1805,7 +1805,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "jolly-offered":
       return end("We'll have no marks to go out by, sir, in the dark. The pilot would go in the jolly boat with a pole and a dark lantern, and lie at the bar; and the friends have a lantern to leave on the white rock. With the one light ahead and the other astern, we'd have the line.");
     case "lights-open":
-      return `The lights are opening, sir: they both lie to ${f.hand}. She wants to go to the ${f.toward}.`;
+      return `The lights are opening, sir: they both lie to ${f.hand}, and I judge us ${yardsSaid(Number(f.yards))} off the line. She wants to go to the ${f.toward}.`;
     case "channel-pace":
       return end(`We're standing down into the channel, sir, at ${numberWords(Number(f.now))} knots. If the marks open at this pace, we'll be on the sand before we can bring her back. ${f.light ? "I'd have her at four: any slower, and we'd lose the light before the pool." : "I'd take her in at three, and watch the marks as we go."}`);
     case "go-about":
