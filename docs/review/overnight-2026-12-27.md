@@ -81,8 +81,8 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 
 34. On the way into the pilot's channel he names a course fourteen times in eleven minutes, so that nothing is left to be made out from the marks. Should he hold back, and speak only when asked or when she is near the sand? Advised: yes.
 35. *Answered 2026-12-28: yes. He says it when that raid is first chosen on the chart, unless he has said it at the council.*
-36. The night raid has two hours of beating and two at anchor with almost nothing said. Should something be seen or heard in that time, or should "next" run on to the first event?
-37. The landing ends on one bare line. Should it have two or three sentences, as the pickup has?
+36. *Answered 2026-12-28, and built: "Run on to events, and have the first LT or master notice that "next" is a reasonable choice while the ship is sailed towards its destination."*
+37. *Answered 2026-12-28, and built: yes. (The pickup has no such ending of its own yet: it closes on the bare line too.)*
 38. The boat sent in from four miles, with no light seen, cost nothing. Should it?
 39. The extra boat from the dockyard only colours what is said. Should it be in the ship at sea?
 40, 41 and 42, on what the royalists are worth, were answered on 2026-12-28 (`the-royalists.md`, "The rule").

@@ -353,7 +353,9 @@ TIME
   next                        run on quickly until the order in hand is done (a course of set
                               length run, a mark rounded, a tack finished). With no definite end
                               (a course with no distance, full and by, no orders) it asks first.
-                              A boat away on a landing: until she is sighted, or anything happens
+                              A boat away on a landing: until she is sighted, or anything happens.
+                              On a long passage of the master's, and in a raid: to the first thing
+                              that matters, past shifts of wind, courses steadied on and sail set
   next 30                     run on for 30 game minutes at most
   wait 10                     run on 10 game minutes (default 10), without stopping when the
                               order is done

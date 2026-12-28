@@ -406,10 +406,10 @@ function beachWords(d: Record<string, unknown>): string {
 
 const theOf = (n: unknown) => (/^the /i.test(String(n)) ? String(n) : `the ${String(n)}`);
 
-/** A wait or a passage of some length: "forty minutes", "an hour and a quarter". */
+/** A wait or a passage of some length: "forty minutes", "half an hour", "an hour and a quarter". */
 function longWords(seconds: number): string {
   const mins = Math.round(seconds / 300) * 5;
-  return mins < 55 ? `${countWords(mins)} minutes` : hoursWords(seconds);
+  return mins === 30 ? "half an hour" : mins === 45 ? "three quarters of an hour" : mins < 55 ? `${countWords(mins)} minutes` : hoursWords(seconds);
 }
 
 function eventWords(e: GameEvent, world: World): string | null {

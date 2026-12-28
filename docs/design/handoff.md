@@ -38,6 +38,15 @@ A plan still open at the raid's council is not settled, and counts for nothing. 
 **A raid at Erquy rouses the cove** (question 35): the first lieutenant says it once in the week, when that raid is first chosen on the chart, before how it is to be done is asked (`ROUSES_THE_COVE`, `src/cli/week-flow.ts`; `Week.coveTold`); the master, if he is away. At the council he had said
 as much already ("It's too near the cove, sir"), but only if the raid was spoken of there; heard there, it is not said again (`Council.cove`). **What is true of it:** soldiers on the cliff in the week's report if it was lately, and in the passengers' story at the close. The pickup at sea reads nothing of the week but its wind,
 so he does not say that it will be harder. Several of the council's older lines do ("Whatever we wake there will be awake when the boats go in"): question 1 of `the-pickup-watched.md`, still the user's.
+### "Next" on a long passage, and in a raid; the landing's last page (2026-12-28; questions 36 and 37)
+
+**`src/orders/run-on.ts`.** `adviseNext`: the master making for a place, 25 minutes or more to go (`passageTo`), two minutes with nothing asked, about to be asked or feared: the first lieutenant says that she may be let run on, "(next)"
+(event `NextAdvised`, significance 1), once for each place (`World.runOn`). In every level but the trials, the pilot's channel, the lugger's night, the false lights and called on deck (`nothingWanted` says why). Not printed while a bare
+`next` is running (`Session.nexting`). His time leaves out the stream, so he says "if the tide lets us": in the raid it is right to a few minutes; in the landing 40 minutes told took 80.
+**`next`** (`runOn` in `session.ts`) runs past `runsPast` on such a passage and in a raid, and in a raid does not ask first while she stands in by the captain's own course, the cutter is hoisted out or the party is away (`runsOn`); steering in, it stops
+three miles from the cove (`withinPull`) and the step is told. Hove to with nothing in hand it still asks. `runUntil`'s `quiet` now holds for completed orders too.
+**The night raid before:** a bare `next` stopped, or asked "run on?", at each course steadied on, at the cutter hoisting out, at "bare poles" while she anchored, and at each shift of wind of two points.
+**The landing's last page:** `src/present/landing-out-words.ts`, by `lastOfNight`. Tests: `test/cli/run-on.test.ts`, `test/cli/landing-ending.test.ts`.
 
 ### Free of her cable, and a light to the boat (2026-12-28)
 

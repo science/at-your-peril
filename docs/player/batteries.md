@@ -77,6 +77,12 @@ An officer who thinks poorly of you keeps his doubts to himself. Type `carry on`
 up. On the deck page the plan is under **Alerts**, with a button for each of these. If you do not know how to begin,
 ask "what do I do now?": the first lieutenant gives you the next order at each step, from the offing to the boat.
 
+### The quiet hours
+
+It is a long way in, and the party is ashore an hour or more. Say `next`: time runs on past the wind's shifts and the courses steadied on, and stops
+for the first thing that matters: a question, a danger, the ship near enough to send the boats, the cutter in the water, a shot on the heights. See
+[Time and pausing](time.md#a-long-passage).
+
 ### With royalist soldiers aboard
 
 `npm start raid -- --royalists 60` (or `raid-night`; 0 to 120) begins with so many royalist soldiers in the ship. They go

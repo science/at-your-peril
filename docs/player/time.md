@@ -22,7 +22,7 @@ lets you move through that time quickly, and stops when something needs you.
   of set length run, a tack or wear finished, a mark rounded, a trial's objective met. It also
   stops for anything that needs you.
   - If the order in hand has no definite end (a course with no distance, `full and by`, no
-    orders at all), `next` asks first, because she could run on for hours. Answer `yes` to run
+    orders at all), `next` asks first, because she could run on for hours (in a raid, [not always](#a-long-passage)). Answer `yes` to run
     on (four hours at most), or anything else to drop it. `next` typed again is no answer, so that
     typing it twice from habit is safe: he tells you that "yes" is what he waits for.
 - `next 30` runs on for 30 game minutes at most, stopping early in the same way.
@@ -78,6 +78,21 @@ always stop it (unless auto-pause is off).
 
 Start the game with a setting: `npm start -- --autopause aggressive`, or `--no-autopause`.
 
+## A long passage
+
+When the master is taking her to a place ("make for the cove") and it is twenty-five minutes or more away, nothing is asked and no danger is
+seen, the first lieutenant says so once for that place:
+
+    First lieutenant: The master has her, sir, and makes it forty minutes yet to the cove, if the tide lets us. We might run on: I'll call you for
+    anything that turns up. (next)
+
+He does not promise a quiet passage. Say `next`, and time runs on to the end of it or to the first thing that wants you: a question, a
+danger, a strange sail, the wind rising. A shift of wind, the wind falling, the land made out, a course steadied on and sail set are told,
+and do not stop it. He does not say it in a trial, in the pilot's channel, or on a night when another vessel is what you are watching.
+
+In a raid `next` runs on in the same way without asking first, while you steer in by a course of your own, while the cutter is
+hoisted out, and while the party is away. Steering in, it stops when you are near enough to the cove to send the boats.
+
 ## Waiting for a boat
 
 With the friends' light seen and a step of the night's work yours to order, `next` first has the first lieutenant say what it is; `next` again runs on.
@@ -96,7 +111,7 @@ When the clock stops for you, the game asks for orders, marked with a flag:
 
 - `answer the light` is put first when a light ashore has been counted and waits for its answer.
 - `resume` carries on at the rate set ("to lie as we are", at anchor or aground); `next` jumps ahead. ("next" is offered only when the
-  order in hand has a definite end, or a boat of yours is away landing people or fetching them.)
+  order in hand has a definite end, or a boat of yours is away landing people or fetching them, or in a raid.)
 - `belay` stops what is in hand; with several things in hand he asks which
   ([Orders](orders.md)).
 - Any new order replaces it.

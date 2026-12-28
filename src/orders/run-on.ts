@@ -19,7 +19,7 @@ import { passageTo } from "./stand-in-offer.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** Less than this still to run (s, ESTIMATE), and it is not worth the saying. */
-export const LONG_PASSAGE = 20 * 60;
+export const LONG_PASSAGE = 25 * 60;
 /** Nothing has wanted the captain for this long (s, ESTIMATE) before he says it. */
 const QUIET_FOR = 120;
 /** How often he looks (s): the way still to go is worked out then, and not at every step. */
@@ -63,9 +63,12 @@ export function adviseNext(world: World): Said[] {
   return [{ type: "NextAdvised", significance: 1, data: { name: place.name, seconds: Math.round(seconds), ...(world.coast ? { tide: true } : {}) } }];
 }
 
+/** A raid level, and its night not over. */
+export const raidOpen = (world: World): boolean => !!world.raidLevel && !world.raidLevel.ended;
+
 /** A raid going on that `next` may see through: she stands in by a course of the captain's, or the boats or the party are about their work. */
 function raidInHand(world: World): boolean {
-  if (!world.raidLevel || world.raidLevel.ended) return false;
+  if (!raidOpen(world)) return false;
   const me = ours(world);
   return !!world.raid || !!world.raidDue || !!me.boats.work || (me.crew.helm.order.kind === "course" && !me.crew.moored && me.ship.u > WAY_ON && me.crew.manoeuvre?.kind !== "heave-to");
 }
@@ -81,6 +84,6 @@ export const runsPast = (e: GameEvent): boolean =>
 
 /** In a raid, with nobody sent yet: she is come within a boat's pull of the cove by his reckoning. */
 export function withinPull(world: World): boolean {
-  const cove = world.raidLevel && !world.raidLevel.ended && !world.raid && !world.raidDue ? world.shorePlaces?.find((p) => p.id === "cove") : undefined, at = reckonedOf(world);
+  const cove = raidOpen(world) && !world.raid && !world.raidDue ? world.shorePlaces?.find((p) => p.id === "cove") : undefined, at = reckonedOf(world);
   return !!cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH;
 }

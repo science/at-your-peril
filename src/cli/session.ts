@@ -87,7 +87,7 @@ import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
-import { runsOn, runsPast, withinPull } from "../orders/run-on.ts";
+import { raidOpen, runsOn, runsPast, withinPull } from "../orders/run-on.ts";
 import { ferryLeft, onBeach, soldiersOf } from "../orders/ferry.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
@@ -594,7 +594,7 @@ export function alertsOf(s: Session): Alert[] {
   } else if (stopped) {
     out.push({
       kind: "orders", t: s.clock.interrupt!.t, who: SPEAKER_NAMES["officer-of-the-watch"], text: "Your orders, sir?",
-      answers: [...(shoreAwaitsAnswer(world) ? [ANSWER_THEM] : []), "resume", ...(objectiveInHand(world) || errandBoat(world) ? ["next"] : []), "belay"], urgent: true,
+      answers: [...(shoreAwaitsAnswer(world) ? [ANSWER_THEM] : []), "resume", ...(objectiveInHand(world) || errandBoat(world) || runsOn(world) ? ["next"] : []), "belay"], urgent: true,
     });
   }
   // What an officer has laid before him with its orders, while the clock stands where it was said (laid.ts); a question put as one is above.
@@ -644,7 +644,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
   }
   if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (${answers}; or a new order)`;
   const w = s.clock.world;
-  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (${shoreAwaitsAnswer(w) ? `${ANSWER_THEM}; ` : ""}resume${objectiveInHand(w) || errandBoat(w) || anchorInHand(w) ? " or next" : ""} to ${ridingToAnchor(ours(w)) ? "lie as we are" : "stay the course"}; belay; or a new order)`;
+  return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (${shoreAwaitsAnswer(w) ? `${ANSWER_THEM}; ` : ""}resume${objectiveInHand(w) || errandBoat(w) || anchorInHand(w) || runsOn(w) ? " or next" : ""} to ${ridingToAnchor(ours(w)) ? "lie as we are" : "stay the course"}; belay; or a new order)`;
 };
 
 
@@ -1685,7 +1685,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
 
 function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): string[] | null {
   const world = s.clock.world;
-  if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? compress(s, NEXT_LIMIT, true) : [spoken("master", "Very good, sir.")];
+  if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? runOn(s) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return helpRead(s, arg);
   const to = stationWord(cmd, rest);
   if (to) {
@@ -2269,7 +2269,7 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, qui
  * of his own, he is called when she is near enough to send the party from, and told so.
  */
 function runOn(s: Session): string[] {
-  const world = s.clock.world, on = runsOn(world), near = on && !objectiveInHand(world) && !anchorInHand(world) && !ours(world).boats.work && !withinPull(world) ? () => withinPull(world) : undefined;
+  const world = s.clock.world, on = runsOn(world) || raidOpen(world), near = on && !objectiveInHand(world) && !anchorInHand(world) && !ours(world).boats.work && !withinPull(world) ? () => withinPull(world) : undefined;
   s.nexting = true;
   const out = compress(s, NEXT_LIMIT, true, on ? "passage" : undefined, near);
   delete s.nexting;

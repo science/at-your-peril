@@ -91,6 +91,15 @@ describe("next in the raid runs on to what matters", () => {
     expect(runsOn(p.w)).toBe(false);
   });
 
+  it("and told to run on so, it passes a shift of the wind all the same", () => {
+    const p = raid();
+    p.say("next");
+    p.w.watch.windDir = p.w.watch.windDir - 45; // what the watch last told of it: the next look finds it shifted
+    const t = p.w.t, said = p.say("yes");
+    expect(said).toMatch(/The wind's/);
+    expect(p.w.t - t).toBeGreaterThan(300);
+  });
+
   it("the cutter ordered out, it runs on until she is in the water", () => {
     const p = raid();
     p.say("hoist out the cutter");
