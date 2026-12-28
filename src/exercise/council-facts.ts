@@ -10,6 +10,7 @@ import { place } from "../coast/places.ts";
 import { DEFAULT_NAME, PELICAN_PEOPLE, type Career, type Person, type Role } from "./career.ts";
 import { DAY_HOURS, DISTRICTS, passage, passageHours, type DistrictId, type Station } from "./week-bay.ts";
 import { marinesLeft, sergeantLost } from "./promises.ts";
+import { onList, THEIR_OFFICER } from "./royalists.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { weekChart, type WeekChart } from "./week-chart.ts";
 import { BATTERY_NAMES, dayName, GUARDS, NO_LANDING_FORCE, shelters, temptationWords } from "./week-day.ts";
@@ -18,9 +19,9 @@ import { isLeeShore, weekDays, type DayWeather, type Known, type Temptation, typ
 
 /**
  * A place at the table, which is a matter to know and not a post: the lieutenant who has the orders and the people, the one who speaks French like a Frenchman, the
- * master, the surgeon, and the Jersey pilot. Mr Lisle is `french` whichever lieutenant he is (following.ts).
+ * master, the surgeon, and the Jersey pilot; and, in a week that has them (royalists.ts), the officer of the royalist soldiers. Mr Lisle is `french` whichever lieutenant he is (following.ts).
  */
-export type Seat = "order" | "french" | "master" | "surgeon" | "pilot";
+export type Seat = "order" | "french" | "master" | "surgeon" | "pilot" | "royalist";
 /** Who has a seat: his name as he is spoken of, and his post, or for the pilot none. */
 export interface Sitter { seat: Seat; name: string; role?: Role }
 export interface Company {
@@ -60,9 +61,10 @@ export function companyOf(c: Career | null, week: Week): Company {
     if (fate) out.away.push({ name: p.short, seat, fate }); else out.sitters.push({ seat, name: p.short, role: p.role });
   };
   sit("order", order); sit("french", french); sit("master", people.find((p) => p.role === "master"));
-  if (week.wounded > 0) sit("surgeon", people.find((p) => p.role === "surgeon"));
+  if (onList(week) > 0) sit("surgeon", people.find((p) => p.role === "surgeon"));
   const marines = c ? marinesLeft(c) : 0, launch = !!c?.fittings.includes("a launch"); if (marines || launch) out.lent = { ...(marines ? { marines, ...(sergeantLost(c!) ? { corporal: true as const } : {}) } : {}), ...(launch ? { launch } : {}) };
   if (!c || c.service?.pilot === "smuggler") out.sitters.push({ seat: "pilot", name: "Renouf" });
+  if (week.royalists?.came) out.sitters.push({ seat: "royalist", name: THEIR_OFFICER });
   return out;
 }
 
@@ -130,7 +132,7 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
   say({ id: "days", by: orders, from: "orders", n: weekDays(week) - week.day + 1, words: `${weekDays(week) - week.day + 1} days are left, counting this one; she goes back to the cove on ${chart.cove.pickup}.` });
   say({ id: "noise", by: orders, from: "orders", words: "She is to show herself on the coast, as far from the cove as may be." });
   if (week.killed || week.wounded) say({ id: "men", by: orders, from: "list", n: week.wounded, killed: week.killed, words: `${week.killed} killed or taken, and ${week.wounded} wounded.` });
-  if (week.wounded && here("surgeon")) say({ id: "wounded", by: "surgeon", from: "list", n: week.wounded, words: `${week.wounded} on the surgeon's list; a day at sea out of sight of the land mends about half.` });
+  if (onList(week) && here("surgeon")) say({ id: "wounded", by: "surgeon", from: "list", n: onList(week), words: `${onList(week)} on the surgeon's list; a day at sea out of sight of the land mends about half.` });
 
   for (const p of chart.places) {
     const d = DISTRICTS.find((x) => x.id === p.id)!, about = p.id;

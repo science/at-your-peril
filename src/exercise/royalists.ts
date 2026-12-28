@@ -25,6 +25,9 @@ export function partyOf(fit: number): { ours: number; theirs: number; all: numbe
   return { ours, theirs: fit, all, over: (all - LANDED) / 20 };
 }
 
+/** So many on the surgeon's list, ours and theirs. */
+export const onList = (w: Week): number => w.wounded + (w.royalists?.wounded ?? 0);
+
 /** Those lost, taken from the fit. */
 export function takeOff(r: Royalists, f: Fates): void { r.fit = Math.max(0, r.fit - f.killed - f.wounded - f.missing); r.wounded += f.wounded; r.dead += f.killed; r.missing += f.missing; }
 

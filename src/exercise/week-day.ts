@@ -298,7 +298,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
     for (let i = 0; i < (r?.wounded ?? 0); i++) if (rng.chance(0.5, "week: a wounded royalist mends")) theirs++;
     if (r) { r.wounded -= theirs; r.fit += theirs; }
     outcome = "quiet";
-    said = `A quiet day in the offing, sir: nothing seen, and nothing saw us.${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}${theirs ? ` ${THEIR_OFFICER} has ${numberWords(theirs)} of his own on their feet again.` : ""}`;
+    said = `A quiet day in the offing, sir: nothing seen, and nothing saw us.${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}${theirs ? ` ${THEIR_OFFICER} has ${numberWords(theirs)} of his own on ${theirs === 1 ? "his" : "their"} feet again.` : ""}`;
   } else {
     const d = districtOf(choice.district), post = place(d.post).name, patrols = week.patrols[d.id] ?? [], there = arrives(week, d.id);
     const ranIn = d.batteries.some((b) => week.targets[b] === "standing") ? "ran back in under the guns" : "stood away along the shore, for there are no guns there now to run to";
@@ -617,8 +617,9 @@ const ERQUY_UNEASY = UNEASY, ERQUY_ROUSED = ROUSED;
  */
 export function weekReport(week: Week): string[] {
   const days = week.log.map((l) => `${dayName(l.day, false, week.first)}: ${dayDone(l, week)}.`);
-  const lost = week.killed ? `${capital(men(week.killed))} killed` : "No one lost";
-  const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and no one on the surgeon's list.`;
+  // Of those who are not ours he is told below (homeWords).
+  const r = week.royalists, apart = !!r && r.fit < r.came, lost = week.killed ? `${capital(men(week.killed))} killed` : apart ? "None of our own people lost" : "No one lost";
+  const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and ${apart ? "none of them" : "no one"} on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
   const erquy = week.attention.erquy, saw = week.station === COVE_DISTRICT;
   const word = erquy < ERQUY_UNEASY ? (saw ? "The fishing boats were going out of Erquy as usual yesterday, sir, and we saw nothing on the cliffs above the cove." : "We stopped a boat out of Erquy this morning, sir. They all went to the fishing yesterday as usual, and he had seen nobody on the cliffs above the cove.")
@@ -631,7 +632,6 @@ export function weekReport(week: Week): string[] {
     ...days,
     cost,
     ...(prizes.length ? [`Prizes: ${prizes.join(" and ")}.`] : []),
-    `${reporter(week)}: ${word}`,
-    ...(home ? [`${reporter(week)}:${home}`] : []),
+    `${reporter(week)}: ${word}${home}`,
   ];
 }

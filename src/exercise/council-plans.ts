@@ -7,6 +7,7 @@ import { councilFacts, type Company, type CouncilFact, type Seat, type Sitter } 
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
+import { MANY, onList } from "./royalists.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
 
 /**
@@ -95,6 +96,7 @@ function nearest<T extends { district: DistrictId }>(week: Week, xs: T[]): T[] {
   const w = today(week), reach = reachable(week.station, w), h = (x: T) => (reach.includes(x.district) ? 0 : 100) + passageHours(week.station, x.district, w);
   return [...xs].sort((a, b) => h(a) - h(b));
 }
+const CASTLE = "la-latte";
 type Raid = Extract<Choice, { kind: "raid" }>; type Look = Extract<Choice, { kind: "look" }>;
 /** The batteries still standing that nobody has yet been beaten off from. */
 const standing = (week: Week): Raid[] => DISTRICTS.flatMap((d) => d.batteries.map((battery): Raid => ({ kind: "raid", district: d.id, battery }))).filter((r) => week.targets[r.battery] === "standing" && !week.log.some((l) => same(l.choice, r) && (l.outcome === "beaten-off" || spikedByNight(l))));
@@ -108,7 +110,8 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
     if (days <= 1 && first?.kind === "look" && !reachable(week.station, w).includes(first.district)) return;
     if (s && good.length && !out.some((p) => p.by === seat || same(p.aims[0]!, good[0]!))) out.push({ by: seat, name: s.name, ...(s.role ? { role: s.role } : {}), aims: good, day: week.day });
   };
-  const all = nearest(week, standing(week)), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
+  // Nobody goes against a battery on a coast that has been warned of her; and a castle is only for a party that has many royalists in it, where there are royalists at all (the-royalists.md).
+  const many = (week.royalists?.fit ?? 0) >= MANY, all = nearest(week, week.alarmed ? [] : standing(week)).filter((r) => r.battery !== CASTLE || !week.royalists || many), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
   const enough = broken >= 2 || (broken >= 1 && week.prizes.length > 0), days = daysLeft(week), nowhere = !reachable(week.station, w).some((s) => s !== "offing"), rest = shelters(w) || isLeeShore(w.from);
   const told = facts.find((f) => f.id === "told"), there: Look | undefined = told && { kind: "look", district: told.about!, harbour: told.harbour! };
   const armed = nearest(week, facts.filter((f) => f.id === "lies" && f.kind !== "convoy").map((f): Extract<Choice, { kind: "take" }> => ({ kind: "take", district: f.about!, temptation: week.temptations.find((t) => t.harbour === f.harbour)!.id })).filter((c) => !week.log.some((l) => same(l.choice, c))));
@@ -119,7 +122,9 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   // The first lieutenant has the orders by heart: noise, far from the cove, early in the week, and then quiet.
   if (enough || days <= 1 || !far.length || (days <= 2 && broken)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, far[0]); else put("order", far[0], days >= 4 ? far[1] : undefined);
   // The surgeon speaks for his wounded when there are enough of them.
-  if (week.wounded >= 3) put("surgeon", OFFING, far[0]);
+  if (onList(week) >= 3) put("surgeon", OFFING, far[0]);
+  // Their officer would have the castle, with people enough for it.
+  if (many && !enough && days > 1 && !rest && w.force < NO_LANDING_FORCE) put("royalist", all.find((r) => r.battery === CASTLE && reachable(week.station, w).includes(r.district)));
   // The master would do what the weather lets him.
   const show = nearest(week, DISTRICTS.filter((d) => isFar(d.id) && !week.log.some((l) => "district" in l.choice && l.choice.district === d.id && (l.choice.kind === "show" || l.outcome === "destroyed"))).map((d): Extract<Choice, { kind: "show" }> => ({ kind: "show", district: d.id })));
   const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, far[0]); else if (isLeeShore(w.from)) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
@@ -151,9 +156,9 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("near-the-cove", !!d && !isFar(d), "order", "pilot", "master");
   // The fisherman's soldiers are not held against a place where we have looked since, and seen none.
   const guard = facts.find((f) => f.id === "guard" && f.about === d), word = facts.filter((f) => f.id === "soldiers" && f.about === d).at(-1), soldiers = !!word && !(guard && !guard.n && guard.day! >= word.day!);
-  say("awake", noisy && (soldiers || !!guard?.n || news("craft") || news("beaten") || news("corvette")), "french", "pilot", "order");
+  say("awake", noisy && (soldiers || !!guard?.n || news("craft") || news("beaten") || news("corvette") || (aim.kind === "raid" && !!week.alarmed)), ...(week.alarmed ? ["royalist" as const] : []), "french", "pilot", "order");
   say("late", !!d && days <= 2, "order", "master");
-  say("hurt", noisy && week.wounded >= 2, "surgeon", "master");
+  say("hurt", noisy && onList(week) >= 2, "surgeon", "master");
   // Out of reach by dark, what is against it is the night, and not the hour at which she would get there.
   const there = !d || week.station === d || reachable(week.station, w).includes(d);
   say("all-night", !there, "master", "order");

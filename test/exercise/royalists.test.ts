@@ -1,15 +1,19 @@
 /** The royalists of the landing night in the week's raids (docs/design/the-royalists.md, R2 and R3): the more of them there are, the oftener a battery is destroyed and the fewer of our own fall; and a week that has none is as it was. */
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
+import { newCareer } from "../../src/exercise/career.ts";
+import { councilClosed, councilOf, type Council } from "../../src/exercise/council.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
+import { objections, proposals, settled } from "../../src/exercise/council-plans.ts";
+import { counselJudged } from "../../src/exercise/council-regard.ts";
 import { begin, faultsOf, frameOf, say, sayingsOf, type Book } from "../../src/exercise/lightbox.ts";
 import { goneOf, marinesWords, shareLost } from "../../src/exercise/lost-men.ts";
 import { oursOf, partyOf, royalistsOf, type Royalists } from "../../src/exercise/royalists.ts";
 import { ashore, comesOf, hisRaid, lostAshoreBy, plansOf, raidNightOf, SITES, strays, type RaidNight, type RaidPlan } from "../../src/exercise/storming.ts";
 import { actsOf, planOf, storming } from "../../src/exercise/storming-words.ts";
 import { DISTRICTS, type DistrictId } from "../../src/exercise/week-bay.ts";
-import { morningReport, raidNightFor, raidPlayed, reportDay, weekReport } from "../../src/exercise/week-day.ts";
+import { morningChoices, morningReport, raidNightFor, raidPlayed, reportDay, weekReport } from "../../src/exercise/week-day.ts";
 import { createWeek, weekDays, type Choice, type Week } from "../../src/exercise/week.ts";
 
 type Given = Parameters<typeof raidNightOf>[0];
@@ -146,5 +150,35 @@ describe("the week with royalists aboard", () => {
     reportDay(w, { kind: "offing" }); expect(morningReport(w).join("\n")).not.toMatch(/horseman/);
     let k = 0; for (let s = 1; s <= 300; s++) for (const [b, d] of [["erquy", "erquy"], ["brehat", "brehat"]] as const) { const x = weekWith(s, 120, true); x.day = 5; x.station = d; for (const e of DISTRICTS) x.attention[e.id] = 0.25; reportDay(x, raidOf(b, d)); if (x.targets[b] === "destroyed") k++; }
     expect(k / 6).toBeLessThan(10);
+  });
+});
+
+describe("the officers' council with royalists aboard", () => {
+  const PICTURES = new Set(Object.keys((JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: Record<string, unknown> }).pictures)), LATTE = raidOf("la-latte", "frehel");
+  const held = (w: Week): Council => councilOf(w, companyOf(null, w)), says = (w: Week) => JSON.stringify(held(w)), plans = (w: Week) => proposals(w, companyOf(null, w));
+  const mornings = (came: number, f: (w: Week, what: string) => void, alarmed = false, seeds = 12) => { for (let s = 1; s <= seeds; s++) { const w = createWeek(s, 29, { ...(came >= 0 ? { royalists: royalistsOf(came) } : {}), alarmed }); while (w.day <= weekDays(w)) { f(w, `seed ${s}, day ${w.day}`); const cs = morningChoices(w); reportDay(w, cs[(s * 5 + w.day * 3) % cs.length]!); } } };
+  it("has nothing wrong in it, on any morning, with many of them or few or none left", () => {
+    for (const [came, alarmed] of [[1, false], [45, true], [110, false], [0, false]] as const) mornings(came, (w, what) => { const { book } = held(w), all = JSON.stringify(book); expect(faultsOf(book, PICTURES), what).toEqual([]); expect(all, what).not.toMatch(/undefined|null|NaN|\{\w+\}|  /); }, alarmed, 2);
+  }, 120_000);
+  it("has M. de Kergoat at the table, who proposes Fort-la-Latte when he has many, and nobody does when he has few", () => {
+    let his = 0; mornings(110, (w) => { for (const p of plans(w)) if (p.aims.some((a) => JSON.stringify(a) === JSON.stringify(LATTE))) { expect(w.royalists!.fit).toBeGreaterThanOrEqual(60); if (p.by === "royalist") his++; } }); expect(his).toBeGreaterThan(8);
+    mornings(16, (w, what) => { for (const p of plans(w)) expect(p.aims, what).not.toContainEqual(LATTE); if (w.day === 1 && w.seed < 4) expect(says(w), what).toMatch(/M\. de Kergoat/); });
+  });
+  it("hears from the first lieutenant how many there are, once, and otherwise by the number", () => {
+    const said = [16, 44, 110].map((n) => { const w = weekWith(1, n), one = frameOf(begin(held(w).book)).lines.map((l) => l.words).join("\n"); councilClosed(w, held(w), say(begin(held(w).book), sayingsOf(begin(held(w).book)).length)); return one; });
+    expect(said[0]).toMatch(/[Ss]ixteen/); expect(said[1]).toMatch(/twenty of ours/); expect(said[2]).toMatch(/anywhere on this chart/); expect(new Set(said).size).toBe(3);
+  });
+  it("proposes no raid on a coast that has been warned, and speaks against one", () => {
+    for (const came of [-1, 110]) mornings(came, (w, what) => {
+      const company = companyOf(null, w); for (const p of plans(w)) expect(p.aims.some((a) => a.kind === "raid"), what).toBe(false); expect(plans(w).length, what).toBeGreaterThan(1);
+      const o = objections(w, company, raidOf("brehat", "brehat"), "captain"); expect(o.some((y) => y.why === "awake"), what).toBe(true);
+    }, true, 6);
+  });
+  it("counts their wounded with ours for the surgeon", () => {
+    const w = weekWith(1, 60); Object.assign(w.royalists!, { fit: 55, wounded: 5 }); w.day = 2; expect(companyOf(null, w).sitters.some((s) => s.seat === "surgeon")).toBe(true); expect(says(w)).toMatch(/Five on my list/); expect(plans(w).some((p) => p.by === "surgeon")).toBe(true);
+  });
+  it("judges a plan of his without a regard to write it in", () => {
+    const w = weekWith(1, 110), c = newCareer("James Darrow"); settled(w, { by: "royalist", name: "M. de Kergoat", aims: [LATTE], day: 1 }, []); raidPlayed(w, LATTE, { ended: "back", state: "destroyed", killed: 0, wounded: 0, missing: 0 });
+    expect(() => counselJudged(c, w)).not.toThrow(); expect(JSON.stringify(c)).not.toMatch(/Kergoat|royalist/); expect(w.counsel![0]!.came).toBe("right");
   });
 });
