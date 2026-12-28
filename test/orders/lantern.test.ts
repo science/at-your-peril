@@ -138,6 +138,13 @@ describe("answering the signal", () => {
     expect(l.unseen).toEqual({ t: w.t, why: "far" });
   });
 
+  it("on the last of the three nights, two lights send them home, and not till tomorrow", () => {
+    for (const [night, how] of [[28, /tomorrow night/], [30, /two, and they'll go home, and not come down again/]] as const) {
+      const w = darkNight(); w.epoch = Date.UTC(1796, 10, night, 8); w.service = { how: "land", since: 0 } as never;
+      lanternNorth(w, 1.5); reports(w, 0.1 * HOUR); expect(answerReminder(w)).toMatch(how);
+    }
+  });
+
   it("not seen, the first lieutenant's reminder says they have not seen our answer", () => {
     const w = darkNight();
     const l = lanternNorth(w, 1.5);

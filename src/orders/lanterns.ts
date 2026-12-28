@@ -9,6 +9,7 @@ import { norm180 } from "../core/angles.ts";
 import { placeByBearing } from "./dead-reckoning.ts";
 import { LANTERN_RANGE, lightClarity, lightNow, POSTS, eyeOf } from "./clarity.ts";
 import { lostWords } from "./light-lost.ts";
+import { mayComeAgain } from "./surf-counsel.ts";
 import { lightsShow } from "../weather/light.ts";
 import { hiddenHeight } from "../core/horizon.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -202,9 +203,11 @@ export function answerReminder(world: World): string {
   const l = lastSeenLantern(world);
   if (l && goneHome(l, world.t)) return "It's past nine, sir, and their friends have gone home for the night.";
   if (l?.watch?.lost) return lostWords(world, l);
+  // On the last night they come there is no tomorrow to send them home till (docs/review/mission-2-whole.md).
+  const two = world.service && world.epoch !== undefined && !mayComeAgain(world) ? "two, and they'll go home, and not come down again" : "two, and they'll look for us tomorrow night";
   if (l?.unseen?.why === "far") return "Their light's still showing, sir: they've not seen our answer. We must close them, and show it again. (take us closer to the land; then answer with one light)";
-  if (l?.expecting && !l.unseen) return "There's their light from the shore, sir. They had ours at eight, and are waiting on us: one light now, and they'll look for the boat; two, and they'll look for us tomorrow night. (answer with one light; or show two lights)";
+  if (l?.expecting && !l.unseen) return `There's their light from the shore, sir. They had ours at eight, and are waiting on us: one light now, and they'll look for the boat; ${two}. (answer with one light; or show two lights)`;
   return l?.unseen
     ? "Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)"
-    : "There's their light from the shore, sir, and we've not answered it. One light, and they'll look for the boat; two, and they'll look for us tomorrow night. (answer with one light; or show two lights)";
+    : `There's their light from the shore, sir, and we've not answered it. One light, and they'll look for the boat; ${two}. (answer with one light; or show two lights)`;
 }

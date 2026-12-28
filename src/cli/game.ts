@@ -222,6 +222,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),
     ...(replay ? (replay.header.judged ? { judged: true as const } : {}) : o.officerMind ? { officerMind: o.officerMind } : {}),
   });
+  if (serviceStore || officers) session.inCareer = true;
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;

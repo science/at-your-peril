@@ -33,6 +33,11 @@ it("the soldiers who were brought off on an earlier night are aboard already", (
   expect(notes(w)).toMatch(/[Ss]ixteen of them are aboard/);
 });
 
+it("the last night's opening does not ask for the line in and the pool, when she cannot be taken in", () => {
+  const opens = (night: 28 | 30) => { const g = startLevel("pilots-channel", { seed: 1, autoPause: "normal", station: null, night, save: null }); if ("error" in g) throw new Error(g.error); return g.lines[0]!; };
+  expect(opens(28)).toMatch(/first work out on the chart the entry, the line in and the pool/); expect(opens(30)).not.toMatch(/line in and the pool/); expect(opens(30)).toMatch(/first settle on the chart where she is to lie/);
+});
+
 it("--night plays it by itself, and only the nights there are", () => {
   expect(parseArgs(["pilots-channel", "--night", "28"]).night).toBe(28); expect(() => parseArgs(["pilots-channel", "--night", "27"])).toThrow(/28/);
   const g = startLevel("pilots-channel", { seed: 1, autoPause: "normal", station: null, night: 28, save: null }); if ("error" in g) throw new Error(g.error); expect(new Date(g.session.clock.world.epoch!).getUTCDate()).toBe(28);

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { channelNight } from "../../src/cli/channel-night.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { careerAtService } from "../../src/cli/career.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
@@ -93,5 +94,13 @@ describe("small words", () => {
     const r = startLevel("pilots-channel", { seed: 6, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
     if ("error" in r) throw new Error(r.error);
     expect(r.lines.join("\n")).not.toMatch(/still being built|no career/);
+  });
+  it("the landing left for tomorrow, the career goes on to it, and he is not told to begin the level again", () => {
+    const over = (service: boolean) => {
+      const dir = mkdtempSync(join(tmpdir(), "ayp-")); if (service) careerStore("hale", dir).save(careerAtService("Thomas Hale", { channel: true }));
+      const r = startLevel("pilots-channel", { seed: 6, autoPause: "off", station: null, save: service ? "hale" : null, replay: null, dir, ...(service ? { service: true as const } : { night: 28 }) });
+      if ("error" in r) throw new Error(r.error); return say(r.session, "come back tomorrow");
+    };
+    expect(over(true)).toMatch(/left for tomorrow\. Quit to leave it, and go on to the next night\.\)/); expect(over(false)).toMatch(/begin the level again/);
   });
 });

@@ -260,6 +260,8 @@ export interface Session {
   line: Promise<unknown>;
   /** How many submitted lines are not yet done: game time stands still until they are. */
   inFlight: number;
+  /** Come to in a career, which goes on by itself when the level is left. */
+  inCareer?: boolean;
   /** A bare "next" with no definite end to wait for was asked about: "yes" runs it, anything else drops it. */
   askedNext: boolean;
   /** When the whole of his aims was last told him (game time): asked again soon, he is told the step alone. */
@@ -470,7 +472,7 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "ServiceEnded" && e.data?.how === "refused") {
     // The landing left for another night (T178 part 2): nothing more happens tonight.
     const last = !!e.data.last, taking = s.clock.world.service?.how === "take-off";
-    s.pending.push("", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${s.clock.world.channel ? ", and begin the level again to try it on the next" : ""}.)`]));
+    s.pending.push("", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${!s.clock.world.channel ? "" : s.inCareer ? ", and go on to the next night" : ", and begin the level again to try it on the next"}.)`]));
     s.dayEnded = true;
     pause(s.clock);
   }

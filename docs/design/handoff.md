@@ -1113,6 +1113,17 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Mission 2 played whole, by the pilot's channel (2026-12-28)
+
+An agent's play of the career from the inn to Sir Edmund's letter, by the pool; again by the safe way as far as the week; and with the landing put off to the last night. What was played, mended and left, and five questions for the user: `docs/review/mission-2-whole.md`.
+
+- **The pilot waited for.** `next` in `src/cli/session.ts`: with `pilotAway(world)` once the night is done, it asks to heave to, or runs on till he is aboard. Left behind all the same, `channelNight` says `pilotLeft` and `channelNightEnded` sets the career's pilot to the master, so that Renouf is not at the week's council.
+- **`firstLieutenantOf(world)`** (`src/present/speaker.ts`): the name for narration on the night. Never write Mr Ashby into words said in the career: he may have gone.
+- **`Session.inCareer`,** set by `startLevel` for a level come to in a career (a replay knows it by the people in its header): for words about beginning again. `BEING_BUILT` (`scenarios.ts`) is taken out of a level's opening there.
+- **The last night they come** is asked of `mayComeAgain` (`surf-counsel.ts`) in `answerReminder`.
+- Tests: `test/cli/channel-career-words.test.ts`, and others beside the files they are about.
+- **Found, not mended:** on the 30th the channel's aims take her in, though she cannot go; at anchor short of the pool `next` never asks for the four to be sent in; `tripTakes` reckons a boat's trip to the beach, while the boats pull only to the water's edge, which comes out to them as the tide falls.
+
 ### The coast's pilotage, the calm, the parser and the slowest tests made quicker (2026-12-25)
 
 The figures and what was left alone: `docs/review/test-throughput.md`, "The pilotage, the calm, the parser and the shared
