@@ -97,9 +97,9 @@ export interface BoatsState {
   sendTo?: { boat: string; vessel: string; then?: string } | null;
   /**
    * Hoisted out to land people or take them off (night-and-boats.md, NB16; T89 item 5): when manned she is sent on the
-   * errand (orders/boats.ts). The party and the place by their ids.
+   * errand (orders/boats.ts). The party and the place by their ids. `light`: not till the light on the shore has been seen, as was ordered at `at`.
    */
-  landAfter?: { boat: string; how: "land" | "take-off"; party: string; place: string } | null;
+  landAfter?: { boat: string; how: "land" | "take-off"; party: string; place: string; light?: true; at?: number } | null;
   /** Boats just veered astern, each to let another in to the boat rope, to be told of (boat-officer.ts, clearRope). */
   veered?: { boat: string; room: string }[];
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */

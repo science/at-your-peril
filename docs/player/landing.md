@@ -188,8 +188,9 @@ A way to play it:
    the cutter out in this weather?` asks both whether she can be hoisted out where you lie and what is known of the surf.
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
    `send the passengers in to the cove in the cutter`). Ordered in with no light seen from the shore, the first
-   lieutenant asks: "We've not had their light, sir. Shall we wait for it?" `wait for it` keeps them aboard;
-   `send her in` sends them. He asks each time, until you have told him to send her in.
+   lieutenant asks: "We've not had their light, sir. Shall we wait for it?" `wait for it` keeps them aboard
+   till it shows, with the cutter got ready, and then he sends them without being told again (`belay that` stops it);
+   `send her in` sends them now. He asks each time, until you have told him to send her in.
    If you are not sure what comes next once their light is seen, say `next`: the first lieutenant names the step before time runs on.
 5. She is away an hour or two. Say `next`, and time runs on until something happens: the boat sighted again, a light, a
    change in the weather, a question ([Time](time.md)). Say it again to go on waiting.

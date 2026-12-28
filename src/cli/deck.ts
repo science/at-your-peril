@@ -1767,6 +1767,29 @@ const upper = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const backBy = (due: number | undefined) => (due === undefined ? "" : `, and looks to be back by ${aboutTimeWords(due)}`);
 
 /**
+ * "Wait for it", of the light on the shore: the order is kept, and carried out when it shows (T247), with the boat got ready against it. Where she cannot be
+ * got ready, he says only that he waits, and the captain gives the order again.
+ */
+export function waitForLight(world: World, order: Extract<DeckIntent, { kind: "land" | "take-off" }>): string {
+  const me = ours(world), aye = "Aye aye, sir: we'll wait for their light.";
+  const boat = order.boat === FIRST_CUTTER ? shoreBoat(world) : order.boat, party = partyFor(world, order.kind, order.party);
+  const place = party && placeFor(world, order.place, order.kind === "take-off" ? party : undefined);
+  if (!party || !place || party.ferried) return aye;
+  const keep = () => { me.boats.landAfter = { boat, how: order.kind, party: party.id, place: place.id, light: true, at: world.t }; };
+  const name = boatName(me.cls, boat), go = order.kind === "land" ? `${upper(party.name)} will go in the ${name} as soon as it shows.` : `The ${name} will go in for them as soon as it shows.`;
+  const work = me.boats.work;
+  if (work?.kind === "hoist-out" && work.boat === boat && me.boats.towOut !== boat && me.boats.sendTo?.boat !== boat) { keep(); return `${aye} ${go}`; }
+  if (!work && aboard(me.boats.boats[boat])) {
+    if (!hoistOut(world, boat).ok) return aye;
+    keep();
+    return `${aye} I'll have the ${name} out against it. ${go}${waitsForWay(world)}`;
+  }
+  if (me.boatRope?.vessel !== boat || boatVessel(world, boat)?.officer) return aye;
+  keep();
+  return `${aye} ${go}`;
+}
+
+/**
  * Land people on a beach or take them off (night-and-boats.md, model 7): the first lieutenant sends the boat on the
  * boat rope with her officer, or says why not.
  */
@@ -1791,6 +1814,7 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
   }
   const r = sendToLand(world, how, boatId, party.id, place.id);
   if (r.ok) {
+    me.boats.landAfter = null; // ordered in now, and no longer when the light shows
     const aye = how === "land"
       ? `Land ${party.name} at ${place.name}, aye aye, sir. ${upper(officer)} will take them in with muffled oars${backBy(r.due)}.`
       : `Take off ${party.name} from ${place.name}, aye aye, sir. ${upper(officer)} will bring them off${backBy(r.due)}.`;

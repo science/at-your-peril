@@ -1,10 +1,12 @@
 /**
  * T187 item 2 (docs/review/mission-2-nights-played.md, choice 2): the passengers ordered in with no light seen from the
- * shore. The first lieutenant asks once whether to wait for it. To wait drops the order; to send her carries it out.
+ * shore. The first lieutenant asks once whether to wait for it. To wait keeps the order till it shows (T247); to send her carries it out.
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { boatVessel } from "../../src/orders/boats.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 const ASK = /First lieutenant: We've not had their light, sir\. Shall we wait for it\?/;
@@ -29,6 +31,54 @@ describe("the passengers ordered in with no light seen (T187, 2)", () => {
     expect(p.say("yes")).toMatch(/First lieutenant: Aye aye, sir: we'll wait for their light\./);
     expect(p.w.officers.inquiry).toBeNull();
     expect(sent(p.w)).toBe(false);
+  });
+
+  // Found 2026-12-28 in the pilot's pool: the light showed a minute after "wait for it", and nobody said a word for the rest of the ebb.
+  it("told to wait for it, he sends her when it shows, without being told again", () => {
+    const p = ready();
+    p.say(LAND);
+    expect(p.say("wait for it")).toMatch(/we'll wait for their light\. The passengers will go in the cutter as soon as it shows/);
+    p.say("wait 1");
+    expect(sent(p.w)).toBe(false);
+    p.w.lanterns![0]!.watch = { ...(p.w.lanterns![0]!.watch ?? { seen: 1 }), reported: p.w.t } as never;
+    expect(p.say("wait 1")).toMatch(/Mr Lisle is (?:away|taking).*the passengers.*looks to be back by/s);
+    expect(ours(p.w).boats.landAfter).toBeNull();
+    expect(boatOfficerOf(boatVessel(p.w, "first-cutter"))?.landing?.how).toBe("land");
+  });
+  it("the cutter still on the booms, he has her out against it", () => {
+    const s = createSession(landingLevel(1, 29), { autoPause: "off" }), w = s.clock.world, say = (l: string) => execute(s, l).join("\n");
+    ours(w).ship.x = 0; ours(w).ship.y = 1400;
+    expect(say(LAND)).toMatch(ASK);
+    expect(say("wait for it")).toMatch(/I'll have the cutter out against it/);
+    for (let i = 0; i < 12; i++) { if (w.officers.inquiry) say("no"); say("wait 1"); }
+    expect(ours(w).boatRope?.vessel).toBe("first-cutter");
+    expect(sent(w)).toBe(false);
+    w.lanterns![0]!.watch = { ...(w.lanterns![0]!.watch ?? { seen: 1 }), reported: w.t } as never;
+    say("wait 1");
+    expect(boatOfficerOf(boatVessel(w, "first-cutter"))?.landing?.how).toBe("land");
+  });
+  it("recalled or belayed while he waits, she is not sent", () => {
+    const p = ready();
+    p.say(LAND); p.say("wait for it");
+    expect(p.say("orders")).toMatch(/The cutter to land the passengers.*waits for their light/);
+    expect(p.say("belay that")).toMatch(/Belay landing the passengers when their light shows, aye aye, sir/);
+    expect(ours(p.w).boats.landAfter).toBeNull();
+    p.w.lanterns![0]!.watch = { ...(p.w.lanterns![0]!.watch ?? { seen: 1 }), reported: p.w.t } as never;
+    p.say("wait 1");
+    expect(sent(p.w)).toBe(false);
+  });
+
+  it("the surf got up while they waited, he asks before he sends her", () => {
+    const p = ready();
+    p.say(LAND); p.say("wait for it");
+    p.w.service!.capsize = 0.5; delete p.w.service!.risked;
+    p.w.lanterns![0]!.watch = { ...(p.w.lanterns![0]!.watch ?? { seen: 1 }), reported: p.w.t } as never;
+    p.say("wait 1");
+    expect(p.w.officers.inquiry?.kind).toBe("surf-counsel");
+    expect(sent(p.w)).toBe(false);
+    p.say("risk it");
+    p.say("wait 1");
+    expect(boatOfficerOf(boatVessel(p.w, "first-cutter"))?.landing?.how).toBe("land");
   });
 
   it("ordered again before it shows, he asks again (T218): told to send her in, he asks no more", () => {

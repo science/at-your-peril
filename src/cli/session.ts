@@ -51,7 +51,7 @@ import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, 
 import { sailWorkWords } from "../ship/groups.ts";
 import { anchorToWait, turnFirstAnswer } from "./anchor-deck.ts";
 import { asksToTurn, joinToQuestion, turningToWeigh, waitsOnTurn } from "../orders/turn-first.ts";
-import { carryOutDeck, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
+import { carryOutDeck, waitForLight, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
@@ -1538,10 +1538,10 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   }
   // Called when their light shows (call-offer.ts): it is "wait for the light", said for him.
   if (asked?.kind === "call-offered" && answer === "yes") return waitFor(s, { kind: "wait-for", what: "light" });
-  // The light not seen (T187, 2): to wait drops the order he gave; not to wait carries it out.
+  // The light not seen (T187, 2): not to wait carries out the order he gave; to wait keeps it till the light shows (T247).
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;
-    return drain(s, answer === "no" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir: we'll wait for their light.")]);
+    return drain(s, answer === "no" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", waitForLight(world, asked.proposal.order))]);
   }
   // Before the night is left, two lights to the friends ashore (T225): no leaves them with no word, and it is kept that he was told.
   if (asked?.kind === "no-word-ashore") {

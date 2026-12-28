@@ -12,6 +12,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **The leadsman** no longer sings out the same depth over and over: silence from the chains means that nothing has changed.
 - **By night the master says how far off the line she is,** in yards, and he asks for the jolly boat early enough for her to be at the bar.
 - **The times told are nearer the truth:** weighing is told till she is free, and the cutter's first trip to the quarter hour.
+- **"Wait for it", of the friends' light, is kept:** the passengers go in when it shows, without a second order. Before, the order was dropped and nobody said so.
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.

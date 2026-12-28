@@ -16,6 +16,8 @@ import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, clearRope, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
+import { lastSeenLantern } from "./lanterns.ts";
+import { offerSurfCounsel } from "./surf-counsel.ts";
 import { drawInOrder, drawMarines, drawParty, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
@@ -501,14 +503,27 @@ function lastOfThem(world: World): { last?: "landing" | "take-off" } {
   return sv && !sv.ended && noBoatLeft(world) ? { last: sv.how === "take-off" ? "take-off" : "landing" } : {};
 }
 
+/** The question just put, told on deck. */
+function asked(world: World): GameEvent {
+  const q = world.officers.inquiry!;
+  return { t: world.t, type: "Inquiry", significance: 2, data: { kind: q.kind, role: q.role, nature: q.nature, facts: q.facts, proposal: q.proposal } };
+}
+
+/** Whether the landing ordered waits yet for the light on the shore, by the captain's word (T247). */
+const waitsForLight = (world: World): boolean => !!ours(world).boats.landAfter?.light && !lastSeenLantern(world);
+
 /**
  * A boat hauled up alongside to take a party (T218): as soon as she is in her place, her officer goes with them, as from the
  * tackles (NB16). Hoisting out, her manning sends her (stepBoatWork).
  */
 export function landWhenAlongside(world: World): GameEvent[] {
   const me = ours(world), land = me.boats.landAfter;
-  if (!land || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
+  if (!land || waitsForLight(world) || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
   me.boats.landAfter = null;
+  // The surf got up while they waited: the question he would have asked had she been ordered in now.
+  const order = { kind: land.how, boat: land.boat, party: land.party, place: land.place };
+  const rough = land.light && offerSurfCounsel(world, order);
+  if (rough) return [...rough, asked(world)];
   const r = sendToLand(world, land.how, land.boat, land.party, land.place);
   if (!r.ok) return [];
   return [{
@@ -582,7 +597,7 @@ export function stepBoatWork(world: World): GameEvent[] {
   // given again says why.
   const land = me.boats.landAfter;
   if (land && raw.some((e) => e.type === "BoatStove" && e.boat === land.boat)) me.boats.landAfter = null;
-  if (land && raw.some((e) => e.type === "BoatManned" && e.boat === land.boat)) {
+  if (land && !waitsForLight(world) && raw.some((e) => e.type === "BoatManned" && e.boat === land.boat)) {
     me.boats.landAfter = null;
     const r = sendToLand(world, land.how, land.boat, land.party, land.place);
     const told = out.find((e) => e.type === "BoatHoistedOut" && e.data?.boat === land.boat);

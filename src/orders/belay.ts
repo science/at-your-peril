@@ -29,6 +29,7 @@ import { turningToWeigh } from "./turn-first.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { boatName, boatParty } from "./boats.ts";
+import { partyOf } from "./landing.ts";
 import { releaseParty } from "./parties.ts";
 import { ceaseFiring } from "./firing.ts";
 import { belay, stopSpeed, stopStation } from "./orders.ts";
@@ -141,7 +142,7 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
   for (const b of belayables(world)) {
     marks.set(b.key, {
       course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
-      firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next,
+      firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next ?? v.boats.landAfter,
       anchor: turningToWeigh(world) ?? tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS),
     }[b.key]);
   }
@@ -152,7 +153,11 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
 function boatInHand(world: World): Belayable | null {
   const v = ours(world), w = v.boats.work, next = v.boats.next, name = (id: string) => `the ${boatName(v.cls, id)}`;
   const working = w && (w.kind === "hoist-out" || w.kind === "clear-away") ? w : null;
-  if (!working && !next) return null;
+  if (!working && !next) {
+    // A landing that waits for the light on the shore (T247).
+    const land = v.boats.landAfter;
+    return land?.light ? { key: "boat", label: `${land.how === "land" ? "landing" : "taking off"} ${partyOf(world, land.party)?.name ?? "the party"} when their light shows`, at: land.at ?? 0 } : null;
+  }
   const doing = working ? `${working.kind === "hoist-out" ? "hoisting out" : "clearing away"} ${name(working.boat)}` : "hoisting out";
   const label = next ? `${doing}${working ? " and" : ""} ${name(next.boat)}` : doing;
   return { key: "boat", label, at: Math.max(working?.at ?? 0, next?.at ?? 0) };
@@ -183,7 +188,10 @@ export function belayThing(world: World, key: BelayKey): Belayed {
       return {};
     case "boat": {
       const r = belayBoatWork(v.boats);
-      if (!r) return {};
+      if (!r) {
+        if (v.boats.landAfter?.light) v.boats.landAfter = null;
+        return {};
+      }
       // What she was hoisted out for goes with her: a prize to possess, a party to land, a tow astern.
       for (const id of [r.boat, r.next]) {
         if (v.boats.sendTo?.boat === id) v.boats.sendTo = null;

@@ -8,6 +8,7 @@ import { boatDistanceWords, boatOfficerOf, BOAT_KEEP_MILES } from "../orders/boa
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
 import { ANCHORS, type KeptAim } from "../orders/kept.ts";
+import { partyOf } from "../orders/landing.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
 import { comingBackNow, unansweredTo } from "../orders/seeing-done.ts";
 import { LINE } from "../orders/to-the-line.ts";
@@ -41,12 +42,16 @@ function boatStands(world: World, a: KeptAim): string {
 
 export function aimsInHand(world: World): AimWords[] {
   const me = ours(world);
-  return (world.kept ?? []).filter((a) => !a.own).map((a) => {
+  const land = me.boats.landAfter;
+  const lit: AimWords[] = land?.light
+    ? [{ id: land.boat, at: land.at ?? 0, words: `The ${boatName(me.cls, land.boat)} to ${land.how === "land" ? "land" : "take off"} ${partyOf(world, land.party)?.name ?? "the party"}`, stands: "she waits for their light on the shore" }]
+    : [];
+  return lit.concat((world.kept ?? []).filter((a) => !a.own).map((a) => {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `The ${anchorName(a.anchor!)} to be let go`, stands: "its cable is being bent" };
     if (a.about === LINE) return { id: a.about, at: a.at, words: "Sail to be set, once she is on the pilot's line", stands: "the sweeps are pulling her up to it" };
     const then = me.boats.hoistWhenIn === a.about ? ", and be hoisted in" : me.boats.towWhenIn === a.about ? ", and be veered astern" : "";
     const words = a.want === "alongside" ? `to come alongside${then}` : a.step ? stepWords(world, a.step) : a.prize ? `to take possession of the ${world.ships.find((v) => v.id === a.prize)?.ship.name ?? "prize"}` : "to do as she was signalled";
     return { id: a.about, at: a.at, words: `The ${boatName(me.cls, a.about)} ${words}`, stands: boatStands(world, a) };
-  });
+  }));
 }
