@@ -49,6 +49,11 @@ describe("off the entry before there is water on the bar", () => {
     expect(channelStep(put(-7000, 0, at(15, 5)))!.remind).toMatch(/\(make for the entry\)/);
   });
 
+  it("a long way off, bringing her to it, he names the hour of the water too; and once there is water, no more of it", () => {
+    expect(channelStep(put(-7000, 0, at(15, 32)))!.remind).toMatch(/no water on the bar .*before a quarter past four.*\(make for the entry\)/);
+    expect(channelStep(put(-7000, 0, at(16, 20)))!.remind).not.toMatch(/water on the bar/);
+  });
+
   it("the master asks for no three knots into a channel she is not going into yet, nor as she is put about", () => {
     expect(paceChecks(put(-2800, 0, at(15, 44)))).toEqual([]);
     const w = put(-2800, 0, at(16, 8)); expect(paceChecks(w)[0]?.kind).toBe("channel-pace");

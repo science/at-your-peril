@@ -151,8 +151,10 @@ export function channelStep(world: World): LevelStep | null {
     remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})`,
   };
   if (!early && pilotConsIn(world)) return marks;
+  // Asked at half past three from the offing, he said nothing of the water (a captain playing from the page, 2026-12-28).
+  const wait = bar && bar.from > world.t ? `There's no water on the bar for her before ${aboutTimeWords(bar.from)}, but we may be off the entry in good time for it. ` : "";
   return {
     aim: `Bring her to the entry, where the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}, once there is water on the bar.`,
-    remind: `The entry's where the spire bears ${halfPointWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${halfPointWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,
+    remind: `${wait}The entry's where the spire bears ${halfPointWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${halfPointWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,
   };
 }

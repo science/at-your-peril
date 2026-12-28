@@ -98,6 +98,26 @@ R1 to R4 change nothing in the career. R5 does, and waits for the user's word th
 
 Not measured: one trip more and no further, which is the likeliest thing for a player to try.
 
+## As built: R2, R3, R6 and R7 (2026-12-28)
+
+`npm start the-week -- --royalists 100 [--alarmed]`; the handoff's entry has the files. With no royalists aboard nothing in the week changes.
+
+- **What more men cost** (ESTIMATES). Past seventy the boats go twice, about half an hour longer ashore. Each twenty over fifty makes the party easier to hear, and gives the enemy more to hit once it is fighting or followed.
+- **The dead** are brought off and buried at sea, unless the party was driven off or more than a tenth of it was killed. Then they are left.
+- **The council.** M. de Kergoat has a seat. Fort-la-Latte is proposed only with sixty or more fit.
+- **A coast that saw her on the sand.** Every battery keeps a double guard all the week, and the officers propose no raid. The coast's general alarm wears off as it does in any week, so that the pickup is not spoiled by it.
+- **d'Auvergne** speaks of them in private, last of all. Nothing is said of them in the admiral's letter, the papers or the career's log. His regard goes by how many came home: up for sixty or more, unchanged from thirty, down below that.
+
+**Whole weeks, by the officers' first plan** (`npx tsx scripts/royalist-weeks.ts`; 1500 seeds each, about two raids a week). For each number aboard: batteries destroyed; weeks with none destroyed; then our own killed, wounded and missing.
+
+- **None:** 0.97; 27 weeks in a hundred; 0.81, 6.3 and 0.55.
+- **16:** 0.97; 27; 0.52, 4.0 and 0.53.
+- **50:** 1.06; 23; 0.29, 2.1 and 0.24.
+- **90:** 1.19; 17; 0.28, 1.9 and 0.18.
+- **120:** 1.25; 15; 0.29, 1.8 and 0.16.
+
+So the first fifty mostly spare our own people, and those past fifty mostly bring the raids off. A poor night can still be won. On a warned coast, a captain who raids every day against advice destroys nothing in ninety-nine weeks of a hundred.
+
 ## The names the steps share
 
 `Week.royalists?: { came: number; fit: number; wounded: number; dead: number; missing: number; left: number }`: how many came aboard, how they stand now, and how many were left on the beach. Absent in a week that has none, and then nothing in it changes. `came = fit + wounded + dead + missing`.
