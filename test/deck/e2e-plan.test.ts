@@ -118,6 +118,8 @@ describe.skipIf(!RUN)("the way in worked out on the chart before she sails", () 
     advance(session.clock, 2); // the terminal's own loop runs the clock, and there is none here
     await until(() => !world().channel!.planning);
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 15 * SLOW });
+    // The box of words is another size on deck than at the chart, and its lines wrap anew: the last of them is still in sight.
+    expect(await page.evaluate(() => { const b = document.querySelector("#words")!; return b.scrollHeight - b.scrollTop - b.clientHeight; })).toBeLessThanOrEqual(1);
     await shot("p5-under-sail");
     expect(errors).toEqual([]);
   }, 60 * SLOW);

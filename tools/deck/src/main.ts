@@ -2110,7 +2110,9 @@ function showStation(c: PovFrame["captain"] | undefined): void {
   const below = chartUp || (!!c && (c.at === "below" || c.to !== null)), atTable = chartUp || (!!c && c.at === "below" && c.to === null && !c.wounded);
   $("below").hidden = !below;
   if (!below && connected) $("conn").textContent = "on deck";
+  const moved = document.body.classList.contains("at-chart") !== atTable;
   document.body.classList.toggle("at-chart", atTable);
+  if (moved) showWords(); // the box of words is another size there: at its foot again
   if (connected) $("conn").textContent = inCabin ? "in your cabin" : chartUp ? "on deck, at the chart" : below ? "below" : "on deck";
   if (!below) return;
   $("chart").hidden = !atTable;
