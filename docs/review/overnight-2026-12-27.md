@@ -8,7 +8,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 
 - **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
   he does so on most of them. The figure given here before, sixteen of sixteen, was too good: on fresh evenings it was nine of eleven and thirteen of fourteen, and after more mends fourteen of fourteen.
-- **Wait for the pilot to be put right before playing this** (T257). He knew things that nobody on deck could know, and is being changed to see only the marks.
+- **The pilot now knows only what you can see** (T257): the marks, the spire's angle, the log and the lead. When the marks open he says so and names a course to bring them together. A captain who only obeys got in and out on sixty-two fresh evenings of sixty-four.
 - **The friends show their light as soon as you anchor in the pool,** and a hundred and twenty men wait on the beach (your decision of 28 December). A prompt captain who stops when the first lieutenant warns him has 88, or a few more, and is out the same night.
 - **One boat more** after that warning is yours to risk, and he asks you again when she is back. Of ten evenings nine came off, with 104 men or all of them. Where he says that there would be no getting out before the morning tide, he is right. Shut in, she is seen by a horseman, and M. de Kergoat, their officer, says what it means for the raids.
 - **Out under topsails.** The first lieutenant asks for them once her anchor is up. She is clear about twenty minutes sooner than under the sweeps.

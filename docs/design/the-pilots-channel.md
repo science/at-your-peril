@@ -447,7 +447,7 @@ and 43) had been played before, four of them read while mending; the eight from 
 
 **"All sixteen" was luck.** Later the same day, on seeds never played before, each time after further mends: nine evenings of eleven (seeds 85 to 105), thirteen of fourteen (107 to 133), and fourteen of fourteen (135 to 161).
 
-**These figures are of a pilot who knew too much.** He steered her by the true stream, and in the dark by her true place. The user saw it from the play (2026-12-28), and it is to be taken from him (T257): they do not hold after that, and are to be measured again.
+**These figures are of a pilot who knew too much.** He steered her by the true stream, and in the dark by her true place. The user saw it from the play (2026-12-28), and it was taken from him (T257, below, with the evenings measured again).
 
 ## What the pilot knows (T257)
 
@@ -463,9 +463,15 @@ What he goes by is all in `src/orders/channel-sight.ts`:
 What he does with it:
 
 - **The marks open:** he names a course by the whole point: two points to one side of the course that has been holding them, three or more if they are wide open, or as near the wind as she lies.
-- **The marks not closing though she is steered so:** he says that the course won't bring them together, and names one a point or more further across. If she can lie no higher, and she is outside the bar, he sends her round again.
-- **The course that holds them in one** is what the master brought her in on. If the marks open while she is steered so, he makes it a point more.
+- **The marks not closing though she is steered so:** he says that the course won't bring them together, and names one a point or more further across. If she can lie no higher, and she is outside the bar, he sends her round again. He counts only on a course she can lie: once he named one, the master said that she would not lie it, and a minute later he sent her about.
+- **The course that holds them in one** is what the master brought her in on. If the marks open while she is steered so, he makes it a point more, and says only that they are opening: it is no fault of the course ordered. The helm altered, he judges afresh how they draw.
+- **At the entry** he speaks as soon as the water will be on the bar by the time she comes to it. He used to wait for the hour itself, and the master had her put about for the lead in the meantime.
 - **In the dark** he says once how far on the pool was and how the marks stood when he lost them, the line by the compass, and to keep the lead going. By the log he says when she should be in the pool.
+
+**Measured again** (`scripts/channel-as-told.ts`, a captain who does only what he is told; four sets of sixteen evenings, no seed played before; the first set on the first form of it, each later one after mends to what he says): sixteen of
+sixteen (163 to 193), sixteen of sixteen (195 to 225), fourteen of sixteen (227 to 257), sixteen of sixteen (259 to 289). The two that failed (229 and 241) came to the entry to leeward of the line, were sent round, came to leeward again, and lost the
+light. Played again after the mends they still fail, and the officers no longer contradict one another there. Three of the others touched the sand and came off: 197 on the way in, and 257 and 281 at anchor at the pool's eastern edge. So he needed the god's view for
+nothing: the marks alone take her in. It is a captain who obeys every word at once, and says nothing of one who does not.
 
 What still goes by the truth, and why:
 
