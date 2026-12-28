@@ -81,6 +81,11 @@ const LARBOARD = 0, STARBOARD = 1, TAFFRAIL = 2, FORECASTLE = 3;
 const ALT_KEYS: Record<string, number> = { KeyW: FORECASTLE, KeyA: LARBOARD, KeyS: TAFFRAIL, KeyD: STARBOARD, KeyE: SHROUDS };
 const PAD_KEYS: Record<string, number> = { Numpad8: FORECASTLE, Numpad4: LARBOARD, Numpad5: TAFFRAIL, Numpad6: STARBOARD, Numpad9: SHROUDS };
 
+/** The key for a place, as he is told it: "Alt+A". */
+export function stationKey(station: number): string {
+  return `Alt+${Object.keys(ALT_KEYS).find((k) => ALT_KEYS[k] === station)!.slice("Key".length)}`;
+}
+
 export interface KeyLike { code: string; altKey: boolean; ctrlKey: boolean; metaKey: boolean }
 
 /** The place a key takes him to, or null if the key is not one of them (or belongs to the order line). */

@@ -91,6 +91,8 @@ export interface ShipModel {
   seeThrough(hole: { x: number; y: number; r: number; opacity: number } | null): void;
   /** Whether a ray (in the scene) strikes one of her sails as drawn now (T119). */
   sailHit(ray: THREE.Raycaster): boolean;
+  /** The sail the eye meets first on its way to each point (scene), by its id; null where none is in the way. */
+  sailsTo(eye: THREE.Vector3, points: readonly THREE.Vector3[]): (string | null)[];
   /** Her sails' cloth, each with its id (the new view's shot holes in it, fine/harm.ts). */
   canvas(): { id: string; mesh: THREE.Mesh }[];
   dispose(): void;
@@ -588,6 +590,12 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       // The cloth moves every picture (writeSail), so each one's bounds are taken afresh.
       for (const m of meshes) m.geometry.computeBoundingSphere();
       return meshes.length > 0 && ray.intersectObjects(meshes, false).length > 0;
+    },
+    sailsTo(eye, points) {
+      const of = new Map(sails.flatMap((sm) => sm.meshes.filter((m) => m.visible).map((m) => [m as THREE.Object3D, sm.shape.id] as const))), meshes = [...of.keys()];
+      for (const m of meshes) (m as THREE.Mesh).geometry.computeBoundingSphere();
+      const ray = new THREE.Raycaster();
+      return points.map((p) => { const to = p.clone().sub(eye); ray.far = to.length(); ray.set(eye, to.normalize()); const hit = ray.intersectObjects(meshes, false)[0]; return hit ? of.get(hit.object)! : null; });
     },
     detail(distance) {
       fine.visible = distance < 1500;

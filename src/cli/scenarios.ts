@@ -154,10 +154,10 @@ export const SCENARIOS: Record<string, Scenario> = {
     title: "The pilot's channel: the ship taken in over the sands by marks (being built)",
     kind: "sailing",
     hidden: true,
-    describe: "The pilot's channel: being built, in no menu and no career.\n"
+    describe: "The pilot's channel.\n"
       + "HMS Pelican, 18, brig-sloop, under plain sail off a bay whose head is all sand, at a quarter past three in the afternoon, the 29th of November; close-hauled to the north-west in a light breeze from west by south, the flood making against her, an hour and a half of light left. "
       + "The passengers and a Jersey pilot are aboard. Take her in by his marks, land them, and have her out before the ebb. orders has his directions. "
-      + "The clock stands until you let it run: first work out on the chart the entry, the line in and the pool.",
+      + "The clock stands until you let it run: first work out on the chart the entry, the line in and the pool.\n(This level is still being built, and is in no menu and no career.)",
     create: (seed?: number) => pilotsLevel(seed ?? 1),
   },
   // Lanterns on the cliff path while the boat is on the sand (the-cliff-path.md): a prototype, started by name.

@@ -31,7 +31,10 @@
  *                                                  plane of their own that each pov frame's land places (present/land.ts)
  *   go      { to, read? }                          the page he should be at has changed, or is not this one (all-on-the-page.md, P4): a scene, the chart of the bay,
  *                                                  or the deck again; `read`, what is to be read before he goes on
- * From the deck page: command { line }, as from the god view.
+ *   legs    { legs }                               the lines he has ruled on the chart at the page (kept below), after the chart: on connect, on a new day or
+ *                                                  level, and when another page has ruled one
+ * From the deck page: command { line }, as from the god view; and legs { legs }, his lines as they are now. They are his scratch work and no part of the
+ * world (the-chart-table.md, decision 7): kept here for as long as the game is, so that a page loaded again has them.
  */
 import { answering, attributed } from "../present/speaker.ts";
 import { DECK } from "../present/place.ts";
@@ -51,6 +54,7 @@ import { alertsOf, studyFromPage, submit, type Session } from "./session.ts";
 
 /** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
 const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
+import type { LatLon } from "../core/geo.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
 import { chartFrame } from "../present/chart-frame.ts";
 import { chartCoast, type ChartCoast } from "../present/chart-coast.ts";
@@ -58,6 +62,16 @@ import { landOf } from "../present/land.ts";
 import { PLAIN_SAIL, scaledShape, shapeOf, type ShipShape } from "../ship/shape.ts";
 import { boatShapeId } from "../orders/boats.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
+
+/** A line he has ruled at the chart: its number, and its ends. At most so many are kept. */
+interface Leg { id: string; a: LatLon; b: LatLon }
+const LEGS_MOST = 400;
+/** What a page has sent as his lines, or null when it is no such thing. */
+function legsIn(x: unknown): Leg[] | null {
+  const at = (p: unknown): p is LatLon => !!p && Number.isFinite((p as LatLon).lat) && Number.isFinite((p as LatLon).lon);
+  const leg = (l: Partial<Leg> | null): l is Leg => !!l && typeof l.id === "string" && /^\d+$/.test(l.id) && at(l.a) && at(l.b);
+  return Array.isArray(x) && x.length <= LEGS_MOST && x.every(leg) ? x.map(({ id, a, b }) => ({ id, a: { lat: a.lat, lon: a.lon }, b: { lat: b.lat, lon: b.lon } })) : null;
+}
 
 export const KEEP_EVERY = 4; // steps: a kept frame every 2 s of game time
 const MAX_KEPT = 4 * 3600 / 2; // about four hours of game time
@@ -144,10 +158,12 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
   let pending: Frame[] = [];
   let dirty = true;
   let ghostSeconds = 0, ghostT = -1, ghostAt = 0;
+  /** His own lines on the chart of the world being shown. */
+  let legs: Leg[] = [];
   // The world being shown. "Tomorrow" in working up puts a new world in the session: the page is
   // greeted again, and the kept history starts afresh with the new day.
   let shown = first?.clock.world as Session["clock"]["world"], greet = false;
-  const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; greet = true; dirty = true; };
+  const newWorld = (world: typeof shown) => { shown = world; kept.length = 0; pending = []; legs = []; greet = true; dirty = true; };
 
   const watch = (world: typeof shown, events: Parameters<Session["observers"][number]>[1]) => {
     if (world !== shown) newWorld(world);
@@ -288,13 +304,20 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       // Everyone is brought up to date if the chart has changed; otherwise only the new page needs it.
       const chart = chartMessage(), text = JSON.stringify(chart.chart);
       if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
+      send(ws, { type: "legs", legs });
     }
     if (said.length) send(ws, backlog());
     if (!ashore) send(ws, alertsMessage());
     ws.on("message", (data) => {
-      let msg: { type?: string; line?: string };
+      let msg: { type?: string; line?: string; legs?: unknown };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
+      else if (!ashore && msg.type === "legs") {
+        const ruled = legsIn(msg.legs);
+        if (!ruled) return;
+        legs = ruled;
+        for (const other of pov.clients) if (other !== ws) send(other, { type: "legs", legs });
+      }
       // The glass held on a vessel (the-captains-view.md, "Studying a ship through the glass"): a game control kept in
       // the command log, answered on her in the frame and not in words, so a hold does not fill the words panel.
       else if (!ashore && msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) {
@@ -341,6 +364,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       const coast = coastMessage(), land = landMessage();
       if (coast) toAll(pov, coast);
       if (land) toAll(pov, land);
+      toAll(pov, { type: "legs", legs });
       chartSent = "";
       pending = [];
     }

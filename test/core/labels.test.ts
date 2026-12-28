@@ -96,6 +96,18 @@ describe("names standing over what they name, each with a line down to it (T250)
     }
   });
 
+  it("finds a place for the second name when the first two are wide and close, and does not lay it over the marks (the mill behind the foresail, 2026-12-28)", () => {
+    const view = { left: 4, top: 38, right: 1396, bottom: 856 }, blocked = [{ x: 10, y: 44, w: 300, h: 375 }];
+    for (const rx of [695, 700, 703, 706, 710]) for (const mx of [700, 704, 708]) {
+      const at = flagLabels([
+        { key: "rock", ax: rx, ay: 398, w: 197, h: 22, thing: { x: rx - 4, y: 398, w: 8, h: 4 } },
+        { key: "spire", ax: 329, ay: 383, w: 206, h: 22, thing: { x: 325, y: 383, w: 8, h: 10 } },
+        { key: "mill", ax: mx, ay: 388, w: 182, h: 40, thing: { x: mx - 4, y: 388, w: 8, h: 10 } },
+      ], view, { blocked });
+      expect(at.get("mill")!.line, `the rock at ${rx}, the mill at ${mx}`).not.toBeNull();
+    }
+  });
+
   it("keeps a name where it stood while that serves, as the ship rolls", () => {
     const kept = new Map<string, { dx: number; up: number }>();
     const first = flagLabels([mill, rock], VIEW, { kept }).get("rock")!, side = Math.sign(first.line!.x1 - rock.ax);

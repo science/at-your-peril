@@ -1654,10 +1654,10 @@ Or lay it off on the chart: a line from each mark, the other way about, and it i
   lay off the entry for me      he does it ("the line", "the pool", "the channel" for all three)
 The Station pointer at the chart finds where two marks are so many degrees apart.
 
-On the deck page: hold the glass (Tab) on a mark for two seconds. Its bearing is taken, and its
-name is over it from then on. Alt+X raises the sextant: its left half looks straight ahead, its
-right half as many degrees to the right as its arm stands at. Turn the arm by the mouse's wheel
-(Shift: tenths) till the two stand side by side, or say "set the sextant to 84". Alt+C: the chart.
+On the deck page: hold the glass (Tab) on a mark for two seconds. Its bearing is taken, and it is
+named from then on, with the key that shows it if our sails hide it. Alt+X raises the sextant: its
+left half looks ahead, its right half as many degrees to the right as its arm stands at. Turn the
+arm by the wheel (Shift: tenths) till they meet, or say "set the sextant to 84". Alt+C: the chart.
 
 Keeping to a line: two marks, one behind the other, are in one only while you are on the line. If
 the nearer goes out to the right, go right: the line's own course only runs beside it. Say:
@@ -2348,7 +2348,7 @@ land stands where it is, its shore at the tide, the sea breaking on rock.
   Tab                         raise the glass (x8, our sails seen through); lower it (crossing does)
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
-                              markers at the edges for ships and marks out of the picture
+                              markers at the edges for ships, marks and land out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
   F4, or the bar over words   all; your written orders; what you said; officers; ship; alerts
   Alt+R                       your written orders, on paper, as help and letters come (Esc closes)

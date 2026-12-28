@@ -128,6 +128,13 @@ off the land while there is no water on the bar. `alertsOf` (`src/cli/session.ts
 the step the first lieutenant last put to the captain till it is done, in every level with written orders. On the chart, `withPlace`, `wordsOnLeg` and `bearingWordsAt` (`tools/deck/src/chart.ts`).
 Tests: `test/orders/channel-lie-off.test.ts`, `test/cli/next-work.test.ts`.
 
+### The marks seen from the quarterdeck (2026-12-28)
+
+From an agent's play of the pilot's channel on the page alone; the page only, and nothing in the game's rules. **A mark behind our own sails:** `tools/deck/src/hidden.ts` (`HiddenMarks`, pure). `lookForMarks` in `main.ts` sends rays to each mark from the eye and from the other four places on deck, two or three times a second
+(`sailsTo` in `ship3d.ts` for the sails, `stopped` in `blocked.ts` for the hull and spars), and the share that is stopped is averaged over three seconds, so that a sail's edge crossing a mark as she rolls changes nothing on the screen. Keep the words under a name short: with the rock and the mill close together a wider name found nowhere to stand and was laid over
+both (`flagLabels`, `src/core/labels.ts`, which now also tries places 290 px to the side). **The land:** `tools/deck/src/ashore.ts`, in every level on a coast, by day (by night the charted shore has its own marker). **His lines on the chart:** kept in `src/cli/viz-server.ts` (`legs`, by the world being shown) and given back to a page that connects; still no part of the world, nor of a
+replay. A new game or a new day begins with none. Tests: `test/deck/e2e-marks-seen.test.ts` (`./scripts/test.sh deck e2e-marks-seen`), `hidden.test.ts`, `ashore.test.ts`. Not done: a mark not yet found is not said to be hidden, as that would tell him there is one.
+
 ### The pilot's channel played as told (2026-12-28)
 
 `the-pilots-channel.md`, "Played as told": what the officers told a captain that misled him. In `src/orders/channel.ts`: `timeTo` (how long she will be to a place, in boards if she must beat), `tooEarly`, `standsInNow`, `weighsNow`, `pilotConsIn`

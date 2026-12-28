@@ -383,9 +383,13 @@ and no other.
   by what the pilot says ("Renouf, of the marks", in the orders). There are woods on that shore now, and other trees that are not
   the lone tree. If you cannot find one, ask "what does the spire bear?": you are told, and its name shows from then on.
 - **The glass.** Raise it with Tab and hold it on a mark for two seconds. Its name appears over it with the
-  bearing, and its line is ruled on the chart. If a mast hides the mark, cross the deck (Alt+A, Alt+D).
+  bearing, and its line is ruled on the chart. If a mast hides the mark, cross the deck: you are told which key takes you to where it can be seen.
   Two bearings must differ by at least 30 degrees to give a place, so the spire and the tree serve, and
   the spire and the rock do not.
+- **A mark behind your own sails.** On the way in the rock and the mill are often behind the foot of a sail from where you stand. A mark
+  you have found and cannot see has its name in a broken frame, with a broken line down to where it is, and under the name what hides it and
+  the key that shows it: "behind the foresail · Alt+A to see it". The key takes you to that place on deck, one from which the other marks can be
+  seen too if there is one. If no place on deck will show it, no key is given. A mark that you have not found is not spoken of.
 - **The sextant.** Alt+X raises it, and lowers it again. The left half of the circle looks straight ahead.
   The right half is seen in a mirror, and looks as many degrees to the right as the arm stands at. Look at
   the left-hand mark of the two, and turn the arm with the mouse's wheel until the other stands beside it

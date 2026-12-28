@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATIONS, SHROUDS, stationForKey, weatherSide, nextStation, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
+import { STATIONS, SHROUDS, stationForKey, stationKey, weatherSide, nextStation, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../src/core/shapes.ts";
@@ -27,6 +27,10 @@ describe("the captain's places on deck and the keys that take him there", () => 
     expect(stationForKey(key("KeyA", { altKey: true }), true)).toBe(0);
     expect(stationForKey(key("KeyS", { altKey: true }), false)).toBe(2);
     expect(stationForKey(key("KeyD", { altKey: true }), false)).toBe(1);
+  });
+
+  it("names the key for each place, as it is told to him", () => {
+    expect([0, 1, 2, 3, 4].map(stationKey)).toEqual(["Alt+A", "Alt+D", "Alt+S", "Alt+W", "Alt+E"]);
   });
 
   it("leaves the plain letters, and Ctrl or Cmd with them, to the order line", () => {

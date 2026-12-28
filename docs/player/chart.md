@@ -163,7 +163,7 @@ Above the chart is a small bar of tools:
   where two of your lines cross. Begun on a mark and drawn close by another, it lies against both. A leg that starts on her latest plotted position puts its
   order in the order line: "set a course ENE 1.1 miles", or "make for No. 2 buoy" when it ends on
   a buoy. Nothing is sent until you press Enter, so you can change it first. Your legs are your
-  own scratch work: nobody aboard sees them, and they go when you rub them out or leave the page.
+  own scratch work: nobody aboard sees them, and they stay till you rub them out or the level ends, if the page is loaded again too.
 - **Protractor:** click one line and then another, or press on one and drag to the other. The four angles
   where they cross are written there, and the two figures by the pointer. Lines that stop short of each
   other are carried on, dotted, to where they would meet. It serves for your own lines, bearings and tracks.

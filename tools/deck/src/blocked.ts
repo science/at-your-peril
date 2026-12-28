@@ -7,6 +7,7 @@
  * officers and lookouts see (known.ts) is untouched.
  */
 import * as THREE from "three";
+import { STATIONS, stationKey } from "./stations.ts";
 
 /** A part's words, or how to name it from where the ray strikes it (in the ship's own axes: x forward, y up). */
 export type PartName = string | ((at: THREE.Vector3) => string);
@@ -68,7 +69,12 @@ export function hiddenBehind(eye: THREE.Vector3, points: readonly THREE.Vector3[
   return first;
 }
 
-/** The line under the glass, once a hold: "(The foremast is in the way.)". */
-export function inTheWay(part: string): string {
-  return `(The ${part} is in the way.)`;
+/** The part in the way of each of these points, or null where the way to it is clear. */
+export function stopped(eye: THREE.Vector3, points: readonly THREE.Vector3[], b: Blockers): (string | null)[] {
+  return points.map((p) => blockerOn(b, eye, p));
+}
+
+/** The line under the glass, once a hold: "(The foremast is in the way.)"; with the key to a place it can be seen from, where that is known. */
+export function inTheWay(part: string, go: number | null = null): string {
+  return `(The ${part} is in the way.${go === null ? "" : ` ${stationKey(go)}: ${STATIONS[go]}.`})`;
 }

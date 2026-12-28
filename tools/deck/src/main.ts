@@ -43,9 +43,11 @@ import { LandView } from "./land3d.ts";
 import { ground } from "./fine/ground.ts";
 import { meshGround } from "./woods.ts";
 import { WoodsView } from "./woods3d.ts";
-import { ChartPage } from "./chart-view.ts";
+import { ChartPage, type RuledLeg } from "./chart-view.ts";
 import { STATIONS, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
-import { blockersOf, firstShown, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
+import { blockersOf, firstShown, hiddenBehind, inTheWay, stopped, type Blockers } from "./blocked.ts";
+import { HiddenMarks, hidWords, sailWord } from "./hidden.ts";
+import { landAway, landBySight, type LandBySight } from "./ashore.ts";
 import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-fade.ts";
 import { buildCrew, type Crew } from "./figures.ts";
 import { Folk, Wardrobe } from "./fine/folk.ts";
@@ -66,7 +68,7 @@ import { Flights } from "./fine/flights.ts";
 import { Wreck } from "./fine/wreck.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
-import { halfPointName } from "../../../src/core/angles.ts";
+import { compassWords, halfPointName } from "../../../src/core/angles.ts";
 import { foundMarks, landmarkGrid, LandmarksView } from "./landmarks3d.ts";
 import { angleSet, sextantWords, turnArm } from "./sextant.ts";
 import { AnchorGear } from "./anchors3d.ts";
@@ -272,6 +274,11 @@ const glassHold = new GlassHold();
 let holdAt = 0;
 /** The parts of our own ship that stand in the glass's way (blocked.ts, T117), gathered when she is built. */
 let ownBlockers: Blockers | null = null;
+/** The pilot's marks hidden from the captain by our own sails and spars (hidden.ts), looked for so often (ms). */
+let hiddenMarks = new HiddenMarks(), hiddenAt = -Infinity;
+const HIDDEN_EVERY = 400;
+/** The land in each direction as it was last worked out, and for where (ashore.ts); and the nearest, when none is in the picture. */
+let landSeen: { key: string; land: LandBySight } | null = null, landNear: { dx: number; dy: number } | null = null;
 /** The vessel last told hidden behind our ship, so the line comes once a hold. */
 let toldHidden: string | null = null;
 const studyShown = new StudyShown();
@@ -365,10 +372,11 @@ function connect(): void {
     }
     else if (msg.type === "alerts") { alerts = msg.alerts as Alert[]; showAlerts(); }
     else if (msg.type === "chart") { chartPage.set(msg.chart as ChartFrame); showOrders(); openAtChart(); layOrders(); }
+    else if (msg.type === "legs") chartPage.setLegs(msg.legs as RuledLeg[]);
     else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
     else if (msg.type === "go") follow(msg.to as string, msg.read as Reading | undefined);
-    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
+    else if (msg.type === "hello") { setAshore(!!msg.ashore); scenario = msg.scenario as string | undefined; sheet.clear(); ordersDue = !!msg.fresh; clearWorld(); briefed = inCabin = false; chartPage.setCoast(null); chartPage.setLegs([]); landView.set(null); chartedCoast = null; chartedKey = ""; hiddenMarks = new HiddenMarks(); landSeen = null; }
   };
 }
 
@@ -721,6 +729,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   landView.place(f.land);
   woodsView.place(landView.sent, f.land);
   landmarksView.place(f.landmarks, fogColour);
+  if (f.landmarks && onDeck) lookForMarks(f, shape);
+  landNear = onDeck ? landOutOfPicture(f, seen, day) : null;
   const dry = dryPlaces(eye, shape);
   dryNow = dry.length;
   sea.dry(dry);
@@ -736,6 +746,28 @@ function drawFrame(f: PovFrame, wall: number): void {
   }
   const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
   puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
+}
+
+/** What of ours stands between the eye and each of the pilot's marks, from where he stands and from every other place on deck (hidden.ts). */
+function lookForMarks(f: PovFrame, shape: ShipShape): void {
+  const now = performance.now();
+  if (!own || !ownBlockers || now - hiddenAt < HIDDEN_EVERY) return;
+  hiddenAt = now;
+  const side = shroudSide ?? (f.wind.apparentAngle >= 0 ? 1 : -1);
+  const eyes = STATIONS.map((_, i) => { if (i === look.station) return camera.position; const p = stationAt(shape, i, f.own.eye, side); return own!.root.localToWorld(new THREE.Vector3(p.x, p.z, p.y)); });
+  hiddenMarks.look(now / 1000, new Map((f.landmarks ?? []).map((m) => {
+    const points = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
+    return [m.id, eyes.map((eye) => { const sails = own!.sailsTo(eye, points), parts = stopped(eye, points, ownBlockers!); return points.map((_, i) => (sails[i] !== null ? sailWord(shape, sails[i]!) : parts[i]!)); })];
+  })));
+}
+
+/** The nearest land by day when none of it is in the picture (ashore.ts); worked again when she has run some way. With the glass up he is looking for something. */
+function landOutOfPicture(f: PovFrame, seen: number, day: number): { dx: number; dy: number } | null {
+  const sheet = landView.sent;
+  if (!sheet || !f.land || look.glass || chartedOpacity(1 - day) > 0) return null;
+  const key = `${Math.round(f.land.dx / 60)},${Math.round(f.land.dy / 60)},${Math.round(f.land.tide)},${Math.round(seen / 200)}`;
+  if (landSeen?.key !== key) landSeen = { key, land: landBySight(sheet, f.land, seen) };
+  return landAway(landSeen.land, f.own.heading + look.yaw, horizontalField(camera.fov, camera.aspect) / 2);
 }
 
 /** What of the French signals has come in this frame: to be shown in its turn, and each gun heard when it is. */
@@ -1109,9 +1141,10 @@ const edgeHold = new EdgeHold<EdgeWords>();
 const SEEN_LIGHT_AT = 3000;
 /** How far below the top of the window the labels keep: clear of the compass ribbon (px). */
 const LABELS_TOP = 38;
-/** One line from a name to its thing. */
-function leaderOf(l: { x1: number; y1: number; x2: number; y2: number }): SVGLineElement {
+/** One line from a name to its thing; broken, where the thing is behind our own sails. */
+function leaderOf(l: { x1: number; y1: number; x2: number; y2: number }, broken: boolean): SVGLineElement {
   const el = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  if (broken) el.classList.add("broken");
   for (const [k, v] of Object.entries(l)) el.setAttribute(k, v.toFixed(1));
   return el;
 }
@@ -1146,10 +1179,12 @@ function drawLabels(f: PovFrame): void {
     const shown = inPicture(p, look.glass, w, h);
     if (edge) {
       sighted.push({ id: edge.id, off: offView(trueBearing(edge.dx, edge.dy), centre), p: { x: p.x, y: p.y, z: p.z }, inPicture: shown,
-        x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, data: { name: edge.name, words: edge.words, cls }, ...(edge.stage !== undefined ? { stage: edge.stage } : {}) });
+        x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, data: { name: edge.name, words: edge.words, cls: cls === "hidden-mark" ? "" : cls }, ...(edge.stage !== undefined ? { stage: edge.stage } : {}) });
     }
     if (!shown) return;
-    const el = labelOf(key, cls);
+    const had = labels.get(key)?.classList.contains("hidden-mark"), el = labelOf(key, cls);
+    // A mark come out from behind a sail, or gone behind it, has its name placed afresh.
+    if (had !== undefined && had !== (cls === "hidden-mark")) labelsKept.delete(key);
     if (el.innerHTML !== html) el.innerHTML = html;
     // The box the thing fills in the picture, from the mark over it to its foot and as wide as it shows: no name is laid on it.
     const px = ((p.x + 1) / 2) * w, py = ((1 - p.y) / 2) * h;
@@ -1175,12 +1210,18 @@ function drawLabels(f: PovFrame): void {
       const edge = { id: "charted", name: "Charted shore", words: far, dx: chartedNearest.dx, dy: chartedNearest.dy };
       place("charted", at[0], at[1] + 6, at[2], `The shore, as charted <small>${chartedWords(chartedDoubt)}</small>`, "ghost", 2e9, edge);
     }
-    // The pilot's marks that he has found, each with the bearing last taken of it.
+    // The land, when he looks away from all of it: which way it lies, and nothing more; a mark he has found upon it tells him that already.
+    if (landNear && !foundMarks(f.landmarks).length) {
+      const at = offsetToScene(landNear.dx, landNear.dy), b = trueBearing(landNear.dx, landNear.dy), p = projected(new THREE.Vector3(...at), camera);
+      sighted.push({ id: "land", off: offView(b, centre), p: { x: p.x, y: p.y, z: p.z }, inPicture: false, x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, data: { name: "The land,", words: compassWords(b), cls: "land" } });
+    }
+    // The pilot's marks that he has found, each with the bearing last taken of it; and one behind our own sails so named, with the way to see it.
     for (const m of foundMarks(f.landmarks)) {
       const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${halfPointName(m.taken.bearing)}, ${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
       // In the sextant's right half is the mirror's picture, which has its own names (drawSextant).
       if (sextant.up && offView(trueBearing(m.dx, m.dy), centre) > 0) continue;
-      place(`landmark:${m.id}`, at[0], at[1] + m.top + 2, at[2], `${esc(capital(m.name))}${words ? ` <small>${words}</small>` : ""}`, "", Math.hypot(m.dx, m.dy), { id: `landmark:${m.id}`, name: capital(m.name), words, dx: m.dx, dy: m.dy }, { foot: at[1] + m.foot, wide: (m.top - m.foot) * 0.8 });
+      const hid = hiddenMarks.of(m.id, look.station);
+      place(`landmark:${m.id}`, at[0], at[1] + m.top + 2, at[2], `${esc(capital(m.name))}${words ? ` <small>${words}</small>` : ""}${hid ? `<span class="hid">${hidWords(hid)}</span>` : ""}`, hid ? "hidden-mark" : "", Math.hypot(m.dx, m.dy) + (hid ? 1e6 : 0), /* those in sight have the best places */ { id: `landmark:${m.id}`, name: capital(m.name), words, dx: m.dx, dy: m.dy }, { foot: at[1] + m.foot, wide: (m.top - m.foot) * 0.8 });
     }
     // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
     for (const l of lightLabels(f.lights ?? [], f.things)) {
@@ -1233,7 +1274,7 @@ function drawLabels(f: PovFrame): void {
   const sizes = wanted.map((l) => ({ w: l.el.offsetWidth, h: l.el.offsetHeight }));
   const at = flagLabels(wanted.map((l, i) => ({ key: l.key, ax: l.x, ay: l.y, ...sizes[i]!, thing: l.thing })), { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, { blocked: [...panelBoxes(), ...markerBoxes], kept: labelsKept });
   for (const k of labelsKept.keys()) if (!at.has(k)) labelsKept.delete(k);
-  leaders.replaceChildren(...[...at.values()].flatMap((p) => (p.line ? [leaderOf(p.line)] : [])));
+  leaders.replaceChildren(...[...at].flatMap(([k, p]) => (p.line ? [leaderOf(p.line, labels.get(k)!.classList.contains("hidden-mark"))] : [])));
   wanted.forEach((l, i) => {
     const p = at.get(l.key)!;
     l.el.style.left = `${p.x + sizes[i]!.w / 2}px`;
@@ -1284,7 +1325,7 @@ function stepHold(f: PovFrame, now: number): void {
     const inMiddle = held ? held.inside.slice(0, HIDE_RAYS).map((i) => scene.get(held.id)![i]!) : [];
     const hidden = t && ownBlockers ? hiddenBehind(camera.position, inMiddle, ownBlockers) : null;
     if (hidden !== null) {
-      if (toldHidden !== seen) { addWords([inTheWay(hidden)]); toldHidden = seen; }
+      if (toldHidden !== seen) { addWords([inTheWay(hidden, hiddenMarks.of(seen!, look.station)?.go)]); toldHidden = seen; }
     } else {
       toldHidden = null;
       middle = seen;
@@ -1363,6 +1404,15 @@ function turnToMarker(el: HTMLDivElement): void {
   if (el.dataset.id === "charted") {
     if (chartedNearest) look.yaw = relativeBearing(chartedNearest.dx, chartedNearest.dy, f.own.heading);
     if (!look.glass) look.pitch = -2;
+    return;
+  }
+  // The land, or one of the pilot's marks: the eye turns to it, and the mark is named in the order.
+  const mark = f.landmarks?.find((m) => `landmark:${m.id}` === el.dataset.id), to = el.dataset.id === "land" ? landNear : mark;
+  if (to) {
+    look.yaw = relativeBearing(to.dx, to.dy, f.own.heading);
+    if (!look.glass) look.pitch = -2;
+    if (mark) nameInOrder(input, mark.name);
+    input.focus();
     return;
   }
   // A shore light between its flashes: the eye turns to the bearing it was reported on.
@@ -2023,6 +2073,7 @@ const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders")
     else if (what === "help") send("ask the master for help");
     else send("resume");
   },
+  ruled: (legs) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "legs", legs })); },
 });
 
 /**
@@ -2106,7 +2157,9 @@ function drawMirror(f: PovFrame, dt: number, wall: number): void {
     if (p.z > 1 || px < w / 2 || Math.hypot(px - w / 2, py - h / 2) > r) continue;
     g.font = "13px Georgia, serif"; g.textAlign = "left";
     g.lineWidth = 3; g.strokeStyle = "rgba(0, 0, 0, 0.6)"; g.fillStyle = "#f4ecd8";
-    g.strokeText(capital(m.name), px + 4, py); g.fillText(capital(m.name), px + 4, py);
+    const hid = hiddenMarks.of(m.id, look.station), says = `${capital(m.name)}${hid ? `, behind the ${hid.by}` : ""}`;
+    if (hid) g.fillStyle = "#c9cdc8";
+    g.strokeText(says, px + 4, py); g.fillText(says, px + 4, py);
   }
   camera.rotation.y = was;
   camera.updateMatrixWorld(true);
@@ -2222,6 +2275,9 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   windDial: () => windDrawn,
   /** The glass study's plot as last drawn (plot.ts), or null when none is shown. */
   studyPlot: () => plotDrawn,
+  /** Each of the pilot's marks hidden from where he stands (hidden.ts); and the nearest land when none is in the picture (ashore.ts). */
+  hiddenMarks: () => Object.fromEntries((feed.latest()?.landmarks ?? []).map((m) => [m.id, hiddenMarks.of(m.id, look.station)])),
+  landAway: () => landNear,
   /** The sextant: whether it is up, and its arm's angle (deg). */
   sextant: () => ({ ...sextant }),
   /** Her head and the course she steers as last marked on the ribbon (x in px; pinned −1, 0 or 1), and whether the ribbon is shown. */

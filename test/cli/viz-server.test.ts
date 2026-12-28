@@ -340,6 +340,31 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     deck.ws.close();
   });
 
+  it("keeps the lines he has ruled on the chart, and gives them back to a page loaded again; a new game has none (the pilot's channel from the page, 2026-12-28)", async () => {
+    const game = () => createSession(frigateAtSea({ heading: 90 }), { scenario: "test", seed: 1 });
+    server = await startVizServer(game(), { port: 0, liveHz: 20 });
+    const pov = server.wsUrl.replace(/\/ws$/, "/pov"), a = await connect(pov), b = await connect(pov);
+    expect((await a.waitFor((m) => m.type === "legs")).legs).toEqual([]);
+    const legs = [{ id: "3", a: { lat: 48.6, lon: -2.4 }, b: { lat: 48.7, lon: -2.5 } }];
+    a.ws.send(JSON.stringify({ type: "legs", legs }));
+    // The other page that is open has them too; and the one that ruled them is not told what it knows.
+    await b.waitFor((m) => m.type === "legs" && (m.legs as unknown[]).length === 1);
+    expect(a.msgs.filter((m) => m.type === "legs")).toHaveLength(1);
+    a.ws.close();
+    const again = await connect(pov);
+    expect((await again.waitFor((m) => m.type === "legs")).legs).toEqual(legs);
+    // What is no line is not kept.
+    again.ws.send(JSON.stringify({ type: "legs", legs: [{ id: "4", a: { lat: "x", lon: 0 }, b: null }] }));
+    again.ws.send(JSON.stringify({ type: "command", line: "status" }));
+    await again.waitFor((m) => m.type === "log" && (m.lines as string[])[0] === "> status");
+    again.msgs.length = 0;
+    server.use(game());
+    expect((await again.waitFor((m) => m.type === "legs")).legs).toEqual([]);
+    const late = await connect(pov);
+    expect((await late.waitFor((m) => m.type === "legs")).legs).toEqual([]);
+    for (const p of [b, again, late]) p.ws.close();
+  });
+
   it("takes orders typed in the deck page, and tells both pages the reply", async () => {
     const s = createSession(frigateAtSea({ heading: 90 }));
     server = await startVizServer(s, { port: 0, liveHz: 20 });

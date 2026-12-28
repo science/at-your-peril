@@ -113,6 +113,9 @@ You see only what you could see from the deck, and nothing more.
   knows drops out of sight because you raised it. **Click a marker** and
   her name goes into the order line, as a click on her would put it, and your eye turns to her.
   F3 hides the markers with the names.
+- **Which way the land lies.** On a coast by day, when you look where there is none of it (forward, say, with the shore
+  astern), a quiet marker at the edge says so: "◀ The land, south-southeast". It gives a direction and no distance. Click it to look that way.
+  There is none with the glass up, nor in the pilot's channel once you have found one of the marks, whose own markers say as much.
 - **Things lost.** A buoy or a ship lost in fog is a faint outline where she was last seen,
   labelled with how long ago, and the water she may be on by now is shaded green. The longer she
   is lost, the wider the shading.

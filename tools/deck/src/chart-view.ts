@@ -35,7 +35,7 @@ const ORDERS_WIDTH = 370;
 const REGION_AFTER = 120;
 
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
-export interface ChartHooks { send(line: string): void; fill(line: string): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
+export interface ChartHooks { send(line: string): void; fill(line: string): void; /** His own lines have changed: for the game to keep (viz-server.ts). */ ruled(legs: readonly RuledLeg[]): void; /** A button of the list of what he is to work out before she sails. */ plan(what: "read" | "help" | "sail"): void }
 
 /** A box on the canvas (px): the words written beside a mark. */
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -49,7 +49,7 @@ const ERASER_MARGIN = 12;
 const HOVER = "rgba(30, 110, 210, 0.85)";
 
 /** A leg the captain has ruled: the page's own, with a number of its own so that its pencil's grain stays its own. */
-interface RuledLeg { id: string; a: LatLon; b: LatLon }
+export interface RuledLeg { id: string; a: LatLon; b: LatLon }
 /** A waypoint as the captain sees it on the sheet: his own, or the entry, which is printed among the places once it is marked. */
 type Waypoint = NonNullable<ChartFrame["waypoints"]>[number];
 /** Within this of a crossing of his lines (px), a click puts a waypoint there. */
@@ -212,7 +212,7 @@ export class ChartPage {
     set?.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); set.blur(); } });
     tools.querySelector("select")?.addEventListener("change", (e) => {
       const sel = e.target as HTMLSelectElement;
-      if (sel.value === "legs") { this.rubbed.push(...this.legs); this.legs = []; this.dirty = true; }
+      if (sel.value === "legs") { this.rubbed.push(...this.legs); this.legs = []; this.keepLegs(); }
       else if (sel.value) hooks.send(sel.value);
       sel.value = "";
     });
@@ -367,7 +367,7 @@ export class ChartPage {
     if (!b || !sheet || (!b.way && !b.out.lies)) return;
     const o = local(sheet, b.from), put = (m: { x: number; y: number }) => fromLocal(sheet, { e: o.e + m.x / METRES, n: o.n + m.y / METRES });
     const turn = b.way ? put(b.way[0]!.to) : null;
-    for (const [x, y] of turn ? [[b.from, turn], [turn, b.to]] as const : [[b.from, b.to]] as const) this.legs.push({ id: String(++this.legsRuled), a: x, b: y });
+    for (const [x, y] of turn ? [[b.from, turn], [turn, b.to]] as const : [[b.from, b.to]] as const) this.rule(x, y);
     // Where to go about is a waypoint, and the master calls it when she is there.
     if (b.way && turn) this.hooks.send(`mark a waypoint at ${this.words(turn)} to go about on to the ${b.way[1]!.tack} tack`);
     if (own) this.fill(b.way ? `full and by on the ${b.way[0]!.tack} tack` : legOrder(this.legOf(b.from, b.to), null));
@@ -511,7 +511,7 @@ export class ChartPage {
     if (!r) return;
     const leg = this.legOf(r.a, r.b);
     if (leg.miles < 0.02) return;
-    this.legs.push({ id: String(++this.legsRuled), a: r.a, b: r.b });
+    this.rule(r.a, r.b);
     this.fill(legOrder(leg, r.toMark));
   }
 
@@ -548,7 +548,7 @@ export class ChartPage {
     this.readoutEl.hidden = true;
     const leg = this.legOf(r.a, r.b);
     if (leg.miles < 0.02 || !from || Math.hypot(p.px - from.px, p.py - from.py) <= CROSSING_REACH) { this.dirty = true; if (leg.miles < 0.02) this.markCrossing(p); return; }
-    this.legs.push({ id: String(++this.legsRuled), a: r.a, b: r.b });
+    this.rule(r.a, r.b);
     // A leg from her plotted position offers its order; the captain sends it or changes it.
     if (r.fromOwn) this.fill(legOrder(leg, r.toMark));
     this.dirty = true;
@@ -568,6 +568,16 @@ export class ChartPage {
     this.rubOut(key);
   }
 
+  /** A line of his own ruled from one place to another. */
+  private rule(a: LatLon, b: LatLon): void { this.legs.push({ id: String(++this.legsRuled), a, b }); this.keepLegs(); }
+  private keepLegs(): void { this.dirty = true; this.hooks.ruled(this.legs); }
+  /** His lines as the game has kept them: when the page is loaded again, or another page has ruled one; none, in a new game. */
+  setLegs(legs: readonly RuledLeg[]): void {
+    this.legs = [...legs]; this.rubbed = [];
+    this.legsRuled = Math.max(0, ...legs.map((l) => Number(l.id)));
+    this.dirty = true;
+  }
+
   /** Rub one thing out: a pencil mark in the world (a command, kept in the log); a leg of the page's own, here. */
   private rubOut(key: string): void {
     const t = this.targets.find((x) => `${x.kind}:${x.id}` === key);
@@ -576,14 +586,14 @@ export class ChartPage {
     if (t.kind === "pencil") { this.hooks.send(`erase mark ${t.id}`); return; }
     if (t.kind === "waypoint") { this.hooks.send(`erase ${t.id}`); return; }
     const k = this.legs.findIndex((l) => l.id === t.id);
-    if (k >= 0) this.rubbed.push(...this.legs.splice(k, 1));
+    if (k >= 0) { this.rubbed.push(...this.legs.splice(k, 1)); this.keepLegs(); }
   }
 
   /** Ctrl+Z: the last of his own legs rubbed out, ruled again; false when there is none. */
   bringBack(): boolean {
     const leg = this.rubbed.pop();
     if (!leg) return false;
-    this.legs.push(leg); this.dirty = true;
+    this.legs.push(leg); this.keepLegs();
     return true;
   }
 

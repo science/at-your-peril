@@ -15,6 +15,7 @@ import { parseCourse } from "../../src/command/compass.ts";
 import { norm180, norm360 } from "../../src/core/angles.ts";
 import { ours } from "../../src/orders/world.ts";
 import { keptGame } from "../support/kept.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 const me = (s: Session) => ours(s.clock.world);
@@ -75,6 +76,12 @@ const landed = keptGame(() => inside().s, (s) => {
 });
 
 describe("the pilot's directions as they are written", () => {
+  it("begin with where he is, and what the level is comes last", () => {
+    const told = SCENARIOS["pilots-channel"]!.describe;
+    expect(told.split("\n")[1]).toMatch(/^HMS Pelican/);
+    expect(told.split("\n")[0]).not.toMatch(/being built|menu/);
+    expect(told.trim()).toMatch(/\(This level is still being built, and is in no menu and no career\.\)$/);
+  });
   it("bring a captain who rules them on the chart to within a cable of the entry", () => {
     const text = pilotsLevel(1).levelOrders!.notes!.map((n) => n.text).join(" "), m = /ruined spire to bear ([a-z ]+?) and the lone tree ([a-z ]+?), and you are at the entry/.exec(text)!;
     const mark = (id: string) => PILOTS_MARKS.find((x) => x.id === id)!;

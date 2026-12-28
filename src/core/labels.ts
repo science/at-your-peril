@@ -46,7 +46,7 @@ export interface FlagAt { x: number; y: number; line: { x1: number; y1: number; 
 type Box = { x: number; y: number; w: number; h: number };
 
 /** Names stand this far over what they name, at the least (px), and are moved up by steps of so much, and aside by these, to clear the others. */
-const LIFT = 26, STEP = 13, ASIDE = [0, 45, -45, 90, -90, 150, -150, 220, -220];
+const LIFT = 26, STEP = 13, ASIDE = [0, 45, -45, 90, -90, 150, -150, 220, -220, 290, -290];
 /** A name kept where it stood is worth so much further from its thing (px): so names do not jump as the ship rolls. */
 const KEPT = 60;
 

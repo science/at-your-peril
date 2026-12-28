@@ -315,7 +315,7 @@ The deck page gains a second view, shown while the captain is below.
   its bearing by the compass and its distance ("NE by E, 1.2 miles"), as an assist. A leg from her
   plotted position offers its order: clicked, the command line is filled with "steer NE by E for
   1.2 miles", or "make for No. 3" when the leg ends on a mark. The captain sends it or changes it.
-  Pencilled legs are the page's own scratch work, and not in the world (decision 7); the eraser
+  Pencilled legs are the page's own scratch work, and not in the world (decision 7; the server keeps them for a page loaded again, 2026-12-28); the eraser
   takes them too.
 - **On deck** the chart is not shown.
 
