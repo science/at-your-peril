@@ -52,6 +52,9 @@ Hoist out a boat first. It must be alongside on the boat rope for the party to g
   you name.
 - `land the party to destroy the battery`: the same, with the guns to be destroyed instead of spiked.
 
+Plainer words do as well: `attack the battery`, `send the men in`, `land at the cove`, `blow up the guns`. Nothing is sent until you say
+`carry on`.
+
 The plan as it stands is laid out in numbered items:
 
 1. **Who leads:** the first lieutenant, the second lieutenant, or the sergeant of marines if marines were lent. The
@@ -86,7 +89,7 @@ explosion if the magazine goes up, musketry by the beach if the troops come up.
 - Driving the gunners from their guns with your fire, while the party climbs, makes the assault easier.
 - The boat goes back in to wait for them on the beach. Your guns run out on the side bearing on the beach, within
   about 600 m, cover them with grape and cut the troops' fire by three quarters.
-- `recall the party` (or `call the party back`): they give up what they are about and fall back to the boat.
+- `recall the party` (or `call the party back`, `fall back`, `bring them off`): they give up what they are about and fall back to the boat.
 
 When they are back aboard, the leader reports what was done and what it cost: "We carried the battery on the point
 before they knew we were there and spiked its guns, sir. We came off with the loss of three killed and wounded."

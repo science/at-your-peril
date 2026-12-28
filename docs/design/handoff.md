@@ -17,6 +17,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### A newcomer's words on mission 2's coast (2026-12-28)
+
+`docs/review/misread-orders.md`. `src/command/plain-service.ts` puts plain words into lines the lexicon reads: `plainFirst` before it (what it would take for something else), `plainAfter` after it (what it cannot read), both from `parseClause`, so "and", "then" and Jev's path agree. To add a wording, add a row
+to the table of its moment and a line to `test/command/misread-orders.test.ts`. The context says which moment: `ParseContext.raid`, `outward`, `boatLights` beside `service`. A battery is found by its aliases (`batteryFor`, `raid-council.ts`). A vessel hidden in fog since the start is no longer "that ship" (`metWith`, `context.ts`). `loop` does not find an `it.each([` whose rows
+run over several lines: run the file whole.
+
 ### The letter and the inn on their pages (T242, P5, 2026-12-28)
 
 `all-on-the-page.md`, "As built (P5)". `src/cli/rooms.ts` is what the game tells the two pages; `roomOpen` and `roomEnded` (`career-flow.ts`) say which is open and how the last one ended; `tools/scene/src/career.ts` is what the two pages share when the career has them (`?career`). A change to what either scene can be sent is a change to `roomLine`.

@@ -25,6 +25,9 @@ const TO_SHORE = "(?:in|ashore|on shore|to (?:beach|shore|cove)|on (?:beach|shor
 const boatNamed = (w: string) => (w === "boat" || w === "first cutter" ? "cutter" : w);
 const boatId = (w: string) => ({ "jolly boat": "jolly-boat", launch: "launch" } as Record<string, string>)[w] ?? FIRST_CUTTER;
 
+/** The clause as the rows are written: "the" left out, "into" as "in to". */
+const plainWords = (text: string) => text.split(" ").filter((w) => w && w !== "the").join(" ").replace(/\binto\b/g, "in to").replace(/\bonto\b/g, "on to");
+
 /** The first row that takes the whole of the words, its line; null when none does. */
 function rowOf(rows: readonly Row[], said: string): string | null {
   for (const [re, to] of rows) {
@@ -71,10 +74,12 @@ const forWork = (verb: string) => (new RegExp(`^${BROKEN}$`).test(verb) ? "destr
 
 const RAID_AHEAD: readonly Row[] = [
   [new RegExp(`^(?:land|send|put|get|take|load)(?: in)? ${RAIDERS}(?: (?:in|ashore|on shore|away|off|out|now|to (?:beach|shore)|on (?:beach|shore)|in to boats?|in boats?))*$`), "storm the battery"],
-  [new RegExp(`^(?:land|send|put|take)(?: in)? ${RAIDERS}(?: in| ashore)? (?:at|to|on|in to|behind|below) (.+)$`),
+  [new RegExp(`^(?:land|send|put|take)(?: in)? ${RAIDERS}(?: in| ashore)? (?:at|to|on|in to|behind|below) ((?:(?! to | and ).)+)$`),
     (_, place) => (new RegExp(`^(?:${TAKEN}|${BROKEN})\\b`).test(place!) || /\b(?:guns?|boats?|pumps|ship|sails?|quarters|sailmaker|boatswain|sweeps|capstan)\b/.test(place!) ? null : /^(?:battery|fort)$/.test(place!) ? "storm the battery" : `land the party at the ${place} to take the battery`)],
   [new RegExp(`^(?:land|send|put|take)(?: in)? ${RAIDERS}(?: in| ashore)* (?:to|and) (${TAKEN}|${BROKEN}) (?:their |its )?${GUNS}${HOW}$`), (_, verb) => `land the party to ${forWork(verb!)} the battery`],
   [new RegExp(`^${TAKEN} (?:battery|fort|it)${HOW}$`), "storm the battery"],
+  // "Send the boats in", as the normaliser gives it.
+  [/^send cutter and send jolly boat$/, "storm the battery"],
 ];
 /** "Is the battery firing?": asked of the enemy's, and not of our own guns. */
 const HIS_GUNS = /^(?:is|are) (?:battery|fort)(?:'s guns)? (?:manned|firing|loaded|ready|awake|asleep|silenced)(?: (?:at|on) us| yet| now)*$/;
@@ -91,7 +96,7 @@ const RAID_ASHORE: readonly Row[] = [
 
 /** What the captain says that the lexicon would take for something else, in its own words; NOT_READ where it had better not be read; null to go on. */
 export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT_READ | null {
-  const said = text.split(" ").filter((w) => w && w !== "the").join(" ");
+  const said = plainWords(text);
   // The side of the ship, and no harbour: "steer to port" (it was standing out to sea, for home).
   if (/^(?:go|steer|head|come|bring her|bring us|sail|bear|turn|hard|more|round) to port$/.test(said) || /^(?:to )?port$/.test(said)) return "turn to larboard";
   // Fresh water is started to lighten her; the water pumped out of a ship is the water in the well.
@@ -110,6 +115,7 @@ export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT
   }
   if (!ctx.service) return null;
   if (LEFT_BE.test(said)) return NOT_READ;
+  if (AND_BACK.test(said) && /^(?:land|send|take|put|row|fetch|get|bring|pick)\b/.test(said)) return said.replace(AND_BACK, "");
   const afloat = ctx.ours?.boats ?? [], out = afloat.length > 0, channel = ctx.marks.some((m) => m.place && m.id === "entry");
   // The boat still aboard is taken in to the shore; in the water, she is taken in to the ship.
   const taken = new RegExp(`^take ${BOAT} in$`).exec(said);
@@ -121,7 +127,7 @@ export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT
   // With no boat away to have made one, the signal is the friends' light.
   if (!out && /^(?:answer|repeat) (?:that |their )?signal$/.test(said)) return "show a light";
   if (channel && /^(?:where(?: is|'s) pilot)$/.test(said) && !afloat.includes("jolly-boat")) return "ask the pilot";
-  if (channel && afloat.includes("jolly-boat") && /^(?:steer|head|make|go|sail|stand) (?:for|to|toward|towards) (?:light|lantern|jolly boat's light)$/.test(said)) return "stand out";
+  if (channel && ctx.outward && afloat.includes("jolly-boat") && /^(?:steer|head|make|go|sail|stand) (?:for|to|toward|towards) (?:light|lantern|jolly boat's light)$/.test(said)) return "stand out";
   if (ctx.service === "land") {
     // The people for the shore by any name are the passengers.
     const named = /^((?:land|send|send in|put|take|row|get|pull)) (?:our )?(?:agents|spies|guests|friends|people|gentlemen)\b(.*)$/.exec(said);
@@ -162,44 +168,50 @@ const ANYWHERE: readonly Row[] = [
   [/^lay out anchor (?:behind us|behind|astern)$/, "lay out an anchor astern"],
   [/^use kedge(?: anchor)?$|^get kedge(?: anchor)?(?: out)?$/, "kedge her off"],
   [/^(?:haul|heave|pull)(?: (?:hard|harder|in))? on (?:it|cable|anchor|anchor cable|rope|kedge)$|^(?:haul|pull) harder$/, "heave in"],
-  [/^haul (?:her|us|ship) off$/, "heave her off"],
+  [/^haul (?:her|us|ship) off$|^pull ship off$/, "heave her off"],
+  [/^(?:haul|pull|tow) (?:her|us|ship) off with (?:boats?|anchor|cutter|launch)$|^tow (?:her|us|ship) off$|^(?:have|get) boats (?:to |out to )?(?:tow|pull) (?:her|us|ship) off$/, "get her off"],
+  [/^(?:get|make) ready to (?:weigh|leave|go|sail)$|^prepare to (?:weigh|leave|go|sail)$/, "heave short"],
   // The lead.
-  [/^(?:what )?depth$|^how deep$|^tell me how deep (?:it|water) is$|^what(?:'s| is) our depth$/, "how deep is it"],
+  [/^(?:what )?depth$|^how deep$|^tell me how deep (?:it|water) is$|^how deep is it (?:around us|astern|ahead|round us)$|^how much water is there$|^what(?:'s| is) our depth$/, "how deep is it"],
   [/^(?:call|call out|sing out) depths?$|^keep (?:taking|calling|calling out|giving me|up) (?:soundings|depths?)$/, "keep sounding"],
-  [new RegExp(`^${SOUND} (?:depths?|bottom|soundings)$|^sound$|^(?:drop|throw|use|swing|try) (?:a |lead|line|lead line)+$`), "take a sounding"],
+  [new RegExp(`^${SOUND} (?:depths?|bottom|soundings)$|^sound(?: (?:around us|round ship|round us|astern|ahead))?$|^(?:drop|throw|use|swing|try) (?:a |lead|line|lead line)+$`), "take a sounding"],
   [/^stop (?:taking|calling|calling out) (?:soundings|depths?)$/, "stop sounding"],
   // The tide.
-  [/^is tide (?:still )?(?:coming|going) (?:in|out|up|down)$|^is (?:tide|water) (?:in|out|still (?:rising|falling|coming in|going out)|rising|falling|going down|coming up|high|low)$|^how high is tide$|^how long (?:till|until|to|before) (?:high|low) water$|^when is next (?:high|low) water$|^which way is (?:tide|current|stream) (?:going|flowing|setting|running)$/, "when is high water"],
+  [/^is tide (?:still )?(?:coming|going) (?:in|out|up|down)$|^is (?:tide|water) (?:in|out|still (?:rising|falling|coming in|going out)|rising|falling|going down|coming up|high|low)$|^how high is tide$|^how long (?:till|until|to|before) (?:high|low) water$|^when is next (?:high|low) water$|^is it (?:still )?(?:rising|falling)$|^which way is (?:tide|current|stream) (?:going|flowing|setting|running)$/, "when is high water"],
   // Lights.
   [/^(?:kill|cover|hide|douse|dowse|dim|shade|take in|take down|extinguish|put away)(?: (?:all|our|all our|that|those))? (?:lights?|lanterns?|lamps?)$|^(?:put|take) (?:that|all) (?:light|lantern|lights|lanterns) (?:out|away)$|^go dark$|^darken(?: (?:her|us|down))?$|^make her dark$|^no lights? (?:on deck|anywhere)$|^keep (?:all )?lights out$|^put out that (?:light|lantern)$/, "darken ship"],
   [/^light (?:up|ship|her up|ship up|(?:all )?(?:lamps|lanterns|lights))$|^(?:turn|put) (?:our )?(?:lights|lamps|lanterns)(?: back)? on(?: again)?$/, "show lights"],
   // On the ground.
-  [/^will (?:tide|flood|water) (?:lift|float) (?:us|her|ship)(?: off)?$|^when will (?:tide|flood|water) (?:lift|float) (?:us|her|ship)(?: off)?$|^how long (?:are we|will we be|shall we be) stuck(?: here| for)?$|^are we stuck (?:here|for (?:night|long|good))$|^when will we (?:be|get) (?:off|afloat|free)$|^will she float (?:free|again)$/, "when will she float"],
-  [/^(?:we're|we are|she's|she is) (?:stuck|aground|on (?:sand|ground|bottom))(?: (?:fast|hard))?$|^(?:have we|did we) (?:hit|touch|touched|struck|strike)(?: (?:bottom|sand|ground|something))?$|^how (?:hard|badly|far) (?:are we )?(?:on|aground)(?: are we)?$|^(?:is she|are we) (?:still )?(?:off|free|floating|lifting|stuck|afloat|fast|aground)(?: (?:yet|now))?$/, "are we aground"],
+  [/^will (?:tide|flood|water) (?:lift|float) (?:us|her|ship)(?: off)?$|^when will (?:tide|flood|water) (?:lift|float) (?:us|her|ship)(?: off)?$|^how long (?:are we|will we be|shall we be) stuck(?: here| for)?$|^are we stuck (?:here|for (?:night|long|good))$|^when will we float(?: off)?$|^when will we (?:be|get) (?:off|afloat|free)$|^will she float (?:free|again)$/, "when will she float"],
+  [/^(?:we're|we are|she's|she is) (?:stuck|aground|on (?:sand|ground|bottom))(?: (?:fast|hard))?$|^(?:have we|did we) (?:hit|touch|touched|struck|strike)(?: (?:bottom|sand|ground|something))?$|^how (?:hard|badly|far) (?:are we )?(?:on|aground)(?: are we)?$|^(?:why (?:have|did) we stop(?:ped)?|why aren't we moving|why are we not moving|what have we (?:hit|done))$|^(?:is she|has she|are we) (?:moving|moved)(?: yet)?$|^(?:is she|are we) (?:still )?(?:off|free|floating|lifting|stuck|afloat|fast|aground)(?: (?:yet|now))?$/, "are we aground"],
   [/^(?:float|push|sail|drive|force|back|shove) (?:her|us|ship) off(?: (?:sand|ground|bank))?$|^push off$|^back off sand$|^get (?:her|us|ship) (?:afloat|floating|free|loose|moving again)$|^(?:how )?can we get (?:her|ship) off$/, "get her off"],
-  [/^back her$|^lay her aback$|^throw everything back$|^back$/, "lay all aback"],
-  [/^(?:dump|drop|throw|push|shove|chuck|get rid of|heave|pitch)(?: (?:over|out))? (?:(\d+|some|all) )?(?:of )?(?:our )?(?:guns|cannons?|gun)(?: (?:over|overboard|out|away|off|side|over side|in to sea|in sea))*$/, (all, n) => (/^(?:throw|heave|push|shove|chuck|pitch) (?:out )?(?:\S+ )?(?:guns?|cannons?)$/.test(all!) ? null : `heave ${/^\d+$/.test(n!) ? `${n} ` : "the "}guns overboard`)],
-  [/^(?:dump|throw|get rid of|heave)(?: (?:out|over))? (?:our |fresh |drinking )?water(?: (?:over|overboard|away|over side))*$|^(?:empty|dump|stave) (?:water )?(?:casks|barrels)$/, "start the water"],
-  [/^make her (?:lighter|float higher)$|^(?:throw off|drop|lose|shed) (?:some )?weight$/, "lighten her"],
-  [/^pump(?: (?:her|ship))?(?: dry)?$/, "man the pumps"],
+  [/^back her$|^lay her aback$|^(?:throw|put|lay) (?:everything|sails|all sails) (?:back|aback)$/, "lay all aback"],
+  [/^(?:dump|drop|throw|push|shove|chuck|get rid of|heave|pitch|get)(?: (?:over|out))? (?:(\d+|some|all) )?(?:of )?(?:our )?(?:guns|cannons?|gun)(?: (?:over|overboard|out|away|off|side|over side|in to sea|in sea))*$/, (all, n) => (/^(?:throw|heave|push|shove|chuck|pitch|get)(?: over)? (?:(?:\d+|some|all|our|of) )*(?:guns?|cannons?)$|^get (?!rid of)(?!.* over)/.test(all!) ? null : `heave ${/^\d+$/.test(n!) ? `${n} ` : "the "}guns overboard`)],
+  [/^(?:dump|throw|get rid of|heave|pour|let|drain|empty)(?: (?:out|over|away))? (?:our |fresh |drinking )?water(?: (?:over|overboard|away|over side|out|go))*$|^get water over side$|^(?:empty|dump|stave) (?:water )?(?:casks|barrels)$/, "start the water"],
+  [/^make her (?:lighter|float higher)$|^(?:throw off|drop|lose|shed) (?:some )?weight$|^(?:throw|heave) everything (?:over|overboard)$/, "lighten her"],
+  [/^pump(?: (?:her|ship))?(?: (?:dry|out))?$|^get water out(?: of (?:her|ship|hold))?$/, "man the pumps"],
   [/^(?:are we|is she|is ship) (?:leaking|taking (?:in |on )?water|holed)$|^is there (?:a )?(?:hole|leak|water in (?:hold|well|bilges?))$/, "is she making water"],
   [/^(?:is|are) (?:she|we|ship|hull|bottom) (?:hurt|damaged|sound|all right)$|^is there (?:any|much) damage$|^any damage$|^have we (?:any|much) damage$/, "what damage have we"],
   // Colours.
   [/^(?:put up|hoist|raise|fly|show|run up) (?:a )?french (?:flag|ensign|colou?rs)$|^pretend (?:to be|we are|we're) french$/, "hoist the french colours"],
   [/^take (?:our )?(?:flag|colou?rs) down$/, "haul down the colours"],
+  // What is in sight, and a man sent up to look.
+  [/^is (?:there )?(?:that (?:a )?(?:ship|sail)|anything (?:in sight|there|about))$|^can (?:you|we) see (?:anything|a ship|a sail)$|^what (?:does|can) lookout see$|^ask lookout(?: what he (?:sees|can see))?$/, "what can you see"],
+  [/^(?:what|who) (?:is|'s) (?:that|she|it)(?: (?:ship|sail|vessel))?$|^what (?:ship|sail) is that$/, "what can you see"],
+  [/^send (?:a man|someone|somebody|him|an officer|a hand)(?: up)?(?: (?:aloft|mast|masthead|to masthead|to look|up mast|to top of mast))*$|^send up a man$|^get a man up (?:there|mast|aloft)$/, (all) => (/\b(?:up|aloft|mast|masthead)\b/.test(all!) ? "send the glass aloft" : null)],
+  [/^where are we on chart$/, "where are we"],
   // The course and the sail.
-  [/^(?:hold|keep|keep on|stay on|keep to) (?:that|this|our|her|your|present)? ?course$|^keep (?:her )?straight$|^keep her steady$|^steady there$|^hold (?:it|that) there$/, "steady as she goes"],
-  [/^(?:(?:turn|steer|come|go|bear|edge|move) (?:her )?)?(?:(?:back )?a (?:little|bit|touch)(?: more)? )to (larboard|starboard|port|left|right)$|^(?:turn|steer|come|go|bear|edge) (?:her )?to (larboard|starboard|port|left|right) a (?:little|bit|touch)$|^(?:turn|steer|come|go|bear)? ?(left|right) a (?:little|bit|touch)$/, (_, a, b, c) => `5 degrees to ${/^(?:left|port|larboard)$/.test(a || b || c!) ? "larboard" : "starboard"}`],
-  [/^(larboard|starboard)$|^(?:come|go|bear|hard|turn|come round) to (larboard|starboard)$/, (_, a, b) => `turn to ${a || b}`],
-  [/^(?:we're |we are )?(?:going )?too fast$|^slow down a (?:bit|little)$|^dead slow$|^(?:go )?(?:very )?slowly$/, "slow down"],
-  [/^(?:we're |we are )?(?:going )?too slow(?:ly)?$/, "go faster"],
+  [/^(?:hold|keep|keep on|stay on|keep to) (?:that|this|our|her|your|present)? ?course$|^keep (?:her )?straight$|^keep her steady$|^straighten (?:up|her)$|^steady there$|^hold (?:it|that) there$/, "steady as she goes"],
+  [/^(?:(?:turn|steer|come|go|bear|edge|move) (?:her )?)?(?:(?:back )?a (?:little|bit|touch)(?: more)? )to (larboard|starboard|port|left|right)$|^(?:turn|steer|come|go|bear|edge) (?:her )?to (larboard|starboard|port|left|right) a (?:little|bit|touch)$|^(?:(?:turn|steer|come|go|bear) )?(larboard|starboard|port|left|right) a (?:little|bit|touch)$|^(?:more|further|back) (?:to )?(larboard|starboard|port|left|right)$/, (_, a, b, c, d) => `5 degrees to ${/^(?:left|port|larboard)$/.test(a || b || c || d!) ? "larboard" : "starboard"}`],
+  [/^(?:we're |we are )?(?:going )?too fast$|^slow down a (?:bit|little)$|^dead slow$/, "take in sail"],
+  [/^(?:we're |we are )?(?:going )?too slow(?:ly)?$/, "make more sail"],
   [/^(?:less sail|sails? down|take (?:her )?sails in|take off (?:some )?sails?|take (?:some )?sails? off her)$/, "take in sail"],
   [/^(?:sails up|put (?:some )?more sail on(?: her)?)$/, "make more sail"],
   [/^sails off$|^take all (?:the )?sails? (?:in|off|down)$/, "take in all sail"],
   [/^(?:keep|hold) (?:her|us|ship)(?: (?:here|still|there))?$|^(?:stop|hold|keep) ship here$|^bring her to a (?:stop|halt|standstill)$|^(?:keep|stay|lie) (?:still|here|put|where (?:we|you) are)$|^lie to here$/, (all) => (/^(?:keep|hold) (?:her|us|ship)$/.test(all!) ? null : "heave to")],
 ];
 
-const RETURNS = "(?:back|home|aboard|on board|alongside|to (?:ship|us|side)|away|here|out of (?:there|water)|off beach)";
+const RETURNS = "(?:back|home|aboard|on board|alongside|to (?:ship|us|side)|here|away from there|out of (?:there|water)|off beach)";
 const NOW = "(?: (?:now|at once|again|quickly|quietly))*";
 
 /** Off the coast by night, the people for the shore aboard or ashore; the boat's going and coming. */
@@ -207,14 +219,16 @@ const COAST: readonly Row[] = [
   // Nearer, and out.
   [/^(?:take|bring|get|move) (?:us|her|ship) (?:back )?in(?: again| a (?:bit|little)(?: (?:further|farther|more|closer))?| further)*$|^(?:go|head|come|stand|sail) (?:back )?in(?: again| a (?:bit|little)(?: (?:further|farther|more|closer))?)*$|^in we go$|^stand in a (?:little|bit) more$|^a (?:little|bit) (?:further in|closer|nearer)$|^further in$/, "stand in"],
   [/^go (?:in )?(?:and |to |back )*(?:get|fetch|meet|for|pick up|closer to|to)+ (?:boat|cutter)$|^(?:stand|go) in and (?:pick up|get|fetch|meet) (?:boat|cutter)$|^(?:close shore|stand in) to meet (?:boat|cutter)$|^meet (?:boat|cutter)$/, "stand in"],
-  [/^out (?:to sea|again)$|^(?:back|pull|move|haul|hold|draw) (?:back|off|out|away)(?: a (?:little|bit))?$|^turn (?:round|around|back) and (?:go|head|stand|get) out$|^(?:run|make) for it$|^(?:it's )?time to (?:go|leave)$|^we (?:must|should|have to) (?:go|leave|get out)$|^(?:we're|we are) (?:leaving|off|going)$|^(?:off|away|out) we go$|^let's go home$/, "stand out"],
+  [/^out (?:to sea|again)$|^(?:back|pull|move|haul|hold|draw) (?:back|off|out|away)(?: a (?:little|bit))?$|^turn (?:round|around|back) and (?:go|head|stand|get) out$|^(?:run|make) for it$|^(?:it's )?time to (?:go|leave)$|^we (?:must|should|have to) (?:go|leave|get out)$|^(?:we're|we are) (?:leaving|off|going)$|^(?:off|away|out) we go$|^let's go home$|^get (?:us|her) out(?: of (?:bay|here|pool))?$/, "stand out"],
   [/^(?:go|get|head|stand|sail|run|take (?:her|us)|bring (?:her|us)|steer|drop|drift)(?: down| back)?(?: out)? (?:way we came|over bar|by (?:channel|marks|lights|bar)|through channel|down channel|channel|on (?:ebb|tide)|with (?:ebb|tide)|of (?:bay|pool|here|channel))$|^out (?:by|over|through) (?:marks|bar|channel|lights)$/, (all) => (/\bout\b|\bdown\b|\b(?:of|way we came|ebb|tide|lights)\b/.test(all!) ? "stand out" : null)],
   [/^(?:lie|stand|wait|stay|keep|anchor) (?:off )?(?:about )?(a|an|1|\d+(?:\.\d+)?|half a|a quarter of a) (miles?|cables?)(?: (?:off|out|away|off shore|from shore|out to sea))?$/, (_, n, unit) => `lie ${n} ${unit} off @place`],
+  [/^how (?:close|near|far(?: off)?) are we(?: (?:in|now|to shore|to beach|from shore|off))*$/, "how far is @place"],
+  [/^where (?:do|should|can|will|shall) (?:we|they) land(?: (?:them|passengers))?$/, "where is @place"],
   // The light.
   [/^(?:show|put up|hang|hang out|hoist|light|hold up|send|send up|flash|give|give them|put|make) (?:a|1|our)? ?(?:small )?(?:light|lantern|flash)(?: (?:up|out|on deck|over (?:the )?side|again|to shore|to beach|ashore))*$|^hang (?:a|1) (?:light|lantern) (?:out|over side)$/, "show a light"],
   [/^(?:flash|show|signal|blink) (?:them |it )?(twice|3 times|2 times|thrice|once|1 time)$|^give (?:them )?(1|2|3) flash(?:es)?$/, (_, a, b) => { const n = b ? Number(b) : ({ once: 1, "1 time": 1, twice: 2, "2 times": 2 } as Record<string, number>)[a!] ?? 3; return `show ${n} light${n === 1 ? "" : "s"}`; }],
   [/^signal (?:to )?(?:shore|beach|friends|our friends)(?: again| back)?$|^signal(?: them)? again$|^(?:give|make|send|show)(?: them)? (?:a |our )?signal(?: (?:to (?:shore|them|friends)|ashore|again))*$|^(?:show|flash|repeat) it(?: again)?$|^let them know we (?:are|have come)(?: here)?$|^show them we are here$|^give them light$/, "show a light"],
-  [/^(?:was that|is that)(?: it)?(?: a| their| friends')? (?:light|signal|lantern)$|^what was that light$|^have they (?:answered|signalled)(?: yet)?$|^did they answer$|^what is their signal$/, "any light yet"],
+  [/^(?:was that|is that)(?: it)?(?: a| their| friends')? (?:light|signal|lantern)$|^what was that light$|^have they (?:answered|signalled)(?: yet)?$|^did they answer$|^what is (?:their |the )?signal$/, "any light yet"],
   [/^wait (?:until|till|for) (?:they (?:signal|flash|answer|show(?: us)?(?: (?:a|their) light)?)|them to (?:signal|answer|show(?: a light)?))$/, "wait for the light"],
   // Who is about.
   [/^(?:is|are) there (?:any ?(?:one|body|soldiers|guards|men|lanterns?|lights)|soldiers|guards|(?:a |any )?(?:patrol|sentry|sentries)|lanterns)(?: (?:about|there|(?:on|along|at) (?:beach|cliff|shore|coast|cove|path)))*$|^(?:can|do) you see (?:any |the )?(?:lanterns?|patrol|soldiers|anyone|anybody|anything)(?: (?:on|along) (?:beach|cliff|shore))?$|^lanterns on cliff$|^who(?:'s| is) (?:that )?(?:on|at) (?:cliff|beach)$|^what are those lights(?: on (?:cliff|beach|shore))?$|^what can you see (?:on|along) (?:shore|beach|cliff)$|^where is patrol$|^is that (?:the |a )?patrol$|^is (?:coast|beach|cliff|shore|it) clear$/, "what can you see"],
@@ -227,8 +241,8 @@ const BOAT_AWAY: readonly Row[] = [
 ];
 const RECALLED: readonly Row[] = [
   [new RegExp(`^(?:call|bring|get|order|fetch|signal|recall|hail|pull|whistle)(?: back| in)? ${BOAT}(?: (?:round|closer|in|${RETURNS}))*${NOW}$`), (all, b) => (/^(?:signal|hail|get|bring|fetch|pull) \S+(?: boat| cutter)?$/.test(all!) ? null : `recall the ${boatNamed(b!)}`)],
-  [new RegExp(`^(?:tell|signal|have|order|ask|let|hail|get) ${BOAT} (?:to )?(?:come|go|row|pull|turn|get|return|head)(?: (?:round|in|${RETURNS}))*${NOW}$`), (all, b) => (/\b(?:go|get|row|pull|head|turn)(?: in)?$/.test(all!) ? null : `recall the ${boatNamed(b!)}`)],
-  [new RegExp(`^(?:tell|signal|have|order|ask|let) (?:them|her|him|${LISLE}) (?:to )?(?:come|return|row|pull|turn)(?: (?:in|${RETURNS}))*${NOW}$`), (all) => (/\b(?:row|pull|turn|come|come in)$/.test(all!) ? null : "recall the cutter")],
+  [new RegExp(`^(?:tell|signal|have|order|ask|let|hail|get) ${BOAT} (?:to )?(?:come|go|row|pull|turn|get|return|head)(?: (?:round|in|${RETURNS}))*${NOW}$`), (all, b) => (/\b(?:go|get|row|pull|head|turn)(?: (?:back )?in)?(?: (?:now|again|at once|quickly|quietly))*$/.test(all!) ? null : `recall the ${boatNamed(b!)}`)],
+  [new RegExp(`^(?:tell|signal|have|order|ask|let) (?:them|her|him|${LISLE}) (?:to )?(?:come|return|row|pull|turn)(?: (?:in|${RETURNS}))*${NOW}$`), (all) => (/\b(?:row|pull|turn|come|come in)(?: (?:now|again|at once|quickly|quietly))*$/.test(all!) ? null : "recall the cutter")],
   [new RegExp(`^(?:call|bring|order|signal|recall|fetch|get)(?: back)? (?:them|it|her|him|${LISLE})(?: ${RETURNS})*${NOW}$`), (all) => (/^(?:recall|\S+ back)\b|\b(?:back|home|aboard|on board|alongside|away|there|beach|ship|us)\b/.test(all!) ? "recall the cutter" : null)],
   [new RegExp(`^(?:come back|return|get back|row back|turn back)(?: ${RETURNS})*${NOW}$|^recall$|^(?:signal|make|show|hoist|give|sound)(?: them)? (?:a |our )?recall$`), "recall the cutter"],
   [new RegExp(`^${BOAT} back$|^turn ${BOAT} (?:round|around|back)$`), (_, a, b) => `recall the ${boatNamed(a || b!)}`],
@@ -236,7 +250,7 @@ const RECALLED: readonly Row[] = [
 /** The boat asked after. */
 const HER_NEWS: readonly Row[] = [
   [/^where(?: is|'s| has| did) (?:our )?(?:boat|cutter|she|it|he|mr lisle|lisle)(?: (?:gone|got to|go|now))*$|^(?:is|are) (?:she|it|he|boat|cutter|lisle|mr lisle) (?:back|safe|coming|coming back|all right|in sight|on beach)(?: (?:yet|now|aboard))*$|^(?:how|what) is (?:boat|cutter|she|it|he) doing$|^how is (?:boat|cutter)$|^(?:any|is there any) sign of (?:boat|cutter|her|it)$|^(?:can|do) (?:you|we) see (?:boat|cutter|her|it)$|^how far(?: off)? is (?:boat|cutter|she)$|^how long (?:until|till|before) (?:boat|cutter|she) (?:is|gets|comes) back$|^when will (?:she|he|it|cutter) be back$|^have we lost (?:boat|cutter|her)$|^what (?:has )?happened to (?:boat|cutter|her)$/, "where is the boat now"],
-  [/^where are (?:they|people|our people|4|friends|our friends|agents)(?: now)?$|^are (?:they|passengers) (?:back|safe|alive|hidden|still there|on beach|at cove|down|coming|all right|landed)(?: (?:yet|now))?$|^(?:have|did) they (?:make it|made it|get(?: there)?|got there|landed(?: passengers)?|reached shore)(?: yet)?$|^has (?:boat|cutter|she|he|mr lisle|lisle) (?:landed|got there|got in|reached (?:beach|shore|cove))(?: (?:them|passengers))?(?: yet)?$|^(?:any|is there any) (?:sign|news|word) of (?:them|passengers)$|^(?:can|do) (?:you|we) see them$|^why are they so long$|^what(?:'s| is) taking (?:them )?so long$|^have we lost them$|^have they been (?:caught|taken|seen)$/, "where are the passengers"],
+  [/^where are (?:they|people|our people|4|friends|our friends|agents)(?: now)?$|^what (?:has )?happened(?: on beach| ashore| to them)?$|^what is (?:happening|going on)(?: (?:on beach|ashore))?$|^(?:where did|what did) they (?:go|do)$|^how (?:is|goes) it(?: going)?$|^are (?:they|passengers) (?:back|safe|alive|hidden|still there|on beach|at cove|down|coming|all right|landed)(?: (?:yet|now))?$|^(?:have|did) they (?:make it|made it|get(?: there)?|got there|landed(?: passengers)?|reached shore)(?: yet)?$|^has (?:boat|cutter|she|he|mr lisle|lisle) (?:landed|got there|got in|reached (?:beach|shore|cove))(?: (?:them|passengers))?(?: yet)?$|^(?:any|is there any) (?:sign|news|word) of (?:them|passengers)$|^(?:can|do) (?:you|we) see them$|^why are they so long$|^what(?:'s| is) taking (?:them )?so long$|^have we lost them$|^have they been (?:caught|taken|seen)$/, "where are the passengers"],
 ];
 
 const LANDED: readonly Row[] = [
@@ -246,7 +260,7 @@ const LANDED: readonly Row[] = [
   [/^land(?: (?:now|here|boat|cutter|a boat|at (?:beach|cove)|on beach))?$|^(?:start|begin|proceed with|carry on with|go on with|do|get on with|make) (?:a )?landing$|^start landing(?: (?:them|passengers))?$|^(?:row|go|pull) (?:in to|to|for|ashore|in|on)+ ?(?:beach|shore|cove)?$|^(?:passengers|everyone|everybody) (?:away|ashore|in boat|in to boat)$|^(?:get )?(?:in|in to) boat$|^board boat$/, (all) => (/^go (?:to|for|in|on)\b/.test(all!) ? null : "land the passengers")],
 ];
 const PUT_OFF: readonly Row[] = [
-  [/^(?:call|put) (?:it |landing )?off(?: landing)?(?: (?:tonight|for tonight))?$|^(?:cancel|abort|stop|abandon|forget)(?: (?:it|landing))?$|^give (?:it )?up(?: (?:for )?tonight| landing| on landing)?$/, "leave it for tonight"],
+  [/^(?:call|put) (?:it |landing )?off(?: landing)?(?: (?:tonight|for tonight))?$|^(?:cancel|abort|stop|abandon) landing$|^abort(?: it)?$|^forget landing$|^give (?:it )?up(?: (?:for )?tonight| landing| on landing)?$/, "leave it for tonight"],
 ];
 
 const MORE = "(?:rest|others|more(?: of them| men| soldiers)?|last(?: of (?:them|men|soldiers))?|them|men|soldiers|royalists|4|people|our people|passengers|friends|our friends|everyone|as many(?: men)? as (?:you|we) can|another (?:load|trip|lot))";
@@ -256,7 +270,7 @@ const FETCHED: readonly Row[] = [
   [new RegExp(`^send (?:her|them|someone|somebody|${LISLE})(?: (?:in|ashore|back|again))* (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring) )?${MORE}(?: (?:off|aboard|back|now))*$`), "fetch them"],
   [new RegExp(`^(?:go (?:back |in |ashore )*(?:and |for )*)?(?:get|fetch|bring|collect|pick up|pick|take off|take|rescue|save|load|embark|send for|bring off)? ?(?:all )?(?:of )?${MORE}(?: (?:up|off|out|back|home|aboard|on board|all|now|to (?:us|ship)|of there|from there|off beach|in to boats?|from beach))*$`), (all) => (/^(?:go |get |fetch |bring |collect |pick |take |rescue |save |load |embark |send )/.test(all!) && !/^take (?:them|\S+)$/.test(all!) ? "fetch them" : null)],
   [/^(?:1|one) more (?:trip|load)$|^(?:make )?another (?:trip|load)$|^go again$|^(?:start|begin) (?:loading|ferry|ferrying|bringing (?:them|off|men|soldiers)(?: \S+){0,2})$|^land(?: at cove| (?:boat )?and get them)?$|^(?:row in|go ashore)(?: and (?:get|fetch) them)?$/, "fetch them"],
-  [/^how many (?:more|to go|(?:have we )?(?:got |so far)+|soldiers|men are there|are there)$|^(?:have we got|is that|are they|is it) (?:them all|everyone|everybody|all(?: of them)?|all here)$|^where are (?:soldiers|men|royalists)$/, "how many are left"],
+  [/^how many (?:more|to go|(?:have we )?(?:got |so far)+|men are there|are there|have we(?: got)?|more trips|trips)$|^how (?:is|goes) (?:it|loading|ferry|work)(?: (?:going|doing))?$|^how long (?:will it take|to get them all)$|^(?:have we got|is that|are they|is it) (?:them all|everyone|everybody|all(?: of them)?|all here)$|^where are (?:men|royalists)$/, "how many are left"],
 ];
 
 /** The cutter or another boat sent in, whoever is to go in her. */
@@ -268,6 +282,7 @@ const SENT: readonly Row[] = [
   [new RegExp(`^send (?:big|large|bigger) boat(?: in| ashore)?$`), "send the cutter in"],
 ];
 const HOISTED_OUT: readonly Row[] = [
+  [new RegExp(`^get ${BOAT} (?:away|off)$|^${BOAT} away$`), (_, a, b) => `away the ${boatNamed(a || b!)}`],
   [new RegExp(`^(?:put|get|lower|swing) ${BOAT} (?:out|over|down|overboard|in to water|in water)$|^(?:out|lower|launch) (?:a )?${BOAT}$`), (_, a, b) => `hoist out the ${boatNamed(a || b!)}`],
   [/^(?:put|get|drop) (?:her|it) (?:in|in to) water$|^lower away$|^launch$/, "hoist out the cutter"],
   [new RegExp(`^hoist ${BOAT}$`), (_, a) => `hoist out the ${boatNamed(a!)}`],
@@ -276,47 +291,59 @@ const HOISTED_OUT: readonly Row[] = [
 
 /** In the pilot's channel: the marks, the bar, the pool, and the way out. */
 const CHANNEL: readonly Row[] = [
-  [/^(?:are|is) (?:we|i|she|am i) (?:on marks|lined up|in line|left of line|right of line|off line|on line|east of line|west of line)$|^am i on line$|^how far off line are we$|^which side of (?:line|marks) are we$|^(?:what|where) are marks$|^which marks$|^(?:can|do) (?:you|we) see marks$|^(?:show|tell|call)(?: me)? marks$|^what marks (?:do|should) (?:i|we) (?:steer by|follow|use)$|^have you got marks$|^point out marks$|^are (?:2 )?lights in line$/, "are we on the line"],
+  [/^(?:are|is) (?:we|i|she|am i) (?:on marks|lined up|in line|left of line|right of line|off line|on line|east of line|west of line)$|^am i on line$|^how far off line are we$|^which side of (?:line|marks) are we$|^(?:what|where) are marks$|^which marks$|^(?:can|do) (?:you|we) see marks$|^(?:show|tell|call)(?: me)? marks$|^what marks (?:do|should) (?:i|we) (?:steer by|follow|use)$|^have you got marks$|^point out marks$|^are (?:2 )?lights in line$|^do you have marks$|^(?:find|look for) marks$/, "are we on the line"],
   [/^(?:can|when can|could|may) we (?:get over|cross|go over|pass) bar(?: (?:now|yet))?$|^when can we go in$|^how long (?:before|until|till) we can (?:go in|cross)$|^is it time to (?:go in|leave|go)$|^is there (?:still )?(?:enough )?water (?:to (?:go in|get in|get out|go out|cross)|on bar)$|^(?:what's|what is) depth (?:on|over|at) bar$|^when (?:will|does|is) bar (?:dry|be dry|dries)$|^(?:how long will there|will there) be (?:enough )?water (?:on bar|to get out)$|^how long can we stay$|^(?:until|till) when can we stay$|^when (?:must|do|should) we (?:have to )?(?:go|leave|get out)$|^is it too late(?: to (?:get out|leave|go|go out))?$|^when is it too late$|^(?:is there still|have we|do we (?:still )?have|have we still) time(?: for (?:another|1 more) (?:trip|load))?$|^how (?:long|much time) (?:have we(?: got)?|do we have|is left)(?: before tide goes out)?$|^are we (?:too )?late$|^when is last of water$/, "is there enough water on the bar"],
   [/^where(?: is|'s) bar$/, "how far is the bar"],
-  [/^where(?: is|'s) (?:entrance|channel|way in)$/, "where is the entry"],
+  [/^where(?: is|'s) (?:entrance|channel|way in)$|^(?:look for|find) (?:entry|entrance)$/, "where is the entry"],
+  [/^(?:when|where) (?:do|should|must) (?:we|i) (?:tack|go about)$|^(?:can|will) we (?:make|reach|fetch) entry(?: on this tack)?$/, "how do we get to the entry"],
   [/^which way is pool$|^are we in pool$|^is this pool$/, "where is the pool"],
   [/^are we (?:in channel|over bar|past bar)$|^have we (?:crossed|passed) bar$|^is this entry$/, "are we at the entry"],
   [/^(?:go|steer|head|make|sail|run|turn|work up|beat up) (?:to|for|in to) (?:entrance|channel|way in)$|^(?:turn|work up|tack|go about) (?:for|to) entry$/, "make for the entry"],
   [/^(?:which way|what course|how)(?: is it)? (?:to|for) (?:entry|entrance)$|^give me a course (?:for|to) entry$/, "how do we get to the entry"],
   [/^(?:go|run|turn|sail|head) (?:to|for|up to) pool$|^(?:run|stand) (?:in|up) to pool$/, "take her into the pool"],
-  [/^where(?: is|'s) (.*(?:spire|tree|rock|tower|mill))$|^(?:show me|point out|find|look for|look at|which is) (.*(?:spire|tree|rock|tower|mill))$/, (_, a, b) => `take a bearing of the ${a || b}`],
-  [/^(?:take|bring|get) (?:her|us) (?:in |up |through )?(?:in )?(?:by|over|through|up|down|on to|in to|on) (?:marks|bar|channel|line|bay|sands?)$|^take her through$|^(?:follow|steer (?:on|by)) (?:marks|line)(?: in)?$|^(?:go|run|sail|stand|turn|head|come) (?:in |up |straight in )?(?:in )?(?:by|over|through|up|in to) (?:marks|bar|channel|bay)$|^(?:enter|cross) (?:channel|bay|bar)$|^turn (?:her )?in$|^straight in$/, "take her in"],
+  [/^(?:where(?: is|'s)|is that|can (?:you|we|i) see) (.*(?:spire|tree|rock|tower|mill))$|^(?:show me|point out|find|look for|look at|which is|which 1 is) (.*(?:spire|tree|rock|tower|mill))$/, (_, a, b) => `take a bearing of the ${a || b}`],
+  [/^(?:let |have )pilot steer$|^(?:take|bring|get) (?:her|us) (?:in |up |through )?(?:in )?(?:by|over|through|up|down|on to|in to|on) (?:marks|bar|channel|line|bay|sands?)$|^take her through$|^(?:follow|steer (?:on|by)) (?:marks|line)(?: in)?$|^(?:go|run|sail|stand|turn|head|come) (?:in |up |straight in )?(?:in )?(?:by|over|through|up|in to) (?:marks|bar|channel|bay)$|^(?:enter|cross) (?:channel|bay|bar)$|^turn (?:her )?in$|^straight in$/, "take her in"],
   [/^(?:let |have |tell |ask )?(?:pilot|renouf) (?:to )?(?:take|bring|steer|guide|con) (?:her|us|ship|in)?(?: ?in)?$|^(?:do (?:what|as) pilot (?:says|tells you)|listen to pilot|trust pilot)$|^let pilot (?:steer|do it|have her)$|^give (?:pilot ship|ship to pilot)$|^pilot you have (?:her|ship)$/, (all) => (/\bship$/.test(all!) && /^(?:pilot|renouf)? ?take ship$/.test(all!) ? "take her in" : "take her in")],
-  [/^(?:let |have |tell |ask )?(?:pilot|renouf) (?:to )?(?:take|bring|lead) (?:her|us|ship) out$|^follow (?:jolly boat|lights?|jolly boat's light|boat)(?: out)?$|^keep (?:2 )?lights in line$|^(?:lead|show) us out$/, "stand out"],
+  [/^(?:let |have |tell |ask )?(?:pilot|renouf) (?:to )?(?:take|bring|lead) (?:her|us|ship) out$|^follow (?:jolly boat|lights?|jolly boat's light|boat) out$|^(?:lead|show|light) (?:us|way) out$/, "stand out"],
   [/^ask pilot(?: (?:way|what to do|which way|what he thinks))?$|^(?:does pilot agree|is pilot sure|what does he (?:say|think))$|^pilot (?:which way|what (?:do you think|now|next))$|^(?:which way|what course|how)(?: (?:is|to|do we|do i|should i|should we|can we))* (?:out|go out|get out|leave|steer|go|now|get out of here|steer to get out|leave pool)$|^show me way out$|^what(?:'s| is) course out$|^what (?:do|should) (?:i|we) steer$|^what course (?:do|should|shall) (?:i|we) steer$|^give me (?:a |the )?course$/, "ask the pilot"],
   [/^is jolly boat (?:back|in place|ready|there)(?: yet)?$|^(?:can|do) (?:you|we) see jolly boat(?:'s light)?$|^is (?:her light|light on bar) (?:showing)?$|^is light on bar$|^can (?:you|we) see light on bar$/, "where is the jolly boat"],
   [/^(?:put|show|set) (?:a |1 )?(?:light|boat|lantern) on bar(?: with (?:a )?(?:light|lantern))?$|^(?:mark|light) bar(?: with (?:a )?(?:light|lantern))?$|^(?:send|put) pilot (?:to bar|ahead|in jolly boat|to bar in jolly boat)$/, "send the jolly boat to the bar with a lantern"],
   [/^(?:turn|swing|point|get|bring) (?:her|ship|us)(?: head)?(?: (?:round|around|turned round))?(?: to)?(?: (?:face|point))? ?(?:out|to sea|out to sea|to entrance|at entrance|at bar)$|^get her head round$|^turn her head$|^row her (?:round|out)$|^row ship out$/, "turn her head out"],
   [/^(?:use|out|get out|put out|man) oars$|^get oars out$/, "out sweeps"],
   [/^(?:wait|stay)(?: here)? (?:for|until|till) (?:last boat|they are all aboard|(?:they're|they are) all (?:off|aboard))$/, "wait for the boat"],
+  [/^(?:how many|where are) soldiers$/, "how many are left"],
   [/^are boats (?:back|in|aboard|alongside)(?: yet)?$/, "where are the boats"],
 ];
 
+/** The line and the jolly boat followed: in with the passengers aboard, and out when they are landed. */
+const LINE_KEPT = "(?:keep|stay|hold|get|turn|come|steer)(?: her| us)?(?: back)? (?:on|to|on to) (?:line|marks)|(?:keep|get) (?:marks|2 marks|lights|2 lights) in line|line up marks|follow (?:jolly boat|lights?|jolly boat's light|boat)";
+const INWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT}|follow (?:jolly boat|lights?|boat) in)$`), "take her in"]];
+const OUTWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT})$`), "stand out"]];
+
 const ADVICE = "(?:is going|goes|is doing|doing)";
 const RAID_ASHORE_ASKED: readonly Row[] = [
-  [/^(?:call|break) (?:it |attack |raid )?off(?: (?:attack|raid|men))?$|^(?:give up|abandon|stop)(?: (?:it|attack|raid|them))$|^recall(?: (?:raid|everyone|everybody))?$|^(?:signal|sound|order|make|give|show)(?: a)? (?:retreat|recall|withdrawal)(?: light)?$|^(?:signal|call) (?:party|men|them)$/, "recall the party"],
+  [/^(?:call|break) (?:it |attack |raid )?off(?: (?:attack|raid|men))?$|^(?:give up|abandon|stop)(?: (?:it|attack|raid))$|^recall(?: (?:raid|everyone|everybody))?$|^(?:signal|sound|order|make|give|show)(?: a)? (?:retreat|recall|withdrawal)(?: light)?$|^fire (?:a|the|recall) gun to (?:recall|call back) them$|^call (?:party|men)$/, "recall the party"],
   [new RegExp(`^(?:tell|signal|order|have) ${PARTY} (?:to )?(?:come|withdraw|fall back|retreat|return|stop|get)(?: ${BACK})*$`), "recall the party"],
   [new RegExp(`^how (?:${ADVICE} )?(?:is|are|goes) ?(?:it|raid|attack|${PARTY})(?: (?:going|doing|getting on|ashore|now))*$|^how goes (?:raid|attack|it)(?: ashore)?$`), "how is the party"],
-  [new RegExp(`^(?:have|did|has|do) (?:they|we|party|men) (?:taken?|got|get|won?|win|spiked?|destroyed|reached?|landed|carried|blown up)(?: (?:it|there|battery|fort|guns|yet|up))*$|^any (?:news|word|sign)(?: (?:of|from) ${PARTY})?$|^where (?:is|are) (?:they|${PARTY})(?: now)?$|^(?:is|are) (?:they|${PARTY}) (?:there|ashore|back|safe|fighting|coming back|coming|at battery|in boats?|all right)(?: yet)?$|^what (?:is|are) (?:they|${PARTY}) doing$|^what is (?:happening|going on)(?: (?:ashore|at battery))?$|^(?:how far have they got|are guns spiked|when will they (?:attack|be back)|how long (?:will they be|until they are back))$`), "how is the party"],
+  [new RegExp(`^(?:have|did|has|do) (?:they|we|party|men) (?:taken?|got|get|won?|win|spiked?|destroyed|reached?|landed|carried|blown up)(?: (?:it|there|battery|fort|guns|yet|up))*$|^any (?:news|word|sign)(?: (?:of|from) ${PARTY})?$|^what(?:'s| is) news$|^did it work$|^what (?:has )?happened(?: ashore)?$|^what was that(?: (?:noise|firing|explosion|light|musketry))?$|^who is firing$|^is that (?:firing|musketry)$|^have (?:they|${PARTY}) been (?:seen|heard|caught)$|^where (?:is|are) (?:they|${PARTY})(?: now)?$|^(?:is|are) (?:they|${PARTY}) (?:there|ashore|back|safe|fighting|coming back|coming|at battery|in boats?|all right)(?: yet)?$|^what (?:is|are) (?:they|${PARTY}) doing$|^what is (?:happening|going on)(?: (?:ashore|at battery))?$|^(?:how far have they got|are guns spiked|when will they (?:attack|be back)|how long (?:will they be|until they are back))$`), "how is the party"],
   [new RegExp(`^wait (?:for|until|till) (?:they are back|they come back|${PARTY}(?: to come back)?|boats)$`), "wait for the boat"],
 ];
 const RAID_BEGUN: readonly Row[] = [
+  [new RegExp(`^(${TAKEN}|${BROKEN}) (?:gun|battery) (?:on|at) (.+)$`), (_, verb, where) => (forWork(verb!) === "destroy" ? `land the party to destroy the battery on ${where}` : `storm the battery on ${where}`)],
+  [new RegExp(`^${TAKEN} (?:them|point|those guns)${HOW}$|^(?:attack|storm|raid) at (?:night|dawn|once)$|^send (?:in )?${RAIDERS} to attack$|^get ${RAIDERS} ready(?: to land)?$|^(?:load|embark|arm) ${RAIDERS}(?: in to boats?)?$|^where (?:can|do|should|could) we land(?: (?:men|marines|party|them))?$|^how (?:can|do|should) we (?:land|attack)$`), "storm the battery"],
+  [/^land (?:at|on|behind|below|near|by) (.+)$/, (_, where) => `land the party at the ${where} to take the battery`],
   [new RegExp(`^${TAKEN} (?:their |its |our )?${GUNS}${HOW}$|^(?:start|begin|prepare|plan|lead|make) (?:a )?(?:raid|attack|assault)$|^raid$|^attack from (?:land|behind)$|^(?:how do we|we should|let us|let's|i want to|we must) (?:${TAKEN}|get to) (?:${GUNS})$`), "storm the battery"],
   [new RegExp(`^${BROKEN} (?:their |its )?(?:${GUNS}|magazine)${HOW}$|^blow (?:battery|fort|guns|it|magazine)(?: up)?$|^put (?:battery|guns) out of action$`), "land the party to destroy the battery"],
 ];
 
 const LEAD_IN = /^(?:let's|let us|i want to|i want you to|i'd like to|you may|you can|go ahead and|we'll|we will|now) /;
+/** The coming back is in the errand: with "land them and come back" read as two orders, she was called back before she had landed them. */
+const AND_BACK = / and (?:then )?(?:(?:come|get|row) (?:back|home)|return|(?:bring|fetch|get) (?:it|her|them|boat|cutter) (?:back|home))(?: again| to (?:ship|us))?$/;
 const TAIL = / (?:now|at once|right now|right away|straight away|immediately|this minute|if you can|then)$/;
 
 /** The lines a clause may be meant for that the lexicon has not read, the likeliest first: each is read in its turn, till one is an order. */
 export function plainAfter(text: string, ctx: ParseContext): string[] {
-  const said = text.split(" ").filter((w) => w && w !== "the").join(" ").replace(/\binto\b/g, "in to").replace(/\bonto\b/g, "on to");
+  const said = plainWords(text);
   const out: string[] = [];
   const place = ctx.marks.find((m) => m.place && /^(?:the )?cove$/i.test(m.name)) ?? ctx.marks.find((m) => m.place);
   const look = (words: string) => {
@@ -325,14 +352,14 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
     if (ctx.raid === "ahead") tables.push(RAID_BEGUN);
     if (ctx.service) {
       const afloat = !!ctx.ours?.boats.length;
-      if (ctx.marks.some((m) => m.place && m.id === "entry")) tables.push(CHANNEL);
+      if (ctx.marks.some((m) => m.place && m.id === "entry")) tables.push(ctx.outward ? OUTWARD : INWARD, CHANNEL);
       if (afloat) tables.push(BOAT_AWAY);
       else tables.push(HOISTED_OUT);
       if (ctx.service === "take-off") tables.push(FETCHED);
       if (afloat) tables.push(PUT_OFF.map(([re]) => [re, "recall the cutter"] as const));
       if (ctx.service === "land" && !afloat) tables.push(PUT_OFF);
       // With no boat away "bring them back" is no recall; the words that can mean nothing else are.
-      tables.push(RECALLED);
+      tables.push(afloat ? RECALLED : RECALLED.slice(0, -2));
       if (ctx.service === "land") tables.push(LANDED);
       tables.push(SENT, HER_NEWS, COAST);
     }
@@ -346,8 +373,31 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
     }
   };
   look(said);
-  let bare = said.replace(LEAD_IN, "").replace(TAIL, "");
+  let bare = said.replace(/^(?:pilot|renouf) /, "").replace(LEAD_IN, "").replace(TAIL, "");
   if (ctx.service) bare = bare.replace(/ again$/, "");
   if (bare !== said && bare) { out.push(bare); look(bare); }
   return out;
+}
+
+/** Boats by the pair: the orders given to "the boats" or "both boats", to be given each. */
+const TOGETHER: readonly (readonly [RegExp, string])[] = [
+  [/^(?:recall|call back|call in|bring back) (?:both |all |our )*boats$|^(?:call|bring|get|order|signal) (?:both |all |our )*boats (?:back|home|off|in|aboard|alongside)$/, "recall"],
+  [/^(?:hoist|haul|get|take) in (?:both |all |our )*boats$|^(?:hoist|haul) (?:both |all |our )*boats (?:in|up|aboard)$|^(?:stow|secure) (?:both |all |our )*boats$/, "hoist in"],
+  [/^(?:hoist|get|put|swing) out (?:both |all |our )*boats$|^(?:hoist|get|put|swing) (?:both |all |our )*boats (?:out|over|in to water|in water)$|^(?:lower|launch) (?:both |all |our )*boats$/, "hoist out"],
+];
+const BOATS_FOR = new RegExp(`^send (?:both |all |our |in )*boats (?:(?:in|ashore|back|again|out) )*(?:for|to (?:get|fetch|bring off|bring back|take off|collect|pick up)) (?:all (?:of )?)?${MORE}(?: (?:off|back|aboard|up))*$`);
+const PULLING = ["first-cutter", "jolly-boat"];
+
+/** "Recall both boats", "hoist the boats out", "send the boats for the rest": the order once for each boat it can mean (those afloat, for a boat called back or hoisted in); null for any other line. */
+export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
+  if (!ctx.service) return null;
+  const said = plainWords(clause);
+  const name = (id: string) => (id === "jolly-boat" ? "jolly boat" : "cutter");
+  if (ctx.service === "take-off" && BOATS_FOR.test(said)) return PULLING.map((id) => `send the ${name(id)} for them`);
+  const verb = TOGETHER.find(([re]) => re.test(said))?.[1];
+  if (!verb) return null;
+  const afloat = PULLING.filter((id) => ctx.ours?.boats.includes(id));
+  // The jolly boat is wanted besides the cutter only where there is work for both (the men on the pilot's beach).
+  const which = verb === "hoist out" ? (ctx.service === "take-off" ? PULLING : PULLING.slice(0, 1)) : afloat.length ? afloat : PULLING.slice(0, 1);
+  return which.map((id) => `${verb} the ${name(id)}`);
 }

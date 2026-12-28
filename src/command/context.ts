@@ -39,6 +39,8 @@ export interface ParseContext {
   raid?: "ahead" | "ashore";
   /** A night when lights shown to the boat have meanings of their own (the cliff path, the patrol lugger): one calls her off. */
   boatLights?: true;
+  /** In the pilot's channel with the passengers landed: her way is out, and "follow the jolly boat" is no order to stand in. */
+  outward?: true;
   presets: string[];
   marks: MarkRef[];
   /** The vessel to be laid aboard, when a boarding is in hand: "lay her aboard" means her. */
@@ -87,6 +89,9 @@ export interface ParseContext {
  * boat" on the working-up board) goes to the first; the others keep only the names that are
  * theirs alone ("narrows mark boat"), so every name in the context means one mark.
  */
+/** A vessel our people have seen or been told of: one hidden in the fog from the start is not "that ship", nor to be named (misread-orders.md). */
+const metWith = (world: World, id: string): boolean => !!knownOf(ours(world), id) || !!world.exercise || !!world.briefing || isOurBoat(world, id);
+
 export function contextFor(world: World): ParseContext {
   // A sea object's other names; another ship answers to her bare name too ("the cutter", "cutter").
   // A sail whose name the ship does not know answers to "the sail" and "the stranger", never to her name (the-captains-view.md, model 3).
@@ -158,6 +163,7 @@ export function contextFor(world: World): ParseContext {
   if (world.raidDue || (world.raid && world.raid.stage !== "over")) ctx.raid = "ashore";
   else if (mayLeaveRaid(world)) ctx.raid = "ahead";
   if (world.cliff || world.patrol) ctx.boatLights = true;
+  if (world.channel && world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) ctx.outward = true;
   if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;
   const vessels = marks.filter((m) => trackedVessel(world, m.id)).map((m) => m.id);
@@ -176,7 +182,7 @@ export function contextFor(world: World): ParseContext {
   })), ids = [...new Set(Object.values(names))], st = ours(world).crew;
   // A vessel named after her kind, the only one of it (T82: "make for the gun-brig").
   for (const [id, words] of kinds) for (const word of words) if (ids.includes(id)) names[word.toLowerCase()] ??= id;
-  const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
+  const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 && (vessels.includes(ids[0]!) || metWith(world, ids[0]!)) ? ids[0]! : null);
   if (ids.length) ctx.watch = her ? { names, her } : { names };
   const latest = Object.values(book?.list ?? {}).filter((k) => k.lostAt === undefined && world.ships.some((v) => v.id === k.id && !isOurs(world, v))).sort((a, b) => b.first.t - a.first.t)[0];
   // Nothing in the book yet (the game's first moment): the nearest vessel in sight.

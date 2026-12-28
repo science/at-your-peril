@@ -32,7 +32,9 @@ const DARK_WITHIN = 24 * 3600, DARK_STEP = 300;
 function batteryFor(world: World, words?: string): Battery | null {
   const all = world.batteries ?? [];
   if (words) {
-    const named = all.find((b) => b.name.toLowerCase().includes(words.toLowerCase()) || words.toLowerCase().includes(b.name.toLowerCase().replace(/^the /, "")));
+    // By any name it has on the chart, the whole of it before a part: "the battery on the point" is the gun there, and was answered with the battery on the cape (misread-orders.md).
+    const bare = (n: string) => n.toLowerCase().replace(/\bthe /g, ""), said = bare(words), called = (b: Battery) => [b.name, ...(b.aliases ?? [])].map(bare);
+    const named = all.find((b) => called(b).includes(said)) ?? all.find((b) => called(b).some((n) => n.includes(said) || said.includes(n)));
     if (named) return named;
   }
   const ordered = world.raidLevel && all.find((b) => b.id === world.raidLevel!.battery);

@@ -1514,6 +1514,8 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro
                                     till all are aboard; "send the jolly boat for the soldiers"
+Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
+"where are they?", "call off the landing" (another night).
 The party and the place may be left out when there is only one. Ordered while she is being hoisted
 out, she goes when she is manned.
 
@@ -1774,13 +1776,15 @@ Taking it from the land side (hoist out a boat first):
   storm the battery          (or land the party at the cove to take the battery, send the boats to
                              spike the guns): the first lieutenant lays the plan before you, paused
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
+Plain words will do: "attack the battery", "send the men in", "blow up the guns".
 The plan's items, each changed by its number and then the number of your choice:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
 The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope
 and as many as she carries (the cutter, standing for the cutter and the launch, forty; the jolly
 boat ten); with none alongside they go as soon as one is. "belay" gives it up.
-  recall the party           ashore, they fall back to the boat; still in the boat, she comes back
-  what work is in hand?      says where the party is
+  recall the party           (or fall back, bring them off): ashore, they fall back to the boat;
+                             still in the boat, she comes back
+  what work is in hand?      (or how goes the raid?) says where the party is
 While the first lieutenant leads the party, the officer of the watch speaks in his place.
 
 You stay aboard and learn what happens ashore as the ship would: shots, colours coming down, a

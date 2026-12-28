@@ -31,6 +31,9 @@ alongside, on the boat rope, for the party to go down into her.
 - Given with the boat still on the booms, he hoists her out first and keeps the order the same way:
   "I'll hoist out the cutter: Mr Lisle will take them in as soon as she's manned, in eight minutes."
 
+Plainer words do as well: `send the boat in`, `go in for them`, `call them back`, `where are they?`, `call off the landing` (for
+another night). With two boats, `send both boats` and `recall both boats` are an order to each.
+
 He pulls in under muffled oars, a little slower than usual and much quieter. He goes in by the
 place's own line in from the sea: sent from off to one side, he first makes for that line by water
 clear of the rocks, and he comes off along it until the way to the ship is clear, then comes back to

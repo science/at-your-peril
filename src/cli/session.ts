@@ -1582,6 +1582,9 @@ function notUnderstood(s: Session, text: string, verbs?: string[]): string {
   return "I don't understand, sir. (help lists the orders)";
 }
 
+/** "Begin the landing", "begin the raid": an order to the ship, and no exercise on working up's board (misread-orders.md). */
+const BEGUN_ORDER = /^(?:the |a |our )?(?:landing|raid|attack|assault|loading|ferry|bringing)\b/;
+
 /** The session's own commands (time, reports, dev mode), as opposed to orders to the ship. */
 function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: boolean): boolean {
   const alone = rest.length === 0;
@@ -1597,7 +1600,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (cmd === "study" && rest.length > 0) return true;
   if (cmd === "directions" && (alone || (rest.length === 1 && /^\d+$/.test(rest[0]!)))) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
-  if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
+  if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone && !BEGUN_ORDER.test(arg.toLowerCase()))) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
   // Working up's day (the board): "that will do for today" is the game's. With a convoy to leave it is the order to make
   // for port (T132), read by the parser.

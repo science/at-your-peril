@@ -1184,7 +1184,7 @@ function readLanding(said: string): DeckIntent | null {
  * at the cove under the cape to take the battery" (21's play of the raid by night, 2026-12-18: read as landing
  * passengers until then). And recalling the party: "recall the party".
  */
-const RAID_TARGET = "(?:battery|fort)(?: (?:on|at) ([a-z]+(?: [a-z]+)?))?";
+const RAID_TARGET = "(?:(?:battery|fort)(?: (?:on|at) ([a-z]+(?: [a-z]+)?))?|gun (?:on|at) ([a-z]+(?: [a-z]+)?))";
 const RAID_GUNS = `(?:${RAID_TARGET}|(?:their |its )?guns|(?:battery'?s?|fort'?s?) guns|guns of (?:battery|fort))`;
 const RAID_WORK = "(take|carry|storm|capture|seize|spike|silence|destroy|blow up|burst|wreck)";
 const RAID_PARTY = "(?:a |our |some )?(?:party|raiding party|landing party|men|boats|marines|seamen|hands)";

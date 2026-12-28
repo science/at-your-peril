@@ -161,7 +161,7 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
   {
     // A turn to a side with no amount: how far.
     id: "how-far",
-    said: new RegExp(`^${TURN} (?:to )?(larboard|starboard)$`),
+    said: new RegExp(`^(?:(?:${TURN}|bring (?:her|us)|hard|come round|come about) (?:to )?|to )?(larboard|port|starboard)$`),
     question: "How far to $1, sir?",
     word: "how far",
     verb: "steer",
