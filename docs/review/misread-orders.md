@@ -5,7 +5,7 @@ said at (standing in by night, the boat away, the four on the beach, at anchor, 
 and in thick weather). Every reading was read by hand.
 
 - **Read as something else than they said: 140.** All mended but the three at the end of this page.
-- **Not understood: 2,173 before, about 760 after.** Most of what is left has no order in the game to be read as.
+- **Not understood: 2,173 before, 750 after.** Most of what is left has no order in the game to be read as.
 
 A misreading is the worse fault. A line not understood is said to be so; a line misread is answered "aye aye, sir", and something else is done.
 
