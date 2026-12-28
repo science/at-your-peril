@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { boatToSend } from "../../src/orders/boats.ts";
 import { CHANGE_S, LOWER_S, hailHerBoat, herBoatAt } from "../../src/orders/her-boat.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -68,6 +69,19 @@ describe("a struck vessel hailed to send her boat (T62)", () => {
     const q = w.officers.inquiry!;
     expect(q).toMatchObject({ kind: "her-boat-offered", role: "first-lieutenant", proposal: { kind: "hail-boat", vessel: "sainte-anne" } });
     expect(inquiryWords(q, w)).toBe("We've no boat to send, sir, but her people can do the pulling. Shall we hail the Sainte-Anne to send her boat across, with her master and his papers?");
+  });
+
+  it("closing her to hail her, he does not offer it again till she is within hail, nor for another struck vessel meanwhile (scripts/yes-man.ts, 2026-12-28: hail, beyond hail, close her, hail, for fifty minutes)", () => {
+    const w = scene(), offered = () => run(w, 90).filter((e) => e.type === "Inquiry" && e.data?.kind === "her-boat-offered").length;
+    boatsAway(w);
+    w.officers.enabled = true;
+    struckAt(w, "furet", 12 * CABLE, 0);
+    struckAt(w, "sainte-anne", 0, 3 * CABLE);
+    issueOrder(w, { kind: "keep-station", target: "furet", name: "the Furet", mode: "close", until: CABLE / 2 });
+    expect(offered()).toBe(0);
+    const us = ours(w).ship, her = w.ships.find((v) => v.id === "furet")!.ship;
+    Object.assign(us, { x: her.x, y: her.y - 0.7 * CABLE });
+    expect(offered()).toBeGreaterThan(0);
   });
 
   it("with a boat to send, he does not offer it", () => {

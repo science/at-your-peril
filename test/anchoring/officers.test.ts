@@ -170,12 +170,10 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
   it("at anchor with an enemy at anchor within gun-shot and no broadside bearing, the first lieutenant offers a spring (Decided here 21)", () => {
     const { w, v } = riding({ windKn: 12, scope: 5 });
     rideFor(w, 10);
-    // On her bow, as she rides head to the westerly: no gun of hers bears. Made out, she is offered the slip first.
-    const foe = anchoredFoe(w, v.ship.x - 450, v.ship.y + 350);
-    expect(asked(rideFor(w, 15), "slip-offered")).toBeDefined();
-    const s = createSession(w, { autoPause: "off" });
-    execute(s, "no");
-    const q = asked(rideFor(w, 5), "spring-offered")!;
+    // On her bow, as she rides head to the westerly: no gun of hers bears. She is going nowhere, and he does not ask to slip for her.
+    const foe = anchoredFoe(w, v.ship.x - 450, v.ship.y + 350), es = rideFor(w, 20);
+    expect(asked(es, "slip-offered")).toBeUndefined();
+    const q = asked(es, "spring-offered")!;
     expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } });
     // Riding to the westerly as we do, she shows us her stern at about three cables, so her name may be read (T156).
     expect(describeEvent(q, w)).toMatch(/^First lieutenant: (?:The chasse-marée|Espérance) lies at anchor within gun-shot, sir, and our broadside won't bear on her\. Shall I put a spring on the cable\?$/);
@@ -186,9 +184,9 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     const { w, v } = riding({ windKn: 12, scope: 5 });
     rideFor(w, 10);
     anchoredFoe(w, v.ship.x, v.ship.y + 550);
-    expect(asked(rideFor(w, 15), "slip-offered")).toBeDefined();
-    execute(createSession(w, { autoPause: "off" }), "no");
-    expect(asked(rideFor(w, 10), "spring-offered")).toBeUndefined();
+    const es = rideFor(w, 25);
+    expect(asked(es, "slip-offered")).toBeUndefined();
+    expect(asked(es, "spring-offered")).toBeUndefined();
   });
 });
 

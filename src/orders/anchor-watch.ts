@@ -171,9 +171,10 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   if (world.patrol) return out;
   // With the land under her lee he waits for it to go down below force 6 (scripts/yes-man.ts, 2026-12-28: offered the moment
   // it fell from force 7, for an unarmed coaster, she was on the sand twenty-six minutes after the yes).
-  const kn = toKnots(world.wind.meanSpeed), near = kn < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true })[0] : undefined;
+  // One lying at anchor herself within gun-shot is going nowhere, and the guns and the boats can come at her from here: a spring, below, and no slipping.
+  const kn = toKnots(world.wind.meanSpeed), near = kn < SLIP_WIND_KN ? enemiesInSight(world, v, { madeOut: true }).find((x) => !(x.crew.moored && Math.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= VESSEL_REACH)) : undefined;
   const enemy = near && kn >= SLIP_LEE_KN && landUnderLee(world) ? undefined : near;
-  if (enemy) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: enemy.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
+  if (enemy) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: enemy.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", ...(tackleOf(v).filter((a) => a.where === "down" && !a.lead && !a.work).length > 1 ? {} : { anchor: down.id }) } } }));
   const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
   if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   // An enemy made out, herself at anchor within gun-shot, and no gun of ours bearing on her (Decided here 21).

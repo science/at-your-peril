@@ -3,6 +3,7 @@
  * out later to be another, the officer of the watch says so and offers to go for the right one, and "yes" moves every
  * order that named her. And the first lieutenant's word when an enemy fires on us and the guns have no order for her.
  */
+import { idleGunsChecks } from "../../src/orders/wrong-ship.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -177,6 +178,21 @@ describe("the guns idle under an enemy's fire", () => {
       if (w.officers.inquiry && w.officers.inquiry.kind !== "guns-idle") say(s, "no");
     }
     expect(said).toMatch(/The Furet's firing on us, sir, and our guns are laid on the Vigilante\. Shall we engage her\?/);
+  });
+  it("laid on another who is within our reach, he does not ask unless a gun bears on her: two of them firing on us, he asked for each by turns, a yes for one undoing the other (scripts/yes-man.ts, 2026-12-28)", () => {
+    const s = underFire(), w = s.clock.world, us = ours(w).ship;
+    const other = ship(w, "vigilante").ship, furet = ship(w, "furet").ship;
+    ours(w).known!.list.vigilante = { ...knownOf(ours(w), "furet")!, id: "vigilante", named: true, supposed: undefined };
+    const asked = (ahead: number, out: number) => {
+      const h = (us.heading * Math.PI) / 180;
+      Object.assign(other, { x: us.x + 300 * Math.sin(h), y: us.y + 300 * Math.cos(h) }); // right ahead: no gun bears on her
+      Object.assign(furet, { x: us.x + ahead * Math.sin(h) + out * Math.cos(h), y: us.y + ahead * Math.cos(h) - out * Math.sin(h) });
+      Object.assign(w.convoy!.vessels.find((x) => x.id === "furet")!, { firedAt: w.t }); w.firedOnUs = ["furet"]; delete w.convoy!.lastShot;
+      return idleGunsChecks(w).length;
+    };
+    say(s, "fire at the Vigilante as they bear");
+    expect(asked(-350, 0)).toBe(0); // right astern: the guns would do no more laid on her
+    expect(asked(0, 350)).toBe(1); // abeam
   });
   it("not with the guns ordered to fire at her", () => {
     const s = underFire(), w = s.clock.world;

@@ -26,7 +26,11 @@ export function anchorageStep(world: World): LevelStep | null {
   const name = (cv && spokenName(world, cv.id)) || "the chasse-marée";
   if (cv?.state === "taken") return { aim: `Done: ${name} is taken. Ride out the day at your anchors.` };
   if (cv?.state === "escaped") return { aim: `${upperFirst(name)} has got away. Ride out the day at your anchors.` };
+  const seen = cv && cv.state !== "struck" ? knownOf(me, cv.id) : undefined, inSight = !!seen && (seen.deck || seen.masthead);
   if (!down.length) {
+    // Slipped to go out to her: told to anchor again, he was asked again to slip, by turns for an hour (scripts/yes-man.ts, 2026-12-28).
+    const her = inSight && tackle.some((a) => a.where === "slipped") ? world.ships.find((v) => v.id === cv!.id) : undefined;
+    if (her) return { aim: `Take ${name}, or let her go and come back to your anchorage.`, remind: `We've slipped, sir, and ${name} bears ${bearingWords(world, reckonedOf(world), her.ship)}. (make for ${name}; or anchor in nine fathoms)` };
     const where = bearingWords(world, reckonedOf(world), place);
     if (!tackle.some((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.bent || a.work?.kind === "bend"))) {
       return { aim: "Have the cables bent, and stand in to the anchorage in the cove.", remind: `The anchorage bears ${where}, sir, and the cables are not bent. (have the cables bent)` };
@@ -39,8 +43,7 @@ export function anchorageStep(world: World): LevelStep | null {
   if (toKnots(world.wind.meanSpeed) >= BLOWING && down.length === 1 && !long) {
     return { aim: "Ride out the gale: veer to the long service, and let go a second anchor.", remind: "It's coming on to blow hard, sir, and we ride to one anchor at a short scope. (veer to the long service)" };
   }
-  const seen = cv && knownOf(me, cv.id);
-  if (seen && (seen.deck || seen.masthead)) {
+  if (inSight) {
     return { aim: `Ride out the gale at your anchors. ${upperFirst(name)} is in sight: take her, or let her be.` };
   }
   return { aim: "Ride out the gale at your anchors, and keep her off the rocks." };

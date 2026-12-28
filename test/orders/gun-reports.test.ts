@@ -36,7 +36,7 @@ describe("the lieutenant of the main deck: she bears", () => {
   it("says too when she bears on the side not run out, and which side is", () => {
     const w = engaged({ south: 900 });
     runOut(w, "larboard");
-    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: The Target bears to starboard, sir, and our guns are run out to larboard."]);
+    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: The Target bears to starboard, sir, and our guns are run out to larboard. (run out the starboard guns)"]);
   });
 
   it("is silent when the guns fire as they bear on that side: the guns say it", () => {

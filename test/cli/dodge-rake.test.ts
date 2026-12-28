@@ -85,6 +85,14 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");
   });
 
+  it("steering already as he would turn her, he keeps the enemy abeam, and does not 'steer E, and then come back to E' (scripts/yes-man.ts, 2026-12-28)", () => {
+    const w = scene(), s = createSession(w, { autoPause: "off" }), course = Math.round(ours(w).ship.heading);
+    issueOrder(w, { kind: "steer", heading: course });
+    run(w, 30);
+    offer(w, course);
+    expect(execute(s, "yes").join("\n")).toMatch(/I'll keep her abeam till she's past raking us, and then steer/);
+  });
+
   it("steering a course of his own, he comes back to it after the minute", () => {
     const w = scene();
     const s = createSession(w, { autoPause: "off" });

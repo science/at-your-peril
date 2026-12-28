@@ -16,7 +16,7 @@ import { describeRelative, relativeBearing } from "../core/angles.ts";
 import { rangeTo } from "../core/relative.ts";
 import { colours, nationOf } from "./colours.ts";
 import { noticed } from "./findings.ts";
-import { setGunTarget } from "./firing.ts";
+import { bears, setGunTarget } from "./firing.ts";
 import { gunsOf } from "./guns.ts";
 import { knownOf, spokenName, type Known } from "./known.ts";
 import type { Seen } from "./officers.ts";
@@ -24,7 +24,7 @@ import { clearedForAction } from "./quarters.ts";
 import { kindWord } from "./stages.ts";
 import { reachOf } from "./tactics.ts";
 import type { OrderSpec } from "./types.ts";
-import { ours, type World } from "./world.ts";
+import { ours, type Vessel, type World } from "./world.ts";
 
 /** Under an enemy's fire with no gun of ours ordered to answer her, this long (s) before he speaks: two minutes (ESTIMATE). */
 export const IDLE_S = 120;
@@ -139,6 +139,11 @@ export function idleGunsChecks(world: World): Seen[] {
       return !!k && k.lostAt === undefined && (k.deck || k.masthead) && !v.rulings?.beaten && rangeTo(me.ship, v.ship) <= reach && !(st.target === v.id && st.fire);
     }).sort((a, b) => rangeTo(me.ship, a.ship) - rangeTo(me.ship, b.ship))[0];
   if (!foe) return [];
+  // The guns are laid on another within our reach: he asks only where a gun run out bears on this one, for otherwise a yes gains nothing
+  // and he would be asking for the first again the next moment.
+  const now = st.fire && st.target ? world.ships.find((v) => v.id === st.target) : undefined;
+  const bearing = (v: Vessel) => (me.cls.armament ?? []).some((g) => st.state[g.id]?.want === "run-out" && !st.state[g.id]!.dismounted && bears(me, g, v.ship));
+  if (now && rangeTo(me.ship, now.ship) <= reach && !now.rulings?.beaten && !bearing(foe)) return [];
   const name = spokenName(world, foe.id) ?? "the enemy";
   const laid = st.fire && st.target ? spokenName(world, st.target) : null;
   return [noticed("guns-idle", {

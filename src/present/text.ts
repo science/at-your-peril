@@ -717,7 +717,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;
     case "GunsBear": return d.ready === "out" ? `${cap(String(d.side))} guns bear${d.named ? ` on ${theOf(d.name)}` : ""}, sir.`
-      : d.ready === "other" ? `${cap(theOf(d.name))} bears to ${d.side}, sir, and our guns are run out to ${d.other}.`
+      : d.ready === "other" ? `${cap(theOf(d.name))} bears to ${d.side}, sir, and our guns are run out to ${d.other}. (run out the ${d.side} guns)`
       : `${cap(theOf(d.name))} bears to ${d.side}, sir. Our guns are not run out. (fire at ${theOf(d.name)} as they bear)`;
     case "WillBear": return `${cap(theOf(d.name))} will bear on our ${d.side} side in ${Number(d.minutes) === 1 ? "a minute" : `${countWords(Number(d.minutes))} minutes`}, sir${d.ready ? "" : ", and those guns are not run out"}.`;
     case "LaidOff": {

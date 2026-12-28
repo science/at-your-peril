@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { calledOnDeckLevel } from "../../src/cli/called-on-deck-level.ts";
 import { rangeTo } from "../../src/core/relative.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { closingOn } from "../../src/orders/lieutenant.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -100,6 +101,17 @@ describe("the three of them", () => {
     issueOrder(w, { kind: "steer", heading: 60 }); // the captain has given her another course: he is after nobody
     runOn(w, 20);
     expect(w.convoy!.ended).toBeTruthy();
+  });
+});
+
+describe("the pilot having turned her from a chase", () => {
+  test("the first lieutenant does not ask to close the vessel he has turned her from: a yes ended in a minute, and was asked for again, six times running (scripts/yes-man.ts, 2026-12-28)", () => {
+    const w = calledOnDeckLevel(1, WEST), her = shipOf(w, "bergeronnette")!, me = ours(w);
+    expect(closingOn(w, "bergeronnette")).toBe(false);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    w.sortie!.ground = { spec: { kind: "keep-station", target: her.id, name: "Bergeronnette", mode: "close" }, own: me.order!.id, heading: 90, since: w.t };
+    expect(closingOn(w, "bergeronnette")).toBe(true);
+    expect(closingOn(w, "sentinelle")).toBe(false);
   });
 });
 

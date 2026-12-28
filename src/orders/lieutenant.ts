@@ -52,7 +52,7 @@ import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
 import { refitWanted } from "./refit.ts";
 import { colours, nationOf } from "./colours.ts";
-import { boatOfficerOf } from "./boat-officer.ts";
+import { boatOfficerOf, HAIL } from "./boat-officer.ts";
 import { pursued } from "./chase.ts";
 import { boatBoundFor, boatName, boatToSend, boatVessel, prizeMenOf, type BoatChoice } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
@@ -521,8 +521,10 @@ const BEYOND_GRACE = 60, BEYOND_AGAIN = 600;
  * third): the first lieutenant says so, and offers to close her to within it, on the beam she lies on.
  */
 /** She is under an order that closes the vessel `id`: a station on her, making for her, chasing or laying her aboard. */
-function closingOn(v: Vessel, id: string): boolean {
-  const spec = v.order?.status === "active" ? v.order.spec : undefined;
+export function closingOn(world: World, id: string): boolean {
+  const v = ours(world);
+  // The pilot has turned her clear of a shoal, and goes after her again when there's water for it (sortie-pilot.ts).
+  const spec = world.sortie?.ground?.spec ?? (v.order?.status === "active" ? v.order.spec : undefined);
   return !!spec && (spec.kind === "keep-station" || spec.kind === "make-for" || spec.kind === "chase" || spec.kind === "lay-aboard") && spec.target === id;
 }
 
@@ -535,7 +537,7 @@ function beyondGoodWork(world: World): Seen | null {
   if (!her) return null;
   // Already ordered to close her (his own offer taken, or making for her): nothing to propose while she closes
   // (the agent's UAT, 2026-12-19: asked again two minutes after the yes).
-  if (closingOn(me, her.id)) return null;
+  if (closingOn(world, her.id)) return null;
   const held: Partial<Record<ShotKind, number>> = {};
   for (const s of Object.values(st.state)) { const h = s.busy?.load?.shot ?? s.loaded?.shot; if (h) held[h] = (held[h] ?? 0) + 1; }
   const shot = (Object.entries(held) as [ShotKind, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "round";
@@ -820,8 +822,10 @@ function slowBetween(world: World, a: Vessel, b: Vessel): boolean {
 function herBoatChecks(world: World): Seen[] {
   const me = ours(world);
   if (!world.convoy || colours(me) !== nationOf(me) || boatToSend(world)) return [];
-  const cv = world.convoy.vessels.find((x) => x.state === "struck" && !x.herBoat && world.ships.some((v) => v.id === x.id));
-  if (!cv) return [];
+  const struck = world.convoy.vessels.filter((x) => x.state === "struck" && !x.herBoat && !boatBoundFor(world, x.id) && world.ships.some((v) => v.id === x.id));
+  // Closing one of them already: he hails her when she is within hail, and speaks of no other till then.
+  const closing = struck.find((x) => closingOn(world, x.id)), cv = closing ?? struck[0];
+  if (!cv || (closing && rangeTo(me.ship, world.ships.find((v) => v.id === closing.id)!.ship) > HAIL)) return [];
   return [noticed("her-boat-offered", { due: world.t, facts: herBoatFacts(world, cv.id), matter: cv.id, proposal: { kind: "hail-boat", vessel: cv.id } })];
 }
 

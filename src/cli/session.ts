@@ -1438,6 +1438,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const back = dodge?.kind === "steer" ? (yawing ? yawing.back ?? null : turnBack(ours(world)) ?? chaseAgain(ours(world))) : null;
   if (dodge?.kind === "steer" && back) {
     issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
+    // Turned already as far as she needs, he has only to keep the enemy there: not "steer E, and then come back to E".
+    if (back.spec.kind === "steer" && compassName(back.spec.heading) === compassName(dodge.heading)) return drain(s, [spoken("master", `Aye aye, sir: I'll keep her abeam till she's past raking us, and then steer ${compassName(dodge.heading)}.`)]);
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} ${holdsFor(back.spec) ? "till she's past raking us" : "for the minute"}, and then ${back.words}.`)]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
