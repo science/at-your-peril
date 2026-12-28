@@ -46,7 +46,7 @@ What was told too often, or not understood:
 
 ## What a player would still stumble on
 
-- **Told "yes" to the master's "shall we put her about?",** he gives the ship back to the captain, and she stands out to sea on that course for as long as nobody says otherwise. Mr Sayle does say where the cove lies, at a quarter to seven and after eight; a captain asleep below is not called for it.
+- **Told "yes" to the master's "shall we put her about?",** she stood out to sea on that course for as long as nobody said otherwise: this is how she came to be thirty-seven miles off. *Mended the same day by another worker* (`src/orders/course-again.ts`): the captain's order is kept, and the master asks to go back to it when she is clear.
 - **A raid at Erquy is a raid beside the cove.** The council says that it should be let alone. A captain who chooses it from the chart without a council is not told, nor afterwards at breakfast.
 - **In the raid, "are we close enough?" and "how close can we get?"** are not understood, though the help of the landing teaches both.
 - **The raid's first lieutenant said "make for the cove"** while the master would stand in no closer.

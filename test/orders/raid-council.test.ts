@@ -3,9 +3,10 @@
  * level's defaults, each item changed by number, the flaws the officers see in it, and "carry on" sending them.
  */
 import { describe, expect, it } from "vitest";
-import { carryOn, councilOptions, councilPick, councilFlaws, openCouncil, planSituation } from "../../src/orders/raid-council.ts";
+import { carryOn, councilOptions, councilPick, councilFlaws, openCouncil, royalistsGo, planSituation } from "../../src/orders/raid-council.ts";
 import { ours } from "../../src/orders/world.ts";
 import { offErquyPoint, RAID_COVE } from "./battery-support.ts";
+import { councilOpen } from "../../src/cli/raid-deck.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 
 describe("the raid's council (BA8b)", () => {
@@ -16,6 +17,28 @@ describe("the raid's council (BA8b)", () => {
     expect(w.council!.plan).toMatchObject({ men: 28, marines: 12 });
     councilPick(w, 2);
     expect(councilOptions(w, "men")).toEqual([20, 28]);
+  });
+
+  it("with royalists going, the party has every boat, and our seamen may be forty beside the marines; without them again, no more than the one boat holds", () => {
+    const w = raidLevel(1);
+    Object.assign(w.raidGround!, { marines: 12, royalists: 50 });
+    openCouncil(w);
+    councilPick(w, 2);
+    expect(councilOptions(w, "men")).toEqual([8, 20, 30, 40]);
+    councilPick(w, 4);
+    expect(w.council!.plan).toMatchObject({ men: 40, royalists: 50 });
+    royalistsGo(w, 0);
+    expect(w.council!.plan).toMatchObject({ men: 28, marines: 12 });
+    expect(w.council!.plan.royalists).toBeUndefined();
+  });
+
+  it("lies among the Alerts with a button for each thing in it, the royalists the sixth when there are any", () => {
+    const parts = (royalists: number) => { const w = raidLevel(1); w.raidGround!.royalists = royalists; openCouncil(w); const { text, answers } = councilOpen(w)!; return { rows: text.split("\n").filter((l) => /^\d\. /.test(l)), answers }; };
+    expect(parts(0).rows).toHaveLength(5);
+    const { rows, answers } = parts(60);
+    expect(rows).toHaveLength(6);
+    expect(rows[5]).toMatch(/^6\. .*royalists/i);
+    expect(answers).toEqual(["carry on", "1", "2", "3", "4", "5", "6", "belay"]);
   });
 
   it("opens on the battery with the plan's defaults: the first lieutenant, thirty men, the place out of its arc, spike, now", () => {
