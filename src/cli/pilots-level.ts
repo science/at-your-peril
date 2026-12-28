@@ -76,7 +76,8 @@ export function pilotsLevel(seed = 1, night: LandingNight = 29, cove: Pick<CoveN
     { id: "soldiers", name: "the royalists", count: SOLDIERS, kind: "armed", where: "ashore", ferried: { aboard: cove.brought ?? 0, until: FRIENDS_LEAVE } }];
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: PILOTS_COVE.x, y: 40, height: 16, from: LIGHT_FROM, until: FRIENDS_LEAVE, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", surfTold: true };
-  world.aims = ["Take her in by the pilot's marks before the light goes", "Land the passengers at the cove", "Bring off as many of the royalists as the tide allows", "Have her out before the ebb leaves her there"];
+  world.aims = night === 30 ? ["Anchor her outside the sands before the light goes", "Land the passengers at the cove", "Bring off as many of the royalists as the boats have time for", "Stand out to sea before daylight"]
+    : ["Take her in by the pilot's marks before the light goes", "Land the passengers at the cove", "Bring off as many of the royalists as the tide allows", "Have her out before the ebb leaves her there"];
   shipPilot(world);
   // What he knows of the ground is the ground: the channel is in his head, and the master goes by him.
   world.coast = { ...world.coast!, pencilled: { ...world.coast!, chart: undefined } };

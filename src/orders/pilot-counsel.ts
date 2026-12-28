@@ -25,6 +25,7 @@ import { tideHeight, worldPoint } from "../coast/coast.ts";
 import type { PilotNote } from "../coast/pilot-notes.ts";
 import type { Current } from "../sea/effects.ts";
 import { channelChecks, channelStage, pilotAway } from "./channel.ts";
+import { boatsOnly } from "./channel-outside.ts";
 import { doubtMargin, doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
 import { orderedPlace } from "./level-orders.ts";
@@ -152,7 +153,9 @@ export function pilotChecks(world: World): Seen[] {
   // Shoal water on the bow, or the land under her lee, is said by itself: not the same ground twice over.
   const danger = ours(world).pilotSeen?.seen.some((f) => f.kind === "shoal-water" || f.kind === "setting-down");
   const stageIn = channelStage(world) === "line" || channelStage(world) === "pool"; // on the line the marks say it better
-  const found = [chartPencilled(world), danger ? null : nearHisGround(world), stageIn ? null : setOff(world), turningAgainst(world) ?? beachGrowing(world), ...channelChecks(world)].filter((f): f is Seen => f !== null);
+  const found = [chartPencilled(world), danger ? null : nearHisGround(world), stageIn ? null : setOff(world), turningAgainst(world) ?? beachGrowing(world),
+    // Not on a night when she cannot be taken in: he would have her stand in for the bar, or off from it (the-night-joined.md, J1).
+    ...channelChecks(world).filter((f) => f.kind !== "bar-water" || !boatsOnly(world))].filter((f): f is Seen => f !== null);
   p.seen = { at: world.t, found };
   return found;
 }
