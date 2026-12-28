@@ -43,6 +43,17 @@ describe("told to lie off till there is water on the bar", () => {
     expect(alertsOf(s).flatMap((a) => a.answers)).toContain("full and by on the larboard tack");
   });
 
+  it("told twice in a minute, it stands once among the alerts, with a button for the order in it", () => {
+    const s = session(put(-3100, at(15, 47)));
+    let said = execute(s, "make for the entry").join(" ");
+    for (let i = 0; i < 8 && !(/There's no water on the bar for her yet/.test(said) && /There's not the water on the bar/.test(said)); i++) said += ` ${execute(s, "wait 1").join(" ")}`;
+    expect(said).toMatch(/There's no water on the bar for her yet/); expect(said).toMatch(/There's not the water on the bar/);
+    const told = alertsOf(s).filter((a) => /water on the bar/.test(a.text));
+    expect(told).toHaveLength(1);
+    expect(told[0]).toMatchObject({ kind: "danger", answers: ["full and by on the larboard tack"] });
+    expect(told[0]!.text).not.toContain("(");
+  });
+
   it("the master advises the same, and not to make for the entry", () => {
     expect(channelAdvice(put(-2700, at(15, 47)))).toMatch(/no water on the bar.*\(full and by on the larboard tack\)/);
     expect(channelAdvice(put(-2700, at(16, 12)))).not.toMatch(/full and by on the larboard/);

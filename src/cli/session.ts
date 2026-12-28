@@ -16,7 +16,7 @@ import type { AnchorageDay } from "./anchorage-level.ts";
 import { leaveRaid, mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { aboutTimeWords, secondsUntil } from "../core/clock.ts";
 import { ladderPhrase, ladderSecondsLeft } from "../core/ladder.ts";
-import { laidAfter, type Laid } from "./laid.ts";
+import { laidAfter, ordersPut, type Laid } from "./laid.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { chartFrame } from "../present/chart-frame.ts";
@@ -599,10 +599,14 @@ export function alertsOf(s: Session): Alert[] {
     const matter = matterOf(f), m = o.memory[matter];
     if (!m || m.goneSince !== null || told.has(matter) || (q && q.matter === matter)) continue;
     told.add(matter);
-    const text = inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world);
+    const said = inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world), { text, answers } = said.includes("(") ? ordersPut(said, (order) => placed(s, order)) : { text: said, answers: [] };
     // Told yes, a matter that is put only as a question has nothing more in it: it stood there with no button, as if it had not been answered.
     if (m.accepted && text.endsWith("?")) continue;
-    out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text, answers: [], urgent: true });
+    // The order that would meet it has its button, and what is laid before him above is not put twice; nor is an earlier warning of the same man's that wants the same order.
+    const same = (a: Alert) => answers.length > 0 && a.who === ROLE_NAMES[f.role] && a.kind !== "question" && a.answers.join() === answers.join();
+    if (out.some((a) => a.kind === "danger" && same(a) && a.t > m.at)) continue;
+    for (let i = out.length - 1; i >= 0; i--) if (same(out[i]!)) out.splice(i, 1);
+    out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text, answers, urgent: true });
   }
   return out;
 }

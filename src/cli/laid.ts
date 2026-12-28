@@ -29,9 +29,15 @@ function inBracket(text: string, understood: (order: string) => boolean): string
 export function laidIn(line: string, t: number, understood: (order: string) => boolean): Laid | null {
   const role = line.startsWith("⚑") ? null : speakerOf(line);
   if (!role) return null;
-  const said = line.replace(/^(?:\[\d\d:\d\d\] )?[^:]*: /, ""), answers: string[] = [];
+  const { text, answers } = ordersPut(line.replace(/^(?:\[\d\d:\d\d\] )?[^:]*: /, ""), understood);
+  return answers.length ? { t, who: SPEAKER_NAMES[role], text, answers } : null;
+}
+
+/** What he said without its brackets, and the orders that were in them. */
+export function ordersPut(said: string, understood: (order: string) => boolean): { text: string; answers: string[] } {
+  const answers: string[] = [];
   const text = said.replace(/ ?\(([^()]+)\)/g, (all, inside: string) => { const orders = inBracket(inside, understood); answers.push(...orders); return orders.length ? "" : all; });
-  return answers.length ? { t, who: SPEAKER_NAMES[role], text: text.trim(), answers: [...new Set(answers)] } : null;
+  return { text: text.trim(), answers: [...new Set(answers)] };
 }
 
 /** What lies before him after more has been said at `t`: the new in place of what the same man put before, the rest while the clock stands where it was. */
