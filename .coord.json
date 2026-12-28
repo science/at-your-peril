@@ -4,6 +4,7 @@
   "pipeline": "staging",
   "staging": "staging",
   "smoke": "./scripts/test.sh smoke",
+  "precheck": "./scripts/test.sh typecheck",
   "testFiles": "./scripts/test.sh files {files}",
   "suiteLock": "/tmp/ayp-suite.lock",
   "failPattern": "^\\s*(?:×\\s*)?FAIL\\s+(\\S+)",

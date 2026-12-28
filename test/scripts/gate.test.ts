@@ -25,7 +25,7 @@ describe("the gate for heavy jobs", () => {
   const gate = (mb = 1024, cores = 4, available = 100_000) => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-gate-test-"));
     dirs.push(dir);
-    const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", GATE_DIR: join(dir, "gate"), GATE_MB: String(mb), GATE_CORES: String(cores), GATE_AVAILABLE_MB: String(available), GATE_MARGIN_MB: "0", GATE_POLL: "0.05", GATE_SMALL_MB: "0", GATE_SMALL_CORES: "0" };
+    const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", GATE_DIR: join(dir, "gate"), GATE_MB: String(mb), GATE_CORES: String(cores), GATE_AVAILABLE_MB: String(available), GATE_MARGIN_MB: "0", GATE_POLL: "0.05", GATE_SMALL_MB: "0", GATE_SMALL_CORES: "0", GATE_QUICK_MB: "0", GATE_QUICK_CORES: "0" };
     const run = (args: string[], command: string, more: Record<string, string> = {}): Job => {
       let text = "";
       const child = spawn("bash", [GATE, ...args, "--", "bash", "-c", command], { cwd: dir, detached: true, env: { ...env, ...more } });
@@ -278,6 +278,36 @@ describe("the gate for heavy jobs", () => {
     expect(big.out()).not.toMatch(/waits/);
     g.letGo("small");
     await small.done;
+  });
+
+  // The evening of 2026-12-27: golden runs and played nights, one core each and minutes long, were small enough to fill
+  // what was kept for small jobs, and a check of two seconds waited over two minutes behind them.
+  const LANE = { GATE_SMALL_MB: "768", GATE_SMALL_CORES: "2", GATE_LARGE_MB: "1024", GATE_QUICK_MB: "512", GATE_QUICK_CORES: "1" };
+  it("keeps a lane for quick jobs, which small jobs that are not quick may not fill", async () => {
+    // 2,048 MB and 2 cores, two cores more for small jobs, and the last 512 MB and the last core of it for quick ones.
+    const g = gate(2048, 2);
+    for (const n of ["a", "b", "c"]) { g.hold(n, ["--mb", "256", "--cores", "1", "--label", `golden ${n}`], LANE); await until(() => g.started(n)); }
+    const more = g.hold("d", ["--mb", "256", "--cores", "1", "--label", "golden d"], LANE);
+    await until(() => /waits/.test(more.out()));
+    expect(g.started("d")).toBe(false);
+    const quick = g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a check"], "echo ran", LANE);
+    expect(await quick.done).toBe(0);
+    expect(quick.out()).not.toMatch(/waits/);
+  });
+
+  it("a quick job waits behind another quick one when all else is taken, and passes the job that all others wait for", async () => {
+    const g = gate(2048, 2);
+    g.hold("suite", ["--mb", "1280", "--cores", "2", "--label", "a suite"], LANE);
+    await until(() => g.started("suite"));
+    const next = g.hold("next", ["--first", "--mb", "1280", "--cores", "2", "--label", "the next suite"], LANE);
+    await until(() => /waits/.test(next.out()));
+    const one = g.hold("one", ["--quick", "--mb", "512", "--cores", "2", "--label", "check one"], LANE);
+    await until(() => g.started("one"));
+    const two = g.hold("two", ["--quick", "--mb", "512", "--cores", "1", "--label", "check two"], LANE);
+    await until(() => /waits/.test(two.out()));
+    g.letGo("one");
+    expect(await one.done).toBe(0);
+    await until(() => g.started("two"));
   });
 
   it("a background job takes only the workers that leave room for a suite on its fewest", async () => {

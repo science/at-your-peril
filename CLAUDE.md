@@ -387,8 +387,8 @@ are fair game.
   built (`src/cli/page-age.ts`). `npm run build` builds them all; `viz:build`, `deck:build` and `scene:build` one each. A career's scene in paintings is served at `/scene/` when the career comes to it (`the-lightbox.md`), and the chart of the bay on the mornings of mission 2's week (`/scene/week.html`, T227). `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
-- `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests
-  named in one call. `./scripts/test.sh`: the type check and every test (coord runs it on staging;
+- `./scripts/test.sh loop`: one red or green step: the type check and every test added or changed on this branch, alone.
+  `./scripts/test.sh check <test file>...`: the type check and the test files named, whole. `./scripts/test.sh`: the type check and every test (coord runs it on staging;
   see Running Tests for which to run when).
 - `scripts/gate.sh status`: who holds the machine's memory and cores just now (the gate, T173; Running Tests,
   "Several sessions share the machine"). `scripts/gate.sh --mb N --cores N --label "..." -- <command>` runs a heavy
@@ -545,7 +545,7 @@ code without corresponding tests.
 3. **Identify root cause.** Use the failing test plus the diagnostic output to narrow the
    problem down to a specific line or condition.
 4. **Fix and verify.** Run the proving test to confirm it passes, with the tests beside it
-   (`./scripts/test.sh check <files>`). The whole suite is run once, when the work is landed
+   (`./scripts/test.sh loop`). The whole suite is run once, when the work is landed
    (Running Tests), not after each fix.
 
 ### Key Principles
@@ -580,19 +580,24 @@ These project-specific rules apply on top of the cycle above:
 **Which tests to run when** (`./scripts/test.sh` is the one way in; do not call `vitest` or `tsc`
 directly when it covers the case):
 
-1. **Each red and each green step:** `./scripts/test.sh check <test file>...`, naming the test
-   file being worked on and any beside it that the change plainly touches. It runs the type check
-   (incremental, kept in `.tsbuildinfo/`) and those tests at once, in one call and a few seconds;
-   type errors do not stop the tests, so a red step shows both. Other narrow runs: `./scripts/test.sh <pattern>...` (tests only),
+1. **Each red and each green step:** `./scripts/test.sh loop`. The loop is the classic one (the user, 2026-12-27): write a
+   test and run it red; write the code and run it green, with every test that has accumulated in this loop; repeat.
+   `loop` finds those tests itself: each test added or changed since this branch left `main`, committed or not, and
+   runs them alone and not the files they stand in, with the type check beside them (`--list` says which). It takes
+   seconds, so run it at every step. No smoke set, no folder and no suite belongs inside the loop. When the piece of
+   work is green, run its test files whole, once, with any beside them that the change plainly touches
+   (`./scripts/test.sh check <test file>...`), and commit. `check <file> -t "words"` runs one test by its name.
+   Type errors do not stop the tests, so a red step shows both. Other narrow runs: `./scripts/test.sh <pattern>...` (tests only),
    `typecheck`, `trials`, `command`, `viz`.
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
 3. **Before landing:** your own tests and the smoke set, `./scripts/test.sh smoke` (the type check and the 42 files
-   in `test/smoke.txt` that most often caught another session's breakage; about a minute;
+   in `test/smoke.txt` that most often caught another session's breakage, begun only when the types are right;
    `docs/review/smoke-set.md`). Run the test files your change touches (`./scripts/test.sh near` picks the nearest, up to two minutes of work), not whole folders: staging runs everything, and folders
    run by hand by several sessions were most of the machine's load (2026-12-25). Then `coord land -m "..."`. It runs the smoke set again, puts your branch on the `staging`
    branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
-   lock, for several landings at a time. When it is green, `main` moves up to it and your work has landed. Do not
+   lock, for several landings at a time. It type-checks the batch first (`precheck` in `.coord.json`), and a batch whose types
+   are wrong runs no tests. The smoke set waits behind other smoke sets only, never behind the suite. When it is green, `main` moves up to it and your work has landed. Do not
    run the whole suite yourself before landing, and do not wrap `coord land` in `flock`: coord takes the lock for
    the suite it runs. `coord staging` shows what is staged, the suite running and the last green.
 
@@ -631,6 +636,7 @@ Every run of `./scripts/test.sh` goes through it of itself (the type check, `che
 (`scripts/escorts.ts`) and the matches (`src/cli/match.ts`): there is nothing to type. A job that fits beside what is
 running starts at once. One that does not fit waits its turn, and prints one line saying what it waits for and who
 holds the gate: `gate: check demo.test.ts waits for 1324 MB and 2 cores; held now: sail tables (apollo) (...)`.
+A check, the loop and the type check have a lane of their own (`--quick`) and wait only behind one another.
 **That line is not a fault: leave the job to wait.** Do not stop it and start it again, and do not switch the gate
 off to get past it. `scripts/gate.sh status` shows who holds what. A run of tests is given as many workers as fit
 when it starts, between its fewest and its most: one to four for a `check`, two to four for the smoke set, four to

@@ -421,11 +421,18 @@ About one landing in twenty is ejected for its tests. The folders of the changed
 but cost 1,500 to 4,600 s of work for each landing. So: **the tests you changed, `near` once, then `coord land`**, which runs
 the smoke set itself. Not whole folders, and not smoke by hand.
 
-### Found in coord, not changed
+### Found in coord, and mended on 2026-12-27
 
-- **Landings waited in line to be smoke-tested.** coord lets two suites run at once on a machine, and a smoke check counts as
-  one, while the staging suite holds one place for a quarter of an hour. Three landings were waiting that night, one for about
-  ten minutes. `COORD_TEST_SLOTS=4` gets round it, but it lifts the user's own limit of two suites at once, so it is not to be
-  used unless the user says so (asked in `overnight-2026-12-25.md`); not counting a smoke check would mend it.
-- **A batch is not type-checked before its suite.** Landing 393 failed 226 test files for one constant declared twice in
-  `week-day.ts`, which each side had added cleanly. A type check of the staging tree first would say so in a minute.
+- **Landings waited in line to be smoke-tested**, for a smoke check took one of the two places for suites. It has a queue of its own now, one at a time, beside the limit of two suites.
+- **A batch was not type-checked before its suite.** Landing 393 failed 226 test files for one constant declared twice in `week-day.ts`, which each side had added cleanly. `precheck` in `.coord.json` is
+  the type check, run on the batch first; a batch that fails it runs no tests.
+
+## What the sessions run, and what it costs them (2026-12-27)
+
+Read from the sessions' own transcripts and coord's logs.
+
+- **The red and green steps** were 1,387 calls of `check` in six days. Since the night of the 25th no session ran the whole suite by hand, and two ran the smoke set. But 5 of the 1,387 named the one test being
+  written: the rest ran whole files. One file took 18 s at the median and two minutes one time in ten. So `./scripts/test.sh loop`: the tests added or changed on the branch, and nothing else.
+- **The wait at the gate.** A check of a pure function waited 183 s behind one-core jobs of several minutes, small enough for what was kept for small jobs. The last of it is now a lane for `--quick` jobs. The first run
+  of `loop` on the same loaded machine, 11 tests in three files with the type check, took 3 s.
+- **The smoke set** was red 6 times in 392 landings, for 8 to 10 minutes of the processors' work each time.

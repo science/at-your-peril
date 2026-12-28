@@ -2,7 +2,7 @@
 # The gate: one machine-wide count of memory and cores that every heavy job asks before it starts
 # (docs/design/tickets.md, T173 part 1; docs/review/performance-survey.md, option 1).
 #
-#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first] [--label "words"] -- <command> [args...]
+#   scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first | --quick] [--label "words"] -- <command> [args...]
 #   scripts/gate.sh status
 #
 # Why: several sessions work this repository on one machine, and each starts type checks, test runs, browser tests,
@@ -23,6 +23,7 @@
 #                            AYP_GATE_WORKERS for the command to read
 #   --background             work that can wait (a sail table, a fight measure): see the rules
 #   --first                  the job that all the others wait for (the suite on staging): see the rules
+#   --quick                  a job of seconds that somebody waits for (a red or green step, the type check): see the rules
 #   --label "words"          what to call the job in a waiting line and in `status`
 #
 # Rules:
@@ -32,6 +33,10 @@
 #   GATE_SMALL_CORES cores more than the machine has, which only a small job may take (a small job is short, and
 #   too many jobs for the cores only slows them; too many for the memory stops them). A small job takes what is kept
 #   first. So a check step starts beside a suite and a sail table that have taken all they may.
+# - The last of what is kept for small jobs, GATE_QUICK_MB and GATE_QUICK_CORES, is a lane for jobs marked --quick, the
+#   express lane of a shop: a quick job waits there behind other quick ones and behind nothing else. (Small is not quick.
+#   On 2026-12-27 golden runs and played nights, one core each and minutes long, filled all that was kept for small
+#   jobs, and a check of two seconds waited over two minutes behind them.)
 # - A background job takes only as many workers as leave room for a suite on its fewest workers (GATE_SUITE_MB,
 #   GATE_SUITE_CORES), so that the suite on staging, which every landing waits for, need not wait for a table. Its
 #   fewest workers it takes regardless.
@@ -47,7 +52,7 @@
 #
 # The environment may set: GATE_DIR (/tmp/ayp-gate), GATE_MB (the machine's memory less 3 GB for the sessions and
 # the desktop), GATE_CORES (every core), GATE_MARGIN_MB (1024), GATE_LARGE_MB (1536), GATE_SMALL_MB (1536),
-# GATE_SMALL_CORES (4), GATE_SUITE_MB (2624) and GATE_SUITE_CORES (5), GATE_POLL (seconds between tries, 2), and
+# GATE_SMALL_CORES (4), GATE_QUICK_MB (1408, one check of one file) and GATE_QUICK_CORES (2), GATE_SUITE_MB (2624) and GATE_SUITE_CORES (5), GATE_POLL (seconds between tries, 2), and
 # for tests GATE_AVAILABLE_MB (in place of the machine's own figure).
 set -uo pipefail
 
@@ -69,7 +74,11 @@ mem_slots=$(( budget_mb / SLOT_MB ))
 small_slots=$(( ${GATE_SMALL_MB:-1536} / SLOT_MB ))
 [ "$small_slots" -lt "$mem_slots" ] || small_slots=0
 large_slots=$(( mem_slots - small_slots ))
-core_slots=$(( budget_cores + ${GATE_SMALL_CORES:-4} ))
+small_cores="${GATE_SMALL_CORES:-4}"
+core_slots=$(( budget_cores + small_cores ))
+# Of those, the lane for quick jobs: the very last slots, never more than all that is kept.
+quick_slots=$(( (${GATE_QUICK_MB:-1408} + SLOT_MB - 1) / SLOT_MB )); [ "$quick_slots" -le "$small_slots" ] || quick_slots=$small_slots
+quick_cores="${GATE_QUICK_CORES:-2}"; [ "$quick_cores" -le "$small_cores" ] || quick_cores=$small_cores
 # Room for a suite on its fewest workers, which a background job leaves.
 suite_slots=$(( (${GATE_SUITE_MB:-2624} + SLOT_MB - 1) / SLOT_MB ))
 suite_cores="${GATE_SUITE_CORES:-5}"
@@ -131,7 +140,7 @@ if [ "${1:-}" = "status" ]; then
   exit 0
 fi
 
-need_mb=256 need_cores=1 workers_min=0 workers_max=0 mb_each=0 label="" background="" first=""
+need_mb=256 need_cores=1 workers_min=0 workers_max=0 mb_each=0 label="" background="" first="" quick=""
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do
   case "$1" in
     --mb) need_mb="$2"; shift 2 ;;
@@ -140,12 +149,13 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
     --mb-each) mb_each="$2"; shift 2 ;;
     --background) background=1; shift ;;
     --first) first=1; shift ;;
+    --quick) quick=1; shift ;;
     --label) label="$2"; shift 2 ;;
     *) echo "gate: no such option: $1" >&2; exit 2 ;;
   esac
 done
 if [ "${1:-}" != "--" ] || [ $# -lt 2 ]; then
-  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
+  echo "usage: scripts/gate.sh [--mb N] [--cores N] [--workers MIN-MAX --mb-each N] [--background | --first | --quick] [--label words] -- <command>...   |   scripts/gate.sh status" >&2
   exit 2
 fi
 shift
@@ -172,9 +182,13 @@ release() {
 # Take `count` slots of a kind ("mem" or "core") without waiting; all of them, or none. A large job takes from the
 # first `limit` slots, counting up. A small job ("small") takes from all `total`, counting down from the last, so
 # that it uses what is kept for small jobs before anything a large job could have had. While a job marked --first waits,
-# a small job ("kept") has no more than that: the last `total - limit` slots.
+# a small job ("kept") has no more than that: the last `total - limit` slots. The very last of them, the quick lane, is
+# left out for a job not marked --quick.
 take() {
   local kind="$1" count="$2" total="$3" limit="$4" who="$5" got=0 n i fd before=${#held[@]}
+  if [ "$who" != "large" ] && [ -z "$quick" ]; then
+    if [ "$kind" = "mem" ]; then total=$(( total - quick_slots )); else total=$(( total - quick_cores )); fi
+  fi
   if [ "$who" = "kept" ]; then limit=$(( total - limit )) who=small; elif [ "$who" = "small" ]; then limit=$total; fi
   for (( n = 0; n < limit && got < count; n++ )); do
     if [ "$who" = "small" ]; then i=$(( total - 1 - n )); else i=$n; fi
@@ -225,10 +239,11 @@ try() {
   [ -n "$others" ] || why="held now by processes that jobs left behind (scripts/gate.sh status names them)"
   [ -n "$first" ] || ahead="$(first_waits || true)"
   [ -z "$ahead" ] || why="$ahead waits first; $why"
+  local quick_or_not=0; [ -z "$quick" ] || quick_or_not=1
   for (( w = workers_max; w >= workers_min; w-- )); do
     mb=$(( need_mb + w * mb_each )); cores=$(( need_cores + w ))
     # A small job may take anything; a large one all but what is kept for small jobs.
-    if [ "$mb" -lt "$large" ]; then who=small most_mb=$budget_mb most_cores=$core_slots
+    if [ "$mb" -lt "$large" ]; then who=small most_mb=$(( quick_or_not ? budget_mb : budget_mb - quick_slots * SLOT_MB )) most_cores=$(( quick_or_not ? core_slots : core_slots - quick_cores ))
     else who=large most_mb=$(( large_slots * SLOT_MB )) most_cores=$budget_cores; fi
     # More than it may ever have: try fewer workers. Only its least is cut down to what it may have, to run alone.
     if [ "$w" -gt "$workers_min" ] && { [ "$mb" -gt "$most_mb" ] || [ "$cores" -gt "$most_cores" ]; }; then continue; fi

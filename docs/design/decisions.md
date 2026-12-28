@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-27, evening (the loop, the lanes and the type check)
+
+- **The TDD loop runs the tests accumulated in it, and nothing more** (the user: write a test, run it red, implement, run it green, repeat, "but each time you repeat you run all the tests that have accumulated in this loop").
+  `./scripts/test.sh loop` finds them from git. Of 1,387 checks in the week before, 5 named a test; the rest ran whole files, and one file in ten took two minutes.
+- **Quick checks have a lane of their own, like a shop's express lane** (the user), in both places they queued. In coord a smoke set waits behind smoke sets only (`quick-slots`). At the gate the last two cores
+  and 1.4 GB are for `--quick` jobs (check, loop, type check): golden runs and played nights, small but minutes long, had filled what was kept for small jobs, and a check of two seconds waited three minutes.
+- **The types are checked first** (the user: the point of static types). coord runs `precheck` on a staged batch before its suite, and the smoke set stops at a type error.
+
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)
 
 - **Orders as aims is built before any mini-game is joined to a mission** (the user).

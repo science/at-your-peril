@@ -235,6 +235,19 @@ describe("smoke: the type check and the files in the smoke list", () => {
     });
   });
 
+  it("stops at a type error, before any test is run: seconds, not minutes", () => {
+    withStandInTsc((tsc, _calls, dir) => {
+      const list = join(dir, "smoke.txt");
+      writeFileSync(list, "test/core/angles.test.ts\n");
+      writeFileSync(tsc, `#!/usr/bin/env bash\necho "src/x.ts(1,1): error TS2322: wrong"; exit 2\n`);
+      const r = sh(["smoke"], { env: { TSC: tsc, SMOKE_LIST: list } });
+      expect(r.status).not.toBe(0);
+      expect(r.out).toContain("error TS2322");
+      expect(r.out).not.toMatch(/Test Files/);
+      expect(r.last).toMatch(/^test\.sh: FAILED/);
+    });
+  });
+
   it("fails before running anything when an entry names no file, so a stale list is mended", () => {
     withStandInTsc((tsc, calls, dir) => {
       const list = join(dir, "smoke.txt");
@@ -308,12 +321,17 @@ describe("the gate: what each kind of run asks for", () => {
   const needs = (...args: string[]) => sh(["--gate-needs", ...args]).out.trim().split("\n").join(" ");
 
   it("a check step asks for the type check and a worker for each file named, four at most", () => {
-    expect(needs("check", "test/core/angles.test.ts")).toBe("--mb 1024 --cores 1 --workers 1-1 --mb-each 350 --label check angles.test.ts");
-    expect(needs("check", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "e.test.ts")).toBe("--mb 1024 --cores 1 --workers 1-4 --mb-each 350 --label check a.test.ts and 4 more");
+    expect(needs("check", "test/core/angles.test.ts")).toBe("--quick --mb 1024 --cores 1 --workers 1-1 --mb-each 350 --label check angles.test.ts");
+    expect(needs("check", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "e.test.ts")).toBe("--quick --mb 1024 --cores 1 --workers 1-4 --mb-each 350 --label check a.test.ts and 4 more");
+  });
+
+  it("a check that names one test by -t asks for a worker for each file, and none for the test's name", () => {
+    expect(needs("check", "a.test.ts", "-t", "she comes round")).toBe("--quick --mb 1024 --cores 1 --workers 1-1 --mb-each 350 --label check a.test.ts");
+    expect(needs("check", "a.test.ts", "b.test.ts", "-t", "she comes round")).toContain("--workers 1-2 ");
   });
 
   it("names a folder given with its trailing slash", () => {
-    expect(needs("check", "test/trials/")).toBe("--mb 1024 --cores 1 --workers 1-1 --mb-each 350 --label check trials");
+    expect(needs("check", "test/trials/")).toBe("--quick --mb 1024 --cores 1 --workers 1-1 --mb-each 350 --label check trials");
   });
 
   it("the smoke set asks for the type check and two to four workers, or as many as SMOKE_WORKERS says", () => {
@@ -338,7 +356,7 @@ describe("the gate: what each kind of run asks for", () => {
   });
 
   it("the type check alone, a browser test and a one-process tool each ask for a fixed amount", () => {
-    expect(needs("typecheck")).toBe("--mb 768 --cores 1 --label the type check");
+    expect(needs("typecheck")).toBe("--quick --mb 768 --cores 1 --label the type check");
     expect(needs("deck")).toBe("--mb 2304 --cores 3 --label the deck's browser test");
     expect(sh(["--gate-needs", "deck"], { env: { DECK_WORKERS: "4" } }).out).toContain("--mb\n9216\n--cores\n12"); // a browser to each worker
     expect(sh(["--gate-needs", "deck"], { env: { DECK_WORKERS: "4", DECK_GPU: "1" } }).out).toContain("--mb\n6144\n--cores\n12"); // the card draws: less memory

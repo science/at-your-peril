@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Unified test entry point. Always use this script to run tests (see CLAUDE.md).
 #   ./scripts/test.sh            typecheck + all unit tests (the gate: `coord land` runs this)
-#   ./scripts/test.sh check <test file>...
+#   ./scripts/test.sh loop [--list]
+#                                a red or green step of the TDD loop: the type check, and every test added or changed
+#                                since this branch left main, those tests alone and not their files (scripts/loop.ts)
+#   ./scripts/test.sh check <test file>... [-t "words of the test's name"]
 #                                one red or green step: the type check and the tests named, in
 #                                one call (the type errors do not stop the tests)
 #   ./scripts/test.sh smoke      the type check and the smoke list (test/smoke.txt): the files that most often
@@ -114,10 +117,16 @@ gate_needs() {
       else printf '%s\n' --mb 384 --cores 1 --workers "1-$most" --mb-each "$each" --label "heap$(rest "${@:2}")"; fi ;;
     unit) printf '%s\n' --mb 384 --cores 1 --workers "$least-$most" --mb-each "$each" --label "every test" ;;
     check)
-      local files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4; [ "$files" -ge 1 ] || files=1
-      printf '%s\n' --mb 1024 --cores 1 --workers "1-$files" --mb-each "$each" --label "check$(rest "${@:2}")" ;;
+      # The files named, and not the options among them: -t "words" picks tests within the files.
+      local named=() skip="" a files
+      for a in "${@:2}"; do
+        if [ -n "$skip" ]; then skip=""; elif [ "$a" = "-t" ]; then skip=1; elif [ "${a#-}" = "$a" ]; then named+=("$a"); fi
+      done
+      files=${#named[@]}; [ "$files" -le 4 ] || files=4; [ "$files" -ge 1 ] || files=1
+      printf '%s\n' --quick --mb 1024 --cores 1 --workers "1-$files" --mb-each "$each" --label "check$(rest "${named[@]}")" ;;
+    loop) printf '%s\n' --quick --mb 1024 --cores 1 --workers 1-4 --mb-each "$each" --label "the loop's tests" ;;
     smoke) printf '%s\n' --mb 1024 --cores 1 --workers "2-${SMOKE_WORKERS:-4}" --mb-each "$each" --label "the smoke set" ;;
-    typecheck) printf '%s\n' --mb 768 --cores 1 --label "the type check" ;;
+    typecheck) printf '%s\n' --quick --mb 768 --cores 1 --label "the type check" ;;
     viz) printf '%s\n' --mb 2304 --cores 3 --label "the god view's browser test" ;;
     deck) # A browser to each worker: one, unless DECK_WORKERS says more (the test worker on the host). The card drawing, 1.5 GB at most (2026-12-25).
       [ "${DECK_GPU:-}" = "1" ] && each=1536 || each=2304
@@ -331,6 +340,14 @@ case "$mode" in
       together "${files[@]}"
     fi
     ;;
+  loop)
+    named="$(node scripts/loop.ts)" || exit 2
+    [ -n "$named" ] || exit 2
+    mapfile -t files <<< "$named"
+    printf '  %s\n' "${files[@]}"
+    if [ "${2:-}" = "--list" ]; then trap - EXIT; exit 0; fi
+    together "${files[@]}"
+    ;;
   check)
     # No more workers than files named (at most 4): the gate is asked for that many (gate_needs).
     together "${@:2}"
@@ -341,8 +358,9 @@ case "$mode" in
     mapfile -t files <<< "$smoke"
     # Four workers unless SMOKE_WORKERS says otherwise: sessions run it outside the suite lock, beside the staging
     # suite and each other, and four took the list in about a minute (docs/review/smoke-set.md).
-    echo "Smoke: ${#files[@]} test files from $list, and the type check"
-    together "${@:2}" "${files[@]}"
+    echo "Smoke: the type check, then ${#files[@]} test files from $list"
+    typecheck || exit 1 # a few seconds: with a type wrong there is no use in a minute of tests
+    vitest "${@:2}" "${files[@]}"
     if tree="$(clean_tree)" && [ $# -eq 1 ]; then mkdir -p .tsbuildinfo; printf '%s\n' "$tree" > .tsbuildinfo/smoke-passed; fi
     ;;
   files)
