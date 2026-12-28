@@ -108,7 +108,12 @@ R1 to R4 change nothing in the career. R5 does, and waits for the user's word th
 - **One who overrules the warning** and keeps the boats at it till the beach is empty, six evenings: all 120 on every one, and shut in till morning on every one.
 - From the last boat to the bar took thirty-one to thirty-seven minutes.
 
-Not measured: one trip more and no further, which is the likeliest thing for a player to try.
+**One boat more** (2026-12-28, after three mends: the first lieutenant asks for the topsails on the way out; the captain's word sends one boat and not all of them; and he is asked again when she is back). A scripted captain who does as he is told, but sends one boat more after the warning, and then weighs:
+
+- **Ten evenings on which she reached the pool:** nine out the same night, with 104 men on five of them and all 120 on four. On the tenth she had been aground in the pool that afternoon, and was shut in with 104.
+- She came to the bar four to fifteen minutes before it shut. So "we might not get the ship out" is a fair warning, and the risk is worth taking.
+- **Two boats more,** where he says that there would be no getting the ship out before the morning tide: four evenings, played just before the last mend, and shut in on all four.
+- **As told, no boat more:** she is clear about twenty minutes sooner than under the sweeps (nine evenings of ten).
 
 ## As built: R2, R3, R6 and R7 (2026-12-28)
 
