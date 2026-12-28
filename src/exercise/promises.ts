@@ -10,8 +10,8 @@ import { happened, moveRegard, tell, type CareerEvent, type Facts } from "./care
 import { LENT_MARINES } from "./interlude.ts";
 import type { StepId } from "./missions.ts";
 
-/** His word to Sir Edmund for the flag lieutenant's place; a sloop asked for; the flagship's marines brought back. */
-export type Promised = "recommendation" | "sloop" | "marines";
+/** His word to Sir Edmund for the flag lieutenant's place; a sloop asked for; the letter put right with Sir Edmund, to his face; the flagship's marines brought back. */
+export type Promised = "recommendation" | "sloop" | "amends" | "marines";
 export interface Promise { to: string; what: Promised }
 
 /** A sergeant's party: a sergeant, a corporal and ten privates (ESTIMATE). */
@@ -29,6 +29,8 @@ const RULES: Record<Promised, { by: StepId | null; facts?: Facts; settled(c: Car
   },
   // With no day named it is never late. He is as good as his word when he tells Sir Edmund that the man is fit for one.
   sloop: { by: null, settled: (c, _p, step) => (step === "flagship" && saidOfAshby(c, "forward") ? { kept: true } : null) },
+  // Sir Edmund lets Mr Ashby hear of it, as he says that he will.
+  amends: { by: "flagship", settled: (c, _p, step) => (step !== "flagship" ? null : saidOfAshby(c, "amends") ? { kept: true, by: "carrow" } : { kept: false }) },
   marines: {
     by: "a-particular-service", facts: { lent: MARINES_LENT },
     settled(c, _p, step) {

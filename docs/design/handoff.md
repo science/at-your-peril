@@ -4917,6 +4917,12 @@ plays it and writes it; `scene-server.ts` serves the page, by the level's own se
   word changed in them is a new trial.
 - **The clerk's wordings are held to Jev's recorded readings** (`test/command/letter-read.test.ts`): a wording changed in `letter-words.ts` needs its letters asked again, which is paid. Run `test/command` before landing such a change.
 - An insult is never found in half a line (`hear`): "Not your mother, you.", read alone, had been taken for one.
+- **Played by test agents, and 14 faults mended (2026-12-28, F7):** `docs/review/inn-players.md` has each, with what was done, six questions for the user, and the commands that reach any moment of the evening again.
+  - `hear`: a question that is an act of its own, and another than what was said before it, has the whole line read. The end of a speech over 1,200 letters is what is read; all of it stands in the talk.
+  - `Talk.thanked` (whom the letter thanked besides him) and `TalkState.paper` (Pendarves's letter is out of his coat) choose his words. A new line that touches the letter must ask `paper`.
+  - `Talk.amends`, the captain's word to put the letter right with Sir Edmund, becomes the promise `amends` (`promises.ts`), read by the flagship's book as a fact of that name. The act `amends` there `stays`: he is answered, and what is to become of Mr Ashby is still asked.
+  - `creditIn` (`letter.ts`): a letter that only finds fault credits nobody, when Jev is not sure.
+  - `faultsOf` (`lightbox.ts`) takes two ways of having come to a scene for one from the moment that nothing asks about their difference any longer: the flagship's book is read through in 5 seconds, and had come to 75.
 
 **T212, the days after the convoy (2026-12-24):** `src/exercise/calendar.ts` holds the days. `afterFirst` (`missions.ts`) puts the flagship before the letters and the yard; an older save that has come to none of the three is put in the new order
 (`withAdmiralFirst`, `career.ts`).

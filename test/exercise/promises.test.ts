@@ -9,7 +9,7 @@ import { innOpened, innWritten } from "../../src/exercise/inn.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { beginIn, careerAfter, say, sayingsOf } from "../../src/exercise/lightbox.ts";
 import type { Outcome } from "../../src/exercise/missions.ts";
-import { MARINES_LENT, owed, promised } from "../../src/exercise/promises.ts";
+import { MARINES_LENT, owed, promised, type Promised } from "../../src/exercise/promises.ts";
 import { pickupEnded, raidEnded, serviceFailed } from "../../src/exercise/service.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
 import { saying, type Talk } from "../../src/exercise/talk.ts";
@@ -32,7 +32,7 @@ function visit(c: Career, ...acts: string[]): Career {
   return careerAfter(p, c);
 }
 const all = (c: Career, kind: string): CareerEvent[] => c.log.events.filter((e) => e.kind === kind);
-const the = (c: Career, what: string) => promised(c, what as "marines")!;
+const the = (c: Career, what: Promised) => promised(c, what)!;
 const regard = (c: Career, who = "carrow") => acquaintance(c, who)!.regard;
 
 describe("the captain's word to Mr Ashby", () => {
@@ -69,6 +69,21 @@ describe("the captain's word to Mr Ashby", () => {
     const c = followedBy(visit(inn(home(), PRAISE, YES), "recommends"), "up");
     expect(the(c, "recommendation").who).toEqual(["ashby"]); expect(all(c, "promise-kept")[0]!.who).toEqual(["ashby"]);
     expect(knownTo(c, "ashby").some((k) => k.event.kind === "promise-kept")).toBe(true); expect(knownTo(c, "first-lieutenant").some((k) => k.event.kind === "promise-kept")).toBe(false);
+  });
+});
+
+describe("the captain's word to put the letter right", () => {
+  const blamed = (): Career => ({ ...home(), firstLetter: { reading: { manner: "plain", credit: "none", fault: "clear", dead: "form", asked: "nothing", praised: [], scolded: ["first-lieutenant"], length: 90 }, printed: "whole" } });
+  const RIGHT = read("promises", "none", "letter");
+  it("is written when he gives it, caught out over the letter or at any other time, and beside his word for the place", () => {
+    expect(all(inn(blamed(), read("praises", "none", "ship"), RIGHT, YES), "promised").map((e) => e.facts!.what)).toEqual(["recommendation", "amends"]);
+    expect(all(inn(blamed(), RIGHT, YES), "promised").map((e) => e.facts!.what)).toEqual(["recommendation", "amends"]);
+    expect(the(inn(blamed(), RIGHT, REFUSED), "amends")).toMatchObject({ when: "inn", who: ["first-lieutenant"], facts: { by: "flagship" } });
+  });
+  it("is not written for a captain who only owned it, or took it back, or whose letter had thanked him", () => {
+    expect(promised(inn(blamed(), read("praises", "none", "ship"), read("owns", "none", "letter"), YES), "amends")).toBeUndefined();
+    expect(promised(inn(blamed(), RIGHT, read("takes-back", "none", "letter"), YES), "amends")).toBeUndefined();
+    expect(promised(inn({ ...home(), firstLetter: { ...blamed().firstLetter!, reading: { ...blamed().firstLetter!.reading, scolded: [], credit: "officers", praised: ["first-lieutenant"] } } }, RIGHT, YES), "amends")).toBeUndefined();
   });
 });
 

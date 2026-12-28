@@ -16,7 +16,7 @@ import type { Career } from "./career.ts";
 import type { Effect } from "./scenes.ts";
 import * as OCTOBER from "./inn-words.ts";
 import * as JANUARY from "./talk-words.ts";
-import type { Act, End, InLetter, MomentId, Pulls, Replies, Push, Saying, Spring, TalkReading, TalkState, Thing, Topic } from "./talk-words.ts";
+import type { Act, End, InLetter, MomentId, Pulls, Replies, Push, Saying, Spring, TalkReading, TalkState, Thanked, Thing, Topic } from "./talk-words.ts";
 
 /** What a set of words must have for a talk to be made of it. */
 type EndWords = Omit<(typeof JANUARY.ENDS)["stay"], "effects"> & { effects: (granted: boolean, s: TalkState) => Effect[] };
@@ -43,6 +43,7 @@ export interface Talk {
   set: TalkSet;
   ship: string;
   letter: InLetter;
+  thanked?: Thanked;
   /** The captain asked for his step in that letter, and how it was answered. */
   spring?: Spring;
   killed: number;
@@ -66,6 +67,8 @@ export interface Talk {
   word: boolean;
   /** He has been promised that a ship will be asked for, for him, and it has not been taken back. */
   sloop?: true;
+  /** He has been promised that the letter will be put right with Sir Edmund, and it has not been taken back. */
+  amends?: true;
   brushed: boolean;
   told: boolean;
   fit: boolean;
@@ -121,7 +124,8 @@ const LAST: readonly MomentId[] = ["word", "opinion", "time"];
 
 const clampTrust = (n: number) => Math.max(-3, Math.min(3, n));
 const wronged = (t: Talk) => ["leftout", "blamed", "alone"].includes(t.letter) && !t.owned;
-const stateOf = (t: Talk): TalkState => ({ letter: t.letter, spring: t.spring, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked, refused: t.refused, refusedOnce: t.refusedOnce });
+const been = (t: Talk, at: MomentId) => t.at === at || t.broken === at || t.gone.includes(at);
+const stateOf = (t: Talk): TalkState => ({ letter: t.letter, thanked: t.thanked, paper: been(t, "offer") && !been(t, "time"), spring: t.spring, trust: t.pulls.trust, killed: t.killed, ship: t.ship, drank: t.drank, word: t.word, brushed: t.brushed, fit: t.fit, sent: t.pushed.flag > 0, untold: t.at === "letter", owned: t.owned, joked: t.joked, refused: t.refused, refusedOnce: t.refusedOnce });
 
 /** What he will do if it is left there. Nobody pushing him, his own pulls decide. */
 export function settles(t: Talk): End {
@@ -140,12 +144,12 @@ export function settles(t: Talk): End {
 
 // ── How it goes ──────────────────────────────────────────────────────────────
 
-export function startTalk(career: Career, o: { letter: InLetter; killed?: number; spring?: Spring; set?: TalkSet }): Talk {
+export function startTalk(career: Career, o: { letter: InLetter; thanked?: Thanked; killed?: number; spring?: Spring; set?: TalkSet }): Talk {
   const regard = career.people.find((p) => p.role === "first-lieutenant")?.regard ?? 0;
   const set = o.set ?? "january", words = wordsOf({ set });
   const t: Talk = {
     set,
-    ship: career.ship.name, letter: o.letter, ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: words.stepGranted(career),
+    ship: career.ship.name, letter: o.letter, ...(o.thanked ? { thanked: o.thanked } : {}), ...(o.spring ? { spring: o.spring } : {}), killed: o.killed ?? 0, granted: words.stepGranted(career),
     pulls: words.pullsAt(o.letter, regard), lean: { step: 0, flag: 0, stay: 0 }, pushed: { step: 0, flag: 0, stay: 0 }, last: "none", helped: [], harm: 0, owned: false, word: false, brushed: false, told: false, fit: false, joked: false, lent: false, begged: false, refused: false, refusedOnce: false, putAgain: false, drank: false,
     at: "letter", gone: [], offered: [], asked: 0, topics: [], exchanges: 0, pardons: 0, now: [], log: [], heard: "",
   };
@@ -274,7 +278,10 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   p.trust = clampTrust(p.trust);
   t.harm = Math.max(0, t.harm + (HARM[act] ?? 0));
   if (act === "jokes") t.joked = true;
-  if (act === "owns" || (t.at === "caught" && act === "promises")) t.owned = true;
+  // His word to put the letter right is of the letter, or is given to a man who has just said what was wrong with it.
+  if (act === "promises" && (about === "letter" || (t.at === "caught" && push === "none" && about !== "money"))) t.amends = true;
+  if (act === "takes-back") delete t.amends;
+  if (act === "owns" || t.amends || (t.at === "caught" && act === "promises")) t.owned = true;
   // At his last question, to be told to go is to be told yes.
   const to = wordsOf(t).WORD_FOR ?? "step", yes = act === "promises" || (to === "flag" && act === "advises" && t.at === "word");
   if (yes && push === to && t.at !== "caught" && (to === "step" || about !== "money")) { t.word = true; t.refused = false; }
@@ -540,7 +547,7 @@ export function readingOf(a: Answers<typeof TALK_QUESTIONS> | Answers<typeof OCT
   // The men they lost are not away from the subject, on the night she is home, though he only says that he thinks of them.
   if (a.about.choice === "dead" && a.about.probabilities.dead >= 0.6 && (act === "asks" || act === "off-subject")) return { reading: { act: "asks", push: "none", about: "dead" }, sure: true };
   const push: Push = act === "orders" ? "stay" : UNPUSHED.includes(act) ? "none" : urged;
-  // What it is about is well read of a question; of the rest only a promise needs it, to know that it is of money.
-  const q = a.about.choice, sureOf = a.about.probabilities[q], about: Topic = (act === "asks" && sureOf >= 0.35) || (act === "promises" && q === "money" && sureOf >= 0.6) ? q : "other";
+  // What it is about is well read of a question; of the rest only a promise needs it, to know that it is of money, or of the letter.
+  const q = a.about.choice, sureOf = a.about.probabilities[q], about: Topic = (act === "asks" && sureOf >= 0.35) || (act === "promises" && (q === "money" || q === "letter") && sureOf >= 0.6) ? q : "other";
   return { reading: { act, push, about }, sure };
 }

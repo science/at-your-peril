@@ -14,6 +14,8 @@ const after = (...is: string[]): When => ({ fact: "day", is }), of = (is: string
 const both = (...all: When[]): When => ({ all }), GOOD = after("notable", "creditable"), SAID = (fact: string, is: string): When => ({ fact, is });
 /** What was settled with Mr Ashby at the inn the night before (inn.ts). */
 const INN = (...is: string[]): When => ({ fact: "inn", is }), atInn = (end: string): Known => ({ event: "inn", has: { end } });
+/** He has said that he would put the letter right with Sir Edmund, and has not yet. */
+const OWED: When = { all: [{ fact: "amends", is: "owed" }, { count: "amended", most: 0 }] };
 const came = (...o: Outcome[]): Known => ({ mission: "first-command", came: o });
 const kept = (of: string): Known => ({ given: "carrow", of, how: ["leftout", "denied"] });
 /** What a letter may keep back (letter-log.ts). */
@@ -37,6 +39,7 @@ export const flagship: Book = {
     day: ["creditable", "notable", "half", "poor", "prizes", "lost", "skipped"],
     /** How the letter spoke of the first lieutenant. */ ashby: ["named", "leftout", "blamed"],
     /** Whether he is to go to the Mediterranean, or was asked to stay and is going, or stays of his own will, or was ordered to stay and has got it by another man's word (T210). */ inn: ["nothing", "goes", "asked", "stays", "slipped"],
+    /** Whether he gave Mr Ashby his word to put the letter right with Sir Edmund (promises.ts, `amends`). */ amends: ["nothing", "owed"],
     /** Whether it told of the escort that got away; and whether the hour is known at which the first of them struck, and was late enough to ask about. */ other: ["unsaid", "told"], struck: ["unsaid", "known"],
     /** The worst thing that the letter did not tell him of, or denied: he does not know of it, and he asks whether there is anything. */ hidden: ["nothing", "retaken", "escort", "unboarded", "ran"],
     birth: ["parson", "merchant", "peer"],
@@ -53,6 +56,7 @@ export const flagship: Book = {
       { is: "named", when: { event: "letter-sent", has: { named: "first-lieutenant" } } }, { is: "leftout", when: { event: "letter-sent" } },
     ],
     inn: [{ is: "goes", when: atInn("flag") }, { is: "goes", when: atInn("cool") }, { is: "asked", when: atInn("parts") }, { is: "stays", when: atInn("stay") }, { is: "slipped", when: atInn("slips") }, { is: "slipped", when: atInn("hurt") }],
+    amends: [{ is: "owed", when: { event: "promised", has: { what: "amends" } } }],
     other: [{ is: "told", when: { given: "carrow", of: "escort-got-away", how: ["told", "owned", "excused", "blamed"] } }],
     struck: [{ is: "known", when: { event: "escort-struck", after: 2 * 3600 } }],
     hidden: [{ is: "retaken", when: kept("prize-retaken") }, { is: "escort", when: kept("escort-got-away") }, { is: "unboarded", when: kept("escort-not-possessed") }, { is: "ran", when: kept("prize-ran") }],
@@ -65,7 +69,7 @@ export const flagship: Book = {
   ],
   counts: {
     opinion: { from: [{ is: 2, when: after("notable") }, { is: 1, when: after("creditable", "half", "skipped") }, { is: -1, when: after("poor", "prizes") }, { is: 0 }], least: -3, most: 3 },
-    patience: { from: 5 }, owned: { from: 0 }, gifts: { from: 0 }, marines: { from: 0 }, yard: { from: 0 }, regard: { from: 0 },
+    patience: { from: 5 }, owned: { from: 0 }, gifts: { from: 0 }, marines: { from: 0 }, yard: { from: 0 }, regard: { from: 0 }, amended: { from: 0 },
   },
   first: "page",
   moments: {
@@ -91,9 +95,9 @@ export const flagship: Book = {
         { words: `"Sit down, Captain {captain}. I have read your letter, and have nothing to ask you about it, which is as much as I can say for any letter. What is she like, the {ship}?"`, when: after("skipped"), shows: "plain" },
       ],
       says: [
-        { act: "owns", words: "I was too slow in closing, sir. It might have been over sooner, and at less cost.", when: GOOD }, { act: "reasons", words: "To be sure of the first broadside, sir. The people were new to it.", when: GOOD }, { act: "excuses", words: "The wind had backed two points, sir, and the merchantmen lay across me, and with the light going as it was I could not well have done it sooner.", when: GOOD },
+        { act: "owns", words: "I was too slow in closing, sir. It might have been over sooner, and at less cost.", when: GOOD }, { act: "reasons", words: "To be sure of the first broadside, sir. The people were new to it.", when: GOOD }, { act: "excuses", words: "The wind had backed two points, sir, and the merchantmen lay across me, and I could not well have done it sooner.", when: GOOD },
         { act: "owns", words: "He got away from me, sir. I might have had him, and I stayed for the prize.", when: after("half") }, { act: "reasons", words: "I could have one of them or neither, sir. I took the one that was near.", when: after("half") }, { act: "excuses", words: "The fog came down, sir, and I had half my people out of the ship, and no other vessel to send after him.", when: after("half") },
-        { act: "owns", words: "I should have closed at once, sir. I stood off and waited for a better chance than the one I had.", when: after("poor", "prizes") }, { act: "reasons", words: "Keep to windward of them, sir, and leave the merchantmen until the escorts were beaten.", when: after("poor", "prizes") }, { act: "excuses", words: "With another pair of long guns, sir, and a crew that had been more than a week together, I believe it would have gone very differently.", when: after("poor", "prizes") },
+        { act: "owns", words: "I should have closed at once, sir. I stood off and waited for a better chance than the one I had.", when: after("poor", "prizes") }, { act: "reasons", words: "Keep to windward of them, sir, and leave the merchantmen until the escorts were beaten.", when: after("poor", "prizes") }, { act: "excuses", words: "With another pair of long guns, sir, and a crew that had been more than a fortnight together, I believe it would have gone very differently.", when: after("poor", "prizes") },
         { act: "owns", words: "That I should have hauled off an hour sooner than I did, sir.", when: after("lost") }, { act: "reasons", words: "To keep an offing on that coast, sir, whatever is to be had inshore.", when: after("lost") }, { act: "excuses", words: "That a sloop is not a frigate, sir, as I believe several officers have found before me.", when: after("lost") },
         { act: "owns", words: "Slower than I made her out to be when I asked for her, sir. The fault is in how I have stowed her, and I am mending it.", when: after("skipped") }, { act: "reasons", words: "Dry and handy, sir, and crank if she is pressed.", when: after("skipped") }, { act: "excuses", words: "She would do very well, sir, if the yard had given me the masts I asked for.", when: after("skipped") },
       ],
@@ -115,11 +119,13 @@ export const flagship: Book = {
         { words: `He turns over the leaf. "You are hard upon your first lieutenant. Do you want another?"`, when: both(INN("nothing"), of("blamed")) },
         { words: `He turns over the leaf. "You do not name your first lieutenant. I looked for it on the other side. Is he not a good one?"`, when: both(INN("nothing"), of("leftout")) },
         { words: `He turns over the leaf. "You name your first lieutenant. A great many letters name the first lieutenant. What kind of officer is he?"`, when: both(INN("nothing"), of("named")) },
-        { words: `He turns over the leaf. "There is a rear-admiral here who goes out to Sir John Jervis next month, and has no flag lieutenant. Captain Pendarves would like him to have yours. I have heard what Pendarves thinks of the man, and I should like to hear it from the officer who has had the use of him."`, when: INN("goes", "asked") },
+        { words: `He turns over the leaf. "There is a rear-admiral here who goes out to Sir John Jervis next month, and has no flag lieutenant. Captain Pendarves would like him to have yours. I have heard what Pendarves thinks of the man, and I should like to hear it from the officer who has had the use of him."`, when: both(INN("goes", "asked"), { not: of("blamed") }) },
+        { words: `He turns over the leaf. "There is a rear-admiral here who goes out to Sir John Jervis next month, and has no flag lieutenant. Captain Pendarves would like him to have yours, and thinks a great deal of the man. You do not seem to, in this. Is he to have the place?"`, when: both(INN("goes", "asked"), of("blamed")) },
         { words: `He turns over the leaf. "Captain Pendarves wanted your first lieutenant for his admiral, and has had a note this morning to say that he is wanted where he is. I do not often hear of a man's refusing the Mediterranean. What have you promised him?"`, when: INN("stays") },
         { words: `He turns over the leaf. "Captain Pendarves was here at eight o'clock this morning, and has your first lieutenant for his admiral. I asked him why I did not have it from you." He looks at you over the top of the page. "He thought that you might not have had time to mention it."`, when: INN("slipped") },
       ],
       says: [
+        { act: "amends", words: "What I wrote of him in that letter was not just, sir. I told him that I should say so to your face.", when: both(OWED, of("blamed")) }, { act: "amends", words: "There is no word of him in that letter, sir, and there ought to be. I told him that I should say so to your face.", when: both(OWED, { not: of("blamed") }) },
         { act: "credits", words: "The best I have sailed with, sir, and I should be very sorry to lose him.", when: INN("nothing") }, { act: "forward", words: "He is ready for a ship of his own, sir, and he does not know it.", when: INN("nothing") }, { act: "holds", words: "A sound officer, sir. He wants another year.", when: INN("nothing") },
         { act: "recommends", words: "He is the best I have sailed with, sir. I recommend him with all my heart, and I shall be very sorry to lose him.", when: INN("goes", "asked") }, { act: "recommends", words: "He is worth a good deal more than that, sir. But it is what he wants, and I ask it for him.", when: INN("goes", "asked") }, { act: "recommends", words: "I asked him to stay, sir, and he would not. He was right, and I recommend him to you.", when: INN("asked") }, { act: "vouches", words: "He asked me to speak for him, sir, and I said that I would. He will do it well.", when: INN("goes") },
         { act: "keeps", words: "Nothing, sir. I left it to him.", when: INN("stays") }, { act: "keeps", words: "That I would speak for him to you, sir, if he wished to go.", when: INN("stays") }, { act: "forward", words: "That he will be fit for a ship of his own, sir, and that I should say so to you.", when: INN("stays") },
@@ -138,7 +144,7 @@ export const flagship: Book = {
     wants: {
       shows: "up",
       lines: [{ words: `"Lord Hatherleigh has written to me about you," says Sir Edmund. "I do not hold it against you."`, when: born("peer") }, { words: `"Now," says Sir Edmund. "There is something every captain wants when he has got as far as that chair. What is it?"` }],
-      says: [{ act: "ship", words: "Marines, sir, and a boat's crew who can pull quietly." }, { act: "nothing", words: "Nothing, sir. I have what I need." }, { act: "himself", words: "I had hoped there might be a chance of prizes, sir. The people were disappointed of the last." }],
+      says: [{ act: "ship", words: "Marines, sir, and a boat's crew who can pull quietly." }, { act: "nothing", words: "Nothing, sir. I have what I need." }, { act: "himself", words: "I had hoped there might be a chance of prizes, sir, for the people's sake." }],
       next: [{ to: "orders" }],
     },
     orders: {
@@ -215,6 +221,12 @@ export const flagship: Book = {
       { words: `"So you ought," says Sir Edmund. "I will see that he hears it." He makes a note of it, in his own hand.`, shows: writing("plain"), when: CIVIL },
       { words: `"Then I will tell him that you said it. I expect that he will be surprised."`, shows: "weighing" },
     ], effects: [{ effect: { regard: "first-lieutenant", by: 1 } }] },
+    // Said, it leaves him where he was: what is to be done with Mr Ashby has still to be answered.
+    amends: { stays: true, answers: [
+      { words: `He turns the letter round, and holds out his own pen to you across the table. "Then write it there, at the foot, and put your name to it. I will see that he has the reading of it."`, shows: "plain", when: WELL },
+      { words: `"It would have come better in the letter," says Sir Edmund. But he takes up his pen, and writes a line of it in the margin. "He shall hear that you said it."`, shows: writing("plain"), when: CIVIL },
+      { words: `"When I have a letter from you, Captain, I should like to be able to believe it." But he takes up his pen, and writes a line of it in the margin. "He shall hear that you said it."`, shows: writing("weighing") },
+    ], changes: [{ count: "amended", by: 1 }], effects: [{ effect: { regard: "first-lieutenant", by: 1 } }] },
     pleads: { answers: [{ words: `"I understand that he told you of it for an hour, Captain, at the Fountain."`, shows: "no" }], changes: [{ count: "opinion", by: -1 }, { count: "patience", by: -1 }] },
     holds: { answers: [
       { words: `"Then he shall have it, and you shall have him."`, shows: "plain", when: WELL },

@@ -16,6 +16,8 @@ import type { Effect } from "./scenes.ts";
 export type InLetter = "praised" | "named" | "leftout" | "blamed" | "unprinted"
   /** Not named, and somebody else was credited; or nobody but the captain himself (inn-words.ts, which tells them apart). */
   | "others" | "alone";
+/** Whom the letter thanked, when he was not named in it: one man, several, the people, everybody alike, or nobody at all. */
+export type Thanked = "one" | "some" | "people" | "everyone" | "nobody";
 export type Act = "asks" | "advises" | "promises" | "asks-to-stay" | "orders" | "puts-off" | "praises" | "takes-back" | "owns" | "criticises" | "threatens" | "jokes" | "off-subject"
   /** Of the October talk (inn-words.ts): leaving him free to choose, with the captain's good will either way; and helping him to think it out, without urging either way. */
   | "frees" | "weighs";
@@ -38,6 +40,10 @@ export interface Saying { words: string; reads: TalkReading; }
 /** What the words may depend on. Trust runs about -3 to 3. */
 export interface TalkState {
   letter: InLetter; trust: number; killed: number; ship: string;
+  /** Whom it thanked besides him. */
+  thanked?: Thanked;
+  /** Captain Pendarves's letter is out of his coat: he has brought it out, and has not put it away. */
+  paper?: boolean;
   /** The captain asked Sir Edmund for his step, in that same letter, and Sir Edmund sent his name up to their Lordships, or would not. */
   spring?: Spring;
   /** He has not yet said what he came about. */

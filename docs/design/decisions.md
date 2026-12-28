@@ -8,6 +8,11 @@ settled questions.
 - **Sir Edmund's number is true of every raid in the week** (asked for by the session that coordinates the work, from what E5 had found). Where the game draws the losses of a party and not the men, each man lost is a marine by the share of marines in it (ESTIMATE): twelve in the forty of the boats, in the fifty landed against a battery (seventy, with the twenty sent after them), and besides thirty seamen at Erquy.
 - **The losses themselves are as they were:** the marines alter no odds, and the sharing has dice of its own. What the marines cost Sir Edmund's regard goes by the same rule as before, and now counts these raids.
 - **Fewer than twelve, the words say how many** (decided here), as they go down into the boats and in the report of Erquy; and if the sergeant was lost, the corporal has them.
+## 2026-12-28 (T210, F7: what test players found at the inn)
+
+- **A captain who told Mr Ashby that he would put the letter right with Sir Edmund to his face may do so,** before he is asked anything else of him, and nobody else is offered it. It is a promise in the log, kept or broken. Kept, Mr Ashby hears of it from Sir Edmund and it is worth one of his regard; broken, nobody tells him (decided here, ESTIMATE).
+- **A letter that only finds fault credits nobody,** when it is not certain whom it credits (decided here). It had been read as the captain's praise of himself.
+- **Of a very long speech he answers the end** (decided here), and the player is told so.
 
 ## 2026-12-27 (T214, E5: promises)
 

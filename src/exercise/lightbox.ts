@@ -266,8 +266,16 @@ export function faultsOf(book: Book, paintings: ReadonlySet<string>): string[] {
   for (const n of Object.keys(book.called ?? {})) if (!(n in book.names)) out.add(`the names: nobody is called {${n}}`);
   for (const t of book.trials) for (const [f, v] of Object.entries(t.facts)) asks({ fact: f, is: v }, `the trial "${t.words}"`);
   if (out.size) return [...out];
+  // From a moment on, two ways of having come to the scene are one way, if they differ only in what nothing there or after it asks about.
+  const asked = (w: When | undefined): string[] => (!w || "count" in w ? [] : "fact" in w ? [w.fact] : "not" in w ? asked(w.not) : ("all" in w ? w.all : w.any).flatMap(asked)), of = (xs: readonly { when?: When }[] | undefined) => (xs ?? []).flatMap((x) => asked(x.when));
+  const ofAct = (id: string) => { const a = book.acts[id]!; return [...of(a.answers), ...of(a.changes), ...of(a.effects)]; }, always = [...of(book.ends), ...of(book.goals), ...of(book.after), ...asked(book.cut?.when), ...of(book.cut?.lines)];
+  const here = (m: Moment) => [...of(m.lines), ...of(m.enters), ...of(m.says), ...of(m.next), ...of(m.own?.means), ...of(m.own?.unsure), ...of(m.own?.beside), ...[...(m.says ?? []), ...(m.own?.means ?? [])].flatMap((x) => ofAct(x.act)), ...(m.asides ?? []).flatMap(ofAct)];
+  const matter = Object.fromEntries(Object.keys(book.moments).map((id) => {
+    const on = new Set([id, ...(book.cut ? [book.cut.to] : [])]); for (const at of on) for (const n of book.moments[at]!.next ?? []) on.add(n.to);
+    return [id, [...new Set([...always, ...[...on].flatMap((at) => here(book.moments[at]!))])]];
+  }));
   const seen = new Set<string>(), go = (p: Play, deep: number): void => {
-    const key = JSON.stringify([p.facts, p.counts, p.at, p.cut]); if (seen.has(key)) return; seen.add(key); been.moments.add(p.at);
+    const key = JSON.stringify([matter[p.at]!.map((f) => p.facts[f]), p.counts, p.at, p.cut]); if (seen.has(key)) return; seen.add(key); been.moments.add(p.at);
     if (deep > 60) { out.add(`${p.at}: it goes round and round`); return; }
     if (p.end) { been.ends.add(p.end); for (const g of frameOf(p).goals) if (g.won) been.won.add(g.id); return; }
     const m = book.moments[p.at]!, says = sayingsOf(p); if (!says.length) out.add(`${p.at}: there is nothing to say`); if (!p.waits && !frameOf(p).lines.length) out.add(`${p.at}: nothing is told`);

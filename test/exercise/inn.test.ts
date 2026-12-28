@@ -45,6 +45,39 @@ describe("how he comes to it, by the letter", () => {
   });
 });
 
+describe("whom the letter thanked, as he speaks of it (a player's evenings, 2026-12-28)", () => {
+  const first = (c: Career) => lines(innOpened(c)), owned = (c: Career) => lines(after(innOpened(c), reads("owns", "none", "letter")));
+  it("is nobody, when it named nobody: he thanks the captain for no names", () => {
+    for (const k of ["shared", "nobody"] as const) { expect(first(LETTERS[k]), k).not.toMatch(/every one that was|every man of them/); expect(first(LETTERS[k]), k).toMatch(/deserved/); expect(owned(LETTERS[k]), k).toMatch(/Nobody was named/); }
+    expect(first(LETTERS.nobody)).not.toMatch(/glad/); expect(first(LETTERS.shared)).toMatch(/glad/);
+  });
+  it("is the people, or one man, or several, and he says so", () => {
+    expect(first(LETTERS.people)).toMatch(/every man of them/); expect(first(LETTERS.lisle)).toMatch(/He deserved to be mentioned/); expect(first(wrote({ credit: "officers", praised: ["master", "boatswain"] }))).toMatch(/They deserved to be mentioned, every one that was/);
+  });
+  it("puts nobody at the guns who was not there, himself among them", () => {
+    for (const c of [LETTERS.lisle, wrote({ credit: "officers", praised: ["master", "boatswain"] })]) { expect(owned(c)).toMatch(/did not look for it/); expect(owned(c)).not.toMatch(/guns|it was they/i); }
+    expect(owned(LETTERS.people)).toMatch(/It was they who did it/); for (const c of Object.values(LETTERS)) expect(owned(c)).not.toMatch(/I was on the quarterdeck/);
+  });
+});
+
+describe("Captain Pendarves's letter, and the hour", () => {
+  const count = (t: Talk, what: RegExp) => (all(t) + "\n" + talkFrame(t).lines.join("\n")).match(new RegExp(what, "g"))?.length ?? 0;
+  it("is turned over once, and put away once, by every way there is; and is not folded when it is in his coat", () => {
+    for (const [k, c] of Object.entries(LETTERS)) for (const t of paths(c)) {
+      expect(count(t, /turns (?:the|Pendarves's) letter over/), `${k}\n${all(t)}`).toBeLessThanOrEqual(1); expect(count(t, /letter away in his coat/), `${k}\n${all(t)}`).toBeLessThanOrEqual(1);
+      expect(all(t)).not.toMatch(/letter away in his coat[\s\S]*folds the letter/); expect(talkFrame(t).lines.join(" ")).not.toMatch(/undefined/);
+    }
+  });
+  it("is not there to be folded before he has brought it out, nor to be pointed at when he has put it away", () => {
+    expect(all(after(innOpened(LETTERS.people), refuses))).not.toMatch(/folds the letter/); expect(lines(after(innOpened(LETTERS.people), refuses, refuses))).toMatch(/in exactly the same voice/);
+    const there = (t: Talk) => talkFrame(t).things.some((x) => x.id === "paper"); let t = after(innOpened(LETTERS.people), jest); expect(there(t)).toBe(true);
+    t = after(t, recommends); while (t.at !== "time") t = after(t, jest); expect(there(t)).toBe(false); expect(lines(after(t, refuses))).toMatch(/Aye aye[\s\S]*buttons his coat/); expect(all(after(t, refuses)).match(/in his coat/g)).toHaveLength(1);
+    const stays = after(innOpened(LETTERS.people), jest, ...helps, recommends, frees); if (stays.end === "stay") expect(talkFrame(stays).lines.join(" ")).toMatch(/taken Captain Pendarves's letter out of his coat again/);
+  });
+  it("comes to him in the evening of a day whose forenoon she came in on", () => { expect(all(innOpened(LETTERS.people))).toMatch(/not twelve hours at her moorings/); });
+  it("has two admirals in it, and what he says of the one asked about is true of either", () => { expect(all(after(innOpened(LETTERS.people), jest, reads("asks", "none", "admiral")))).toMatch(/One of them spoke to me once/); });
+});
+
 describe("whatever is said at the inn", () => {
   it("is said on the night she is home, of the Mediterranean, and before the Gazette is out", () => {
     expect(innOpened(LETTERS.people).set).toBe("october");
