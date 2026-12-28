@@ -26,7 +26,7 @@ Set aside, not deleted. Each is still a level by its name.
 ## The work, in order
 
 - **M1. The pilot knows what we know** (T257). Before the user plays the channel.
-- **M2. The safe way** (T258): the ship anchored outside the sands, one boatload brought off. Today the soldiers' signal waits for a ship in the pool, so from outside none come.
+- **M2. The safe way** (T258): the ship anchored outside the sands, one boatload brought off. For a ship lying outside they come down at half past five, as was agreed ashore; until T258 the cutter could fetch all hundred and twenty from there.
 - **M3. The inn in the afternoon** (T259).
 - **M4. The user plays the channel,** both ways. Then the night joins the career in place of the older landing (`the-royalists.md`, R5).
 - **M5. The week as three choices** (T260). Designed in `the-week-in-three.md`: each choice is two days' work.

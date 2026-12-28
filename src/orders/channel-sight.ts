@@ -67,7 +67,8 @@ export function steered(world: World): number | null {
 /** He looks at them, and at the helm. `open`, by so much that he speaks of it. */
 export function watchMarks(world: World, seen: MarksSeen | null, open: boolean): void {
   const c = world.channel!, w: Watched = (c.watched ??= { stood: [] }), o = ours(world).crew.helm.order, order = o.kind === "course" ? `${Math.round(o.heading)}` : o.kind === "wind" ? `by the wind ${Math.sign(o.twa)}` : o.kind;
-  if (!w.helm || w.helm.order !== order) w.helm = { order, since: world.t };
+  // The helm altered, he judges how they draw afresh.
+  if (!w.helm || w.helm.order !== order) { w.helm = { order, since: world.t }; w.stood = []; }
   if (!open) delete w.opened;
   else w.opened ??= world.t;
   w.stood = w.stood.filter((s) => world.t - s.t <= WATCHES && s.t < world.t);

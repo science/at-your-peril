@@ -89,6 +89,13 @@ describe("the pilot knows what we know", () => {
     expect(say(w).filter((f) => f.kind === "off-the-line")).toEqual([]);
   });
 
+  it("put across to bring them in one, he says so in time, though they were drawing apart till she turned (evening 197, let through to the other bank without a word)", () => {
+    const w = put(-700, 5, at(16, 17), PILOTS_LINE, 4), me = ours(w); draw(w, -700, 25, 0.4, 40);
+    me.crew.helm.order = { kind: "course", heading: 191 }; me.ship.heading = 191;
+    for (const off of [22, 16, 10]) { w.t += 10; Object.assign(me.ship, onTheLine(-690, off)); if (off > 10) channelChecks(w); }
+    expect(say(w).map((f) => f.kind)).toContain("coming-in-one");
+  });
+
   it("steered as he said and the marks not closing, he sees it: more across, or, close-hauled already short of the bar, round again", () => {
     const west = draw(put(-1200, -70, at(16, 24), 135, 3), -1200, -70, -0.1).find((f) => f.kind === "off-the-line")!;
     expect(west.words).toMatch(/won't bring them together/); expect(Number(west.facts.steer)).toBeLessThan(130);
