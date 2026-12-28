@@ -80,9 +80,9 @@ export function onBeach(world: World): number {
 /** How many a boat at the beach takes in: her fill, or what is left there. */
 export const loadFor = (world: World, boatId: string): number => Math.min(holdsOf(ours(world).cls, boatId), onBeach(world));
 
-/** A trip there and back, and up the side (s), as he reckons it. */
-export function tripTakes(world: World, party: ShoreParty, boatId: string): number {
-  const me = ours(world).ship, place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0];
+/** A trip there and back, and up the side (s), as he reckons it; `from`, where the ship lies for it. */
+export function tripTakes(world: World, party: ShoreParty, boatId: string, from: Pt = ours(world).ship): number {
+  const me = from, place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0];
   if (!place) return 0;
   return (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * loadFor(world, boatId) * PER_HEAD.armed;
 }

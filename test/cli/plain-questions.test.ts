@@ -1,0 +1,98 @@
+/**
+ * The plain questions of a captain who knows little of the sea, answered by the officer whose business each is, from what the ship knows
+ * (src/present/boat-answers.ts, sky-answers.ts; docs/review/pilots-channel-newcomer.md, "Left, and why").
+ */
+import { describe, expect, it } from "vitest";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { ferryLeft, holdsOf, soldiersOf } from "../../src/orders/ferry.ts";
+import { tripsFor } from "../../src/orders/trips.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { glassNow } from "../../src/present/sky-answers.ts";
+import { keptWorld } from "../support/kept.ts";
+
+const bay = keptWorld(() => pilotsLevel(1)), cove = keptWorld(() => landingLevel(1)), erquy = keptWorld(() => raidLevel(1)), road = keptWorld(() => anchorageLevel(1));
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+const session = (w: World, scenario: string): Session => createSession(w, { scenario, seed: 1, autoPause: "off" });
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+/** At anchor in the pool, the four ashore and the soldiers down on the beach. */
+function inPool(t: number): Session {
+  const w = bay(), me = ours(w);
+  Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 });
+  for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+  me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 90 };
+  w.t = t; me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning;
+  Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+  w.service!.ended = "landed";
+  soldiersOf(w)!.place = "cove";
+  const s = session(w, "pilots-channel");
+  say(s, "let go the anchor");
+  return s;
+}
+
+describe("how many trips can we make?", () => {
+  it("in the pool: what each boat takes and how long, when we must weigh, and how many trips there is time for", () => {
+    const s = inPool(at(17, 45)), said = say(s, "how many trips can we make?");
+    expect(said).toMatch(/1st Lieut\.\)|first lieutenant/);
+    expect(said).toMatch(/The cutter takes sixteen at a time, sir, and is about [a-z-]+ minutes there and back; the jolly boat six, in about [a-z-]+ minutes\. To be out over the bar we must weigh by .* in the evening, and till then there's time for .* of the cutter and .* of the jolly boat\./);
+    const t = tripsFor(s.clock.world)!, can = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
+    expect(said).toMatch(can >= 60 ? /time enough for the sixty still to come/ : /at the most, and there are sixty still to come/);
+  });
+  it("too late for another, he says so", () => expect(say(inPool(at(19, 20)), "how many trips can we make?")).toMatch(/no time for another, sir.*sixty still to come/));
+  it("the bar shut on her, there is all night for it", () => expect(say(inPool(at(20, 30)), "how many trips can we make?")).toMatch(/As many as we please, sir, now the bar has shut on us/));
+  it("the sixty aboard: there are none to fetch", () => {
+    const s = inPool(at(18)); soldiersOf(s.clock.world)!.ferried!.aboard = 60;
+    expect(ferryLeft(s.clock.world)).toBe(0); expect(say(s, "how many trips can we make?")).toMatch(/no more to fetch, sir: we have all sixty/);
+  });
+  it("from outside the sands: what it is from there, and what it would be from the pool", () => {
+    const said = say(session(bay(), "pilots-channel"), "how many trips can we make?");
+    expect(said).toMatch(/From out here the cutter would be about two hours upon each trip, sir\. From the pool the cutter takes sixteen.*four trips for the cutter alone/);
+  });
+  it("four passengers go in one, and the raid's party in one", () => {
+    expect(say(session(cove(), "landing"), "how many trips can we make?")).toMatch(/One's enough, sir: they'll all go in the cutter together/);
+    expect(say(session(erquy(), "raid"), "how many trips can we make?")).toMatch(/One, sir: the party goes in and comes off together/);
+  });
+});
+
+describe("how long will the boats take, and how many can they carry?", () => {
+  it("the pull in, and when her officer would be looked for", () => expect(say(session(cove(), "landing"), "how long will the boats take?")).toMatch(/pull to the cove from here, sir.*If Mr Lisle went now in the cutter, I'd look for him back by .* in the evening/));
+  it("in the pool, there and back", () => expect(say(inPool(at(18)), "how long will the boats take?")).toMatch(/The cutter takes sixteen at a time, sir, and is about .* there and back; the jolly boat six/));
+  it("as many as the errand itself puts in them", () => {
+    const w = bay(), cls = ours(w).cls;
+    expect([holdsOf(cls, "first-cutter"), holdsOf(cls, "jolly-boat")]).toEqual([16, 6]);
+    expect(say(session(w, "pilots-channel"), "how many can the boats carry?")).toMatch(/The cutter sixteen, sir, beside her own people, and the jolly boat six\./);
+    expect(say(session(erquy(), "raid"), "how many can the boats carry?")).toMatch(/The cutter forty, sir/);
+  });
+});
+
+describe("will the wind hold?", () => {
+  it("nothing coming: the glass is steady, and he will not answer for it", () => expect(say(session(cove(), "landing"), "will the wind hold?")).toMatch(/aster\)?: I think so, sir\. The glass is steady.*I'd not answer for the wind till morning/));
+  it("a gale some hours off: the glass is falling", () => {
+    const w = road(), blow = w.wind.pending.find((c) => c.toSpeed !== undefined && c.toSpeed > w.wind.meanSpeed + 4);
+    if (blow) w.t = Math.max(w.t, blow.at - 3 * 3600);
+    expect(glassNow(w)).toBe("falling"); expect(say(session(w, "anchorage"), "will the wind hold?")).toMatch(/I doubt it, sir\. The glass is falling/);
+  });
+  it("a change a day off, the glass does not tell him", () => {
+    const w = cove(); w.wind.pending = [{ at: w.t + 20 * 3600, toSpeed: 18, over: 3600 }];
+    expect(glassNow(w)).toBe("steady");
+  });
+  it("and asked of the weather, the glass he names is the glass there is", () => expect(say(session(cove(), "landing"), "what's the weather like?")).toMatch(/and the sea [a-z ]+\. The glass is steady\./));
+});
+
+describe("the tide and the day", () => {
+  it("how long till high water, and the hour of it", () => {
+    const s = session(bay(), "pilots-channel");
+    expect(say(s, "how long till high water?")).toMatch(/About two hours and three quarters, sir\. It's high water about six o'clock in the evening, by my tables, and the ebb makes after it\./);
+    expect(say(s, "how long until the tide turns?")).toBe(say(s, "how long till high water?"));
+  });
+  it("when does it get light: day yet, and when it breaks; by night, when it breaks", () => {
+    const s = session(bay(), "pilots-channel");
+    expect(say(s, "when does it get light?")).toMatch(/It's day yet, sir, and will be till about a quarter to five in the afternoon\. It breaks again about seven o'clock in the morning, and the sun's up about half past seven\./);
+    s.clock.world.t = at(22); 
+    expect(say(s, "when does it get light?")).toMatch(/Day breaks about seven o'clock in the morning, sir, and the sun's up about half past seven\./);
+  });
+});

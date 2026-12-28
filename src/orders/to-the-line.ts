@@ -11,12 +11,15 @@
  *   `LINE`, seen done here (`lineAim`): on the line with way on her he gives the orders. The captain may take the helm meanwhile (`takesTheHelm`): bound out
  *   still, the sail waits for the line as before. A course that is not the way out, or the sweeps laid in, ends it, and he says so.
  * - **Any other answer** sets the sail as ordered.
+ * - **Ordered** in his own words, "pull her up to the line" (`whyNotPulled`; carried out in cli/deck.ts): with his question open it is a yes to it; else she is
+ *   pulled up to it all the same, no sail waiting, and goes on out under the sweeps till the captain orders some.
  */
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import { lightsOut, marksSeen, channelStage, sailsSet } from "./channel.ts";
 import { ofKind } from "./findings.ts";
+import { weighingNow } from "./anchors.ts";
 import { aimAbout, dropAim, keepAim, type KeptAim } from "./kept.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
 import { sweepsOut } from "./sweeps.ts";
@@ -63,6 +66,21 @@ export function questionLine(world: World, specs: OrderSpec[]): GameEvent | null
   const proposal: OrderSpec = { kind: "steer", heading: pullOn(world, lee) };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: "line-first|", orders: specs };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/** Why she is not to be pulled up to the line, told to be: nothing of it to do, or something else to be done first. Null when she may be. */
+export type NotPulled = "none" | "outside" | "aground" | "inward" | "at-anchor" | "sail" | "no-marks" | "up" | "no-wind";
+export function whyNotPulled(world: World): NotPulled | null {
+  const v = ours(world), stage = channelStage(world);
+  if (!world.channel) return "none";
+  if (stage !== "pool" && stage !== "line") return "outside";
+  if (v.ship.aground) return "aground";
+  if (stage === "line" && Math.abs(norm180(v.ship.heading - outOf(world))) > 90) return "inward";
+  if (v.crew.moored && !weighingNow(v)) return "at-anchor";
+  if (sailsSet(v)) return "sail";
+  if (!(stage === "pool" || marksSeen(world) || lightsOut(world))) return "no-marks";
+  const lee = toLeeward(world);
+  return !lee ? "no-wind" : lee.off <= -TO_WINDWARD ? "up" : null;
 }
 
 /** The course he pulls her up to the line on. */
@@ -129,12 +147,12 @@ export function lineAim(world: World, aim: KeptAim): GameEvent[] {
   const his = aim.heading === undefined, goesOn = helm.kind === "course" && sweepsOut(v) && (his ? nearlyOut(world, helm.heading) : helm.heading === aim.heading);
   if (v.crew.moored && goesOn) return []; // the anchor is not up yet
   if (v.ship.aground || sailsSet(v)) { dropAim(world, LINE); return []; }
-  if (!goesOn) { dropAim(world, LINE); return say("LineHeld"); }
+  if (!goesOn) { dropAim(world, LINE); return say("LineHeld", (aim.then ?? []).some(setsSail) ? {} : { sail: "none" }); }
   if (!lee || (lee.off <= (his ? UNDER_WAY_ROOM : -TO_WINDWARD) && v.ship.u >= WAY_ENOUGH)) {
     dropAim(world, LINE);
     const then = aim.then ?? [], out = outOf(world);
     issueOrders(world, his || then.some((x) => x.kind === "steer" || x.kind === "under-way") ? then : [...then, { kind: "steer", heading: out }], v);
-    return say("OnTheLine", his ? {} : { out });
+    return say("OnTheLine", { ...(his ? {} : { out }), ...(then.some(setsSail) ? {} : { sail: "none" }) });
   }
   if (his) return [];
   const heading = pullOn(world, lee);

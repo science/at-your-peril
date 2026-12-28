@@ -693,7 +693,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "ask_quarters": return ok({ kind: "ask", about: "quarters" });
     case "wait_for": {
       const wait = waitValues(clause);
-      return wait ? ok(wait) : ask("Wait for what, sir: the light, the dark, the boat, or an hour?");
+      return wait ? ok(wait) : ask("Wait for what, sir: the light, the dark, the boat, the tide, or an hour?");
     }
     case "ask_struck": {
       const of = vessel();

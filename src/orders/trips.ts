@@ -1,0 +1,41 @@
+/**
+ * How the boats' work is reckoned when the captain asks of it (docs/review/pilots-channel-newcomer.md, "Left, and why"): how many each boat carries, how long
+ * she is there and back, and how many trips there is time for before the ship must be got out over the bar. By the figures the boats themselves go by
+ * (ferry.ts), and from where the ship is known to lie: by the master's reckoning, or by the pilot's marks when she is in his channel.
+ */
+import { channelStage, barWater, pilotAway } from "./channel.ts";
+import { boatName, shoreBoat } from "./boats.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { ferryLeft, GETTING_OUT, holdsOf, JOLLY, soldiersOf, tripTakes } from "./ferry.ts";
+import { boatCarries } from "./raid-ashore.ts";
+import { ours, type World } from "./world.ts";
+import type { Pt } from "../core/shapes.ts";
+
+export interface BoatTrips { id: string; name: string; holds: number; /** There and back, with the men in and out of her (s). */ takes: number; /** How many trips there is time for, where the tide sets an end to them. */ trips?: number }
+export interface Trips { boats: BoatTrips[]; /** Still to come aboard. */ left: number; /** She must be weighed by this (game time), to be out over the bar. */ by?: number; /** The bar has shut on her: the tide is lost. */ shut?: true }
+
+/** Where the officers have her. */
+export const knownAt = (world: World): Pt => (world.channel && channelStage(world) !== "offing" ? ours(world).ship : reckonedOf(world));
+
+const sound = (world: World, id: string): boolean => ours(world).boats.boats[id] !== undefined && ours(world).boats.boats[id]!.stage !== "stove";
+
+/** The boats there are to send, and how many men each carries beside her own: not the launch, kept for the anchors, unless it is she that goes. */
+export function boatsHold(world: World): { id: string; name: string; holds: number }[] {
+  const cls = ours(world).cls, goes = shoreBoat(world), raid = !!world.raidGround && !world.service;
+  return (cls.boats ?? []).filter((b) => b.vessel && sound(world, b.id) && (!b.heavy || b.id === goes)).map((b) => ({ id: b.id, name: boatName(cls, b.id), holds: raid ? boatCarries(world, b.id) : holdsOf(cls, b.id) }));
+}
+
+/** The men to be brought off by loads: what the boats can do from `from`. Null with none to bring. */
+export function tripsFor(world: World, from: Pt = knownAt(world)): Trips | null {
+  const p = soldiersOf(world), left = ferryLeft(world);
+  if (!p || !left) return null;
+  const bar = barWater(world), inside = channelStage(world) !== "offing", shut = inside && !!bar && world.t < bar.from, by = inside && bar && !shut ? bar.until - GETTING_OUT : undefined;
+  const boats = [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i && sound(world, id) && !(id === JOLLY && pilotAway(world)));
+  return {
+    left, ...(by !== undefined ? { by } : {}), ...(shut ? { shut: true as const } : {}),
+    boats: boats.map((id) => {
+      const takes = tripTakes(world, p, id, from);
+      return { id, name: boatName(ours(world).cls, id), holds: holdsOf(ours(world).cls, id), takes, ...(by !== undefined ? { trips: Math.max(0, Math.floor((by - world.t) / takes)) } : {}) };
+    }),
+  };
+}

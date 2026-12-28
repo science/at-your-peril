@@ -5,6 +5,7 @@
 import { canonicalSails, SAIL_WORK } from "../ship/groups.ts";
 import { ASK_ABOUT, type DepartureBy, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
+import { WAIT_THINGS } from "../orders/waits.ts";
 import { BOAT_IDS } from "./deck-lexicon.ts";
 
 const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover", "lay-back", "make-fast"]);
@@ -70,7 +71,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "cease-fire": case "grapple": case "cast-off": return true;
     case "hail-boat": return (i.vessel === undefined || mark(i.vessel) || known(i.vessel)) && (i.strike === undefined || i.strike === true);
     case "repel-boarders": return true;
-    case "sweeps": return (i.work === "out" || i.work === "half" || i.work === "in" || i.work === "relieve") && (i.turn === undefined || i.turn === "out" || (i.turn >= 0 && i.turn <= 360)); // `alone` is only ever true
+    case "sweeps": return (i.work === "out" || i.work === "half" || i.work === "in" || i.work === "relieve") && (i.turn === undefined || i.turn === "out" || (i.turn >= 0 && i.turn <= 360)) && (i.to === undefined || (i.to === "line" && i.work === "out")); // `alone` is only ever true
     case "man-guns": return ["marines", "trimmers", "both", "work", "crews"].includes(i.from) && (i.side === undefined || ((i.from === "work" || i.from === "crews") && (i.side === "larboard" || i.side === "starboard")));
     case "tow": return i.what === "cast-off" || (i.what === "take" && typeof i.vessel === "string" && (mark(i.vessel) || known(i.vessel)));
     case "chasers": return i.port === "bow" || i.port === "stern" || i.port === "back";
@@ -80,7 +81,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
       && (i.target === undefined || (i.how === "bear" && (mark(i.target) || known(i.target))));
     case "lights": return typeof i.on === "boolean";
     case "wet-sails": return true;
-    case "wait-for": return ["light", "dark", "daylight", "boat", "hour"].includes(i.what) && (i.what === "hour" ? typeof i.at === "string" : i.at === undefined) && (i.here === undefined || (i.here === true && i.what === "light"));
+    case "wait-for": return ["light", "dark", "daylight", "boat", "hour", ...WAIT_THINGS].includes(i.what) && (i.what === "hour" ? typeof i.at === "string" : i.at === undefined) && (i.here === undefined || (i.here === true && i.what === "light"));
     case "lead": return ["keep", "both", "cast", "stop", "deep"].includes(i.what);
     case "night-signal": return ["make", "add", "cask", "slate", "who", "between"].includes(i.what) && (i.target === undefined || (i.what === "between" && (mark(i.target) || known(i.target)))) && (i.guns === undefined || (Number.isInteger(i.guns) && i.guns >= 1 && i.guns <= 9))
       && (i.call === undefined || i.call === "rocket" || i.call === "lanterns") && (i.means === undefined || ["hold", "starboard", "larboard", "bring-to"].includes(i.means));

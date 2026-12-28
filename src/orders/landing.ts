@@ -223,9 +223,9 @@ const SHORT_TRIP = 2400;
  * pace, the party out of the boat or into it, and half an hour for the beach, named at the next half hour of the
  * clock; for a short pull, as from the pilot's pool, half as much again and the quarter hour. None when she waits off the beach for the party: when she comes back is theirs.
  */
-export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean): number | undefined {
+export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship): number | undefined {
   if (wait || party.ferried) return undefined; // going to and fro, she has no time to be back by
-  const me = ours(world).ship, d = Math.hypot(place.x - me.x, place.y - me.y);
+  const d = Math.hypot(place.x - from.x, place.y - from.y);
   const handling = (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind];
   const trip = handling + (2 * d) / PULL_RECKONED, short = trip < SHORT_TRIP, to = short ? DUE_TO / 2 : DUE_TO;
   const clock = world.t + trip + (short ? trip / 2 : DUE_ALLOWED) + START_HOUR * 3600;

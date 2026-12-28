@@ -16,6 +16,7 @@ import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "./deck.ts";
 import type { AnchorId } from "../ship/ground-tackle.ts";
 import type { GunHandsFrom } from "./guns.ts";
+import type { WaitThing } from "./waits.ts";
 
 /** A station on a vessel as the captain names it: her quarter, her lee beam, two cables astern. */
 export type StationPart = "astern" | "ahead" | "bow" | "beam" | "quarter";
@@ -58,7 +59,7 @@ export type Intent =
   /** "Take us in closer" (T218): nearer the place the orders name, by half what is left, as near as the master will lie. */
   | { kind: "stand-in" }
   /** "Wait for the light" (T218): she lies to, and time runs on to it; `at` with "hour", as said. */
-  | { kind: "wait-for"; what: "light" | "dark" | "daylight" | "boat" | "hour"; at?: string; /** Said to wait where she is, and not on the way to the place where the light will show. */ here?: true }
+  | { kind: "wait-for"; what: "light" | "dark" | "daylight" | "boat" | "hour" | WaitThing; at?: string; /** Said to wait where she is, and not on the way to the place where the light will show. */ here?: true }
   | { kind: "make-sail"; preset: string }
   /** "Make all sail she can carry": a standing order; the master keeps the sail he judges best set. */
   | { kind: "carry-sail" }
@@ -157,7 +158,7 @@ export type DeckIntent =
    */
   | { kind: "man-guns"; from: GunHandsFrom; side?: GunSide }
   /** The sweeps (docs/design/sweeps.md): out (all of them), half of them, in, or fresh men to them (src/orders/sweeps.ts). */
-  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve"; /** By them alone: what sail she has is taken in. */ alone?: true; /** At anchor, her head turned to this (deg), or to the way out of the pilot's channel. */ turn?: number | "out" }
+  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve"; /** By them alone: what sail she has is taken in. */ alone?: true; /** At anchor, her head turned to this (deg), or to the way out of the pilot's channel. */ turn?: number | "out"; /** Pulled up under them to the line of the pilot's marks, on her way out (to-the-line.ts). */ to?: "line" }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted

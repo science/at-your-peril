@@ -149,6 +149,10 @@ import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
 import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine } from "../orders/to-the-line.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
+import { boatsOut, isThing, waitCome, waitLook, type WaitThing } from "../orders/waits.ts";
+import { holdsAnswer, tripAnswer, tripsAnswer } from "../present/boat-answers.ts";
+import { dayAnswer, glassNow, tideInAnswer, windHoldAnswer } from "../present/sky-answers.ts";
+import { SAID_ALREADY, thingCome, thingHere, thingLooked, thingNot } from "../present/wait-words.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
@@ -1085,7 +1089,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (directive.intent.kind === "wait-for") {
       note(s, { kind: "order" });
       if (directive.then) s.waitThen = directive.then;
-      return [...deckSaid, ...thenDone(s, directive.intent, waitFor(s, directive.intent))];
+      // "The boat", with none away but those going to and fro for the soldiers: it is those he waits for.
+      const waits = directive.intent.what === "boat" && !errandBoat(world) && boatsOut(world) ? { kind: "wait-for", what: "boats" } as const : directive.intent;
+      return [...deckSaid, ...thenDone(s, waits, waitFor(s, waits))];
     }
     const compiled = compileDirective(world, directive);
     if ("error" in compiled) { note(s, { kind: "refused" }); return [...deckSaid, spoken(FIRST_LIEUTENANT_REFUSALS.has(compiled.error) ? "first-lieutenant" : "master", compiled.error)]; }
@@ -1114,6 +1120,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
       // With a pilot aboard, how the tide sets is his to say (T219).
+      if (compiled.ask === "tide" && (compiled.of === "high" || compiled.of === "low" || compiled.of === "turn")) return [...deckSaid, spoken("master", tideInAnswer(world, compiled.of))];
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot && !pilotAway(world) ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
       if (compiled.ask === "pilot") return [...deckSaid, pilotAway(world) ? spoken("master", "The pilot's in the jolly boat, sir, and out of hail.") : world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
       if (compiled.ask === "beat") return [...deckSaid, spoken("master", beatAnswer(world, compiled.of ?? ""))];
@@ -1128,13 +1135,15 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       // The guns (T96 item 4): whether they bear on her, and when they will be ready.
       if (compiled.ask === "guns-bear") return [...deckSaid, spoken("first-lieutenant", gunsBearAnswer(world, compiled.of))];
       if (compiled.ask === "guns-ready") return [...deckSaid, spoken("first-lieutenant", gunsReadyAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
+      if (compiled.ask === "hour" && compiled.of === "day") return [...deckSaid, spoken("master", dayAnswer(world))];
       if (compiled.ask === "hour") return [...deckSaid, spoken("officer-of-the-watch", `It's ${aboutTimeWords(world.t)}, sir.`)];
+      if (compiled.ask === "weather" && compiled.of === "hold") return [...deckSaid, spoken("master", windHoldAnswer(world))];
       if (compiled.ask === "weather") return [...deckSaid, spoken("master", weatherAnswer(world))];
       if (compiled.ask === "surf") return [...deckSaid, ...(compiled.of === "boat" ? cutterOut(world) : []), ...surfAnswer(world)];
       // The night's service (T218): what is asked of us, the light, the passengers, the shore's eyes, and how near and how soon.
       if (compiled.ask === "task") return [...deckSaid, taskAnswer(world) !== null ? spoken("first-lieutenant", taskAnswer(world)!) : spoken("master", advice(s))];
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
-      if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", partyAnswer(world))];
+      if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : partyAnswer)(world))];
       if (compiled.ask === "hidden") return [...deckSaid, spoken("first-lieutenant", hiddenAnswer(world))];
       if (compiled.ask === "arrival") return [...deckSaid, spoken("master", arrivalAnswer(world))];
       if (compiled.ask === "how-close") return [...deckSaid, spoken("master", howCloseAnswer(world))];
@@ -2092,9 +2101,9 @@ function leftUndone(world: World): string[] {
   return [spoken("first-lieutenant", `We've ${world.shoreParties?.find((p) => p.id === sv.party)?.name ?? "them"} aboard still, sir. (come back tomorrow leaves it for tonight)`)];
 }
 
-/** "What's the weather like?" (T218): the wind and the sea, as he has them now. */
+/** "What's the weather like?" (T218): the wind and the sea, as he has them now, and the glass. */
 function weatherAnswer(world: World): string {
-  const kn = toKnots(world.wind.meanSpeed), glass = world.service?.how !== "take-off" && world.service?.capsize === undefined && world.service ? ", and the glass is falling" : "";
+  const kn = toKnots(world.wind.meanSpeed), glass = `. The glass is ${glassNow(world)}`;
   return `The wind's ${compassWords(world.wind.meanDir)}, sir, a ${beaufortName(beaufortForce(kn))}, and the sea ${seaDescription(world.sea.waveHeight)}${glass}.`;
 }
 
@@ -2223,13 +2232,19 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   if (w.what === "daylight" && !dark()) return [spoken("officer-of-the-watch", "It's daylight already, sir.")];
   if (w.what === "boat" && !errandBoat(world)) return [spoken("first-lieutenant", "We've no boat away, sir.")];
   if (w.what === "hour" && secondsUntil(world.t, w.at ?? "") === null) return callAt(s, w.at ?? "");
+  // The tide, the bar, the moon, the boats, the surf (orders/waits.ts): here already, or not to be had, and nothing is run on.
+  const thing = isThing(w.what) ? w.what : null, look = thing && !again ? waitLook(world, thing) : null;
+  if (look && look.is !== "coming") delete s.waitingFor;
+  if (look?.is === "here") return [thingHere(world, thing!)];
+  if (look?.is === "not") return [thingNot(world, thing!, look)];
   const out: string[] = [];
   if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) closeInquiry(world);
   const m = v.crew.manoeuvre;
   // On her way to the cove, where the light is to be seen, she goes on to it and waits there (a playtest, 2026-12-26: hove to two miles and a half off, she drifted out to five).
   const spec = v.order?.spec, to = w.what === "light" && !w.here && makingFor(world) && spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
   // Hove to off the place already, she is the master's to keep there (keep-off.ts): an order to heave to would leave her to the stream.
-  if (!to && m?.kind !== "heave-to" && !world.keepOff && !v.crew.moored && !v.ship.aground) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
+  if (!to && m?.kind !== "heave-to" && !world.keepOff && !v.ship.aground && !ridesNow(v)) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
+  if (thing) return waitForThing(s, thing, look?.is === "coming" ? look : null, out);
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
   if (w.what === "boat") return [...out, ...compress(s, NEXT_LIMIT, true)];
@@ -2239,9 +2254,27 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? undefined : () => dark() !== was)];
 }
 
+/** At anchor, or with one just let go: she is not to be hove to. */
+const ridesNow = (v: Vessel): boolean => !!v.crew.moored || tackleOf(v).some((a) => a.where === "down");
+
+/** The time run on to a thing waited for, and the officer whose business it is saying that it has come. `look`, as the wait begins; null, going on with it after a question. */
+function waitForThing(s: Session, what: WaitThing, look: { at?: number; told?: number } | null, out: string[]): string[] {
+  const world = s.clock.world, v = ours(world);
+  if (look?.at !== undefined) s.waitUntil = look.at;
+  const lies = v.ship.aground || ridesNow(v) ? "wait" : "lie here";
+  if (look) out.push(spoken("officer-of-the-watch", `Aye aye, sir: we'll ${lies} ${thingLooked(world, what, look.told)}${thenWords(s)}.`));
+  const lines = compress(s, 86_400, false, true, () => waitCome(world, what, s.waitUntil));
+  if (!waitCome(world, what, s.waitUntil)) return [...out, ...lines];
+  delete s.waitingFor;
+  // Before the status line, and the prompt after it if something else stopped her as it came.
+  if (!s.dayEnded && !lines.some((l) => SAID_ALREADY[what]?.test(l))) lines.splice(Math.max(0, lines.length - (lines.at(-1)?.startsWith("⚑") ? 2 : 1)), 0, thingCome(world, what));
+  return [...out, ...lines];
+}
+
 /** Whether what was waited for has come. */
 function waitedOut(s: Session, w: Extract<Intent, { kind: "wait-for" }>): boolean {
   const world = s.clock.world;
+  if (isThing(w.what)) return waitCome(world, w.what, s.waitUntil);
   switch (w.what) {
     case "dark": return !!world.sky?.dark;
     case "daylight": return !world.sky?.dark;

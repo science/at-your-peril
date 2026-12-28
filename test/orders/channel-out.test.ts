@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { interpretOffline } from "../../src/command/interpret.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { sailsSet } from "../../src/orders/channel.ts";
@@ -142,4 +144,52 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     expect(said).toMatch(/left off pulling her up to the line, sir\. The sail's not set yet/);
     expect(s.clock.world.kept ?? []).toEqual([]);
   }, 60_000);
+});
+
+describe("\"pull her up to the line\": his own words, given as an order (docs/review/pilots-channel-newcomer.md)", () => {
+  const off = (s: Session) => byTheLine(ours(s.clock.world).ship).off;
+  const aweigh = (at: number) => { const s = turned(at); say(s, "weigh anchor"); until(s, () => !ours(s.clock.world).crew.moored, 15); return s; };
+
+  it("to his question it is a yes", () => {
+    const s = aweigh(50), me = () => ours(s.clock.world);
+    say(s, "set the topsails");
+    expect(say(s, "pull her up to the line")).toMatch(/pull her up to it under the sweeps, and set the sail as soon as she's there/);
+    expect(s.clock.world.officers.inquiry).toBeNull();
+    expect(until(s, () => sailsSet(me()), 12)).toMatch(/up to the line, sir, with way on her: I'm setting the sail now/);
+  }, 60_000);
+
+  it("of itself, she is pulled up to it and goes on out under the sweeps, and no sail is spoken of as waiting", () => {
+    const s = aweigh(50), me = () => ours(s.clock.world);
+    expect(say(s, "pull her up to the line")).toMatch(/Aye aye, sir\. I'll pull her up to it under the sweeps\./);
+    expect(aimsInHand(s.clock.world).map((a) => a.words)).toContain("To be pulled up to the pilot's line");
+    const said = until(s, () => off(s) < -15, 14);
+    expect(said + say(s, "wait 1")).toMatch(/up to the line, sir, with way on her, and I'm steering north by west under the sweeps\. Say the word/);
+    expect(sailsSet(me())).toBe(false);
+    expect(me().ship.aground ?? false).toBe(false);
+  }, 60_000);
+
+  it("the sweeps are got out for it", () => {
+    const s = aweigh(50);
+    say(s, "in sweeps"); say(s, "wait 3");
+    expect(say(s, "pull her up to the line")).toMatch(/I'll pull her up to it under the sweeps/);
+    expect(until(s, () => off(s) < -15, 20)).not.toMatch(/left off/);
+    expect(off(s)).toBeLessThan(0);
+  }, 60_000);
+
+  it("he says what is to be done first, or that there is nothing to do", () => {
+    const s = turned(50);
+    expect(say(s, "pull her up to the line")).toMatch(/off the ground first, sir\. \(weigh anchor/);
+    expect(say(turned(-40), "weigh anchor; then pull her up to the line")).not.toMatch(/don't understand/);
+    const up = aweigh(-40);
+    expect(say(up, "pull her up to the line")).toMatch(/well up to the line already/);
+    say(up, "set the topsails"); say(up, "wait 3");
+    expect(say(up, "pull her up to the line")).toMatch(/sail on her\. \(take in all sail\)/);
+    const outside = createSession(start(), { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    expect(say(outside, "pull her up to the line")).toMatch(/inside the sands, sir/);
+  }, 60_000);
+
+  it.each(["pull her up to the line", "pull her to the line", "pull us up to the line first", "bring her up to the line", "sweep her up to the line", "get her to the line with the sweeps", "pull her up on to the pilot's line", "take her up to the line under the sweeps"])("%s", (line) => {
+    const r = interpretOffline(line, contextFor(start())).reply;
+    expect(r).toMatchObject({ kind: "directive", directive: { intent: { kind: "sweeps", work: "out", to: "line" } } });
+  });
 });

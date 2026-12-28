@@ -624,8 +624,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "MarksApart": if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
-    case "OnTheLine": return `She's up to the line, sir, with way on her: I'm setting the sail now${d.out === undefined ? "" : `, and steering ${compassWords(Number(d.out))}`}.`;
-    case "LineHeld": return "I've left off pulling her up to the line, sir. The sail's not set yet: give the word for it when you want it.";
+    case "OnTheLine": if (d.sail === "none") return `She's up to the line, sir, with way on her${d.out === undefined ? "" : `, and I'm steering ${compassWords(Number(d.out))} under the sweeps`}. Say the word when you want sail on her. (set the topsails)`; return `She's up to the line, sir, with way on her: I'm setting the sail now${d.out === undefined ? "" : `, and steering ${compassWords(Number(d.out))}`}.`;
+    case "LineHeld": return d.sail === "none" ? "I've left off pulling her up to the line, sir." : "I've left off pulling her up to the line, sir. The sail's not set yet: give the word for it when you want it.";
     case "MarksLost": return `I can't make out ${d.a}${d.b ? ` and ${d.b}` : ""} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
     case "LightLost": return String(d.words);

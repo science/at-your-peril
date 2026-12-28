@@ -16,7 +16,8 @@ import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
 import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
-import { orderSweeps } from "../orders/sweeps.ts";
+import { orderSweeps, sweepsOut } from "../orders/sweeps.ts";
+import { pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
 import { ENTRY, ENTRY_NOWHERE, entryAt, entryUnlaid, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
@@ -1313,6 +1314,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "disguise" && order.how === "hail-french" && world.nightFleet) return [hailAnswer(world)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
   if (order.kind === "sweeps" && order.turn !== undefined) return turnHead(world, order.turn);
+  if (order.kind === "sweeps" && order.to) return pullUp(world);
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work), sails = order.alone && Object.values(me.ship.sails).some(isSet) && !!me.cls.presets["bare poles"];
     enforce(world, me);
@@ -1321,6 +1323,31 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [sails ? `${said.master} I'll have the sail off her.` : said.master, ...(said.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
   }
   return trimAnswer(world, order);
+}
+
+/** What the master says to "pull her up to the line" when she is not to be, and what would serve. */
+const NOT_PULLED: Record<NotPulled, string> = {
+  none: "There's no line of marks here to pull her up to, sir.",
+  outside: "The pilot's line is inside the sands, sir: we must be in by the entry first. (make for the entry)",
+  aground: "She's fast on the sand, sir: she must be got off before she'll go anywhere. (what would you advise?)",
+  inward: "The pilot cons her on to the line as we go in, sir: steer as he gives it, and she'll come to it. (what course?)",
+  "at-anchor": "She must be off the ground first, sir. (weigh anchor; then pull her up to the line)",
+  sail: "It's under the sweeps alone that we pull her up to it, sir, and she has sail on her. (take in all sail)",
+  "no-marks": "I can't see the marks, sir, nor any light to know the line by. (steer as the pilot gives it)",
+  up: "She's well up to the line already, sir: there's room for her to pay off when you set sail. (set the topsails)",
+  "no-wind": "There's not wind enough across the channel to set her off it, sir: she may go out from where she lies. (steer north by west)",
+};
+
+/** "Pull her up to the line" (to-the-line.ts): a yes to his question, if it stands; else the sweeps got out for it if they are not. */
+function pullUp(world: World): string[] {
+  const why = whyNotPulled(world), q = world.officers.inquiry, me = ours(world), asked = q?.kind === "line-first" ? q.orders ?? [] : null;
+  if (why) return [NOT_PULLED[why].replace("north by west", compassWords(norm360((world.channel?.line ?? 0) + 180)))];
+  if (asked) world.officers.inquiry = null;
+  const got = sweepsOut(me) ? null : orderSweeps(world, me, "out");
+  enforce(world, me);
+  if (!sweepsOut(me)) return [got!.master, ...(got!.lieutenant ? [spoken("first-lieutenant", got!.lieutenant)] : [])];
+  pullToTheLine(world, asked ?? []);
+  return [`${got ? `${got.master} ` : "Aye aye, sir. "}I'll pull her up to it under the sweeps${asked?.length ? ", and set the sail as soon as she's there" : ""}.`, ...(got?.lieutenant ? [spoken("first-lieutenant", got.lieutenant)] : [])];
 }
 
 /** "Turn her head out": the sweeps got out for it if they are not, and the course held at her anchor. */

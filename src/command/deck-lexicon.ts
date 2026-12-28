@@ -801,6 +801,10 @@ function readTurnHead(said: string, ctx: ParseContext): DeckIntent | null {
   return turn === null ? null : { kind: "sweeps", work: "out", turn };
 }
 
+/** "Pull her up to the line": the master's own words (to-the-line.ts), in the pilot's channel. Brought or taken there, only `up` to it or under the sweeps: a course is what else would do it. */
+const TO_LINE = /^(?:(?:pull|sweep|row|haul|work|warp) (?:her|ship|us|our ship)(?: back)?(?: up)? (?:on ?to|to|on|over to)|(?:bring|take|get|move) (?:her|ship|us|our ship)(?: back)? up (?:on ?to|to)|(?:bring|take|get|move) (?:her|ship|us|our ship)(?: back)? (?:on ?to|to|over to)(?= .* sweeps$)) (?:pilot's |marks' )?line(?: of (?:pilot's )?marks)?(?: (?:first|now))?(?: (?:with|by|under) (?:our |her )?sweeps)?$/;
+const readToLine = (said: string, ctx: ParseContext): DeckIntent | null => (ctx.marks.some((x) => x.place && x.id === "entry") && TO_LINE.test(said) ? { kind: "sweeps", work: "out", to: "line" } : null);
+
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
@@ -1817,7 +1821,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (stall) return stall;
   const pumps = readPumps(said);
   if (pumps) return pumps;
-  const sweeps = readSweeps(said) ?? readTurnHead(said, ctx);
+  const sweeps = readSweeps(said) ?? readTurnHead(said, ctx) ?? readToLine(said, ctx);
   if (sweeps) return sweeps;
   // "Send the cutter in", with people for the shore, is our boat to the beach, and not a prize into port.
   const toPrizes = ctx.service && SERVICE_BOAT.test(said) ? null : readSignalVessel(said, ctx);

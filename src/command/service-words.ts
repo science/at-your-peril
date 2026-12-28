@@ -7,6 +7,8 @@ import type { ParseContext } from "./context.ts";
 import type { Intent } from "../orders/directive.ts";
 import { numberWords } from "./normalise.ts";
 import { findOffPlace, parseMark } from "./slots.ts";
+import { readPlainAsk } from "./plain-questions.ts";
+import { readThing, thingIn } from "./wait-words.ts";
 
 const any = (fs: readonly RegExp[], said: string) => fs.some((f) => f.test(said));
 
@@ -124,6 +126,8 @@ const SURF_ASKED = [
 export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   // "Renouf, will the surf go down?": whoever it is asked of, it is answered by the man who knows.
   const said = ctx.service ? line.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) (?=(?:will|would|is|are|what|what's|how|when|where|which|can|could|do|does) )/, "") : line;
+  const plain = readPlainAsk(said.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) /, ""));
+  if (plain) return plain;
   if (GET_OFF.test(said)) return { kind: "ask", about: "advice" };
   // The master's advice (lexicon.ts), with "now" at the end of it or without.
   if (/^what should we do\b/.test(said)) return null;
@@ -202,6 +206,8 @@ export function readWait(said: string): Intent | null {
   if (WAIT_LIGHT.test(said)) return { kind: "wait-for", what: "light", ...hereToo(said) };
   if (WAIT_DARK.test(said)) return { kind: "wait-for", what: "dark" };
   if (WAIT_BOAT.test(said)) return { kind: "wait-for", what: "boat" };
+  const thing = readThing(said);
+  if (thing) return { kind: "wait-for", what: thing };
   const at = WAIT_HOUR.exec(said)?.[1];
   // The normaliser drops the colon of an hour.
   const hour = at?.replace(/^(\d{1,2}) (\d{2})$/, "$1:$2").replace(/^at /, "");
@@ -220,6 +226,8 @@ export function waitMinutes(words: string): number | null {
 export function waitValues(said: string): Extract<Intent, { kind: "wait-for" }> | null {
   const read = readWait(said);
   if (read?.kind === "wait-for") return read;
+  const thing = thingIn(said);
+  if (thing) return { kind: "wait-for", what: thing };
   if (/\b(?:boat|cutter|launch|lisle)\b/.test(said)) return { kind: "wait-for", what: "boat" };
   if (/\b(?:daylight|dawn|daybreak|sunrise|morning|first light)\b/.test(said)) return { kind: "wait-for", what: "daylight" };
   if (/\b(?:lights?|lantern|signal|flash(?:es)?)\b/.test(said)) return { kind: "wait-for", what: "light", ...hereToo(said) };

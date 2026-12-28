@@ -176,7 +176,7 @@ describe("not read, and an order there is for them", () => {
       "make for the entry": ["go to the entrance"],
       "take a sounding": ["check the depth", "sound"],
       "how deep is it": ["how deep", "depth"],
-      "when is high water": ["is the tide coming in", "how long till high tide"],
+      "when is high water": ["is the tide coming in"],
       "steady as she goes": ["hold this course", "keep her straight"],
       "5 degrees to larboard": ["a little to the left", "left a bit"],
       "5 degrees to starboard": ["steer a little to starboard", "right a bit"],
