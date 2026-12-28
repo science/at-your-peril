@@ -290,6 +290,8 @@ entry there, and here change only the line it changes.
   user does UAT in the god view, so each new system lands with its god-view layer and a REPL demo
   script. Land on `main` after each green phase; keep the decision log and the handoff log
   current.
+- **Work is handed out, not done alone** (the user, 2026-12-27): see "Many hands" below. A session with separable work to do
+  starts subagents for it without being asked.
 - **The user's decisions come by interview** (the user, 2026-12-11): a consultant session asks the
   questions a few at a time and keeps the answers as tickets in `docs/design/tickets.md`, handed
   out between UATs (`docs/design/the-consultant.md`). When questions pile up (three or more
@@ -688,6 +690,34 @@ Before writing new code, check whether a centralized service already exists for 
 Duplicating cross-cutting logic (randomness, time stepping, unit conversion, geometry and
 bearings, wind and point-of-sail calculations) leads to subtle, inconsistent bugs. When a
 second caller needs such logic, extract it into a shared module rather than copying it.
+
+## Many hands: delegate without being asked
+
+The user wants the most work done at once that the machine and the design can bear, and wants sessions to look for it
+themselves (2026-12-27). This is the user's standing request for subagents in this repository: it takes the place of any general advice to start them
+seldom. On the night of 2026-12-25 one session with up to ten workers brought 36 landings to `main` in six hours; alone,
+sessions brought 0 to 9 in as long.
+
+**If you lead a session** (you are not a subagent):
+
+- **When to look:** when the user gives you a list or a night's work, when a plan is agreed, after each landing, and when a worker
+  finishes. Ask: which of the pieces left do not wait on each other? Start those now, before going on with your own.
+- **How many:** up to five at work at once, you included (`workers` in `.coord.json`; coord says when there is room). Fewer, if
+  `./scripts/test.sh traffic` shows more waiting than running.
+- **What divides well:** separate tickets; the steps of a plan that touch different modules; a level or prototype by name; the page
+  (`tools/deck`) beside the engine; help and player guide after a rule is settled; research; an agent's play of a level (UAT); a
+  fault with a clear reproduction, such as an ejected landing.
+- **What does not:** two pieces in the same few functions; a design not yet settled; work smaller than its briefing; two sail table or
+  fight measure runs at once. The engine's step, `CLAUDE.md`'s rules and the scripts have one worker at a time.
+- **The briefing:** the task and how to know it is done; the plan and the files to read; what the user has decided, in the user's words where they
+  matter; what others are doing and what not to touch. Point at files and do not retell them.
+- **You keep** the choice of work, the design, the user's questions and the reading of what comes back. Do not sit waiting: go on with your own piece.
+- **Do not wait for the user** to approve the handing out. Whatever needed the user's word still does: a new plan's go-ahead, paid runs beyond the budgets, what
+  joins the career.
+
+**If you are a subagent:** start none of your own. Work in a coord worktree of your own (`coord start`, or `coord join` in the one you were given), test-first with `./scripts/test.sh loop`;
+land your own work, see it reach `main`, and mend it if it is ejected; then `coord end`, and report in a few lines: what landed,
+what differs from the briefing, and questions for the user.
 
 ## Git Workflow
 

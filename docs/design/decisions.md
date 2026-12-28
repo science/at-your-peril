@@ -5,6 +5,8 @@ settled questions.
 
 ## 2026-12-27, evening (the loop, the lanes and the type check)
 
+- **Sessions hand out separable work to subagents of themselves, without being asked** (the user: "agents look for spawning opportunities when they can increase development throughput"). The rules are in CLAUDE.md, "Many hands"; coord says when there is room
+  (`workers` in `.coord.json`). Decided here: five at once. Ten were at work on the night of the 25th, with 36 landings in six hours, but 7 were ejected the next day; and one suite at a time tests them all. To be judged by `./scripts/test.sh traffic`.
 - **The TDD loop runs the tests accumulated in it, and nothing more** (the user: write a test, run it red, implement, run it green, repeat, "but each time you repeat you run all the tests that have accumulated in this loop").
   `./scripts/test.sh loop` finds them from git. Of 1,387 checks in the week before, 5 named a test; the rest ran whole files, and one file in ten took two minutes.
 - **Quick checks have a lane of their own, like a shop's express lane** (the user), in both places they queued. In coord a smoke set waits behind smoke sets only (`quick-slots`). At the gate the last two cores
