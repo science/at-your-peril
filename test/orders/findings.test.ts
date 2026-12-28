@@ -202,8 +202,9 @@ describe("the table of the kinds of finding", () => {
     expect(spec("sail-for-stream").forget).toBe(Infinity);
     expect(spec("off-the-line").forget).toBe(45); expect(spec("coming-in-one").forget).toBe(45); // the marks open again once closed are to be said again (T241)
     expect(spec("lights-open").forget).toBe(45); // and so the two lights by night (T241, PC7)
+    expect(spec("rake-officer")).toMatchObject({ forget: Infinity, stops: false }); // once in a fight, and it does not stop the clock (T261)
     for (const k of KINDS.filter((x) => spec(x).role === "pilot" && x !== "off-the-line" && x !== "coming-in-one")) expect(spec(k), k).toMatchObject({ forget: Infinity, reask: { after: Infinity } }); // said once (T219)
-    for (const k of KINDS.filter((x) => spec(x).role !== "pilot" && x !== "time-at-risk" && x !== "less-than-chart" && x !== "no-bottom-where-chart" && x !== "sound-in" && x !== "call-offered" && x !== "sail-for-stream" && x !== "lights-open" && x !== "channel-pace")) expect(spec(k).forget, k).toBeUndefined();
+    for (const k of KINDS.filter((x) => spec(x).role !== "pilot" && x !== "time-at-risk" && x !== "less-than-chart" && x !== "no-bottom-where-chart" && x !== "sound-in" && x !== "call-offered" && x !== "sail-for-stream" && x !== "lights-open" && x !== "channel-pace" && x !== "rake-officer")) expect(spec(k).forget, k).toBeUndefined();
     expect(REASK.objective.forget).toBe(300);
   });
 });

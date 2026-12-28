@@ -543,8 +543,9 @@ and how fast it was going, so that what you do decides the result.
   calibrated against the game's own judges, so it may fight oddly.
 - **How her captain fights.** Her people are raw, so she closes, whether her captain is eager or
   careful, to fight where even a raw crew can hardly miss. Close in she tries to cross your bow or
-  stern and rake you; the master asks to turn your broadside to her ("She's raking us across the
-  bow, sir! Shall we alter course eight points to starboard, sir?"), and `yes` does it. A ship
+  stern and rake you; the master warns you ("The Circe looks to be on course to rake us, sir. If you
+  intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just
+  say so."), and `turn away` puts your broadside to her. A ship
   that follows dead astern of her, keeping station on her beam while she keeps station on yours, is
   raked when she turns. Badly hurt (a fifth of her people out of action) with you hardly touched,
   she hauls off with you on her quarter, her guns still bearing: go after her, or the clock runs on.
@@ -564,7 +565,7 @@ and how fast it was going, so that what you do decides the result.
   again for a while. His reflexes never vary: too close, he hauls off; given a raking chance, he
   takes it; raked, he turns his broadside to you. A trick that worked once may not work again.
   (`--seed N` plays the same game again, the same man included.)
-- **After you answer yes to the master's raking warning,** he steers the new course: keeping
+- **After you say `turn away` to the master's raking warning,** he steers the new course: keeping
   station is ended. Order it again when you are clear.
 - The second lieutenant comes aft as the orders are read: a prime seaman drinking with the
   *Circe*'s people learned that they are lubbers to a man. It is true: her gunnery is raw. You
@@ -736,12 +737,20 @@ Cleared for action against a ship, the officers tell you what they see without b
   sir: she has let fly the sheets" (the umpire has ruled it shot away), and "The Circe's fire is
   slackening, sir" (half the shot of the three minutes before, she bearing on you throughout).
 - The master asks, as he does of the sail and the course: when she will cross your bow or stern
-  within the minute and rake you, or rakes you now ("She'll cross our stern within the minute, sir,
-  and rake us. Shall we alter course four points to starboard, sir?": the turn that brings her
-  abeam); and when the heel keeps the guns of the side bearing on her from reaching her ("She's
+  within the minute and rake you, or rakes you now ("The Circe looks to be on course to rake us, sir. If you
+  intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say
+  so."). `turn away` or `yes` has him make the turn that brings her abeam; `hold on` or `no` keeps your course. **He
+  asks this once for each ship in a fight.** If you hold on, or answer with an order of your own, he only says it when she
+  rakes you ("The Circe is raking us across the stern, sir!"), not more than once in five minutes and then
+  less often, and normal auto-pause does not stop for it (aggressive does). `turn away from the
+  fire` still does it at any time while she rakes you. If you had him turn away, he asks again the next time she comes to
+  rake you, in fewer words ("Shall we alter course four points to starboard, sir?"). Once you have beaten the
+  retreat and beaten to quarters again, it is a new fight, and he asks as at first.
+- The master asks, too, when the heel keeps the guns of the side bearing on her from reaching her ("She's
   heeling too much for the starboard guns to reach the Circe, sir. Shall I shorten sail to
-  double-reefed topsails?"). Answer `yes` or `no`, or give another order. While he is closing her
-  or keeping station on her, `yes` to the turn is a step within that order. He steers the turn for
+  double-reefed topsails?"). Answer `yes` or `no`, or give another order.
+- **Turning away while the master has the ship.** While he is closing her
+  or keeping station on her, `turn away` is a step within that order. He steers the turn for
   the minute and then takes up the order again: "Aye aye, sir: I'll steer NW for the minute, and
   then close Vigilante again." If she was steering a course, or lying to, he turns "till she's past
   raking us", and keeps the enemy abeam while going back would have us raked again, for up to ten

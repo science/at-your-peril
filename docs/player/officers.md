@@ -319,7 +319,7 @@ Laying her aboard, or grappled to her, the master leaves her out of his warnings
 he is laying her alongside, or she is lashed there.
 
 Against a ship with the guns, the officers report when she bears and when she will, what the heel
-does to the guns, what can be seen of her, and what she is firing at you and where, once it arrives; and the master asks when she will rake you, and
+does to the guns, what can be seen of her, and what she is firing at you and where, once it arrives; and the master asks when she will rake you (once for each ship in a fight, if you tell him to hold on), and
 when any other enemy able to fire on you will (he names her, and only warns if turning from her opens you to the other; if turning from the ship you fight does, he says so), and
 when the heel keeps the guns from reaching her. See
 [The officers at the guns](gunnery.md#the-officers-at-the-guns).

@@ -59,7 +59,7 @@ describe("the sham fight, played through the REPL", () => {
     // 4. The fight: our umpire's view of our fire on her, and her umpire's rulings on us through ours.
     // When she is about to rake us, or rakes us, the master asks to turn our broadside to her: yes.
     for (let i = 0; i < 200 && !(ex.result !== null || ex.progress.finished); i++) {
-      if (say(s, "next 1", log).some((l) => /rak(e|ing) us.*Shall we alter course/.test(l))) say(s, "yes", log);
+      if (say(s, "next 1", log).some((l) => /rak(e|ing) us.*(?:Shall we alter course|just say so)/.test(l))) say(s, "yes", log);
     }
     expect(has(log, /^> yes$/)).toBe(true); // she tried to rake us (captain-by-the-labels.md)
     expect(has(log, /Umpire: I make it \w+ shot through the Circe's side/)).toBe(true);

@@ -269,7 +269,8 @@ const COMING_KN = 1;
 
 /**
  * The first lieutenant sees the raker come down on us while we press her consort (T171, 4): once for each time she does
- * it, when she can be seen from our deck to be closing us, and not again within RELIEF_AGAIN_S.
+ * it, when she can be seen from our deck to be closing us, and not again within RELIEF_AGAIN_S. Said only, and no fast run
+ * stopped for it, when the captain has been asked of her raking us already and holds on (T261).
  */
 function watchRelief(world: World): GameEvent[] {
   const out: GameEvent[] = [], us = ours(world);
@@ -283,7 +284,7 @@ function watchRelief(world: World): GameEvent[] {
     if (!me || !her || her.lost !== undefined || closingRate(me, her) < COMING_KN * KNOT) continue;
     if (spokenName(world, v.id) === null || clarity(world, us, "deck", vesselTarget(v)) <= 0) continue;
     k.down = { now: true, told: world.t };
-    out.push({ t: world.t, type: "EscortComesDown", significance: 2, data: { vessel: v.id, name: v.ship.name, consort: spokenName(world, mate.id) } });
+    out.push({ t: world.t, type: "EscortComesDown", significance: us.quarters?.rakes?.[v.id] === "asked" ? 1 : 2, data: { vessel: v.id, name: v.ship.name, consort: spokenName(world, mate.id) } });
   }
   return out;
 }

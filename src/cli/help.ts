@@ -390,7 +390,7 @@ Circe will bear on our starboard side in two minutes, sir", and, once her shot a
 fires and where ("The Circe is firing chain at our rigging, sir"; round at the hull is not said);
 the lieutenant of the deck, "We're firing over her, sir" or the lee guns short, with the heel; the
 officer of the watch, her sails flying loose and her fire slackening. The master asks when she or
-another enemy will rake you ("Shall we alter course four points to starboard, sir?"), and when the
+another enemy will rake you ("turn away", or "hold on"; once for each ship in a fight), and when the
 heel keeps the lee guns from her ("Shall I shorten sail to double-reefed topsails?").
 ${more("officers.md")}`,
     examples: {
@@ -1898,8 +1898,8 @@ HMS Circe, a 32-gun frigate with long 12-pounders, lies hove to two miles beyond
 windward or to leeward by the day. As you cross the line she fills and comes on. Each ship has ten
 rounds of blank a gun, and an umpire aboard who rules on every shot by where it struck and how fast
 it was going. The second lieutenant has heard that her people are raw: so she closes, and tries to
-cross your bow or stern to rake you (the master asks to turn to her: yes). She follows a rake round
-as you turn, and keeps her broadside on you as you pass. Badly hurt she hauls off. Run from her and
+cross your bow or stern to rake you (the master warns you: turn away, or hold on). She follows a
+rake round as you turn, her broadside on you as you pass. Badly hurt she hauls off. Run from her and
 she crowds sail after you; if she cannot gain, she lies to. Winning, she closes to grape range.
 
   beat to quarters                 six minutes to clear for action

@@ -110,7 +110,7 @@ import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
 import { shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
 import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
-import { adviseCaptain, answerQuestion, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
@@ -1091,6 +1091,13 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       const work = vesselWork(world), was = conOf(world);
       s.beforeLastOrder = belayMarks(world);
       for (const a of acts) {
+        // "Turn away from the fire" (T261): the master's offer, open or not, and yes to it.
+        if (a.kind === "turn-away" && askOfRake(world)) {
+          const turned = answerOfficer(s, "yes");
+          if (acts.length === 1 && !others) { note(s, { kind: "order" }); return turned; }
+          deckSaid.push(...turned);
+          continue;
+        }
         const open = world.officers.inquiry, said = carryOutDeck(world, a);
         // The order does what an officer has just asked about: it is his answer (T193). Refused, the question stands.
         if (open && !open.orders && world.officers.inquiry === open && settles(a, open.proposal) && said.some((l) => DONE.test(l))) closeInquiry(world);
@@ -1516,6 +1523,13 @@ const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", 
  * other is a no. Yes and no answer it as before.
  */
 const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Record<string, string | undefined>) => boolean; say: readonly [string, string] }>> = {
+  // "If you intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say so" (T261).
+  "rake-coming": {
+    say: ["turn away", "hold on"],
+    yes: /^(?:(?:yes|aye) )?(?:please )?turn (?:(?:us|her|the ship) )?(?:away|aside)(?: from (?:it|her|him|them|(?:(?:the|her|his|their) )?(?:fire|broadside|guns)))?(?: (?:please|then|now))?$/,
+    no: /^(?:no )?(?:(?:we'?ll|we will|we shall|we must|i'?ll) )?(?:just )?(?:(?:have to )?take it|hold on|stand on)(?: then)?$|^(?:no )?(?:i|we) (?:intend|mean|want|wish) to (?:close|hold on|stand on|take it|fight|engage)(?: (?:with )?(?:her|him|them))?$/,
+    when: () => true,
+  },
   // "Shall we risk it, or come back tomorrow?" (T178 part 2). To come back is the right answer, and most ways of saying it
   // speak of tomorrow, of tonight or of how rough it is. A question of the captain's own is no answer.
   "surf-counsel": {

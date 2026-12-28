@@ -1094,7 +1094,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "lay-off" || order.kind === "waypoint" || order.kind === "guide" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "measure" || order.kind === "lay-off" || order.kind === "waypoint" || order.kind === "guide" || order.kind === "turn-away" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -1274,6 +1274,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
+  if (order.kind === "turn-away") return ["There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];
   if (order.kind === "waypoint") return [waypointAnswer(world, order)];

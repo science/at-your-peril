@@ -43,6 +43,8 @@ export interface Quarters {
   then?: { how: "as-they-bear" | "broadside" | "by-broadside" | "held"; side?: GunSide };
   /** The master has asked about fighting sail in this fight (T125; T147 fault 2: asked once a fight, whatever came of it). */
   sailAsked?: true;
+  /** Each enemy the master has warned of raking us (T261), by her id: asked, and the captain holds on; or turned from by his yes. */
+  rakes?: Record<string, "asked" | "turned">;
 }
 
 export type QuartersAnswer = { ok: true; seconds?: number; chasers?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" | "struck" };

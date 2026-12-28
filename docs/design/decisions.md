@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (T261: raking fire told once)
+
+- **Raking fire is put to the captain once, as his choice, and then not again** (the user: "pausing everytime we are about to get raked after the captain answers "no" to one of these questions is quite annoying and disruptive and makes me just turn off autopause (aggressive autopause can keep it)"). The words are close to the user's own. A captain with carronades must close, and closing is to be raked sometimes.
+- **When he may ask again** (decided here): of another ship, once for her too; in a new fight, which is a new beat to quarters; and of the same ship if he was told to turn away, since the captain has shown that he wants it, then in fewer words. Not because she now rakes the other end, nor because time has passed.
+- **After a no he still says it** (decided here): "The Vigilante is raking us across the stern, sir!", not oftener than every 5, 10 and then 15 minutes. It asks nothing and stops no clock under normal auto-pause at any speed; aggressive stops for it up to x5.
+- **No other officer goes on where the master has left off** (decided here): the first lieutenant's offer of an officer to the raked guns (`--nerve`) and his word that the escort comes down on us no longer stop the clock.
+
 ## 2026-12-28 (T256: what the royalists are worth)
 
 - **A raid costs about five killed and fifteen wounded, whoever is in it, and the royalists pay for it** (the user): nine in ten of those hit are theirs while there are twenty of them in the party, half with fewer, and none when they are gone. This takes the place of losses that fell as their number rose.

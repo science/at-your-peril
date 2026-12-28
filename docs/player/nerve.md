@@ -148,7 +148,8 @@ an officer's place and the colours are noted and take hold at quarters.
   sooner. Each division of guns has its own officer already: the one you send goes as well, so the
   officers stand thickest where you expect the worst. When the master warns that she will rake us,
   and no officer has been sent to that end, the first lieutenant offers one: "She'll rake us from
-  astern, sir. Shall I send Mr Lisle to the after guns as well?" Yes sends him. Sent elsewhere, what he saved them
+  astern, sir. Shall I send Mr Lisle to the after guns as well?" Yes sends him. He offers it once in a fight for each ship and each end, and normal
+  auto-pause does not stop for it. Sent elsewhere, what he saved them
   stays, but from then on they feel the fight in full. With no officer named, the first lieutenant sends the second lieutenant,
   then a midshipman (two can be spared), then the gunner. "Send Mr Lisle forward" (or "aft", or
   "have Mr Lisle steady the bow guns") sends him to that third of the guns. Asked "Which, sir?",

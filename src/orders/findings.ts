@@ -39,9 +39,10 @@ export interface FindingSpec {
   reask?: { after: number; factor: number; cap: number };
   /**
    * Normal auto-pause stops the clock for a question of this kind (T115): one that cannot wait, the moment for it
-   * passing if the clock runs on. A danger's always does (`decidesNow`, stops.ts); any other is told and stays open.
+   * passing if the clock runs on. A danger's does (`decidesNow`, stops.ts) unless this is false; any other is told and
+   * stays open. False, it does not stop a fast run either.
    */
-  stops?: true;
+  stops?: boolean;
   /**
    * What he says of this kind, asking nothing, is a word for the helm: run on fast (`next`, `wait`, above x5) the clock stops at it, as at a question, for in a
    * minute it is too late to act on. In real time it is told as she runs on, like any remark. It is said over
@@ -52,7 +53,7 @@ export interface FindingSpec {
 
 /** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
 const BOAT_REASK = { after: 180, factor: 2, cap: 720 };
-/** Told no to turning from a rake, the master waits five minutes, then longer (playtest 2026-12-11: asked every minute). */
+/** Told no to turning from a rake, the master waits five minutes, then longer (playtest 2026-12-11: asked every minute), and then only says it (T261, `onlySaid`). */
 const RAKE_REASK = { after: 300, factor: 2, cap: 900 };
 /** Told no, never raised again while the matter stands. */
 const ONCE = { after: Infinity, factor: 1, cap: Infinity };
@@ -123,8 +124,9 @@ export const FINDINGS = {
   // to (T171), will rake us or rakes us now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },
   // The first lieutenant's, behind --nerve (T139, 3): the master warns that she will rake us and that end has no officer
-  // sent to it; shall he send one there as well? One matter for each ship and each end.
-  "rake-officer": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause", reask: ONCE },
+  // sent to it; shall he send one there as well? One matter for each ship and each end, once in a fight; the master's
+  // warning has stopped the clock already, and this does not stop it again (T261).
+  "rake-officer": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause", reask: ONCE, forget: Infinity, stops: false },
   "heel-against": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's (T125, fighting sail; docs/references/fighting-sail.md): at quarters, an armed enemy within a mile and
   // closing, the courses set: shall he haul them up and take in the topgallants? Once a fight: told no, he lets it be.

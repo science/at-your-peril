@@ -36,7 +36,7 @@ describe("the sweeps' demo: the first command made calm", () => {
       for (let i = 0, end = w.t + minutes * 60; i < minutes * 20 && w.t < end && !said.includes(text); i++) {
         const now = words(execute(s, "wait 1")).join("\n");
         said += now + "\n";
-        if (!said.includes(text) && /Shall we alter course/.test(now)) said += words(execute(s, "no")).join("\n") + "\n";
+        if (!said.includes(text) && /Shall we alter course|turn away from the fire, just say so/.test(now)) said += words(execute(s, "no")).join("\n") + "\n";
       }
       return said;
     };
@@ -73,7 +73,7 @@ describe("the sweeps' demo: the first command made calm", () => {
     for (const end = w.t + 20 * 60; w.t < end && !said.includes("Shall I lay in the sweeps?");) {
       const lines = words(execute(s, "wait 1"));
       said += lines.join("\n") + "\n";
-      if (lines.some((l) => l.includes("Shall we alter course")) && !said.includes("Shall I lay in the sweeps?")) said += words(execute(s, "yes")).join("\n") + "\n";
+      if (lines.some((l) => /Shall we alter course|turn away from the fire, just say so/.test(l)) && !said.includes("Shall I lay in the sweeps?")) said += words(execute(s, "yes")).join("\n") + "\n";
     }
     expect(said).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
     execute(s, "yes");

@@ -21,6 +21,13 @@ it once after the rebase, because where both sides changed the same lines both v
 
 `scripts/raid-guns.ts`; the figures are in `batteries.md`, under R4's. Nothing in the game was changed. The cove costs about half what the strand does, with the gun above the town manned and firing, and least of all with the ship out of its reach.
 **Found, and not mended:** no battery fires on a boat; the village does not march at the guns of any battery but the one stormed; and a raid discovered alarms that battery alone, because `stepWorld` steps the signal posts before the raid.
+### Raking fire told once (T261, 2026-12-28)
+
+**The master's question** (`rake-coming`) is asked once for each ship in a fight. The fight's memory is `Quarters.rakes` (`"asked"`, or `"turned"` by a yes), so a new beat to quarters begins afresh. `onlySaid` (`src/orders/officers.ts`) makes the matter a remark once she is `"asked"`; the finding keeps its
+proposal, so "what would you advise?" and "turn away from the fire" still get the turn (`askOfRake`). After a yes the question comes again with the fact `again`, in the old words. The words are in `inquiryWords`, the two answers ("turn away", "hold on") in `CHOICES` (`src/cli/session.ts`).
+**The order** `{ kind: "turn-away" }` is new; its Jev verb waits in `docs/review/rerecord-queue.md`.
+**`FindingSpec.stops: false`** is a danger that does not stop normal auto-pause: `rake-officer` is the only one, and its question is raised at significance 1 so that a fast run goes on too. `EscortComesDown` drops to 1 when that ship is `"asked"`.
+Tests: `test/orders/rake-no.test.ts`.
 
 ### An offer that cannot be carried out, an order in hand, and "come back tomorrow" (2026-12-28)
 

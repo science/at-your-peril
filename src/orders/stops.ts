@@ -42,8 +42,8 @@ export function decidesNow(e: GameEvent): boolean {
   return false;
 }
 
-/** Whether an officer's question of this kind cannot wait: a danger, or a finding that stops (FindingSpec.stops). */
+/** Whether an officer's question of this kind cannot wait: as its finding says (FindingSpec.stops), else a danger. */
 export function questionCannotWait(kind: string): boolean {
   const spec = (FINDINGS as Record<string, FindingSpec>)[kind];
-  return !!spec && (spec.nature === "danger" || spec.stops === true);
+  return !!spec && (spec.stops ?? spec.nature === "danger");
 }

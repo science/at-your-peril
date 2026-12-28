@@ -745,6 +745,9 @@ const BAR_ELSE = /^(?:when (?:does|will) bar (?:shut|close)|(?:how long|when)(?:
 const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
+/** "Turn away from the fire" (T261): from a ship raking us, as the master offers. A vessel named by her name goes on to the orders about vessels. */
+const TURN_AWAY = /^turn (?:(?:us|her|ship) )?(?:away|aside)(?: from (?:(?:her|his|their|enemy|enemy's) )?(?:fire|broadside|guns|raking|rake))?$|^turn (?:(?:us|her|ship) )?from (?:(?:her|his|their|enemy|enemy's) )?(?:fire|broadside|rake)$/;
+
 /** "Start the water", "heave four guns overboard", "lighten her" (lighten.ts). */
 const LIGHTEN = /^(?:lighten|lighten up) (?:her|ship|sloop|us)$/;
 const START_WATER = /^(?:start|pump out|pump over|pump|stave|throw over|heave over) (?:her |our |all )*(?:fresh |drinking )?(?:water|casks|water casks)(?: (?:over|over side|over the side|overboard|out|away))?$/;
@@ -1848,6 +1851,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (waypoint) return waypoint;
   const laid = readLayOff(said, ctx);
   if (laid) return laid;
+  if (TURN_AWAY.test(said)) return { kind: "turn-away" };
   const lighter = readLighten(said);
   if (lighter) return lighter;
   const guided = readGuide(said);

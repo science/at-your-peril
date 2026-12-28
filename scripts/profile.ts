@@ -73,7 +73,7 @@ function shamFight(): () => void {
     say(s, "run out your guns");
     say(s, "fire as they bear");
     for (let i = 0; i < 200 && !(ex.result !== null || ex.progress.finished); i++) {
-      if (say(s, "wait 1").some((l) => /Shall we alter course/.test(l))) say(s, "yes");
+      if (say(s, "wait 1").some((l) => /Shall we alter course|turn away from the fire, just say so/.test(l))) say(s, "yes");
     }
   };
 }

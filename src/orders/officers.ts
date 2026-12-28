@@ -220,6 +220,14 @@ function mayRaise(world: World, f: Finding, t: number, inAction: boolean): boole
   return t >= r.at + reaskWait(r, inAction) || (worse && t >= r.at + REASK_GAP);
 }
 
+/**
+ * Said, and nothing asked (T261, the user, 2026-12-28): that a ship will rake us, when the captain has been asked of her in this
+ * fight and has not said yes. He holds on, and knows what it costs. A fight is one beat to quarters (`Quarters.rakes`).
+ */
+const onlySaid = (world: World, f: Pick<Finding, "kind" | "matter">): boolean => f.kind === "rake-coming" && ours(world).quarters?.rakes?.[f.matter ?? ""] === "asked";
+/** Whether he puts it as a question: he has something to propose, and has not had his answer to it for good. */
+const puts = (world: World, f: Finding): boolean => !!f.proposal && !onlySaid(world, f);
+
 /** A matter told and not taken up, that a judge may think worth saying again: not one the captain has said he knows of, or will hear no more of. */
 function mayBeSaidAgain(o: Officers, f: Finding): boolean {
   const r = o.memory[matterOf(f)];
@@ -498,7 +506,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // A question that can wait gives way to a matter come due, but only to one he would raise now: one he was told no
   // about, and may not raise again yet, would close the question and leave it to be asked afresh the next step, and
   // the next (T115: the prize's offer asked 899 times in twenty minutes, the carpenter's want of hands declined).
-  const comeDue = (worst: Nature) => o.findings.some((f) => f.proposal && t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY[worst]
+  const comeDue = (worst: Nature) => o.findings.some((f) => puts(world, f) && t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY[worst]
     && f.kind !== o.inquiry?.kind && mayRaise(world, f, t, inAction) && !world.wounded);
   // The spare topsails can wait (C5): left unanswered, the offer gives way to a matter of harm or danger come due.
   if ((o.inquiry?.kind === "spares-below" || o.inquiry?.kind === "spares-aloft") && comeDue("harm")) o.inquiry = null;
@@ -550,7 +558,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
 
   const due = o.findings
     // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
-    .filter((f) => t >= f.dueAt && mayRaise(world, f, t, inAction) && !(world.wounded && f.proposal))
+    .filter((f) => t >= f.dueAt && mayRaise(world, f, t, inAction) && !(world.wounded && puts(world, f)))
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)));
   // That there is nothing to do is said last, when no other question is due or soon will be (call-offer.ts).
   let f = due.find((x) => x.kind !== "call-offered") ?? due[0];
@@ -562,11 +570,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   }
   if (!f || (f.kind === "call-offered" && o.findings.some((x) => x !== f && x.proposal && x.dueAt <= t + SOON && mayRaise(world, x, t, inAction)))) return said;
   // Nothing to propose: he mentions it, and asks nothing.
-  if (!f.proposal) return [...said, remarked(o, f, t)];
+  if (!f.proposal || !puts(world, f)) return [...said, remarked(o, f, t)];
   const matter = raised(o, f, t);
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
-  askedOnce(world, f.kind);
-  const asks: GameEvent = { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };
+  askedOnce(world, f);
+  const asks: GameEvent = { t, type: "Inquiry", significance: specOf(f.kind).stops === false ? 1 : 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };
   // The master's offer to anchor in the open (T178 part 3): the first lieutenant would have the cable buoyed. Yes does both.
   return [...said, asks, ...(f.kind === "anchor-to-wait" && f.facts.open ? [{ t, type: "BuoyAdvised", significance: 1, data: {} } as GameEvent] : [])];
 }
@@ -585,7 +593,7 @@ export function adviseCaptain(world: World): Inquiry | null {
   const matter = matterOf(f), before = o.memory[matter];
   o.memory[matter] = { kind: f.kind, nature: f.nature, raises: (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
-  askedOnce(world, f.kind);
+  askedOnce(world, f);
   return o.inquiry;
 }
 
@@ -668,6 +676,8 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   const r = o.memory[q.matter];
   if (kind === "yes") {
     turnAgreed(world, q);
+    const rakes = ours(world).quarters?.rakes;
+    if (q.kind === "rake-coming" && rakes && q.proposal.kind === "steer" && q.proposal.rake) rakes[q.proposal.rake] = "turned";
     o.memory[q.matter] = { kind: q.kind, nature: specOf(q.kind).nature, level: 0, raises: 0, ...r, goneSince: null, at: world.t, accepted: true, did: q.proposal };
     // An officer's offer to work a sail, taken, keeps any station he holds (21's nerve playtest, 2026-12-19).
     const proposal: OrderSpec = q.proposal.kind === "handle-sail" ? { ...q.proposal, byOfficer: true } : q.proposal;
@@ -1257,10 +1267,18 @@ export function speakFreely(world: World): FindingKind[] {
   return lifted;
 }
 
-/** The master's fighting sail is asked once a fight (T147, fault 2): his quarters remember it. */
-function askedOnce(world: World, kind: FindingKind): void {
+/** The master's fighting sail is asked once a fight (T147, fault 2), and of a ship's raking us once unless told yes (T261): his quarters remember it. */
+function askedOnce(world: World, f: Pick<Finding, "kind" | "matter">): void {
   const q = ours(world).quarters;
-  if (kind === "fighting-sail" && q) q.sailAsked = true;
+  if (f.kind === "fighting-sail" && q) q.sailAsked = true;
+  if (f.kind === "rake-coming" && q && f.matter) (q.rakes ??= {})[f.matter] = "asked";
+}
+
+/** The captain says to turn away from the fire (T261), whether or not the master has it before him: the question of the ship raking us now, put for his yes; or false, there is none. */
+export function askOfRake(world: World): boolean {
+  const f = world.officers.findings.find((x) => x.kind === "rake-coming" && x.proposal);
+  if (f) askNow(world, f);
+  return !!f;
 }
 
 /** Questions left open while the ship goes on, which give way to a matter of the fight. */

@@ -36,8 +36,8 @@ describe("alerts: what is open and wants the captain (T145)", () => {
     const w = raking(), s = createSession(w);
     const [a, ...rest] = alertsOf(s);
     expect(rest.filter((x) => x.kind === "question")).toEqual([]);
-    expect(a).toMatchObject({ kind: "question", t: w.officers.inquiry!.at, who: "Master", answers: ["yes", "no"], urgent: true });
-    expect(a!.text).toMatch(/(will cross our (bow|stern) within the minute, sir, and rake us\.|is raking us across the (bow|stern), sir!) Shall we alter course/);
+    expect(a).toMatchObject({ kind: "question", t: w.officers.inquiry!.at, who: "Master", answers: ["turn away", "hold on"], urgent: true });
+    expect(a!.text).toMatch(/(looks to be on course to rake us, sir\.|is raking us across the (bow|stern), sir!) If you intend to close with her/);
   });
 
   it("told no, the question closes but the danger stays open while it stands, with no answers of its own", () => {

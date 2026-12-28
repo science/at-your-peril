@@ -7242,6 +7242,27 @@
       "model": []
     },
     {
+      "id": "turn-away",
+      "section": "deck",
+      "status": "active",
+      "canonical": "turn away from the fire",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "turn-away"
+        }
+      },
+      "lexicon": [
+        "turn away from the fire",
+        "turn us away from her fire",
+        "turn her away",
+        "turn away from her broadside",
+        "turn us from their fire"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "draw-off",
       "section": "deck",
       "status": "active",

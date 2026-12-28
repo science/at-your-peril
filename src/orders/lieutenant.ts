@@ -416,7 +416,8 @@ function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: 
     due: world.t, // within the minute: no time to wait and see
     // One matter for the one ship, whichever end and whether coming or now: told no, he does not ask again a
     // minute later because she has come on to rake us (playtest 2026-12-11).
-    facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}), ...cost },
+    // The ship we fight is one he may mean to close; asked of her already in this fight, he asks again in fewer words (T261).
+    facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(fought ? { fought: "yes" } : {}), ...(me.quarters?.rakes?.[her.id] ? { again: "yes" } : {}), ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}), ...cost },
     matter: her.id,
     proposal: best ? { kind: "steer", heading: Math.round(best.h), rake: her.id } : null,
   });
@@ -436,7 +437,7 @@ function rakeOfficer(world: World, rake: Seen | null): Seen | null {
   return noticed("rake-officer", {
     due: world.t,
     facts: { from: end === "stern" ? "astern" : "ahead", officer: o.name, to },
-    matter: `${rake.matter}:${end}`,
+    matter: `${rake.matter}:${end}:${me.quarters?.since ?? 0}`,
     proposal: { kind: "rally", deck: { kind: "rally", how: "officer", to, who: o.who } },
   });
 }

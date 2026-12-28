@@ -362,6 +362,7 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   if (asked.kind === "buoy-offered") return "We'll leave the cable as it is.";
   if (asked.kind === "give-up-chase") return "We'll stand on after her, then.";
   if (asked.kind === "wrong-ship") return asked.facts.asked ? "We'll leave her for now." : "We'll stay with this one.";
+  if (asked.kind === "rake-coming") return "We'll hold on, then, and take it.";
   if (asked.kind === "guns-idle") return "We'll hold our fire.";
   if (asked.kind === "friends-gone") return "We'll lie as we are, then.";
   if (asked.kind === "leave-the-night") return "We'll stand on with it, then.";
@@ -1764,6 +1765,12 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We're coming up on ${f.name ?? "her"} too fast, sir. As she goes, we shall run aboard of her hard.`);
     case "rake-coming": {
       const where = f.rake === "stern" ? "stern" : "bow";
+      // The first time he asks of her in a fight (T261, in the user's words): the choice is the captain's, and it is put as one.
+      if (ask && f.name && !f.again) {
+        const comes = f.now === "yes" ? `is raking us across the ${where}, sir!` : "looks to be on course to rake us, sir.";
+        const hold = f.fought ? "If you intend to close with her, we'll just have to take it." : "If you mean to hold on, we'll just have to take it.";
+        return `${capital(theOf(f.name))} ${comes} ${hold} If you want me to turn away from the fire, just say so${f.opens && f.to ? `; but that opens our ${f.opens} to ${theOf(f.to)}` : ""}.`;
+      }
       // The turn from her brings another across our bow or stern (T171, 4): he says so.
       if (ask && f.opens && f.to) return `${capital(theOf(f.name!))} ${f.now === "yes" ? `is raking us across the ${where}, sir!` : `will cross our ${where} within the minute, sir, and rake us.`} ${ask.replace(/, sir\?$/, "?")} But it opens our ${f.opens} to ${theOf(f.to)}, sir.`;
       // Named (T81, the agent's UAT: with two escorts in sight "she" could be either).

@@ -127,12 +127,12 @@ describe("his turn from the ship we fight, with the other in reach (T171, 4; the
 
   it("it would bring the lugger across our stern, or our bow: he offers it still, and says what it costs", () => {
     // The wind on our larboard beam: the turn is to starboard.
-    expect(words({ rel: -90, cables: 3, across: 0 }).said).toBe("Master: The Vigilante is raking us across the bow, sir! Shall we alter course eight points to starboard? But it opens our stern to the Furet, sir.");
-    expect(words({ rel: 90, cables: 3, across: 0 }).said).toBe("Master: The Vigilante is raking us across the bow, sir! Shall we alter course eight points to starboard? But it opens our bow to the Furet, sir.");
+    expect(words({ rel: -90, cables: 3, across: 0 }).said).toBe("Master: The Vigilante is raking us across the bow, sir! If you intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say so; but that opens our stern to the Furet.");
+    expect(words({ rel: 90, cables: 3, across: 0 }).said).toBe("Master: The Vigilante is raking us across the bow, sir! If you intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say so; but that opens our bow to the Furet.");
   });
 
   it("the lugger out of reach, or with no gun to serve: his words as they always were", () => {
-    const plain = "Master: The Vigilante is raking us across the bow, sir! Shall we alter course eight points to starboard, sir?";
+    const plain = "Master: The Vigilante is raking us across the bow, sir! If you intend to close with her, we'll just have to take it. If you want me to turn away from the fire, just say so.";
     expect(words({ rel: -90, cables: 7, across: 0 }).said).toBe(plain);
     const s = scene({ brig: AHEAD, lugger: { rel: -90, cables: 3, across: 0 } });
     for (const g of s.lugger.cls.armament!) ensureGuns(s.lugger).state[g.id]!.dismounted = true;

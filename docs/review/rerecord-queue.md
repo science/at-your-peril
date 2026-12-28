@@ -23,6 +23,10 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**Turn away from the fire (T261, 2026-12-28), every level.** Intent `{ kind: "turn-away" }`: the master's offer to turn her from a ship raking us, taken whether or not his question is still open. The lexicon reads "turn away from the fire", "turn us away",
+"turn away from her broadside" (`TURN_AWAY`, `src/command/deck-lexicon.ts`; fixture group `turn-away`). New verb `turn_away`: "Turn the ship away from an enemy's fire that is raking her, or about to: 'turn away from the fire', 'turn us away', 'get our stern out of her fire'." With the question open Jev reads the
+words as an answer already. Jev lines to add: "get our stern out of the way of that broadside", "swing her clear of their fire".
+
 **"Are we close enough?" in a raid (2026-12-28).** No new intent and no new verb: `ask` about `how-close`, which the lexicon read only in a night's service, is read in a raid too (`RAID_AT`, `RAID_CLOSE`, `src/command/service-words.ts`; fixture group
 `ask-how-close-raid`, which has no Jev lines yet). Jev's `ask_how_close` description wants "or a battery to be attacked" after "the land". Jev lines to add, with `"raid": "ahead"`: "would the men have a long pull of it from where we are", "is this as near as you'd take her to those guns".
 

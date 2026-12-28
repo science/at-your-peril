@@ -229,6 +229,8 @@ export type DeckIntent =
   /** A place of the captain's own on his chart (waypoints.ts): marked at a point, or where she is; `tack`, where she is to go about on to that tack; or named again. */
   | { kind: "waypoint"; what: "mark" | "name"; at?: DepartureBy; which?: string; name?: string; tack?: Hand }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }
+  /** Turn away from the fire of a ship raking us, or about to (T261): the master's offer taken, whether or not it stands open. */
+  | { kind: "turn-away" }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
    * whose meaning is on the slate (`means`); guns added to one just made; a cask put over with a lantern; or a question,
@@ -318,7 +320,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, "night-signal": true, "draw-off": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, "night-signal": true, "draw-off": true, "turn-away": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };
