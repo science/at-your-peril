@@ -46,6 +46,7 @@ about ten minutes and reaches the magazine in about fifteen, and the ship is los
 Ask first whether she is near enough: `are we close enough?`, `how close can we get?`. The first lieutenant says how far she lies
 from the landing place and from the battery, how long the boat would be pulling in, and whether the guns reach her. The master
 says how near the water lets him take her. Within three miles of the landing place is near enough for the boats.
+`take us in closer` stands in toward the place where the party lands: the cove under the cape, or the strand once you have settled on it. To go toward a battery, name it.
 
 Hoist out a boat first. It must be alongside on the boat rope for the party to go down into it.
 

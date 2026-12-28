@@ -40,6 +40,15 @@ describe("calling the officers to council", () => {
     const f = week(); settle(f); weekLine(f, "chart"); expect(text(weekLine(f, "yes").lines)).not.toMatch(/sir, tonight/); expect(f.asking).toBeUndefined();
     const none = week(); weekLine(none, "council"); weekLine(none, "leave"); expect(text(weekLine(none, "yes").lines)).not.toMatch(/sir, tonight/);
   });
+  // Question 35 of the night of 2026-12-27: that a raid at Erquy rouses the cove is said once, here or at the chart.
+  it("a raid at Erquy named here is spoken against by the first lieutenant, for the cove, and he does not say it again when it is gone on with", () => {
+    const RAID = "raid the battery on the Cap d'Erquy", ROUSES = /that same cape/;
+    const f = week(); weekLine(f, "council"); expect(text(weekLine(f, RAID).lines)).toMatch(/cove.*says Mr Ashby|says Mr Ashby.*cove/);
+    weekLine(f, "1"); expect(f.week.plan).toMatchObject({ by: "captain", aims: [{ kind: "raid", battery: "erquy" }] });
+    const go = text(weekLine(f, "go").lines); expect(go).toMatch(/How is the raid on the battery on the Cap d'Erquy to be done/); expect(go).not.toMatch(ROUSES);
+    const broken = week(); weekLine(broken, "council"); weekLine(broken, RAID); weekLine(broken, "leave"); expect(text(weekLine(broken, "raid erquy").lines), "broken off, nothing said there is kept").toMatch(ROUSES);
+    const other = week(); settle(other); expect(text(weekLine(other, "raid erquy").lines), "a council that did not speak of it").toMatch(ROUSES);
+  });
   it("is held once in a morning, and again on the next, when the plan is reported on with the wind", () => {
     const f = week(); settle(f); expect(text(weekLine(f, "council").lines)).toMatch(/gone to their duties/); expect(weekOpen(f)!.council).toBeUndefined();
     const next = text(weekLine(f, "lie in the offing").lines); expect(next).toMatch(/First lieutenant: What we settled .*stands/i); expect(next).toMatch(/8\. Call the officers.*9\. Go on with what was settled/);

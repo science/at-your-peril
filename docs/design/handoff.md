@@ -26,6 +26,13 @@ and the refusal was put into words as "the launch is away" with the launch on he
 (`Service.twoUnseen`): they are then left with no word (`unsignalled`), and he says so.
 **An order in hand:** `makingFor` (`level-orders.ts`) counts a passage that waits for the anchor to come up; the boat long overdue is not asked after again while the ship stands in for her, nor said to be out of sight when she is in sight (`boatAwayStep`).
 Tests: `test/anchoring/launch-wanted.test.ts`, `test/cli/two-lights.test.ts`, `test/orders/patrol-dusk.test.ts`, `test/cli/boat-not-back.test.ts`.
+### Closer in a raid, and Erquy's raid and the cove (2026-12-28)
+
+**"Take us in closer" in a raid** is to where the party lands, and not to the battery that the orders name first (the user, question 43): `landingPlace` (`src/orders/level-orders.ts`) is the place in the plan sent or waiting for its hour, else the cove; `servicePlace` goes by it, and so does "are we close enough?".
+A plan still open at the raid's council is not settled, and counts for nothing. The way out from among shoals (`way-out.ts`) names its offing from the same place. Found and left: the first lieutenant's reminders while the boat is away (`waitsFor`, `raid-aims.ts`) bear on the cove, even with the party sent to the strand. Tests: `test/cli/raid-closer.test.ts`.
+**A raid at Erquy rouses the cove** (question 35): the first lieutenant says it once in the week, when that raid is first chosen on the chart, before how it is to be done is asked (`ROUSES_THE_COVE`, `src/cli/week-flow.ts`; `Week.coveTold`); the master, if he is away. At the council he had said
+as much already ("It's too near the cove, sir"), but only if the raid was spoken of there; heard there, it is not said again (`Council.cove`). **What is true of it:** soldiers on the cliff in the week's report if it was lately, and in the passengers' story at the close. The pickup at sea reads nothing of the week but its wind,
+so he does not say that it will be harder. Several of the council's older lines do ("Whatever we wake there will be awake when the boats go in"): question 1 of `the-pickup-watched.md`, still the user's.
 
 ### Free of her cable, and a light to the boat (2026-12-28)
 
@@ -63,8 +70,7 @@ of them spare our own people and do little for the raid; past fifty it is the ot
 stands and asks to go back (finding `course-again`): to the course when it is clear for a mile, to the place she was bound for (never the same course when the lead turned her), or to heave to with room under her lee. The master's own turn for the lead with no `keepOff` (`shoal-stop.ts`) is treated the same. Turned
 again before she is back, what is kept is still the captain's order and not the master's turn. He offers each thing once (`World.coursesAgain`); after that he only says how she stands, or two yeses would take her to and fro. Any other order for the helm ends it (`helmOrdered`, called in `issueOrder`). The captain below is
 called for it whatever his night orders name. Nothing is kept in the pilot's channel, which has its own rule. A heave-to agreed to for a danger is not questioned after. There is no sleep in the game beyond being below.
-**"Are we close enough?" in a raid** (`src/present/raid-answers.ts`): the first lieutenant on the pull and the guns, the master on the water. The old answer in the landing is unchanged. Found and left: "take us in closer" and "can we get closer?" in a raid make for the battery on the cape, the first place its orders name (`servicePlace`), and not
-for the cove.
+**"Are we close enough?" in a raid** (`src/present/raid-answers.ts`): the first lieutenant on the pull and the guns, the master on the water. The old answer in the landing is unchanged. ("Take us in closer" is in "Closer in a raid", above.)
 **What the council settled is on the chart as chosen**, with one button (`the-council.md`, "As built").
 
 ### Every level played by a captain who says yes (2026-12-28)

@@ -140,9 +140,19 @@ export function levelStep(world: World): LevelStep | null {
   return lo ? LEVEL_STEPS[lo.id]?.(world) ?? null : null;
 }
 
-/** The place a night's work is done at: the beach the service names, else the first place the orders name (T218). */
+/** Where the party of a raid lands: the place in the plan that the captain has settled, or the cove before he has settled one. Undefined where there is no raid to be made. */
+export function landingPlace(world: World): NonNullable<World["shorePlaces"]>[number] | undefined {
+  if (!world.raidGround) return undefined;
+  const plan = world.raid?.plan ?? world.raidDue?.plan, places = world.shorePlaces ?? [];
+  return places.find((p) => p.id === (plan?.place ?? "cove")) ?? places[0];
+}
+
+/**
+ * The place a night's work is done at: the beach the service names; in a raid, where the party lands, and not the battery that its orders name first
+ * (the user, 2026-12-28); else the first place the orders name (T218).
+ */
 export function servicePlace(world: World): (Pt & { id: string; name: string }) | null {
-  const beach = world.service ? world.shorePlaces?.find((p) => p.id === world.service!.place) : undefined;
+  const beach = world.service ? world.shorePlaces?.find((p) => p.id === world.service!.place) : landingPlace(world);
   return (beach && orderedPlace(world, beach.id)) ?? world.levelOrders?.places?.[0] ?? null;
 }
 

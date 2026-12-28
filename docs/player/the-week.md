@@ -146,6 +146,9 @@ whether you will settle it with him:
 - **Settle how it is done,** on any battery but Erquy's. What comes of it is still left to chance, but the plan is yours and changes the odds: see below.
 - **Go back** to the chart of the bay, and choose something else.
 
+The cove where you are to take the passengers off is under the Cap d'Erquy. The first time you choose a raid there, your first lieutenant says that it will rouse the place, and that he would look for
+soldiers on the cliff afterwards. He says it before anything is settled, and only once in the week: if you have heard it from him at the council, he does not repeat it.
+
 **In force 6 or more no boat can land a party on this coast.** The question says so. Left to chance on such a day, they
 stand in, look at the sea on the shore, and come back with nobody sent and nobody hurt. Your people think the better of you for it, once in the week, whether you were playing the raid or
 had left it to chance.

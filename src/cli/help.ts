@@ -1417,7 +1417,7 @@ What may be done:
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
   Stand for a place         one she cannot reach by dark: all day and all night, off it at daylight
 On a day blowing onto the land the master questions standing in: 1 to do it, 2 to keep the sea.
-A raid on the battery on the Cap d'Erquy asks first, outside the story, how it is to be done:
+A raid on the Cap d'Erquy, above your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
 A raid on any other battery, or a vessel cut out, isn't played: the dice decide, by your plan.
@@ -1779,7 +1779,7 @@ A furnace heats shot from twenty minutes to an hour and a quarter after the alar
 its smoke. A hot ball lodged in her may set her on fire. At quarters the firemen fight it at once;
 unfought it spreads in about ten minutes and reaches the magazine in about fifteen.
 
-Taking it from the land side (hoist out a boat first):
+Taking it from the land side ("take us in closer" is to the landing place; hoist out a boat first):
   are we close enough?       the boats' pull, their guns' reach, and how near the water lets her go
   storm the battery          (or land the party at the cove to take the battery, send the boats to
                              spike the guns): the first lieutenant lays the plan before you, paused
@@ -1806,7 +1806,7 @@ strand below the town (out of the guns, but beside the village). Damage is real:
 shot kills and wounds. It ends with the party back aboard or lost ashore, the ship lost, or the
 raid given up ("stand out to sea", twice, with nobody sent), and your letter to the admiral.
 ${more("batteries.md")}`,
-    examples: { orders: ["are we close enough?", "how close can we get?", "storm the battery", "land the party to destroy the battery", "recall the party", "how does the battery bear?", "how far is the cape?", "where are the batteries?"] },
+    examples: { orders: ["are we close enough?", "how close can we get?", "take us in closer", "storm the battery", "land the party to destroy the battery", "recall the party", "how does the battery bear?", "how far is the cape?", "where are the batteries?"] },
   },
   {
     id: "chasers", title: "Bow and stern chasers", aliases: ["chaser", "chase-guns", "bow-chasers", "stern-chasers", "pitch"],

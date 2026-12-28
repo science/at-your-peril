@@ -5,7 +5,7 @@
  * Another mission would supply its own facts, plans and words, and have the same scene.
  */
 import { councilFacts, type Company, type Seat, type Sitter } from "./council-facts.ts";
-import { agreeNext, objections, planStands, proposals, settled, type Plan } from "./council-plans.ts";
+import { agreeNext, objections, planStands, proposals, settled, type Objection, type Plan } from "./council-plans.ts";
 import * as W from "./council-words.ts";
 import type { Book, Act, Line, Moment, Play, Saying, When, Own } from "./lightbox.ts";
 import { weekChart } from "./week-chart.ts";
@@ -18,6 +18,8 @@ export interface Council {
   plans: Record<string, { plan: Plan; against?: Sitter; heard?: string }>;
   /** For each moment and each thing said, which ways of saying things are used up by it. */
   uses: Record<string, string[]>;
+  /** Where the first lieutenant says of a raid at Erquy that it is too near the cove: heard here, he does not say it again at the chart (`Week.coveTold`). */
+  cove: string[];
 }
 
 /** The most choices of his own that the captain is offered at once. */
@@ -31,7 +33,8 @@ function others(week: Week, plans: readonly Plan[]): Choice[] {
 }
 
 export function councilOf(week: Week, company: Company): Council {
-  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {};
+  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {}, cove: string[] = [];
+  const ofCove = (o: Objection | undefined, c: Choice, where: string): void => { if (o?.why === "near-the-cove" && o.sitter.role === "first-lieutenant" && c.kind === "raid" && c.battery === "erquy") cove.push(where); };
   let noted: string[] = [], shared = 1;
   const use = (id: string): void => { built[id] = (built[id] ?? 0) + shared; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
   const stands = planStands(week), mine = proposals(week, company, facts);
@@ -91,11 +94,12 @@ export function councilOf(week: Week, company: Company): Council {
     const all = objections(week, company, plan.aims[0]!, plan.by, facts), o = all.find((y) => !spoken.includes(y.why) && !men.includes(y.sitter.name)) ?? all.find((y) => !spoken.includes(y.why)) ?? all[0], heard = i ? "said against" : "plans";
     if (o) { spoken.push(o.why); if (i) men.push(o.sitter.name); }
     plans[`plan-${i + 1}`] = { plan, ...(o ? { against: o.sitter, heard } : {}) };
+    ofCove(o, plan.aims[0]!, heard);
     return o && at(heard, () => W.against(x, o, plan.aims[0]!));
   });
   // Asked, in his own words, about one of the plans: something that has not been said against it yet.
   mine.forEach((plan, i) => {
-    const o = objections(week, company, plan.aims[0]!, plan.by, facts).find((y) => !spoken.includes(y.why)); if (o) spoken.push(o.why);
+    const o = objections(week, company, plan.aims[0]!, plan.by, facts).find((y) => !spoken.includes(y.why)); if (o) spoken.push(o.why); ofCove(o, plan.aims[0]!, `said doubt-${i + 1}`);
     const said = W.nothingMore(plan); acts[`doubt-${i + 1}`] = { answers: at(`said doubt-${i + 1}`, () => [o ? W.against(x, o, plan.aims[0]!) : said]), stays: true, again: o ? said : W.askedTwice(plan) };
   });
   const [soonest, ...theirs] = contra, answers = [...theirs.filter((l): l is Line => !!l), ...at("weighed", () => [W.beat(x), W.beat(x)])];
@@ -124,6 +128,7 @@ export function councilOf(week: Week, company: Company): Council {
   shared = 0.1;
   wants.forEach((c, i) => {
     const [o] = objections(week, company, c, "captain", facts), id = `own-${i + 1}`, plan: Plan = { by: "captain", name: captain, aims: [c], day: week.day };
+    ofCove(o, c, `said ${id}`);
     act(id, at(`said ${id}`, () => [o ? W.against(x, o, c) : W.beat(x)])); plans[id] = { plan, ...(o ? { against: o.sitter, heard: `said ${id}` } : {}) };
     moment(id, "breakfast-table", at(id, () => [W.yours(x)]), [{ act: `do-${i + 1}`, words: "I have heard you, and that is what we'll do.", to: "settled" }, { ...again, words: "Then let me think of yours again." }, leave], null);
     act(`do-${i + 1}`, at(`said do-${i + 1}`, () => [W.taken(x, plan)]), end(id));
@@ -142,7 +147,7 @@ export function councilOf(week: Week, company: Company): Council {
     first: "table", moments, acts, goals: [{ id: "plan", words: "A plan for the week.", when: { count: "end", least: 1 } }],
     ends: ends.map((id, i) => ({ id, when: { count: "end", least: i, most: i }, lines: [] })), after: [],
   };
-  return { book, plans, uses };
+  return { book, plans, uses, cove };
 }
 
 /** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. Nothing, if it was broken off. */
@@ -151,6 +156,7 @@ export function councilClosed(week: Week, council: Council, p: Play): void {
   const been = [...p.passed, ...p.said.map((s) => `said ${s.act}`)], held = (week.council ??= { held: 0, said: {} });
   held.held++; held.day = week.day; held.dead = week.killed;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
+  if (council.cove.some((where) => been.includes(where))) week.coveTold = true;
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   if (p.end === "kept") agreeNext(week);
   const it = council.plans[p.end];

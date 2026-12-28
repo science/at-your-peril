@@ -149,6 +149,8 @@ export interface Week {
   royalists?: Royalists;
   /** She lay on the sand by daylight on the landing night, and was seen from the shore: every battery has been warned (R3). */
   alarmed?: true;
+  /** The first lieutenant has said that a raid at Erquy rouses the cove: once in the week, at the chart (week-flow.ts) or at the council. */
+  coveTold?: true;
   /** The last day by whose result those who advised it have been judged. */
   judged?: number;
 }

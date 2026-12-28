@@ -9,7 +9,7 @@ import { colours } from "../orders/colours.ts";
 import { nearWhy } from "../orders/compile.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { PULL_RECKONED } from "../orders/landing.ts";
-import { standInPoint } from "../orders/level-orders.ts";
+import { landingPlace, standInPoint } from "../orders/level-orders.ts";
 import { NEAR_ENOUGH } from "../orders/raid-aims.ts";
 import { ours, type World } from "../orders/world.ts";
 import { aboutWords, numberWords } from "../core/words.ts";
@@ -22,9 +22,8 @@ const far = (world: World, a: Pt, b: Pt): string => bearingWords(world, a, b).re
 
 /** The two answers, or null where there is no party to land. */
 export function raidCloseAnswer(world: World): { boats: string; water: string } | null {
-  const places = world.shorePlaces ?? [], plan = world.raid?.plan ?? world.raidDue?.plan;
-  const place = places.find((p) => p.id === (plan?.place ?? "cove")) ?? places[0], batteries = world.batteries ?? [];
-  if (!world.raidGround || !place || !batteries.length) return null;
+  const plan = world.raid?.plan ?? world.raidDue?.plan, place = landingPlace(world), batteries = world.batteries ?? [];
+  if (!place || !batteries.length) return null;
   const at = reckonedOf(world), d = apart(at, place), near = d <= NEAR_ENOUGH;
   const aim = batteries.find((b) => b.id === (plan?.battery ?? world.raidLevel?.battery)) ?? batteries[0]!, guns = Math.min(...batteries.map((b) => apart(at, b)));
   const away = !!world.raid && world.raid.stage !== "over";

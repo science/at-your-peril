@@ -80,13 +80,13 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 33. On the night with the patrol lugger, a captain who lies still at the outer berth lands them unseen on 21 nights of 24. Should the lieutenant advise lying still, or is judging his doubtful advice a part of that game?
 
 34. On the way into the pilot's channel he names a course fourteen times in eleven minutes, so that nothing is left to be made out from the marks. Should he hold back, and speak only when asked or when she is near the sand? Advised: yes.
-35. Should the first lieutenant warn, once, that a raid at Erquy will rouse the cove where the passengers are to be taken off? Advised: yes.
+35. *Answered 2026-12-28: yes. He says it when that raid is first chosen on the chart, unless he has said it at the council.*
 36. The night raid has two hours of beating and two at anchor with almost nothing said. Should something be seen or heard in that time, or should "next" run on to the first event?
 37. The landing ends on one bare line. Should it have two or three sentences, as the pickup has?
 38. The boat sent in from four miles, with no light seen, cost nothing. Should it?
 39. The extra boat from the dockyard only colours what is said. Should it be in the ship at sea?
 40, 41 and 42, on what the royalists are worth, were answered on 2026-12-28 (`the-royalists.md`, "The rule").
-43. In a raid, "take us in closer" makes for the battery on the cape, for it is named first in the orders. Should it mean the place where the party lands? Advised: yes.
+43. *Answered 2026-12-28: yes. It is to the cove, or to the strand once you have settled on it.*
 44. At Erquy the first lieutenant proposes the strand, and the cove costs fewer men and is carried more often, with the town battery left out. That is being measured with its gun firing. If it still holds, should he propose the cove?
 45. By day, with no land in the picture, a quiet marker at the edge of the page says "The land, south-southeast", and turns you to it. It is on every level with a coast. Should it stay on all of them? Advised: yes.
 

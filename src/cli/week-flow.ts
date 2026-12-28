@@ -47,6 +47,8 @@ export interface WeekFlow {
   firstLieutenant?: string | undefined;
   /** A raid chosen, or a vessel to be cut out, and the question how it is to be done waiting (T233): to be played, or settled, or left to chance. Neither is settled without it. */
   asking?: Extract<Choice, { kind: "raid" | "take" }>;
+  /** With that question the first lieutenant says what a raid at Erquy does to the cove: the first time that one is chosen, and no other. */
+  rouses?: true;
   /** It is to be played: by day or by night is being asked. */
   playing?: true;
   play?: { choice: InHand; night: boolean };
@@ -154,6 +156,12 @@ function raidWays(flow: WeekFlow, c: Choice): { way: "play" | "settle" | "chance
 /** Whether it blows too hard today for boats. */
 const blows = (flow: WeekFlow): boolean => flow.week.weather[flow.week.day - 1]!.force >= NO_LANDING_FORCE;
 
+/**
+ * What the first lieutenant looks for from a raid at Erquy (the user, 2026-12-28), before it is settled. He says no more than may come of it: soldiers seen on that cliff, or told of, when the week ends, if it was lately; and the
+ * passengers tell of them afterwards (`weekReport`, `errandTold`). The pickup itself is no harder for it (the-pickup-watched.md), so he does not say that it will be.
+ */
+const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to take the passengers off. A raid will rouse the whole place, and I'd look to see soldiers on the cliff after it, over the very ground where those people must wait for our boat. I'd sooner make our noise farther along the coast.";
+
 /** How it is to be done. Of the raid that can be played it is asked plainly, outside the story (the user, 2026-12-25: "I think we can engage in metagaming here"). */
 function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>): string[] {
   const { force } = flow.week.weather[flow.week.day - 1]!, played = !!flow.inHand?.(c), erquy = BATTERY_NAMES.erquy!, who = firstLieutenantAway(flow.week) ? "Master" : "First lieutenant";
@@ -165,6 +173,7 @@ function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>
   }
   if (c.kind !== "raid") return [];
   return [
+    ...(flow.rouses ? [`${who}: ${ROUSES_THE_COVE}`] : []),
     `(Outside the story) How is the raid on ${BATTERY_NAMES[c.battery] ?? c.battery} to be done?`,
     ...(played ? [] : [flow.inHand ? `It can't be played yet: only the raid on ${erquy} can.` : `It can't be played from the week by itself. In your career the raid on ${erquy} can.`]),
     ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast, or cut a vessel out: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),
@@ -275,7 +284,7 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
     if (way === "back") { delete flow.asking; return back(flow); }
     if (way === "settle" && ways[0]!.way === "settle") { const c = flow.asking; delete flow.asking; return { lines: openBoats(flow, c) }; }
     if (settles(flow.asking)) return { lines: [ways.length === 3 ? "(1 to settle how it is done, 2 to leave it to them, 3 or back for the chart.)" : blows(flow) ? "(1 to stand in, 2 or back for the chart.)" : "(1 to leave it to them, 2 or back for the chart.)"] };
-    if (way === "play" && ways[0]!.way === "play") { flow.playing = true; return { lines: questionLines(questionOf(flow)!) }; }
+    if (way === "play" && ways[0]!.way === "play") { flow.playing = true; delete flow.rouses; return { lines: questionLines(questionOf(flow)!) }; }
     return { lines: [ways.length === 3 ? "(1 to play it, 2 to leave it to chance, 3 or back for the chart.)" : "(1 to leave it to chance, 2 or back for the chart.)"] };
   }
   if (flow.asking) {
@@ -343,8 +352,9 @@ const closed = (lines: string[], r: FlowResult): FlowResult => ({ ...r, lines: [
 /** A choice made: a raid, or a vessel to be cut out, asks how it is to be done (T233); the blow at anchor is played as a level in the career; the rest are left to the officers. */
 function choose(flow: WeekFlow, c: Choice): FlowResult {
   if (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c))) {
-    delete flow.questioned;
+    delete flow.questioned; delete flow.rouses;
     flow.asking = c;
+    if (c.kind === "raid" && c.battery === "erquy" && !flow.week.coveTold) flow.rouses = flow.week.coveTold = true;
     return { lines: questionLines(questionOf(flow)!) };
   }
   if (!flow.inHand?.(c)) return doDay(flow, c);

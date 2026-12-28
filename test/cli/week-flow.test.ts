@@ -180,6 +180,29 @@ describe("how a raid is to be done", () => {
     }
   });
 
+  // Question 35 of the night of 2026-12-27: the pickup is from the cove under that cape, and nobody said so where the raid is chosen.
+  it("of a raid at Erquy the first lieutenant says, once, that it rouses the cove; and there is still the way back", () => {
+    const ROUSES = /First lieutenant: The cove is under that same cape, sir/;
+    const flow = career(), asked = flat(weekLine(flow, "raid erquy").lines);
+    expect(asked).toMatch(ROUSES);
+    expect(asked.indexOf("First lieutenant"), "before the question outside the story").toBeLessThan(asked.indexOf("(Outside the story)"));
+    expect(weekOpen(flow)!.question!.words[0], "the chart's page is told it too, however often it asks").toMatch(ROUSES);
+    expect(weekOpen(flow)!.question!.words[0]).toMatch(ROUSES);
+    expect(flat(weekLine(flow, "back").lines)).toMatch(/1\. Bréhat/);
+    expect(flow.week.day).toBe(1);
+    expect(flat(weekLine(flow, "raid erquy").lines), "said once").not.toMatch(ROUSES);
+    expect(JSON.stringify(weekOpen(flow)!.question!.words)).not.toMatch(ROUSES);
+  });
+
+  it("he says it after the master's question on a lee shore, and of no other battery; and with him away the master says it", () => {
+    const lee = career(); lee.week.weather[0] = { from: 0, force: 4 };
+    expect(flat(weekLine(lee, "raid erquy").lines)).not.toMatch(/that same cape/);
+    expect(flat(weekLine(lee, "1").lines)).toMatch(/that same cape/);
+    for (const where of ["fort-la-latte", "saint-brieuc"]) expect(flat(weekLine(career(), `raid ${where}`).lines), where).not.toMatch(/that same cape/);
+    const away = career(); away.week.officers = [{ role: "first-lieutenant", fate: "wounded", until: 5 }];
+    expect(flat(weekLine(away, "raid erquy").lines)).toMatch(/Master: The cove is under that same cape/);
+  });
+
   it("the battery on the Cap d'Erquy may be played, by day or by night; or left to chance", () => {
     const flow = career(), asked = flat(weekLine(flow, "raid erquy").lines);
     expect(asked).toMatch(/1\. Play it.* 2\. Leave it to chance.* 3\. Back to the chart of the bay/);
