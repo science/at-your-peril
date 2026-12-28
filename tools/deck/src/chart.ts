@@ -270,6 +270,17 @@ export function placeLabel(dot: { px: number; py: number }, width: number, heigh
   return at(beside[0]!, 0);
 }
 
+/**
+ * Words written across a leg near one of its ends (`end`; `u` the way along it to the other): `inward` pixels in, or further, a little at a time and no more
+ * than `most`, to be clear of what is written already. The pilot's two lines and the line in all meet at the entry, and were written there one over another.
+ */
+export function wordsOnLeg(end: { px: number; py: number }, u: { x: number; y: number }, inward: number, most: number, width: number, height: number, placed: readonly LabelBox[]): { x: number; y: number; box: LabelBox } {
+  const at = (d: number) => { const x = end.px + u.x * d, y = end.py + u.y * d - 6; return { x, y, box: { x0: x - width / 2, y0: y - height, x1: x + width / 2, y1: y + 2 } }; };
+  for (let d = inward; d <= most; d += 4) { const l = at(d); if (!placed.some((p) => overlap(l.box, p))) return l; }
+  return at(inward);
+}
+const overlap = (a: LabelBox, b: LabelBox): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
 /** A dot's own box (px), so that no name is written over it. */
 export const dotBox = (p: { px: number; py: number }, r = 5): LabelBox => ({ x0: p.px - r, y0: p.py - r, x1: p.px + r, y1: p.py + r });
 

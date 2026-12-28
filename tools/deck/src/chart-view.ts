@@ -22,7 +22,7 @@ import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "./chart-paper.ts";
-import { distanceWords, endWords, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { distanceWords, endWords, wordsOnLeg, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
 const TIME_DROP = 20;
@@ -700,7 +700,7 @@ export class ChartPage {
     else if (this.tool === "rule-ship" && this.pointer && !own) this.showReadout(this.pointer, "Her place is not pencilled on the chart.");
     else if (this.tool === "rule-ship" && !this.ruling) this.readoutEl.hidden = true;
     const ruling = this.ruling ?? held;
-    for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) drawLeg(g, at(l.a), at(l.b), this.legOf(l.a, l.b), `leg:${l.id}`);
+    for (const l of [...this.legs, ...(ruling ? [{ id: "ruling", ...ruling }] : [])]) names.push(...drawLeg(g, at(l.a), at(l.b), this.legOf(l.a, l.b), `leg:${l.id}`, names));
     this.crossAt = this.lineCrossings(sheet, drawn, at);
     const near = this.pointer && (this.tool === "tacks" || this.tool === "rule-ship" || this.ruling) ? this.crossAt[hit(this.crossAt, this.pointer, 12)] : undefined;
     if (near) { g.save(); g.strokeStyle = HOVER; g.lineWidth = 2; g.beginPath(); g.arc(near.px, near.py, 9, 0, 2 * Math.PI); g.stroke(); g.restore(); }
@@ -851,22 +851,26 @@ function pencilLine(g: CanvasRenderingContext2D, a: { px: number; py: number }, 
   g.restore();
 }
 
-/** A leg laid off with the rule: a pencil line with its distance along it and the bearing of each end from the other written there; on a short one, the bearing out alone. */
-function drawLeg(g: CanvasRenderingContext2D, a: { px: number; py: number }, b: { px: number; py: number }, leg: Leg, id: string): void {
+/** A leg laid off with the rule: a pencil line with its distance along it and the bearing of each end from the other written there; on a short one, the bearing out alone. Clear of the words `placed` already; its own are given back. */
+function drawLeg(g: CanvasRenderingContext2D, a: { px: number; py: number }, b: { px: number; py: number }, leg: Leg, id: string, placed: readonly LabelBox[]): LabelBox[] {
   g.save();
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.font = `italic 12px ${SERIF}`;
   pencilLine(g, a, b, id);
   g.textAlign = "center";
   const len = Math.hypot(b.px - a.px, b.py - a.py), both = len > ENDS_FROM, rimmed = (words: string, x: number, y: number) => { g.save(); g.strokeStyle = PAPER; g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(words, x, y); g.restore(); g.fillText(words, x, y); };
+  const boxes: LabelBox[] = [];
   if (!both) rimmed(readout(leg), (a.px + b.px) / 2, (a.py + b.py) / 2 - 6);
   else {
     const ends = endWords(leg.bearing), u = { x: (b.px - a.px) / len, y: (b.py - a.py) / len };
-    rimmed(distanceWords(leg.miles), (a.px + b.px) / 2, (a.py + b.py) / 2 - 6);
     const inward = Math.min(END_IN, len * 0.2);
-    rimmed(ends.from, a.px + u.x * inward, a.py + u.y * inward - 6);
-    rimmed(ends.to, b.px - u.x * inward, b.py - u.y * inward - 6);
+    const write = (words: string, end: { px: number; py: number }, way: { x: number; y: number }, from: number) => {
+      const l = wordsOnLeg(end, way, from, from + len * 0.25, g.measureText(words).width, 11, [...placed, ...boxes]);
+      boxes.push(l.box); rimmed(words, l.x, l.y);
+    };
+    write(ends.from, a, u, inward); write(ends.to, b, { x: -u.x, y: -u.y }, inward); write(distanceWords(leg.miles), a, u, len / 2);
   }
   g.restore();
+  return boxes;
 }
 
 /**

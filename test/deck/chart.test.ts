@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, wordsOnLeg, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -44,6 +44,16 @@ describe("the chart's geometry", () => {
     // With no panel it lies in the middle.
     const m = fit(sheet, 2000, 860, 40);
     expect(toScreen(m, 2000, 860, { e: 0, n: 0 }).px).toBeCloseTo(1000, 6);
+  });
+
+  it("writes a leg's words clear of those already written: further in along the leg, where three lines meet at the entry", () => {
+    const out = { x: 0, y: -1 }, first = wordsOnLeg({ px: 100, py: 100 }, out, 20, 200, 60, 11, []);
+    expect(first).toMatchObject({ x: 100, y: 74 });
+    const second = wordsOnLeg({ px: 104, py: 100 }, out, 20, 200, 60, 11, [first.box]);
+    expect(second.box.y1).toBeLessThanOrEqual(first.box.y0);
+    expect(second.y).toBeGreaterThan(74 - 30);
+    // Nowhere clear: where it would have stood.
+    expect(wordsOnLeg({ px: 100, py: 100 }, out, 20, 200, 60, 11, [{ x0: 0, y0: -999, x1: 300, y1: 999 }])).toMatchObject({ x: 100, y: 74 });
   });
 
   it("zooms about the pointer: the point under it stays under it; dragging pans", () => {
