@@ -64,7 +64,7 @@ import { keepAim } from "./kept.ts";
 import { boatSeesUs } from "./seeing-done.ts";
 import { wayAsked } from "./officers.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
-import { clearTo } from "./clear-water.ts";
+import { clearTo, clearWide } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
 import { depthAt } from "../coast/coast.ts";
 import { shoalRoute } from "./shoal-route.ts";
@@ -1897,9 +1897,9 @@ export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt
     if (Math.hypot(p.x - s.x, p.y - s.y) < ROUND_MADE && was.leg < was.points.length - 1) was.leg++;
     return was.points[was.leg]!;
   }
-  if (clearTo(world, s, to, draught)) { delete o.round; return null; }
-  if (!was || !was.points.length || (was.off && Math.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
-    const laid = shoalRoute(world, boat, s, to);
+  if (clearWide(world, s, to, draught)) { delete o.round; return null; }
+  if (!was || !was.points.length || (was.off && Math.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearWide(world, s, was.points[was.leg]!, draught)) {
+    const laid = shoalRoute(world, boat, s, to) ?? shoalRoute(world, boat, s, to, THIN);
     // In too little water to lay a way from: out to deeper water first, and he looks again there (T242, P7: at the edge of a drying flat the raid's cutter went on and off the sand from seven until midnight).
     // Coming back only: sent in, she gets off what she touches by herself (landing.ts), and would go here from pool to pool.
     const deep = laid || o.landing ? null : offGround(world, s, draught);
@@ -1908,9 +1908,12 @@ export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt
     o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
   } else was.looked = world.t;
   const r = o.round!;
-  for (let k = r.points.length - 1; k > r.leg; k--) if (clearTo(world, s, r.points[k]!, draught)) { r.leg = k; break; }
+  for (let k = r.points.length - 1; k > r.leg; k--) if (clearWide(world, s, r.points[k]!, draught)) { r.leg = k; break; }
   return r.points[r.leg]!;
 }
+
+/** The water under her he will do with where there is no way with a fathom (m; ESTIMATE). */
+const THIN = 0.5;
 
 /** Her people shoving her off by hand (m/s; ESTIMATE), and how far round her they look for water she floats in (m). */
 const SHOVE_RATE = 0.15, SHOVE_FEEL = [10, 20, 40, 80];
@@ -1960,11 +1963,12 @@ const BEAT_LOOK = 400;
  * Beating home on a coast (NB20; 4b, raid-night seed 1: the straight line to the ship was clear, but her tack took
  * her off it onto rock): with the way she makes for to windward and ground within BEAT_LOOK along either tack, she
  * takes to her oars and pulls along the clear line; she makes sail again within ROUND_NEAR of the ship, or once the
- * way is off the wind. Whether she is pulling home.
+ * way is off the wind. Getting off thin water she pulls whatever the wind, and she wants room beside each tack for
+ * her leeway (T242, P7: a tack clear by a dozen metres set the raid's cutter down on the rocks). Whether she is pulling home.
  */
 function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt): boolean {
   const s = boat.ship, draught = boat.cls.hull.draught;
-  const near = Math.hypot(ship.x - s.x, ship.y - s.y) < ROUND_NEAR, windward = upWind(world, boat, aim);
+  const near = Math.hypot(ship.x - s.x, ship.y - s.y) < ROUND_NEAR, off = !!o.round?.off, windward = off || upWind(world, boat, aim);
   if (o.homeOars) {
     if (!near && windward) return true;
     delete o.homeOars;
@@ -1976,9 +1980,9 @@ function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt)
   const twa = boat.crew.weatherliness.closeHauledTwa, wind = world.wind.meanDir;
   const tackClear = (side: number) => {
     const h = ((wind + side * twa) * Math.PI) / 180;
-    return clearTo(world, s, { x: s.x + BEAT_LOOK * Math.sin(h), y: s.y + BEAT_LOOK * Math.cos(h) }, draught);
+    return clearWide(world, s, { x: s.x + BEAT_LOOK * Math.sin(h), y: s.y + BEAT_LOOK * Math.cos(h) }, draught);
   };
-  if (tackClear(1) && tackClear(-1)) return false;
+  if (!off && tackClear(1) && tackClear(-1)) return false;
   o.homeOars = true;
   return true;
 }

@@ -68,4 +68,23 @@ describe("a boat sent in with rocks between her and the beach", () => {
     }
     expect(aboard).toBe(true);
   });
+
+  it("coming back under sail in the dark, she keeps room between her and the rocks, and is not set down on them", () => {
+    // The wind west: the tack that clears the rocks by a dozen metres sets her down on them.
+    const at = { x: 10_807, y: -2_901 }, w = offTheCape(at, 31_000), me = ours(w);
+    beginRaid(w, { battery: w.raidLevel!.battery, leader: "first-lieutenant", men: 28, marines: 12, boats: ["first-cutter"], place: "strand", work: "spike" });
+    const boat = errandBoat(w)!, o = boat.officer as BoatOfficer;
+    delete o.landing; o.oars = false;
+    Object.assign(boat.ship, { x: 12_300, y: -7_100, u: 0, v: 0, r: 0 });
+    me.boatRope = null;
+    obeyRecall(w, boat, o, null);
+    let aboard = false;
+    for (let i = 0; i < 2 * 7200 && !aboard && o.wrecked === undefined; i++) {
+      Object.assign(me.ship, { ...at, u: 0, v: 0, r: 0 });
+      stepWorld(w);
+      aboard = me.boatRope !== null || Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y) < 300;
+    }
+    expect(o.wrecked).toBeUndefined();
+    expect(aboard).toBe(true);
+  });
 });

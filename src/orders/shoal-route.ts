@@ -63,10 +63,10 @@ function lowestTide(world: World, at: Pt): number {
 
 /**
  * His route from `from` to `to`: null if there is no way that floats her (or none is needed, when the straight
- * line is clear, a single point). The squares and the clearing of legs read the same water.
+ * line is clear, a single point). `under`: the water he wants beneath her keel (m), a fathom unless he must do with less, in a boat. The squares and the clearing of legs read the same water.
  */
-export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRoute | null {
-  const need = draughtOf(v) + UNDER_KEEL;
+export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt, under = UNDER_KEEL): ShoalRoute | null {
+  const need = draughtOf(v) + under;
   const tLow = lowestTide(world, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
   const span = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) + 2 * Math.max(PAD, Math.hypot(to.x - from.x, to.y - from.y) / 2);
   const sq = Math.max(SQUARE, span / MOST_SQUARES);

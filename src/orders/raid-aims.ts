@@ -21,14 +21,14 @@ export function raidStep(world: World): LevelStep | null {
   // The level ended (its letter written): its orders ask nothing more (the agent's UAT, 2026-12-19: "The party is away"
   // after the letter).
   if (r?.stage === "over" || world.raidLevel?.ended) return null;
-  if (r) return { aim: "The party is away: bring them off when they come down.", ...waitsFor(world) };
+  if (r) return { aim: "The party is away: bring them off when they come down.", ...waitsFor(world, "away") };
   if (world.raidDue) return { aim: "The party waits for a boat alongside." };
   if (world.council) return { aim: "Settle the plan with the first lieutenant.", remind: "The plan's before you, sir: give me a number to change it, or \"carry on\" to send them." };
   const me = ours(world), boat = me.boatRope?.vessel;
   if (boat && me.boats.boats[boat]?.stage === "afloat") {
     return { aim: "Send the party: \"land the party\".", remind: "The boat's alongside, sir, and the party's ready to go down into her. (land the party to spike the battery)" };
   }
-  if (Object.values(me.boats.boats).some((b) => b?.stage === "hoisting out")) return { aim: "Hoist out the cutter: she's going into the water." };
+  if (Object.values(me.boats.boats).some((b) => b?.stage === "hoisting out")) return { aim: "Hoist out the cutter: she's going into the water.", ...waitsFor(world, "hoisting") };
   if (world.levelOrders?.id === "raid-night" && me.lights !== "darkened") {
     return { aim: "Darken ship, then close the cape.", remind: "We're showing our lights, sir. The battery will see them a long way off: I'd darken ship before we stand in. (darken ship)" };
   }
@@ -45,13 +45,18 @@ export function raidStep(world: World): LevelStep | null {
   return { aim, remind: `${where}We might stand in, heave to outside the reach of their guns, and hoist out the cutter. (make for the cove)` };
 }
 
-/** The party away, and the ship under way: she stands in again when the boat would have more than an hour's pull after her, and lies to when she is near enough (T242, P7: she had stood off a shoal, and nobody said more). */
-function waitsFor(world: World): Pick<LevelStep, "remind"> {
+/**
+ * A boat away with the party, or swayed out and not yet lowered, and the ship under way: she stands in again when the boat would have more than an hour's pull, and lies to
+ * when she is near enough (T242, P7: told to stand off a shoal, she ran fifteen miles to sea with her boat after her, or with the cutter at the yards, and nobody said more).
+ */
+function waitsFor(world: World, boat: "hoisting" | "away"): Pick<LevelStep, "remind"> {
   const me = ours(world), cove = world.shorePlaces?.find((p) => p.id === "cove"), at = reckonedOf(world);
   if (!cove || Math.abs(me.ship.u) < LYING_TO || lyingFast(me)) return {};
   const making = makingFor(world);
   if (Math.hypot(cove.x - at.x, cove.y - at.y) > NEAR_ENOUGH) {
-    return making ? {} : { remind: `We're leaving the boat a long pull after us, sir: the cove under the cape bears ${bearingWords(world, at, cove)}. We might stand in again. (make for the cove)` };
+    const why = boat === "away" ? "We're leaving the boat a long pull after us, sir" : "The cutter's swayed out, sir, and we're standing away";
+    return making ? {} : { remind: `${why}: the cove under the cape bears ${bearingWords(world, at, cove)}. We might stand in again. (make for the cove)` };
   }
+  if (boat === "hoisting") return { remind: "The cutter can't be lowered while we have this way on, sir. (heave to)" };
   return making ? { remind: "We're near enough for the boat to come back to us, sir: we might heave to and wait for her. (heave to)" } : {};
 }

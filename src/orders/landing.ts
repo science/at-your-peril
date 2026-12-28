@@ -25,7 +25,7 @@ import { boatOfficerOf, obeyRecall, offGround, planFor, pull, pullOff, waterBetw
 import { DT, ours, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
 import { goneHome, toldTomorrow } from "./lanterns.ts";
-import { clearTo } from "./clear-water.ts";
+import { clearTo, clearWide } from "./clear-water.ts";
 import { toKnots } from "../core/units.ts";
 import { START_HOUR } from "../core/clock.ts";
 import { makeSail } from "../crew/master.ts";
@@ -137,8 +137,6 @@ const VIA_EVERY = 15;
 const AT_PLACE = 1000;
 /** Off ground on her way, the longest she is about it before she tries her way again (s; ESTIMATE). */
 const OFF_GROUND_S = 300;
-/** Room kept on either side of a boat's way in (m; ESTIMATE: a few of her lengths). */
-const WAY_ROOM = 20;
 
 export function partyOf(world: World, id: string): ShoreParty | null {
   return world.shoreParties?.find((p) => p.id === id) ?? null;
@@ -491,16 +489,6 @@ function wayIn(world: World, boat: Vessel, o: BoatOfficer, place: ShorePlace, se
   }
   // Only further out than she is herself, or nowhere: she looks for the way round first, while she has water all about her.
   return wayRound(world, boat, o, along(place, seaward, APPROACH)) ?? beyond ?? along(place, seaward, furthest);
-}
-
-/**
- * The way clear with room to spare: WAY_ROOM to either side of it as well as on it (the agent's UAT, 2026-12-19: a
- * cutter that had pulled round her own ship's stern made for a point whose way in grazed the east point, and was
- * beached on it; the line itself was clear by ten metres).
- */
-function clearWide(world: World, from: Pt, to: Pt, draught: number): boolean {
-  const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, nx = -(to.y - from.y) / d, ny = (to.x - from.x) / d;
-  return [0, WAY_ROOM, -WAY_ROOM].every((o) => clearTo(world, { x: from.x + nx * o, y: from.y + ny * o }, { x: to.x + nx * o, y: to.y + ny * o }, draught));
 }
 
 /** How far to the side of the place's seaward line a point lies (m, to starboard of the line looking out positive). */

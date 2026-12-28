@@ -98,6 +98,19 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     expect(raidStep(w)!.remind).toBeUndefined();
   });
 
+  it("the cutter swayed out and the ship under way again: heave to, that she may go into the water; or first stand in (T242, P7: filled to clear a shoal, she sailed out of the bay with the cutter at the yards)", () => {
+    const w = raidLevel(1), cove = w.shorePlaces!.find((p) => p.id === "cove")!, me = ours(w);
+    hoistOut(w);
+    expect(raidStep(w)).toEqual({ aim: "Hoist out the cutter: she's going into the water." });
+    me.ship.u = 2.5; me.crew.manoeuvre = null;
+    w.reckoned = { ...w.reckoned!, x: cove.x, y: cove.y + 2 * 1852 };
+    expect(raidStep(w)!.remind).toBe("The cutter can't be lowered while we have this way on, sir. (heave to)");
+    w.reckoned = { ...w.reckoned!, y: cove.y + 5 * 1852 };
+    expect(raidStep(w)!.remind).toMatch(/^The cutter's swayed out, sir, and we're standing away: the cove under the cape bears south.*\. We might stand in again\. \(make for the cove\)$/);
+    issueOrders(w, [{ kind: "make-for", target: "cove", name: "the cove" }], me);
+    expect(raidStep(w)!.remind).toBeUndefined();
+  });
+
   it("the party away and the ship leaving them behind: he would have her stand in again; and near enough again, heave to (T242, P7: she had stood off a shoal, and ran fifteen miles to sea with her boat after her)", () => {
     const w = raidLevel(1), cove = w.shorePlaces!.find((p) => p.id === "cove")!, me = ours(w);
     hoistOut(w);

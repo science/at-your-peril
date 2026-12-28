@@ -19,3 +19,16 @@ export function clearTo(world: Coastal, from: Pt, to: Pt, draught: number): bool
   }
   return true;
 }
+
+/** Room kept on either side of a boat's way (m; ESTIMATE: a few of her lengths). */
+const WAY_ROOM = 20;
+
+/**
+ * The way clear with room to spare: WAY_ROOM to either side of it as well as on it (the agent's UAT, 2026-12-19: a
+ * cutter that had pulled round her own ship's stern made for a point whose way in grazed the east point, and was
+ * beached on it; the line itself was clear by ten metres).
+ */
+export function clearWide(world: Coastal, from: Pt, to: Pt, draught: number): boolean {
+  const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, nx = -(to.y - from.y) / d, ny = (to.x - from.x) / d;
+  return [0, WAY_ROOM / 2, -WAY_ROOM / 2, WAY_ROOM, -WAY_ROOM].every((o) => clearTo(world, { x: from.x + nx * o, y: from.y + ny * o }, { x: to.x + nx * o, y: to.y + ny * o }, draught));
+}
