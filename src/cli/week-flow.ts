@@ -24,6 +24,7 @@ import { PELICAN_PEOPLE, type Career } from "../exercise/career.ts";
 import type { Ask } from "../core/questions.ts";
 import { CALL, callCouncil, canCall, councilHeard, councilLine, goOn, settledToday, UNREAD, type Sitting } from "./council-flow.ts";
 import { boatsLine, canSettle, openBoats, tonight, whoLeads, type Boats } from "./night-flow.ts";
+import { openingWords } from "../exercise/royalists.ts";
 import { isStormed } from "../exercise/storming.ts";
 import { pilotsWord } from "../exercise/council-facts.ts";
 import type { SceneAt } from "./scene-server.ts";
@@ -230,15 +231,15 @@ export function weekOpen(flow: WeekFlow): WeekAt | null {
   };
 }
 
-/** A new week from its seed, on its first morning. */
-export function openWeek(seed: number): { flow: WeekFlow; lines: string[] } {
-  const flow: WeekFlow = { week: createWeek(seed) };
+/** A new week from its seed, on its first morning; `as`, how the landing night left it (the-royalists.md, R3): the soldiers brought off the beach, and a coast that was warned. */
+export function openWeek(seed: number, as: NonNullable<Parameters<typeof createWeek>[2]> = {}): { flow: WeekFlow; lines: string[] } {
+  const flow: WeekFlow = { week: createWeek(seed, undefined, as) };
   return { flow, lines: weekLines(flow.week) };
 }
 
 /** The week's pages at its morning: on the first, the opening; on a later one, taken up again, the morning alone. */
 export function weekLines(week: Week): string[] {
-  const opening = `The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in ${numberWords(weekDays(week))} days she goes back for them.`;
+  const opening = `The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in ${numberWords(weekDays(week))} days she goes back for them.${openingWords(week)}`;
   return week.day === 1 && !week.log.length ? ["", ...wrap(opening), ...morningLines(week)] : morningLines(week);
 }
 

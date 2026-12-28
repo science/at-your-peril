@@ -15,13 +15,14 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
+import { gameSeed, npmKept, parseArgs, seedLine, weekOptions } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { bookEnded, bookOpen, roomEnded, roomOpen, chartOpen, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { sceneHandler } from "./scene-server.ts";
 import { councilAt } from "./council-flow.ts";
+import { royalistsOf } from "../exercise/royalists.ts";
 import { openWeek, weekSaid, weekOpen, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { loadCoast } from "./coast-file.ts";
 import { chartCoastOf } from "../present/chart-coast.ts";
@@ -219,11 +220,11 @@ async function main(argv: string[]): Promise<void> {
     if (name === CAREER_ENTRY) return toCareer();
     if (name === WEEK_LEVEL) {
       const { seed, drawn } = gameSeed(args.seed);
-      const opened = openWeek(seed);
+      const opened = openWeek(seed, { ...(args.royalists === undefined ? {} : { royalists: royalistsOf(args.royalists) }), ...(args.alarmed ? { alarmed: true } : {}) });
       week = { ...opened.flow, ...(ask ? { own: true as const } : {}) };
       chartTold = false;
       rl.setPrompt("> ");
-      print([...opened.lines, ...(drawn ? [seedLine(name, seed)] : [])], false, false, { here: sceneLines() });
+      print([...opened.lines, ...(drawn ? [seedLine(name, seed, weekOptions(args))] : [])], false, false, { here: sceneLines() });
       return true;
     }
     if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log) && !practice(name)) return toCareer();

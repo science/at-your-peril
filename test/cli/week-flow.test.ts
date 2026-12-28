@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createWeek } from "../../src/exercise/week.ts";
 import { playedInHand } from "../../src/exercise/service.ts";
 import { openWeek, weekLine, weekLines, weekOpen } from "../../src/cli/week-flow.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
 
 const text = (ls: string[]) => ls.join("\n");
 /** The offing, the first of what is offered apart from the places. */
@@ -32,6 +33,16 @@ describe("the week at the terminal", () => {
     expect(said).toMatch(/7\. Lie in the offing, out of sight of the land\./);
     expect(said, "what may be done at a place is not in the list").not.toMatch(/\d\. (Show|Look|Raid)/);
     expect(lines.length, "a screen or so, the opening and the first morning's words with it").toBeLessThan(60);
+  });
+
+  it("a week begun with royalist soldiers aboard, or on a coast that was warned, says so at its opening, and without them says nothing (the-royalists.md)", () => {
+    const opening = (as?: Parameters<typeof openWeek>[1]) => text(openWeek(3, as).lines).split("THE MORNING OF")[0]!.replace(/\s+/g, " ");
+    expect(opening()).not.toMatch(/soldier|Kergoat|sand/);
+    expect(opening({ royalists: royalistsOf(100) })).toMatch(/M\. de Kergoat.*a hundred.*[Tt]wenty/);
+    expect(opening({ royalists: royalistsOf(120) })).not.toMatch(/left|behind/);
+    expect(opening({ royalists: royalistsOf(0) })).toMatch(/hundred and twenty.*still there/);
+    expect(opening({ royalists: royalistsOf(16), alarmed: true })).toMatch(/sixteen.*until it was light/);
+    expect(openWeek(3, { royalists: royalistsOf(16), alarmed: true }).flow.week).toMatchObject({ alarmed: true, royalists: { came: 16, left: 104 } });
   });
 
   it("a place chosen by number or name shows what is known there and what may be done, with a way back", () => {

@@ -1392,7 +1392,7 @@ ${more("patrol.md")}`,
     guide: "the-week.md",
     body: `THE WEEK BEFORE THE PICKUP
 
-npm start the-week   six days after the passengers are landed, a choice each morning.
+npm start the-week   six days, a choice each morning (with soldiers aboard: help royalists).
 
 Each morning at eight the master gives the wind and the first lieutenant the ship and the news.
 Then the chart of the bay, its six places west to east: how far each lies from the cove, the
@@ -1434,6 +1434,28 @@ fishermen's news (which may be wrong), smoke and patrol craft. A corvette from S
 out when the coast is roused; the orders forbid engaging her.
 
 The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
+See docs/player/the-week.md`,
+    examples: {},
+  },
+  {
+    id: "royalists", title: "Royalist soldiers in the week's raids", aliases: ["royalist", "kergoat", "soldiers"],
+    summary: "the week with up to 120 of them aboard, who go in with your landing parties",
+    guide: "the-week.md",
+    body: `ROYALIST SOLDIERS IN THE WEEK'S RAIDS
+
+npm start the-week -- --royalists 100             0 to 120 of them brought off the beach
+npm start the-week -- --royalists 16 --alarmed    and the ship was seen on the sand by daylight
+
+A trial of the rules, by name only: there is nothing of it in your career yet.
+
+  They go in with your landing parties, and about twenty of your own with them, or enough to make
+  fifty in all. They know the lanes, and a party that has them does not lose its way.
+  The more of them there are, the better a raid goes, and the fewer of your marines and seamen are
+  hurt. But a large party takes the boats two journeys, and is more easily heard.
+  They can be lost, and nobody comes in their place. The wounded mend in the offing, after yours.
+  With sixty or more, your officers may propose Fort-la-Latte.
+  On a coast that has been warned every battery is awake all week, and a raid is all but hopeless.
+
 See docs/player/the-week.md`,
     examples: {},
   },

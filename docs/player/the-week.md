@@ -8,6 +8,23 @@ off. The week is those six days. It is played as a choice each morning, not sail
 Start it with `npm start the-week` (it is not in the level menu yet). Each week is drawn from its seed:
 its weather, and what lies in the harbours. Without `--seed` a new one is drawn and printed.
 
+### With royalist soldiers aboard
+
+`npm start the-week -- --royalists 100` begins the week as it is after a night on which you brought royalist soldiers off
+a beach: any number up to 120, which is as many as were waiting there. This is a trial of the rules, and your career has none of
+it yet. Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
+
+- **They go in with your landing parties.** About twenty of your own go with them, or enough to make fifty in all if they are few. They
+  know the lanes, so a party that has them does not lose its way in the dark.
+- **The more of them there are, the better a raid goes, and the fewer of your marines and seamen are hurt.** With sixty or more, your officers
+  may even propose Fort-la-Latte. But a large party takes the boats two journeys, makes more noise, and has more men in it to be hit.
+- **They can be lost, like your own.** The evening's report tells their losses and yours apart. The wounded go to the
+  surgeon, and mend in the offing after yours do. The dead are brought off and buried at sea, unless the party was driven off or had too many to carry.
+- **A small number is still worth having.** With fifteen or twenty the odds are much as they were, and your own people are safer.
+
+Add `--alarmed` for the week after a night on which the ship lay on the sand until daylight, and was seen. Every battery is then on its guard all week,
+a raid is all but hopeless, and your officers propose none. There is other work on that coast.
+
 ## Each morning
 
 At eight o'clock the master gives you the wind, and the first lieutenant gives you the ship and the

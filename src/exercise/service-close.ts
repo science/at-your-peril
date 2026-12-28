@@ -10,12 +10,13 @@
  * invented, and the figures are ESTIMATES.
  */
 import { comesBack } from "./hooks.ts";
-import { numberWords } from "../core/words.ts";
+import { countWords, numberWords } from "../core/words.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
 import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
-import type { Effect, SceneScript } from "./scenes.ts";
+import { FEW, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
+import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS } from "./week-bay.ts";
 import type { Week } from "./week.ts";
@@ -143,18 +144,62 @@ function dauvergneHears(c: Career): string {
     : `"My friends are back, ${surname}, and ${done || "the coast has been kept busy"}. That is what I asked of you."`;
 }
 
+const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+/** The soldiers who came home to Jersey, the wounded among them. */
+const cameHome = (r: Royalists) => r.fit + r.wounded;
+
+/** The soldiers go ashore at Gorey (the-royalists.md, R3), after the passengers have said goodbye. */
+function soldiersAshore(c: Career): string[] {
+  const r = c.service?.week?.royalists; if (!r?.came) return [];
+  const n = cameHome(r); if (!n) return [`${THEIR_OFFICER} goes ashore in the same boat as the four, for there is nobody left for him to wait for.`];
+  return [`The castle sends its own boats for ${THEIR_OFFICER}'s people${n > FEW ? `, and they are most of an hour taking off ${countWords(n)} of them` : `, ${n === 1 ? "of whom there is one" : `of whom there are ${countWords(n)}`}`}. ${r.wounded ? "Mr Rennie sees his wounded down in a chair, and is particular about it. " : ""}${THEIR_OFFICER} goes last, and shakes hands with every man in the waist of the ship before he will go over the side.`];
+}
+
+/** By how much the number who came home moves Captain d'Auvergne: many of them, few, or something between (ESTIMATES, at the numbers by which the officers think of them). */
+const byTheNumber = (n: number) => (n >= MANY ? 1 : n >= FEW ? 0 : -1);
+/** A hundred came, or so near it that he would not say otherwise. */
+const AS_HE_ASKED = 90;
+
+/**
+ * What he thinks of the soldiers, told to the captain and to nobody else (the-royalists.md, R6): he sent for a hundred. By order there is nothing of them in the ship's log, and there is nothing in any letter
+ * (the user, 2026-12-28): this is the only place where the number is spoken of when the service is over. Null, for a week that had none in it.
+ */
+function inPrivate(c: Career): Beat | null {
+  const r = c.service?.week?.royalists; if (!r) return null;
+  const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(n), by: Effect[] = [{ regard: "dauvergne", by: byTheNumber(n) }];
+  const asked = "I sent for a hundred";
+  const words = !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
+    : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat."`
+    : n >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. There are ${many} men eating in my barrack who would have been shot against a wall at Saint-Brieuc if you had been in more of a hurry to be gone. I don't forget such things, and nor will they."`
+    : n >= MANY ? `"${asked}, ${surname}, and you have brought me ${many}. I know that beach, and I know what it is in December. I did not think to see so many, and I am obliged to you for every one."`
+    : n >= FEW ? `"${asked}, ${surname}, and I have ${many}. I know that beach, and I know what it is in December, and I don't reproach you with it. But I had hoped for more, and I'd sooner you heard that from me than from somebody else."`
+    : `"${asked}, ${surname}. ${cap(many)} came up the hill this morning, and I stood at the window for some time in case there should be others. You'll have had your reasons, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
+  const gone = !lost ? "" : `"${cap(countWords(lost))} more came off that beach with you, and ${lost === 1 ? "is" : "are"} not here," he says. "Kergoat tells me that ${lost === 1 ? "he" : "they"} fell among the guns with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
+  return {
+    title: "On the stair", lines: paragraphs(
+      `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []),
+      `"There will be nothing of ${r.came ? "them" : "that"} in my letter to Sir Edmund," he says. "I take it that there is nothing in your log."`),
+    question: "What do you say to him?",
+    choices: [
+      { label: "Tell him that there is nothing in it.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: by },
+      n ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: by }
+        : { label: "Ask him whether anybody can be sent for the others.", reply: paragraphs(`"Not to that beach," he says, "and not this winter." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: by },
+    ],
+  };
+}
+
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {
   const ship = c.ship.name, first = personIn(c, "first-lieutenant")?.short ?? "your first lieutenant";
   const d = regardOf(c, "dauvergne"), renouf: Effect[] = owedRenouf(c) ? [{ paid: "renouf", pounds: 21 }] : [];
-  const w = weekDone(c);
+  const w = weekDone(c), alone = inPrivate(c);
   const hard = [w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
   return {
     id: "service-close", place: "Gorey, Jersey, December 1796",
     beats: [
       { title: "Gorey roads", lines: paragraphs(
           `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have spent a week ashore in France in the clothes that they landed in.`,
-          ...errandTold(c), ...farewells(c)),
+          ...errandTold(c), ...farewells(c), ...soldiersAshore(c)),
         question: "How do you part with them?",
         choices: [
           { label: "Go up to the castle with them yourself.",
@@ -182,6 +227,7 @@ export function serviceClose(c: Career): SceneScript {
             reply: paragraphs(d >= 1 ? `"I had meant to," he says. "I shall write to Sir Edmund today."` : `He looks at you a moment. "Sir Edmund chooses his ships, ${c.name.split(" ").at(-1)}. I shall tell him what you did, and he may choose."`),
             effects: [{ regard: "dauvergne", by: d >= 1 ? 1 : -1 }] },
         ] },
+      ...(alone ? [alone] : []),
     ],
   };
 }

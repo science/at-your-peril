@@ -56,6 +56,14 @@ export function costApart(l: LostMen, way = 0, leader?: "killed" | "wounded"): s
 /** What was done with the dead, after the losses. */
 export const deadWords = (d: "brought" | "left" | undefined, n: number): string => (!d ? "" : d === "brought" ? ` The dead ${some(n, "man was", "were")} brought off.` : ` The dead ${some(n, "man was", "were")} left where ${some(n, "he", "they")} fell, for there was no carrying ${some(n, "him", "them")}.`);
 
+/** What the landing night brought, told as the week opens. Nothing, for a week with none of it in it. */
+export function openingWords(w: Week): string {
+  const r = w.royalists, sand = w.alarmed ? " The ship herself lay on the sand there until it was light." : ""; if (!r) return sand;
+  const n = (x: number) => countWords(x), left = r.left ? ` ${cap(n(r.left).replace(/^a /, "the "))} more were on the beach when the last boat came away.` : "";
+  return r.came ? ` ${THEIR_OFFICER}, who was once an officer in the King's regiment of Brittany, came off the same beach with ${n(r.came)} ${some(r.came, "soldier", "soldiers")} of the royalist army, and they are to go in with your landing parties this week.${left}${sand}`
+    : ` ${cap(n(r.left))} soldiers of the royalist army were waiting on the same beach to be brought off, and they are still there.${sand}`;
+}
+
 /** The day on which the first lieutenant speaks of the crowd on his deck: the first morning on which there are orders to give. */
 const firstDay = (w: Week) => (w.log[0]?.outcome === "repaired" ? 2 : 1);
 

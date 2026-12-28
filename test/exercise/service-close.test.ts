@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { acquaintance, migrateCareer, newCareer, type Career } from "../../src/exercise/career.ts";
 import { pickupEnded } from "../../src/exercise/service.ts";
 import { createWeek } from "../../src/exercise/week.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { applyEffects, type Effect, type SceneScript } from "../../src/exercise/scenes.ts";
 import { dauvergneAs, PASSENGERS, RENOUF } from "../../src/exercise/jersey.ts";
@@ -222,5 +223,51 @@ describe("Renouf's money (T219)", () => {
   it("what he was promised he is paid, whichever way they are parted with, and it is owed no longer", () => {
     const { c, s } = close([{ ledger: { who: "renouf", kind: "he-owes", cause: "you promised him" } }], "owes"); expect(text(s)).toMatch(/twenty guineas/);
     for (const x of s.beats[0]!.choices!) { const after = applyEffects(c, x.effects, "service-close"); expect(after.money.paid).toBe(79); expect(after.ledger.filter((e) => e.who === "renouf")).toEqual([]); }
+  });
+});
+
+describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
+  const with_ = (came: number, lost: { dead?: number; missing?: number; wounded?: number } = {}) => {
+    const at = atPickup(["brehat"]), r = royalistsOf(came), gone = (lost.dead ?? 0) + (lost.missing ?? 0) + (lost.wounded ?? 0);
+    Object.assign(r, lost, { fit: came - gone }); at.service!.week!.royalists = r;
+    return pickupEnded(at, "taken-off");
+  };
+  const scene = (c: Career) => SCENES["service-close"](c), last = (c: Career) => scene(c).beats.at(-1)!;
+
+  it("a week that had none closes as it did, in two beats, with no word of them", () => {
+    const s = scene(pickupEnded(atPickup(["brehat"]), "taken-off"));
+    expect(s.beats.map((b) => b.title)).toEqual(["Gorey roads", "Mont Orgueil"]);
+    expect(text(s)).not.toMatch(/Kergoat|soldiers of|sent for a hundred/);
+  });
+
+  it("they go ashore at Gorey, and he says in private what he thinks of the number that came home", () => {
+    const words = [100, 70, 40, 16, 0].map((n) => last(with_(n)).lines.join(" ").replace(/\s+/g, " "));
+    for (const w of words) expect(w).toMatch(/I sent for a hundred/);
+    expect(new Set(words).size).toBe(5);
+    expect(words[1]).toMatch(/seventy/); expect(words[3]).toMatch(/[Ss]ixteen/);
+    expect(scene(with_(100)).beats[0]!.lines.join(" ")).toMatch(/M\. de Kergoat.*a hundred/);
+    expect(scene(with_(0)).beats[0]!.lines.join(" ")).not.toMatch(/Kergoat/);
+  });
+
+  it("the wounded came home, and the dead did not: he counts them, and has asked about them", () => {
+    const c = with_(70, { dead: 6, missing: 2, wounded: 5 }), said = last(c).lines.join(" ").replace(/\s+/g, " ");
+    expect(said).toMatch(/sixty-two/); expect(said).toMatch(/[Ee]ight/);
+    expect(text(scene(with_(5, { dead: 3, missing: 2 })))).toMatch(/nobody has come up the hill but Kergoat/);
+  });
+
+  it("his regard moves by it, whatever is answered: up for many, down for few", () => {
+    const moved = (n: number) => { const c = with_(n); return last(c).choices!.map((x) => regard(applyEffects(c, x.effects, "x"), "dauvergne") - regard(c, "dauvergne")); };
+    expect([100, 60, 59, 30, 29, 0].map((n) => new Set(moved(n)))).toEqual([1, 1, 0, 0, -1, -1].map((x) => new Set([x])));
+  });
+
+  it("nothing of them is in Sir Edmund's letter, in the papers or in the career's log: by order the log is false", () => {
+    for (const n of [100, 40, 0]) {
+      let c = with_(n, n ? { dead: 4 } : {});
+      for (const b of scene(c).beats) c = applyEffects(c, b.choices![0]!.effects, "service-close");
+      const letter = SCENES["carrow-answer"](c);
+      expect(text(letter)).toEqual(text(SCENES["carrow-answer"](applyEffects({ ...c, service: { ...c.service!, week: { ...c.service!.week!, royalists: undefined } } } as Career, [], "x"))));
+      c = applyEffects(c, letter.beats[0]!.choices![0]!.effects, "carrow-answer");
+      for (const s of [text(letter), papers(c).join(" "), JSON.stringify(c.letters), JSON.stringify(c.log)]) expect(s).not.toMatch(/royalist|Kergoat|soldiers|Breton[^ ]? (?!coast)|a hundred/i);
+    }
   });
 });

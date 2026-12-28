@@ -62,6 +62,20 @@ describe("command-line arguments", () => {
     expect(() => parseArgs(["--autopause", "sometimes"])).toThrow(/normal, aggressive or off/);
   });
 
+  it("--royalists N, and --alarmed: the week as a good or a poor landing night leaves it (the-royalists.md); neither, unless given", () => {
+    expect(parseArgs(["the-week", "--royalists", "100"])).toMatchObject({ scenario: "the-week", royalists: 100 });
+    expect(parseArgs(["the-week", "--royalists", "0", "--alarmed"])).toMatchObject({ royalists: 0, alarmed: true });
+    expect(Object.keys(parseArgs(["the-week"]))).not.toEqual(expect.arrayContaining(["royalists"]));
+    expect(parseArgs(["the-week"]).alarmed).toBeUndefined();
+    for (const bad of ["121", "-1", "2.5", "many"]) expect(() => parseArgs(["the-week", "--royalists", bad])).toThrow("--royalists takes a whole number from 0 to 120");
+    expect(() => parseArgs(["the-week", "--royalists"])).toThrow(/--royalists takes/);
+  });
+
+  it("they are in the line that plays the same week again", () => {
+    expect(seedLine("the-week", 7, " --royalists 100 --alarmed")).toBe("Seed 7: npm start the-week -- --seed 7 --royalists 100 --alarmed plays this game again.");
+    expect(npmKept({ npm_config_royalists: "true" }, "the-week")).toMatch(/npm kept --royalists for itself/);
+  });
+
   it("--seed must be a whole number from 1 up", () => {
     expect(() => parseArgs(["--seed", "abc"])).toThrow(/--seed takes a whole number/);
     expect(() => parseArgs(["--seed"])).toThrow(/--seed takes a whole number/);

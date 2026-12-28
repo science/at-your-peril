@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { ON_THE_BEACH } from "../exercise/royalists.ts";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
 /** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--officers-by-jev] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
@@ -43,7 +44,21 @@ export interface Args {
   skills?: Record<string, number>;
   /** Erquy's alarm as the week ends, 0 to 1 (--attention 0.2; the-pickup-watched.md): the level `pickup-watched` alone reads it. */
   attention?: number;
+  /** The week by itself: so many royalist soldiers came off the beach on the landing night (--royalists 100; the-royalists.md, R3). Absent unless given. */
+  royalists?: number;
+  /** The week by itself: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
+  alarmed?: true;
 }
+
+/** "100": the soldiers brought off the beach (--royalists). */
+export function parseRoyalists(s: string | undefined): number {
+  const n = s?.trim() ? Number(s) : NaN;
+  if (!Number.isInteger(n) || n < 0 || n > ON_THE_BEACH) throw new Error(`--royalists takes a whole number from 0 to ${ON_THE_BEACH} (as many as were waiting on the beach)`);
+  return n;
+}
+
+/** The week's own options as they are typed, for the line that plays the same week again. */
+export const weekOptions = (a: Pick<Args, "royalists" | "alarmed">): string => `${a.royalists === undefined ? "" : ` --royalists ${a.royalists}`}${a.alarmed ? " --alarmed" : ""}`;
 
 /** "0.2": Erquy's alarm (--attention). */
 export function parseAttention(s: string | undefined): number {
@@ -96,6 +111,8 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--calm") args.calm = true;
     else if (a === "--nerve") args.nerve = true;
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
+    else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
+    else if (a === "--alarmed") args.alarmed = true;
     else if (a === "--skills") args.skills = parseSkills(argv[++i] ?? "");
     else if (a === "--company") { const [q, b] = (argv[++i] ?? "").split(",").map(Number); if (Number.isFinite(q)) args.company = { quality: q!, belief: Number.isFinite(b) ? b! : 0 }; }
     else if (a === "--no-journal") args.journal = false;
@@ -119,7 +136,7 @@ export function parseArgs(argv: string[]): Args {
  * looked for, so a setting in the user's .npmrc (offline, save) is not mistaken for one.
  */
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
-  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage"]
+  const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "officers_by_jev", "journal", "damage", "royalists", "alarmed"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
     // npm sets a --no-x option to the empty string, a --x one to "true".
     .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replaceAll("_", "-")}`));
@@ -142,5 +159,5 @@ export function gameSeed(fixed: number | null, draw: () => number = drawSeed): {
   return fixed !== null ? { seed: fixed, drawn: false } : { seed: draw(), drawn: true };
 }
 
-/** What is said of a drawn seed as the game opens, so that the game can be played again. */
-export const seedLine = (level: string, seed: number): string => `Seed ${seed}: npm start ${level} -- --seed ${seed} plays this game again.`;
+/** What is said of a drawn seed as the game opens, so that the game can be played again; `more`: the other options it was started with. */
+export const seedLine = (level: string, seed: number, more = ""): string => `Seed ${seed}: npm start ${level} -- --seed ${seed}${more} plays this game again.`;
