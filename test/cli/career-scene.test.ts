@@ -130,5 +130,18 @@ describe("the scene's page, served by the game", () => {
     const deaf = atCouncil(false).flow, other = await serve(() => deaf); flowLine(deaf, "1"); expect((await post(other, { words: "never", after: 1 })).status).toBe(400);
   });
 
+  it("tells the page the end of a scene that another follows at once, and not where the next one stands (T242, P7: the page stood still at Mont Orgueil)", async () => {
+    const store = careerStore("hale", mkdtempSync(join(tmpdir(), "ayp-castle-")));
+    store.save({ ...recordOutcome(newCareer("Thomas Hale"), "first-command", "gazetted", {}), path: ["jersey", "passengers", "council", "a-particular-service"] });
+    const { flow } = openCareer(store), url = await serve(() => flow);
+    for (let i = 0; i < 5 && !bookOpen(flow); i++) flowLine(flow, "");
+    const castle = bookOpen(flow)!.book; let last: SceneAt | null = null, n = 0;
+    for (; n < 30 && bookOpen(flow)!.book === castle; n++) last = (await (await post(url, { n: 1, after: n })).json()) as SceneAt;
+    expect(bookOpen(flow)).toMatchObject({ said: [] }); expect(bookOpen(flow)!.book).not.toBe(castle);
+    expect(last!.book).toBe(castle); expect(last!.said).toHaveLength(n);
+    // A page still at the first is told of the other, and has said nothing in it.
+    const late = await post(url, { n: 1, after: n }); expect(late.status).toBe(409); expect(bookOpen(flow)!.said).toEqual([]);
+  });
+
   it("says that no scene is open when none is", async () => { const url = await serve(() => null); expect((await fetch(`${url}/scene/at`)).status).toBe(404); expect((await post(url, { n: 1, after: 0 })).status).toBe(404); });
 });

@@ -38,9 +38,9 @@ async function choose(it: number | string): Promise<void> {
   if (!career && typeof it === "number") { caught([...said, it]); return; }
   sending = true; field.waits(typeof it === "string");
   try {
-    const r = await (career ? post("say", { ...(typeof it === "string" ? { words: it } : { n: it }), after: said.length }) : post("scene/read", { book: book.id, facts: play.facts, said, words: it }));
+    const r = await (career ? post("say", { ...(typeof it === "string" ? { words: it } : { n: it }), after: said.length, book: at0?.book }) : post("scene/read", { book: book.id, facts: play.facts, said, words: it }));
     if (r.status === 503) note("That could not be read just now, and nothing has been said. Say it again, or choose.");
-    else if (r.status === 404) await over(); else if (!career && r.ok) caught([...said, (await r.json()) as Said]); else if (r.ok || r.status === 409) caught(((await r.json()) as At).said);
+    else if (r.status === 404) await over(); else if (!career && r.ok) caught([...said, (await r.json()) as Said]); else if (r.ok || r.status === 409) await stands((await r.json()) as At);
   } catch { note("The game does not answer. If it is still running, say it again."); }
   finally { sending = false; field.waits(false); }
 }
@@ -51,8 +51,10 @@ function caught(now: readonly Said[]): void {
   said = [...now]; const last = said.at(-1)!, mine = typeof last === "number" ? frameOf(from(said.slice(0, -1))).says[last - 1]! : { words: last.words };
   play = from(said); void show(mine);
 }
+/** Where the game has got to: in this scene, or in another that has followed it, which is played on a page of its own. */
+async function stands(now: At): Promise<void> { if (now.book === at0?.book && now.said.length >= said.length) caught(now.said); else await over(); }
 /** Something may be typed at the terminal while the page waits: it is looked at now and then. The last thing said closes the scene there, and it is not known what it was. */
-if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) caught(now.said); else await over(); })(), 1500);
+if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) await stands(now); else await over(); })(), 1500);
 
 async function show(mine?: { words: string; told?: string }): Promise<void> {
   const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at, cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);

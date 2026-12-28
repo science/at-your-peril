@@ -70,7 +70,7 @@ export interface WeekOptions {
 }
 
 /** What a page has sent, whatever it is. */
-interface Sent { n?: unknown; after?: unknown; line?: unknown; words?: unknown }
+interface Sent { n?: unknown; after?: unknown; line?: unknown; words?: unknown; book?: unknown }
 function read(body: string): Sent { try { return (JSON.parse(body) as Sent | null) ?? {}; } catch { return {}; } }
 /** The longest thing a page has to send: what the captain says, in any letters, and a little about it. */
 const MOST = 6 * LONGEST + 200;
@@ -81,13 +81,14 @@ export function sceneHandler(o: SceneOptions): (req: IncomingMessage, res: Serve
   let last: Promise<unknown> = Promise.resolve();
   const json = (res: ServerResponse, code: number, body: unknown) => void res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body));
   const take = async (body: string, res: ServerResponse): Promise<void> => {
-    const { n, after, words } = read(body), now = o.at(), own = typeof words === "string" ? words.replace(/\s+/g, " ").trim() : "";
+    const { n, after, words, book } = read(body), now = o.at(), own = typeof words === "string" ? words.replace(/\s+/g, " ").trim() : "";
     if (!Number.isInteger(after) || (words === undefined ? !Number.isInteger(n) || (n as number) < 1 || (n as number) > 9 : !own || own.length > LONGEST)) return json(res, 400, { error: "not a thing that can be said" });
     if (!now) return json(res, 404, { error: "no scene is open" });
-    if (after !== now.said.length) return json(res, 409, now);
+    if (after !== now.said.length || (book !== undefined && book !== now.book)) return json(res, 409, now);
     if (own && !now.own) return json(res, 400, { error: "there is nobody to read his own words" });
     await o.say(own ? `"${own}"` : n as number);
-    const then = o.at(), last = o.ended?.(), said = last?.book === now.book && last.said.length === now.said.length + 1 ? last.said : own ? now.said : [...now.said, n as number];
+    // Another scene may follow at once: it has a page to itself, and this one is told its own end.
+    const open = o.at(), then = open?.book === now.book && open.said.length >= now.said.length ? open : null, last = o.ended?.(), said = last?.book === now.book && last.said.length === now.said.length + 1 ? last.said : own ? now.said : [...now.said, n as number];
     // A number that is not offered changes nothing. The last thing said closes the scene.
     if (own && then && then.said.length === now.said.length) return json(res, 503, { error: "his own words could not be read" });
     if (then && then.said.length === now.said.length) return json(res, 400, { error: "that is not offered here" });
