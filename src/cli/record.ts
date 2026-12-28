@@ -46,6 +46,8 @@ export interface CommandLogHeader {
   cove?: CoveNight;
   /** The marines lent for a raid played from the career (mission-2-joined.md, J3). */
   marines?: number;
+  /** The royalist soldiers aboard for the raid (--royalists, or the career's; the-royalists.md, R4). A log without it has none. */
+  royalists?: number;
   /** The anchorage played from the career's week (J4): the day's blow, and no stranger. */
   blow?: { from: number; kn: number };
   /** The raid played from the career's week (J6, finding 4): her name, the day, the orders, the day's wind and sea, Erquy roused. */

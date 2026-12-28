@@ -92,7 +92,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "waypoint": return i.what === "name" ? typeof i.which === "string" && nameValid(i.name) : i.what === "mark" && i.which === undefined && (i.name === undefined || nameValid(i.name)) && (i.at === undefined || departureValid(i.at, mark)) && (i.tack === undefined || i.tack === "starboard" || i.tack === "larboard");
     case "measure": return ["bearing", "angle", "wait", "line", "bar", "pool", "jolly-boat"].includes(i.what) && [i.of, i.and].every((x) => x === undefined || mark(x)) && (i.deg === undefined || (i.deg > 0 && i.deg <= (i.what === "wait" && i.and === undefined ? 360 : 180)));
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
-    case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy") && (i.place === undefined || typeof i.place === "string");
+    case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy") && (i.place === undefined || typeof i.place === "string") && (i.royalists === undefined || i.royalists === "all" || i.royalists === "half" || (Number.isInteger(i.royalists) && i.royalists >= 0));
     case "withdraw": return true;
     case "discretion": return true;
     case "make-port": case "another-night": return true;

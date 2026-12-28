@@ -102,13 +102,13 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const n = readdirSync(dir).filter((f) => f.startsWith(`${level}-`) && f.endsWith(".jsonl") && !f.endsWith(".frames.jsonl")).length + 1;
   const file = join(dir, `${level}-${n}.jsonl`);
   const at = store.load(), raid = level === "raid" || level === "raid-night";
-  const lent = service && raid && at ? raidOptionsFor(at).marines : undefined;
+  const aboard = service && raid && at ? raidOptionsFor(at) : undefined, lent = aboard?.marines;
   const careerRaid = service && raid && at ? raidDayOf(raidOptionsFor(at)) : undefined;
   const careerPickup = service && level === "pickup" && at ? pickupOptionsFor(at) ?? undefined : undefined;
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
   const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day, ...(anchoring.first !== undefined ? { first: anchoring.first } : {}), ...(anchoring.pilot ? { pilot: anchoring.pilot } : {}) } } : {};
-  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
+  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },

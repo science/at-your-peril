@@ -80,6 +80,8 @@ export interface LevelOptions {
   cove?: CoveNight;
   /** The marines lent for a raid, likewise. */
   marines?: number;
+  /** The royalist soldiers aboard for a raid (the-royalists.md, R4), likewise. */
+  royalists?: number;
   /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
   blow?: { from: number; kn: number };
   stranger?: false;
@@ -126,7 +128,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const hour = name === "landing" && hourRead === "middle-watch" ? hourRead : undefined;
   const cove = replay ? replay.header.cove : serviceStore && (name === "landing" || name === "pickup") ? coveNightOf(serviceStore.load()) ?? undefined : o.cove;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
-  const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
+  const aboard = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }) : undefined, lent = aboard?.marines;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the
   // week's, so the day played again is the same night. A replay's from its header; the harness's as it passes them.
   const isRaid = name === "raid" || name === "raid-night", isPickup = name === "pickup";
@@ -139,6 +141,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const anchorAt = serviceStore && name === "anchorage" ? serviceStore.load() : null;
   const seed = (!replay && at && isRaid ? careerDaySeed(at, name) : null) ?? (!replay && anchorAt && anchorageOptionsFor(anchorAt) ? careerDaySeed(anchorAt, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
+  const royalists = !isRaid ? undefined : replay ? replay.header.royalists : aboard?.royalists ?? o.royalists;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
@@ -146,7 +149,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day, ...(day.first !== undefined ? { first: day.first } : {}), ...(day.pilot ? { pilot: day.pilot } : {}) } : o.anchorage;
   const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
-    ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
+    ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(royalists ? { royalists } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(o.armament && !replay ? { armament: o.armament } : {}),
   });
@@ -202,7 +205,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (world.pilot && world.people) world.people = [...world.people, { role: "pilot", name: RENOUF.name, short: RENOUF.short }];
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
-    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(cove ? { cove } : {}), ...(marines ? { marines } : {}), ...(royalists ? { royalists } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(chartNotes?.length ? { chartNotes } : {}), ...(nextTaught ? { nextTaught: true as const } : {}),

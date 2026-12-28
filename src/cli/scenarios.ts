@@ -62,6 +62,8 @@ export function sailDrill(seed = 1): World {
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
 export interface ScenarioOptions {
   progress?: Progress; par?: boolean; part?: number; night?: number; hour?: LandingHour; marines?: number;
+  /** The royalist soldiers aboard for the raid (the-royalists.md, R4). */
+  royalists?: number;
   /** What the career brings to the cove (T225). */
   cove?: CoveNight;
   /** The anchorage as a day of the week: the blow from the week's draw, and whether the stranger comes in. */
@@ -218,7 +220,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "and a furnace for heating shot; a gun on the point at the entrance with no works round it; troops in the village. "
       + "Take the battery on the cape: help batteries for its guns and for storming it.",
     describeWorld: (w) => raidDescribed(w, SCENARIOS.raid!.describe, "17 March 1796"),
-    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { ...(o?.marines ? { marines: o.marines } : {}), ...(o?.raid ?? {}) }),
+    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { ...(o?.marines ? { marines: o.marines } : {}), ...(o?.royalists ? { royalists: o.royalists } : {}), ...(o?.raid ?? {}) }),
   },
   "raid-night": {
     title: "The raid by night: Erquy's battery in the dark of the moon, 1796",
@@ -228,7 +230,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "the dark of the moon. The batteries on the heights, the gun on the point and the troops are as by day. Take the "
       + "battery on the cape: help batteries for storming it, help night for darkening ship.",
     describeWorld: (w) => raidDescribed(w, SCENARIOS["raid-night"]!.describe, "29 November 1796, the dark of the moon"),
-    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { night: true, ...(o?.marines ? { marines: o.marines } : {}), ...(o?.raid ?? {}) }),
+    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { night: true, ...(o?.marines ? { marines: o.marines } : {}), ...(o?.royalists ? { royalists: o.royalists } : {}), ...(o?.raid ?? {}) }),
   },
   // The pilotage trial (the-coast.md, CS12): on the Breton coast, not off Plymouth.
   pilotage: {

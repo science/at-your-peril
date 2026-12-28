@@ -72,6 +72,32 @@ An officer who thinks poorly of you keeps his doubts to himself. Type `carry on`
 up. On the deck page the plan is under **Alerts**, with a button for each of these. If you do not know how to begin,
 ask "what do I do now?": the first lieutenant gives you the next order at each step, from the offing to the boat.
 
+### With royalist soldiers aboard
+
+`npm start raid -- --royalists 60` (or `raid-night`; 0 to 120) begins with so many royalist soldiers in the ship. They go
+ashore with the party under M. de Kergoat, their officer, who was in the King's regiment of his province before the war,
+and the first lieutenant then sends fewer of our own: twenty, marines and seamen together, if there are royalists enough.
+Fifty of them go at the most, and the rest stay aboard.
+
+- **What they are worth.** They are more men in the assault; they know the paths, and nobody stumbles on the climb; and in the dark
+  they answer a sentry in French. The battery is carried more often with them.
+- **What it costs.** No fewer are hit, but while twenty of them are on their feet it is nearly always one of theirs, and when they are
+  fewer, as often ours as theirs.
+- **The boats.** With soldiers to land every boat goes, and together they carry seventy, which is fifty of them and twenty of ours. If a
+  boat is stove the party may want two trips. The first ashore then wait under the cliff until the last are in, and all go up
+  together; coming off, the boats fill and leave, and the rest wait on the beach for them to come back.
+- **The plan has a sixth item, the royalists:** as many as can go, half of that, or none, and with a boat stove as many as go in one trip,
+  which is what the first lieutenant then proposes.
+- **In your own words,** in the order or at the plan: `storm the battery with thirty royalists`, `send the royalists in`,
+  `storm the battery without the royalists`; and then `forty of them`, `half the royalists`, `all of them`, `leave the
+  royalists aboard`.
+- **If the boats are seen** on a later trip, or the alarm is given for any other reason, nobody else is sent in, and those
+  ashore go up at once.
+- **The report tells ours and theirs apart.** The dead are brought off to be buried at sea, unless the party was beaten back
+  or very badly cut up. Your letter says nothing of the royalists at all.
+
+The troops of the village march on the beach once they are alarmed, and any who wait there for a second trip are the ones they find.
+
 ## While the party is ashore
 
 You stay aboard. What happens ashore reaches you as the ship would learn it: musket shots on the heights if they are

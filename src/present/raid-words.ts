@@ -4,18 +4,20 @@
  * (The plan put them in src/exercise/raid-words.ts; the officers' names are the present layer's, so they are here.)
  */
 import type { CouncilItem } from "../orders/raid-council.ts";
-import { COUNCIL_ITEMS, councilFlaws, councilOptions, nextDark } from "../orders/raid-council.ts";
-import type { FlawId, RaidLeader, RaidPlan } from "../orders/raid.ts";
+import { councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, royalistsToGo } from "../orders/raid-council.ts";
+import { partySize, type FlawId, type RaidLeader, type RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
-import { raidResult } from "../orders/raid-ashore.ts";
+import { loadsOf, raidResult, tripCarries } from "../orders/raid-ashore.ts";
+import { PER_HEAD, PULL_RECKONED } from "../orders/landing.ts";
+import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { aboutWords, countWords } from "../core/words.ts";
 import { ours, type World } from "../orders/world.ts";
 import { spoken, type Speaker } from "./speaker.ts";
 import { clockTime } from "./text.ts";
-import { countWords } from "./view.ts";
 
 const LEADERS: Record<RaidLeader, string> = { "first-lieutenant": "I lead them myself", "second-lieutenant": "the second lieutenant leads", sergeant: "the sergeant of marines leads" };
 const LEADER_NAMES: Record<RaidLeader, string> = { "first-lieutenant": "I do, sir", "second-lieutenant": "the second lieutenant", sergeant: "the sergeant of marines" };
-const ITEM_NAMES: Record<CouncilItem, string> = { leader: "Who leads", men: "How many", place: "Where", work: "The work", when: "When" };
+const ITEM_NAMES: Record<CouncilItem, string> = { leader: "Who leads", men: "How many", place: "Where", work: "The work", when: "When", royalists: "The royalists" };
 
 function placeWords(world: World, id: string): string {
   const name = placeOf(world, id)?.name ?? id, climb = world.raidGround?.climbS[id];
@@ -26,6 +28,10 @@ function optionWords(world: World, item: CouncilItem, value: string | number, pl
   switch (item) {
     case "leader": return LEADER_NAMES[value as RaidLeader];
     case "men": return `${countWords(Number(value))} men${plan.marines ? ` and the ${countWords(plan.marines)} marine${plan.marines === 1 ? "" : "s"}` : ""}`;
+    case "royalists": {
+      const n = Number(value), trips = councilTrips(world, { ...plan, royalists: n }), all = n === world.raidGround?.royalists;
+      return n ? `${all ? `all ${countWords(n)}` : `${countWords(n)} of them`}, under M. de Kergoat, in ${trips === 1 ? "one trip" : `${countWords(trips)} trips`} of the boats` : "none of them";
+    }
     case "place": return placeWords(world, String(value));
     case "work": return value === "spike" ? "spike the guns" : "destroy them: spike them, burst them, burn the carriages and blow the magazine";
     // The dark to come when the plan does not yet name it (T90: the list said "after dark, about 13:00").
@@ -44,6 +50,7 @@ function valueOf(plan: RaidPlan, item: CouncilItem): string | number {
     case "place": return plan.place;
     case "work": return plan.work;
     case "when": return plan.at === undefined ? "now" : "dark";
+    case "royalists": return plan.royalists ?? 0;
   }
 }
 
@@ -53,13 +60,35 @@ const FLAW_SPEAKER: Record<string, Speaker> = { "first-lieutenant": "first-lieut
 function flawWords(world: World, flaw: FlawId, plan: RaidPlan): string {
   const b = (world.batteries ?? []).find((x) => x.id === plan.battery);
   switch (flaw) {
-    case "too-few": return `${capital(countWords(plan.men + plan.marines))} men are few against a guard of ${countWords(b ? b.gunners - b.down : 0)}, sir, if they're ready for us.`;
+    case "too-few": return `${capital(countWords(partySize(plan)))} men are few against a guard of ${countWords(b ? b.gunners - b.down : 0)}, sir, if they're ready for us.`;
     case "long-climb": return "It's a long climb, sir, and the troops in the village are not far off. Once they're alarmed they'll be down on the beach before us.";
     case "boats-in-arc": return "The boats will be under the guns at that place, sir.";
     case "daylight": return "By daylight they'll see the boats coming, sir. After dark would serve better.";
     case "moon": return "The moon will be up, sir. They'll see the boats on the water.";
+    case "trips": return tripsWords(world, plan);
     case "guns-short": return "With the first lieutenant ashore, sir, we'll be short at the guns.";
   }
+}
+
+/** How long the first of the party would lie on the beach for the rest (s), from where the master has her. */
+function beachWait(world: World, plan: RaidPlan): number {
+  const place = placeOf(world, plan.place)!, me = reckonedOf(world);
+  return loadsOf(world, plan, plan.boats[0]!).slice(1).reduce((s, l) => s + (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
+}
+
+/** The first lieutenant on those he would leave aboard, when he sends one boatload of more: the boats full with fifty, or what a second trip would cost. */
+function leftAboard(world: World, plan: RaidPlan): string[] {
+  const go = plan.royalists ?? 0, rest = (world.raidGround?.royalists ?? 0) - go, most = royalistsToGo(world), boat = plan.boats[0]!;
+  if (!go || rest <= 0 || go !== inOneTrip(world, boat) || councilTrips(world, plan) > 1) return [];
+  const others = rest === 1 ? "the other man" : `the other ${countWords(rest).replace(/^a /, "")}`;
+  return [spoken("first-lieutenant", go === most ? `I'd leave ${others} aboard, sir: the boats carry ${countWords(tripCarries(world, boat))}, and that fills them.`
+    : `I'd leave ${others} aboard, sir. To go back for ${countWords(most - go)} more would keep the first of the party ${aboutWords(beachWait(world, { ...plan, royalists: most }))} upon that beach.`)];
+}
+
+/** More than one trip of the boats: how long the first of them must wait on the beach for the rest, from where he has her. */
+function tripsWords(world: World, plan: RaidPlan): string {
+  const boat = plan.boats[0]!, loads = loadsOf(world, plan, boat), waits = beachWait(world, plan);
+  return `The boats carry ${countWords(tripCarries(world, boat))}, sir, so it's ${countWords(loads.length)} trips. From here the first of them must lie on that beach ${aboutWords(waits)} for the rest, and they'll be as long coming off.`;
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -68,10 +97,10 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function councilLines(world: World): string[] {
   const c = world.council!, plan = c.plan;
   const b = (world.batteries ?? []).find((x) => x.id === plan.battery);
-  const items = COUNCIL_ITEMS.map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}`);
+  const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}`);
   const head = `To take ${b?.name ?? "the battery"} from the land side, sir: ${LEADERS[plan.leader]}, as it stands.`;
   const flaws = councilFlaws(world).map((f) => spoken(FLAW_SPEAKER[f.who] ?? "first-lieutenant", flawWords(world, f.flaw, plan)));
-  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...flaws];
+  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...leftAboard(world, plan), ...flaws];
 }
 
 /** The options of the item asked, numbered. */
@@ -81,10 +110,37 @@ export function councilAskLines(world: World, item: CouncilItem): string[] {
   return [spoken("first-lieutenant", [`${ITEM_NAMES[item]}, sir?`, ...opts].join("\n"))];
 }
 
+/** The boats alongside between two loads of a party too large for one (the-royalists.md, R4). */
+export function raidTripWords(d: Record<string, unknown>): string {
+  const n = (k: string) => countWords(Number(d[k])), last = Number(d.going) === Number(d.left);
+  if (d.way === "in") return `The boats are back, sir. ${capital(n("ashore"))} are ashore, and ${last ? "the last" : "the next"} ${n("going")} are going down into them.`;
+  return `The boats are alongside with ${n("off")} of the party, sir, and going straight in again for ${Number(d.left) > 1 ? `the other ${n("left")}` : "the last man"}.`;
+}
+
+const LED: Record<string, string> = { "first-lieutenant": "the first lieutenant", "second-lieutenant": "the second lieutenant", sergeant: "the sergeant of marines" };
+
 /** The leader's report on his return, as the Gazette printed such things. */
 export function raidReportWords(d: Record<string, unknown>): string {
-  const lost = Number(d.lost), name = String(d.name ?? "the battery");
-  const loss = lost ? `with the loss of ${countWords(lost)} killed and wounded` : "without loss";
+  const lost = Number(d.lost), name = String(d.name ?? "the battery"), after = afterRoyalists(d);
+  const loss = after?.loss ?? (lost ? `with the loss of ${countWords(lost)} killed and wounded` : "without loss");
+  const led = d.led ? `${capital(LED[String(d.leader)] ?? "the officer who led them")} ${d.led === "killed" ? "is killed" : "is not come off"}, sir. M. de Kergoat gives this account of it. ` : "";
+  return `${led}${reportWords(d, loss, name)}${after?.said ?? ""}`;
+}
+
+interface Fell { killed: number; wounded: number; taken: number }
+/** With royalists in the party: whose the losses were, those left on the shore, the dead, and what M. de Kergoat is about. Null with none. */
+function afterRoyalists(d: Record<string, unknown>): { loss: string; said: string } | null {
+  const own = d.own as Fell | undefined, theirs = d.royalists as Fell | undefined;
+  if (!own || !theirs) return null;
+  const a = own.killed + own.wounded, b = theirs.killed + theirs.wounded, dead = own.killed + theirs.killed, taken = own.taken + theirs.taken;
+  const loss = !a && !b ? "without loss" : `with ${a ? countWords(a) : "none"} of ours${b ? `${a ? "" : ","} and ${countWords(b)} of the royalists` : ""} killed and wounded${b ? "" : ", and none of the royalists"}`;
+  const left = taken ? ` ${capital(countWords(taken))} of the party are left on that shore${theirs.taken ? ", and the French shoot such men as M. de Kergoat's when they take them in arms" : ""}.` : "";
+  const buried = !dead ? "" : d.dead === "left" ? ` We had to leave ${dead === 1 ? "our dead man" : "our dead"} where ${dead === 1 ? "he" : "they"} fell.` : ` We've brought ${dead === 1 ? "our dead man" : "our dead"} off with us, to be buried at sea.`;
+  const his = d.led ? "" : b || theirs.taken ? " M. de Kergoat is calling his people's names over in the waist." : d.taken ? " M. de Kergoat says that he has waited three years to walk into a battery of theirs, and is obliged to you." : "";
+  return { loss, said: `${left}${buried}${his}` };
+}
+
+function reportWords(d: Record<string, unknown>, loss: string, name: string): string {
   if (d.recalled && d.landed === false) return "We never got ashore, sir: we came back as you ordered.";
   if (d.recalled && !d.taken) return `We came off as you ordered, sir, ${loss}. ${capital(name)} stands as it was.`;
   if (!d.taken) return `We were beaten back at the top, sir, ${d.discovered ? "for they were ready for us" : "by a guard stronger than we looked for"}, and came off ${loss}. ${capital(name)} stands.`;
@@ -114,6 +170,8 @@ export function raidLetter(world: World): string[] {
   const dateline = `His Majesty's Sloop ${me.ship.name}, off the Cap d'Erquy, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
   const parts: string[] = [];
   const fought = (world.batteries ?? []).filter((b) => b.opened !== undefined), silenced = fought.filter((b) => b.silenced !== undefined).map((b) => b.name);
+  // The royalists are in no paper that goes home (the user, 2026-12-28): neither those sent nor those lost.
+  const theirs = res?.lost.royalists;
   const ship = { killed: me.rulings?.killed ?? 0, wounded: me.rulings?.wounded ?? 0 };
   const fight = fought.length ? ` I was fired upon by ${fought.length === 1 ? fought[0]!.name : "the batteries on the Cap d'Erquy"} as the sloop stood in${silenced.length ? `, and engaged them; ${silenced.join(" and ")} ${silenced.length === 1 ? "was" : "were"} silenced` : ""}.` : "";
   if ((!r || !res) && fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy, I found ${name} and the batteries about it.${fight.replace(" as the sloop stood in", "")} Finding them too strong to be attempted by a party from the sloop, I stood out again.`);
@@ -134,10 +192,11 @@ export function raidLetter(world: World): string[] {
       : r.recalled ? (landed ? "I judged it necessary to recall them before they could effect their object." : "I judged it necessary to recall them before they had landed.")
       : "They found the enemy prepared, and were obliged to re-embark.");
     if (r.lostAll && r.lostAt === "boat") parts.push("The boat bringing them off was lost on the rocks, and with her the party.");
-    parts.push(res.missing ? `${capital(countWords(res.missing))} of the party could not be brought off.` : "");
+    const missing = res.missing - (theirs?.taken ?? 0);
+    parts.push(missing ? `${capital(countWords(missing))} of the party could not be brought off.` : "");
   }
   // The loss of the whole: the party's and the sloop's under the batteries' fire.
-  const killed = (res?.killed ?? 0) + ship.killed, wounded = (res?.wounded ?? 0) + ship.wounded;
+  const killed = (res?.killed ?? 0) - (theirs?.killed ?? 0) + ship.killed, wounded = (res?.wounded ?? 0) - (theirs?.wounded ?? 0) + ship.wounded;
   if (r || fought.length) parts.push(killed + wounded ? `Our loss is ${countWords(killed)} killed and ${countWords(wounded)} wounded.` : "This service was performed without loss.");
   if (l.ended === "burnt") parts.push("I have further to report, with the deepest regret, the loss of the sloop by fire, kindled by the enemy's heated shot.");
   // From the career's week the letter goes to the officer whose orders sent him (J6, finding 4).
@@ -152,5 +211,6 @@ export function raidEndWords(world: World): string {
   if (l.ended === "burnt") return "the sloop is lost by fire";
   if (l.ended === "lost") return "the party lost ashore";
   if (l.ended === "left") return "the sloop has left the bay";
+  if (world.raid?.partLost) return `${res?.state === "standing" ? "the battery standing" : `the battery ${res?.state}`}, and part of the party left ashore`;
   return res?.state === "destroyed" ? "the battery destroyed and the party back aboard" : res?.state === "spiked" ? "the battery spiked and the party back aboard" : "the party back aboard, the battery standing";
 }

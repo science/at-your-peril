@@ -9,6 +9,7 @@
  * order, as it was before (`parseClause` in lexicon.ts). Like every lexicon frame, a reader takes
  * the clause only if it accounts for every word in it; anything else goes to the tiers above.
  */
+import { royalistsIn } from "./royalist-words.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
 import { findCourse, parseCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
@@ -1347,6 +1348,9 @@ function readRaid(said: string): DeckIntent | null {
   const rally = readRally(said);
   if (rally) return rally;
   if (WITHDRAW.some((f) => f.test(said))) return { kind: "withdraw" };
+  // Royalists named (the-royalists.md, R4): the order read without them, and how many of them go.
+  const men = royalistsIn(said), order = men && readRaid(men.rest);
+  if (men) return order?.kind === "storm" ? { ...order, royalists: men.of } : null;
   for (const f of STORM) {
     const m = f.exec(said);
     if (!m) continue;
@@ -2601,12 +2605,13 @@ export function findGunKind(clause: string): "carronades" | "long" | "chasers" |
 export function stormValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("storm", clause, ctx);
   if (lexed) return lexed;
+  const men = royalistsIn(wordsOf(clause).join(" "));
   const where = /\b(?:battery|fort) (?:on|at) (?:the )?([a-z]+(?: (?!(?:is|was|that|which|and|the)\b)[a-z]+)?)\b/.exec(clause);
   const destroy = /\b(?:destroy|blow up|blow it up|burst|wreck)\b/.test(clause);
   // The landing place said: "ashore in the cove under the cape" (the live run of 2026-12-19).
   const at = /\b(?:in|at|into) (?:the )?(cove(?: (?:under|below|by) (?:the )?[a-z]+)?)\b/.exec(clause);
   return { kind: "storm", ...(where ? { battery: `battery on ${where[1]}` } : {}), ...(at ? { place: at[1]!.replace(/ the /, " ") } : {}),
-    ...(destroy ? { work: "destroy" as const } : {}) };
+    ...(destroy ? { work: "destroy" as const } : {}), ...(men ? { royalists: men.of } : {}) };
 }
 
 /** A party landed or taken off: the lexicon's reading, else the boat named (the cutter by default). */

@@ -44,7 +44,7 @@ export interface Args {
   skills?: Record<string, number>;
   /** Erquy's alarm as the week ends, 0 to 1 (--attention 0.2; the-pickup-watched.md): the level `pickup-watched` alone reads it. */
   attention?: number;
-  /** The week by itself: so many royalist soldiers came off the beach on the landing night (--royalists 100; the-royalists.md, R3). Absent unless given. */
+  /** So many royalist soldiers came off the beach on the landing night (--royalists 100; the-royalists.md): the week by itself reads it (R3), and the raid on Erquy (R4). Absent unless given. */
   royalists?: number;
   /** The week by itself: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
   alarmed?: true;

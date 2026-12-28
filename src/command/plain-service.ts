@@ -9,6 +9,7 @@
  * chasing and convoy levels keep their readings.
  */
 import type { ParseContext } from "./context.ts";
+import { royalistsIn } from "./royalist-words.ts";
 
 /** A clause that is better not read than read as it would be. */
 export const NOT_READ = Symbol("not read");
@@ -109,8 +110,9 @@ export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT
   }
   if (ctx.raid && HIS_GUNS.test(said)) return NOT_READ;
   if (ctx.raid === "ahead") {
-    const line = rowOf(RAID_AHEAD, said);
-    if (line) return line;
+    // The royalists named (the-royalists.md, R4): read as any other party, and how many of them put back.
+    const men = royalistsIn(said), line = rowOf(RAID_AHEAD, men?.rest ?? said);
+    if (line) return men ? `${line} ${men.of === 0 ? "without" : `with ${men.of}`} royalists` : line;
     if (/^attack(?: (?:now|them|guns|battery|fort))?$/.test(said) && !ctx.vessels?.length) return "storm the battery";
   }
   if (!ctx.service) return null;

@@ -42,7 +42,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { unseenWords, type Unseen } from "../orders/lanterns.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
-import { raidReportWords } from "./raid-words.ts";
+import { raidReportWords, raidTripWords } from "./raid-words.ts";
 import { AT_ANCHOR, cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -939,10 +939,13 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidTaken": return d.dark ? `A rocket from ${d.name}, sir: they've carried it!` : `The colours are coming down at ${d.name}, sir! They've carried it.`;
     case "RaidRepulsed": return d.dark ? `The firing's died away at ${d.name}, sir, and no rocket.` : `The firing's stopped at ${d.name}, sir, and their colours still fly.`;
     case "RaidExplosion": return `An explosion at ${d.name}, sir! That's the magazine gone.`;
-    case "RaidLanded": return d.dark ? null : `The party's ashore at ${d.place}, sir.`; // seen through the glass by day
+    case "RaidLanded": return d.dark ? null : `${d.waits ? "The first of the party are" : "The party's"} ashore at ${d.place}, sir${d.waits ? ", and lying close under the bank while the boats come back for the others" : ""}.`; // seen through the glass by day
+    case "RaidTrip": return raidTripWords(d);
     case "RaidAtBeach": return d.dark ? null : "The party's down on the beach, sir."; // at night the deck cannot see it
     case "RaidAway": return `The party's going down into the ${d.boat}, sir.`;
-    case "RaidPartyLost": return d.where === "boat"
+    case "RaidPartyLost": return d.part
+      ? (d.where === "boat" ? "There's no sign of the boat, sir, nor of those who were still to come off in her. I fear they're lost." : "The firing by the beach has died away, sir. I fear for those we had not brought off.")
+      : d.where === "boat"
       ? "There's no sign of the boat, sir, nor of the party. I fear they're lost."
       : d.where === "battery"
       ? "The firing on the heights has stopped, sir, and their colours are still flying. Nobody's come down. I fear the party's taken."

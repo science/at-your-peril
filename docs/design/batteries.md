@@ -500,6 +500,35 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   a sergeant, a corporal and ten privates), when the career holds the admiral's loan (`LENT_MARINES`,
   `src/exercise/interlude.ts`, the flagship scene). Nothing starts the raid from the career yet: T88's chain of the
   mission will call it. The boat's crew lent with them changes nothing yet.
+- **Royalists in the raid (`the-royalists.md`, R4, 2026-12-28):** `RaidLevelOptions.royalists` (`npm start raid -- --royalists 60`,
+  kept in the game's header; from the week, `Week.royalists.fit`) puts them on the raid's ground, and `RaidPlan.royalists` is
+  how many go. With none, no die is drawn otherwise and golden is unchanged.
+  - **Fifty at the most go, with twenty of ours** (the user, 2026-12-28; `MOST_ROYALISTS`). The rest stay aboard.
+  - **What they bring.** Numbers: one is worth a seaman in the assault (ESTIMATE). The ground: they lead the way up, and there is no
+    stumble or dropped musket on the climb (`noiseChance`). Their French: in the dark a sentry who challenges them is answered in his own
+    language, so only ours count towards the party's being known (`discoveryChance`). By day all of them are seen. No new figure was made for these.
+  - **Whom a hit finds** (`hit`; the user, 2026-12-28): one of theirs nine times in ten while twenty or more of them are on their feet, evenly under
+    that, ours when none are left. A die for each man, drawn only with royalists in the party. The party's total loss is what the rules make it.
+  - **The boats** (`tripCarries`): the cutter with the launch, the second cutter and the jolly boat, a tenth more in each than the raid has
+    otherwise, sitting close: seventy, the figure the user goes by, so that they go in one trip. With a boat stove there are two: the party goes by
+    loads (`Raid.loads`, each a shore party of its own), ours in the first. Each later trip may be seen, at half the chance of the climb
+    (`BOATS_SEEN`, ESTIMATE). Coming off, the boats are filled each time (`fillBoats`), the hurt and the dead first, the officer in the last. Some
+    may be brought off and the rest lost (`Raid.partLost`). The first lieutenant proposes one trip (`inOneTrip`): measured before the rule
+    of fifty, ninety sent by two trips cost 29 of theirs in a raid at the cove, and forty-four in one trip cost 4, for the battery carried 97 times in a hundred
+    against 93. Those who wait on the beach for the boats are the ones the troops find.
+  - **The dead** are left if the party was beaten back or lost a third of those landed (`CUT_UP`, ESTIMATE).
+  - **Measured** (`npx tsx scripts/raid-royalists.ts`, 300 raids a case, the ship a mile off and undisturbed, nobody covering the beach with grape).
+    The battery carried in a hundred; then killed and wounded in a raid, on the average, in all, and how many of them were ours. The user expects some 5
+    and 15 with or without royalists. Nothing was tuned to that.
+    - The strand by day, which the first lieutenant proposes: none, carried 75, 3.3 and 7.5, all ours (and 1.5 taken); sixteen, 80, 3.6 and 8.2, ours
+      6.1; thirty, 84, 4.2 and 10.2, ours 3.0; fifty, 88, 4.8 and 12.9, ours 2.2.
+    - The strand by night, to spike: none, 77, 2.3 and 5.1; fifty, 93, 2.6 and 6.8, ours 1.1. To destroy: none, 77, 3.2 and 7.6; fifty, 93, 4.3 and 11.4,
+      ours 1.6. The guns were never destroyed from the strand, nor by day: the troops are up first.
+    - The cove by day, to spike: none, 78, 0.9 and 2.1; fifty, 95, 1.7 and 4.6, ours 0.7. To destroy: none, 78, 2.2 and 6.0; fifty, 95, 3.4 and 9.2, ours 1.2.
+    - The cove by night, to spike: none, 79, 0.8 and 1.9; fifty, 96, 1.1 and 2.9, ours 0.4. To destroy: none, 79 (destroyed 38), 2.0 and 5.5; fifty, 96
+      (destroyed 47), 3.2 and 8.5, ours 1.1.
+  - The measure times the boats' passages from passages rowed in the game; a boat that takes the ground on the ebb at the strand is not in it.
+    `--real N` plays the raids with the boats steered.
 - **The written orders and the aims (tickets.md T93, the user's UAT of 2026-12-17):** `raid` and `raid-night` open
   with the commodore's orders, after Smith's raid of 17 March 1796 (`raidOrders` in `src/cli/raid-level.ts`, on
   `World.levelOrders`): the convoy under the batteries, the cape's bearing and distance from her start, the three

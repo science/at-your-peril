@@ -31,6 +31,9 @@ read whole-line by `src/command/plain-questions.ts`. Jev keeps the verbs it has 
 
 **"Pull her up to the line" (2026-12-28), the pilot's channel alone.** `sweeps` takes `to?: "line"` with `work: "out"` (tests in `test/orders/channel-out.test.ts`, since the fixture's sea has no places). Jev only if the level joins mission 2: `sweeps`, with "line" read from the words.
 
+**Royalists with the raiding party (2026-12-28), the raid's levels.** `storm` takes `royalists?: number | "all" | "half"` ("storm the battery with sixty royalists", "send the royalists in", "storm the battery without the royalists"; fixture groups
+`storm-royalists`, `storm-all-royalists`, `storm-no-royalists`). No new verb: Jev's `storm_battery`, with how many read from the words (`royalistsIn`, `src/command/royalist-words.ts`, through `stormValues`). Jev lines to add: "put sixty of the Bretons ashore and have that battery out of it".
+
 **The sweeps by themselves (2026-12-28), every level.** `sweeps` takes `alone?: true`: "sweeps only", "sweeps alone", "under the sweeps", for which the sail comes off her too. No new verb: Jev's `sweeps`, with "only" or "alone" read from the words (`sweepsValues`).
 
 Nothing.

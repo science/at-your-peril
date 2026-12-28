@@ -245,7 +245,7 @@ export type DeckIntent =
    * Take a battery from the land side (batteries.md, model 8): the council opened on the battery named (as said;
    * left out, the nearest), the guns to be spiked unless "destroy" was said.
    */
-  | { kind: "storm"; battery?: string; work?: "spike" | "destroy"; place?: string }
+  | { kind: "storm"; battery?: string; work?: "spike" | "destroy"; place?: string; /** How many of the royalists aboard go with them (the-royalists.md, R4). */ royalists?: number | "all" | "half" }
   /** Recall the raiding party: they give up what they are about and fall back to the boats (model 8). */
   | { kind: "withdraw" }
   /** The captain below wounded hands the fight back to the first lieutenant: "fight her as you see fit" (the-captain-wounded.md, W3). */

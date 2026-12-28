@@ -29,6 +29,18 @@ unless given (`createWeek`'s third argument), and then nothing draws a die or sa
 **The close:** `inPrivate` in `service-close.ts` is the only place where the number is spoken of. Nothing of them may be in Sir Edmund's letter, the papers or the career's log: `test/exercise/service-close.test.ts` holds it.
 **Measured** (`npx tsx scripts/royalist-weeks.ts`, half a minute; whole weeks, the captain taking the first plan put to him): batteries destroyed in a week with 0, 16, 50, 90 and 120 aboard: 0.97, 0.97, 1.06, 1.19, 1.25; our killed 0.81, 0.52, 0.29, 0.28, 0.29; our wounded 6.3, 4.0, 2.1, 1.9, 1.8. Few
 of them spare our own people and do little for the raid; past fifty it is the other way about.
+### Royalist soldiers in Erquy's raid (`the-royalists.md`, R4, 2026-12-28)
+
+- **What:** `raid` and `raid-night` take `--royalists N`; the council has a sixth item for them; fifty go at the most, in every
+  boat, and by loads if a boat is stove; nine hits in ten find them while twenty are on their feet (`hit`; the user, 2026-12-28); their losses are told apart. The rules, the measure and the figures are in `batteries.md`, "Royalists in the raid".
+- **Where:** the loads, the losses and the dead in `src/orders/raid-ashore.ts` (`loadsOf`, `stepLoads`, `fillBoats`, `counted`), the plan in `raid-council.ts`
+  (`royalistsGo`, `inOneTrip`; `councilItems(world)` in place of the constant), the words in `src/present/raid-words.ts`, how many he says in
+  `src/command/royalist-words.ts`, read both by the parser and at the council. Tests: `test/orders/raid-royalists.test.ts`, `test/cli/raid-royalists.test.ts`.
+- **`raidResult`:** `lost.royalists { killed, wounded, taken }`, and the totals include them; `dead` is "brought-off" or "left". The week reads both.
+- **From the career:** `raidOptionsFor` passes `Week.royalists.fit` when there are any. No career has any until R5.
+- **Found:** a party of more than one load came off as it had gone in, six men in boats for sixty-four, while the rest lay under fire: mended (`fillBoats`). The
+  measure's first figures for the strand were false (its passage home was taken from one raid in which nobody came home) and were thrown away.
+- Not done: the royalists' own voice while they are ashore, and a covering party on the beach.
 
 ### Every level played by a captain who says yes (2026-12-28)
 

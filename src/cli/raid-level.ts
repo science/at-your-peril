@@ -57,9 +57,11 @@ export interface RaidLevelOptions {
   first?: number;
   /** The Jersey pilot aboard (T219). */
   pilot?: true;
+  /** The royalist soldiers aboard, fit to go with the party (the-royalists.md, R4). Kept beside the marines, and not in the day. */
+  royalists?: number;
 }
 /** The options that make the level the career's day: kept in a command log's header (`raid`) so a replay is the same day. */
-export type RaidDay = Omit<RaidLevelOptions, "night" | "marines" | "sergeantLost">;
+export type RaidDay = Omit<RaidLevelOptions, "night" | "marines" | "sergeantLost" | "royalists">;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -75,7 +77,7 @@ export function raidDescribed(world: World, describe: string, said: string): str
 
 /** The career's day of a raid's options (none if it is the level's own day): what a command log's header keeps. */
 export function raidDayOf(o: RaidLevelOptions): RaidDay | undefined {
-  const { night: _night, marines: _marines, sergeantLost: _sergeant, ...day } = o;
+  const { night: _night, marines: _marines, sergeantLost: _sergeant, royalists: _royalists, ...day } = o;
   return Object.keys(day).length ? day : undefined;
 }
 
@@ -90,7 +92,7 @@ export const ROUSED_AT = 0.5;
 /**
  * The level's options for a career: the marines the admiral lent, if he lent them (the flagship scene), as many as are left, and, in the
  * week (J6, finding 4), the career's day: her name, the day, the orders of the service, the day's wind and the sea it
- * raises, and Erquy roused if the week has roused it.
+ * raises, Erquy roused if the week has roused it, and the royalist soldiers aboard who are fit to go (the-royalists.md, R4).
  */
 export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career, "ship" | "service" | "log">>, opts: RaidLevelOptions = {}): RaidLevelOptions {
   const out: RaidLevelOptions = marinesLeft(c) ? { ...opts, marines: marinesLeft(c), ...(c.log && sergeantLost({ log: c.log }) ? { sergeantLost: true as const } : {}) } : { ...opts };
@@ -100,7 +102,7 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...pilotOf(c),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
   };
 }
 
@@ -163,6 +165,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
     climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60, troops: 60,
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS]] : []))),
     ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.sergeantLost ? { sergeantLost: true as const } : {}),
+    ...(opts.royalists ? { royalists: opts.royalists } : {}),
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service");

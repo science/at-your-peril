@@ -6140,6 +6140,66 @@
       ]
     },
     {
+      "id": "storm-royalists",
+      "section": "deck",
+      "status": "active",
+      "canonical": "storm the battery with sixty royalists",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm",
+          "royalists": 60
+        }
+      },
+      "lexicon": [
+        "storm the battery with sixty royalists",
+        "send sixty royalists to take the battery",
+        "send sixty of the royalists ashore to spike the guns",
+        "land the party to take the battery with sixty of the royalists"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "storm-all-royalists",
+      "section": "deck",
+      "status": "active",
+      "canonical": "storm the battery with all the royalists",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm",
+          "royalists": "all"
+        }
+      },
+      "lexicon": [
+        "storm the battery with all the royalists",
+        "storm the battery with the royalists",
+        "land the royalists to take the battery"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "storm-no-royalists",
+      "section": "deck",
+      "status": "active",
+      "canonical": "storm the battery without the royalists",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm",
+          "royalists": 0
+        }
+      },
+      "lexicon": [
+        "storm the battery without the royalists",
+        "storm the battery and leave the royalists aboard"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "storm-at-place",
       "section": "deck",
       "status": "active",

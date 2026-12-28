@@ -11,17 +11,64 @@ import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
 import { placeFor, placeOf } from "./landing.ts";
-import { beginRaid, boatCarries, marchFor, RAID_BOAT } from "./raid-ashore.ts";
-import { flawsIn, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
+import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, tripCarries } from "./raid-ashore.ts";
+import { flawsIn, MOST_ROYALISTS, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
 import { ours, type World } from "./world.ts";
 
-export type CouncilItem = "leader" | "men" | "place" | "work" | "when";
-export const COUNCIL_ITEMS: readonly CouncilItem[] = ["leader", "men", "place", "work", "when"];
+export type CouncilItem = "leader" | "men" | "place" | "work" | "when" | "royalists";
+const COUNCIL_ITEMS: readonly CouncilItem[] = ["leader", "men", "place", "work", "when"];
+/** What may be settled: with royalists aboard (the-royalists.md, R4), how many of them go, last, so that the others keep their numbers. */
+export const councilItems = (world: World): readonly CouncilItem[] => (world.raidGround?.royalists ? [...COUNCIL_ITEMS, "royalists"] : COUNCIL_ITEMS);
 
 export interface Council {
   plan: RaidPlan;
   /** The item whose options are offered, waiting for a number. */
   asking: CouncilItem | null;
+  /** He has said himself how many of ours go: they are not made up again when the royalists' number is changed. */
+  menSet?: true;
+}
+
+/** With royalists enough, no more of ours than this go: the officer, the marines, and those who lay the powder (the-royalists.md, "The rule"). */
+const OURS_WITH_THEM = 20;
+/** The party that the first lieutenant makes up when there are none. */
+const PARTY = 30;
+
+/** The seamen who go with so many royalists: enough of ours to make the party what it would have been without them, and never fewer than twenty of ours in all. */
+function seamenWith(world: World, royalists: number, boat: string): number {
+  const marines = world.raidGround?.marines ?? 0, sizes = menFor(world, boat), alone = sizes.includes(PARTY) ? PARTY : sizes.at(-1)!;
+  if (!royalists) return alone;
+  const party = Math.min(alone + marines, boatCarries(world, boat));
+  return Math.max(0, Math.max(OURS_WITH_THEM, party - royalists) - marines);
+}
+
+/** The royalists who may go: those aboard, and fifty at the most. */
+export const royalistsToGo = (world: World): number => Math.min(world.raidGround?.royalists ?? 0, MOST_ROYALISTS);
+
+/** So many royalists to go, or all of them, or half: as many as may at the most; ours made up to suit. How many go. */
+export function royalistsGo(world: World, said: number | "all" | "half"): number {
+  const c = world.council!, aboard = world.raidGround?.royalists ?? 0, n = Math.min(said === "all" ? aboard : said === "half" ? Math.round(aboard / 2) : said, royalistsToGo(world));
+  c.asking = null;
+  if (n) c.plan.royalists = n;
+  else delete c.plan.royalists;
+  if (!c.menSet && aboard) c.plan.men = seamenWith(world, n, c.plan.boats[0] ?? RAID_BOAT);
+  return n;
+}
+
+/**
+ * The most of the royalists who go with ours in one trip of the boats: what the first lieutenant advises. A second trip leaves the first of them for
+ * an hour on an open beach going in and the last of them for as long coming off, and costs far more than it wins (batteries.md, "Royalists in the raid").
+ */
+export function inOneTrip(world: World, boat: string): number {
+  return Math.max(0, Math.min(royalistsToGo(world), tripCarries(world, boat) - Math.max(OURS_WITH_THEM, world.raidGround?.marines ?? 0)));
+}
+
+/** The trips the boats make to land the party as it stands. */
+export const councilTrips = (world: World, plan: RaidPlan): number => (plan.royalists ? loadsOf(world, plan, plan.boats[0] ?? RAID_BOAT).length : 1);
+
+/** Of the royalists: all who may go; as many as go in one trip of the boats, if that is fewer; half; none. */
+function royalistSizes(world: World, plan: RaidPlan): number[] {
+  const all = royalistsToGo(world), room = tripCarries(world, plan.boats[0] ?? RAID_BOAT) - plan.men - plan.marines;
+  return [...new Set([all, ...(room > 0 && room < all ? [room] : []), ...(all >= 30 ? [Math.round(all / 2)] : []), 0])];
 }
 
 /** The boat the party goes in. */
@@ -81,18 +128,19 @@ function menFor(world: World, boat: string): number[] {
  * Open the council on the battery named (or the nearest), with the work asked for (spike, unless "destroy"), and the
  * landing place named if the level has it (by its words as said, "cove under cape"), else the first of `placesFor`.
  */
-export function openCouncil(world: World, opts: { battery?: string; work?: RaidWork; place?: string } = {}): { ok: true } | { ok: false; why: "no battery" | "no ground" | "raid on" } {
+export function openCouncil(world: World, opts: { battery?: string; work?: RaidWork; place?: string; royalists?: number | "all" | "half" } = {}): { ok: true } | { ok: false; why: "no battery" | "no ground" | "raid on" } {
   const b = batteryFor(world, opts.battery);
   if (!b) return { ok: false, why: "no battery" };
   if ((world.raid && world.raid.stage !== "over") || world.raidDue) return { ok: false, why: "raid on" };
   const places = placesFor(world, b), named = opts.place ? placeFor(world, opts.place)?.id : undefined;
   const place = named && places.includes(named) ? named : places[0];
   if (!place) return { ok: false, why: "no ground" };
-  const boat = raidBoat(world), sizes = menFor(world, boat);
+  const boat = raidBoat(world);
   world.council = {
-    plan: { battery: b.id, leader: "first-lieutenant", men: sizes.includes(30) ? 30 : sizes.at(-1)!, marines: world.raidGround?.marines ?? 0, boats: [boat], place, work: opts.work ?? "spike" },
+    plan: { battery: b.id, leader: "first-lieutenant", men: seamenWith(world, 0, boat), marines: world.raidGround?.marines ?? 0, boats: [boat], place, work: opts.work ?? "spike" },
     asking: null,
   };
+  if (world.raidGround?.royalists) royalistsGo(world, opts.royalists ?? inOneTrip(world, boat));
   return { ok: true };
 }
 
@@ -101,7 +149,11 @@ export function councilOptions(world: World, item: CouncilItem): (string | numbe
   const c = world.council!, b = batteryFor(world, undefined);
   switch (item) {
     case "leader": return ["first-lieutenant", "second-lieutenant", ...(world.raidGround?.marines && !world.raidGround.sergeantLost ? ["sergeant"] : [])];
-    case "men": return menFor(world, c.plan.boats[0] ?? RAID_BOAT);
+    case "men": {
+      const sizes = menFor(world, c.plan.boats[0] ?? RAID_BOAT), few = OURS_WITH_THEM - c.plan.marines;
+      return c.plan.royalists && c.plan.marines && few > 0 ? [few, ...sizes] : sizes;
+    }
+    case "royalists": return royalistSizes(world, c.plan);
     case "place": return placesFor(world, (world.batteries ?? []).find((x) => x.id === c.plan.battery) ?? b!);
     case "work": return ["spike", "destroy"];
     case "when": return nextDark(world) === null ? ["now"] : ["now", "dark"];
@@ -112,7 +164,7 @@ export function councilOptions(world: World, item: CouncilItem): (string | numbe
 export function councilPick(world: World, n: number): { asking: CouncilItem } | { set: CouncilItem } | { refused: true } {
   const c = world.council!;
   if (!c.asking) {
-    const item = COUNCIL_ITEMS[n - 1];
+    const item = councilItems(world)[n - 1];
     if (!item) return { refused: true };
     c.asking = item;
     return { asking: item };
@@ -122,7 +174,8 @@ export function councilPick(world: World, n: number): { asking: CouncilItem } | 
   c.asking = null;
   const p = c.plan;
   if (item === "leader") p.leader = value as RaidLeader;
-  else if (item === "men") p.men = value as RaidPlan["men"];
+  else if (item === "men") { p.men = value as RaidPlan["men"]; c.menSet = true; }
+  else if (item === "royalists") royalistsGo(world, value as number);
   else if (item === "place") p.place = value as string;
   else if (item === "work") p.work = value as RaidWork;
   else if (value === "now") delete p.at;
@@ -144,6 +197,7 @@ export function planSituation(world: World, plan: RaidPlan): RaidSituation {
   return {
     climbS: g.climbS[plan.place]!, inArc: underTheGuns(world, place), dark, moon: dark && skyLight(world.origin, ms).moon.altitude > 0,
     guard: b.gunners - b.down, alarmed: !!b.alarm, slackened: false, drawing: false, marchS: marchFor(g, plan.place), covered: false, boatsS: 0,
+    ...(plan.royalists ? { trips: councilTrips(world, plan) } : {}),
   };
 }
 

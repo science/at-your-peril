@@ -1005,7 +1005,7 @@ function raidFrame(world: World): RaidFrame {
   const troops: RaidFrame["troops"] = up === undefined || t < r.alarmAt! ? "quiet" : t < up ? "marching" : "up";
   return {
     battery: r.plan.battery, stage: r.stage, place: placeOf(world, r.plan.place)?.name ?? r.plan.place,
-    men: partyOf(world, r.party)?.count ?? r.plan.men + r.plan.marines, lost: r.lost, work: r.plan.work,
+    men: r.loads ? r.loads.reduce((n, l) => n + l.count, 0) : partyOf(world, r.party)?.count ?? r.plan.men + r.plan.marines, lost: r.lost, work: r.plan.work,
     ...(r.discovered ? { discovered: true } : {}), troops, ...(troops === "marching" ? { troopsIn: up! - t } : {}),
   };
 }

@@ -51,6 +51,16 @@ describe("the raid played from the career", () => {
     expect(raidOptionsFor(inTheWeek(3, REST + 0.3 * (1 - REST))).roused).toBeUndefined();
   });
 
+  it("the royalist soldiers fit to go are aboard for it, and in a week without any nothing is said of them", () => {
+    const c = inTheWeek(3, REST);
+    expect(raidOptionsFor(c)).not.toHaveProperty("royalists");
+    c.service!.week!.royalists = { came: 90, fit: 71, wounded: 12, dead: 7, missing: 0, left: 30 };
+    expect(raidOptionsFor(c).royalists).toBe(71);
+    expect(raidLevel(1, raidOptionsFor(c)).raidGround!.royalists).toBe(71);
+    c.service!.week!.royalists!.fit = 0;
+    expect(raidOptionsFor(c)).not.toHaveProperty("royalists");
+  });
+
   it("draws its seed from the week: the same day the same night, another day or level another", () => {
     const a = inTheWeek(2), b = inTheWeek(2), c = inTheWeek(4);
     expect(careerDaySeed(a, "raid-night")).toBe(careerDaySeed(b, "raid-night"));

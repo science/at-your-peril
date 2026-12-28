@@ -51,7 +51,7 @@ Type help <topic> for any of these:
   pickup-watched a prototype: fetching your people off a beach that the week has roused
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
   week       six days on the coast between the landing and the pickup: a choice each morning
-  royalists  the week with up to 120 of them aboard, who go in with your landing parties
+  royalists  the week or Erquy's raid with up to 120 aboard, who go in with your parties
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
   pilot      Jean Renouf of Jersey, if you asked for him: what he knows, and what he tells you
@@ -1498,12 +1498,12 @@ The seventh morning: the week's report, and the word on the coast about Erquy. q
 See docs/player/the-week.md
 ```
 
-## help royalists: Royalist soldiers in the week's raids
+## help royalists: Royalist soldiers in the raids
 
-Also found by: royalist, kergoat, soldiers. The guide's page: [Royalist soldiers in the week's raids](the-week.md).
+Also found by: royalist, kergoat, soldiers. The guide's page: [Royalist soldiers in the raids](the-week.md).
 
 ```text
-ROYALIST SOLDIERS IN THE WEEK'S RAIDS
+ROYALIST SOLDIERS IN THE RAIDS
 
 npm start the-week -- --royalists 100             0 to 120 of them brought off the beach
 npm start the-week -- --royalists 16 --alarmed    and the ship was seen on the sand by daylight
@@ -1518,7 +1518,16 @@ A trial of the rules, by name only: there is nothing of it in your career yet.
   With sixty or more, your officers may propose Fort-la-Latte.
   On a coast that has been warned every battery is awake all week, and a raid is all but hopeless.
 
-See docs/player/the-week.md
+npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
+
+  Fifty go at the most, with twenty of ours: every boat goes, and seventy fill them. With them the
+  battery is carried oftener. No fewer men are hit, but they are mostly theirs, not ours, while
+  twenty of them are on their feet. The plan has a sixth item, how many go; or say it:
+    storm the battery with thirty royalists       with all the royalists, without the royalists
+    forty of the royalists                        all of them, none of them, half the royalists
+  With a boat stove they may want two trips, and those who wait on the beach are the likeliest lost.
+
+See docs/player/the-week.md and docs/player/batteries.md
 ```
 
 ## help landing: Landing people on a beach

@@ -4,8 +4,12 @@
  * and the game stands still: a number changes an item (and a second number sets it), "carry on" sends the party,
  * "belay" gives it up. "Recall the party" brings them down to the boats.
  */
-import { belayCouncil, carryOn, COUNCIL_ITEMS, councilOptions, councilPick, openCouncil } from "../orders/raid-council.ts";
+import { belayCouncil, carryOn, councilItems, councilOptions, councilPick, openCouncil, royalistsGo } from "../orders/raid-council.ts";
 import { recallRaid } from "../orders/raid-ashore.ts";
+import { MOST_ROYALISTS } from "../orders/raid.ts";
+import { royalistsAtCouncil, type RoyalistsSaid } from "../command/royalist-words.ts";
+import { normalise } from "../command/normalise.ts";
+import { countWords } from "../core/words.ts";
 import { ours, type World } from "../orders/world.ts";
 import { boatName } from "../orders/boats.ts";
 import { councilAskLines, councilLines } from "../present/raid-words.ts";
@@ -13,12 +17,20 @@ import { spoken } from "../present/speaker.ts";
 import { clockTime } from "../present/text.ts";
 
 /** "Storm the battery": the council opened, or why it cannot be. */
-export function stormAnswer(world: World, order: { battery?: string; work?: "spike" | "destroy"; place?: string }): string[] {
-  const r = openCouncil(world, { ...(order.battery ? { battery: order.battery } : {}), ...(order.work ? { work: order.work } : {}), ...(order.place ? { place: order.place } : {}) });
-  if (r.ok) return councilLines(world);
+export function stormAnswer(world: World, order: { battery?: string; work?: "spike" | "destroy"; place?: string; royalists?: RoyalistsSaid }): string[] {
+  const r = openCouncil(world, { ...(order.battery ? { battery: order.battery } : {}), ...(order.work ? { work: order.work } : {}), ...(order.place ? { place: order.place } : {}), ...(order.royalists !== undefined ? { royalists: order.royalists } : {}) });
+  if (r.ok) return order.royalists === undefined ? councilLines(world) : [...tooMany(world, order.royalists), ...councilLines(world)];
   if (r.why === "no battery") return ["There's no battery here to take, sir."];
   if (r.why === "raid on") return ["We've a party on that errand already, sir."];
   return ["There's nowhere to put a party ashore for it, sir."];
+}
+
+/** More of the royalists asked for than there are. */
+function tooMany(world: World, said: RoyalistsSaid): string[] {
+  const aboard = world.raidGround?.royalists ?? 0;
+  if (!aboard) return said === 0 ? [] : [spoken("first-lieutenant", "We've no royalists aboard, sir.")];
+  if (typeof said === "number" && said > MOST_ROYALISTS && aboard > MOST_ROYALISTS) return [spoken("first-lieutenant", `${countWords(MOST_ROYALISTS).replace(/^./, (c) => c.toUpperCase())} of them is the most I can use, sir: that and twenty of ours fill the boats.`)];
+  return typeof said === "number" && said > aboard ? [spoken("first-lieutenant", `There are but ${countWords(aboard)} of them fit to go, sir.`)] : [];
 }
 
 /** "Recall the party". */
@@ -40,7 +52,7 @@ export function councilOpen(world: World): { text: string; answers: string[] } |
   const [said] = c.asking ? councilAskLines(world, c.asking) : councilLines(world), number = (_: unknown, i: number) => String(i + 1);
   return {
     text: said!.replace(/^First lieutenant: /, "").replace(/\s+/g, " "),
-    answers: c.asking ? councilOptions(world, c.asking).map(number) : ["carry on", ...COUNCIL_ITEMS.map(number), "belay"],
+    answers: c.asking ? councilOptions(world, c.asking).map(number) : ["carry on", ...councilItems(world).map(number), "belay"],
   };
 }
 
@@ -49,7 +61,7 @@ export function councilAnswer(world: World, text: string): string[] {
   const said = text.toLowerCase().replace(/[.!,]+$/g, "").replace(/^mr [a-z]+, /, "").trim();
   if (BELAY.test(said)) { belayCouncil(world); return [spoken("first-lieutenant", "Very good, sir. We'll leave the battery be.")]; }
   if (CARRY_ON.test(said)) {
-    const at = world.council!.plan.at;
+    const { at, royalists } = world.council!.plan;
     const r = carryOn(world);
     if (r.waiting) {
       // A boat on her way into the water (hoisted out, not yet afloat), or none at all.
@@ -58,7 +70,12 @@ export function councilAnswer(world: World, text: string): string[] {
         ? `Aye aye, sir. They'll go down into the ${boatName(ours(world).cls, coming)} as soon as she's in the water.`
         : "Aye aye, sir. They'll go down into the boat as soon as a boat is alongside: there's none on the boat rope now.")];
     }
-    return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : "Aye aye, sir. The party's going down into the boat.")];
+    return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : royalists ? "Aye aye, sir. The party's going down into the boats. M. de Kergoat asked for a place in the first of them, and he has it." : "Aye aye, sir. The party's going down into the boat.")];
+  }
+  // How many of the royalists, in plain words; and a number too great to be one of the choices, when it is they who are asked about.
+  if (world.raidGround?.royalists) {
+    const plain = normalise(text).text.replace(/\bthe /g, ""), asked = world.council!.asking === "royalists" && /^\d+$/.test(plain) && Number(plain) > councilOptions(world, "royalists").length ? Number(plain) : royalistsAtCouncil(plain);
+    if (asked !== null) { royalistsGo(world, asked); return [...tooMany(world, asked), ...councilLines(world)]; }
   }
   const n = /^\d+$/.test(said) ? Number(said) : NaN;
   if (!Number.isNaN(n)) {

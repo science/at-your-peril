@@ -175,7 +175,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The raid ashore (model 8): the officer of the watch hears and sees it from the deck; the leader reports on his return.
   RaidDiscovered: "officer-of-the-watch", RaidAssault: "officer-of-the-watch", RaidTaken: "officer-of-the-watch", RaidRepulsed: "officer-of-the-watch",
   RaidExplosion: "officer-of-the-watch", RaidAtBeach: "officer-of-the-watch", RaidTroops: "officer-of-the-watch",
-  RaidAway: "officer-of-the-watch", RaidLanded: "officer-of-the-watch", RaidPartyLost: "officer-of-the-watch",
+  RaidAway: "officer-of-the-watch", RaidLanded: "officer-of-the-watch", RaidTrip: "officer-of-the-watch", RaidPartyLost: "officer-of-the-watch",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
   SignalSeen: "lookout", BoatComesIn: "first-lieutenant", SignalRead: "signal-midshipman", DistressRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", BoatAnswersSignal: "signal-midshipman", BoatCourseRun: "officer-of-the-watch", BoatDroppingAstern: "officer-of-the-watch", SummonsRefused: "officer-of-the-watch", BoatBoardsStruck: "first-lieutenant", BoatNoPrizeCrew: "first-lieutenant", GivingWay: "master", BackOnCourse: "master", YawDone: "master", YawToFire: "master", PrizeAnswers: "signal-midshipman", HerBoatStage: "officer-of-the-watch", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };
@@ -214,7 +214,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "BoatOverdue") return "first-lieutenant";
   // The raid's leader reports on his return: the second lieutenant is the officer of the watch's voice, and the first
   // lieutenant passes on the sergeant's.
-  if (e.type === "RaidReported") return d.leader === "second-lieutenant" ? "officer-of-the-watch" : "first-lieutenant";
+  if (e.type === "RaidReported") return d.leader === "second-lieutenant" || d.led ? "officer-of-the-watch" : "first-lieutenant";
   // A name read on her stern (T27): the officer of the watch, with his glass.
   if (e.type === "NameRead" || e.type === "AloftDown") return "officer-of-the-watch";
   // Another ship's course afire (T125): the officer of the watch, as he sees it.

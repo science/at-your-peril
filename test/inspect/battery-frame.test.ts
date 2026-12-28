@@ -9,7 +9,7 @@ import { demo } from "../../src/cli/scenarios.ts";
 import { batteryOf } from "../../src/orders/battery.ts";
 import { raiseAlarm, REACH } from "../../src/orders/battery-commander.ts";
 import { beginRaid } from "../../src/orders/raid-ashore.ts";
-import { stepWorld, type World } from "../../src/orders/world.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { offErquyPoint, RAID_COVE } from "../orders/battery-support.ts";
 
 const run = (w: World, seconds: number, until: () => boolean = () => false) => {
@@ -50,6 +50,14 @@ describe("the batteries in the god view's frame (BA9j)", () => {
     const s = snapshot(w).batteries![0]!;
     expect(s.state).toBe("silenced");
     expect(s.guns.map((g) => g.state)).toEqual(["spiked", "spiked"]);
+  });
+
+  it("counts every boatload of a party with royalists in it", () => {
+    const w = offErquyPoint();
+    w.raidGround!.royalists = 50;
+    ours(w).boats.boats["second-cutter"] = { stage: "stove" } as never; // two trips of the boats
+    beginRaid(w, { battery: "battery", leader: "first-lieutenant", men: 20, marines: 0, royalists: 50, boats: ["first-cutter"], place: RAID_COVE.id, work: "spike" });
+    expect(snapshot(w).raid!.men).toBe(70);
   });
 
   it("gives the raid: its battery, stage, the party's men and losses, and the troops' clock", () => {
