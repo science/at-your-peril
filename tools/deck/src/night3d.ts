@@ -13,7 +13,7 @@ import { lampPlaces, ourSignalAt, rocketAt, type Shown } from "./night-signals.t
 const LAMP = 0xffd98a, ROCKET = 0xfff0c8, GUN = 0xffb35a, BLUE = 0x8fc4ff, WHITE = 0xfff4dc;
 
 /** A round light, bright in the middle and soft at the edge. */
-function glow(): THREE.Texture {
+export function glow(): THREE.Texture {
   const c = document.createElement("canvas"); c.width = c.height = 64;
   const g = c.getContext("2d")!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.22, "rgba(255,255,255,0.85)"); r.addColorStop(0.5, "rgba(255,255,255,0.22)"); r.addColorStop(1, "rgba(255,255,255,0)");

@@ -25,6 +25,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **At anchor by day the master takes the bearings of two of the pilot's marks** and pricks her off on the chart. Before, "within a mile" stood on the page all the evening.
 - **The night on the sand** says what became of the soldiers.
 - **Mission 2's orders:** a test agent put 3,187 lines through the parser, as a landsman would type them, and 140 were taken for something else than they said. All of those are mended. The worst was "pump out the water", which threw her fresh water over the side. ([`misread-orders.md`](misread-orders.md))
+- **"Wait until..."** takes water on the bar, high water, the turn of the tide, the moon, the boats back, the surf going down, and the ship floating off. An officer says when it has come, or why it is not to be had. "How many trips can we make?", "how long will the boats take?" and "will the wind hold?" are answered.
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.
@@ -53,6 +54,9 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 **Orders in plain words**
 
 22. "Take down the sails", "lower the sails" and "drop the sails" only shorten sail, as the table in [`words-aboard.md`](../design/words-aboard.md) has it. Should they take in every sail, or should the officer ask which is meant?
+
+24. "Send the boat when it is dark", "land them when you see the light": an order kept for later is a page of proposal, [`orders-for-later.md`](../design/orders-for-later.md), and nothing of it is built. Is it wanted
+    before you play mission 2, or are the waits enough for now? When the moment comes, does the officer act and say so (proposed), or ask you first? The page has three smaller questions.
 
 **The inn's paintings (T210)**
 

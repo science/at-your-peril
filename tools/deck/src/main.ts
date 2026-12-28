@@ -32,7 +32,7 @@ import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { alertLine, byUrgency, type Alert } from "../../../src/present/alerts.ts";
 import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
-import { NightShow } from "./night3d.ts";
+import { glow, NightShow } from "./night3d.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
@@ -134,8 +134,8 @@ sun.shadow.normalBias = 0.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 scene.add(hemi, sun, sun.target);
-// Lights seen in the dark (night-and-boats.md, model 10): a ship's lantern or one ashore, each a point.
-const nightLights = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffd36a, size: 4, sizeAttenuation: false, fog: false, transparent: true }));
+// Lights seen in the dark (night-and-boats.md, model 10): a ship's lantern or one ashore, each a round point with a little glow. The new view brightens a light sevenfold.
+const nightLights = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glow(), color: new THREE.Color(0xffd36a).multiplyScalar(NEW_VIEW ? 1 / 7 : 1), size: 13, sizeAttenuation: false, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 nightLights.frustumCulled = false; nightLights.renderOrder = CHARTED_ORDER + 0.1;
 scene.add(nightLights);
 /** The false lights (night3d.ts): the signals of a fleet by night, and when each is shown (night-signals.ts). */
