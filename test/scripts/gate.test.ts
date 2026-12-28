@@ -310,6 +310,62 @@ describe("the gate for heavy jobs", () => {
     await until(() => g.started("two"));
   });
 
+  // The user, 2026-12-27: whoever thinks his job quick may try; one that is not, by the clock, goes to the long line.
+  it("a quick job that runs over its time goes on in the ordinary line when there is room, and its lane is free again", async () => {
+    const g = gate(2048, 2), lane = { ...LANE, GATE_QUICK_SECONDS: "1" };
+    const slow = g.hold("slow", ["--quick", "--mb", "512", "--cores", "1", "--label", "a long check"], lane);
+    await until(() => /a long check has run over 1 s/.test(slow.out()));
+    expect(slow.out()).toMatch(/goes on in the ordinary line/);
+    const next = g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a check"], "echo ran", lane);
+    expect(await next.done).toBe(0);
+    expect(next.out()).not.toMatch(/waits/);
+    expect(g.status()).toContain("a long check");
+    g.letGo("slow");
+    expect(await slow.done).toBe(0);
+    expect(slow.out().match(/workers=/g)).toHaveLength(1); // never begun again
+  });
+
+  it("with no room there it is stopped, waits its turn like any other, and begins again; its lane is free meanwhile", async () => {
+    const g = gate(2048, 2), lane = { ...LANE, GATE_QUICK_SECONDS: "1" };
+    for (const n of ["a", "b", "c"]) { g.hold(n, ["--mb", "384", "--cores", "1", "--label", `golden ${n}`], lane); await until(() => g.started(n)); }
+    const slow = g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a long check"], "echo begun; [ -e go.slow ] || sleep 30; exit 3", lane);
+    await until(() => /a long check waits/.test(slow.out()));
+    expect(slow.out()).toMatch(/has run over 1 s.*stopped/);
+    const next = g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a check"], "echo ran", lane);
+    expect(await next.done).toBe(0);
+    expect(next.out()).not.toMatch(/waits/);
+    g.letGo("slow");
+    g.letGo("a"); g.letGo("b");
+    expect(await slow.done).toBe(3);
+    expect(slow.out().match(/begun/g)).toHaveLength(2);
+  });
+
+  it("a job that ran over is not weighed again: the same command goes straight to the ordinary line", async () => {
+    const g = gate(2048, 2), lane = { ...LANE, GATE_QUICK_SECONDS: "1" };
+    const job = (name: string) => g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a long check"], "echo ran; [ -e go.fast ] || sleep 1.5", { ...lane, NAME: name });
+    expect(await job("first").done).toBe(0);
+    for (const n of ["a", "b", "c"]) { g.hold(n, ["--mb", "384", "--cores", "1", "--label", `golden ${n}`], lane); await until(() => g.started(n)); }
+    g.letGo("fast");
+    const again = job("again");
+    await until(() => /waits/.test(again.out()));
+    expect(again.out()).toMatch(/ran over 1 s when last tried/);
+    g.letGo("a"); g.letGo("b");
+    expect(await again.done).toBe(0);
+  });
+
+  it("a quick job gives its exit status, and a signal to the gate ends all it started", async () => {
+    const g = gate(2048, 2);
+    expect(await g.run(["--quick", "--mb", "512", "--cores", "1"], "exit 7", LANE).done).toBe(7);
+    const job = g.run(["--quick", "--mb", "512", "--cores", "1", "--label", "a check"], "touch started.x; (sleep 5; touch lived) & wait", LANE);
+    await until(() => g.started("x"));
+    process.kill(job.child.pid!, "SIGTERM");
+    expect(await job.exited).not.toBe(0);
+    const next = g.run(["--mb", "1280", "--cores", "2", "--label", "a suite"], "echo ran", LANE);
+    expect(await next.done).toBe(0);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(g.status()).not.toContain("a check");
+  });
+
   it("a background job takes only the workers that leave room for a suite on its fewest", async () => {
     // 4,096 MB and 8 cores; a suite's fewest is said to be 1,024 MB and 3 cores.
     const g = gate(4096, 8);

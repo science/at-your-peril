@@ -37,6 +37,10 @@
 #   express lane of a shop: a quick job waits there behind other quick ones and behind nothing else. (Small is not quick.
 #   On 2026-12-27 golden runs and played nights, one core each and minutes long, filled all that was kept for small
 #   jobs, and a check of two seconds waited over two minutes behind them.)
+# - Nobody need know beforehand whether a job is quick: whoever thinks so tries, and the clock says (the user, 2026-12-27).
+#   A quick job still running GATE_QUICK_SECONDS after it began gives up the lane. If there is room for it in the ordinary
+#   line it goes on where it is, and nothing is lost. If not, it is stopped, waits its turn there, and begins again. The
+#   same command from the same folder then goes straight to the ordinary line for two hours, and after that is tried again.
 # - A background job takes only as many workers as leave room for a suite on its fewest workers (GATE_SUITE_MB,
 #   GATE_SUITE_CORES), so that the suite on staging, which every landing waits for, need not wait for a table. Its
 #   fewest workers it takes regardless.
@@ -52,7 +56,8 @@
 #
 # The environment may set: GATE_DIR (/tmp/ayp-gate), GATE_MB (the machine's memory less 3 GB for the sessions and
 # the desktop), GATE_CORES (every core), GATE_MARGIN_MB (1024), GATE_LARGE_MB (1536), GATE_SMALL_MB (1536),
-# GATE_SMALL_CORES (4), GATE_QUICK_MB (1408, one check of one file) and GATE_QUICK_CORES (2), GATE_SUITE_MB (2624) and GATE_SUITE_CORES (5), GATE_POLL (seconds between tries, 2), and
+# GATE_SMALL_CORES (4), GATE_QUICK_MB (1408, one check of one file) and GATE_QUICK_CORES (2),
+# GATE_QUICK_SECONDS (60), GATE_SUITE_MB (2624) and GATE_SUITE_CORES (5), GATE_POLL (seconds between tries, 2), and
 # for tests GATE_AVAILABLE_MB (in place of the machine's own figure).
 set -uo pipefail
 
@@ -78,6 +83,7 @@ small_cores="${GATE_SMALL_CORES:-4}"
 core_slots=$(( budget_cores + small_cores ))
 # Of those, the lane for quick jobs: the very last slots, never more than all that is kept.
 quick_slots=$(( (${GATE_QUICK_MB:-1408} + SLOT_MB - 1) / SLOT_MB )); [ "$quick_slots" -le "$small_slots" ] || quick_slots=$small_slots
+quick_seconds="${GATE_QUICK_SECONDS:-60}"
 quick_cores="${GATE_QUICK_CORES:-2}"; [ "$quick_cores" -le "$small_cores" ] || quick_cores=$small_cores
 # Room for a suite on its fewest workers, which a background job leaves.
 suite_slots=$(( (${GATE_SUITE_MB:-2624} + SLOT_MB - 1) / SLOT_MB ))
@@ -172,11 +178,19 @@ if [ "${AYP_GATE:-}" = "off" ]; then
 fi
 
 mkdir -p "$dir/holders" "$dir/waiting" "$dir/slots" "$dir/first"
+# A quick job that ran over when last tried is not weighed again for two hours: a note under slow/, named by its folder and command.
+slow_note="$dir/slow/$(printf '%s\0' "$PWD" "$@" | cksum | tr ' ' -)" slow=""
+if [ -n "$quick" ]; then
+  mkdir -p "$dir/slow"
+  if [ -n "$(find "$slow_note" -mmin -120 2> /dev/null)" ]; then quick="" slow="it ran over $quick_seconds s when last tried; "; fi
+fi
 held=()   # the file descriptors of the slots this job holds
+lane=()   # those of them that are in the quick lane, each as kind:place in `held`
 # Let go of the slots taken after the first `keep` (all of them with no argument).
 release() {
   local keep="${1:-0}" fd
   while [ ${#held[@]} -gt "$keep" ]; do fd="${held[-1]}"; exec {fd}>&-; unset 'held[-1]'; done
+  while [ ${#lane[@]} -gt 0 ] && [ "${lane[-1]#*:}" -ge "$keep" ]; do unset 'lane[-1]'; done
 }
 
 # Take `count` slots of a kind ("mem" or "core") without waiting; all of them, or none. A large job takes from the
@@ -185,7 +199,8 @@ release() {
 # a small job ("kept") has no more than that: the last `total - limit` slots. The very last of them, the quick lane, is
 # left out for a job not marked --quick.
 take() {
-  local kind="$1" count="$2" total="$3" limit="$4" who="$5" got=0 n i fd before=${#held[@]}
+  local kind="$1" count="$2" total="$3" limit="$4" who="$5" got=0 n i fd before=${#held[@]} lane_from
+  if [ "$kind" = "mem" ]; then lane_from=$(( total - quick_slots )); else lane_from=$(( total - quick_cores )); fi
   if [ "$who" != "large" ] && [ -z "$quick" ]; then
     if [ "$kind" = "mem" ]; then total=$(( total - quick_slots )); else total=$(( total - quick_cores )); fi
   fi
@@ -193,7 +208,9 @@ take() {
   for (( n = 0; n < limit && got < count; n++ )); do
     if [ "$who" = "small" ]; then i=$(( total - 1 - n )); else i=$n; fi
     exec {fd}>> "$dir/slots/$kind.$i"
-    if flock -n "$fd"; then held+=("$fd"); got=$(( got + 1 )); else exec {fd}>&-; fi
+    if flock -n "$fd"; then
+      held+=("$fd"); [ "$i" -lt "$lane_from" ] || lane+=("$kind:$(( ${#held[@]} - 1 ))"); got=$(( got + 1 ))
+    else exec {fd}>&-; fi
   done
   [ "$got" -eq "$count" ] && return 0
   release "$before"
@@ -298,12 +315,76 @@ try() {
 granted_workers=0 granted_mb=0 granted_cores=0 wait_mb=0 wait_cores=0
 until try; do
   if [ -z "$said" ]; then
-    echo "gate: $label waits for $wait_mb MB and $(plural "$wait_cores" core); $why"
+    echo "gate: $label waits for $wait_mb MB and $(plural "$wait_cores" core); $slow$why"
     said=1 waited_since=$(date +%s)
   fi
   sleep "$poll"
 done
 [ -n "$said" ] && echo "gate: $label starts after waiting $(( $(date +%s) - waited_since )) s"
+
+# A quick job runs under this script's eye until it ends or its time is up. It is a process group of its own, and has none of
+# the locks: they are this script's to give up while the job goes on. (Killed outright, this script leaves a quick job
+# uncounted until it ends; a signal that can be answered is passed on to all of it.)
+watch_quick() {
+  local child timer status=0 fd over=""
+  [ "$workers_max" -gt 0 ] && export AYP_GATE_WORKERS="$granted_workers"
+  set -m
+  ( for fd in "${held[@]}"; do exec {fd}>&-; done; export AYP_GATE_HELD=1; exec "$@" ) &
+  child=$!
+  ( for fd in "${held[@]}"; do exec {fd}>&-; done; exec sleep "$quick_seconds" > /dev/null 2>&1 ) &
+  timer=$!
+  set +m
+  trap 'kill -TERM -- "-$child" 2> /dev/null; kill "$timer" 2> /dev/null; ended=1' TERM INT HUP
+  trap 'kill "$timer" 2> /dev/null; rm -f "$dir/holders/$me"; cleanup' EXIT
+  local ended=""
+  while kill -0 "$child" 2> /dev/null && [ -z "$ended" ]; do
+    if [ -z "$over" ]; then wait -n "$child" "$timer" 2> /dev/null; else wait "$child" 2> /dev/null; fi
+    if [ -n "$ended" ] || [ -n "$over" ] || ! kill -0 "$child" 2> /dev/null || kill -0 "$timer" 2> /dev/null; then continue; fi
+    over=1
+    touch "$slow_note"
+    if leave_lane; then
+      echo "gate: $label has run over $quick_seconds s, and goes on in the ordinary line: the quick lane is for jobs of less"
+    else
+      kill -TERM -- "-$child" 2> /dev/null
+      for _ in {1..50}; do kill -0 -- "-$child" 2> /dev/null || break; sleep 0.1; done
+      kill -KILL -- "-$child" 2> /dev/null
+      wait "$child" 2> /dev/null
+      release; rm -f "$dir/holders/$me"
+      trap - TERM INT HUP; trap cleanup EXIT
+      echo "gate: $label has run over $quick_seconds s in the quick lane and is stopped, for the ordinary line has no room for it: it waits its turn there and begins again"
+      return 1
+    fi
+  done
+  wait "$child" 2> /dev/null; status=$?
+  exit "$status"
+}
+# Take as much in the ordinary line as this job has in the quick lane, and give the lane up; or fail, holding what it held.
+leave_lane() {
+  local at place mems=0 cores=0 who=small ok="" before=${#held[@]} mutex was=("${lane[@]}")
+  for at in "${was[@]}"; do if [ "${at%%:*}" = "mem" ]; then mems=$(( mems + 1 )); else cores=$(( cores + 1 )); fi; done
+  exec {mutex}>> "$dir/mutex"; flock "$mutex"
+  quick=""
+  first_waits > /dev/null && who=kept
+  if take mem "$mems" "$mem_slots" "$large_slots" "$who"; then
+    if take core "$cores" "$core_slots" "$budget_cores" "$who"; then ok=1; else release "$before"; fi
+  fi
+  if [ -n "$ok" ]; then for at in "${was[@]}"; do place="${at#*:}"; exec {held[$place]}>&-; done; fi
+  exec {mutex}>&-
+  [ -n "$ok" ]
+}
+if [ -n "$quick" ]; then
+  watch_quick "$@"
+  # Only a job that was stopped comes back here: into the ordinary line.
+  said=""
+  until try; do
+    if [ -z "$said" ]; then
+      echo "gate: $label waits for $wait_mb MB and $(plural "$wait_cores" core); $why"
+      said=1 waited_since=$(date +%s)
+    fi
+    sleep "$poll"
+  done
+  [ -n "$said" ] && echo "gate: $label begins again after waiting $(( $(date +%s) - waited_since )) s"
+fi
 
 export AYP_GATE_HELD=1
 [ "$workers_max" -gt 0 ] && export AYP_GATE_WORKERS="$granted_workers"

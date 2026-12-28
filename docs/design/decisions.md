@@ -9,6 +9,10 @@ settled questions.
   `./scripts/test.sh loop` finds them from git. Of 1,387 checks in the week before, 5 named a test; the rest ran whole files, and one file in ten took two minutes.
 - **Quick checks have a lane of their own, like a shop's express lane** (the user), in both places they queued. In coord a smoke set waits behind smoke sets only (`quick-slots`). At the gate the last two cores
   and 1.4 GB are for `--quick` jobs (check, loop, type check): golden runs and played nights, small but minutes long, had filled what was kept for small jobs, and a check of two seconds waited three minutes.
+- **Quick is what the clock says, and not what anyone knew beforehand** (the user: the cashier counts the items and sends you to the long line). A `--quick` job that runs for 60 seconds leaves the lane. Decided here:
+  it goes on where it is when the ordinary line has room, and is stopped to wait and begin again only when it has not; and the same command is not weighed again for two hours. The smoke set has no such
+  limit yet: it takes two to four minutes, and would be sent to the long line every time.
+- **The loop is for a history of tests that prove the system, and not for finding faults** (the user). What finds faults is measured of the runs before a landing and on staging.
 - **The types are checked first** (the user: the point of static types). coord runs `precheck` on a staged batch before its suite, and the smoke set stops at a type error.
 
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)

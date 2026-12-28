@@ -637,6 +637,8 @@ Every run of `./scripts/test.sh` goes through it of itself (the type check, `che
 running starts at once. One that does not fit waits its turn, and prints one line saying what it waits for and who
 holds the gate: `gate: check demo.test.ts waits for 1324 MB and 2 cores; held now: sail tables (apollo) (...)`.
 A check, the loop and the type check have a lane of their own (`--quick`) and wait only behind one another.
+You need not know beforehand whether yours is quick: try it. One that has run for 60 seconds leaves the lane: it goes on in the
+ordinary line if there is room, and otherwise is stopped, waits its turn there and begins again. The gate says which.
 **That line is not a fault: leave the job to wait.** Do not stop it and start it again, and do not switch the gate
 off to get past it. `scripts/gate.sh status` shows who holds what. A run of tests is given as many workers as fit
 when it starts, between its fewest and its most: one to four for a `check`, two to four for the smoke set, four to
