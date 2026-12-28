@@ -82,7 +82,7 @@ import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, CALM, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
 import { errandBoat } from "../orders/landing.ts";
-import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
+import { ferryLeft, onBeach, soldiersOf } from "../orders/ferry.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
@@ -2107,10 +2107,11 @@ function nightOver(s: Session): string[] {
 function nightOnSand(s: Session): string[] {
   const world = s.clock.world, m = morningTide(world), landed = !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
   const sand = !shutIn(world) || !!onSand(world) && !ours(world).crew.moored;
+  const sixty = soldiersOf(world), men = sixty?.ferried ? { all: sixty.count, aboard: sixty.ferried.aboard, boats: ferryLeft(world) - onBeach(world) } : undefined;
   closeInquiry(world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), "", ...ending(s, "The night on the sand", nightOnSandWords(m, { sand, aboard: !landed }).flatMap((x, i) => (i ? ["", x] : [x]))), "", nightOnSandEnd(m, { landed })]);
+  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), "", ...ending(s, "The night on the sand", nightOnSandWords(m, { sand, aboard: !landed, ...(men ? { men } : {}) }).flatMap((x, i) => (i ? ["", x] : [x]))), "", nightOnSandEnd(m, { landed, ...(men ? { men } : {}) })]);
 }
 
 /** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */

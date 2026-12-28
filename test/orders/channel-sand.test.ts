@@ -10,7 +10,7 @@ import { heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
 import { morningTide, onSand } from "../../src/orders/channel-sand.ts";
 import { draughtOf } from "../../src/orders/lighten.ts";
 import { believedDepth } from "../../src/orders/pilotage.ts";
-import { hour as hourOf, nightOnSandWords } from "../../src/present/sand-words.ts";
+import { hour as hourOf, nightOnSandEnd, nightOnSandWords } from "../../src/present/sand-words.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -165,13 +165,26 @@ describe("the night on the sand, told", () => {
     expect(nightOnSandWords({ ...pool, down: null }, { sand: false, aboard: false }).join(" ")).toMatch(/she has sat down in the pool, so gently that the watch below did not wake/);
   });
 
+  // Nothing was said of them (a newcomer's evening, 2026-12-28): sixteen men in a cutter that had not got back.
+  it("the soldiers are told of: on the beach, aboard, and in a boat that finds her in the night", () => {
+    const m = { ...morningTide(ashore(touched(18, 48, "east", 2))), means: ["bowers" as const] }, told = (men: { all: number; aboard: number; boats: number }) => nightOnSandWords(m, { sand: true, aboard: false, men }).join("\n");
+    expect(told({ all: 60, aboard: 0, boats: 0 })).toMatch(/The sixty are still upon the beach.*takes them home/);
+    expect(told({ all: 60, aboard: 32, boats: 16 })).toMatch(/The boats find you.*sixteen of the soldiers.*forty-eight.*twelve who are left upon the beach/s);
+    expect(told({ all: 60, aboard: 60, boats: 0 })).toMatch(/The sixty soldiers.*hauling/s);
+    expect(nightOnSandWords(m, { sand: true, aboard: true, men: { all: 60, aboard: 0, boats: 0 } }).join("\n")).toMatch(/sixty are still in the wood above the cove/);
+    expect(told({ all: 60, aboard: 60, boats: 0 })).not.toMatch(/left upon the beach|boats find/);
+    expect(nightOnSandWords(m, { sand: true, aboard: false }).join("\n")).not.toMatch(/soldiers/);
+    expect(nightOnSandEnd(m, { landed: true, men: { all: 60, aboard: 32, boats: 16 } })).toMatch(/passengers are ashore, forty-eight of the sixty royalists are aboard/);
+    expect(nightOnSandEnd(m, { landed: false, men: { all: 60, aboard: 0, boats: 0 } })).toMatch(/none of the royalists was brought off/);
+  });
+
   it("a yes tells it, and ends the evening with what it cost", () => {
     const w = ashore(touched(18, 48, "east", 2)), s = session(w);
     run(s, 5);
     const told = say(s, "yes");
     expect(told).toMatch(/low water, at about a quarter past twelve, you/);
     expect(told).toMatch(/lanterns/);
-    expect(told).toMatch(/\(The night is over: the passengers are ashore, and she came off on the morning tide.*water.*Quit to leave it\.\)/s);
+    expect(told).toMatch(/\(The night is over: the passengers are ashore, none of the royalists was brought off, and she came off on the morning tide.*water.*Quit to leave it\.\)/s);
     expect(s.dayEnded).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { byTheLine, PILOTS_ENTRY, PILOTS_LINE, PILOTS_MARKS } from "../../src/coast/pilots-bay.ts";
 import { streamAt } from "../../src/coast/streams.ts";
 import { norm360 } from "../../src/core/angles.ts";
+import { clockWithSeconds } from "../../src/core/clock.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { errandBoat } from "../../src/orders/landing.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -27,7 +28,9 @@ describe.skipIf(!RUN)("the pilot's channel, played from the page alone", () => {
   let browser: Browser, page: Page, server: VizServer, s: Session, seen = 0, all = "";
   const errors: string[] = [], asked = new Map<string, string[]>();
   const me = () => ours(s.clock.world), line = () => byTheLine(me().ship), hour = () => 8 + s.clock.world.t / 3600;
-  const shot = async (name: string) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `pilots-${name}.png`), timeout: 90_000 }); } };
+  /** Drawn seldom (below), so a picture waits until what is drawn is the moment the game stands at, by the page's own clock. */
+  const drawn = async () => clockWithSeconds(await page.evaluate(() => (window as unknown as Handle).__deck.latest()!.t));
+  const shot = async (name: string) => { if (SHOTS) { await page.waitForFunction((x) => document.querySelector("#time")!.textContent!.startsWith(x), await drawn(), poll(20_000)); mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `pilots-${name}.png`), timeout: 90_000 }); } };
 
   /** A line typed and entered, and what the page then says that it had not said before. */
   const say = async (text: string): Promise<string> => {
