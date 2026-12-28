@@ -8,7 +8,8 @@
  *
  * - **Asked** (`questionLine`) of an order that would set sail on her there, the sweeps being manned and she to leeward; once in a night.
  * - **Yes** (`pullToTheLine`): the master pulls her up to it, and the sail and whatever was ordered with it wait. It is an aim in hand (kept.ts), about
- *   `LINE`, seen done here (`lineAim`): on the line with way on her he gives the orders. Another course ordered, or the sweeps laid in, ends it, and he says so.
+ *   `LINE`, seen done here (`lineAim`): on the line with way on her he gives the orders. The captain may take the helm meanwhile (`takesTheHelm`): bound out
+ *   still, the sail waits for the line as before. A course that is not the way out, or the sweeps laid in, ends it, and he says so.
  * - **Any other answer** sets the sail as ordered.
  */
 import { byTheLine } from "../coast/pilots-bay.ts";
@@ -79,27 +80,60 @@ export function pullToTheLine(world: World, then: OrderSpec[]): void {
 
 /** So near the way out (deg), a course ordered is the course for when she is on the line, and no order to leave off pulling her up to it. */
 const THE_WAY_OUT = 12;
-/** Being pulled up, an order for the way out or for more sail waits with the rest. False if she is not, or the order is another: that ends it (`lineAim`). */
+/** A course of the captain's no farther than this from the way out (deg): he cons her out himself, and the sail waits for the line yet. ESTIMATE. */
+const HIS_CON = 60;
+const nearlyOut = (world: World, heading: number): boolean => Math.abs(norm180(heading - outOf(world))) <= HIS_CON;
+
+/** While she is pulled up, the captain takes the helm himself, still bound out: true the first time, for the master to say that the sail waits. */
+export function takesTheHelm(world: World, specs: OrderSpec[]): boolean {
+  const aim = aimAbout(world, LINE), first = specs[0];
+  if (!aim || aim.heading === undefined || first?.kind !== "steer" || specs.length > 1 || !nearlyOut(world, first.heading)) return false;
+  delete aim.heading;
+  return true;
+}
+
+/** Being pulled up by the master, an order for the way out or for more sail waits with the rest. False if she is not, or the order is another. */
 export function waitsOnTheLine(world: World, specs: OrderSpec[]): boolean {
   const aim = aimAbout(world, LINE);
-  if (!aim || !specs.every((x) => setsSail(x) || (x.kind === "steer" && Math.abs(norm180(x.heading - outOf(world))) <= THE_WAY_OUT))) return false;
-  aim.then = [...(aim.then ?? []).filter((x) => !specs.some((y) => y.kind === x.kind && x.kind !== "handle-sail")), ...specs];
+  if (!aim || !goesWith(world, specs) || (aim.heading === undefined && specs.some((x) => x.kind === "steer"))) return false;
+  aim.then = joined(aim.then ?? [], specs);
   return true;
+}
+
+/** Orders for the way out or for more sail, that go with the sail he has been asked for. */
+const goesWith = (world: World, specs: OrderSpec[]): boolean => specs.every((x) => setsSail(x) || (x.kind === "steer" && Math.abs(norm180(x.heading - outOf(world))) <= THE_WAY_OUT));
+/** One order after another, a later of the same kind in place of the earlier. */
+const joined = (had: OrderSpec[], more: OrderSpec[]): OrderSpec[] => [...had.filter((x) => !more.some((y) => y.kind === x.kind && x.kind !== "handle-sail")), ...more];
+
+/**
+ * His question is open, and the captain, without a word to it, orders the way out: the sail he ordered is not to be lost by that. The first time the
+ * order is kept with the sail and he asks again ("asks"); the next, the captain means to go as she is, and all of it is given ("goes": what to give).
+ */
+export function orderedOverTheQuestion(world: World, specs: OrderSpec[]): { asks: true } | { goes: OrderSpec[] } | null {
+  const q = world.officers.inquiry;
+  if (q?.kind !== "line-first" || !goesWith(world, specs)) return null;
+  const orders = joined(q.orders ?? [], specs);
+  if (q.facts.again) return { goes: orders };
+  q.orders = orders;
+  q.facts = { ...q.facts, again: "yes" };
+  return { asks: true };
 }
 
 /** Each step (seeing-done.ts): on the line with way on her, the orders that waited are given. */
 export function lineAim(world: World, aim: KeptAim): GameEvent[] {
   const v = ours(world), helm = v.crew.helm.order, lee = toLeeward(world);
   const say = (type: string, data: Record<string, unknown> = {}): GameEvent[] => [{ t: world.t, type, significance: 2, data }];
-  if (v.crew.moored && helm.kind === "course" && helm.heading === aim.heading && sweepsOut(v)) return []; // the anchor is not up yet
+  const his = aim.heading === undefined, goesOn = helm.kind === "course" && sweepsOut(v) && (his ? nearlyOut(world, helm.heading) : helm.heading === aim.heading);
+  if (v.crew.moored && goesOn) return []; // the anchor is not up yet
   if (v.ship.aground || sailsSet(v)) { dropAim(world, LINE); return []; }
-  if (!sweepsOut(v) || helm.kind !== "course" || helm.heading !== aim.heading) { dropAim(world, LINE); return say("LineHeld"); }
-  if (!lee || (lee.off <= -TO_WINDWARD && v.ship.u >= WAY_ENOUGH)) {
+  if (!goesOn) { dropAim(world, LINE); return say("LineHeld"); }
+  if (!lee || (lee.off <= (his ? UNDER_WAY_ROOM : -TO_WINDWARD) && v.ship.u >= WAY_ENOUGH)) {
     dropAim(world, LINE);
     const then = aim.then ?? [], out = outOf(world);
-    issueOrders(world, then.some((x) => x.kind === "steer" || x.kind === "under-way") ? then : [...then, { kind: "steer", heading: out }], v);
-    return say("OnTheLine", { out });
+    issueOrders(world, his || then.some((x) => x.kind === "steer" || x.kind === "under-way") ? then : [...then, { kind: "steer", heading: out }], v);
+    return say("OnTheLine", his ? {} : { out });
   }
+  if (his) return [];
   const heading = pullOn(world, lee);
   if (heading !== aim.heading) { issueOrder(world, { kind: "steer", heading }, v); aim.heading = heading; }
   return [];

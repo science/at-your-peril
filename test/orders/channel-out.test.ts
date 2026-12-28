@@ -95,10 +95,36 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     expect(ours(s.clock.world).crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
   }, 60_000);
 
+  it("the way out ordered over his question does not lose the sail: he asks once more, and then does as he is told", () => {
+    const s = aweigh(50);
+    say(s, "set the topsails");
+    expect(say(s, "steer north by west")).toMatch(/as soon as she's moving\. But shall I pull her up to the line/);
+    say(s, "steer north by west");
+    expect(ours(s.clock.world).sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "topsails" });
+    expect(ours(s.clock.world).crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+  }, 60_000);
+
+  it("pulled and not sailed, she is steered the course ordered, however near the wind", () => {
+    const s = aweigh(0);
+    expect(say(s, "steer 335")).not.toMatch(/full and by/i);
+    expect(ours(s.clock.world).crew.helm.order).toMatchObject({ kind: "course", heading: 335 });
+    expect(say(s, "steer south west")).not.toMatch(/She'll not lie/);
+  }, 60_000);
+
+  it("the captain may take the helm on the way up, and the sail is set at the line all the same", () => {
+    const s = aweigh(50), me = () => ours(s.clock.world);
+    say(s, "set the topsails"); say(s, "yes"); say(s, "wait 1");
+    expect(say(s, "steer north west by north")).toMatch(/sail's to wait till she's up to the line/);
+    expect(say(s, "steer north north west")).not.toMatch(/sail's to wait/);
+    expect(until(s, () => sailsSet(me()), 15)).toMatch(/up to the line, sir, with way on her: I'm setting the sail now\./);
+    expect(byTheLine(me().ship).off).toBeLessThan(20);
+    expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 337.5 });
+  }, 60_000);
+
   it("another course ordered ends it, and he says the sail is not set", () => {
     const s = aweigh(50);
     say(s, "set the topsails"); say(s, "yes"); say(s, "wait 1");
-    const said = say(s, "steer north west") + say(s, "wait 1");
+    const said = say(s, "steer south by east") + say(s, "wait 1");
     expect(said).toMatch(/left off pulling her up to the line, sir\. The sail's not set yet/);
     expect(s.clock.world.kept ?? []).toEqual([]);
   }, 60_000);

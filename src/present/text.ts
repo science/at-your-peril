@@ -624,7 +624,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "MarksApart": if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
-    case "OnTheLine": return `She's up to the line, sir, with way on her: I'm setting the sail now, and steering ${compassWords(Number(d.out))}.`;
+    case "OnTheLine": return `She's up to the line, sir, with way on her: I'm setting the sail now${d.out === undefined ? "" : `, and steering ${compassWords(Number(d.out))}`}.`;
     case "LineHeld": return "I've left off pulling her up to the line, sir. The sail's not set yet: give the word for it when you want it.";
     case "MarksLost": return `I can't make out ${d.a}${d.b ? ` and ${d.b}` : ""} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
@@ -1811,6 +1811,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "go-about":
       return end("We're at your mark to go about, sir.");
     case "line-first":
+      if (f.again) return "Aye aye, sir, as soon as she's moving. But shall I pull her up to the line with the sweeps first, and then set the sail? (yes; or no, and the sail's set now)";
       return `${f.off ? `She lies to the ${f.side} of the line, sir, and there's no way on her.` : "There's little or no way on her, sir."} Set sail now, and she'll fall off to leeward before she gathers any, with the sand close to the ${f.side} of her. I'd pull her up to the line with the sweeps first, and set the sail when she's moving. Shall I? (yes; or no, and the sail's set now)`;
     case "turn-her-out":
       return end(`She lies with her head the wrong way for going out, sir, and it takes ten minutes and more to turn her. I'd sooner have it done than be about it when the ebb makes.`);

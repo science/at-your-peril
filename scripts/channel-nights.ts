@@ -90,7 +90,7 @@ function outBy(s: Session): { ended: string; at: string } {
   while (hour(s) < 18.17) say(s, "wait 1");
   say(s, "weigh anchor");
   for (let i = 0; i < 14 && v.crew.moored; i++) say(s, "wait 1");
-  if (way === "sail") say(s, "set the topsails");
+  if (way === "sail" && /Shall I\?/.test(say(s, "set the topsails"))) say(s, "yes");
   const steer = helm(s);
   let last = "";
   for (let i = 0; i < 260 && line(s).along > -2110 && !v.ship.aground; i++) {

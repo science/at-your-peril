@@ -147,7 +147,7 @@ import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from ".
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
-import { pullToTheLine, waitsOnTheLine } from "../orders/to-the-line.ts";
+import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine } from "../orders/to-the-line.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
@@ -1146,7 +1146,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     note(s, { kind: "order" });
     s.beforeLastOrder = belayMarks(world);
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
-    const specs = takeNearest(world, compiled.specs);
+    let specs = takeNearest(world, compiled.specs);
     // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", "She's fast ashore, sir: she must be got off first. (come back tomorrow leaves her to the officers, and ends the night)")];
     // From inside the bar there is the channel to go out by first, and that is the captain's to order (channel-words.ts).
@@ -1169,6 +1169,10 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       deckSaid.push(spoken("first-lieutenant", "We'll leave the battery for tonight, then, sir? (stand out to sea again gives it up, and ends the night; any other order goes on with it)"));
     }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
+    // The way out ordered with the master's question of the lee sand unanswered: the sail ordered before it is not lost by that (to-the-line.ts).
+    const over = orderedOverTheQuestion(world, specs);
+    if (over && "asks" in over) { pause(s.clock); return [...deckSaid, ...drain(s, [spoken("master", inquiryWords(world.officers.inquiry!, world))])]; }
+    if (over && "goes" in over) specs = over.goes;
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
     if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
@@ -1177,6 +1181,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       resume(s.clock);
       return [...deckSaid, ...drain(s, [spoken("master", "Aye aye, sir: as soon as she's up to the line.")])];
     }
+    if (takesTheHelm(world, specs)) deckSaid.push(spoken("master", "The sail's to wait till she's up to the line, then, sir."));
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
     // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
     // Being turned by the sweeps before she weighs (T254): what would sail her waits till she is free; another course is where she is turned.
