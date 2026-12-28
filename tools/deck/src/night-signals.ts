@@ -7,15 +7,18 @@ import { clockWithSeconds } from "../../../src/core/clock.ts";
 import type { Did, FlashSeen, NightChart, NightSeen, SignalLine } from "../../../src/present/night-seen.ts";
 
 /** How long each is shown (s, by the captain's own clock): a rocket up, burst and out; the lanterns while they are held up; a gun's flash and its smoke lit; a blue light. */
-export const SHOWN_FOR = { rocket: 9, lanterns: 9, gun: 1.3, blue: 14 } as const;
+export const SHOWN_FOR = { rocket: 9, lanterns: 9, gun: 1.3, blue: 14, light: 0.9 } as const;
 /** Its words stand by it so long (s). */
 export const NAMED_FOR = 12;
 /** One signal's parts shown so far apart (s) at the least, when the clock was run on past them. */
 const AFTER_CALL = 2.6, AFTER_GUN = 1.1;
+/** A lantern shown again: as far after the last time as it was, within these (s). */
+const AFTER_LIGHT = [1.3, 3] as const;
+const after = (last: FlashSeen, f: FlashSeen) => (last.what === "light" && f.what === "light" ? Math.min(AFTER_LIGHT[1], Math.max(AFTER_LIGHT[0], f.t - last.t)) : last.what === "gun" ? AFTER_GUN : AFTER_CALL);
 
 /** Guns this near (s) after the part before are of one signal: they come every eight. */
 const SAME_SIGNAL = 14;
-const CALLED = { rocket: "rocket", lanterns: "two lanterns", gun: "", blue: "blue light" } as const;
+const CALLED = { rocket: "rocket", lanterns: "two lanterns", gun: "", blue: "blue light", light: "a light" } as const;
 /** The angle at our eye between two places (rad). */
 const turn = (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => { const d = Math.atan2(a.dx, a.dy) - Math.atan2(b.dx, b.dy); return Math.atan2(Math.sin(d), Math.cos(d)); };
 
@@ -37,7 +40,7 @@ export function createShow() {
       for (const f of [...flashes].sort((a, b) => a.t - b.t)) {
         const key = `${f.what}:${f.t}:${f.of ?? ""}:${f.heard ? "heard" : Math.round(Math.atan2(f.dx, f.dy) * 10)}`;
         if (held.some((h) => h.t === f.t && h.what === f.what && h.of === f.of && Math.hypot(h.dx - f.dx, h.dy - f.dy) < 900)) continue;
-        const last = held.filter((h) => h.of === f.of && (f.of || Math.abs(turn(h, f)) < 0.35)).at(-1), at = last ? Math.max(wall, last.at + (last.what === "gun" ? AFTER_GUN : AFTER_CALL)) : wall;
+        const last = held.filter((h) => h.of === f.of && (f.of || Math.abs(turn(h, f)) < 0.35)).at(-1), at = last ? Math.max(wall, last.at + after(last, f)) : wall;
         const s = { ...f, key, at };
         held.push(s); added.push(s);
       }
@@ -52,9 +55,11 @@ export function createShow() {
       const out: (Signal & { last: number; guns: number; call: string })[] = [];
       for (const h of held) {
         if (wall < h.at) continue;
-        const one = h.what === "gun" ? out.filter((s) => s.of === h.of && !!s.heard === !!h.heard && h.at - s.last < SAME_SIGNAL && s.what !== "blue" && Math.abs(turn(h, s)) < 0.35).at(-1) : undefined;
+        const again = h.what === "light" ? out.filter((s) => s.what === "light" && s.call === (h.said ?? CALLED.light) && h.at - s.last < SAME_SIGNAL && Math.abs(turn(h, s)) < 0.35).at(-1) : undefined;
+        if (again) { again.last = h.at; continue; }
+        const one = h.what === "gun" ? out.filter((s) => s.of === h.of && !!s.heard === !!h.heard && h.at - s.last < SAME_SIGNAL && s.what !== "blue" && s.what !== "light" && Math.abs(turn(h, s)) < 0.35).at(-1) : undefined;
         if (one) { one.guns++; Object.assign(one, { dx: h.dx, dy: h.dy, last: h.at }); continue; }
-        out.push({ key: h.key, of: h.of, heard: h.heard, what: h.what, dx: h.dx, dy: h.dy, last: h.at, guns: h.what === "gun" ? 1 : 0, call: CALLED[h.what], words: "" });
+        out.push({ key: h.key, of: h.of, heard: h.heard, what: h.what, dx: h.dx, dy: h.dy, last: h.at, guns: h.what === "gun" ? 1 : 0, call: h.said ?? CALLED[h.what], words: "" });
       }
       return out.filter((s) => wall - s.last < NAMED_FOR).map(({ last: _l, guns, call, ...s }) => {
         const g = guns ? (guns === 1 ? "gun" : `${guns} guns`) : "", said = [call, g].filter(Boolean).join(", ");
@@ -105,7 +110,7 @@ function signalWords(s: SignalLine): string {
 }
 
 /** The slate in a few lines: the numbers, his last signal and ours, and what is left; opened, every signal of the night, the newest first. */
-export function slateOf(s: NightSeen["slate"], _t: number, open: boolean): string[] {
+export function slateOf(s: NonNullable<NightSeen["slate"]>, _t: number, open: boolean): string[] {
   const last = (by: "admiral" | "ours") => s.signals.filter((x) => x.by === by).at(-1);
   const shown = open ? [...s.signals].reverse() : [last("admiral"), last("ours")].filter((x): x is SignalLine => !!x).sort((a, b) => a.t - b.t);
   return [

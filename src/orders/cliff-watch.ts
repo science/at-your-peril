@@ -38,6 +38,8 @@ export interface CliffWatch {
   /** The last lantern seen to pass the head of the beach: when, and which way (1 east). */
   last?: { t: number; way: number };
   sandTold?: true;
+  /** What they saw flash on the beach, as they told it, and where: for the pages (present/night-seen.ts). */
+  flashed?: { t: number; count: number; said: string; x: number; y: number }[];
   outTold?: true;
   /** The pickup, with nothing to decide: what has been said of a lantern on the path once, and is not said of every one. */
   once?: string[];
@@ -103,6 +105,8 @@ function loseBoat(world: World): void {
 /** Of one lantern on the path while there is nothing to decide, said once in the night: the comings and the goings by are what tell him the rounds. */
 const ONCE = new Set(["pace", "behind", "again", "in-doors", "drawn-off"]);
 
+const noteFlash = (w: CliffWatch, t: number, count: number, said: string, at: { x: number; y: number }) => { w.flashed = [...(w.flashed ?? []).filter((f) => t - f.t < 60), { t, count, said, x: at.x, y: at.y }]; };
+
 function watchCliff(world: World): GameEvent[] {
   const n = world.cliff!, w = (n.watch ??= { follows: {} }), t = world.t, events: GameEvent[] = [];
   // At the pickup with no light seen and no boat in there is nothing to decide by what walks the path: "next" runs on past it.
@@ -110,9 +114,9 @@ function watchCliff(world: World): GameEvent[] {
   const tell = (what: string, stop: boolean, data: Record<string, unknown> = {}, who = "officer-of-the-watch", significance: 1 | 2 | 3 = idle && !stop ? 1 : 2) => { if (idle && !stop && Number(data.lanterns ?? 1) === 1 && ONCE.has(what)) { if (w.once?.includes(what)) return; (w.once ??= []).push(what); } events.push({ t, type: "CliffNight", significance, data: { what, who, stop, ...(n.pickup ? { pickup: true } : {}), ...data } }); };
   const b = errandBoat(world), sand = n.sand, away = !!b && !!boatOfficerOf(b)?.landing;
   // Her officer's flashes: on the sand, and the last of them out.
-  if (sand?.onSand !== undefined && !w.sandTold && t - sand.onSand < 5 && flashSeen(world)) { w.sandTold = true; tell("on-sand", false); }
-  if (sand?.allOut !== undefined && !w.outTold && t - sand.allOut < 5 && flashSeen(world)) { w.outTold = true; tell("all-out", true); }
-  if (n.shots !== undefined && n.shots !== w.shotsTold && t - n.shots < 5 && (w.shotsTold === undefined || n.shots - w.shotsTold > SHOTS_AGAIN) && Math.hypot(ours(world).ship.x, ours(world).ship.y + 400) < SHOTS_HEARD) { w.shotsTold = n.shots; tell("shots", true, {}, "officer-of-the-watch", 3); }
+  if (sand?.onSand !== undefined && !w.sandTold && t - sand.onSand < 5 && flashSeen(world)) { w.sandTold = true; noteFlash(w, t, 1, "One flash from the beach", b!.ship); tell("on-sand", false); }
+  if (sand?.allOut !== undefined && !w.outTold && t - sand.allOut < 5 && flashSeen(world)) { w.outTold = true; noteFlash(w, t, 2, "Two flashes from the beach", b!.ship); tell("all-out", true); }
+  if (n.shots !== undefined && n.shots !== w.shotsTold && t - n.shots < 5 && (w.shotsTold === undefined || n.shots - w.shotsTold > SHOTS_AGAIN) && Math.hypot(ours(world).ship.x, ours(world).ship.y + 400) < SHOTS_HEARD) { w.shotsTold = n.shots; noteFlash(w, t, 5, "Musketry on the beach", b?.ship ?? world.shorePlaces![0]!); tell("shots", true, {}, "officer-of-the-watch", 3); }
   // By day nobody carries a lantern, and one put out for that says nothing.
   if (world.sky && !world.sky.dark) { w.follows = {}; return events; }
   for (const p of n.parties) {

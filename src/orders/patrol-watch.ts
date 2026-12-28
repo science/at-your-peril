@@ -116,6 +116,9 @@ export function luggerComing(world: World): Coming | null {
   return { how: "in-her-road", ...all, ...(course !== null ? { course } : {}) };
 }
 
+/** A light alone in the dark is known for hers: the watch has said whose the two lights are. */
+export const knownByLights = (world: World, id: string): boolean => world.patrol?.id === id && !!world.patrol.watch?.told;
+
 /** The coast roused, and our people know it: they heard the gun, or saw the rockets. */
 export const coastUp = (n: NonNullable<World["patrol"]>): boolean => !!n.roused && !n.roused.unheard;
 /** Gone by, she is coming up with us again only if she would be nearest so long from now (s): not for our swinging at our anchor. */
@@ -213,7 +216,7 @@ function watchHer(world: World): GameEvent[] {
     if (t - w.judging.since >= JUDGES_IN && (nearer || (band !== w.passing!.band && t - w.passing!.t > JUDGE_AGAIN)) && !(w.altered !== undefined && t - w.altered < 120)) {
       w.passing = { band, t };
       const seaward = north > 0;
-      tell(band === "clear" ? 1 : 2, "first-lieutenant", { what: "passing", stop: band === "aboard" || band === "close", band, minutes: Math.max(1, Math.round(soon / 60)), side: seaward ? "seaward" : "inshore", lights: me.lights !== "darkened", riding: !!me.crew.moored, sails: vesselTarget(me).night?.bare === undefined, ...answered });
+      tell(band === "clear" ? 1 : 2, "first-lieutenant", { what: "passing", stop: band === "aboard" || band === "close", band, minutes: Math.max(1, Math.round(soon / 60)), side: seaward ? "seaward" : "inshore", lights: me.lights !== "darkened", riding: !!me.crew.moored, ...(band === "aboard" && !me.crew.moored ? { course: outOfHerRoad(world, v) } : {}), sails: vesselTarget(me).night?.bare === undefined, ...answered });
     }
   }
   now.nearest = Math.min(now.nearest, r);

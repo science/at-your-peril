@@ -83,7 +83,7 @@ const signal = { t: 36_000, by: "admiral" as const, call: "rocket" as const, gun
 
 describe("the false lights on the pages: the slate", () => {
   it("is short: what the numbers mean, his last and our last, what is left", () => {
-    const s = slateOf({ ...night().slate, signals: [{ ...signal, t: 35_000 }, signal, { ...signal, t: 36_300, by: "ours", larboard: 3, asked: 2 }] }, 36_360, false);
+    const s = slateOf({ ...night().slate!, signals: [{ ...signal, t: 35_000 }, signal, { ...signal, t: 36_300, by: "ours", larboard: 3, asked: 2 }] }, 36_360, false);
     expect(s).toEqual([
       "2 guns: turn to larboard", "3 guns: not known yet",
       "His, 18:00: rocket, 2 guns. 9 to larboard, 1 asks",
@@ -93,16 +93,16 @@ describe("the false lights on the pages: the slate", () => {
   });
 
   it("gives every signal when it is opened, the newest first", () => {
-    const s = slateOf({ ...night().slate, signals: [{ ...signal, t: 35_000 }, signal] }, 36_360, true);
+    const s = slateOf({ ...night().slate!, signals: [{ ...signal, t: 35_000 }, signal] }, 36_360, true);
     expect(s.filter((l) => l.startsWith("His"))).toEqual(["His, 18:00: rocket, 2 guns. 9 to larboard, 1 asks", "His, 17:43: rocket, 2 guns. 9 to larboard, 1 asks"]);
   });
 
   it("says when nothing is known, when a signal is still being watched, and when one of the guns was ours", () => {
     const none = slateOf({ numbers: [], signals: [], rockets: 1, casks: 0, minutes: null }, 36_000, false);
     expect(none).toEqual(["Nothing yet: watch what they do after a signal", "1 rocket, no casks"]);
-    const s = slateOf({ ...night().slate, signals: [{ ...signal, guns: 3, added: 1, larboard: 0, asked: 0, done: false }] }, 36_020, false);
+    const s = slateOf({ ...night().slate!, signals: [{ ...signal, guns: 3, added: 1, larboard: 0, asked: 0, done: false }] }, 36_020, false);
     expect(s).toContain("His, 18:00: rocket, 3 guns (one ours). Watching");
-    const held = slateOf({ ...night().slate, signals: [{ ...signal, larboard: 0, asked: 0, on: 10 }] }, 36_400, false);
+    const held = slateOf({ ...night().slate!, signals: [{ ...signal, larboard: 0, asked: 0, on: 10 }] }, 36_400, false);
     expect(held).toContain("His, 18:00: rocket, 2 guns. 10 held on");
   });
 

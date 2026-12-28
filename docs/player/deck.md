@@ -67,7 +67,8 @@ You see only what you could see from the deck, and nothing more.
   a ship known by name by hers, the friends' lantern once the watch has counted its signal, and
   any other "a light", with its distance when the deck can judge it. Lanterns that the watch has told you of have one
   name between them ("Three lanterns on the cliff"), and the glass shows them apart; when they are gone from sight, where they were
-  last seen and how they went is marked for a quarter of an hour. Click a light's marker at the edge of the picture to look its way. A stranger seen only by her
+  last seen and how they went is marked for a quarter of an hour. Click a light's marker at the edge of the picture to look its way.
+  A patrol's lights are drawn as she carries them, one over the other, and a signal by lantern, gun or rocket is seen when it is told, and named for a few seconds. A stranger seen only by her
   light is "a light", not "a strange sail", until her hull can be made out. On a coast at night
   the shore **as your chart has it** is drawn as a thin pale line on the sea (the drying edge
   dashed), labelled "The shore, as charted" (in the pilot's channel it is not drawn: you go by the marks there): it is laid off from where the master reckons she is,

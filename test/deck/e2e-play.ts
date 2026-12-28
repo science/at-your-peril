@@ -91,11 +91,13 @@ export async function playOnPage(level: string, world: World, seed: number, o: {
       return el.hidden ? null : { title: of("h3"), text: of(".text"), foot: of(".foot") };
     }),
     until: async (words, most = 40, meanwhile) => {
-      let said = "";
+      let said = "", before = "";
       for (let i = 0; i < most && !words.test(said) && !s.dayEnded; i++) {
         if (meanwhile && await meanwhile(said)) { if (words.test(all.slice(-4000)) && words.test(said)) break; }
         const open = await p.alerts();
-        said += `\n${open.some((a) => a.answers.includes("next")) ? await p.press("next") : await p.say("next")}`;
+        const more = open.some((a) => a.answers.includes("next")) ? await p.press("next") : await p.say("next");
+        if (more === before) break; // he is told the same again, and it is for him to say
+        said += `\n${before = more}`;
       }
       expect(said).toMatch(words);
       return said;

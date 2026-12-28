@@ -1,6 +1,7 @@
 /** Lanterns on the cliff path as the captain's page has them (the-cliff-path.md; all-on-the-page.md, P6): named for what the watch has told him of them, and remembered where they went from sight. */
 import { describe, expect, it } from "vitest";
 import { cliffLevel } from "../../src/cli/cliff-level.ts";
+import { pickupWatchedLevel } from "../../src/cli/pickup-watched-level.ts";
 import { HAND_LANTERN } from "../../src/orders/cliff.ts";
 import { stepWorld, type World } from "../../src/orders/world.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
@@ -11,6 +12,15 @@ import { createSession } from "../../src/cli/session.ts";
 const until = (w: World, done: () => boolean) => { for (let i = 0; i < 20_000 && !done(); i++) stepWorld(w); expect(done()).toBe(true); };
 /** Seed 3: three lanterns together from the westward, told, with the round's own on the path before them. */
 const three = keptGame(() => createSession(cliffLevel(3), { scenario: "cliff-path", seed: 3, autoPause: "off" }), (s) => { const w = s.clock.world; until(w, () => !!w.cliff!.watch?.follows.company?.told); return ""; });
+
+describe("her officer's flashes from the sand", () => {
+  it("are seen as they are told: one when she takes it, and two when they are all out of her or all in", () => {
+    const w = createSession(pickupWatchedLevel(1), { scenario: "pickup-watched", seed: 1, autoPause: "off" }), world = w.clock.world, me = world.ships[0]!.ship;
+    expect(captainFrame(world).night?.flashes).toEqual([]);
+    world.cliff!.watch = { ...world.cliff!.watch, follows: {}, flashed: [{ t: world.t, count: 1, said: "One flash from the beach", x: me.x + 200, y: me.y - 900 }, { t: world.t + 1, count: 2, said: "Two flashes from the beach", x: me.x + 200, y: me.y - 900 }] } as never;
+    expect(captainFrame(world).night!.flashes.map((f) => [f.what, f.said])).toEqual([["light", "One flash from the beach"], ["light", "Two flashes from the beach"], ["light", "Two flashes from the beach"]]);
+  });
+});
 
 describe("lanterns on the cliff in the captain's frame", () => {
   it("each lantern is a light of its own, and those together have one name between them, with no range he was not told", () => {

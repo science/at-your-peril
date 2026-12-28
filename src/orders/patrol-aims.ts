@@ -21,6 +21,8 @@ export function patrolStep(world: World): LevelStep | null {
   if (sv?.ended) return landingStep(world);
   // Taken, or the coast roused, where nobody aboard could see or hear it: they wait for her still.
   if (n.taken?.seen) return { aim: "The boat is taken. Get the ship clear of the land before daylight." };
+  // She has found them, and waits for an answer: there is no lying unseen till she has had it.
+  if (n.challenge && !n.challenge.answer && n.watch?.sight?.reported) return { aim: "Satisfy the lugger that we are French, or be ready to fight her." };
   const party = world.shoreParties?.find((p) => p.id === sv?.party), lantern = world.lanterns?.[0], me = ours(world);
   const away = onErrand(world, "land") ? landingStep(world) : null, up = coastUp(n);
   if (away?.remind && !up) return away; // long overdue

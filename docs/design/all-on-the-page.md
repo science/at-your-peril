@@ -153,3 +153,8 @@ Each is played through by a browser test that types in the page's order line and
 **Lanterns on the cliff path: passes** (`test/deck/e2e-cliff.test.ts`, seed 3). What was wrong on the page and in no words: every lantern was named by itself, "A light, 2778 miles" (how far a lantern carries, in metres, read as his distance in miles); the land as it is drawn hid most of them; a click on a light's marker did nothing.
 Now those together have one name, the glass shows them apart to be counted, and when they are gone from sight the place is marked, with how they went, by what the watch has said and no more.
 
+**The patrol lugger: passes** (`test/deck/e2e-patrol.test.ts`, seed 13, from the middle berth). What was wrong on the page: her two lights were "a light" for the whole night, though the watch had said whose they were; her challenge, her alarm and our boat's lantern were told and not seen.
+Now she is named as soon as the watch say who she is, and her two lights are drawn one over the other, as the fleet's are. A signal is seen when it is told: a light once, twice and once again; the gun, the blue light and the two rockets; a lantern low on the water. "Shall we bear out of her road?" gives the course.
+The aim was wrong twice: "send the passengers" when they had just gone, and "keep the ship unseen" with the lugger hove to and waiting for an answer.
+
+**Also mended, for every level:** the aim on the slate is by how things stand at the moment the clock stops. It was the aim of the step before.

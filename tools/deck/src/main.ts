@@ -752,8 +752,8 @@ function noteNight(f: PovFrame): void {
 /** The midshipman's slate of their signals: a few lines, and the whole of it when it is clicked. */
 function drawNightSlate(f: PovFrame): void {
   const el = $("signals"), below = !!f.captain && f.captain.at === "below";
-  el.hidden = !f.night;
-  if (!f.night) return;
+  el.hidden = !f.night?.slate;
+  if (!f.night?.slate) return;
   el.classList.toggle("open", nightSlateOpen); el.classList.toggle("at-chart", below);
   const html = `<b>Their signals</b> <span class="more">${nightSlateOpen ? "less" : "all of them"}</span>${slateOf(f.night.slate, f.t, nightSlateOpen).map((l) => `<p>${esc(l)}</p>`).join("")}`;
   if (el.innerHTML !== html) el.innerHTML = html;

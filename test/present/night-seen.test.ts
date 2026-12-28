@@ -69,7 +69,7 @@ describe("the false lights as the pages are given them", () => {
     expect(nightSeen(w)!.casks).toHaveLength(1);
     n.casks[0]!.x += 6 * NAUTICAL_MILE;
     expect(nightSeen(w)!.casks).toEqual([]);
-    const s = nightSeen(w)!.slate;
+    const s = nightSeen(w)!.slate!;
     expect(s.casks).toBe(2);
     expect(s.rockets).toBe(8);
     expect(s.numbers).toEqual([]);
@@ -80,12 +80,12 @@ describe("the false lights as the pages are given them", () => {
     const w = quiet(), n = w.nightFleet!;
     makeSignal(w, n.flagship, "rocket", n.code.starboard);
     run(w, 60);
-    expect(nightSeen(w)!.slate.numbers).toEqual([{ guns: n.code.starboard, means: null }]);
+    expect(nightSeen(w)!.slate!.numbers).toEqual([{ guns: n.code.starboard, means: null }]);
     run(w, 240);
     const s = nightSeen(w)!;
-    expect(s.slate.numbers).toEqual([{ guns: n.code.starboard, means: "starboard" }]);
+    expect(s.slate!.numbers).toEqual([{ guns: n.code.starboard, means: "starboard" }]);
     expect(Object.values(s.did).filter((d) => d === "starboard").length).toBeGreaterThan(5);
-    const l = s.slate.signals.at(-1)!;
+    const l = s.slate!.signals.at(-1)!;
     expect([l.by, l.call, l.guns, l.added]).toEqual(["admiral", "rocket", n.code.starboard, 0]);
     expect(l.starboard).toBeGreaterThan(5);
   });
@@ -96,7 +96,7 @@ describe("the false lights as the pages are given them", () => {
     run(w, 14);
     addGuns(w, 1);
     run(w, 10);
-    expect(nightSeen(w)!.slate.signals.at(-1)).toMatchObject({ by: "admiral", guns: 2, added: 1 });
+    expect(nightSeen(w)!.slate!.signals.at(-1)).toMatchObject({ by: "admiral", guns: 2, added: 1 });
   });
 
   it("holds nothing of what the French captains think: their minds altered, it is the same", () => {

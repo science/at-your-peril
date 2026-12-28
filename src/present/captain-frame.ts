@@ -43,6 +43,7 @@ import { skyLight } from "../weather/light.ts";
 import { numberWords } from "./brief.ts";
 import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
+import { knownByLights } from "../orders/patrol-watch.ts";
 import { nightSeen, type NightSeen } from "./night-seen.ts";
 import { channelLights } from "../orders/channel-lead.ts";
 import { cliffLights, cliffLightsSeen } from "../orders/cliff-watch.ts";
@@ -320,7 +321,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     ...(world.channel ? { landmarks: landmarksSeen(world)! } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
-    ...(world.nightFleet && me === ours(world) ? { night: nightSeen(world)! } : {}),
+    ...((world.nightFleet || world.patrol || world.cliff) && me === ours(world) ? { night: nightSeen(world)! } : {}),
   });
 }
 
@@ -355,7 +356,7 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "l
   for (const v of world.ships) {
     if (v === me || !showsLights(v)) continue;
     const k = me.known?.list[v.id], named = k ? knownByName(world, me, v.id) : false;
-    look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye, k && named ? { id: v.id, name: nameOf(world, k) } : null, judgedRange(world, me, v.id));
+    look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye, k && (named || knownByLights(world, v.id)) ? { id: v.id, name: nameOf(world, k) } : null, judgedRange(world, me, v.id));
   }
   // Lanterns on the cliff path, a few feet apart where there are two or three together (cliff.ts); the jolly boat's blue light.
   if (world.cliff) for (const p of cliffLights(world)) look("lantern", p.x, p.y, p.height, p.known, undefined, p.range);
@@ -462,7 +463,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     const rig = named || k?.made?.rig !== undefined;
     const base: SeenThing = {
       // A stranger whose light alone shows in the dark is "a light" (the user's UAT, 2026-12-17): nothing says she is a sail.
-      id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : s.hull <= 0 && s.light > 0 ? "a light" : k ? nameOf(world, k) : "a strange sail",
+      id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : s.hull <= 0 && s.light > 0 && !knownByLights(world, v.id) ? "a light" : k ? nameOf(world, k) : "a strange sail",
       shape: rig ? v.shape ?? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
       clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id),
       ...tagged(k),

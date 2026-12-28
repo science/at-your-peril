@@ -154,9 +154,9 @@ export function standInPoint(world: World, place: Pt, d: number): Pt {
   return world.coast ? { x: q.x - off.x, y: q.y - off.y } : p;
 }
 
-/** The aim of the moment, for the status line; null in a level without written orders. */
+/** The aim of the moment, for the status line and the pages, by how things stand now and not at the last step: the clock stops on the step that changes it. Null in a level without written orders. */
 export function levelAim(world: World): string | null {
-  return world.levelOrders?.aim ?? null;
+  return levelStep(world)?.aim ?? world.levelOrders?.aim ?? null;
 }
 
 /** The captain has given an order: the reminder waits again. */

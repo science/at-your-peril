@@ -106,6 +106,7 @@ export class NightShow {
     }
     if (s.what === "lanterns") { const p = high(25), k = s.age > 8 ? 9 - s.age : 1; for (const x of [-6, 6]) { const q = this.beside(p, camera, x, 0, tall); this.stars.put(q, WHITE, k); this.halo.put(q, WHITE, 0.55 * k); } return; }
     if (s.what === "blue") { const p = high(8), k = (0.85 + 0.15 * Math.sin(s.age * 23)) * Math.min(1, 14 - s.age); this.wide.put(p, BLUE, 0.8 * k); this.halo.put(p, BLUE, k); this.stars.put(p, WHITE, k); return; }
+    if (s.what === "light") { const p = high(5); this.stars.put(p, WHITE, 1); this.halo.put(p, WHITE, 0.4); return; }
     // Only heard, a gun shows nothing: its words stand on the bearing.
     if (s.heard) return;
     const p = high(4), k = s.age < 0.18 ? 1 : Math.max(0, 1 - (s.age - 0.18) / 1.1) ** 2;
