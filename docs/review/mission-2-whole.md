@@ -32,7 +32,7 @@ The whole hangs together, and the week, the letters and the scenes after it foll
 
 ## Left, the most important first
 
-The play was made on the code of the morning. Since then `main` has had more of the pilot and the master at the entry. The 28th and the 30th were tried again on that (seed 7, to the anchor): 1, 2, 4 and 6 are as told. Of 5, on the 28th "next" now brings her to the entry just as there is water; the 29th was not tried again.
+The play was made on the code of the morning. Since then `main` has had more of the pilot and the master at the entry. All three nights were tried again on that (seed 7): 1, 2, 4 and 6 are as told. Most of 5 is mended: "next" now brings her to the entry when there is water, on the 28th and on the 29th. On the 29th the master says that they are at the entry three minutes after the pilot has said that she is coming over the bar.
 
 The first eight are in the channel's own code (`src/orders/channel*.ts`, `src/cli/pilots-level.ts`), which another session holds.
 
