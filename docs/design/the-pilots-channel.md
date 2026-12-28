@@ -440,6 +440,11 @@ What misled him, each now with a test in `test/orders/channel-early.test.ts`:
 night. Two run out of light, set to leeward of the entry time after time, and come back tomorrow. One goes on the sand before the pool and lands nobody. He brings off sixteen of the sixty royalists, or thirty: a
 captain who answers the friends' light at once and sends both boats brings off thirty-eight, or forty-four (eight evenings), and still has her out. Nobody has yet brought off the sixty.
 
+**Measured again the same day,** with a hundred and twenty on the beach, after four mends on the way in and out: the topsails advised on the way out (`sailServes`); the master leaving the rising ground to the pilot
+while he takes her up to the entry by order (`boundForEntry`); no offer to anchor just gone about (`entryOrdered`); and the pilot judging whether she leaves his line by her way over the ground and not by her head, which the
+master points to windward for the stream (`pilotConsIn`). Of sixteen evenings all sixteen land the passengers and are out the same night, none aground. Eight (seeds 1, 5, 7, 8, 31, 35, 39
+and 43) had been played before, four of them read while mending; the eight from 51 to 65 were fresh.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.

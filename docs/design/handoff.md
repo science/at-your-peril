@@ -122,6 +122,7 @@ Found by a scripted captain in the pilot's channel (four evenings; he overrules 
 - **A little to windward of the line she is let be** (`outCourse`): the master pulls her there on purpose, and the first lieutenant sent her back across.
 - **One boat more is one** (`heldFor`, `ferry.ts`): at the captain's word she had gone to and fro till the beach was empty. He is asked again after each, and told when another would shut the ship in (`lost`). After the warning nobody urges the boats on him.
 - **Up to the entry by order, the master leaves it to the pilot** (`boundForEntry`, `offAndOn`, `entryOrdered` in `channel.ts`; `shoalingFast`, `leeShore` in `pilotage.ts`). Before there was water on the bar he had her put about for nine fathoms, as often as the pilot asked to stand in (evenings 7 and 8); he now waits for five. With half a knot on her, just gone about, he asked to anchor (evening 31).
+- **The pilot judges whether she leaves his line by her way over the ground** (`pilotConsIn`). By her head, which allows for the stream, he took her for leaving it at the bar, gave no course and asked to heave to in five fathoms.
 
 ### What the royalists are worth: the user's rule (T256, 2026-12-28)
 

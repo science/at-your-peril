@@ -7,7 +7,7 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 `npm start pilots-channel`, begun again, and the page loaded again. New since the last play:
 
 - **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
-  he lands the passengers on twenty-one of twenty-four.
+  he lands the passengers and is out the same night on sixteen evenings of sixteen.
 - **The friends show their light as soon as you anchor in the pool,** and a hundred and twenty men wait on the beach (your decision of 28 December). A prompt captain who stops when the first lieutenant warns him has 88, or a few more, and is out the same night.
 - **One boat more** after that warning is yours to risk, and he asks you again when she is back. Of ten evenings nine came off, with 104 men or all of them. Where he says that there would be no getting out before the morning tide, he is right. Shut in, she is seen by a horseman, and M. de Kergoat, their officer, says what it means for the raids.
 - **Out under topsails.** The first lieutenant asks for them once her anchor is up. She is clear about twenty minutes sooner than under the sweeps.
