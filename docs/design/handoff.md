@@ -90,6 +90,12 @@ A page that connects at a level's first moment (`hello.fresh`) lays the written 
 
 `estimateWeatherliness` (`orders.ts`) kept its figure by the wind to the knot and measured it at the exact wind, so a game's figure could hang on what the same process had played first. It is measured at the rounded wind now, and frozen.
 Found from `pilots-demo` lying at 73 degrees in one suite and 67.5 in the next. A log recorded before this at a wind drawn to a fraction (the career's pickup, the cliff, the patrol) may replay with a figure half a point different.
+### The pilot's channel played from the page alone (2026-12-28)
+
+Played, mended and left: `docs/review/pilots-channel-page.md`. In the code: `ctx.lieOff` (`src/command/context.ts`, from `standsOffFor` in `src/orders/channel-way.ts`) makes "lie off" and "stand off" full and by
+off the land while there is no water on the bar. `alertsOf` (`src/cli/session.ts`) reads the orders in a warning's brackets into buttons (`ordersPut`, `laid.ts`), keeps one of each, and shows
+the step the first lieutenant last put to the captain till it is done, in every level with written orders. On the chart, `withPlace`, `wordsOnLeg` and `bearingWordsAt` (`tools/deck/src/chart.ts`).
+Tests: `test/orders/channel-lie-off.test.ts`, `test/cli/next-work.test.ts`.
 
 ### The pilot's channel played as told (2026-12-28)
 

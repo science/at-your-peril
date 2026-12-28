@@ -1749,7 +1749,15 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       const step = tellStep(world);
       if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
     }
-    if (nightDone(world) && !inChannel) return [spoken("first-lieutenant", `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`)];
+    if (nightDone(world) && !inChannel) {
+      const words = `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`;
+      // A yes is to that, and not to running on; it ran the clock on, and he asked again.
+      if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t }; }
+      return [spoken("first-lieutenant", words)];
+    }
+    // An officer's question is open, with its own yes and no beside it: it is put again, and no other yes is asked for over it.
+    const open = world.officers.inquiry;
+    if (open) { s.askedNext = false; return [spoken(open.role, inquiryWords(open, world))]; }
     return [spoken("master", asked ? NEXT_AGAIN : nextQuestion(world))];
   }
   const call = callWords(cmd, rest);

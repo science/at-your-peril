@@ -35,6 +35,19 @@ describe("next, with an end to wait for (T226)", () => {
     expect(landed(p)).toMatch(/\(The night's work is done, and it counts\. Stand out to sea before daylight, or quit now to leave it\.\)/);
     expect(p.say("next")).toMatch(/First lieutenant: The night's work is done, sir, and there's nothing here to wait for\. Shall we stand out to sea\? \(stand out to sea; or quit\)/);
   });
+
+  it("a yes to that stands her out to sea: it ran the clock on, and he asked the same again till daylight (a play from the page, 2026-12-28)", () => {
+    const p = game(); landed(p); p.say("next"); const t = p.w.t;
+    const said = p.say("yes");
+    expect(p.w.t).toBe(t); expect(said).toMatch(/stand her out to sea.*The night is over/s);
+  });
+
+  it("with an officer's question open and nothing in hand, his question is put again: a yes to him was taken as a yes to running on", () => {
+    const p = game(); landed(p); delete (p.w as { service?: unknown }).service;
+    p.w.officers.inquiry = { kind: "sweeps-tiring", role: "first-lieutenant", nature: "routine", matter: "x", at: p.w.t, facts: {}, proposal: null } as never;
+    expect(p.say("next")).toMatch(/sweeps are tiring/);
+    expect(p.say("next")).not.toMatch(/Run on until something/);
+  });
 });
 
 describe("a course inside the wind, given in the middle of a tack (T226)", () => {
