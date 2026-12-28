@@ -5,6 +5,8 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { barLeft, barWater, channelStage, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
+import { wayIn } from "../orders/channel-way.ts";
+import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, type GuideAnswer } from "../orders/channel-lead.ts";
 import { levelStep } from "../orders/level-orders.ts";
@@ -47,10 +49,20 @@ export function jollyWhere(world: World): string {
   }
 }
 
+/** What he would advise on the way in by daylight: the boards or the course to the entry, and from there the line. Null once he is making for it. */
+function adviceIn(world: World): string | null {
+  const way = wayIn(world), o = ours(world).order;
+  if (!way) return null;
+  if ("words" in way) return way.words;
+  return o?.status === "active" && o.spec.kind === "make-for" ? null : `I'd make for the entry while we've the light for the marks, sir. ${beatAnswer(world, way.go).replace(", sir", "")}`;
+}
+
 /** "What would you advise?", going out: which way she wants to go and how she is to be got there. Null where he has nothing of the channel to say. */
 export function channelAdvice(world: World): string | null {
   const c = world.channel, v = ours(world);
   if (c && !v.ship.aground && channelStage(world) === "offing" && (entryUnlaid(world) || c.planning) && marksSeen(world) && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return planHelp(world);
+  const inward = adviceIn(world);
+  if (inward) return inward;
   if (!c || v.ship.aground || (channelStage(world) ?? "offing") === "offing" || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
   if (v.crew.moored) return levelStep(world)?.remind ?? null;
   const out = c.line + 180, l = lightsLie(world), under = sweepsServe(world) && sailsSet(v);

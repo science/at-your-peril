@@ -9,6 +9,7 @@ import { bearingWords, offWords } from "./bearing-words.ts";
 import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
 import { nearerPoint, STAND_IN_WHOLE } from "./light-search.ts";
 import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
+import { wayIn } from "./channel-way.ts";
 import { orderedPlace, servicePlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
@@ -241,6 +242,9 @@ export function nearWhy(world: World): string {
  * near as the master will lie with room to leeward, and when that is no nearer than she is, he says so.
  */
 function standIn(world: World): OrderSpec | string {
+  // By the pilot's channel, where there is one: to the entry, and then by the marks (channel-way.ts).
+  const way = wayIn(world);
+  if (way) return "go" in way ? { kind: "make-for", target: way.go, name: orderedPlace(world, way.go)!.name } : way.words;
   const place = servicePlace(world);
   if (!place) return "Stand in to what, sir? Give me a course, or a place to make for.";
   const at = reckonedOf(world), d = Math.hypot(at.x - place.x, at.y - place.y);

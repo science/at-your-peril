@@ -44,6 +44,18 @@ know got "I don't understand, sir", where a player with a key would have had Jev
 15. **"Shall we make sail: bare poles?"**, when a question was put a second time.
 16. **"How do we get to the entry?"**, once it was marked, still told how to lay it off.
 
+## What was mended
+
+By the number of the fault above.
+
+- **1, the cutter lost.** The boat on the boat rope is veered astern on her painter when another comes alongside, and is hauled up again when she is wanted. A boat ordered out while the hands are at another waits her turn (`src/orders/boat-officer.ts`, `clearRope`).
+- **2 and 3, the way in.** By daylight, "what would you advise?" and "take us in" are answered with the way to the entry, and at the entry with the line, its course and the water on the bar (`src/orders/channel-way.ts`).
+- **4, two contrary orders.** "She'll not win back to the line" stands for a minute after it was last true, and a captain already steering the course the pilot would give is not told to steer it (`src/orders/channel.ts`).
+- **5, standing off on to the sand.** Nothing is said of her setting down while she is in stays, and short of the bar she is never put on the tack that leads in (`src/orders/pilotage.ts`, `settingDown`).
+- **6 and 7, sail in the pool and a course ordered while the anchor comes up.** Mended by the coordinating session (`src/orders/to-the-line.ts`, and `sailFor` in `src/orders/anchors.ts`; `test/orders/channel-out.test.ts`). The counsel for the way out is as it was: weigh, topsails, steer north by west. With the sweeps manned, and less than twenty metres to the west of the line, the master now asks to pull her up to the line before sail is set. The plan is `docs/design/the-pilots-channel.md`, "Out of the pool under sail".
+- **8, `next` stopped.** The first lieutenant's reminder is given once, and `next` then goes on to ask whether to run on. "Yes" does what he proposed (`src/orders/level-orders.ts`).
+- **16, how to get to the entry.** Once it is on the chart, the answer is the boards to it.
+
 ## Lines not understood
 
 - "What's our situation?"; "what should we do now?" (while "what do we do now?" was); "are we at the entry?"; "can we still go in?"; "is it too late to go in?"; "can we go in by night?"

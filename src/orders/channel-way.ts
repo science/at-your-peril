@@ -1,0 +1,33 @@
+/**
+ * The way in by the pilot's channel, asked of the master ("what would you advise?") or left to him ("take us in"): the entry first, and from there the line by the marks.
+ * A newcomer who asked on the way to it was told to keep the offing until dark, and "take us in" was answered of the landing by boat (2026-12-27, `docs/review/pilots-channel-newcomer.md`).
+ */
+import { barLeft, barWater, channelStage, marksSeen } from "./channel.ts";
+import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { orderedPlace } from "./level-orders.ts";
+import { headingFor } from "./tide-set.ts";
+import { compassWords } from "../core/angles.ts";
+import { aboutTimeWords } from "../core/clock.ts";
+import { CABLE } from "../core/units.ts";
+import { ours, type World } from "./world.ts";
+
+/** By his reckoning she is at the entry within this (m). ESTIMATE. */
+const AT_IT = 2 * CABLE;
+
+/** Where she is to go now: "entry", to be made for; or what he says of it. Null with no channel to be taken in by: the passengers ashore, the marks gone with the light, at anchor or aground. */
+export function wayIn(world: World): { go: "entry" } | { words: string } | null {
+  const c = world.channel, v = ours(world);
+  if (!c || v.crew.moored || v.ship.aground || world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
+  const stage = channelStage(world);
+  if (stage === "pool") return { words: "We're in the pool, sir. (let go the anchor)" };
+  if (!marksSeen(world)) return null;
+  const by = `the rock and the mill in one, or the rock just open to the left of it. (steer ${compassWords(v.ship.u >= 1 ? headingFor(world, c.line) : c.line)}; how do the marks stand?)`;
+  if (stage === "line") return { words: `The way in is by the line, sir: ${by}` };
+  if (entryUnlaid(world)) return { words: ENTRY_NOWHERE };
+  const at = reckonedOf(world), to = orderedPlace(world, ENTRY)!, bar = barWater(world), left = barLeft(world);
+  if (Math.hypot(to.x - at.x, to.y - at.y) > AT_IT) return { go: "entry" };
+  if (left) return { words: `We're at the entry, sir, and there's water on the bar for ${left} yet. I'd stand in now: ${by}` };
+  if (bar && world.t < bar.from) return { words: `There's no water on the bar yet, sir, nor will be till ${aboutTimeWords(bar.from)}. I'd keep way on her, stand off and on, and come back to the entry then. (make for the entry)` };
+  return null;
+}

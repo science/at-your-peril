@@ -63,7 +63,7 @@ describe("the pilot in his channel", () => {
     ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE };
     expect(line(w)).toMatchObject({ matter: "right:away", facts: { away: "169", steer: "191" } });
     ours(w).crew.helm.order = { kind: "course", heading: 191 };
-    expect(line(w).matter).toBe("right");
+    expect(line(w)).toBeUndefined(); // he is doing it, and need not be told to
   });
 
   // The user's game, 2026-12-28: south by west at four knots and a half to win back to the line, dead on it at 16:28, and on the west bank by half past, with nothing said between.
@@ -87,6 +87,18 @@ describe("the pilot in his channel", () => {
     expect([...pilotChecks(w)].find((f) => f.kind === "off-the-line")!.matter).toBe("right:late:169");
     const near = put(-1900, 60, at(16, 16)); ours(near).ship.u = 1.5;
     expect([...pilotChecks(near)].find((f) => f.kind === "off-the-line")!.facts.late).toBeUndefined();
+  });
+
+  it("does not say in one minute that she'll not win back to the line, and in the same how to steer for it (a newcomer's play, 2026-12-27)", () => {
+    const call = (w: World) => { delete w.pilot!.seen; return [...pilotChecks(w)].find((f) => f.kind === "off-the-line")?.facts.late; };
+    const w = put(-1950, 172, at(16, 16)); ours(w).ship.u = 2.2; ours(w).crew.helm.order = { kind: "wind", twa: 68 };
+    expect(call(w)).toBe("yes");
+    const near = () => Object.assign(ours(w).ship, onTheLine(-1950, 100), { u: 4 });
+    near(); w.t += 5; expect(call(w), "a moment after").toBe("yes");
+    w.t += 70; expect(call(w), "a minute and more after").toBeUndefined();
+    // And within the channel's own width it is no longer true at all.
+    Object.assign(ours(w).ship, onTheLine(-1950, 172), { u: 2.2 }); expect(call(w)).toBe("yes");
+    Object.assign(ours(w).ship, onTheLine(-1900, 60)); w.t += 5; expect(call(w)).toBeUndefined();
   });
 
   it("cannot tell the marks after dark", () => {

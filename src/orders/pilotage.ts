@@ -32,7 +32,7 @@ export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
-import { knownGround, pilotAway } from "./channel.ts";
+import { channelStage, knownGround, pilotAway } from "./channel.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
@@ -444,6 +444,8 @@ const along = (p: { x: number; y: number }, deg: number, d: number) => ({ x: p.x
 function settingDown(world: World, v: Vessel): Seen | null {
   // Lying hove to (her way off, not still heaving to), or with under a knot through the water: her motion is her drift.
   const hoveTo = v.crew.manoeuvre?.kind === "heave-to" && v.crew.manoeuvre.phase === "hove to";
+  // Going about, she loses her way for a minute and has it again: that is no drift, and to fill and stand off then would turn her back (a newcomer's play, 2026-12-27).
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done && (v.crew.manoeuvre.kind === "tack" || v.crew.manoeuvre.kind === "wear")) return null;
   if (v.crew.moored || v.comingTo || v.crew.underWay) return null;
   if (!hoveTo && Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
   const g = groundVelocity(v.ship, streamAt(world, v.ship));
@@ -456,11 +458,14 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
   const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
   const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));
+  // Short of the bar in the pilot's channel, the tack that leads in is no standing off, whatever its first cables look like (a newcomer's play, 2026-12-27: put about from the way out, on to the sand).
+  const line = world.channel && channelStage(world) === "offing" ? world.channel.line : null;
+  const inward = (h: number) => line !== null && Math.abs(norm180(h - line)) < 90, outward = tacks.filter((h) => !inward(h)), fit = outward.length ? outward : tacks;
   // The lead giving less than the chart, she is not where he reckons her, and the chart cannot tell him which tack is
   // clear: he takes the one with the deeper water by it for a mile and a half, which a mile's error leaves true (T218:
   // hove to heading north, off the shore, she was filled and put about to the south-west, onto the rock).
   const doubted = lessThanChart(world, v) !== null;
-  let heading = doubted ? [...tacks].sort((a, b) => offing(world, b) - offing(world, a))[0]! : tacks.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? tacks[0]!;
+  let heading = doubted ? [...fit].sort((a, b) => offing(world, b) - offing(world, a))[0]! : fit.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? fit[0]!;
   // A course on her other tack is reached by wearing her, which bears away to leeward a cable and more before she
   // comes round: toward what she is setting onto. If that water is not clear and her own tack's course is, she fills
   // on her own tack (found in the landing's play: close to the shoal, the wear took her down onto it).
@@ -473,7 +478,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const margin = v === world.ships[0] ? doubtMargin(world) : 0;
   if (heading !== own && doubted) about = true;
   else if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP + margin })) {
-    if (!shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) + margin })) heading = own;
+    if (fit.includes(own) && !shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) + margin })) heading = own;
     else about = true;
   }
   const rad = (towards * Math.PI) / 180;

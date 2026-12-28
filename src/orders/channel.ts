@@ -40,6 +40,8 @@ export interface Channel {
   sights?: Sights;
   /** He has asked whether to let go the anchor short of the pool: not asked again. */
   shortAsked?: true;
+  /** When the pilot last found that she could not win back to the line before the sand: it is not taken back in a moment (backToLine). */
+  tooLate?: number;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
   planning?: true;
   /** The line in has been ruled by the master (channel-entry.ts); a captain at the page rules it for himself, and the page knows it. */
@@ -263,6 +265,9 @@ const FLOATS = 70;
 /** She runs on so far (m) before a new course tells. ESTIMATE. */
 const TURNS = 100;
 
+/** "She'll not win back" stands so long after it was last true (s). ESTIMATE. */
+const TAKEN_BACK = 60;
+
 /** How she comes back to the line: the course (deg), as near the wind as she lies if that is less; and whether, outside the bar, the stream lets her do it before the sand. */
 function backToLine(world: World, along: number, off: number): { steer: number; late: boolean } {
   const c = world.channel!, v = ours(world), side = Math.sign(off), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa;
@@ -292,10 +297,16 @@ export function channelChecks(world: World): Seen[] {
   const stage = channelStage(world), { along, off } = byTheLine(ours(world).ship), out: Seen[] = [];
   if ((stage === "line" || wideOfIt(world)) && marksSeen(world) && !ours(world).crew.moored && Math.abs(off) >= (off > 0 ? OPEN.east : OPEN.west)) {
     const go = off > 0 ? "right" : "left";
-    const back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
+    const c = world.channel, back = backToLine(world, along, off), helm = ours(world).crew.helm.order;
+    // What the stream lets her do is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
+    if (back.late) c.tooLate = world.t;
+    else if (c.tooLate !== undefined && world.t - c.tooLate < TAKEN_BACK && Math.abs(off) > FLOATS && along < c.bar.along) back.late = true;
+    // Steered as he would have her, or as near it, she needs no telling.
+    const doing = !back.late && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90
+      && (norm180(helm.heading - c.line) * Math.sign(off) >= STAND_IN - CLOSES || Math.abs(norm180(helm.heading - back.steer)) < CLOSES);
     // Told to stand out, and a course ordered that still takes her in, he says it again. A course ordered that runs beside the line, or from it, is told of again: the line's own course does not bring her to it.
     const away = !back.late && helm.kind === "course" && norm180(helm.heading - world.channel.line) * Math.sign(off) < CLOSES ? helm.heading : null;
-    out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : away !== null ? ":away" : ""}`, proposal: null,
+    if (!doing) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : away !== null ? ":away" : ""}`, proposal: null,
       facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}) } }));
   }
   const keep = stage === "line" && marksSeen(world) && !ours(world).crew.moored && !ours(world).ship.aground ? crossing(world, off) : null;

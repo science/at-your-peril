@@ -12,7 +12,10 @@ import { tackleOf } from "../../src/orders/anchors.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { proposedOrders, stepLevelOrders } from "../../src/orders/level-orders.ts";
-import { ours, type World } from "../../src/orders/world.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { issueOrders } from "../../src/orders/orders.ts";
+import { pilotageChecks } from "../../src/orders/pilotage.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
@@ -88,6 +91,63 @@ describe("his plain words", () => {
   it("get her off the sand is answered with what the master would do", () => {
     const aground = () => { const s = session(); ours(s.clock.world).ship.aground = { since: 0, at: "midships", lacking: 0.3, borne: 0.1, bottom: "sand" }; return s; };
     for (const line of ["get her off", "get us off", "how do we get off the sand?", "how do we get her off?", "press her off"]) expect(say(aground(), line), line).toBe(say(aground(), "what would you advise?"));
+  });
+});
+
+describe("going about off the entry", () => {
+  it("she is not said to be setting down on the shoal while she is in stays: a yes to it turned her back upon the sand", () => {
+    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.officers.enabled = false;
+    w.t = at(16, 15); Object.assign(me.ship, onTheLine(-1950, 500), { heading: 190, u: 2.5, v: 0 });
+    issueOrders(w, [{ kind: "full-and-by" }]); for (let i = 0; i < 20; i++) stepWorld(w);
+    issueOrders(w, [{ kind: "tack" }]);
+    let slow = 0;
+    for (let i = 0; i < 300; i++) {
+      stepWorld(w);
+      if (!me.crew.manoeuvre || me.crew.manoeuvre.done) continue;
+      if (me.ship.u < 0.5) slow++;
+      expect(pilotageChecks(w).map((f) => f.kind)).not.toContain("setting-down");
+    }
+    expect(slow).toBeGreaterThan(10);
+  });
+
+  it("to stand off, short of the bar, is to stand out: never to go about onto the tack that leads in upon the sands", () => {
+    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.t = at(16, 12);
+    for (const [along, east] of [[-1900, -300], [-1700, -300], [-1700, 300], [-1700, 500]] as const) {
+      Object.assign(me.ship, onTheLine(along, east), { heading: 327, u: 0.3, v: 0 });
+      const p = pilotageChecks(w).find((f) => f.kind === "setting-down")!.proposal as { heading: number; about?: boolean };
+      expect(Math.abs(norm180(p.heading - w.channel!.line)), `${along}, ${east}`).toBeGreaterThan(90);
+      expect(p.about).toBeUndefined();
+    }
+  });
+});
+
+describe("the way in, asked of the master", () => {
+  /** Under way off the entry, laid off, at such an hour: so far along the line (m) and to the east of it. */
+  const off = (along: number, east: number, t = at(16, 20)): Session => {
+    const w = start(); delete w.channel!.planning; const s = session(w); say(s, "lay off the entry for me");
+    Object.assign(ours(w).ship, onTheLine(along, east), { heading: 280, u: 2, v: 0 }); delete w.reckoned; w.t = t;
+    return s;
+  };
+
+  it("what he would advise by daylight is the entry, and never to keep the offing till dark", () => {
+    const s = off(-4200, 600, at(15)), said = say(s, "what would you advise?");
+    expect(said).not.toMatch(/offing until dark|keep the offing/);
+    expect(said).toMatch(/entry/); expect(said).toMatch(/\((?:make for the entry|full and by)/);
+  });
+
+  it("at the entry with water on the bar, it is the line, and the course to keep it by", () => {
+    for (const order of ["what would you advise?", "take us in", "go in"]) {
+      const said = say(off(-2150, 40), order);
+      expect(said, order).toMatch(/the rock and the mill in one/); expect(said, order).toMatch(/\(steer south/);
+    }
+    expect(say(off(-2150, 40, at(15, 30)), "take us in")).toMatch(/no water on the bar.*till/i);
+  });
+
+  it("take us in, from the offing, is to make for the entry; and with none laid off he says so", () => {
+    const s = off(-4200, 600, at(15)); say(s, "take us in");
+    expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "make-for", target: "entry" });
+    const w = start(); delete w.channel!.planning;
+    expect(say(session(w), "take us in")).toMatch(/entry's on no chart/);
   });
 });
 
