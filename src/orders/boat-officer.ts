@@ -66,7 +66,7 @@ import { wayAsked } from "./officers.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo, clearWide } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
-import { depthAt } from "../coast/coast.ts";
+import { depthAt, tideHeight } from "../coast/coast.ts";
 import { shoalRoute } from "./shoal-route.ts";
 import { FATHOM } from "./lead.ts";
 
@@ -1900,9 +1900,9 @@ export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt
   if (clearWide(world, s, to, draught)) { delete o.round; return null; }
   if (!was || !was.points.length || (was.off && Math.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearWide(world, s, was.points[was.leg]!, draught)) {
     const laid = shoalRoute(world, boat, s, to) ?? shoalRoute(world, boat, s, to, THIN);
-    // In too little water to lay a way from: out to deeper water first, and he looks again there (T242, P7: at the edge of a drying flat the raid's cutter went on and off the sand from seven until midnight).
+    // Among shoals, with no way to be laid from where she is: out to deeper water first, and he looks again there (T242, P7: at the edge of a drying flat the raid's cutter went on and off the sand from seven until midnight).
     // Coming back only: sent in, she gets off what she touches by herself (landing.ts), and would go here from pool to pool.
-    const deep = laid || o.landing ? null : offGround(world, s, draught);
+    const deep = laid || o.landing || !hemmedIn(world, s, draught) ? null : offGround(world, s, draught);
     if (deep && Math.hypot(deep.x - s.x, deep.y - s.y) > ROUND_MADE) { o.round = { points: [deep], leg: 0, for: { x: to.x, y: to.y }, looked: world.t, off: true }; return deep; }
     if (!laid || laid.points.length < 2) { o.round = { points: [], leg: 0, for: { x: to.x, y: to.y }, looked: world.t }; return null; }
     o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
@@ -1942,6 +1942,12 @@ function shoveOff(world: World, boat: Vessel): void {
 
 /** How far about her he looks for deeper water to get off the ground to (m; ESTIMATE). */
 const DEEPER = [60, 120, 240];
+
+/** Whether a boat lies on or among shoals: within DEEPER's second ring, water with less than a fathom under her, or ground that dries, as the master's search counts it (`shoalRoute`). */
+function hemmedIn(world: World, s: Pt, draught: number): boolean {
+  const thin = (p: Pt) => { const d = depthAt(world, p); return d < draught + FATHOM || d < tideHeight(world, world.t, p); };
+  return [0, ...DEEPER.slice(0, 2)].some((r) => Array.from({ length: r ? 16 : 1 }, (_, k) => (k * Math.PI) / 8).some((a) => thin({ x: s.x + r * Math.sin(a), y: s.y + r * Math.cos(a) })));
+}
 
 /** The deepest water about a boat, no further off than it need be to have a fathom under her: she is taken to it from ground she has touched, or from water too thin to find a way in. */
 export function offGround(world: World, s: Pt, draught: number): Pt {
