@@ -367,7 +367,7 @@ So a grounding counts only if the service fails by it. The ship's log is false b
 - **RB4. The last trip.** The first lieutenant counts what is left against the water on the bar, and says when a boat sent now would not be back in time. Those left behind are left behind, and it is the captain who says so.
 - **RB5. The orders and the notes:** the four, the gold, the soldiers, the arms, the keel and the log. The page of notes says plainly why the ship must go in, in numbers of trips.
 - **RB6. Measured:** how many come off by one boat, by two, and with the jolly boat sent to the bar in time, over several nights.
-- **RB7. The week and the pickup** (the career), with the storming by the soldiers added to `storming.ts`. After the user has played the night, and by the rule that nothing is joined until it can be played from the page (T242).
+- **RB7. The week and the pickup** (now `the-royalists.md`, T256) (the career), with the storming by the soldiers added to `storming.ts`. After the user has played the night, and by the rule that nothing is joined until it can be played from the page (T242).
 
 **As built, 2026-12-28 (RB1 to RB6)** (`src/orders/ferry.ts`, `test/orders/ferry.test.ts`)
 
