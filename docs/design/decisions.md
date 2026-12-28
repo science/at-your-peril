@@ -26,6 +26,8 @@ All decided here, by the agent that played it, for the user to undo.
 - **"Stand out to sea" inside the bar does not end the night.** It is answered with the way out by the channel, which is the captain's to order. Before, it ended the evening from the pool as if she were clear of the sands.
 - **A boat on the boat rope makes room by being veered astern,** and is not cast off: a boat with nobody in her was lost for good.
 - **Short of the bar, standing off is always on the tack that leads out,** whatever the first cables of the other look like.
+- **A word for the helm stops a fast run.** What the pilot says of the marks (`helm: true` in `findings.ts`) stops "next", "wait" and the fast rates, as an officer's question does. In real time it does not stop the clock.
+- **The pilot says when to stand in again,** in time to be at the entry as the water comes, and it stops the clock. It gives away the hour of the bar, which he has already told.
 
 ## 2026-12-27, evening (the loop, the lanes and the type check)
 

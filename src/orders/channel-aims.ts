@@ -86,6 +86,12 @@ export function channelStep(world: World): LevelStep | null {
     };
   }
   if (stage === "line") return { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
+  // Outside yet, and the light gone: neither the entry nor the line can be found by eye. By the compass and the lead, or another night (a newcomer's play, 2026-12-28: he
+  // was told at five minutes past five that there was light till a quarter to).
+  if (!marksSeen(world)) return {
+    aim: "The light is gone, and the marks with it. Go in by the compass and the lead, with the master's reckoning for the entry, or stand off and come back tomorrow.",
+    remind: `The light's gone, sir, and the marks with it: we can only go in by the compass and the lead. Shall we come back tomorrow? (come back tomorrow; or ${entryUnlaid(world) ? "lay off the entry for me" : "make for the entry"})`,
+  };
   const bearings = `the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}`;
   if (entryUnlaid(world)) return {
     aim: `Lay off the entry on the chart: from it ${bearings}. Then bring her to it, once there is water on the bar.`,

@@ -10,6 +10,8 @@ import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { paceChecks } from "../../src/orders/channel.ts";
+import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
+import { pilotWords } from "../../src/present/pilot-words.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
@@ -195,6 +197,49 @@ describe("three knots into the channel", () => {
     expect(asks(-2620, 345, 190)).toBe(0); // a board of the beat, which passes the entry most of a cable to leeward
     expect(asks(-2742, 138, 181)).toBe(1); // the last of it
     expect(asks(-2620, 345, 190, false)).toBe(1); // conned by the captain, he is going in
+  });
+});
+
+describe("standing off till there is water", () => {
+  const off = (t: number, o: { along?: number; heading?: number; laid?: boolean; bound?: boolean } = {}) => {
+    const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); if (o.laid ?? true) say(s, "lay off the entry for me"); if (o.bound) say(s, "make for the entry");
+    delete w.reckoned; delete w.pilot!.seen; w.t = t; Object.assign(me.ship, onTheLine(o.along ?? -3500, 0), { heading: o.heading ?? 327, u: 2, v: 0 });
+    return { s, w, told: pilotChecks(w).find((f) => f.kind === "bar-water" && f.matter === "open") };
+  };
+  it("the pilot says when to stand in again, in time to be at the entry with the water, and would have her make for it", () => {
+    expect(off(at(15, 40)).told).toBeUndefined();
+    const { told } = off(at(16, 10));
+    expect(told).toMatchObject({ proposal: { kind: "make-for", target: "entry" } });
+    expect(pilotWords("bar-water", told!.facts)).toMatch(/water on the bar.*the light.*Shall we stand in for the entry\?/s);
+  });
+  it("and not to one who is going in, nor before the entry is laid off, nor with the marks gone", () => {
+    expect(off(at(16, 10), { bound: true }).told).toBeUndefined();
+    expect(off(at(16, 20), { along: -2200, heading: 170 }).told).toBeUndefined();
+    expect(off(at(16, 10), { laid: false }).told).toBeUndefined();
+    expect(off(at(17, 0)).told).toBeUndefined();
+  });
+});
+
+describe("the light gone, and she still outside", () => {
+  it.each([[true], [false]])("the first lieutenant no longer says that there is light for the entry (laid off: %s), and what he offers may be done", (laid) => {
+    const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); if (laid) say(s, "lay off the entry for me");
+    delete w.reckoned; Object.assign(me.ship, onTheLine(-3500, 0), { heading: 327, u: 2, v: 0 });
+    w.t = at(16, 20); expect(channelStep(w)!.remind).toMatch(/we've the light till/);
+    w.t = at(17, 5); const step = channelStep(w)!;
+    expect(step.remind).not.toMatch(/we've the light/); expect(`${step.aim} ${step.remind}`).toMatch(/light.*gone.*compass.*tomorrow/s);
+    expect(say(s, "come back tomorrow")).toMatch(/tomorrow/i);
+  });
+});
+
+describe("running on in the channel", () => {
+  it("next stops at the pilot's word for the helm, and does not run her on to the sand past it", () => {
+    const w = start(), me = ours(w); delete w.channel!.planning; const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
+    say(s, "lay off the entry for me"); delete w.reckoned; w.t = at(16, 30);
+    Object.assign(me.ship, onTheLine(-2300, 60), { heading: 190, u: 2, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 190 };
+    let out = ""; for (let i = 0; i < 6 && !/steer /i.test(out); i++) out = say(s, "next");
+    const said = out.split("\n").filter((l) => l.startsWith("["));
+    expect(said.at(-1)).toMatch(/Pilot\)?: .*steer /i); // the last thing said before the clock stopped, and she is not aground
+    expect(me.ship.aground).toBeFalsy();
   });
 });
 

@@ -63,6 +63,9 @@ By the number of the fault above.
 - **15, "make sail: bare poles".** It is "take in all sail".
 - **17, found on replaying the second evening: three knots too soon.** The master asked to ease her to three knots while he was still beating up to the entry. At three knots she makes hardly anything to windward against the stream: told yes, he was still beating when the light went, and at her own speed she was there at 16:04. He asks now only on the board that fetches it (`src/orders/channel.ts`, `beatingUp`). At five seeds, told yes each time he asked, she is at the entry between 16:04 and 16:14. The captain who orders three knots of himself, that far out, is still not warned.
 - **16, how to get to the entry.** Once it is on the chart, the answer is the boards to it.
+- **18, on the same replay: nobody said when there was water.** Told at 16:05 to stand off till a quarter past four, she stood off, and with "next" the evening went by to 16:43 and the light was gone. The pilot now says when to stand in again, in time to be at the entry with the water, and asks whether to make for it. On that evening he spoke at 16:10, and she was at the entry at 16:14.
+- **19: "next" ran past the pilot's word for the helm.** Between 16:14 and 16:19 he gave a course for the marks, and one "next" went through it and put her on the sand. His word for the helm (`helm` in `findings.ts`) now stops "next", "wait" and the fast rates. In real time it is told as she runs on, as before.
+- **20: "we've the light till about a quarter to five", said at 17:01.** With the light gone and the ship still outside, the aim and the first lieutenant say so, and what may be done: by the compass and the lead, or tomorrow.
 
 ## What was left, and why
 
@@ -70,7 +73,7 @@ By the number of the fault above.
 - **The cutter's first trip,** told as "back by seven o'clock", and she was back at 18:11. The estimate is the landing's, in every level.
 - **"How do we beat up to the entry?"** may lay a board over the sands. It is reckoned from the wind and the stream alone, and knows nothing of the ground.
 - **Lines still not read:** "send the boats"; "take a fix"; "leave the soldiers"; "send in the four"; "send the cutter in again"; "press her off with sail"; "can we go in by night?"; "how far is it from the entry to the pool?"; "how long have we till the light goes?"; "tell me when we are in the pool", which the pilot says without being asked. The others above are read now. "Tell me when the spire bears southeast half south" has the master sing out at it, once, and "turn her head out" puts the sweeps to it.
-- **`./scripts/test.sh` prints "test.sh: PASSED" when a run is stopped before it ends,** as the gate does to one that outstays the quick lane, or a time limit does. One such "pass" here hid a failing test. The script was not this worker's to change.
+- **`./scripts/test.sh` printed "test.sh: PASSED" for a run stopped before it ended.** One such "pass" here hid a failing test. Another worker's mend, whose last line is then "test.sh: STOPPED", was staged on 2026-12-28.
 
 ## Lines not understood
 

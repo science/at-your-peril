@@ -525,7 +525,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const before = o.memory[matter];
   o.memory[matter] = { kind: f.kind, nature: f.nature, raises: before?.accepted ? 1 : (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
   // Nothing to propose: he mentions it, and asks nothing.
-  if (!f.proposal) return [...said, { t, type: "Remark", significance: 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
+  if (!f.proposal) return [...said, { t, type: "Remark", significance: specOf(f.kind).helm ? 2 : 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
   askedOnce(world, f.kind);
   const asks: GameEvent = { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };

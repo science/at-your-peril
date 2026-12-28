@@ -42,6 +42,11 @@ export interface FindingSpec {
    * passing if the clock runs on. A danger's always does (`decidesNow`, stops.ts); any other is told and stays open.
    */
   stops?: true;
+  /**
+   * What he says of this kind, asking nothing, is a word for the helm: run on fast (`next`, `wait`, above x5) the clock stops at it, as at a question, for in a
+   * minute it is too late to act on. In real time it is told as she runs on, like any remark.
+   */
+  helm?: true;
 }
 
 /** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
@@ -288,9 +293,9 @@ export const FINDINGS = {
   "set-off-course": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "tide-against": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // In his own channel (channel.ts): the marks open, each time they have been closed and open again; the bar before its water, and as it goes.
-  "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
+  "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   // She crosses on to the line and will run past it: the course to keep on it, told in time to turn her (the user's game, 2026-12-28).
-  "coming-in-one": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45 },
+  "coming-in-one": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // Coming on to the bar: that it is the bar, and how far on the pool is; and the anchor ordered down short of it (the user's game, 2026-12-27).
   "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },

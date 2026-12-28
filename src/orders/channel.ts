@@ -8,7 +8,7 @@
  * while she is in it or standing for it with water on the bar. What he says in their place:
  * - `off-the-line`: the marks have opened, and which way to go to close them. He leaves the captain to see it first;
  * - `pool-near`: she nears the pool with sail still on her, and would part her cable or run through it;
- * - `bar-water`: she stands for the bar before there is water on it, or lies inside with the water going.
+ * - `bar-water`: she stands for the bar before there is water on it, or lies off when it is time to go in, or lies inside with the water going.
  * The figures marked ESTIMATE are decided here.
  */
 import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
@@ -17,11 +17,12 @@ import { tideHeight } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
+import { ENTRY, entryUnlaid } from "./channel-entry.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
 import { lightNow, momentOf } from "./clarity.ts";
 import { luxAt } from "../weather/light.ts";
-import { KNOT } from "../core/units.ts";
+import { CABLE, KNOT } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
 import type { DeckIntent } from "./directive.ts";
@@ -205,6 +206,21 @@ function marksUntil(world: World): number {
   return Infinity;
 }
 
+/** She is reckoned to make good so much on her way back to the entry (m/s), and he speaks no longer than this beforehand (s). ESTIMATES. */
+const BACK_AT = 3 * KNOT, BACK_MOST = 1500;
+/**
+ * It is time to stand in for the entry, to be there with the water: she lies off, by nobody's order bound for it, and the marks can be seen. Told to stand off till
+ * there was water, a captain did, and nobody told him when there was (a newcomer's play, 2026-12-27: he stood on till the light was gone).
+ */
+function standsInNow(world: World, bar: { from: number; until: number }): boolean {
+  const v = ours(world), c = world.channel!, to = orderedPlace(world, ENTRY), at = reckonedOf(world);
+  if (channelStage(world) !== "offing" || world.t >= bar.until || !to || entryUnlaid(world) || v.ship.aground || v.crew.moored || !marksSeen(world)) return false;
+  if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
+  const far = Math.hypot(to.x - at.x, to.y - at.y);
+  if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
+  return world.t >= bar.from - Math.min(BACK_MOST, far / BACK_AT);
+}
+
 /** On a board that will come so near the entry (m), he has fetched it. ESTIMATE. */
 const FETCHES = 60;
 /**
@@ -337,6 +353,9 @@ export function channelChecks(world: World): Seen[] {
   const bar = barWater(world);
   if (bar && stage === "offing" && along >= APPROACH && along < MOUTH && Math.abs(off) <= 4 * WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {
     out.push(noticed("bar-water", { grace: 0, matter: "wants", proposal: null, facts: { from: String(Math.round(bar.from)) } }));
+  }
+  if (bar && standsInNow(world, bar)) {
+    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : {}) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
   }
   if (bar && stage !== "offing" && world.t >= bar.from && bar.until - world.t <= SHUTS_WITHIN) {
     out.push(noticed("bar-water", { grace: 0, matter: "going", proposal: null, facts: { until: String(Math.round(bar.until)) } }));
