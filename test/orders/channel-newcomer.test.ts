@@ -238,7 +238,8 @@ describe("three knots into the channel", () => {
       return paceChecks(w).length;
     };
     expect(asks(-2620, 345, 190)).toBe(0); // a board of the beat, which passes the entry most of a cable to leeward
-    expect(asks(-2742, 138, 181)).toBe(1); // the last of it
+    expect(asks(-2742, 138, 181)).toBe(0); // this one points at it, and at three knots the stream would have her most of a cable to leeward (evenings 81, 87 and 105, which lost the light so)
+    expect(asks(-2742, -20, 181)).toBe(1); // the last of it
     expect(asks(-2620, 345, 190, false)).toBe(1); // conned by the captain, he is going in
   });
 });

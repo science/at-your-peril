@@ -403,7 +403,10 @@ function beatingUp(world: World): boolean {
   const v = ours(world), o = v.order, at = reckonedOf(world);
   if (o?.status !== "active" || o.spec.kind !== "make-for") return false;
   const to = orderedPlace(world, o.spec.target), h = (v.ship.heading * Math.PI) / 180;
-  return !!to && Math.abs((to.x - at.x) * Math.cos(h) - (to.y - at.y) * Math.sin(h)) > FETCHES;
+  if (!to) return false;
+  // Where she would pass it at the pace he is to ask for, the stream setting her all the way: by her head alone she fetched it, and at three knots she did not (2026-12-28).
+  const s = pilotSet(world, at), kn = PACES[0]! * KNOT, vx = kn * Math.sin(h) + s.east, vy = kn * Math.cos(h) + s.north;
+  return Math.abs((to.x - at.x) * vy - (to.y - at.y) * vx) / Math.hypot(vx, vy) > FETCHES;
 }
 
 /**
