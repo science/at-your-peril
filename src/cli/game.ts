@@ -15,6 +15,9 @@ import { doubtWords } from "../orders/dead-reckoning.ts";
 import { officersAre } from "../orders/boats.ts";
 import { newCareer, PELICAN_PEOPLE, coveNightOf, serviceDate, serviceHour, shipsOfficers, type Career, type CoveNight, type Officer } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
+import { nextStepAdvice } from "../present/advice.ts";
+import { taskAnswer } from "../present/service-answers.ts";
+import { trialAdvice } from "../present/trial-advice.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { RENOUF } from "../exercise/jersey.ts";
 import { GALE } from "./anchorage-level.ts";
@@ -27,7 +30,7 @@ import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
-import { careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
+import { askTold, careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { companyFor } from "../crew/company.ts";
 import { spiritsOf, told } from "../exercise/treatment.ts";
 
@@ -95,9 +98,14 @@ export interface LevelOptions {
   charts?: Record<string, ChartNote[]>;
   /** He has been taught how `next` waits for a boat (T178 part 4), likewise. */
   nextTaught?: true;
+  /** He has been told that his officers may be asked what to do (T262), likewise. */
+  askTold?: true;
   /** Her officers, where a career has changed them (shipsOfficers). */
   people?: Officer[];
 }
+
+/** Told once in a game, as a level opens (T262, the user, 2026-12-28): a note of the control's, and no part of the scene. */
+export const ASK_HINT = `(Your officers will tell you what they think, if you ask: "what do I do now?", or "I'd welcome your advice on our situation".)`;
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
 export function startLevel(name: string, o: LevelOptions): { session: Session; lines: string[]; career?: CareerKeeper } | { error: string } {
@@ -225,6 +233,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   else if (world.levelOrders) lines.push("", ...execute(session, "orders"), "", "(orders reads them again; status gives your aim of the moment.)", "");
   // A landfall: the master says how far he would trust his reckoning (the coordinator's follow-up, 2026-12-17).
   if (world.levelOrders && world.reckoned?.doubt?.by.kind === "land") lines.push(named(session.naming, `Master: ${doubtWords(world)}`), "");
+  // Only where they would have an answer; not in a replay, nor in a career that has been told.
+  if (!replay && !o.askTold && (taskAnswer(world) ?? trialAdvice(world) ?? nextStepAdvice(world)) !== null && !askTold(keeper?.practice ? null : career)) lines.push(ASK_HINT, "");
   const opening = world.board ? [] : trialOpening(world);
   if (opening.length) lines.push(...opening, "");
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);

@@ -21,6 +21,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 `scripts/raid-guns.ts`; the figures are in `batteries.md`, under R4's. Nothing in the game was changed. The cove costs about half what the strand does, with the gun above the town manned and firing, and least of all with the ship out of its reach.
 **Found, and not mended:** no battery fires on a boat; the village does not march at the guns of any battery but the one stormed; and a raid discovered alarms that battery alone, because `stepWorld` steps the signal posts before the raid.
+### Plain first advice (T262, 2026-12-28)
+
+**The plain step** is `plainStep` (`src/present/plain-step.ts`), which `taskAnswer` gives first: in the first command by the escorts not yet beaten, by what our own book knows of them; in thick weather the buoys, then a strange sail to be looked at, then the French brig to be fought. It is never a reminder: `convoyStep` still has no `remind`.
+**Both ways of asking:** "I'd welcome your advice on our situation" and its like are `WELCOME_ADVICE` (`src/command/service-words.ts`), `ask` about `advice`. `hisAdvice` (`src/cli/session.ts`) is null when the master has nothing to say, and then `taskAnswer` answers.
+**The hint** is `ASK_HINT` (`src/cli/game.ts`), one of the level's opening lines wherever there is an answer; `askTold` (`src/cli/saves.ts`) keeps it in the career. Test over every level: `test/cli/ask-the-officers.test.ts`: a new level is in it of itself.
+
 ### Raking fire told once (T261, 2026-12-28)
 
 **The master's question** (`rake-coming`) is asked once for each ship in a fight. The fight's memory is `Quarters.rakes` (`"asked"`, or `"turned"` by a yes), so a new beat to quarters begins afresh. `onlySaid` (`src/orders/officers.ts`) makes the matter a remark once she is `"asked"`; the finding keeps its

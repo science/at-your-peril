@@ -204,8 +204,8 @@ export interface Career {
    * level on that coast, and taken back at its end, so the chart he learns is kept through the mission and the career.
    */
   charts?: Record<string, ChartNote[]>;
-  /** What the game has taught him once, and does not teach again (T178 part 4): that `next` waits for a boat. */
-  taught?: "next"[];
+  /** What the game has taught him once, and does not teach again: that `next` waits for a boat (T178 part 4), and that his officers may be asked what to do (T262). */
+  taught?: ("next" | "ask")[];
   letters: Letter[];
   /** The evening after the first command, while his letter to the admiral is still to be written (evening.ts). */
   evening?: Omit<Evening, "career">;
@@ -365,6 +365,9 @@ export function withExpended(career: Career, entries: readonly Expended[], level
 export function withTaught(career: Career, w: { nextTaught?: true }): Career {
   return !w.nextTaught || career.taught?.includes("next") ? career : { ...career, taught: [...(career.taught ?? []), "next"] };
 }
+
+/** That he has been told his officers may be asked what to do (T262). */
+export const withAskTold = (career: Career): Career => (career.taught?.includes("ask") ? career : { ...career, taught: [...(career.taught ?? []), "ask"] });
 
 /** What a level's end brings back to the career besides its outcome: the soundings on the chart, and what he was taught. */
 export const broughtBack = (career: Career, w: Parameters<typeof withChartNotes>[1] & Parameters<typeof withTaught>[1]): Career => withTaught(withChartNotes(career, w), w);

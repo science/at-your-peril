@@ -172,7 +172,14 @@ until dark, as they would see her topsails from the heights; after dark, "I'd st
 now, sir, darkened, with the lead going, and lie off in about ten fathoms until we have their light";
 near enough, lie off and watch for it. He gives where the cove bears by his reckoning, how far he would
 swear to her place, and whether the tide will be making or ebbing at the hour of the light. With
-nothing to advise: "She's doing very well as she is, sir."
+nothing to advise, he leaves it to the first lieutenant, who tells you the next step toward your orders; and with
+none in hand: "She's doing very well as she is, sir."
+
+**If you don't know what to do,** ask `what do I do now?`, or `I'd welcome your advice on our situation`. Both are
+understood in every level, and as a level opens you are told so once, in one line; a career is told once and not
+again. The free sailing levels have nothing to be done, so they do not say it. The answer is a plain one. In [the
+first command](first-command.md) it is "We could close with the warships, sir, and sink or capture them." There may
+be a better way, and it is left to you to find.
 
 **He says so each time one changes hands.**
 

@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (T262: plain first advice)
+
+- **Asked what to do, the officers offer the plain way, and never the clever one** (the user: "offer something basic like "we could close with the warships and sink or capture them" -- the advanced tactics of capturing merchants first won't be suggested"). In the first command and in thick weather the first lieutenant says that and where the nearest of them bears. That there is a better way is not said in the game; the player guide says only that it is not the only one.
+- **The captain is told once that he may ask, as a level opens, in one line** (the user). It is a note of the control's in brackets, and no part of the scene. A career is told once in its life (`Career.taught`, `"ask"`); a level played by itself is a game of its own, and tells it again (decided here). It is not shown where the officers have nothing to answer: `demo`, `sail-drill`, and working up's board before a trial is chosen.
+- **"I'd welcome your advice" goes to the master, who knows the ship, and from him to the first lieutenant when he has nothing to say** (decided here), so that both ways of asking always get an answer where there is one.
+- **The master's word about the weatherly lugger stays** (decided here): it is what "what would you advise?" gets once both escorts are made out (T171). It says which warship to fight first, and nothing of the merchants.
+
 ## 2026-12-28 (T261: raking fire told once)
 
 - **Raking fire is put to the captain once, as his choice, and then not again** (the user: "pausing everytime we are about to get raked after the captain answers "no" to one of these questions is quite annoying and disruptive and makes me just turn off autopause (aggressive autopause can keep it)"). The words are close to the user's own. A captain with carronades must close, and closing is to be raked sometimes.

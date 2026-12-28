@@ -36,6 +36,9 @@ same orders always give the same result.
 
 ## How a game goes
 
+If you are ever at a loss, ask your officers: `what do I do now?`, or `I'd welcome your advice on our situation`.
+They tell you a next step, often with the order for it in brackets ([Officers and their questions](officers.md)).
+
 1. **The game waits for you.** At the start the clock is stopped. It starts with your first
    order, or with `resume`.
 2. **Time runs.** At rate x1 a game second is a real second. You can speed it up (any whole rate up to

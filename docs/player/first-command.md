@@ -101,6 +101,11 @@ A French convoy lies scattered over the sea before you:
   two miles of you.
 - **Jeune Adèle**, a chasse-marée far off to the east, sailing on towards a fog bank.
 
+**If you don't know how to begin,** ask `what do I do now?`, or `I'd welcome your advice on our situation`. The first
+lieutenant gives you a plain step: "We could close with the warships, sir, and sink or capture them." Once one of
+them is made out he says where she bears, and the order that closes her. It is a sound way, and not
+the only one.
+
 You know their names from your orders, but not which sail is which. Each is a stranger when
 first seen, and your officers make her out as she closes, stage by stage
 ([Sight](sight.md#making-out-a-strange-sail)). Each also has a letter, A, B, C, in the order

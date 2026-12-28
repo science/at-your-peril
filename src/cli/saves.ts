@@ -27,7 +27,7 @@ import type { World } from "../orders/world.ts";
 import type { MenuSection } from "../present/reading.ts";
 import { menuLines, menuSections, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, broughtBack, type Career } from "../exercise/career.ts";
+import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, broughtBack, withAskTold, type Career } from "../exercise/career.ts";
 import { drawSeed, gameSeed } from "./args.ts";
 import { eveningKept, startEvening, theDay } from "../exercise/evening.ts";
 import { firstCommandLetter, firstCommandOutcome, firstCommandTreatment, heavyLoss, recordFirstCommand, sloopFought } from "../exercise/first-command.ts";
@@ -111,6 +111,15 @@ export function careerLevelSeed(store: CareerStore | null, given: number | null,
   store.save(r.career);
   if (c.seed === undefined) return first;
   return given !== null ? { seed: given, drawn: false } : { seed: r.seed, drawn: true };
+}
+
+/** Whether this career has been told already that his officers may be asked what to do (T262); told now if not, and written in it. With none begun, no. */
+export function askTold(store: CareerStore | null): boolean {
+  const c = store?.load();
+  if (!store || !c) return false;
+  if (c.taught?.includes("ask")) return true;
+  store.save(withAskTold(c));
+  return false;
 }
 
 /** A record of levels in memory, for tests: every save is kept in `saved`. */

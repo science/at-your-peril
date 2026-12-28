@@ -26,7 +26,7 @@ import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { flowLine, flowSaid, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
-import { beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
+import { askTold, beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
 import { coveNightOf, serviceDate, serviceHour, shipsOfficers, broughtBack, type Career } from "../exercise/career.ts";
 import { strandedAt } from "../orders/landing.ts";
 import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
@@ -108,7 +108,7 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
   const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day, ...(anchoring.first !== undefined ? { first: anchoring.first } : {}), ...(anchoring.pilot ? { pilot: anchoring.pilot } : {}) } } : {};
-  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
+  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(askTold(practice ? null : store) ? { askTold: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },

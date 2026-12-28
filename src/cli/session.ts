@@ -48,6 +48,7 @@ import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } f
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
 import { gunsBearAnswer, gunsReadyAnswer } from "../present/gun-answers.ts";
 import { quartersAnswer, struckAnswer } from "../present/state-answers.ts";
+import { plainStep } from "../present/plain-step.ts";
 import { trialAdvice } from "../present/trial-advice.ts";
 import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.ts";
 import { raidCloseAnswer, royalistsAnswer } from "../present/raid-answers.ts";
@@ -1160,7 +1161,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if ("belay" in compiled) { note(s, { kind: "belay" }); return [...deckSaid, ...belayLine(s, { what: "any" })]; }
     if ("ask" in compiled) {
       note(s, { kind: "question" });
-      if (compiled.ask === "advice") return [...deckSaid, spoken("master", advice(s))];
+      // The master has nothing to advise: the plain next step of our orders, from the first lieutenant, where there is one (T262).
+      if (compiled.ask === "advice") {
+        const his = hisAdvice(s), task = his === null ? taskAnswer(world) : null;
+        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", his ?? AS_SHE_IS)];
+      }
       if (compiled.ask === "first") return [...deckSaid, spoken("master", firstAnswer(world))];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
       if (compiled.ask === "guns") return [...deckSaid, ...(compiled.crews ? [gunCrewsWords(world)] : []), gunsInHand(world, compiled.side)];
@@ -2705,9 +2710,9 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
 /**
  * The master's answer to "what would you advise?" (under-way.md, U6): the question he puts, left open
  * for the captain's yes, and the game waits on it; what he is about, if he has the work in hand; or
- * that she does very well as she is.
+ * null with nothing to say, when she does very well as she is.
  */
-function advice(s: Session): string {
+function hisAdvice(s: Session): string | null {
   const world = s.clock.world;
   // Too close in to anchor on a lee shore (T100): that comes first, then whatever he would have her do to claw off.
   const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
@@ -2737,10 +2742,15 @@ function advice(s: Session): string {
   // A sea trial with nothing in hand that serves it: its next step (trial-advice.ts).
   const trial = trialAdvice(world);
   if (trial) return trial;
+  // He has only the sails, and there is a plain step to be taken: that, from the first lieutenant (T262).
+  if (con.helm !== "master" && plainStep(world)) return null;
   if (con.helm === "master" || con.sails === "master") return intentions(world);
   // With the level's aim in hand (the raid, the anchorage), the next step toward it (T91).
-  return nextStepAdvice(world) ?? "She's doing very well as she is, sir.";
+  return nextStepAdvice(world);
 }
+/** The master's answer with nothing to advise, and no orders to go by. */
+const AS_SHE_IS = "She's doing very well as she is, sir.";
+const advice = (s: Session): string => hisAdvice(s) ?? AS_SHE_IS;
 
 /** "That will do for today", and the like: the captain ends the day of working up. */
 const DAY_END_WORDS = ["that will do for today", "that'll do for today", "that will do for the day", "end the day"];

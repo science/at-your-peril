@@ -28,6 +28,7 @@ import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { timeWords } from "../exercise/orders.ts";
 import { nightFacts } from "../orders/patrol-counsel.ts";
 import { luggerSees } from "./patrol-words.ts";
+import { plainStep } from "./plain-step.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -35,6 +36,9 @@ const about = (s: number) => timeWords(Math.max(300, Math.round(s / 300) * 300))
 
 /** "What are my orders?", "what now?": the aim of the moment and the order that serves it. Null in a level with none written. */
 export function taskAnswer(world: World): string | null {
+  // The first command and thick weather: a plain step, and that the orders may be read (T262).
+  const plain = plainStep(world);
+  if (plain) return plain;
   const step = levelStep(world), aims = world.aims;
   const whole = aims?.length ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";
   // The next step is an order he can give: that and no more.

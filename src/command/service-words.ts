@@ -108,6 +108,15 @@ const RAID_CLOSE = /^(?:close|near) enough(?: yet| now)?$|^can (?:we|she|i|you) 
 const HOW_FAR_OUT = /^how far (?:out|off|away|off shore|offshore|off the shore|from shore)(?: (?:are|is) (?:we|she))?(?: (?:now|here))?$/;
 const SAFE = /^(?:is it|would it be|will it be) (?:too )?(?:safe|dangerous|risky|fit|possible)(?: enough)?(?: (?:to|for the boat to|for them to) (?:land|go in|go ashore|send (?:them|her|the (?:boat|cutter|passengers)) in|get ashore))?(?: (?:tonight|now|them|here|yet))*$|^can we land(?: (?:them|the passengers))?(?: (?:tonight|now|here|yet))*$/;
 
+/** The officers' advice asked for in a captain's own civil words (T262): "I'd welcome your advice on our situation". What it is on may be left out. */
+const OUR_CASE = "(?: (?:on|about|as to|regarding|concerning|in|of) (?:(?:our|the|this|my) (?:present |current )?(?:situation|position|case|predicament|state|matter|affairs)|this|it|matters|things|(?:what|how) (?:to do|to proceed|to go on|we (?:should|might|ought to|can|could) do|(?:we|i) do)(?: (?:now|next|here|first))?|how to (?:proceed|go on|begin|start)|how we stand))?(?: (?:now|here|at present))?";
+const ADVICE = "(?:advice|counsel|opinion|opinions|view|views|thoughts|judgement|suggestions)";
+const WELCOME_ADVICE = [
+  new RegExp(`^(?:i'd|i would|i should|we'd|we would|i'll|i) (?:(?:very )?much )?(?:welcome|value|like|appreciate|want|need|be (?:very )?(?:glad|grateful|pleased) (?:of|for|to have|to hear)|have|hear|take)(?: to (?:have|hear))? (?:your |some |any |the master's |the lieutenant's |the officers' )?${ADVICE}${OUR_CASE}$`),
+  new RegExp(`^(?:(?:what(?:'s| is| are)|give me|let me have|let me hear|may i have|can i have) )?your ${ADVICE}${OUR_CASE}$`),
+  new RegExp(`^advise (?:me|us)${OUR_CASE}$`),
+];
+
 /** To be got off the ground: what the master would do about it, or would have done. */
 const GET_OFF = /^(?:how (?:do|can|shall|will|might|are) (?:we|i)(?: to)? )?(?:get|press|work|bring) (?:(?:her|us|the ship|ship|the sloop) )?off(?: (?:again|now|with (?:more )?(?:sail|sails|canvas)|under sail|(?:of )?(?:the |this )?(?:sand|bank|ground|mud|shoal|bottom)))*$/;
 
@@ -134,7 +143,7 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   const said = ctx.service ? line.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) (?=(?:will|would|is|are|what|what's|how|when|where|which|can|could|do|does) )/, "") : line;
   const plain = readPlainAsk(said.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) /, ""));
   if (plain) return plain;
-  if (GET_OFF.test(said)) return { kind: "ask", about: "advice" };
+  if (GET_OFF.test(said) || any(WELCOME_ADVICE, said)) return { kind: "ask", about: "advice" };
   // The master's advice (lexicon.ts), with "now" at the end of it or without.
   if (/^what should we do\b/.test(said)) return null;
   // "Are we at the entry?" is asked of where it lies (the pilot's channel): only of a place that the orders or the chart name.

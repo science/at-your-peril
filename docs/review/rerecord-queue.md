@@ -51,6 +51,9 @@ No new intent and no new verb. `boat` with `what: "recall"` takes `quietly` ("re
 `boat-recall-gun`. For Jev: these wordings added to `recall_boat`, and the two words read from the line in `decide.ts` as `quietly` is for the quarters. "Fire a gun to recall the cutter" was a gun to windward, and recalled nobody unless the recall flew
 already; "fire a gun with the recall" is that still. And a boat told to keep "half a mile" from us (`boat-keep-half-mile`).
 
+**"I'd welcome your advice on our situation" (T262, 2026-12-28), every level.** No new intent and no new verb: `ask` about `advice`, read by the lexicon (`WELCOME_ADVICE`, `src/command/service-words.ts`; fixture group `ask-advice`). Jev's `ask_advice` description wants "a captain's
+civil request for it: 'I'd welcome your advice on our situation'". Jev lines to add: "gentlemen, I should be obliged for your thoughts", "I'd take it kindly if you'd tell me how you see things".
+
 ## Done
 
 ### The re-record of 2026-12-26 (scenes-16 worktree)

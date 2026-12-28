@@ -51,6 +51,8 @@ A first voyage (npm run game, then 1 for the demo):
   make sail plain sail        set more sail
   steer west                  a course to steer (compass points or degrees)
   next                        run time on until the order in hand is done
+  what do I do now?           your officers tell you a next step, wherever there is something to be
+                              done; or "I'd welcome your advice on our situation"
   full and by                 sail as close to the wind as she will go
   tack                        go about, bringing the wind to the other side
   quit | exit                 end the level and go back to the level menu
@@ -65,7 +67,7 @@ game draws its own otherwise, and says it), --no-viz (the terminal alone, no pag
 
 Topics: help orders, sails, aback, time, officers, trials, status, speech, record, viz, dev, terms.
 ${more("getting-started.md")}`,
-    examples: { orders: ["make sail plain sail", "steer west", "full and by", "tack"], commands: ["status", "next"] },
+    examples: { orders: ["make sail plain sail", "steer west", "full and by", "tack", "what do I do now?", "I'd welcome your advice on our situation"], commands: ["status", "next"] },
   },
   {
     id: "orders", title: "Steering and manoeuvring", aliases: ["steer", "course", "helm", "tack", "wear", "manoeuvres", "steering"],
@@ -664,11 +666,11 @@ He says so each time one changes hands:
                               side at her speed and lay her aboard." Also "what do you
                               intend", "master, what are you about", "why this course?"
   what would you advise?      what would serve, as the master sees it: the question he would
-                              have put to you, asked now ("She's in irons, sir... Shall I box
-                              her off and get her under way?"), and yes does it. Aground, or
-                              with a level's aim in hand, the next step: "Stand off out of
-                              their reach and wait for dark, sir." Else "She's doing very well
-                              as she is, sir." Also "what would serve", "which do we fight first?"
+                              have put to you, asked now ("Shall I box her off, sir?"), and
+                              yes does it. Aground, or with a level's aim in hand, the next
+                              step: "Stand off out of their reach and wait for dark, sir." Also
+                              "I'd welcome your advice on our situation", "what would serve",
+                              "which do we fight first?"
 
 status shows the same in a line beginning "Con:".
 ${more("officers.md")}`,
