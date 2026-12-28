@@ -16,7 +16,7 @@ import { anglesAt, crossingOf, crossings, lineAt, type Line, type Seg } from "./
 import { beatTo, beatWords, overGround, type Board, type Boards } from "./tacks.ts";
 import { folded, foldedOrders, ordersList, planList } from "./orders-panel.ts";
 import { believedAt, inLineOf, marksTogether } from "./night-signals.ts";
-import { isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
+import { withPlace, isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
 import { withinWords } from "../../../src/core/words.ts";
 import { pencilName } from "./words.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
@@ -79,6 +79,9 @@ export class ChartPage {
   fitSheet(): void {
     this.view = null; this.moved = false; this.dirty = true;
   }
+  /** The chart out of his sight: laid before him again, it shows her latest place. */
+  private away = false;
+  putAway(): void { this.away = true; }
   private now = 0;
   private dirty = true;
   private sheetKey = "";
@@ -396,7 +399,7 @@ export class ChartPage {
       }
       g.globalAlpha = 1;
       if (b.out.lies) { g.strokeStyle = HOVER; g.lineWidth = 2.5; g.beginPath(); g.moveTo(start.px, start.py); g.lineTo(end.px, end.py); g.stroke(); }
-      this.showReadout(p, beatWords(beat, b.out, this.otherWay ? 1 : 0).join("\n"));
+      this.showReadout(p, beatWords(beat, b.out, this.otherWay ? 1 : 0, b.from === this.ownAt?.at ? this.ownAt.when : undefined).join("\n"));
     } else this.readoutEl.hidden = true;
     g.restore();
   }
@@ -644,6 +647,12 @@ export class ChartPage {
     this.dirty = true;
   }
 
+  /** The sheet moved, if need be, till her latest pencilled place is clear of the tools, the panel and the page's edges. */
+  private showHer(w: number, h: number): void {
+    const sheet = this.chart?.sheet, own = this.chart ? latestPlace(this.chart.pencil) : null;
+    if (sheet && own && this.view) this.view = withPlace(this.view, w, h, local(sheet, own), { left: ORDERS_WIDTH + 40, top: 110, right: 40, bottom: 90 });
+  }
+
   /** The game's time, so the regions of doubt grow: redrawn each game second at most. */
   setTime(t: number): void {
     if (Math.floor(t) !== Math.floor(this.now)) { this.now = t; this.dirty = true; }
@@ -653,8 +662,9 @@ export class ChartPage {
     const c = this.canvas, dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
     if (!w || !h) return;
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); this.dirty = true; }
-    if (!this.dirty) return;
+    if (!this.dirty && !this.away) return;
     this.dirty = false;
+    if (this.away) { this.away = false; this.showHer(w, h); }
     if (this.chart?.plan) this.showPanel(); // a line he has ruled, or rubbed out, is ticked or not
     this.draws++;
     const g = c.getContext("2d")!;
@@ -692,7 +702,7 @@ export class ChartPage {
     drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
     const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now, names);
     // Her latest pencilled place, and the rule held to it: laid out afresh each time, so it moves with her as she is plotted on.
-    const own = chart.pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => b.t - a.t)[0];
+    const own = latestPlace(chart.pencil);
     this.ownAt = own ? { ...at(own), at: { lat: own.lat, lon: own.lon }, when: own.when } : null;
     this.printedAt = [...chart.printed, ...waypoints].map((m) => ({ ...at(m), name: spoken(m.name), at: { lat: m.lat, lon: m.lon } }));
     const held = this.tool === "rule-ship" && this.pointer && !this.ruling && (!this.busy || this.laying) ? this.fromShip() : null;
@@ -1222,4 +1232,9 @@ function anchorGlyph(g: CanvasRenderingContext2D, x: number, y: number, r: numbe
   g.beginPath(); g.moveTo(x, y - r * 0.78); g.lineTo(x, y + r); g.stroke();
   g.beginPath(); g.moveTo(x - r * 0.55, y - r * 0.55); g.lineTo(x + r * 0.55, y - r * 0.55); g.stroke();
   g.beginPath(); g.arc(x, y + r * 0.2, r * 0.8, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+}
+
+/** The last of her places pencilled on the chart. */
+function latestPlace(pencil: ChartPencil[]): Extract<ChartPencil, { kind: "position" }> | undefined {
+  return pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => b.t - a.t)[0];
 }

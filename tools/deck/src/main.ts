@@ -1899,7 +1899,7 @@ function boot(): void {
       }
     }
     showLadder(f);
-    if (!$("chart").hidden && !$("below").hidden) chartPage.draw();
+    if (!$("chart").hidden && !$("below").hidden) chartPage.draw(); else chartPage.putAway();
     if (drawing && sextant.up) drawMirror(f!, Math.min(0.2, wall - drawnAt), wall);
     const renderAt = performance.now();
     if (drawing) bench?.beforeRender();

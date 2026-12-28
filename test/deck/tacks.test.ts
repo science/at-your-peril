@@ -56,6 +56,9 @@ describe("the words by the pointer", () => {
     expect(beatWords(B, beatTo(B, { x: 0, y: MILE }), 0)).toEqual([
       "Full and by, starboard tack: WNW, 1.5 miles, 22 minutes", "Go about. Larboard tack: ENE, 1.5 miles, 22 minutes", "By the wind at N, 14:30, and about 4 knots"]);
   });
+  it("says when her place was pencilled that they are worked from: she has sailed on since (a play from the page, 2026-12-28)", () => {
+    expect(beatWords(B, beatTo(B, { x: 0, y: MILE }), 0, "15:15").at(-1)).toBe("From her place at 15:15, by the wind at N, 14:30, and about 4 knots");
+  });
   it("says when a set is in it, when she can lie it, and when there is no way", () => {
     const g: Beat = { ...B, when: null, set: { toward: 90, kn: 1.5 } };
     expect(beatWords(g, beatTo(g, { x: 0, y: MILE }), 1).at(-1)).toBe("By the wind at N, about 4 knots, and a set of 1½ knots to the E");

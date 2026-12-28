@@ -16,9 +16,9 @@ const knots = (kn: number) => { const h = Math.round(kn * 2), whole = Math.floor
 const boardWords = (l: Board) => `${l.tack === "starboard" ? "starboard" : "larboard"} tack: ${compassName(l.bearing)}, ${distanceWords(l.miles)}, ${Math.max(1, Math.round(l.minutes))} minutes`;
 
 /** The label by the pointer: the boards of the way chosen, and what they are worked from. */
-export function beatWords(b: Beat, r: Boards, way: number): string[] {
+export function beatWords(b: Beat, r: Boards, way: number, placed?: string): string[] {
   const by = [`the wind at ${compassName(b.wind)}${b.when ? `, ${b.when}` : ""}`, `about ${knots(b.kn)}`, ...(b.set && b.set.kn >= 0.25 ? [`a set of ${knots(b.set.kn)} to the ${compassName(b.set.toward)}`] : [])];
-  const from = `By ${by.slice(0, -1).join(", ")}, and ${by.at(-1)}`, w = r.ways[way] ?? r.ways[0];
+  const from = `${placed ? `From her place at ${placed}, by` : "By"} ${by.slice(0, -1).join(", ")}, and ${by.at(-1)}`, w = r.ways[way] ?? r.ways[0];
   if (r.lies) return ["She can lie it: no need to tack", from];
   if (!w) return ["She'll not get there against this set", from];
   const second = boardWords(w[1]!);

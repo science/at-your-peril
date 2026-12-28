@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, wordsOnLeg, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { withPlace, alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, wordsOnLeg, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -223,6 +223,16 @@ describe("the view kept when the sheet grows (75's play of the anchorage, 2026-1
       expect(b.py).toBeCloseTo(a.py, 0);
     }
   });
+});
+
+describe("the chart laid before him again (a play of the pilot's channel from the page, 2026-12-28)", () => {
+  const view = { e: 0, n: 0, pxPerMile: 100 }, clear = { left: 370, top: 90, right: 40, bottom: 60 };
+  it("is moved, at the same scale, till her place is in the clear of it", () => {
+    const up = withPlace(view, 1400, 800, { e: 0, n: 5 }, clear), p = toScreen(up, 1400, 800, { e: 0, n: 5 });
+    expect(up.pxPerMile).toBe(100); expect(up.e).toBe(0); expect(p.py).toBeCloseTo(90, 5);
+    expect(toScreen(withPlace(view, 1400, 800, { e: -6, n: -9 }, clear), 1400, 800, { e: -6, n: -9 })).toEqual({ px: 370, py: 740 });
+  });
+  it("stays where he left it with her place in sight", () => expect(withPlace(view, 1400, 800, { e: 1, n: 1 }, clear)).toBe(view));
 });
 
 describe("printed names kept apart (J6's UAT: the raid's places at the cape written over one another)", () => {

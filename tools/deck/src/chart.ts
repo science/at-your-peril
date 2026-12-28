@@ -83,6 +83,12 @@ export function carryView(from: ChartSheet, to: ChartSheet, v: ChartView): Chart
   return { e: c.e, n: c.n, pxPerMile: v.pxPerMile };
 }
 
+/** The view moved as little as brings a place into the clear of the page, inside what lies over its edges (px); the view itself when it is there already. */
+export function withPlace(v: ChartView, w: number, h: number, p: En, clear: { left: number; top: number; right: number; bottom: number }): ChartView {
+  const at = toScreen(v, w, h, p), px = Math.max(clear.left, Math.min(w - clear.right, at.px)), py = Math.max(clear.top, Math.min(h - clear.bottom, at.py));
+  return px === at.px && py === at.py ? v : { ...v, e: v.e + (at.px - px) / v.pxPerMile, n: v.n - (at.py - py) / v.pxPerMile };
+}
+
 export function toScreen(v: ChartView, w: number, h: number, p: En): { px: number; py: number } {
   return { px: w / 2 + (p.e - v.e) * v.pxPerMile, py: h / 2 - (p.n - v.n) * v.pxPerMile };
 }
