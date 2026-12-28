@@ -540,7 +540,7 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
       by it, nor a mile from a mile and a half; by night with fifty the cove is plainly the better, and with none it is likely.
     - **What the game leaves out, and it bears on this.** (1) No battery fires on a boat (`enemyOfWar`), so the danger he and the master warn of, the boats under the gun, is not in the game. Made to fire on them by the script when it had no ship to fire on, the
       gun put a ball into a boat about once in two raids by night. What that would do to those in her is not ruled. The gun cannot be lowered enough to reach the last 470 metres or so before it, the cove's beach among them.
-      (2) The village marches at the guns of the battery being stormed, and not at the others. If it marched at the gun above the town, firing on the ship from the start, the raid would fail by either place: the cove from a mile off 18,
+      (2) The village marches at the guns of the battery being stormed, and not at the others. If it marched at the gun above the town, firing on the ship from the start, the raid would fail more often than not by either place: the cove from a mile off 18,
       6.5 and 12.3 (5.5 taken), with fifty 43, 8.2 and 22.4; the strand from a mile off 18, 7.0 and 9.7 (9.3 taken), with fifty 43, 8.8 and 23.8. So a captain who lies out of that gun's reach or arc is right to.
       (3) The raid discovered alarms only the battery it is made on. The coast's signal posts are stepped before the raid in `stepWorld`, and its alarm never comes to them: in none of these raids was the gun above the town called out by the raid.
 - **The written orders and the aims (tickets.md T93, the user's UAT of 2026-12-17):** `raid` and `raid-night` open
