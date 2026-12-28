@@ -42,11 +42,11 @@ function letters(c: Career): SceneScript {
   const o = firstOutcome(c), ship = c.ship.name;
   const gazette: Record<string, string> = {
     distinguished: `The London Gazette of the 1st of November prints your letter to Sir Edmund entire, with his own covering words: "an action which reflects the highest credit on Captain ${c.name.split(" ").at(-1)} and the officers and company of the ${ship}." Your people read it aloud on the forecastle, twice.`,
-    gazetted: `The London Gazette of the 1st of November prints your letter to Sir Edmund. It is short, as such letters are; but it is printed, and your name is in it, and the wardroom has a copy pinned up by the evening.`,
+    gazetted: `The London Gazette of the 1st of November prints your letter to Sir Edmund. It is short, as such letters are; but it is printed, and your name is in it, and the gunroom has a copy pinned up by the evening.`,
     // Below par (T149): printed, and no more.
     "gazetted-below": `The London Gazette of the 5th of November prints your letter to Sir Edmund at the foot of a column, beneath a frigate's. It is short, and nobody reads it aloud; but your name is in it.`,
     "driven-off": `The Gazette prints nothing of the ${ship}. Sir Edmund's secretary writes that your letter has been received and laid before the Admiral. That is all.`,
-    "prize-hunter": `The Gazette prints nothing of the ${ship}. In the Fountain on the Barbican, men who were not there say that the ${ship}'s new commander has a sharp eye for a prize, and a blind one for an escort.`,
+    "prize-hunter": `The Gazette prints nothing of the ${ship}. In the Fountain at Dock, men who were not there say that the ${ship}'s new commander has a sharp eye for a prize, and a blind one for an escort.`,
     lost: `You come ashore from the cartel at Plymouth with your officers. The court martial sits in the Hamoaze and acquits you honourably. Better news follows it: the ${ship} was retaken off Ushant a fortnight after she was carried into Brest, by a frigate of Sir Edward Pellew's squadron, and has been bought back into the service. Their Lordships give her to you again, with her people exchanged with you.`,
   };
   const known = !!acquaintance(c, "pratt");
@@ -58,7 +58,7 @@ function letters(c: Career): SceneScript {
   );
   // With the sloop lost nothing was condemned: he offers credit, not money (T83, C1).
   const choices: Choice[] = o === "lost" ? [
-    { label: "Thank him, and say you will manage on your pay.", reply: paragraphs(`Mr Pratt replies that he quite understands, and that his door is open. You live on your half-pay arrears until the Pelican is given back.`),
+    { label: "Thank him, and say you will manage on your pay.", reply: paragraphs(`Mr Pratt replies that he quite understands, and that his door is open. You live on your arrears of pay until the ${ship} is fitted for sea.`),
       effects: [{ meet: PRATT }] },
     { label: `Accept a loan of £${ADVANCE} on your note.`, reply: paragraphs(`The money comes by return, at five per cent. You are in Mr Pratt's debt, and he does not let you forget it.`),
       effects: [{ meet: PRATT }, { money: { private: ADVANCE, debt: ADVANCE } }, { ledger: { who: "pratt", kind: "he-owes", cause: `he lent you £${ADVANCE} on your note when the sloop was lost` } }] },

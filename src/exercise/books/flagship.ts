@@ -184,7 +184,7 @@ export const flagship: Book = {
     ], changes: [{ count: "opinion", by: 1, when: { count: "owned", most: 0 } }, { count: "owned", by: 1 }, { count: "patience", by: -1 }] },
     reasons: { answers: [
       { words: `"That is an answer," he says, and nods to himself.`, shows: "plain", when: WELL },
-      { words: `"Just so." He is a good deal less stiff with you than he was.`, shows: "plain", when: CIVIL },
+      { words: `"Just so," he says, and lets that be the end of it.`, shows: "plain", when: CIVIL },
       { words: `"It is a reason. I will not say it is a good one."`, shows: "weighing" },
     ], changes: [{ count: "patience", by: -1 }] },
     excuses: { answers: [
@@ -215,7 +215,7 @@ export const flagship: Book = {
     ], changes: [{ count: "opinion", by: 1 }] },
     vouches: { answers: [
       { words: `"That is a small recommendation. It is as well for him that I had the large one from Captain Pendarves." He writes down the name. "He shall have it."`, shows: writing("dry"), when: CIVIL },
-      { words: `"I see," says Sir Edmund; and one has the feeling that he does. He writes down the name. "He shall have it."`, shows: writing("weighing") },
+      { words: `"I see," says Sir Edmund, and looks at you for a moment longer before he takes up his pen. He writes down the name. "He shall have it."`, shows: writing("weighing") },
     ] },
     keeps: { answers: [
       { words: `"And he chose the sloop." He considers you for a moment. "I do not know that anybody has ever refused an admiral for me."`, shows: "dry", when: CIVIL },
@@ -242,7 +242,7 @@ export const flagship: Book = {
       { words: `"I have been wondering the same thing about another officer."`, shows: "no" },
     ], changes: [{ count: "patience", by: -1 }] },
     little: { answers: [
-      { words: "He nods. He likes a short answer, and has few officers who will give him one.", shows: "dry", when: WELL },
+      { words: "He nods. \"I wish that you would teach that to my secretary.\"", shows: "dry", when: WELL },
       { words: `"Just so."`, shows: "plain", when: CIVIL },
       { words: "He waits for more, and when none comes he appears to think a little better of you.", shows: "weighing" },
     ], changes: [{ count: "patience", by: -1 }] },

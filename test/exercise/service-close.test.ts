@@ -237,12 +237,12 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
   it("a week that had none closes as it did, in two beats, with no word of them", () => {
     const s = scene(pickupEnded(atPickup(["brehat"]), "taken-off"));
     expect(s.beats.map((b) => b.title)).toEqual(["Gorey roads", "Mont Orgueil"]);
-    expect(text(s)).not.toMatch(/Kergoat|soldiers of|sent for a hundred/);
+    expect(text(s)).not.toMatch(/Kergoat|soldiers of|hundred and twenty of them/);
   });
 
   it("they go ashore at Gorey, and he says in private what he thinks of the number that was brought off", () => {
     const words = [100, 70, 40, 16, 0].map((n) => last(with_(n)).lines.join(" ").replace(/\s+/g, " "));
-    for (const w of words) expect(w).toMatch(/I sent for a hundred/);
+    for (const w of words) expect(w).toMatch(/There were a hundred and twenty of them/);
     expect(new Set(words).size).toBe(5);
     expect(words[0]).toMatch(/London/); expect(words[1]).toMatch(/seventy/); expect(words[1]).not.toMatch(/London/); expect(words[3]).toMatch(/[Ss]ixteen/);
     expect(scene(with_(100)).beats[0]!.lines.join(" ")).toMatch(/M\. de Kergoat.*a hundred/);

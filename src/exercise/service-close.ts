@@ -161,13 +161,13 @@ const AS_HE_ASKED = 100;
 const byTheNumber = (came: number) => (came >= AS_HE_ASKED ? 2 : came >= MANY ? 1 : came >= FEW ? 0 : -1);
 
 /**
- * What he thinks of the soldiers, told to the captain and to nobody else (the-royalists.md, R6): he sent for a hundred. By order there is nothing of them in the ship's log, and there is nothing in any letter
+ * What he thinks of the soldiers, told to the captain and to nobody else (the-royalists.md, R6). By order there is nothing of them in the ship's log, and there is nothing in any letter
  * (the user, 2026-12-28): this is the only place where the number is spoken of when the service is over. Null, for a week that had none in it.
  */
 function inPrivate(c: Career): Beat | null {
   const r = c.service?.week?.royalists; if (!r) return null;
   const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(r.came), by: Effect[] = [{ regard: "dauvergne", by: byTheNumber(r.came) }, ...(r.came >= AS_HE_ASKED ? [{ seamanship: 1 }] : [])];
-  const asked = "I sent for a hundred";
+  const asked = "There were a hundred and twenty of them";
   const words = !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
     : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat. He tells me that you took ${many} off that beach, and that they went afterwards where he had asked for them to be sent."`
     : r.came >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. You took ${many} men off that beach who would have been shot against a wall at Saint-Brieuc if you had been in more of a hurry to be gone. There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`

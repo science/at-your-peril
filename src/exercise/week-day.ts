@@ -612,7 +612,7 @@ export function dayDone(log: DayLog, week: Week): string {
     if (log.raid?.went === "lost") return `landed for ${name}, and never found it in the dark`;
     if (log.raid?.went === "called") return `landed for ${name}, and called the party off`;
     if (log.outcome === "withdrawn") return `went in for ${name}, and came away`;
-    return `tried ${name}, and was beaten off${who}`;
+    return `tried ${name}, and were beaten off${who}`;
   }
   const t = week.temptations.find((x) => x.id === c.temptation)!, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
   if (log.night?.went === "called") return `sent the boats in for ${what} in ${place(t.harbour).name}, and called them off`;
