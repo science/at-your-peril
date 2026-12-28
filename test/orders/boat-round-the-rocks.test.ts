@@ -24,8 +24,8 @@ function offTheCape(at: { x: number; y: number }, t = 22_900): World {
 }
 
 describe("a boat sent in with rocks between her and the beach", () => {
-  it.each([["before her", { x: 11_217, y: -878 }], ["close under her as she puts off", { x: 11_062, y: -1_453 }]])("with the rocks %s, lands the party on the beach she was sent to, and not on them", (_, at) => {
-    const w = offTheCape(at), me = ours(w), strand = placeOf(w, "strand")!;
+  it.each([["before her", { x: 11_217, y: -878 }, 22_900], ["close under her as she puts off", { x: 11_062, y: -1_453 }, 22_900], ["on every side of her", { x: 11_965, y: -1_301 }, 21_800]])("with the rocks %s, lands the party on the beach she was sent to, and not on them", (_, at, t) => {
+    const w = offTheCape(at, t), me = ours(w), strand = placeOf(w, "strand")!;
     expect(beginRaid(w, { battery: w.raidLevel!.battery, leader: "first-lieutenant", men: 28, marines: 12, boats: ["first-cutter"], place: "strand", work: "spike" })).toBeTruthy();
     const off = (p: { x: number; y: number }) => Math.hypot(p.x - strand.x, p.y - strand.y);
     for (let i = 0; i < 3 * 7200 && partyOf(w, RAIDERS)!.where !== "ashore"; i++) {

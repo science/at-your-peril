@@ -1901,7 +1901,8 @@ export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt
   if (!was || !was.points.length || (was.off && Math.hypot(was.points[0]!.x - s.x, was.points[0]!.y - s.y) < ROUND_MADE) || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
     const laid = shoalRoute(world, boat, s, to);
     // In too little water to lay a way from: out to deeper water first, and he looks again there (T242, P7: at the edge of a drying flat the raid's cutter went on and off the sand from seven until midnight).
-    const deep = laid ? null : offGround(world, s, draught);
+    // Coming back only: sent in, she gets off what she touches by herself (landing.ts), and would go here from pool to pool.
+    const deep = laid || o.landing ? null : offGround(world, s, draught);
     if (deep && Math.hypot(deep.x - s.x, deep.y - s.y) > ROUND_MADE) { o.round = { points: [deep], leg: 0, for: { x: to.x, y: to.y }, looked: world.t, off: true }; return deep; }
     if (!laid || laid.points.length < 2) { o.round = { points: [], leg: 0, for: { x: to.x, y: to.y }, looked: world.t }; return null; }
     o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
