@@ -441,7 +441,8 @@ course he offers the nearest she can lie, and says so.
   Lisle is away to her with five men." (three to a merchant). Status says where it is ("the Vigilante's boat:
   alongside"). Then: "Vigilante is ours, sir. Mr Lisle has gone across in her own boat with five men, and our
   colours fly over hers. Her captain is aboard us with his papers, a prisoner." Further off: "She's
-  beyond hail, sir: we must close her first", and the master offers to close her to half a cable.
+  beyond hail, sir: we must close her first", and the master offers to close her to half a cable. While
+  he closes her, the first lieutenant asks nothing more about hailing until she is within hail.
 - **No boat to send.** With every boat that can carry a prize crew away, the first lieutenant offers
   it when a vessel strikes: "We've no boat to send, sir, but her people can do the pulling. Shall we
   hail the Vigilante to send her boat across, with her captain and his papers?" He offers it too when
