@@ -21,7 +21,7 @@ import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { chartCoast } from "../../src/present/chart-coast.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { NO_PILOT } from "../../src/present/pilot-words.ts";
+import { NO_PILOT, sandOff } from "../../src/present/pilot-words.ts";
 import { describeEvent, inquiryWords } from "../../src/present/text.ts";
 
 const WITH = { pilot: true } as const;
@@ -195,4 +195,8 @@ describe("asked what he says", () => {
     const w = landing(1, WITH), s = createSession(w); execute(s, "resume"); execute(s, "go below"); run(w, 60);
     expect(execute(s, "chart").join("\n")).toContain('the rock under the eastern cliffs ("covers at half tide")');
   });
+});
+
+it("the wet sand is told by the fathom, and past half a mile by the mile", () => {
+  expect([100, 507, 760, 1020, 1400].map(sandOff)).toEqual(["a hundred fathoms", "half a mile", "three quarters of a mile", "a mile", "more than a mile"]);
 });

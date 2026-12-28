@@ -20,6 +20,8 @@ const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const away = (f: Facts) => `${rangeWords(byEye(Number(f.nm)))} ${compassWords(Number(f.bearing))} of us`;
 
 /** "a hundred", "a hundred and forty", "a thousand and twenty", "twelve hundred": past what `numberWords` says in words. */
+/** How wide the wet sand, as he says it: by the fathom, and past half a mile (507 fathoms) by the mile. */
+export const sandOff = (fathoms: number): string => fathoms < 460 ? `${hundreds(fathoms)} fathoms` : fathoms < 700 ? "half a mile" : fathoms < 900 ? "three quarters of a mile" : fathoms < 1150 ? "a mile" : "more than a mile";
 const hundreds = (n: number): string => {
   const h = Math.floor(n / 100), rest = n % 100 ? ` and ${numberWords(n % 100)}` : "";
   return h === 0 ? numberWords(n) : `${h === 1 ? "a hundred" : h === 10 ? "a thousand" : `${numberWords(h)} hundred`}${rest}`;
@@ -61,7 +63,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       return `${set}: ${good}. ${f.steer ? `Steer ${compassWords(Number(f.steer))}, if you want to go ${compassWords(Number(f.course))}.` : "She can't lie high enough to stem it."}`;
     }
     case "tide-against":
-      if (f.sand) return `It's near the top of the tide, Captain. By ${aboutTimeWords(Number(f.by))} there'll be ${hundreds(Number(f.sand))} fathoms of wet sand ${f.off === "yes" ? "between them and the boat" : "to carry them over"}. I'd ${f.off === "yes" ? "have them off" : "put them in"} before the most of it goes.`;
+      if (f.sand) return `It's near the top of the tide, Captain. By ${aboutTimeWords(Number(f.by))} there'll be ${sandOff(Number(f.sand))} of wet sand ${f.off === "yes" ? "between them and the boat" : "to carry them over"}. I'd ${f.off === "yes" ? "have them off" : "put them in"} before the most of it goes.`;
       return `The tide turns against you in ${aboutWords(Number(f.seconds))}, Captain, and then it sets ${setTowards(Number(f.toward))}, ${rateWords(Number(f.kn))}. You're ${aboutWords(Number(f.pull))} from ${f.place} as she goes: more sail, or anchor and wait for the next.`;
     // The nearer mark is the one to follow (the-pilots-channel.md): he says what he sees, and which way that sends her.
     case "off-the-line": {
