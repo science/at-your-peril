@@ -32,6 +32,8 @@ The whole hangs together, and the week, the letters and the scenes after it foll
 
 ## Left, the most important first
 
+The play was made on the code of the morning. Since then `main` has had more of the pilot and the master at the entry. The 28th and the 30th were tried again on that (seed 7, to the anchor): 1, 2, 4 and 6 are as told. Of 5, on the 28th "next" now brings her to the entry just as there is water; the 29th was not tried again.
+
 The first eight are in the channel's own code (`src/orders/channel*.ts`, `src/cli/pilots-level.ts`), which another session holds.
 
 1. **The last night's officers do not know that she cannot go in.** The orders, the master at breakfast and the opening say to lie outside and send the boats. On deck the first lieutenant's aim is to lay off the entry and take her in by the marks; when the light has gone it is "go in by the compass, or stand off and come back tomorrow",
