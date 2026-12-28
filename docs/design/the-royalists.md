@@ -3,7 +3,7 @@
 The user, 2026-12-28, after playing the pilot's channel: "I'm realizing that "number of royalist soldiers" moved onto the ship is a kind of gamified score. If you can dock straight into the channel and the pool and get the cutter and jolly boat lowered quickly, you can pull way more
 men off the beach. This is itself a kind of score and also, the more royalists you have the easier the fort-raid missions should be, and more likely to be successful in outcome, and less likely to result in marines or sailors injured and killed. That seems like a really useful framework for measuring success - I'd recommend adding this logic/approach to the whole mission."
 
-Status: plan. Nothing here is built. It takes the place of RB7 in `the-pilots-channel.md`. The figures were measured on 2026-12-28 with scripts that were not kept in the game.
+Status: go-ahead 2026-12-28 for all but R5 (the career), which waits for the user's play of the new channel; being built. It takes the place of RB7 in `the-pilots-channel.md`. The figures were measured on 2026-12-28 with scripts that were not kept in the game.
 
 ## What was found first
 
@@ -54,7 +54,7 @@ Below about thirty they save our people and do not carry the place more often. A
 
 ## Steps
 
-- **R1. The friends come down at dark,** once she lies in the pool; and the number on the beach. The pilot's channel alone, so it can be played at once. The count is said in words ("a hundred", where it now says "100").
+- **R1. The friends come down as she anchors in the pool,** from sunset; the number on the beach; a true allowance for getting out; M. de Kergoat and the scout. The pilot's channel alone, so it can be played at once. The count is said in words ("a hundred", where it now says "100").
 - **R2. The number in the raids:** `storming.ts` and the losses, with nobody aboard as the default, so that the week as it is now does not change.
 - **R3. The week carries it:** aboard, fit, wounded, lost; the council, the evening's report, those left behind.
 - **R4. Erquy's raid,** played, with royalists in the party.
@@ -64,8 +64,22 @@ Below about thirty they save our people and do not carry the place more often. A
 
 R1 to R4 change nothing in the career. R5 does, and waits for the user's word that the night is ready.
 
-## Open
+## Decided by the user, 2026-12-28
 
-- Whether the royalists go back aboard after a raid, for another, or go inland from the first place they take.
-- A hundred, or sixty.
-- Whether a hundred men can live for a week in a brig-sloop of 121. She has carried nothing like it in the game. The water and the bread are not modelled. ESTIMATE that they can, for six days, with discomfort.
+- **The signal.** "The soldiers and spies come down to the beach and shine the signal, as soon as the ship makes it into the pool ... The soliders and spies should be ready to go at sunset." The opening of the bar, at about a quarter past four, is the gate at the front of the evening.
+- **The dilemma.** "He has to get the ship off before the tide ebbs, and leaving men on the shore will be the hard decision and give a cinematic edge of dilemma: get more men or risk getting grounded."
+- **On the sand till dawn.** "If the captain is grounded until dawn, his presence is noticed and forts are on alert, making raids basically impossible (and the french soldier's leader will tell him -- after seeing an army scout see the ship and gallop off)."
+- **After a raid.** "The soldiers raid and return with injured and dead (dead are buried at sea, assuming losses are catastrophic). Then eventually they are returned to Jersey with the spies at the end of the mission." Read here as: the dead are brought off and buried at sea unless the losses are so heavy that they must be left.
+- **Aboard.** "The 1st LT might comment that having all the soldiers sleeping on deck is making the ship difficult to manage, but he'll manage it."
+- **The career.** Built now, and joined after the user has played the new version of the channel.
+
+**Settled from that, for the user to overrule**
+
+- **A hundred and twenty on the beach** (ESTIMATE). With the signal as she anchors, a prompt captain who sent no boat against the first lieutenant's warning brought off 88 to 104 (eight evenings). So the last of them can only be had by overruling him.
+- **His warning must be true.** On three of those eight evenings he was obeyed and she still took the ground going out. His allowance of forty minutes for getting out (`GETTING_OUT`) is too short, and R1 mends it.
+- **Their leader is M. de Kergoat,** invented: a Breton gentleman who served in the King's regiment of his province before the war. He speaks for them aboard.
+- **The scout:** a horseman of the garrison, on the cliff at first light. M. de Kergoat sees him look at the ship and go off at a gallop, and says what it means. The week then begins with every district roused.
+
+## The names the steps share
+
+`Week.royalists?: { came: number; fit: number; wounded: number; dead: number; missing: number; left: number }`: how many came aboard, how they stand now, and how many were left on the beach. Absent in a week that has none, and then nothing in it changes. `came = fit + wounded + dead + missing`.

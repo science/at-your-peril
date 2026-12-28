@@ -17,7 +17,7 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
-### T256. The royalists as the measure of the landing night (scenes-16) (the user, 2026-12-28) *Plan written; three choices put to the user.*
+### T256. The royalists as the measure of the landing night (scenes-16) (the user, 2026-12-28) *Go-ahead 2026-12-28; being built. R5, the career, waits for the user's play.*
 
 The user: the number of royalists brought off "is itself a kind of score and also, the more royalists you have the easier the fort-raid missions should be ... less likely to result in marines or sailors injured and killed". `the-royalists.md`, R1 to R7; it takes the place of RB7. Found first: as built, a quick passage in wins no time for the boats.
 
