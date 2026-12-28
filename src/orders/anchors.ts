@@ -33,6 +33,7 @@ import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { stepLayingBack } from "./lay-back.ts";
+import { sweepsOut } from "./sweeps.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -593,6 +594,7 @@ export function weighingNow(v: Vessel): boolean {
  */
 function sailFor(world: World, v: Vessel, specs: OrderSpec[]): OrderSpec[] {
   const first = specs[0]?.kind;
+  if (first === "steer" && sweepsOut(v)) return specs; // she has the sweeps to go by, and no sail was ordered (the newcomer's play of the pilot's channel, fault 6)
   if (v !== ours(world) || Object.values(v.ship.sails).some((x) => isSet(x)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
   if (first === "heave-to") return [{ kind: "make-sail", preset: easySail(v.cls) }, ...specs];
   return first === "steer" || first === "full-and-by" || first === "tack" || first === "wear" ? [{ kind: "under-way" }, ...specs] : specs;
