@@ -1,0 +1,3018 @@
+{
+ "01959ec9d0163b72": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.88,
+    "b": 0.12
+   },
+   "backward": {
+    "b": 0.11,
+    "a": 0.89
+   }
+  }
+ },
+ "03dedf560c7726b9": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.3,
+    "b": 0.7
+   },
+   "backward": {
+    "b": 0.62,
+    "a": 0.38
+   }
+  }
+ },
+ "044ff78e0f4fc832": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.33,
+    "b": 0.67
+   },
+   "backward": {
+    "b": 0.6,
+    "a": 0.4
+   }
+  }
+ },
+ "0585a3f142834c9e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.44,
+    "b": 0.56
+   },
+   "backward": {
+    "b": 0.5,
+    "a": 0.5
+   }
+  }
+ },
+ "05b07b686b609719": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.4,
+    "b": 0.6
+   },
+   "backward": {
+    "b": 0.64,
+    "a": 0.36
+   }
+  }
+ },
+ "066d6ca9ed05aa79": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.61,
+    "b": 0.39
+   },
+   "backward": {
+    "b": 0.2,
+    "a": 0.8
+   }
+  }
+ },
+ "07b13cc1c07fda1e": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.01,
+    "b": 0.99
+   },
+   "backward": {
+    "b": 0.95,
+    "a": 0.05
+   }
+  }
+ },
+ "088dbf5785b7d7ee": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.22,
+    "b": 0.78
+   },
+   "backward": {
+    "b": 0.76,
+    "a": 0.24
+   }
+  }
+ },
+ "08c1a8a66de80c54": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.42,
+    "b": 0.58
+   },
+   "backward": {
+    "b": 0.58,
+    "a": 0.42
+   }
+  }
+ },
+ "0a2cfc2ddd570a90": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "0b363b7a9849490f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.59,
+    "b": 0.41
+   },
+   "backward": {
+    "b": 0.37,
+    "a": 0.63
+   }
+  }
+ },
+ "0fdf7231025cc891": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.7,
+    "b": 0.3
+   },
+   "backward": {
+    "b": 0.37,
+    "a": 0.63
+   }
+  }
+ },
+ "1113a678a836132d": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.36,
+    "b": 0.64
+   },
+   "backward": {
+    "b": 0.58,
+    "a": 0.42
+   }
+  }
+ },
+ "114598568fc1b7b6": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.67,
+    "b": 0.33
+   },
+   "backward": {
+    "b": 0.32,
+    "a": 0.68
+   }
+  }
+ },
+ "1282363529d0c314": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.51,
+    "b": 0.49
+   },
+   "backward": {
+    "b": 0.41,
+    "a": 0.59
+   }
+  }
+ },
+ "15c64901731ee1ea": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.3,
+    "b": 0.7
+   },
+   "backward": {
+    "b": 0.59,
+    "a": 0.41
+   }
+  }
+ },
+ "17578c9b786957e6": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.39,
+    "b": 0.61
+   },
+   "backward": {
+    "b": 0.57,
+    "a": 0.43
+   }
+  }
+ },
+ "17bdd16dba07972f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.8,
+    "b": 0.2
+   },
+   "backward": {
+    "b": 0.2,
+    "a": 0.8
+   }
+  }
+ },
+ "192a6dc6f1c78610": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.32,
+    "b": 0.68
+   },
+   "backward": {
+    "b": 0.76,
+    "a": 0.24
+   }
+  }
+ },
+ "1a372845a9026e11": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.49,
+    "b": 0.51
+   },
+   "backward": {
+    "b": 0.51,
+    "a": 0.49
+   }
+  }
+ },
+ "1c63ae19d96a1f7c": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.44,
+    "b": 0.56
+   },
+   "backward": {
+    "b": 0.58,
+    "a": 0.42
+   }
+  }
+ },
+ "20a9afcc485356f4": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.14,
+    "b": 0.86
+   },
+   "backward": {
+    "b": 0.89,
+    "a": 0.11
+   }
+  }
+ },
+ "21c653589fc833fa": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.76,
+    "b": 0.24
+   },
+   "backward": {
+    "b": 0.28,
+    "a": 0.72
+   }
+  }
+ },
+ "223e1a2a5614bf0a": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.14,
+    "b": 0.86
+   },
+   "backward": {
+    "b": 0.89,
+    "a": 0.11
+   }
+  }
+ },
+ "254c199b981222a5": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.78,
+    "b": 0.22
+   },
+   "backward": {
+    "b": 0.25,
+    "a": 0.75
+   }
+  }
+ },
+ "25a3f65a98fac55d": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.79,
+    "b": 0.21
+   },
+   "backward": {
+    "b": 0.18,
+    "a": 0.82
+   }
+  }
+ },
+ "261c4b98dad8e925": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.61,
+    "b": 0.39
+   },
+   "backward": {
+    "b": 0.3,
+    "a": 0.7
+   }
+  }
+ },
+ "2ab85bd3b096fcaf": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.9,
+    "b": 0.1
+   },
+   "backward": {
+    "b": 0.12,
+    "a": 0.88
+   }
+  }
+ },
+ "2b56c78db764c959": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.5,
+    "b": 0.5
+   },
+   "backward": {
+    "b": 0.49,
+    "a": 0.51
+   }
+  }
+ },
+ "2be8e84c6ef1f9d5": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.01,
+    "b": 0.99
+   },
+   "backward": {
+    "b": 0.96,
+    "a": 0.04
+   }
+  }
+ },
+ "2c09df1a4ea0d958": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.53,
+    "b": 0.47
+   },
+   "backward": {
+    "b": 0.38,
+    "a": 0.62
+   }
+  }
+ },
+ "2e33b2cbd55df83b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.41,
+    "b": 0.59
+   },
+   "backward": {
+    "b": 0.43,
+    "a": 0.57
+   }
+  }
+ },
+ "2fc15f6b95a00ea0": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.14,
+    "b": 0.86
+   },
+   "backward": {
+    "b": 0.77,
+    "a": 0.23
+   }
+  }
+ },
+ "302a9e262ae3ef88": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.13,
+    "b": 0.87
+   },
+   "backward": {
+    "b": 0.78,
+    "a": 0.22
+   }
+  }
+ },
+ "308503614b4cb87a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.49,
+    "b": 0.51
+   },
+   "backward": {
+    "b": 0.46,
+    "a": 0.54
+   }
+  }
+ },
+ "3097f32ef1d1842a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.71,
+    "b": 0.29
+   },
+   "backward": {
+    "b": 0.28,
+    "a": 0.72
+   }
+  }
+ },
+ "3106bd87f65e2d1a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.37,
+    "b": 0.63
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "31255f38e15cbe6d": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.18,
+    "b": 0.82
+   },
+   "backward": {
+    "b": 0.73,
+    "a": 0.27
+   }
+  }
+ },
+ "31335c919c4203d8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.72,
+    "b": 0.28
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "32ccc3c8fd78c5e4": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.7,
+    "b": 0.3
+   },
+   "backward": {
+    "b": 0.15,
+    "a": 0.85
+   }
+  }
+ },
+ "337368f67e875dc7": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.08,
+    "b": 0.92
+   },
+   "backward": {
+    "b": 0.87,
+    "a": 0.13
+   }
+  }
+ },
+ "345e4717a29d64e3": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.42,
+    "b": 0.58
+   },
+   "backward": {
+    "b": 0.55,
+    "a": 0.45
+   }
+  }
+ },
+ "397a697b520d1236": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.9,
+    "b": 0.1
+   },
+   "backward": {
+    "b": 0.13,
+    "a": 0.87
+   }
+  }
+ },
+ "3a6e6e17b4568aeb": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.6,
+    "b": 0.4
+   },
+   "backward": {
+    "b": 0.41,
+    "a": 0.59
+   }
+  }
+ },
+ "3b2199b954af2240": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.73,
+    "b": 0.27
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "3b6513ccbbc76137": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.68,
+    "b": 0.32
+   },
+   "backward": {
+    "b": 0.14,
+    "a": 0.86
+   }
+  }
+ },
+ "3d811ab06ebc8d7e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.19,
+    "b": 0.81
+   },
+   "backward": {
+    "b": 0.74,
+    "a": 0.26
+   }
+  }
+ },
+ "3f430bbe3ca75f6a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.74,
+    "b": 0.26
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "3fb6b0650ac147ef": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.28,
+    "a": 0.72
+   }
+  }
+ },
+ "4046b95e8556fd19": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.01,
+    "b": 0.99
+   },
+   "backward": {
+    "b": 0.98,
+    "a": 0.02
+   }
+  }
+ },
+ "40684df3f72c4113": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.34,
+    "b": 0.66
+   },
+   "backward": {
+    "b": 0.65,
+    "a": 0.35
+   }
+  }
+ },
+ "4190c94c6e221b9b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.51,
+    "b": 0.49
+   },
+   "backward": {
+    "b": 0.51,
+    "a": 0.49
+   }
+  }
+ },
+ "41ab3a61bc9b15b0": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.72,
+    "b": 0.28
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "426755739c22b76a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.4,
+    "b": 0.6
+   },
+   "backward": {
+    "b": 0.51,
+    "a": 0.49
+   }
+  }
+ },
+ "440f6f5653cc4324": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.52,
+    "b": 0.48
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "442eec57bdbb9d4c": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.7,
+    "b": 0.3
+   },
+   "backward": {
+    "b": 0.26,
+    "a": 0.74
+   }
+  }
+ },
+ "44b308cc4a308def": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.28,
+    "b": 0.72
+   },
+   "backward": {
+    "b": 0.68,
+    "a": 0.32
+   }
+  }
+ },
+ "46744e9e5245fc86": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.41,
+    "b": 0.59
+   },
+   "backward": {
+    "b": 0.57,
+    "a": 0.43
+   }
+  }
+ },
+ "47515e8ef0afb98f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.21,
+    "b": 0.79
+   },
+   "backward": {
+    "b": 0.66,
+    "a": 0.34
+   }
+  }
+ },
+ "48a1dbb7d0faec48": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.18,
+    "b": 0.82
+   },
+   "backward": {
+    "b": 0.82,
+    "a": 0.18
+   }
+  }
+ },
+ "495b089d3d772e46": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.34,
+    "b": 0.66
+   },
+   "backward": {
+    "b": 0.62,
+    "a": 0.38
+   }
+  }
+ },
+ "49b6a1179690491d": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.12,
+    "b": 0.88
+   },
+   "backward": {
+    "b": 0.9,
+    "a": 0.1
+   }
+  }
+ },
+ "4b348d18d5e73e99": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.67,
+    "b": 0.33
+   },
+   "backward": {
+    "b": 0.26,
+    "a": 0.74
+   }
+  }
+ },
+ "518f0b17b7602470": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.16,
+    "b": 0.84
+   },
+   "backward": {
+    "b": 0.76,
+    "a": 0.24
+   }
+  }
+ },
+ "521d0d75edef0108": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.21,
+    "a": 0.79
+   }
+  }
+ },
+ "52b6bd087490129e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.12,
+    "b": 0.88
+   },
+   "backward": {
+    "b": 0.78,
+    "a": 0.22
+   }
+  }
+ },
+ "5309b0dde791db82": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.19,
+    "b": 0.81
+   },
+   "backward": {
+    "b": 0.71,
+    "a": 0.29
+   }
+  }
+ },
+ "537e4baf8e25261a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.73,
+    "b": 0.27
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "54a2489af5ae841e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.48,
+    "b": 0.52
+   },
+   "backward": {
+    "b": 0.49,
+    "a": 0.51
+   }
+  }
+ },
+ "54d11f8459b39e4f": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.03,
+    "b": 0.97
+   },
+   "backward": {
+    "b": 0.94,
+    "a": 0.06
+   }
+  }
+ },
+ "5533c99ebad9935f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.75,
+    "b": 0.25
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "556811f5b535d6fb": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.51,
+    "b": 0.49
+   },
+   "backward": {
+    "b": 0.46,
+    "a": 0.54
+   }
+  }
+ },
+ "58f9079ff498e4fd": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.95,
+    "b": 0.05
+   },
+   "backward": {
+    "b": 0.05,
+    "a": 0.95
+   }
+  }
+ },
+ "5c4dd019f3325fbf": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.54,
+    "b": 0.46
+   },
+   "backward": {
+    "b": 0.38,
+    "a": 0.62
+   }
+  }
+ },
+ "5c9dc51a4c50b5d8": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.12,
+    "b": 0.88
+   },
+   "backward": {
+    "b": 0.89,
+    "a": 0.11
+   }
+  }
+ },
+ "5da79abf774d5be3": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.38,
+    "b": 0.62
+   },
+   "backward": {
+    "b": 0.58,
+    "a": 0.42
+   }
+  }
+ },
+ "5e4a1bf362c3b583": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.79,
+    "b": 0.21
+   },
+   "backward": {
+    "b": 0.17,
+    "a": 0.83
+   }
+  }
+ },
+ "60fe8f9d980fc935": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.85,
+    "b": 0.15
+   },
+   "backward": {
+    "b": 0.14,
+    "a": 0.86
+   }
+  }
+ },
+ "614833f9290ccdb7": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.3,
+    "b": 0.7
+   },
+   "backward": {
+    "b": 0.58,
+    "a": 0.42
+   }
+  }
+ },
+ "618557b5d2d3b86e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.19,
+    "b": 0.81
+   },
+   "backward": {
+    "b": 0.69,
+    "a": 0.31
+   }
+  }
+ },
+ "6368a43c67b34258": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.6,
+    "b": 0.4
+   },
+   "backward": {
+    "b": 0.35,
+    "a": 0.65
+   }
+  }
+ },
+ "63d4c450a7c657cb": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.8,
+    "b": 0.2
+   },
+   "backward": {
+    "b": 0.25,
+    "a": 0.75
+   }
+  }
+ },
+ "6431d511bbe5b0c6": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.6,
+    "b": 0.4
+   },
+   "backward": {
+    "b": 0.39,
+    "a": 0.61
+   }
+  }
+ },
+ "6781a4e93c162b0e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.83,
+    "b": 0.17
+   },
+   "backward": {
+    "b": 0.15,
+    "a": 0.85
+   }
+  }
+ },
+ "6823eb0e0ee4869b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.63,
+    "b": 0.37
+   },
+   "backward": {
+    "b": 0.3,
+    "a": 0.7
+   }
+  }
+ },
+ "688b61e4e0a49bc8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.23,
+    "b": 0.77
+   },
+   "backward": {
+    "b": 0.67,
+    "a": 0.33
+   }
+  }
+ },
+ "68ae8cd0c55ce814": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.68,
+    "b": 0.32
+   },
+   "backward": {
+    "b": 0.34,
+    "a": 0.66
+   }
+  }
+ },
+ "68ae8e18721df312": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.22,
+    "b": 0.78
+   },
+   "backward": {
+    "b": 0.81,
+    "a": 0.19
+   }
+  }
+ },
+ "6a4bbdad76da31a5": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.52,
+    "b": 0.48
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "6b84ffa5cb9be40a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.75,
+    "b": 0.25
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "6c0b6fe107f4e512": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.23,
+    "b": 0.77
+   },
+   "backward": {
+    "b": 0.7,
+    "a": 0.3
+   }
+  }
+ },
+ "703536b7a5b9aa23": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.29,
+    "a": 0.71
+   }
+  }
+ },
+ "712762e379c41388": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.47,
+    "b": 0.53
+   },
+   "backward": {
+    "b": 0.5,
+    "a": 0.5
+   }
+  }
+ },
+ "72eb91e6369309c3": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.41,
+    "b": 0.59
+   },
+   "backward": {
+    "b": 0.46,
+    "a": 0.54
+   }
+  }
+ },
+ "72fd124eec26d3ad": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.79,
+    "b": 0.21
+   },
+   "backward": {
+    "b": 0.13,
+    "a": 0.87
+   }
+  }
+ },
+ "736fe3da4ebe00ef": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.69,
+    "b": 0.31
+   },
+   "backward": {
+    "b": 0.37,
+    "a": 0.63
+   }
+  }
+ },
+ "73a6a708838c79c5": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.33,
+    "a": 0.67
+   }
+  }
+ },
+ "740d6698c5d870ec": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.26,
+    "a": 0.74
+   }
+  }
+ },
+ "756e17e828e2a125": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.49,
+    "b": 0.51
+   },
+   "backward": {
+    "b": 0.49,
+    "a": 0.51
+   }
+  }
+ },
+ "77a2bfbce10d7c47": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.41,
+    "b": 0.59
+   },
+   "backward": {
+    "b": 0.5,
+    "a": 0.5
+   }
+  }
+ },
+ "788bb1937de3b56f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.74,
+    "b": 0.26
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "795c021c7fe68b6b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.26,
+    "b": 0.74
+   },
+   "backward": {
+    "b": 0.7,
+    "a": 0.3
+   }
+  }
+ },
+ "7b69a5ecb9c52324": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.16,
+    "b": 0.84
+   },
+   "backward": {
+    "b": 0.88,
+    "a": 0.12
+   }
+  }
+ },
+ "7bbc091fcb756a66": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.79,
+    "b": 0.21
+   },
+   "backward": {
+    "b": 0.09,
+    "a": 0.91
+   }
+  }
+ },
+ "7bca23f74c46cd4f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.43,
+    "a": 0.57
+   }
+  }
+ },
+ "7c52921510be904d": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.52,
+    "b": 0.48
+   },
+   "backward": {
+    "b": 0.46,
+    "a": 0.54
+   }
+  }
+ },
+ "7c73c410d638aab7": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.15,
+    "b": 0.85
+   },
+   "backward": {
+    "b": 0.88,
+    "a": 0.12
+   }
+  }
+ },
+ "7e5c32e8626910e8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.69,
+    "b": 0.31
+   },
+   "backward": {
+    "b": 0.28,
+    "a": 0.72
+   }
+  }
+ },
+ "7ffcdda61db0ebe1": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.21,
+    "b": 0.79
+   },
+   "backward": {
+    "b": 0.72,
+    "a": 0.28
+   }
+  }
+ },
+ "804890dad0d9366a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.4,
+    "b": 0.6
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "807bb1f5388d2e58": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.72,
+    "b": 0.28
+   },
+   "backward": {
+    "b": 0.22,
+    "a": 0.78
+   }
+  }
+ },
+ "8252455969db676f": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.23,
+    "b": 0.77
+   },
+   "backward": {
+    "b": 0.83,
+    "a": 0.17
+   }
+  }
+ },
+ "84789c73f7b341dd": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.28,
+    "b": 0.72
+   },
+   "backward": {
+    "b": 0.65,
+    "a": 0.35
+   }
+  }
+ },
+ "849bee7b8d0c2113": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.61,
+    "b": 0.39
+   },
+   "backward": {
+    "b": 0.36,
+    "a": 0.64
+   }
+  }
+ },
+ "859bc02e539487f6": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "85e3541a382082a8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.7,
+    "b": 0.3
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "86b80859c5ac642a": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.87,
+    "b": 0.13
+   },
+   "backward": {
+    "b": 0.08,
+    "a": 0.92
+   }
+  }
+ },
+ "87763d57373d9008": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.65,
+    "b": 0.35
+   },
+   "backward": {
+    "b": 0.3,
+    "a": 0.7
+   }
+  }
+ },
+ "87acfacbf6df8ad2": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "87fbdcc967523591": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.75,
+    "b": 0.25
+   },
+   "backward": {
+    "b": 0.3,
+    "a": 0.7
+   }
+  }
+ },
+ "886700f538174632": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.34,
+    "b": 0.66
+   },
+   "backward": {
+    "b": 0.59,
+    "a": 0.41
+   }
+  }
+ },
+ "888a74f0d8aad6a3": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.05,
+    "b": 0.95
+   },
+   "backward": {
+    "b": 0.91,
+    "a": 0.09
+   }
+  }
+ },
+ "896168dc9caa800c": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.68,
+    "b": 0.32
+   },
+   "backward": {
+    "b": 0.28,
+    "a": 0.72
+   }
+  }
+ },
+ "8b2586aa8306588b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.43,
+    "b": 0.57
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "8bcbf05baaeddd07": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.68,
+    "b": 0.32
+   },
+   "backward": {
+    "b": 0.32,
+    "a": 0.68
+   }
+  }
+ },
+ "8c633d2174db017c": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.71,
+    "b": 0.29
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "8ce47a8bbe03a1a9": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.59,
+    "b": 0.41
+   },
+   "backward": {
+    "b": 0.38,
+    "a": 0.62
+   }
+  }
+ },
+ "8d44fca6cd54caea": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.34,
+    "b": 0.66
+   },
+   "backward": {
+    "b": 0.64,
+    "a": 0.36
+   }
+  }
+ },
+ "8e00968c08c2f27f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.24,
+    "b": 0.76
+   },
+   "backward": {
+    "b": 0.7,
+    "a": 0.3
+   }
+  }
+ },
+ "913dfb6567ff035f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.57,
+    "b": 0.43
+   },
+   "backward": {
+    "b": 0.42,
+    "a": 0.58
+   }
+  }
+ },
+ "95ad01bbc8826050": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.78,
+    "b": 0.22
+   },
+   "backward": {
+    "b": 0.2,
+    "a": 0.8
+   }
+  }
+ },
+ "95ad2927a8e74036": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.92,
+    "b": 0.08
+   },
+   "backward": {
+    "b": 0.07,
+    "a": 0.93
+   }
+  }
+ },
+ "97550620005622d8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.51,
+    "b": 0.49
+   },
+   "backward": {
+    "b": 0.5,
+    "a": 0.5
+   }
+  }
+ },
+ "97750504ca0d763a": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.19,
+    "b": 0.81
+   },
+   "backward": {
+    "b": 0.78,
+    "a": 0.22
+   }
+  }
+ },
+ "9799b7456ae4af0d": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.78,
+    "b": 0.22
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "983b545a7f48f668": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.67,
+    "b": 0.33
+   },
+   "backward": {
+    "b": 0.3,
+    "a": 0.7
+   }
+  }
+ },
+ "986e93d3bc3ac899": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.21,
+    "b": 0.79
+   },
+   "backward": {
+    "b": 0.77,
+    "a": 0.23
+   }
+  }
+ },
+ "994450136046c4a7": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.18,
+    "b": 0.82
+   },
+   "backward": {
+    "b": 0.87,
+    "a": 0.13
+   }
+  }
+ },
+ "99e534d23112fbae": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.93,
+    "b": 0.07
+   },
+   "backward": {
+    "b": 0.1,
+    "a": 0.9
+   }
+  }
+ },
+ "9b421c41b5f7322c": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.49,
+    "b": 0.51
+   },
+   "backward": {
+    "b": 0.47,
+    "a": 0.53
+   }
+  }
+ },
+ "9b4b17a5e26dcf66": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.3,
+    "b": 0.7
+   },
+   "backward": {
+    "b": 0.65,
+    "a": 0.35
+   }
+  }
+ },
+ "9bd4cb25f6fafc66": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.61,
+    "b": 0.39
+   },
+   "backward": {
+    "b": 0.36,
+    "a": 0.64
+   }
+  }
+ },
+ "9d99294043439226": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.85,
+    "b": 0.15
+   },
+   "backward": {
+    "b": 0.06,
+    "a": 0.94
+   }
+  }
+ },
+ "9da5175927b508b4": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.24,
+    "b": 0.76
+   },
+   "backward": {
+    "b": 0.62,
+    "a": 0.38
+   }
+  }
+ },
+ "9e7c91f70be640cf": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.41,
+    "a": 0.59
+   }
+  }
+ },
+ "9fe7a2d112d14858": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 1,
+    "a": 0
+   }
+  }
+ },
+ "a219ad578f78acc8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.38,
+    "b": 0.62
+   },
+   "backward": {
+    "b": 0.5,
+    "a": 0.5
+   }
+  }
+ },
+ "a27e68a5cc5061d6": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.82,
+    "b": 0.18
+   },
+   "backward": {
+    "b": 0.16,
+    "a": 0.84
+   }
+  }
+ },
+ "a29b087ccedbaa05": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.44,
+    "b": 0.56
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "a3d29c373da236ce": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.01,
+    "b": 0.99
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "a3d379644d29b166": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.5,
+    "b": 0.5
+   },
+   "backward": {
+    "b": 0.51,
+    "a": 0.49
+   }
+  }
+ },
+ "a4b67065ecc25c60": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.34,
+    "a": 0.66
+   }
+  }
+ },
+ "a772798ea1183a66": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.39,
+    "b": 0.61
+   },
+   "backward": {
+    "b": 0.55,
+    "a": 0.45
+   }
+  }
+ },
+ "a88e2a25869aa964": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.75,
+    "b": 0.25
+   },
+   "backward": {
+    "b": 0.32,
+    "a": 0.68
+   }
+  }
+ },
+ "a8aa717cff65379f": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.14,
+    "b": 0.86
+   },
+   "backward": {
+    "b": 0.87,
+    "a": 0.13
+   }
+  }
+ },
+ "aa0e26f2269eee2a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.45,
+    "b": 0.55
+   },
+   "backward": {
+    "b": 0.5,
+    "a": 0.5
+   }
+  }
+ },
+ "ab538cac1e63caa8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.68,
+    "b": 0.32
+   },
+   "backward": {
+    "b": 0.26,
+    "a": 0.74
+   }
+  }
+ },
+ "ab7eba18f044aaf0": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.34,
+    "a": 0.66
+   }
+  }
+ },
+ "abd00f3fb95d0e62": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 1,
+    "a": 0
+   }
+  }
+ },
+ "ad61a811ebed48ad": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.82,
+    "b": 0.18
+   },
+   "backward": {
+    "b": 0.19,
+    "a": 0.81
+   }
+  }
+ },
+ "af9c18ed45b6a11d": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.76,
+    "b": 0.24
+   },
+   "backward": {
+    "b": 0.22,
+    "a": 0.78
+   }
+  }
+ },
+ "b3210489af14bf98": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.71,
+    "b": 0.29
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "b402be867dce329f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.48,
+    "b": 0.52
+   },
+   "backward": {
+    "b": 0.44,
+    "a": 0.56
+   }
+  }
+ },
+ "b404d8c897cfb7b9": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.63,
+    "b": 0.37
+   },
+   "backward": {
+    "b": 0.31,
+    "a": 0.69
+   }
+  }
+ },
+ "b42b833d81b3a328": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.53,
+    "b": 0.47
+   },
+   "backward": {
+    "b": 0.52,
+    "a": 0.48
+   }
+  }
+ },
+ "b596deea3fe974b9": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.78,
+    "b": 0.22
+   },
+   "backward": {
+    "b": 0.24,
+    "a": 0.76
+   }
+  }
+ },
+ "b5a82210b93b1545": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.18,
+    "b": 0.82
+   },
+   "backward": {
+    "b": 0.81,
+    "a": 0.19
+   }
+  }
+ },
+ "b63a756766b36e54": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.76,
+    "b": 0.24
+   },
+   "backward": {
+    "b": 0.12,
+    "a": 0.88
+   }
+  }
+ },
+ "b7fe9c6f81352484": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.82,
+    "b": 0.18
+   },
+   "backward": {
+    "b": 0.17,
+    "a": 0.83
+   }
+  }
+ },
+ "b827ac834fdfcd3e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.15,
+    "b": 0.85
+   },
+   "backward": {
+    "b": 0.74,
+    "a": 0.26
+   }
+  }
+ },
+ "bb1dc3889896459b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.94,
+    "b": 0.06
+   },
+   "backward": {
+    "b": 0.07,
+    "a": 0.93
+   }
+  }
+ },
+ "bbb8a4f8637c8033": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.03,
+    "b": 0.97
+   },
+   "backward": {
+    "b": 0.93,
+    "a": 0.07
+   }
+  }
+ },
+ "bf400efeb34e4e38": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.52,
+    "b": 0.48
+   },
+   "backward": {
+    "b": 0.23,
+    "a": 0.77
+   }
+  }
+ },
+ "bf4bdeb01b8a3b51": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.91,
+    "b": 0.09
+   },
+   "backward": {
+    "b": 0.08,
+    "a": 0.92
+   }
+  }
+ },
+ "bfd9607412bbcf8a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.74,
+    "b": 0.26
+   },
+   "backward": {
+    "b": 0.27,
+    "a": 0.73
+   }
+  }
+ },
+ "c0571d86a4877717": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "c0dd6506878e9661": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.7,
+    "b": 0.3
+   },
+   "backward": {
+    "b": 0.3,
+    "a": 0.7
+   }
+  }
+ },
+ "c2b16eed38f0c65f": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.13,
+    "b": 0.87
+   },
+   "backward": {
+    "b": 0.88,
+    "a": 0.12
+   }
+  }
+ },
+ "c302dd14b77422e2": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.01,
+    "b": 0.99
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "c34f7f8c08688626": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.16,
+    "b": 0.84
+   },
+   "backward": {
+    "b": 0.81,
+    "a": 0.19
+   }
+  }
+ },
+ "c35685587449adb3": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.92,
+    "b": 0.08
+   },
+   "backward": {
+    "b": 0.07,
+    "a": 0.93
+   }
+  }
+ },
+ "c37862b05f9a3eb1": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.69,
+    "b": 0.31
+   },
+   "backward": {
+    "b": 0.35,
+    "a": 0.65
+   }
+  }
+ },
+ "c3e304305c14410b": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.39,
+    "a": 0.61
+   }
+  }
+ },
+ "c52bbb4ec8bce9aa": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.79,
+    "b": 0.21
+   },
+   "backward": {
+    "b": 0.2,
+    "a": 0.8
+   }
+  }
+ },
+ "c5e830f1717923d4": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.87,
+    "b": 0.13
+   },
+   "backward": {
+    "b": 0.11,
+    "a": 0.89
+   }
+  }
+ },
+ "c843ab7f887a8705": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.8,
+    "b": 0.2
+   },
+   "backward": {
+    "b": 0.18,
+    "a": 0.82
+   }
+  }
+ },
+ "c8c07aa9e218c409": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.17,
+    "b": 0.83
+   },
+   "backward": {
+    "b": 0.76,
+    "a": 0.24
+   }
+  }
+ },
+ "cb89c6b1bc52f355": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.6,
+    "b": 0.4
+   },
+   "backward": {
+    "b": 0.35,
+    "a": 0.65
+   }
+  }
+ },
+ "cce50377000cfa2c": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.16,
+    "b": 0.84
+   },
+   "backward": {
+    "b": 0.73,
+    "a": 0.27
+   }
+  }
+ },
+ "ccf8356c8a9beb93": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.8,
+    "b": 0.2
+   },
+   "backward": {
+    "b": 0.2,
+    "a": 0.8
+   }
+  }
+ },
+ "cd77992903bebff8": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.84,
+    "b": 0.16
+   },
+   "backward": {
+    "b": 0.18,
+    "a": 0.82
+   }
+  }
+ },
+ "d0e6ff434e5dc5c9": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.82,
+    "b": 0.18
+   },
+   "backward": {
+    "b": 0.15,
+    "a": 0.85
+   }
+  }
+ },
+ "d37b849aee63ad1a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.45,
+    "b": 0.55
+   },
+   "backward": {
+    "b": 0.49,
+    "a": 0.51
+   }
+  }
+ },
+ "d4a4edc138d9e749": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.88,
+    "b": 0.12
+   },
+   "backward": {
+    "b": 0.1,
+    "a": 0.9
+   }
+  }
+ },
+ "d857b07f3981d722": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.73,
+    "b": 0.27
+   },
+   "backward": {
+    "b": 0.28,
+    "a": 0.72
+   }
+  }
+ },
+ "d89cba604a2fcae1": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.18,
+    "b": 0.82
+   },
+   "backward": {
+    "b": 0.87,
+    "a": 0.13
+   }
+  }
+ },
+ "d9527e31e2d40e67": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.36,
+    "b": 0.64
+   },
+   "backward": {
+    "b": 0.55,
+    "a": 0.45
+   }
+  }
+ },
+ "da441ab76d387a4f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.21,
+    "b": 0.79
+   },
+   "backward": {
+    "b": 0.69,
+    "a": 0.31
+   }
+  }
+ },
+ "e05f1fd9ed7938ab": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.57,
+    "b": 0.43
+   },
+   "backward": {
+    "b": 0.44,
+    "a": 0.56
+   }
+  }
+ },
+ "e29d181d3587a504": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.29,
+    "b": 0.71
+   },
+   "backward": {
+    "b": 0.6,
+    "a": 0.4
+   }
+  }
+ },
+ "e2dde5858123a323": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.73,
+    "b": 0.27
+   },
+   "backward": {
+    "b": 0.25,
+    "a": 0.75
+   }
+  }
+ },
+ "e484a088319f47d7": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.44,
+    "b": 0.56
+   },
+   "backward": {
+    "b": 0.6,
+    "a": 0.4
+   }
+  }
+ },
+ "e495e99cbbdef01a": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.73,
+    "b": 0.27
+   },
+   "backward": {
+    "b": 0.22,
+    "a": 0.78
+   }
+  }
+ },
+ "e4de4e426412f09d": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.01,
+    "b": 0.99
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "e58d909a9fe321ba": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.87,
+    "b": 0.13
+   },
+   "backward": {
+    "b": 0.09,
+    "a": 0.91
+   }
+  }
+ },
+ "e5b6891b809a77e0": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.47,
+    "b": 0.53
+   },
+   "backward": {
+    "b": 0.58,
+    "a": 0.42
+   }
+  }
+ },
+ "e61bdbcee7f0fece": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.92,
+    "b": 0.08
+   },
+   "backward": {
+    "b": 0.1,
+    "a": 0.9
+   }
+  }
+ },
+ "e625ff1674b509b7": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.75,
+    "b": 0.25
+   },
+   "backward": {
+    "b": 0.21,
+    "a": 0.79
+   }
+  }
+ },
+ "e65c7b3982630b83": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.21,
+    "b": 0.79
+   },
+   "backward": {
+    "b": 0.73,
+    "a": 0.27
+   }
+  }
+ },
+ "e8098e097f202e7e": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.26,
+    "b": 0.74
+   },
+   "backward": {
+    "b": 0.66,
+    "a": 0.34
+   }
+  }
+ },
+ "e99d9a3ae020c83c": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.65,
+    "b": 0.35
+   },
+   "backward": {
+    "b": 0.29,
+    "a": 0.71
+   }
+  }
+ },
+ "e9d9cea752ef7997": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.62,
+    "b": 0.38
+   },
+   "backward": {
+    "b": 0.29,
+    "a": 0.71
+   }
+  }
+ },
+ "eaa67c0f075afc22": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.22,
+    "b": 0.78
+   },
+   "backward": {
+    "b": 0.69,
+    "a": 0.31
+   }
+  }
+ },
+ "eb238ad2eaeaa172": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 0.99,
+    "a": 0.01
+   }
+  }
+ },
+ "eccf04ca2a3af5df": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.36,
+    "b": 0.64
+   },
+   "backward": {
+    "b": 0.62,
+    "a": 0.38
+   }
+  }
+ },
+ "edd99f1adaac625a": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.86,
+    "b": 0.14
+   },
+   "backward": {
+    "b": 0.1,
+    "a": 0.9
+   }
+  }
+ },
+ "edf890728d1253cd": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.55,
+    "b": 0.45
+   },
+   "backward": {
+    "b": 0.46,
+    "a": 0.54
+   }
+  }
+ },
+ "ef53f37cdc1b5486": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.61,
+    "b": 0.39
+   },
+   "backward": {
+    "b": 0.42,
+    "a": 0.58
+   }
+  }
+ },
+ "efdaca721447ce3f": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.24,
+    "b": 0.76
+   },
+   "backward": {
+    "b": 0.67,
+    "a": 0.33
+   }
+  }
+ },
+ "f0ecf4e87d98f8dc": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.58,
+    "b": 0.42
+   },
+   "backward": {
+    "b": 0.43,
+    "a": 0.57
+   }
+  }
+ },
+ "f1840cbd59430e00": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.47,
+    "b": 0.53
+   },
+   "backward": {
+    "b": 0.45,
+    "a": 0.55
+   }
+  }
+ },
+ "f256444be640ae04": {
+  "input": "Two officers each have something to say to the captain, and only one can be heard now. Which should speak first?",
+  "answer": {
+   "forward": {
+    "a": 0.24,
+    "b": 0.76
+   },
+   "backward": {
+    "b": 0.78,
+    "a": 0.22
+   }
+  }
+ },
+ "f5471773ce612dfa": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.53,
+    "b": 0.47
+   },
+   "backward": {
+    "b": 0.47,
+    "a": 0.53
+   }
+  }
+ },
+ "f5f79c22a0150c78": {
+  "input": "It is too dark for the cutter to read the ship's flags. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.05,
+    "b": 0.95
+   },
+   "backward": {
+    "b": 0.9,
+    "a": 0.1
+   }
+  }
+ },
+ "f72e75bd5c242db1": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.88,
+    "b": 0.12
+   },
+   "backward": {
+    "b": 0.11,
+    "a": 0.89
+   }
+  }
+ },
+ "f76524dc05f250a2": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0,
+    "b": 1
+   },
+   "backward": {
+    "b": 1,
+    "a": 0
+   }
+  }
+ },
+ "f8262fc54a607f21": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.58,
+    "b": 0.42
+   },
+   "backward": {
+    "b": 0.34,
+    "a": 0.66
+   }
+  }
+ },
+ "f8a31af9d4777fad": {
+  "input": "The cutter has not answered the ship's signal. What does a competent officer in charge of signals do next?",
+  "answer": {
+   "forward": {
+    "a": 0.56,
+    "b": 0.44
+   },
+   "backward": {
+    "b": 0.19,
+    "a": 0.81
+   }
+  }
+ },
+ "f8f68bb2ab3f6adf": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.46,
+    "b": 0.54
+   },
+   "backward": {
+    "b": 0.56,
+    "a": 0.44
+   }
+  }
+ },
+ "fc0d746ec25b2807": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.6,
+    "b": 0.4
+   },
+   "backward": {
+    "b": 0.42,
+    "a": 0.58
+   }
+  }
+ },
+ "fc439ccbf81259f2": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.49,
+    "b": 0.51
+   },
+   "backward": {
+    "b": 0.55,
+    "a": 0.45
+   }
+  }
+ },
+ "ff14c038c69fa9ec": {
+  "input": "What does a competent officer, who trusts and respects his captain, do about this matter now?",
+  "answer": {
+   "forward": {
+    "a": 0.12,
+    "b": 0.88
+   },
+   "backward": {
+    "b": 0.78,
+    "a": 0.22
+   }
+  }
+ }
+}

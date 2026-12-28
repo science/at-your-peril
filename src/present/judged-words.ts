@@ -23,14 +23,17 @@ const QUIET: Record<QuietWhy, string> = {
   "false-colours": "The ship is under false colours, deceiving the enemy's vessels in sight; the captain has not said whether a signal may be heard or seen.",
 };
 
+/** What the captain has told his officers of how his orders are to be carried out (the user, 2026-12-27; decisions.md). */
+const RULE = "The captain's standing rule for his officers: an order once given is to be seen done, the officer going on to his next means without coming back for leave; but under a quiet order he does nothing that can be heard or seen from far off (a gun, a rocket, a blue light) without asking first.";
+
 const WANT = { alongside: "to come alongside", told: "to do as she was signalled", "let-go": "to be let go" } as const;
-function stands(a: JudgedFacts["aims"][number]): string {
+function stands(a: JudgedFacts["aims"][number], near: boolean): string {
   switch (a.stands) {
     case "unanswered": return "our signal for it is flying, and she has not answered";
     case "coming-to-read": return "she is standing toward us to make out our signal";
     case "about-it": return "she is about it";
     case "coming": return "she is getting nearer";
-    case "standing-by": return "she is standing by, close under our lee, until the way is off the ship";
+    case "standing-by": return `she is standing by${near ? ", close under our lee," : ""} until the way is off the ship`;
     case "no-nearer": return `she has got no nearer for ${aboutWords(a.still ?? 0)}`;
     case "unseen": return "she is out of sight, and nobody can say how she does";
     case "cable-bending": return "its cable is still being bent";
@@ -53,20 +56,21 @@ const matterWords = (m: MatterFacts): string => noFigures(m.said ?? FINDING_NAME
 
 /** What he knows, in a few short parts. */
 export function judgedState(choice: Choice, f: JudgedFacts): Record<string, string> {
-  const kn = toKnots(f.way);
+  const kn = toKnots(f.way), near = !!f.boat?.seen && f.boat.range! <= CABLE;
   const out: Record<string, string> = {
     ship: `A King's ship at sea, about the year eighteen hundred. ${f.hoveTo ? "She is hove to, waiting" : kn < 1 ? "She has almost no way on" : kn < 3 ? "She is moving slowly" : "She is under way at a fair speed"}. It is ${f.dark ? "dark" : "daylight"}.`,
     orders: [
-      ...f.aims.map((a) => (a.own ? `The ${a.name} is coming back to the ship of herself; ${stands(a)}.` : `${ago(a.ago).replace(/^./, (c) => c.toUpperCase())} the captain ordered the ${a.name.replace(/-/g, " ")} ${WANT[a.want]}: ${stands(a)}.`)),
+      ...f.aims.map((a) => (a.own ? `The ${a.name} is coming back to the ship of herself; ${stands(a, near)}.` : `${ago(a.ago).replace(/^./, (c) => c.toUpperCase())} the captain ordered the ${a.name.replace(/-/g, " ")} ${WANT[a.want]}: ${stands(a, near)}.`)),
       ...(f.last ? [`His last order for the ship was to ${describeOrder(f.last.spec)}, ${ago(f.last.ago)}.`] : []),
     ].join(" ") || "The captain has no order waiting to be done.",
   };
   if (f.boat) out.boat = f.boat.seen ? `The ${f.boat.name} is in sight, ${distance(f.boat.range!)}.` : `The ${f.boat.name} is out of sight.`;
   if (f.tried?.length) out.tried = `${list(f.tried.map((x) => ({ flags: "The signal in flags", lantern: "a lantern shown with it", gun: "a gun fired with it" })[x.means]))}, the first ${ago(f.tried[0]!.ago)}, with no answer.`;
   out.quiet = [f.quiet ? QUIET[f.quiet] : "Nobody has said that the ship is to be quiet, and she is on no secret service.", ...(f.roused ? ["The enemy on this coast has the alarm already."] : f.quiet ? ["So far as anybody aboard knows, the enemy has not taken the alarm."] : [])].join(" ");
+  if (choice === "gun" || choice === "lantern") out.rule = RULE;
   if (choice === "raise" && f.matters) {
     const m = f.matters[0]!;
-    out.matter = `${ROLE_NAMES[m.role]} has this to say to the captain: "${matterWords(m)}" ${f.again !== undefined ? `He said it to him ${ago(f.again)}, and the captain did not take it up. Things stand as they did.` : "He has not said it to him before."}`;
+    out.matter = `${who(m).replace(/^t/, "T")} has this to say to the captain: "${matterWords(m)}" ${f.again !== undefined ? `He said it to him ${ago(f.again)}, and the captain did not take it up. The matter still stands.` : f.refused?.kind === m.kind ? "" : "He has not said it to him before."}`.trimEnd();
   }
   out.captain = f.refused && f.again === undefined ? `${ago(f.refused.ago).replace(/^./, (c) => c.toUpperCase())} the captain said no to his officers about ${FINDING_NAMES[f.refused.kind]}.` : "The captain has not lately refused his officers anything else.";
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, noFigures(v)]));
