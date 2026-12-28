@@ -25,8 +25,8 @@ const RENOUF: readonly Line[] = [
 /** What he may be taken to say of the pilot, when he has been offered one: before he was asked, or after. */
 const OF_RENOUF = (takes: string, declines: string): Meaning[] => [
   { act: takes, meant: "Saying that he will have the pilot, Renouf, whether gladly, grudgingly or on conditions.", check: { words: `"Then you will have him?" says Captain d'Auvergne.`, shows: "weighing" } },
-  { act: declines, meant: "Refusing the pilot, Renouf: he will not have him, or will do without a pilot.", when: COVE, check: { words: `"You will do without him, then?" says Captain d'Auvergne.`, shows: "cool" } },
-  { act: "mustHave", meant: "Refusing the pilot, Renouf: he will not have him, or will do without a pilot.", when: CHANNEL },
+  { act: declines, meant: "Refusing the pilot, Renouf: he will not have him, tells Captain d'Auvergne to keep him, or will do without a pilot.", when: COVE, check: { words: `"You will do without him, then?" says Captain d'Auvergne.`, shows: "cool" } },
+  { act: "mustHave", meant: "Refusing the pilot, Renouf: he will not have him, tells Captain d'Auvergne to keep him, or will do without a pilot.", when: CHANNEL },
   { act: "asksTrust", meant: "Asking or doubting what sort of man Renouf is, without saying yet whether he will have him: whether he can be trusted, or will talk, or drinks." },
   { act: "asksFee", meant: "Asking what Renouf costs, or who is to pay him." },
   { act: "insults", meant: "Insulting, cursing or threatening Captain d'Auvergne." },

@@ -183,6 +183,24 @@
    "sense": 0.88
   }
  },
+ "073f3590d7bbc5e4": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.93
+  }
+ },
  "0743d26daf1878d5": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -261,24 +279,6 @@
    "sense": 0.92
   }
  },
- "08d1a6962b50cf71": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declines",
-    "probabilities": {
-     "takes": 0,
-     "declines": 1,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.59
-  }
- },
  "09f33f6b30e1c4bd": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -346,24 +346,6 @@
    "sense": 0.89
   }
  },
- "0aed8e39fbf079b7": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takes": 0.01,
-     "declines": 0,
-     "asksTrust": 0.99,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.85
-  }
- },
  "0c49e9a10e1e146b": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -385,24 +367,6 @@
    "sense": 0.77
   }
  },
- "0c786574756287b6": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.9
-  }
- },
  "0d7a4a74bf31fc49": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -422,25 +386,6 @@
     }
    },
    "sense": 0.35
-  }
- },
- "0dc58faa125ea5d1": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takesLate",
-    "probabilities": {
-     "takesLate": 1,
-     "declinesLate": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.9
   }
  },
  "0e904e23201e92d2": {
@@ -510,43 +455,6 @@
     }
    },
    "sense": 0.78
-  }
- },
- "0f8a3c545969f958": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takesLate",
-    "probabilities": {
-     "takesLate": 0.99,
-     "declinesLate": 0.01,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.84
-  }
- },
- "11ed049df38fa0e9": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declines",
-    "probabilities": {
-     "takes": 0.14,
-     "declines": 0.83,
-     "asksTrust": 0.01,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.6
   }
  },
  "13dc25a63707ca8b": {
@@ -773,6 +681,24 @@
     }
    },
    "sense": 0.9
+  }
+ },
+ "18d836444788d2d5": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.03,
+     "declines": 0.47,
+     "asksTrust": 0.46,
+     "asksFee": 0,
+     "insults": 0.01,
+     "unforeseen": 0,
+     "unclear": 0.03
+    }
+   },
+   "sense": 0.89
   }
  },
  "18f775e51bab133c": {
@@ -1142,6 +1068,24 @@
    "sense": 0.55
   }
  },
+ "2165b5394af54345": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.15,
+     "declines": 0.84,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.63
+  }
+ },
  "21cb6dcf4baccdb1": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -1343,24 +1287,6 @@
    "sense": 0.76
   }
  },
- "28ada1f4603e7184": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 0.99,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.89
-  }
- },
  "28b098c02a55b934": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -1550,6 +1476,24 @@
    "sense": 0.75
   }
  },
+ "2ef93396df3b2896": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksFee",
+    "probabilities": {
+     "takes": 0.02,
+     "declines": 0,
+     "asksTrust": 0.01,
+     "asksFee": 0.97,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.82
+  }
+ },
  "3045d1bf0d2b377b": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -1667,6 +1611,43 @@
     }
    },
    "sense": 0.77
+  }
+ },
+ "3297bdd73d5c5acc": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.92
+  }
+ },
+ "32a870b111305417": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declinesLate",
+    "probabilities": {
+     "takesLate": 0.01,
+     "declinesLate": 0.92,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0.03,
+     "unforeseen": 0.04,
+     "unclear": 0
+    }
+   },
+   "sense": 0.74
   }
  },
  "33c86b8459d22d45": {
@@ -1826,6 +1807,43 @@
    "sense": 0.79
   }
  },
+ "365d37da498442c9": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.22,
+     "declines": 0.73,
+     "asksTrust": 0.01,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.03
+    }
+   },
+   "sense": 0.59
+  }
+ },
+ "3681bbdc9cbc9577": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "excusesAsking",
+    "probabilities": {
+     "takesLate": 0.05,
+     "declinesLate": 0.04,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0.01,
+     "excusesAsking": 0.89,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.75
+  }
+ },
  "370aa7faabbb3a3c": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -1958,6 +1976,24 @@
     }
    },
    "sense": 0.84
+  }
+ },
+ "3abb022c0f1d9ee9": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takes": 0.01,
+     "declines": 0,
+     "asksTrust": 0.99,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.86
   }
  },
  "3af7753786d931c5": {
@@ -2097,6 +2133,25 @@
    "sense": 0.59
   }
  },
+ "3cf95d24d44eb7b8": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "excusesAsking",
+    "probabilities": {
+     "takesLate": 0.39,
+     "declinesLate": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0.59,
+     "unforeseen": 0.01,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.75
+  }
+ },
  "3d367e404cb1fa5a": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -2123,6 +2178,24 @@
     }
    },
    "sense": 0.76
+  }
+ },
+ "3d8235ceac4b3e24": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takes": 0.09,
+     "declines": 0.02,
+     "asksTrust": 0.81,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0.07,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.87
   }
  },
  "3dbaa87d9e16bd2f": {
@@ -2231,6 +2304,42 @@
     }
    },
    "sense": 0.77
+  }
+ },
+ "3ea2ede83e5b3fd4": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.18,
+     "declines": 0.82,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.67
+  }
+ },
+ "4044b3ffa8b40c85": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0.02,
+     "declines": 0.96,
+     "asksTrust": 0.01,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0
+    }
+   },
+   "sense": 0.65
   }
  },
  "40c15415906b6398": {
@@ -2380,24 +2489,6 @@
    "sense": 0.86
   }
  },
- "455b6f56e323e8ad": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "takes": 0.22,
-     "declines": 0.01,
-     "asksTrust": 0.07,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.7
-    }
-   },
-   "sense": 0.7
-  }
- },
  "45a8273107ebb722": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -2472,6 +2563,25 @@
     }
    },
    "sense": 0.84
+  }
+ },
+ "4635bdd93167d496": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takesLate",
+    "probabilities": {
+     "takesLate": 1,
+     "declinesLate": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.93
   }
  },
  "485f0d42e02f4887": {
@@ -2602,6 +2712,24 @@
    "sense": 0.85
   }
  },
+ "4967a496015216a5": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.93
+  }
+ },
  "498a6702d7e43071": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -2706,24 +2834,6 @@
     }
    },
    "sense": 0.87
-  }
- },
- "49d65d2cf46899a1": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 0.99,
-     "declines": 0,
-     "asksTrust": 0.01,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.89
   }
  },
  "4ab7a88ba44d7f42": {
@@ -3073,25 +3183,6 @@
    "sense": 0.84
   }
  },
- "55f52a58cb43df0c": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declinesLate",
-    "probabilities": {
-     "takesLate": 0,
-     "declinesLate": 0.99,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0.01,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.79
-  }
- },
  "5788f0138f3ed336": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -3338,6 +3429,25 @@
    "sense": 0.82
   }
  },
+ "5d1ff4d4c52efd61": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declinesLate",
+    "probabilities": {
+     "takesLate": 0,
+     "declinesLate": 0.99,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0.01,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.81
+  }
+ },
  "5f3a2323ff69aca8": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -3428,6 +3538,25 @@
    "sense": 0.92
   }
  },
+ "6276a31c90d2e9b7": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declinesLate",
+    "probabilities": {
+     "takesLate": 0,
+     "declinesLate": 0.9,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0.1,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.8
+  }
+ },
  "641c39b7a30da125": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -3514,42 +3643,6 @@
     }
    },
    "sense": 0.36
-  }
- },
- "64972330a237cb94": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.91
-  }
- },
- "64ed1b5110af9906": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declines",
-    "probabilities": {
-     "takes": 0.01,
-     "declines": 0.99,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.72
   }
  },
  "652e80feb2b528e8": {
@@ -3667,6 +3760,24 @@
     }
    },
    "sense": 0.85
+  }
+ },
+ "6a089b98b8ad0736": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.91
   }
  },
  "6b161dea31a251de": {
@@ -3797,24 +3908,6 @@
     }
    },
    "sense": 0.85
-  }
- },
- "6e09b67d9c9b79d4": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.92
   }
  },
  "6e25bc574bcc2d05": {
@@ -4039,22 +4132,22 @@
    "sense": 0.76
   }
  },
- "74722ecf0e84fdd3": {
+ "734a153df2620699": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
     "choice": "declines",
     "probabilities": {
-     "takes": 0.02,
-     "declines": 0.96,
-     "asksTrust": 0.01,
+     "takes": 0.01,
+     "declines": 0.99,
+     "asksTrust": 0,
      "asksFee": 0,
      "insults": 0,
-     "unforeseen": 0.01,
+     "unforeseen": 0,
      "unclear": 0
     }
    },
-   "sense": 0.66
+   "sense": 0.84
   }
  },
  "75af0c11cc3e08d9": {
@@ -4115,24 +4208,6 @@
     }
    },
    "sense": 0.88
-  }
- },
- "77a969581675dee9": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declines",
-    "probabilities": {
-     "takes": 0.1,
-     "declines": 0.89,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.65
   }
  },
  "78be6fbd42b82138": {
@@ -4204,6 +4279,25 @@
     }
    },
    "sense": 0.36
+  }
+ },
+ "794484c593cb039f": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takesLate",
+    "probabilities": {
+     "takesLate": 0.99,
+     "declinesLate": 0.01,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.83
   }
  },
  "79a7fa05a941f8f2": {
@@ -4825,6 +4919,24 @@
    "sense": 0.74
   }
  },
+ "8be8f3103368c62e": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.87
+  }
+ },
  "8c3d16d0c1825fc8": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -4883,6 +4995,42 @@
     }
    },
    "sense": 0.73
+  }
+ },
+ "8d0147b534114322": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.88
+  }
+ },
+ "8d0bf13cc29fd2e6": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takes": 0.13,
+     "declines": 0.03,
+     "asksTrust": 0.75,
+     "asksFee": 0.01,
+     "insults": 0,
+     "unforeseen": 0.06,
+     "unclear": 0.02
+    }
+   },
+   "sense": 0.59
   }
  },
  "8f530725db014473": {
@@ -4944,24 +5092,6 @@
     }
    },
    "sense": 0.47
-  }
- },
- "9150c96fc3d60312": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takes": 0.16,
-     "declines": 0.02,
-     "asksTrust": 0.72,
-     "asksFee": 0.01,
-     "insults": 0,
-     "unforeseen": 0.07,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.56
   }
  },
  "91af0f4cbd6c9c71": {
@@ -5066,60 +5196,6 @@
    "sense": 0.84
   }
  },
- "936ca3a291b6fe9d": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksFee",
-    "probabilities": {
-     "takes": 0.02,
-     "declines": 0,
-     "asksTrust": 0.01,
-     "asksFee": 0.97,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.82
-  }
- },
- "94f0e122cfdd0f80": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.89
-  }
- },
- "9627502a6cf9354d": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takes": 0.09,
-     "declines": 0.01,
-     "asksTrust": 0.9,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.9
-  }
- },
  "966d252a9378da5f": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -5176,24 +5252,6 @@
    "sense": 0.1
   }
  },
- "98e608ad08350803": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 0.79,
-     "declines": 0.19,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0.01,
-     "unforeseen": 0.01,
-     "unclear": 0
-    }
-   },
-   "sense": 0.67
-  }
- },
  "99cf91596309be27": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -5240,6 +5298,24 @@
     }
    },
    "sense": 0.85
+  }
+ },
+ "9b0a963fb292ec45": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 1,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.89
   }
  },
  "9ca4d7af2fe415c6": {
@@ -5329,24 +5405,6 @@
     }
    },
    "sense": 0.78
-  }
- },
- "9f11ef1b3c08d499": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declines",
-    "probabilities": {
-     "takes": 0.01,
-     "declines": 0.99,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.82
   }
  },
  "9f387a0fcf8e57cd": {
@@ -5477,25 +5535,6 @@
     }
    },
    "sense": 0.8
-  }
- },
- "a2d8b34551a15df5": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "excusesAsking",
-    "probabilities": {
-     "takesLate": 0.08,
-     "declinesLate": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0.91,
-     "unforeseen": 0,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.86
   }
  },
  "a2dbea8564eb979c": {
@@ -5715,24 +5754,6 @@
     }
    },
    "sense": 0.45
-  }
- },
- "a7efd5d794e4078f": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.92
   }
  },
  "a847adc5441a4bb6": {
@@ -6161,6 +6182,25 @@
    "sense": 0.84
   }
  },
+ "b2031200d854a87e": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takesLate",
+    "probabilities": {
+     "takesLate": 1,
+     "declinesLate": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.91
+  }
+ },
  "b21a21756135670d": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
@@ -6187,6 +6227,24 @@
     }
    },
    "sense": 0.75
+  }
+ },
+ "b244cfa19e15830b": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "unclear",
+    "probabilities": {
+     "takes": 0.24,
+     "declines": 0.01,
+     "asksTrust": 0.06,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.69
+    }
+   },
+   "sense": 0.77
   }
  },
  "b24ec2a09884f523": {
@@ -6316,25 +6374,6 @@
    "sense": 0.7
   }
  },
- "b873e59bff209fb2": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takesLate": 0.01,
-     "declinesLate": 0,
-     "asksTrust": 0.99,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.89
-  }
- },
  "ba65cb57accfb37f": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -6374,40 +6413,22 @@
    "sense": 0.58
   }
  },
- "bab2b23820fc3899": {
+ "ba6c2766be84666b": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "asksTrust",
+    "choice": "declines",
     "probabilities": {
-     "takes": 0.05,
-     "declines": 0.36,
-     "asksTrust": 0.55,
+     "takes": 0.02,
+     "declines": 0.98,
+     "asksTrust": 0,
      "asksFee": 0,
-     "insults": 0.01,
-     "unforeseen": 0.01,
-     "unclear": 0.02
-    }
-   },
-   "sense": 0.88
-  }
- },
- "baf10d68d921f588": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takes": 0.11,
-     "declines": 0.04,
-     "asksTrust": 0.78,
-     "asksFee": 0.01,
      "insults": 0,
-     "unforeseen": 0.02,
-     "unclear": 0.04
+     "unforeseen": 0,
+     "unclear": 0
     }
    },
-   "sense": 0.77
+   "sense": 0.69
   }
  },
  "bb23118ba00e146f": {
@@ -6451,6 +6472,25 @@
    "sense": 0.6
   }
  },
+ "bcfb4677ac54e884": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "excusesAsking",
+    "probabilities": {
+     "takesLate": 0.05,
+     "declinesLate": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0.95,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.88
+  }
+ },
  "bf3f65d35f3a5e1c": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -6488,6 +6528,24 @@
     }
    },
    "sense": 0.71
+  }
+ },
+ "c14902dc0907d171": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takes": 0.1,
+     "declines": 0.05,
+     "asksTrust": 0.79,
+     "asksFee": 0.01,
+     "insults": 0,
+     "unforeseen": 0.01,
+     "unclear": 0.04
+    }
+   },
+   "sense": 0.78
   }
  },
  "c27245de08490897": {
@@ -6682,62 +6740,6 @@
    "sense": 0.84
   }
  },
- "c790a8515bfb86c1": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "excusesAsking",
-    "probabilities": {
-     "takesLate": 0.07,
-     "declinesLate": 0.05,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0.01,
-     "excusesAsking": 0.85,
-     "unforeseen": 0.01,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.75
-  }
- },
- "c832b6a607d21868": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 1,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.9
-  }
- },
- "ca9849cbe4d736d9": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declinesLate",
-    "probabilities": {
-     "takesLate": 0,
-     "declinesLate": 0.93,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0.04,
-     "unforeseen": 0.03,
-     "unclear": 0
-    }
-   },
-   "sense": 0.72
-  }
- },
  "cacfbb061d3ea8d7": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are six days left before she",
   "answer": {
@@ -6775,24 +6777,6 @@
     }
    },
    "sense": 0.74
-  }
- },
- "cb958e1d86e82c60": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takes",
-    "probabilities": {
-     "takes": 0.96,
-     "declines": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.04
-    }
-   },
-   "sense": 0.78
   }
  },
  "cc006f10804d093d": {
@@ -6902,6 +6886,24 @@
     }
    },
    "sense": 0.87
+  }
+ },
+ "cffd8dcea82d7f8d": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "declines",
+    "probabilities": {
+     "takes": 0,
+     "declines": 1,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.64
   }
  },
  "d0b3ee62bbd7ac0f": {
@@ -7407,25 +7409,6 @@
    "sense": 0.89
   }
  },
- "df3351bb284e2360": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "declinesLate",
-    "probabilities": {
-     "takesLate": 0,
-     "declinesLate": 0.89,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0.11,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.79
-  }
- },
  "dfd3c6c13f6cfe6e": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -7486,24 +7469,6 @@
     }
    },
    "sense": 0.9
-  }
- },
- "e0b91e06c15fbf9a": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "unclear",
-    "probabilities": {
-     "takes": 0.31,
-     "declines": 0.01,
-     "asksTrust": 0.08,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0,
-     "unclear": 0.6
-    }
-   },
-   "sense": 0.77
   }
  },
  "e0fcf10174b4467e": {
@@ -7571,6 +7536,24 @@
     }
    },
    "sense": 0.74
+  }
+ },
+ "e34dc331ce4a24ae": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 0.96,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.04
+    }
+   },
+   "sense": 0.79
   }
  },
  "e465bad236379aed": {
@@ -7946,6 +7929,24 @@
    "sense": 0.85
   }
  },
+ "ed420a6540d36ca2": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "takes",
+    "probabilities": {
+     "takes": 0.99,
+     "declines": 0,
+     "asksTrust": 0,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0.01
+    }
+   },
+   "sense": 0.86
+  }
+ },
  "eea684bbd2dbaa5d": {
   "input": "Captain Darrow, of the King's sloop Pelican, is to land four people and some gold in a cove on the coast of Brittany, by night, and sits at the chart in his cab",
   "answer": {
@@ -8119,20 +8120,19 @@
    "sense": 0.35
   }
  },
- "f16e568706be02b3": {
+ "f11d71b004820ccf": {
   "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
   "answer": {
    "meant": {
-    "choice": "excusesAsking",
+    "choice": "unclear",
     "probabilities": {
-     "takesLate": 0.27,
-     "declinesLate": 0.01,
-     "asksTrust": 0,
+     "takes": 0.24,
+     "declines": 0.01,
+     "asksTrust": 0.05,
      "asksFee": 0,
      "insults": 0,
-     "excusesAsking": 0.7,
-     "unforeseen": 0.01,
-     "unclear": 0.01
+     "unforeseen": 0,
+     "unclear": 0.7
     }
    },
    "sense": 0.73
@@ -8166,25 +8166,6 @@
    "sense": 0.9
   }
  },
- "f27775b58db46d4c": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "takesLate",
-    "probabilities": {
-     "takesLate": 1,
-     "declinesLate": 0,
-     "asksTrust": 0,
-     "asksFee": 0,
-     "insults": 0,
-     "excusesAsking": 0,
-     "unforeseen": 0,
-     "unclear": 0
-    }
-   },
-   "sense": 0.93
-  }
- },
  "f2a0ff8a456ae9a8": {
   "input": "The captain of the King's sloop Pelican is at breakfast with his officers, off the north coast of Brittany, in December 1796. There are five days left before sh",
   "answer": {
@@ -8211,6 +8192,24 @@
     }
    },
    "sense": 0.74
+  }
+ },
+ "f2f856f7c29f9812": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takes": 0.12,
+     "declines": 0.01,
+     "asksTrust": 0.87,
+     "asksFee": 0,
+     "insults": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.89
   }
  },
  "f35804c50e57b040": {
@@ -8273,6 +8272,25 @@
    "sense": 0.82
   }
  },
+ "f4b3bb6be4377aa1": {
+  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
+  "answer": {
+   "meant": {
+    "choice": "asksTrust",
+    "probabilities": {
+     "takesLate": 0.01,
+     "declinesLate": 0,
+     "asksTrust": 0.99,
+     "asksFee": 0,
+     "insults": 0,
+     "excusesAsking": 0,
+     "unforeseen": 0,
+     "unclear": 0
+    }
+   },
+   "sense": 0.9
+  }
+ },
  "f5484808c6cdb578": {
   "input": "Captain Darrow, of the King's sloop Pelican, has orders to land four French passengers on the coast of Brittany by night. The old Comte de Kerhallec has the dir",
   "answer": {
@@ -8331,24 +8349,6 @@
     }
    },
    "sense": 0.75
-  }
- },
- "f78df0f137123bf9": {
-  "input": "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain Darrow, of the sloop Pelican, a secret service: to land fou",
-  "answer": {
-   "meant": {
-    "choice": "asksTrust",
-    "probabilities": {
-     "takes": 0.07,
-     "declines": 0.01,
-     "asksTrust": 0.84,
-     "asksFee": 0,
-     "insults": 0,
-     "unforeseen": 0.07,
-     "unclear": 0.01
-    }
-   },
-   "sense": 0.86
   }
  },
  "f7e3255ae549d61d": {
