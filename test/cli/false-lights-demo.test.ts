@@ -1,7 +1,7 @@
 /** The false lights played as a player types them (docs/design/the-false-lights.md): the level's start, the orders, and a signal made. */
 import { describe, expect, it } from "vitest";
 import { falseLightsLevel } from "../../src/cli/false-lights-level.ts";
-import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
 const fresh = (seed: number) => createSession(falseLightsLevel(seed), { scenario: "false-lights", seed, autoPause: "normal" });
@@ -32,5 +32,13 @@ describe("the false lights, played", () => {
     expect(say(s, "who would take us for the admiral")).toMatch(/First lieutenant|Mr/);
     on(s, /Our two guns, sir|Nothing from our two guns/);
     expect(snapshot(s.clock.world).ships.find((x) => x.name === "Widow")!.patrol).toMatch(/steering/);
+  });
+
+  it("gives a button for each signal that would lead them astray, once it is on the slate, and for fighting the corvette or running from her", () => {
+    const s = fresh(88), laid = (who: RegExp) => alertsOf(s).filter((a) => a.kind === "choice" && who.test(a.text)).flatMap((a) => a.answers);
+    on(s, /on much the same bearing/);
+    expect(laid(/on much the same bearing/)).toEqual(["make their signal to turn to larboard", "what does the slate say"]);
+    on(s, /She knows us, sir!/);
+    expect(laid(/She knows us/)).toEqual(["beat to quarters", "make all sail"]);
   });
 });

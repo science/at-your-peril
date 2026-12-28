@@ -28,6 +28,9 @@ export const MEANS: Record<Meaning, string> = {
   hold: "keep your course and show a light", starboard: "four points to starboard together", larboard: "four points to larboard together", "bring-to": "bring to",
 };
 
+/** A meaning as he orders the signal for it made: those that would lead a ship astray. */
+const TO_ORDER: Record<Exclude<Meaning, "hold">, string> = { starboard: "turn to starboard", larboard: "turn to larboard", "bring-to": "bring to" };
+
 const callWords = (call: unknown) => (call === "rocket" ? "a rocket" : call === "lanterns" ? "two lanterns hoisted together" : "no light first that we could see");
 
 function summed(d: Record<string, unknown>): string {
@@ -89,7 +92,7 @@ export function fleetNightWords(d: Record<string, unknown>): string {
     case "spoken": return `The corvette has gone close under the ${possessive(d.name)} stern, sir, ${where}. She'll have told her where to go.`;
     case "believers": {
       const names = d.names as string[];
-      return `From where we lie now, sir, I should say ${ships(names)} would have us and their admiral on much the same bearing, and none of them near enough to see his three lanterns.${(d.learned as string[]).length ? " (make their signal to ...; what does the slate say)" : " We don't know yet what to say to them. (send up a rocket and fire two guns)"}`;
+      return `From where we lie now, sir, I should say ${ships(names)} would have us and their admiral on much the same bearing, and none of them near enough to see his three lanterns.${(d.learned as Meaning[]).length ? ` (${[...(d.learned as Meaning[]).flatMap((m) => (m === "hold" ? [] : [`make their signal to ${TO_ORDER[m]}`])), "what does the slate say"].join("; or ")})` : " We don't know yet what to say to them. (send up a rocket and fire two guns)"}`;
     }
     case "corvette": return `Two lights, sir, one over the other, ${where}: ${range}, by guess, and moving fast. That will be the corvette he keeps to whip them in.`;
     case "corvette-dark": return `The corvette has put her lights out, sir. She was ${where}, ${range} off, when I had her last.`;
@@ -99,7 +102,7 @@ export function fleetNightWords(d: Record<string, unknown>): string {
     case "cask-found": return `There goes the light on our cask, sir. The corvette is up with it, ${where}, ${range} off, and I should like to hear what they are saying.`;
     case "hail": return `The corvette is hailing us, sir, ${where}: what ship is that, and where are we bound?${d.fluent ? " Mr Lisle is ready with an answer, if you please. (hail her in French)" : ""}`;
     case "satisfied": return "She is content with that, sir. She says we are out of our station, and may go to the devil in our own way.";
-    case "engages": return `She knows us, sir! The corvette is running out her guns, ${where}. We can fight her, or put her between us and the dark and run.`;
+    case "engages": return `She knows us, sir! The corvette is running out her guns, ${where}. We can fight her, or put her between us and the dark and run. (beat to quarters; or make all sail)`;
     case "moon-soon": return `The moon rises in ${d.minutes === 25 ? "five-and-twenty" : numberWords(Number(d.minutes))} minutes, sir. After that they will see one another, and us.`;
     case "ended": return ended(d);
     default: return "";
