@@ -40,7 +40,7 @@ export function figure(role: Role, id: string): THREE.BufferGeometry {
   const officer = role === "officer" || role === "master" || role === "midshipman";
   const country = role === "countryman";
   const coat = country ? UNDYED[(h >>> 3) % UNDYED.length]! : officer ? 0x1c2541 : role === "marine" ? 0xa82420 : SHIRTS[(h >>> 3) % SHIRTS.length]!;
-  const legs = officer || role === "marine" ? 0xe6e1d3 : TROUSERS[(h >>> 7) % TROUSERS.length]!;
+  const legs = country ? 0x4a3f33 : officer || role === "marine" ? 0xe6e1d3 : TROUSERS[(h >>> 7) % TROUSERS.length]!;
   const tall = 0.94 + ((h >>> 11) % 13) / 100;
   const parts: THREE.BufferGeometry[] = [];
   for (const z of [-0.1, 0.1]) parts.push(part(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 6), legs, 0, 0.43, z));
