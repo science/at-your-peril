@@ -14,7 +14,7 @@
  */
 import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
-import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
+import { boatOfficerOf, clearRope, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { drawInOrder, drawMarines, drawParty, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
@@ -484,6 +484,8 @@ function launch(world: World, id: string): void {
   const spec = me.cls.boats?.find((b) => b.id === id), v = boatVessel(world, id)!;
   if (spec?.drag) (v.ship.dragging ??= []).push({ id: "small-boat", x: 0, y: 0, cdA: spec.drag, keel: true });
   if (spec?.drawn) { v.drawn = spec.drawn; v.shape = boatShapeId(cls.id, spec.drawn); }
+  // The boat lying there is veered astern for her; with people going down into that one, it is she who drops astern.
+  if (!clearRope(world, id)) { veerAstern(world, id); return; }
   me.boatRope = rope;
   holdBoat(world);
 }

@@ -864,7 +864,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const lost = Number(d.lost ?? 0);
       return `The ${d.name}'s swamped, sir! Her people are bailing her out.${lost ? ` ${lost === 1 ? "One man is" : `${numberWords(lost).replace(/^./, (c) => c.toUpperCase())} men are`} lost.` : ""}`;
     }
-    case "BoatVeered": return d.back ? `The ${d.name}'s veered astern, sir: she tows on her painter.` : `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
+    case "BoatVeered": return d.room ? `The ${d.name}'s veered astern, sir, to let the ${d.room} in alongside: she tows on her painter. (recall the ${d.name})` : d.back ? `The ${d.name}'s veered astern, sir: she tows on her painter.` : `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
     case "BoatClearedAway": return d.officer ? `The ${d.name}'s cleared away, sir, her crew mustered and armed, ${d.officer} to command.` : `The ${d.name}'s cleared away, sir: ready to hoist out.`;
     case "LaidAback": {

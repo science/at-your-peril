@@ -776,6 +776,8 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
  */
 export function holdInTow(world: World): Said[] {
   const me = ours(world), said: Said[] = [], towing: string[] = [];
+  for (const v of me.boats.veered ?? []) said.push({ type: "BoatVeered", significance: 2, data: { ...named(world, v.boat), back: true, room: named(world, v.room).name } });
+  delete me.boats.veered;
   for (const boat of [...world.ships]) {
     const o = boatOfficerOf(boat);
     // Lying by a prize she is made fast astern of her by her painter, as the plan has her (the convoy and the
@@ -1224,7 +1226,7 @@ export function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: H
   delete o.recall;
   delete o.signalled;
   delete o.away;
-  if (inReachOfALine(world, boat)) { takeLine(world, boat); return; }
+  if (inReachOfALine(world, boat) && !ropeBusy(world, boat.id)) { takeLine(world, boat); return; }
   if (lay || o.duty === "lying-to" || o.duty === "lying-by") setSail(world, boat, o.plan);
   o.duty = "returning";
   o.since = world.t;
@@ -1261,8 +1263,31 @@ function inReachOfALine(world: World, boat: Vessel): boolean {
   return clear > 0 && clear <= HEAVE && Math.abs(b.x) <= half && over < HEAVE_SPEED && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY;
 }
 
+/**
+ * There is one place on the boat rope. A boat lying there with nothing in hand is veered astern on her painter for the one coming in, and no longer let go
+ * (a newcomer's evening, 2026-12-27: the launch came in from laying out the kedge, and the cutter was lost). False where the boat there is busy: the other waits.
+ */
+export function clearRope(world: World, comer: string): boolean {
+  const me = ours(world), lies = me.boatRope?.vessel;
+  if (!lies || lies === comer || !boatVessel(world, lies)) return true;
+  if (ropeBusy(world, comer)) return false;
+  const land = me.boats.landAfter?.boat === lies ? me.boats.landAfter : null;
+  if (!veerAstern(world, lies).ok) return false;
+  // Lying there for people to go in her, she is hauled up again for them when there is room.
+  if (land) { me.boats.landAfter = land; officerOf(world, lies)!.send = { stay: true }; }
+  (me.boats.veered ??= []).push({ boat: lies, room: comer });
+  return true;
+}
+
+/** Whether the boat on the boat rope is one that cannot be moved: taking people in, making sail to go, or still being hauled in. */
+const ropeBusy = (world: World, comer: string): boolean => {
+  const me = ours(world), rope = me.boatRope;
+  return !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel);
+};
+
 /** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */
 function takeLine(world: World, boat: Vessel, prefer?: WayIn): void {
+  clearRope(world, boat.id);
   const me = ours(world), { b, marks, half } = besideHer(world, boat, prefer);
   me.boatRope = { vessel: boat.id, x: b.x, y: b.y, to: marks.place, yaw: norm180(boat.ship.heading - me.ship.heading) };
   // Astern of her (a boat in tow): hauled out to her lee quarter first, clear of the stern, then up along the side.
@@ -1971,8 +1996,10 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const { place, gate, track } = marks;
   o.wayIn = marks.way;
   const b = worldToBody(T, boat.ship);
-  const way = toKnots(Math.abs(T.u));
-  if (!o.standingOff && way > TOO_MUCH_WAY) {
+  const way = toKnots(Math.abs(T.u)), busy = ropeBusy(world, boat.id);
+  // Another boat in his place, and she not to be moved yet: he stands by, and nothing is said of the ship's way.
+  if (busy) { o.standingOff = true; delete o.standingSince; }
+  else if ((!o.standingOff || o.standingSince === undefined) && way > TOO_MUCH_WAY) {
     o.standingOff = true;
     o.standingSince = world.t;
     // Said as she lies: under our lee only when she is there (playtest 2026-12-11, twelve cables off; the corpus of A7). On the
@@ -1984,7 +2011,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     const told = !again && !(world.patrol && at.where === "unseen");
     if (told) o.standingSaid = world.t;
     if (told && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...at, ...(riding ? { riding: true } : {}) } });
-  } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
+  } else if (o.standingOff && !busy && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is
   const off = Math.hypot(b.x - place.x, b.y - place.y);

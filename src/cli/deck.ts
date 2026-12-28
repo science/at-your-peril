@@ -1787,8 +1787,9 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
   }
   // On the booms with no other work at the boats: hoisted out, and the order kept until she is manned, as possession
   // hoists her out first (the agent's UAT, 2026-12-19: refused "she must be hoisted out first", and nothing offered).
-  if (r.why === "not afloat" && aboard(me.boats.boats[boatId]) && !me.boats.work) {
-    const h = hoistOut(world, boatId);
+  if (r.why === "not afloat" && aboard(me.boats.boats[boatId])) {
+    // With the hands at another boat, she is the next.
+    const h = me.boats.work ? hoistOutNext(world, boatId) : hoistOut(world, boatId);
     if (h.ok) {
       me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
       const when = `as soon as she's manned, in ${minutesWords(h.seconds)}`;
@@ -1830,8 +1831,9 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   const r = sendToLand(world, "take-off", boatId, party.id, place.id);
   if (r.ok) { f.boat = boatId; return `${go}.`; }
   const later = () => { f.boat = boatId; me.boats.landAfter = { boat: boatId, how: "take-off", party: party.id, place: place.id }; };
-  if (r.why === "not afloat" && aboard(me.boats.boats[boatId]) && !me.boats.work) {
-    const h = hoistOut(world, boatId);
+  if (r.why === "not afloat" && aboard(me.boats.boats[boatId])) {
+    // With the hands at another boat, she is the next.
+    const h = me.boats.work ? hoistOutNext(world, boatId) : hoistOut(world, boatId);
     if (h.ok) { later(); return `${go}. She'll be in the water in ${minutesWords(h.seconds)}.${waitsForWay(world)}`; }
   }
   if (me.boats.work?.kind === "hoist-out" && me.boats.work.boat === boatId || r.why === "not alongside" && me.boatRope?.vessel === boatId || r.why === "away" && (errandBoat(world)?.id === boatId || hauledUp(world, boatId) !== null)) {
