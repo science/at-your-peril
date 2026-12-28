@@ -8,6 +8,11 @@ settled questions.
 - **The number brought off the beach is the measure of that night** (the user): the more there are, the likelier the week's raids, and the fewer of our own people hurt. It is felt in the week and never shown as a score.
 - **More men cost something too** (decided here, ESTIMATES): past seventy the boats go twice, a large party is more easily heard, and there are more of them to be hit. So the gain from each twenty is smaller than the men alone would give.
 - **Nothing of them is in the log or in Sir Edmund's letter** (the user). Captain d'Auvergne speaks of the number once, in private, and his regard moves by it: up for sixty who came home, down for fewer than thirty (decided here, ESTIMATE).
+## 2026-12-28 (staged is done; fewer suites and shorter checks)
+
+- **No agent waits for its landing to be tested** (the user: "changing the landing rule so that agents aren't waiting around for tests to run or code to be accepted. It's fine to find bugs, send the branch back to the worktree and have them incorporate fixes into the next release"). A worker reports when its work is staged. Whoever started it sees it to `main`, or sends it back.
+- **The loop, then the guard, then staging** (the user: "a small set of smoke tests along with the TDD recently-written tests would provide a 'did I break something major?' answer, while waiting to run the full suite for major integration points"). The smoke test is the guard, the minute of tests nearest the change, and not a fixed list: of 27 landings that broke something the fixed list had stopped none, and the guard would have stopped 5.
+- **A check is a minute of the files named, and the suite runs on six landings or 30 minutes** (decided here, by the measures in `docs/review/test-throughput.md`). More faults may reach staging for it; `traffic` counts them.
 
 ## 2026-12-28 (T214, E5: who fell)
 

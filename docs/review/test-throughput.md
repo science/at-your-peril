@@ -471,3 +471,16 @@ The first reading, the day to 28 December, 08:50: 24 agents, 50 hours of work ad
 - **Waiting for a landing to reach `main`: 9.1 hours, 18%,** against 4% in the week before. Workers sleep in loops on `coord staging` until their landing is through, for "Many hands" in CLAUDE.md has them see it there before they report.
 - The suite on staging took 19 minutes at the median, and 11 in the week before. The rounds are not backed up: 14 of the last 25 had one landing in them. So its length costs little by itself, and much where an agent waits for it.
   The tests grew by some 950 in that one night, to 17,100. How much of the 8 minutes is that, and how much the other jobs beside it, is not measured.
+
+### What the testing was, and what was changed for it (2026-12-28)
+
+The user asked whether the full suite was run too often, and whether agents waited for it. Read from the same day's transcripts and logs:
+
+- **No agent ran the whole suite.** But they waited for it: that is the 9.1 hours above, 9.8 by mid-morning. So a worker is now done when its work is staged, and whoever started it waits in its place with `coord wait <worktree> --staged`,
+  which ends by itself when the work reaches `main`, or is ejected.
+- **`check` was the greater part of the testing by hand:** 481 runs and 8.0 hours, against 138 runs of `loop` and 49 minutes. Of those, 148 took over a minute, and they were 6.0 of the 8.0 hours. They named files beside the writer's own, or slow games whole, which staging runs
+  anyway. So a check now runs a minute of what it is given (`scripts/check.ts`), and names what it leaves.
+- **The suite on staging ran 36 times, 11.9 hours,** on fewer than two landings each time, with up to eight of the cores. The same day's landings played again by the rule of `batch` in `.coord.json`: three landings or 5 minutes, 37 suites and 26 minutes to `main` at the median;
+  six or 30 minutes, 20 suites and 38 minutes; eight or 45 minutes, 17 and 44; twelve or 90 minutes, 10 and 78. Six or 30 was taken: nearly half the suites for 12 minutes more, which nobody now waits for.
+- **The times the guard chooses by were wrong.** Vitest keeps the last time of each file, and a run of one test of it overwrote the whole file's. So a game of three minutes, once touched by `loop`, passed for one of a second. Such runs keep their times apart now (`cacheDir` in `vitest.config.ts`).
+- **What to watch in `traffic`:** the landings ejected for a fault of their own (4 of 63 that day; 16 of 287 in the week before) and the mends that failed. If they climb, the check or the batch was cut too far. The share waiting for a landing should fall to almost nothing, and testing with it.

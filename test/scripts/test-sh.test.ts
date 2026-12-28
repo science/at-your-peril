@@ -213,6 +213,34 @@ describe("check: one call for a red or green step", () => {
     }
   });
 
+  // By the times vitest keeps of the last runs (KEPT_TIMES names a stand-in for them).
+  it("runs a minute of the files named, says which it leaves to staging, and says so in its verdict; --whole runs them all", () => {
+    withStandInTsc((tsc, _calls, dir) => {
+      const kept = join(dir, "results.json"), files = ["test/core/angles.test.ts", "test/core/units.test.ts"];
+      writeFileSync(kept, JSON.stringify({ results: [[`:${files[0]}`, { duration: 4 }], [`:${files[1]}`, { duration: 95_000 }]] }));
+      const env = { TSC: tsc, KEPT_TIMES: kept };
+      const r = sh(["check", ...files], { env });
+      expect(r.status, r.out + r.err).toBe(0);
+      expect(r.out).toMatch(/Test Files {2}1 passed \(1\)/);
+      expect(r.err).toMatch(/left to staging.*\n.*test\/core\/units\.test\.ts \(95 s\)/);
+      expect(r.last).toBe("test.sh: PASSED, 1 of the files named left to staging");
+      const whole = sh(["check", "--whole", ...files], { env });
+      expect(whole.out).toMatch(/Test Files {2}2 passed \(2\)/);
+      expect(whole.last).toBe("test.sh: PASSED");
+    });
+  });
+
+  // Vitest keeps the last time of each file, and goes by it, as the guard and the check do. The time of a few tests is not the file's.
+  it("a run of a few tests of a file does not pass for the file's time", () => {
+    const kept = join(ROOT, "node_modules/.vite/vitest"), time = () => readdirSync(kept).map((d) => (JSON.parse(readFileSync(join(kept, d, "results.json"), "utf8")) as { results: [string, unknown][] }).results.find(([n]) => n === ":test/core/angles.test.ts")?.[1] as { duration: number }).map((t) => t.duration);
+    withStandInTsc((tsc) => {
+      sh(["check", "test/core/angles.test.ts"], { env: { TSC: tsc } });
+      expect(Math.max(...time())).toBeGreaterThan(0);
+      expect(sh(["check", "test/core/angles.test.ts", "-t", "no test has this name"], { env: { TSC: tsc } }).out).toMatch(/skipped/);
+      expect(Math.min(...time())).toBeGreaterThan(0);
+    });
+  });
+
   it("fails on a type error, after running the tests", () => {
     const dir = mkdtempSync(join(tmpdir(), "test-sh-"));
     try {

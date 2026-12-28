@@ -4,13 +4,14 @@
 #   ./scripts/test.sh loop [--list]
 #                                a red or green step of the TDD loop: the type check, and every test added or changed
 #                                since this branch left main, those tests alone and not their files (scripts/loop.ts)
-#   ./scripts/test.sh check <test file>... [-t "words of the test's name"]
-#                                one red or green step: the type check and the tests named, in
-#                                one call (the type errors do not stop the tests)
+#   ./scripts/test.sh check [--whole] <test file>... [-t "words of the test's name"]
+#                                the type check and a minute of the test files named, in one call; -t runs only the
+#                                tests whose name has these words. What does not fit in the minute is named and left
+#                                to staging; --whole runs all, and a file named alone is run whole (scripts/check.ts)
 #   ./scripts/test.sh smoke      the type check and the smoke list (test/smoke.txt): the files that most often
-#                                caught another session's breakage in the full suite. Run it with your own
-#                                tests before landing (docs/review/smoke-set.md), on 2 to 4 workers as the gate
-#                                has room (SMOKE_WORKERS names another most);
+#                                caught another session's breakage in the full suite. By hand only: the guard
+#                                has taken its place before a landing (docs/review/smoke-set.md). On 2 to 4
+#                                workers as the gate has room (SMOKE_WORKERS names another most);
 #                                SMOKE_LIST names another list
 #   ./scripts/test.sh files <test file>...
 #                                the named test files and nothing else, skipping any not in this tree (a file a
@@ -304,6 +305,7 @@ smoke_files() {
 }
 
 # The last line of a run of tests: what came of it, in the same words every time.
+left_out="" # how many of the files named to a check were not run
 failed_files="" # what failed, as far as is known: test files, and "types"
 ended() { # for the runs log: a run the gate let through has ended (scripts/gate.sh, `note`)
   local status="$1" log="${RUNS_LOG:-}" load="" u n s i w q r t _
@@ -326,7 +328,7 @@ verdict() {
   status="$(came_to "$status")"
   ended "$status"
   if [ "$status" = "stopped" ]; then echo "test.sh: STOPPED before it was done. It has neither passed nor failed."
-  elif [ "$status" -eq 0 ]; then echo "test.sh: PASSED"; else echo "test.sh: FAILED (exit $status)"; fi
+  elif [ "$status" -eq 0 ]; then echo "test.sh: PASSED${left_out:+, $left_out of the files named left to staging}"; else echo "test.sh: FAILED (exit $status)"; fi
 }
 
 if [ "${1:-}" = "--rpc-check" ]; then only_rpc_timeouts "$2"; exit; fi # for testing the rule on a saved log
@@ -379,6 +381,7 @@ case "$mode" in
     fi
     ;;
   loop)
+    export PART_OF_FILES=1
     named="$(node scripts/loop.ts)" || exit 2
     [ -n "$named" ] || exit 2
     mapfile -t files <<< "$named"
@@ -388,7 +391,18 @@ case "$mode" in
     ;;
   check)
     # No more workers than files named (at most 4): the gate is asked for that many (gate_needs).
-    together "${@:2}"
+    if [ "${2:-}" = "--whole" ]; then together "${@:3}"
+    else
+      # A minute of the files named (scripts/check.ts): what it leaves out is said on stderr, a file to a line.
+      said="$(mktemp)"
+      picked="$(node scripts/check.ts "${@:2}" 2> "$said")" || { cat "$said" >&2; rm -f "$said"; exit 2; }
+      cat "$said" >&2
+      left_out="$(sed -n '/left to staging/,$p' "$said" | grep -c '^  ' || true)"; [ "$left_out" != 0 ] || left_out=""
+      rm -f "$said"
+      mapfile -t files <<< "$picked"
+      if [[ " ${files[*]} " =~ \ -t\ |\.test\.ts:[0-9] ]]; then export PART_OF_FILES=1; fi
+      together "${files[@]}"
+    fi
     ;;
   smoke)
     list="${SMOKE_LIST:-test/smoke.txt}"

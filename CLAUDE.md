@@ -391,7 +391,7 @@ are fair game.
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh loop`: one red or green step: the type check and every test added or changed on this branch, alone.
-  `./scripts/test.sh check <test file>...`: the type check and the test files named, whole. `./scripts/test.sh`: the type check and every test (coord runs it on staging;
+  `./scripts/test.sh check <test file>...`: the type check and a minute of the test files named (`--whole`: all of them). `./scripts/test.sh`: the type check and every test (coord runs it on staging;
   see Running Tests for which to run when).
 - `scripts/gate.sh status`: who holds the machine's memory and cores just now (the gate, T173; Running Tests,
   "Several sessions share the machine"). `scripts/gate.sh --mb N --cores N --label "..." -- <command>` runs a heavy
@@ -592,16 +592,18 @@ directly when it covers the case):
    test and run it red; write the code and run it green, with every test that has accumulated in this loop; repeat.
    `loop` finds those tests itself: each test added or changed since this branch left `main`, committed or not, and
    runs them alone and not the files they stand in, with the type check beside them (`--list` says which). It takes
-   seconds, so run it at every step. No guard, no folder and no suite belongs inside the loop. When the piece of
-   work is green, run its test files whole, once, with any beside them that the change plainly touches
-   (`./scripts/test.sh check <test file>...`), and commit. `check <file> -t "words"` runs one test by its name.
+   seconds, so run it at every step. No guard, no folder, no `check` of files beside yours and no suite belongs inside the loop.
+   When the piece of work is green, commit and land it: nothing more is to be run by hand. `check <test file>...` is for a file you
+   have a reason to doubt. It runs a minute of what is named, says what it leaves to staging, and runs a file named by itself whole;
+   `check <file> -t "words"` runs one test by its name.
    Type errors do not stop the tests, so a red step shows both. Other narrow runs: `./scripts/test.sh <pattern>...` (tests only),
    `typecheck`, `trials`, `command`, `viz`.
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
-3. **Before landing:** nothing more by hand once your own test files are green. `coord land -m "..."` runs the guard
-   (`./scripts/test.sh guard`): the type check, then the tests nearest your change, up to a minute of work. It is short on
-   purpose (the user, 2026-12-27): some faults are found on staging instead, a few minutes later, and mended in the loop.
+3. **Before landing:** nothing more by hand once the loop is green. `coord land -m "..."` runs the guard
+   (`./scripts/test.sh guard`): the type check, then the tests nearest your change, up to a minute of work. That is the smoke test: it
+   answers "did I break something near by?". It is short on
+   purpose (the user, 2026-12-27): some faults are found on staging instead, within the hour, and mended in the loop.
    Do not run whole folders or the old smoke set first: that was most of the machine's load. It then puts your branch on the `staging`
    branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
    lock, for several landings at a time. It type-checks the batch first (`precheck` in `.coord.json`), and a batch whose types
@@ -609,12 +611,18 @@ directly when it covers the case):
    run the whole suite yourself before landing, and do not wrap `coord land` in `flock`: coord takes the lock for
    the suite it runs. `coord staging` shows what is staged, the suite running and the last green.
 
+   **Staged is done: go on with the next thing** (the user, 2026-12-28: "changing the landing rule so that agents aren't waiting
+   around for tests to run or code to be accepted"). Nobody sleeps in a loop on `coord staging` or `git log`, and nobody holds back the next piece of work
+   until `main` has the last. Build on your own branch, which has it already. The suite runs seldom on purpose, on six
+   landings or half an hour of them (`batch` in `.coord.json`), so `main` may be an hour behind. `coord staging run` starts it at once: only when the user is
+   waiting to play what is staged, or another session's work cannot begin without it.
+
    **If coord ejects your landing,** a message at your next prompt says so and names the test files that failed.
    It means: the whole suite on staging went red; the failing files were still red when run again (so not a
    flake); and running them at each landing of the batch showed yours as the first at which they fail. Your
    commits were taken off staging and are not on `main`. The landings after yours were kept. To mend it: `coord
-   sync` (it rebases onto `main`, never onto staging); run the named files with `./scripts/test.sh check
-   <files>`, make one of them fail in the loop and mend it there; `coord land` again. If the failure cannot be yours (a
+   sync` (it rebases onto `main`, never onto staging); run the named files with `./scripts/test.sh check --whole
+   <files>`, make one of them fail in the loop and mend it there; `coord land` again, with whatever else you have ready by then. If the failure cannot be yours (a
    file your change cannot reach, failing in a way that has nothing to do with it), say so to the coordinating
    session rather than landing again unchanged.
 
@@ -712,13 +720,16 @@ sessions brought 0 to 9 in as long.
   fight measure runs at once. The engine's step, `CLAUDE.md`'s rules and the scripts have one worker at a time.
 - **The briefing:** the task and how to know it is done; the plan and the files to read; what the user has decided, in the user's words where they
   matter; what others are doing and what not to touch. Point at files and do not retell them.
+- **What a worker has staged is yours to see through.** It reports when its work is staged, and is done. Then run, as a background command,
+  `coord wait <its worktree> --staged && coord end <its worktree>`. It ends by itself when the work reaches `main`, and tidies the worktree away. If the landing is
+  ejected it fails (exit 3) and names the failing tests: send that to the same worker (SendMessage; it still knows the work), or to another with a briefing.
 - **You keep** the choice of work, the design, the user's questions and the reading of what comes back. Do not sit waiting: go on with your own piece.
 - **Do not wait for the user** to approve the handing out. Whatever needed the user's word still does: a new plan's go-ahead, paid runs beyond the budgets, what
   joins the career.
 
 **If you are a subagent:** start none of your own. Work in a coord worktree of your own (`coord start`, or `coord join` in the one you were given), test-first with `./scripts/test.sh loop`;
-land your own work, see it reach `main`, and mend it if it is ejected; then `coord end`, and report in a few lines: what landed,
-what differs from the briefing, and questions for the user.
+land your own work, and when `coord land` says it is staged, report and stop. Do not wait for it to reach `main`, and leave the worktree as it is: whoever
+started you sees to both, and sends it back to you if it is ejected. Report in a few lines: what is staged and in which worktree, what differs from the briefing, and questions for the user.
 
 ## Git Workflow
 

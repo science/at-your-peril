@@ -123,6 +123,8 @@ in a process group of its own, and at 60 s `leave_lane` moves it to the ordinary
 `scripts/traffic.ts` reports on all of it from two logs in the shared .git: `ayp-runs.log` (`note` in `gate.sh`, `ended` in `test.sh`) and coord's `coord/timings.log`. A kind of run is named by `kindOf`; what counts as a jam is in `jams`.
 What the agents do with their time is in `scripts/agents.ts`, read from Claude Code's transcripts: `doingOf` says what a command is, `spansOf` what an agent was doing between two lines, `enough` whether there is room for more. The transcripts' form is Claude Code's own and may change with it: if a share looks wrong, look there first.
 A run ended by a signal says `test.sh: STOPPED` and is logged as `stopped` (`came_to` in `test.sh`). Until 2026-12-28 it said PASSED: bash gives a script killed midway the status of its last command. All 13 checks the gate had stopped said so, and 6 of them failed when they began again.
+`check` runs a minute of the files named (`minuteOf` in `scripts/check.ts`), by the times vitest keeps (`keptTimes` in `near.ts`). A run of part of a file sets `PART_OF_FILES`, so that its time does not pass for the file's: a new way of running a few tests must set it too.
+A worker ends when its work is staged; `coord wait <worktree> --staged` (in claude-coord) tells whoever started it whether it reached `main`. The suite runs on six landings or half an hour of them (`batch` in `.coord.json`).
 Found: `near` takes a test it has no time for as 2 s, so a guard with new, slow tests can run past its minute. The measures: `docs/review/test-throughput.md`, the last two sections.
 ### Orders as aims (T247, 2026-12-27)
 

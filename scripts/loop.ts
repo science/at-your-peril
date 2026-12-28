@@ -10,7 +10,7 @@
  * from where this branch left main, committed or not. vitest is given each as `file:line`.
  *
  * A line changed outside every test (a helper, a fixture) may bear on tests that were not changed. It is said, and no
- * more is run: the whole file is run once at the end, before the work is committed (`./scripts/test.sh check <file>`).
+ * more is run: staging runs the whole file, or `./scripts/test.sh check <file>` does now.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -61,17 +61,20 @@ export function loopTests(file: string, text: string, changed: readonly number[]
   return { lines: [...lines].sort((a, b) => a - b), outside };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Each test file that differs from where this branch left main, and which of its tests do. */
+export function changedTests(main = "main"): Map<string, { lines: number[]; outside: boolean }> {
   const git = (...args: string[]) => { const r = spawnSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 }); if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`); return r.stdout; };
-  const from = git("merge-base", process.argv[2] ?? "main", "HEAD").trim();
+  const from = git("merge-base", main, "HEAD").trim();
   const changed = addedLines(git("diff", "-U0", "--no-renames", "--no-ext-diff", from, "--", "test/"));
   for (const f of git("ls-files", "-o", "--exclude-standard", "test/").split("\n").filter(Boolean)) changed.set(f, readFileSync(f, "utf8").split("\n").map((_, i) => i + 1));
+  return new Map([...changed].filter(([file]) => file.endsWith(".test.ts") && existsSync(file)).map(([file, lines]) => [file, loopTests(file, readFileSync(file, "utf8"), lines)]));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let n = 0;
-  for (const [file, lines] of changed) {
-    if (!file.endsWith(".test.ts") || !existsSync(file)) continue;
-    const t = loopTests(file, readFileSync(file, "utf8"), lines);
+  for (const [file, t] of changedTests(process.argv[2])) {
     for (const l of t.lines) { console.log(`${file}:${l}`); n++; }
-    if (t.outside) console.error(`${file} is changed outside its tests too: run it whole before you commit (./scripts/test.sh check ${file}).`);
+    if (t.outside) console.error(`${file} is changed outside its tests too (a helper, a fixture), which may bear on its others: ./scripts/test.sh check ${file} runs it whole.`);
   }
   console.error(n ? `The loop's tests, ${n} added or changed since this branch left main:` : "No test is added or changed since this branch left main: write the first.");
 }

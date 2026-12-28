@@ -34,7 +34,8 @@ export interface Near { file: string; near: number; seconds: number }
 /** A changed file reached through a shared test file counts this much of one the test imports itself. */
 const THROUGH = 0.7;
 /** The work asked for if none is (s), and the time taken for a test never run (s). */
-const BUDGET = 120, UNKNOWN = 2;
+const BUDGET = 120;
+export const UNKNOWN = 2;
 
 export const isTest = (path: string): boolean => path.startsWith("test/") && path.endsWith(".test.ts");
 const isShared = (path: string): boolean => /^(?:test|scripts)\//.test(path) && !isTest(path);
@@ -70,12 +71,11 @@ export function within(near: readonly Near[], budget: number, strict = false): {
   return { run, left, work };
 }
 
-/** Each test file's last time (s), from the results vitest keeps: the newest of its caches. */
-function keptTimes(root: string): Map<string, number> {
+/** Each test file's last time (s), from the results vitest keeps of whole files (vitest.config.ts); KEPT_TIMES names a stand-in, for tests. */
+export function keptTimes(root: string): Map<string, number> {
   const dir = join(root, "node_modules/.vite/vitest"), out = new Map<string, number>();
-  if (!existsSync(dir)) return out;
-  for (const d of readdirSync(dir)) {
-    const file = join(dir, d, "results.json");
+  const files = process.env.KEPT_TIMES ? [process.env.KEPT_TIMES] : existsSync(dir) ? readdirSync(dir).map((d) => join(dir, d, "results.json")) : [];
+  for (const file of files) {
     if (!existsSync(file)) continue;
     const kept = JSON.parse(readFileSync(file, "utf8")) as { results: [string, { duration: number }][] };
     for (const [name, r] of kept.results) out.set(name.replace(/^[^:]*:/, ""), r.duration / 1000);

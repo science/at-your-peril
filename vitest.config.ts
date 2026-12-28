@@ -29,6 +29,9 @@ const cores = availableParallelism();
 const workers = Math.max(Math.min(4, Math.floor(cores / 2)), Math.min(Math.floor(cores * 0.6), Math.floor((freemem() / 2 ** 20 - MARGIN_MB) / WORKER_MB)));
 
 export default defineConfig({
+  // Vitest keeps here how long each file last took, and overwrites it at every run. The guard and the check choose what fits in
+  // a minute by it, so a run of a few tests of a file (PART_OF_FILES, set by test.sh) keeps its times apart.
+  cacheDir: process.env.PART_OF_FILES ? "node_modules/.vite-part" : "node_modules/.vite",
   test: {
     include: ["test/**/*.test.ts"],
     // A worker's live heap is about 60 to 150 MB (measured 2026-12-17). The limit is far above that on purpose
