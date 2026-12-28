@@ -28,6 +28,12 @@ Found: `near` takes a test it has no time for as 2 s, so a guard with new, slow 
 `orders-as-aims.md`, "As built". The aims are `World.kept` (`src/orders/kept.ts`; `World.aims` is a level's briefing and another thing). `seeDone` (`src/orders/seeing-done.ts`) runs before `stepOfficers` each step: it drops what is done and goes on to the next means of what is stuck. `quietly` (`loudness.ts`) says whether he may be loud. `signalChecks` (`midshipman.ts`) asks only what `gunOfHimself` does not do. `BoatsState.towWhenIn` is beside `hoistWhenIn`. `letGoHere` (`anchors.ts`) lets go and veers to the service. `nothingToSteerBy` (`src/cli/session.ts`) is what the master adds to a helm order with no way on her. The table's rows for sail, guns and shore are in `test/support/order-table-ship.ts`.
 A new order about a boat or an anchor wants a column in `test/support/order-table.ts`, and a new state a row; a case known to be broken goes in the test's `OWED`, which fails when it comes right. A test that wants the recall left unread passes `{ quiet: true }` to `recallBoat`, or a gun is fired.
 
+### Jev as judge of the officers' choices (T247, A7, 2026-12-27)
+
+`orders-as-aims.md`, "As built: A7"; the report, `docs/review/officers-judged.md`. `judge()` (`src/orders/judged.ts`) is called where the coded rule chooses (`nextMeans` in `seeing-done.ts`, `stepOfficers` in `officers.ts`) and does nothing while `World.judging` is absent. A new choice wants an entry in `CHOICES`, its facts, its words in
+`src/present/judged-words.ts`, and a new asking of the corpus. The words are part of each recorded answer's key: change one and `test/scripts/officer-corpus.test.ts` counts what is unasked. Read a few with `scripts/officer-corpus.ts show` before believing a figure: a false sentence in the state turned one result about.
+Found and not mended: the master's reminder that a boat is "still standing by under our lee" does not look at her distance, and such a boat never counts as getting no nearer; `roused` counts alarms that nobody aboard knows of. "Recall the cutter" given twice goes by `gunOfHimself`, so with the option on and Jev for asking, the second does not fire.
+
 ### The captain's last word to a boat (T246, 2026-12-27)
 
 A boat's `duty` is her errand, and `signalled` is what the captain has told her since: a boat with `signalled` is not coming back, whatever her duty says. `recallBoat`, the recall's reading and the midshipman's word on it ask both now. `signalsTo` (`boat-officer.ts`) is our signals flying to her; a recall

@@ -57,6 +57,8 @@ const matterWords = (m: MatterFacts): string => noFigures(m.said ?? FINDING_NAME
 /** What he knows, in a few short parts. */
 export function judgedState(choice: Choice, f: JudgedFacts): Record<string, string> {
   const kn = toKnots(f.way), near = !!f.boat?.seen && f.boat.range! <= CABLE;
+  // His no to this same matter, when last it was put to him, is told with the matter.
+  const toldNo = f.again !== undefined && !!f.refused && f.refused.kind === f.matters?.[0]?.kind && f.refused.ago <= f.again;
   const out: Record<string, string> = {
     ship: `A King's ship at sea, about the year eighteen hundred. ${f.hoveTo ? "She is hove to, waiting" : kn < 1 ? "She has almost no way on" : kn < 3 ? "She is moving slowly" : "She is under way at a fair speed"}. It is ${f.dark ? "dark" : "daylight"}.`,
     orders: [
@@ -70,9 +72,9 @@ export function judgedState(choice: Choice, f: JudgedFacts): Record<string, stri
   if (choice === "gun" || choice === "lantern") out.rule = RULE;
   if (choice === "raise" && f.matters) {
     const m = f.matters[0]!;
-    out.matter = `${who(m).replace(/^t/, "T")} has this to say to the captain: "${matterWords(m)}" ${f.again !== undefined ? `He said it to him ${ago(f.again)}, and the captain did not take it up. The matter still stands.` : f.refused?.kind === m.kind ? "" : "He has not said it to him before."}`.trimEnd();
+    out.matter = `${who(m).replace(/^t/, "T")} has this to say to the captain: "${matterWords(m)}" ${f.again !== undefined ? `He said it to him ${ago(f.again)}, and the captain ${toldNo ? "said no" : "did not take it up"}. The matter still stands.` : f.refused?.kind === m.kind ? "" : "He has not said it to him before."}`.trimEnd();
   }
-  out.captain = f.refused && f.again === undefined ? `${ago(f.refused.ago).replace(/^./, (c) => c.toUpperCase())} the captain said no to his officers about ${FINDING_NAMES[f.refused.kind]}.` : "The captain has not lately refused his officers anything else.";
+  out.captain = f.refused && !toldNo ? `${ago(f.refused.ago).replace(/^./, (c) => c.toUpperCase())} the captain said no to his officers about ${FINDING_NAMES[f.refused.kind]}.` : "The captain has not lately refused his officers anything else.";
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, noFigures(v)]));
 }
 

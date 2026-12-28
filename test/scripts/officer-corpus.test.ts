@@ -84,6 +84,16 @@ describe("the corpus as it is kept", () => {
     expect(raise("way-on-for-boat")).not.toContain("He has not said it to him before.");
   });
 
+  it("does not hide the captain's no: to the matter told before, or to another since", () => {
+    const m = { key: "k", kind: "way-on-for-boat", role: "master", facts: {}, said: "Shall we heave to, sir?" } as unknown as MatterFacts;
+    const again = (kind: string, ago: number) => judgedState("raise", { ...gun("a", {}).facts, matters: [m], again: 300, refused: { kind, ago } } as CorpusChoice["facts"]);
+    expect(again("way-on-for-boat", 240).matter).toContain("and the captain said no.");
+    expect(again("way-on-for-boat", 240).captain).toContain("not lately refused his officers anything else");
+    expect(again("way-on-for-boat", 500).matter).toContain("did not take it up");
+    expect(again("could-carry-more", 60).matter).toContain("did not take it up");
+    expect(again("could-carry-more", 60).captain).toContain("the captain said no to his officers about more sail");
+  });
+
   it("has Jev's recorded answer to every choice (after `generate`: LIVE_JEV=1 npx tsx scripts/officer-corpus.ts jev, which is paid)", () => {
     const a = agreementOf(readChoices(), new Recording(JEV_FILE));
     expect(a.unasked).toBe(0);

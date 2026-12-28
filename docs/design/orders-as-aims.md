@@ -1,6 +1,6 @@
 # Orders as aims: officers who see a thing done
 
-Status: **A1 to A6 built (T247), 2026-12-27, A7 not begun; "As built" is at the end. The user's go-ahead, 2026-12-27,** with the answers at the end.
+Status: **A1 to A7 built (T247), 2026-12-27; A7, Jev as judge, is off by default and waits on the user's reading of `docs/review/officers-judged.md`. "As built" is at the end. The user's go-ahead, 2026-12-27,** with the answers at the end.
 
 The user, of the pilot's channel: "It makes me feel like the command system is brittle and algorithmic rather than agentic and goal oriented? Can you assess the overall approach to how commands are undertaken?"
 
@@ -79,6 +79,21 @@ It is coded, and needs no model: it plays the same from the same seed. The words
 - "Belay the landing", the boat on her way in, answers "There's nothing in hand to belay, sir". "Recall the cutter" works.
 - The table plays the raid's party ashore, and a party already landed, not at all.
 
-**What Jev would need to judge by (A7), nothing of it built:** for each choice, the aims in hand (what, whose, ordered when, last seen to move), whether the order is quiet and why, whether the coast is roused, the light and the distance, what has been tried and when, the means left with what each would break, the captain's last order and the last question he said no to. All are in `World.kept`, `loudness.ts`, `seeing-done.ts`, `Officers.memory` and the hoists. The choices worth asking about first: gun or ask, under an order nobody called quiet; heave to for her or hold the course; which of two officers speaks.
+**What Jev would need to judge by (A7), written before it was built:** for each choice, the aims in hand (what, whose, ordered when, last seen to move), whether the order is quiet and why, whether the coast is roused, the light and the distance, what has been tried and when, the means left with what each would break, the captain's last order and the last question he said no to. All are in `World.kept`, `loudness.ts`, `seeing-done.ts`, `Officers.memory` and the hoists. The choices worth asking about first: gun or ask, under an order nobody called quiet; heave to for her or hold the course; which of two officers speaks.
 
 **Going loud in defence.** Under a quiet order an officer in a boat or ashore may fire to defend his people where he cannot ask. No boat's officer or party fires of himself today, but as a level scripts it (the patrol lugger, the cliff path), so nothing had to be held back, and nothing was added.
+
+## As built: A7, Jev as judge (2026-12-27)
+
+The report, with five disagreements for the user to rule on: `docs/review/officers-judged.md`.
+
+- **The choices** (`src/orders/judged.ts`): `gun`, `lantern`, `raise` (speak of a matter now, or leave it) and `first` (which of two officers). Each is put to `judge()` with the coded rule's answer and `JudgedFacts`, which hold only what the officers can know: a boat unseen is unseen, and the coast is roused only when somebody aboard could tell (`knownRoused`, `loudness.ts`).
+  "Heave to for her or hold the course" is not a choice of its own. The master may not heave to of himself there, so it is whether he asks: `raise`.
+- **`World.judging`** says how they are answered. Absent, the coded rule, and nothing is written down: that is the game as it was. `note`: the coded rule, with each choice kept, for the corpus. `ask`: the officer waits, and the clock stands still, till he is answered.
+- **Never put to him in play** (`settled`): a gun under a quiet order; danger, which is always said and said first; a matter that the rules let an officer say only once.
+- **The question** is worded by `src/present/judged-words.ts`, with no figures. `src/command/officer-mind.ts` asks it with the options in both orders in one call and takes the mean.
+- **In play** (`src/cli/officer-desk.ts`, `--officers-by-jev`): the answer is drawn from his probabilities by dice of the officers' own, seeded from the game's seed, so the world's dice are not moved. No key, an error, or two seconds without an answer: the coded rule. What was answered is written in the command log, and a replay asks nobody.
+- **The corpus** (`scripts/officer-corpus.ts generate | cost | jev | report | show`; `test/fixtures/officers/`): 232 choices from 350 seeded games, with Jev's recorded answers. `jev` is paid and needs `LIVE_JEV=1`; `cost` says beforehand what it would come to. `test/scripts/officer-corpus.test.ts` fails if a choice has no recorded answer, so a change to the wording wants a new asking.
+- **What was found:** he agreed in 131 of 232, and in 91 of the 189 that would be his in play. Nearly all the difference comes after the captain has said no, of which the coded rules take almost no notice.
+
+**Not done:** Jev is not asked *what the captain is about*, as the plan first put it. He is given the aims in hand and judges one officer's one choice. The guns, the anchors' own means and the parties ashore put nothing to him but what falls under `raise`. The corpus has no game in which the coast is roused and nobody aboard knows it.

@@ -41,6 +41,8 @@ settled questions.
 
 ## 2026-12-27 (orders as aims, and the pilot's channel begun at the chart; T247, T248, T249)
 
+- **Jev may judge some of the officers' choices** (the user: "Yes - worth having Jev judge some of the decisions that officers make"). Built as `--officers-by-jev` and **off by default** till the user has read `docs/review/officers-judged.md`: he agreed with the coded rule in 91 of the 189 choices that would be his.
+  Decided here: a gun under a quiet order and anything of danger are never put to him; an officer's question stops the clock, two seconds at most, and then the coded rule serves; he is told the captain's standing rule on quiet and loud, since the officers know it.
 - **Orders as aims is built before any mini-game is joined to a mission** (the user).
 - **An officer given an order tries to carry it out** (the user). He picks his own means and goes on to the next when one fails. He does not come back for leave at each.
 - **Orders are quiet or loud** (the user). Under a quiet one he does nothing that can be heard or seen from far off (a gun, a rocket, a blue light), unless it is needed to defend his people and he cannot ask, as in a boat or on a raid. Decided here: an order is quiet when the captain says so, or when the

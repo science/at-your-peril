@@ -44,9 +44,11 @@ The user: "the draught of the ship is feet but the depth of the water is in fath
 She begins to the north and east and comes down full and by to the south-west. Before she sails, the clock stopped: the orders on the page, and the entry, the line in and the pool worked out on the chart, with a new tool that holds the angle between two marks. The pilot and the master keep her to the west side.
 `the-pilots-channel.md`, "Begun at the chart".
 
-### T247. Orders as aims: an officer sees a thing done (the user's UAT, 2026-12-27) *A1 to A6 built 2026-12-27; the user's play waits.*
+### T247. Orders as aims: an officer sees a thing done (the user's UAT, 2026-12-27) *A1 to A7 built 2026-12-27; the user's play, and five rulings on A7, wait.*
 
-The user: "It makes me feel like the command system is brittle and algorithmic rather than agentic and goal oriented? Can you assess the overall approach". The assessment, the plan and what was built: `orders-as-aims.md`. An order about a boat or an anchor is kept till it is done, and the officer tries again by louder means unless the order is a quiet one. Left: a short list under A5, one question for the user (guns not run out), and A7 (Jev as judge).
+The user: "It makes me feel like the command system is brittle and algorithmic rather than agentic and goal oriented? Can you assess the overall approach". The assessment, the plan and what was built: `orders-as-aims.md`. An order about a boat or an anchor is kept till it is done, and the officer tries again by louder means unless the order is a quiet one. Left: a short list under A5, one question for the user (guns not run out).
+
+**A7, Jev as judge:** built, off by default (`--officers-by-jev`). `docs/review/officers-judged.md` has the figures and five disagreements for the user to rule on: asked again what he has just refused; another officer speaking just after a no; a lantern under a quiet order; which of two is heard; a boat getting no nearer by night. Found and not mended: the master says a boat miles off is "standing by under our lee".
 
 ### T246. The captain's last word to a boat (scenes-16) (the user's UAT, 2026-12-27) *Built; the user's play waits.*
 
