@@ -12,6 +12,7 @@
 import { comesBack } from "./hooks.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
+import { asksForMarines } from "./promises.ts";
 import type { SceneScript } from "./scenes.ts";
 
 const regardOf = (c: Career, id: string) => acquaintance(c, id)?.regard ?? 0;
@@ -52,7 +53,7 @@ export function goldLostAnswer(c: Career): Letter {
     : regard <= -1 ? ` You will understand that I cannot ask Captain d'Auvergne to take you again.` : "";
   return {
     date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name,
-    lines: [`Sir, I have had a letter from Captain d'Auvergne at Jersey which I had rather not have received. He tells me that your boat capsized in the surf on the night of the 28th November, that the money his friends were to carry went to the bottom with her, and that you have brought them back to him with nothing done. ${temper} It is not a loss that he can make good this winter. Boats are lost on that coast; I know it, and so does he. But it was your boat, and it was the one night. Nothing of it will be printed, and nothing of it will be said aloud at Plymouth; it will be known, all the same, in the way such things are known.${tail} I am, sir, your obedient humble servant, E. Carrow.`],
+    lines: [`Sir, I have had a letter from Captain d'Auvergne at Jersey which I had rather not have received. He tells me that your boat capsized in the surf on the night of the 28th November, that the money his friends were to carry went to the bottom with her, and that you have brought them back to him with nothing done. ${temper} It is not a loss that he can make good this winter. Boats are lost on that coast; I know it, and so does he. But it was your boat, and it was the one night. Nothing of it will be printed, and nothing of it will be said aloud at Plymouth; it will be known, all the same, in the way such things are known.${tail}${asksForMarines(c)} I am, sir, your obedient humble servant, E. Carrow.`],
   };
 }
 

@@ -165,7 +165,7 @@ party could not be brought off, leave her short of her company, and every party 
 afterwards is weaker by that share. If the first lieutenant is killed or taken, the master gives the
 reports from then on, and the officers' parties are led by the master's mate, a fifth weaker again.
 Wounded, he is on the surgeon's list for three days. In your career an officer lost is gone from
-your people, and marines lent by the admiral and lost cost you his good opinion.
+your people, and marines lent by the admiral and lost cost you his good opinion. He asks for them back when the service is over.
 
 ## What the French know
 

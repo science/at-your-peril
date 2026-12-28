@@ -80,7 +80,7 @@ describe("what is said to Sir Edmund, in the career's log", () => {
   it("moves a man because of the thing said that moved him", () => {
     const ashby = because(after, "first-lieutenant").at(-1)!;
     expect(ashby.event.facts!.act).toBe("credits");
-    expect(after.log.events.at(-1)).toMatchObject({ kind: "talk", facts: { end: p.end } });
+    expect(after.log.events.filter((e) => e.kind === "talk").at(-1)).toMatchObject({ kind: "talk", facts: { end: p.end } });
   });
 
   it("is nothing until the scene is over", () => { expect(careerAfter(say(beginIn(book, c), 1), c)).toEqual(c); });

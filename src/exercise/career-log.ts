@@ -21,6 +21,8 @@ export interface CareerEvent {
   t?: number;
   /** What kind of thing it was: "choice", "mission-ended", "men-lost-ashore". */
   kind: string;
+  /** The event it answers, where there is one: the promise that it keeps or breaks (promises.ts). */
+  of?: string;
   /** Who was in it besides the captain: an acquaintance's id or a role of his ship's people. */
   who?: string[];
   /** Its facts, which code can read. */

@@ -26,6 +26,7 @@ import { REST } from "../exercise/week-attention.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
 import { windSea } from "../weather/sea-state.ts";
 import { LENT_MARINES } from "../exercise/interlude.ts";
+import { MARINES_LENT } from "../exercise/promises.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -79,8 +80,7 @@ export function raidDayOf(o: RaidLevelOptions): RaidDay | undefined {
   return Object.keys(day).length ? day : undefined;
 }
 
-/** A sergeant's party: a sergeant, a corporal and ten privates (ESTIMATE). */
-export const MARINES_LENT = 12;
+export { MARINES_LENT };
 
 /**
  * Erquy is roused by the week (its batteries alarmed from the start) when its attention stands at least this far from

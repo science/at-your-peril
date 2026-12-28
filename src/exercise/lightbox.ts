@@ -6,7 +6,8 @@
  */
 import type { Background, Career, Role, Service } from "./career.ts";
 import { accountsTo, happened, tell, type CareerEvent, type How } from "./career-log.ts";
-import type { MissionId, Outcome } from "./missions.ts";
+import type { MissionId, Outcome, SceneId } from "./missions.ts";
+import { settlePromises } from "./promises.ts";
 import { applyEffects, type Effect } from "./scenes.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 
@@ -229,13 +230,15 @@ const goalsOf = (p: Play) => p.book.goals.map((g) => ({ id: g.id, words: fill(p,
 export function careerAfter(p: Play, c: Career): Career {
   if (!p.end) return c;
   const what = [...p.said.map((s) => ({ kind: "said", choice: { moment: s.moment, taken: s.words }, facts: { act: s.act, ...(s.own ? { own: true } : {}) }, effects: s.effects, accounts: s.accounts, to: s.with ?? p.book.with })), { kind: "talk", facts: { end: p.end }, effects: p.after, accounts: undefined, to: p.book.with }];
-  return what.reduce((now, { effects, accounts, to, ...e }) => {
+  const after = what.reduce((now, { effects, accounts, to, ...e }) => {
     const out = structuredClone(now), id = happened(out, { when: p.book.id, who: [to], ...e });
     tell(out, id, to, "saw");
     const hid = (x: CareerEvent) => { const his = accountsTo(out, p.book.with, x.id); return his.length > 0 && his.every((a) => a.how === "leftout" || a.how === "denied"); };
     if (accounts) for (const x of out.log.events.filter((y) => accounts.of.includes(y.kind) && hid(y))) tell(out, x.id, p.book.with, accounts.how, { by: "captain" });
     return applyEffects(out, effects, p.book.id, { id });
   }, c);
+  settlePromises(after, p.book.id as SceneId);
+  return after;
 }
 
 /** Read through by every way there is: what in the book is wrong, in words; nothing, if nothing is. `paintings`: those there are. */

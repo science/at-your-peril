@@ -58,7 +58,7 @@ For the *Furet* to be a hook, that answer must be written again for a letter tha
 1. **H1. The rule and the reader (built),** with no hook in the game: `src/exercise/hooks.ts`, `dueAt(career, step)`. Tests: certain ones always go off by their last place, the same seed gives the same time, a stopped one never does, and nobody speaks of
    what he has not been told. `career.ts log` lists the hooks waiting, for UAT.
 2. **H2. The escort left out (built),** with the letter's answer changed, and the captain able to own up at the visit. This wants the visit played from the log (T214, E4).
-3. **H3. The marines lent,** which is E5's second deal.
+3. **H3. The marines lent (built 2026-12-27),** which is E5's second deal.
 4. **H4. Mr Ashby met again,** in a later mission, planned with that mission.
 5. **H5.** After that a hook is written with every mission, as part of its plan.
 
@@ -74,6 +74,12 @@ For the *Furet* to be a hook, that answer must be written again for a letter tha
 - **Captain d'Auvergne** no longer says that one of them was let go before Sir Edmund knows it.
 - `npx tsx src/cli/career.ts log --save <name>` lists what waits, and where it will come out.
 - **Not built:** a captain who hides nothing meets no hook yet. A small thing that anybody might hide (the beef let pass is the likeliest) would teach him too.
+
+## As built, H3 (2026-12-27, with T214's E5)
+
+- **It is a promise, and not in `HOOKS`:** nothing is kept from him, so it is certain and has one place. `src/exercise/promises.ts` writes "promised" when he lends them, and "promise-kept" or "promise-broken" when the service is over, with how many come back.
+- **He asks for them in the letter after the service** (`asksForMarines`, in `carrowLetter` and `goldLostAnswer`), and not to the captain's face as was planned, because no scene after the service has him in it yet. When one is written, the event is there for it.
+- **It costs what it did:** 1 of his regard for six lost and 2 for twelve, now because of the broken promise. Fewer than six lost is a promise kept (ESTIMATE).
 
 ## The words that were taken out, and are mostly used again now
 

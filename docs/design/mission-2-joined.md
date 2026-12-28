@@ -81,7 +81,8 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    - The men killed and taken leave her short for the rest of the week: the morning report says so ("Twenty-two
      short since Erquy, sir"), never "All well aboard" while any are lost or on the list; and the officers' parties
      are weaker by the share of her company that is gone.
-   - Lent marines lost: the admiral who lent them thinks one less of him for every six lost, at most two. Ten or
+   - Lent marines lost: the admiral who lent them thinks one less of him for every six lost, at most two
+     (since T214's E5 judged when the service is over, as a promise kept or broken: `src/exercise/promises.ts`). Ten or
      more killed or taken in the week lower the company's spirits by one.
 3. **The mission's close.** After the pickup, a closing scene, never the Gazette ("nothing of this goes in the
    Gazette"): Captain d'Auvergne's private letter, warm, plain or cold by the outcome and by his regard, naming the

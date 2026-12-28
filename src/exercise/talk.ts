@@ -64,6 +64,8 @@ export interface Talk {
   owned: boolean;
   joked?: boolean;
   word: boolean;
+  /** He has been promised that a ship will be asked for, for him, and it has not been taken back. */
+  sloop?: true;
   brushed: boolean;
   told: boolean;
   fit: boolean;
@@ -278,6 +280,8 @@ function moved(t: Talk, { act, push, about }: TalkReading, stung: boolean): void
   if (yes && push === to && t.at !== "caught" && (to === "step" || about !== "money")) { t.word = true; t.refused = false; }
   if (act === "orders") { t.refused = t.refusedOnce = true; t.mended = false; if (to === "flag") t.word = false; }
   if (act === "owns" && t.refused) { t.refused = false; t.mended = true; }
+  if (act === "promises" && push === "step") t.sloop = true;
+  if (act === "takes-back") delete t.sloop;
   const left = leaves({ act, push, about });
   if (left) { t.left = left; t.gently = left === "stay" && (act === "asks-to-stay" || act === "advises"); }
   if (act === "frees") { t.word = true; t.refused = false; }

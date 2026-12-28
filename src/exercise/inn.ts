@@ -1,6 +1,6 @@
 /** Mr Ashby at the inn on the night she is home, and the career (T210, the-flagships-offer.md): how he stood in the captain's letter, and the talk opened from it. The words are in inn-words.ts. Pure. */
 import type { Career } from "./career.ts";
-import { applyEffects, spent } from "./scenes.ts";
+import { applyEffects, spent, type Effect } from "./scenes.ts";
 import { startTalk, talkEffects, type Talk } from "./talk.ts";
 import type { InLetter } from "./talk-words.ts";
 
@@ -23,7 +23,9 @@ export const LENT = 40;
 export function innWritten(c: Career): Career {
   const { talk, ...rest } = c;
   if (!talk?.end) return c;
-  const out: Career = { ...applyEffects(rest, talkEffects(talk), "inn", { kind: "inn", facts: { end: talk.end, letter: talk.letter } }), ashby: talk.end, path: c.path.slice(1) };
+  // His word to speak for him tomorrow, unless Mr Ashby chose to stay and has no use for it; and a ship spoken of, which has no day named.
+  const word: Effect[] = [...(talk.word && talk.end !== "stay" ? ["recommendation" as const] : []), ...(talk.sloop ? ["sloop" as const] : [])].map((what) => ({ promise: { to: "first-lieutenant", what } }));
+  const out: Career = { ...applyEffects(rest, [...talkEffects(talk), ...word], "inn", { kind: "inn", facts: { end: talk.end, letter: talk.letter } }), ashby: talk.end, path: c.path.slice(1) };
   if (talk.lent && talk.end === "flag") out.money = spent(out.money, LENT);
   return out;
 }

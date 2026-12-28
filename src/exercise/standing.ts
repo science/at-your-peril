@@ -9,6 +9,7 @@ import { treated } from "./treatment.ts";
 import { MISSIONS, type MissionId, type Outcome } from "./missions.ts";
 import { firstCommandPar } from "./first-command.ts";
 import { happened, moveRegard } from "./career-log.ts";
+import { settlePromises } from "./promises.ts";
 
 /** What an outcome moves: the admiral's regard, his seamanship stature, his officers' regard, and a stain. ESTIMATE, to tune in UAT. */
 export interface OutcomeStanding {
@@ -76,6 +77,7 @@ export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o
   const ended = happened(out, { when: mission, kind: "mission-ended", facts: { outcome, ...(o.heavyLoss ? { heavyLoss: true } : {}) } });
   if (s.admiral) moveRegard(out, ADMIRAL[mission], s.admiral, ended, "heard");
   for (const [id, by] of Object.entries(s.regard ?? {})) moveRegard(out, id, by, ended, "heard");
+  settlePromises(out, mission);
   if (s.esteem && !(out.esteem ??= []).includes(s.esteem)) out.esteem.push(s.esteem);
   if (s.seamanship) out.standing.seamanship += s.seamanship;
   for (const e of [...(s.people ? [s.people] : []), ...(o.people ?? [])]) out = treated(out, e);

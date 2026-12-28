@@ -264,7 +264,7 @@ export const flagship: Book = {
     { id: "sent", lines: [{ words: `"Good day to you, Captain," he says, and he has gone back to the windows before you are out of the chair.`, toward: TO_THE_WINDOWS }] },
   ],
   after: [
-    { effect: { fitting: LENT_MARINES }, when: { count: "marines", least: 1 } },
+    { effect: { fitting: LENT_MARINES }, when: { count: "marines", least: 1 } }, { effect: { promise: { to: "carrow", what: "marines" } }, when: { count: "marines", least: 1 } },
     { effect: { ledger: { who: "carrow", kind: "he-owes", cause: "he lent you marines and a boat's crew for the particular service" } }, when: { count: "marines", least: 1 } },
     { effect: { yard: "plymouth", by: 1 }, when: { count: "yard", least: 1 } },
     { effect: { regard: "carrow", by: 1 }, when: WENT_WELL }, { effect: { regard: "carrow", by: -1 }, when: FOR_WANT },

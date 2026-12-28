@@ -4872,7 +4872,15 @@ what it claims where that may differ (the number of the dead).
   directly, without an event.
 - All that the letter does to anybody's regard is put down to `letter-sent`, and not to the one matter that did it. `accountsTo` says how
   each matter was told, which is what E4's `knows` will read.
-- E5's first deal, Mr Ashby's sloop, waits for T210 and T216.
+
+**E5, promises (2026-12-27):** `src/exercise/promises.ts`. An event `promised` (`who`: to whom it is owed; `facts`: what, and by which step), then `promise-kept` or `promise-broken`, whose `of` is the promise's id.
+- **To make one:** an effect `{ promise: { to, what } }`, and a rule for that `what` in `RULES`: by when, and how it stands when a step is over. `settlePromises(c, step)` is called at the end of every book (`careerAfter`) and of every mission (`recordOutcome`). `owed(c)` lists what is not settled, as `career.ts log` does ("Owed:").
+- **`recommendation`:** his word for Mr Ashby, if it stands at the end of the inn (`talk.word`) and he did not choose to stay. Kept by speaking well of him to Sir Edmund. Broken only if Mr Ashby had already gone to another man and the captain still says nothing for him; and nobody tells Mr Ashby so. It moves nobody: what the inn did to his regard stands.
+- **`sloop`:** a ship promised in the captain's own words (`talk.sloop`; no written saying does it). No day named; kept if he tells Sir Edmund that the man is fit for one, and else owed still, for H4.
+- **`marines`:** Sir Edmund's twelve. The cost of losing them has moved from the raid (`lostAshore`) to the end of the service; a career with no such promise in it, begun before this, pays at the raid as it did. The sergeant is now counted among them.
+- The promise is owed to a post, so it goes with Mr Ashby when he leaves (`followedBy`), because it is in `who` and not in `facts`.
+- **Found, not mended:** marines lost in a raid left to the officers, or in the council's raids and cuttings-out, are not told apart from the seamen, so they count as brought back. And a second raid on Erquy lands twelve again, whatever the first one lost.
+- Not written as promises: that the captain will put the letter right with Sir Edmund "to his face" (a saying at the inn), and Renouf's twenty guineas (in the ledger).
 
 **T213 and E4, the visit to Sir Edmund in the career (built the same day):** `docs/design/the-lightbox.md`, "Played in the career", says how it works. `howCome` and `beginIn` (`lightbox.ts`) read the career; `bookSaid` (`career-flow.ts`)
 plays it and writes it; `scene-server.ts` serves the page, by the level's own server or, before a level has begun, by one of its own at the same port. `npm run scene:build` builds the pages, and `npm start` does when they are stale.

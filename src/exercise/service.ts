@@ -16,6 +16,7 @@ import { raise } from "./week-attention.ts";
 import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
 import { happened, moveRegard } from "./career-log.ts";
+import { marinesCost, promised } from "./promises.ts";
 
 export const SERVICE = "a-particular-service" as const;
 
@@ -207,8 +208,6 @@ function credited(c: Career, force: number): Career {
 }
 const KEPT_OFF = "kept off a beach that no boat could land on";
 
-/** Lent marines lost cost the admiral who lent them one of his regard for this many (ESTIMATE), at most two. */
-const MARINES_PER_REGARD = 6;
 /** Killed and taken in the week that lower the company's spirits (ESTIMATE). */
 const SPIRITS_BREAK = 10;
 
@@ -226,7 +225,8 @@ function lostAshore(c: Career, r: RaidPlayed | null, before: number, after: numb
   }
   if (marines || seamen || officers.length) {
     const id = happened(c, { when: SERVICE, kind: "men-lost-ashore", ...(officers.length ? { who: officers } : {}), facts: { marines, seamen } });
-    if (c.fittings.includes(LENT_MARINES)) moveRegard(c, "carrow", -Math.min(2, Math.floor(marines / MARINES_PER_REGARD)), id, "heard");
+    // His word to bring them back is judged when the service is over (promises.ts); a career that has no such promise in it pays for them here, as it did.
+    if (c.fittings.includes(LENT_MARINES) && !promised(c, "marines")) moveRegard(c, "carrow", -marinesCost(marines), id, "heard");
   }
   if (before < SPIRITS_BREAK && after >= SPIRITS_BREAK) c.treatment = treated(c, { kind: "losses", cause: "the men lost on the Breton coast", by: -1 }).treatment;
 }

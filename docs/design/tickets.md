@@ -2942,6 +2942,7 @@ big, the functions that read it are the one place to change.
 - **E4. The admiral's scene from what he knows** (**built 2026-12-24**, with T213; the condition is in the book's `known`, not in `When`, so that a book can still be tried and read through without a career)**.** The lightbox's `When` gains `{ knows: "carrow", of: "escort-got-away", how: ["leftout"] }`, and a book's lines may name the facts. Each saying chosen in a book writes its event of itself. This wants the career to
   open the lightbox pages, which it does not yet (T213).
 - **E5. Deals.** A promise is an event with who is owed, what, and by when; keeping or breaking it is another that points back at it. First: the sloop promised to Mr Ashby, and the marines Sir Edmund lent.
+  **Built 2026-12-27** (`src/exercise/promises.ts`; the handoff log, "T214, E5"). What Mr Ashby is promised in the game as it now is is the captain's word to Sir Edmund for the flag lieutenant's place; a sloop only if the captain speaks of asking for one in his own words. **For the user:** whether six of the twelve marines lost is a promise broken (ESTIMATE).
 - **E6. For UAT:** `npx tsx src/cli/career.ts log [--who carrow]`, every entry in order with its consequences, and what that person knows. The numbers stay here, and out of the player's sight.
 
 **E1 and E6 built 2026-12-24** (worktree `scenes-16`; the handoff log, "T214"). A career played through mission 2 writes 19 events, 39 accounts and 40 consequences, about 6 KB: tens and not hundreds, before E2 to E4 add theirs.
@@ -3011,7 +3012,7 @@ It is so: the *Pelican* has two lieutenants, Mr Ashby and Mr Lisle. When Mr Ashb
 
 The user: "we need some kind of "time bomb" system for things the captain does that set in motion things that will come back into the story later (plot hooks - and not all bombs I guess, the movement of Ashby to a flag LT role is a future hook too)."
 
-**H1 and H2 built 2026-12-24** (`src/exercise/hooks.ts`): the small thing and the escort kept from Sir Edmund come out. **The plan:** `plot-hooks.md`, H1 to H5, its questions answered 2026-12-24: he finds out later; not everything comes out, but some small thing will, early, to teach the player that the game remembers. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4.
+**H1 and H2 built 2026-12-24** (`src/exercise/hooks.ts`): the small thing and the escort kept from Sir Edmund come out. **The plan:** `plot-hooks.md`, H1 to H5, its questions answered 2026-12-24: he finds out later; not everything comes out, but some small thing will, early, to teach the player that the game remembers. It stands on T214's log: a hook begins at an event there, and its coming back is another event that points at it. H2 waits for T214's E4. **H3 built 2026-12-27** with T214's E5: he asks for his marines in his letter after the service.
 
 ### T218. Mission 2 made playable by a captain who knows nothing of the sea (the user, 2026-12-25)
 

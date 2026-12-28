@@ -13,6 +13,7 @@ import { comesBack } from "./hooks.ts";
 import { numberWords } from "../core/words.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
+import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
 import type { Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
@@ -205,7 +206,7 @@ export function carrowLetter(c: Career): Letter {
   const gold = c.service?.goldLost ? " He tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
   const again = his >= 2 && !dead ? " He would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
   const tail = regard >= 3 && !dead ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
-  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${gold}${again}${tail} ${warm ? "You are not to speak of it." : "You will understand that nothing of it goes in the Gazette, and that you are not to speak of it."} I am, sir, your obedient humble servant, E. Carrow.`] };
+  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${asksForMarines(c)}${gold}${again}${tail} ${warm ? "You are not to speak of it." : "You will understand that nothing of it goes in the Gazette, and that you are not to speak of it."} I am, sir, your obedient humble servant, E. Carrow.`] };
 }
 
 /** Sir Edmund's letter come from Plymouth (Decided here 18; T233), and what the captain does with it. */

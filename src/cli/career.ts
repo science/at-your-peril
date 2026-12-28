@@ -17,6 +17,7 @@ import { skipMission } from "../exercise/standing.ts";
 import { YARDS, yardFavour } from "../exercise/yards.ts";
 import { finishedMissions, spiritsOf, TREATMENT_HALVES } from "../exercise/treatment.ts";
 import { accountsTo, because, everybody, faultsIn, knownTo, type Account, type CareerEvent } from "../exercise/career-log.ts";
+import { owed } from "../exercise/promises.ts";
 import { careerStore } from "./saves.ts";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -59,7 +60,7 @@ export function inspectCareer(c: Career): string[] {
 /** An event in one line: its id, when, its kind, and its facts or what was chosen. */
 function eventLine(e: CareerEvent): string {
   const facts = Object.entries(e.facts ?? {}).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join(" and ") || "nobody" : v}`).join(", ");
-  return `${e.id.padEnd(4)} ${e.when}${e.t !== undefined ? `, ${Math.round(e.t / 60)} min` : ""}: ${e.kind}${e.choice ? `, "${e.choice.taken}" (${e.choice.moment})` : ""}${facts ? ` (${facts})` : ""}${e.who?.length ? `, with ${e.who.join(", ")}` : ""}`;
+  return `${e.id.padEnd(4)} ${e.when}${e.t !== undefined ? `, ${Math.round(e.t / 60)} min` : ""}: ${e.kind}${e.of ? ` of ${e.of}` : ""}${e.choice ? `, "${e.choice.taken}" (${e.choice.moment})` : ""}${facts ? ` (${facts})` : ""}${e.who?.length ? `, with ${e.who.join(", ")}` : ""}`;
 }
 
 /** One account of an event in words: "heard", "owned by captain", "left out by captain", "told by surgeon (killed 15, wounded 38)". */
@@ -90,6 +91,7 @@ export function inspectLog(c: Career, who?: string): string[] {
   }
   // What the career waits to bring back (hooks.ts): for UAT, and never shown to a player.
   if (!him) for (const w of waiting(c)) out.push(`Waits: ${w.about.map((e) => `${e.kind}${e.facts?.vessel ? ` (${e.facts.vessel})` : ""}`).join(", ")}, kept from Sir Edmund; comes out at ${w.hook.places[w.at]!.join(" or ")}.`);
+  if (!him) for (const e of owed(c)) out.push(`Owed: to ${all.find((p) => p.id === e.who?.[0])?.name ?? "somebody"} (${e.who?.[0]}), ${e.facts?.what}, by ${e.facts?.by}; ${e.id}.`);
   const faults = faultsIn(c);
   out.push("", ...(faults.length ? faults.map((f) => `FAULT: ${f}`) : ["Every regard is the sum of its causes."]));
   return out;

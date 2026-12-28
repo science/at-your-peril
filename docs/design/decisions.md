@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-27 (T214, E5: promises)
+
+- **A promise is an event, and its keeping or breaking another that points back at it** (the ticket). Which it is is worked out by a rule from what the log says was done, and is never asked of the player.
+- **What Mr Ashby is promised at the inn is the captain's word to Sir Edmund,** due at ten the next morning. The ticket spoke of a sloop, from before his talk was changed (T210): a sloop is owed only if the captain promises in his own words to ask for one. It has no day named, so it is never broken by waiting. Promises given and not wanted, when he
+  chooses to stay, are not written (decided here).
+- **The marines are a promise broken when six of the twelve are lost,** which is where they already cost Sir Edmund's regard (decided here, ESTIMATE). The cost is no larger, and is laid to the promise when the service is over, in place of the day of the raid.
+- **Sir Edmund asks for them in his letter after the service** (decided here): no scene there has him in it yet.
+
 ## 2026-12-27, night (what is to be read, on the page; `all-on-the-page.md`, T242, P1 and P2)
 
 - **What is to be read is laid on paper over the deck, and the words panel keeps what is said aboard** (the plan of 2026-12-26). Decided here, for the user to overrule: a paper opens of itself for what was typed on the page or what nobody asked for, and not for what was asked for at the terminal.
