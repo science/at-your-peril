@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { raidLevel } from "../../src/cli/raid-level.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 import { raidStep } from "../../src/orders/raid-aims.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { carryOn, openCouncil } from "../../src/orders/raid-council.ts";
@@ -115,7 +116,7 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     const w = raidLevel(1), cove = w.shorePlaces!.find((p) => p.id === "cove")!, me = ours(w);
     hoistOut(w);
     for (let i = 0; i < 1200 && me.boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
-    openCouncil(w); carryOn(w);
+    openCouncil(w); carryOn(w); w.raid!.plan.place = "cove";
     me.ship.u = 2; me.crew.manoeuvre = null;
     w.reckoned = { ...w.reckoned!, x: cove.x, y: cove.y + 5 * 1852 };
     expect(raidStep(w)).toEqual({ aim: "The party is away: bring them off when they come down.", remind: expect.stringMatching(/^We're leaving the boat a long pull after us, sir: the cove under the cape bears south.*\. We might stand in again\. \(make for the cove\)$/) });
@@ -125,6 +126,16 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     expect(raidStep(w)!.remind).toBe("We're near enough for the boat to come back to us, sir: we might heave to and wait for her. (heave to)");
     me.ship.u = 0;
     expect(raidStep(w)!.remind).toBeUndefined();
+  });
+
+  it("the party landed upon the strand: it is the strand that he would stand in for, and the order he gives for it is understood", () => {
+    const w = raidLevel(1), strand = w.shorePlaces!.find((p) => p.id === "strand")!, me = ours(w);
+    hoistOut(w);
+    for (let i = 0; i < 1200 && me.boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
+    openCouncil(w); carryOn(w); w.raid!.plan.place = "strand";
+    me.ship.u = 2; me.crew.manoeuvre = null; w.reckoned = { ...w.reckoned!, x: strand.x, y: strand.y + 5 * 1852 };
+    expect(raidStep(w)!.remind).toMatch(/the strand below the town bears south.*\(make for the strand\)$/);
+    const s = createSession(w, { scenario: "raid", seed: 1, autoPause: "off" }); expect(execute(s, "make for the strand").join(" ")).toMatch(/[Mm]ake for the strand.*aye aye/);
   });
 
   it("the raid ended (the letter written): no aim is shown, though a party is still out (the agent's UAT, 2026-12-19)", () => {

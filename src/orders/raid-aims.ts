@@ -50,12 +50,12 @@ export function raidStep(world: World): LevelStep | null {
  * when she is near enough (T242, P7: told to stand off a shoal, she ran fifteen miles to sea with her boat after her, or with the cutter at the yards, and nobody said more).
  */
 function waitsFor(world: World, boat: "hoisting" | "away"): Pick<LevelStep, "remind"> {
-  const me = ours(world), cove = world.shorePlaces?.find((p) => p.id === "cove"), at = reckonedOf(world);
-  if (!cove || Math.abs(me.ship.u) < LYING_TO || lyingFast(me)) return {};
+  const me = ours(world), to = world.raid?.plan.place ?? "cove", place = world.shorePlaces?.find((p) => p.id === to), at = reckonedOf(world);
+  if (!place || Math.abs(me.ship.u) < LYING_TO || lyingFast(me)) return {};
   const making = makingFor(world);
-  if (Math.hypot(cove.x - at.x, cove.y - at.y) > NEAR_ENOUGH) {
+  if (Math.hypot(place.x - at.x, place.y - at.y) > NEAR_ENOUGH) {
     const why = boat === "away" ? "We're leaving the boat a long pull after us, sir" : "The cutter's swayed out, sir, and we're standing away";
-    return making ? {} : { remind: `${why}: the cove under the cape bears ${bearingWords(world, at, cove)}. We might stand in again. (make for the cove)` };
+    return making ? {} : { remind: `${why}: ${to === "cove" ? "the cove under the cape" : place.name} bears ${bearingWords(world, at, place)}. We might stand in again. (make for the ${to === "cove" ? "cove" : /\bstrand\b/.test(place.name) ? "strand" : place.name.replace(/^the /, "")})` };
   }
   if (boat === "hoisting") return { remind: "The cutter can't be lowered while we have this way on, sir. (heave to)" };
   return making ? { remind: "We're near enough for the boat to come back to us, sir: we might heave to and wait for her. (heave to)" } : {};
