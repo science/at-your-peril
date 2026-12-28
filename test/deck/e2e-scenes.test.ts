@@ -47,8 +47,9 @@ describe.skipIf(!RUN)("quit from the deck page, in the game as the terminal runs
     await page.press("#cmd-input", "Enter");
     await page.waitForFunction(() => /Level ended: back at the level menu/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 30_000 });
     await heard(/quit \(from the visualizer\)[\s\S]*level> /);
-    // The menu is shown on the page as well.
-    expect(await words()).toMatch(/Free sailing/);
+    // The menu is shown on the page as well, on paper, its title among the words.
+    await page.waitForFunction(() => /Free sailing/.test(document.querySelector("#paper .text")?.textContent ?? ""), undefined, { timeout: 30_000 });
+    expect(await words()).toMatch(/The levels/);
     const exited = new Promise<number | null>((done) => game.on("exit", (code) => done(code)));
     await page.fill("#cmd-input", "quit");
     await page.press("#cmd-input", "Enter");

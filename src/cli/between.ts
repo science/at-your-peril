@@ -27,7 +27,7 @@ export function betweenPaper(lines: readonly string[]): Omit<Reading, "lines"> |
   const buttons = TYPED.flatMap(([re, make]) => { const m = re.exec(text); return m ? [make(m)] : []; });
   if (menu) buttons.push({ words: "Your papers", line: "papers" }, { words: "Leave the game", line: "quit" });
   return {
-    title: menu ? "The levels" : head ? `${head.charAt(0)}${head.slice(1).toLowerCase()}` : "Your career",
+    title: menu ? "The levels" : !head ? "Your career" : /^THE PAPERS OF/.test(head) ? "Your papers" : head,
     ...(said.some((l) => CHOICE.test(l)) || buttons.length || said.at(-1)!.includes("?") ? { choose: "" } : {}),
     ...(buttons.length ? { buttons } : {}),
   };

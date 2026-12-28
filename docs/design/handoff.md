@@ -17,6 +17,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 ## Being built
 
+### What is to be read, on paper (T242, P1 and P2, 2026-12-27)
+
+`all-on-the-page.md`, "As built". A command whose answer is to be read and not said wraps its lines in `reading(s, title, lines, ...)` or `ending(...)` (`src/cli/session.ts`), which notes them in `Session.readings` and returns them unchanged; do that in any new one. Between levels, `betweenPaper`
+(`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
+A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.
+
 ### The loop, the quick lane and the guard (2026-12-27)
 
 How tests are run, nothing in the game. `scripts/loop.ts` finds the tests added or changed on the branch, by git's diff against `main`, and `./scripts/test.sh loop` runs those alone. `scripts/gate.sh --quick` is the lane for short jobs: `watch_quick` keeps the job

@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-27, night (what is to be read, on the page; `all-on-the-page.md`, T242, P1 and P2)
+
+- **What is to be read is laid on paper over the deck, and the words panel keeps what is said aboard** (the plan of 2026-12-26). Decided here, for the user to overrule: a paper opens of itself for what was typed on the page or what nobody asked for, and not for what was asked for at the terminal.
+- **A paper stops no clock** (decided here): it says that the clock is running, with a button to stop it. Laid open at a level's start, the orders are put away when the clock first runs.
+- **Alt+R is the key for the written orders** (decided here).
+- **The first command has written orders and an aim like every other mission's level** (the plan). Its aim reminds him of nothing (decided here): the day is his.
+
 ## 2026-12-27, evening (the loop, the lanes and the type check)
 
 - **Sessions hand out separable work to subagents of themselves, without being asked** (the user: "agents look for spawning opportunities when they can increase development throughput"). The rules are in CLAUDE.md, "Many hands"; coord says when there is room

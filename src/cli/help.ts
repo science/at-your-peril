@@ -2271,13 +2271,14 @@ where it is, its shore at the tide, the sea breaking on rock.
                               markers at the edges for ships and marks out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
   F4, or the bar over words   all; your written orders; what you said; officers; ship; alerts
+  Alt+R                       your written orders, on paper, as help and letters come (Esc closes)
   Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
   F6, F9, F1                  go below to the chart or up on deck; the sounds off and on; the keys
 
-Orders and commands are typed in the order line; all that the terminal says appears on the right.
-The slate on the left: her head, the log, the wind, the sail, the sweeps when they are out, your
+Orders and commands are typed in the order line; what is said aboard appears on the right.
+The slate, left: her head, the log, the wind, the sail, the sweeps when out, your aim and your
 orders; on a coast the last cast of the lead, and the chart's depth where the master has her.
 The ribbon: bearings, her head (gold bow), your course (coral caret) or the master's (pale blue, his
 word: full and by, station...), and a sail the masthead reports that the deck cannot see.

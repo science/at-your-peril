@@ -23,10 +23,10 @@ describe("what is told between levels", () => {
     expect(name.buttons).toHaveLength(1);
     expect(name.buttons![0]!.line).toBe("");
     const first = betweenPaper(flowLine(o.flow, "").lines)!;
-    expect(first.title).toBe("The commission");
+    expect(first.title).toBe("THE COMMISSION");
     expect(lines(first)).toEqual(["", "skip", "papers"]);
     const his = betweenPaper(flowLine(o.flow, "papers").lines)!;
-    expect(his.title).toMatch(/^The papers of/);
+    expect(his.title).toBe("Your papers");
     expect(his.choose).toBeUndefined();
     flowLine(o.flow, ""); flowLine(o.flow, "");
     expect(lines(betweenPaper(flowLine(o.flow, "").lines))).toEqual([""]);
@@ -34,7 +34,7 @@ describe("what is told between levels", () => {
 
   it("a morning of the week: the places, and the officers called", () => {
     const p = betweenPaper(openWeek(1).lines)!;
-    expect(p.title).toMatch(/^The morning of/);
+    expect(p.title).toMatch(/^THE MORNING OF .*NOVEMBER/);
     expect(p.choose).toBe("");
   });
 

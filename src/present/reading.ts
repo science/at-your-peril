@@ -32,7 +32,7 @@ export type Block =
 
 /** A line this long, with the word that begins the next, was broken by the terminal's edge and not by the writer. */
 const FULL = 78;
-const HEAD = /^[^a-z]*[A-Z][^a-z]*$/;
+const HEAD = /^[^a-z]*[A-Z][^a-z]*(\(\d+ of \d+\))?$/;
 
 /** The lines set as paragraphs, headings, columns and choices. Every word of them is kept, in its order. `topics`: names that may stand at the head of a row with one space after them. */
 export function blocksOf(lines: readonly string[], topics: readonly string[] = []): Block[] {
@@ -50,7 +50,7 @@ export function blocksOf(lines: readonly string[], topics: readonly string[] = [
     }
     const choice = /^(\d+)\.\s+(.*)$/.exec(text), row = /^(\S.*?)\s{2,}(\S.*)$/.exec(text), first = text.split(" ")[0]!;
     if (choice) begin({ kind: "choice", n: Number(choice[1]), text: tidy(choice[2]!) }, indent, line);
-    else if (!indent && HEAD.test(text) && /[A-Z]{3}/.test(text)) begin({ kind: "head", text: tidy(text) }, indent, line);
+    else if (!indent && HEAD.test(text) && /[A-Z]{3}/.test(text)) begin({ kind: "head", text: text.replace(/\s+/g, " ") }, indent, line);
     else if (row) begin({ kind: "row", term: row[1]!, text: tidy(row[2]!) }, indent, line);
     else if (indent && names.has(first) && first !== text) begin({ kind: "row", term: first, text: tidy(text.slice(first.length)) }, indent, line);
     else begin(indent ? { kind: "item", text: tidy(text) } : { kind: "para", text: tidy(text) }, indent, line);

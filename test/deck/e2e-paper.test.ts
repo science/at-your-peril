@@ -12,7 +12,7 @@ import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
-import { pause } from "../../src/time/controller.ts";
+import { advance, pause } from "../../src/time/controller.ts";
 import { deckBrowser, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
 
 const flat = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -71,7 +71,7 @@ describe.skipIf(!RUN)("his written orders laid before him as a level begins", ()
     await d.shot(`orders-${level}`);
     await d.page.keyboard.press("Escape");
     expect(await d.shut()).toBe(true);
-    expect(flat(await d.page.textContent("#orders"))).toContain(flat(w.aim!));
+    expect(flat(await d.page.textContent("#written"))).toContain(flat(w.aim!));
     expect(flat(await d.page.textContent("#slate"))).toContain(`Aim: ${flat(w.aim!)}`);
     expect(s.clock.world.t).toBe(t0);
   }, 60_000);
@@ -85,7 +85,7 @@ describe.skipIf(!RUN)("his written orders laid before him as a level begins", ()
     server.use(s);
     await d.titled(/^Your orders$/);
     await d.page.waitForTimeout(500);
-    server.log(execute(s, "resume"), true, { typed: "terminal" });
+    execute(s, "resume"); advance(s.clock, 2); // as at the terminal, whose own loop runs the clock
     await d.page.waitForFunction(() => (document.querySelector("#paper") as HTMLElement).hidden, undefined, { timeout: 30_000 });
     await d.page.keyboard.press("Alt+KeyR");
     await d.titled(/^Your orders$/);
@@ -115,7 +115,7 @@ describe.skipIf(!RUN)("a long reading asked for on the page", () => {
     await d.shot("help");
     await d.page.click('#paper dt .link:text-is("sweeps")');
     await d.titled(/sweeps/);
-    expect(await d.text()).toMatch(/row/);
+    expect(await d.text()).toMatch(/oars worked by several men/);
     await d.readable();
     await d.shot("help-sweeps");
     await d.page.click("#paper .back");
@@ -202,13 +202,26 @@ describe.skipIf(!RUN)("between levels, in the game as the terminal runs it", () 
     expect(await d.text()).toMatch(/Free sailing/);
     await d.readable();
     await d.shot("the-levels");
+    // A new captain: born, named and commissioned, all by the paper's own buttons.
+    await d.page.click('#paper .choice:has-text("Your career")');
+    await d.titled(/^Your career$/);
+    await d.shot("career-birth");
+    await d.page.click("#paper .choice");
+    await d.page.waitForFunction(() => !document.querySelector("#paper .choice"), undefined, { timeout: 30_000 });
+    await d.page.click("#paper .foot button");
+    await d.titled(/^The commission/);
+    await d.readable();
+    await d.shot("career-the-commission");
     await d.page.click('#paper .foot button:text-is("Your papers")');
-    await d.page.waitForFunction(() => document.querySelector("#paper h3")!.textContent !== "The levels", undefined, { timeout: 30_000 });
+    await d.titled(/^The papers of/);
+    await d.readable();
     await d.shot("his-papers");
-    if (await d.page.evaluate(() => !!document.querySelector("#paper .back"))) await d.page.click("#paper .back");
-    await d.titled(/^The levels$/);
-    await d.page.click('#paper .choice:has-text("Out and back")');
-    await d.page.waitForFunction(() => (document.querySelector("#paper") as HTMLElement).hidden, undefined, { timeout: 60_000 });
+    await d.page.click("#paper .back");
+    await d.titled(/^The commission/);
+    await d.page.click('#paper .foot button:text-is("Go to sea")');
+    // And so to the deck of the first mission, with his orders laid before him.
+    await d.titled(/^Your orders$/);
+    expect(await d.text()).toMatch(/cruise between the Île de Batz/);
     expect(errors).toEqual([]);
   }, 120_000);
 });

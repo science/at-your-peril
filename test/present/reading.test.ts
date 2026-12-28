@@ -36,6 +36,10 @@ describe("a reading set on paper", () => {
     ]);
   });
 
+  it("a page's heading with its place among the pages is one heading", () => {
+    expect(blocksOf(["THE COMMISSION   (1 of 4)", "", "By the Commissioners."])[0]).toEqual({ kind: "head", text: "THE COMMISSION (1 of 4)" });
+  });
+
   it("knows a topic at the head of its row, however long its name", () => {
     expect(blocksOf(["  prize-signals flag signals to our prizes"], ["prize-signals"])).toEqual([{ kind: "row", term: "prize-signals", text: "flag signals to our prizes" }]);
   });

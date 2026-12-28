@@ -228,6 +228,9 @@ the hands stand and work.
   deck`, and kept in the game's log. A couple of seconds when no gun is being worked; with the guns
   cast loose, loading or firing, your ship's full time on the ladder ([the chart](chart.md)). While
   you are on the ladder the view shows the way with the game seconds left.
+- **Alt+R**: your written orders, on paper over the deck or the chart. In a level that has them they are laid there for you as it begins, with the
+  clock stopped, and are put away when the clock first runs.
+- **Page Up**, **Page Down** and **Esc**, with a paper lying there: read on, back, and put it away.
 - **Alt+O**: fold the officers' words to the newest lines, or open them again (or click the ▾ at
   the left of their bar). It works with an order half typed.
 - **F8**: her pitch as the game has it, eased to a third, or steadied (the deck level fore and aft).
@@ -245,11 +248,17 @@ the hands stand and work.
   back the level menu (shown here as well, "Level ended: back at the level menu"), a level's number
   at the menu starts it, the career's prompts take their answers here, and **quit** at the menu
   ends the game ("The game is ended").
+- **The paper**: whatever is to be read and is not said aboard is laid over the deck on a sheet of paper: your written orders, `help` and its topics, the
+  sailing directions, letters, how a level ended, and between levels the menu, your papers and the pages and questions of your career. A
+  choice on it (a level, a topic of the help, a morning's answer) is a button that sends what you would have typed; you may type it instead. Close it with **Esc**, the
+  cross or **Close**; an order typed with it lying there puts it away too, unless it is waiting for an answer. Its title stays among the
+  officers' words, marked ▤: click it to read the paper again. The paper stops no clock. If the clock is running, the foot of the paper says so, with a button
+  to stop it.
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
   The bar above them filters what is shown: **All**; **Orders**, in place of
   the words, your written orders: what is asked of you just now, how each part stands, and the orders
-  in full; **Captain**, what you have ordered and the answers to it; **Officers and crew**, everything said by anyone aboard;
+  in full, with a button to lay them on paper; **Captain**, what you have ordered and the answers to it; **Officers and crew**, everything said by anyone aboard;
   **Ship**, the rest (the ship's state, the clock, the briefing); **Alerts** (⚑ when narrow), in
   place of the words, what is open and wants you: the question put to you, a danger raised and still
   standing, or the call for orders when the clock has stopped, each with its time, who raised it,
@@ -266,7 +275,8 @@ the hands stand and work.
   the lead, with the ground it brought up and how long ago, and the depth the chart gives where the master
   has her. Where the two disagree by more than the tide, she is probably not where he thinks. With little under her, the feet of water
   under her keel stand beside the cast, and what she draws below it. Then the wind, her point of sailing and
-  heel, the sail she carries, how her sweeps stand when they are out, and the orders in force. At the foot come
+  heel, the sail she carries, how her sweeps stand when they are out, what your written orders
+  ask of you just now ("Aim: ..."), and the orders in force. At the foot come
   urgent alerts, marked ⚑ (a danger raised and standing, a question of danger or strain, the call for orders), until answered or gone. Our boat in tow of another vessel is told
   in the words when it happens, and not kept on the slate.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.
