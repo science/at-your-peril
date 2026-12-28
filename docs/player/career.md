@@ -147,10 +147,10 @@ The mission is played in parts, in order:
    failed: it counts as an attempt and is played again from the 28th (or skipped, as any mission
    tried honestly). Left unfinished, the career waits at it.
 2. **The week**: from the morning after the landing to the morning of the 5th of December (seven days
-   from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, a choice each morning,
+   from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, three choices of two days' work each,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same morning.
-   - **Your officers may be called to council** on any morning, at breakfast, to say what they know and what they
+   - **Your officers may be called to council** on any morning that you choose, at breakfast, to say what they know and what they
      would do ([The officers' council](the-week.md#the-officers-council)). What comes of their advice moves how they
      stand with you.
    - **Any raid** asks first how it is to be done: play it, or leave it to chance, when the first

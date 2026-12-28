@@ -213,6 +213,8 @@ The morning report gives the new items, and the choices that rest on them (a tem
 
 ### 9. The day: the morning's choice, and how it is done (`src/exercise/week.ts`, `src/cli/week-flow.ts`)
 
+(Since T260 a choice is two days' work: "Three choices", below.)
+
 Each morning at eight is a scene (`scenes.ts`): the first lieutenant's report of the ship, the master's of the
 weather and the passages, the news; then the choices (by place on the chart of the bay since T227, and no longer one
 numbered list: `the-council.md`, C1; `week-chart.ts`):
@@ -377,6 +379,29 @@ control, like the working-up board's stations; the orders inside an episode go t
   the career's mission 2 going on from the landing to the week, the god view and the chart (WK10). The help topic
   `week` and `docs/player/the-week.md`. Demo: `test/cli/week-demo.test.ts` at seed 132 (the privateer cut out on day
   3, where she lies off Saint-Quay, as the offing on day 5 has Saint-Quay to windward out of reach).
+
+## Three choices (T260, as built 2026-12-28)
+
+The user chose it by interview (2026-12-28): the design is `the-week-in-three.md`, and the mission that it serves `mission-2-finished.md`. It overrules section 9's choice each morning. A new week goes by it, in the level and in the career.
+**A week in an older save, which does not say so (`Week.three` absent), has a choice each morning, as before.**
+
+- **The rule is `src/exercise/week-three.ts`.** `whenDone` says when a thing may be done: today; tomorrow, and why (`far`, `lee-shore`, `no-landing`); or by neither. `nextStep` says what comes next of itself: he chooses, a raid is to be settled, what was ordered is done,
+  it is kept off, or the day passes. `Week.three.hand` is what was ordered and is not done. The chart, the council, the flow and the measure (`giveChoice`) all go by these two, so that nothing can be offered on one that is not so on another.
+- **The mornings of a choice** are the first, third and fifth. A week of seven days gives the last choice a third day, and a week of five gives it one. A day lost to the rock on the landing night moves them to the second, fourth and sixth.
+- **A day that nobody ordered** is a line in the log with `between: true`, and the words of `src/exercise/week-between.ts`: what is done with it, the wounded, the soldiers. No sentence is told twice in a week. The French attention, the patrols, the warships and the wounded go by the day, as they did.
+- **The second day's question** is the one that a raid or a vessel always had (`asking`), with "Call it off" in the place of the chart. In the career the raid at Erquy is played from it as it is from the chart. A vessel found by looking is asked about in one question and not two: settle it, leave it to them, or "Let her be";
+  "yes" and "no" are understood. If she was looked for on the second day, there is no day left, and she is there for the next choice.
+- **A raid at Erquy that must wait until tomorrow** has the first lieutenant's warning at once, as a question by itself, for the next day is late to be told of it.
+- **The master's question on a day with the wind on the land** is gone from these weeks: the thing waits for the next day. If the wind is on the land then too, the choice is spent (`kept-off`), and the first lieutenant says why.
+- **The council** can be called on a morning with a choice, if there is anything to choose but the offing. The plans are made of what may be done on either day, and count choices. Nothing that is sent to Jev was changed.
+- **On the page** the reasons stand beside the things ("Off it at daylight tomorrow"), and the days since he was last at the chart are told one under another. `npx tsx tools/scene/shootweek.ts <folder>` keeps a picture of each step; it had stopped working when the page server went, and serves the page itself now.
+
+**Measured** (`scripts/royalist-weeks.ts`, 1,500 weeks each; `--every-morning` plays the old rule). Nothing was tuned.
+
+- **A captain who takes the first plan put to him** fights 2.2 raids a week and not 2.0, and on a quiet coast all else is within a tenth of what it was (on a warned one, within a seventh): with 20 soldiers 1.17 batteries destroyed (1.14 before), 3.3 of ours killed (3.6) and 4.5 of theirs dead or missing (4.5).
+- **On a warned coast, a captain who raids whenever he can** has at most three raids, where he had three to five. With 20 soldiers: 2.9 raids (3.9), 0.77 batteries (0.84), 12.4 of ours killed (18.0), 9.6 of theirs dead or missing (10.9). With 100: 3.0 raids (4.9), 1.13 batteries (1.32), 3.0 of ours killed (9.3), 25.7 of theirs (33.7).
+
+**For the user.** Is two days for each right, or three single days of his own choosing? Should a raid at Erquy make the pickup harder? The week's report may still say, three days after such a raid, that nobody was seen on the cliffs, because the attention there has settled by then.
 
 ## Decided here (for the user to overrule)
 

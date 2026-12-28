@@ -50,7 +50,7 @@ Type help <topic> for any of these:
   cliff      a prototype: lanterns come along the cliff while your boat is on the sand
   pickup-watched a prototype: fetching your people off a beach that the week has roused
   patrol     a prototype: the landing with an armed lugger beating along the shore by night
-  week       six days on the coast between the landing and the pickup: a choice each morning
+  week       six days on the coast between the landing and the pickup: three choices of two days
   royalists  the week or Erquy's raid with up to 120 aboard, who go in with your parties
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   cove       the landing level: finding the cove, and your officers' counsel on the surf
@@ -1455,31 +1455,29 @@ Also found by: the-week, morning, offing, temptations, council, breakfast. The g
 ```text
 THE WEEK BEFORE THE PICKUP
 
-npm start the-week   six days, a choice each morning (with soldiers aboard: help royalists).
+npm start the-week   six days: three choices, each two days' work (soldiers aboard: help royalists).
 
-Each morning at eight the master gives the wind and the first lieutenant the ship and the news.
-Then the chart of the bay, its six places west to east: how far each lies from the cove, the
-master's hours to it in this wind, what the chart prints there and what has been learned since.
+You choose on the first, third and fifth mornings. At eight the master gives the wind and the first
+lieutenant the ship and the news. Then the chart of the bay, its six places west to east: how far
+each lies from the cove, the master's hours to it, what the chart prints and what has been learned.
   4, or erquy               look at a place: all that is known there, and what may be done
   back                      the whole chart again
   raid erquy, look into binic, show her off brehat, lie in the offing
-                            the day's choice given outright
+                            the choice given outright
   council                   call the officers to breakfast: each says what he knows and from whom,
                             two or three put plans to you, and you settle one, your own or none
-                            (by number; in the chart's words, look into binic; or with a key for
-                            Jev in your own). Ask there: shall we be back at the cove in time?
+                            (by number, in the chart's words, or with a key for Jev in your own)
   go                        go on with what was settled (or yes, straight after the council)
-The game prints the chart's address: press a place, then what to do; what was settled has a button.
+On the chart's page, press a place, then what to do. What you order is done on the first of the two
+days that allows it. Too far for today, or the wind on the land: she stands for it all night, and it
+is done tomorrow. If neither day allows it, the choice is spent, and they tell you why.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
   Show her off a district   seen by day; the smoke goes up and the alarm runs along the coast
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
-  Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat; the boats
-                            go in by night, by the plan that you settle (below)
+  Cut out a vessel          once found by looking in: they ask next morning if you'll try for her
   Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
-  Stand for a place         one she cannot reach by dark: all day and all night, off it at daylight
-On a day blowing onto the land the master questions standing in: 1 to do it, 2 to keep the sea.
 A raid on the Cap d'Erquy, above your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
@@ -1490,11 +1488,11 @@ A raid on any other battery, or a vessel cut out, isn't played: the dice decide,
                             Then there is one thing to decide from the deck that night
   2. Leave it to them       the first lieutenant does it in his own way
 In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and nobody is hurt.
-On the last day the master says if the passage back is too long. Late, she loses a night there.
-The other days are left to the officers and reported that evening; in a career the blow at anchor
-is sailed by you, as a level. What the French know of you is never a number: it shows in
-fishermen's news (which may be wrong), smoke and patrol craft. A corvette from Saint-Malo comes
-out when the coast is roused; the orders forbid engaging her.
+On the last day the master says if the passage back is too long. Late, she loses a night.
+The rest is left to the officers and reported that evening; in a career the blow at anchor is sailed
+by you. What the French know of you is never a number: it shows in fishermen's news (which may be
+wrong), smoke and patrol craft. A corvette from Saint-Malo comes out when the coast is roused; the
+orders forbid engaging her.
 
 The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
 See docs/player/the-week.md

@@ -28,6 +28,13 @@ proposal, so "what would you advise?" and "turn away from the fire" still get th
 **The order** `{ kind: "turn-away" }` is new; its Jev verb waits in `docs/review/rerecord-queue.md`.
 **`FindingSpec.stops: false`** is a danger that does not stop normal auto-pause: `rake-officer` is the only one, and its question is raised at significance 1 so that a fast run goes on too. `EscortComesDown` drops to 1 when that ship is `"asked"`.
 Tests: `test/orders/rake-no.test.ts`.
+### Mission 2's week by three choices (T260, 2026-12-28)
+
+The captain chooses on the first, third and fifth mornings, and each choice is two days' work: done today if it can be, else tomorrow, else spent and told why. `docs/design/the-week.md`, "Three choices", has the whole of it, with the measures.
+**Where:** the rule, `src/exercise/week-three.ts` (`whenDone`, `nextStep`); the days between, `week-between.ts` (`passDay`, `standDay`, `keptOffDay`; `giveChoice` plays a whole choice for a test or a measure); the flow, `goesOn` and `doDay` in `src/cli/week-flow.ts`. `Week.three` is absent in an older save's week, which goes on
+as it began: every change is behind it, and a test that wants the old rule makes its week with `{ three: false }`.
+**To know:** `week.log.at(-1)` is no longer yesterday's deed, for a day between is logged too: ask `lastDeed`, `newsDeed` or `newsFrom`. A line that says "yesterday", "tomorrow" or counts days must be true of both days of a choice. `settledToday` says nothing on a second day.
+**Tests:** `test/exercise/week-three.test.ts`, `council-three.test.ts`, `test/cli/week-three-flow.test.ts` (with the career), `test/deck/e2e-mission2-week.test.ts`.
 
 ### An offer that cannot be carried out, an order in hand, and "come back tomorrow" (2026-12-28)
 

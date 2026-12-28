@@ -13,6 +13,7 @@ import { sceneHandler, type SceneAt } from "../../src/cli/scene-server.ts";
 import { openWeek, weekLine, weekOpen, weekSaid, type WeekFlow } from "../../src/cli/week-flow.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 import { createWeek } from "../../src/exercise/week.ts";
+import { giveChoice, passDay } from "../../src/exercise/week-between.ts";
 import { endDay } from "../../src/exercise/week-day.ts";
 import { begin, frameOf, play, say } from "../../src/exercise/lightbox.ts";
 
@@ -59,10 +60,10 @@ describe("calling the officers to council", () => {
   });
   it("that a plan is off, because they were beaten off, is told on the morning after and not every morning till the week is out (the newcomer's week)", () => {
     const f = week(); settle(f); const aim = f.week.plan!.aims[0]!;
-    f.week.plan!.day = 1; endDay(f.week, aim, "reported", "beaten-off", "x");
+    f.week.plan!.day = 1; endDay(f.week, aim, "reported", "beaten-off", "x"); expect(settledToday(f.week)).toBeNull(); passDay(f.week);
     expect(settledToday(f.week)!.report).toMatch(/What we settled is off, sir\. They are ready for us/);
-    endDay(f.week, { kind: "offing" }, "reported", "quiet", "x");
-    expect(settledToday(f.week)).toBeNull();
+    giveChoice(f.week, { kind: "offing" });
+    expect(f.week.day).toBe(5); expect(settledToday(f.week)).toBeNull();
   });
   it("has nothing to go on with when all that was settled is done", () => {
     const f = week(); f.week.plan = { by: "order", name: "Mr Ashby", aims: [{ kind: "show", district: "saint-cast" }], day: 1 } as never; const next = text(weekLine(f, "show her off saint-cast").lines);

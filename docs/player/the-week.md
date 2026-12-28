@@ -3,7 +3,7 @@
 # The week before the pickup
 
 After the passengers are landed at the cove, the ship has six days before she goes back to take them
-off. The week is those six days. It is played as a choice each morning, not sailed hour by hour.
+off. The week is those six days. It is played as three choices, each of two days' work, and not sailed hour by hour.
 
 Start it with `npm start the-week` (it is not in the level menu yet). Each week is drawn from its seed:
 its weather, and what lies in the harbours. Without `--seed` a new one is drawn and printed.
@@ -29,11 +29,29 @@ it yet. Their officer is M. de Kergoat, a Breton gentleman, who sits at your cou
 Add `--alarmed` for the week after a night on which the ship lay on the sand until daylight, and was seen. Every battery then has a double guard all week.
 A raid is two fifths less likely to succeed, and has twice the killed and wounded. Your officers will still propose one, and one of them will speak against it.
 
-## Each morning
+## Three choices
+
+It takes her two days to get to a place, do anything there, and get clear of it again. So you choose three times, on the first, the third and the
+fifth mornings, and each choice is two days' work.
+
+- **What you order is done on the first of the two days that allows it.** If the place is near and the wind is right, that is today, and the next day passes at sea.
+- **If it cannot be today, it is done tomorrow.** A place may be too far off to reach before dark, or the wind may be blowing onto the land. She stands for it out of sight, all day and all night,
+  and is off it at daylight. You need not order this: the chart says beside the thing *Off it at daylight tomorrow*, or that it waits for the wind.
+- **If neither day allows it, the choice is spent,** and the first lieutenant tells you why. The master can tell you only of this morning's wind. He does not know tomorrow's.
+- **How a raid is to be done is settled on the day that it is done.** When that is the second day, the morning opens with that question and no other. You may still call it off, and then the choice is spent.
+- **When you look into a harbour, you may try for what you find.** The next morning the first lieutenant asks whether you will. If you let her be, she is still on the chart for your next choice.
+- **What passes on the day between is told to you** with the evening's report. Nothing is asked of you.
+
+After the last choice she goes back to the cove. In a career the week has five, six or seven days, by the night on which your passengers were landed. The last choice has the one day of a
+week of five, and three days in a week of seven.
+
+A week that was begun before this rule, and is kept in a career, goes on with a choice each morning until it ends.
+
+## Each morning that you choose
 
 At eight o'clock the master gives you the wind, and the first lieutenant gives you the ship and the
-news. On the first morning he also says what each kind of day is for. Then he asks for your orders for the
-day, and the chart of the bay is laid on the table.
+news. On the first morning he also says what each kind of work is for. Then he asks for your orders,
+and the chart of the bay is laid on the table.
 
 The chart has six places on it, numbered from west to east: Bréhat, Saint-Quay, Saint-Brieuc, Erquy, Fréhel and
 Saint-Cast. For each it gives how far it lies from the cove and which way, the master's hours to it in this
@@ -41,8 +59,8 @@ morning's wind, the lookout post, battery and harbours the chart prints there, a
 learned of it, with the day.
 
 - **Type a place's number or its name** (`4`, or `erquy`) to see all that is known there and the few things that
-  may be done there today, numbered. Type the number of the thing. `back` lays the whole chart out again.
-- **Or give the day's choice outright:** `raid erquy`, `look into binic`, `show her off bréhat`, `lie in the offing`.
+  may be done there, numbered. Type the number of the thing. `back` lays the whole chart out again.
+- **Or give the choice outright:** `raid erquy`, `look into binic`, `show her off bréhat`, `lie in the offing`.
 - **Or use the chart itself.** The page you play on opens it each morning, and takes you on deck or to the officers' council when
   the day calls for it. (Playing at the terminal alone, open the address the game prints.) *In words*, in its corner, gives you the same morning in words. It is the whole bay on one sheet, with the ship, the cove and the six places where they lie. Press a place, on the chart or in the
   list beside it, to see what is known there; press a thing to do, and the game takes it as if you had typed it. What you
@@ -53,7 +71,7 @@ learned of it, with the day.
 
 ## The officers' council
 
-You may call your officers to breakfast on any morning, once, and you need never do it. It takes two to four minutes. If
+You may call your officers to breakfast on any morning that you have a choice to make, once, and you need never do it. It takes two to four minutes. If
 you play from the chart's page, it is a scene with pictures, and you come back to the chart when it ends; in the terminal it is told in words. (The pictures are
 not painted yet. In their place are cards that say what each will show.) `leave` breaks it off at any moment, and nothing is lost by that.
 
@@ -76,14 +94,14 @@ lieutenant; Renouf, if you shipped him as pilot at Jersey; and Mr Rennie, the su
 - **Ask whether you will be back in time:** "shall we be back at the cove by tomorrow night?" The master answers from the wind he has.
 - **What you order of yourself is what is done,** though they are against it. If she has looked into that harbour already, you are told what was there before you settle it.
 
-What you settle is a plan for the week. `go` goes on with it, and so does a plain `yes` straight after the council. On each later morning they tell you whether it still stands, must wait
+What you settle is a plan for the week. `go` goes on with it, and so does a plain `yes` straight after the council. On each later morning that you choose, they tell you whether it still stands, must wait
 for the wind, or is off, and you may go on with it, call them again and change it, or do any other thing on the chart.
 On the chart itself the place it is to be done at lies open, with *Go on with what was settled* at the head of it: one press does it.
 
 Hearing a man and deciding otherwise costs you nothing with him. How it turns out does: a man whose advice you took, and who was
 right, stands better with you; a man whom you did not listen to, and who was right, remembers it.
 
-## What may be done in a day
+## What may be done with a choice
 
 - **Lie in the offing**, out of sight of the land. No one sees her. The wounded mend, one man in two
   a day, and the coast settles.
@@ -98,19 +116,14 @@ right, stands better with you; a man whom you did not listen to, and who was rig
   gun-boat at her moorings. You are asked first whether you will settle how it is done: see below. A convoy guarded by a corvette is offered too, but your orders forbid you
   to engage a ship of the corvette's force, and the officers will not try it.
 
-- **Stand for a place she cannot reach by dark.** She stands on all day and all night, out of sight of the land, and is off it
-  at daylight, when anything may be done there. Nobody sees her, and the wounded do not mend.
-
-A place she cannot reach by the time the light goes stays on the chart, with the master's reason, and to stand for it is all that is
-offered there. It is not offered on the last day, or with the wind on the land. The master reckons each passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
+A place that she cannot reach by the time the light goes stays on the chart, with the master's reason, and what you order there is done tomorrow. While she
+stands for it nobody sees her, and the wounded do not mend. On the last day of the week there is no tomorrow, and nothing is offered there. The master reckons each passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
 makes good less than half of it. A strong westerly can keep her from the western end of the bay all
 day.
 
-On a day when the wind blows onto the land, the master questions any order to stand in: "With the
-wind where it is, sir, I'd keep her off the land today." Type 1 to stand in all the same, 2 to keep
-the sea, or `back` for the chart.
+On a day when the wind blows onto the land she keeps off it, and what you have ordered waits for the next day. If the wind is on the land then too, nothing is done.
 
-On some weeks one day brings a westerly gale along the coast instead. That morning the master says so:
+On some weeks one day brings a westerly gale along the coast instead. If you have a choice to make that morning, the master says so:
 "It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." The
 morning then offers, after the places, **Ride out the blow at anchor in the cove**. Left to the officers, she
 mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. In your
@@ -203,6 +216,6 @@ French corvette comes out of Saint-Malo to look for you, and your officers keep 
 
 ## The week's end
 
-On the seventh morning the first lieutenant sums up the week: each day, what it cost, the prizes, and
+On the seventh morning the first lieutenant sums up the week: each of the three choices and what came of it, what it cost, the prizes, and
 the word on the coast about Erquy, where the pickup will be. The quieter Erquy is, the easier the
 pickup will be. Type `quit` at any morning to leave the week.

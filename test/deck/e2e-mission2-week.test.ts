@@ -1,6 +1,6 @@
 /**
  * Mission 2 on the pages alone, its third part (docs/design/all-on-the-page.md, P7): the week. The raid on Erquy played by day by a captain who does as his first lieutenant says; a raid on another battery
- * settled with the officers and seen; the officers called to council; days in the offing; and the week's end read before the night of the pickup. Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck mission2).
+ * settled with the officers and seen; the officers called to council; the last choice in the offing; and the week's end read before the night of the pickup. Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck mission2).
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { careerAtService } from "../../src/cli/career.ts";
@@ -47,9 +47,11 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
     expect(over).toMatchObject({ title: "The raid is over", on: "Leave the level" });
     expect(over.words).toMatch(/Your letter to Captain d'Auvergne/);
     await g.pressOn((o) => o.path === "/scene/week.html");
-    await morning(2);
-    await g.shot("the-second-morning");
+    // By three choices, of two days each (T260): the day after it passes, and is told of beside it.
+    await morning(3);
+    await g.shot("the-second-choice");
     expect(await told()).toMatch(/Erquy|battery/);
+    expect(await g.page.textContent("#day")).toMatch(/second of three choices/);
     expect(g.store.load()!.service!.week!.log[0]).toMatchObject({ how: "in-hand" });
     expect(await g.unsent()).toEqual([]);
   }, 900_000);
@@ -57,8 +59,8 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
   it("a raid settled with the officers, and seen from the deck; and the officers called to council", async () => {
     await choose("Saint-Brieuc", "Raid", "Settle with your officers");
     await g.at("/scene/scene.html");
-    await morning(3);
-    await g.shot("the-third-morning");
+    await morning(5);
+    await g.shot("the-third-choice");
     await g.page.click('#apart button:has-text("council")', LONG);
     await g.at("/scene/scene.html");
     await g.pressOn((o) => o.path === "/scene/week.html" || o.path.startsWith("/deck/"));
@@ -67,9 +69,7 @@ describe.skipIf(!RUN)("mission 2 on the pages alone: the week", () => {
     expect(await g.unsent()).toEqual([]);
   }, 600_000);
 
-  it("the rest of the week in the offing, its end read, and the orders for the pickup", async () => {
-    const last = g.store.load()!.service!.week!, days = last.weather.length;
-    for (let day = last.day; day < days; day++) { await g.page.click('#apart button:has-text("offing")', LONG); await morning(day + 1); }
+  it("the third choice in the offing, the week's end read, and the orders for the pickup", async () => {
     await g.page.click('#apart button:has-text("offing")', LONG);
     await g.at("/deck/");
     await g.page.waitForSelector('#paper .foot button:text-is("Go on deck")', LONG);

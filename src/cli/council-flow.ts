@@ -28,6 +28,7 @@ export const canCall = (week: Week): boolean => isChoice(week) && week.council?.
 
 /** What was settled, as it stands this morning: how the officers report it, and, unless it is off or all of it is done, the words by which it is gone on with, and what that comes to today. */
 export function settledToday(week: Week): { report: string; label?: string; choice?: Choice } | null {
+  if (week.three && !isChoice(week)) return null; // the second day of a choice is taken up already: it was told of a plan for another place beside the question of what is to be done here
   const s = planStands(week); if (!s || s.plan.day === week.day) return s && s.state !== "broken" ? { report: "", ...going(week, s) } : null;
   // Told once, on the morning after they were beaten off there: it was told again on every morning till the week was out.
   const last = lastDeed(week); if (s.why === "beaten" && !(last && "district" in last.choice && s.next && "district" in s.next && last.choice.district === s.next.district)) return null;

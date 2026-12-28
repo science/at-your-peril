@@ -78,7 +78,7 @@ may be put forward. The likely next uses are the morning before the convoy fight
      standing. When a thing told him false has led him to a place, he can see it is false in time to turn back.
 2. **It is offered whenever there is a strategic choice to be made.** The list of choices has one more: "Call the officers to council, to consider your options." The captain may always choose without it.
 3. **Overruling is judged by the result.** To hear a man and decide otherwise costs nothing. A man ignored and proved right remembers it; a man trusted and proved right grows.
-4. **It settles a plan for the week, changed any morning.** Each morning the officers say whether it still stands, by the wind and the news, and the captain confirms it or changes it.
+4. **It settles a plan for the week, changed any morning.** (Since T260 it is called, and the plan looked at again, on the three mornings that have a choice: `the-week.md`, "Three choices".) Each morning the officers say whether it still stands, by the wind and the news, and the captain confirms it or changes it.
 
 ## As built (C2, C3 and C5, and C4 as cards; 2026-12-25)
 

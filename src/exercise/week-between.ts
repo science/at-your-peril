@@ -93,9 +93,9 @@ export function standDay(week: Week, choice: Choice, why: Wait): Told {
   const at = districtOf(choice.district).name, before = week.log.filter((l) => l.outcome === "stood").length, ways = {
     far: [`We kept the sea all day, sir, and stood for ${at} out of sight of the land, and nobody there has seen us. We shall stand on through the night, and be off it at daylight.`,
       `We've been on our way to ${at} since breakfast, sir, well out, and nobody on shore knows of it. By daylight we shall be off it.`, `We've made our miles, sir, and I can't say more than that for the day. We shall have ${at} under our lee in the morning.`],
-    "lee-shore": [`It blew onto the land all day, sir, and we kept well out from it. We shall work along toward ${at} in the night, and be off it at daylight.`, `The wind has been on the land again all day, sir, and we've had nothing to do with either of them. We shall be off ${at} at daylight, if it lets us.`],
+    "lee-shore": [`It blew onto the land all day, sir, and we kept well out from it. We shall work along toward ${at} in the night, and be off it at daylight.`, `The wind was on the land from breakfast until dark, sir, and we've kept our distance. We shall be off ${at} at daylight, if it lets us.`],
     "no-landing": [`There was too much sea on the shore for a boat, sir, and we kept out of sight of it. We shall be off ${at} at daylight, to see whether it has gone down.`,
-      `I'd not have sent a boat across Plymouth harbour today, sir. We've stood along toward ${at}, and shall look at the beach by daylight.`, `The sea is as high as it was, sir. We've kept out of sight, and shall have another look at ${at} in the morning.`],
+      `I'd not have sent a boat across Plymouth harbour today, sir. We've stood along toward ${at}, and shall look at the beach by daylight.`, `I'd not have cared to be on any of those beaches today, sir, with the sea that was coming in on them. We've kept out of sight, and shall have a look at ${at} in the morning.`],
   }[why];
   return endDay(week, { kind: "stand", district: choice.district }, "reported", "stood", ways[before % ways.length]!);
 }
