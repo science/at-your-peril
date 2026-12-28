@@ -46,7 +46,7 @@ export function patrolStep(world: World): LevelStep | null {
 }
 
 function secondHour(world: World): LevelStep {
-  const n = world.patrol!, me = ours(world), second = n.second, t = world.t, over = { aim: "There is no landing tonight. Be out of sight of the land by daylight.", remind: "They'll not come down now, sir, and we've the daylight to think of. Shall we stand out? (stand out to sea; or come back tomorrow)" };
+  const n = world.patrol!, me = ours(world), second = n.second, t = world.t, over = { aim: "There is no landing tonight. Be out of sight of the land by daylight.", remind: "They'll not come down now, sir, and we've the daylight to think of. Shall we give it up for tonight, and stand out? (come back tomorrow)" };
   if (second === undefined || t > second + GIVES_UP || n.before?.over || (n.before?.again && n.roused)) return over;
   const h = eveningHour(second).hour, cove = world.shorePlaces?.[0];
   // How long she needs to come back, at three knots, and half an hour in hand.

@@ -235,6 +235,12 @@ describe("the coast roused", () => {
     expect(patrolStep(w)!.remind).toBeUndefined();
   });
 
+  it("the second hour gone by, he names first the order that ends the night, and not the one that only sails her: it was given him every twenty minutes till day", () => {
+    const w = roused(dark(clear()));
+    w.t = w.patrol!.second! + 3601;
+    expect(patrolStep(w)!.remind).toMatch(/Shall we give it up for tonight, and stand out\? \(come back tomorrow\)$/);
+  });
+
   it("with the boat away, he says what the deck can know of her, and no more", () => {
     const riding = { t: 0, type: "NightPatrol", significance: 2 as const, data: { what: "left-to-do", who: "first-lieutenant", left: "aboard", riding: true, again: 18 * 3600 } };
     expect(describeEvent(riding, clear())).toMatch(/\(slip the cable; set topsails; then stand out to sea\)$/); // she goes nowhere bare
