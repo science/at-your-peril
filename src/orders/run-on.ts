@@ -12,10 +12,11 @@ import { armedEnemy } from "./enemies.ts";
 import { knownOf } from "./known.ts";
 import type { Said } from "./boat-officer.ts";
 import { errandBoat } from "./landing.ts";
-import { makingFor, orderedPlace } from "./level-orders.ts";
+import { orderedPlace } from "./level-orders.ts";
 import { matterOf } from "./officers.ts";
 import { NEAR_ENOUGH } from "./raid-aims.ts";
 import { passageTo } from "./stand-in-offer.ts";
+import type { OrderSpec } from "./types.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** Less than this still to run (s, ESTIMATE), and it is not worth the saying. */
@@ -29,6 +30,12 @@ const WAY_ON = 0.514;
 
 /** Kept by `adviseNext`: the places he has said it of, and since when nothing has wanted the captain. */
 export interface RunOn { said: string[]; quietSince?: number }
+
+/** The place the master is taking her to now, by the captain's order; null while she still weighs to do it (`makingFor` counts that), or works back to where he keeps her. */
+function passage(world: World): Extract<OrderSpec, { kind: "make-for" }> | null {
+  const o = ours(world).order;
+  return o?.status === "active" && o.spec.kind === "make-for" && !world.keepOff ? o.spec : null;
+}
 
 /**
  * Whether the captain may be told to let her run on: nothing asked or about to be, no danger seen, and nobody about to hide from or fight. Not in a
@@ -48,9 +55,9 @@ function nothingWanted(world: World): boolean {
 
 /** The master is taking her to a place, with a long way to go and nothing wanted: the first lieutenant says so, once for that place. */
 export function adviseNext(world: World): Said[] {
-  if (!makingFor(world) || !world.officers.enabled || world.forecast) { if (world.runOn) delete world.runOn.quietSince; return []; }
+  const spec = passage(world);
+  if (!spec || !world.officers.enabled || world.forecast) { if (world.runOn) delete world.runOn.quietSince; return []; }
   if (Math.floor(world.t / LOOK) === Math.floor((world.t - 0.5) / LOOK)) return [];
-  const spec = ours(world).order!.spec as { kind: "make-for"; target: string; name: string; off?: { bearing: number; nm: number } };
   const place = orderedPlace(world, spec.target), kept = (world.runOn ??= { said: [] });
   if (!place || kept.said.includes(spec.target)) return [];
   if (!nothingWanted(world)) { delete kept.quietSince; return []; }
@@ -74,7 +81,7 @@ function raidInHand(world: World): boolean {
 }
 
 /** Whether a bare `next` runs on without asking, and past what is routine (`runsPast`). */
-export const runsOn = (world: World): boolean => raidInHand(world) || (makingFor(world) && !world.exercise && !world.channel);
+export const runsOn = (world: World): boolean => raidInHand(world) || (!!passage(world) && !world.exercise && !world.channel);
 
 const PASSED = new Set(["WindShift", "WindFalling", "LandSighted"]);
 const SETTLED = new Set(["steer", "full-and-by", "make-sail"]);

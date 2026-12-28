@@ -8,7 +8,7 @@ import { raidLevel } from "../../src/cli/raid-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { reckonedOf } from "../../src/orders/dead-reckoning.ts";
-import { runsOn, runsPast } from "../../src/orders/run-on.ts";
+import { adviseNext, runsOn, runsPast } from "../../src/orders/run-on.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 const SAYS = /First lieutenant: The master has her, sir, and makes it .* yet to the cove[^.]*, if the tide lets us\. We might run on: I'll call you for anything that turns up\. \(next\)/g;
@@ -61,6 +61,15 @@ describe("the first lieutenant says that she may be let run on", () => {
     p.say("make for the cove");
     p.say("wait 4");
     expect(p.said()).not.toMatch(SAYS);
+  });
+
+  it("not while she weighs to do it: no order for the helm is in force yet", () => {
+    const p = raid(), me = ours(p.w);
+    me.order = null;
+    me.afterWeigh = [{ kind: "make-for", target: "cove", name: "the cove" }];
+    expect(runsOn(p.w)).toBe(false);
+    p.w.t += 29.5; // the look comes round
+    expect(() => { for (let i = 0; i < 61; i++) { p.w.t = Math.round((p.w.t + 0.5) * 2) / 2; expect(adviseNext(p.w)).toEqual([]); } }).not.toThrow();
   });
 
   it("and it is not printed over a \"next\" already given", () => {
