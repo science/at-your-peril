@@ -7,7 +7,7 @@ import type { Morning } from "../orders/channel-sand.ts";
 
 type Facts = Record<string, string>;
 /** "a quarter past twelve", the part of the day being plain from what is told. */
-const hour = (t: number): string => aboutTimeWords(t).replace(/ in the (?:morning|afternoon|evening)$| at night$/, "");
+export const hour = (t: number): string => aboutTimeWords(t).replace(/ in the (?:morning|afternoon|evening)$| at night$/, "");
 
 /** The pilot, she being on the sand: what the tide will do for her. He does not say that anything will serve which will not. */
 export function onSandWords(f: Facts): string {
@@ -27,8 +27,8 @@ export function tideLostWords(f: Facts): string {
 export function nightOnSandWords(m: Morning, o: { sand: boolean; aboard: boolean }): string[] {
   const did = (x: Morning["means"][number]) => m.means.includes(x), low = `at about ${hour(m.low)}`;
   const ready = o.sand
-    ? `Mr Ashby has the topgallant masts struck and the guns lashed before the ebb leaves her${did("water") ? ", and the casks started in the hold and her fresh water pumped over the side" : ""}, and by nine o'clock she has lain over on the sand, so that a man must hold on by something to cross the deck.`
-    : "Mr Ashby has the guns lashed and the boats laid out on the side she is likely to lie over to, and at about half past eight she sits down in the pool, so gently that the watch below do not wake.";
+    ? `Mr Ashby has the topgallant masts struck and the guns lashed before the ebb leaves her${did("water") ? ", and the casks started in the hold and her fresh water pumped over the side" : ""}, and by ${hour(m.over)} she has lain over on the sand, so that a man must hold on by something to cross the deck.`
+    : `Mr Ashby has the guns lashed and the boats laid out on the side she is likely to lie over to, and ${m.down === null ? "she has sat down in the pool, so gently that the watch below did not wake" : `at about ${hour(m.down)} she sits down in the pool, so gently that the watch below do not wake`}.`;
   const work = did("bowers")
     ? `At low water, ${low}, you go down the side on to the sand yourself, and walk out to the edge of the channel, where sixty men are bringing the first of the bowers along on spars, with a midshipman going up and down beside them to see that nobody speaks.${did("dig") ? " The rest are digging the sand from under her with the ballast shovels, and with mess kids when there are no more shovels." : ""}`
     : `At low water, ${low}, you come on deck to look about you, and find wet sand on every side of her, and the channel that she came in by shrunk to a stream which a boy could wade.`;

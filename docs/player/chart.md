@@ -212,6 +212,7 @@ A waypoint is a place that you mark on the chart for yourself, drawn as a ring w
 - **It stays when the lines are rubbed out.** It goes only by itself: point at it and click the right button, or take the
   eraser. "Rub out all the pencil" leaves it.
 - **It is a place in your orders like any other.** "Make for waypoint P", "where is the gap?", "how do we beat up to the gap?"
+  Of the two ways round he gives the one that keeps her in water enough by the chart, and says so if neither does.
 - **The master tells you when she is there:** "We're at the gap, sir, by my reckoning." If she passes to one side of it, up to
   three cables, he says how far off it is and on which hand, and the clock stops. He says it once, and not again till she has been six cables from it. He goes by
   his reckoning, for he has nothing else to go by. Where that is a quarter of a mile out, so is he, and he says how far he would trust it.

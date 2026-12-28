@@ -1579,7 +1579,8 @@ waypoint stays when the lines are rubbed out. A right click, or the eraser, take
 It is a place in your orders like any other:
   make for waypoint P           (where is the gap?)
   how do we beat up to the gap? the two boards to a place too near the wind for her to lie: the
-                                course, length and time of each, and which tack to begin on
+                                course, length and time of each, and which tack to begin on, clear
+                                of shoal water by the chart; or that no two boards are
 
 The master tells you as she passes one, within three cables, and the clock stops; not again till
 she has been six cables from it. He goes by his reckoning, and is as far out as that is. At one

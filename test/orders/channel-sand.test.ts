@@ -8,6 +8,9 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
 import { morningTide, onSand } from "../../src/orders/channel-sand.ts";
+import { draughtOf } from "../../src/orders/lighten.ts";
+import { believedDepth } from "../../src/orders/pilotage.ts";
+import { hour as hourOf, nightOnSandWords } from "../../src/present/sand-words.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -145,6 +148,21 @@ describe("the night on the sand, told", () => {
     expect(top.means).toEqual(["water", "bowers", "dig"]);
     expect(top.off).toBeGreaterThan(at(29, 0));
     expect(top.off!).toBeLessThan(at(31, 0));
+  });
+
+  // "At about half past eight she sits down", told of a ship that had been on the sand since 18:33, at past ten (the newcomer's play).
+  it("the hour she takes the ground is the tide's, and none is told if she is on it already", () => {
+    const m = morningTide(ashore(touched(18, 48, "east", 2)));
+    expect(m.down).toBeNull();
+    expect(m.over).toBeGreaterThan(at(18, 48));
+    expect(m.over).toBeLessThan(m.low);
+    const w = start(), me = ours(w);
+    Object.assign(me.ship, onTheLine(0, 0), { u: 0, v: 0 }); w.t = at(19, 30);
+    const pool = morningTide(w), draught = draughtOf(me);
+    expect(pool.down).toBeGreaterThan(at(19, 30));
+    expect(believedDepth(w, me, me.ship, pool.down!).depth).toBeLessThan(draught + 0.1);
+    expect(nightOnSandWords(pool, { sand: false, aboard: false }).join(" ")).toContain(`at about ${hourOf(pool.down!)} she sits down in the pool`);
+    expect(nightOnSandWords({ ...pool, down: null }, { sand: false, aboard: false }).join(" ")).toMatch(/she has sat down in the pool, so gently that the watch below did not wake/);
   });
 
   it("a yes tells it, and ends the evening with what it cost", () => {

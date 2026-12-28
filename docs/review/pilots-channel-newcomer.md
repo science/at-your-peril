@@ -78,11 +78,11 @@ By the number of the fault above.
 
 - **At the master's three knots the light can fail her.** Seed 11: the light went at 16:43 with her a quarter of a mile short of the pool, and she grounded at 16:49. It is the level's light and tide, which were not to be touched.
 - **The pool is narrow for a ship at anchor in this wind.** At seed 5, at both paces, she let go in the middle of its length and swung on to the east bank within a few minutes, some sixty metres off the line. It is the level's ground, not to be touched here.
-- **The night's end has a fixed hour in it:** it tells that she sits down "at about half past eight", whatever the hour. In one replay she had been on the sand since 18:33, and it was past ten.
+- *(Mended 2026-12-28: `Morning.down` and `over`.)* **The night's end has a fixed hour in it:** it tells that she sits down "at about half past eight", whatever the hour. In one replay she had been on the sand since 18:33, and it was past ten.
 
 - **The four things under "Dull, or not to be known"** (the leadsman's repeated casts, the time told for weighing, the jolly boat offered late, and how far off the line she is by night) are with the coordinating session.
 - **The cutter's first trip,** told as "back by seven o'clock", and she was back at 18:11. The estimate is the landing's, in every level.
-- **"How do we beat up to the entry?"** may lay a board over the sands. It is reckoned from the wind and the stream alone, and knows nothing of the ground.
+- *(Mended 2026-12-28: `clearWay` in `beat-words.ts`.)* **"How do we beat up to the entry?"** may lay a board over the sands. It is reckoned from the wind and the stream alone, and knows nothing of the ground.
 - **Lines still not read:** "send the boats"; "take a fix"; "leave the soldiers"; "send in the four"; "send the cutter in again"; "press her off with sail"; "can we go in by night?"; "how far is it from the entry to the pool?"; "how long have we till the light goes?"; "tell me when we are in the pool", which the pilot now says without being asked (23). The others above are read now. "Tell me when the spire bears southeast half south" has the master sing out at it, once, and "turn her head out" puts the sweeps to it.
 - **`./scripts/test.sh` printed "test.sh: PASSED" for a run stopped before it ended.** One such "pass" here hid a failing test. Another worker's mend, whose last line is then "test.sh: STOPPED", was staged on 2026-12-28.
 

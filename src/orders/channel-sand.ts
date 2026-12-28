@@ -12,12 +12,12 @@
  * worked from the water she wants at the top of it. The figures marked ESTIMATE are decided here.
  */
 import { byTheLine } from "../coast/pilots-bay.ts";
-import { tideHeight, tideTurns } from "../coast/coast.ts";
+import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm360 } from "../core/angles.ts";
 import { barWater, channelStage, pilotAway } from "./channel.ts";
 import { noticed } from "./findings.ts";
 import { onErrand } from "./landing.ts";
-import { riseOf, waterAboard } from "./lighten.ts";
+import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
 
@@ -92,6 +92,18 @@ export interface Morning {
   /** When she comes off (game time, s); null, not on that tide. */
   off: number | null;
   low: number;
+  /** When the water leaves her and she sits down (game time, s): null, she is on the ground already. And when she has lain over. */
+  down: number | null;
+  over: number;
+}
+/** She lies over when the water about her is down to this part of her draught; and the hands are so long about making her ready (s). ESTIMATES. */
+const LAIN = 0.6, READIED = 1800;
+/** When there is no more than this part of her draught left where she lies, on this ebb: now, if there is no more already. */
+function leftWith(world: World, part: number, low: number): number {
+  const v = ours(world), water = draughtOf(v) * part;
+  let t = world.t;
+  while (t < low && depthAt(world, v.ship, t) > water) t += 60;
+  return t;
 }
 /**
  * What each does for her, in metres of water: both bowers dug in and every hand at the capstan; the sand dug from under her at low water by
@@ -106,7 +118,8 @@ export function morningTide(world: World): Morning {
   const v = ours(world), turns = tideTurns(world, world.t, 2 * A_TIDE), low = turns.find((x) => x.kind === "low")!, high = turns.find((x) => x.kind === "high" && x.t > low.t)!;
   const now = tideHeight(world, world.t, v.ship), lacks = v.ship.aground?.lacking;
   // Afloat in the pool: the bar is what she waits for.
-  if (lacks === undefined) return { wants: -1, means: [], off: barWater(world)!.from, low: low.t };
+  const down = lacks !== undefined ? null : leftWith(world, 1, low.t), over = Math.max(world.t + READIED, leftWith(world, LAIN, low.t));
+  if (lacks === undefined) return { down, over, wants: -1, means: [], off: barWater(world)!.from, low: low.t };
   const wants = lacks + now - high.height + CLEAR, means: Means[] = [];
   let left = wants;
   for (const [what, gain] of [["water", riseOf(v.cls, waterAboard(v.cls))], ["bowers", BOWERS], ["dig", DUG]] as const) {
@@ -115,11 +128,11 @@ export function morningTide(world: World): Morning {
     means.push(what);
     left -= gain;
   }
-  if (left > 0) return { wants, means, off: null, low: low.t };
+  if (left > 0) return { down, over, wants, means, off: null, low: low.t };
   const enough = high.height + left;
   let t = low.t;
   while (t < high.t && tideHeight(world, t, v.ship) < enough) t += 60;
   // Floated in the pool before there is water on the bar, she waits for that.
   const bar = barWater(world);
-  return { wants, means, off: Math.max(t, bar && bar.from > world.t ? bar.from : 0), low: low.t };
+  return { down, over, wants, means, off: Math.max(t, bar && bar.from > world.t ? bar.from : 0), low: low.t };
 }

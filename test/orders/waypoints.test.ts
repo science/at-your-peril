@@ -8,11 +8,14 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { graticuleOf } from "../../src/coast/period-chart.ts";
-import { PILOTS_ENTRY } from "../../src/coast/pilots-bay.ts";
+import { onTheLine, PILOTS_ENTRY } from "../../src/coast/pilots-bay.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 import { reckonedOf } from "../../src/orders/dead-reckoning.ts";
 import { orderedPlace } from "../../src/orders/level-orders.ts";
 import { interrupts } from "../../src/time/controller.ts";
+import { believedDepth } from "../../src/orders/pilotage.ts";
+import { draughtOf } from "../../src/orders/lighten.ts";
+import { beatWords, boardsTo, clearWay } from "../../src/present/beat-words.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { positionWords } from "../../tools/deck/src/chart.ts";
@@ -163,6 +166,27 @@ describe("\"how do we beat up to it?\" (T243, question 2)", () => {
     const s = session(sea(), "first-command"), w = s.clock.world, down = ((w.wind.meanDir + 180 - ours(w).ship.heading) * Math.PI) / 180, d = 2500;
     say(s, `mark a waypoint at ${ahead(w, d * Math.cos(down), d * Math.sin(down))}`);
     expect(say(s, "how do we work up to waypoint P?")).toMatch(/She can lie it, sir.*\(make for waypoint P\)/s);
+  });
+  // Reckoned from the wind and the stream alone, he laid a board over the sands (the newcomer's play, 2026-12-27).
+  it("neither board he names lies over water too shoal for her, by the chart; and with no way clear of it he says so", () => {
+    const w = start(), me = ours(w), need = draughtOf(me); delete w.channel!.planning;
+    const lie = (x: number, y: number, heading: number) => { Object.assign(me.ship, { x: PILOTS_ENTRY.x + x, y: PILOTS_ENTRY.y + y, heading }); delete w.reckoned; };
+    for (const [x, y] of [[600, 0], [1800, 300], [2500, 700]] as const) for (const heading of [325, 205]) {
+      lie(x, y, heading);
+      const r = boardsTo(w, PILOTS_ENTRY)!, way = clearWay(w, r)!;
+      // Heading in for the land, the board she is on would take her over the sands: the other first.
+      expect(r.ways.indexOf(way), `${x},${y} ${heading}`).toBe(heading === 205 ? 1 : 0);
+      let from = { x: 0, y: 0 };
+      for (const b of way) {
+        for (let k = 0; k <= 20; k++) expect(believedDepth(w, me, { x: me.ship.x + from.x + ((b.to.x - from.x) * k) / 20, y: me.ship.y + from.y + ((b.to.y - from.y) * k) / 20 }).depth).toBeGreaterThan(need);
+        from = b.to;
+      }
+    }
+    lie(1800, 300, 325);
+    const pool = boardsTo(w, onTheLine(0, 0))!;
+    expect(pool.ways.length).toBeGreaterThan(0);
+    expect(clearWay(w, pool)).toBeNull();
+    expect(beatWords(w, pool, "the pool")).toMatch(/over the sand.*short boards/s);
   });
   it("the entry not laid off yet, he says so", () => {
     expect(say(session(), "how do we beat up to the entry?")).toMatch(/on no chart/);
