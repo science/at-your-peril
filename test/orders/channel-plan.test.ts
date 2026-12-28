@@ -39,6 +39,12 @@ describe("the way in worked out on the chart", () => {
     expect(lies.kind === "position" && Math.hypot(lies.x - me.x, lies.y - me.y)).toBeLessThan(200);
   });
 
+  it("begins with the land in sight, as his orders say, and nobody sings out that it is made", () => {
+    const s = session();
+    expect(say(s, "resume") + say(s, "wait 2")).not.toMatch(/Land in sight/);
+    expect(s.clock.world.t).toBeGreaterThan(start().t + 100);
+  });
+
   it("is ticked as he marks each, by the chart or by a word to the master, and what is marked is offered no more", () => {
     const s = session();
     say(s, "lay off the entry for me"); expect(done(s)).toEqual(["entry"]);

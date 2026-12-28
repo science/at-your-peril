@@ -55,7 +55,8 @@ export function pilotsLevel(seed = 1): World {
   Object.assign(me.ship, OFFING);
   world.visibility = { clear: CLEAR };
   delete world.reckoned;
-  delete world.landWatch;
+  // The shore is before them all: nobody sings out that it is made.
+  world.landWatch = { lastSeen: world.t, bearing: 185 };
   knownPoint(world, 185, { kind: "fix" });
   for (const a of tackleOf(me)) a.bent = true;
   world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(role === "surgeon" ? { french: "poor" as const } : french ? { french } : {}) }));
