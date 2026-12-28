@@ -436,7 +436,7 @@ What misled him, each now with a test in `test/orders/channel-early.test.ts`:
 
 **Measured** (`npx tsx scripts/channel-as-told.ts <output prefix> 1,2,3`, seeds 1 to 24; failures among all of them were read and mended, so it is no test on fresh seeds): of twenty-four evenings, twenty-one land the passengers, and eighteen of those have the ship out the same
 night. Two run out of light, set to leeward of the entry time after time, and come back tomorrow. One goes on the sand before the pool and lands nobody. He brings off sixteen of the sixty royalists, or thirty: a
-captain who thinks for himself, and has the boats out early, can do better.
+captain who answers the friends' light at once and sends both boats brings off thirty-eight, or forty-four (eight evenings), and still has her out. Nobody has yet brought off the sixty.
 
 ## Not verified
 

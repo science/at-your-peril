@@ -889,14 +889,15 @@ const cache = new WeakMap<ShipClass, Map<string, Weatherliness>>();
  * name): where she makes most ground to windward, and no closer than her class is sailed full and by (`fullAndBy`).
  */
 export function estimateWeatherliness(cls: ShipClass, preset: string, windKn: number): Weatherliness {
-  const key = `${preset}|${Math.round(windKn)}`;
+  // Measured at the wind it is kept by: at the exact one, the figure hung on which game the process had played before (2026-12-28).
+  const kn = Math.round(windKn), key = `${preset}|${kn}`;
   let measured = cache.get(cls);
   if (!measured) cache.set(cls, (measured = new Map()));
   let w = measured.get(key);
   if (!w) {
     const twas = [50.625, 56.25, 61.875, 67.5, 73.125, 78.75, 84.375];
-    const best = bestUpwind(measurePolar(cls, { windKn, preset, twas: twas.filter((t) => t >= (cls.fullAndBy ?? 0)) }));
-    w = { closeHauledTwa: best.twa, madeGoodTwa: best.madeGoodAngle };
+    const best = bestUpwind(measurePolar(cls, { windKn: kn, preset, twas: twas.filter((t) => t >= (cls.fullAndBy ?? 0)) }));
+    w = Object.freeze({ closeHauledTwa: best.twa, madeGoodTwa: best.madeGoodAngle });
     measured.set(key, w);
   }
   return w;

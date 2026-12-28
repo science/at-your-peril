@@ -1,3 +1,4 @@
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -402,3 +403,13 @@ describe("her weatherliness is remembered for the class it was measured for", ()
   });
 });
 
+describe("how close she lies, whatever was asked before", () => {
+  /** Kept by the knot and measured at the wind's exact strength, the figure hung on which game the process had played first: pilots-demo lay at 73 degrees in one suite and 67.5 in the next (2026-12-28). */
+  it("the same wind to the knot gives the same figure in either order, and one ship's is not another's to alter", () => {
+    const winds = [5, 6, 7, 8, 9, 10, 11, 12, 14, 16].flatMap((kn) => [kn - 0.45, kn, kn + 0.45]);
+    const all = (ks: number[]) => { const cls = { ...ALBATROSS }; return new Map(ks.map((k) => [k, estimateWeatherliness(cls, "plain sail", k)])); };
+    const up = all(winds), down = all([...winds].reverse());
+    for (const k of winds) expect(down.get(k), `${k}`).toEqual(up.get(k));
+    expect(Object.isFrozen(up.get(9)) || estimateWeatherliness(ALBATROSS, "plain sail", 9) !== estimateWeatherliness(ALBATROSS, "plain sail", 9)).toBe(true);
+  });
+});

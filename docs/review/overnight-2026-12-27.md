@@ -7,7 +7,8 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 `npm start pilots-channel`, begun again, and the page loaded again. New since the last play:
 
 - **Doing only what your officers say now gets you in.** They contradicted one another on the way to the entry, and a scripted captain who obeyed them reached the pool on two evenings of twelve. Now
-  he lands the passengers on twenty-one of twenty-four, and has the ship out the same night on eighteen. He brings off only sixteen of the sixty royalists, or thirty; that is left for you to better.
+  he lands the passengers on twenty-one of twenty-four, and has the ship out the same night on eighteen. He brings off only sixteen of the sixty royalists, or thirty. One who acts
+  at once and sends both boats has thirty-eight, or forty-four.
 - **An anchor laid out to haul her off the sand** is spoken of once she floats. It held her there before, and nobody said so.
 - **The shore is wooded,** thickest at the cove. A mark's name is not written over it till you have found it: hold the glass on it for two seconds, or ask for its bearing.
 - **The royalists sit along the bulwarks** when the boats have brought them off, in countrymen's dress.
@@ -60,6 +61,8 @@ Kept by the session that has the pilot's channel, for the user's next interview.
     then the night you have been playing; and on the 30th he must go in by the compass, the lead and the friends' lantern on the white rock. Each night missed makes the next one harder. Is that right?
 
 21. The two endings of this level are written, by the style guide, and not seen by you: the ship got out, and the ship left on the sand. Do they say what you want said? In the good one the master brings you a false log to sign.
+
+29. The sixty royalists: a captain who acts at once and sends both boats brings off thirty-eight, or forty-four, before the bar shuts. Should all sixty be possible on a good night, or is it right that some are left on the beach?
 
 **Orders in plain words**
 
