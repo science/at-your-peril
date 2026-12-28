@@ -142,7 +142,7 @@ describe("the way in, asked of the master", () => {
       const said = say(off(-2150, 40), order);
       expect(said, order).toMatch(/the rock and the mill in one/); expect(said, order).toMatch(/\(steer south/);
     }
-    expect(say(off(-2150, 40, at(15, 30)), "take us in")).toMatch(/no water on the bar.*till/i);
+    expect(say(off(-2150, 40, at(15, 30)), "take us in")).toMatch(/no water on the bar.*till.*\(full and by on the larboard tack\)/i); // the tack that stands her out
   });
 
   it("take us in, from the offing, is to make for the entry; and with none laid off he says so", () => {
@@ -150,6 +150,38 @@ describe("the way in, asked of the master", () => {
     expect(ours(s.clock.world).order?.spec).toMatchObject({ kind: "make-for", target: "entry" });
     const w = start(); delete w.channel!.planning;
     expect(say(session(w), "take us in")).toMatch(/entry's on no chart/);
+  });
+});
+
+describe("the marks and the bar, in his words", () => {
+  const read = (line: string) => { const r = interpretOffline(line, contextFor(start())).reply; if (r.kind !== "directive") return r.kind; const d = r.directive; return "intent" in d ? d.intent : d; };
+  it.each(["tell me when the spire bears southeast half south", "sing out when the spire bears southeast half south", "let me know when the spire is bearing southeast half south", "tell me when the bearing of the spire is southeast half south"])("%s", (line) => {
+    expect(read(line)).toEqual({ kind: "measure", what: "wait", of: "spire", deg: 140.625 });
+  });
+  it.each(["how far is the bar?", "how far are we from the bar?", "can we still go in?", "is it too late to go in?", "can we go in yet?"])("%s is asked of the bar", (line) => { expect(read(line)).toEqual({ kind: "measure", what: "bar" }); });
+  it.each(["do the marks stand in line?", "are we on the line?"])("%s is asked of the marks", (line) => { expect(read(line)).toEqual({ kind: "measure", what: "line" }); });
+
+  it.each([["turn her head out", "out"], ["get her head round to the way out", "out"], ["turn her head to north by west", 348.75], ["turn her head north by west", 348.75], ["turn her head to north by west with the sweeps", 348.75]] as const)("%s is the sweeps' work, as the aim has it", (line, turn) => {
+    expect(read(line)).toEqual({ kind: "sweeps", work: "out", turn });
+  });
+  it("and her head is turned, the sweeps got out for it", () => {
+    const s = inPool(at(18, 0), false), me = ours(s.clock.world);
+    expect(say(s, "turn her head out")).toMatch(/sweeps/i); say(s, "wait 12"); say(s, "wait 8");
+    expect(Math.abs(norm180(me.ship.heading - PILOTS_LINE - 180))).toBeLessThan(20); expect(me.crew.moored).toBeTruthy();
+  });
+
+  it("the master sings out when the spire comes to the bearing the directions give, whichever way it is going, and once", () => {
+    const w = start(), me = ours(w); delete w.channel!.planning; delete w.reckoned; w.t = at(16, 0); w.officers.enabled = false; const s = session(w);
+    const lies = (along: number, east: number) => { Object.assign(me.ship, onTheLine(along, east), { u: 0, v: 0 }); return say(s, "wait 0.1"); };
+    lies(-3000, 0);
+    expect(say(s, "tell me when the spire bears southeast half south")).toMatch(/ruined spire bears .* now, and I'll sing out at southeast half south/);
+    expect(lies(-2600, 0)).not.toMatch(/Mark!/);
+    expect(lies(-1900, 0)).toMatch(/Mark! The ruined spire bears southeast half south, sir/);
+    expect(lies(-2600, 0) + lies(-1900, 0)).not.toMatch(/Mark!/);
+  });
+
+  it("the bar is told of with its distance", () => {
+    expect(say(session(((): World => { const w = start(); delete w.reckoned; Object.assign(ours(w).ship, onTheLine(-3000, 0)); w.t = at(16, 0); return w; })()), "how far is the bar?")).toMatch(/quarter past four.*cables (?:from us|on)/s);
   });
 });
 

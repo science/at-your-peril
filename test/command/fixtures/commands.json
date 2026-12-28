@@ -6832,7 +6832,9 @@
         "how do the marks stand?",
         "are the marks in line?",
         "are the rock and the mill in one?",
-        "how do the marks look now?"
+        "how do the marks look now?",
+        "do the marks stand in line?",
+        "are we on the line?"
       ],
       "jev": [],
       "model": []

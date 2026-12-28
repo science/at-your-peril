@@ -69,7 +69,7 @@ By the number of the fault above.
 - **The four things under "Dull, or not to be known"** (the leadsman's repeated casts, the time told for weighing, the jolly boat offered late, and how far off the line she is by night) are with the coordinating session.
 - **The cutter's first trip,** told as "back by seven o'clock", and she was back at 18:11. The estimate is the landing's, in every level.
 - **"How do we beat up to the entry?"** may lay a board over the sands. It is reckoned from the wind and the stream alone, and knows nothing of the ground.
-- **Lines still not read:** "how far is the bar?"; "tell me when the spire bears southeast half south"; "turn her head out" and "turn her head to north by west"; "send the boats"; "can we still go in?"; "take a fix"; "leave the soldiers"; "do the marks stand in line?". Each wants a verb or a frame of its own, and a line in the next paid re-record.
+- **Lines still not read:** "send the boats"; "take a fix"; "leave the soldiers"; "send in the four"; "send the cutter in again"; "press her off with sail"; "can we go in by night?"; "how far is it from the entry to the pool?"; "how long have we till the light goes?"; "tell me when we are in the pool", which the pilot says without being asked. The others above are read now. "Tell me when the spire bears southeast half south" has the master sing out at it, once, and "turn her head out" puts the sweeps to it.
 - **`./scripts/test.sh` prints "test.sh: PASSED" when a run is stopped before it ends,** as the gate does to one that outstays the quick lane, or a time limit does. One such "pass" here hid a failing test. The script was not this worker's to change.
 
 ## Lines not understood

@@ -622,9 +622,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       const on = d.on !== undefined ? ` The line in is ${compassWords(Number(d.on))} from here, with the rock and the mill in one. If she must be to a side of it, let it be the west: the wind will blow her off that bank, and on to the other.` : d.out ? " She's standing out, with the channel astern of her." : "";
       return off < AT_MARK ? `We're at ${name}, sir, by my reckoning.${on}${doubt}` : `${cap(name)}'s abeam, sir, by my reckoning: ${orderedDistanceWords(off / NAUTICAL_MILE)} to ${d.hand}.${on}${doubt}`;
     }
-    case "MarksApart": return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
+    case "MarksApart": if (d.bears) return `Mark! ${cap(String(d.a))} bears ${d.bears}, sir.`; return `Mark! ${d.a} and ${d.b} are ${d.deg} degrees apart, sir.`.replace("Mark! the", "Mark! The");
     case "JollyBoat": return jollyWords(String(d.what));
-    case "MarksLost": return `I can't make out ${d.a} and ${d.b} any longer, sir: the light's gone.`;
+    case "MarksLost": return `I can't make out ${d.a}${d.b ? ` and ${d.b}` : ""} any longer, sir: the light's gone.`;
     case "DistanceDoubted": return `It's only now come in sight, sir, and such a light carries two miles and a half. I have her but ${rangeWords(Number(d.off) / NAUTICAL_MILE)} off it, and I doubt we're so near.`;
     case "LightLost": return String(d.words);
     case "Sounding": return [leadCall(d.fathoms as number | null), d.under === undefined ? "" : underKeelWords(Number(d.under)), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");

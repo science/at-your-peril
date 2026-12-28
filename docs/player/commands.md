@@ -1666,9 +1666,9 @@ spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by 
   what is the angle between the spire and the tree?
                                 by the sextant, and whether it is opening or closing
   tell me when the spire and the tree are 84 degrees apart
-                                he watches it, and the clock stops when it comes to that
+                                (or: when the spire bears southeast half south) he sings out at it
   how do the marks stand?       whether the rock and the mill are in one, or which way to go
-  is there water on the bar?    from when, until when; "how far is the pool?"
+  is there water on the bar?    from when, until when, how far; "how far is the pool?"
 
 Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
 Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.
@@ -1695,7 +1695,7 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
                                 line; both to one side of you, go to that side
-Turned by the sweeps before she weighs, she goes out under topsails; in a head wind, by the sweeps.
+"Turn her head out" by the sweeps, then weigh. Go out under topsails; in a head wind, by the sweeps.
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.

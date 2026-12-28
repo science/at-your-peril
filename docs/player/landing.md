@@ -410,6 +410,8 @@ answer her helm until she floats.
 **Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five
 or six knots she is on the sand before you have seen the marks open and brought her back.
 
+**Have the master watch a mark.** "Tell me when the spire bears southeast half south" has him watch it through the glass, and sing out when it comes to that.
+
 "Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it, and so with "the line", "the pool", or "the channel" for all three. With no chart before you, "mark
 the entry where the tree bears southwest and the spire bears 141" serves as well.
 
@@ -436,7 +438,7 @@ order the anchor up with a boat still away, and `belay weighing` stops it. The f
 "Stand out to sea" does not take her out by itself from in here: the master answers with the way out by the channel, and the orders for it.
 
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
-not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes: it
+not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
 The aim, in `status`, says how long there is water on the bar yet.
 

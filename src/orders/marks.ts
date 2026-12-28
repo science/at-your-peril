@@ -21,11 +21,11 @@ import { crossBearings, fixByMarks } from "./departure.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
-/** What the captain has measured, and the angle he waits for. */
+/** What the captain has measured, and what he waits for: the angle between two marks, or with one alone (`b` left out) its bearing. */
 export interface Sights {
   bearings: Record<string, { t: number; bearing: number; at: { x: number; y: number } }>;
   angles: Record<string, { t: number; deg: number }>;
-  wait?: { a: string; b: string; deg: number; was: number };
+  wait?: { a: string; b?: string; deg: number; was: number };
 }
 
 /** A bearing serves for a cross with another this long (s). ESTIMATE. */
@@ -94,6 +94,17 @@ export function waitForAngle(world: World, a: Landmark, b: Landmark, deg: number
   return `Aye aye, sir: ${degrees(Math.round(now))} now, and I'll sing out at ${deg}.`;
 }
 
+/** Within this of the bearing waited for, she is on it (deg). ESTIMATE. */
+const ON_IT = 0.5;
+/** "Tell me when the spire bears southeast half south", which is how the entry is laid down. */
+export function waitForBearing(world: World, m: Landmark, deg: number): string {
+  if (!marksSeen(world)) return unseen(m);
+  const off = norm180(trueBearing(world, m) - deg);
+  if (Math.abs(off) < ON_IT) return `${cap(m.name)} bears ${halfPointWords(deg)} now, sir.`;
+  sights(world).wait = { a: m.id, deg, was: off };
+  return `Aye aye, sir: ${m.name} bears ${halfPointWords(trueBearing(world, m))} now, and I'll sing out at ${halfPointWords(deg)}.`;
+}
+
 /** The two marks of the line: the nearer, that is followed, and the farther. */
 const leading = (world: World): [Landmark, Landmark] => [markOf(world, "rock")!, markOf(world, "mill")!];
 
@@ -125,14 +136,26 @@ export function marksStand(world: World): string {
   return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: she wants to go to the ${side}.${sandNear(world, side === "east" ? "west" : "east")}`;
 }
 
-/** The angle he waits for, reached: told once. If the light goes first, that is told instead. */
+/** The angle or the bearing he waits for, reached: told once. If the light goes first, that is told instead. */
 export function stepSights(world: World): GameEvent[] {
   const w = world.channel?.sights?.wait;
   if (!w) return [];
+  if (w.b === undefined) return stepBearing(world, w);
   const a = markOf(world, w.a)!, b = markOf(world, w.b)!;
   if (!marksSeen(world)) { delete world.channel!.sights!.wait; return [{ t: world.t, type: "MarksLost", significance: 2, data: { a: a.name, b: b.name } }]; }
   const now = between(world, a, b);
   if ((w.was - w.deg) * (now - w.deg) > 0) { w.was = now; return []; }
   delete world.channel!.sights!.wait;
   return [{ t: world.t, type: "MarksApart", significance: 3, data: { a: a.name, b: b.name, deg: w.deg } }];
+}
+
+/** The same of one mark's bearing: `was` is how far off it she was. */
+function stepBearing(world: World, w: { a: string; deg: number; was: number }): GameEvent[] {
+  const m = markOf(world, w.a)!, s = world.channel!.sights!;
+  if (!marksSeen(world)) { delete s.wait; return [{ t: world.t, type: "MarksLost", significance: 2, data: { a: m.name } }]; }
+  const off = norm180(trueBearing(world, m) - w.deg);
+  // Passed: from one side of it to the other, and not round by the mark's back.
+  if (w.was * off > 0 || Math.abs(off) > 90) { w.was = off; return []; }
+  delete s.wait;
+  return [{ t: world.t, type: "MarksApart", significance: 3, data: { a: m.name, bears: halfPointWords(w.deg) } }];
 }

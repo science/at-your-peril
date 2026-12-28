@@ -7,13 +7,19 @@ import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { headingFor } from "./tide-set.ts";
-import { compassWords } from "../core/angles.ts";
+import { compassWords, norm180 } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { CABLE } from "../core/units.ts";
 import { ours, type World } from "./world.ts";
 
 /** By his reckoning she is at the entry within this (m). ESTIMATE. */
 const AT_IT = 2 * CABLE;
+
+/** The tack that takes her out from the sands, close-hauled. */
+const standsOut = (world: World): "larboard" | "starboard" => {
+  const wind = world.wind.meanDir + world.wind.veer, close = ours(world).crew.weatherliness.closeHauledTwa;
+  return Math.abs(norm180(wind + close - world.channel!.line)) > Math.abs(norm180(wind - close - world.channel!.line)) ? "larboard" : "starboard";
+};
 
 /** Where she is to go now: "entry", to be made for; or what he says of it. Null with no channel to be taken in by: the passengers ashore, the marks gone with the light, at anchor or aground. */
 export function wayIn(world: World): { go: "entry" } | { words: string } | null {
@@ -28,6 +34,6 @@ export function wayIn(world: World): { go: "entry" } | { words: string } | null 
   const at = reckonedOf(world), to = orderedPlace(world, ENTRY)!, bar = barWater(world), left = barLeft(world);
   if (Math.hypot(to.x - at.x, to.y - at.y) > AT_IT) return { go: "entry" };
   if (left) return { words: `We're at the entry, sir, and there's water on the bar for ${left} yet. I'd stand in now: ${by}` };
-  if (bar && world.t < bar.from) return { words: `There's no water on the bar yet, sir, nor will be till ${aboutTimeWords(bar.from)}. I'd keep way on her, stand off and on, and come back to the entry then. (make for the entry)` };
+  if (bar && world.t < bar.from) return { words: `There's no water on the bar yet, sir, nor will be till ${aboutTimeWords(bar.from)}. I'd keep way on her, stand off and on, and come back to the entry then. (full and by on the ${standsOut(world)} tack)` };
   return null;
 }

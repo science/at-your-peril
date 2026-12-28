@@ -727,7 +727,8 @@ const BEARING_OF = [/^(?:what|how) (?:does|do) (.+) bear(?: now)?$/, /^(?:take|g
 const ANGLE_OF = /^(?:(?:what(?:'s| is)|measure|take|give me|get|read) )?(?:sextant )?angle (?:between|from|of) (.+?) (?:and|to) (.+)$/;
 const WHEN_APART = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (.+?) and (.+?) (?:are|is|come to|stand|make|reach|get to) (\d+(?:\.\d+)?)(?: degrees?)?(?: apart)?$/;
 const WHEN_ANGLE = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when angle (?:between|from) (.+?) (?:and|to) (.+?) (?:is|comes to|reaches|makes|gets to) (\d+(?:\.\d+)?)(?: degrees?)?$/;
-const MARKS_STAND = /^(?:how (?:do|are) (?:marks|leading marks|lights|(?:2|two) lights) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
+const WHEN_BEARS = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (?:(.+?) (?:bears|is bearing|comes to bear|is at|gets to|comes to)|bearing (?:of|on) (.+?) (?:is|comes to|gets to|reaches)) (.+)$/;
+const MARKS_STAND = /^(?:(?:do|are) (?:marks|leading marks) (?:stand |standing )?in line(?: now)?|are we (?:on|in) line|how (?:do|are) (?:marks|leading marks|lights|(?:2|two) lights) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
 /** What a player may call a mark besides the last word of its name. */
 const MARK_WORDS: Record<string, string> = { church: "spire", steeple: "spire", "church spire": "spire", ruin: "spire", ruins: "spire", windmill: "mill", trees: "tree" };
 function placeIn(words: string, ctx: ParseContext): string | null {
@@ -738,6 +739,8 @@ function placeIn(words: string, ctx: ParseContext): string | null {
 }
 /** The bar, the pool and the jolly boat are the pilot's channel's, and asked after only where the orders name its entry. */
 const BAR_WATER = /^(?:(?:is there|have we|will there be|when is there|when will there be|how long is there|how much|what) (?:enough )?(?:water|depth)(?: is(?: there)?)?|how (?:deep|much) is(?: water)?|what is depth|what is water|is it deep enough) (?:on|over|at) (?:bar|entry|entrance)(?: (?:now|yet|for her|for us))?$/;
+/** How far it is, and whether there is time for it yet: the pilot tells both together. */
+const BAR_ELSE = /^(?:how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet)?$/;
 const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
@@ -789,10 +792,19 @@ function readWaypoint(text: string, ctx: ParseContext): DeckIntent | null {
   return { kind: "waypoint", what: "mark", ...(by?.kind === "departure" && by.by ? { at: by.by } : {}), ...(name ? { name } : {}), ...(on ? { tack: on === "starboard" ? "starboard" : "larboard" } : {}) };
 }
 
+/** "Turn her head out", "turn her head to north by west": the aim's own words, in the pilot's channel, for what the sweeps do with her at anchor. */
+const TURN_HEAD = /^(?:turn|bring|get|swing|cast) (?:her|ship's|our) head (?:round )?(?:(out|to way out|outward|seaward|to seaward)|(?:to |to the )?(.+?))(?: (?:with|by|under) (?:our |her )?sweeps)?$/;
+function readTurnHead(said: string, ctx: ParseContext): DeckIntent | null {
+  const m = ctx.marks.some((x) => x.place && x.id === "entry") ? TURN_HEAD.exec(said) : null;
+  if (!m) return null;
+  const turn = m[1] ? "out" : parseCourse(m[2]!);
+  return turn === null ? null : { kind: "sweeps", work: "out", turn };
+}
+
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
-    if (BAR_WATER.test(said)) return { kind: "measure", what: "bar" };
+    if (BAR_WATER.test(said) || BAR_ELSE.test(said)) return { kind: "measure", what: "bar" };
     if (TO_POOL.test(said)) return { kind: "measure", what: "pool" };
     if (JOLLY_WHERE.test(said)) return { kind: "measure", what: "jolly-boat" };
   }
@@ -800,6 +812,8 @@ function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
     const m = f.exec(said), of = m && placeIn(m[1]!, ctx);
     if (of) return { kind: "measure", what: "bearing", of };
   }
+  const bears = WHEN_BEARS.exec(said), mark = bears && placeIn((bears[1] ?? bears[2])!, ctx), on = bears && parseCourse(bears[3]!.replace(/ degrees?$/, ""));
+  if (mark && typeof on === "number") return { kind: "measure", what: "wait", of: mark, deg: on };
   const when = WHEN_APART.exec(said) ?? WHEN_ANGLE.exec(said), pair = when ?? ANGLE_OF.exec(said);
   if (!pair) return null;
   const of = placeIn(pair[1]!, ctx), and = placeIn(pair[2]!, ctx);
@@ -1801,7 +1815,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (stall) return stall;
   const pumps = readPumps(said);
   if (pumps) return pumps;
-  const sweeps = readSweeps(said);
+  const sweeps = readSweeps(said) ?? readTurnHead(said, ctx);
   if (sweeps) return sweeps;
   const toPrizes = readSignalVessel(said, ctx);
   if (toPrizes) return toPrizes;

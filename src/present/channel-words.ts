@@ -15,19 +15,27 @@ import { onBeach, soldiersOf } from "../orders/ferry.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { levelStep } from "../orders/level-orders.ts";
 import { ours, type World } from "../orders/world.ts";
-import { CABLE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { orderedDistanceWords } from "../orders/bearing-words.ts";
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 
 /** Whoever answers for the channel: the pilot, or with him away in the jolly boat, the master. */
 const asked = (world: World, pilot: string, master: string): string => pilotAway(world) ? master : `Pilot: ${pilot}`;
 
 /** "Is there water on the bar?" */
 export function barWords(world: World): string {
-  const bar = barWater(world), left = barLeft(world);
+  const bar = barWater(world), left = barLeft(world), far = barFar(world);
   if (!world.channel) return "There's no bar here that I know of, sir.";
   if (!bar) return asked(world, "Not on this tide, Captain.", "Not on this tide, sir.");
-  if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.`, `There is, sir, and there will be for ${left} yet.`);
+  if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.${far}`, `There is, sir, and there will be for ${left} yet.${far}`);
   const from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
-  return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.`, `Not now, sir. She'll have enough from ${from} until ${until}.`);
+  return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${far}`);
+}
+
+/** How far it is along the line, by his reckoning; empty when she is as good as on it. */
+function barFar(world: World): string {
+  const off = world.channel ? Math.abs(world.channel.bar.along - byTheLine(reckonedOf(world)).along) : 0;
+  return off < CABLE ? "" : ` The bar's ${orderedDistanceWords(off / NAUTICAL_MILE)} from us.`;
 }
 
 /** "How far is the pool?", "make for the pool": there is no course to be laid to it by a chart that shows sand there. */

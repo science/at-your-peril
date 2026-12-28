@@ -106,7 +106,7 @@ import { orderRally } from "../orders/remedies.ts";
 import { asksToTurn } from "../orders/turn-first.ts";
 import { asksShortOfPool, marksSeen, pilotAway } from "../orders/channel.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
-import { markOf, marksStand, measureAngle, takeBearing, waitForAngle } from "../orders/marks.ts";
+import { markOf, marksStand, measureAngle, takeBearing, waitForAngle, waitForBearing } from "../orders/marks.ts";
 import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
 
 /** Whether our ship has a mizzen mast (a brig has not). */
@@ -1312,6 +1312,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "disguise" && order.how === "hail-french" && world.patrol) return [nightHail(world)];
   if (order.kind === "disguise" && order.how === "hail-french" && world.nightFleet) return [hailAnswer(world)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
+  if (order.kind === "sweeps" && order.turn !== undefined) return turnHead(world, order.turn);
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work), sails = order.alone && Object.values(me.ship.sails).some(isSet) && !!me.cls.presets["bare poles"];
     enforce(world, me);
@@ -1320,6 +1321,15 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [sails ? `${said.master} I'll have the sail off her.` : said.master, ...(said.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
   }
   return trimAnswer(world, order);
+}
+
+/** "Turn her head out": the sweeps got out for it if they are not, and the course held at her anchor. */
+function turnHead(world: World, to: number | "out"): string[] {
+  const me = ours(world), heading = to === "out" ? norm360((world.channel?.line ?? me.ship.heading) + 180) : to;
+  if (!me.crew.moored) return [`It's at anchor that the sweeps turn her head, sir. Under way, she wants a course. (steer ${compassWords(heading)})`];
+  issueOrder(world, { kind: "sweeps", work: "out", turn: heading });
+  const said = me.sweeps?.said;
+  return [`${said?.master ?? "Aye aye, sir."} I'll bring her head round to ${compassWords(heading)}, and hold it there.`, ...(said?.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
 }
 
 /**
@@ -1951,6 +1961,7 @@ function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>
   if (o.what === "line") return world.channel ? marksStand(world) : "I've no marks here to bring in line, sir.";
   const a = o.of ? markOf(world, o.of) : null, b = o.and ? markOf(world, o.and) : null;
   if (o.what === "bearing") return a ? takeBearing(world, a) : whereAnswer(world, o.of ?? "land");
+  if (o.what === "wait" && !o.and && a) return waitForBearing(world, a, o.deg ?? 0);
   if (!a || !b) return "I must have two marks in sight to measure between, sir, and I haven't.";
   return o.what === "wait" ? waitForAngle(world, a, b, o.deg ?? 0) : measureAngle(world, a, b);
 }
