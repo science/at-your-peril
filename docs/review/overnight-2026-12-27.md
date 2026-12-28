@@ -36,6 +36,10 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 19. A ship that takes the pilot's bar as it opens, at a quarter past four, has under half an hour of light for the marks. Kept to the master's three knots all the way,
     she can be left short of the pool in the dark: it happened once in five evenings. The pilot now says how long the light will serve when you ask about the water.
     Should the evening be made longer, or is the hurry the point of it?
+20. You wanted a captain who misses his night to try again on the next. In the pilot's channel the tide does not allow it as the level stands. It is played on the 29th, when
+    there is water on the bar from 16:13 and the marks can be made out until 16:41. On the 30th the water comes at 16:48 and on the 1st at 17:22, both after the light has
+    gone. The career's first night is the 28th, and the water comes some thirty-five minutes earlier then. Proposed: begin on the 28th, with an hour of light; the 29th is
+    then the night you have been playing; and on the 30th he must go in by the compass, the lead and the friends' lantern on the white rock. Each night missed makes the next one harder. Is that right?
 
 **Weighing head to wind (T254)**
 
