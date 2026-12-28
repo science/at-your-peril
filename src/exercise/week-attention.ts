@@ -24,8 +24,8 @@ export const NOISE = {
   /** The alarm given at a district's post (model 4). */
   alarm: 0.05,
 } as const;
-/** Every district's, when she has lain on the sand by daylight on the landing night, and was seen (ESTIMATE; the-royalists.md). It wears off as any noise does; the batteries' double guards do not (`Week.alarmed`). */
-export const WARNED_ATTENTION = 0.9;
+/** Every district's, when she has lain on the sand by daylight on the landing night, and was seen (ESTIMATE; the-royalists.md): uneasy, the double guards being the rest of it. It wears off as any noise does; the batteries' double guards do not (`Week.alarmed`). */
+export const WARNED_ATTENTION = 0.3;
 export type Noise = keyof typeof NOISE;
 
 /** The district where the passengers were landed: the cove is below the Cap d'Erquy. */

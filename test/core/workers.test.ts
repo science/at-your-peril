@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { inOrder, shareTasks, WORKER_MB } from "../../src/core/workers.ts";
@@ -19,11 +22,10 @@ describe("tasks shared among worker processes", () => {
   }, 60_000);
 
   it("gives a worker its next task as it answers, so that no worker is idle while tasks remain", async () => {
-    const pids = new Set<number>(), by = new Map<number, number>();
-    await shareTasks<number, Answer>(WORKER, [1, 5, 5, 5, 5, 5, 5, 5, 5, 5], 2, (_, r) => { pids.add(r.pid); by.set(r.pid, (by.get(r.pid) ?? 0) + 1); }, loader);
-    expect(pids.size).toBe(2);
-    // One worker had the slow task; the other took most of the rest meanwhile.
-    expect(Math.max(...by.values())).toBeGreaterThanOrEqual(7);
+    // One worker keeps the first task until all the others are answered, so that the other must have had every one of them, however busy the machine is (by a clock it failed twice under load, 2026-12-28).
+    const until = join(mkdtempSync(join(tmpdir(), "workers-")), "answered"), by: number[] = []; let left = 9;
+    await shareTasks<number, Answer>(WORKER, [0, 5, 5, 5, 5, 5, 5, 5, 5, 5], 2, (i, r) => { by[i] = r.pid; if (i && !--left) writeFileSync(until, ""); }, { ...loader, init: { until } });
+    expect(new Set(by.slice(1)).size).toBe(1); expect(by[0]).not.toBe(by[1]);
   }, 60_000);
 
   it("starts no more workers than there are tasks, and hands each what all of them need to know", async () => {

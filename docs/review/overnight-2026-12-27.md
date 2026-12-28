@@ -84,9 +84,8 @@ is carried out; before, you were told "I don't understand, sir". The same seed n
 37. The landing ends on one bare line. Should it have two or three sentences, as the pickup has?
 38. The boat sent in from four miles, with no light seen, cost nothing. Should it?
 39. The extra boat from the dockyard only colours what is said. Should it be in the ship at sea?
-40. Past fifty royalists our own losses over the week hardly fall further, and the rest go to the raids' success. Should a hundred spare our people more than fifty do?
-41. On a coast that saw her on the sand the officers propose no raid at all, and one made against their advice nearly always fails. Is that right?
-42. D'Auvergne counts those who came home, so that men lost in the raids lower his opinion as much as men left on the beach. Is that right?
+40, 41 and 42, on what the royalists are worth, were answered on 2026-12-28 (`the-royalists.md`, "The rule").
+43. In a raid, "take us in closer" makes for the battery on the cape, for it is named first in the orders. Should it mean the place where the party lands? Advised: yes.
 
 **Orders in plain words**
 

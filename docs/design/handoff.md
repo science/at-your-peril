@@ -107,6 +107,11 @@ read before he goes on (`FlowResult.read`): use it for whatever is told ahead of
 (`src/cli/between.ts`) reads the prompts' own words in brackets for its buttons ("(Enter to go on deck", "skip to go to sea"): a prompt worded anew wants a line in `TYPED` there. The sheet is `Sheet` in `tools/deck/src/paper.ts`; `blocksOf` (`src/present/reading.ts`) sets the text, by its indents.
 The pages are up before any level (P3): `startVizServer(null)`, and `use(null)` when one is left; in `viz-server.ts` nothing may read `session` while `ashore`.
 A page that connects at a level's first moment (`hello.fresh`) lays the written orders before him. In a browser test of a level with written orders, press Escape first: the paper lies over the middle of the deck.
+### What the royalists are worth: the user's rule (T256, 2026-12-28)
+
+`the-royalists.md`, "The rule". `shareLost` (`lost-men.ts`) says who is hit; `tollOf` and `HELP` (`storming.ts`) what a raid costs and what they do for it, `RaidNight.toll` being there only in a week that has `royalists` (nought is a number) or was `alarmed`; `partyOf`, `helpOf`, `shortOfHands` (`royalists.ts`); Erquy left to chance in `reportDay` (`week-day.ts`); esteem in `service-close.ts` (`byTheNumber`).
+A week with no `royalists` in it draws the same dice as before and has the old losses: that is the career's until R5. Measure with `npx tsx scripts/royalist-weeks.ts`. It replaces what the entry below on the week says of large parties (two trips, noise).
+
 ### The royalists as the measure of the landing night: R1 (T256, 2026-12-28)
 
 Plan, the user's decisions and the figures: `the-royalists.md`. The friends' light shows as she anchors among the sands (`watchForHer`, `ferry.ts`); 120 men; M. de Kergoat; the scout (`sand-words.ts`). The master's "lights are opening" (`lights-open`) carries a course and is a word for the helm (`helm: true`), and has a second matter, "opposite".

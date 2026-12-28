@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (T256: what the royalists are worth)
+
+- **A raid costs about five killed and fifteen wounded, whoever is in it, and the royalists pay for it** (the user): nine in ten of those hit are theirs while there are twenty of them in the party, half with fewer, and none when they are gone. This takes the place of losses that fell as their number rose.
+- **Fifty do all for a raid that can be done** (the user). So fifty land at the most, with twenty of ours: the seventy that the boats hold (decided here). More than fifty are worth having for the next raid and for esteem.
+- **A warned coast is harder, not shut** (the user): a raid is two fifths less likely to succeed, with twice the killed and wounded. The officers still propose raids there.
+- **Esteem goes by those brought off the beach** (the user), and not by those who came home from the raids: a hundred, with the four landed and fetched, counts greatly with Captain d'Auvergne, and with those at the Admiralty who hear of it privately. Nothing is written.
+- **No party lands when fewer than thirty of ours would be left to work the ship** (decided here, ESTIMATE).
+- **The career's week keeps the old, light losses until the landing night is joined to it** (decided here, from the user's "join after I replay").
+
 ## 2026-12-28 (royalist soldiers in the week, `the-royalists.md`)
 
 - **The number brought off the beach is the measure of that night** (the user): the more there are, the likelier the week's raids, and the fewer of our own people hurt. It is felt in the week and never shown as a score.

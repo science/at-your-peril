@@ -7,7 +7,7 @@ import { councilFacts, type Company, type CouncilFact, type Seat, type Sitter } 
 import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
-import { MANY, onList } from "./royalists.ts";
+import { MANY, onList, shortOfHands } from "./royalists.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
 
 /**
@@ -29,7 +29,7 @@ const today = (week: Week) => week.weather[week.day - 1]!;
 const daysLeft = (week: Week) => weekDays(week) - week.day + 1;
 
 /** Why a plan is not simply gone on with this morning. */
-export type Why = "lee-shore" | "no-landing" | "far" | "too-far" | "beaten" | "corvette" | "soldiers" | "late";
+export type Why = "lee-shore" | "no-landing" | "far" | "too-far" | "beaten" | "corvette" | "soldiers" | "late" | "no-hands";
 export interface Stands {
   plan: Plan;
   /** It can be done today; it must wait; there is news that puts it in doubt; it is off; or all of it is done. */
@@ -82,6 +82,7 @@ function howItStands(week: Week, plan: Plan): Stands {
   if (next.kind === "anchorage") return shelters(w) ? { plan, state: "stands", next, today: next } : { plan, state: "done", today: OFFING };
   const off = (why: Why): Stands => ({ plan, state: "broken", next, why, today: OFFING }), wait = (why: Why, now: Choice): Stands => ({ plan, state: "wait", next, why, today: now });
   if (failed) return off("beaten");
+  if (next.kind === "raid" && shortOfHands(week)) return off("no-hands");
   if (last?.met?.corvette && last.day >= plan.day && "district" in last.choice && last.choice.district === next.district) return off("corvette");
   if (daysLeft(week) <= 1 && plan.day < week.day) return off("late");
   if (isLeeShore(w.from)) return wait("lee-shore", OFFING);
@@ -110,8 +111,8 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
     if (days <= 1 && first?.kind === "look" && !reachable(week.station, w).includes(first.district)) return;
     if (s && good.length && !out.some((p) => p.by === seat || same(p.aims[0]!, good[0]!))) out.push({ by: seat, name: s.name, ...(s.role ? { role: s.role } : {}), aims: good, day: week.day });
   };
-  // Nobody goes against a battery on a coast that has been warned of her; and a castle is only for a party that has many royalists in it, where there are royalists at all (the-royalists.md).
-  const many = (week.royalists?.fit ?? 0) >= MANY, all = nearest(week, week.alarmed ? [] : standing(week)).filter((r) => r.battery !== CASTLE || !week.royalists || many), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
+  // On a coast that has been warned of her they are proposed as ever, and spoken against (`awake`, below). A castle is only for a party that has many royalists in it, where there are royalists at all (the-royalists.md).
+  const many = (week.royalists?.fit ?? 0) >= MANY, all = nearest(week, shortOfHands(week) ? [] : standing(week)).filter((r) => r.battery !== CASTLE || !week.royalists || many), far = all.filter((r) => isFar(r.district)), near = all.filter((r) => !isFar(r.district)), broken = Object.values(week.targets).filter((t) => t === "destroyed").length;
   const enough = broken >= 2 || (broken >= 1 && week.prizes.length > 0), days = daysLeft(week), nowhere = !reachable(week.station, w).some((s) => s !== "offing"), rest = shelters(w) || isLeeShore(w.from);
   const told = facts.find((f) => f.id === "told"), there: Look | undefined = told && { kind: "look", district: told.about!, harbour: told.harbour! };
   const armed = nearest(week, facts.filter((f) => f.id === "lies" && f.kind !== "convoy").map((f): Extract<Choice, { kind: "take" }> => ({ kind: "take", district: f.about!, temptation: week.temptations.find((t) => t.harbour === f.harbour)!.id })).filter((c) => !week.log.some((l) => same(l.choice, c))));

@@ -14,16 +14,20 @@ its weather, and what lies in the harbours. Without `--seed` a new one is drawn 
 a beach: any number up to 120, which is as many as were waiting there. This is a trial of the rules, and your career has none of
 it yet. Their officer is M. de Kergoat, a Breton gentleman, who sits at your council.
 
-- **They go in with your landing parties.** About twenty of your own go with them, or enough to make fifty in all if they are few. They
-  know the lanes, so a party that has them does not lose its way in the dark.
-- **The more of them there are, the better a raid goes, and the fewer of your marines and seamen are hurt.** With sixty or more, your officers
-  may even propose Fort-la-Latte. But a large party takes the boats two journeys, makes more noise, and has more men in it to be hit.
-- **They can be lost, like your own.** The evening's report tells their losses and yours apart. The wounded go to the
+- **They go in with your landing parties.** The boats hold seventy: twenty of your own, and as many as fifty of them. If they are few, more
+  of your own go, to make fifty in all. Any more than fifty stay in the ship, and are there for the next raid.
+- **Up to fifty, the more of them there are, the likelier a raid is to succeed.** They are more men at the wall, they know the lanes in the
+  dark, and they can answer a sentry in French. With fifty or more, your officers may even propose Fort-la-Latte.
+- **A raid costs about as many men with them as without them,** five killed and fifteen wounded, more or less: a quiet one costs fewer, and a party
+  that is beaten off loses more. But it is they who pay for it. While there are twenty of them in the party, nine in ten of those hit are theirs. With
+  fewer than twenty it is half and half, and when they are gone every loss is your own.
+- **Nobody comes in the place of those who are lost.** The evening's report tells their losses and yours apart. The wounded go to the
   surgeon, and mend in the offing after yours do. The dead are brought off and buried at sea, unless the party was driven off or had too many to carry.
-- **A small number is still worth having.** With fifteen or twenty the odds are much as they were, and your own people are safer.
+- **You may run out of people.** With too few of your own left on their feet to land a party and work the ship, there is no raid to be had, and the
+  first lieutenant says so.
 
-Add `--alarmed` for the week after a night on which the ship lay on the sand until daylight, and was seen. Every battery is then on its guard all week,
-a raid is all but hopeless, and your officers propose none. There is other work on that coast.
+Add `--alarmed` for the week after a night on which the ship lay on the sand until daylight, and was seen. Every battery then has a double guard all week.
+A raid is two fifths less likely to succeed, and has twice the killed and wounded. Your officers will still propose one, and one of them will speak against it.
 
 ## Each morning
 

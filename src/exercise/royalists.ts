@@ -1,6 +1,6 @@
 /**
  * The royalist soldiers brought off the beach on the landing night, as the week has them (docs/design/the-royalists.md, R2 and R3; the user, 2026-12-28: "the more royalists you have the easier the fort-raid missions should be ... and
- * less likely to result in marines or sailors injured and killed"). How many there are, how a landing party is made up with them, who is lost, and what is said of them. Their number is a fact of the ship, counted by people: nobody calls it a score.
+ * less likely to result in marines or sailors injured and killed"; and, of what they are worth, the same day: fifty of them do all for a raid that any number can, and a raid costs as much with them as without, but it is they who pay for it). How many there are, how a landing party is made up with them, who is lost, and what is said of them. Their number is a fact of the ship, counted by people: nobody calls it a score.
  * Their officer is M. de Kergoat, who is invented: a Breton gentleman, once an officer in the King's regiment of his province. A week that has none is in every way as it was before there were any.
  */
 import { countWords } from "../core/words.ts";
@@ -14,16 +14,24 @@ export const THEIR_OFFICER = "M. de Kergoat";
 export const ON_THE_BEACH = 120;
 export const royalistsOf = (came: number, left = Math.max(0, ON_THE_BEACH - came)): Royalists => ({ came, fit: came, wounded: 0, dead: 0, missing: 0, left });
 
-/** How the officers think of their number (ESTIMATES, by what it is measured to be worth in storming.ts): with fewer than thirty they only spare our own people; with sixty or more a place may be thought of that nobody would try without them. */
-export const FEW = 30, MANY = 60;
+/** How the officers think of their number: with fewer than twenty of them our own people fall as often as they do; and fifty do all for a raid that can be done (the user, 2026-12-28), so that a place may be thought of which nobody would try without them. */
+export const FEW = 20, MANY = 50;
 
 /** Those landed when there are none of them; and of ours with them, the officer, the marines and those who lay the powder. If that does not come to fifty in all, our own make up the number. */
 export const LANDED = 50, OURS_WITH_THEM = 20;
-/** The party that lands: how many of ours, how many of theirs, and how many twenties it has over fifty. */
-export function partyOf(fit: number): { ours: number; theirs: number; all: number; over: number } {
-  const ours = fit ? Math.max(OURS_WITH_THEM, LANDED - fit) : LANDED, all = ours + fit;
-  return { ours, theirs: fit, all, over: (all - LANDED) / 20 };
+/** The party that lands: how many of ours, and how many of theirs. Her boats take seventy, the twenty and fifty of them; any more stay in the ship for another night. */
+export function partyOf(fit: number): { ours: number; theirs: number; all: number } {
+  const theirs = Math.min(fit, MANY), ours = Math.max(OURS_WITH_THEM, LANDED - theirs);
+  return { ours, theirs, all: ours + theirs };
 }
+/** What they do for a raid, from nothing to one: their numbers, that they know the ground, and that a sentry is answered in French. All of it with fifty, and no more with more (the user, 2026-12-28). */
+export const helpOf = (fit: number): number => partyOf(fit).theirs / MANY;
+
+/** Her company (the Albatross class's complement); and so many of them must be left in the ship to work her, when a party is on shore (ESTIMATE). */
+export const COMPANY = 121;
+const TO_WORK_HER = 30;
+/** Whether she has too few of her own left on their feet to land a party. It is asked only in a week that goes by the user's rule for the losses of a raid: in any other they are never so many. */
+export const shortOfHands = (w: Week): boolean => (!!w.royalists || !!w.alarmed) && COMPANY - w.killed - w.wounded < partyOf(w.royalists?.fit ?? 0).ours + TO_WORK_HER;
 
 /** So many on the surgeon's list, ours and theirs. */
 export const onList = (w: Week): number => w.wounded + (w.royalists?.wounded ?? 0);
@@ -31,8 +39,8 @@ export const onList = (w: Week): number => w.wounded + (w.royalists?.wounded ?? 
 /** Those lost, taken from the fit. */
 export function takeOff(r: Royalists, f: Fates): void { r.fit = Math.max(0, r.fit - f.killed - f.wounded - f.missing); r.wounded += f.wounded; r.dead += f.killed; r.missing += f.missing; }
 
-/** A party that has lost more than this share of its number killed has lost too many to carry them down to the boats (ESTIMATE). */
-const TOO_MANY = 0.1;
+/** A party that has lost more than this share of its number killed has lost too many to carry them down to the boats (ESTIMATE: above what an ordinary raid costs). */
+const TOO_MANY = 0.15;
 /** What became of the dead of a raid: brought off to be buried at sea, unless the party was driven off or had too many to carry (the user, 2026-12-28). Undefined, if nobody was killed. */
 export function deadOf(l: LostMen, beaten: boolean, party: number): "brought" | "left" | undefined {
   const n = l.marines.killed + l.seamen.killed + (l.leader === "killed" ? 1 : 0) + (l.royalists?.killed ?? 0);
@@ -69,20 +77,20 @@ const firstDay = (w: Week) => (w.log[0]?.outcome === "repaired" ? 2 : 1);
 
 /** What is said of them at eight, by the first lieutenant, after the state of the ship. */
 export function musterWords(w: Week): string {
-  const r = w.royalists; if (!r?.came) return "";
+  const r = w.royalists, short = shortOfHands(w) ? ` We've not the hands to land a party, sir, and work the ship as well. It must be something else, until the surgeon can give us some of them back.` : ""; if (!r?.came) return short;
   if (w.day === firstDay(w)) return r.came >= MANY ? ` We've ${countWords(r.came)} of ${THEIR_OFFICER}'s soldiers asleep on the deck between the guns, sir, and the watch can't get to a brace without treading on a Breton. She's a hard ship to work with so many in her, but I'll manage it.`
     : r.came >= FEW ? ` There are ${countWords(r.came)} of ${THEIR_OFFICER}'s soldiers asleep between the guns, sir, with their wet clothes hung on everything that will hold them. She's the harder to work for it, but I'll manage it.`
     : ` ${cap(countWords(r.came))} of ${THEIR_OFFICER}'s soldiers ${some(r.came, "is", "are")} asleep under the boats, sir, and in the way of everybody who wants a rope. I'll manage it.`;
   const ill = r.wounded ? `, and ${countWords(r.wounded)} with the surgeon` : "";
-  return r.fit ? ` ${THEIR_OFFICER} has ${countWords(r.fit)} fit to land${ill}.` : ` ${THEIR_OFFICER} has nobody left who is fit to land${ill}.`;
+  return r.fit ? ` ${THEIR_OFFICER} has ${countWords(r.fit)} fit to land${ill}.${short}` : ` ${THEIR_OFFICER} has nobody left who is fit to land${ill}.${short}`;
 }
 
 /** The horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
 export function alarmWords(w: Week): string | undefined {
   if (!w.alarmed || w.day !== firstDay(w)) return undefined;
   const rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";
-  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, Captain. ${rest} I would not take my people against any one of them this week, and it is not my habit to say so.`
-    : `First lieutenant: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} I'd not land a man against any one of them this week.`;
+  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. They will be thrown back oftener than they would have been, and I shall have more of them to bury, and I ask only that you will choose the place with some care.`
+    : `First lieutenant: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
 }
 
 /** The dead of the last night buried at sea, told as the captain does it. */

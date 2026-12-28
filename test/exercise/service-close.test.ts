@@ -240,24 +240,26 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
     expect(text(s)).not.toMatch(/Kergoat|soldiers of|sent for a hundred/);
   });
 
-  it("they go ashore at Gorey, and he says in private what he thinks of the number that came home", () => {
+  it("they go ashore at Gorey, and he says in private what he thinks of the number that was brought off", () => {
     const words = [100, 70, 40, 16, 0].map((n) => last(with_(n)).lines.join(" ").replace(/\s+/g, " "));
     for (const w of words) expect(w).toMatch(/I sent for a hundred/);
     expect(new Set(words).size).toBe(5);
-    expect(words[1]).toMatch(/seventy/); expect(words[3]).toMatch(/[Ss]ixteen/);
+    expect(words[0]).toMatch(/London/); expect(words[1]).toMatch(/seventy/); expect(words[1]).not.toMatch(/London/); expect(words[3]).toMatch(/[Ss]ixteen/);
     expect(scene(with_(100)).beats[0]!.lines.join(" ")).toMatch(/M\. de Kergoat.*a hundred/);
     expect(scene(with_(0)).beats[0]!.lines.join(" ")).not.toMatch(/Kergoat/);
   });
 
-  it("the wounded came home, and the dead did not: he counts them, and has asked about them", () => {
+  it("the dead of the raids are spoken of, and not held against the captain", () => {
     const c = with_(70, { dead: 6, missing: 2, wounded: 5 }), said = last(c).lines.join(" ").replace(/\s+/g, " ");
-    expect(said).toMatch(/sixty-two/); expect(said).toMatch(/[Ee]ight/);
+    expect(said).toMatch(/seventy/); expect(said).toMatch(/[Ee]ight/);
     expect(text(scene(with_(5, { dead: 3, missing: 2 })))).toMatch(/nobody has come up the hill but Kergoat/);
+    const by = (x: Career) => last(x).choices![0]!.effects; expect(by(with_(104, { dead: 40, wounded: 20 }))).toEqual(by(with_(104))); expect(by(with_(60, { dead: 45 }))).toEqual(by(with_(60)));
   });
 
-  it("his regard moves by it, whatever is answered: up for many, down for few", () => {
+  it("his regard moves by it, whatever is answered: greatly for a hundred, up for fifty, down for fewer than twenty; and at a hundred the captain is spoken of at the Admiralty", () => {
     const moved = (n: number) => { const c = with_(n); return last(c).choices!.map((x) => regard(applyEffects(c, x.effects, "x"), "dauvergne") - regard(c, "dauvergne")); };
-    expect([100, 60, 59, 30, 29, 0].map((n) => new Set(moved(n)))).toEqual([1, 1, 0, 0, -1, -1].map((x) => new Set([x])));
+    expect([100, 99, 50, 49, 20, 19, 0].map((n) => new Set(moved(n)))).toEqual([2, 1, 1, 0, 0, -1, -1].map((x) => new Set([x])));
+    const known = (n: number) => JSON.stringify(last(with_(n)).choices!.map((x) => x.effects)); expect(known(100)).toMatch(/seamanship/); expect(known(99)).not.toMatch(/seamanship/);
   });
 
   it("nothing of them is in Sir Edmund's letter, in the papers or in the career's log: by order the log is false", () => {

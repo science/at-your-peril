@@ -16,9 +16,9 @@ import { dayEpoch, isLeeShore, weekDays, type Choice, type DayLog, type DayWeath
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 import type { PilotsWord } from "./council-facts.ts";
 import { goneOf, marinesWords, shareLost, type LostMen } from "./lost-men.ts";
-import { alarmWords, burialWords, costApart, deadOf, deadWords, homeWords, leftWords, musterWords, oursOf, partyOf, takeOff, THEIR_OFFICER } from "./royalists.ts";
+import { alarmWords, burialWords, COMPANY, costApart, deadOf, deadWords, homeWords, helpOf, leftWords, musterWords, oursOf, partyOf, shortOfHands, takeOff, THEIR_OFFICER } from "./royalists.ts";
 import { comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, type BoatsDid, type Came, type Leader, type Night, type NightPlan } from "./cutting-out.ts";
-import { comesOf, didOf, hisRaid, isStormed, lostAshoreBy, raidNightOf, SENT, type RaidCame, type RaidDid, type RaidNight, type RaidPlan } from "./storming.ts";
+import { comesOf, didOf, hisRaid, isStormed, landedIn, lostAshoreBy, type RaidCame, type RaidDid, type RaidNight, raidNightOf, type RaidPlan, tollOf } from "./storming.ts";
 
 export type { Choice } from "./week.ts";
 
@@ -55,7 +55,7 @@ export function morningChoices(week: Week): Choice[] {
   const out: Choice[] = [{ kind: "offing" }];
   const today = week.weather[week.day - 1]!;
   if (shelters(today)) out.push({ kind: "anchorage" });
-  const reach = reachable(week.station, today);
+  const reach = reachable(week.station, today), short = shortOfHands(week);
   for (const d of DISTRICTS) {
     if (!reach.includes(d.id)) {
       if (canStandFor(week, d.id)) out.push({ kind: "stand", district: d.id });
@@ -63,7 +63,7 @@ export function morningChoices(week: Week): Choice[] {
     }
     out.push({ kind: "show", district: d.id });
     for (const harbour of d.harbours) out.push({ kind: "look", district: d.id, harbour });
-    for (const battery of d.batteries) if (week.targets[battery] === "standing") out.push({ kind: "raid", district: d.id, battery });
+    if (!short) for (const battery of d.batteries) if (week.targets[battery] === "standing") out.push({ kind: "raid", district: d.id, battery });
     for (const t of week.temptations) if (t.district === d.id && t.known !== undefined && t.state === "there") out.push({ kind: "take", district: d.id, temptation: t.id });
   }
   return out;
@@ -230,8 +230,10 @@ const PATROL_GUARDS = 0.25;
 
 /** What a raid costs: so many chances of a man wounded and of a man killed, each likelier where the coast is roused (ESTIMATES). */
 const WOUND_ROLLS = 4, KILL_ROLLS = 2;
-/** What a twenty over fifty adds to the chance at Erquy, the noise that they make taken off it: what they come to in storming.ts; each is one more to be hit; and what a coast that has been warned leaves of it (ESTIMATES, the-royalists.md). */
-const TWENTY_CARRIES = 0.05, WARNED_LEAVES = 0.1;
+/** What the royalists add to the chance at Erquy, with fifty of them; and what a coast that has been warned leaves of it (the user, 2026-12-28: two fifths less likely; the first an ESTIMATE, by storming.ts). */
+const THEY_CARRY = 0.2, WARNED_LEAVES = 0.6;
+/** The danger of it there, carried or not, as storming.ts has it of the other batteries (ESTIMATES). */
+const DANGER_CARRIED = 32, DANGER_BEATEN = 52, DANGER_ROUSED = 20;
 /** The seamen in a party that the officers take in at Erquy, as the first lieutenant proposes when the raid is played (raid-council.ts); any marines go besides (ESTIMATE). */
 const SEAMEN_LANDED = 30;
 
@@ -369,7 +371,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       if (isStormed(choice.battery)) {
         const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night, inTime(week, choice.district).raid), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought;
         led = night.leaders[0];
-        const lost = lostAshoreBy(night, plan, came, marines), ours = oursOf(lost), both = lostTogether(week, lost, came.went === "beaten", partyOf(night.royalists ?? 0).all + (plan.then === "more" ? SENT : 0));
+        const lost = lostAshoreBy(night, plan, came, marines), ours = oursOf(lost), both = lostTogether(week, lost, came.went === "beaten", landedIn(night, plan));
         done = { raid: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) }, ...fell(lost), ...both?.dead };
         week.wounded += ours.wounded;
         week.killed += goneOf(ours);
@@ -386,13 +388,15 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       led = firstLieutenantAway(week) ? "master's-mate" : "first-lieutenant";
       const he = led === "first-lieutenant" ? "I" : "The master's mate", r = roused(week, d.id);
       const armed = patrols.filter((p) => p !== "chasse-maree").length;
-      const p = partyOf(week.royalists?.fit ?? 0), more = Math.round(p.over);
-      const carried = rng.chance((RAID_CARRIES + TWENTY_CARRIES * p.over) * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week) * (week.alarmed ? WARNED_LEAVES : 1), "week: the raid carries the battery");
+      const p = partyOf(week.royalists?.fit ?? 0);
+      const carried = rng.chance((RAID_CARRIES + THEY_CARRY * helpOf(p.theirs)) * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week) * (week.alarmed ? WARNED_LEAVES : 1), "week: the raid carries the battery");
       let wounded = 0, killed = 0;
-      for (let i = 0; i < WOUND_ROLLS + more; i++) if (rng.chance(0.15 + 0.3 * r, "week: a man wounded")) wounded++;
+      for (let i = 0; i < WOUND_ROLLS; i++) if (rng.chance(0.15 + 0.3 * r, "week: a man wounded")) wounded++;
       for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance(0.05 + 0.15 * r, "week: a man killed")) killed++;
-      // Drawn last, and only if there are any with them, so that no other die is moved.
-      const lost = shareLost({ wounded, killed }, marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: WOUND_ROLLS + more + KILL_ROLLS }, () => 1 + Math.floor(rng.next() * 100)) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all);
+      // Drawn last, and only if there are any with them, so that no other die is moved. In a week that has been told of any, it costs what a raid does by the user's rule (storming.ts).
+      const die = () => 1 + Math.floor(rng.next() * 100);
+      if (week.royalists || week.alarmed) ({ wounded, killed } = tollOf((carried ? DANGER_CARRIED : DANGER_BEATEN) + DANGER_ROUSED * r + 4 * armed, { killed: die(), wounded: die(), ...(week.alarmed ? { warned: { stoodOff: !carried } } : {}) }, p.theirs ? p.all : SEAMEN_LANDED + marines));
+      const lost = shareLost({ wounded, killed }, marines, p.theirs ? p.all : SEAMEN_LANDED + marines, marines || p.theirs ? Array.from({ length: p.theirs ? 100 : WOUND_ROLLS + KILL_ROLLS }, die) : [], p.theirs), ours = oursOf(lost), both = lostTogether(week, lost, !carried, p.all);
       const party = p.theirs ? `${numberWords(p.ours)} of our own people and ${countWords(p.theirs)} of ${THEIR_OFFICER}'s` : marines ? `${numberWords(SEAMEN_LANDED)} seamen and ${numberWords(marines)} marine${marines === 1 ? "" : "s"}` : "the party";
       week.wounded += ours.wounded;
       week.killed += ours.killed;
@@ -474,8 +478,6 @@ export interface RaidPlayed {
   };
 }
 
-/** Her company (the Albatross class's complement): what is gone of it weakens the officers' parties (J7 2). */
-const COMPANY = 121;
 /** A party the officers lead without the first lieutenant, led by the master's mate (ESTIMATE). */
 const WITHOUT_HIM = 0.8;
 /** Days a wounded officer is on the surgeon's list (ESTIMATE). */

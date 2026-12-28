@@ -1510,13 +1510,18 @@ npm start the-week -- --royalists 16 --alarmed    and the ship was seen on the s
 
 A trial of the rules, by name only: there is nothing of it in your career yet.
 
-  They go in with your landing parties, and about twenty of your own with them, or enough to make
-  fifty in all. They know the lanes, and a party that has them does not lose its way.
-  The more of them there are, the better a raid goes, and the fewer of your marines and seamen are
-  hurt. But a large party takes the boats two journeys, and is more easily heard.
-  They can be lost, and nobody comes in their place. The wounded mend in the offing, after yours.
-  With sixty or more, your officers may propose Fort-la-Latte.
-  On a coast that has been warned every battery is awake all week, and a raid is all but hopeless.
+  As many as fifty of them go in with a landing party, with twenty of your own: the boats hold
+  seventy. If they are few, more of your own make up fifty. Any others wait for the next raid.
+  Up to fifty, the more there are the likelier a raid is to succeed: they are more men, they know
+  the lanes, and they can answer a sentry in French. More than fifty add nothing to one raid.
+  A raid costs about as many men with them as without: five killed and fifteen wounded, more or
+  less. While there are twenty of them in the party, nine in ten of those hit are theirs. With
+  fewer it is half and half; and with none left, all of them are yours.
+  Nobody comes in place of those lost. The wounded mend in the offing, after yours.
+  With too few left to land a party and work the ship, there are no raids to be had.
+  With fifty or more, your officers may propose Fort-la-Latte.
+  On a coast that has been warned a raid is two fifths less likely to succeed, and costs twice
+  the killed and wounded.
 
 npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
 

@@ -10,14 +10,16 @@ export type Fates = Record<(typeof FATES)[number], number>;
 /** Those lost by a party, the officer who led it apart. */
 export interface LostMen { marines: Fates; seamen: Fates; leader?: "killed" | "wounded"; /** The royalist soldiers who went with them (royalists.ts), if there were any. */ royalists?: Fates }
 
-/** The losses as they were drawn, shared one man at a time. `party`: how many went in all, `marines` of them marines and `royalists` of them royalists; `dice`: from 1 to 100, one for each man lost but the leader. */
+/** With royalists in the party, so many in a hundred of those who fall are theirs while there are twenty of them or more; with fewer, half are; and with none left, none (the user, 2026-12-28). */
+const THEIR_PART = 90, TWENTY = 20, HALF = 50;
+/** The losses as they were drawn, shared one man at a time. `party`: how many went in all, `marines` of them marines and `royalists` of them royalists; `dice`: from 1 to 100, one for each man lost but the leader, and with royalists there two for each of ours. */
 export function shareLost(cost: { killed: number; wounded: number; missing?: number; leader?: "killed" | "wounded" }, marines: number, party: number, dice: readonly number[], royalists = 0): LostMen {
   const out: LostMen = { marines: { killed: 0, missing: 0, wounded: 0 }, seamen: { killed: 0, missing: 0, wounded: 0 }, ...(cost.leader ? { leader: cost.leader } : {}), ...(royalists ? { royalists: { killed: 0, missing: 0, wounded: 0 } } : {}) };
-  let red = marines, theirs = royalists, men = party, k = 0;
-  for (const f of FATES) for (let i = (cost[f] ?? 0) - (cost.leader === f ? 1 : 0); i > 0; i--, men--) {
-    // The marines are at one end of the die and the royalists at the other, so that nobody is moved by there being none of the one or the other.
-    const d = red > 0 || theirs > 0 ? dice[k++ % dice.length]! : 0;
-    if (red > 0 && d <= (100 * red) / men) { out.marines[f]++; red--; } else if (theirs > 0 && d > 100 - (100 * theirs) / men) { out.royalists![f]++; theirs--; } else out.seamen[f]++;
+  let red = marines, theirs = royalists, own = party - royalists, k = 0; const die = () => dice[k++ % dice.length]!;
+  for (const f of FATES) for (let i = (cost[f] ?? 0) - (cost.leader === f ? 1 : 0); i > 0; i--) {
+    if (theirs > 0 && die() <= (theirs >= TWENTY ? THEIR_PART : HALF)) { out.royalists![f]++; theirs--; continue; }
+    if (red > 0 && die() <= (100 * red) / own) { out.marines[f]++; red--; } else out.seamen[f]++;
+    own--;
   }
   return out;
 }

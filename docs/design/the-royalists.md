@@ -22,26 +22,38 @@ A hundred was the first figure for the men on the beach. It was cut to sixty bec
 
 ## The rule
 
-1. **The number aboard is the score, and nobody calls it one.** The first lieutenant counts them up the side, as now. From then on it is a fact of the ship: so many royalists aboard, so many fit. No points and no par are shown.
-2. **They go ashore in the raids in the place of our own people.** Now fifty of ours land. With royalists aboard, twenty of ours go (the officer, the marines and those who lay the powder), with as many royalists as there are. If the two come to fewer than fifty, our own make up the number.
-3. **More men carry a place more often,** by what twenty more men are worth in the rules already (`TWENTY` in `storming.ts`). They are of the country, and so the party does not lose its way in the lanes.
-4. **The losses fall on those who are there,** by the rule that shares them now between marines and seamen (`shareLost`). So ours fall as the royalists' number rises.
-5. **Those lost are not there for the next raid.** The number falls through the week.
+As the user settled it on 2026-12-28, after seeing the first figures. It takes the place of the first rule, by which the losses fell as the number rose.
 
-No rule is set to give a wanted answer: 2 and 3 use figures that are in the game. That a royalist fights as well as one of our seamen is an ESTIMATE, and the weakest thing here.
+1. **The number aboard is the score, and nobody calls it one.** The first lieutenant counts them up the side. From then on it is a fact of the ship: so many aboard, so many fit. No points and no par are shown.
+2. **Fifty of them do all for a raid that can be done.** "Getting 50 men off the beach would basically max out the raid success." So at most fifty land, with twenty of ours, which is the seventy that the boats hold. The others are there for the next raid. They help by "superior numbers, local knowledge, french language, etc.": in the rules, at the wall, on the way to it, and coming off (`HELP` in `storming.ts`, ESTIMATES).
+3. **A raid costs about as much whoever is in it:** "the casualities should be about the same either way, and maybe higher: 5 dead and 15 wounded per raid on average". That is the average of all raids. A quiet one costs less, and a party that is beaten off loses more (`tollOf`).
+4. **It is they who pay for it.** "90% of those losses go to Royalists until the count of royalists goes below 20, when it splits evenly between ship's crew and french soliders (until the french soliders are gone)." With none, "the injuries fall on the ship's crew entirely" (`shareLost`).
+5. **Those lost are not there for the next raid.** So a hundred are worth more than fifty over a week, though not in any one raid.
+6. **On a coast that was warned,** each raid is "40% less likely to succeed and has double the dead and wounded". The officers still propose raids there, and one of them speaks against each.
+7. **Esteem goes by the number brought off the beach,** and not by who came home from the raids: "rescuing 100 soliders and getting the spies on and off greatly increases the esteem from the Jersey Captain and the inner circles of the admirality who hear about the performance."
+
+Two things were added, for the user to overrule. With fewer than thirty of ours left over to work the ship, no party is landed: without that, a captain who raided every day lost more men than he had. And a party can lose no more than four in five, so that on a warned coast a party of fifty comes to about 34 lost and not forty.
+
+A week that was never told of any royalists, which is the one the career has today, goes by the old losses, and plays word for word as it did (1200 weeks, 4789 raids, the same hash as `main`).
 
 ## What it does, measured
 
-Three thousand nights for each case, by the first lieutenant's own plan, on a coast not much alarmed. "Destroyed" is how often in a hundred; "ours" is our own killed, wounded and missing for each raid, on the average.
+Fifteen hundred nights for each case and battery, by the first lieutenant's own plan, on a coast not much alarmed. "Destroyed" is how often in a hundred, at Bréhat, Saint-Quay, the Pointe du Roselier and Fort-la-Latte.
 
-- **Bréhat:** no royalists, 46 destroyed, 4.3 of ours. Forty-four royalists, 50 and 1.4. Sixty, 56 and 1.1. A hundred, 67 and 0.8.
-- **Saint-Quay:** none, 42 and 4.5. Forty-four, 45 and 1.5. Sixty, 50 and 1.2. A hundred, 60 and 0.8.
-- **The Pointe du Roselier:** none, 42 and 4.5. Forty-four, 45 and 1.5. Sixty, 50 and 1.2. A hundred, 58 and 0.8.
-- **Fort-la-Latte:** none, 27 and 3.8. Forty-four, 36 and 1.4. Sixty, 40 and 1.1. A hundred, 50 and 0.7.
+- **None:** destroyed 45, 40, 40 and 27. A raid costs 5.0 killed and 15.4 wounded, all ours.
+- **Thirty:** 63, 55, 57 and 46. It costs 4.4 and 13.4; of those hit or missing, 4.9 are ours and 13.3 theirs.
+- **Fifty, or any more:** 76, 63, 68 and 59. It costs 5.1 and 15.6; 2.6 are ours and 18.4 theirs.
+- **On a warned coast:** with none, 26, 23, 23 and 15, at 8.4 and 25.8; with fifty, 45, 37, 40 and 35, at 10.6 and 32.5.
 
-On a roused coast everything is worse and the order is the same: Bréhat goes from 30 destroyed with none to 49 with a hundred.
+**Whole weeks, by the officers' first plan** (`npx tsx scripts/royalist-weeks.ts --seeds 800`; about two raids a week). For each number aboard: batteries destroyed; weeks with none destroyed; then our own killed and wounded.
 
-Below about thirty they save our people and do not carry the place more often. Above it they do both.
+- **None:** 0.95; 29 weeks in a hundred; 8.8 and 27.
+- **16:** 1.10; 21; 4.1 and 14.
+- **30:** 1.25; 16; 1.6 and 8.7.
+- **50:** 1.44; 8; 1.0 and 4.3.
+- **80 or more:** 1.50; 6; 0.9 and 3.1.
+
+A captain who takes a raid whenever one is put to him has 1.46 with fifty and 1.70 with a hundred, for he has people left for Fort-la-Latte.
 
 ## Where the number is felt
 
@@ -102,21 +114,23 @@ Not measured: one trip more and no further, which is the likeliest thing for a p
 
 `npm start the-week -- --royalists 100 [--alarmed]`; the handoff's entry has the files. With no royalists aboard nothing in the week changes.
 
-- **What more men cost** (ESTIMATES). Past seventy the boats go twice, about half an hour longer ashore. Each twenty over fifty makes the party easier to hear, and gives the enemy more to hit once it is fighting or followed.
-- **The dead** are brought off and buried at sea, unless the party was driven off or more than a tenth of it was killed. Then they are left.
-- **The council.** M. de Kergoat has a seat. Fort-la-Latte is proposed only with sixty or more fit.
-- **A coast that saw her on the sand.** Every battery keeps a double guard all the week, and the officers propose no raid. The coast's general alarm wears off as it does in any week, so that the pickup is not spoiled by it.
-- **d'Auvergne** speaks of them in private, last of all. Nothing is said of them in the admiral's letter, the papers or the career's log. His regard goes by how many came home: up for sixty or more, unchanged from thirty, down below that.
+- **The dead** are brought off and buried at sea, unless the party was driven off or more than fifteen in a hundred of it were killed. Then they are left.
+- **The council.** M. de Kergoat has a seat. Fort-la-Latte is proposed only with fifty or more fit.
+- **A coast that saw her on the sand.** Every battery keeps a double guard all the week: rule 6 above. The coast's general alarm wears off as it does in any week, so that the pickup is not spoiled by it.
+- **d'Auvergne** speaks of them in private, last of all. Nothing is said of them in the admiral's letter, the papers or the career's log. His regard goes by how many were brought off: greatly for a hundred, up for fifty, unchanged from twenty, and down below that. At a hundred he says that he will speak of it to three gentlemen in London, and the captain's standing as a seaman rises by one.
 
-**Whole weeks, by the officers' first plan** (`npx tsx scripts/royalist-weeks.ts`; 1500 seeds each, about two raids a week). For each number aboard: batteries destroyed; weeks with none destroyed; then our own killed, wounded and missing.
+## As built: R4 (2026-12-28)
 
-- **None:** 0.97; 27 weeks in a hundred; 0.81, 6.3 and 0.55.
-- **16:** 0.97; 27; 0.52, 4.0 and 0.53.
-- **50:** 1.06; 23; 0.29, 2.1 and 0.24.
-- **90:** 1.19; 17; 0.28, 1.9 and 0.18.
-- **120:** 1.25; 15; 0.29, 1.8 and 0.16.
+`npm start raid -- --royalists 60` (or `raid-night`); the rules, the boats and every figure are in `batteries.md`. Whom a hit finds is the rule above. What the royalists do for the raid comes from what Erquy's rules had already: more men in the assault, a climb that they know, and a sentry answered in French.
 
-So the first fifty mostly spare our own people, and those past fifty mostly bring the raids off. A poor night can still be won. On a warned coast, a captain who raids every day against advice destroys nothing in ninety-nine weeks of a hundred.
+What a raid costs there comes out of the play, and was not set to the user's five and fifteen. For the officers' own plan, the strand by day, over 300 raids:
+
+- **None:** carried 75 times in a hundred; 3.3 killed and 7.5 wounded, all ours.
+- **Fifty:** carried 88 times; 4.8 and 12.9, of whom 2.2 in all are ours.
+
+By night, or from the cove, it costs less: from 0.8 killed and 1.9 wounded to 4.3 and 11.4.
+
+**Not measured:** the cove with the town battery firing. The figures are for a ship lying undisturbed, and by them the cove is much the cheaper place. The first lieutenant proposes the strand because the cove lies under that gun, and until it is measured there is nothing to say against him.
 
 ## The names the steps share
 

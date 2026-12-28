@@ -155,10 +155,10 @@ function soldiersAshore(c: Career): string[] {
   return [`The castle sends its own boats for ${THEIR_OFFICER}'s people${n > FEW ? `, and they are most of an hour taking off ${countWords(n)} of them` : `, ${n === 1 ? "of whom there is one" : `of whom there are ${countWords(n)}`}`}. ${r.wounded ? "Mr Rennie sees his wounded down in a chair, and is particular about it. " : ""}${THEIR_OFFICER} goes last, and shakes hands with every man in the waist of the ship before he will go over the side.`];
 }
 
-/** By how much the number who came home moves Captain d'Auvergne: many of them, few, or something between (ESTIMATES, at the numbers by which the officers think of them). */
-const byTheNumber = (n: number) => (n >= MANY ? 1 : n >= FEW ? 0 : -1);
-/** A hundred came, or so near it that he would not say otherwise. */
-const AS_HE_ASKED = 90;
+/** A hundred brought off, with his four friends home as well: what he asked for. */
+const AS_HE_ASKED = 100;
+/** By how much the number brought off the beach moves Captain d'Auvergne: greatly for a hundred (the user, 2026-12-28), and otherwise many, few, or something between (ESTIMATES). Those who fell in the raids are not held against the captain. */
+const byTheNumber = (came: number) => (came >= AS_HE_ASKED ? 2 : came >= MANY ? 1 : came >= FEW ? 0 : -1);
 
 /**
  * What he thinks of the soldiers, told to the captain and to nobody else (the-royalists.md, R6): he sent for a hundred. By order there is nothing of them in the ship's log, and there is nothing in any letter
@@ -166,15 +166,15 @@ const AS_HE_ASKED = 90;
  */
 function inPrivate(c: Career): Beat | null {
   const r = c.service?.week?.royalists; if (!r) return null;
-  const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(n), by: Effect[] = [{ regard: "dauvergne", by: byTheNumber(n) }];
+  const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(r.came), by: Effect[] = [{ regard: "dauvergne", by: byTheNumber(r.came) }, ...(r.came >= AS_HE_ASKED ? [{ seamanship: 1 }] : [])];
   const asked = "I sent for a hundred";
   const words = !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
-    : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat."`
-    : n >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. There are ${many} men eating in my barrack who would have been shot against a wall at Saint-Brieuc if you had been in more of a hurry to be gone. I don't forget such things, and nor will they."`
-    : n >= MANY ? `"${asked}, ${surname}, and you have brought me ${many}. I know that beach, and I know what it is in December. I did not think to see so many, and I am obliged to you for every one."`
-    : n >= FEW ? `"${asked}, ${surname}, and I have ${many}. I know that beach, and I know what it is in December, and I don't reproach you with it. But I had hoped for more, and I'd sooner you heard that from me than from somebody else."`
-    : `"${asked}, ${surname}. ${cap(many)} came up the hill this morning, and I stood at the window for some time in case there should be others. You'll have had your reasons, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
-  const gone = !lost ? "" : `"${cap(countWords(lost))} more came off that beach with you, and ${lost === 1 ? "is" : "are"} not here," he says. "Kergoat tells me that ${lost === 1 ? "he" : "they"} fell among the guns with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
+    : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat. He tells me that you took ${many} off that beach, and that they went afterwards where he had asked for them to be sent."`
+    : r.came >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. You took ${many} men off that beach who would have been shot against a wall at Saint-Brieuc if you had been in more of a hurry to be gone. There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`
+    : r.came >= MANY ? `"${asked}, ${surname}, and you have brought off ${many}. I know that beach, and I know what it is in December. I did not think to see so many, and I am obliged to you for every one."`
+    : r.came >= FEW ? `"${asked}, ${surname}, and you brought off ${many}. I know that beach, and I know what it is in December, and I don't reproach you with it. But I had hoped for more, and I'd sooner you heard that from me than from somebody else."`
+    : `"${asked}, ${surname}, and you brought off ${many}. I stood at the window for some time this morning in case there should be others. You'll have had your reasons, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
+  const gone = !lost ? "" : `"${cap(countWords(lost))} of them ${lost === 1 ? "is" : "are"} not here," he says. "Kergoat tells me that ${lost === 1 ? "he" : "they"} fell among the guns with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
   return {
     title: "On the stair", lines: paragraphs(
       `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []),

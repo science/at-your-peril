@@ -1,6 +1,7 @@
 /**
  * Whole weeks before the pickup, played by the officers' own plans, with no royalist soldiers aboard, with few and with many (docs/design/the-royalists.md, R7): is the number brought off the beach felt
  * in the week, and can a poor one still be won? Everything is left to chance, as a captain leaves it who settles nothing himself.
+ * With none aboard it is a week by the user's rule all the same, in which every loss is ours; a week that was never told of any, as the career has it today, is another thing.
  *
  *   npx tsx scripts/royalist-weeks.ts [--seeds 1500] [--came 0,16,50,90,120]
  *
@@ -20,7 +21,7 @@ const FIRST = "the first plan put to him", RAID = "a raid whenever one is put to
 type Captain = typeof FIRST | typeof RAID | typeof ALONE;
 
 function week(seed: number, came: number, captain: Captain, alarmed: boolean) {
-  const w = createWeek(seed, 29, { ...(came ? { royalists: royalistsOf(came) } : {}), alarmed }), n = { raids: 0, down: 0, latte: 0, killed: 0, hurt: 0, missing: 0, theirs: 0, theirsHurt: 0 };
+  const w = createWeek(seed, 29, { royalists: royalistsOf(came), alarmed }), n = { raids: 0, down: 0, latte: 0, killed: 0, hurt: 0, missing: 0, theirs: 0, theirsHurt: 0 };
   while (w.day <= weekDays(w)) {
     let stands = planStands(w);
     if (!stands || stands.state === "done" || stands.state === "broken") {

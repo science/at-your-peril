@@ -14,7 +14,7 @@ import { goneOf, marinesWords } from "./lost-men.ts";
 import { MARINES_LENT } from "./promises.ts";
 import { costApart, deadOf, partyOf, THEIR_OFFICER } from "./royalists.ts";
 import { is, only, pruned, toldOf, type Numbers } from "./night-book.ts";
-import { ashore, byDaylight, comesOf, didOf, LANDS, lostAshoreBy, moonUp, plansOf, SENT, signOf, strays, twoTrips, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
+import { ashore, byDaylight, comesOf, didOf, landedIn, LANDS, lostAshoreBy, moonUp, plansOf, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
 import { hoursWords } from "./week-chart.ts";
 
@@ -69,7 +69,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   const moments: Record<string, Moment> = {}, acts: Record<string, Act> = {}, act = (id: string, answers: Line[], ...changes: Change[]) => { acts[id] = { answers, changes }; };
   const sets = <K extends keyof RaidPlan>(k: K, v: RaidPlan[K]): Change => ({ count: k, by: (NUMBER[k] as Record<string, number>)[v]! });
   /** The royalist soldiers who go with them, if there are any (royalists.ts): what is said of the party's number, and of who went first and who fell, is then said otherwise. */
-  const theirs = n.royalists ?? 0, party = partyOf(theirs), twoLots = twoTrips(n), K = THEIR_OFFICER;
+  const party = partyOf(n.royalists ?? 0), theirs = party.theirs, K = THEIR_OFFICER;
   const plans = plansOf(n), many = (k: number) => (k === 1 ? "one man" : `${numberWords(k)} men`);
 
   /** What was seen of the place by daylight, when she looked in there earlier in the week. */
@@ -115,7 +115,6 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     shows: "battery-chart",
     lines: [
       line(TIDE[n.battery]!),
-      ...(twoLots ? [line(t(`"And the boats will take seventy at once, sir, and no more," says ${M}, "so that these must go in two lots, and come off in two. That's half an hour and better on the beach for the first of them, and as long again for the last."`, `"It's two trips for the boats again, sir, with so many," says ${M}, "and the tide won't stand still for the second."`))] : []),
       line(n.moon === null ? t(`"There's no moon to walk by, sir, nor for anybody to see them by."`, `"And no moon, sir, to speak of," he says.`) : t(`"They'll have a piece of a moon to walk by, until about ${clock(n.moon)}, and so will anybody who is looking for them."`, `"The moon's up until about ${clock(n.moon)}, for whatever that's worth to either side."`)),
       ...BEACHES.map((b) => line(t(`"We'll be ${long(b)} on shore, sir, from the boats to the boats, and nobody was ever quicker than he had meant to be," says ${one}. "At seven they've hardly finished their supper. By midnight it's one man and a fire. At four it's the same man, and he has stopped walking up and down."`, `"Reckon upon ${long(b)}, sir," says ${one}. "As to the hour, the later we are the sleepier they'll be, and the sooner it's day."`), is("beach", NUMBER.beach[b]))),
     ],
@@ -175,7 +174,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   moments.away = {
     shows: "battery-away",
     lines: [
-      ...HOURS.map((h) => line(t(`At ${leaves(h)} the ${company.ship} lies to a mile off ${where}, with her boats in the water on the side away from the land, and ${twoLots ? "seventy men go down into them one at a time, while the rest sit along the gangway until the boats shall come back for them" : theirs ? `${countWords(party.all)} men go down into them one at a time` : "fifty men go down into them one at a time"}. Each has a strip of white canvas tied round his left arm, so that they may know one another on shore.`,
+      ...HOURS.map((h) => line(t(`At ${leaves(h)} the ${company.ship} lies to a mile off ${where}, with her boats in the water on the side away from the land, and ${theirs ? `${countWords(party.all)} men go down into them one at a time` : "fifty men go down into them one at a time"}. Each has a strip of white canvas tied round his left arm, so that they may know one another on shore.`,
         theirs ? `The boats are away by ${leaves(h)}, with the same white rag on every arm, and ${K} goes down the side when he has counted the last of his people into them.` : `The boats are away by ${leaves(h)}, with the same white rag on every arm, and nobody has had to be told anything twice.`), is("hour", NUMBER.hour[h]))),
       ...(marines === 1 ? [line(t(`The one marine who is left of Sir Edmund's twelve goes down after the rest, and has a thwart to himself.`, `Sir Edmund's one marine had found his place before anybody else had found his hat.`))]
         : marines ? [line(launch ? t(`Sir Edmund's ${redcoats} have the new launch, and sit up straight in her in two rows, as if they were to be painted.`, `The ${sergeant} from the flagship had his ${redcoats} into the launch before anybody else had found his hat.`) : t(`Sir Edmund's ${redcoats} go down in step, and have to be told that a ladder does not need it.`, `The ${sergeant} from the flagship had his ${redcoats} down the side before anybody else had found his hat.`))]
@@ -287,7 +286,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     const hurt = c.leader === "wounded" ? c.wounded - 1 : c.wounded, killed = dead ? c.killed - 1 : c.killed, besides = c.leader ? " besides" : "";
     const cost = theirs ? `"${costApart(fell, again % 2, c.leader)}"` : hurt || killed ? t(`"The surgeon has ${hurt ? `${numberWords(hurt)} of them` : "nobody"} below${besides && hurt ? besides : ""}, sir${killed ? `, and ${numberWords(killed)} ${killed === 1 ? "is" : "are"} dead` : ""}."`, `"${[...(killed ? [`${numberWords(killed)} killed${besides}`] : []), ...(hurt ? [`${numberWords(hurt)} hurt${killed ? "" : besides}`] : [])].map((x, i) => (i ? x : cap(x))).join(", and ")}, sir, by my list."`)
       : c.leader ? (dead ? t(`"He's the only one, sir."`, `"The rest are whole, sir."`) : t(`"It's only me that they hit, sir."`, `"The others are whole, sir."`)) : c.missing ? t(`"The rest are whole, sir."`, `"All the others are aboard, sir."`) : p.then === "more" ? t(`"Everybody has come off, sir, my fifty and your twenty."`, `"Seventy of us, sir, and not a cut finger in the seventy."`) : t(`"I took fifty on shore, sir, and I've brought fifty off."`, `"Nobody has so much as a cut finger, sir."`);
-    const lies = theirs && killed ? deadOf(fell, c.went === "beaten", party.all + (p.then === "more" ? SENT : 0)) : undefined, others = dead ? "the others who were killed" : "the dead";
+    const lies = theirs && killed ? deadOf(fell, c.went === "beaten", landedIn(n, p)) : undefined, others = dead ? "the others who were killed" : "the dead";
     const bodies = lies === "brought" ? t(`"We've brought off ${others}, sir, and laid them under a sail in the launch."`, `"We carried ${others} down with us, sir. ${K} would not hear of anything else, and nor would I."`) : lies ? t(`"We had to leave ${others} where they fell, sir."`, `"I couldn't bring off ${others}, sir. They were lying close under the wall."`) : null;
     const last = c.state === "destroyed" ? t(`"That will have rattled the windows at Saint-Brieuc, sir," says ${M}, who has not stopped looking at the glow.`, `"They'll want a new battery, sir," says ${M}, "and somebody to explain the old one."`)
       : c.state === "spiked" ? t(`"They'll have a man there with a drill by dinner-time, sir," says ${M}, "but they'll have a company of foot there too, and that's a company which isn't at Erquy."`, `"It'll be firing again in a day or so, sir," says ${M}. "I'd not come this way tomorrow."`)
