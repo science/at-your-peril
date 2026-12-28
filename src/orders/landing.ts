@@ -220,7 +220,7 @@ const DUE_ALLOWED = 1800;
 /** He names the time to the half hour, later rather than sooner (s). */
 const DUE_TO = 1800;
 /** A trip reckoned shorter than this (s) is out of sheltered water close in: he allows half as much again, and names the quarter hour. ESTIMATE. */
-const SHORT_TRIP = 2400;
+const SHORT_TRIP = 3600;
 
 /**
  * When her officer looks to be back alongside (NB15): the party into the boat, the pull in and out at muffled oars'

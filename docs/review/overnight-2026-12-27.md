@@ -13,6 +13,11 @@ Kept by the session that has the pilot's channel, for the user's next interview.
 - **By night the master says how far off the line she is,** in yards, and he asks for the jolly boat early enough for her to be at the bar.
 - **The times told are nearer the truth:** weighing is told till she is free, and the cutter's first trip to the quarter hour.
 - **"Wait for it", of the friends' light, is kept:** the passengers go in when it shows, without a second order. Before, the order was dropped and nobody said so.
+- **"Send the cutter in"** sends the cutter in. It was read as a signal telling a prize to go into port, in every level of mission 2.
+- **"Stand out to sea" outside the bar** goes out to sea. It was steered back in over the sands, because the master reckoned her a thousand yards short of where she was.
+- **The master's reckoning counts her way at slow speeds,** under sweeps above all, in every level. He counted half of it before.
+- **The night's end is told on a page:** the men who came off, the four, and the log that you are asked to sign.
+- **The pilot says how long the light will serve** when you ask him about the water, and does not have you let go where she would swing on to the bank.
 - **A course given while the anchor is coming up** is steered as soon as she is free. It was lost before, and the topsails were set.
 
 **In every level,** ordered to weigh while she lies head to wind with shoal water close to leeward, the master offers to turn her head with the sweeps first.

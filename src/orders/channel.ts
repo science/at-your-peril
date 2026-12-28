@@ -139,6 +139,15 @@ export function wayOut(world: World): number | null {
   return stage === "line" || stage === "pool" ? norm360(world.channel!.line + 180) : null;
 }
 
+/** So far outside the bar (m along the line), and so wide of it, the way to sea is the pilot's yet. */
+const TO_SEA = 1600, TO_SEA_WIDE = 800;
+/** "Stand out to sea" in the pilot's channel or not long out of it: the line's own course out, whatever the chart shows where he reckons her (deg true). Null further off. */
+export function seaByTheLine(world: World): number | null {
+  if (!world.channel) return null;
+  const { along, off } = byTheLine(ours(world).ship);
+  return along <= HEAD && along >= MOUTH - TO_SEA && Math.abs(off) <= TO_SEA_WIDE ? norm360(world.channel.line + 180) : null;
+}
+
 /** In the channel, or so near its mouth that a minute on the wrong course puts her on the sands. */
 export function byTheSands(world: World): boolean {
   if (!world.channel) return false;

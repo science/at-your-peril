@@ -1660,6 +1660,7 @@ a French night signal made back to them. The lexicon reads "send up a rocket and
 
 **The last of the newcomer's words (2026-12-28), every level with people for the shore.** No new intent and no new verb. `land` and `take-off`: "send the cutter in" (it was read as `signal-vessel`, a prize sent into port), "send the cutter in again",
 "send in the four"; "send the boats" is made two orders by the normaliser. `ask` about `position`: "take a fix". About `hidden`: "how long have we till the light goes?". About `advice`: "press her off with sail". `measure` the `bar`: "can we go in by night?".
+"Recall the boats" is made two orders by the normaliser. `wait-for`: "call me when the light shows", "let me know when the boat's back", "tell me when it's dark".
 
 **A newcomer's words on mission 2's coast (2026-12-28, `misread-orders.md`).** No new intent and no new verb; the wordings are the rows of `src/command/plain-service.ts`, and `test/command/misread-orders.test.ts` has a sample of each with the line it means. Those Jev is likeliest to get
 wrong, because the words mean something else in other levels: with people for the shore, `boat` recall: "bring her home", "call them off", "come back"; `land` or `take-off`: "send them in", "take them in", "go in for them"; `stand-out`: "back off", "leave the bay", "run out". With a battery to be taken, `storm`: "send the men in",

@@ -6,7 +6,7 @@
  *   log as last hove, and her leeway as last measured from the wake, summed into a run. He does not
  *   know the current.
  * - **The log is hove** every hour, after a tack or a wear, and whenever her speed has plainly
- *   changed (by more than a knot). The speed is read to a tenth of a knot. The leeway is measured at
+ *   changed (by more than a knot; by a third of it, at three knots and less). The speed is read to a tenth of a knot. The leeway is measured at
  *   each heave, as the angle between her wake and her keel, to a quarter point: what Hutchinson,
  *   Moore and Bowditch say a good officer did, rather than the period rule of thumb by sail carried,
  *   which would put her nearly a mile an hour off her track on this game's hulls.
@@ -284,6 +284,9 @@ function heave(world: World): Reckoned["log"] {
   return { t: world.t, kn: Math.round(toKnots(s.u) * 10) / 10, leeway: Math.round(leeway / quarter) * quarter };
 }
 
+/** A plain change of her speed (kn): SPEED_CHANGED_KN with way on her; at three knots and less a third of what the log gave, for half a knot is much to a ship making one. ESTIMATE. */
+const plainChange = (kn: number): number => Math.min(SPEED_CHANGED_KN, Math.max(0.3, kn / 3));
+
 /** Below this speed ahead (kn) the log line reads her drift, not her way. */
 const DRIFT_BELOW_KN = 1;
 /** Drifting, the line is read again this often (s): her drift changes with the wind and the sea. */
@@ -329,7 +332,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   }
   const turned = events.some((e) => e.type === "ManoeuvreCompleted" && (e.data?.kind === "tack" || e.data?.kind === "wear"));
   const drifting = s.u < DRIFT_BELOW_KN * KNOT, every = drifting ? DRIFT_EVERY : LOG_EVERY;
-  if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Math.hypot(s.u, s.v) : s.u) - r.log.kn) > SPEED_CHANGED_KN
+  if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Math.hypot(s.u, s.v) : s.u) - r.log.kn) > plainChange(r.log.kn)
     // Drifting, the line's angle is watched: a point's change and it is read again.
     || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) {
     r.log = heave(world);

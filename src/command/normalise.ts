@@ -74,6 +74,7 @@ export function normalise(line: string): Normalised {
     // "Send both boats for the soldiers" (the pilot's channel): two orders likewise.
     .replace(/^send (?:in )?(?:both|the|both the|both of the|our) boats(?: in| ashore)? (?:for|to (?:fetch|bring off|take off)) (?:the )?(soldiers|royalists)(?= *[.!?]*$)/, "send the cutter for the $1 and send the jolly boat for the $1")
     .replace(/^send (?:in )?(?:both|the|both the|both of the|our) boats(?: (?:in|ashore|in again|again|to the beach))?(?= *[.!?]*$)/, "send the cutter and send the jolly boat")
+    .replace(/^(?:(?:recall|call back|bring back|call in|get back) (?:both|all|the|both the|both of the|all the|our) boats(?: back)?|(?:call|bring|get) (?:both|all|the|both the|both of the|all the|our) boats back)(?= *[.!?]*$)/, "recall the cutter and recall the jolly boat")
     .replace(/[^a-z0-9'¼½¾<> ]+/g, " ")
     .replace(/<dot>/g, ".")
     .replace(/(^|\s)'+|'+(?=\s|$)/g, "$1")

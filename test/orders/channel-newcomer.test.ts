@@ -7,6 +7,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { contextFor } from "../../src/command/context.ts";
+import { readWait } from "../../src/command/service-words.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { channelStage, paceChecks } from "../../src/orders/channel.ts";
@@ -98,9 +99,23 @@ describe("his plain words", () => {
   });
 });
 
+describe("called when the light shows", () => {
+  // With auto-pause off he promised it, and lay there from half past five till a quarter to nine (the evening played on the page, 2026-12-28).
+  it.each(["off", "normal"] as const)("he is called at it, auto-pause %s", (autoPause) => {
+    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning;
+    Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 }); for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+    w.t = at(17, 10); me.lights = "darkened";
+    const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause });
+    say(s, "let go the anchor"); say(s, "wait 4"); w.officers.inquiry = null;
+    let said = "";
+    for (let i = 0; i < 5 && w.t < at(17, 29); i++) said += say(s, "call me when the light shows");
+    expect(said).toMatch(/A light on the shore/); expect(w.t).toBeLessThan(at(17, 33));
+  });
+});
+
 describe("the last of the lines he found unread (2026-12-28)", () => {
   const same = (line: string, as: string, from: () => Session = () => session()) => { const said = say(from(), line); expect(said, line).not.toMatch(LOST); expect(said, line).toBe(say(from(), as)); };
-  it.each([["send the boats", "send the cutter and send the jolly boat"], ["send both boats in", "send the cutter and send the jolly boat"], ["send the cutter in again", "send the cutter in"]])("%s", (line, as) => same(line, as, () => inPool()));
+  it.each([["send the boats", "send the cutter and send the jolly boat"], ["send both boats in", "send the cutter and send the jolly boat"], ["send the cutter in again", "send the cutter in"], ["recall the boats", "recall the cutter and recall the jolly boat"], ["call both boats back", "recall the cutter and recall the jolly boat"]])("%s", (line, as) => same(line, as, () => inPool()));
   it.each([["send in the four", "send in the passengers"], ["land the four", "land the passengers"], ["send the four in", "send in the passengers"], ["take a fix", "where are we?"], ["take a fix of our position", "where are we?"],
     ["how long have we till the light goes?", "how long until dark?"], ["how long will the light last?", "how long until dark?"], ["how much daylight have we left?", "how long until dark?"],
     ["can we go in tonight?", "is it too late to go in?"], ["can we go in by night?", "is it too late to go in?"], ["can we go in after dark?", "is it too late to go in?"]])("%s", (line, as) => same(line, as));
@@ -109,6 +124,9 @@ describe("the last of the lines he found unread (2026-12-28)", () => {
       same(line, as, from);
       expect(say(from(), line)).not.toMatch(/Signal midshipman/);
     }
+  });
+  it.each([["call me when the light shows", "light"], ["wake me as soon as they show their light", "light"], ["let me know when the boat's back", "boat"], ["call me when the cutter returns", "boat"], ["tell me when it's dark", "dark"]])("%s", (line, what) => {
+    expect(readWait(line)).toMatchObject({ kind: "wait-for", what });
   });
   it("press her off with sail is answered with what the master would do", () => {
     const aground = () => { const s = session(); ours(s.clock.world).ship.aground = { since: 0, at: "midships", lacking: 0.3, borne: 0.1, bottom: "sand" }; return s; };

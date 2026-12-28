@@ -4,7 +4,8 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
-import { OFFING_NM, seawardCourse } from "./pilotage.ts";
+import { seaByTheLine } from "./channel.ts";
+import { OFFING_NM, seawardCourse, standBackHeading } from "./pilotage.ts";
 import { bearingWords, offWords } from "./bearing-words.ts";
 import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
 import { nearerPoint, STAND_IN_WHOLE } from "./light-search.ts";
@@ -95,7 +96,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "full-and-by": return i.tack ? { kind: "full-and-by", tack: i.tack } : { kind: "full-and-by" };
     case "tack": case "wear": case "heave-to": case "refit": return { kind: i.kind };
     case "stand-out": {
-      const heading = seawardCourse(world, ours(world));
+      const line = seaByTheLine(world), heading = line === null ? seawardCourse(world, ours(world)) : standBackHeading(world, ours(world), line);
       // The night's work over, he means to go home: that needs no land to stand off from.
       if (heading === null && world.service?.ended) return { kind: "steer", heading: Math.round(ours(world).ship.heading), distanceNm: OFFING_NM, seaward: true };
       return heading === null ? NO_LAND_BY : { kind: "steer", heading, distanceNm: OFFING_NM, seaward: true };

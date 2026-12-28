@@ -4,6 +4,7 @@
  */
 import { aimsInHand } from "../present/aims-in-hand.ts";
 import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
+import { nightOutWords } from "../present/night-out-words.ts";
 import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
 import { comingWords } from "../present/patrol-words.ts";
@@ -2099,7 +2100,7 @@ function nightOver(s: Session): string[] {
   closeInquiry(s.clock.world);
   s.dayEnded = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
+  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
 }
 
 /** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */
@@ -2267,11 +2268,11 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   if (thing) return waitForThing(s, thing, look?.is === "coming" ? look : null, out);
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
-  if (w.what === "boat") return [...out, ...compress(s, NEXT_LIMIT, true)];
+  if (w.what === "boat") return [...out, ...compress(s, NEXT_LIMIT, true, undefined, () => waitedOut(s, w))];
   const say = w.what === "light" ? `we'll ${to ? `go on for ${to.name}` : "lie here"}, and watch for their light. I'll call you the moment it shows, or for anything in your night orders` : `we'll lie here till ${w.what === "dark" ? "it's dark" : "daylight"}${thenWords(s)}`;
   if (!again) out.push(spoken("officer-of-the-watch", `Aye aye, sir: ${say}.`));
   const was = dark();
-  return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? undefined : () => dark() !== was)];
+  return [...out, ...compress(s, w.what === "light" ? NEXT_LIMIT : 86_400, false, w.what === "light" ? "light" : true, w.what === "light" ? () => waitedOut(s, w) : () => dark() !== was)];
 }
 
 /** At anchor, or with one just let go: she is not to be hove to. */

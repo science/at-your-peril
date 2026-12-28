@@ -61,6 +61,8 @@ Each is landed by itself, test first. P1 to P4 come before the first mini-game i
   3. What it teaches is told on the page at the time it is wanted. A player is not sent to `help` to go on.
   4. Its end, and what came of it, are read on the page (P2), and the page goes on to what follows (P4).
   5. Its acceptance test is played through the page.
+
+  *The pilot's channel passes all five (2026-12-28, `test/deck/e2e-pilots.test.ts`). It is still not joined: that waits on the user's play.*
 - **P7. The whole of mission 2 on the page.** *Proof:* a browser test from the inn to the end of the last night, which sends nothing to the program's own input and fails if a line was printed that no page was sent. Then a newcomer, an agent who is given the page and nothing else, and then the user.
 
 **What may be joined,** each waiting on the user's play: the pilot's channel (T241) in the landing's place; the cutter in the surf (`the-cutter-game.md`), which must also be served by the game and hand back what the boat's errand hands back now; the patrol lugger; the lanterns on the cliff path; the pickup on a

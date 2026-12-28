@@ -163,6 +163,16 @@ describe("the jolly boat put to it as well", () => {
 });
 
 describe("what the officers say of it", () => {
+  // Asked every minute from 18:44 to 18:49, each time after a yes (the evening played on the page, 2026-12-28).
+  it("the jolly boat ordered to the bar once her soldiers are out of her, the master does not ask for her again", () => {
+    const s = inPool(at(18, 50)), w = s.clock.world;
+    say(s, "send the jolly boat for the soldiers"); until(s, () => (soldiersOf(w)!.ferried!.jolly?.load ?? 0) > 0, 30);
+    w.t = Math.max(w.t, at(19, 0));
+    expect(pilotChecksOf(w).map((f) => f.kind)).toContain("jolly-offered");
+    say(s, "send the jolly boat to the bar with a lantern");
+    expect(w.channel!.guide).toBeUndefined();
+    expect(pilotChecksOf(w).map((f) => f.kind)).not.toContain("jolly-offered");
+  }, 120_000);
   const master = (w: World) => pilotChecksOf(w).find((f) => f.kind === "jolly-offered");
   it("the evening's work is the soldiers once the four are ashore, then the way out", () => {
     const s = inPool(), w = s.clock.world;

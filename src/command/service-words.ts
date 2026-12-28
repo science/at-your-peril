@@ -200,7 +200,9 @@ const WAIT_HOUR = new RegExp(`^${LET_US}(?:${UNTIL.replace("(?:wait|", "(?:")}|w
 const hereToo = (said: string): { here?: true } => (/\b(?:here|stop|stay|sit|lie|lying|heave|hold|remain|anchor|still|where we are)\b/.test(said) ? { here: true } : {});
 
 /** "Wait for the light", "wait until dark", "wait here until half past five": the ship lies to, and time runs on to it. */
-export function readWait(said: string): Intent | null {
+export function readWait(line: string): Intent | null {
+  // "Call me when the light shows", "let me know when the boat's back": the wait, asked for as the officer offers it.
+  const said = line.replace(/^(?:call|wake|rouse|tell|warn|send for|let) me (?:know )?(?:when|as soon as|the moment|once) (.+)$/, (_, x: string) => `wait until ${x.replace(/^(.*\b(?:boat|cutter))'s /, "$1 is ")}`);
   if (/^first light$/.test(said)) return null;
   if (WAIT_DAY.test(said) && !/\b(?:for|until|till) (?:the )?light$/.test(said)) return { kind: "wait-for", what: "daylight" };
   if (WAIT_LIGHT.test(said)) return { kind: "wait-for", what: "light", ...hereToo(said) };

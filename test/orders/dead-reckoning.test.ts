@@ -5,7 +5,7 @@
  * marks in sight. Nothing is drawn at random.
  */
 import { describe, expect, it } from "vitest";
-import { GLASS, keepReckoning, reckonedOf, takeFix } from "../../src/orders/dead-reckoning.ts";
+import { beginReckoning, GLASS, keepReckoning, reckonedOf, takeFix } from "../../src/orders/dead-reckoning.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
@@ -38,6 +38,17 @@ describe("dead reckoning", () => {
     expect(e.east).toBeGreaterThan(0.75 * NAUTICAL_MILE);
     expect(e.east).toBeLessThan(1.25 * NAUTICAL_MILE);
     expect(Math.abs(e.north)).toBeLessThan(0.3 * NAUTICAL_MILE);
+  });
+
+  // Under sweeps she passed a knot, the log was hove, and she worked up to two: "more than a knot" it never was, and he counted half her way for an hour (the pilot's channel, 2026-12-28).
+  it("counts her way as she gathers it slowly: at a knot, half a knot more is a plain change", () => {
+    const w = frigateAtSea({ seed: 1, heading: 0, speedKn: 0, preset: "bare poles" }), s = ours(w).ship, from = s.y;
+    beginReckoning(w);
+    for (let i = 0; i < 2 * 3000; i++) {
+      s.u = Math.min(1.9, (i / 1200) * 1.9) * KNOT; s.v = 0; s.y += s.u * 0.5; w.t += 0.5;
+      keepReckoning(w, [], 0.5);
+    }
+    expect(error(w).d).toBeLessThan(0.12 * (s.y - from));
   });
 
   it("draws nothing from the world's chance", () => {

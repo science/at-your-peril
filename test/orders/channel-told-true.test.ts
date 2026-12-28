@@ -10,6 +10,9 @@ import { OUT } from "../../src/orders/channel.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { stepWaypoints } from "../../src/orders/waypoints.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { seawardCourse } from "../../src/orders/pilotage.ts";
+import { shiftReckoned } from "../../src/orders/dead-reckoning.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 import { effectiveSailArea } from "../../src/ship/ship.ts";
 import { describeOrder } from "../../src/present/view.ts";
@@ -79,11 +82,40 @@ describe("nobody is left without a word", () => {
     expect(said).toMatch(/on the beach yet/);
   });
 
+  // "S by E", he said, which was in again over the sands: his reckoning had her there yet (the evening played on the page, 2026-12-28).
+  it("stand out to sea, over the bar, is by the pilot's line and not by where the chart puts her", () => {
+    for (const astray of [0, 1000]) {
+      const s = there({ along: OUT - 260, men: false, anchored: false, t: at(17, 37) }), w = s.clock.world;
+      delete w.service!.ended; w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ship"; // the night's work not done, and so not over
+      say(s, "wait 1"); shiftReckoned(w, onTheLine(astray, 80).x - onTheLine(0, 0).x, onTheLine(astray, 80).y - onTheLine(0, 0).y);
+      if (astray) expect(Math.abs(norm180(seawardCourse(w, ours(w))! - (PILOTS_LINE + 180))), "by the chart, where he reckons her").toBeGreaterThan(90);
+      expect(say(s, "stand out to sea"), String(astray)).toMatch(/stand her out to sea: (N by W|NNW|North|N\b)/);
+    }
+  });
+
   it("and over the bar, with the pilot in the jolly boat still, he is asked first", () => {
     const s = there({ along: OUT - 100, men: false, anchored: false, t: at(19, 40) }); pilotGone(s.clock.world, "leading", OUT);
     const said = say(s, "stand out to sea");
     expect(said).not.toMatch(/night is over/); expect(said).toMatch(/pilot.*jolly boat.*Shall we leave/s);
     expect(say(s, "stand out to sea")).toMatch(/night is over/);
+  });
+});
+
+describe("the night over, told", () => {
+  const out = (men: number, o: { pilot?: boolean } = {}) => {
+    const s = there({ along: OUT - 100, anchored: false, t: at(19, 10) }), w = s.clock.world, p = soldiersOf(w)!;
+    p.ferried!.aboard = men; if (men === p.count) { p.where = "ship"; delete p.place; }
+    if (o.pilot) { pilotGone(w, "leading", OUT); say(s, "stand out to sea"); }
+    return say(s, "stand out to sea");
+  };
+  it("the men who came off, by their number, the four, and the log to be signed", () => {
+    expect(out(60)).toMatch(/The sixty are between decks.*their officer.*lantern.*ten miles inland.*log to sign.*\(The night is over/s);
+    expect(out(44)).toMatch(/Forty-four of the sixty are between decks.*names of the sixteen who are still ashore/s);
+    expect(out(59)).toMatch(/the name of the one who is still ashore/);
+    expect(out(0)).toMatch(/The sixty waited on the beach.*tell him so to his face/s);
+  });
+  it("and the pilot, if he was left to pull after her", () => {
+    expect(out(60)).not.toMatch(/Renouf/); expect(out(60, { pilot: true })).toMatch(/Renouf and the jolly boat's crew were still pulling/);
   });
 });
 
