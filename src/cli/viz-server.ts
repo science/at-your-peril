@@ -179,18 +179,18 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   const said: string[] = [], saidKinds: LineKind[] = [];
   let saidPapers: SaidPaper[] = [];
   /** The readings among these lines: those the session noted as it handed them out, or the whole of them. */
-  const papersIn = (lines: string[], reply: boolean, { typed, paper }: LogHow): SaidPaper[] => {
+  const papersIn = (lines: string[], { typed, paper }: LogHow): SaidPaper[] => {
     if (paper) return [{ ...paper, at: 0, n: lines.length, ...(typed === "terminal" ? {} : { open: true as const }) }];
     const found = session.readings.flatMap(({ lines: of, unasked, ...r }) => {
       const at = placeIn(lines, of);
-      return at === null ? [] : [{ ...r, at, n: of.length, ...(unasked || !reply || typed !== "terminal" ? { open: true as const } : {}) }];
+      return at === null ? [] : [{ ...r, at, n: of.length, ...(unasked || typed !== "terminal" ? { open: true as const } : {}) }];
     });
     if (found.length) session.readings = [];
     return found;
   };
   /** The officers' words and the REPL's replies go to both pages. */
   const logAll = (lines: string[], reply = false, how: LogHow = {}) => {
-    const kinds = lineKinds(lines, reply), papers = papersIn(lines, reply, how);
+    const kinds = lineKinds(lines, reply), papers = papersIn(lines, how);
     saidPapers.push(...papers.map(({ open: _now, ...p }) => ({ ...p, at: p.at + said.length })));
     said.push(...lines);
     saidKinds.push(...kinds);

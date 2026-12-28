@@ -31,6 +31,7 @@ import { wrap } from "../exercise/intro.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
+import { betweenPaper } from "./between.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { askJev } from "../command/ask.ts";
 import { askNobody } from "../core/questions.ts";
@@ -98,12 +99,15 @@ async function main(argv: string[]): Promise<void> {
     if (level) rl.setPrompt(promptFor(level.session));
     rl.prompt(preserve);
   };
-  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. */
-  const print = (lines: string[], reply = false) => {
+  /** Where the line being taken was typed: what is asked for at the terminal is not laid over the deck (viz-server.ts). */
+  let typed: "page" | "terminal" = "terminal";
+  /** Lines to the terminal and the pages; `reply` when they answer the line just typed. Between levels they are a paper on the page (between.ts). */
+  const print = (lines: string[], reply = false, aboard = !!level) => {
     if (!lines.length) return;
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K"); // clear the prompt line first
     for (const l of lines) console.log(l);
-    viz?.log(lines, reply);
+    const paper = aboard ? undefined : betweenPaper(lines);
+    viz?.log(lines, reply, { typed, ...(paper ? { paper } : {}) });
     prompt(true);
   };
 
@@ -243,27 +247,28 @@ async function main(argv: string[]): Promise<void> {
     } else viz?.use(session);
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
-    viz?.log(started.lines); // the level's opening, on the deck too
+    viz?.log(started.lines, false, { typed: "terminal" }); // the level's opening, on the deck too; the page lays his orders before him of itself
     if (viz) console.log(pagesLines(viz.url).join("\n"));
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
     rl.setPrompt(promptFor(session));
     if (replay) {
       console.log(`Replaying ${replay.entries.length} orders from ${args.replay} (seed ${seed})...`);
-      print(replayCommands(session, replay));
+      print(replayCommands(session, replay), false, true);
       execute(session, "pause");
-      print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."]);
-    } else print([...execute(session, "status"), "", "Type help for the orders, quit to go back to the levels. The clock starts with your first order (or resume)."]);
-    if (args.dev) print(execute(session, "dev on"));
+      print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."], false, true);
+    } else print([...execute(session, "status"), "", "Type help for the orders, quit to go back to the levels. The clock starts with your first order (or resume)."], false, true);
+    if (args.dev) print(execute(session, "dev on"), false, true);
     level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS), career: started.career ?? null };
     return true;
   };
 
   /** One line typed: a choice at the menu, or a line for the game. */
   const take = async (line: string, fromPage = false): Promise<void> => {
+    typed = fromPage ? "page" : "terminal";
     // A line from a page between levels is shown there as typed; in a level the game's own echo does it.
     if (fromPage && !level) viz?.log([`> ${line}`]);
     if (line.trim() === "viz") {
-      print(viz ? pagesLines(viz.url) : noPages);
+      print(viz ? pagesLines(viz.url) : noPages, false, true);
       return;
     }
     if (flow) {
@@ -293,7 +298,7 @@ async function main(argv: string[]): Promise<void> {
       const keeper = level.career;
       level = null;
       for (const l of out) console.log(l);
-      viz?.log([...out, LEVEL_ENDED], true);
+      viz?.log([...out, LEVEL_ENDED], true, { typed });
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
       if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }
