@@ -9,6 +9,15 @@ import type { CoveDay } from "./landing-level.ts";
 
 export { careerDaySeed } from "./raid-level.ts";
 
+/** The levels that are the pickup's night: in the old cove, and in the pilot's bay for a career that has his channel (the-night-joined.md, J4). */
+export const isPickup = (level: string): boolean => level === "pickup" || level === "pickup-bay";
+
+/** The royalist soldiers still in the ship when the week is over, the fit and the wounded; undefined where there are none. */
+export function royalistsAboard(c: Pick<Career, "service"> | null | undefined): number | undefined {
+  const r = c?.service?.week?.royalists;
+  return r && r.fit + r.wounded > 0 ? r.fit + r.wounded : undefined;
+}
+
 /**
  * The pickup's day from the career: the seventh night is the evening after the week's last morning, so the wind is
  * that morning's (the week draws no weather for a seventh day). Each night after it the wind goes on changing as the

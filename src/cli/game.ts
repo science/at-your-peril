@@ -6,7 +6,7 @@
  */
 import { flatCalm } from "../weather/wind.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
-import { pickupOptionsFor } from "./career-day.ts";
+import { isPickup, pickupOptionsFor, royalistsAboard } from "./career-day.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { SloopArmament } from "../exercise/first-command.ts";
 import type { CoveDay } from "./landing-level.ts";
@@ -134,22 +134,22 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // When the boat goes in, as the council chose (T170): kept in the header only when it is the middle watch.
   const hourRead = replay ? replay.header.hour : serviceStore ? serviceHour(serviceStore.load()) : o.hour;
   const hour = name === "landing" && hourRead === "middle-watch" ? hourRead : undefined;
-  const cove = replay ? replay.header.cove : serviceStore && (name === "landing" || name === "pickup" || name === "pilots-channel") ? coveNightOf(serviceStore.load()) ?? undefined : o.cove;
+  const cove = replay ? replay.header.cove : serviceStore && (name === "landing" || isPickup(name) || name === "pilots-channel") ? coveNightOf(serviceStore.load()) ?? undefined : o.cove;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const aboard = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }) : undefined, lent = aboard?.marines;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the
   // week's, so the day played again is the same night. A replay's from its header; the harness's as it passes them.
-  const isRaid = name === "raid" || name === "raid-night", isPickup = name === "pickup";
-  const at = serviceStore && (isRaid || isPickup) ? serviceStore.load() : null;
+  const isRaid = name === "raid" || name === "raid-night";
+  const at = serviceStore && (isRaid || isPickup(name)) ? serviceStore.load() : null;
   const raidDay = replay ? replay.header.raid : at && isRaid ? raidDayOf(raidOptionsFor(at)) : o.raid;
   // The pickup likewise (J6): the week's last morning's wind, and the week's seed for the night.
-  const pickupDay = replay ? replay.header.pickup : at && isPickup ? pickupOptionsFor(at) ?? undefined : o.pickup;
+  const pickupDay = replay ? replay.header.pickup : at && isPickup(name) ? pickupOptionsFor(at) ?? undefined : o.pickup;
   // Only a raid from the week's morning keeps the week's seed; every other level the career's (careerLevelSeed, j6-more).
   // The anchorage from the week likewise (J6): the week's seed for the day, her name and the day's date.
   const anchorAt = serviceStore && name === "anchorage" ? serviceStore.load() : null;
   const seed = (!replay && at && isRaid ? careerDaySeed(at, name) : null) ?? (!replay && anchorAt && anchorageOptionsFor(anchorAt) ? careerDaySeed(anchorAt, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
-  const royalists = !isRaid && name !== "pickup-bay" ? undefined : replay ? replay.header.royalists : aboard?.royalists ?? o.royalists;
+  const royalists = !isRaid && name !== "pickup-bay" ? undefined : replay ? replay.header.royalists : (isRaid ? aboard?.royalists : serviceStore ? royalistsAboard(at) : undefined) ?? o.royalists;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;

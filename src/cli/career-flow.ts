@@ -177,7 +177,7 @@ function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
 }
 
 /** The night that mission 2 is at: the pickup, or the landing, by the pilot's channel in a career that has it (the-night-joined.md). */
-const nightLevel = (c: Career): string => (servicePart(c) === "pickup" ? "pickup" : c.service?.channel ? "pilots-channel" : MISSIONS[SERVICE].level!);
+const nightLevel = (c: Career): string => (servicePart(c) === "pickup" ? (c.service?.channel ? "pickup-bay" : "pickup") : c.service?.channel ? "pilots-channel" : MISSIONS[SERVICE].level!);
 
 /** A mission played again: straight to sea, the intro's pages being in his papers (T83, C2). */
 function again(f: CareerFlow, mission: MissionId): FlowResult {
@@ -229,7 +229,7 @@ function service(f: CareerFlow): FlowResult {
   if (c.service?.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
   // The pickup's night (J5; T170: the 6th to the 9th of December), and the landing's (the 28th or the 29th of November).
   const date = serviceDate(c);
-  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of December: she goes back to the cove for the passengers.`)], then: { level: "pickup", service: true }, ...toRead };
+  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of December: she goes back to the ${c.service?.channel ? "bay" : "cove"} for the passengers.`)], then: { level: nightLevel(c), service: true }, ...toRead };
   return { lines: [...title, ...said, ...wrap(`The night of the ${date}th of November: your orders are read to you as she lies off the coast.`)], then: { level: nightLevel(c), service: true }, ...toRead };
 }
 

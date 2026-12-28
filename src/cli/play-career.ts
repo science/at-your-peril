@@ -33,8 +33,8 @@ import { channelNight } from "./channel-night.ts";
 import { anchorageEnded, anchorageOptionsFor, channelNightEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
-import { pickupOptionsFor } from "./career-day.ts";
 import { BEING_BUILT } from "./scenarios.ts";
+import { isPickup, pickupOptionsFor, royalistsAboard } from "./career-day.ts";
 import { OWN_LETTER } from "./session.ts";
 import { askNobody } from "../core/questions.ts";
 import { papers } from "../exercise/papers.ts";
@@ -106,11 +106,11 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const at = store.load(), raid = level === "raid" || level === "raid-night";
   const aboard = service && raid && at ? raidOptionsFor(at) : undefined, lent = aboard?.marines;
   const careerRaid = service && raid && at ? raidDayOf(raidOptionsFor(at)) : undefined;
-  const careerPickup = service && level === "pickup" && at ? pickupOptionsFor(at) ?? undefined : undefined;
+  const careerPickup = service && isPickup(level) && at ? pickupOptionsFor(at) ?? undefined : undefined;
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
   const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day, ...(anchoring.first !== undefined ? { first: anchoring.first } : {}), ...(anchoring.pilot ? { pilot: anchoring.pilot } : {}) } } : {};
-  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(askTold(practice ? null : store) ? { askTold: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
+  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceDate(at), ...(level === "landing" && serviceHour(at) === "middle-watch" ? { hour: "middle-watch" as const } : {}), ...(coveNightOf(at) ? { cove: coveNightOf(at)! } : {}) } : {}), ...(lent ? { marines: lent } : {}), ...(aboard?.royalists ? { royalists: aboard.royalists } : level === "pickup-bay" && royalistsAboard(at) ? { royalists: royalistsAboard(at)! } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day, ...(service && at?.charts ? { charts: at.charts } : {}), ...(service && at?.taught?.includes("next") ? { nextTaught: true as const } : {}), ...(askTold(practice ? null : store) ? { askTold: true as const } : {}), ...(service && shipsOfficers(at) ? { people: shipsOfficers(at)! } : {}) });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },
@@ -241,7 +241,7 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     if (!g.written && g.service && !raid && !anchorage && g.level !== "pilots-channel" && w.service?.ended) {
       const c = store.load();
       const stranded = strandedAt(w);
-      if (c) store.save(broughtBack(g.level === "pickup" ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded, { goldLost: !!w.service.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
+      if (c) store.save(broughtBack(isPickup(g.level) ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded, { goldLost: !!w.service.goldLost, unsignalled: !!w.service?.unsignalled, nephewKilled: w.service?.beach === "fight" }), w));
       g.written = true;
       out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }

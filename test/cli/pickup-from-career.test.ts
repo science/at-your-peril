@@ -1,66 +1,45 @@
-/**
- * The pickup played from the career is the career's day (J6, the agent's UAT of mission 2: the levels it plays drew
- * their own seed and kept their own weather). The pickup is the seventh night, the evening after the week's last
- * morning, so the wind is that morning's, the sea at least what that wind raises, and the seed is drawn from the
- * week's own, as for the raid. Away from the career the level keeps its own light westerly.
- */
+/** The pickup from the career (docs/design/the-night-joined.md, J4): for a career with the pilot's channel it is in his bay, with the royalists still aboard; for any other, the old cove as before. */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { pickupOptionsFor } from "../../src/cli/career-day.ts";
+import { royalistsAboard } from "../../src/cli/career-day.ts";
+import { openCareer } from "../../src/cli/career-flow.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
-import { COVE_FETCH, pickupLevel } from "../../src/cli/landing-level.ts";
-import { newCareer, type Career } from "../../src/exercise/career.ts";
-import { createWeek, WEEK_DAYS } from "../../src/exercise/week.ts";
-import { forceToKnots } from "../../src/weather/beaufort.ts";
-import { windSea } from "../../src/weather/sea-state.ts";
-import { SURF_MOST } from "../../src/orders/landing.ts";
+import { execute } from "../../src/cli/session.ts";
+import { newCareer, type Career, type Service } from "../../src/exercise/career.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
+import { createWeek } from "../../src/exercise/week.ts";
 
-function atPickup(): Career {
-  const week = createWeek(3);
-  week.day = WEEK_DAYS + 1;
-  return { ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { part: "pickup", landed: "landed", week } };
+function career(service: Partial<Service> = {}): { dir: string; load: () => Career } {
+  const dir = mkdtempSync(join(tmpdir(), "ayp-pickup-")), store = careerStore("hale", dir);
+  const week = createWeek(3, 28, { royalists: { ...royalistsOf(60), fit: 41, wounded: 9, dead: 8, missing: 2 }, three: true }); week.day = 7;
+  store.save({ ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { channel: true, pilot: "smuggler", berth: "cabin", nephew: "put-off", told: "some", part: "pickup", week, ...service } });
+  return { dir, load: () => store.load()! };
+}
+function night(dir: string, level = "pickup-bay") {
+  const r = startLevel(level, { seed: 6, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+  if ("error" in r) throw new Error(r.error); return r;
 }
 
-describe("the pickup played from the career", () => {
-  it("takes the week's last morning's wind and the sea it raises", () => {
-    const c = atPickup(), last = c.service!.week!.weather[WEEK_DAYS - 1]!, kn = forceToKnots(last.force);
-    const o = pickupOptionsFor(c)!;
-    expect(o.wind).toEqual({ from: last.from, kn });
-    const w = pickupLevel(1, 6, o);
-    expect(w.wind.meanDir).toBeCloseTo(last.from, 6);
-    expect(w.sea.waveHeight).toBeGreaterThanOrEqual(windSea(kn, last.from, COVE_FETCH) - 1e-9);
-    expect(pickupOptionsFor(newCareer("No Week"))).toBeNull();
+describe("the pickup from a career with the channel", () => {
+  it("is in the pilot's bay, on the night the career is at, with the men still aboard and the pilot", () => {
+    const c = career({ pickupNight: 7 }); expect(openCareer(careerStore("hale", c.dir)).then).toEqual({ level: "pickup-bay", service: true });
+    const w = night(c.dir).session.clock.world; expect(new Date(w.epoch!).getUTCDate()).toBe(7); expect(w.pilot).toBeTruthy();
+    expect(royalistsAboard(c.load())).toBe(50); expect(w.service!.royalists).toBe(50);
   });
-
-  it("the wind goes on changing over the four nights, and some night of them the boat can go in (T218: a gale on all four, played twice)", () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const c = atPickup(), week = createWeek(seed);
-      week.day = WEEK_DAYS + 1;
-      week.weather[WEEK_DAYS - 1] = { from: 247, force: 6 };
-      const nights = ([6, 7, 8, 9] as const).map((pickupNight) => pickupOptionsFor({ service: { ...c.service!, week, pickupNight } })!.wind!);
-      expect(new Set(nights.map((n) => `${n.from} ${n.kn}`)).size, `seed ${seed}`).toBeGreaterThan(1);
-      expect(Math.min(...nights.map((n) => windSea(n.kn, n.from, COVE_FETCH))), `seed ${seed}`).toBeLessThan(SURF_MOST);
-    }
+  it("with the week's wind, and three to fetch where the nephew is dead; and the log of the night has all of it, to be played again", () => {
+    const c = career({ nephewKilled: true }), s = night(c.dir).session, w = s.clock.world; expect(w.shoreParties![0]!.count).toBe(3);
+    expect(s.meta).toMatchObject({ royalists: 50, cove: { nephewKilled: true, pilot: true }, night: 6 });
+    const other = career(); const d = other.load(); d.service!.week!.weather = d.service!.week!.weather.map((x) => ({ ...x, from: 90 })); careerStore("hale", other.dir).save(d);
+    expect(night(other.dir).session.clock.world.wind.meanDir).toBeCloseTo(90, 0);
   });
-
-  // Its seed is the career's for the level (careerLevelSeed, j6-more), given by the caller; only a raid taken from the
-  // week's morning keeps the week's.
-  it("from the career's store, the week's wind, with the seed it is given", () => {
-    const dir = mkdtempSync(join(tmpdir(), "ayp-pickup-"));
-    const c = atPickup();
-    careerStore("hale", dir).save(c);
-    const r = startLevel("pickup", { seed: 99, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
-    if ("error" in r) throw new Error(r.error);
-    expect(r.session.meta.seed).toBe(99);
-    const w = r.session.clock.world, last = c.service!.week!.weather[WEEK_DAYS - 1]!;
-    expect(w.wind.meanDir).toBeCloseTo(last.from, 6);
-    expect(r.session.meta.pickup).toMatchObject({ wind: { from: last.from } });
+  it("the four taken off, it is written as the pickup's end; not taken off, she comes back the next night", () => {
+    const c = career(), s = night(c.dir).session; s.clock.world.service!.ended = "taken-off"; execute(s, "wait 1"); expect(c.load().missions["a-particular-service"]).toMatchObject({ outcome: "approved" });
+    const d = career(), t = night(d.dir).session; t.clock.world.service!.ended = "refused"; execute(t, "wait 1"); expect(d.load().missions["a-particular-service"]).toBeUndefined(); expect(d.load().service).toMatchObject({ part: "pickup", pickupNight: 7 });
   });
-
-  it("away from the career keeps the level's own light westerly", () => {
-    expect(pickupLevel(1, 6).wind.meanDir).toBeCloseTo(270, 6);
-  });
+});
+it("a career without the channel goes to the old cove, as before", () => {
+  const c = career({ channel: undefined as never }); expect(openCareer(careerStore("hale", c.dir)).then).toEqual({ level: "pickup", service: true });
 });
