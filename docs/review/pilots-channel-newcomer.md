@@ -66,13 +66,20 @@ By the number of the fault above.
 - **18, on the same replay: nobody said when there was water.** Told at 16:05 to stand off till a quarter past four, she stood off, and with "next" the evening went by to 16:43 and the light was gone. The pilot now says when to stand in again, in time to be at the entry with the water, and asks whether to make for it. On that evening he spoke at 16:10, and she was at the entry at 16:14.
 - **19: "next" ran past the pilot's word for the helm.** Between 16:14 and 16:19 he gave a course for the marks, and one "next" went through it and put her on the sand. His word for the helm (`helm` in `findings.ts`) now stops "next", "wait" and the fast rates. In real time it is told as she runs on, as before.
 - **20: "we've the light till about a quarter to five", said at 17:01.** With the light gone and the ship still outside, the aim and the first lieutenant say so, and what may be done: by the compass and the lead, or tomorrow.
+- **21, the heaviest of all, and in the game from the start: a question left unanswered silenced the pilot.** The master asked whether to anchor, the captain said "next", and from then on the pilot said nothing of the marks or the bar till she struck. His word for the helm is now said over an open question, and the question stands (`stepOfficers`, `src/orders/officers.ts`).
+- **22: he conned her over a bar with no water on it.** Standing in too early, she is now told so in time to turn, and to put about. He calls her in again so that she does not come too soon.
+- **23: nobody said that she was in the pool,** and "next" ran her through it on to the sand beyond. The pilot says so, and asks whether to let go; with way on, that the sail should come off her first.
+
+**The proof:** a captain who does only what the pilot tells him, with nothing but "next" between, at seeds 23, 11, 1, 5 and 8. Before 21 to 23, five of ten such runs came to anchor in the pool. Now all five do at her own speed, between 16:25 and 16:35, and four of five at the master's three knots, between 16:37 and 16:43. Two seeds are kept as a test.
 
 ## What was left, and why
+
+- **At the master's three knots the light can fail her.** Seed 11, standing off for the water and then easing to three knots: the light went at 16:43 with her a quarter of a mile short of the pool, and she grounded at 16:49. It is the level's light and tide, which were not to be touched.
 
 - **The four things under "Dull, or not to be known"** (the leadsman's repeated casts, the time told for weighing, the jolly boat offered late, and how far off the line she is by night) are with the coordinating session.
 - **The cutter's first trip,** told as "back by seven o'clock", and she was back at 18:11. The estimate is the landing's, in every level.
 - **"How do we beat up to the entry?"** may lay a board over the sands. It is reckoned from the wind and the stream alone, and knows nothing of the ground.
-- **Lines still not read:** "send the boats"; "take a fix"; "leave the soldiers"; "send in the four"; "send the cutter in again"; "press her off with sail"; "can we go in by night?"; "how far is it from the entry to the pool?"; "how long have we till the light goes?"; "tell me when we are in the pool", which the pilot says without being asked. The others above are read now. "Tell me when the spire bears southeast half south" has the master sing out at it, once, and "turn her head out" puts the sweeps to it.
+- **Lines still not read:** "send the boats"; "take a fix"; "leave the soldiers"; "send in the four"; "send the cutter in again"; "press her off with sail"; "can we go in by night?"; "how far is it from the entry to the pool?"; "how long have we till the light goes?"; "tell me when we are in the pool", which the pilot now says without being asked (23). The others above are read now. "Tell me when the spire bears southeast half south" has the master sing out at it, once, and "turn her head out" puts the sweeps to it.
 - **`./scripts/test.sh` printed "test.sh: PASSED" for a run stopped before it ended.** One such "pass" here hid a failing test. Another worker's mend, whose last line is then "test.sh: STOPPED", was staged on 2026-12-28.
 
 ## Lines not understood

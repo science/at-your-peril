@@ -28,6 +28,7 @@ All decided here, by the agent that played it, for the user to undo.
 - **Short of the bar, standing off is always on the tack that leads out,** whatever the first cables of the other look like.
 - **A word for the helm stops a fast run.** What the pilot says of the marks (`helm: true` in `findings.ts`) stops "next", "wait" and the fast rates, as an officer's question does. In real time it does not stop the clock.
 - **The pilot says when to stand in again,** in time to be at the entry as the water comes, and it stops the clock. It gives away the hour of the bar, which he has already told.
+- **A word for the helm is said over a question left open,** and the question stands. Everything else an officer has to say still waits for the answer.
 
 ## 2026-12-27, evening (the loop, the lanes and the type check)
 

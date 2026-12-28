@@ -9,7 +9,7 @@ import { onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
-import { paceChecks } from "../../src/orders/channel.ts";
+import { channelStage, paceChecks } from "../../src/orders/channel.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { pilotWords } from "../../src/present/pilot-words.ts";
 import { KNOT } from "../../src/core/units.ts";
@@ -220,6 +220,16 @@ describe("standing off till there is water", () => {
   });
 });
 
+describe("a question left unanswered", () => {
+  it("does not silence the pilot: his word for the helm is said over it, once, and the question stands", () => {
+    const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); say(s, "lay off the entry for me"); delete w.reckoned; w.t = at(16, 30);
+    Object.assign(me.ship, onTheLine(-2300, 60), { heading: 190, u: 2, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 190 };
+    w.officers.inquiry = { kind: "lee-shore", role: "master", nature: "danger", facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "let-go" } }, at: w.t, matter: "asked", offered: true };
+    const out = say(s, "wait 4"); // he comes on to the line in the fourth
+    expect(out.match(/Pilot\)?: They're coming in one/g)).toHaveLength(1); expect(w.officers.inquiry?.kind).toBe("lee-shore");
+  });
+});
+
 describe("the light gone, and she still outside", () => {
   it.each([[true], [false]])("the first lieutenant no longer says that there is light for the entry (laid off: %s), and what he offers may be done", (laid) => {
     const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); if (laid) say(s, "lay off the entry for me");
@@ -228,6 +238,38 @@ describe("the light gone, and she still outside", () => {
     w.t = at(17, 5); const step = channelStep(w)!;
     expect(step.remind).not.toMatch(/we've the light/); expect(`${step.aim} ${step.remind}`).toMatch(/light.*gone.*compass.*tomorrow/s);
     expect(say(s, "come back tomorrow")).toMatch(/tomorrow/i);
+  });
+});
+
+describe("the bar before its water, and the pool come to", () => {
+  const put = (t: number, along: number, u: number, o: { heading?: number; bare?: boolean } = {}) => {
+    const w = start(), me = ours(w); delete w.channel!.planning; const s = session(w); say(s, "lay off the entry for me"); delete w.reckoned; w.t = t;
+    Object.assign(me.ship, onTheLine(along, 0), { heading: o.heading ?? 170, u, v: 0 }); if (o.bare) for (const x of Object.values(me.ship.sails)) (x as { stage: string }).stage = "furled";
+    return { w, s, me, found: (kind: string, matter: string) => pilotChecks(w).find((f) => f.kind === kind && f.matter === matter) };
+  };
+  it("standing in for a bar that has no water, she is told so in time to turn, and is not conned over it", () => {
+    const early = put(at(15, 50), -2100, 2.5);
+    const f = early.found("bar-water", "early");
+    expect(pilotWords("bar-water", f!.facts)).toMatch(/no water on the bar.*till .*put her about/is);
+    expect(put(at(15, 50), -1600, 2.5).found("on-the-bar", "in")).toBeUndefined();
+    expect(put(at(16, 30), -1600, 2.5).found("on-the-bar", "in")).toBeDefined();
+  });
+  it("and not when there will be water by the time she is there, nor on her way out", () => {
+    expect(put(at(16, 30), -2100, 2.5).found("bar-water", "early")).toBeUndefined();
+    expect(put(at(15, 50), -2100, 2.5, { heading: 350 }).found("bar-water", "early")).toBeUndefined();
+  });
+  it("called back in by the pilot, she is not then told that she is too early, however well she sails", () => {
+    for (const along of [-3000, -3500, -4200]) {
+      let t = at(15, 30); while (!put(t, along, 2.5, { heading: 327 }).found("bar-water", "open")) t += 60;
+      expect(put(t + (-2400 - along) / 2.6, -2400, 2.6).found("bar-water", "early"), `called at ${t}, ${along}`).toBeUndefined();
+    }
+  });
+  it("in the pool, he says so: to get the sail off her with way on, and else whether to let go", () => {
+    expect(put(at(16, 40), -400, 2.5).found("pool-near", "there")).toBeUndefined();
+    const fast = put(at(16, 40), -120, 2.5).found("pool-near", "there"); expect(fast!.proposal).toBeNull();
+    expect(pilotWords("pool-near", fast!.facts)).toMatch(/in the pool.*sail off her.*let go/is);
+    const slow = put(at(16, 40), -120, 0.8, { bare: true }).found("pool-near", "there"); expect(slow).toMatchObject({ proposal: { kind: "anchor", deck: { what: "let-go" } } });
+    expect(pilotWords("pool-near", slow!.facts)).toMatch(/in the pool.*Shall we let go/is);
   });
 });
 
@@ -308,5 +350,24 @@ describe("the first lieutenant's reminder", () => {
       const words = /\(([^()]*)\)$/.exec(channelStep(w)!.remind!)![1]!;
       for (const one of words.split("; ")) expect(interpretOffline(one.replace(/^or /, ""), contextFor(w)).unresolved, one).toBeFalsy();
     }
+  });
+});
+
+describe("the pilot obeyed", () => {
+  it.each([[23], [5]])("a captain who does what he is told, with nothing but next between, is at anchor in the pool before the light goes (seed %i)", (seed) => {
+    const w = pilotsLevel(seed), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed, autoPause: "normal" });
+    say(s, "lay off the entry for me"); say(s, "take us in");
+    let order = "next";
+    for (let i = 0; i < 90 && !me.crew.moored && !me.ship.aground; i++) {
+      const told = say(s, order).split("\n").filter((l) => l.startsWith("[")), last = told.at(-1) ?? "", his = told.filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "";
+      const steer = his === last ? /[Ss]teer ([a-z ]+?)(?: now| till|,|\.)/.exec(his) : null;
+      order = "next";
+      if (/Get the sail off her and let go/.test(his)) { say(s, "take in all sail"); order = "let go the anchor"; }
+      else if (/Shall we let go|Shall we stand in for the entry/.test(last)) order = "yes";
+      else if (/Put her about and stand out/.test(his)) order = "full and by on the larboard tack";
+      else if (steer) order = `steer ${steer[1]}`;
+      else if (/three knots, sir\?|I'd come .* Shall we|Shall we put her about/.test(last)) order = "no"; // the pilot has the way in, and the master's cautions are let go by
+    }
+    expect(me.ship.aground).toBeFalsy(); expect(me.crew.moored).toBeTruthy(); expect(channelStage(w)).toBe("pool"); expect(w.t).toBeLessThan(at(16, 45));
   });
 });

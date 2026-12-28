@@ -206,8 +206,8 @@ function marksUntil(world: World): number {
   return Infinity;
 }
 
-/** She is reckoned to make good so much on her way back to the entry (m/s), and he speaks no longer than this beforehand (s). ESTIMATES. */
-const BACK_AT = 3 * KNOT, BACK_MOST = 1500;
+/** She is reckoned to make so much at the best on her way back to the entry and in to the bar (m/s), so that she is not there too early. ESTIMATE. */
+const BACK_AT = 5.5 * KNOT;
 /**
  * It is time to stand in for the entry, to be there with the water: she lies off, by nobody's order bound for it, and the marks can be seen. Told to stand off till
  * there was water, a captain did, and nobody told him when there was (a newcomer's play, 2026-12-27: he stood on till the light was gone).
@@ -218,7 +218,17 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
-  return world.t >= bar.from - Math.min(BACK_MOST, far / BACK_AT);
+  return world.t >= bar.from - (far + BAR_FROM - byTheLine(to).along) / BACK_AT;
+}
+
+/** He looks for this from here on the way in (m along the line), and so much early (s) is no matter. ESTIMATES. */
+const EARLY_FROM = -2500, EARLY_BY = 120;
+/** She stands in for the bar, and will be on it before there is water: once she has been told of the hour in the offing, she was conned over it all the same (a newcomer's play, 2026-12-28). */
+function standsOnEarly(world: World, bar: { from: number }): boolean {
+  const me = ours(world), { along, off } = byTheLine(me.ship);
+  if (along < EARLY_FROM || along > BAR_TO || Math.abs(off) > 4 * WIDE || me.ship.u < 0.5 || me.crew.moored || me.ship.aground) return false;
+  if (Math.abs(norm180(me.ship.heading - world.channel!.line)) > HEADED_IN) return false;
+  return world.t + Math.max(0, BAR_FROM - along) / me.ship.u + EARLY_BY < bar.from;
 }
 
 /** On a board that will come so near the entry (m), he has fetched it. ESTIMATE. */
@@ -342,15 +352,20 @@ export function channelChecks(world: World): Seen[] {
     if (!doing) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - world.channel.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : away !== null ? ":away" : ""}`, proposal: null,
       facts: { go, toward: off > 0 ? "west" : "east", steer: String(back.steer), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}) } }));
   }
+  const bar = barWater(world), me = ours(world);
   const keep = stage === "line" && marksSeen(world) && !ours(world).crew.moored && !ours(world).ship.aground ? crossing(world, off) : null;
   if (keep !== null) out.push(noticed("coming-in-one", { grace: 0, matter: off > 0 ? "from the east" : "from the west", proposal: null, facts: { steer: String(Math.round(keep)) } }));
   if (stage === "line" && world.t < barTop(world) && along >= -POOL_NEAR && ours(world).ship.u > TOO_MUCH_WAY && sailsSet(ours(world))) {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-along)) } }));
   }
-  if (stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground) {
+  if (stage === "pool" && world.t < barTop(world) && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
+    const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me);
+    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(way ? { way: "yes" } : {}) }, proposal: way ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
+  }
+  if (bar && world.t >= bar.from && stage === "line" && along >= BAR_FROM && along <= BAR_TO && marksSeen(world) && world.t < barTop(world) && !ours(world).crew.moored && !ours(world).ship.aground) {
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(world) }));
   }
-  const bar = barWater(world);
+  if (bar && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));
   if (bar && stage === "offing" && along >= APPROACH && along < MOUTH && Math.abs(off) <= 4 * WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {
     out.push(noticed("bar-water", { grace: 0, matter: "wants", proposal: null, facts: { from: String(Math.round(bar.from)) } }));
   }

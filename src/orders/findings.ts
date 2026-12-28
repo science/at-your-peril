@@ -44,7 +44,8 @@ export interface FindingSpec {
   stops?: true;
   /**
    * What he says of this kind, asking nothing, is a word for the helm: run on fast (`next`, `wait`, above x5) the clock stops at it, as at a question, for in a
-   * minute it is too late to act on. In real time it is told as she runs on, like any remark.
+   * minute it is too late to act on. In real time it is told as she runs on, like any remark. It is said over
+   * another's question left open, which otherwise holds the rest of them silent.
    */
   helm?: true;
 }
@@ -296,11 +297,11 @@ export const FINDINGS = {
   "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   // She crosses on to the line and will run past it: the course to keep on it, told in time to turn her (the user's game, 2026-12-28).
   "coming-in-one": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
-  "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true },
   // Coming on to the bar: that it is the bar, and how far on the pool is; and the anchor ordered down short of it (the user's game, 2026-12-27).
   "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "short-of-pool": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
-  "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true },
   // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
   // And his of the way out by night (channel-lead.ts): the jolly boat suggested, once; and the two lights called each time they open.
   // PC8 (channel-sand.ts): the pilot on what the tide will do for her on the sand; the first lieutenant, tonight's tide lost.

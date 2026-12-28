@@ -364,6 +364,19 @@ const FORCE_REPORTS = ["WindRising", "WindFalling"];
 
 const meanWindDir = (world: World) => norm360(world.wind.meanDir + world.wind.veer);
 
+/** Remembered as raised now, which is what keeps him from saying it again too soon (`mayRaise`). Its matter. */
+function raised(o: Officers, f: Finding, t: number): string {
+  const matter = matterOf(f), before = o.memory[matter];
+  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: before?.accepted ? 1 : (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
+  return matter;
+}
+
+/** What he says of it, asking nothing. A word for the helm (`FindingSpec.helm`) stops a fast run. */
+function remarked(o: Officers, f: Finding, t: number): GameEvent {
+  raised(o, f, t);
+  return { t, type: "Remark", significance: specOf(f.kind).helm ? 2 : 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } };
+}
+
 /** One step of the officers' watch, after the world has stepped. Returns what they say: an `Inquiry`, or nothing. */
 export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, dt: number): GameEvent[] {
   const o = world.officers;
@@ -506,7 +519,12 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     if (o.carrying?.ceiling?.name === "fighting sail") o.carrying.ceiling.own = true;
     said.push({ t, type: "FightingSailTaken", significance: 2, data: { role: "master", fore: facts.fore ?? "no", light: facts.light ?? "no" } });
   }
-  if (o.inquiry) return said;
+  if (o.inquiry) {
+    // A word for the helm that asks nothing is said over it, and the question stands: left unanswered, the master's of anchoring kept the pilot silent till she struck
+    // (a newcomer's play, 2026-12-28).
+    const word = o.findings.find((x) => specOf(x.kind).helm && !x.proposal && t >= x.dueAt && mayRaise(o, x, t, inAction));
+    return word ? [...said, remarked(o, word, t)] : said;
+  }
 
   const due = o.findings
     // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
@@ -521,11 +539,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     f = [...ordered, ...told].find((x) => matterOf(x) === pick);
   }
   if (!f || (f.kind === "call-offered" && o.findings.some((x) => x !== f && x.proposal && x.dueAt <= t + SOON && mayRaise(o, x, t, inAction)))) return said;
-  const matter = matterOf(f);
-  const before = o.memory[matter];
-  o.memory[matter] = { kind: f.kind, nature: f.nature, raises: before?.accepted ? 1 : (before?.raises ?? 0) + 1, at: t, level: f.level ?? 0, goneSince: null };
   // Nothing to propose: he mentions it, and asks nothing.
-  if (!f.proposal) return [...said, { t, type: "Remark", significance: specOf(f.kind).helm ? 2 : 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } }];
+  if (!f.proposal) return [...said, remarked(o, f, t)];
+  const matter = raised(o, f, t);
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
   askedOnce(world, f.kind);
   const asks: GameEvent = { t, type: "Inquiry", significance: 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };
