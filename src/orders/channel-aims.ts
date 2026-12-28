@@ -127,6 +127,13 @@ function standingOff(world: World, order: string): boolean {
   return (spec?.kind === "full-and-by" && status === "active" && spec.tack === side) || (h.kind === "wind" && !!h.full && (h.twa > 0 ? "starboard" : "larboard") === side);
 }
 
+/** The course that the pilot would have her steer by the marks, as he last called it, and that is not steered; null when there is none, and when it is too late for one. */
+export function pilotsCourse(world: World): number | null {
+  if (!marksSeen(world) || pilotAway(world) || mustGoRound(world)) return null;
+  const f = world.pilot?.seen?.found.find((x) => (x.kind === "off-the-line" && !x.facts.late || x.kind === "coming-in-one") && x.facts.steer !== undefined), helm = ours(world).crew.helm.order;
+  return !f || (helm.kind === "course" && Math.abs(norm180(helm.heading - Number(f.facts.steer))) < 3) ? null : Number(f.facts.steer);
+}
+
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
   if (!c) return null;

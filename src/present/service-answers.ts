@@ -4,6 +4,7 @@
  */
 import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
+import { pilotsCourse } from "../orders/channel-aims.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { countWords, numberWords, upperFirst } from "../core/words.ts";
@@ -39,6 +40,9 @@ export function taskAnswer(world: World, told = false): string | null {
   // The first command and thick weather: a plain step, and that the orders may be read (T262).
   const plain = plainStep(world);
   if (plain) return plain;
+  // In the channel, the pilot's course before anything: it will not wait (a captain on the page, 2026-12-28).
+  const his = pilotsCourse(world);
+  if (his !== null) return `Renouf would have her steer ${compassWords(his)}, sir, to bring the marks in one. (steer ${compassWords(his)})`;
   const step = levelStep(world), aims = world.aims;
   const whole = aims?.length && !(told && step) ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";
   // The next step is an order he can give: that and no more.
