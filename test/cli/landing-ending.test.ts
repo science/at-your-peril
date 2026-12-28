@@ -99,9 +99,19 @@ describe("the landing's last page", () => {
     expect(said).not.toMatch(/astern/);
   });
 
-  it("the pickup is left as it was", () => {
-    const w = pickupLevel(1, 9), s = createSession(w, { scenario: "pickup", seed: 1, autoPause: "off" });
-    w.service!.ended = "taken-off";
-    expect(page(s)).toBe("");
+  it("the pickup has a page of its own (pickup-out-words.ts), and not the landing's: the four aboard, or on the last night left behind", () => {
+    const night = (ended: "taken-off" | "left-ashore", where: "ship" | "ashore") => {
+      const w = pickupLevel(1, 9), s = createSession(w, { scenario: "pickup", seed: 1, autoPause: "off" });
+      w.t = 14 * 3600;
+      w.sky = { ...w.sky!, dark: true };
+      Object.assign(four(w), { where });
+      w.service!.ended = ended;
+      return page(s);
+    };
+    const off = night("taken-off", "ship"), left = night("left-ashore", "ashore");
+    expect(off).toMatch(/by half past eleven you can no longer make out the land astern\. The four passengers are in your cabin.*his course for Jersey/);
+    expect(off).not.toMatch(/last of the|who was on the beach|without them/);
+    expect(left).toMatch(/last of the four nights.*you came back without them/);
+    expect(left).not.toMatch(/in your cabin|tomorrow/);
   });
 });
