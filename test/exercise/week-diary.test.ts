@@ -51,7 +51,7 @@ describe("the captain's own order at the council", () => {
     weekLine(f, "I have something else in mind."); const list = frameOf(f.sitting!.play).says.map((s) => s.words); expect(list.some((s) => /Binic/.test(s))).toBe(true);
     expect(flat(weekLine(f, "we'll go to Gibraltar").lines)).toMatch(/Choose 1 to/); expect(f.week.plan).toBeUndefined();
     const at = f.sitting!.play.at; weekLine(f, "Binic"); expect(f.sitting!.play.at).not.toBe(at); expect(f.sitting!.play.at).toMatch(/^own-/);
-    weekLine(f, "i have heard you, and that is what we’ll do"); expect(f.week.plan!.aims).toEqual([BINIC]);
+    weekLine(f, "i have heard you, and we’ll look into Binic"); expect(f.week.plan!.aims).toEqual([BINIC]);
   });
 });
 
