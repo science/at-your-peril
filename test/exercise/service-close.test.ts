@@ -358,6 +358,16 @@ describe("the log and the abbé, by the whole week (found by playing it, docs/re
   });
 });
 
+describe("an officer lost in the week", () => {
+  const lostHim = (killed: number, fate: "killed" | "taken" = "killed") => { const c = atPickup([], { killed }); c.service!.week!.officers = [{ role: "first-lieutenant", fate }]; c.people.find((p) => p.role === "first-lieutenant")!.fate = fate; return pickupEnded(c, "taken-off"); };
+  it("is one of the number in Sir Edmund's letter, and not another besides", () => {
+    expect(text(SCENES["carrow-answer"]!(lostHim(10)))).toContain("You lost ten of your men, and Mr Robert Ashby was one of them, and I am sorry for it.");
+    expect(text(SCENES["carrow-answer"]!(lostHim(10, "taken")))).toContain("You lost ten of your men, and Mr Robert Ashby, who was taken ashore, was one of them, and I am sorry for it.");
+    expect(text(SCENES["carrow-answer"]!(lostHim(1)))).toContain("You lost Mr Robert Ashby, killed, and I am sorry for it.");
+  });
+  it("and the abbé prays for him by name with the others", () => expect(text(SCENES["service-close"]!(lostHim(10)))).toContain("a mass for them, and for Mr Robert Ashby by name."));
+});
+
 describe("the mission's last page", () => {
   const last = (c: Career) => { const b = SCENES["carrow-answer"]!(c).beats.at(-1)!; return { b, said: b.lines.join(" ").replace(/\s+/g, " ") }; };
   it("comes after the letter and asks nothing: she sails for Plymouth, with the soldiers on the sands and nothing of it in the log", () => {
@@ -365,4 +375,8 @@ describe("the mission's last page", () => {
     expect(b.choices).toBeUndefined(); expect(said).toMatch(/for Plymouth/); expect(said).toMatch(/M\. de Kergoat's men/); expect(said).toMatch(/in the log/);
   });
   it("and with none brought home, nobody drills there", () => { const { said } = last(pickupEnded(atPickup(["erquy"]), "taken-off")); expect(said).toMatch(/for Plymouth/); expect(said).not.toMatch(/Kergoat|drill/); });
+  it("a week that brought nobody anything is not saluted for it", () => {
+    const idle = last(pickupEnded(atPickup([]), "taken-off")).said; expect(idle).toMatch(/for Plymouth/); expect(idle).not.toMatch(/dips its colours|cider/);
+    expect(last(pickupEnded(atPickup(["erquy"]), "taken-off")).said).toMatch(/dips its colours/);
+  });
 });

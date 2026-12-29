@@ -141,7 +141,7 @@ function farewells(c: Career): string[] {
   }
   if (acquaintance(c, "le-moal") && sv.nephewKilled) out.push(`The abbé says that the chevalier was buried at Erquy, by a priest who had taken the oath, and that he does not suppose God looked into it.`);
   else if (acquaintance(c, "le-moal")) {
-    const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))}` : "";
+    const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))} by name` : "";
     const theirs = c.service?.week?.royalists, gone = theirs ? theirs.dead + theirs.missing : 0;
     out.push(!w.killed && !w.officers.length && gone
       ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for ${gone === 1 ? "him" : "them"}.`
@@ -297,7 +297,10 @@ export function carrowLetter(c: Career): Letter {
     : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. ${poorWeek(c)}`
     : `I have had a letter from Captain d'Auvergne at Jersey. His friends are safely returned to him, and I am to give you his thanks. ${done.length ? `He writes that you ${list(done)}. ` : ""}${privately}He is satisfied, and so am I, and it will not be forgotten at Plymouth.`;
   const ashore = w.nights.length ? ` The ${ship} was aground at the cove, he tells me, ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and he had rather they did not.` : "";
-  const lost = [w.killed ? `${numberWords(w.killed)} of your men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
+  // An officer lost in the week is in the week's count already: he is named as one of them, and not added to them.
+  const counted = w.officers.filter((p) => c.service?.week?.officers?.some((o) => o.role === p.role && o.fate !== "wounded")), others = w.officers.filter((p) => !counted.includes(p)), onlyThey = counted.length >= w.killed;
+  const among = counted.length && !onlyThey ? `, and ${list(counted.map((p) => `${p.name}${p.fate === "killed" ? "" : ", who was taken ashore,"}`))} ${counted.length > 1 ? `were ${numberWords(counted.length)}` : "was one"} of them` : "";
+  const lost = [w.killed && !onlyThey ? `${numberWords(w.killed)} of your men${among}` : counted.length ? officersLost(counted) : "", others.length ? officersLost(others) : ""].filter(Boolean);
   const cost = lost.length ? ` You lost ${lost.join(", and ")}, and I am sorry for it.` : "";
   // The gold lost in the surf on the first night (T170): told to Sir Edmund privately, and said once.
   const gold = c.service?.goldLost ? " He tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
@@ -309,9 +312,11 @@ export function carrowLetter(c: Career): Letter {
 /** The last page of the mission: she sails, and what can be seen from her deck of what was done in the week is kept out of the log with the rest. */
 function underWay(c: Career): Beat {
   const r = c.service?.week?.royalists, ship = c.ship.name, master = personIn(c, "master")?.short ?? "the master";
+  const soldiers = !!r && cameHome(r) > 0, thanked = soldiers || c.missions["a-particular-service"]?.outcome !== "empty";
   return { title: "Under way", lines: paragraphs(
-    `The wind comes round to the southeast in the night, and as soon as there is light enough to see the buoys the ${ship} weighs from Gorey roads for Plymouth, with a cask of Captain d'Auvergne's cider lashed under the boats that nobody has been able to account for.`,
-    `${r && cameHome(r) ? `On the sands below the castle ${THEIR_OFFICER}'s men are being taught to march in step, and when they see who it is going by a good many of them leave off, and wave their hats, and are shouted at` : `The castle dips its colours to her as she goes by, which it is not obliged to do for a sloop`}. ${cap(master)} watches it through the glass until the point shuts it in, and then goes to the slate and writes in the log the hour, the wind, and the depth of water.`) };
+    `The wind comes round to the southeast in the night, and as soon as there is light enough to see the buoys the ${ship} weighs from Gorey roads for Plymouth${thanked ? ", with a cask of Captain d'Auvergne's cider lashed under the boats that nobody has been able to account for" : ""}.`,
+    `${soldiers ? `On the sands below the castle ${THEIR_OFFICER}'s men are being taught to march in step, and when they see who it is going by a good many of them leave off, and wave their hats, and are shouted at`
+      : thanked ? "The castle dips its colours to her as she goes by, which it is not obliged to do for a sloop" : "A sentry on the castle wall stops to look at her as she goes by, and then walks on to the end of his beat"}. ${cap(master)} watches it through the glass until the point shuts it in, and then goes to the slate and writes in the log the hour, the wind, and the depth of water.`) };
 }
 
 /** Sir Edmund's letter come from Plymouth (Decided here 18; T233), and what the captain does with it. */
