@@ -50,3 +50,15 @@ describe("two questions in one breath, and a question with an order", () => {
     expect(both).toMatch(/topsails/i); expect(both).toMatch(/entry/); expect(both).not.toMatch(/One thing/);
   });
 });
+
+describe("a course, and more said after it that nobody can make out", () => {
+  it("the course is taken, and what was not understood is told", () => {
+    const { w, say } = begun(); say("lay off the entry for me"); say("resume"); say("wait 1");
+    const said = say("North northwest, good God, that was close. Was that a seal?");
+    expect(said).toMatch(/Aye aye/); expect(said).toMatch(/understand/); expect(ours(w).order?.spec).toMatchObject({ kind: "steer", heading: 337.5 });
+  });
+  it("but not where the rest may take it back", () => {
+    const { w, say } = begun(); say("lay off the entry for me"); say("resume"); say("wait 1"); const was = ours(w).order;
+    for (const line of ["North northwest, no, I mean west by north, whatever he said", "North, unless the pudding is burnt"]) { say(line); expect(ours(w).order, line).toBe(was); }
+  });
+});

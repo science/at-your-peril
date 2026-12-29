@@ -59,3 +59,22 @@ export function doesThatAnd(line: string): { who: Speaker | "any"; rest: string 
   const m = /^(.*?)\s*[,.;!]+\s*(?:and\s+|then\s+|but\s+)?(.+)$/i.exec(line), who = m && doesThat(m[1]!);
   return who ? { who, rest: isRemark(m[2]!) ? "" : m[2]! } : null;
 }
+
+/** The words a course is given in: nothing else in what is taken for one. Word by word, for a pattern of these repeated runs for ever on a long line. */
+const COURSE_WORD = /^(?:right|so|well|now|then|very|aye|yes|ok|okay|and|steer|make|it|is|come|go|turn|round|bring|put|her|to|due|by|a|half|quarter|points?|on|(?:north|south|east|west)+)$/;
+const isCourse = (text: string): boolean => { const w = plain(text).split(" "); return w.every((x) => COURSE_WORD.test(x)) && w.some((x) => /^(?:north|south|east|west)/.test(x)); };
+const NOT_APART = /\b(?:no|not|don't|belay|instead|or|unless|if|wait|sorry|rather|mean|(?:north|south|east|west)\w*)\b/i;
+/**
+ * A course, and then something nobody can make out: "South southeast, good God, that was close. Was that the bar?" In the pilot's channel the course not taken was
+ * the sand two minutes after (played on the page, 2026-12-29). The course, and what is left to be read by itself. Null where the rest may take the course back.
+ */
+export function courseThen(line: string, placed: (l: string) => boolean): string[] | null {
+  for (const m of line.matchAll(/\s*[,.;!?]+\s*(?:and\s+|but\s+|then\s+)?|\s+(?:and|but)\s+/gi)) {
+    const course = line.slice(0, m.index).trim(), rest = line.slice(m.index + m[0].length).trim();
+    if (!course || !rest || !isCourse(course) || !placed(course)) continue;
+    if (NOT_APART.test(rest)) return null;
+    const left = rest.split(/(?<=[.?!;])\s+/).filter((p) => p.trim().endsWith("?") || !isRemark(p)).join(" ");
+    return left ? [course, left] : [course];
+  }
+  return null;
+}
