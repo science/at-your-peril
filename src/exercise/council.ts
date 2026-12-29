@@ -131,7 +131,7 @@ export function councilOf(week: Week, company: Company): Council {
     const [o] = objections(week, company, c, "captain", facts), id = `own-${i + 1}`, plan: Plan = { by: "captain", name: captain, aims: [c], day: week.day };
     ofCove(o, c, `said ${id}`);
     act(id, at(`said ${id}`, () => [o ? W.against(x, o, c) : W.beat(x)])); plans[id] = { plan, ...(o ? { against: o.sitter, heard: `said ${id}` } : {}) };
-    moment(id, "breakfast-table", at(id, () => [W.yours(x)]), [{ act: `do-${i + 1}`, words: "I have heard you, and that is what we'll do.", to: "settled" }, { ...again, words: "Then let me think of yours again." }, leave], null);
+    moment(id, "breakfast-table", at(id, () => [W.yours(x)]), [{ act: `do-${i + 1}`, words: `I have heard you, and we'll ${W.doing(week, c)}.`, to: "settled" }, { ...again, words: "Then let me think of yours again." }, leave], null);
     act(`do-${i + 1}`, at(`said do-${i + 1}`, () => [W.taken(x, plan)]), end(id));
   });
   shared = 1;

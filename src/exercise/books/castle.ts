@@ -33,7 +33,7 @@ const OF_RENOUF = (takes: string, declines: string): Meaning[] => [
 ];
 const MATTER = "Captain d'Auvergne commands at Jersey for the King. In his room at Mont Orgueil he is giving Captain {captain}, of the sloop {ship}, a secret service: to land four people and some gold in a cove on the coast of Brittany, by night.";
 /** The soldiers, asked about: in the channel's night alone. */
-const OF_THE_MEN: Meaning = { act: "asksMen", meant: "Asking about the hundred and twenty soldiers: who they are, who commands them, whether they will fight, where they are to be berthed, or what is to be done with them.", when: CHANNEL, sure: SURE };
+const OF_THE_MEN: Meaning = { act: "asksMen", meant: "Asking about the soldiers, the hundred and twenty armed men who wait on that beach to be brought off: who they are, who commands them, whether they will fight or obey him, where they are to be berthed, or what is to be done with them.", when: CHANNEL, sure: SURE };
 
 export const castle: Book = {
   id: "castle", title: "Mont Orgueil", place: "Mont Orgueil, Jersey, the 24th of November 1796", enter: "Go up", leave: "Go down to your boat",
@@ -49,7 +49,7 @@ export const castle: Book = {
     { words: "With a good word from Sir Edmund", facts: { word: "well" } }, { words: "With one of them let go", facts: { word: "half" } }, { words: "With something to prove", facts: { word: "proving" } },
     { words: "With a name for prizes", facts: { word: "prizes" } }, { words: "Lately a prisoner", facts: { word: "prisoner" } }, { words: "Sent in by the pilot's channel", facts: { word: "well", night: "channel" } },
   ],
-  counts: { pilot: { from: 0, most: 1 }, settled: { from: 0, least: 0, most: 1 }, taken: { from: 0, most: 1 }, sixth: { from: 0, most: 1 }, gold: { from: 0, most: 1 }, who: { from: 0, most: 1 }, men: { from: 0, most: 1 }, over: { from: 0, most: 1 }, asked: { from: 0, most: 1 }, thought: { from: 0, least: -3, most: 3 }, fee: { from: 0, most: 1 } },
+  counts: { pilot: { from: 0, most: 1 }, settled: { from: 0, least: 0, most: 1 }, taken: { from: 0, most: 1 }, sixth: { from: 0, most: 1 }, gold: { from: 0, most: 1 }, who: { from: 0, most: 1 }, men: { from: 0, most: 1 }, ground: { from: 0, most: 1 }, over: { from: 0, most: 1 }, asked: { from: 0, most: 1 }, thought: { from: 0, least: -3, most: 3 }, fee: { from: 0, most: 1 } },
   first: "room",
   moments: {
     room: {
@@ -104,6 +104,7 @@ export const castle: Book = {
         { act: "asksPilot", words: "Can you give me a pilot, sir? My master has the chart of that bay, but he has never been in it.", when: both(none("pilot"), COVE) },
         { act: "asksPilot", words: "Who is to show me this channel, sir? My master has never been in that bay.", when: both(none("pilot"), CHANNEL) },
         { act: "asksMen", words: "Who are the hundred and twenty, sir, and who has the command of them?", when: both(none("men"), CHANNEL) },
+        { act: "asksGround", words: "And if she takes the ground in there, sir, and the morning finds her?", when: both(none("ground"), CHANNEL) },
         { act: "asksSixth", words: "What am I to do, sir, if there is no signal on the sixth, nor after it?", when: none("sixth") },
         { act: "asksGold", words: "And if the gold should be lost, sir?", when: none("gold") },
         { act: "asksWho", words: "Is there anything I ought to know of any of the four, sir?", when: none("who") },
@@ -117,8 +118,10 @@ export const castle: Book = {
           { act: "thinksBetter", meant: "Saying that he will have the pilot after all, or asking for a pilot again.", when: both(some("settled"), none("taken")) },
           { act: "asksSixth", meant: "Asking about fetching them back: what he is to do if they are not there on the sixth, or give no signal, or how long he is to wait.", sure: SURE },
           { act: "asksGold", meant: "Asking about the gold: how much there is, who has charge of it, or what is to be done if it is lost.", sure: SURE },
-          { act: "asksWho", meant: "Asking about the four passengers: who they are, what they are called, whether they can be trusted, or what he ought to know of them.", sure: SURE },
+          { act: "asksWho", meant: "Asking about the four passengers: who they are, what they are called, whether they can be trusted, or what he ought to know of them.", when: COVE, sure: SURE },
+          { act: "asksWho", meant: "Asking about the four passengers: who they are, what they are called, whether they can be trusted, or what he ought to know of them. Not the soldiers.", when: CHANNEL, sure: SURE },
           OF_THE_MEN,
+          { act: "asksGround", meant: "Asking what happens if the ship runs aground among the sands or is shut in by the tide: how she is to be got off, or what becomes of them if the French find her there in the morning.", when: CHANNEL, sure: SURE },
           { act: "asksOfficer", meant: "Asking whether his officer or his men may go on shore with the passengers, or stay with them." },
           { act: "asksFrench", meant: "Asking about the French on that coast: soldiers, guns, batteries, patrols, or how dangerous it is." },
           { act: "asksTide", meant: "Asking about the tide, the depth, the rocks, the beach, the surf or the weather there." },
@@ -193,6 +196,7 @@ export const castle: Book = {
     refuses: { stays: true, answers: [{ words: `He lets that lie upon the table for some time. "You may say so to Sir Edmund," he says, "who sent you, and your boat is at the stairs. But there are four people under this roof who have packed their bags, and yours is the only ship. I shall suppose that you asked me whether it was dangerous. It is."`, shows: "cool" }], again: { words: `"I heard you," says Captain d'Auvergne. "I am waiting to hear something else."`, shows: "cool" }, changes: [{ count: "thought", by: -1 }], effects: [regard(-1)] },
     insults: { stays: true, answers: [{ words: `He looks at you until you can hear the fire. "I shall suppose that I did not catch that," he says, "for I have nobody else to send."`, shows: "cool" }], again: { words: `"I am a little deaf on that side, Captain {captain}," he says, "but I can still write to Sir Edmund."`, shows: "cool" }, changes: [{ count: "thought", by: -2 }], effects: [regard(-2)] },
     asksMen: { answers: [{ words: `"Bretons, the most of them," he says, "and a few who were soldiers of the King's before you were a lieutenant. A gentleman named Kergoat has them, who has kept them together since the summer upon chestnuts, and he will do whatever you ask of him if you let him count them first. Every man that you bring me is one more to put ashore against a battery, and one fewer of yours to be hurt there. See that they are fed."`, shows: "plain" }], again: { words: `"You will know him by his list," says Captain d'Auvergne. "He reads it over every night, and there are always fewer upon it."`, shows: "plain" }, changes: [{ count: "men", by: 1 }, { count: "asked", by: 1 }] },
+    asksGround: { answers: [{ words: `"Then she will lie there until the morning's tide," he says, "and the guard will have ridden past her by that time, and there will not be a battery in the bay that has not heard of you. But if she takes the ground, your boats will float when she does not: send them in for the men all the same. And if she will not come off in the morning you will burn her, Captain {captain}, and walk; and I shall be very sorry, and say that I never heard of you."`, shows: "weighing" }], again: { words: `"Have her off before it is light," says Captain d'Auvergne; "and if you cannot, do not let them have her."`, shows: "weighing" }, changes: [{ count: "ground", by: 1 }, { count: "asked", by: 1 }] },
     mustHave: { stays: true, answers: [{ words: `"Then you will not find the channel," says Captain d'Auvergne, "and I shall have told you of it for nothing. You may dislike him as much as you please. He goes with you."`, shows: "cool" }], again: { words: `"He goes with you, Captain {captain}," he says.`, shows: "cool" } },
     done: { answers: [{ words: `"Very good," he says, and folds up Sir Edmund's letter.` }], changes: [{ count: "over", by: 1 }] },
     takes: { answers: [{ words: `"He shall be aboard of you by noon on Saturday," says Captain d'Auvergne, "and sober, or I will know the reason."`, shows: "pleased" }], changes: [{ count: "settled", by: 1 }, { count: "taken", by: 1 }], effects: [pilot("smuggler")] },

@@ -24,7 +24,7 @@ const flat = (ls: string[]) => ls.join(" ").replace(/\s+/g, " ");
 /** He says at the council that he has something else in mind, and then a line of the printed ones that answers this. */
 function orders(f: WeekFlow, wants: RegExp): string {
   const say = (re: RegExp) => { const n = frameOf(f.sitting!.play).says.findIndex((s) => re.test(s.words)) + 1; if (!n) throw new Error(`nothing like ${re} among: ${frameOf(f.sitting!.play).says.map((s) => s.words).join(" | ")}`); return flat(weekLine(f, String(n)).lines); };
-  weekLine(f, "council"); say(/What would you have me do/); say(/something else in mind/); const answered = say(wants); return answered + say(/that is what we'll do/);
+  weekLine(f, "council"); say(/What would you have me do/); say(/something else in mind/); const answered = say(wants); return answered + say(/I have heard you, and we'll/);
 }
 
 describe("the captain's own order at the council", () => {

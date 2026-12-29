@@ -142,12 +142,13 @@ function farewells(c: Career): string[] {
   if (acquaintance(c, "le-moal") && sv.nephewKilled) out.push(`The abbé says that the chevalier was buried at Erquy, by a priest who had taken the oath, and that he does not suppose God looked into it.`);
   else if (acquaintance(c, "le-moal")) {
     const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))} by name` : "";
-    const theirs = c.service?.week?.royalists, gone = theirs ? theirs.dead + theirs.missing : 0;
+    const theirs = c.service?.week?.royalists, gone = theirs ? theirs.dead + theirs.missing : 0, left = theirs?.left ?? 0;
     out.push(!w.killed && !w.officers.length && gone
       ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for ${gone === 1 ? "him" : "them"}.`
       : w.killed || w.officers.length
       ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for ${(w.killed || w.officers.length) + gone === 1 ? "him" : "them"}${named}.`
-      : `The abbé thanks God, and then you, that nobody was lost.`);
+      : `The abbé thanks God, and then you, that nobody was lost${left ? " who came away in her" : ""}.`);
+    if (left) out.push(`Of the ${countWords(left)} who were left on the beach nobody can tell him anything, and he leaves a page for them.`);
   }
   if (acquaintance(c, "corlay")) {
     out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`

@@ -351,6 +351,11 @@ describe("the log and the abbé, by the whole week (found by playing it, docs/re
     expect(did({ kind: "raid", district: "erquy", battery: "erquy" }, "beaten-off"), "at the cove itself").toMatch(/nothing else to do/);
   });
   it("one man dead is prayed for as one", () => expect(text(SCENES["service-close"]!(pickupEnded(atPickup([], { killed: 1 }), "taken-off")))).toContain("when he is told one he writes it in the back of his breviary, and says that he will say a mass for him."));
+  it("the abbé asks for those who were left on the beach, and does not thank God that nobody was lost", () => {
+    const at = atPickup([]); at.service!.week!.royalists = royalistsOf(92); const said = text(SCENES["service-close"]!(pickupEnded(at, "taken-off")));
+    expect(said).toContain("Of the twenty-eight who were left on the beach nobody can tell him anything"); expect(said).toContain("that nobody was lost who came away in her");
+    const all = atPickup([]); all.service!.week!.royalists = royalistsOf(120); expect(text(SCENES["service-close"]!(pickupEnded(all, "taken-off")))).not.toMatch(/left on the beach nobody/);
+  });
   it("has nothing in it of the soldiers' dead, whom the abbé counts with ours", () => {
     const said = text(SCENES["service-close"]!(bloody(22)));
     expect(said).toContain("The abbé asks how many men were lost, and when he is told five of yours and four of M. de Kergoat's he writes it in the back of his breviary, and says that he will say a mass for them.");

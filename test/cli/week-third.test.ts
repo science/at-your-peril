@@ -28,7 +28,7 @@ describe("a number at the council", () => {
     await one("council"); await one("What would you have me do?"); const list = await one("mumble the frigate"); expect(list).toMatch(/could not be read/);
     // What is typed next is taken at the list that he has before him, whatever was typed before it.
     const own = await one("something else"); expect(own).toMatch(/They wait for you to say what it is|what it is/); const shown = /4\. ([^.]*)\./.exec(own)![1]!; expect(shown).toMatch(/^We'll/);
-    const four = await one("4"); expect(four).toMatch(/I have heard you, and that is what we'll do/);
+    const four = await one("4"); expect(four).toMatch(/I have heard you, and we'll/);
   });
   it("is never moved under him by a line that nobody could read", async () => {
     const f = plans(); f.own = true; const before = JSON.stringify(frameOf(f.sitting!.play)); const r = await weekSaid(f, "mumble the frigate", (async () => null) as never); expect(r.unread).toBe(true); expect(JSON.stringify(frameOf(f.sitting!.play))).toBe(before);
@@ -37,7 +37,7 @@ describe("a number at the council", () => {
 
 describe("what he orders at the council in plain words, with nobody to read them", () => {
   it("is understood where it is something that may be done today", () => {
-    const f = plans(); expect(said(f, "We'll go in tonight and blow up the battery at Saint-Brieuc")).toMatch(/I have heard you, and that is what we'll do/); said(f, "1"); expect(f.week.plan).toMatchObject({ by: "captain", aims: [{ kind: "raid", battery: "roselier" }] });
+    const f = plans(); expect(said(f, "We'll go in tonight and blow up the battery at Saint-Brieuc")).toMatch(/I have heard you, and we'll [^.]*battery on the Pointe du Roselier/); said(f, "1"); expect(f.week.plan).toMatchObject({ by: "captain", aims: [{ kind: "raid", battery: "roselier" }] });
     const g = plans(); const r = said(g, "look into Binic"); expect(r).toMatch(/I have heard you|Settled: look into Binic/);
     const h = flow(); said(h, "council"); expect(said(h, "let us look into Dahouët")).toMatch(/I have heard you/); said(h, "1"); expect(h.week.plan).toMatchObject({ aims: [{ kind: "look", harbour: "dahouet" }] });
     const i = plans(); said(i, "I have something else in mind."); expect(said(i, "look into Dahouët")).toMatch(/I have heard you/);

@@ -4843,5 +4843,15 @@
 ],
 "words": "I should like to be off Fréhel at first light.",
 "fresh": true
-}
+},
+{"at": "the questions at the castle, before the channel's night", "book": "castle", "facts": {"word": "well", "night": "channel"}, "said": [1, 1, 1], "is": ["asksGround"], "words": "What happens to us if we run aground in there and the French find us in the morning?", "fresh": true},
+{"at": "the questions at the castle, before the channel's night", "book": "castle", "facts": {"word": "well", "night": "channel"}, "said": [1, 1, 1], "is": ["asksGround"], "words": "And if I put her on the sand?", "fresh": true},
+{"at": "the questions at the castle, before the channel's night", "book": "castle", "facts": {"word": "well", "night": "channel"}, "said": [1, 1, 1], "is": ["asksGround"], "words": "Suppose the tide goes out and we're still in this pool of yours. What then?", "fresh": true},
+{"at": "the questions at the castle, before the channel's night", "book": "castle", "facts": {"word": "well", "night": "channel"}, "said": [1, 1, 1], "is": ["asksGround"], "words": "If she sticks fast, am I to burn her?", "fresh": true},
+{"at": "the questions at the castle, before the channel's night", "book": "castle", "facts": {"word": "well", "night": "channel"}, "said": [1, 1, 1], "is": ["asksTide"], "words": "How deep is it over the bar?", "fresh": true},
+{"at": "the questions at the castle, before the channel's night", "book": "castle", "facts": {"word": "well", "night": "channel"}, "said": [1, 1, 1], "is": ["asksMen"], "words": "Who are these soldiers, and will they do as I tell them?", "fresh": true},
+{"at":"the questions at the castle, before the channel's night","book":"castle","facts":{"word":"well","night":"channel"},"said":[1,1,1],"is":["asksWho"],"words":"Tell me about the four I'm to carry.","fresh":true},
+{"at":"the questions at the castle, before the channel's night","book":"castle","facts":{"word":"well","night":"channel"},"said":[1,1,1],"is":["asksMen"],"words":"Can these Bretons fight?","fresh":true},
+{"at":"the questions at the castle, before the channel's night","book":"castle","facts":{"word":"well","night":"channel"},"said":[1,1,1],"is":["asksMen"],"words":"Where am I to put a hundred and twenty men in a sloop?","fresh":true},
+{"at":"the questions at the castle, before the channel's night","book":"castle","facts":{"word":"well","night":"channel"},"said":[1,1,1],"is":["asksWho"],"words":"What do these people call themselves?","fresh":true}
 ]

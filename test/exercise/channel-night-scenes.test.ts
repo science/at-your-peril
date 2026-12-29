@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
-import { begin, beginIn, frameOf, say, sayingsOf } from "../../src/exercise/lightbox.ts";
+import { begin, beginIn, frameOf, ownOf, say, sayingsOf } from "../../src/exercise/lightbox.ts";
 
 const NIGHT: Record<string, Record<string, string>> = { castle: { word: "well" }, passengers: { mate: "new" }, council: { pilot: "aboard" } };
 /** Everything told in a scene, saying these things where they are offered, and else the first that has not been said. */
@@ -29,6 +29,11 @@ describe("the castle", () => {
     let p = begin(BOOKS.castle!, { word: "well", ...channel.castle }); for (const act of ["ready", "friends", "understood", "asksPilot"]) p = say(p, offered(p).indexOf(act) + 1);
     expect(offered(p)).toContain("takes"); expect(offered(p)).not.toContain("declines");
     p = say(p, offered(p).indexOf("asksTrust") + 1); expect(offered(p)).toContain("takes");
+  });
+  it("he may ask what becomes of them if she takes the ground and is found there in the morning (the rehearsal, 2026-12-29)", () => {
+    const t = told("castle", channel.castle!, ["asksGround", ...all]); expect(t).toMatch(/if she takes the ground/); expect(t).toMatch(/burn/);
+    let p = begin(BOOKS.castle!, { word: "well", ...channel.castle }); for (const act of ["ready", "friends", "understood"]) p = say(p, sayingsOf(p).findIndex((s) => s.act === act) + 1);
+    expect(ownOf(p)!.means.map((m) => m.act)).toContain("asksGround"); expect(told("castle", {}, ["asksGround", ...all])).not.toMatch(/if she takes the ground/);
   });
   it("is as it was for the older night", () => { const t = told("castle", {}, all); expect(t).toMatch(/below the cape at Erquy/); expect(t).not.toMatch(/hundred and twenty|channel|Kergoat|court martial/); });
 });

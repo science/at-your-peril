@@ -15,6 +15,13 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Four small faults of talk that the rehearsal found (2026-12-29)
+
+From `docs/review/mission-2-rehearsal.md`, "Left" 6 and "In the week".
+- **The castle** (`books/castle.ts`): what becomes of them if she takes the ground may be asked, offered in words or in his own (`asksGround`, the channel's night alone). Questions about the soldiers went to the four passengers: `asksMen` and, in that night, `asksWho` say now which they are. Ten lines for that night in `test/fixtures/own-words`, all read right.
+- **The council:** a plan of his own is settled by name ("I have heard you, and we'll go in against ..."); a man asked what is wrong with his plan no longer says that the captain has heard it (`nothingMore`).
+- **Gorey:** the abbé asks for those left on the beach (`Royalists.left`), and does not thank God that nobody was lost when they were.
+
 ## Mission 2 played from the week to the last letter (2026-12-29)
 
 `docs/review/mission-2-the-week-played.md` says how seven plays ended, what was mended and what is left. Tests: `test/exercise/week-played.test.ts`, and the last three blocks of `test/exercise/service-close.test.ts`.

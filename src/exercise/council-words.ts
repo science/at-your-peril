@@ -535,7 +535,7 @@ const OFFICE: Readonly<Record<Seat, string>> = { order: "first lieutenant", fren
 /** The pilot and the Breton gentleman are no seamen of the King's. */
 const calls = (by: Plan["by"]): string => (by === "pilot" || by === "royalist" ? "Captain" : "sir");
 /** He is asked about his plan, and has said all that there is. */
-export const nothingMore = (p: Plan): Line => ({ words: `"You have heard the worst of it, ${calls(p.by)}," says ${p.name}.`, shows: face(p.name, "plain") });
+export const nothingMore = (p: Plan): Line => ({ words: `"If there is anything worse to be said of it I don't know it, ${calls(p.by)}," says ${p.name}, "and I have looked for it."`, shows: face(p.name, "plain") });
 export const askedTwice = (p: Plan): Line => ({ words: `"I can only say it again, ${calls(p.by)}," says ${p.name}, and he does.`, shows: face(p.name, "plain") });
 /** A day's work told to somebody who has not seen the chart: what it is that is done. */
 const GLOSS: Partial<Record<Choice["kind"], string>> = { raid: "land men, attack it and blow it up", look: "see what ships lie in the harbour", show: "sail close by it in daylight, so as to be seen", offing: "stay away from the coast, and rest", stand: "sail there all day and all night, and arrive at daylight", anchorage: "anchor there until the gale is over", take: "attack her in the boats, and bring her away" };
