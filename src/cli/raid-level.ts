@@ -199,7 +199,8 @@ function raidOrders(world: World, night: boolean, service = false): LevelOrders 
   const cove = world.shorePlaces!.find((p) => p.id === "cove")!;
   const when = night
     ? "Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then. Their furnace will be cold and their guard unready, if you are not discovered."
-    : "Their guard is quiet now, and will stay so while you give them no cause.";
+    // Written at Jersey before the landing: a coast that has been roused since is his officers' to tell him of.
+    : `Their guard ${service ? "was a quiet one by the last that I heard of it" : "is quiet now"}, and will stay so while you give them no cause.`;
   return {
     id: night ? "raid-night" : "raid",
     // From the career's week (J6, finding 4): the service at Jersey's, whose batteries the week is to be rid of.

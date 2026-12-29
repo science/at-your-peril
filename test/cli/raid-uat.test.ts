@@ -196,6 +196,11 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     delete w.peopleChanged; expect(standInAlert(w, "First lieutenant")).toBe("First lieutenant");
   });
 
+  it("in the career the orders tell of the guard as d'Auvergne had heard of it when he wrote them: a horseman may have roused the coast since", () => {
+    const by = (orders?: "service") => raidLevel(1, orders ? { orders } : {}).levelOrders!.lines.join(" ");
+    expect(by("service")).toMatch(/Their guard was a quiet one by the last that I heard of it, and will stay so while you give them no cause\./); expect(by()).toMatch(/Their guard is quiet now/);
+  });
+
   it("by day the deck sees the party land, and is told; by night it is not (BA9g)", () => {
     const w = offTheCove();
     sendTo(w);
