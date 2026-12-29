@@ -173,3 +173,12 @@ describe("in the pool", () => {
     expect(aboard(w)).toBeLessThanOrEqual(16); expect(ferryLeft(w)).toBe(0);
   }, 120_000);
 });
+
+/** The ship carried abreast of the bar by the tide, a mile to one side of the channel (played on the page, 2026-12-29): the jolly boat came up to her, turned back for the channel's line, and so to and fro from half past eight till eleven with six men in her. */
+it.each([[-1700, -1500], [-1300, 1600], [-1850, 1400]])("the jolly boat comes to a ship set up abreast of the bar (%i m along, %i off the line)", (along, off) => {
+  const s = outside(at(19, 20)), w = s.clock.world, f = soldiersOf(w)!.ferried!, me = ours(w).ship;
+  f.jolly = { stage: "out", ...onTheLine(-1900, off / 2), load: 6, then: "home" };
+  const run = (n: number) => { for (let i = 0; i < n && f.jolly; i++) { Object.assign(me, onTheLine(along, off), { u: 0, v: 0 }); say(s, "wait 1"); } };
+  run(35);
+  expect(f.jolly).toBeUndefined(); expect(f.aboard).toBe(6);
+});

@@ -1,0 +1,42 @@
+/**
+ * What a captain says back to an officer, taken apart (docs/review/mission-2-rehearsal.md): a yes with an order after it, "do that then" to what he has
+ * just been advised, and the walk up on deck or below in his own words. The session carries out what is found; nothing is guessed here.
+ */
+import type { Speaker } from "../present/speaker.ts";
+import { isRemark } from "./free-words.ts";
+
+const plain = (text: string) => text.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\b(?:sir|please|if you please|mr \w+)\b/g, " ").replace(/\s+/g, " ").trim();
+
+const YES = "(?:yes|aye aye|aye|yes please|very well|by all means|certainly|of course|all right|alright|good|very good|do so|make it so)";
+const DOES = new RegExp(`^(?:${YES} |right |ok |okay |well |then |and |let's |let us |we'll |i'll |you )*(?:do|follow|take)(?: just| exactly)? (that|it|so|this|(?:what|as|whatever) (he|you|they|renouf|(?:the )?pilot|(?:the )?master|(?:the )?first lieutenant)(?:'s|'d)? (?:says?|said|advises?|advised|suggests?|suggested|recommends?|recommended|tells? (?:you|us|me)|thinks? best|would|asks?|wants?)|(?:his|your|the|their) (?:advice|word)|(the pilot's|the master's|renouf's) (?:advice|word))(?: then| now| for me| at once)*$`);
+/** "Do that then", "do as the pilot says": whose advice it is, or "any" when he names nobody; null for other words. */
+export function doesThat(line: string): Speaker | "any" | null {
+  const m = DOES.exec(plain(line));
+  if (!m || /^(?:take|follow) (?:it|that|this|so)$/.test(m[0])) return null;
+  const who = m[2] ?? m[3] ?? "";
+  return /pilot|renouf/.test(who) ? "pilot" : /master/.test(who) ? "master" : /lieutenant/.test(who) ? "first-lieutenant" : "any";
+}
+
+const LEAD = new RegExp(`^\\s*(?:yes please|yes|aye aye|aye|very well|by all means|certainly|make it so)(?:\\s*,?\\s+(?:sir|mr\\.? \\w+|please|indeed))?(\\s*[,.;:!]+\\s*(?:and\\s+|then\\s+|but\\s+)*|\\s+and\\s+(?:then\\s+)?)(?=\\S)`, "i");
+/**
+ * What is said after a yes to an officer's question: "" when it only enlarges on the yes (a remark, or his question's own words over again), the rest when it
+ * is an order or a question of its own; null when the line is no yes with more after it, or is not known to be more (left for Jev to read whole).
+ */
+export function afterYes(line: string, asked: string, placed: (l: string) => boolean): string | null {
+  const m = LEAD.exec(line);
+  if (!m) return null;
+  const joined = /and|then|[.;:!]/i.test(m[1]!), inAsked = new Set(plain(asked).split(" "));
+  const enlarges = (p: string): boolean => (p.includes(",") && p.split(",").every((x) => !x.trim() || enlarges(x))) || isRemark(p) || doesThat(p) !== null || plain(p).split(" ").every((w) => inAsked.has(w) || /^(?:do|them|it|her|that|so|then|now|at|once|one|a|the|and|yes|to|for|you|may|can)$/.test(w));
+  const pieces = line.slice(m[0].length).split(/(?<=[.?!;:])\s+/);
+  while (pieces.length && enlarges(pieces[0]!)) pieces.shift();
+  const rest = pieces.join(" ").trim().replace(/^(?:and|then|but)\s+/i, "");
+  if (!rest) return "";
+  return joined || pieces.length < line.slice(m[0].length).split(/(?<=[.?!;:])\s+/).length || placed(rest) ? rest : null;
+}
+
+const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
+/** "Let's go up on deck, I want to see it for myself": where he is going; null when it is no walk of his. */
+export function walkSaid(words: string): "deck" | "below" | null {
+  const m = WALK.exec(plain(words));
+  return !m || /\b(?:and|then) (?!see|look|have a look)\w+/.test(m[0].slice(m[0].indexOf(m[1]!) + m[1]!.length)) ? null : /below|cabin/.test(m[1]!) ? "below" : "deck";
+}

@@ -550,12 +550,14 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(!!specOf(q.kind).presses) - Number(!!specOf(p.kind).presses) || Number(p.kind === "lights-showing") - Number(q.kind === "lights-showing"));
   // With a question open: what matters more takes its place, what asks nothing is said over it, and the rest waits (heard.ts). Only what he may raise now: one he was told no
   // about would close the question and leave it to be asked afresh the next step, and the next (T115: the prize's offer asked 899 times in twenty minutes).
-  const open = o.inquiry, over = open ? due.find((x) => puts(world, x) && givesWay(open, x)) : undefined;
+  // And a danger grown worse is put again over his own unanswered question of it: he had said twenty minutes, and nothing after, till she was in seven feet of water (played on the page, 2026-12-29).
+  const open = o.inquiry, worse = (x: Finding) => x.kind === open!.kind && x.nature === "danger" && (x.level ?? 0) > (o.memory[open!.matter]?.level ?? 0);
+  const over = open ? due.find((x) => puts(world, x) && (givesWay(open, x) || worse(x))) : undefined;
   if (open && !over) {
     const word = due.find((x) => !puts(world, x) && saidOver(open, x));
     return word ? [...said, remarked(world, word, t)] : said;
   }
-  if (over) setAside(world);
+  if (over && over.kind !== open!.kind) setAside(world);
   // That there is nothing to do is said last, when no other question is due or soon will be (call-offer.ts).
   let f = over ?? due.find((x) => x.kind !== "call-offered") ?? due[0];
   if (world.judging && !over) { // put to a judge (judged.ts; T247, A7)

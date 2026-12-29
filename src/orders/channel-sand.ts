@@ -15,7 +15,7 @@ import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { BAR_FROM, barWater, channelStage, OUT, pilotAway } from "./channel.ts";
-import { noticed } from "./findings.ts";
+import { noticed, type FindingKind } from "./findings.ts";
 import { GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
 import { friendsGone } from "./lanterns.ts";
@@ -96,13 +96,17 @@ function timeToWeigh(world: World): Seen[] {
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
 
+/** Far enough to seaward to be clear of the sands by the pilot's line, and yet a bank is close: she is setting down on one, or has little under her. Nobody says then that she is clear. */
+const CLOSE_ABOARD: ReadonlySet<FindingKind> = new Set<FindingKind>(["setting-down", "shoal-water", "shoaling-fast", "little-under", "losing-water"]);
+export const sandCloseAboard = (world: World): boolean => world.officers.findings.some((f) => CLOSE_ABOARD.has(f.kind));
+
 /**
  * Clear of the sands with a boat of ours still to come out after her: the first lieutenant asks to lie to, once, for he knows which are out, and that they look for her where she
  * was last seen. It was said only to a captain who asked what to do, and a ship that ran on was missed in the dark by her own cutter (2026-12-28).
  */
 function boatsToCome(world: World): Seen[] {
   const v = ours(world), m = v.crew.manoeuvre?.kind, jolly = soldiersOf(world)?.ferried?.jolly;
-  if (!world.channel || v.crew.moored || v.ship.aground || byTheLine(v.ship).along > OUT || v.ship.u < HAS_WAY || m === "heave-to" || v.stopping || !landingDone(world)) return [];
+  if (!world.channel || v.crew.moored || v.ship.aground || byTheLine(v.ship).along > OUT || sandCloseAboard(world) || v.ship.u < HAS_WAY || m === "heave-to" || v.stopping || !landingDone(world)) return [];
   const boat = errandBoat(world), out = [...(boat ? [`the ${boatName(v.cls, boat.id)}`] : []), ...(pilotAway(world) || jolly && jolly.stage !== "emptying" && jolly.stage !== "lowering" ? ["the jolly boat"] : [])];
   if (!out.length) return [];
   const seen = boat && whereSeen(world, boat);

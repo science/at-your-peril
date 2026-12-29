@@ -18,7 +18,7 @@ import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
 import type { OfKind } from "./kinds.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
-import { standsOffFor } from "../orders/channel-way.ts";
+import { standsOffFor, standsOffSand } from "../orders/channel-way.ts";
 import { mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
@@ -43,7 +43,7 @@ export interface ParseContext {
   boatLights?: true;
   /** The ship lies outside the sands, and the boat goes in by the channel (boat-channel.ts). */
   boatChannel?: true;
-  /** Off the pilot's entry before there is water on the bar: the tack that stands her off with her place to windward kept, which is what "lie off" and "stand off" mean there. */
+  /** Off the pilot's entry before there is water on the bar, or setting down on a bank: the tack that stands her off, which is what "lie off" and "stand off" mean there. */
   lieOff?: "larboard" | "starboard";
   /** In the pilot's channel with the passengers landed: her way is out, and "follow the jolly boat" is no order to stand in. */
   outward?: true;
@@ -174,7 +174,7 @@ export function contextFor(world: World): ParseContext {
   else if (mayLeaveRaid(world)) ctx.raid = "ahead";
   if (world.cliff || world.patrol) ctx.boatLights = true;
   if (world.channel && world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) ctx.outward = true;
-  const lieOff = standsOffFor(world);
+  const lieOff = standsOffFor(world) ?? standsOffSand(world);
   if (lieOff) ctx.lieOff = lieOff;
   if (briefed && (briefed.likely.length || briefed.unmade.length)) ctx.briefed = briefed;
   if (quarry) ctx.quarry = quarry;

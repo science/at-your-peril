@@ -473,6 +473,8 @@ const DRIFT_AHEAD = 3600;
 const DRIFT_WARN = 1200;
 /** Within this he says it again, as the matter grown worse (s). */
 const DRIFT_NEAR = 600;
+/** And within this, for the last time (s, ESTIMATE): there is just time to fill and gather way. */
+const DRIFT_LAST = 240;
 /** A drift slower than this sets her nowhere (m/s): a tenth of a knot. */
 const DRIFT_LEAST = 0.1 * KNOT;
 /** How far to leeward a wear from hove to carries her before she comes round (m): about a cable, and a margin. */
@@ -563,7 +565,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
   if (v === world.ships[0] && waterSoon(world, seconds)) return null;
   const rad = (towards * Math.PI) / 180;
   const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
-  const due = Math.max(world.t, world.t + seconds - DRIFT_WARN), level = seconds <= DRIFT_NEAR ? 1 : 0, ground = shoal.depth <= 0 ? "land" : "shoal";
+  const due = Math.max(world.t, world.t + seconds - DRIFT_WARN), level = seconds <= DRIFT_LAST ? 2 : seconds <= DRIFT_NEAR ? 1 : 0, ground = shoal.depth <= 0 ? "land" : "shoal";
   // With a boat of hers in hand she has to lie, and to fill is to leave it: an anchor serves for both, where there is ground for one and the time.
   const boat = v === world.ships[0] ? boatOut(v) : null, hold = boat && hoveTo && seconds >= TIME_TO_ANCHOR ? anchorageHere(world, v) : null;
   if (hold) {

@@ -121,6 +121,7 @@ import { specOf } from "../orders/findings.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
+import { afterYes, doesThat, walkSaid } from "../command/captain-said.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
@@ -213,6 +214,8 @@ export interface Session {
    * captain answered, with the clock running on) is answered by him, not read as an order (T85's raid-night run).
    */
   lastAsked?: { role: Speaker; nature: string; t: number } | null;
+  /** The order last advised in brackets by an officer, and by whom: "do that then" gives it. */
+  advised?: { order: string; who: Speaker; t: number };
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
   /** The ways the officer gave in a question which (T150 item 5), to the sail each names: an answer by bearing. */
@@ -433,6 +436,7 @@ const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landing
 /** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
 function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
   s.readings = s.marked.flatMap((r) => { const i = placeIn(raw, r.lines); return i === null ? [] : [{ ...r, lines: out.slice(i, i + r.lines.length) }]; });
+  adviceIn(s, raw);
   if (raw.length) { const t = s.clock.world.t; s.laid = laidAfter(s.laid, raw, t, shipsTime(t).slice(0, 5), (order) => placed(s, order)); }
   // One told in a step whose lines are still to be handed out waits for them.
   s.marked = s.pending.length ? s.marked.filter((r) => placeIn(raw, r.lines) === null) : [];
@@ -712,6 +716,8 @@ export function submit(s: Session, line: string): Promise<string[]> {
 /** The body of submit: offline first, then the paid tiers. */
 async function understand(s: Session, line: string): Promise<string[]> {
   noteCaptain(s.clock.world); // the captain's order: the first lieutenant's reminder waits again (T93)
+  const apart = saidApart(s, line);
+  if (apart) { const said: string[] = []; for (const l of apart) said.push(...await understand(s, l)); return said; }
   const first = run(s, line, undefined, true);
   if (first !== ESCALATE) return first;
   s.busy = true;
@@ -850,8 +856,40 @@ export function promptFor(s: Session): string {
   return `captain${s.clock.world.officers.inquiry ? " ⚑" : ""}${s.clock.paused ? " (stopped)" : ""}> `;
 }
 
+/** The bracketed order in an officer's last answer, if there was but one and it can be given: what "do that then" means (captain-said.ts). */
+function adviceIn(s: Session, raw: readonly string[]): void {
+  const t = s.clock.world.t;
+  for (const l of raw) {
+    const who = speakerOf(l), { answers } = who && l.includes("(") ? ordersPut(l, (order) => placed(s, order)) : { answers: [] as string[] };
+    if (who && answers.length === 1 && !/^(?:resume|next|pause|help)\b/.test(answers[0]!)) s.advised = { order: answers[0]!, who, t };
+  }
+}
+
+/**
+ * The line as the orders in it (captain-said.ts): "do that then" is the order just advised, or a yes where an officer waits for one; "yes, and steer northwest"
+ * is the yes and the order after it, where the order was dropped without a word (docs/review/mission-2-rehearsal.md). Null for any other line.
+ */
+function saidApart(s: Session, line: string): string[] | null {
+  const world = s.clock.world, q = world.officers.inquiry;
+  if (s.askedBelay || s.askedHoistIn || s.confirming || world.council || s.dayEnded) return null;
+  const proposed = q || s.askedNext ? null : proposedOrders(world);
+  const asked = q ? inquiryWords(q, world) : proposed ? world.levelOrders!.proposed!.words : null;
+  if (asked !== null) {
+    if (replyOffline(line) || (q && (choiceAnswer(q, line) || saidOver(asked, line)))) return null;
+    if (doesThat(line)) return ["yes"];
+    const rest = afterYes(line, asked, (l) => placed(s, l));
+    return rest === null ? null : rest ? ["yes", rest] : ["yes"];
+  }
+  const a = s.advised, does = a && world.t - a.t <= ADVICE_HOLDS ? doesThat(line) : null;
+  return does && (does === "any" || does === a!.who) ? [a!.order] : null;
+}
+/** Advice given this long ago (s) is what "do that" means yet. */
+const ADVICE_HOLDS = 300;
+
 /** One line, answered in the sea's words where the captain used a landsman's (T108, words-aboard.md). */
 function run(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
+  const apart = !given && !answered && !escalate ? saidApart(s, typed) : null;
+  if (apart) return apart.flatMap((l) => run(s, l, undefined, false) as string[]);
   s.landsman = null;
   const held = s.held;
   s.held = false;
@@ -1796,6 +1834,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? runOn(s) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return helpRead(s, arg);
   const to = stationWord(cmd, rest);
+  // Where a night begins at the chart (`planning`), he is on the ship's books on deck already, and in his cabin on the page till the clock runs: going up is what the page's button does.
+  if (to === "deck" && world.channel?.planning && s.clock.paused) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (to) {
     // Words aboard (T108): "go downstairs" is going below; the officer of the watch says the sea's word once a game.
     const place = landsmanPlace([cmd, ...rest].join(" ")), went = goToStation(s, to);
@@ -1962,7 +2002,7 @@ function stationWord(cmd: string, rest: string[]): Where | null {
   const words = [cmd, ...rest].join(" ");
   if (words === "go below" || words === "below") return "below";
   if (words === "go on deck" || words === "on deck") return "deck";
-  return landsmanPlace(words)?.to ?? null;
+  return landsmanPlace(words)?.to ?? walkSaid(words);
 }
 
 /** What the captain rubs out (the-chart-table.md, model 4). */

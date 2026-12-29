@@ -24,7 +24,7 @@ import { nearestLand } from "../orders/land-watch.ts";
 import { levelStep, servicePlace, standInPoint } from "../orders/level-orders.ts";
 import { nearWhy } from "../orders/compile.ts";
 import { madeForPoint } from "../orders/orders.ts";
-import { ferryLeft, inTheWood, soldiersGone, soldiersOf } from "../orders/ferry.ts";
+import { ferryLeft, inTheWood, onBeach, soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { ours, type World } from "../orders/world.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { timeWords } from "../exercise/orders.ts";
@@ -45,7 +45,8 @@ export function taskAnswer(world: World, told = false): string | null {
   const his = pilotsCourse(world);
   if (his !== null) return `Renouf would have her steer ${compassWords(his)}, sir, to bring the marks in one. (steer ${compassWords(his)})`;
   const step = levelStep(world), aims = world.aims;
-  const whole = aims?.length && !(told && step) ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";
+  const ashore = !!world.channel && !!step && !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore"); // the landing done, it is no longer said that they are to land them
+  const whole = aims?.length && !(told && step) && !ashore ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";
   // The next step is an order he can give: that and no more.
   if (step?.remind && (/^Done:/.test(step.aim) || (world.lanterns?.[0]?.watch?.reported !== undefined && /\)$/.test(step.remind)))) return step.remind;
   if (step && /^Done:/.test(step.aim)) return asDuty(step.aim);
@@ -68,6 +69,7 @@ function asDuty(aim: string): string {
 export function lightAnswer(world: World): string {
   const l = lastSeenLantern(world) ?? world.lanterns?.[0], sv = world.service;
   if (!l || !sv) return "I know of no light to look for, sir.";
+  if (l.met !== undefined && !sv.ended && onBeach(world)) return `They've no need of a light now, sir: they know us, and there are ${countWords(onBeach(world))} of ${soldiersOf(world)!.name} on the beach yet.`;
   if (sv.ended || l.met !== undefined) return "There'll be no more light tonight, sir: our friends have gone up from the beach.";
   if (friendsGone(world)) return `They've gone ${oneNight(world) ? "up from the beach" : "home"}, sir: they had no light from us by nine.${mayComeAgain(world) ? " They'll come down again tomorrow night. (come back tomorrow)" : ""}`;
   if (toldTomorrow(world)) return "They've had our two lights, sir, and gone home till tomorrow night. (come back tomorrow)";

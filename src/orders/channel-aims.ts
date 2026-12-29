@@ -1,5 +1,5 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
-import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
+import { onSand, sandCloseAboard, shutIn, type OnSand } from "./channel-sand.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
@@ -140,6 +140,8 @@ export function channelStep(world: World): LevelStep | null {
   const turning = !!me.crew.moored && headOrderedOut(world);
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
+    // Abreast of a bank to seaward of the bar: "we're clear of the sands", said with four feet under her (played on the page, 2026-12-29).
+    if (byTheLine(me.ship).along <= OUT && !sand && !me.crew.moored && sandCloseAboard(world)) return { aim: "The sand is close aboard: stand off it into deep water, before anything else.", remind: "There's sand close aboard, sir: she must be got off it before anything else. (stand off the sand)" };
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return me.crew.manoeuvre?.kind === "heave-to" ? { aim: "She is over the bar: lie to for the jolly boat, which is pulling after her with the pilot." }
       : { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
     // Outside the sands with some of them to be had yet (the user's safe way, 2026-12-28).

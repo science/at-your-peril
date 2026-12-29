@@ -52,6 +52,13 @@ describe("something said and something asked, in one breath", () => {
     const after = (await hear(t, `${DEVIL} ${ASKS}`, stand({ [DEVIL]: jev({ orders: 0.67, "asks-to-stay": 0.14 }, { stay: 0.86 }, { offer: 0.9 }, 0.37, 0.7), [ASKS]: jev({ "asks-to-stay": 0.63, asks: 0.2 }, { stay: 0.99 }, { offer: 0.82 }, 0.03, 0.8), [`${DEVIL} ${ASKS}`]: kindly })))!;
     expect(after.end).toBe("parts"); expect(after.refusedOnce).toBe(false); expect(spoken(after)).not.toMatch(/Aye aye/);
   });
+  it("is no refusal when nothing in it refuses him: a question is a question (played on the page, 2026-12-29)", async () => {
+    const no: TalkReader = async () => ({ reading: { act: "orders", push: "stay", about: "other" }, sure: true });
+    for (const line of ["Before you pack your chest, who's going to look after my ship?", "That's a hard thing to ask of me. What would you have done with her if you'd stayed? And do you even like admirals?"]) {
+      const after = (await hear(lastly(), line, no))!; expect(after.refusedOnce, line).toBe(false); expect(after.end, line).toBeUndefined(); expect(spoken(after), line).not.toMatch(/Aye aye/);
+    }
+    for (const line of ["Do you suppose I can spare you? You will stay.", "Would you go against my order?"]) expect((await hear(lastly(), line, no))!.refusedOnce, line).toBe(true);
+  });
   it("is an order still, if the whole of it is one", async () => {
     const said = "No, I cannot spare you, and there is an end of it.", asks = "Would you really leave me?", order = jev({ orders: 1 }, { stay: 1 }, { offer: 0.6 }, 0.1, 0.8);
     expect((await hear(lastly(), `${said} ${asks}`, stand({ [said]: order, [asks]: jev({ "asks-to-stay": 0.6 }, { stay: 0.9 }, { offer: 0.7 }, 0.1, 0.8), [`${said} ${asks}`]: order })))!.end).toBe("slips");

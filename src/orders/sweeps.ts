@@ -515,7 +515,7 @@ export function sweepsWords(work: SweepsWork, r: SweepsDone, was: SweepsAt["mann
   if (!r.ok) {
     const why = {
       none: "She has no sweeps, sir.",
-      out: work === "half" ? "Half the sweeps are manned already, sir." : "The sweeps are out and manned, sir.",
+      out: work === "half" ? "Half the sweeps are manned already, sir." : "The sweeps are out and manned already, sir, and the men doing all they can.",
       in: "The sweeps are in, sir.",
       fast: "She's going faster than we could pull her, sir.",
       sea: "We'll not pull her in this sea, sir.",

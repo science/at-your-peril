@@ -57,6 +57,17 @@ A negative ("don't tack") is never carried out unasked, and a question ("are we 
 "has she struck?") is answered by the officer whose matter it is. A line with a doubtful meaning is
 asked about rather than guessed: a wrong order at sea is worse than a question.
 
+## Whole sentences
+
+You need not cut your words down to an order. Said over a course, talk is let go by: "Right, south then, and hold her there" is `steer south`. A line of
+several sentences is read one after the other, and a remark among them ("I don't like the look of that sand") does no harm. If a part of the line is neither read
+nor plainly a remark, you are told so, and nothing in it is done.
+
+- **A yes with more after it** does both: "Yes, and send the jolly boat too." If the second is not understood, the officer of the watch says so.
+- **"Do that then", "do as he says", "do what the pilot advises"** give the order an officer has just advised, the one in brackets after his words, for five minutes
+  after he said it.
+- **"Stand off", with a bank close to leeward,** is to fill and stand off it. Elsewhere outside the pilot's sands it is still to stand out to sea.
+
 ## Slips of the pen
 
 A mistyped word is put right when all of these hold:

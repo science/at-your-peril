@@ -8,7 +8,7 @@ import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { headingFor } from "./tide-set.ts";
-import { compassWords } from "../core/angles.ts";
+import { compassWords, norm180 } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { CABLE } from "../core/units.ts";
 import { ours, type World } from "./world.ts";
@@ -21,6 +21,12 @@ export function standsOffFor(world: World): "larboard" | "starboard" | null {
   const bar = barWater(world), v = ours(world);
   if (!bar || world.t >= bar.from || v.crew.moored || v.ship.aground || channelStage(world) !== "offing" || entryUnlaid(world) || !marksSeen(world)) return null;
   return world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") ? null : standsOut(world);
+}
+
+/** Setting down on the sand with little way on her, the tack that the pilot or the master would stand off on (`setting-down`): "stand off" is that then, and not out to sea and the night over (played on the page, 2026-12-29). */
+export function standsOffSand(world: World): "larboard" | "starboard" | null {
+  const f = world.channel && world.officers.findings.find((x) => x.kind === "setting-down"), p = f?.proposal;
+  return p?.kind === "under-way" && p.heading !== undefined ? (norm180(world.wind.meanDir + world.wind.veer - p.heading) >= 0 ? "starboard" : "larboard") : null;
 }
 
 /**

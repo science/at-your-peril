@@ -346,7 +346,7 @@ const RAID_BEGUN: readonly Row[] = [
 ];
 
 /** Told by the pilot to lie off, or to stand off till there is water: said back to the master in either's words. */
-const LIE_OFF = /^(?:stand|lie|keep) (?:(?:her|us) )?off(?: and on)?(?: again| for now| for a (?:while|bit))?(?: (?:from )?(?:entry|bar|sands?))?(?: (?:until|till)(?: .+)?| for (?:the )?(?:water|tide))?$/;
+const LIE_OFF = /^(?:fill and )?(?:stand|lie|keep) (?:(?:her|us) )?off(?: and on)?(?: again| for now| for a (?:while|bit))?(?: (?:from )?(?:entry|bar|sands?|bank|shoals?))?(?: (?:until|till)(?: .+)?| for (?:the )?(?:water|tide))?$/;
 const LEAD_IN = /^(?:let's|let us|i want to|i want you to|i'd like to|you may|you can|go ahead and|we'll|we will|now) /;
 /** The coming back is in the errand: with "land them and come back" read as two orders, she was called back before she had landed them. */
 const AND_BACK = / and (?:then )?(?:(?:come|get|row) (?:back|home)|return|(?:bring|fetch|get) (?:it|her|them|boat|cutter) (?:back|home))(?: again| to (?:ship|us))?$/;

@@ -74,7 +74,10 @@ export function poolWords(world: World): string {
 }
 
 /** "Where is the jolly boat?" */
-export function jollyWhere(world: World): string {
+export const jollyWhere = (world: World): string => jollyOut(world) ?? "The jolly boat's aboard, sir.";
+
+/** Where she is, away with the pilot or for the soldiers: a place on the water then, and no vessel of the world's; null when she is not away so. */
+export function jollyOut(world: World): string | null {
   const g = world.channel?.guide;
   switch (g?.stage) {
     case "lowering": return "They're lowering the jolly boat now, sir.";
@@ -82,7 +85,7 @@ export function jollyWhere(world: World): string {
     case "lying": return "The jolly boat's lying at the bar, sir, and showing us her light.";
     case "leading": return "The jolly boat's ahead of us, sir, and showing us her light.";
     case "coming": return "The jolly boat's on her way back to us, sir.";
-    default: return jollyFetching(world) ?? "The jolly boat's aboard, sir.";
+    default: return jollyFetching(world);
   }
 }
 

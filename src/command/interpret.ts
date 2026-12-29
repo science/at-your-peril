@@ -16,6 +16,7 @@ import { decide, type JevOutcome } from "./decide.ts";
 import type { Classifier, JevAnswers } from "./jev.ts";
 import { parseClause, type ClauseParse } from "./lexicon.ts";
 import type { ModelInterpreter } from "./model.ts";
+import { freeWords } from "./free-words.ts";
 import { normalise as plainWords } from "./normalise.ts";
 import { boatsEach } from "./plain-service.ts";
 import { meetApart } from "./meet-outside.ts";
@@ -103,8 +104,25 @@ function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpret
 }
 
 function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
+  const r = readAsTyped(line, ctx);
+  return r.unresolved ? inFreeWords(line, ctx) ?? r : r;
+}
+
+/** The line as typed, or with a landsman's words put into the sea's. */
+function readAsTyped(line: string, ctx: ParseContext): Interpretation {
   const r = interpretLexiconAsTyped(line, ctx);
   return r.unresolved ? landsmans(line, ctx) ?? r : r;
+}
+
+/** A line nothing could read as it stands, put as the orders it is made of (free-words.ts); null if it is not to be made out. */
+function inFreeWords(line: string, ctx: ParseContext): Interpretation | null {
+  const order = (words: string) => { const r = readAsTyped(words, ctx); return !r.unresolved && r.reply.kind === "directive"; };
+  const words = freeWords(line, ctx, order);
+  const r = words ? readAsTyped(words, ctx) : null;
+  if (!r || r.unresolved || r.reply.kind !== "directive") return null;
+  const to = normaliseIn(line, ctx).to;
+  if (to) r.reply.directive.to = to;
+  return r;
 }
 
 /**

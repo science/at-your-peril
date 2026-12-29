@@ -56,6 +56,8 @@ export interface Shuttle {
   y: number;
   until?: number;
   load?: number;
+  /** Coming out, and over the bar. */
+  over?: true;
   /** Called off it: alongside and emptied, she is done; or she takes the pilot to the bar, to lie there or to lead. */
   then?: "home" | "lie" | "lead";
 }
@@ -163,6 +165,8 @@ export const JOLLY = "jolly-boat";
 const LOWERED_IN = 240, FLOATS_IN = 0.5;
 /** The bar is behind her from here on, standing in; and from there on, coming out (m along the pilot's line). */
 const INSIDE_BAR = -1200, OVER_BAR = -1750;
+/** So far to one side of the pilot's line (m) no ship lies in his channel. */
+const ASIDE = 300;
 /** Where a boat steers for on her way between a ship outside the sands and the beach: along the pilot's channel, and not across the banks to either side of it. */
 function byChannel(world: World, from: Pt, to: Pt): Pt {
   if (!world.channel) return to;
@@ -223,7 +227,14 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
     return [];
   }
   if (b.stage === "loading") { if (due) { b.stage = "out"; delete b.until; } return []; }
-  if (b.stage === "out") { const next = byChannel(world, b, me); if (pullTo(b, next) && next === me) { b.stage = "emptying"; b.until = world.t + (b.load ?? 0) * PER_HEAD.armed; } return []; }
+  if (b.stage === "out") {
+    // Out by the line, and once over the bar straight to a ship outside. One that lay to, set up abreast of the bar and a mile to one side of it, was steered for by the line, left
+    // for it again and steered for again, for two hours and a half (played on the page, 2026-12-29).
+    const aside = !!world.channel && Math.abs(byTheLine(me).off) > ASIDE, from = byTheLine(b);
+    if (aside && (from.along <= OVER_BAR || Math.abs(from.off) > ASIDE)) b.over = true;
+    const next = aside ? (b.over ? me : onTheLine(Math.max(OVER_BAR - 1, from.along - BOAT_AHEAD))) : byChannel(world, b, me); if (pullTo(b, next) && next === me) { b.stage = "emptying"; b.until = world.t + (b.load ?? 0) * PER_HEAD.armed; delete b.over; }
+    return [];
+  }
   if (!due) return [];
   const load = b.load ?? 0;
   const first = !f.aboard; f.aboard += load; delete b.load; delete b.until;

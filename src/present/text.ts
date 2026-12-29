@@ -1697,7 +1697,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("We're in soundings, sir, and the cables are not bent.");
     case "anchor-to-wait":
       // The chart's figure, where the hand line has found no bottom or has not been hove, is said to be the chart's (T193).
-      return `Shall I let go the anchor, sir${f.tide ? ", and wait for the stream to turn" : ""}? ${f.chart ? `The chart gives ${fathomsSaid(Number(f.fathoms))}` : cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
+      return `Shall I let go the anchor, sir${f.tide ? ", and wait for the stream to turn" : ", while we wait"}? ${f.chart ? `The chart gives ${fathomsSaid(Number(f.fathoms))}` : cap(fathomsSaid(Number(f.fathoms)))}${f.ground === "unknown" ? "" : `, ${f.ground}`}.`;
     case "buoy-offered":
       return end("We're open to the sea here, sir, with the land under our lee.");
     case "slip-offered":

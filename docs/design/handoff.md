@@ -37,6 +37,16 @@ From `docs/review/mission-2-the-week-played.md`.
 - **The last morning's word from Erquy** (`fishingWords`, `week-day.ts`) goes by the last loud thing he did, and by a warned coast. It never says that the soldiers have marched: whether the week should hint that the road is clear is for the user.
 - **An alert that is only news** (`FindingSpec.news`) leaves the open alerts after so many seconds; the lead's "less water than the chart" is the one there is.
 - **The bay's chart** writes "tomorrow" under a place that she can be off at daylight tomorrow (`reachShort`, `tools/scene/src/week/words.ts`). With nobody brought off the beach, the first morning says so (`musterWords`).
+## Mission 2 rehearsed in a captain's own whole sentences, with Jev (2026-12-29)
+
+`docs/review/mission-2-rehearsal.md`: what was typed, what was not understood, what is mended and left.
+- **`src/command/free-words.ts` (`freeWords`)**, tried when neither the lexicon nor the landsman's words read a line, and before Jev is asked: a course with talk round it; the pilot's channel in plain words (rows only where the orders name its entry); a line of several sentences or orders read piece by piece. A piece that is neither read nor a remark (`REMARK`, `ASIDE`) leaves the whole line unread, so nothing is dropped. Every row gives a line of the lexicon's own. Jev reads one verb to a line and cannot do any of this.
+- **`src/command/captain-said.ts`, used by `saidApart` in `session.ts`:** "yes, and X" is two lines; "do that then" is a yes to an open question, else the one order in brackets in the last officer's answer (`Session.advised`, five minutes); "I'm going up on deck" (`walkSaid`). Where a night begins at the chart, "on deck" runs the clock, as the page's button does.
+- **A danger grown worse is put again over his own unanswered question** (`worse` in `stepOfficers`); setting down on a shoal has a third and last warning at four minutes (`DRIFT_LAST`).
+- **By the sand:** `sandCloseAboard` (`channel-sand.ts`): nobody says "clear of the sands" with a bank close; "stand off" is the pilot's tack off it (`standsOffSand`, `ParseContext.lieOff`).
+- **The jolly boat to a ship set up abreast of the bar** went to and fro between her and the channel's line for hours (`Shuttle.over`, `ferry.ts`).
+- **The inn:** a question with no word of refusal in it is never a refusal (`REFUSES`, `talk.ts`).
+
 ## What is heard over an open question; and what the newcomer left (2026-12-29)
 
 - **The rule** is `src/orders/heard.ts` (`givesWay`, `saidOver`, `setAside`, `putAgain`), used once in `stepOfficers`. Two fields of `FindingSpec` steer it: `presses`, a matter that will not wait, and `waits`, a question that can wait for more than a danger. **Do not add an exception for one kind in `officers.ts`: give the kind its field.** `stands` (officers.ts) says whether an open question still holds. Tests: `test/orders/heard-over.test.ts`.

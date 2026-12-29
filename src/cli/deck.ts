@@ -10,7 +10,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
-import { lieOutsideWords, barWords, guideWords, meetOutsideWords, NO_LIGHT, jollyAway, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, barWords, guideWords, meetOutsideWords, NO_LIGHT, jollyAway, jollyOut, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -47,7 +47,7 @@ import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
 import { meetOutside } from "../orders/channel-meet.ts";
-import { barDryFor, endFerry, ferryLeft, goneBefore, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, tooLateFor } from "../orders/ferry.ts";
+import { barDryFor, endFerry, ferryLeft, goneBefore, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -413,7 +413,9 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
         const r = recallBoat(world, id);
         return r.ok && !boatOfficerOf(boatVessel(world, id)) ? hoistAnswer(world, "in", id) : [`The ${name}'s making sail to go away, sir: recall her first.`];
       }
-      case "rope taken": return [`The ${boatName(me.cls, me.boatRope!.vessel)} lies on the boat rope, sir: she must go away or come in first.`];
+      // The jolly boat is lowered on the other side when she is sent for the soldiers, and wants no place on the rope.
+      case "rope taken": if (id === JOLLY && world.channel) return [`There's one place on the boat rope, sir, and the ${boatName(me.cls, me.boatRope!.vessel)} has it. The jolly boat can be lowered and away in four minutes when she's sent. ${ferryLeft(world) && soldiersOf(world)?.place ? "(send the jolly boat for the soldiers)" : "She has nowhere to go yet."}`];
+        return [`The ${boatName(me.cls, me.boatRope!.vessel)} lies on the boat rope, sir: she must go away or come in first.`];
       case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];
       case "cleared away": return [`The ${name}'s cleared away already, sir.`];
     }
@@ -602,6 +604,8 @@ function boatsWhere(world: World): string {
   for (const b of me.cls.boats ?? []) {
     const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];
     if (st?.stage === "stove") { stove.push(name); continue; }
+    // At the bar with the pilot, or at the beach for the soldiers, she is no vessel (channel-lead.ts): "aboard" was said of her as she lay there (played on the page, 2026-12-29).
+    if (b.id === JOLLY && jollyOut(world)) continue;
     const v = boatVessel(world, b.id), o = boatOfficerOf(v);
     // The launch aboard is kept for laying out the anchors (anchoring.md, Decided here 23): not a boat to send to a prize.
     if (!v) { (b.heavy ? kept : b.vessel ? fitted : unfitted).push(name); continue; }
@@ -620,6 +624,7 @@ function boatsWhere(world: World): string {
   return [
     // "The cutter is in tow of the Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Furet": a comma before the last, each clause long.
     away.length ? `${capital(away.length > 1 ? `${away.slice(0, -1).join(", ")}, and ${away.at(-1)}` : away[0]!)}.` : "",
+    jollyOut(world) ?? "",
     fitted.length ? `${are(fitted)} aboard.` : "",
     kept.length ? `${are(kept)} aboard, kept for the anchors.` : "",
     unfitted.length ? `${are(unfitted)} aboard, but not fitted for a prize crew.` : "",

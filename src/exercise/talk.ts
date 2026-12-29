@@ -427,10 +427,15 @@ export function halves(text: string): { said: string; asked: string } | null {
 /** An answer that is a way of not answering, which a reader is apt to take for nonsense. */
 const FENCED = /\b(?:is|was) that a question|\bwhy (?:do|should|would) you ask|\bmust i (?:answer|say)|\b(?:would|had|'d) rather not (?:say|answer)|\bprefer not to (?:say|answer)|\b(?:what|that is|that's) an? (?:odd |strange |fine |curious )?question\b/i;
 
+/** Words with a refusal in them, or that may have one. */
+const REFUSES = /\b(?:no|not|never|nor|refuse|refused|deny|denied|stay|remain|keep|forbid|cannot|order|orders|must|will not|shall|enough|leave|decline|spare|nonsense)\b|n['’]t\b/i;
 /** His own words, read and answered. When the reader is not sure he is asked to say it again, twice in the scene, and then taken at the likeliest. */
-export async function hear(t: Talk, words: string, reader: TalkReader): Promise<Talk | null> {
+export async function hear(t: Talk, words: string, reads: TalkReader): Promise<Talk | null> {
   const all = words.replace(/\s+/g, " ").trim(), text = endOf(all);
   if (!text || t.end) return t;
+  // To be refused cannot be taken back, so it is not found where something is asked and no word refuses: "who's going to look after my ship?" ended the evening (played on the page, 2026-12-29).
+  const asksOnly = t.set === "october" && text.includes("?") && !REFUSES.test(text);
+  const reader: TalkReader = async (of, line) => { const r = await reads(of, line); return asksOnly && r?.reading.act === "orders" ? { ...r, reading: { act: "asks", push: "none", about: "other" } } : r; };
   const answer = (r: TalkReading, also?: Topic): Talk => { const to = saying(t, r, all, also); return text === all || saidBefore(t, HEARS_OUT) ? to : { ...to, now: [{ who: "", words: HEARS_OUT }, ...to.now] }; };
   // Something said and something asked in one breath are read apart: he answers the one, and then the other.
   const both = halves(text);

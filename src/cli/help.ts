@@ -2172,6 +2172,9 @@ What you may hear back:
   Bear away, or keep station on her?   two orders your words might be: give the one you mean
   Beg pardon, sir: cease firing?       the order he thinks you mean: yes carries it out, no not
   I don't understand, sir.    no tier could place it. Try the forms in help, or other words.
+You may speak in whole sentences, and give two orders in one breath: "South, and keep them lined
+up"; "yes, and send the little boat after her" does both. After an officer's advice, "do that then"
+or "do as the pilot says" gives the order he put in brackets.
 Negatives are never carried out unasked, and questions ("how's the wind?") are answered.
 A slip of the pen is put right when the line makes no sense as typed and does with one word of
 five letters or more mended by a letter ("lay the hoy alonside"). The readback names the order

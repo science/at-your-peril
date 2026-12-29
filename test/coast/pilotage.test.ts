@@ -426,6 +426,22 @@ describe("setting down on the land, hove to or with little way (the coordinator'
     expect(v.ship.y).toBeGreaterThan(y0 + 400);
   });
 
+  // Played on the page, 2026-12-29: warned at twenty-one minutes, and unanswered, the captain heard no more of it till she was in seven feet of water and the ground a minute off.
+  it("not answered, he says it again as it comes near", () => {
+    const w = hoveTo(0);
+    const first = sail(w, 3600, (types) => types.includes("Inquiry")).find((e) => e.type === "Inquiry")!;
+    expect(first.data!.kind).toBe("setting-down");
+    // His question stands open all the while, as it did there.
+    const q = w.officers.inquiry!, told: number[] = [];
+    for (let i = 0; i < 6000 && !w.ships[0]!.ship.aground; i++) {
+      w.officers.inquiry ??= q;
+      for (const e of sail(w, 0.5)) if (e.type === "Inquiry" && e.data!.kind === "setting-down") told.push(Number((e.data!.facts as Record<string, string>).seconds));
+    }
+    expect(told.length, told.join()).toBeGreaterThanOrEqual(1); expect(told.length, told.join()).toBeLessThanOrEqual(2);
+    expect(told[0]).toBeLessThanOrEqual(600);
+    if (told[1]) expect(told[1]).toBeLessThanOrEqual(240);
+  });
+
   // Found in the landing's play from the chart (seed 11): close to the shoal, "fill and stand off" was done by wearing
   // her, which bears away to leeward a cable and more before she comes round: toward what she was setting onto.
   it("close to the shoal, fills on the tack she lies on rather than wear her down onto it", () => {
