@@ -7398,6 +7398,10 @@ After T271. The user's answers: heave to with the ground close ahead, "Obey, and
 - The master's one warning on "heave to": how far she will carry, and the anchor.
 - Out of it, unless the user says otherwise: warping her round by a boat, and the spring in the pool.
 
+### T274. The people, rooms and photographs for mission 2's scenes (the user, 2026-12-28)
+
+On the host by night, with dev-1 shut down: "so we can generate unreal engine / blender shots as well as the work you are doing". The user's answer on how far: "Faces, rooms, photographs". That is steps 1 to 4 of `the-jersey-scenes.md`, "For the host: paint them": no painting, and no money spent. The user judges the faces before anything is painted.
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.

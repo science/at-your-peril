@@ -31,4 +31,4 @@ Set aside, not deleted. Each is still a level by its name.
 - **M4. The user plays the channel,** both ways. Then the night joins the career in place of the older landing (`the-royalists.md`, R5).
 - **M5. The week as three choices** (T260). Designed in `the-week-in-three.md`: each choice is two days' work.
 - **M6. The user plays the mission from the inn to Jersey again.** The script and the choices are settled from that.
-- **M7. The pictures,** only after M6 (the user: "Wait until I've played"). About $7.50 to $8.50 of the $10.37 left, with `dev-1` shut down.
+- **M7. The pictures,** only after M6 (the user: "Wait until I've played"). The user, later on 2026-12-28: the faces, the rooms and the photographs may be made before it, with no money spent (T274). About $7.50 to $8.50 of the $10.37 left, with `dev-1` shut down.

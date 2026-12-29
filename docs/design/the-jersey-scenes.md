@@ -51,6 +51,8 @@ need to ask.
 **The method is the approved one and no other** (`the-stills.md`, "How a still is made"): the room rendered, the man taken in Unreal by the path tracer with each light apart, laid in and developed, then painted by `paint.ts`. The user
 of it: "this is the way". No free filter, and never a hand in the picture.
 
+**The user, 2026-12-28: steps 1 to 4 now, and stop there** (T274). Nothing is painted until the user has seen the faces and played the mission.
+
 **Do it in this order, and stop to look after each step:**
 
 1. **The faces.** Six people to make: `dauvergne`, `count`, `armand`, `abbe`, `corlay`, `renouf`. Their looks are in `cards.json` under `people`. Make each with `people.py` by mixing three of Epic's faces, as Mr Ashby and Sir Edmund
