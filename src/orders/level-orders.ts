@@ -254,7 +254,8 @@ export function stepLevelOrders(world: World): GameEvent[] {
   if ((step.same ?? step.aim) !== lo.same) { lo.same = step.same ?? step.aim; lo.quietSince = world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   // On the ground she closes nothing: the friends' light showed for three hours, and he held his tongue because she was still "steering for the cove" (a newcomer's play, 2026-12-28).
-  const making = ours(world).order, fast = !!ours(world).ship.aground;
+  // Nor at anchor: "south", steered up the channel before she let go, kept him silent from five till the bar had shut (played on the page, 2026-12-29).
+  const making = ours(world).order, fast = !!ours(world).ship.aground, moored = !!ours(world).crew.moored;
   if (!fast && makingFor(world)) lo.quietSince = world.t;
   // Nor is steering for one himself: a course within two points of a place in the orders, by the master's reckoning.
   // Only a course the captain ordered: the steer order is done once she is steady on it, and the helm keeps the
@@ -264,7 +265,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   else if (making) delete lo.steered;
   // A course of his that closes a place, with way on her, does what the reminder would ask: it waits, and once he has
   // steered so the reminder comes at most once an hour.
-  if (!fast && lo.steered !== undefined && helm.kind === "course" && helm.heading === lo.steered) {
+  if (!fast && !moored && lo.steered !== undefined && helm.kind === "course" && helm.heading === lo.steered) {
     if (steersFor(world, helm.heading)) { lo.quietSince = world.t; lo.toward = true; }
     else if (steersFor(world, helm.heading, CLOSING) && ours(world).ship.u >= CLOSING_WAY) lo.quietSince = world.t;
   }

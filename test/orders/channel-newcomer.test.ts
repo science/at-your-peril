@@ -512,3 +512,13 @@ describe("the pilot obeyed", () => {
     expect(me.ship.aground).toBeFalsy();
   });
 });
+
+it("at anchor on the heading he last steered, he is not held to be steering for the cove, and is reminded", () => {
+  const w = start(), me = ours(w), lo = w.levelOrders!;
+  Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE, u: 0, v: 0, r: 0 }); for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+  w.t = at(17); me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning; w.lanterns![0]!.answered = w.t;
+  const place = lo.places!.find((p) => p.id === "cove")!, heading = (Math.atan2(place.x - me.ship.x, place.y - me.ship.y) * 180) / Math.PI;
+  me.crew.helm.order = { kind: "course", heading }; lo.steered = heading; me.crew.moored = { bower: "best" } as never;
+  stepLevelOrders(w); expect(lo.aim).toMatch(/Hoist out the cutter/); w.t += 41 * 60;
+  expect(stepLevelOrders(w).map((e) => e.type)).toEqual(["LevelReminder"]);
+});

@@ -121,7 +121,7 @@ import { specOf } from "../orders/findings.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
-import { afterYes, askedApart, courseThen, doesThat, doesThatAnd, walkSaid, yesThen } from "../command/captain-said.ts";
+import { afterYes, askedApart, courseThen, doesThat, doesThatAnd, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
@@ -878,7 +878,7 @@ function saidApart(s: Session, line: string): string[] | null {
     if (replyOffline(line) || (q && (choiceAnswer(q, line) || saidOver(asked, line)))) return null;
     if (doesThat(line)) return ["yes"];
     const rest = afterYes(line, asked, (l) => placed(s, l));
-    return rest === null ? yesThen(line) : rest ? ["yes", rest] : ["yes"];
+    return rest === null ? yesThen(line) ?? (proposed ? yesAndMore(line) : null) : rest ? ["yes", rest] : ["yes"];
   }
   const a = s.advised, does = a && world.t - a.t <= ADVICE_HOLDS ? doesThatAnd(line) : null;
   if (does && (does.who === "any" || does.who === a!.who)) return [a!.order, ...(does.rest ? [does.rest] : [])];

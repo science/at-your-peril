@@ -135,6 +135,8 @@ describe("more of a landsman's sentences", () => {
     ["I've changed my mind. Go back out.", "stand out", IN],
     ["Swing her round so she's pointing into the wind, let her stop, and then drop the anchor.", "round her up into the wind then let go the anchor", IN],
     ["Right, get the four of them into the cutter and send her in.", "land the passengers", NONE],
+    ["Show them one light and off with the boat, then", "answer the light then land the passengers", IN],
+    ["Over the side with her, and Mr Lisle's to take care of the old priest", "hoist out the cutter", NONE],
     ["Put our guests ashore, Mr Lisle, and be quick about it.", "land the passengers", NONE],
     ["How many have we got aboard so far?", "how many have we got", POOL],
     ["Get the anchor up and the oars out, we're off.", "weigh anchor then out sweeps then stand out", POOL],

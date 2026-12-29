@@ -64,3 +64,11 @@ describe("a course, and more said after it that nobody can make out", () => {
     for (const line of ["North northwest, no, I mean west by north, whatever he said", "North, unless the pudding is burnt"]) { say(line); expect(ours(w).order, line).toBe(was); }
   });
 });
+
+describe("a yes to what the first lieutenant has proposed, with more after it", () => {
+  const proposed = () => { const b = begun(); b.w.officers.inquiry = null; b.w.levelOrders!.proposed = { words: "Shall we hoist out the cutter and send the passengers in? (hoist out the cutter)", t: b.w.t }; return b; };
+  it.each(["Yes, over the side with her, and Mr Lisle's to take care of the old priest", "Yes, and let the purser weep over his candles"])("%s: the yes is done", (line) => {
+    expect(proposed().say(line)).not.toMatch(/boarders|One thing/); expect(proposed().say(line)).toMatch(/cutter|sway/i);
+  });
+  it("but not a yes that is put off", () => expect(proposed().say("Yes, when the purser has done weeping")).not.toMatch(/Out cutter|hoist/i));
+});

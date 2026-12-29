@@ -40,6 +40,15 @@ export function yesThen(line: string): string[] | null {
   return LEAD.test(line) && rest.length ? [said[0]!, rest.join(" ")] : null;
 }
 
+/**
+ * A plain yes to what the first lieutenant has just proposed, and more after it that nobody can make out: the yes is done, and the rest is told as not understood.
+ * Read whole it was taken for another order, and the four lay aboard till the bar had shut (played on the page, 2026-12-29). Null where the rest may take it back.
+ */
+export function yesAndMore(line: string): string[] | null {
+  const m = LEAD.exec(line), rest = m ? line.slice(m[0].length) : "";
+  return m && /^\s*yes\b/i.test(line) && !NOT_APART.test(rest) && !/\b(?:later|yet|soon|after|before|first|when|till|until|but|think|suppose)\b/i.test(rest) ? ["yes", rest] : null;
+}
+
 const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk|up we go)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|with me|with you|together|we go|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
 /** "Let's go up on deck, I want to see it for myself": where he is going; null when it is no walk of his. */
 export function walkSaid(words: string): "deck" | "below" | null {
