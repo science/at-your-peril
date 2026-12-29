@@ -2422,7 +2422,7 @@ function madeOutWords(d: Record<string, unknown>): string {
 const times = (n: number): string => n === 1 ? "once" : n === 2 ? "twice" : `${numberWords(n)} times`;
 /** A boat officer's report of a landing or a taking off, as the first lieutenant passes it on deck (night-and-boats.md, 7). */
 function landingWords(d: Record<string, unknown>): string {
-  const boat = `The ${d.name}'s back, sir.`, who = String(d.officer ?? "Her officer"), party = String(d.party), n = Number(d.count);
+  const boat = `The ${d.name}'s back, sir.`, who = cap(String(d.officer ?? "Her officer")), party = String(d.party), n = Number(d.count);
   const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;
   if (d.cut) return cliffReport(d);
   // Sent to take them off, she never had them: they are still ashore (the agent's UAT, 2026-12-19).

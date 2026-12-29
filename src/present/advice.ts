@@ -16,7 +16,7 @@ import { answerReminder, lastSeenLantern } from "../orders/lanterns.ts";
 import { sortieAdvice } from "./sortie-words.ts";
 import { counselUnanswered, surfNow } from "../orders/surf-counsel.ts";
 import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
-import { withinWords } from "../core/words.ts";
+import { numberWords, withinWords } from "../core/words.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { masterTides } from "../orders/pilotage.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
@@ -41,8 +41,10 @@ function groundAdvice(world: World): string | null {
   const on = `She's fast on the ${groundWords(a.bottom)}, sir`;
   const t = floatsAt(world, v);
   if (t === null) return `${on}, and the flood won't lift her: we must lighten her and lay out the kedge.`;
+  // Within the quarter that the hour is said to, it was the hour that it is now ("at about three", at three).
+  const soon = Math.round((t - world.t) / 60);
   const laid = tackleOf(v).some((x) => x.where === "down" || x.where === "laying-out");
-  return `${on}: ${laid ? "with the kedge laid out, we'll" : "we'll lay out the kedge and"} heave her off on the flood, at about ${aboutTimeWords(t)}.`;
+  return `${on}: ${laid ? "with the kedge laid out, we'll" : "we'll lay out the kedge and"} heave her off on the flood, ${soon <= 12 ? `in ${soon <= 1 ? "a minute" : `${numberWords(soon)} minutes`} or so` : `at about ${aboutTimeWords(t)}`}.`;
 }
 
 /** The nearest anchoring ground of five or six fathoms, not rock, within reach: its bottom, or null. */

@@ -3,8 +3,15 @@
  * she was on the sand or left to run on. Each test is a thing that stopped him.
  */
 import { describe, expect, it } from "vitest";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { boatsEach } from "../../src/command/plain-service.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { closeInquiry } from "../../src/orders/officers.ts";
+import { floatsAt } from "../../src/orders/master-asks.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { startTack } from "../../src/crew/manoeuvres.ts";
@@ -151,5 +158,32 @@ describe("yes to the pilot", () => {
     const s = session(w); say(s, "wait 1");
     w.officers.inquiry = { ...ofKind("bar-water"), facts: {}, proposal: { kind: "make-for", target: "entry", name: "the entry" }, at: w.t, matter: "bar-water|open" };
     expect(say(s, "yes")).toMatch(/(Penhallow|[Mm]aster).*: Make for the entry, aye aye, sir\. I have the helm/);
+  });
+});
+
+describe("small words put right", () => {
+  it("being brought to an anchor by the master is work in hand, and next sees it through", () => {
+    const s = createSession(anchorageLevel(1), { autoPause: "normal" }), w = s.clock.world;
+    say(s, "bend the cables"); for (let i = 0; i < 40 && !tackleOf(ours(w)).some((a) => a.bent); i++) say(s, "wait 1");
+    expect(say(s, "anchor in nine fathoms")).toMatch(/I have the ship now, sir/);
+    expect(ours(w).comingTo).toBeTruthy(); closeInquiry(w);
+    const t = w.t, said = say(s, "next");
+    expect(said).not.toMatch(/no orders in hand to see through/);
+    expect(w.t).toBeGreaterThan(t);
+  }, 60_000);
+  it("both boats, said so, are both hoisted out", () => {
+    const ctx = contextFor(start());
+    expect(boatsEach("hoist out both boats", ctx)).toEqual(["hoist out the cutter", "hoist out the jolly boat"]);
+    expect(boatsEach("hoist out the boats", ctx)).toEqual(["hoist out the cutter"]);
+  });
+  it("a boat's petty officer begins his sentence with a capital", () => {
+    const said = describeEvent({ t: 0, type: "LandingReported", significance: 3, data: { name: "launch", officer: "the boatswain", party: "the passengers", count: 4, how: "land" } } as never, start())!;
+    expect(said).toMatch(/The launch's back, sir\. The boatswain reports/);
+  });
+  it("aground with the flood about to lift her, he does not name the hour that it is now", () => {
+    const w = onTheSand(15, 0); const soon = () => { const t = floatsAt(w, ours(w)); return t !== null && t - w.t <= 600; };
+    for (let i = 0; i < 120 && !soon(); i++) steps(w, 1);
+    expect(ours(w).ship.aground).toBeTruthy(); closeInquiry(w); w.officers.silenced.push("aground");
+    expect(say(session(w), "what would you advise?")).toMatch(/heave her off on the flood, in \w+ minutes or so\./);
   });
 });

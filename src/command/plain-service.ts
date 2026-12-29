@@ -404,6 +404,7 @@ export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
   if (!verb) return null;
   const afloat = PULLING.filter((id) => ctx.ours?.boats.includes(id));
   // The jolly boat is wanted besides the cutter only where there is work for both (the men on the pilot's beach).
-  const which = verb === "hoist out" ? (ctx.service === "take-off" ? PULLING : PULLING.slice(0, 1)) : afloat.length ? afloat : PULLING.slice(0, 1);
+  // Or where he says both (a newcomer's play, 2026-12-28: the cutter's order was answered, and nothing said of the other).
+  const which = verb === "hoist out" ? (ctx.service === "take-off" || /\bboth\b/.test(said) ? PULLING : PULLING.slice(0, 1)) : afloat.length ? afloat : PULLING.slice(0, 1);
   return which.map((id) => `${verb} the ${name(id)}`);
 }

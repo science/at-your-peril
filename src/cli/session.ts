@@ -2321,8 +2321,8 @@ const PICKS_UP = 2 * KNOT;
 /** Whether the night's service is done: her people landed, or taken off. */
 const errandDone = (world: World): boolean => world.service?.ended === "landed" || world.service?.ended === "taken-off";
 
-/** Work at one of our anchors that will end of itself (T226): a cable bent, veered or hove in, an anchor weighed, catted, laid out; or she is laid back on her cable (T223). */
-const anchorInHand = (world: World): boolean => !!turningToWeigh(world) || !!ours(world).layingBack || tackleOf(ours(world)).some((a) => a.work);
+/** Work at one of our anchors that will end of itself (T226): a cable bent, veered or hove in, an anchor weighed, catted, laid out; or she is laid back on her cable (T223), or the master is bringing her to one ("no orders in hand to see through", when he had the ship to anchor her: a newcomer's play, 2026-12-28). */
+const anchorInHand = (world: World): boolean => !!turningToWeigh(world) || !!ours(world).layingBack || !!ours(world).comingTo || tackleOf(ours(world)).some((a) => a.work);
 
 /**
  * A bare "next" with no definite end in sight: say so, and ask before running on. Run on, she
