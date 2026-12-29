@@ -496,6 +496,7 @@ lieutenant say once what is to be done. "Yes" does what he proposed, and "next" 
 
 **How far in.** As she comes over the bar the pilot says so, and how far on the pool is. The spire's angle from the mill tells you: about 33 degrees on the
 bar, and 64 in the pool. The lead gives little more water in the pool than on the bar, so do not go by the lead alone. Order the anchor down short of the pool and he asks first: that ground dries.
+A cable short of the middle he says how the angle stands, and that 64 is the place to let go: take the angle yourself, and choose your moment. When it is within two degrees of that he asks whether to let go, and if she runs on through the middle he speaks up again.
 
 **The soldiers.** Landing the four is the lesser part. A hundred and twenty royalists wait to be brought off, and it is for their sake that the ship is in the pool and not in the offing.
 Their friends watch for you from sunset. They show their light a minute or so after you anchor in the pool, so an early passage in gives your boats more time at the beach. Land the four first; the soldiers come down when they have been met. Have both boats in the water before the light shows.

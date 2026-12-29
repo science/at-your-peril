@@ -312,11 +312,11 @@ describe("the bar before its water, and the pool come to", () => {
   });
   it("in the pool, he says so: to get the sail off her with way on, and else whether to let go", () => {
     expect(put(at(16, 40), -400, 2.5).found("pool-near", "there")).toBeUndefined();
-    const fast = put(at(16, 40), -120, 2.5).found("pool-near", "there"); expect(fast!.proposal).toBeNull();
+    const fast = put(at(16, 40), -60, 2.5).found("pool-near", "there"); expect(fast!.proposal).toBeNull();
     expect(pilotWords("pool-near", fast!.facts)).toMatch(/in the pool.*sail off her.*let go/is);
-    const slow = put(at(16, 40), -120, 0.8, { bare: true }).found("pool-near", "there"); expect(slow).toMatchObject({ proposal: { kind: "anchor", deck: { what: "let-go" } } });
+    const slow = put(at(16, 40), -60, 0.8, { bare: true }).found("pool-near", "there"); expect(slow).toMatchObject({ proposal: { kind: "anchor", deck: { what: "let-go" } } });
     expect(pilotWords("pool-near", slow!.facts)).toMatch(/in the pool.*Shall we let go/is);
-    const other = put(at(16, 40), -120, 0.8, { bare: true });
+    const other = put(at(16, 40), -60, 0.8, { bare: true });
     other.w.officers.inquiry = { kind: "lights-showing", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "lights", show: "darkened" }, at: other.w.t, matter: "asked", offered: true } as never;
     const over = other.found("pool-near", "there"); expect(over!.proposal).toBeNull(); // another's question open: a word, which is said over it
     expect(pilotWords("pool-near", over!.facts)).toMatch(/in the pool.*let go/is);
@@ -325,7 +325,7 @@ describe("the bar before its water, and the pool come to", () => {
   it("at the foot of the pool and to the east of the line he does not have her let go till she has room to swing", () => {
     const at_ = (along: number, east: number, u = 0.8) => put(at(16, 40), along, u, { bare: true, east }).found("pool-near", "there");
     expect(at_(-150, 30)).toBeUndefined();
-    expect(at_(-110, 30)).toBeDefined(); expect(at_(-150, 0)).toBeDefined(); expect(at_(-150, -30)).toBeDefined();
+    expect(at_(-60, 30)).toBeDefined(); expect(at_(-150, 0, 0.2)).toBeDefined(); expect(at_(-150, -30, 0.2)).toBeDefined();
     expect(at_(-150, 30, 0.2), "her way all but off, she will come to no better place").toBeDefined();
   });
   it("at the master's three knots he has nothing to say of her way", () => {
@@ -495,7 +495,7 @@ describe("the pilot obeyed", () => {
       const steer = his === last ? /[Ss]teer ([a-z -]+?)(?: now| till|,|\.)/.exec(his) : null;
       order = "next";
       if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say(s, "take in all sail");
-      if (/in the pool, Captain/.test(his)) order = "let go the anchor";
+      if (/in the pool, Captain|Shall we let go the anchor\?/.test(his)) order = "let go the anchor";
       else if (/Shall we stand in for the entry/.test(last)) order = "yes";
       else if (/Put her about and stand out/.test(his)) order = "full and by on the larboard tack";
       else if (steer) order = `steer ${steer[1]}`;

@@ -640,6 +640,17 @@ function byTheLog(world: World): number | null {
 /** She is in the pool as far as anybody aboard can tell: by the marks, or with them gone by the log. */
 export const knownInPool = (world: World): boolean => channelStage(world) === "pool" && marksSeen(world) || !marksSeen(world) && (byTheLog(world) ?? -Infinity) >= POOL_FROM;
 
+/** Within so much of the angle he gives for the pool (deg) she is there; and with no more way than this (m/s) she will come no farther up to it. ESTIMATES. */
+const IS_THERE = 2, WAY_OFF = 0.4;
+/**
+ * She comes up to the middle of the pool and is short of it yet by the spire's angle: the captain has the reading and the moment (T270; the user, 2026-12-28, asked "shall we let go" at sixty
+ * degrees with his orders saying sixty-four: "you should consider dropping anchor when your readings are showing us there").
+ */
+export function comesUpToPool(world: World): boolean {
+  const s = marksAsSeen(world), me = ours(world);
+  return !!s && channelStage(world) === "pool" && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work) && me.ship.u > WAY_OFF && Number(toThePool(s).want) - s.spire > IS_THERE;
+}
+
 /** At anchor among the sands, and the hour for the friends' light not come: they show it once the sun is down (ferry.ts, watchForHer). */
 export const inPoolTillDark = (world: World): boolean => { const l = world.lanterns?.[0]; return !!world.channel && !!l && l.answered === undefined && world.t < l.from && !!ours(world).crew.moored && channelStage(world) !== "offing"; };
 
@@ -687,11 +698,15 @@ export function channelChecks(world: World): Seen[] {
     out.push(noticed("pool-near", { grace: 0, matter: "in", proposal: null, facts: { m: String(Math.round(-run)), ...(s ? {} : { log: "yes" }) } }));
   }
   // At the foot of the pool and to the east of the line she would swing on to the bank: while she has way to carry her further up, he holds his tongue.
-  const foul = !!s && s.on < BERTH_FROM && s.open > BERTH_OPEN && me.ship.u > 0.4;
-  if (knownInPool(world) && !foul && goingIn && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
+  const foul = !!s && s.on < BERTH_FROM && s.open > BERTH_OPEN && me.ship.u > WAY_OFF, nears = comesUpToPool(world), short = s ? Number(toThePool(s).want) - s.spire : 0;
+  if (nears && goingIn) out.push(noticed("pool-near", { grace: 0, matter: "up", proposal: null, facts: { up: "yes", ...toThePool(s!), ...(me.ship.u > TOO_MUCH_WAY && sailsSet(me) ? { way: "yes" } : {}) } }));
+  // And through the middle with way on her yet, he speaks up, whatever has been asked or answered.
+  else if (s && channelStage(world) === "pool" && goingIn && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work) && short < -IS_THERE && me.ship.u > WAY_OFF) {
+    out.push(noticed("pool-near", { grace: 0, matter: "past", proposal: null, facts: { past: "yes", ...toThePool(s) } }));
+  } else if (knownInPool(world) && !foul && goingIn && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work)) {
     // With another's question open he tells it, and does not ask: a question would wait behind the other while she ran through (`stepOfficers`).
     const way = me.ship.u > TOO_MUCH_WAY && sailsSet(me), told = !!world.officers.inquiry && world.officers.inquiry.kind !== "pool-near";
-    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(s ? {} : { log: "yes" }), ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
+    out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", ...(s ? {} : { log: "yes" }), ...(s && short > IS_THERE ? { short: "yes", ...toThePool(s) } : {}), ...(way ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: way || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
   }
   if (bar && s && inside && world.t >= bar.from && s.on >= BAR_FROM && s.on <= BAR_TO && goingIn && !ours(world).crew.moored && !ours(world).ship.aground && me.ship.u > 0 && Math.abs(norm180(me.ship.heading - world.channel.line)) < 90) {
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(s) }));

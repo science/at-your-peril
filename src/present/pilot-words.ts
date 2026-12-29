@@ -78,6 +78,10 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     }
     case "coming-in-one": return `They're coming in one, Captain: steer ${compassWords(Number(f.steer))} now, and hold them so.`;
     case "pool-near":
+      // Short of the middle the reading and the moment are the captain's (T270).
+      if (f.up) return `We're coming up to the pool, Captain: the spire's ${f.now} degrees from the mill.${f.way ? " She has too much way on her yet: get the sail off her. (take in all sail)" : ""} When you have it at ${f.want}, that's the place to let go. (let go the anchor)`;
+      if (f.past) return `We're through the middle of the pool, Captain, and she has way on her yet: the spire's ${f.now} degrees from the mill, and it shoals fast from here. Let go now, or she'll be on the beach. (let go the anchor)`;
+      if (f.short) return `She's all but lost her way, Captain, and she'll not come up to the ${f.want}: the spire's ${f.now} degrees from the mill. It's the foot of the pool, with water for her yet. ${f.told ? "Let go the anchor here. (let go the anchor)" : "Shall we let go the anchor?"}`;
       if (f.there && f.log) return `By the log we should be in the pool, Captain. ${f.way ? "Get the sail off her (take in all sail), and let go (let go the anchor)." : f.told ? "Let go the anchor now. (let go the anchor)" : "Shall we let go the anchor?"}`;
       if (f.there) return f.way ? "We're in the pool, Captain, and there's little enough of it. Get the sail off her (take in all sail) and let go (let go the anchor), or she'll run through on to the beach." : `We're in the pool, Captain. ${f.told ? "Let go the anchor now, before she's through it. (let go the anchor)" : "Shall we let go the anchor?"}`;
       return `${f.log ? "By the log the" : "The"} pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach. (take in all sail)`;

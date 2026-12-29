@@ -4,8 +4,8 @@ import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { marksAsSeen } from "../orders/channel-sight.ts";
-import { barLeft, barWater, channelStage, knownInPool, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
-import { entryUnlaid } from "../orders/channel-entry.ts";
+import { barLeft, barWater, channelStage, comesUpToPool, knownInPool, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { entryUnlaid, POOL_ANGLE } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
@@ -58,6 +58,10 @@ function barFar(world: World): string {
 export function poolWords(world: World): string {
   const c = world.channel;
   if (!c) return "I know of no pool here, sir.";
+  if (comesUpToPool(world)) {
+    const words = (sir: string) => `We're coming up to it now, ${sir}: the spire's ${marksAsSeen(world)!.spire} degrees from the mill, and it's ${POOL_ANGLE} in the middle.`;
+    return asked(world, words("Captain"), words("sir"));
+  }
   if (channelStage(world) === "pool" && (knownInPool(world) || ours(world).crew.moored)) return "We're in the pool now, sir. (let go the anchor)";
   // By the spire's angle, or by his reckoning with the light gone.
   const on = marksAsSeen(world)?.on ?? byTheLine(reckonedOf(world)).along, cables = Math.max(1, Math.round(-on / CABLE)), far = `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;

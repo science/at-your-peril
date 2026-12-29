@@ -3,7 +3,7 @@ import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, OUT, barLeft, barWater, channelStage, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { lyingOutside, meansToLieOut, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
@@ -212,6 +212,7 @@ export function channelStep(world: World): LevelStep | null {
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   // Going down already (played as told, 2026-12-28).
   if (stage === "pool" && (me.anchors ?? []).some((a) => a.where === "down")) return { aim: "The anchor is down in the pool: let her bring up to it." };
+  if (comesUpToPool(world)) return { aim: `She is coming up to the pool. Let go the anchor when the spire is ${POOL_ANGLE} degrees from the mill, and turn her head out before the friends' light.` };
   if (stage === "pool" && (marksSeen(world) || knownInPool(world))) return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   const dark = darkStep(world);
   if (stage !== "offing" && dark) return dark;
