@@ -104,6 +104,7 @@ describe("with the first lieutenant dead", () => {
     const w = week({ officers: [{ role: "first-lieutenant", fate: "killed" }], killed: 4, day: 4 }); w.royalists = { ...royalistsOf(0), left: 120 }; const day = `${passDay(w).words}\n${morningReport(w).join("\n")}`;
     expect(day).toMatch(/Master: The fishing boat that we spoke yesterday/); expect(day).not.toMatch(/First lieutenant:/); expect(day).toMatch(/Four men short of her company, killed or taken, the first lieutenant among them, sir\./);
     w.day = 8; expect(weekReport(w).join("\n")).toMatch(/Four men killed, the first lieutenant among them, and no one on the surgeon's list\./);
+    w.killed = 1; expect(weekReport(w).join("\n")).toMatch(/One man killed, the first lieutenant, and no one/); w.day = 5; expect(morningReport(w).join("\n")).toMatch(/One man short of her company, killed or taken, the first lieutenant, sir\./);
   });
 });
 

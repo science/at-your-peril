@@ -552,7 +552,7 @@ function shipWords(week: Week): string {
   const parts: string[] = [];
   const lost = (week.officers ?? []).filter((o) => o.fate !== "wounded"), gone = lost.map((o) => `the ${o.role.replace(/-/g, " ")} ${o.fate === "killed" ? "killed" : "taken ashore"}`);
   const hurt = (week.officers ?? []).filter((o) => o.fate === "wounded" && week.day < (o.until ?? 0)).map((o) => `the ${o.role.replace(/-/g, " ")}`);
-  if (week.killed) parts.push(`${capital(numberWords(week.killed))} ${week.killed === 1 ? "man" : "men"} short of her company, killed or taken${lost.length ? `, ${lost.map((o) => `the ${o.role.replace(/-/g, " ")}`).join(" and ")} among them` : ""}.`);
+  if (week.killed) parts.push(`${capital(numberWords(week.killed))} ${week.killed === 1 ? "man" : "men"} short of her company, killed or taken${lost.length ? `, ${lost.map((o) => `the ${o.role.replace(/-/g, " ")}`).join(" and ")}${week.killed > 1 ? " among them" : ""}` : ""}.`);
   else if (gone.length) parts.push(`${capital(gone.join(" and "))}.`);
   if (week.wounded) parts.push(`${capital(men(week.wounded))} on the surgeon's list${hurt.length ? `, ${hurt.join(" and ")} among them` : ""}.`);
   else if (hurt.length) parts.push(`${capital(hurt.join(" and "))} on the surgeon's list.`);
