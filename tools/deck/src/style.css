@@ -178,9 +178,10 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #wheel span { position: absolute; transform: translate(-50%, -50%); font: 13px Georgia, serif; color: var(--ink); white-space: nowrap; padding: 3px 6px; border-radius: 4px; }
 #wheel span.on { background: var(--brass); color: #fff; }
 
-#keys { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 92vw); padding: 14px 20px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; }
+#keys { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(1080px, 94vw); max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; padding: 14px 20px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 6px; }
 #keys h3 { margin: 0 0 8px; }
-#keys li { margin-bottom: 4px; }
+#keys ul { columns: 2 380px; column-gap: 32px; }
+#keys li { margin-bottom: 4px; break-inside: avoid; }
 [hidden] { display: none !important; }
 
 /* Which view this is, when it is not the one asked for (which-view.ts, T201). */
