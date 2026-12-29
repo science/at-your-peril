@@ -29,7 +29,7 @@ From `docs/review/mission-2-rehearsal.md`, "Left" 6 and "In the week".
 - **Jersey** (`service-close.ts`): `falseLog` has every raid, tried and spiked as well as destroyed, and the names of our dead; `drewThemOff` counts an attack that failed and a vessel cut out; `carrowLetter` names an officer lost in the week as one of the number.
 - **The mission's last page** is `underWay`, the last beat of `carrow-answer`: a test that wants the letter takes `beats[0]`, not the last.
 - **Nobody on deck speaks as the first lieutenant when he is dead or ashore** (`noFirstLieutenant`, `standIn`, `standInAlert` in `session.ts`): the officer of the watch does.
-- **Found, and not mended:** a raid on Erquy that the captain plays himself takes no account of a warned coast (`raidOptionsFor` reads the district's attention and not `week.alarmed`), where one left to chance is two fifths less likely to succeed. `drawWeather` never puts the wind on the land two days running.
+- **Found, and mended the same night** (the next entry): a raid on Erquy that the captain plays himself took no account of a warned coast. **Not mended:** `drawWeather` never puts the wind on the land two days running.
 
 ## The pickup and Erquy's raid: what the player of the week left (2026-12-29)
 
