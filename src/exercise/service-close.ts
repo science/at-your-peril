@@ -142,7 +142,7 @@ function farewells(c: Career): string[] {
     out.push(!w.killed && !w.officers.length && gone
       ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for them.`
       : w.killed || w.officers.length
-      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)} he writes it in the back of his breviary, and says that he will say a mass for them${named}.`
+      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for them${named}.`
       : `The abbé thanks God, and then you, that nobody was lost.`);
   }
   if (acquaintance(c, "corlay")) {
@@ -219,8 +219,11 @@ function inPrivate(c: Career): Beat | null {
  */
 function falseLog(c: Career): string[] {
   const master = personIn(c, "master")?.short ?? "the master", ship = c.ship.name, w = weekDone(c), week = c.service?.week, r = week?.royalists;
-  const deeds = [...w.destroyed.map((b) => `the hour at which the powder was fired under ${b}`), ...(w.prizes.length ? [`the taking of ${list(w.prizes)}`] : [])];
-  const says = deeds.length ? `It has ${list(deeds)}, with the powder and shot that ${deeds.length > 1 ? "they" : "it"} cost, and it has the wind and the soundings for all the rest`
+  const tried = (...of: string[]) => [...new Set((week?.log ?? []).flatMap((d) => (d.choice.kind === "raid" && of.includes(d.outcome) ? [BATTERY_NAMES[d.choice.battery] ?? d.choice.battery] : [])))].filter((b) => !w.destroyed.includes(b));
+  // A raid is what it is to say that she was about, and so every one of them is in it, and what they cost her own company.
+  const spiked = tried("spiked"), beaten = tried("beaten-off", "failed").filter((b) => !spiked.includes(b));
+  const deeds = [...w.destroyed.map((b) => `the hour at which the powder was fired under ${b}`), ...(spiked.length ? [`the spiking of the guns of ${list(spiked)}`] : []), ...(beaten.length ? [`the attempt upon ${list(beaten)}`] : []), ...(w.prizes.length ? [`the taking of ${list(w.prizes)}`] : [])];
+  const says = deeds.length ? `It has ${list(deeds)}, with the powder and shot that ${deeds.length > 1 ? "they" : "it"} cost, ${w.killed ? `and the name${w.killed === 1 ? " of the man" : `s of the ${numberWords(w.killed)} men`} who did not come back, ` : ""}and it has the wind and the soundings for all the rest`
     : week?.log.some((d) => ["look", "show", "raid", "take"].includes(d.choice.kind) && d.outcome !== "kept-off") ? `It has the places where she stood in to the land, and what was seen there, and the wind and the soundings for all the rest`
       : `It has the wind and the soundings for every hour of the week, and very little besides`;
   const ground = w.nights.length || week?.alarmed ? ` By ${master}'s account she was never in less than four fathoms.` : "";

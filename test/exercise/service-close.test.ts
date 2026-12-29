@@ -327,3 +327,24 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
     }
   });
 });
+
+describe("the log and the abbé, by the whole week (found by playing it, docs/review/mission-2-the-week-played.md)", () => {
+  /** A week in which one battery was destroyed and another spiked, with five of ours killed at the second. */
+  const bloody = (came = 0): Career => {
+    const c = atPickup(["roselier"], { killed: 5 }), week = c.service!.week!; if (came) week.royalists = { ...royalistsOf(came), fit: came - 4, dead: 4 };
+    week.log = [{ day: 1, choice: { kind: "raid", district: "saint-brieuc", battery: "roselier" }, how: "reported", outcome: "destroyed", words: "" }, { day: 3, choice: { kind: "raid", district: "saint-quay", battery: "saint-quay" }, how: "reported", outcome: "spiked", words: "" }]; return pickupEnded(c, "taken-off");
+  };
+  it("the log has every battery that she went in against, and the names of our own dead, for a raid is what it is to say that she was about", () => {
+    const said = text(SCENES["service-close"]!(bloody()));
+    expect(said).toContain("It has the hour at which the powder was fired under the battery on the Pointe du Roselier and the spiking of the guns of the battery at Saint-Quay, with the powder and shot that they cost, and the names of the five men who did not come back, and it has the wind and the soundings for all the rest;");
+  });
+  it("and one that was beaten off", () => {
+    const c = atPickup([], { killed: 1 }); c.service!.week!.log = [{ day: 1, choice: { kind: "raid", district: "brehat", battery: "brehat" }, how: "reported", outcome: "beaten-off", words: "" }];
+    expect(text(SCENES["service-close"]!(pickupEnded(c, "taken-off")))).toContain("It has the attempt upon the battery at Bréhat, with the powder and shot that it cost, and the name of the man who did not come back, and it has the wind");
+  });
+  it("has nothing in it of the soldiers' dead, whom the abbé counts with ours", () => {
+    const said = text(SCENES["service-close"]!(bloody(22)));
+    expect(said).toContain("The abbé asks how many men were lost, and when he is told five of yours and four of M. de Kergoat's he writes it in the back of his breviary, and says that he will say a mass for them.");
+    expect(said).toContain("the names of the five men who did not come back"); expect(text(SCENES["service-close"]!(bloody()))).toContain("when he is told five he writes it");
+  });
+});
