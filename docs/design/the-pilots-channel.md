@@ -605,7 +605,7 @@ lie ready?" It gives way to the master's question of her head.
 - **The jolly boat in the water is away in two minutes,** to the beach or to the bar, for she has only to be hauled up and manned. Before, she was lowered over again, in four (`fromTheWater`, `ferry.ts`).
 - **He says nothing of what the time may be used for.** The smart way, above, is still the captain's to find.
 
-**Measured** (`scripts/channel-as-told.ts`, seeds 1 and 2): 70 and 70 men brought off, where it was 54 and 70, and no grounding in either. At seed 1 the cutter is back six minutes sooner from her second load, which leaves time for a third.
+**Measured** (`scripts/channel-as-told.ts`, seeds 1 and 2): 70 and 70 men brought off, where it was 54 and 70, and no grounding in either. At seed 1 the cutter is back three minutes sooner with her second load (18:14, and not 18:17), which leaves time for a third.
 
 ## Not verified
 
