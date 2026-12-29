@@ -43,7 +43,8 @@ function inPool(t = at(18, 30), men = true): Session {
   w.officers.inquiry = null; // the master's question of turning her head, let go
   return s;
 }
-const LOST = /don't understand|Which mark/;
+/** Not understood, or (a yes or a no) told that nobody had asked him anything: neither does what the line was meant to do. */
+const LOST = /don't understand|Which mark|no question waiting/;
 
 describe("his plain words", () => {
   it.each(["what's our situation?", "what is the situation?", "how do we stand?"])("%s is answered with what is to be done", (line) => {
@@ -432,7 +433,7 @@ describe("the first lieutenant's reminder", () => {
   it("no lets it go, and a yes after that, or after another order, is no answer to it", () => {
     const s = inPool(); say(s, "next");
     expect(say(s, "no")).toMatch(/Very good, sir/);
-    expect(say(s, "yes")).toMatch(LOST);
+    expect(say(s, "yes")).toMatch(/There's no question waiting on you, sir/); expect(boats(s)).toEqual([false, false]);
     const t = inPool(); say(t, "next"); say(t, "out sweeps"); say(t, "yes");
     expect(boats(t)).toEqual([false, false]);
   });

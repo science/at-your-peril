@@ -58,7 +58,7 @@ describe("alongside by hand, played through the REPL", () => {
     // 1. The opening as it was typed. The courses went to Jev in that session; the lexicon reads them now.
     for (const [t, line] of OPENING) {
       run(t);
-      expect(say(line), line).not.toMatch(/don't understand|Beg pardon/);
+      expect(say(line), line).not.toMatch(/don't understand|no question waiting|Beg pardon/);
     }
     expect(ex.progress.started).toBe(true);
     expect(has(/The hoy has slipped her buoy/)).toBe(true);

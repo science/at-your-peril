@@ -52,7 +52,7 @@ describe("the con, played through the REPL", () => {
     // 1. The opening as it was typed: she stands down toward the hoy and is put under topsails.
     for (const [t, line] of OPENING) {
       run(t);
-      expect(say(line), line).not.toMatch(/don't understand|Beg pardon/);
+      expect(say(line), line).not.toMatch(/don't understand|no question waiting|Beg pardon/);
     }
     run(463);
 

@@ -69,7 +69,7 @@ describe("the watch on vessels, in the user's session of the hoy", () => {
     for (const [t, line, reply] of SESSION) {
       run(t);
       const out = execute(s, line, reply).join(" ");
-      expect(out, line).not.toMatch(/don't understand|Beg pardon/);
+      expect(out, line).not.toMatch(/don't understand|no question waiting|Beg pardon/);
       replies.set(t, out);
     }
     // The first match, six and a half minutes in: he has watched her since the start, and says her figure with the order.

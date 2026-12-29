@@ -32,10 +32,11 @@ describe("a question that lapsed before it was answered", () => {
       } else execute(s, /Your orders/.test(asked) ? "resume" : "no");
     }
     expect(reply, "the master asked about shoal water").not.toBeNull();
-    expect(reply!.join("\n")).not.toContain("I don't understand");
+    expect(reply!.join("\n")).not.toMatch(/I don't understand|no question waiting/);
     expect(reply!.join("\n")).toContain("Master: No need now, sir: she's clear of it.");
-    // A second yes has nothing to answer.
-    expect(execute(s, "yes").join("\n")).toContain("I don't understand");
+    // A second yes has nothing to answer, and he is told that, with nothing done.
+    const helm = JSON.stringify(ours(s.clock.world).crew.helm.order);
+    expect(execute(s, "yes").join("\n")).toContain("There's no question waiting on you, sir."); expect(JSON.stringify(ours(s.clock.world).crew.helm.order)).toBe(helm);
   });
 });
 
@@ -52,10 +53,10 @@ describe("a question dropped as time ran on, and the captain's yes a little late
   };
   it("is his answer while the matter stands", () => {
     const s = dropped(4), said = execute(s, "yes").join("\n");
-    expect(said).toMatch(/cables?/); expect(said).not.toMatch(/understand|No need now/);
+    expect(said).toMatch(/cables?/); expect(said).not.toMatch(/understand|no question waiting|No need now/);
     expect(s.clock.world.officers.inquiry).toBeNull(); expect(ours(s.clock.world).anchors?.some((a) => a.work?.kind === "bend")).toBe(true);
   });
-  it("and so is his no", () => expect(execute(dropped(2), "no").join("\n")).not.toMatch(/understand|No need now/));
+  it("and so is his no", () => expect(execute(dropped(2), "no").join("\n")).not.toMatch(/understand|no question waiting|No need now/));
   it("the matter gone, he says that it has passed", () => {
     const s = dropped(0, (w) => { for (const a of ours(w).anchors ?? []) a.bent = true; }); stepWorld(s.clock.world);
     expect(execute(s, "yes").join("\n")).toMatch(/No need now, sir: that's past\./);

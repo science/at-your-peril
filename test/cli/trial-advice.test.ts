@@ -23,7 +23,7 @@ describe("what do I do now, in a sea trial", () => {
         if (w.exercise!.result) throw "done";
         told.push(line);
         const said = execute(s, line).join("\n");
-        expect(said, line).not.toMatch(/don't understand|Beg pardon/);
+        expect(said, line).not.toMatch(/don't understand|no question waiting|Beg pardon/);
         return said;
       }, 60);
     } catch (e) { if (e !== "done") throw e; }

@@ -57,7 +57,7 @@ describe("the play harness", () => {
     const asked = moveGame(newGame("demo", 1, OPTS).log, ["next"], { ...OPTS, minutes: 0, keep: true });
     expect(asked.lines.join("\n")).toMatch(/Run on until something turns up/);
     const m = moveGame(asked.log, ["yes"], { ...OPTS, minutes: 0, from: asked.snapshot! });
-    expect(m.lines.join("\n")).not.toMatch(/I don't understand/);
+    expect(m.lines.join("\n")).not.toMatch(/I don't understand|no question waiting/);
     expect(m.session.clock.world.t).toBeGreaterThan(asked.session.clock.world.t);
   }, 300_000);
 

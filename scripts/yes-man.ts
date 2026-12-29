@@ -124,7 +124,7 @@ export function playYes(k: Task): Played {
       if (q && line === "yes") taken.push({ t, key: `${q.kind} > ${doing(w, q.proposal)}`, does: doing(w, q.proposal) });
       else if (!q && !/^next|^what do I|^carry on$/.test(line)) taken.push({ t, key: `told "${line}"`, does: line });
       const said = execute(s, line).join("\n");
-      if (/don't understand|Beg pardon/.test(said)) unread.push(line);
+      if (/don't understand|no question waiting|Beg pardon/.test(said)) unread.push(line);
       lines.push(`[${clockAt(t)}] > ${line}`, said);
       return said.replace(/\(\d+ minutes?\)/g, ""); // the time left, which is no order
     };
