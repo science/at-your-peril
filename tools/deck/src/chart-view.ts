@@ -13,16 +13,18 @@
  */
 import { angleAt, layOver, pointAt } from "./station.ts";
 import { anglesAt, crossingOf, crossings, lineAt, type Line, type Seg } from "./protractor.ts";
-import { beatTo, beatWords, overGround, type Board, type Boards } from "./tacks.ts";
+import { beatTo, beatWords, layBy, overGround, type Board, type Boards } from "./tacks.ts";
 import { folded, foldedOrders, ordersList, planList } from "./orders-panel.ts";
 import { believedAt, inLineOf, marksTogether } from "./night-signals.ts";
 import { bearingWordsAt, withPlace, isClick, openAfter, pencilGrain, seedOf, WEIGHTS, type GrainPiece } from "./chart.ts";
 import { withinWords } from "../../../src/core/words.ts";
 import { pencilName } from "./words.ts";
+import { clockWithSeconds } from "../../../src/core/clock.ts";
+import type { ByAccount } from "../../../src/present/by-account.ts";
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
-import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "./chart-paper.ts";
-import { distanceWords, endWords, wordsOnLeg, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { drawCoast, drawCross, drawTitle, CHARCOAL, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, RECKONED, SERIF, TRACK } from "./chart-paper.ts";
+import { accountWords, setWords, timeWords, type Speed, distanceWords, endWords, wordsOnLeg, type Leg, positionWords, ruleWords, type ChartTool, doubtCircle, pressAction, rosePanel, alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, notesWritten, pilotWordsAt, trackLegs, fit, fromLocal, fromScreen, hit, nearest, legOf, legOrder, local, panBy, readout, regionMiles, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
 const TIME_DROP = 20;
@@ -84,6 +86,8 @@ export class ChartPage {
   putAway(): void { this.away = true; }
   private now = 0;
   private dirty = true;
+  private account: ByAccount | null = null;
+  private kn: number | null = null;
   private sheetKey = "";
   private ruling: { a: LatLon; b: LatLon; fromOwn: boolean; fromMark: string | null; toMark: string | null; over?: string } | null = null;
   /** The protractor laid on one line, and then on another: by their keys, so that it stays with them as the sheet moves. */
@@ -354,7 +358,7 @@ export class ChartPage {
     if (!from || !to) return null;
     const a = local(sheet, from), b = local(sheet, to), d = { x: (b.e - a.e) * METRES, y: (b.n - a.n) * METRES };
     if (Math.hypot(d.x, d.y) < 40) return null;
-    const out = beatTo(beat, d);
+    const out = beatTo(layBy(beat, this.speed()), d);
     return { from, to, out, way: out.ways[this.otherWay ? 1 : 0] };
   }
 
@@ -384,7 +388,7 @@ export class ChartPage {
     if (!beat) { this.showReadout(p, "The wind is not known below: go on deck for it first."); return; }
     if (!this.ownAt && !this.beatFrom) { this.showReadout(p, "Her place is not pencilled on the chart."); return; }
     const b = this.boards(), start = at(b?.from ?? this.beatFrom ?? this.ownAt!.at), rad = (d: number) => ((d - 90) * Math.PI) / 180;
-    const edge = (tack: "starboard" | "larboard") => { const o = overGround(beat, tack); return (Math.atan2(o.x, o.y) * 180) / Math.PI; }, r = 90;
+    const edge = (tack: "starboard" | "larboard") => { const o = overGround(layBy(beat, this.speed()), tack); return (Math.atan2(o.x, o.y) * 180) / Math.PI; }, r = 90;
     g.save();
     g.fillStyle = "rgba(214, 178, 94, 0.28)"; g.strokeStyle = "rgba(140, 104, 32, 0.8)"; g.lineWidth = 1;
     g.beginPath(); g.moveTo(start.px, start.py); g.arc(start.px, start.py, r, rad(edge("starboard")), rad(edge("larboard"))); g.closePath(); g.fill(); g.stroke();
@@ -399,7 +403,7 @@ export class ChartPage {
       }
       g.globalAlpha = 1;
       if (b.out.lies) { g.strokeStyle = HOVER; g.lineWidth = 2.5; g.beginPath(); g.moveTo(start.px, start.py); g.lineTo(end.px, end.py); g.stroke(); }
-      this.showReadout(p, beatWords(beat, b.out, this.otherWay ? 1 : 0, b.from === this.ownAt?.at ? this.ownAt.when : undefined).join("\n"));
+      this.showReadout(p, beatWords(beat, b.out, this.otherWay ? 1 : 0, { speed: this.speed(), set: this.chart?.set, miles: this.legOf(b.from, b.to).miles, ...(b.from === this.ownAt?.at ? { placed: this.ownAt.when } : {}) }).join("\n"));
     } else this.readoutEl.hidden = true;
     g.restore();
   }
@@ -538,7 +542,7 @@ export class ChartPage {
     if (!b) return;
     r.b = b; r.toMark = mark?.name ?? null;
     if (over) r.over = over.name; else delete r.over;
-    this.showReadout(p, [...ruleWords(this.legOf(r.a, r.b), r.fromMark), ...(over ? [`Laid over ${over.name}`] : [])].join("\n"));
+    this.showReadout(p, [...ruleWords(this.legOf(r.a, r.b), r.fromMark), ...(over ? [`Laid over ${over.name}`] : []), ...(r.fromOwn ? this.timeLines(this.legOf(r.a, r.b).miles) : [])].join("\n"));
     this.dirty = true;
   }
 
@@ -659,8 +663,33 @@ export class ChartPage {
 
   /** The sheet moved, if need be, till her latest pencilled place is clear of the tools, the panel and the page's edges. */
   private showHer(w: number, h: number): void {
-    const sheet = this.chart?.sheet, own = this.chart ? latestPlace(this.chart.pencil) : null;
+    const sheet = this.chart?.sheet, own = this.herPlace();
     if (sheet && own && this.view) this.view = withPlace(this.view, w, h, local(sheet, own), { left: ORDERS_WIDTH + 40, top: 110, right: 40, bottom: 90 });
+  }
+
+  /** Her place by account as she runs on from the last one pencilled (by-account.ts), or none. */
+  setAccount(a: ByAccount | null): void {
+    if (JSON.stringify(a) !== JSON.stringify(this.account)) { this.account = a; this.dirty = true; }
+  }
+
+  /** The way she has on her, by the log on deck; below, the log as last hove goes before it (`speed`). */
+  setSpeed(kn: number): void {
+    if (kn !== this.kn) { this.kn = kn; this.dirty = true; }
+  }
+
+  private speed(): Speed | null {
+    const log = this.chart?.log;
+    return log ? { kn: log.drift ? 0 : log.kn, last: log.when } : this.kn === null ? null : { kn: this.kn };
+  }
+
+  /** The time to the end of a line at her speed now, and the set beside it, which is in neither the course nor the time (the user, 2026-12-28). */
+  private timeLines(miles: number): string[] { return [timeWords(miles, this.speed()), setWords(this.chart?.set)]; }
+
+  get shownAccount(): ByAccount | null { return this.account; }
+
+  /** Where she is, as the chart has it: by account while that is shown, else the latest place pencilled. */
+  private herPlace(): { lat: number; lon: number; when: string } | null {
+    return this.account ? { lat: this.account.lat, lon: this.account.lon, when: clock(this.now) } : (this.chart ? latestPlace(this.chart.pencil) ?? null : null);
   }
 
   /** The game's time, so the regions of doubt grow: redrawn each game second at most. */
@@ -710,13 +739,13 @@ export class ChartPage {
     for (const m of waypoints) { const box = drawPrinted(g, { ...m, name: m.tack ? `${m.name}: go about` : m.name, kind: "marked" }, at(m), [...names.filter((b) => !within(b, at(m))), ...along]); names.push(box); waypointBoxes.set(m.id, box); }
     drawCasts(g, chart.casts ?? [], at);
     drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
-    const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now, names);
+    const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now, names, this.account && { ...this.account, when: clock(this.now) });
     // Her latest pencilled place, and the rule held to it: laid out afresh each time, so it moves with her as she is plotted on.
-    const own = latestPlace(chart.pencil);
+    const own = this.herPlace();
     this.ownAt = own ? { ...at(own), at: { lat: own.lat, lon: own.lon }, when: own.when } : null;
     this.printedAt = [...chart.printed, ...waypoints].map((m) => ({ ...at(m), name: spoken(m.name), at: { lat: m.lat, lon: m.lon } }));
     const held = this.tool === "rule-ship" && this.pointer && !this.ruling && (!this.busy || this.laying) ? this.fromShip() : null;
-    if (held) this.showReadout(this.pointer!, `${readout(this.legOf(held.a, held.b))}, from her place at ${held.when}`);
+    if (held) this.showReadout(this.pointer!, [`${readout(this.legOf(held.a, held.b))}, from her place at ${held.when}`, ...this.timeLines(this.legOf(held.a, held.b).miles)].join("\n"));
     else if (this.tool === "rule-ship" && this.pointer && !own) this.showReadout(this.pointer, "Her place is not pencilled on the chart.");
     else if (this.tool === "rule-ship" && !this.ruling) this.readoutEl.hidden = true;
     const ruling = this.ruling ?? held;
@@ -1062,7 +1091,7 @@ function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][numbe
  * The pencil: her track and positions, vessels and bearings. Returns where each mark's lines and words were drawn, for
  * the eraser: a track's segment belongs to the later of its two positions, a vessel's course line to the vessel.
  */
-function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number, names: readonly LabelBox[] = []): Drawn {
+function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number, names: readonly LabelBox[] = [], account: (ByAccount & { when: string }) | null = null): Drawn {
   const drawn: Drawn = new Map();
   const of = (id: string) => { let d = drawn.get(id); if (!d) drawn.set(id, (d = { segs: [] })); return d; };
   /** Write words with their baseline's left end at (x, y), and keep where they lie (12 px type). */
@@ -1081,11 +1110,15 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   // How far out the master may be of her last position (T220): she is somewhere in the circle. Under the track, in its red, thin and
   // broken; the place within it is his best guess and no more. Of the last alone, or the coast would be all circles.
   const latest = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => a.t - b.t).at(-1);
-  const circle = latest?.doubt ? doubtCircle(latest.doubt, ppm) : null;
-  if (latest && circle) {
-    const s = at(latest); g.save(); g.strokeStyle = TRACK; g.fillStyle = TRACK; g.lineWidth = 1.3; g.setLineDash([7, 5]);
-    g.beginPath(); g.arc(s.px, s.py, circle, 0, 2 * Math.PI); g.globalAlpha = 0.05; g.fill(); g.globalAlpha = 0.8; g.stroke(); g.restore();
-  }
+  const ring = (p: LatLon, doubt: number | undefined, ink: string) => {
+    const r = doubt ? doubtCircle(doubt, ppm) : null;
+    if (!r) return;
+    const s = at(p); g.save(); g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = 1.3; g.setLineDash([7, 5]);
+    g.beginPath(); g.arc(s.px, s.py, r, 0, 2 * Math.PI); g.globalAlpha = 0.05; g.fill(); g.globalAlpha = 0.8; g.stroke(); g.restore();
+  };
+  // Run on from it by account, the circle goes with her: that of a fix stays to show what the reckoning began from; that of a place only reckoned is done with.
+  if (latest && (latest.fixed || !account)) ring(latest, latest.doubt, latest.fixed ? TRACK : RECKONED);
+  if (account) ring(account, account.doubt, RECKONED);
   // Her track, through her plotted positions in the order they were plotted.
   const own = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position");
   const track = trackLegs(own);
@@ -1102,9 +1135,9 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   for (const m of pencil) {
     g.textAlign = "left";
     if (m.kind === "position") {
-      // A fix by bearings, a circle with a dot; a position by reckoning, a cross: both in her track's red ink.
+      // A fix by bearings, a circle with a dot in her track's red ink; a position by reckoning, a cross in blue.
       const s = at(m);
-      g.save(); g.strokeStyle = TRACK; g.fillStyle = TRACK; g.lineWidth = 2;
+      g.save(); g.strokeStyle = g.fillStyle = m.fixed ? TRACK : RECKONED; g.lineWidth = 2;
       g.beginPath();
       if (m.fixed) { g.arc(s.px, s.py, 5.5, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(s.px, s.py, 1.8, 0, 2 * Math.PI); g.fill(); }
       else { g.moveTo(s.px - 5, s.py - 5); g.lineTo(s.px + 5, s.py + 5); g.moveTo(s.px - 5, s.py + 5); g.lineTo(s.px + 5, s.py - 5); g.stroke(); }
@@ -1145,9 +1178,19 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
       const e = leaderEnd(f, l.box);
       g.save(); g.strokeStyle = TRACK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(f.px, f.py); g.lineTo(e.px, e.py); g.stroke(); g.restore();
     }
+    g.fillStyle = own.find((m) => m.id === f.latest)?.fixed ? TRACK : RECKONED;
     const box = write(f.latest, text, l.x, l.y);
     // A folded position with no leg of its own is erased by the words too.
     for (const id of f.ids) if (id !== f.latest && !drawn.get(id)?.segs.length) of(id).box = box;
+  }
+  // Her place now by account: a cross, the run from the last place pencilled to it broken, and the time by it. It is no mark to be rubbed out: it is not written yet.
+  if (account) {
+    const s = at(account), from = latest && at(latest);
+    g.strokeStyle = g.fillStyle = RECKONED;
+    if (from) { g.save(); g.lineWidth = 1.4; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(from.px, from.py); g.lineTo(s.px, s.py); g.stroke(); g.restore(); }
+    g.lineWidth = 2.4; g.beginPath(); g.moveTo(s.px - 6, s.py - 6); g.lineTo(s.px + 6, s.py + 6); g.moveTo(s.px - 6, s.py + 6); g.lineTo(s.px + 6, s.py - 6); g.stroke();
+    const text = accountWords(account), l = placeLabel({ px: s.px, py: s.py + TIME_DROP }, g.measureText(text).width, 11, placed);
+    write("account", text, l.x, l.y);
   }
   g.restore();
   return drawn;
@@ -1246,6 +1289,8 @@ function anchorGlyph(g: CanvasRenderingContext2D, x: number, y: number, r: numbe
 }
 
 /** The last of her places pencilled on the chart. */
+const clock = (t: number): string => clockWithSeconds(t).slice(0, 5);
+
 function latestPlace(pencil: ChartPencil[]): Extract<ChartPencil, { kind: "position" }> | undefined {
   return pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => b.t - a.t)[0];
 }

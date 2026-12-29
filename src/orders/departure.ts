@@ -83,11 +83,11 @@ function setReckoning(world: World, at: Pt, doubt: number): string {
   r.x = at.x;
   r.y = at.y;
   r.departure = { t: world.t, x: at.x, y: at.y };
-  pencilFix(world, at, was);
   const moved = Math.hypot(at.x - was.x, at.y - was.y);
   const shift = moved < 185.2 ? "That agrees with my reckoning within a cable."
     : `That puts her ${distanceWords(moved)} ${compassWords((Math.atan2(at.x - was.x, at.y - was.y) * 180) / Math.PI)} of where I had her.`;
   knownPoint(world, doubt, { kind: "departure" });
+  pencilFix(world, at, was); // after his doubt is the fix's own, which is the circle about it
   return `${shift} Within ${withinWords(doubtOf(world))}, by that.`;
 }
 

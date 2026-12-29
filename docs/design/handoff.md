@@ -61,6 +61,13 @@ With the light gone and she outside, the first lieutenant has her anchored (`anc
 **Both ways of asking:** "I'd welcome your advice on our situation" and its like are `WELCOME_ADVICE` (`src/command/service-words.ts`), `ask` about `advice`. `hisAdvice` (`src/cli/session.ts`) is null when the master has nothing to say, and then `taskAnswer` answers.
 **The hint** is `ASK_HINT` (`src/cli/game.ts`), one of the level's opening lines wherever there is an answer; `askTold` (`src/cli/saves.ts`) keeps it in the career. Test over every level: `test/cli/ask-the-officers.test.ts`: a new level is in it of itself.
 
+### Her place by account on the chart (T265, 2026-12-28)
+
+`byAccount(world)` (`src/present/by-account.ts`) is where the master reckons she is now, or null while a fix on the chart is as good (she is still in its circle). It goes to the deck page beside the captain's frame (the `account` of the `pov` message, `viz-server.ts`):
+the captain's frame holds no place on the earth, and the chart frame is paper, which does not change from step to step. Drawn in blue (`RECKONED`, `chart-paper.ts`), as every cross only reckoned now is; red is a fix and the track. The page's rule from the ship and its
+Tacks tool start from it (`herPlace`, `chart-view.ts`). A fix given by the captain is pencilled after his doubt is set (`departure.ts`): the circle was the old doubt's. Tests: `test/present/by-account.test.ts`, `test/deck/e2e-account.test.ts`.
+**The time to the end of a line** (T268): the rule from the ship and the Tacks tool reckon by the way she has on her now (`ChartPage.speed`: the slate's log on deck, `ChartFrame.log` below) and name the set (`ChartFrame.set`, from `setAllowed`) without allowing for it. `beatTo` can still take a set: the master's words (`beat-words.ts`) give it one.
+
 ### Raking fire told once (T261, 2026-12-28)
 
 **The master's question** (`rake-coming`) is asked once for each ship in a fight. The fight's memory is `Quarters.rakes` (`"asked"`, or `"turned"` by a yes), so a new beat to quarters begins afresh. `onlySaid` (`src/orders/officers.ts`) makes the matter a remark once she is `"asked"`; the finding keeps its

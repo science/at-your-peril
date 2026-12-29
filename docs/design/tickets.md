@@ -7357,6 +7357,30 @@ In the first command and in thick weather, "what do I do now?" is answered with 
 
 Two complaints, from the journal of 17:01 that day. **The master** asked for more sail as she stood out, when the captain had slowed her to wait: mended, he speaks only of a speed ordered for the way in, and only when there is water for her (`paceChecks`, `Channel.inward`). **The pilot** called her back "vastly too early": the journal says not. He spoke at 15:33, the water came at 15:39, and with the turn she was still a quarter of a mile short of the entry at 15:41. But nothing he said let the captain judge it, so he says now how many minutes back it is, and in how many the water comes. Also read: "where is the bar located?", and "can we tack at this speed?" (`staysAnswer`). And found on the way: a course ordered under the sweeps, her head near the wind, had the master set sail and box her off; the sweeps turn her now (`underWayOnto`). Later that evening: "how much bottom" was answered with what the bottom is made of, and "how much under our keel?" with the bare depth. The master gives what is under her keel with every depth now (`depthAnswer`).
 
+### T265. Her place by account on the chart (the user's UAT, 2026-12-28)
+
+"There's no dead reckoning positions given as the ship is under way. I think a different colored "x" marker and circle should show the position under dead reckoning (as in first-command), and when we fix location via bearings to locations on land, that should update the dead reckoning. Maybe the dead reckoning should only start showing up when the reckoning indicates that the ship has moved outside the error circle of the last bearing fixed position? Basically all levels at sea should show dead reckoning when there's no better position available for the ship." Built the same day: `src/present/by-account.ts`, drawn in blue by `tools/deck/src/chart-view.ts`.
+
+### T266. "Proceed 1 mile" is not a new course (the user's UAT, 2026-12-28)
+
+Close-hauled on the starboard tack in the pilot's channel (seed 8549, 15:03), `proceed 1 mile` was answered twice with "She'll not lie S by W, sir: that's inside the wind. Full and by on the starboard tack, S by W, is as near as she'll go. Shall I keep her so, sir?", even after "yes". The user: "nonresponsive b/c I've simply asked him to stay on the current course for 1 mile". The line is read as `{ steer, course: relative 0, distanceNm: 1 }`: her heading at that moment is taken as a new course, and close-hauled it is often a hair inside what she lies. Wanted: whatever she is doing (a course, full and by) is kept for that distance, and he says what comes when it is run. The yes must keep the distance too: it was lost. Handed out 2026-12-28; not game-breaking.
+
+### T267. Hove to off the entry, she is set to leeward (the user's UAT, 2026-12-28)
+
+"At 15:22 the pilot suggests we head over to the entry, which is vastly too early." It was not: the water came at 15:39, not 16:15, and the way back was twenty-three minutes. But it is the second time that the words were taken so: he is to begin with the hour of the water. What was wrong: hove to at 15:13, the flood set her half a mile to the east of the line by 15:38, past fetching the entry, and nobody said so. The master is to tell him in time. Handed out the same evening.
+
+### T268. The chart's tools give the time at her speed now (the user, 2026-12-28)
+
+"The tack and "rule from ship" tools should always show estimated time to the end of the line at the current speed (and indicate what the current speed is) - estimated set and drift should be indicated but not included in the calculation." Built the same day: `timeWords` and `setWords` (`tools/deck/src/chart.ts`), `layBy` (`tacks.ts`), the set as the master allows it in `ChartFrame.set`. The master's own answer to "how do we beat up to the entry?" still has the set in it.
+
+### T269. The pilot says a course won't close the marks while it does (the user's UAT, 2026-12-28)
+
+"I think he's wrong and the current and drift of the ship at my course of SSE will actually close the rock and the tree. Is he right or am I?" The user was right: steering SSE she closed the line at 45 metres a minute, and he called for southeast. He took the course she came in on for the one that holds the marks in one, and did not look whether they were closing. Handed out the same evening, with T267.
+
+### T270. "We're in the pool" at sixty degrees (the user's UAT, 2026-12-28)
+
+"I'm measuring 60 degrees from the ruined spire to the mill but the pilot says we are in the pool." The measure was right: he asks to let go at 60, for the way she carries, and the middle is at 64. The user, on what he should say: "we're approaching the pool and you should consider dropping anchor when your readings are showing us there" or something like that. Handed out the same evening, with T267 and T269.
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.

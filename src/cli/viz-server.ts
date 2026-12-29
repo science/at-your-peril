@@ -56,6 +56,7 @@ import { alertsOf, studyFromPage, submit, type Session } from "./session.ts";
 const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
 import type { LatLon } from "../core/geo.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
+import { byAccount } from "../present/by-account.ts";
 import { chartFrame } from "../present/chart-frame.ts";
 import { chartCoast, type ChartCoast } from "../present/chart-coast.ts";
 import { landOf } from "../present/land.ts";
@@ -225,7 +226,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
     toAll(wss, { type: "log", lines });
     toAll(pov, { type: "log", lines, kinds, ...(papers.length ? { papers } : {}) });
   };
-  const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused });
+  const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused, account: byAccount(session.clock.world) });
   /** The chart (the-chart-table.md, CT6) is paper: sent to a page as it connects, and to all only when it has changed. */
   let chartSent = "";
   const chartMessage = () => ({ type: "chart", chart: chartFrame(session.clock.world) });

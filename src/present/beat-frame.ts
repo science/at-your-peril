@@ -9,6 +9,7 @@ import { tableSpeed } from "../orders/objectives.ts";
 import { stationOf } from "../orders/cabin.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { pilotSet } from "../orders/pilot-aboard.ts";
+import { setAllowed } from "../orders/tide-set.ts";
 import { ours, type World } from "../orders/world.ts";
 import { presetSet } from "../ship/ship.ts";
 import { clockTime } from "./text.ts";
@@ -21,12 +22,23 @@ export interface ChartBeat {
   /** What she should make full and by (kn, to a half). */
   kn: number;
   tack: "starboard" | "larboard";
-  set?: { toward: number; kn: number };
+  set?: ChartSet;
 }
+
+/** Which way the stream carries her (deg true, to half a point), and how fast (kn, to a quarter). */
+export interface ChartSet { toward: number; kn: number }
 
 const HALF_POINT = 5.625;
 /** With no figure in the master's table for her as she is. ESTIMATE. */
 const SAY_KN = 4;
+
+const setFrom = (s: { east: number; north: number }): ChartSet | null => {
+  const kn = Math.round(toKnots(Math.hypot(s.east, s.north)) * 4) / 4;
+  return kn > 0 ? { toward: norm360(Math.round((Math.atan2(s.east, s.north) * 180) / Math.PI / HALF_POINT) * HALF_POINT), kn } : null;
+};
+
+/** The set where he reckons her, as the master allows for it in his own reckoning: the pilot's, the sailing directions', or what he has found. */
+export const setKnown = (world: World): ChartSet | null => setFrom(setAllowed(world));
 
 export function beatOf(world: World): ChartBeat | null {
   const v = ours(world), st = stationOf(world), below = st.at === "below";
@@ -35,10 +47,10 @@ export function beatOf(world: World): ChartBeat | null {
   const wind = norm360(Math.round(had.from / HALF_POINT) * HALF_POINT), { closeHauledTwa, madeGoodTwa } = v.crew.weatherliness;
   const table = (sail: string) => tableSpeed(v.cls, sail, had.kn, closeHauledTwa);
   const sail = presetSet(v.ship, v.cls), kn = (sail && sail !== "bare poles" ? table(sail) : null) ?? table("plain sail") ?? SAY_KN;
-  const s = pilotSet(world, reckonedOf(world)), setKn = Math.round(toKnots(Math.hypot(s.east, s.north)) * 4) / 4;
+  const set = setFrom(pilotSet(world, reckonedOf(world)));
   return {
     wind, when: had.t === null ? null : clockTime(had.t), made: Math.round(madeGoodTwa), kn: Math.max(1, Math.round(kn * 2) / 2),
     tack: norm180(had.from - v.ship.heading) >= 0 ? "starboard" : "larboard",
-    ...(setKn > 0 ? { set: { toward: norm360(Math.round((Math.atan2(s.east, s.north) * 180) / Math.PI / HALF_POINT) * HALF_POINT), kn: setKn } } : {}),
+    ...(set ? { set } : {}),
   };
 }

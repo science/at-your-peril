@@ -51,10 +51,10 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "10c-own-track.png") }); }
   });
 
-  /** T243: a place to windward worked to in two boards, from her place as it is pencilled. */
+  /** T243: a place to windward worked to in two boards, from her place as the chart has it: by account, when she has run on from the last pencilled (T265). */
   it("lays off the boards to a place she cannot lie, and puts the first in the order line", async () => {
-    type C = { __deck: { chart(): { beat?: Beat; pencil: { kind: string; t: number; lat: number; lon: number }[] }; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null; chartTacks(): { tack: string; to: { x: number; y: number } }[] } };
-    const { beat, own } = await page.evaluate(() => { const c = (window as unknown as C).__deck.chart(); return { beat: c.beat, own: c.pencil.filter((m) => m.kind === "position").sort((x, y) => y.t - x.t)[0]! }; });
+    type C = { __deck: { chartAccount(): { lat: number; lon: number } | null; chart(): { beat?: Beat; pencil: { kind: string; t: number; lat: number; lon: number }[] }; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null; chartTacks(): { tack: string; to: { x: number; y: number } }[] } };
+    const { beat, own } = await page.evaluate(() => { const c = (window as unknown as C).__deck.chart(); return { beat: c.beat, own: (window as unknown as C).__deck.chartAccount() ?? c.pencil.filter((m) => m.kind === "position").sort((x, y) => y.t - x.t)[0]! }; });
     expect(beat).toBeDefined();
     const there = { lat: own.lat + Math.cos((beat!.wind * Math.PI) / 180) / 60, lon: own.lon + Math.sin((beat!.wind * Math.PI) / 180) / 60 / Math.cos((own.lat * Math.PI) / 180) }; // a mile dead to windward
     const at = await page.evaluate((ll) => (window as unknown as C).__deck.chartAt(ll)!, there);
@@ -65,7 +65,7 @@ describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (t
     await page.mouse.move(r.x + at.px - 3, r.y + at.py); await page.mouse.move(r.x + at.px, r.y + at.py);
     await page.waitForTimeout(400);
     await shot("10d-the-boards");
-    expect(await page.evaluate(() => document.querySelector("#chart-readout")!.textContent)).toMatch(/^Full and by, (starboard|larboard) tack: .*minutes\nGo about\. (Larboard|Starboard) tack: .*minutes\n(By|From her place at .*, by) the wind at /);
+    expect(await page.evaluate(() => document.querySelector("#chart-readout")!.textContent)).toMatch(/^Full and by, (starboard|larboard) tack: .*\nGo about\. (Larboard|Starboard) tack: .*\n(In all .* at her speed now, .* knots?(, the log at \d\d:\d\d)?|No way on her now.*)\nSet, not allowed for: .*\n(By|From her place at .*, by) the wind at /);
     const other = beat!.tack === "starboard" ? "larboard" : "starboard";
     expect(await shown()).toEqual([beat!.tack, other]);
     await page.keyboard.down("Shift");
@@ -264,7 +264,7 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
     const own = await herPlace(), far = { x: own.px + 190, y: own.py - 120 }, mid = { x: own.px + 95, y: own.py - 60 };
     // No button down: the readout gives her bearing and distance to the pointer.
     await page.mouse.move(far.x - 40, far.y); await page.mouse.move(far.x, far.y);
-    await page.waitForFunction(() => /^[NESW][A-Za-z ]*, .+ from her place at \d\d:\d\d$/.test(document.querySelector("#chart-readout")!.textContent ?? ""), undefined, { timeout: 5000 });
+    await page.waitForFunction(() => /^[NESW][A-Za-z ]*, .+ from her place at \d\d:\d\d\n(.* at her speed now, .* knots?.*|No way on her now.*)\nSet, not allowed for: .+$/.test(document.querySelector("#chart-readout")!.textContent ?? ""), undefined, { timeout: 5000 });
     expect(await legs()).toBe(0);
     await page.mouse.click(far.x, far.y);
     expect(await legs()).toBe(1);

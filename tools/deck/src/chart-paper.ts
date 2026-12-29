@@ -12,6 +12,8 @@ import { gridStep, latLabel, lonLabel, printedLines, scaleBar, struckSoundings, 
  * charts, so they stand apart from the vessels and bearings pencilled in grey (the user's UAT, 2026-12-18).
  */
 export const TRACK = "#b02a1e";
+/** Where she is by the master's reckoning alone: her crosses, and her place now with its circle (the user, 2026-12-28). A fix is in the track's red. */
+export const RECKONED = "#1b4a9c";
 export const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47";
 /** The pilot's crosses, and what he has written by them. */
 export const CHARCOAL = "#2f2c2a";

@@ -70,18 +70,23 @@ she knew it.
   remembers, laid down to the nearest 25 metres or so. The print is as it was. `chart` reads them out. See
   [The pilot](landing.md#the-pilot).
 - **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
-  she was only reckoned; her track joins them. Her track and positions are in red ink, so they
-  stand apart from the vessels and bearings in grey pencil. A fix that puts her more than a cable
+  she was only reckoned; her track joins them. Her track and the fixes are in red ink, and what is only reckoned is in
+  blue, so they stand apart from the vessels and bearings in grey pencil. A fix that puts her more than a cable
   from where the master reckoned her, his cross bearings or your departure, begins her track
   again: the old track ends where he had her, in a small cross, and no line joins it to the fix.
   When the lead moves her (the soundings put her elsewhere, or no bottom where he had her), he
   pencils where he now has her in the same way, its track begun again from there; it is a fix only
   if a line of soundings fixed her. The casts' dots move with his reckoning.
   A latitude and longitude you give for a departure are read by the sheet's printed lines.
-- **The dashed red circle** about her latest position, on a coast, is how far out the master may be: she is somewhere
+- **Where she is now, by reckoning,** is a blue cross that moves with her as she runs on, with a broken line back to the last
+  position on the chart, the time, and how far out he may be: "15:12 by reckoning, within half a mile". The dashed blue circle about it
+  is that distance, and it grows as she goes. Just after a fix there is no blue cross: it comes when the reckoning has carried
+  her out of the fix's own circle. Two bearings that cross put the reckoning right, and it starts again from there. You will see it on every
+  chart at sea. It is his reckoning and not the truth, and the rule laid from her place starts from it.
+- **The dashed circle** about her latest position on the chart, on a coast, is how far out the master may have been then, red about a fix
+  and blue about a reckoning: she was somewhere
   in it, and the mark in the middle is his best guess. The time beside the mark says it too: "17:42, within two miles".
-  It grows as she runs and shrinks when he fixes her. When the circle is no bigger than the mark it is not drawn, and
-  in the open sea there is none.
+  When a circle is no bigger than the mark it is not drawn.
 - **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone
   since, by the same rule as the deck's ghosts. Going up and straight back down gives you a
   fresh chart.
@@ -152,8 +157,11 @@ Above the chart is a small bar of tools:
   fixing anything, even begun over your orders or the tools.
 - **Rule from the ship:** one end of the rule is held to her latest place pencilled on the chart, and
   the other follows the pointer, with no button down. The readout gives the bearing and distance
-  from her, and when that place was pencilled ("ENE, 1.1 miles, from her place at 14:30"): she has
-  sailed on since. As the master pencils her on, the rule moves with her. A click pencils the
+  from her, and when that place was pencilled ("ENE, 1.1 miles, from her place at 14:30"). While the blue cross shows where she
+  is by reckoning, the rule is held to that. Under it is the time to the end of the line at her speed now, and what that speed is: "14 minutes at her
+  speed now, 4.5 knots". The set is shown on the next line, "Set, not allowed for: about ¾ knot to the E", and is in neither the course nor the
+  time: followed as it is ruled, the line may bring her out to one side, and sooner or later than it says. With no way on her there is no time to give.
+  Below, her speed is the log as it was last hove. The rule moves with her. A click pencils the
   line, laid off from where she was pencilled then: it stays there, as a line on paper does.
 - **Rule, two points:** drag from one point to another to lay off a leg in pencil. While you drag, a
   readout gives its bearing by the compass and its distance ("ENE, 1.1 miles"). Holding Shift as
@@ -175,10 +183,9 @@ Above the chart is a small bar of tools:
 - **Tacks:** for a place that lies nearer the wind than she can go. Take it up and move the pointer to the
   place. The brass wedge at her pencilled position is what she cannot make good, with an arrow for the wind. The two
   boards to the place are drawn, meeting at a ring where she must go about. The label gives each board, its
-  course over the ground, its length and its time, and then what it was worked from: her place and when it was pencilled (she has sailed on since), the wind as you have it, the
-  speed the master looks for full and by, and the set if you have a pilot to give it. It begins on the tack she is
-  on. Hold Shift to begin on the other. If she can lie the place, it says so. If the tide sets her back faster than she
-  can beat, it says that she'll not get there. A click pencils both boards, puts the first in the
+  course, its length and its time at her speed now, then the time in all and what that speed is, the set, and the place and the wind it was worked
+  from. The set is shown and not allowed for, as with the rule from the ship. It begins on the tack she is
+  on. Hold Shift to begin on the other. If she can lie the place, it says so. A click pencils both boards, puts the first in the
   order line ("full and by on the starboard tack"), and leaves a waypoint where she must go about, "P: go about". Drag from any other point to lay the boards from there. Allow
   something over: a tack costs her way, and the soundings under a board are yours to look at.
 - **Waypoint:** click to mark a place of your own. See [Waypoints](#waypoints).

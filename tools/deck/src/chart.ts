@@ -8,6 +8,7 @@
  */
 import { spread } from "../../../src/core/regions.ts";
 import { compassName, halfPointName } from "../../../src/core/angles.ts";
+import { withinWords } from "../../../src/core/words.ts";
 import type { ChartSheet } from "../../../src/present/chart-frame.ts";
 
 export interface LatLon { lat: number; lon: number }
@@ -221,6 +222,9 @@ export function castsWritten(casts: readonly { fathoms: number | null; bottom?: 
   return out;
 }
 
+/** What is written by her place by account: "15:12 by reckoning, within two cables". */
+export const accountWords = (a: { when: string; doubt: number }): string => `${a.when} by reckoning${a.doubt ? `, within ${withinWords(a.doubt)}` : ""}`;
+
 /** The circle about her last place, by how far out he may be (m) at so many pixels to the mile: none so small that her mark covers it. */
 export function doubtCircle(doubt: number, pxPerMile: number): number | null {
   const r = (doubt / 1852) * pxPerMile;
@@ -397,6 +401,30 @@ export function distanceWords(miles: number): string {
 /** The rule's readout, in points and in degrees: "NE by E, 056°, 1.2 miles". A pilot's bearing is ruled to the half point, and compared with one read in degrees. */
 export function readout(leg: Leg): string {
   return `${halfPointName(leg.bearing)}, ${String(Math.round(leg.bearing) % 360).padStart(3, "0")}°, ${distanceWords(leg.miles)}`;
+}
+
+/** Under this she has no way on her to reckon a time by (kn). */
+const NO_WAY = 0.5;
+/** What the tools reckon a time by (the user, 2026-12-28): the way she has on her now, by the log. `last`: when it was hove, below, where it cannot be watched. */
+export interface Speed { kn: number; last?: string }
+const minutesOf = (n: number): string => { const m = Math.max(1, Math.round(n)); return m < 60 ? `${m} minute${m === 1 ? "" : "s"}` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`; };
+export const hasWay = (s: Speed | null): s is Speed => !!s && s.kn >= NO_WAY;
+export const speedWords = (s: Speed): string => `${Math.round(s.kn * 10) / 10} knot${s.kn === 1 ? "" : "s"}${s.last ? `, the log at ${s.last}` : ""}`;
+
+/** How long it is to the end of a line as she goes now, through the water: nothing is allowed for the set. */
+export function timeWords(miles: number, s: Speed | null): string {
+  if (!s) return "Her speed is not known here: no time to give";
+  return hasWay(s) ? `${minutesOf((miles / s.kn) * 60)} at her speed now, ${speedWords(s)}` : `No way on her now (${speedWords(s)}): no time to give`;
+}
+
+/** The set beside it, which the time and the course leave out. */
+export const setWords = (set: { toward: number; kn: number } | undefined): string =>
+  set ? `Set, not allowed for: about ${knotsWords(set.kn)} to the ${compassName(set.toward)}` : "Set, not allowed for: none known";
+
+/** Knots to the quarter, as they are said: "¾ knot", "1½ knots". */
+export function knotsWords(kn: number): string {
+  const q = Math.round(kn * 4), whole = Math.floor(q / 4), part = ["", "¼", "½", "¾"][q % 4]!;
+  return `${whole || !part ? whole : ""}${part} knot${q <= 4 ? "" : "s"}`;
 }
 
 const bearingWords = (deg: number) => `${halfPointName(deg)}, ${String(Math.round(deg) % 360).padStart(3, "0")}°`;

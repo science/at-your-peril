@@ -35,6 +35,7 @@ import { createShow, didWords, ourSignalAt, slateOf } from "./night-signals.ts";
 import { glow, NightShow } from "./night3d.ts";
 import { alertParts, compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, ladderRefusal, ladderWords, markName, orderName, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
+import type { ByAccount } from "../../../src/present/by-account.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import type { Reading } from "../../../src/present/reading.ts";
@@ -333,6 +334,7 @@ function connect(): void {
       const frame = msg.frame as PovFrame;
       // He comes on deck on the weather side of the quarterdeck.
       if (!stationChosen) { look.station = weatherSide(frame.wind.apparentAngle); stationChosen = true; }
+      latestAccount = (msg.account as ByAccount | null | undefined) ?? null;
       feed.push(frame, msg.rate as number, msg.paused as boolean);
       noteNight(frame);
       // A ball newly in flight is a gun fired where it first appears: heard when its sound has crossed the water.
@@ -1950,6 +1952,8 @@ function boot(): void {
         const latest = feed.latest()!;
         showStation(latest.captain);
         chartPage.setTime(latest.t);
+        chartPage.setAccount(latestAccount);
+        chartPage.setSpeed(latest.told.speedKn);
         $("slate").textContent = slateLines(latest.told, latest.anchors?.slate, alerts, latest.soundings, aim()).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
         drawNightSlate(latest);
@@ -2070,6 +2074,8 @@ async function runBench(opts: BenchOptions): Promise<BenchReport & { saved: stri
 }
 
 let latestRate = 1, latestPaused = false;
+/** Her place by the master's reckoning, for the chart (by-account.ts). */
+let latestAccount: ByAccount | null = null;
 
 /** Off the deck, the sea gives way to the cabin, and at the table the chart (the-chart-table.md, models 1 and 7). */
 const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"), $("chart-tools"), $("chart-readout"), $<HTMLFormElement>("chart-name"), {
@@ -2204,6 +2210,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   latest: () => feed.latest(),
   /** The chart as the page last had it, and how many times it has drawn the sheet. */
   chart: () => chartPage.chart,
+  /** Her place by account as the chart shows it, or null. */
+  chartAccount: () => chartPage.shownAccount,
   /** The coast as the chart prints it, or null (the-coast.md, CS9). */
   chartCoast: () => chartPage.coast,
   /** The land on a coast: how many rocks show and break now (the-coast.md, CS11). */

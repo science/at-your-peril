@@ -3,12 +3,33 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
+import { accountWords, setWords, timeWords, doubtCircle, GRAIN, isClick, openAfter, pencilGrain, pressAction, rosePanel, seedOf, WEIGHTS } from "../../tools/deck/src/chart.ts";
 import { type LabelBox, bearingWordsAt, withPlace, alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, pilotWordsAt, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, wordsOnLeg, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
+describe("the time to the end of a line (the user, 2026-12-28)", () => {
+  it("is at the way she has on her now, which it names", () => {
+    expect(timeWords(1.5, { kn: 4.5 })).toBe("20 minutes at her speed now, 4.5 knots");
+    expect(timeWords(6, { kn: 4 })).toBe("1 h 30 min at her speed now, 4 knots");
+    expect(timeWords(1, { kn: 4, last: "15:03" })).toBe("15 minutes at her speed now, 4 knots, the log at 15:03");
+  });
+  it("is not given with no way on her", () => {
+    expect(timeWords(1.5, { kn: 0 })).toBe("No way on her now (0 knots): no time to give");
+    expect(timeWords(1.5, null)).toMatch(/not known/);
+  });
+  it("leaves out the set, which is named beside it", () => {
+    expect(setWords({ toward: 90, kn: 0.75 })).toBe("Set, not allowed for: about ¾ knot to the E");
+    expect(setWords({ toward: 90, kn: 1.5 })).toBe("Set, not allowed for: about 1½ knots to the E");
+    expect(setWords(undefined)).toBe("Set, not allowed for: none known");
+  });
+});
+
 describe("the chart's geometry", () => {
+  it("writes her place by account with its time and how far out he may be", () => {
+    expect(accountWords({ when: "15:12", doubt: 190 })).toBe("15:12 by reckoning, within a cable or two");
+  });
+
   it("measures the sheet in miles from its middle: a minute of latitude is a mile, a minute of longitude shorter", () => {
     expect(local(sheet, { lat: 50.25, lon: -4.1 })).toEqual({ e: 0, n: 0 });
     expect(local(sheet, { lat: 50.25 + 1 / 60, lon: -4.1 }).n).toBeCloseTo(1, 9);
