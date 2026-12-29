@@ -302,7 +302,7 @@ const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 function skip(f: CareerFlow, c: Career, mission: MissionId): FlowResult {
   keep(f, skipMission(c, mission));
   const letter = f.career!.letters.at(-1);
-  return after(["", `${MISSIONS[mission].title}: skipped, and taken to have gone fairly well.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : [])], proceed(f), true);
+  return after(["", `${MISSIONS[mission].title}: skipped, and taken to have gone fairly.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : [])], proceed(f), true);
 }
 
 /** The evening moved on: kept as it stands, or, once the answer is put away, written into the career and the next step begun. */

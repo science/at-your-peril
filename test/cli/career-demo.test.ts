@@ -45,7 +45,7 @@ describe("the career frame's demo", () => {
     expect(again.lines.join("\n")).toMatch(/tried once, and not yet done/);
 
     // 3. Skipped: the par letter, the action gazetted, and Sir Edmund sends for him.
-    expect(say("2").lines.join("\n")).toMatch(/skipped, and taken to have gone fairly well[\s\S]*great satisfaction[\s\S]*The Fountain, Plymouth Dock/);
+    expect(say("2").lines.join("\n")).toMatch(/skipped, and taken to have gone fairly[\s\S]*great satisfaction[\s\S]*The Fountain, Plymouth Dock/);
     // Mr Ashby asks to be spoken for, the afternoon of the day she is home (T210).
     expect(["1", "2", "1", "1"].map((x) => say(x).lines.join("\n")).join("\n")).toMatch(/recommend me to Sir Edmund[\s\S]*THE SUMMONS/);
 
