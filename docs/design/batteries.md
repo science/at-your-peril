@@ -500,6 +500,26 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   a sergeant, a corporal and ten privates), when the career holds the admiral's loan (`LENT_MARINES`,
   `src/exercise/interlude.ts`, the flagship scene). Nothing starts the raid from the career yet: T88's chain of the
   mission will call it. The boat's crew lent with them changes nothing yet.
+- **A coast that was warned, played (2026-12-29; `src/orders/raid-warned.ts`):** `RaidLevelOptions.warned` (`npm start raid -- --alarmed`; from the week,
+  `Week.alarmed`; kept with the day in the game's header). Three causes and no factor:
+  - **The guard doubled and awake:** as many soldiers as gunners put into each battery (`doubled`), in the assault only, for they serve no gun; and the climb
+    watched as an alarmed battery watches it (`RaidSituation.watchful`). A party not seen still surprises them.
+  - **A picket of twelve on the strand** (`meetPicket`): it sees those landing 95 times in a hundred by day, 50 in the dark, 80 with the moon up, and half as often in
+    the dark where royalists can answer its sentry. It fires on them, the alarm is given, and it is one with the guard from then on. `watchPicket` has the lookout report it.
+  - **The soldiers under arms** at the near end of the village: their march is halved.
+  - **What is said:** the orders do not call the guard quiet; the first lieutenant says at the council what they have made ready and what it means (`warnedWords`), and proposes
+    the cove, which has no picket. When the picket sees the party, the officer of the watch says that a recall would still bring them off.
+  - **Measured** (`npx tsx scripts/raid-royalists.ts --coast quiet,warned --men 0,50`, 400 raids a case, the ship a mile off, nobody recalled): the battery carried in a hundred, quiet and
+    then warned; then killed and wounded in a raid, quiet and then warned. The user's figures are two fifths less and twice the loss. All figures are ESTIMATES, chosen before measuring and not tuned.
+    - The cove by day, to spike: none, 78 and 46, 0.9 and 2.2 against 3.8 and 9.4; fifty, 94 and 77, 1.8 and 4.7 against 4.7 and 12.6.
+    - The cove by night, to spike: none, 79 and 47, 0.8 and 2.0 against 3.4 and 8.4; fifty, 96 and 81, 1.1 and 3.0 against 3.2 and 8.4.
+    - The cove by night, to destroy: none, 79 (destroyed 38) and 47 (destroyed none), 2.1 and 5.7 against 3.8 and 9.7; fifty, 96 (destroyed 47) and 81 (none), 3.2 and 8.6 against 4.3 and 11.6.
+    - The strand by day: none, 74 and 3, and the whole party lost 95 times in a hundred if it is sent on; fifty, 87 and 22, 5.0 and 13.2 against 15.1 and 37.8.
+    - The strand by night, to spike: none, 77 and 23, all lost 60 in a hundred; fifty, 93 and 61, 2.8 and 7.3 against 7.4 and 19.8.
+    - **So** at the cove with none of the royalists the battery is carried two fifths less often, as the user has it, and the losses are four times as great and not
+      twice, for a quiet raid at the cove costs very little to begin with. With fifty it is a sixth to a fifth less often, and two and a half to three times the losses. The guns are never destroyed on a warned coast: the
+      soldiers are up first.
+  - **A quiet coast is unchanged:** no die is drawn otherwise, and the script gives the same figures, line for line, as `main` did before.
 - **Royalists in the raid (`the-royalists.md`, R4, 2026-12-28):** `RaidLevelOptions.royalists` (`npm start raid -- --royalists 60`,
   kept in the game's header; from the week, `Week.royalists.fit`) puts them on the raid's ground, and `RaidPlan.royalists` is
   how many go. With none, no die is drawn otherwise and golden is unchanged.

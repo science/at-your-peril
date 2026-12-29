@@ -33,6 +33,7 @@ import { createOfficers } from "../orders/officers.ts";
 import { placeBattery } from "../orders/battery.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { countWords, upperFirst } from "../core/words.ts";
+import { WARNED } from "../orders/raid-warned.ts";
 import { royalistsToGo } from "../orders/raid-council.ts";
 import { placeAt } from "../coast/places.ts";
 import type { Coast } from "../coast/coast.ts";
@@ -57,6 +58,8 @@ export interface RaidLevelOptions {
   ship?: string; day?: number; orders?: "service";
   /** The week's first morning, in November (T170): the day's date counts from it; absent, the 30th. */
   first?: number;
+  /** The coast was warned of her on the landing night (Week.alarmed; raid-warned.ts): the guards doubled, a picket on the strand, the soldiers under arms. */
+  warned?: true;
   /** The Jersey pilot aboard (T219). */
   pilot?: true;
   /** The royalist soldiers aboard, fit to go with the party (the-royalists.md, R4). Kept beside the marines, and not in the day. */
@@ -104,7 +107,7 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
   };
 }
 
@@ -163,14 +166,15 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   placeBattery(world, { id: "erquy-point", name: "the gun on the point", aliases: ["the point gun", "the battery on the point", "the detached gun"], ...site(-750, 150), facing: 315, arc: 60, works: "none", guns: [gun("g1", 0)], gunners: 11, district: "erquy" });
   world.batteries!.find((b) => b.id === ERQUY)!.furnace = {};
   world.shorePlaces = RAID_PLACES.map((p) => ({ id: p.id, name: p.name, x: post.x + p.dx, y: post.y + p.dy, seaward: p.seaward }));
+  const nearer = opts.warned ? WARNED.march : 1;
   world.raidGround = {
-    climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60, troops: 60,
-    marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS]] : []))),
+    climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60 * nearer, troops: 60,
+    marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS * nearer]] : []))),
     ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.sergeantLost ? { sergeantLost: true as const } : {}),
-    ...(opts.royalists ? { royalists: opts.royalists } : {}),
+    ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.warned ? { warned: { picket: { ...WARNED.picket } } } : {}),
   };
   world.raidLevel = { battery: ERQUY };
-  world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service");
+  world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service", !!opts.warned);
   // The royalists are in no paper: the captain is told of them beside the orders.
   if (opts.royalists) {
     world.levelOrders.heads?.push("The soldiers aboard");
@@ -194,10 +198,12 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
  * The raid's written orders (tickets.md T93): from the commodore, after Sir Sidney Smith's raid on Erquy of 17 March
  * 1796, the cape's bearing worked out from where she starts, with the batteries and the cove for the god view to frame.
  */
-function raidOrders(world: World, night: boolean, service = false): LevelOrders {
+function raidOrders(world: World, night: boolean, service = false, warned = false): LevelOrders {
   const cape = world.batteries!.find((b) => b.id === ERQUY)!;
   const cove = world.shorePlaces!.find((p) => p.id === "cove")!;
-  const when = night
+  const when = warned
+    ? `They have been warned of you: by the last account the guard at every battery is doubled, a picket is kept on the strand, and the soldiers lie under arms at the near end of the village.${night ? " Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then." : ""}`
+    : night
     ? "Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then. Their furnace will be cold and their guard unready, if you are not discovered."
     // Written at Jersey before the landing: a coast that has been roused since is his officers' to tell him of.
     : `Their guard ${service ? "was a quiet one by the last that I heard of it" : "is quiet now"}, and will stay so while you give them no cause.`;

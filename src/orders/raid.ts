@@ -38,6 +38,8 @@ export interface RaidSituation {
   /** The battery's men. */
   guard: number;
   alarmed: boolean;
+  /** A coast that was warned: the guard keeps awake, and looks for a party as an alarmed one does; but it has seen nobody yet. */
+  watchful?: boolean;
   /** Driven from its guns by the ship's fire. */
   slackened: boolean;
   /** The ship standing in to draw the battery's eyes. */
@@ -105,7 +107,7 @@ const BOATS_SEEN = 0.5;
 /** The figures the raid in the world (raid-ashore.ts) shares with `rollRaid`. */
 export const RAID = {
   noise: NOISE, spikeS: SPIKE_S, destroyS: DESTROY_S, destroyDeath: DESTROY_DEATH, down: DOWN,
-  troopFire: TROOP_FIRE, covered: COVERED, assaultLoss: ASSAULT_LOSS, workHeard: WORK_HEARD, boatsSeen: BOATS_SEEN,
+  troopFire: TROOP_FIRE, covered: COVERED, assaultLoss: ASSAULT_LOSS, ready: GUARD.ready, workHeard: WORK_HEARD, boatsSeen: BOATS_SEEN,
 } as const;
 
 /** The chance the village hears the assault: always by day or against a guard ready for them; by night, surprised, half. */
@@ -132,7 +134,7 @@ export const noiseChance = (plan: RaidPlan, dark: boolean): number => (plan.roya
 
 /** The share of the climb on which the party can be seen. In the dark a sentry who challenges the royalists is answered in his own language, so that only ours are to be known for strangers. */
 export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boolean): number {
-  let p = sit.alarmed ? SEEN.alarmed : SEEN.quiet;
+  let p = sit.alarmed || sit.watchful ? SEEN.alarmed : SEEN.quiet;
   if (sit.dark) p *= SEEN.dark * (sit.moon ? SEEN.moon : 1);
   if (sit.drawing) p *= SEEN.drawing;
   if (noise) p *= SEEN.noise;

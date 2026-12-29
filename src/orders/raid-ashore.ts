@@ -28,6 +28,7 @@ import { boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
 import { boatLost } from "./boat-lost.ts";
+import { doubled, picketSees, type Warned } from "./raid-warned.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { batteryOf, type Battery } from "./battery.ts";
@@ -54,6 +55,8 @@ export interface RaidGround {
   marchS: number;
   marchFrom?: Record<string, number>;
   troops: number;
+  /** The coast was warned (raid-warned.ts): what the French have made ready. */
+  warned?: Warned;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
   marines?: number;
   /** Royalist soldiers aboard and fit, whom the captain may send with the party (the-royalists.md, R4). */
@@ -91,6 +94,10 @@ export interface Raid {
   noise?: boolean;
   discoverAt?: number;
   discovered?: boolean;
+  /** Seen by the picket on the beach as they landed: it is with the guard now (raid-warned.ts). */
+  picketMet?: true;
+  /** Landed where it is, and not seen by it. */
+  picketPassed?: true;
   /** When the troops were alarmed. */
   alarmAt?: number;
   taken?: boolean;
@@ -478,6 +485,22 @@ function seenLanding(world: World, r: Raid, say: (type: string, significance: 0 
   say("RaidDiscovered", 2);
 }
 
+/** The first of them ashore where a picket is (raid-warned.ts): seen, they are fired on, the alarm is given, and the picket falls back on the battery. */
+function meetPicket(world: World, r: Raid, say: (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => void): void {
+  const picket = world.raidGround?.warned?.picket;
+  if (!picket || picket.place !== r.plan.place || r.picketMet || r.stage !== "boats" || r.recalled || r.picketPassed) return;
+  const b = batteryOf(world, r.plan.battery)!, dice = diceOf(world);
+  if (!dice.chance(picketSees(situation(world, r, b), !!r.loads?.[0]!.royalists), "raid.picket")) { r.picketPassed = true; return; }
+  r.picketMet = true;
+  r.discovered = true;
+  r.alarmAt ??= world.t;
+  if (!b.alarm) raiseAlarm(world, b, "party");
+  beat(world, r, "discovered");
+  // They fire as they go: the losses of men who carry a place against so many ready for them.
+  fall(world, r, Math.min(ashoreNow(r, partyOf(world, r.party)!), poisson(dice, picket.men * RAID.ready * RAID.assaultLoss.won)));
+  say("RaidDiscovered", 2, { picket: true, place: placeOf(world, picket.place)!.name });
+}
+
 /** Whether those landed may go up: every load ashore, or the alarm given and none on the water. */
 function readyToClimb(world: World, r: Raid): boolean {
   if (r.loads!.every((l) => l.landed)) return true;
@@ -538,8 +561,8 @@ function situation(world: World, r: Raid, b: Battery): RaidSituation {
   return {
     climbS: g.climbS[r.plan.place]!, inArc: false, dark,
     moon: dark && skyLight(world.origin, momentOf(world)).moon.altitude > 0,
-    guard: b.gunners - b.down + (troopsUp ? g.troops : 0),
-    alarmed: !!b.alarm, slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
+    guard: b.gunners - b.down + doubled(world, b) + (r.picketMet ? g.warned!.picket.men : 0) + (troopsUp ? g.troops : 0),
+    alarmed: !!b.alarm, ...(g.warned ? { watchful: true } : {}), slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
     drawing: Math.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
     marchS: marchFor(g, r.plan.place), covered: coversBeach(world, place), boatsS: 0,
   };
@@ -631,6 +654,7 @@ export function stepRaid(world: World): GameEvent[] {
     beat(world, r, "landed");
     say("RaidLanded", 2, { place: placeOf(world, r.plan.place)?.name ?? "the beach", ...(r.loads.length > 1 ? { waits: r.loads.slice(1).reduce((n, l) => n + l.count, 0) } : {}) });
   }
+  if (party.where === "ashore") meetPicket(world, r, say);
   if (r.stage === "boats" && party.where === "ashore" && (!r.loads || readyToClimb(world, r))) {
     const sit = situation(world, r, b), plan = up(r);
     r.stage = "climbing";

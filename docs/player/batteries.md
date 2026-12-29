@@ -85,6 +85,19 @@ It is a long way in, and the party is ashore an hour or more. Say `next`: time r
 for the first thing that matters: a question, a danger, the ship near enough to send the boats, the cutter in the water, a shot on the heights. See
 [Time and pausing](time.md#a-long-passage).
 
+### When the coast has been warned
+
+If your ship was seen lying on the sand by daylight on the landing night, every battery has been warned, and Erquy's with them. To try it by itself:
+`npm start raid -- --alarmed` (or `raid-night`). Nothing is taken off your chances behind your back. What they have made ready is there for you to see:
+
+- **The guard is doubled,** forty-four men where there were twenty-two, and the sentries are awake, so the party is likelier to be seen on the climb.
+- **A picket of a dozen men is on the strand.** The masthead reports them when you come within about two miles by day, or their fire within four by
+  night. By day they see the boats, and in the dark they may. They fire, the alarm is given, and they fall back upon the battery.
+- **The soldiers of the village lie under arms** at the near end of it, and are up in about half the time.
+
+The first lieutenant tells you all this with the plan, and proposes the cove, where there is nobody on the beach. If the party is seen by the picket, `recall the
+party` at once: they have only to get back into the boats. Sent on up from the strand, they would find the guard, the picket and the soldiers all waiting for them.
+
 ### With royalist soldiers aboard
 
 `npm start raid -- --royalists 60` (or `raid-night`; 0 to 120) begins with so many royalist soldiers in the ship. They go

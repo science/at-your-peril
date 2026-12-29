@@ -1454,7 +1454,8 @@ A trial of the rules, by name only: there is nothing of it in your career yet.
   With too few left to land a party and work the ship, there are no raids to be had.
   With fifty or more, your officers may propose Fort-la-Latte.
   On a coast that has been warned a raid is two fifths less likely to succeed, and costs twice
-  the killed and wounded.
+  the killed and wounded. At Erquy, played (npm start raid -- --alarmed), the guard is doubled, a
+  picket is on the strand, and the soldiers lie under arms: the first lieutenant says so.
 
 npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
 

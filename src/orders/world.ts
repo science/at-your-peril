@@ -116,6 +116,7 @@ import { watchFurnaces } from "./furnace.ts";
 import { coursesNearGuns, gunsIn, stepFires, type Fire } from "./fire.ts";
 import { watchHerFires } from "./seen.ts";
 import { stepAloft, type Aloft } from "./aloft.ts";
+import { watchPicket } from "./raid-warned.ts";
 import { stepRaid, watchRaidLevel, type Raid, type RaidGround, type RaidLevel } from "./raid-ashore.ts";
 import type { Council } from "./raid-council.ts";
 import type { RaidPlan } from "./raid.ts";
@@ -950,6 +951,7 @@ export function stepWorld(world: World): GameEvent[] {
   // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
   if (world.raid || world.raidDue) events.push(...stepRaid(world));
   if (world.raidLevel) events.push(...watchRaidLevel(world));
+  if (world.raidGround?.warned) events.push(...watchPicket(world));
   // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's course afire is
   // told as our people see it (T125, seen.ts).
   const burning = stepFires(world, DT);

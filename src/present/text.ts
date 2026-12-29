@@ -976,7 +976,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BatterySlackened": return "Their fire's slackening, sir. I think we've driven them from their guns.";
     case "BatterySilenced": return `${cap(String(d.name))} is silent, sir.`;
     // The raid ashore (batteries.md, model 8), as the ship learns it: firing heard, colours seen, a rocket.
-    case "RaidDiscovered": return "Musket shots on the heights, sir! They've been seen.";
+    case "PicketSeen": return d.dark ? `There's a fire on ${String(d.place)}, sir, and men moving before it.` : `Soldiers on ${String(d.place)}, sir, a dozen or so, and a sentry walking apart from them. It's a picket.`;
+    case "RaidDiscovered": if (d.picket) return `Musket shots on ${String(d.place)}, sir! The picket has seen them, and the village will have heard it. If you recall them now, they have only to get back into the boats.`; return "Musket shots on the heights, sir! They've been seen.";
     case "RaidAssault": return `Firing at ${d.name}, sir! They're going in.`;
     case "RaidTaken": return d.dark ? `A rocket from ${d.name}, sir: they've carried it!` : `The colours are coming down at ${d.name}, sir! They've carried it.`;
     case "RaidRepulsed": return d.dark ? `The firing's died away at ${d.name}, sir, and no rocket.` : `The firing's stopped at ${d.name}, sir, and their colours still fly.`;

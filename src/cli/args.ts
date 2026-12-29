@@ -48,7 +48,7 @@ export interface Args {
   royalists?: number;
   /** The night of the pilot's channel (--night 28), which has no other: taken, and changing nothing. */
   night?: number;
-  /** The week by itself: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
+  /** The week by itself, or the raid: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
   alarmed?: true;
 }
 

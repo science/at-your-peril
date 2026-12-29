@@ -33,6 +33,10 @@ From `docs/review/mission-2-the-week-played.md`.
 - **By day the master goes in by the land** (`shoal-stop.ts`, `byTheLand`; `placeInSight`, `land-watch.ts`): the lead alone turns him back at five fathoms at low water only in the dark, or with neither the place in sight nor good bearings.
 - **Running from her own boat** (`leaving-boat.ts`, finding `leaving-boat`): said at four cables, and at one, three and six miles. While she stands in to look for a boat overdue and unseen (`looksForHer`), nobody asks to heave to for it. Tests: `raid-lie-to.test.ts`, `leaving-boat.test.ts`.
 - **`scripts/yes-man.ts`** plays a day of the career: `raid@sse3`, `pickup-bay:6@ese4`.
+- **A warned coast at Erquy, played:** `src/orders/raid-warned.ts`, and `batteries.md`, "A coast that was warned, played", for the causes and the figures. Tests: `raid-warned.test.ts`.
+- **The last morning's word from Erquy** (`fishingWords`, `week-day.ts`) goes by the last loud thing he did, and by a warned coast. It never says that the soldiers have marched: whether the week should hint that the road is clear is for the user.
+- **An alert that is only news** (`FindingSpec.news`) leaves the open alerts after so many seconds; the lead's "less water than the chart" is the one there is.
+- **The bay's chart** writes "tomorrow" under a place that she can be off at daylight tomorrow (`reachShort`, `tools/scene/src/week/words.ts`). With nobody brought off the beach, the first morning says so (`musterWords`).
 ## What is heard over an open question; and what the newcomer left (2026-12-29)
 
 - **The rule** is `src/orders/heard.ts` (`givesWay`, `saidOver`, `setAside`, `putAgain`), used once in `stepOfficers`. Two fields of `FindingSpec` steer it: `presses`, a matter that will not wait, and `waits`, a question that can wait for more than a danger. **Do not add an exception for one kind in `officers.ts`: give the kind its field.** `stands` (officers.ts) says whether an open question still holds. Tests: `test/orders/heard-over.test.ts`.

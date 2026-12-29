@@ -179,7 +179,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b] [--attention 0..1] [--royalists N]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b] [--attention 0..1] [--royalists N] [--alarmed]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>
   npx tsx src/cli/play.ts career new|say|move|look|papers|inspect <name> ...   (the career: play-career.ts)`;
@@ -211,6 +211,8 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const escorts = flag(args, "--escorts");
     const calm = args.includes("--calm");
     if (calm) args.splice(args.indexOf("--calm"), 1);
+    const alarmed = args.includes("--alarmed");
+    if (alarmed) args.splice(args.indexOf("--alarmed"), 1);
     const nerve = args.includes("--nerve");
     if (nerve) args.splice(args.indexOf("--nerve"), 1);
     const companyArg = flag(args, "--company"), company = companyArg ? parseCompany(companyArg) : undefined;
@@ -224,7 +226,7 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     if (escorts !== null && escorts !== "as-now" && escorts !== "coordinated") return [USAGE];
     const { seed, drawn } = gameSeed(fixed, draw);
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}), ...(royalists ? { royalists } : {}), ...(night ? { night } : {}) });
+    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}), ...(royalists ? { royalists } : {}), ...(alarmed && level.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(night ? { night } : {}) });
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }

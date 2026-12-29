@@ -13,6 +13,7 @@ import { batteryBears, type Battery } from "./battery.ts";
 import { placeFor, placeOf } from "./landing.ts";
 import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, tripCarries } from "./raid-ashore.ts";
 import { flawsIn, MOST_ROYALISTS, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
+import { doubled } from "./raid-warned.ts";
 import { ours, type World } from "./world.ts";
 
 export type CouncilItem = "leader" | "men" | "place" | "work" | "when" | "royalists";
@@ -93,12 +94,13 @@ function batteryFor(world: World, words?: string): Battery | null {
   return all.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] ?? null;
 }
 
-/** The places the party may land at: the level's, out of every battery's guns first (underTheGuns), then the shortest climb. */
+/** The places the party may land at: the level's, with no picket on them first (raid-warned.ts), then out of every battery's guns first (underTheGuns), then the shortest climb. */
 function placesFor(world: World, b: Battery): string[] {
   const climbs = world.raidGround?.climbS ?? {};
   return Object.keys(climbs).filter((id) => placeOf(world, id)).sort((p, q) => {
     const arc = (id: string) => (underTheGuns(world, placeOf(world, id)!) ? 1 : 0);
-    return arc(p) - arc(q) || climbs[p]! - climbs[q]!;
+    const picket = (id: string) => (world.raidGround?.warned?.picket.place === id ? 1 : 0);
+    return picket(p) - picket(q) || arc(p) - arc(q) || climbs[p]! - climbs[q]!;
   });
 }
 
@@ -200,7 +202,7 @@ export function planSituation(world: World, plan: RaidPlan): RaidSituation {
   const place = placeOf(world, plan.place)!;
   return {
     climbS: g.climbS[plan.place]!, inArc: underTheGuns(world, place), dark, moon: dark && skyLight(world.origin, ms).moon.altitude > 0,
-    guard: b.gunners - b.down, alarmed: !!b.alarm, slackened: false, drawing: false, marchS: marchFor(g, plan.place), covered: false, boatsS: 0,
+    guard: b.gunners - b.down + doubled(world, b), alarmed: !!b.alarm, ...(g.warned ? { watchful: true } : {}), slackened: false, drawing: false, marchS: marchFor(g, plan.place), covered: false, boatsS: 0,
     ...(plan.royalists ? { trips: councilTrips(world, plan) } : {}),
   };
 }

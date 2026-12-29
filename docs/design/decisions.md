@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29 (a warned coast, when the raid on Erquy is played)
+
+- **By causes, and no factor on the dice** (for the user's rule of 2026-12-28, "Maybe each raid is 40% less likely to succeed and has double the dead and wounded?", which a raid left to chance follows by the figures themselves). On a coast that was warned, the raid that the captain plays finds the guard doubled and awake, a picket on the strand, and the village's soldiers under arms at the near end of it (`src/orders/raid-warned.ts`). He can see the picket, and the first lieutenant tells him the rest before the party goes.
+- **The picket is on the strand and not at the cove** (decided here): the strand is where the village would look for boats, and so there is still a choice to be made. The first lieutenant proposes the cove.
+- **The figures were chosen once and not tuned** (decided here). At the cove, by day, to spike the guns, the battery is carried 46 times in a hundred for 78 on a quiet coast, which is two fifths less, and the killed and wounded are four times as many and not twice. With fifty royalists it is 77 for 94, and two and a half times. By the strand it is nearly hopeless. The whole table is in `batteries.md`.
+
 ## 2026-12-29 (what is heard over an open question)
 
 - **One rule in place of a list of exceptions** (from a newcomer's night in the pilot's channel, `docs/review/mission-2-night-of-the-28th.md`: a question left open kept every other officer silent for hours). A danger that is due is always heard, and so are the matters of the night's work that will not wait (`presses` in `findings.ts`). What asks nothing is said over the open question, which stands. What asks something takes its place, and the question put aside is asked again afterwards if it still holds.

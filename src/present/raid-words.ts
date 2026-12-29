@@ -4,10 +4,11 @@
  * (The plan put them in src/exercise/raid-words.ts; the officers' names are the present layer's, so they are here.)
  */
 import type { CouncilItem } from "../orders/raid-council.ts";
-import { councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, royalistsToGo } from "../orders/raid-council.ts";
+import { planSituation, councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, royalistsToGo } from "../orders/raid-council.ts";
 import { partySize, type FlawId, type RaidLeader, type RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
-import { loadsOf, raidResult, tripCarries } from "../orders/raid-ashore.ts";
+import { doubled } from "../orders/raid-warned.ts";
+import { loadsOf, marchFor, raidResult, tripCarries } from "../orders/raid-ashore.ts";
 import { PER_HEAD, PULL_RECKONED } from "../orders/landing.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { aboutWords, countWords } from "../core/words.ts";
@@ -60,7 +61,7 @@ const FLAW_SPEAKER: Record<string, Speaker> = { "first-lieutenant": "first-lieut
 function flawWords(world: World, flaw: FlawId, plan: RaidPlan): string {
   const b = (world.batteries ?? []).find((x) => x.id === plan.battery);
   switch (flaw) {
-    case "too-few": return `${capital(countWords(partySize(plan)))} men are few against a guard of ${countWords(b ? b.gunners - b.down : 0)}, sir, if they're ready for us.`;
+    case "too-few": return `${capital(countWords(partySize(plan)))} men are few against a guard of ${countWords(b ? b.gunners - b.down + doubled(world, b) : 0)}, sir, if they're ready for us.`;
     case "long-climb": return "It's a long climb, sir, and the troops in the village are not far off. Once they're alarmed they'll be down on the beach before us.";
     case "boats-in-arc": return "The boats will be under the guns at that place, sir.";
     case "daylight": return "By daylight they'll see the boats coming, sir. After dark would serve better.";
@@ -74,6 +75,17 @@ function flawWords(world: World, flaw: FlawId, plan: RaidPlan): string {
 function beachWait(world: World, plan: RaidPlan): number {
   const place = placeOf(world, plan.place)!, me = reckonedOf(world);
   return loadsOf(world, plan, plan.boats[0]!).slice(1).reduce((s, l) => s + (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
+}
+
+/** On a coast that was warned, what they have made ready, and what it means for the party (raid-warned.ts): said of duty, whatever he thinks of his captain. */
+function warnedWords(world: World, plan: RaidPlan): string[] {
+  const g = world.raidGround, w = g?.warned, b = (world.batteries ?? []).find((x) => x.id === plan.battery);
+  if (!g || !w || !b) return [];
+  const at = placeOf(world, w.picket.place)?.name ?? "the beach", other = Object.keys(g.climbS).find((id) => id !== w.picket.place), dark = planSituation(world, plan).dark;
+  const guard = `They've been warned, sir. There's a double guard at ${b.name}, ${countWords(b.gunners - b.down + doubled(world, b))} men, and their sentries are awake. The soldiers of the village lie under arms, and will be up with us ${aboutWords(marchFor(g, plan.place))} after the first shot.`;
+  const picket = plan.place !== w.picket.place ? `There's a picket of ${countWords(w.picket.men)} on ${at}, and nobody that we know of where we're to land.`
+    : `There's a picket of ${countWords(w.picket.men)} on ${at} itself. ${dark ? "They may not see the boats in the dark, but I shouldn't count upon it" : "They'll see the boats before we touch the sand"}, and then every man of them will be waiting for us at the top.${other ? ` I'd land them at ${placeOf(world, other)!.name}.` : ""}`;
+  return [spoken("first-lieutenant", `${guard} ${picket} We're likelier to be thrown off than we were, and if we are it will cost us more men.`)];
 }
 
 /** The first lieutenant on those he would leave aboard, when he sends one boatload of more: the boats full with fifty, or what a second trip would cost. */
@@ -100,7 +112,7 @@ export function councilLines(world: World): string[] {
   const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}`);
   const head = `To take ${b?.name ?? "the battery"} from the land side, sir: ${LEADERS[plan.leader]}, as it stands.`;
   const flaws = councilFlaws(world).map((f) => spoken(FLAW_SPEAKER[f.who] ?? "first-lieutenant", flawWords(world, f.flaw, plan)));
-  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...leftAboard(world, plan), ...flaws];
+  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...leftAboard(world, plan), ...warnedWords(world, plan), ...flaws];
 }
 
 /** The options of the item asked, numbered. */
