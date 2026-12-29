@@ -554,7 +554,7 @@ for o, thick in ((coat, 0.4), (vest, 0.3), (shirt, 0.15)):
 # --- one object for each cloth, with its pattern laid in centimetres from the side it faces
 bpy.data.objects.remove(body)
 SKIN = cloth("hand", (0.5, 0.3, 0.22), 0.5)
-if arms:                                                            # his hands, for his own body is put out of sight
+if arms and not (STANDS and os.environ.get("HANDS") != "1"):         # his hands, for his own body is put out of sight; behind his back they are left out, for no picture is to show one
     keep = [f for f in fs if all(hands[i] for i in f)]
     used = sorted({i for f in keep for i in f}); at = {i: k for k, i in enumerate(used)}
     h = mesh("hands", [low[i] for i in used], [[at[i] for i in f] for f in keep], SKIN)
@@ -617,7 +617,7 @@ if arms:
                 if high > -0.9: v.co = p - n * (high + 0.9) * w * ease(a.z - 15, a.z - 8, p.z) * ease(4.5, 2.5, high)      # not below the arm, nor what stands well before it
             coat.data.update()
         for s in (1, -1):                                           # his shoes, square in the toe
-            limb(f"shoe{s}", [((s * 12, 9.0, 3.6 + up), 1.0, 1.0), ((s * 12, 8.0, 3.8 + up), 3.3, 3.8), ((s * 12, 2, 4.0 + up), 3.9, 4.6), ((s * 12.6, -6, 3.2 + up), 4.5, 3.2), ((s * 13.2, -14, 2.4 + up), 4.4, 2.3), ((s * 13.5, -17.5, 2.0 + up), 1.6, 1.0)], HORN)
+            limb(f"shoe{s}", [((s * 12, 9.0, 3.6 + up), 1.0, 1.0), ((s * 12, 8.0, 3.8 + up), 3.3, 3.8), ((s * 12, 2, 4.0 + up), 3.9, 4.6), ((s * 12.6, -6, 3.2 + up), 4.5, 3.2), ((s * 13.2, -14, 2.4 + up), 4.4, 2.3), ((s * 13.5, -17.5, 2.0 + up), 1.6, 1.0), ((s * 13.5, -17.9, 1.9 + up), 0.02, 0.02)], HORN)
         if CUT.get("gown"):                                         # her skirts, gathered at the waist, to the ankle
             rows = []
             for i in range(60):
@@ -749,7 +749,7 @@ bpy.ops.export_scene.fbx(filepath=f"{WORK}/{made_for}-coat.fbx", use_selection=T
 
 if arms:                                                            # and his whole shape, to shade the table he sits at (../../blender/shots/flagship.py)
     save = {"lift": SEAT}
-    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [made["hand"], face])):
+    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
         v_, f_, n_ = [], [], 0
         for o in objs:
             v_ += [tuple(v.co) for v in o.data.vertices]

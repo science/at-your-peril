@@ -18,12 +18,13 @@ def lips(man, much):
     out = man.copy(); out[..., 2] -= k * np.maximum(man[..., 2] - .74 * man[..., 1], 0); out[..., 0] *= 1 - .14 * k; out[..., 1] *= 1 - .02 * k; return out
 
 
-def put_right(man, who, collar=0.0):
+def put_right(man, who, collar=0.0, share=1.0):
     """Skin less red, and hair grey and not straw. Gilt has as little blue as skin, but more green, and less blue than hair: it is let alone, and so is his coat.
-    `collar`: how far down the picture his collar is, if there is no gilt above it. His hair in the shade is as short of blue as gilt."""
+    `collar`: how far down the picture his collar is, if there is no gilt above it. His hair in the shade is as short of blue as gilt. `share`: how much of it, for by a
+    candle everybody is redder, and one put wholly right there looks ill."""
     if who in LIPS: man = lips(man, LIPS[who])
     if who not in PALE: return man
-    green, blue, much, grey = PALE[who]; red = man[..., 0].copy(); r1, r2 = (man[..., i] / np.maximum(red, 1e-6) for i in (1, 2))
+    green, blue, much, grey = PALE[who]; much *= share; red = man[..., 0].copy(); r1, r2 = (man[..., i] / np.maximum(red, 1e-6) for i in (1, 2))
     blues = np.clip((r2 - .40) / .12, 0, 1); blues[:int(collar * len(blues))] = 1
     skin = np.clip((green + .06 - r1) / .12, 0, 1); hair = np.clip((r1 - green - .06) / .08, 0, 1) * blues
     for i, most in ((1, green), (2, blue)):

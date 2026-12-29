@@ -1,4 +1,4 @@
-"""python3 shoot.py <run> <room,probe,him,beyond,man,still> <name>...    Stills of shots.json from end to end, in <raw>/<run>. RAW, SCALE, SPP, PSPP, TRACE, SIZE, THREADS, EMPTY.
+"""python3 shoot.py <run> <room,probe,him,beyond,man,still> <name>...    Stills of shots.json from end to end, in <raw>/<run>. RAW, SCALE, SPP, PSPP, TRACE, SIZE, THREADS, EMPTY; MAN for one person of several.
 room, him, beyond, probe: Blender (on the processor; CPU=0 for the graphics card, HELD=1 when its lock is held already). man: Unreal, all the stills of one person in one room at a sitting.
 still: laid together and developed. One thing at a time has the card: all that use it wait for LOCK, and ask the machine's gate."""
 import json, os, subprocess, sys
@@ -30,6 +30,7 @@ for n in names:
             print(*[l for l in subprocess.run([B, "-b", "--factory-startup", "-P", W + "/tools/scene/blender/probe.py", "--", done, P + "/probes"], cwd=W + "/tools/scene/blender", env={**E, "CUDA_VISIBLE_DEVICES": ""}, capture_output=True, text=True).stdout.splitlines() if l.startswith("PROBE")], sep="\n", flush=True)
 if "man" in steps:
     for (room, who), ns in people.items():
+        if E.get("MAN", who) != who: continue
         env = {"AYP_PROJECT": os.path.expanduser("~/.local/opt/unreal/projects/Portrait/Portrait.uproject"), **E, "MAN": who, "ROOM": room, "OUT": F + "/man", "PROBES": P + "/probes", "COATS": os.path.expanduser("~/.local/opt/unreal/work"), "SHOTS": W + "/tools/scene/shots.json", "ONLY": ",".join(ns), "TRACE": trace, "SIZE": E.get("SIZE", "1080"), "FRAMES": "1"}
         r = subprocess.run(["flock", LOCK, W + "/scripts/gate.sh", "--mb", "12000", "--cores", "6", "--label", f"unreal: {who} in {room}", "--", "./job.sh", "sitting.py", str(400 + 420 * len(ns))], cwd=W + "/tools/scene/unreal", env=env, capture_output=True, text=True); open(f"{F}/man/{who}-{room}.txt", "a").write(r.stdout + r.stderr)
         print(*[l[-230:] for l in (r.stdout + r.stderr).splitlines() if "Error" in l or "AYP in " in l or "peak" in l or "took" in l][-14:], sep="\n", flush=True)
