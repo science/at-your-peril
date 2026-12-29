@@ -169,7 +169,7 @@ describe("the master's warnings (CS7)", () => {
     keepCast(v, { t: w.t, x: 0, y: 900, fathoms: Math.floor(charted(900)) - 1 });
     keepCast(v, { t: w.t, x: 0, y: 910, fathoms: Math.floor(charted(910)) - 1 });
     const events = sail(w, 10);
-    expect(said(w, events, "less-than-chart")).toEqual([expect.stringMatching(/^Master: The lead gives less water than the chart, sir: [a-zA-Z ]+ where the chart gives [a-z ]+, [a-z ]+ with the tide\.$/)]);
+    expect(said(w, events, "less-than-chart")).toEqual([expect.stringMatching(/^Master: The lead gives less water than the chart, sir: [a-zA-Z -]+, where the chart and the tide together should give [a-z -]+\.$/)]);
   });
 
   it("compares the casts with the chart where he reckoned them taken (J7 4): short of it where she truly is, not where he reckons her, he says nothing", () => {

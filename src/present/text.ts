@@ -1592,7 +1592,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "sound-in":
       return end(`I'm not sure of our place, sir: I'd not swear to her within ${f.within}, and we're standing in at ${knotsWords(Number(f.kn))}, too fast for the lead.`);
     case "less-than-chart":
-      return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart gives ${chartWithTide(f)}.`;
+      // "Nineteen fathoms where the chart gives sixteen, twenty-one with the tide" was heard as more than the chart (the rehearsal, 2026-12-29): the sum is given.
+      return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, where ${f.paper === undefined || Math.round(Number(f.chart)) === Number(f.paper) ? `the chart gives ${chartWithTide(f)}` : `the chart and the tide together should give ${numberWords(Math.round(Number(f.chart)))}`}.`;
     case "setting-down":
       return end(`She's setting down on ${f.ground === "land" ? "the land" : "shoal water"}, sir: she'll be on it in ${aboutWords(Number(f.seconds))} as she drifts.${f.how === "anchor" ? ` ${holdingWords(f)}, and we've the boat to ${f.boat}${f.boat === "wait" ? " for" : ""}.` : ""}`);
     case "lee-shore": {

@@ -62,8 +62,7 @@ The worst first.
 ## Left, the most important first
 
 1. **Not understood yet:** "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Give me ten minutes of peace, and wake me if anything happens", "Where would you put this pool? Mark it for me".
-2. **The lead against the chart** ("less water than the chart, sir: nineteen fathoms where the chart gives sixteen, twenty-one with the tide") sounds untrue when it is heard.
-3. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
+2. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
 
 **Mended since, in the scenes:** at the castle you may ask what becomes of you if she takes the ground, in your own words or in those offered. At the council a plan of your own is settled by its name, and nobody says that you have heard what you have not. At Gorey the abbé asks for the men who were left on the beach.
 
