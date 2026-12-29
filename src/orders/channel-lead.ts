@@ -27,8 +27,6 @@ export const LIES_AT = -2020;
 const LEADS_BY = 183;
 /** Four oars and a man sounding (m/s). ESTIMATE: two and a half knots. */
 const PULLS = 2.5 * KNOT;
-/** To lower her, with her crew, the pilot, the pole and the lantern (s). ESTIMATE. */
-const LOWERED_IN = 240;
 /** Near enough to throw her a line (m), and way enough off the ship for her to take it (m/s). ESTIMATES. */
 const HOOKS_ON = 45, HOOKS_AT = 2 * KNOT;
 /** The two lights open by so much ground (m to one side), the master speaks of it: as the pilot does of the marks. */
@@ -59,9 +57,9 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
   const jolly = soldiersOf(world)?.ferried?.jolly;
   if (jolly) { jolly.then = want; return { ok: true, minutes: pull(along), after: true }; }
   if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
-  fromTheWater(world);
-  c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + LOWERED_IN };
-  return { ok: true, minutes: Math.round(LOWERED_IN / 60) + pull(along) };
+  const lowered = fromTheWater(world);
+  c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + lowered };
+  return { ok: true, minutes: Math.round(lowered / 60) + pull(along) };
 }
 
 /** Called back to the ship. False if she is not away. */

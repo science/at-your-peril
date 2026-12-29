@@ -268,6 +268,8 @@ export const FINDINGS = {
   // The master's, at the start of a night off the cove (stand-in-offer.ts): shall he make for it? Once; an order for the helm answers it.
   // Nothing to do but wait (call-offer.ts): once for each wait, whatever he is told.
   "call-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
+  // Time in hand before their light, and the jolly boat still aboard (boats-ready.ts): once in the night.
+  "boats-ready": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, waits: "opportunity" },
   "stand-in-offered": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (2026-12-26; surf-counsel.ts): nine o'clock, and the friends gone home with no light from us.
   "friends-gone": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },

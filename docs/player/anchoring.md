@@ -56,6 +56,10 @@ if the depth comes before the anchor is ready, lies hove to until it is.
 - `anchor off the cove` (or `make for the cove, then anchor`, `anchor off the cove in twelve fathoms`): the master takes
   her there first, the cable bent on the way, and brings her to when she arrives. If the depth you named is not to be had
   near where he lies, he says so and anchors where she is. Sent elsewhere on the way, she does not anchor.
+- `make for the anchorage` does not undo an anchoring already ordered. Short of it, he makes for it and anchors her there, in the depth you
+  gave: "Make for the anchorage, aye aye, sir. I'll bring her to an anchor in nine fathoms when we're there." Coming to there already, he
+  says so and goes on. Riding there, he says that you are at it; to shift her berth, `weigh anchor` first. Any other place or course ends the
+  anchoring: "We'll not bring her to an anchor, then, sir."
 - `let go the anchor` (or `drop anchor`, `let go the small bower`, `drop our best bower`): at once, where she is; if she was being sailed
   anywhere, that is ended, and the sail comes off her. The master veers a common
   scope after it. Never where she lies aground: she would strike on it. With its cable not bent, he has it bent first and lets

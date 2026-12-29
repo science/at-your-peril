@@ -540,6 +540,10 @@ bring her head no nearer than two or three points from it. The master says so, a
 Lying to the east of the line with the anchor up, she may fall off on to the sand while the sails fill. `pull her up to the line` has her swept up to
 it first; the master asks for it himself if you order sail there. When she is on the line he steers down the channel under the sweeps, and sets
 whatever sail you have ordered meanwhile.
+While you wait for the friends' light the first lieutenant asks once: "We'll want both boats once their light's seen, sir, and they're at the davits yet. Shall I hoist them
+out now, and have them lie ready?" Say yes, and in seven minutes the jolly boat lies astern on her painter and the cutter alongside. The cutter can then take the
+passengers in as soon as the light is answered, and the jolly boat, when you send her, is away in two minutes and not four. Say no, and he does not ask again.
+With the cutter in the water already, he asks only for the jolly boat.
 The aim, in `status`, says how long there is water on the bar yet. "Is there water on the bar?", asked before you go in, tells the light as well: the tide serves
 for hours, but the marks can be made out only till dusk, and he will not take her in without them.
 

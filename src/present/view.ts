@@ -523,6 +523,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "guide": return spec.want === "lie" ? "send the jolly boat to lie at the bar with a light" : "have the jolly boat lead us out";
     case "tell-tomorrow": return "show them two lights, for tomorrow night";
     case "wait-for-light": return "wait for their light";
+    case "boats-ready": return "get both boats ready";
     case "call-for-light": return "call you when their light shows";
     case "risk-boat": return "risk the boat in the surf";
     case "another-night": return "leave it for tonight and come back tomorrow";

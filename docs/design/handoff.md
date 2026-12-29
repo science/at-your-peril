@@ -19,6 +19,12 @@ it once after the rebase, because where both sides changed the same lines both v
 
 - **The council** (`council-words.ts`, `doneNothing`): on the last choice of three, when she has kept the offing with both of the others, the first lieutenant says so, and the soldiers' officer asks again when they are to land. An earlier morning already had its remark on two quiet days; the review had said that there was none.
 - **Called on deck** (`beyondGoodWork`, `lieutenant.ts`): no offer to close a vessel that her own people have run ashore and left, though our guns are still laid on her.
+## The boats ready before the light, and "make for the anchorage" (2026-12-29)
+
+Two faults from agents' plays of the landing night (`docs/review/mission-2-night-of-the-28th.md`, "Left" 7 and 9).
+- **The first lieutenant offers both boats once** in the pool before the friends' light is seen (`src/orders/boats-ready.ts`, finding and order kind `boats-ready`; "Both boats ready before the light" in `the-pilots-channel.md`, with the measures). A boat hoisted out to tow with another on the boat rope now drops astern herself, and the other keeps her place (`launch`, `boats.ts`).
+- **"Make for the anchorage" keeps an anchoring in hand** (`sameBerth`, `src/orders/same-berth.ts`, asked in `runLine`, so by both paths; `ComingTo.place` and `Vessel.anchorThere.place` say what place it was ordered for).
+- **Not changed:** "hoist out both boats", said by the captain, still leaves the jolly boat at the davits, with the reason (one place on the boat rope).
 
 ## Four small faults of talk that the rehearsal found (2026-12-29)
 

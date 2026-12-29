@@ -63,7 +63,7 @@ import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, 
 import { sailWorkWords } from "../ship/groups.ts";
 import { anchorToWait, turnFirstAnswer } from "./anchor-deck.ts";
 import { asksToTurn, joinToQuestion, turningToWeigh, waitsOnTurn } from "../orders/turn-first.ts";
-import { carryOutDeck, waitForLight, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
+import { carryOutDeck, readyBoatsAnswer, waitForLight, STAND_OUT, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
@@ -1558,6 +1558,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (specs.length === 1 && specs[0]!.kind === "morning-tide") return nightOnSand(s);
   if (specs.length === 1 && specs[0]!.kind === "guide") return drain(s, carryOutDeck(world, { kind: "guide", want: specs[0]!.want }));
   if (specs.length === 1 && specs[0]!.kind === "answer-light") return drain(s, carryOutDeck(world, { kind: "show-light", count: 1 }));
+  // Yes to having both boats ready before the light (boats-ready.ts).
+  if (specs.length === 1 && specs[0]!.kind === "boats-ready") return drain(s, readyBoatsAnswer(world).map((l) => spoken("first-lieutenant", l)));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
   if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
   // Yes to yawing and firing beyond the guns' best work (T107 part 3): held until the range changes band.
@@ -2809,7 +2811,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": case "answer-light": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "boats-ready": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

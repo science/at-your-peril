@@ -47,6 +47,7 @@ import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
 import { meetOutside } from "../orders/channel-meet.ts";
+import { readyBoats } from "../orders/boats-ready.ts";
 import { barDryFor, endFerry, ferryLeft, goneBefore, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { POINT, norm360 } from "../core/angles.ts";
@@ -503,6 +504,14 @@ function towBoatAnswer(world: World, id: string): string[] {
   if (wait) return [`${aye}${wait}`];
   const danger = hoistDanger(world, "out");
   return [danger ? `${aye} ${danger}` : aye];
+}
+
+/** Yes to having both boats in the water before the light (boats-ready.ts): one after the other, and how long till they lie ready. */
+export function readyBoatsAnswer(world: World): string[] {
+  const r = readyBoats(world);
+  if (!r.ok) return hoistAnswer(world, "out", JOLLY, r);
+  return [r.both ? `Hoist out both boats, aye aye, sir. The jolly boat first, to be veered astern on her painter, and the cutter alongside after her: they'll both lie ready in ${minutesWords(r.seconds)}.`
+    : `Lower the jolly boat, aye aye, sir. She'll be veered astern on her painter, clear of the cutter, and ready in ${minutesWords(r.seconds)}.`];
 }
 
 /**

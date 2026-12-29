@@ -161,8 +161,10 @@ export const barDryFor = (world: World, party: ShoreParty): boolean => world.t >
 export const goneBefore = (world: World, party: ShoreParty): boolean => party.ferried?.until !== undefined && world.t + inThere(world, party, ours(world).ship) >= party.ferried.until;
 
 export const JOLLY = "jolly-boat";
-/** To lower her with her crew (s), as when she takes the pilot (channel-lead.ts); and the least water she floats in, laden (m). ESTIMATES. */
+/** To lower her with her crew (s), the pilot, the pole and the lantern too when she goes to the bar (channel-lead.ts); and the least water she floats in, laden (m). ESTIMATES. */
 const LOWERED_IN = 240, FLOATS_IN = 0.5;
+/** Lying in the water already, rigged, she has only to be hauled up and manned (s): as a boat is from the tackles (crew/boats.ts). */
+const MANNED_IN = 120;
 /** The bar is behind her from here on, standing in; and from there on, coming out (m along the pilot's line). */
 const INSIDE_BAR = -1200, OVER_BAR = -1750;
 /** So far to one side of the pilot's line (m) no ship lies in his channel. */
@@ -182,16 +184,19 @@ export function sendJolly(world: World): "sent" | "at it" | "pilot" {
   if ((world.channel?.guide?.stage ?? "alongside") !== "alongside") return "pilot";
   if (f.jolly && !f.jolly.then) return "at it";
   if (f.jolly) delete f.jolly.then;
-  else { fromTheWater(world); f.jolly = { stage: "lowering", x: me.x, y: me.y, until: world.t + LOWERED_IN }; }
+  else f.jolly = { stage: "lowering", x: me.x, y: me.y, until: world.t + fromTheWater(world) };
   return "sent";
 }
 
-/** Hoisted out already, and lying alongside or astern: it is that boat that goes, and none is left there (the second newcomer: told that she was ten yards off, when she lay at the bar). */
-export function fromTheWater(world: World): void {
+/** Hoisted out already, and lying alongside or astern: it is that boat that goes, and none is left there (the second newcomer: told that she was ten yards off, when she lay at the bar). How long till
+ * she is away with her crew (s): sooner than from the davits. */
+export function fromTheWater(world: World): number {
   const b = ours(world).boats.boats[JOLLY];
-  if (!b || !boatVessel(world, JOLLY)) return;
+  if (!b || !boatVessel(world, JOLLY)) return LOWERED_IN;
+  const ready = b.stage === "afloat" ? MANNED_IN : LOWERED_IN;
   removeVessel(world, JOLLY);
   b.stage = "stowed";
+  return ready;
 }
 
 /**

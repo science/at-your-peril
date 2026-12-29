@@ -594,6 +594,19 @@ She gains a load for each boat while the ship goes out, and the boats are the so
 
 **Not settled:** going out with no light at the bar cost nothing on any of the eight evenings played so (both boats sent, at four seeds, in two ways). The steady course held her in the channel.
 
+## Both boats ready before the light (2026-12-29; as built)
+
+Found in agents' plays: a captain at anchor in the pool with half an hour before their light could be seen was never told that both boats could be got ready. The first lieutenant now offers it once (`boats-ready`;
+`src/orders/boats-ready.ts`, `test/orders/boats-ready.test.ts`), four minutes after the cable is veered: "We'll want both boats once their light's seen, sir, and they're at the davits yet. Shall I hoist them out now, and have them
+lie ready?" It gives way to the master's question of her head.
+
+- **A yes** lowers the jolly boat and veers her astern on her painter, and then hoists out the cutter to the boat rope, which has one place: seven minutes. With the cutter lying there already he asks for the jolly boat alone, and the cutter keeps her place.
+- **A no,** or the captain's own order for the jolly boat, ends it. It is not made once the light has been seen or the captain has said that he is to be called for it, nor with the passengers landed.
+- **The jolly boat in the water is away in two minutes,** to the beach or to the bar, for she has only to be hauled up and manned. Before, she was lowered over again, in four (`fromTheWater`, `ferry.ts`).
+- **He says nothing of what the time may be used for.** The smart way, above, is still the captain's to find.
+
+**Measured** (`scripts/channel-as-told.ts`, seeds 1 and 2): 70 and 70 men brought off, where it was 54 and 70, and no grounding in either. At seed 1 the cutter is back six minutes sooner from her second load, which leaves time for a third.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.

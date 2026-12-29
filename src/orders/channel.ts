@@ -77,6 +77,8 @@ export interface Channel {
   over?: true;
   /** The master has asked whether to lie farther out, where she floats at low water: not again tonight. */
   driesAsked?: true;
+  /** The boats have been ordered ready on the first lieutenant's word (boats-ready.ts): not offered again tonight, whatever is done with them. */
+  boatsAsked?: true;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
   planning?: true;
   /** The master has shown how the entry is laid off: the first lieutenant does not send him to be shown again. */

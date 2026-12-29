@@ -668,6 +668,11 @@ Each step lands green; the game is unchanged by A0 and A1.
     a half at seed 3), and filling on her heading took her onto the western point; the berth by the chart mends both.
     Golden: the anchorage's demo now brings her up about a minute later.
 
+    **"Make for the anchorage" does not give up an anchoring in hand** (2026-12-29; `src/orders/same-berth.ts`, `test/anchoring/make-for-same-berth.test.ts`). The two orders have one end (`orders-as-aims.md`). Coming to
+    there, he says so and goes on: "That's where I'm bringing her to an anchor now, sir." Coming to short of it, or sent there to be anchored, he makes for it and keeps the depth and the anchor he was given. Riding
+    there, he says that she is there, and does not ask whether to weigh. "There" is an anchorage of the written orders, with the berth within five cables of it, or the place the anchoring was ordered for. Another place or
+    a course countermands it as before, and so does "make for the entry" in the pilot's channel, which means that she is to go in after all.
+
 30. **A lee shore: the anchor let go in time** (T100, the user's decision of 2026-12-18; the research note, "Letting go
     in time"). A master's pilotage finding, `lee-shore` (`leeShore` in `src/orders/pilotage.ts`):
     - **Losing ground.** Every 30 s he notes her sea room: the nearest shoal water (less than she draws and a fathom)

@@ -506,6 +506,8 @@ function launch(world: World, id: string): void {
   const spec = me.cls.boats?.find((b) => b.id === id), v = boatVessel(world, id)!;
   if (spec?.drag) (v.ship.dragging ??= []).push({ id: "small-boat", x: 0, y: 0, cdA: spec.drag, keel: true });
   if (spec?.drawn) { v.drawn = spec.drawn; v.shape = boatShapeId(cls.id, spec.drawn); }
+  // To tow, with another lying there: she drops astern on her painter, and the other keeps her place (boats-ready.ts).
+  if (me.boats.towOut === id && me.boatRope && me.boatRope.vessel !== id) { veerAstern(world, id); return; }
   // The boat lying there is veered astern for her; with people going down into that one, it is she who drops astern.
   if (!clearRope(world, id)) { veerAstern(world, id); return; }
   me.boatRope = rope;
