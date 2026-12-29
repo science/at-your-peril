@@ -62,16 +62,10 @@ The worst first.
 ## Left, the most important first
 
 1. **Not understood yet:** "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Give me ten minutes of peace, and wake me if anything happens", "Where would you put this pool? Mark it for me".
-2. **The castle:** "What happens to us if we run aground in there and the French find us in the morning?" is the most natural question of the scene, and he is told that it is not what he should ask.
-3. **The lead against the chart** ("less water than the chart, sir: nineteen fathoms where the chart gives sixteen, twenty-one with the tide") sounds untrue when it is heard.
-4. **"(quit to leave the level)"** on the page, which has a button for it.
-5. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
+2. **The lead against the chart** ("less water than the chart, sir: nineteen fathoms where the chart gives sixteen, twenty-one with the tide") sounds untrue when it is heard.
+3. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
 
-**In the week, for the session that holds it:**
-
-- *First council:* after an answer to a question of his own, the choice reads "I have heard you, and that is what we'll do", and does not say which plan "that" is.
-- *Third council:* "Will she be safe in that cove if the wind goes round to the north?" has "You have heard the worst of it, sir", when nobody had said anything of it.
-- *Gorey:* the abbé was told of one dead of M. de Kergoat's men, though twenty-eight had been left behind and some of them shot.
+**Mended since, in the scenes:** at the castle you may ask what becomes of you if she takes the ground, in your own words or in those offered. At the council a plan of your own is settled by its name, and nobody says that you have heard what you have not. At Gorey the abbé asks for the men who were left on the beach.
 
 ## Questions for the user
 
