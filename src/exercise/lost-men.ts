@@ -8,7 +8,7 @@ import { numberWords } from "../core/words.ts";
 const FATES = ["killed", "missing", "wounded"] as const;
 export type Fates = Record<(typeof FATES)[number], number>;
 /** Those lost by a party, the officer who led it apart. */
-export interface LostMen { marines: Fates; seamen: Fates; leader?: "killed" | "wounded"; /** The royalist soldiers who went with them (royalists.ts), if there were any. */ royalists?: Fates }
+export interface LostMen { marines: Fates; seamen: Fates; leader?: "killed" | "wounded"; /** Who that was, on a raid that the captain played: the day's own `led` is of one left to chance. */ role?: string; /** The royalist soldiers who went with them (royalists.ts), if there were any. */ royalists?: Fates }
 
 /** With royalists in the party, so many in a hundred of those who fall are theirs while there are twenty of them or more; with fewer, half are; and with none left, none (the user, 2026-12-28). */
 const THEIR_PART = 90, TWENTY = 20, HALF = 50;

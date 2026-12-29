@@ -162,6 +162,12 @@ function wrapped(text: string, width = 96): string[] {
   return out;
 }
 
+/** The officer who led the party, named in the letter if he was killed: "; and I have to regret the death of Mr Lisle, who led them". */
+function fellLeading(world: World, res: ReturnType<typeof raidResult>): string {
+  const o = res?.lost.officers.find((x) => x.fate === "killed");
+  return o ? `; and I have to regret the death of ${o.name ?? world.people?.find((p) => p.role === o.role)?.name ?? LETTER_LEADS[o.role as RaidLeader] ?? "the officer"}, who led them` : "";
+}
+
 /** The captain's letter to the admiral at the raid level's end, in the form such letters took in the Gazette. */
 export function raidLetter(world: World): string[] {
   const l = world.raidLevel!, r = world.raid, res = raidResult(world), me = ours(world);
@@ -197,7 +203,7 @@ export function raidLetter(world: World): string[] {
   }
   // The loss of the whole: the party's and the sloop's under the batteries' fire.
   const killed = (res?.killed ?? 0) - (theirs?.killed ?? 0) + ship.killed, wounded = (res?.wounded ?? 0) - (theirs?.wounded ?? 0) + ship.wounded;
-  if (r || fought.length) parts.push(killed + wounded ? `Our loss is ${countWords(killed)} killed and ${countWords(wounded)} wounded.` : "This service was performed without loss.");
+  if (r || fought.length) parts.push(killed + wounded ? `Our loss is ${countWords(killed)} killed and ${countWords(wounded)} wounded${fellLeading(world, res)}.` : "This service was performed without loss.");
   if (l.ended === "burnt") parts.push("I have further to report, with the deepest regret, the loss of the sloop by fire, kindled by the enemy's heated shot.");
   // From the career's week the letter goes to the officer whose orders sent him (J6, finding 4).
   const to = world.levelOrders?.from.includes("d'Auvergne") ? "Captain d'Auvergne" : "the admiral";

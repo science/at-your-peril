@@ -533,7 +533,7 @@ export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>
   raise(att, choice.district, r.state === "destroyed" ? "destroyed" : "raid");
   if (r.seen !== false) alarmAlong(att);
   if (r.state === "destroyed") week.targets[choice.battery] = "destroyed";
-  const cost = (both?.words ?? costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "") + (alone ? alone.words : "")) + (who ? whom(who) : ""), end = (o: Outcome, said: string) => endDay(week, choice, "in-hand", o, said, undefined, undefined, { ...done, ...(night ? { dark: true as const } : {}) });
+  const cost = (both?.words ?? costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "") + (alone ? alone.words : "")) + (who ? whom(who) : "") + (who?.leader ? ` The ${who.role!.replace("-", " ")} is ${who.leader === "killed" ? "dead" : "among the wounded"}.` : ""), end = (o: Outcome, said: string) => endDay(week, choice, "in-hand", o, said, undefined, undefined, { ...done, ...(night ? { dark: true as const } : {}) });
   if (r.state === "destroyed") return end("destroyed", `${capital(name)} is done for, sir: the guns spiked and the magazine blown. ${cost}`);
   if (r.state === "spiked") return end("spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again within the day. ${cost}`);
   if (r.ended === "left" && !lost && !r.wounded) return end("withdrawn", `We went in for ${name}, sir, and brought the party off again without carrying it. ${cost}`);
@@ -545,7 +545,9 @@ function lostInHand(r: RaidPlayed, { marines: m, officers, royalists: k }: NonNu
   const sergeant = (fate: string) => officers.filter((o) => o.role === "sergeant" && o.fate === fate).length;
   const marines = { killed: m.killed + sergeant("killed"), wounded: m.wounded + sergeant("wounded"), missing: m.taken + sergeant("taken") };
   const theirs = k && { killed: k.killed, wounded: k.wounded, missing: k.taken };
-  return { marines, seamen: { killed: r.killed - marines.killed - (k?.killed ?? 0), wounded: r.wounded - marines.wounded - (k?.wounded ?? 0), missing: r.missing - marines.missing - (k?.taken ?? 0) }, ...(theirs ? { royalists: theirs } : {}) };
+  // The officer who led them, told of by himself as he is in a raid left to chance; one taken ashore is among the missing.
+  const led = officers.find((o) => o.role !== "sergeant" && o.fate !== "taken"), fate = led?.fate as "killed" | "wounded" | undefined, but = (f: "killed" | "wounded") => (fate === f ? 1 : 0);
+  return { marines, seamen: { killed: r.killed - marines.killed - (k?.killed ?? 0) - but("killed"), wounded: r.wounded - marines.wounded - (k?.wounded ?? 0) - but("wounded"), missing: r.missing - marines.missing - (k?.taken ?? 0) }, ...(fate ? { leader: fate, role: led!.role } : {}), ...(theirs ? { royalists: theirs } : {}) };
 }
 
 /** The ship's state at eight: never all well while any are lost or hurt (J7 2; J6: "All well aboard" after 22 lost). */

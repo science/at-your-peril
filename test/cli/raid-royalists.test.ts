@@ -226,5 +226,8 @@ describe("the report, with royalists in the party", () => {
     expect(letter).not.toMatch(/royalist|Kergoat|French gentlem/i);
     expect(letter).toMatch(/with twenty seamen/);
     expect(letter).toMatch(/Our loss is no(?:ne)? killed and one wounded|one wounded/);
+    // The officer who led them, if he fell, is named in it, as an officer always was.
+    r.fallen!.push({ who: "officer", u: 0.01, off: "raiders" }); r.lost = 5; w.people = [{ role: "first-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle" }];
+    expect(raidLetter(w).join(" ").replace(/\s+/g, " ")).toMatch(/Our loss is [\w -]+ killed and [\w -]+ wounded; and I have to regret the death of Mr Henry Lisle, who led them\./);
   });
 });

@@ -267,7 +267,8 @@ export function weekKept(c: Career, week: Week): Career {
   // Those lost on a day left to the officers, written once: the marines apart, for Sir Edmund wants them back (promises.ts).
   const told: string[] = [];
   for (const l of week.log) {
-    if (!l.lost || out.log.events.some((e) => e.kind === "men-lost-ashore" && e.facts?.day === l.day)) continue;
+    // A raid that he played was written as it ended (lostAshore).
+    if (!l.lost || l.how === "in-hand" || out.log.events.some((e) => e.kind === "men-lost-ashore" && e.facts?.day === l.day)) continue;
     const who = l.lost.leader === "killed" && l.led ? [l.led] : [], marines = goneOf(l.lost.marines), seamen = goneOf(l.lost.seamen);
     if (marines || seamen || who.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", ...(who.length ? { who } : {}), facts: { marines, seamen, day: l.day } });
     told.push(...who);

@@ -97,7 +97,7 @@ export function alarmWords(w: Week): string | undefined {
 /** Who fell on the last night, ours and theirs, if anybody did and it is known what was done with them (`dead`): so many, and in words, the officer who led them named among ours. */
 function lastFell(w: Week, dead: "brought" | "left"): { ours: number; theirs: number; again: number; who: string } | undefined {
   const l = w.log.at(-1); if (l?.dead !== dead || !l.lost || l.day !== w.day - 1) return undefined;
-  const ours = oursOf(l.lost).killed, theirs = l.lost.royalists?.killed ?? 0, led = l.lost.leader !== "killed" ? "" : ours === 1 && !theirs ? `, ${l.led ? `the ${l.led.replace("-", " ")}` : "the officer who led them"},` : `, ${l.led ? `the ${l.led.replace("-", " ")}` : "the officer who led them"} among them,`;
+  const ours = oursOf(l.lost).killed, theirs = l.lost.royalists?.killed ?? 0, role = l.led ?? l.lost.role, him = role ? `the ${role.replace("-", " ")}` : "the officer who led them", led = l.lost.leader !== "killed" ? "" : ours === 1 && !theirs ? `, ${him},` : `, ${him} among them,`;
   const both = ours && theirs ? `${countWords(ours)} of your own people and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : ours ? `${countWords(ours)} ${some(ours, "man", "men")} of your own` : `${countWords(theirs)} of ${THEIR_OFFICER}'s men`;
   return { ours, theirs, again: w.log.slice(0, -1).filter((x) => x.dead === dead).length, who: both + led };
 }

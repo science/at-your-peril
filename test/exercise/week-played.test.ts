@@ -6,7 +6,7 @@ import { planStands, proposals, type Plan } from "../../src/exercise/council-pla
 import { planWords, standsReport, type Ctx } from "../../src/exercise/council-words.ts";
 import { burialWords, royalistsOf } from "../../src/exercise/royalists.ts";
 import { passDay } from "../../src/exercise/week-between.ts";
-import { raidEnded } from "../../src/exercise/service.ts";
+import { raidEnded, weekKept } from "../../src/exercise/service.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
 import { endDay, morningReport, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
@@ -113,5 +113,17 @@ describe("Erquy's raid, played", () => {
   it("by night, is told the next morning as what was done in the night", () => {
     const came = { ended: "back", state: "spiked", killed: 0, wounded: 0, missing: 0 } as const;
     expect(raidEnded(over(true), came).service!.week!.log[0]!.dark).toBe(true); expect(raidEnded(over(false), came).service!.week!.log[0]!.dark).toBeUndefined(); expect(raidEnded(over(true), null).service!.week!.log[0]!.dark).toBeUndefined();
+  });
+  const FELL = (role: string, more = 0) => ({ ended: "back" as const, state: "spiked" as const, killed: 1 + more, wounded: 2, missing: 0, lost: { officers: [{ role, fate: "killed" as const }], marines: { killed: more, wounded: 0, taken: 0 }, seamen: { killed: 0, wounded: 2, taken: 0 } } });
+  it("with the officer killed who led it, says so that evening, and at the burial, whoever he was", () => {
+    const c = raidEnded(over(false), FELL("first-lieutenant")), w = c.service!.week!;
+    expect(c.service!.evening).toMatch(/One man killed.*The first lieutenant is dead\.$/); expect(w.log[0]!.lost).toMatchObject({ leader: "killed", role: "first-lieutenant" }); expect(w.log[0]!.led, "he played it, and it was not left to chance").toBeUndefined();
+    w.log[0]!.dead = "brought"; expect(burialWords(w)).toMatch(/you read the service over one man of your own, the first lieutenant, who goes over the side/);
+    w.log[0]!.lost!.marines.killed = 1; expect(burialWords(w)).toMatch(/two men of your own, the first lieutenant among them/);
+    expect(raidEnded(over(false), FELL("sergeant")).service!.week!.log[0]!.lost, "the sergeant is one of the marines").not.toHaveProperty("leader");
+  });
+  it("writes its losses once in the career's log, and not again from the week's", () => {
+    const c = raidEnded(over(false), FELL("first-lieutenant", 2)), kept = weekKept(c, c.service!.week!);
+    expect(kept.log.events.filter((e) => e.kind === "men-lost-ashore").map((e) => [e.who, e.facts?.marines, e.facts?.seamen])).toEqual([[["first-lieutenant"], 2, 0]]);
   });
 });
