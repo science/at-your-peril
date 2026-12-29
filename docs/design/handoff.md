@@ -79,11 +79,15 @@ Tacks tool start from it (`herPlace`, `chart-view.ts`). A fix given by the capta
 ### Raking fire told once (T261, 2026-12-28)
 
 **The master's question** (`rake-coming`) is asked once for each ship in a fight. The fight's memory is `Quarters.rakes` (`"asked"`, or `"turned"` by a yes), so a new beat to quarters begins afresh. `onlySaid` (`src/orders/officers.ts`) makes the matter a remark once she is `"asked"`; the finding keeps its
-proposal, so "what would you advise?" and "turn away from the fire" still get the turn (`askOfRake`). After a yes the question comes again with the fact `again`, in the old words. The words are in `inquiryWords`, the two answers ("turn away", "hold on") in `CHOICES` (`src/cli/session.ts`).
+proposal, so "what would you advise?" and "turn away from the fire" still get the turn (`askOfRake`). After a yes the question comes again with the fact `again`, in the old words, but not while the order in force is to close, keep station or chase (below). The words are in `inquiryWords`, the two answers ("turn away", "hold on") in `CHOICES` (`src/cli/session.ts`).
 **The order** `{ kind: "turn-away" }` is new; its Jev verb waits in `docs/review/rerecord-queue.md`.
 **What he knows of her** (the user, 2026-12-28): `ableToRake` (`src/orders/dodge.ts`) goes by what shows, an armed enemy at quarters with a gun mounted on that side, and not by whether she has cleared, loaded or has men to serve it.
 **`FindingSpec.stops: false`** is a danger that does not stop normal auto-pause: `rake-officer` is the only one, and its question is raised at significance 1 so that a fast run goes on too. `EscortComesDown` drops to 1 when that ship is `"asked"`.
 Tests: `test/orders/rake-no.test.ts`.
+**Yes to it, over and over** (`scripts/yes-man.ts first-command`, 2026-12-28: 6, 17 and 30 yeses at seeds 1 to 3). Every one of those turns was a minute's step within an order to close a ship, which then brought her bow back under the same broadside; and with two escorts the turn from
+the one gave her to the other. Now `closesAgain` (`src/orders/dodge.ts`): under such an order a yes turns her once, the master says what comes of it, and after that he only says that she rakes us (`onlySaid`). The fact `either` (`rakeComing` in `lieutenant.ts`): turned from the one already, and the turn from the
+other would have us raked by the first, now or within the minute (`rakedOn`): one remark for both, and both are then `"asked"`. A steered course or lying to is as before: the turn is held (`holdsHerAbeam`), and he may ask again. "Turn away from the fire" always gets the turn, if there is one; if none serves he says that, and no longer that nobody is raking us.
+**To know:** `RuledBeaten` in the yes-man's list may be an enemy's: at seeds 1 to 3 it was the Vigilante, the Vigilante and the Furet who struck. He still loses the sloop at some seeds, and is meant to. Tests: `test/orders/offers-undone.test.ts`, `second-raker.test.ts`.
 ### Mission 2's week by three choices (T260, 2026-12-28)
 
 The captain chooses on the first, third and fifth mornings, and each choice is two days' work: done today if it can be, else tomorrow, else spent and told why. `docs/design/the-week.md`, "Three choices", has the whole of it, with the measures.

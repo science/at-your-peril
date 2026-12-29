@@ -19,6 +19,7 @@ import { rulingsOf } from "../../src/orders/rulings.ts";
 import { rakeOf } from "../../src/orders/tactics.ts";
 import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 
 const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
 type Berth = { rel: number; cables: number; across: number };
@@ -157,5 +158,48 @@ describe("his turn from the ship we fight, with the other in reach (T171, 4; the
       const one = rakeOf(s.lugger.ship, { ...s.us.ship, heading: at + h }), other = rakeOf(s.lugger.ship, { ...s.us.ship, heading: at + h + 180 });
       expect(one === null, `${h}`).toBe(other === null);
     }
+  });
+});
+
+describe("two of them raking us in turn (first-command, seed 2: starboard and larboard, seventeen yeses in half an hour)", () => {
+  const AHEAD: Berth = { rel: 0, cables: 3, across: 90 }, OFF: Berth = { rel: -90, cables: 3, across: 0 };
+  /** Turned from the brig by the captain's yes; and now the lugger, whom we fight, rakes us, and the turn from her gives us to the brig again. */
+  function turnedFromTheBrig() {
+    const s = scene({ brig: { ...AHEAD }, lugger: { ...OFF } });
+    expect(s.asked(20)[0]!.type).toBe("Inquiry");
+    answerQuestion(s.w, true);
+    Object.assign(s.berths.vigilante!, OFF);
+    Object.assign(s.berths.furet!, AHEAD);
+    setGunTarget(s.w, "furet", s.us);
+    return s;
+  }
+
+  it("he gives one answer, that it is the one or the other, and asks no more about either", () => {
+    const s = turnedFromTheBrig(), first = s.asked(20);
+    expect(first.map((e) => [e.type, describeEvent(e, s.w)])).toEqual([["Remark", "Master: The Furet is raking us across the bow, sir! Turn from her and the Vigilante has us again: we'll have to take it from the one or the other, unless you give me a course."]]);
+    for (let turn = 0; turn < 4; turn++) {
+      const brig = turn % 2 === 0;
+      Object.assign(s.berths.vigilante!, brig ? AHEAD : OFF);
+      Object.assign(s.berths.furet!, brig ? OFF : AHEAD);
+      expect(s.asked(240).filter((e) => e.type === "Inquiry")).toEqual([]);
+    }
+  });
+
+  it("the captain may have the turn for all that, by asking for it", () => {
+    const s = turnedFromTheBrig();
+    s.asked(20);
+    expect(execute(createSession(s.w, { autoPause: "off" }), "turn away from the fire").join("\n")).toMatch(/I'll steer/);
+  });
+
+  it("the brig gone out of reach since, he asks of the lugger as of any other", () => {
+    const s = turnedFromTheBrig();
+    Object.assign(s.berths.vigilante!, { cables: 9 });
+    expect(s.asked(20)[0]!.type).toBe("Inquiry");
+  });
+
+  it("no turn to offer, he does not say that nobody is raking us", () => {
+    const s = scene(); // the lugger astern, the brig abeam: a turn from her opens us to the brig
+    s.asked(20);
+    expect(execute(createSession(s.w, { autoPause: "off" }), "turn away from the fire").join("\n")).toBe("Mr Josiah Penhallow, master: I've no turn to clear us of it, sir. Give me a course, and I'll turn her.");
   });
 });

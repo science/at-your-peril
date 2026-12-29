@@ -565,8 +565,8 @@ and how fast it was going, so that what you do decides the result.
   again for a while. His reflexes never vary: too close, he hauls off; given a raking chance, he
   takes it; raked, he turns his broadside to you. A trick that worked once may not work again.
   (`--seed N` plays the same game again, the same man included.)
-- **After you say `turn away` to the master's raking warning,** he steers the new course: keeping
-  station is ended. Order it again when you are clear.
+- **After you say `turn away` to the master's raking warning,** he steers the turn for the minute, and
+  then takes up the station or the chase again.
 - The second lieutenant comes aft as the orders are read: a prime seaman drinking with the
   *Circe*'s people learned that they are lubbers to a man. It is true: her gunnery is raw. You
   should outsail and outgun her, so long as you do not close where even they can hardly miss.
@@ -743,8 +743,12 @@ Cleared for action against a ship, the officers tell you what they see without b
   asks this once for each ship in a fight.** If you hold on, or answer with an order of your own, he only says it when she
   rakes you ("The Circe is raking us across the stern, sir!"), not more than once in five minutes and then
   less often, and normal auto-pause does not stop for it (aggressive does). `turn away from the
-  fire` still does it at any time while she rakes you. If you had him turn away, he asks again the next time she comes to
-  rake you, in fewer words ("Shall we alter course four points to starboard, sir?"). Once you have beaten the
+  fire` still does it at any time while she rakes you. If you had him turn away from a course of your own, or lying to, he asks again the next time she comes to
+  rake you, in fewer words ("Shall we alter course four points to starboard, sir?"). If you are closing a ship, keeping station on her or
+  chasing her, he does not: your order takes the sloop back under the fire, and he tells you so ("If she rakes us again then,
+  we'll have to take it, unless you give me a course."). When two of them rake you by turns, and turning from the one gives you to the
+  other, he says that once ("Turn from her and the Vigilante has us again: we'll have to take it from the one or the other, unless
+  you give me a course.") and asks no more about either in that fight. To be out of the fire for good, give him a course away from them. Once you have beaten the
   retreat and beaten to quarters again, it is a new fight, and he asks as at first.
 - The master asks, too, when the heel keeps the guns of the side bearing on her from reaching her ("She's
   heeling too much for the starboard guns to reach the Circe, sir. Shall I shorten sail to
@@ -752,7 +756,8 @@ Cleared for action against a ship, the officers tell you what they see without b
 - **Turning away while the master has the ship.** While he is closing her
   or keeping station on her, `turn away` is a step within that order. He steers the turn for
   the minute and then takes up the order again: "Aye aye, sir: I'll steer NW for the minute, and
-  then close Vigilante again." If she was steering a course, or lying to, he turns "till she's past
+  then close Vigilante again. If she rakes us again then, we'll have to take it, unless you give me a
+  course." If she was steering a course, or lying to, he turns "till she's past
   raking us", and keeps the enemy abeam while going back would have us raked again, for up to ten
   minutes. He offers no turn on to shoal water, and while he turns her from one enemy's rake he does not ask to
   turn from another's.

@@ -23,7 +23,7 @@ as commodore, gave the lugger her orders before the day began:
   under his guns; and he makes all sail to come up. To have her alone, catch her soon, or get across her stern.
 - **The lugger is the weatherly one.** If she lies closer to the wind than you do, she keeps your weather quarter, and
   comes down to rake you when you close the brig to board or rake him; the first lieutenant tells you when he sees it,
-  and the master warns when she will rake you: once, if you tell him to hold on ([Firing the guns](gunnery.md)). Once he has struck she runs: she beats away to
+  and the master warns when she will rake you: he asks once of each, if you hold on or are closing one of them ([Firing the guns](gunnery.md)). Once he has struck she runs: she beats away to
   windward, where you cannot follow, firing ball at your rigging and sails from any gun that bears. Follow in her wake
   and she shifts two guns to her stern, which takes her a few minutes. The first
   lieutenant says when she hauls her wind. If you want her, deal with her before the brig: while he

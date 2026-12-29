@@ -6,6 +6,9 @@
  * everything, called on deck at seed 2, 2026-12-28). So he keeps the enemy abeam as she tries to come round, for which he has the captain's yes
  * already, and comes back to the course only when that course would not have us raked again.
  *
+ * No turn holds against an order to close her, to keep station on her or to chase: that brings her back under the same fire when the minute is out.
+ * There the captain's yes turns her once, and after it he only says that she rakes us (first-command, seeds 1 to 3, 2026-12-28).
+ *
  * He turns her on to no shoal: of a rake and the ground, the ground is the worse.
  */
 import { norm180, norm360, POINT } from "../core/angles.ts";
@@ -16,7 +19,7 @@ import type { GunSide } from "../ship/guns.ts";
 import { armedEnemy } from "./enemies.ts";
 import { clearCourse } from "./pilotage.ts";
 import { sightOf } from "./sight.ts";
-import { factsOf } from "./tactics.ts";
+import { factsOf, type ShipSeen } from "./tactics.ts";
 import type { Order, OrderSpec } from "./types.ts";
 import { envOf, type Vessel, type World } from "./world.ts";
 
@@ -48,6 +51,18 @@ export function beamTurns(world: World, me: Vessel, her: { x: number; y: number 
 
 /** Whether he holds the turn past its minute before going back to this: a course, the wind, or lying to. From a chase he would not keep her. */
 export const holdsFor = (next: OrderSpec): boolean => next.kind === "steer" || next.kind === "full-and-by" || next.kind === "heave-to";
+/** Whether the order in force takes her back to a ship when the turn's minute is out: closing her, keeping station on her, or in chase (the turn itself in hand, or not). */
+export function closesAgain(v: Vessel): boolean {
+  if (v.crew.station?.conned) return true;
+  const spec = v.order?.spec, next = spec?.kind === "steer" && spec.forS !== undefined && v.queue?.after === v.order!.id ? v.queue.specs[0] : spec;
+  return next?.kind === "make-for" || next?.kind === "chase";
+}
+/** Whether `seen` would rake `v` were she on this heading, now or within the minute. */
+export function rakedOn(world: World, v: Vessel, seen: ShipSeen, heading: number): boolean {
+  const me = sightOf(world, v, v)!, way = Math.hypot(me.east, me.north), a = (heading * Math.PI) / 180;
+  const f = factsOf({ ...me, heading, east: way * Math.sin(a), north: way * Math.cos(a) }, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
+  return !!(f.sheRakes ?? f.sheWillRake);
+}
 /** The heading she would go back to, where he would hold the turn for it. */
 function goesBackTo(world: World, v: Vessel, next: OrderSpec | undefined): number | null {
   if (!next || !holdsFor(next)) return null;
@@ -74,8 +89,5 @@ export function holdsHerAbeam(world: World, v: Vessel, o: Order): boolean {
     }
   }
   const back = goesBackTo(world, v, v.queue?.after === o.id ? v.queue.specs[0] : undefined);
-  if (back === null) return false;
-  const me = sightOf(world, v, v)!, way = Math.hypot(me.east, me.north), a = (back * Math.PI) / 180;
-  const f = factsOf({ ...me, heading: back, east: way * Math.sin(a), north: way * Math.cos(a) }, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);
-  return !!(f.sheRakes ?? f.sheWillRake);
+  return back !== null && rakedOn(world, v, seen, back);
 }

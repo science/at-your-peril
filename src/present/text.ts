@@ -1781,6 +1781,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       }
       // The turn from her brings another across our bow or stern (T171, 4): he says so.
       if (ask && f.opens && f.to) return `${capital(theOf(f.name!))} ${f.now === "yes" ? `is raking us across the ${where}, sir!` : `will cross our ${where} within the minute, sir, and rake us.`} ${ask.replace(/, sir\?$/, "?")} But it opens our ${f.opens} to ${theOf(f.to)}, sir.`;
+      // Turned from the one already, and the turn from this one gives us back to her: one answer for both.
+      if (!ask && f.either && f.name) return `${capital(theOf(f.name))} ${f.now === "yes" ? `is raking us across the ${where}, sir!` : `will cross our ${where} within the minute, sir, and rake us.`} Turn from her and ${theOf(f.either)} has us again: we'll have to take it from the one or the other, unless you give me a course.`;
       // Named (T81, the agent's UAT: with two escorts in sight "she" could be either).
       if (!f.name) return end(f.now === "yes" ? `She's raking us across the ${where}, sir!` : `She'll cross our ${where} within the minute, sir, and rake us.`);
       const who = capital(theOf(f.name));

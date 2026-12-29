@@ -74,6 +74,28 @@ describe("an enemy under our stern", () => {
     yesTo(s, "rake-coming", 120);
     expect(us.crew.helm.order).toMatchObject({ kind: "course", heading: base });
   });
+  it.each([
+    ["closing her", { kind: "keep-station", target: "vigilante", name: "the Vigilante", mode: "close", until: CABLE }],
+    ["in chase of her", { kind: "chase", target: "vigilante", name: "the Vigilante", how: "pursue" }],
+  ] as const)("%s, no turn holds, for the order brings her back under the fire: told yes he turns her once, says what comes of it, and does not ask again (first-command, seed 3: thirty yeses in an hour)", (_how, order) => {
+    const { w, us, follow, s } = raked();
+    issueOrder(w, order);
+    let said = "", asked = 0, told = 0;
+    for (let i = 0; i < 1200 * 2; i++) {
+      follow();
+      told += stepWorld(w).filter((e) => e.type === "Remark" && e.data!.kind === "rake-coming").length;
+      const q = w.officers.inquiry;
+      if (q?.kind === "rake-coming") { asked++; said += execute(s, "yes").join("\n"); } else if (q) execute(s, "no");
+    }
+    expect(asked).toBe(1);
+    expect(said).toMatch(/^Mr Josiah Penhallow, master: Aye aye, sir: I'll steer [NESW]\w*(?: by [NESW])? for the minute, and then [^.]+ again\. If she rakes us again then, we'll have to take it, unless you give me a course\.$/);
+    expect(told).toBeGreaterThanOrEqual(1); // he still says it
+    expect(told).toBeLessThanOrEqual(4);
+    // The order stands, and the captain may have the turn again by asking for it.
+    expect(us.crew.station?.vessel ?? (us.order!.spec as { target?: string }).target).toBe("vigilante");
+    for (let i = 0; i < 240 && !w.officers.findings.some((f) => f.kind === "rake-coming" && f.proposal); i++) { follow(); stepWorld(w); }
+    expect(execute(s, "turn away from the fire").join("\n")).toMatch(/I'll steer .* for the minute/);
+  });
   it.each([[undefined, 1], ["furet", 0]])("turning within a station from the rake of %s, he offers a turn from hers %i times: the one turn undid the other, to and fro between two escorts", (rake, times) => {
     const { w, us, base, follow, s } = raked();
     issueOrder(w, { kind: "keep-station", target: "vigilante", name: "the Vigilante", mode: "station", at: { bearing: -90, range: 2 * CABLE } });

@@ -1279,7 +1279,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
-  if (order.kind === "turn-away") return ["There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
+  if (order.kind === "turn-away") return [world.officers.findings.some((f) => f.kind === "rake-coming") ? "I've no turn to clear us of it, sir. Give me a course, and I'll turn her." : "There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];
   if (order.kind === "waypoint") return [waypointAnswer(world, order)];

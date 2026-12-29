@@ -65,7 +65,7 @@ import { isDeckIntent, type DeckIntent, type Directive, type Intent, type Intent
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, compassWords, norm180, parseCompass } from "../core/angles.ts";
-import { holdsFor } from "../orders/dodge.ts";
+import { closesAgain, holdsFor } from "../orders/dodge.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -1490,10 +1490,12 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   }
   // Yes to his offer to turn away from a rake while he cons a station: a step within it (ticket T20), not the end.
   const dodge = asked?.kind === "rake-coming" && specs.length === 1 && specs[0]!.kind === "steer" ? specs[0]! : null;
+  // The turn is for the minute, and the order he goes back to is the captain's own: the first time, he says what comes of it, for he will not ask again (T261).
+  const takes = dodge && !asked!.facts.again && closesAgain(ours(world)) ? " If she rakes us again then, we'll have to take it, unless you give me a course." : "";
   if (dodge?.kind === "steer" && dodgeWithin(ours(world).crew, dodge.heading, world.t, undefined, dodge.rake)) {
     const st = ours(world).crew.station!, name = spokenName(world, st.vessel) ?? String(asked!.facts.name ?? "her"); // the order he goes back to (T83)
     const then = st.mode === "close" ? `close ${name} again` : `take up our station on ${name} again`;
-    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
+    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.${takes}`)]);
   }
   // With no station, the turn is for the minute, or longer while she would rake us again (dodge.ts), and then back to the helm order in force (T83: hove to, she sailed on).
   // In the middle of a yaw, what the yaw would have gone back to, the yaw given up; chasing her, the chase again (the
@@ -1505,7 +1507,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
     // Turned already as far as she needs, he has only to keep the enemy there: not "steer E, and then come back to E".
     if (back.spec.kind === "steer" && compassName(back.spec.heading) === compassName(dodge.heading)) return drain(s, [spoken("master", `Aye aye, sir: I'll keep her abeam till she's past raking us, and then steer ${compassName(dodge.heading)}.`)]);
-    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} ${holdsFor(back.spec) ? "till she's past raking us" : "for the minute"}, and then ${back.words}.`)]);
+    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} ${holdsFor(back.spec) ? "till she's past raking us" : "for the minute"}, and then ${back.words}.${takes}`)]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.

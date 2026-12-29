@@ -38,7 +38,7 @@ import { gunPace, gunsOf } from "./guns.ts";
 import { shotAllowed, withinWill } from "./firing.ts";
 import { factsOf, heelAgainst, rakeOf, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
-import { ableToRake, beamTurns } from "./dodge.ts";
+import { ableToRake, beamTurns, rakedOn } from "./dodge.ts";
 import { armedEnemy } from "./enemies.ts";
 import { CLOSE_ABOARD, fightingCourses, FIGHTING_SAIL_RANGE, HALF_MILE } from "./fighting-sail.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
@@ -408,16 +408,21 @@ function rakeComing(world: World, her: Vessel, foes: readonly Vessel[], fought: 
   // Turning from a rake by the captain's yes: from hers, the master keeps her abeam himself, and asks no more while he can
   // (dodge.ts); from another's, the turn away from hers would undo it, and he only warns.
   const step = me.crew.station?.dodge, from = spec?.kind === "steer" && spec.forS !== undefined ? spec.rake : step && world.t < step.until ? step.rake : undefined;
-  const turns = beamTurns(world, me, seen).filter(({ h }) => (from === undefined || from === her.id) && (fought || !(inHand || openTo(h))));
+  const all = beamTurns(world, me, seen), turns = all.filter(({ h }) => (from === undefined || from === her.id) && (fought || !(inHand || openTo(h))));
   if (turns.length && from === her.id) return null;
   const best = turns[0], cost = best && fought ? openTo(best.h) : null;
+  // Turned already from another who would have us again on the turn from her: it is the one or the other, and he says so, once for both.
+  const either = all[0] && foes.find((o) => {
+    const at = o !== her && me.quarters?.rakes?.[o.id] === "turned" && ableToRake(world, me, o) ? sightOf(world, me, o) : null;
+    return !!at && at.lost === undefined && rakedOn(world, me, at, all[0]!.h);
+  });
   const n = best ? Math.min(POINTS_WORDS.length - 1, Math.max(1, Math.round(Math.abs(best.turn) / POINT))) : 0;
   return noticed("rake-coming", {
     due: world.t, // within the minute: no time to wait and see
     // One matter for the one ship, whichever end and whether coming or now: told no, he does not ask again a
     // minute later because she has come on to rake us (playtest 2026-12-11).
     // The ship we fight is one he may mean to close; asked of her already in this fight, he asks again in fewer words (T261).
-    facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(fought ? { fought: "yes" } : {}), ...(me.quarters?.rakes?.[her.id] ? { again: "yes" } : {}), ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}), ...cost },
+    facts: { name: spokenName(world, her.id) ?? her.ship.name, rake, now: f.sheRakes ? "yes" : "no", ...(fought ? { fought: "yes" } : {}), ...(me.quarters?.rakes?.[her.id] ? { again: "yes" } : {}), ...(best ? { alter: `${POINTS_WORDS[n]} to ${best.turn > 0 ? "starboard" : "larboard"}` } : {}), ...cost, ...(either ? { either: spokenName(world, either.id) ?? either.ship.name, eitherId: either.id } : {}) },
     matter: her.id,
     proposal: best ? { kind: "steer", heading: Math.round(best.h), rake: her.id } : null,
   });

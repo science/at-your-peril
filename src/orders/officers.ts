@@ -88,6 +88,7 @@ import { anchorChecks, lyingFast } from "./anchor-watch.ts";
 import { streamAgainst } from "./tide-set.ts";
 import { standInChecks } from "./stand-in-offer.ts";
 import { callChecks } from "./call-offer.ts";
+import { closesAgain } from "./dodge.ts";
 import { offing, pilotageChecks, standingInUnsure } from "./pilotage.ts";
 import { pilotChecks } from "./pilot-counsel.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
@@ -225,8 +226,13 @@ function mayRaise(world: World, f: Finding, t: number, inAction: boolean): boole
 /**
  * Said, and nothing asked (T261, the user, 2026-12-28): that a ship will rake us, when the captain has been asked of her in this
  * fight and has not said yes. He holds on, and knows what it costs. A fight is one beat to quarters (`Quarters.rakes`).
+ * So too after a yes, while his order to close brings her back under the fire (`closesAgain`); and when it is this ship or another (`either`).
  */
-const onlySaid = (world: World, f: Pick<Finding, "kind" | "matter">): boolean => f.kind === "rake-coming" && ours(world).quarters?.rakes?.[f.matter ?? ""] === "asked";
+function onlySaid(world: World, f: Pick<Finding, "kind" | "matter" | "facts">): boolean {
+  if (f.kind !== "rake-coming") return false;
+  const had = ours(world).quarters?.rakes?.[f.matter ?? ""];
+  return had === "asked" || !!f.facts.either || (had === "turned" && closesAgain(ours(world)));
+}
 /** Whether he puts it as a question: he has something to propose, and has not had his answer to it for good. */
 const puts = (world: World, f: Finding): boolean => !!f.proposal && !onlySaid(world, f);
 
@@ -572,7 +578,13 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   }
   if (!f || (f.kind === "call-offered" && o.findings.some((x) => x !== f && x.proposal && x.dueAt <= t + SOON && mayRaise(world, x, t, inAction)))) return said;
   // Nothing to propose: he mentions it, and asks nothing.
-  if (!f.proposal || !puts(world, f)) return [...said, remarked(o, f, t)];
+  if (!f.proposal || !puts(world, f)) {
+    if (f.kind === "rake-coming" && f.facts.either) { // one answer for the two of them: he asks of neither again in this fight
+      askedOnce(world, f);
+      askedOnce(world, { kind: f.kind, matter: f.facts.eitherId });
+    }
+    return [...said, remarked(o, f, t)];
+  }
   const matter = raised(o, f, t);
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
   askedOnce(world, f);
