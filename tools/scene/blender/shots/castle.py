@@ -268,7 +268,10 @@ def about(state):
     import cabin
     wool = cloth((0.018, 0.024, 0.050), 700.0, 0.95, 0.30, 0.5)
     for n, (long, wide, neck, folds, seed, lift) in {"cloak": (1.20, 0.25, 0.03, 5.5, 5.1, 0.0), "cape": (0.40, 0.23, 0.034, 4.5, 2.7, 0.02)}.items():
-        o = cabin.hung(n, long, wide, neck, folds, seed, wool, lift); o.location = (0.62, BACK - 0.035, 1.86)
+        o = cabin.hung(n, long, wide, neck, folds, seed, wool, lift)
+        for q in o.data.vertices:                                   # its hem drawn up where a fold stands out, or from above it is cut like a battlement
+            t = -q.co.z / long; q.co.z += t * t * (0.62 * (-q.co.y - 0.05 - lift) + 0.018 * mnoise.noise((q.co.x * 9, seed, 1.0)))
+        o.location = (0.62, BACK - 0.035, 1.86)
     lathe("peg", [(0.007, 0.0), (0.0065, 0.06), (0.012, 0.075), (0.010, 0.085), (0.0, 0.088)], at=(0.62, BACK - 0.02, 1.865), rot=(math.pi / 2 - 0.2, 0, 0), mat=oak, seg=24)
 
 

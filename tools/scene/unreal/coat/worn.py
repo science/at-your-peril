@@ -1,6 +1,6 @@
 """What a person wears on the head, cut to the head itself, for the portrait studio: it goes with the head when it turns (../wardrobe.py puts it there), as a coat does not.
-  WORK=folder blender -b --factory-startup -P worn.py -- <name> <cap|specs-up|specs-down|ring> [look.png]          (../shape.py wrote the head and the points of the face)
-cap: a plain linen cap with a drawn edge, and behind it a full caul with all her hair in it, down to the nape. specs: small round steel spectacles, on the nose or pushed up. ring: a gold ring in the left ear.
+  WORK=folder blender -b --factory-startup -P worn.py -- <name> <cap|hood|specs-up|specs-down|ring> [look.png]          (../shape.py wrote the head and the points of the face)
+cap: a plain linen cap with a drawn edge, and behind it a full caul with all her hair in it, down to the nape. hood: the hood of her cloak, drawn half over the cap. specs: small round steel spectacles, on the nose or pushed up. ring: a gold ring in the left ear.
 It writes <name>-<what>-coat.fbx. Centimetres; Unreal's y is turned over on the way in, as in coat.py, so that the face looks to -y with its left at +x."""
 import json, math, os, sys
 import bpy, bmesh
@@ -50,7 +50,7 @@ def add(o, kind, **kw):
 if what == "cap":
     linen = mat("linen", (0.72, 0.70, 0.64), 0.85); c = Vector((0, mid.y + 9.6, mid.z + 2.0)); rows = []
     # From the middle of the head outward, every way: round it from the edge above the brow to the nape, standing off it for the hair and gathered behind in a full caul that holds what is tied there.
-    CAUL, WIDE = Vector((0, mid.y + 16.5, mid.z - 4.0)), Vector((7.6, 9.6, 11.5)); ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    CAUL, WIDE = Vector((0, mid.y + 15.4, mid.z - 3.4)), Vector((8.6, 9.7, 11.6)); ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
     N_, R_ = 150, 44
     for i in range(R_):
         h = i / (R_ - 1); line = []
@@ -71,6 +71,26 @@ if what == "cap":
     ff = [(i * N_ + j, i * N_ + (j + 1) % N_, (i + 1) * N_ + (j + 1) % N_, (i + 1) * N_ + j) for i in range(R_ - 1) for j in range(N_)]
     o = part([p for r in rows for p in r], ff, linen); add(o, "SOLIDIFY", thickness=0.12, offset=0); add(o, "SUBSURF", levels=1)
     edge = [p.lerp(q, 0.4) for p, q in zip(rows[-2], rows[-1])]; tube(edge, 0.16, linen, True)
+elif what == "hood":
+    wool = mat("cloak", (0.05, 0.03, 0.02), 0.95); c = Vector((0, mid.y + 9.0, mid.z + 0.5)); N_, R_ = 170, 60; rows = []; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    # A loose bag of wool from behind the brow, over the cap and its caul, and down to the shoulders, where it goes into the cloak: made by heights, each an arch open before.
+    foot, crown = mid.z - 19.0, top + 2.6
+    for i in range(R_):
+        h = i / (R_ - 1); z = foot + (crown - foot) * math.sin(h * math.pi / 2) ** 0.92; k = (z - foot) / (crown - foot); line = []
+        up = ease(0.45, 1.0, k); shut = math.sqrt(max(0.0, 1 - ((z - (mid.z - 1)) / (crown - mid.z + 1)) ** 2)) if z > mid.z - 1 else 1.0
+        side_, back = (10.8 + 2.6 * ease(0.32, 0.0, k)) * shut ** 0.85, 14.8 + 1.2 * math.sin(math.pi * min(1, k * 1.1)) - 1.6 * ease(0.3, 0.0, k)
+        front = -1.5 + 2.6 * ease(0.75, 0.15, k) - 0.8 * up      # how far before the middle of the head its edge comes: least at the throat
+        for j in range(N_):
+            u = j / (N_ - 1) * 2 - 1; a = u * math.pi / 2       # round behind, from her right edge to her left
+            y = front + (back * shut ** 0.6 - front) * max(0.0, math.cos(a)) ** 0.62; x = side_ * math.copysign(abs(math.sin(a)) ** 0.72, a)
+            d = Vector((x, y, 0)); d = d.normalized() if d.length > 0.1 else Vector((0, 1, 0)); q = Vector((x * 0.13, y * 0.13, z * 0.07))
+            soft = 0.9 * noise.noise(q + Vector((2, 5, 1))) + 0.45 * math.sin(6.5 * a + 0.16 * z + 2 * noise.noise(q)) * ease(1.0, 0.35, k) + 0.25 * noise.noise(q * 3)
+            line.append(Vector((x, c.y + y, z)) + d * soft)
+        rows.append(line)
+    for _ in range(2): rows = [[(rows[i][j] * 2 + rows[i][max(0, j - 1)] + rows[i][min(N_ - 1, j + 1)] + rows[max(0, i - 1)][j] + rows[min(R_ - 1, i + 1)][j]) / 6 for j in range(N_)] for i in range(R_)]
+    ff = [(i * N_ + j, i * N_ + j + 1, (i + 1) * N_ + j + 1, (i + 1) * N_ + j) for i in range(R_ - 1) for j in range(N_ - 1)]
+    o = part([p for r_ in rows for p in r_], ff, wool); add(o, "SOLIDIFY", thickness=0.35, offset=0); add(o, "SUBSURF", levels=1)
+    hem = [r_[0] for r_ in rows] + [r_[-1] for r_ in reversed(rows)]; tube(hem, 0.42, wool)
 elif what.startswith("specs"):
     steel = mat("steel", (0.42, 0.42, 0.43), 0.28, 1); up = what.endswith("up"); tilt = math.radians(28 if up else 4)
     nose = head.ray_cast(Vector((0, mid.y - 20, mid.z - 0.6)), Vector((0, 1, 0)))[0]
@@ -110,5 +130,5 @@ if look:
     part(vs, fs, mat("skin", (0.5, 0.3, 0.22), 0.5)); sc = bpy.context.scene; sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", 32, True; sc.render.resolution_x = sc.render.resolution_y = 800
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.05, 0.06, 0.08, 1); l = bpy.data.lights.new("l", "AREA"); l.energy, l.size = 160000, 60; lo = bpy.data.objects.new("l", l); sc.collection.objects.link(lo)
     lo.location = (90, -100, 220); lo.rotation_euler = (mid - lo.location).to_track_quat("-Z", "Y").to_euler(); cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens, cam.data.clip_end = 85, 900
-    cam.location = mid + Vector(((70, -70, 12) if what != "cap" else (105, 5, 6))); cam.rotation_euler = (mid + Vector((0, 5, 0)) - cam.location).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = look; bpy.ops.render.render(write_still=True)
+    cam.location = mid + Vector(((70, -70, 12) if what not in ("cap", "hood") else (105, 5, 6))); cam.rotation_euler = (mid + Vector((0, 5, 0)) - cam.location).to_track_quat("-Z", "Y").to_euler(); sc.render.filepath = look; bpy.ops.render.render(write_still=True)
 print("AYP worn done", flush=True)

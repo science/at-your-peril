@@ -1,7 +1,7 @@
 """
 The quarterdeck and waist of the Pelican, from the game's own shape of her (../../shipshape.ts writes it; the drawing of the page): her planks, paint, iron and canvas are made here, for a
 photograph. X runs forward, Y to larboard, Z up, metres, from her own middle at the water; her deck is at 1.0. She lies in Gorey roads with the castle over the rail.
-States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `dusk` (the last yellow in the west); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
+States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `dusk` (the last yellow in the west), `dawn` (a pale line in the east, and she `sailing`); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
 castle there, as she has swung to her anchor; `casks`, `binnacle`; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
 """
 import os
@@ -127,6 +127,7 @@ def world(kind):
     cloud = t.nodes.new("ShaderNodeTexNoise"); m = t.nodes.new("ShaderNodeMapping"); m.inputs["Scale"].default_value = (1.6, 1.6, 6.0); t.links.new(g.outputs["Generated"], m.inputs[0]); t.links.new(m.outputs[0], cloud.inputs[0])
     cloud.inputs["Detail"].default_value, cloud.inputs["Scale"].default_value = 7, 1.4
     stops = {"morning": [(0.0, (0.62, 0.66, 0.70)), (0.10, (0.74, 0.77, 0.80)), (0.45, (0.52, 0.57, 0.63)), (1, (0.40, 0.46, 0.54))],
+             "dawn": [(0.0, (0.34, 0.36, 0.39)), (0.05, (0.27, 0.31, 0.37)), (0.3, (0.17, 0.21, 0.27)), (1, (0.10, 0.13, 0.19))],
              "dusk": [(0.0, (0.30, 0.25, 0.20)), (0.06, (0.20, 0.20, 0.21)), (0.3, (0.075, 0.095, 0.135)), (1, (0.030, 0.042, 0.075))],
              "night": [(0.0, (0.0030, 0.0036, 0.0050)), (0.3, (0.0016, 0.0021, 0.0034)), (1, (0.0010, 0.0014, 0.0025))]}[kind]
     e = r.color_ramp.elements; e[0].position, e[0].color = stops[0][0], (*stops[0][1], 1); e[1].position, e[1].color = stops[-1][0], (*stops[-1][1], 1)
@@ -134,12 +135,12 @@ def world(kind):
     mul = t.nodes.new("ShaderNodeMixRGB"); mul.blend_type, mul.inputs[0].default_value = "MULTIPLY", 0.55 if kind != "night" else 0.3
     k = t.nodes.new("ShaderNodeValToRGB"); k.color_ramp.elements[0].position, k.color_ramp.elements[1].position = 0.32, 0.66; k.color_ramp.elements[0].color, k.color_ramp.elements[1].color = (0.55, 0.57, 0.60, 1), (1.25, 1.22, 1.18, 1)
     t.links.new(cloud.outputs[0], k.inputs[0]); t.links.new(r.outputs[0], mul.inputs[1]); t.links.new(k.outputs[0], mul.inputs[2]); last = mul.outputs[0]
-    if kind == "dusk":                                              # the last yellow, low in the west, which is over her larboard side as she lies
+    if kind in ("dusk", "dawn"):                                              # the last yellow, low in the west, which is over her larboard side as she lies
         d = t.nodes.new("ShaderNodeVectorMath"); d.operation = "DOT_PRODUCT"; t.links.new(g.outputs["Generated"], d.inputs[0]); d.inputs[1].default_value = WEST
         a = t.nodes.new("ShaderNodeMapRange"); a.inputs[1].default_value, a.inputs[2].default_value = 0.2, 1.0; t.links.new(d.outputs["Value"], a.inputs[0])
         low = t.nodes.new("ShaderNodeMapRange"); low.inputs[1].default_value, low.inputs[2].default_value = 0.30, 0.0; t.links.new(s.outputs[2], low.inputs[0])
         both = t.nodes.new("ShaderNodeMath"); both.operation = "MULTIPLY"; t.links.new(a.outputs[0], both.inputs[0]); t.links.new(low.outputs[0], both.inputs[1])
-        add = t.nodes.new("ShaderNodeMixRGB"); add.blend_type = "ADD"; t.links.new(both.outputs[0], add.inputs[0]); t.links.new(last, add.inputs[1]); add.inputs[2].default_value = (0.95, 0.56, 0.20, 1); last = add.outputs[0]
+        add = t.nodes.new("ShaderNodeMixRGB"); add.blend_type = "ADD"; t.links.new(both.outputs[0], add.inputs[0]); t.links.new(last, add.inputs[1]); add.inputs[2].default_value = (0.95, 0.56, 0.20, 1) if kind == "dusk" else (0.62, 0.55, 0.42, 1); last = add.outputs[0]
     t.links.new(last, bg.inputs[0]); bg.inputs[1].default_value = 1.0
     bpy.context.scene.render.film_transparent = False
 
@@ -223,7 +224,7 @@ def casks(at):
 
 def build(state, view):
     s = set(state); night, dusk = "night" in s, "dusk" in s
-    ship("sailing" in s); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("night" if night else "dusk" if dusk else "morning")
+    ship("sailing" in s); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("dawn" if "dawn" in s else "night" if night else "dusk" if dusk else "morning")
     if "offing" not in s: shore(night, dusk)
     lamps = [tuple(map(float, q.split(":")[1:])) for q in state if q.startswith("lantern:")]
     for q in lamps: lantern(q[:2])

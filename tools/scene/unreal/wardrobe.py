@@ -113,7 +113,7 @@ def wear(name):
 WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "Renouf": ["ring"]}           # on the head itself (coat/worn.py), and turns with it
 
 
-OF = {"cap": "linen", "specs": "steel", "ring": "gold"}
+OF = {"cap": "linen", "hood": "cloak", "specs": "steel", "ring": "gold"}
 
 
 def head_of(actor): return next(c for c in actor.get_components_by_class(unreal.SkeletalMeshComponent) if c.get_name() == "Face").get_socket_transform("head", unreal.RelativeTransformSpace.RTS_WORLD)

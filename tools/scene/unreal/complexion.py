@@ -3,7 +3,8 @@ import numpy as np
 
 # The least green and blue there may be in his skin, for its red, and how much of the way to it he is brought; then how much his hair is greyed. Sir Edmund's skin was the colour of brick
 # in the light of his cabin. Mr Ashby's red is the user's wish, and only the worst of it is taken off: light that has gone through his nose and ears burnt there.
-PALE = {"Carrow": (.60, .42, .6, .65), "Ashby": (.35, .24, .9, 0), "Abbe": (.55, .40, .5, 0), "Renouf": (.46, .32, .5, 0), "Dauvergne": (.50, .36, .6, 0), "Penhallow": (.50, .36, .5, 0), "Count": (.50, .37, .55, 0)}
+PALE = {"Carrow": (.60, .42, .6, .65), "Ashby": (.35, .24, .9, 0), "Abbe": (.55, .40, .5, 0), "Renouf": (.52, .38, .65, 0), "Dauvergne": (.50, .36, .6, 0), "Penhallow": (.50, .36, .5, 0), "Count": (.46, .31, .45, 0),
+        "Corlay": (.55, .41, .75, 0)}
 
 
 # Whose lips are to be made less pink, and how much: Epic's young men came out as if they were painted.

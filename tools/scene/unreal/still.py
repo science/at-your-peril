@@ -16,14 +16,15 @@ SHOTS = json.load(open(HERE + "/../shots.json"))
 ROOM = {"inn": dict(sky=(2.4, (.78, .87, 1)), sun=(.8, (1, .66, .36)), fire=(.55, (1, .60, .34)), candle=(3, (1, .60, .30))),
         "flagship": dict(sky=(4.2, (.86, .94, 1)), sun=(.9, (1, .74, .45)), water=(3, (.9, 1, .96)), lamp=(7, (1, .58, .28)), candle=(7, (1, .58, .28)))}
 ROOM["castle"] = dict(sky=(9.0, (.86, .93, 1)), sun=(6.0, (1, .92, .76)), fire=(.34, (1, .62, .34)))
+ROOM["deck dawn"] = dict(sky=(1.6, (1, 1, 1)), sun=(0, (1, 1, 1)), town=(1, (1, .6, .3)))
 ROOM["deck night"] = dict(sky=(4.5, (.75, .85, 1)), lantern=(110, (1, .56, .24)), town=(2.2, (1, .6, .3)))
 ROOM["deck morning"] = dict(sky=(1.5, (.93, .97, 1)), sun=(1.6, (1, .93, .84)))
 ROOM["deck dusk"] = dict(sky=(1.0, (1, 1, 1)), lantern=(.9, (1, .58, .26)), town=(2.0, (1, .6, .3)))
 ROOM["supper"] = dict(candle=(8.5, (1, .60, .30)), lamp=(3.0, (1, .58, .28)))
-ROOM["council"] = dict(sky=(2.6, (.92, .97, 1)))
+ROOM["council"] = dict(sky=(2.6, (1, .945, 1.0)))
 # In a room whose own light he is lit by, one number does for them all: what Unreal's picture is short of Blender's.
 LIT = float(os.environ.get("LIT", "1"))
-HIM = {"supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.25), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
+HIM = {"deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
 BEYOND = {"castle": dict(sky=(.85, (1, 1, 1)), sun=(.75, (1, .92, .8)))}
 
 # How bright the harbour is through the glass.
