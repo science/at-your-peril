@@ -383,8 +383,8 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (gainsRoom(world)) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
-  // Too late for the light, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
-  return world.t >= bar.from - toTheBar(world, to) && world.t + timeTo(world, to) <= marksUntil(world);
+  // Too late for the light, and more than a mile off, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
+  return world.t >= bar.from - toTheBar(world, to) && (far < NAUTICAL_MILE || world.t + timeTo(world, to) <= marksUntil(world));
 }
 
 /** How long she will be to the bar by way of the entry (s): down the line she has the wind free. */
