@@ -68,6 +68,13 @@ describe("read as something else than they said", () => {
       "stand in": ["stand in to meet the boat"],
     }),
     ...each("the four to be fetched", { "fetch them": ["send them in", "load them into the boat", "bring the men in"] }),
+    // Typed by a newcomer on the whole mission's play, and not understood (docs/review/mission-2-night-of-the-28th.md).
+    ...each("off the pilot's bay", {
+      "is there enough water on the bar": ["how long till there is water on the bar?", "how long until the tide serves?", "when does the tide serve?", "how long before there's enough water over the bar?"],
+      "are we on the line": ["which are the marks?", "Renouf, which are the marks?", "how are the marks?"],
+      "are we aground": ["why are we aground?", "what is holding her?", "what are we stuck on?"],
+      "what would you advise": ["how do we get in?", "how do I take her in?"],
+    }),
     ...each("off the pilot's bay", { "ask the pilot": ["where is the pilot"], "is there enough water on the bar": ["can we get out tonight"] }),
     ...each("off the battery", {
       "storm the battery": ["send the men in", "send the marines ashore", "send them in now", "land them", "land everyone", "send the boats in", "send the marines to the battery", "send the men to take the battery", "send the cutter in"],

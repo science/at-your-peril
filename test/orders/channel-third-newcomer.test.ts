@@ -183,7 +183,7 @@ describe("small words put right", () => {
   it("aground with the flood about to lift her, he does not name the hour that it is now", () => {
     const w = onTheSand(15, 0); const soon = () => { const t = floatsAt(w, ours(w)); return t !== null && t - w.t <= 600; };
     for (let i = 0; i < 120 && !soon(); i++) steps(w, 1);
-    expect(ours(w).ship.aground).toBeTruthy(); closeInquiry(w); w.officers.silenced.push("aground");
+    expect(ours(w).ship.aground).toBeTruthy(); closeInquiry(w);
     expect(say(session(w), "what would you advise?")).toMatch(/heave her off on the flood, in \w+ minutes or so\./);
   });
 });
