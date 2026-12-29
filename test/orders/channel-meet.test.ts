@@ -9,7 +9,7 @@ import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
-import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { boatOfficerOf, wayRound } from "../../src/orders/boat-officer.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { outsideTheBar } from "../../src/orders/channel.ts";
 import { sandChecks } from "../../src/orders/channel-sand.ts";
@@ -127,6 +127,21 @@ function pastTheBar(along: number): Session {
   me.crew.helm.order = { kind: "course", heading: out }; say(s, "set the topsails"); w.officers.inquiry = null;
   return s;
 }
+// Seed 2, both boats from the first (2026-12-28): the ship swung to her anchor outside, the way straight to her looked clear for a moment, and the cutter left the channel and went
+// round and round in the pool with sixteen men in her till the ebb left her dry.
+describe("a boat coming out to a ship that lies outside the sands", () => {
+  it("keeps to the pilot's channel till she is over the bar, however the ship swings", () => {
+    const s = goingOut(-2280), w = s.clock.world, cutter = boatVessel(w, "first-cutter")!, o = boatOfficerOf(cutter)!, wrong: string[] = [];
+    // Where she was, hour by hour of that ebb, and where the ship lay as she swung.
+    for (const t of [at(19, 47), at(19, 53), at(20, 3), at(20, 23)]) for (const [along, off] of [[150, -34], [51, 68], [34, 95], [-300, 0], [-1400, 10]] as const) for (const ship of [onTheLine(-2280, -142), onTheLine(-2397, -107), onTheLine(-2345, -110)]) {
+      w.t = t; delete o.round; Object.assign(cutter.ship, onTheLine(along, off));
+      const to = wayRound(w, cutter, o, ship), next = to && byTheLine(to);
+      if (!next || Math.abs(next.off) > 5 || next.along >= along || next.along < along - 200) wrong.push(`${along} ${off} at ${t}: ${JSON.stringify(next)}`);
+    }
+    expect(wrong).toEqual([]);
+  }, 120_000);
+});
+
 // She ran on ten minutes past the bar at seed 3, for it was said only to a captain who asked; the cutter missed her in the dark, and the night was worth half as many men (2026-12-28).
 describe("clear of the sands with a boat of ours still to come", () => {
   it("the first lieutenant says so of himself, the clock stopping for it, and a yes has her lie to", () => {

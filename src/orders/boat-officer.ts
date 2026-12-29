@@ -65,7 +65,7 @@ import { boatSeesUs } from "./seeing-done.ts";
 import { wayAsked } from "./officers.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo, clearWide } from "./clear-water.ts";
-import { noRoomToLieTo } from "./channel.ts";
+import { noRoomToLieTo, outByLine } from "./channel.ts";
 import { SHOVE_MOST } from "./ground.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { shoalRoute } from "./shoal-route.ts";
@@ -1897,6 +1897,8 @@ export function returnMarks(world: World, boat: Vessel): { place: Pt; gate: Pt; 
 export function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null {
   const s = boat.ship, draught = boat.cls.hull.draught;
   if (Math.hypot(to.x - s.x, to.y - s.y) < ROUND_NEAR) { delete o.round; return null; }
+  const channel = outByLine(world, s, to);
+  if (channel) { delete o.round; return channel; }
   const was = o.round;
   if (was && world.t - was.looked < ROUND_EVERY) {
     if (!was.points.length) return null;

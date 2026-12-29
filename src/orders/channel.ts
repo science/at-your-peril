@@ -477,6 +477,18 @@ export function offAndOn(world: World): boolean {
 /** She is to seaward of the bar: outside, though it may be in the mouth of the channel. */
 export const outsideTheBar = (world: World): boolean => !!world.channel && (channelStage(world) === "offing" || byTheLine(ours(world).ship).along < BAR_FROM);
 
+/** How far ahead of her upon the line one of our boats steers among the sands (m). */
+export const BOAT_AHEAD = 100;
+/**
+ * Where a boat inside the bar steers for, bound for a place outside it: along the pilot's line, till she is over it; null for any other passage. Routed as on an open coast (`shoalRoute`)
+ * she had no way once the bar would be dry within two hours, though she would be over it in half an hour, and went round and round in the pool till the ebb left her there.
+ */
+export function outByLine(world: World, from: { x: number; y: number }, to: { x: number; y: number }): { x: number; y: number } | null {
+  if (!world.channel) return null;
+  const a = byTheLine(from).along;
+  return a > BAR_FROM && byTheLine(to).along < BAR_FROM ? onTheLine(Math.max(BAR_FROM - 1, a - BOAT_AHEAD)) : null;
+}
+
 /**
  * Under way among the pilot's sands: the channel is a hundred yards wide, and there is no lying to in it for a boat. She is not asked to till she is clear of them: a yes to
  * that put her on the bank three evenings of four (scripts/channel-smart-way.ts, 2026-12-28).

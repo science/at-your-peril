@@ -6,7 +6,7 @@
  * and goes again. Once she could not be back in time for the ship to be got out over the bar, she lies alongside, and it is the captain who sends her.
  */
 import { skyPlace } from "../core/sky.ts";
-import { barWater, boatBar, channelStage, outsideTheBar } from "./channel.ts";
+import { barWater, BOAT_AHEAD, boatBar, channelStage, outByLine, outsideTheBar } from "./channel.ts";
 import { boatInPlace, boatName, boatVessel, shoreBoat } from "./boats.ts";
 import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { partyOf, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, type Landing, type ShoreParty } from "./landing.ts";
@@ -163,15 +163,13 @@ export const JOLLY = "jolly-boat";
 const LOWERED_IN = 240, FLOATS_IN = 0.5;
 /** The bar is behind her from here on, standing in; and from there on, coming out (m along the pilot's line). */
 const INSIDE_BAR = -1200, OVER_BAR = -1750;
-/** How far ahead of her upon the line the jolly boat steers (m). */
-const JOLLY_AHEAD = 100;
 /** Where a boat steers for on her way between a ship outside the sands and the beach: along the pilot's channel, and not across the banks to either side of it. */
 function byChannel(world: World, from: Pt, to: Pt): Pt {
   if (!world.channel) return to;
-  const a = byTheLine(from).along, b = byTheLine(to).along;
-  if (a > OVER_BAR && b < OVER_BAR) return onTheLine(Math.max(OVER_BAR - 1, a - JOLLY_AHEAD));
+  const a = byTheLine(from).along, b = byTheLine(to).along, out = outByLine(world, from, to);
+  if (out) return out;
   if (a < OVER_BAR && b > OVER_BAR) return onTheLine(OVER_BAR + 1);
-  return b > a && a < INSIDE_BAR ? onTheLine(a + JOLLY_AHEAD) : to;
+  return b > a && a < INSIDE_BAR ? onTheLine(a + BOAT_AHEAD) : to;
 }
 
 /** The jolly boat put to it. False if she is away with the pilot, or at it already. */
