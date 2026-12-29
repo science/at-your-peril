@@ -55,6 +55,10 @@ describe("told in plain words", () => {
     expect(kinds("weigh anchor and head out of the channel while sending the two boats back for one more load, and meet those boats out in the deeper water")).toEqual(["meet-outside", "take-off", "take-off", "weigh"]);
     expect(kinds("weigh anchor and go out while the boats fetch another load")).toEqual(["meet-outside", "take-off", "take-off", "weigh"]);
   });
+  it("is understood before there is anybody to fetch, and answered so", () => {
+    const early = createSession(start(), { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    expect(say(early, "have the boats meet us outside")).toContain("There's nobody on the beach for the boats to fetch, sir.");
+  });
   it("and other lines about the boats and the bar are read as they were", () => {
     expect(kinds("send both boats for the soldiers")).toEqual(["take-off", "take-off"]);
     expect(kinds("recall the cutter")).not.toContain("meet-outside");

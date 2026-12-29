@@ -35,8 +35,11 @@ const whom = (said: string): string => (/jolly/.test(said) ? "send the jolly boa
 
 /** The orders in the line, with the meeting first; null where no meeting is spoken of. */
 export function meetApart(text: string, ctx: ParseContext): string[] | null {
-  if (!ctx.outward) return null; // in the pilot's channel, the passengers landed: nowhere else have the boats two places to come back to
   const m = MEETINGS.map((re) => re.exec(text)).find((x) => x);
+  if (!ctx.outward) {
+    // In the pilot's channel, the passengers landed: nowhere else have the boats two places to come back to. Before that it is understood by itself, and answered as things stand.
+    return m && m[0].trim() === text.trim() && ctx.marks.some((x) => x.place && x.id === "entry") ? [MEET_OUTSIDE] : null;
+  }
   const rest = m ? `${text.slice(0, m.index)} | ${text.slice(m.index + m[0].length)}` : text;
   const parts = rest.split(/\s*(?:\||\b(?:and then|then|and|while|whilst|so|but)\b|(?=\b(?:we'll|we will|i'll)\b))\s*/).map((p) => p.trim()).filter((p) => p && !/^(?:can|could|will|now)$/.test(p));
   const read = parts.map((p) => (WEIGH.test(p) ? "weigh anchor" : GOES.test(p) ? "go out" : SENDS.test(p) ? whom(p) : null)), goes = read.includes("go out") || read.includes("weigh anchor"), sends = read.some((r) => r?.startsWith("send"));
