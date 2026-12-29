@@ -58,6 +58,7 @@ const CHANNEL: readonly Row[] = [
   [/^(?:are|is|have|do|does|will) (?:they|2|marks|2 marks|those marks|those 2|rock|mill|it|rock and mill|rock and windmill)(?: (?:come|coming|closing|getting|still|nearly|yet|now|all|look|looking|be))* (?:together|in line|in 1|lined up|line up|right|true|open|opening|apart|shut|closed|near|close|on)(?: (?:yet|now|enough|to you|with (?:each other|mill|windmill|rock)))*$/, "are we on the line"],
   [/^which (?:way|direction) (?:do|should|must) (?:we|i|she) (?:need|want|have|ought)? ?(?:to )?(?:go|turn|steer|come|head)\b.*$/, "what course should I steer"],
   // How far.
+  [/^(?:is|was) (?:this|that|it) (?:really |only |all )?(?:bar|bar then)$/, "is there enough water on the bar"],
   [/^(?:is|was) (?:this|that|it|here)(?: (?:place|pool|it|spot|anchorage|where|we|let go|anchor|drop|to|should|stop|our))+$/, "where is the pool"],
   [new RegExp(`^(?:how far|how much further|how much farther|how long|where)(?: is it| have we| do we have|'s)?(?: (?:got|left|still|to go|now))* (?:to|is|from|for)? ?(?:this |that |our |your )?(?:pool|anchorage)(?: .*)?$`), "where is the pool"],
   [/^how(?:'s| is| are| does| do) (?:that |those |our |seaweed |2 )*(?:rock|marks|mill|windmill)(?: (?:and|under|over) (?:that |seaweed )?(?:rock|mill|windmill))?(?: (?:look|looking|doing|bearing|standing|lie|lying|now|from here))*$/, "are we on the line"],

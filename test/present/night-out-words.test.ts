@@ -22,3 +22,8 @@ it("a ship that lay on the sand while they waited is told of on the last page, a
   // A touch, and off again, is no part of it.
   ours(w).layAground = { from: 10 * 3600, to: 10 * 3600 + 300 }; expect(nightLostWords(w).join(" ")).not.toMatch(/sand from/);
 });
+
+it("with only a load of them come down to the beach, the last page does not have them all waiting on it", () => {
+  const w = pilotsLevel(1); w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; soldiersOf(w)!.ferried!.most = 22;
+  expect(nightOutWords(w).join(" ")).toMatch(/Twenty-two of the hundred and twenty came down to the beach, and waited for your boats until you were gone\. The rest had not left the wood, and they have only until daybreak/);
+});
