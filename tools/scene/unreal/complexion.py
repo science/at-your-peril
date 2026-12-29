@@ -3,12 +3,24 @@ import numpy as np
 
 # The least green and blue there may be in his skin, for its red, and how much of the way to it he is brought; then how much his hair is greyed. Sir Edmund's skin was the colour of brick
 # in the light of his cabin. Mr Ashby's red is the user's wish, and only the worst of it is taken off: light that has gone through his nose and ears burnt there.
-PALE = {"Carrow": (.60, .42, .6, .65), "Ashby": (.35, .24, .9, 0)}
+PALE = {"Carrow": (.60, .42, .6, .65), "Ashby": (.35, .24, .9, 0), "Abbe": (.55, .40, .5, 0), "Renouf": (.46, .32, .5, 0), "Dauvergne": (.50, .36, .6, 0), "Penhallow": (.50, .36, .5, 0), "Count": (.50, .37, .55, 0)}
+
+
+# Whose lips are to be made less pink, and how much: Epic's young men came out as if they were painted.
+LIPS = {"Dauvergne": .8, "Armand": 1.0, "Abbe": .7, "Renouf": .7, "Penhallow": .7, "Corlay": .5, "Count": .5}
+
+
+def lips(man, much):
+    """What is as blue as it is green and much redder than either is a lip: it is brought toward the colour of the skin about it, and a little darker."""
+    red = np.maximum(man[..., 0], 1e-6); r1, r2 = man[..., 1] / red, man[..., 2] / red
+    k = much * np.clip((r2 - .82 * r1) / (.16 * r1 + 1e-6), 0, 1) * np.clip((.80 - r1) / .12, 0, 1)
+    out = man.copy(); out[..., 2] -= k * np.maximum(man[..., 2] - .74 * man[..., 1], 0); out[..., 0] *= 1 - .14 * k; out[..., 1] *= 1 - .02 * k; return out
 
 
 def put_right(man, who, collar=0.0):
     """Skin less red, and hair grey and not straw. Gilt has as little blue as skin, but more green, and less blue than hair: it is let alone, and so is his coat.
     `collar`: how far down the picture his collar is, if there is no gilt above it. His hair in the shade is as short of blue as gilt."""
+    if who in LIPS: man = lips(man, LIPS[who])
     if who not in PALE: return man
     green, blue, much, grey = PALE[who]; red = man[..., 0].copy(); r1, r2 = (man[..., i] / np.maximum(red, 1e-6) for i in (1, 2))
     blues = np.clip((r2 - .40) / .12, 0, 1); blues[:int(collar * len(blues))] = 1

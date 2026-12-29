@@ -78,6 +78,9 @@ def main():
     t0 = time.time()
     info = shot.build(state, vname) or {}
     look_from(view)
+    if view.get("probe"):                                           # the lamps themselves are to be seen in it, though no picture shows them; but not the flames, too small for it and too near him, which ../unreal/sitting.py lights
+        for o in s.objects:
+            if o.type == "LIGHT" and o.data.type != "SUN" and not o.name.startswith("flame"): o.visible_camera = True
     # Hands on ids: each thing the player can point at, by its name, over everything it is made of.
     k = 0
     for o in list(s.objects):

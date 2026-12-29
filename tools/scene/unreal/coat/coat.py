@@ -1,6 +1,8 @@
 """Cuts an officer's coat, waistcoat and neckcloth to a figure's own shape, for the portrait studio (../studio.py).
   WORK  the folder outside the repository that holds <name>-Body.obj, -Face.obj and -joints.json (../shape.py)
-  blender -b --factory-startup -P coat.py -- <name> <lieutenant|admiral> [look.png]
+  blender -b --factory-startup -P coat.py -- <name> <cut> [look.png]
+The cuts are CUTS, below: an officer's, by his rank, and what a man ashore wore. CLOAK=1 lays a cloak over whichever it is, its hood lying back. The cloths' own colours are
+the studio's (../wardrobe.py), for each person.
 Centimetres. Unreal's y is turned over on the way in, so that here he faces -y with his left hand at +x. Nothing of Epic's is in what comes out:
 the body is only the tailor's dummy."""
 import json, math, os, sys
@@ -54,7 +56,18 @@ def cloth(n, rgb, rough=0.85):
     return m
 
 
+# facing: the lapels' cloth; edge: the collar's piping; lace: rows of it on the cuff; bullion: his epaulettes; stock: a black stock and no neckcloth tied; button: of what;
+# fall: a collar that turns down, and of what; shut: buttoned to the throat; kerchief: knotted about the neck, of its own cloth; ease: cut for a stouter man, in centimetres.
+CUTS = {"lieutenant": dict(facing="white", edge="white"), "admiral": dict(lace=3, bullion=True), "captain": dict(bullion=True, stock=True),
+        "civil": dict(button="horn", fall="blue"), "gentleman": dict(button="horn", fall="velvet", ease=0.7), "riding": dict(button="horn", fall="blue", shut=True),
+        "jacket": dict(button="horn", fall="blue", kerchief=True, ease=0.4), "gown": dict(button="horn", gown=True, shut=True)}
+CUT = CUTS[rank]
+CLOAK = os.environ.get("CLOAK") == "1"
+if CLOAK: made_for += "-cloak"
 BLUE, WHITE, LINEN, GILT = cloth("blue", (0.012, 0.018, 0.045)), cloth("white", (0.62, 0.59, 0.51)), cloth("linen", (0.78, 0.76, 0.71)), cloth("gilt", (0.83, 0.58, 0.22), 0.32)
+HORN, VELVET, STOCK, KERCHIEF, WOOL = cloth("horn", (0.03, 0.022, 0.016), 0.4), cloth("velvet", (0.035, 0.022, 0.014)), cloth("stock", (0.008, 0.008, 0.009), 0.6), cloth("kerchief", (0.30, 0.03, 0.02)), cloth("cloak", (0.05, 0.03, 0.02))
+NAMED = {"white": WHITE, "blue": BLUE, "velvet": VELVET, "horn": HORN, "gilt": GILT}
+AT_NECK = KERCHIEF if CUT.get("kerchief") else STOCK if CUT.get("stock") else LINEN
 
 
 def apply(o, kind, **kw):
@@ -91,6 +104,7 @@ POSES = {
     "giving": {"r": dict(upper=(0.12, 0.80, -0.58), fore=(-0.16, 0.98, -0.06), lie=30, curl=(30, 34, 18), first=(20, 28, 12), thumb=(10, 24)),
                "l": dict(upper=(0.34, 0.44, -0.83), fore=(-0.72, 0.69, -0.03), lie=6, curl=(8, 12, 8), first=(4, 8, 6), thumb=(0, 6))},
 }
+if CLOAK: POSES["standing"] = {k: dict(upper=(0.20, 0.10, -0.97), fore=(0.04, 0.22, -0.97), lie=80, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=80.0) for k in "rl"}      # under it his arms hang
 from mathutils import Quaternion
 
 
@@ -259,6 +273,7 @@ MID = 158.0                                                        # the pit of 
 
 
 def opening(z):                                                    # half the width of the coat's opening at each height
+    if CUT.get("shut"): return 0.25 + 3.0 * ease(153.5, 158, z)
     return 3.4 + 2.2 * ease(142, 156, z) + 5.5 * ease(122, 96, z)
 
 
@@ -273,7 +288,7 @@ def coat_is(p):
     arm = sleeve(p)
     if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < arm[1] - 2.5
     if p.z < 90 or (p.y < J["spine_05"].y and abs(p.x) < opening(p.z)): return False
-    return not (ring(p) < 9.4 and p.z > 148) and p.z < 168
+    return not (ring(p) < (8.6 if CUT.get("shut") else 9.4) and p.z > (152.5 if CUT.get("shut") else 148)) and p.z < 168
 
 
 def vest_is(p):
@@ -282,7 +297,7 @@ def vest_is(p):
 
 
 def out(p):                                                        # a coat stands off more at the breast and the arm's hollow than on the shoulder
-    return 1.7 + 0.9 * ease(142, 128, p.z) * ease(19, 15, abs(p.x)) - 0.5 * ease(16, 21, abs(p.x))
+    return CUT.get("ease", 0) + 1.7 + 0.9 * ease(142, 128, p.z) * ease(19, 15, abs(p.x)) - 0.5 * ease(16, 21, abs(p.x))
 
 
 coat, coat_all = shell("coat", out, BLUE, coat_is)
@@ -327,14 +342,18 @@ def button(n, at, way, r=1.05):
     m = bpy.data.meshes.new(n); b.to_mesh(m); b.free()
     o = bpy.data.objects.new(n, m); bpy.context.scene.collection.objects.link(o)
     o.matrix_world = Matrix.Translation(at) @ way.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Scale(r, 4)
-    m.materials.append(GILT); m.polygons.foreach_set("use_smooth", [True] * len(m.polygons))
+    m.materials.append(NAMED[CUT.get("button", "gilt")]); m.polygons.foreach_set("use_smooth", [True] * len(m.polygons))
     return o
 
 
 coat_whole = BVHTree.FromPolygons([v.co.copy() for v in coat.data.vertices], [list(p.vertices) for p in coat.data.polygons])
-FACING = WHITE if rank == "lieutenant" else BLUE
+FACING = NAMED[CUT.get("facing", "blue")]
 TOP, FOOT = 155.6, 112.0
-for s in (1, -1):
+if CUT.get("shut") and not CUT.get("gown"):                          # one row of buttons down the middle, the left front lapped over the right
+    rows = soft([[front(coat_all, -1.6 + 3.4 * j / 9, 153.5 - 41 * i / 40, 0.5 + 0.12 * math.sin(i * 0.9)) or Vector((0, -12, 150)) for j in range(10)] for i in range(41)])
+    strip("lap", rows, BLUE, 0.4)
+    for k in range(8): button(f"front{k}", rows[1 + 5 * k][5] + Vector((0, -0.35, 0)), Vector((0, -1, 0.08)), 0.95)
+for s in () if CUT.get("shut") else (1, -1):
     rows, ups = [], 34
     for i in range(ups):
         z = TOP + (FOOT - TOP) * i / (ups - 1)
@@ -360,8 +379,9 @@ for s in (1, -1):
         c = f.calc_center_median(); hit = laid.ray_cast(c - Vector((0, 0.7, 0)), Vector((0, 1, 0)), 9)[0]
         if hit is not None and (sleeve(c) or (0,))[0] < 26: gone.append(f)
     print("AYP cut away before the lapel:", len(gone)); bmesh.ops.delete(b, geom=gone, context="FACES"); b.to_mesh(coat.data); b.free()
-    for k in range(9):                                              # nine a side, on the lapel's outer edge
-        i = 1 + (ups - 4) * k / 8
+    many = 9 if CUT.get("button", "gilt") == "gilt" else 6           # nine a side, on the lapel's outer edge; fewer on a plain coat
+    for k in range(many):
+        i = 1 + (ups - 4) * k / (many - 1)
         r = rows[int(i)]
         n = (r[9] - r[11]).cross(rows[int(i) + 1][10] - r[10]).normalized()
         if n.y > 0: n = -n
@@ -383,10 +403,18 @@ for i in range(9):
     rows.append(row)
 rows = [r for r in rows]
 for _ in range(8): rows = [[(r[j] * 2 + r[max(0, j - 1)] + r[min(48, j + 1)]) / 4 for j in range(49)] for r in rows]
-strip("collar", rows, BLUE, 0.55)
-edge = WHITE if rank == "lieutenant" else BLUE                      # an admiral's undress coat of 1795 has no lace but on the cuffs
+if CUT.get("fall"):                                                  # turned down: up to the neckcloth's edge, over, and down outside itself upon his shoulders
+    about = Vector((NECK.x, NECK.y + 0.6, 0)); up, down = [], []
+    way = [(Vector((p.x, p.y, 0)) - about).normalized() for p in rows[0]]
+    for i in range(7): up.append([rows[0][j].lerp(rows[-1][j], 0.76 * i / 6) for j in range(49)])
+    for i in range(1, 10):
+        h = i / 9; fore = [ease(0.2, 1.0, -w.y) for w in way]
+        down.append([up[-1][j] + way[j] * (1.15 * math.sin(math.pi * min(1, h * 1.6) / 2) + 1.7 * h ** 1.6 + 0.12 * math.sin(j * 0.7)) + Vector((0, 0, 0.5 * math.sin(math.pi * min(1, h * 3)) - (6.2 + 0.7 * fore[j]) * h ** 1.25)) for j in range(49)])
+    strip("collar", up + down, NAMED[CUT["fall"]], 0.45)
+elif not CUT.get("gown"): strip("collar", rows, BLUE, 0.55)
+edge = NAMED[CUT.get("edge", "blue")]                      # an admiral's undress coat of 1795 has no lace but on the cuffs
 rows = [[p + (p - Vector((NECK.x, NECK.y + 0.6, p.z))).normalized() * 0.12 for p in r] for r in rows]
-strip("collar-edge", [[p + Vector((0, 0, 0.16)) for p in rows[-1]], [p.lerp(q, 0.35) + (p - Vector((NECK.x, NECK.y, p.z))).normalized() * 0.32 for p, q in zip(rows[-1], rows[-2])]], edge, 0.22)
+if not CUT.get("fall") and not CUT.get("gown"): strip("collar-edge", [[p + Vector((0, 0, 0.16)) for p in rows[-1]], [p.lerp(q, 0.35) + (p - Vector((NECK.x, NECK.y, p.z))).normalized() * 0.32 for p, q in zip(rows[-1], rows[-2])]], edge, 0.22)
 
 # --- the neckcloth: wound twice, its folds running round and sinking to the front; then the knot, and its ends over the shirt's frill
 rows, only_face = [], BVHTree.FromPolygons([Vector(v) for v in fv], ff)
@@ -402,6 +430,7 @@ def throat(j, z):
 # It goes up to the jaw, and under the chin to where the chin begins, or his skin would come through it.
 tops = [next((z / 10 for z in range(1718, 1600, -2) if all(throat(j, z / 10 - k) < 8.3 for k in (0, 0.4, 0.8))), 160.0) for j in range(96)]
 for _ in range(3): tops = [min(tops[j], (tops[j - 1] + tops[j] + tops[(j + 1) % 96]) / 3) for j in range(96)]
+if CUT.get("gown"): tops = [154.2 + 1.0 * math.cos(2 * math.pi * j / 96) + 0.40 * (tops[j] - 154.2) for j in range(96)]      # a kerchief low about her neck, and no man's neckcloth
 print("AYP the neckcloth's top, back, side, front, side:", [round(tops[j], 1) for j in (0, 24, 48, 72)])
 for i in range(40):
     h = i / 39
@@ -420,12 +449,12 @@ for i in range(40):
     for j in range(96):
         t = 2 * math.pi * j / 96
         d = Vector((math.sin(t), math.cos(t), 0))
-        slant = 6.6 * h + 0.42 * math.sin(t + 0.7) + 0.20 * math.sin(2 * t) + 0.55 * noise.noise(Vector((d.x * 1.6, d.y * 1.6, h * 2.2)))
+        slant = (2.2 if CUT.get("stock") else 2.8 if CUT.get("gown") else 6.6) * h + 0.42 * math.sin(t + 0.7) + 0.20 * math.sin(2 * t) + 0.55 * noise.noise(Vector((d.x * 1.6, d.y * 1.6, h * 2.2)))
         f = slant % 1.0                                             # each turn of it laps over the one below: a slow swell and a quick fall
         fold = 0.55 * (f ** 0.8 if f < 0.86 else (1 - f) / 0.14 * 0.886) - 0.12
         fold += 0.20 * noise.noise(Vector((d.x * 4 + 9, d.y * 4, h * 11)))
         rows[i][j] += d * fold * (0.35 + 0.65 * math.sin(math.pi * min(1, 0.08 + h)))
-strip("neckcloth", rows, LINEN, 0.3, closed=True)
+strip("neckcloth", rows, AT_NECK, 0.3, closed=True)
 
 
 def tail(n, a, b, wide, seed, lift, mat=LINEN, pleats=3.0, cup=0.5):
@@ -448,10 +477,13 @@ def tail(n, a, b, wide, seed, lift, mat=LINEN, pleats=3.0, cup=0.5):
 
 low_front = rows[8][48] + Vector((0, -0.9, 0))
 breast = min(p.y for p in rows[2]) - 0.8
-tail("frill-l", Vector((1.0, breast + 0.6, 153.5)), Vector((2.0, low_front.y, 137.5)), 3.4, 0.3, 0.7, pleats=4.5)
-tail("frill-r", Vector((-1.0, breast + 0.6, 153.5)), Vector((-1.7, low_front.y, 137.5)), 3.4, 2.1, 0.7, pleats=4.5)
-tail("end-l", low_front + Vector((0.5, -0.4, 0.2)), Vector((2.7, breast - 1.0, 146.5)), 2.5, 1.1, 2.0, pleats=1.6)
-tail("end-r", low_front + Vector((-0.5, -0.5, 0.2)), Vector((-1.8, breast - 1.0, 145.0)), 2.6, 4.0, 2.3, pleats=1.6)
+if not CUT.get("shut") and not CUT.get("kerchief"):
+  tail("frill-l", Vector((1.0, breast + 0.6, 153.5)), Vector((2.0, low_front.y, 137.5)), 3.4, 0.3, 0.7, pleats=4.5)
+  tail("frill-r", Vector((-1.0, breast + 0.6, 153.5)), Vector((-1.7, low_front.y, 137.5)), 3.4, 2.1, 0.7, pleats=4.5)
+TIED = not CUT.get("stock") and not CUT.get("shut")
+if TIED:
+    tail("end-l", low_front + Vector((0.5, -0.4, 0.2)), Vector((2.7, breast - 1.0, 146.5)), 2.5, 1.1, 2.0, AT_NECK, pleats=1.6)
+    tail("end-r", low_front + Vector((-0.5, -0.5, 0.2)), Vector((-1.8, breast - 1.0, 145.0)), 2.6, 4.0, 2.3, AT_NECK, pleats=1.6)
 rows = []
 for i in range(14):                                                 # the knot
     a = math.pi * i / 13
@@ -461,7 +493,7 @@ for i in range(14):                                                 # the knot
         r = max(0.02, math.sin(a)) ** 0.7 * (1 + 0.13 * math.sin(4.5 * a * 2 + 0.9 * math.sin(t)) + 0.16 * noise.noise(Vector((math.cos(t) * 2, math.sin(t) * 2, a * 2))))
         row.append(low_front + Vector((1.55 * math.cos(a), -0.5 + 1.0 * r * math.cos(t), 0.2 + (1.35 + 0.35 * abs(math.cos(a))) * r * math.sin(t))))
     rows.append(row)
-strip("knot", rows, LINEN, 0.1, closed=True)
+if TIED: strip("knot", rows, AT_NECK, 0.1, closed=True)
 
 
 def cuff(A, k):
@@ -486,7 +518,7 @@ def cuff(A, k):
         for _ in range(3): rows = [[(r[j][0], r[j][1], (2 * r[j][2] + r[j - 1][2] + r[(j + 1) % 64][2]) / 4) for j in range(64)] for r in rows]
         return [[c + d * (r + off + flare * i / (n - 1) + frill * (i / (n - 1)) * math.sin(j * 64 / 64 * 2 * math.pi / 64 * 11 + 0.6 * math.sin(j * 0.3))) for j, (c, d, r) in enumerate(row)] for i, row in enumerate(rows)]
     strip(f"cuff{k}", tube(-13.0, -2.2, 0.55, flare=0.10), BLUE, 0.45, closed=True)
-    if rank == "admiral":
+    if CUT.get("lace"):
         for q in range(3): strip(f"lace{k}{q}", tube(-10.6 + 2.7 * q, -9.2 + 2.7 * q, 0.90, 4), GILT, 0.10, closed=True)
     strip(f"wrist{k}", [[p + (A.C - p).normalized() * (1.0 - i / 15) for p in r] for i, r in enumerate(tube(-4.0, 1.4, -0.45, 16, 0.25, 0.28, skin))], LINEN, 0.12, closed=True)
 
@@ -497,7 +529,7 @@ for k in range(6):                                                  # the waistc
     p = front(vest_all, 0.5, z, 0.1)
     if p is not None: button(f"vest{k}", p, Vector((0, -1, 0.05)), 0.72)
 
-if rank == "admiral":                                               # two epaulettes: strap, crescent, bullion
+if CUT.get("bullion"):                                              # two epaulettes: strap, crescent, bullion
     for s in (1, -1):
         a = J["upperarm_l" if s > 0 else "upperarm_r"]
         def on(x, y, off=0.3):
@@ -561,7 +593,18 @@ if arms:
         for s, A in arms.items():
             a, b_, c_ = A.a, A.B, A.C; F = (c_ - b_).normalized()
             limb(f"sleeve{s}", [(a + Vector((-s * 3.5, 0, 3.2)), 6.6, 7.0), (a + Vector((s * 1.6, 0, -2.5)), 7.2, 7.8), (a.lerp(b_, 0.5), 6.6, 7.2), (b_ - (b_ - a).normalized() * 3, 6.0, 6.6), (b_ + F * 4, 5.8, 6.4), (b_.lerp(c_, 0.6), 5.2, 5.6), (c_ - F * 3.0, 4.7, 5.0)], BLUE)
-        for s in (1, -1):
+        for s in (1, -1):                                           # his shoes, square in the toe
+            limb(f"shoe{s}", [((s * 12, 9.0, 3.6 + up), 1.0, 1.0), ((s * 12, 8.0, 3.8 + up), 3.3, 3.8), ((s * 12, 2, 4.0 + up), 3.9, 4.6), ((s * 12.6, -6, 3.2 + up), 4.5, 3.2), ((s * 13.2, -14, 2.4 + up), 4.4, 2.3), ((s * 13.5, -17.5, 2.0 + up), 1.6, 1.0)], HORN)
+        if CUT.get("gown"):                                         # her skirts, gathered at the waist, to the ankle
+            rows = []
+            for i in range(60):
+                h = i / 59; row = []
+                for j in range(260):
+                    a = 2 * math.pi * j / 260; deep = (0.25 + 2.6 * h) * (0.5 + 0.5 * math.sin(a * 17 + 2.2 * noise.noise(Vector((a * 1.4, h * 1.3, 2))))) ** 1.3 * (0.7 + 0.7 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, h))))
+                    row.append(Vector((math.sin(a) * (15.6 + 8.0 * h ** 0.55 + 7 * h + deep), 0.6 + math.cos(a) * (12.0 + 9.5 * h ** 0.45 + 7 * h + deep), 100 - 92 * h + up)))
+                rows.append(row)
+            strip("petticoat", rows, BLUE, 0.4, closed=True)
+        for s in () if CUT.get("gown") else (1, -1):
             limb(f"thigh{s}", [((s * 7.5, 1, 92 + up), 8.0, 9.5), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], WHITE)
             limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], LINEN)
             # The skirts, from the waist to the knee, hanging in their pleats from the two buttons at his back, and open between them.
@@ -580,7 +623,82 @@ if arms:
         limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
         limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
 
-for m in (BLUE, WHITE, LINEN, GILT, SKIN):
+if CLOAK:
+    # Gathered into a band at the throat, over the shoulders, and down in deep folds, a little open before; its hood lies back about the neck.
+    under = [o for o in bpy.data.objects if o.type == "MESH" and o not in (body, face) and o.name.split(".")[0] not in ("vest", "shirt", "collar", "collar-edge", "neckcloth")]
+    pts, fcs = [], []
+    for o in under:
+        k = len(pts); pts += [o.matrix_world @ v.co for v in o.data.vertices]; fcs += [[i + k for i in p.vertices] for p in o.data.polygons]
+    solid = BVHTree.FromPolygons(pts, fcs); mid = Vector((NECK.x, NECK.y + 0.6, 0)); low_z = (52.0 if CUT.get("gown") else 66.0) + RISE if STANDS else 96.0 if arms else 108.0; N_, M_ = 220, 72
+    way = [Vector((math.sin(t), math.cos(t), 0)) for t in [math.radians(-178 + 356 * j / (N_ - 1)) for j in range(N_)]]
+    rows = []                                                       # for each way round him: out along the top of the shoulder till it falls away, then straight down past the widest of him
+    for d in way:
+        line = []; z = None
+        for k in range(24):
+            r_ = 9.0 + k * 0.75; hit = solid.ray_cast(mid + d * r_ + Vector((0, 0, 175)), Vector((0, 0, -1)), 60)[0]
+            here = hit.z if hit is not None else -1e3
+            if z is not None and (z - here > 3.0 or here < 120): break
+            z = max(here, 150.0) if z is None else min(z, here); line.append((r_, z))
+        r_, z = line[-1] if line else (9.0, 156.0); line = line or [(r_, z)]
+        for i in range(1, 60):
+            y = z - (z - low_z) * i / 59; hit = solid.ray_cast(mid + Vector((0, 0, y)) + d * 60, -d, 60)[0]
+            if hit is not None: r_ = max(r_, (hit - mid - Vector((0, 0, y))).length)
+            line.append((r_, y))
+        long = [0.0]
+        for a_, b_ in zip(line, line[1:]): long.append(long[-1] + math.hypot(b_[0] - a_[0], b_[1] - a_[1]))
+        rows.append([tuple(np.interp(long[-1] * i / (M_ - 1), long, [q[c] for q in line]) for c in (0, 1)) for i in range(M_)])
+    rows = np.array(rows)                                           # way round, way down, (out, height)
+    for _ in range(14):
+        e = np.pad(rows, ((1, 1), (0, 0), (0, 0)), "edge"); rows = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
+        e = np.pad(rows, ((0, 0), (1, 1), (0, 0)), "edge"); rows = (e[:, :-2] + 2 * e[:, 1:-1] + e[:, 2:]) / 4
+    grid = []
+    for i in range(M_):
+        h = i / (M_ - 1); line = []
+        for j, d in enumerate(way):
+            q = j / (N_ - 1) * 24; q += 0.8 * noise.noise(Vector((q * 0.4, h * 1.5, 3)))
+            fold = (0.25 + 2.4 * ease(0.12, 0.9, h)) * (0.5 + 0.5 * math.sin(2 * math.pi * q)) ** 1.4 * (0.65 + 0.6 * noise.noise(Vector((q * 0.9, h * 1.1, 8))))
+            tilt = ease(0.10, 0.35, h); out_ = d * tilt + Vector((0, 0, 1 - tilt))      # its folds stand up off the shoulder, and out below it
+            line.append(mid + d * rows[j][i][0] + Vector((0, 0, rows[j][i][1])) + out_ * (1.1 + fold + 0.35 * noise.noise(Vector((d.x * 3, d.y * 3, h * 6)))))
+        grid.append(line)
+    for _ in range(3):                                              # and what it lies on may not come through it
+        for line, off in zip(grid, np.linspace(0.75, 1.0, M_)):
+            for p, d in zip(line, way):
+                hit = solid.ray_cast(Vector((p.x, p.y, 180)), Vector((0, 0, -1)), 80)[0]
+                if hit is not None and -off < hit.z - p.z < 7: p.z = hit.z + off; continue
+                c = Vector((mid.x, mid.y, p.z)); hit = solid.ray_cast(c + d * 60, -d, 60)[0]
+                if hit is not None and (p - c).dot(d) < (hit - c).length + off and (hit - c).length - (p - c).dot(d) < 3: p += d * ((hit - c).length + off - (p - c).dot(d))
+        grid = soft(grid, 1)
+    for line in grid[:M_ // 2]:
+        for p in line:
+            hit = solid.ray_cast(Vector((p.x, p.y, 180)), Vector((0, 0, -1)), 80)[0]
+            if hit is not None and -0.6 < hit.z - p.z < 7: p.z = hit.z + 0.6
+    strip("cloak", grid, WOOL, 0.45)
+    hides = BVHTree.FromPolygons([p for l in grid for p in l], [[i * N_ + j, i * N_ + j + 1, (i + 1) * N_ + j + 1, (i + 1) * N_ + j] for i in range(M_ - 1) for j in range(N_ - 1)])
+    for o in under:                                                 # and what lies close under it is cut away, for it would come through at a fold
+        o.data.transform(o.matrix_world); o.matrix_world = Matrix(); b = bmesh.new(); b.from_mesh(o.data)
+        bmesh.ops.delete(b, geom=[f for f in b.faces if abs(f.calc_center_median().x) > 6.5 and hides.find_nearest(f.calc_center_median(), 3.2)[0] is not None], context="FACES")
+        left = set(b.faces)                                         # and the scraps that are left hanging by themselves
+        while left:
+            isle, edge_ = [left.pop()], 0
+            while edge_ < len(isle):
+                for e_ in isle[edge_].edges:
+                    for f in e_.link_faces:
+                        if f in left: left.discard(f); isle.append(f)
+                edge_ += 1
+            if len(isle) < 60: bmesh.ops.delete(b, geom=isle, context="FACES")
+        b.to_mesh(o.data); b.free()
+    hood = []                                                       # the hood, thrown back: a thick soft roll round the neck, fallen lower behind
+    for i in range(26):
+        a = 2 * math.pi * i / 26; line = []
+        for j in range(120):
+            t = math.radians(-168 + 336 * j / 119); d = Vector((math.sin(t), math.cos(t), 0)); back = ease(-0.3, 1.0, math.cos(t))
+            fat, tall = 1.9 + 3.6 * back, 1.7 + 2.2 * back
+            wob = 1 + 0.22 * noise.noise(Vector((math.cos(a) * 1.3 + 4, math.sin(a) * 1.3, j * 0.085))) + 0.10 * math.sin(3 * a + j * 0.21)
+            line.append(mid + d * (10.4 + fat * 0.75 + fat * wob * math.cos(a)) + Vector((0, 0, 158.6 - 1.6 * (1 - back) - 1.2 * back + tall * wob * math.sin(a) - 0.10 * fat * max(0, math.cos(a)) * 6 * back)))
+        hood.append(line)
+    hood = [[hood[i][j] for i in range(26)] for j in range(120)]
+    strip("hood", hood, WOOL, 0.3, closed=True)
+for m in (BLUE, WHITE, LINEN, GILT, SKIN, HORN, VELVET, STOCK, KERCHIEF, WOOL):
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o is not face and o.data.materials and o.data.materials[0] == m]
     if not parts: continue
     bpy.ops.object.select_all(action="DESELECT")
@@ -608,7 +726,7 @@ bpy.ops.export_scene.fbx(filepath=f"{WORK}/{made_for}-coat.fbx", use_selection=T
 
 if arms:                                                            # and his whole shape, to shade the table he sits at (../../blender/shots/flagship.py)
     save = {"lift": SEAT}
-    for part, objs in (("dark", [made["blue"]]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [made["hand"], face])):
+    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [made["hand"], face])):
         v_, f_, n_ = [], [], 0
         for o in objs:
             v_ += [tuple(v.co) for v in o.data.vertices]
@@ -618,6 +736,7 @@ if arms:                                                            # and his wh
             n_ += len(o.data.vertices)
         save[part + "_v"], save[part + "_f"] = np.array(v_, np.float32), np.array(f_, np.int32)
     np.savez_compressed(f"{WORK}/{made_for}.npz", **save)
+    json.dump({"drop": -SEAT}, open(f"{WORK}/{made_for}.json", "w"))
     print("AYP sits %.1f cm lower; wrists at" % -SEAT, [(round(A.C.x, 1), round(A.C.y, 1), round(A.C.z - RISE + SEAT, 1)) for A in arms.values()])
 
 if look:
@@ -636,6 +755,6 @@ if look:
         lo.rotation_euler = (Vector((0, 0, 150)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens, cam.data.clip_end = 70 if not arms else 62, 5000
-    cam.location = (38, -165, 160) if not arms else (70, 330, 150) if STANDS else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 105 + RISE if STANDS else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.location = (38, -165, 160) if not arms else ((-90, -330, 150) if CLOAK else (70, 330, 150)) if STANDS else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 105 + RISE if STANDS else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = look; bpy.ops.render.render(write_still=True)
 print("AYP coat done", flush=True)

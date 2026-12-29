@@ -1,6 +1,8 @@
 """Develops the stills of ../shots.json: the room (../blender/render.py) and the man in it (sitting.py with SHOTS), photographed from one place, as one picture.
   blender -b --factory-startup -P still.py -- <folder> <name>,<name>
-In the folder: room/<name>.exr, him/<name>.exr (he alone, for a shot with `front`), man/<name>.<light>.exr; it writes <name>.png."""
+In the folder: room/<name>.exr, him/<name>.exr (he alone, for a shot with `front`), man/<name>.<light>.exr; it writes <name>.png.
+A shot of several people has him/<name>.<who>.exr and man/<name>.<who>.<light>.exr for each, and the furthest off is laid in first. beyond/<name>.exr, if it is there, is what is
+seen through the window (../blender/shots/roads.py for the castle)."""
 import json, math, os, sys
 import numpy as np
 
@@ -13,10 +15,19 @@ SHOTS = json.load(open(HERE + "/../shots.json"))
 # How strong each light is and its colour, in the room; and by how much of that he is lit, Unreal's lamps not being the room's.
 ROOM = {"inn": dict(sky=(2.4, (.78, .87, 1)), sun=(.8, (1, .66, .36)), fire=(.55, (1, .60, .34)), candle=(3, (1, .60, .30))),
         "flagship": dict(sky=(4.2, (.86, .94, 1)), sun=(.9, (1, .74, .45)), water=(3, (.9, 1, .96)), lamp=(7, (1, .58, .28)), candle=(7, (1, .58, .28)))}
-HIM = {"inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
+ROOM["castle"] = dict(sky=(9.0, (.86, .93, 1)), sun=(6.0, (1, .92, .76)), fire=(.34, (1, .62, .34)))
+ROOM["deck night"] = dict(sky=(4.5, (.75, .85, 1)), lantern=(110, (1, .56, .24)), town=(2.2, (1, .6, .3)))
+ROOM["deck morning"] = dict(sky=(1.5, (.93, .97, 1)), sun=(1.6, (1, .93, .84)))
+ROOM["deck dusk"] = dict(sky=(1.0, (1, 1, 1)), lantern=(.9, (1, .58, .26)), town=(2.0, (1, .6, .3)))
+ROOM["supper"] = dict(candle=(8.5, (1, .60, .30)), lamp=(3.0, (1, .58, .28)))
+ROOM["council"] = dict(sky=(2.6, (.92, .97, 1)))
+# In a room whose own light he is lit by, one number does for them all: what Unreal's picture is short of Blender's.
+LIT = float(os.environ.get("LIT", "1"))
+HIM = {"supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.25), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
+BEYOND = {"castle": dict(sky=(.85, (1, 1, 1)), sun=(.75, (1, .92, .8)))}
 
 # How bright the harbour is through the glass.
-PANES = {"inn": 1.0, "flagship": 2.0}
+PANES = {"inn": 1.0, "flagship": 2.0, "castle": 1.0}
 
 
 def exr(f):
@@ -38,6 +49,10 @@ def small(a, h, w):
 
 
 def beyond(s, h, w, n=""):
+    f = f"{folder}/beyond/{n}.exr"
+    if os.path.exists(f):
+        b = exr(f); al, no = o.run(np.clip(b["albedo"], 0, 1)), o.run(b["normal"])
+        return small(sum(np.maximum(o.run(b["groups"][g], al, no, True), 0) * k * np.array(c, np.float32) for g, (k, c) in BEYOND[s["room"]].items()), h, w)
     f = f"{folder}/panes/{n}.rgba"
     if os.path.exists(f):                                                   # the harbour itself, photographed by ../panes.ts from the same place
         y = small((np.fromfile(f, np.uint8).reshape(1080, 1920, 4)[::-1, :, :3] / 255.0).astype(np.float32) ** 2, h, w) if h <= 1080 else (np.fromfile(f, np.uint8).reshape(1080, 1920, 4)[::-1, :, :3] / 255.0) ** 2
@@ -59,21 +74,24 @@ def beyond(s, h, w, n=""):
 
 o = dev["Oidn"]()
 for n in names.split(","):
-    s = SHOTS[n]; r = exr(f"{folder}/room/{n}.exr"); h, w = r["alpha"].shape; light = ROOM[s["room"]]
+    s = SHOTS[n]; r = exr(f"{folder}/room/{n}.exr"); h, w = r["alpha"].shape; key = f"{s['room']} {s.get('state', '').split(',')[0]}"; key = key if key in ROOM else s["room"]; light = ROOM[key]; lit = HIM.get(key) or dict.fromkeys(light, LIT)
     alb, nor = o.run(np.clip(r["albedo"], 0, 1)), o.run(r["normal"])
     pic = sum(np.maximum(o.run(r["groups"][g], alb, nor, True), 0) * k * np.array(c, np.float32) for g, (k, c) in light.items() if g in r["groups"])
     # One mask for all three colours, and what is all but solid is solid: the denoiser gives it in steps, not the same in each, and seven times as bright as the wall the harbour drew them there in green.
+    if s["room"] not in PANES: r["alpha"][:] = 1          # out of doors: the sky is in the picture already
     al = np.clip((o.run(np.repeat(r["alpha"][..., None], 3, -1)).mean(-1, keepdims=True) - .01) / .98, 0, 1); pic = pic + (1 - al) * beyond(s, h, w, n)
-    if s.get("man") and not os.environ.get("EMPTY"):
-        away = flat(f"{folder}/man/{n}.away.exr").mean(-1); a = np.clip(1 - away / np.percentile(away, 99), 0, 1)[..., None]
-        skin = lambda c: np.array(c, np.float32) ** .38      # his lamps are the room's, less coloured: skin is red enough of itself
-        man = sum(flat(f"{folder}/man/{n}.{g}.exr") * light[g][0] * v * s.get("gain", {}).get(g, 1) * skin(light[g][1]) for g, v in HIM[s["room"]].items())
-        man = complexion.put_right(man, s["man"])
+    if "flag" in s: x = np.clip((np.arange(w) / w - .50) / .38, 0, 1)[None, :, None]; pic *= 1 - (1 - s["flag"]) * x * x * (3 - 2 * x)      # a black flag set to the lamps, so that it is quiet where the words will lie
+    men = [] if os.environ.get("EMPTY") else sorted(({**s, **m, "file": f"{n}.{m['man']}"} for m in s["men"]), key=lambda m: -math.dist(m["him"][:2], s["eye"][:2])) if "men" in s else [{**s, "file": n}] if s.get("man") else []
+    for m in men:
+        away = flat(f"{folder}/man/{m['file']}.away.exr").mean(-1); a = np.clip(1 - away / np.percentile(away, 99), 0, 1)[..., None]
+        skin = lambda c: np.array(c, np.float32) ** (.38 if key in HIM else .7)      # his lamps are the room's, less coloured: skin is red enough of itself
+        man = sum(flat(f"{folder}/man/{m['file']}.{g}.exr") * light[g][0] * v * m.get("gain", {}).get(g, 1) * skin(light[g][1]) for g, v in lit.items())
+        man = complexion.put_right(man, m["man"])
         if man.shape[0] != h:      # the room was tried at less than its size
             man, a = small(man, h, w), small(a, h, w)
         see = np.ones((h, w), np.float32)
         if s.get("front"):
-            zr, zm = r["depth"], exr(f"{folder}/him/{n}.exr")["depth"].copy()
+            zr, zm = r["depth"], exr(f"{folder}/him/{m['file']}.exr")["depth"].copy()
             for _ in range(h // 60):                                    # Unreal's outline of him is not quite Blender's: past it he is as far off as his edge is
                 near = np.min([np.roll(zm, d, x) for d in (1, -1) for x in (0, 1)], 0); zm = np.where(zm < 50, zm, near)
             see = np.where(zm < 50, zr > zm - .012, True).astype(np.float32)

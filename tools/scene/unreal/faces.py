@@ -37,6 +37,42 @@ LOOKS = {
     "chart": dict(head=(17, 24, 3), eyes=(8, 18), look=0, face=dict(browLateral=.20, eyeSquintInner=.18, mouthPressU=.10, mouthPressD=.10)),
     # He turns it over, looking past you.
     "weighing": dict(head=(20, 5, 4), eyes=(20, 3), look=0, face=dict(browDown=.24, browLateral=.28, browRaiseOuterL=.34, eyeSquintInner=.44, mouthLipsTightenU=.45, mouthLipsTightenD=.45, mouthPressU=.30, mouthPressD=.30, jawChinRaiseD=.34)),
+    # Captain d'Auvergne and the rest of mission 2. Hears you, civil, with all his attention.
+    "civil": dict(head=(5, 3, 3), eyes=(0, 0), look=16, face=dict(browRaiseIn=.08, browRaiseOuter=.10, eyeCheekRaise=.08, eyeSquintInner=.10, mouthPressU=.08, mouthPressD=.08, mouthCornerPull=.06)),
+    # He weighs how much to say, looking away to the window at his right hand.
+    "window": dict(head=(-30, 1, 3), eyes=(-12, 0), look=16, face=dict(browDown=.12, browLateral=.22, browRaiseOuterL=.12, eyeSquintInner=.32, mouthLipsTightenU=.26, mouthLipsTightenD=.26, mouthPressU=.22, mouthPressD=.22, jawChinRaiseD=.16)),
+    # It is in the corners of his eyes, and not quite in his mouth.
+    "pleased": dict(head=(6, 2, -4), eyes=(0, 0), look=16, face=dict(browRaiseOuter=.14, eyeCheekRaise=.55, eyeSquintInner=.36, eyeLowerLidUp=.14, mouthCornerPull=.20, mouthDimple=.24, mouthPressU=.16, mouthPressD=.16, noseNasolabialDeepen=.14)),
+    # His face has shut.
+    "cool": dict(head=(2, -3, 0), eyes=(0, 2), look=16, face=dict(browDown=.30, browLateral=.26, eyeSquintInner=.24, eyeLowerLidUp=.10, mouthPressU=.40, mouthPressD=.40, mouthCornerDepress=.22, jawClench=.5, jawChinRaiseD=.14)),
+    # Bent over the chart before him.
+    "over": dict(head=(6, 27, 2), eyes=(4, 20), look=0, face=dict(browLateral=.18, eyeSquintInner=.18, mouthPressU=.12, mouthPressD=.12)),
+    # Tells something against himself, his eyelids low.
+    "droll": dict(head=(9, 5, -5), eyes=(0, -2), look=14, face=dict(browRaiseOuter=.34, browRaiseIn=.16, eyeBlink=.16, eyeCheekRaise=.34, eyeSquintInner=.18, mouthCornerPullL=.40, mouthCornerPullR=.24, mouthDimpleL=.36, jawOpen=.03, noseNasolabialDeepen=.16)),
+    # Out of breath, and courteous.
+    "winded": dict(head=(7, 3, -3), eyes=(0, 0), look=14, face=dict(browRaiseIn=.26, browRaiseOuter=.22, eyeCheekRaise=.16, mouthCornerPull=.16, jawOpen=.10, mouthUpperLipRaise=.05, noseNostrilDilate=.35)),
+    # Proud, and a little too quick.
+    "proud": dict(head=(-6, -7, 2), eyes=(2, 5), look=-12, face=dict(browLateral=.14, browDown=.14, eyeSquintInner=.16, eyeWiden=.06, mouthPressU=.18, mouthPressD=.18, jawOpen=.02, jawClench=.35, jawChinRaiseD=.12)),
+    # He asks for the thing he most wants.
+    "asking": dict(head=(3, 0, 1), eyes=(0, 0), look=12, face=dict(browRaiseIn=.38, browLateral=.18, eyeWiden=.10, eyeSquintInner=.12, mouthPressU=.08, mouthPressD=.08, jawOpen=.04, noseNostrilDilate=.12)),
+    # Patient, looking a little beside us.
+    "patient": dict(head=(-8, 5, -3), eyes=(-10, 3), look=10, face=dict(browRaiseIn=.18, browRaiseOuter=.12, eyeSquintInner=.20, eyeCheekRaise=.12, mouthPressU=.14, mouthPressD=.14, mouthCornerPull=.08)),
+    # Half turned to somebody out of the picture.
+    "aside": dict(head=(26, 4, 2), eyes=(16, 2), look=-4, face=dict(browRaiseIn=.16, browLateral=.14, eyeSquintInner=.18, mouthPressU=.18, mouthPressD=.18)),
+    # Looks back over her shoulder, and down.
+    "back": dict(head=(34, 14, 4), eyes=(14, 12), look=0, face=dict(browLateral=.10, browRaiseOuter=.08, eyeSquintInner=.14, mouthPressU=.10, mouthPressD=.10, jawOpen=.01)),
+    # Means to have the answer.
+    "direct": dict(head=(2, 2, 0), eyes=(0, -1), look=12, face=dict(browDown=.16, browLateral=.12, eyeSquintInner=.18, eyeWiden=.04, mouthPressU=.12, mouthPressD=.12, jawOpen=.02)),
+    # His head back and his eyes half shut, taking the value of the place.
+    "heavy": dict(head=(-8, -9, 3), eyes=(4, 7), look=-10, face=dict(eyeBlink=.30, eyeSquintInner=.24, eyeCheekRaise=.14, browRaiseOuter=.10, mouthPressU=.16, mouthPressD=.16, mouthCornerPullR=.12, jawChinRaiseD=.10)),
+    # Tells us honestly what he does not know.
+    "honest": dict(head=(4, 9, 3), eyes=(0, -9), look=10, face=dict(browRaiseIn=.34, browRaiseOuter=.24, browLateral=.10, eyeSquintInner=.18, mouthPressU=.14, mouthPressD=.14, mouthCornerDepress=.12, jawOpen=.02)),
+    # Stiff, watching what is being done to his chart.
+    "stiff": dict(head=(10, 10, 0), eyes=(8, 14), look=8, face=dict(browDown=.26, browLateral=.20, eyeSquintInner=.22, mouthPressU=.36, mouthPressD=.36, mouthCornerDepress=.16, jawClench=.4)),
+    # He has heard it all, and leaves it to us.
+    "leaves": dict(head=(4, 2, -3), eyes=(0, 0), look=8, face=dict(browRaiseIn=.32, browLateral=.10, eyeSquintInner=.16, eyeBlink=.06, mouthPressU=.16, mouthPressD=.16, mouthCornerPull=.08, jawChinRaiseD=.08)),
+    # Puzzled, loyal, and a little amused.
+    "puzzled": dict(head=(7, 2, -4), eyes=(0, 0), look=16, face=dict(browRaiseOuterL=.30, browRaiseInL=.14, browDownR=.14, browLateralR=.12, eyeSquintInner=.18, eyeCheekRaise=.12, mouthCornerPullL=.20, mouthDimpleL=.24, mouthPressU=.16, mouthPressD=.16)),
 }
 ALONE = ("jawOpen", "jawLeft", "jawRight", "jawFwd", "mouthLeft", "mouthRight")
 

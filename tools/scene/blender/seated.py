@@ -20,6 +20,12 @@ def sit(who, pose, at, turn, seen, down=0.0):
         mesh("him " + part, [tuple(p) for p in v], [tuple(int(i) for i in q) for q in d[part + "_f"]], mat, True).visible_camera = seen
 
 
+def seat(state, floor=0.0):
+    """Everybody the state names, as man:<who>:<pose>:<x>:<y>:<turn>[:<how many centimetres he stoops>], on a floor so high; with `only`, nothing but them is seen."""
+    for q in (x.split(":") for x in state if x.startswith("man:")): sit(q[1], q[2], (float(q[3]), float(q[4])), float(q[5]), "only" in state, -floor + (float(q[6]) / 100 if len(q) > 6 else 0))
+    if "only" in state: alone()
+
+
 def alone():
     for o in bpy.data.objects:
         if o.type in ("MESH", "CURVE") and not o.name.startswith("him "): o.visible_camera = False

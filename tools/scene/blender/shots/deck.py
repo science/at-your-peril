@@ -1,0 +1,235 @@
+"""
+The quarterdeck and waist of the Pelican, from the game's own shape of her (../../shipshape.ts writes it; the drawing of the page): her planks, paint, iron and canvas are made here, for a
+photograph. X runs forward, Y to larboard, Z up, metres, from her own middle at the water; her deck is at 1.0. She lies in Gorey roads with the castle over the rail.
+States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `dusk` (the last yellow in the west); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
+castle there, as she has swung to her anchor; `casks`, `binnacle`; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
+"""
+import os
+
+import numpy as np
+
+import props as P
+import room
+import seated
+from kit import *  # noqa: F403
+
+GROUPS = ["sky", "sun", "lantern", "town"]
+SHAPE = os.path.expanduser("~/dev/at-your-peril/tools/scene/raw/jersey/ship/pelican.obj")
+DECK = 1.0
+VIEWS = {
+    "above": {"at": (-6.0, -9.0, 11.0), "look": (0.5, 0.6, 1.0), "lens": 24, "size": (2560, 1440)},
+    "waist": {"at": (-1.5, -1.6, 2.60), "look": (1.6, 3.6, 1.75), "lens": 24, "size": (3840, 2160)},
+    "castle": {"at": (-8.2, 2.9, 2.75), "look": (-60.0, 640.0, 30.0), "lens": 70, "size": (2560, 1440)},
+    "plan": {"at": (-5.0, 0.0, 21.0), "look": (-5.0, 0.01, 1.0), "lens": 44, "size": (2560, 1440)},
+    "gangway": {"at": (-3.3, -3.0, 2.55), "look": (-2.7, 4.0, 1.85), "lens": 26, "size": (3840, 2160)},
+    "aft": {"at": (-11.0, 1.2, 2.60), "look": (3.0, 0.2, 1.6), "lens": 24, "size": (3840, 2160)},
+}
+VIEWS.update(still_views("deck"))
+
+
+def stuff(name):
+    """What each colour of the page's drawing is made of here."""
+    wood = lambda d, l, a="X": timber(d, l, a, 40.0, 0.62, wear=0.6, dirt=0.7, grey=0.25)
+    hemp = cloth((0.17, 0.125, 0.070), 260.0, 0.95, 0.25, 0.5)
+    return {"1b1a18": lambda: oldpaint((0.020, 0.019, 0.018), (0.09, 0.06, 0.035), "X", 0.42, 0.45, 0.5), "3b2a1b": lambda: wood((0.030, 0.019, 0.011), (0.110, 0.072, 0.042)),
+            "cfc5ad": lambda: cloth((0.46, 0.415, 0.325), 240.0, 0.95, 0.2, 0.7), "37373b": lambda: iron(0.10), "6e5c40": lambda: hemp, "75644a": lambda: hemp,
+            "8c3b26": lambda: oldpaint((0.155, 0.036, 0.024), (0.13, 0.08, 0.045), "X", 0.55, 0.75, 0.9), "c39a45": lambda: oldpaint((0.47, 0.30, 0.085), (0.13, 0.08, 0.045), "X", 0.5, 0.4, 0.6),
+            "7d5c38": lambda: wood((0.060, 0.034, 0.017), (0.230, 0.140, 0.075)), "86653f": lambda: wood((0.075, 0.042, 0.020), (0.270, 0.165, 0.085), "Z"), "a88d66": lambda: wood((0.11, 0.075, 0.042), (0.33, 0.24, 0.145)),
+            "b8913f": lambda: oldbrass(0.6), "e3ddcf": lambda: oldpaint((0.50, 0.475, 0.40), (0.13, 0.08, 0.045), "X", 0.5, 0.5, 0.7), "2e2419": lambda: wood((0.018, 0.013, 0.009), (0.060, 0.043, 0.028), "Y"),
+            "e2dac6": lambda: cloth((0.50, 0.46, 0.37), 200.0, 0.95, 0.2, 0.6), "1a140f": lambda: cloth((0.016, 0.013, 0.010), 260.0, 0.9, 0.1, 0.4),
+            "ffffff-map": side}.get(name, lambda: plain((0.5, 0.45, 0.35), 0.6))()
+
+
+@once
+def side():
+    """Her side without: copper to the water, black above, and the broad band along her ports a dull yellow."""
+    n = N("side"); c = n.coords(); _, _, z = n.sep(c); m = n.noise(c, 6.0, 5, 0.6)
+    band = n.math("MULTIPLY", n.rng(z, 1.02, 1.05), n.rng(z, 1.80, 1.77)); copper = n.rng(z, 0.16, 0.12)
+    col = n.mix(band, (0.018, 0.017, 0.016), (0.42, 0.26, 0.075)); col = n.mix(copper, col, n.mix(m, (0.10, 0.055, 0.035), (0.10, 0.13, 0.10)))
+    inside = n.node("ShaderNodeNewGeometry").outputs["Backfacing"]; col = n.mix(inside, n.mix(m, (0.165, 0.038, 0.025), (0.095, 0.026, 0.019)), col)
+    return n.done(n.bsdf(col, 0.5, normal=n.bump(m, 0.2, 0.004)))
+
+
+def ship(aloft, planks=True):
+    """Her parts, one object to a material; the deck laid afresh in planks."""
+    v, faces, lines, now, was = [], {}, {}, None, None
+    for l in open(SHAPE):
+        k = l[0]
+        if k == "v": v.append(tuple(map(float, l.split()[1:])))
+        elif k == "u":
+            now = l.split()[1]
+            if now == "8c3b26" and was == "ffffff-map": now = "twice"      # the page draws her side twice, once for each face of it
+            was = now
+        elif k == "f": faces.setdefault(now, []).append(tuple(int(i) - 1 for i in l.split()[1:]))
+        elif k == "l": lines.setdefault(now, []).append(tuple(int(i) - 1 for i in l.split()[1:]))
+    v = np.array(v, np.float32)
+    faces.pop("twice", None); faces.pop("ffffff", None)              # and her people, who are not wanted
+    for name, f in faces.items():
+        f = np.array(f); deck = name == "sail-ffffff-map" and np.ptp(v[np.unique(f)][:, 2]) < 0.5
+        if name.startswith("sail-"):
+            zz = v[f].mean(1)[:, 2]; flat = zz < 1.2
+            if flat.any(): deck_edge(v[np.unique(f[flat])])
+            f = f[~flat]
+            if not aloft or not len(f): continue
+            mat = canvas()
+        else: mat = stuff(name)
+        q, at = np.unique(np.round(v[f.reshape(-1)], 4), axis=0, return_inverse=True); at = at.reshape(-1, 3)
+        at = at[(at[:, 0] != at[:, 1]) & (at[:, 1] != at[:, 2]) & (at[:, 0] != at[:, 2])]
+        o = mesh("ship " + name, [tuple(map(float, p)) for p in q], [tuple(map(int, t)) for t in at], mat, True); bpy.context.view_layer.objects.active = o
+        o.data.set_sharp_from_angle(angle=0.6)
+    for name, ls in lines.items():
+        r, m = (0.011 if "1a14" in name else 0.009), stuff(name[5:])
+        c = bpy.data.curves.new(name, "CURVE"); c.dimensions, c.bevel_depth, c.bevel_resolution = "3D", r, 2
+        for a, b in ls:
+            if np.linalg.norm(v[a] - v[b]) < 0.02: continue
+            s = c.splines.new("POLY"); s.points.add(1); s.points[0].co, s.points[1].co = (*map(float, v[a]), 1), (*map(float, v[b]), 1)
+        c.materials.append(m); link(bpy.data.objects.new(name, c))
+
+
+@once
+def canvas(color=(0.52, 0.475, 0.375)):
+    n = N("canvas"); c = n.coords(); m, w = n.noise(c, 2.2, 5, 0.6), n.noise(c, 60.0, 3, 0.6)
+    return n.done(n.bsdf(n.mix(m, color, tuple(q * 0.74 for q in color)), 0.9, normal=n.bump(w, 0.2, 0.004)))
+
+
+@once
+def planking():
+    return timber((0.150, 0.110, 0.070), (0.42, 0.335, 0.230), "X", 34.0, 0.72, spec=0.18, wear=0.9, var=0.30, dirt=0.75, stains=0.55, grey=0.45, pore=0.8, knots=0.4)
+
+
+def deck_edge(p):
+    """Her deck: planks a hand wide run fore and aft and butted by turns, the pitch black between them, cut to her shape."""
+    e = p[p[:, 1] > 0.05]; e = e[np.argsort(e[:, 0])]; xs = np.linspace(p[:, 0].min(), p[:, 0].max(), 120); near = np.round(e[:, 0], 1); at = np.unique(near)
+    half = np.interp(xs, at, [e[near == q][:, 1].max() for q in at])
+    w, out, k = 0.165, [], 0
+    for y in np.arange(-4.6, 4.6, w):
+        inside = half > min(abs(y), abs(y + w)); k += 1
+        if not inside.any(): continue
+        x0, x1 = xs[inside][0], xs[inside][-1]; x = x0 - (k * 2.3) % 6.0
+        while x < x1:
+            a, b = max(x, x0), min(x + 6.0, x1); x += 6.0
+            if b - a > 0.1: out.append(box("plank", (b - a - 0.004, w - 0.007, 0.05), ((a + b) / 2, y + w / 2, DECK - 0.025 + jit(0.0009)), mat=planking(), bev=0.0022, seg=1))
+    join(out, "deck"); box("pitch", (27.0, 8.4, 0.02), (0, 0, DECK - 0.012 - 0.01), mat=plain((0.012, 0.011, 0.010), 0.45), bev=0)
+
+
+def sea(rough=0.05, high=0.10):
+    """The water of the roads, in small waves near and rough beyond."""
+    n = N("water"); c = n.coords(); a, b, d = n.noise(n.map(c, (0.35, 0.6, 1)), 1.0, 5, 0.6), n.noise(n.map(c, (2.2, 3.4, 1)), 1.0, 4, 0.6), n.noise(c, 0.02, 3, 0.5)
+    h = n.math("ADD", n.math("MULTIPLY", a, high * 10), n.math("MULTIPLY", b, high * 1.6))
+    p = n.bsdf((0.012, 0.026, 0.028), n.rng(d, 0.3, 0.7, rough, rough * 2.5), normal=n.bump(h, 0.9, 0.55), IOR=1.33)
+    s = 9000.0; mesh("sea", [(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [(0, 1, 2, 3)], n.done(p))
+
+
+def world(kind):
+    """The sky, all of it one light."""
+    w = bpy.data.worlds.new("sky"); bpy.context.scene.world = w; w.use_nodes = True; w.lightgroup = "sky"; t = w.node_tree
+    bg = t.nodes["Background"]; g = t.nodes.new("ShaderNodeTexCoord"); s = t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(g.outputs["Generated"], s.inputs[0]); r = t.nodes.new("ShaderNodeValToRGB"); t.links.new(s.outputs[2], r.inputs[0])
+    cloud = t.nodes.new("ShaderNodeTexNoise"); m = t.nodes.new("ShaderNodeMapping"); m.inputs["Scale"].default_value = (1.6, 1.6, 6.0); t.links.new(g.outputs["Generated"], m.inputs[0]); t.links.new(m.outputs[0], cloud.inputs[0])
+    cloud.inputs["Detail"].default_value, cloud.inputs["Scale"].default_value = 7, 1.4
+    stops = {"morning": [(0.0, (0.62, 0.66, 0.70)), (0.10, (0.74, 0.77, 0.80)), (0.45, (0.52, 0.57, 0.63)), (1, (0.40, 0.46, 0.54))],
+             "dusk": [(0.0, (0.30, 0.25, 0.20)), (0.06, (0.20, 0.20, 0.21)), (0.3, (0.075, 0.095, 0.135)), (1, (0.030, 0.042, 0.075))],
+             "night": [(0.0, (0.0030, 0.0036, 0.0050)), (0.3, (0.0016, 0.0021, 0.0034)), (1, (0.0010, 0.0014, 0.0025))]}[kind]
+    e = r.color_ramp.elements; e[0].position, e[0].color = stops[0][0], (*stops[0][1], 1); e[1].position, e[1].color = stops[-1][0], (*stops[-1][1], 1)
+    for q, c in stops[1:-1]: x = e.new(q); x.color = (*c, 1)
+    mul = t.nodes.new("ShaderNodeMixRGB"); mul.blend_type, mul.inputs[0].default_value = "MULTIPLY", 0.55 if kind != "night" else 0.3
+    k = t.nodes.new("ShaderNodeValToRGB"); k.color_ramp.elements[0].position, k.color_ramp.elements[1].position = 0.32, 0.66; k.color_ramp.elements[0].color, k.color_ramp.elements[1].color = (0.55, 0.57, 0.60, 1), (1.25, 1.22, 1.18, 1)
+    t.links.new(cloud.outputs[0], k.inputs[0]); t.links.new(r.outputs[0], mul.inputs[1]); t.links.new(k.outputs[0], mul.inputs[2]); last = mul.outputs[0]
+    if kind == "dusk":                                              # the last yellow, low in the west, which is over her larboard side as she lies
+        d = t.nodes.new("ShaderNodeVectorMath"); d.operation = "DOT_PRODUCT"; t.links.new(g.outputs["Generated"], d.inputs[0]); d.inputs[1].default_value = WEST
+        a = t.nodes.new("ShaderNodeMapRange"); a.inputs[1].default_value, a.inputs[2].default_value = 0.2, 1.0; t.links.new(d.outputs["Value"], a.inputs[0])
+        low = t.nodes.new("ShaderNodeMapRange"); low.inputs[1].default_value, low.inputs[2].default_value = 0.30, 0.0; t.links.new(s.outputs[2], low.inputs[0])
+        both = t.nodes.new("ShaderNodeMath"); both.operation = "MULTIPLY"; t.links.new(a.outputs[0], both.inputs[0]); t.links.new(low.outputs[0], both.inputs[1])
+        add = t.nodes.new("ShaderNodeMixRGB"); add.blend_type = "ADD"; t.links.new(both.outputs[0], add.inputs[0]); t.links.new(last, add.inputs[1]); add.inputs[2].default_value = (0.95, 0.56, 0.20, 1); last = add.outputs[0]
+    t.links.new(last, bg.inputs[0]); bg.inputs[1].default_value = 1.0
+    bpy.context.scene.render.film_transparent = False
+
+
+WEST = (0.10, 0.99, 0.0)
+CASTLE = [-60.0, 640.0]                         # over the larboard rail, a little abaft the beam
+
+
+def shore(night, dusk):
+    """Mont Orgueil on its rock over the harbour, a grey keep in rising wards, the quay and houses at its foot, and the land running away on both sides."""
+    dim = 0.5 if dusk else 1.0
+    wall = granite_far((0.21, 0.185, 0.15)); house = plain((0.30, 0.285, 0.25), 0.9); slate = plain((0.075, 0.08, 0.085), 0.8)
+    cx, cy = CASTLE; nx, ny, v, f = 900, 90, [], []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            x = cx + (i / nx - 0.5) * 3600; y = cy - 60 + 900 * (j / ny) ** 1.6; d = j / ny
+            hill = 34 * (1 - math.exp(-3.0 * d)) * (0.75 + 0.5 * mnoise.noise((x * 0.0022, 2.0, d))) * min(1, 0.35 + abs(x - cx) / 420)
+            nz = mnoise.noise((x * 0.016, y * 0.016, 7.0)); crag = 34 * math.exp(-((abs(x - cx - 8 + 26 * nz) / 118) ** 6)) * math.exp(-((abs(y - cy - 44 + 20 * nz) / 78) ** 6))
+            z = -3 + min(1, d * 14) * (hill + crag) + (5.0 * nz + 4.5 * abs(mnoise.noise((x * 0.05, y * 0.05, 4.0))) + 2.2 * mnoise.noise((x * 0.13, y * 0.13, 9.0))) * min(1, d * 8)
+            v.append((x, y, z))
+    for j in range(ny):
+        for i in range(nx): q = j * (nx + 1) + i; f.append((q, q + 1, q + nx + 2, q + nx + 1))
+    mesh("land", v, f, cliff(), True)
+    def block(x, w, dep, z0, z1, y=0.0, teeth=True, roof=False):
+        rough_box((w, dep, z1 - z0), (cx + x, cy + 14 + y, (z0 + z1) / 2), wall)
+        if teeth:
+            for k in range(int(w / 4.2)): rough_box((2.4, 1.2, 1.9), (cx + x - w / 2 + 2.1 + 4.2 * k, cy + 14 + y - dep / 2 + 0.6, z1 + 0.8), wall)
+        for k in range(int(w / 11)): rough_box((0.9, 0.3, 2.0), (cx + x - w / 2 + 6 + 11 * k + jit(2.5), cy + 14 + y - dep / 2 - 0.1, z0 + (z1 - z0) * R.uniform(0.45, 0.8)), dark)
+    def tower(x, r, z0, z1, y=0.0): lathe("tower", [(r * 1.12, z0), (r * 1.02, z0 + (z1 - z0) * 0.3), (r * 0.98, z1), (r * 1.06, z1 + 0.3), (r * 1.06, z1 + 2.2), (r * 0.8, z1 + 2.2), (0, z1 + 0.6)], at=(cx + x, cy + 14 + y, 0), mat=wall, seg=28)
+    dark = plain((0.012, 0.011, 0.010), 0.9)
+    # The outer ward along the edge of the rock; the middle ward and its towers over it; the keep, tall and square, with the Elizabethan mount rounding out its northern side.
+    block(6, 214, 14, 14, 36, -30); tower(-104, 10, 6, 45, -28); tower(-58, 8.5, 12, 43, -32); tower(-12, 8.5, 14, 44, -32); tower(112, 10.5, 6, 42, -26)
+    block(-46, 92, 18, 30, 52, -4); tower(-92, 9, 24, 56, -2); block(74, 60, 20, 28, 47, -6, True); block(8, 74, 30, 40, 72, 14); tower(46, 14, 30, 74, 8); block(20, 40, 24, 66, 84, 20); tower(-30, 9, 40, 78, 10); block(-6, 16, 14, 70, 90, 18)
+    for k in range(26):                                             # the houses along the quay, to the left of the castle's foot
+        x, w, h = cx - 140 - 9.5 * k + jit(2), R.uniform(6, 10), R.uniform(4.5, 7.5)
+        rough_box((w, 7, h), (x, cy - 38 + jit(5), 2 + h / 2), house); mesh("roof", [(x - w / 2, cy - 42, 2 + h), (x + w / 2, cy - 42, 2 + h), (x + w / 2, cy - 38, 4.6 + h), (x - w / 2, cy - 38, 4.6 + h)], [(0, 1, 2, 3)], slate)
+        if (night or dusk) and k % 2 == 0 and k < 24:
+            lit = lathe("window", [(0.42, 0), (0.42, 0.9), (0, 0.9), ], at=(x + jit(2), cy - 44, 3.2 + R.random() * 2.2), mat=emit((1.0, 0.56, 0.20), R.uniform(7, 24)), seg=10); lit.lightgroup = "town"
+    rough_box((290, 6, 5), (cx - 210, cy - 52, 0.8), wall)
+
+
+def cliff():
+    """Granite where it is steep, with thin winter grass wherever a sheep could stand."""
+    n = N("cliff"); c = n.coords(); up = n.sep(n.node("ShaderNodeNewGeometry").outputs["Normal"])[2]; a, b = n.noise(c, 0.045, 7, 0.68), n.noise(c, 0.35, 6, 0.7)
+    grass = n.rng(n.math("ADD", up, n.math("MULTIPLY", n.math("SUBTRACT", a, 0.5), 0.9)), 0.78, 0.93); stone = n.mix(b, (0.050, 0.045, 0.038), (0.165, 0.148, 0.120))
+    return n.done(n.bsdf(n.mix(grass, stone, n.mix(b, (0.050, 0.055, 0.026), (0.105, 0.100, 0.055))), 0.95, normal=n.bump(b, 0.9, 1.6), Specular_IOR_Level=0.1))
+
+
+def rough_box(size, at, mat): return box("block", size, at, mat=mat, bev=0)
+
+
+_emit = {}
+
+
+def emit(c, k):
+    m = bpy.data.materials.new("lit"); m.use_nodes = True; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value, e.inputs[1].default_value = (*c, 1), k
+    t.links.new(e.outputs[0], next(x for x in t.nodes if x.type == "OUTPUT_MATERIAL").inputs[0]); return m
+
+
+def granite_far(color):
+    n = N("far%.3f" % color[0]); c = n.coords(); a, b = n.noise(c, 0.05, 6, 0.65), n.noise(c, 0.6, 5, 0.7)
+    return n.done(n.bsdf(n.mix(a, tuple(q * 0.6 for q in color), tuple(q * 1.35 for q in color)), 0.95, normal=n.bump(b, 0.6, 0.5), Specular_IOR_Level=0.1))
+
+
+def lantern(at, turn=0.5):
+    """The horn lantern, standing on the planks: its flame is the night's one light."""
+    parts, panes, fl = room.lantern("horn")
+    low = 0.115 + 0.165 + 0.015
+    group(parts + panes, (*at, DECK + low), (0, 0, turn), "hornlantern")
+    P.flame_light((*at, DECK + low + fl), 1.0, "lantern")
+
+
+def casks(at):
+    """Water casks new come aboard, on their bilges."""
+    oak, hoop = timber((0.060, 0.040, 0.022), (0.22, 0.155, 0.090), "X", 40.0, 0.7, wear=0.6, dirt=0.8), iron(0.5)
+    for k, (x, y, z) in enumerate(((0, 0, 0), (0.0, 0.80, 0), (0.02, 0.40, 0.66), (1.12, 0.05, 0), (1.10, 0.86, 0))):
+        g = [lathe("cask", [(0.0, -0.46), (0.275, -0.46), (0.285, -0.49), (0.335, -0.25), (0.355, 0.0), (0.335, 0.25), (0.285, 0.49), (0.275, 0.46), (0, 0.46)], mat=oak, seg=40)]
+        g += [lathe("hoop", [(r + 0.004, h - 0.022), (r + 0.007, h), (r + 0.004, h + 0.022)], mat=hoop, seg=40) for h, r in ((-0.42, 0.302), (-0.28, 0.332), (-0.13, 0.350), (0.13, 0.350), (0.28, 0.332), (0.42, 0.302))]
+        group(g, (at[0] + x, at[1] + y, DECK + 0.36 + z), (R.random() * 6, math.pi / 2, 0), "cask")
+
+
+def build(state, view):
+    s = set(state); night, dusk = "night" in s, "dusk" in s
+    ship("sailing" in s); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("night" if night else "dusk" if dusk else "morning")
+    if "offing" not in s: shore(night, dusk)
+    lamps = [tuple(map(float, q.split(":")[1:])) for q in state if q.startswith("lantern:")]
+    for q in lamps: lantern(q[:2])
+    if "casks" in s: casks((2.2, -2.9))
+    if "binnacle" in s: point("binnacle", (-8.45, 0.0, 1.78), 4.0, 0.03, "lantern")
+    if s & {"morning"}:
+        d = bpy.data.lights.new("sun", "SUN"); d.energy, d.angle = 1.2, 0.35; o = link(bpy.data.objects.new("sun", d)); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector((0.5, 0.7, -0.45)).to_track_quat("-Z", "Y"); o.lightgroup, o.visible_camera = "sun", False
+    seated.seat(state, DECK)
+    return {}

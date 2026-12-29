@@ -16,6 +16,9 @@ RISE = {"Ashby": 2.0}                  # centimetres more, or his chin goes into
 LONG = {"Ashby": 4.9, "Carrow": 0.8}      # by how much the quick figure, on whom the close pictures were framed, stood too high
 
 
+EXACT = {"Whiteness": "WhiteAmount"}      # called otherwise in the film figure's hair. The first two men were photographed without it, and are left so
+
+
 def stand(man, who):
     """Holding a look he has the spine of Epic's own skeleton and not his, and stands 4.7 cm out of his coat: the first stills had a neck as long as a swan's. Called once before
     he is given a look, and again some frames after it, this puts his neck back where the coat was cut for it."""
@@ -45,13 +48,14 @@ def spawn(actors, who, hair, brows):
     grooms = lambda: list(man.get_components_by_class(unreal.GroomComponent))
     for i in range(len(grooms())): grooms()[i].set_editor_property("use_cards", False)      # each asked for anew: see faces.wear
     for g in grooms():
-        if g.get_name() not in ("Hair", "Eyebrows"): continue
+        if g.get_name() not in ("Hair", "Eyebrows", "Beard", "Mustache"): continue
         for i in range(g.get_num_materials()):
             m = g.get_material(i)
             if not m: continue
             d = g.create_dynamic_material_instance(i, m)
+            if os.environ.get("HAIRS_TELL"): unreal.log("AYP %s: %s" % (g.get_name(), ", ".join("%s %.2f" % (n, unreal.MaterialEditingLibrary.get_material_instance_scalar_parameter_value(m, n) if isinstance(m, unreal.MaterialInstanceConstant) else d.get_scalar_parameter_value(n)) for n in map(str, unreal.MaterialEditingLibrary.get_scalar_parameter_names(m)))))
             for n in map(str, unreal.MaterialEditingLibrary.get_scalar_parameter_names(m)):
-                for k, v in (hair if g.get_name() == "Hair" else brows).items():
-                    if n.lower() == "hair" + k.lower(): d.set_scalar_parameter_value(n, v)
+                for k, v in (brows if g.get_name() == "Eyebrows" else hair).items():
+                    if n.lower() == "hair" + k.lower() or n == (EXACT.get(k, k) if who not in RISE and who not in LONG or k not in EXACT else None) and k not in ("Melanin", "Redness", "Roughness"): d.set_scalar_parameter_value(n, v)
     return man
 

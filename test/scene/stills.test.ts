@@ -8,7 +8,7 @@ import { ASHBY_ROOMS, ASHBY_STILLS, CARROW_ROOMS, CARROW_STILLS, ashbyStill, fre
 
 const he: TalkState = { letter: "named", trust: 1, killed: 0, ship: "Pelican" } as TalkState;
 const at = (id: keyof typeof MOMENTS, had: string[] = [], s: Partial<TalkState> = {}) => ashbyStill(MOMENTS[id].lines({ ...he, ...s }), had);
-const shots = JSON.parse(readFileSync(new URL("../../tools/scene/shots.json", import.meta.url), "utf8")) as Record<string, { man: string }>;
+const shots = JSON.parse(readFileSync(new URL("../../tools/scene/shots.json", import.meta.url), "utf8")) as Record<string, { man?: string; room: string }>;
 
 describe("the room when he has gone", () => {
   const stills = readdirSync(new URL("../../tools/scene/public/stills/", import.meta.url)), plates = readdirSync(new URL("../../tools/scene/public/plates/", import.meta.url));
@@ -59,9 +59,11 @@ describe("the still for a moment", () => {
     for (const n of CARROW_STILLS) expect(shots[n]?.man, n).toBe("Carrow");
     // And each has its picture, and no picture is kept of one that is not.
     const rooms = Object.keys((JSON.parse(readFileSync("tools/scene/openings.json", "utf8")) as { pictures: object }).pictures).sort(), all = [...ASHBY_STILLS, ...CARROW_STILLS].sort();
-    expect(Object.keys(shots).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
+    // Those of mission 2's opening are photographed and wait for the user's word before they are painted (T274): each is one of its cards.
+    const opening = ["castle", "deck", "supper", "council"], waiting = Object.keys(shots).filter((n) => opening.includes(shots[n]!.room)), cards = Object.keys((JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: object }).pictures);
+    for (const n of waiting) expect(cards, n).toContain(n);
+    expect(Object.keys(shots).filter((n) => !waiting.includes(n)).sort()).toEqual(all); expect(rooms).toEqual([...ASHBY_ROOMS, ...CARROW_ROOMS].sort());
     // The letter's have their own rules (memories.test.ts), and mission 2's opening its own list (cards.test.ts).
-    const cards = Object.keys((JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as { pictures: object }).pictures);
     expect(readdirSync("tools/scene/public/stills").sort()).toEqual([...all, ...rooms, ...MEMORIES, ...ROOMS, ...CLOSING, ...PAPERS, ...cards].map((n) => `${n}.webp`).sort());
   });
 });

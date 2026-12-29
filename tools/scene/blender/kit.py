@@ -833,11 +833,18 @@ def oldbrass(bright=0.7):
     return n.done(n.bsdf(col, rg, 1.0, normal=n.bump(n.math("ADD", n.math("MULTIPLY", a, 0.5), n.math("MULTIPLY", b, 0.2)), 0.10, 0.0005)))
 
 
+def probe_name(room, m):
+    """The one name of the light at one place in a room, for every picture of anybody there. The same in ../unreal/sitting.py."""
+    return "probe-%s-%d-%d-%d" % (room, *(round(100 * v) for v in (*m["him"][:2], m.get("face", 1.25)))) + m.get("probe", "")      # a shot says "probe" where the lamps are hung otherwise than in another taken at that place
+
+
 def still_views(room):
     """The cameras of the stills taken in this room (../shots.json): the same that ../unreal/sitting.py photographs the man by."""
     import json, os
     out = {}
     for n, s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shots.json"))).items():
         if s["room"] == room:
-            out[n] = {"at": tuple(s["eye"]), "look": tuple(s["at"]), "lens": 36 / (2 * math.tan(math.radians(s["fov"] / 2)) * 16 / 9), "size": (2560, 1440), **({"stop": s["stop"]} if "stop" in s else {})}
+            out[n] = {"at": tuple(s["eye"]), "look": tuple(s["at"]), "lens": 36 / (2 * math.tan(math.radians(s["fov"] / 2)) * 16 / 9), "size": tuple(s.get("size", (2560, 1440))), **({"stop": s["stop"]} if "stop" in s else {})}
+            for m in s.get("men", [s]):                             # all the light that comes to where his face is, every way round: he is lit by it in the studio (../unreal/sitting.py)
+                if "him" in m: out[probe_name(room, {**s, **m})] = {"at": (m["him"][0], m["him"][1], m.get("face", 1.25)), "pano": (-180, 180, -90, 90), "size": (512, 256), "probe": True}
     return out

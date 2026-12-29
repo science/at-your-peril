@@ -4,6 +4,8 @@
 UE=$HOME/.local/opt/unreal; P=${AYP_PROJECT:-$UE/projects/FaceTrial/FaceTrial.uproject}
 LOG=$(dirname "$P")/Saved/Logs/$(basename "$P" .uproject).log; t=$(date +%s); rm -f "$LOG.done"
 systemctl --user is-active -q unreal-editor.scope && { echo "Unreal is already open: close it first."; exit 1; }
+systemctl --user is-failed -q unreal-editor.scope && systemctl --user reset-failed unreal-editor.scope      # one that was stopped at its limit of memory leaves its name taken, and the next would never start
+mv "$LOG" "$LOG.before" 2>/dev/null      # so that what an older run said is never read as this one's
 # FRAMES=1: the script works a frame at a time and closes Unreal itself. Otherwise Unreal closes when the script ends.
 if [ -n "${FRAMES:-}" ]; then HOW="-ExecCmds=py $(readlink -f "$1")"; else HOW="-ExecutePythonScript=$(readlink -f "$1")"; fi
 setsid -f "$UE/unreal.sh" "$P" -RenderOffScreen -unattended -nosplash "$HOW" >/dev/null 2>&1 </dev/null

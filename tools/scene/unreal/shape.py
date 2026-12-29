@@ -31,6 +31,8 @@ for c in actor.get_components_by_class(unreal.SkeletalMeshComponent):
         unreal.log("AYP wrote %s: %d points" % (c.get_name(), len(verts)))
     except Exception as e:
         unreal.log_warning("AYP could not write %s: %s" % (c.get_name(), e))
+marks = [[p.x, p.y, p.z] for p in people.get_face_landmarks(face)]       # where the points of his face are, for what he wears on it (coat/worn.py)
+json.dump(marks, open(os.path.join(out, name + "-marks.json"), "w"))
 json.dump(joints, open(os.path.join(out, name + "-joints.json"), "w"), indent=0)
 unreal.log("AYP joints %d" % len(joints))
 people.remove_object_to_edit(face)
