@@ -222,7 +222,7 @@ const TIDE_OFFER = 900;
  */
 function waitChecks(world: World, v: Vessel): Seen[] {
   const o = world.officers;
-  if (!world.coast || v.ship.aground || v.comingTo) return [];
+  if (!world.coast || v.ship.aground || v.comingTo || v.anchorThere) return [];
   if (v.deepSea) return []; // hove to for the deep-sea lead, and to stand on after it
   if (v.crew.manoeuvre?.kind !== "heave-to") delete o.hoveByOrder;
   if (!boatToWaitFor(world)) return [];

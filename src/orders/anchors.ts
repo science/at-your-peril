@@ -36,6 +36,8 @@ import { stepLayingBack } from "./lay-back.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { questionLine } from "./to-the-line.ts";
 import { wayOut } from "./channel.ts";
+import { berthDepth, nearEnough, outsideTheBar } from "./channel-lie-outside.ts";
+import { ENTRY } from "./channel-entry.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -954,6 +956,8 @@ function toBerth(world: World, v: Vessel, c: ComingTo, berth: { point: Pt; legs:
   }
   if (!berth.legs.length) { roundTo(world, v, c); return; }
   c.phase = "to-berth";
+  // Under bare poles there is nothing to take her there.
+  if (presetSet(v.ship, v.cls) === "bare poles" && v.sailOrder?.status !== "active") issueOrder(world, { kind: "make-sail", preset: easySail(v.cls), own: true }, v);
   if (v.crew.manoeuvre) belay(world, v);
   followRoute(v.crew, berth.legs);
 }
@@ -1050,9 +1054,12 @@ export function anchorWhenThere(world: World, v: Vessel, o: { depth?: number; an
 /** She is where she was sent, and is brought to; or she has been given another order since, and is not. */
 function anchorIfThere(world: World, v: Vessel): GameEvent[] {
   const t = v.anchorThere;
-  if (!t || (!t.arrived && v.order?.id === t.order)) return [];
+  const near = !!t && !t.arrived && v.order?.id === t.order && v === ours(world) && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY && nearEnough(world);
+  if (!t || (!t.arrived && v.order?.id === t.order && !near)) return [];
   delete v.anchorThere;
-  if (!t.arrived) return [];
+  if (!t.arrived && !near) return [];
+  // Off the pilot's entry with no depth named: where she floats at low water (the whole mission played, 2026-12-28: in four fathoms, on ground that dries).
+  if (t.depth === undefined && v === ours(world) && outsideTheBar(world)) Object.assign(t, berthDepth(world));
   // The depth he named is not to be had near where the master will lie: she is anchored there, and not left to drift about in search of it.
   const berth = t.depth === undefined || berthFor(world, v, hawseOf(v), t.depth, plannedScope(world));
   comeTo(world, v, { ...(berth && t.depth !== undefined ? { depth: t.depth } : {}), ...(t.anchor ? { anchor: t.anchor } : {}) });

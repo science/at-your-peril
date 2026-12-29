@@ -15,6 +15,7 @@ import { friendsHome } from "./patrol-watch.ts";
 import { lastSeenLantern, NOT_TONIGHT, showLight, toldTomorrow } from "./lanterns.ts";
 import { landingToMake, leaveForTonight, mayComeAgain } from "./surf-counsel.ts";
 import { tackleOf } from "./anchors.ts";
+import { inPoolTillDark } from "./channel.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { LEAST_WAIT } from "./call-offer.ts";
 import { eveningHour } from "../core/clock.ts";
@@ -76,7 +77,7 @@ export function tellPlan(world: World): GameEvent[] {
   if (!anchored && !(slow && lyingOff(world, cove))) return [];
   sv.planTold = true;
   const h = eveningHour(l.from);
-  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, near: offThem(world) <= LANTERN_RANGE, ...(l.until === undefined ? {} : { leave: true }), ...(mayComeAgain(world) ? {} : { last: true }), ...(world.t > l.from - LEAST_WAIT ? { soon: true } : {}) } }];
+  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, ...(inPoolTillDark(world) ? { dark: true } : {}), near: offThem(world) <= LANTERN_RANGE, ...(l.until === undefined ? {} : { leave: true }), ...(mayComeAgain(world) ? {} : { last: true }), ...(world.t > l.from - LEAST_WAIT ? { soon: true } : {}) } }];
 }
 
 /** How far off the friends' light the master has her (m), by the cove he knows. */

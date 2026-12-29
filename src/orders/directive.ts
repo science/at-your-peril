@@ -297,6 +297,8 @@ export type DeckIntent =
     how?: "rig" | "heave" | "bear"; target?: string; astern?: true; ahead?: true;
     /** An anchor laid out on a point of the compass (deg true), or up the wind. */
     toward?: number; windward?: true;
+    /** `come-to` alone: outside the sands of the pilot's bay for the night, the boats to do it from there (channel-lie-outside.ts). */
+    outside?: true;
   };
 
 /** What an anchoring order does. */

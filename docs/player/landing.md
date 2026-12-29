@@ -469,7 +469,7 @@ pool the rock a degree open from the mill is most of the way from the line to th
 **If she touches,** the slate says AGROUND, which side the bank is, and the feet of water on either side of her. With the wind off the bank, make sail: "all plain sail" presses her off it in half the time that the tide would take. With the wind on to it, take the sail off her, and have an anchor carried out to the deep water. She will not
 answer her helm until she floats.
 
-**Too early for the water.** You begin with more than an hour in hand. Come to the entry before there is water on the bar, and the pilot has you stand off, close-hauled away from the land (`lie off` or `stand off` does it, till there is water). Do not heave her to there: the tide sets her past the entry, and she has it all to beat back. He calls you back in
+**Too early for the water.** You begin with more than an hour in hand. Come to the entry before there is water on the bar, and the pilot has you stand off, close-hauled away from the land (`lie off` or `stand off` does it, till there is water). If the master is taking her there, he stands her off himself. Do not heave her to there: the tide sets her past the entry, and she has it all to beat back. He calls you back in
 time to beat up to the entry against the wind and the tide, so do not wait for the hour itself. Anchored outside, you are told when to weigh. If the marks are open when you reach the entry, he gives you a course to bring them in one.
 
 **Take her in slowly.** As she heads down into the channel under a press of sail, the master asks to have her down to three knots, or to four if the light would not last at three. Say yes. At five
@@ -506,6 +506,9 @@ There is no time for more. The soldiers go up from the beach at nine, whoever is
 Two things limit it. The bar shuts at about eight o'clock, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
 once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and she will be seen. And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
 work. Those who are left are left.
+
+**The order for lying outside** is `anchor outside the sands and send the boats in`. The master takes her down to the entry and anchors her where she will float at low water. The first lieutenant tells you once what you give up, and after that nobody asks you to weigh and go in.
+If you change your mind while the marks can be seen, `make for the entry`. If you only let go the anchor out there, he asks which you mean: `lie here`, or `wait for the water`. Where the ebb would leave her on the ground, the master says when, and asks to take her farther out.
 
 **Do not weigh too soon.** With the anchor up and no sail or sweeps to hold her, the wind sets her across the channel on to the sand in a few minutes. Wait for the boat at anchor. The pilot says so if you
 order the anchor up with a boat still away, and `belay weighing` stops it. The first lieutenant tells you if there are soldiers on the beach yet.

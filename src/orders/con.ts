@@ -37,7 +37,7 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
   const helmWork: ConWork | null = refit ? "refit"
     : crew.underWay ? "under-way"
     // Bringing her to an anchor (anchoring.md, A5): the ship is his until she is brought up.
-    : v.comingTo || v.layingBack ? "anchoring"
+    : v.comingTo || v.layingBack || v.anchorThere?.arrived ? "anchoring"
     : alongside ? "alongside"
     : crew.station?.conned ? "station"
     : crew.route ? "route"
@@ -47,7 +47,7 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
     : null;
   const sailWork: ConWork | null = refit ? "refit"
     : crew.underWay ? "under-way"
-    : v.comingTo || v.layingBack ? "anchoring"
+    : v.comingTo || v.layingBack || v.anchorThere?.arrived ? "anchoring"
     : keeping ? "keep-off"
     : alongside ? "alongside"
     : crew.station ? (crew.station.conned ? "station" : "her-speed")

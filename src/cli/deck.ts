@@ -10,7 +10,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
-import { barWords, guideWords, jollyAway, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, barWords, guideWords, jollyAway, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -107,6 +107,7 @@ import { anchorAnswer } from "./anchor-deck.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
 import { asksToTurn } from "../orders/turn-first.ts";
+import { asksFartherOut, lieOutside } from "../orders/channel-lie-outside.ts";
 import { asksShortOfPool, channelStage, marksSeen, pilotAway } from "../orders/channel.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
@@ -1301,6 +1302,12 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
+  if (order.kind === "anchor" && order.outside) {
+    closeInquiry(world);
+    const told = world.channel?.outside === "lies", { master, lieutenant } = lieOutsideWords(world, lieOutside(world), told);
+    return [`Master: ${master}`, ...(lieutenant ? [`First lieutenant: ${lieutenant}`] : [])];
+  }
+  if (order.kind === "anchor" && asksFartherOut(world, order)) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor" && asksShortOfPool(world, order)) return [`Pilot: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor" && order.what === "weigh" && asksToTurn(world, [{ kind: "anchor", deck: order }])) return [`Master: ${inquiryWords(world.officers.inquiry!, world)}`];
   if (order.kind === "anchor") return anchorAnswer(world, order);

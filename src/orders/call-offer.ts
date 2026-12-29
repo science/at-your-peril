@@ -4,7 +4,7 @@
  * nothing in hand, for nobody had said that nothing was coming. She lies where she should, the last order carried out: he
  * says how long it is, and what might come before it, and asks whether to call him. Once for each wait: the light's.
  */
-import { channelStage, marksSeen } from "./channel.ts";
+import { channelStage, inPoolTillDark, marksSeen } from "./channel.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { tackleOf } from "./anchors.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
@@ -48,7 +48,7 @@ function lyingTo(world: World): boolean {
 function whatHeSays(world: World, from: number, anchored: boolean): Record<string, string> {
   const his = masterTides(world), turn = his ? Math.min(...[his.high, his.low].filter((t) => t > world.t)) : Infinity;
   return {
-    due: eveningHour(from).hour, seconds: String(Math.round(from - world.t)), ...(anchored ? { anchored: "yes" } : {}),
+    due: eveningHour(from).hour, seconds: String(Math.round(from - world.t)), ...(anchored ? { anchored: "yes" } : {}), ...(inPoolTillDark(world) ? { dark: "yes" } : {}),
     ...(turn < from - LEAST_WAIT ? { tide: aboutTimeWords(turn).replace(/ in the \w+$/, "") } : {}),
   };
 }

@@ -15,6 +15,11 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The channel night's officers (2026-12-28)
+
+`the-pilots-channel.md`, "The officers' faults, from the whole mission played". `src/orders/channel-lie-outside.ts`: `lieOutside`, `lyingOutside` (the aims there), `asksFartherOut`, `outsideChecks`, `nearEnough` and `berthDepth` (read by `anchorIfThere`, `anchors.ts`). An
+`anchorThere` now keeps the ship in the master's hands from her arrival till she is brought up (`conOf`). Tests: `test/orders/channel-lie-outside.test.ts`, the last of `channel-early.test.ts` and of `channel-told-true.test.ts`.
+
 ## The safe way on the landing night (T258, 2026-12-28)
 
 `npm start pilots-channel`, the ship anchored outside the sands. Tests: `test/orders/ferry-outside.test.ts`.

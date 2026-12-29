@@ -10,7 +10,8 @@ import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
-import { darkStep, outOrders, sailServes } from "../orders/channel-aims.ts";
+import type { LiesOut } from "../orders/channel-lie-outside.ts";
+import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
 import { onBeach, soldiersOf } from "../orders/ferry.ts";
 import { errandBoat } from "../orders/landing.ts";
@@ -102,11 +103,27 @@ export function leftBehind(world: World): string | null {
   return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;
 }
 
+/** "Anchor outside the sands": what the master does of it, and then, once, what the first lieutenant says that he gives up by it (the user, 2026-12-28: the safe way "isn't terrible"). */
+export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { master: string; lieutenant?: string } {
+  const bar = barWater(world), light = marksUntil(world), still = marksSeen(world) && !!bar && bar.from < light;
+  const gives = told ? undefined : `The boats will do it from there, then, sir, when their friends show the light: the four first, and then one load of the soldiers. The rest are left on the beach.${still ? ` If you think better of it, the marks can be seen till ${light < Infinity ? aboutTimeWords(light) : "the light goes"}. (make for the entry)` : ""}`;
+  const more = gives ? { lieutenant: gives } : {};
+  switch (r.how) {
+    case "none": return { master: "I know of no sands here for her to lie outside of, sir. Give me a depth, and I'll anchor her in it. (anchor in ten fathoms)" };
+    case "aground": return { master: "She's fast on the sand, sir: she must be got off before she'll lie anywhere. (what would you advise?)" };
+    case "inside": return { master: `We're inside the sands now, sir: she'd have to go out over the bar first.${toDo(outOrders(world, sweepsServe(world)))}` };
+    case "there": return { master: "Aye aye, sir. She lies outside the sands now, and shall stay there.", ...more };
+    case "dries": return { master: `Aye aye, sir. But she'll sit down where she lies now, at ${aboutTimeWords(r.at)}: I'd shift her farther out. (weigh anchor; then anchor outside the sands)`, ...more };
+    case "here": return { master: `Aye aye, sir. I'll bring her to an anchor here, outside the sands, in ${numberWords(r.fathoms)} fathoms or thereabouts.`, ...more };
+    case "bound": return { master: `Aye aye, sir. I'll take her down to the entry, and anchor her outside the sands in ${numberWords(r.fathoms)} fathoms or thereabouts, where she'll float at low water.`, ...more };
+  }
+}
+
 /** "Stand out to sea", from inside the bar: it is by the channel, and not at a word. Null outside it. */
 export function standOutAnswer(world: World): string | null {
   const stage = channelStage(world);
   if (!world.channel || !stage || stage === "offing" || ours(world).ship.aground) return null;
-  return `The way out from here is by the channel, sir, ${compassWords(world.channel.line + 180)}. (${outOrders(world, sweepsServe(world)).join("; ")})`;
+  return `The way out from here is by the channel, sir, ${compassWords(world.channel.line + 180)}.${toDo(outOrders(world, sweepsServe(world)))}`;
 }
 
 /** What he would advise on the way in by daylight: the boards or the course to the entry, and from there the line. Null once he is making for it. */

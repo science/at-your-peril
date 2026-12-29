@@ -51,6 +51,7 @@ function aims(world: World, con: Con, brief = false): string[] {
       : "lie to while the new sails are bent and the rigging knotted, and report her refitted");
     return out;
   }
+  if (con.helmWork === "anchoring" && v.anchorThere) return ["bring her to an anchor"];
   if (con.helmWork === "anchoring" && v.comingTo) {
     const c = v.comingTo;
     out.push(c.phase === "veering" ? "veer the cable and see her brought up"

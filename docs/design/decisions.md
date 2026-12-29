@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (one boatload from outside the sands)
+
+- **A ship that never comes into the pool gets one load of the royalists, twenty-two men, however early the boats go in** (the user: "get back one only one boatload of royalist soliders (maybe 20?)"). Counted by the hour alone, an early start brought off forty-four, nearly as good for the raids as the pool. Why it is so (decided here, from the user's "as soon as the ship makes it into the pool"): their officer brings down to the open sand as many as two boats hold, and keeps the rest in the wood until he sees a ship in the pool. The orders say so, and so does the first lieutenant.
+- **Measured over 1,500 weeks each** (`scripts/royalist-weeks.ts --came 0,22,44,60,94`, an ordinary coast, the captain taking the first plan put to him): with 22 aboard, 2.7 of ours killed and 11 wounded in the week, two or more batteries destroyed in 36% of weeks; with 44, 0.9 and 4, and 51%; with 60, 0.8 and 3, and 56%. So forty-four made the safe way as good as the pool, and twenty-two does not.
+- **Once she has lain in the pool they all come down, and stay down till nine,** so that boats sent back in from outside the bar still find them.
+## 2026-12-28 (the captain who lies outside the pilot's sands)
+
+- **His word is taken, and what he gives up is said once** (the user: "it's possible for the captain to anchor further out, send the cutter and jolly boat in ... So playing it safe isn't terrible"). No officer asks him to go in after that; he goes in by "make for the entry".
+- **Anchored there without a word of why, he is asked once** (decided here), since the same order serves a captain who only waits for the water.
+- **"Anchor off the entry" is taken to mean where she floats** (decided here): the master may choose the berth, and asks only when the captain has said "here".
+
 ## 2026-12-28 (T262: plain first advice)
 
 - **Asked what to do, the officers offer the plain way, and never the clever one** (the user: "offer something basic like "we could close with the warships and sink or capture them" -- the advanced tactics of capturing merchants first won't be suggested"). In the first command and in thick weather the first lieutenant says that and where the nearest of them bears. That there is a better way is not said in the game; the player guide says only that it is not the only one.

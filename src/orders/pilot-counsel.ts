@@ -26,6 +26,7 @@ import type { PilotNote } from "../coast/pilot-notes.ts";
 import type { Current } from "../sea/effects.ts";
 import { channelChecks, channelStage, pilotAway } from "./channel.ts";
 import { boatsOnly } from "./channel-outside.ts";
+import { bringingUpOutside, meansToLieOut } from "./channel-lie-outside.ts";
 import { doubtMargin, doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
 import { orderedPlace } from "./level-orders.ts";
@@ -155,7 +156,8 @@ export function pilotChecks(world: World): Seen[] {
   const stageIn = channelStage(world) === "line" || channelStage(world) === "pool"; // on the line the marks say it better
   const found = [chartPencilled(world), danger ? null : nearHisGround(world), stageIn ? null : setOff(world), turningAgainst(world) ?? beachGrowing(world),
     // Not on a night when she cannot be taken in: he would have her stand in for the bar, or off from it (the-night-joined.md, J1).
-    ...channelChecks(world).filter((f) => f.kind !== "bar-water" || !boatsOnly(world))].filter((f): f is Seen => f !== null);
+    // Nor of the marks or the bar to a captain who lies outside by his own word, or is being brought to an anchor there; nor whether to weigh, with the first lieutenant's question open.
+    ...channelChecks(world).filter((f) => !(meansToLieOut(world) || bringingUpOutside(world)) && (f.kind !== "bar-water" || !(boatsOnly(world) || world.officers.inquiry?.kind === "lie-outside")))].filter((f): f is Seen => f !== null);
   p.seen = { at: world.t, found };
   return found;
 }

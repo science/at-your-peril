@@ -77,6 +77,8 @@ import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
 import { channelStage, tooEarly, pilotAway, chartOnDeck } from "../orders/channel.ts";
+import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
+import { ENTRY } from "../orders/channel-entry.ts";
 import { ordersText } from "../present/written-orders.ts";
 import { entryUnlaid } from "../orders/channel-entry.ts";
 import { channelAdvice, leftBehind, standOutAnswer } from "../present/channel-words.ts";
@@ -1378,6 +1380,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   s.lastAsked = null;
   const asked = world.officers.inquiry;
   const specs = answerQuestion(world, answer);
+  if (asked) answeredOutside(world, asked, answer === "yes");
   resume(s.clock);
   // The officer who asked answers, and carries out what he proposed.
   const who = asked?.role ?? "master";
@@ -1562,6 +1565,13 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
     say: ["risk it", "come back tomorrow"],
     yes: /^(?!.*(?:\btomorrow\b|\banother night\b|\bnot\b|n't\b|\bnever\b|\bno\b))(?:yes |aye |very well )?(?:(?:we|we'?ll|we will|i'?ll|i will|let'?s|we must|we'?ll have to) )?(?:risk|chance) (?:it|her|them|the (?:boat|cutter|surf))(?: tonight| all the same| anyway| then)?$|^(?:yes |aye )?(?:send|take) (?:her|them|the (?:boat|cutter|passengers))(?: in(?: tonight| anyway| all the same)?| anyway| all the same)$|^(?:yes |aye )?(?:we'?ll go|go|it must be) tonight$/,
     no: /^(?!(?:what|when|how|where|why|who|will|would|is|are|can|could|call|wait until)\b)(?:.*\b(?:tomorrow|another night|next night|not tonight|too (?:rough|dangerous|risky|great a risk|much (?:surf|sea|swell|risk)))\b.*|.*\b(?:not|never|no|don'?t|won'?t|can'?t|cannot|shan'?t|mustn'?t) (?:to |take |worth )?(?:the )?(?:risk|chance|risking)\b.*|(?:we'?ll |we will )?stand (?:off|out)(?: to sea)?(?: for tonight)?|(?:we'?ll )?(?:come|go) back(?: again)?|(?:we'?ll )?wait(?: a (?:day|night))?)$/,
+    when: () => true,
+  },
+  // Anchored outside the pilot's sands (channel-lie-outside.ts): to do it from there, or only till there is water on the bar.
+  "lie-outside": {
+    say: ["lie here", "wait for the water"],
+    yes: /^(?:yes )?(?:(?:we|we'?ll|we will|i'?ll|let'?s|let us) )?(?:(?:lie|stay|stop|remain) (?:here|outside|where we are|as we are)(?: for the night| tonight)?(?: and .*boats.*)?|(?:leave it to|use|send) the boats(?: .*)?)$/,
+    no: /^(?:no )?(?:(?:we|we'?ll|we will|i'?ll|let'?s|let us|we) )?(?:only )?(?:wait|we wait)(?: (?:for|till|until) .*)?$/,
     when: () => true,
   },
   // "Shall I show them two lights first?": to speak of tomorrow is to say yes to it.
@@ -1815,7 +1825,10 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       if (step) return [spoken("first-lieutenant", step)];
     }
     if (nightDone(world) && !inChannel) {
-      const words = `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`;
+      // Told of the soldiers already, and "next" again: it is not true that there is nothing to wait for (played from outside, 2026-12-28).
+      const men = ours(world).crew.moored && tripsFor(world)?.boats.some((b) => b.trips);
+      const words = men ? "There's time yet for the boats to bring some of the soldiers off, sir. Shall we leave them, and stand out to sea? (stand out to sea; or send both boats for the soldiers)"
+        : `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`;
       // A yes is to that, and not to running on; it ran the clock on, and he asked again.
       if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t }; }
       return [spoken("first-lieutenant", words)];
@@ -2199,6 +2212,7 @@ function nightOver(s: Session): string[] {
   const how = sv.ended === "landed" ? "the passengers are ashore" : sv.ended === "taken-off" ? "the passengers are aboard" : sv.how === "take-off" ? "they are still ashore" : boat ? "the passengers went in the boat" : "the landing was not made";
   closeInquiry(s.clock.world);
   s.dayEnded = true;
+  if (s.clock.world.channel) s.clock.world.channel.over = true;
   pause(s.clock);
   return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
 }
@@ -2614,6 +2628,8 @@ function issueAndSay(world: World, specs: OrderSpec[]): string {
   const alongside = stepsTogether(specs) === 2 ? describeOrder(specs[1]!) : null;
   const canvas = canvasInHand(world);
   const lying = ours(world).crew.manoeuvre?.kind === "heave-to";
+  // Bound for the pilot's entry again, he means to go in after all (channel-lie-outside.ts).
+  if (specs.some((x) => x.kind === "make-for" && x.target === ENTRY)) goesIn(world);
   const issued = issueOrders(world, specs);
   const acknowledged = issued.spec.kind === "under-way" ? underWayReply(world, issued.why, first.kind === "steer") : acknowledge(first, world, canvas);
   // An order about a vessel: the master says what the watch makes of her, or how long until it has her figure.

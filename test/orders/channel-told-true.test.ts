@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { OUT } from "../../src/orders/channel.ts";
+import { knownGround, OUT, turnChecks } from "../../src/orders/channel.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { lightsLie, outCourse } from "../../src/orders/channel-lead.ts";
 import { sandChecks, shutIn } from "../../src/orders/channel-sand.ts";
@@ -237,7 +237,7 @@ describe("the way out, the anchor up and the wind serving", () => {
     const s = away(), w = s.clock.world, me = ours(w), step = channelStep(w)!;
     expect(me.crew.moored).toBeFalsy();
     expect(step.aim).toMatch(/Set the topsails.*north by west/);
-    expect(step.remind).toMatch(/\(set the topsails; steer north by west\)/);
+    expect(step.remind).toMatch(/\(set the topsails\)/);
     expect(say(s, "what would you advise?")).toMatch(/set the topsails/);
     Object.assign(me.ship, onTheLine(0, 30), { u: 0 }); // to leeward of the line, and no way on her
     expect(say(s, "set the topsails")).toMatch(/line.*Shall I\?/s);
@@ -257,5 +257,40 @@ describe("the way out, the anchor up and the wind serving", () => {
   it("with the wind too near the way out for her to lie it, the sweeps take her out, as before", () => {
     const s = away({ veer: 34 });
     expect(aim(s)).toMatch(/under the sweeps/); expect(aim(s)).not.toMatch(/topsails/);
+  });
+});
+
+describe("the whole mission played, 2026-12-28", () => {
+  it("the anchor coming up, he is not asked to weigh; and steering the course out, he is not asked to steer it", () => {
+    const s = there({ men: false }), w = s.clock.world, step = () => channelStep(w)!;
+    ours(w).crew.helm.order = { kind: "rudder", angle: 0 };
+    expect(step().remind).toMatch(/weigh anchor.*steer north by west/);
+    say(s, "weigh anchor"); expect(step().remind).not.toMatch(/weigh anchor/);
+    const q = there({ men: false, anchored: false }), x = q.clock.world; say(q, "out sweeps"); say(q, "wait 6"); ours(x).crew.helm.order = { kind: "course", heading: outCourse(x) };
+    expect(channelStep(x)!.remind ?? "").not.toMatch(/steer north by west/); expect(step().remind ?? "").not.toMatch(/\(\)/);
+  });
+  it("the night over, the aim is not to pick up the jolly boat", () => {
+    const s = there({ along: OUT - 300, anchored: false, men: false }), w = s.clock.world;
+    pilotGone(w); expect(aim(s)).toMatch(/pick up the jolly boat/);
+    say(s, "stand out to sea"); say(s, "stand out to sea"); expect(aim(s)).toBe("The night is over.");
+  });
+  it("darkened in the pool before sunset, their light is looked for as soon as the sun is down, and not at half past five", () => {
+    const w = start(), me = ours(w); Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+    for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+    w.t = at(16, 0); me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning; w.channel!.shortAsked = true; delete w.service!.planTold;
+    const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    say(s, "let go the anchor"); const said = say(s, "wait 8");
+    expect(aim(s)).toMatch(/as soon as the sun is down/); expect(said).toMatch(/show us their light as soon as the sun's down/); expect(said).not.toMatch(/half past five/);
+    expect(say(s, "when is the light due?")).toMatch(/as soon as the sun's down/);
+  });
+  it("standing in on the pilot's line, the master does not tell of the lee shore; standing out, he may", () => {
+    const w = start(), me = ours(w); Object.assign(me.ship, onTheLine(-1500, 0), { heading: PILOTS_LINE }); w.t = at(16, 25);
+    expect(knownGround(w, "lee-shore")).toBe(true); me.ship.heading = PILOTS_LINE + 180; expect(knownGround(w, "lee-shore")).toBe(false);
+  });
+  it("by the bank at the side of the pool, the master does not ask to turn her till the tide gives her stern room", () => {
+    const s = there({ men: false }), w = s.clock.world, me = ours(w), asks = (along: number, off: number, t: number) => {
+      Object.assign(me.ship, onTheLine(along, off), { heading: PILOTS_LINE }); me.crew.helm.order = { kind: "rudder", angle: 0 }; w.t = t; return turnChecks(w).length;
+    };
+    expect(asks(0, 0, at(16, 25))).toBe(1); expect(asks(60, 104, at(16, 25))).toBe(0); expect(asks(60, 104, at(17, 45))).toBe(1);
   });
 });

@@ -6,6 +6,7 @@ import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { pilotsCourse } from "../orders/channel-aims.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
+import { inPoolTillDark } from "../orders/channel.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { countWords, numberWords, upperFirst } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
@@ -78,7 +79,7 @@ export function lightAnswer(world: World): string {
   }
   const place = servicePlace(world), from = eveningHour(l.from), due = world.t >= l.from;
   const at = place ? place.name : "the shore";
-  const what = `${cap(flashes)} from ${at}, sir, every ${numberWords(GROUP_EVERY / 60)} minutes ${due ? "since" : "from"} ${from.hour} ${from.part}; and we answer with one if the boat's to come, two for tomorrow night.${l.until === undefined ? "" : " With nothing from us by nine they go home."}`;
+  const what = `${cap(flashes)} from ${at}, sir, every ${numberWords(GROUP_EVERY / 60)} minutes ${inPoolTillDark(world) ? "as soon as the sun's down" : `${due ? "since" : "from"} ${from.hour} ${from.part}`}; and we answer with one if the boat's to come, two for tomorrow night.${l.until === undefined ? "" : " With nothing from us by nine they go home."}`;
   const where = place ? ` It should show ${bearingWords(world, reckonedOf(world), place)} from us.` : "";
   const far = offThem(world) > LANTERN_RANGE ? ` It carries two miles and a half at most, and by the master's reckoning we're ${rangeWords(offThem(world) / NAUTICAL_MILE)} off: we must be nearer.` : "";
   return `${due ? "Nothing yet, sir. " : ""}${due ? what.replace(", sir,", "") : what}${where}${far} The lookouts have their orders: you'll be called when it shows. (wait for the light)`;

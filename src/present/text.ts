@@ -169,7 +169,9 @@ function orderDone(e: GameEvent, world: World): string | null {
     const cast = ours(world).casts?.at(-1), recent = cast && world.t - cast.t <= ARRIVAL_CAST_S ? cast : null;
     const lead = !recent ? null : recent.fathoms === null ? "no bottom with the hand line"
       : `${fathomWords(recent.fathoms).toLowerCase()}${recent.bottom && recent.bottom !== "unknown" ? `, ${recent.bottom}` : ""}`;
+    if (typeof d.early === "number") return `We're at ${String(d.name)} by my reckoning, sir${lead ? `: ${lead}` : ""}. There's no water on the bar for her till ${aboutTimeWords(d.early)}, so I'll stand her off again, full and by on the ${String(d.tack)} tack, till the pilot calls us in.`;
     if (typeof d.through === "number") return `We're at ${String(d.name)} by my reckoning, sir${lead ? `: ${lead}` : ""}. I'll steer ${compassWords(Number(d.steer))}${compassWords(Number(d.steer)) === compassWords(d.through) ? "" : `, to go ${compassWords(d.through)} with this set`}, ${marksSeen(world) ? "and you'll have the marks through the glass to tell you which side of the line she is." : "but the marks are gone with the light, and there's only the compass and the lead to tell us which side of the line she is."}`;
+    if (d.anchors) return `We're ${typeof d.short === "number" ? `${numberWords(d.short)} cable${d.short === 1 ? "" : "s"} short of ${String(d.name)}, sir, and I'd not lie closer in this wind` : `at ${String(d.name)}, sir`}${lead ? `: ${lead}` : ""}. I'll bring her to an anchor.`;
     if (typeof d.short === "number") return `I'll heave her to here, sir, ${numberWords(d.short)} cables short of ${String(d.name)}: I'd not lie closer in this wind.${lead ? ` ${capital(lead)}.` : ""}`;
     return lead ? `We're at ${String(d.name)}, sir: ${lead}. I'll heave her to here.` : `We're at ${String(d.name)}, sir. I'll heave her to here.`;
   }
@@ -353,6 +355,8 @@ export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string |
   // The boat for a struck vessel (the user's UAT, 2026-12-18: "We'll not hoist our own colours and fire" was not sensible).
   if (asked.kind === "prize-waiting") return asked.facts.enemy ? `She'll keep till ${theOf(asked.facts.enemy)}'s dealt with.` : "She'll keep: I'll have an eye on her.";
   if (asked.kind === "anchor-to-wait") return "We'll lie to, then.";
+  if (asked.kind === "lie-outside") return "We'll wait for the water, and the pilot will say when we're to weigh.";
+  if (asked.kind === "bar-water" && asked.facts.weigh) return "We'll lie here, then, and leave it to the boats.";
   if (asked.kind === "short-of-pool") return "We'll stand on for the pool, then.";
   if (asked.kind === "call-offered") return "We'll lie as we are, and I'll wait on your orders.";
   if (asked.kind === "stand-in-offered") return "I'll leave her to you.";
@@ -877,7 +881,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "NoSuchBerth": return `There's no berth in ${numberWords(Number(d.asked))} fathoms near us that I'd trust, sir: I'll bring her to an anchor here.`;
     case "PartyAway": return d.again ? "The passengers are in the boat again, sir, and she's away." : "The passengers are in the boat, sir, and she's away. The old gentleman desires me to thank you for his passage. The young woman felt the oars all along, to see that they were muffled, before she'd sit down.";
     case "SurfFair": return SURF_FAIR;
-    case "NightPlan": return `Their light's due at ${d.hour}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat; two, and they'll go home${d.leave ? `. If they've had nothing from us by nine, they'll go home too${d.last ? ", and this is the last night they come" : ", and come down again tomorrow night"}` : " and look for us tomorrow night"}.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
+    case "NightPlan": return `${d.dark ? "They'll show us their light as soon as the sun's down" : `Their light's due at ${d.hour}`}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat; two, and they'll go home${d.leave ? `. If they've had nothing from us by nine, they'll go home too${d.last ? ", and this is the last night they come" : ", and come down again tomorrow night"}` : " and look for us tomorrow night"}.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
     case "ToldTomorrow": return d.told ? "Two lights shown, sir, and theirs has gone in: they've gone home." : `Two lights shown, sir. ${unseenWords((d.why ?? "far") as Unseen)}`;
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
@@ -1248,7 +1252,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "dries-here": "the anchor let go where the tide will leave her", "lie-outside": "lying outside the sands", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1712,7 +1716,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "call-offered": {
       const long = longWords(Number(f.seconds));
       const tide = f.tide ? ` The tide turns about ${f.tide}${f.anchored ? ", and she'll swing to it" : ""}.` : "";
-      return end(`There's nothing to do till their light, sir, at ${f.due}, and that's ${long} off.${tide} I'd call you sooner for a strange sail, or if ${f.anchored ? "she drags" : "we can't keep her here"}.`);
+      return end(`There's nothing to do till their light, sir, ${f.dark ? "and they'll show it as soon as the sun's down" : `at ${f.due}, and that's ${long} off`}.${tide} I'd call you sooner for a strange sail, or if ${f.anchored ? "she drags" : "we can't keep her here"}.`);
     }
     case "stand-in-offered": {
       const s = Number(f.seconds), want = s < 2400 ? "half an hour" : hoursWords(Math.round(s / 1800) * 1800);
@@ -1855,6 +1859,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     }
     case "go-about":
       return end("We're at your mark to go about, sir.");
+    case "dries-here":
+      return `There are ${numberWords(Number(f.now))} fathoms here now, sir, and the ebb will take the most of it: she'd sit down at ${aboutTimeWords(Number(f.at))}. Shall I take her farther out, and anchor in ${numberWords(Number(f.out))} fathoms? (yes; or no, and I'll let go here)`;
+    case "lie-outside":
+      return "Do we lie here for the night, sir, and leave it to the boats? They can take the four in from here, and bring off one load of the soldiers; the rest are left on the beach. Or do we only wait for the water, till the pilot says it's time to weigh? (lie here; or wait for the water)";
     case "line-first":
       if (f.again) return "Aye aye, sir, as soon as she's moving. But shall I pull her up to the line with the sweeps first, and then set the sail? (yes; or no, and the sail's set now)";
       return `${f.off ? `She lies to the ${f.side} of the line, sir, and there's no way on her.` : "There's little or no way on her, sir."} Set sail now, and she'll fall off to leeward before she gathers any, with the sand close to the ${f.side} of her. I'd pull her up to the line with the sweeps first, and set the sail when she's moving. Shall I? (yes; or no, and the sail's set now)`;

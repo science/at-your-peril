@@ -14,7 +14,7 @@
  */
 import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
 import { aboutWords } from "../core/words.ts";
-import { tideHeight } from "../coast/coast.ts";
+import { depthAt, tideHeight } from "../coast/coast.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { ENTRY, entryUnlaid } from "./channel-entry.ts";
@@ -63,6 +63,14 @@ export interface Channel {
   dark?: number;
   /** The master has asked whether to pull her to the line before sail is set (to-the-line.ts): not again tonight. */
   lineAsked?: true;
+  /** The captain lies outside the sands and leaves it to the boats, or anchors there only to wait for the water (channel-lie-outside.ts); not said, neither. */
+  outside?: "lies" | "waits";
+  /** The orders as they stood when he chose to lie outside: put back if he changes his mind. */
+  aimsWere?: string[];
+  /** The night is over, stood out to sea from: there is nothing more to be done in it. */
+  over?: true;
+  /** The master has asked whether to lie farther out, where she floats at low water: not again tonight. */
+  driesAsked?: true;
   /** The clock has not run yet: the captain is over his chart, before she sails (channel-plan.ts). */
   planning?: true;
   /** The master has shown how the entry is laid off: the first lieutenant does not send him to be shown again. */
@@ -220,10 +228,12 @@ export function barWater(world: World): { from: number; until: number } | null {
 const barTop = (world: World): number => { const b = barWater(world); return b ? (b.from + b.until) / 2 : 0; };
 
 /** The matters of the chart's ground that are none of his in the channel. */
-const HIS_GROUND: ReadonlySet<FindingKind> = new Set<FindingKind>(["shoal-water", "setting-down", "shoaling-fast", "less-than-chart"]);
+const HIS_GROUND: ReadonlySet<FindingKind> = new Set<FindingKind>(["shoal-water", "setting-down", "shoaling-fast", "less-than-chart", "lee-shore"]);
 /** Whether a finding of the ground is no news on the channel's own ground (pilotage.ts). */
 export function knownGround(world: World, kind: FindingKind): boolean {
   if (!world.channel || !HIS_GROUND.has(kind)) return false;
+  // Standing in, the ground under her lee is the bank that the marks keep her from; standing out, he says it if she is losing ground to it.
+  if (kind === "lee-shore") return channelStage(world) !== "offing" && Math.abs(norm180(ours(world).ship.heading - world.channel.line)) <= 90;
   if (channelStage(world) !== "offing") return true;
   const bar = barWater(world), s = marksAsSeen(world);
   if (!bar) return false;
@@ -238,6 +248,14 @@ const TO_TURN = 45;
 /** He lets her finish swinging to her anchor before he speaks of it (s). ESTIMATE. */
 const SWUNG = 180;
 
+/** She drifts so far (m) as she is turned, and is to have so much water under her (m). ESTIMATES, the first from the nights measured. */
+const TURN_DRIFTS = 20, TURN_WANTS = 0.3;
+/** Water enough all round her, as far as her stern and her head reach, by the lead from a boat. */
+function roomToTurn(world: World): boolean {
+  const v = ours(world), r = v.cls.hull.lwl / 2 + TURN_DRIFTS, wants = draughtOf(v) + TURN_WANTS;
+  return Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).every((a) => depthAt(world, { x: v.ship.x + r * Math.sin(a), y: v.ship.y + r * Math.cos(a) }) >= wants);
+}
+
 /**
  * The master's, at anchor in the pool (PC6): to have her head turned out by the sweeps while there is time, so that she is pointing
  * down the channel when the anchor leaves the ground. None once she has been ordered round, or while she weighs or slips.
@@ -246,6 +264,8 @@ export function turnChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
   if (!c || !v.crew.moored || !v.cls.sweeps || v.ship.aground || channelStage(world) !== "pool") return [];
   if ((v.anchors ?? []).some((a) => a.work?.kind === "heave" || a.work?.kind === "slip")) return [];
+  // By the bank at the side of the pool, with the tide making: he waits till there is water for her stern to go round in (the whole mission played, 2026-12-28: aground aft).
+  if (tideHeight(world, world.t + 300, v.ship) > tideHeight(world, world.t, v.ship) && !roomToTurn(world)) return [];
   const out = norm360(c.line + 180), wide = (h: number) => Math.abs(norm180(h - out)) > TO_TURN, helm = v.crew.helm.order, manned = sweepsOut(v);
   if (!wide(v.ship.heading) || (manned && helm.kind === "course" && !wide(helm.heading))) return [];
   return [noticed("turn-her-out", {
@@ -571,6 +591,9 @@ function byTheLog(world: World): number | null {
 }
 /** She is in the pool as far as anybody aboard can tell: by the marks, or with them gone by the log. */
 export const knownInPool = (world: World): boolean => channelStage(world) === "pool" && marksSeen(world) || !marksSeen(world) && (byTheLog(world) ?? -Infinity) >= POOL_FROM;
+
+/** At anchor among the sands, and the hour for the friends' light not come: they show it once the sun is down (ferry.ts, watchForHer). */
+export const inPoolTillDark = (world: World): boolean => { const l = world.lanterns?.[0]; return !!world.channel && !!l && l.answered === undefined && world.t < l.from && !!ours(world).crew.moored && channelStage(world) !== "offing"; };
 
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {

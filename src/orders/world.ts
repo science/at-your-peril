@@ -66,6 +66,8 @@ import { stepSights } from "./marks.ts";
 import type { CliffNight } from "./cliff.ts";
 import { stepCliffNight } from "./cliff-watch.ts";
 import { stepGuide } from "./channel-lead.ts";
+import { arrivedEarly } from "./channel-way.ts";
+import { staysOut } from "./channel-lie-outside.ts";
 import { stepPatrolNight } from "./patrol-watch.ts";
 import type { Sortie } from "./sortie.ts";
 import { stepSortie } from "./sortie-watch.ts";
@@ -1392,8 +1394,10 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     if (place) {
       data.name = place.name;
       data.place = true;
-      const course = orderedPlace(world, place.target)?.through;
-      if (course !== undefined) Object.assign(data, { through: course, steer: headingFor(world, course) });
+      const course = v.anchorThere?.order === o.id || staysOut(world) ? undefined : orderedPlace(world, place.target)?.through;
+      const early = course !== undefined && !v.queue ? arrivedEarly(world) : null;
+      if (early) Object.assign(data, { early: early.from, tack: early.tack });
+      else if (course !== undefined) Object.assign(data, { through: course, steer: headingFor(world, course) });
       // Short of it for want of room to leeward: the route's end moved off the place by leeRoomPoint (cables), not her
       // slack in coming up to it.
       const p = madeForPoint(world, place), stop = o.end, short = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) / CABLE : 0;
@@ -1410,10 +1414,15 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     } else {
       // Worked back to her place by the master of himself (keep-off.ts): no news, and no call for orders.
       const back = worksBack(world, o.id);
-      if (!back) events.push({ t, type: "OrderCompleted", significance: 2, data });
+      // To be anchored there, she is his yet: he says that she is there, and goes on (anchors.ts, anchorIfThere).
+      if (place && v.anchorThere?.order === o.id) data.anchors = true;
+      if (!back) events.push({ t, type: "OrderCompleted", significance: data.anchors ? 1 : 2, data });
       if (v.anchorThere?.order === o.id) v.anchorThere.arrived = true;
-      const through = place && !v.queue ? orderedPlace(world, place.target)?.through : undefined;
-      if (through !== undefined) {
+      const through = v.queue ? undefined : data.through;
+      if (data.early !== undefined && !v.queue) {
+        v.queue = { after: o.id, specs: [{ kind: "full-and-by", tack: data.tack as "larboard" | "starboard" }] };
+        released = true;
+      } else if (through !== undefined) {
         v.queue = { after: o.id, specs: [{ kind: "steer", heading: data.steer as number }] };
         released = true;
       } else if (place) {

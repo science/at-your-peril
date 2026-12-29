@@ -28,6 +28,15 @@ export function standsOffFor(world: World): "larboard" | "starboard" | null {
   return world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") ? null : standsOut(world);
 }
 
+/**
+ * Come to the entry with no water on the bar yet, the master does not hand her over steering for it: he stands her off on the pilot's tack till the pilot says (played
+ * through, 2026-12-28: "I'll steer south", "put her about and stand back" and "stand off to windward", in one minute, from three officers). Null when she may go in.
+ */
+export function arrivedEarly(world: World): { from: number; tack: "larboard" | "starboard" } | null {
+  const early = world.channel ? tooEarly(world) : null, tack = early ? standsOffFor(world) : null;
+  return early && tack ? { from: early.from, tack } : null;
+}
+
 /** Where she is to go now: "entry", to be made for; or what he says of it. Null with no channel to be taken in by: the passengers ashore, the marks gone with the light, at anchor or aground. */
 export function wayIn(world: World): { go: "entry" } | { words: string } | null {
   const c = world.channel, v = ours(world);

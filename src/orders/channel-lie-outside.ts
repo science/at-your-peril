@@ -1,0 +1,181 @@
+/**
+ * The captain's safe way (the user, 2026-12-28: "it's possible for the captain to anchor further out, send the cutter and jolly boat in, ... so playing it safe isn't
+ * terrible"): she lies outside the pilot's sands, and the boats do it from there. He orders it in so many words ("anchor outside the sands"), or anchors there and is
+ * asked once what he means by it. He is told once what he gives up, and taken at his word: nobody has him stand off, weigh or go in after that, unless he makes for the
+ * entry himself. She is brought up where she floats at low water, or he is asked. ESTIMATES are decided here.
+ */
+import { norm180 } from "../core/angles.ts";
+import { CABLE } from "../core/units.ts";
+import { aboutTimeWords } from "../core/clock.ts";
+import { byTheLine } from "../coast/pilots-bay.ts";
+import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
+import { FATHOM } from "../ship/ground-tackle.ts";
+import { anchorWhenThere, comeTo } from "./anchors.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { BAR_FROM, barWater, channelStage, marksSeen, marksUntil, pilotAway } from "./channel.ts";
+import { ENTRY, entryUnlaid, layOffEntry } from "./channel-entry.ts";
+import type { DeckIntent } from "./directive.ts";
+import { noticed, ofKind } from "./findings.ts";
+import { draughtOf } from "./lighten.ts";
+import { orderedPlace, type LevelStep } from "./level-orders.ts";
+import { friendsGone, lastSeenLantern } from "./lanterns.ts";
+import { issueOrder } from "./orders.ts";
+import { counselUnanswered } from "./surf-counsel.ts";
+import { tripsFor } from "./trips.ts";
+import type { Seen } from "./officers.ts";
+import { ours, type World } from "./world.ts";
+
+type AnchorOrder = Extract<DeckIntent, { kind: "anchor" }>;
+
+/** So near the entry (m) is near enough to anchor. ESTIMATE. */
+const NEAR = 3 * CABLE;
+/** What he would have under her keel at low water where she is to lie the night (m). ESTIMATE: two fathoms, for his berths are within a fathom of the depth he looks for. */
+const TO_LIE = 2 * FATHOM;
+/** To weigh, and be at the entry (s): with less light left than that there is nothing to ask of going in. ESTIMATE. */
+const TO_GO_IN = 1800;
+/** So far (m) she runs on while she is rounded to, and a little over. ESTIMATE: a cable and a half under plain sail, measured; and a cable. */
+const RUNS_ON = 2.5 * CABLE;
+
+const landed = (world: World): boolean => !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where !== "ship");
+/** She is to seaward of the bar: outside, though it may be in the mouth of the channel. */
+export const outsideTheBar = (world: World): boolean => !!world.channel && (channelStage(world) === "offing" || byTheLine(ours(world).ship).along < BAR_FROM);
+/** The captain has said that she is to lie outside tonight, and she is outside. */
+export const meansToLieOut = (world: World): boolean => world.channel?.outside === "lies" && outsideTheBar(world);
+/** She is on her way to an anchor outside, or being brought to one. */
+export const bringingUpOutside = (world: World): boolean => { const v = ours(world); return outsideTheBar(world) && !v.crew.moored && !!(v.anchorThere || v.comingTo); };
+
+/** When the falling tide leaves her on the ground where she lies (game time, s), looked for over the next twelve hours; null if it does not. */
+export function sitsDownAt(world: World): number | null {
+  const me = ours(world), low = me.ship, wants = draughtOf(me) + tideHeight(world, world.t, low) - Math.max(0, depthAt(world, low));
+  for (let t = world.t + 300; t < world.t + 12 * 3600; t += 300) if (tideHeight(world, t, low) < wants) return t;
+  return null;
+}
+
+/** The depth to look for now (fathoms), that she may float at low water with something to spare. */
+export function lieIn(world: World): number {
+  const v = ours(world), low = tideTurns(world, world.t, 14 * 3600).find((x) => x.kind === "low"), falls = low ? tideHeight(world, world.t, v.ship) - low.height : 0;
+  return Math.ceil((draughtOf(v) + TO_LIE + Math.max(0, falls)) / FATHOM);
+}
+
+/** Come to the entry, she is not to be handed over standing in: he lies outside by his own word. */
+export const staysOut = (world: World): boolean => world.channel?.outside === "lies";
+
+/** What there is to do of the night by the boats: the orders as they stand for a ship that lies outside. */
+export const OUTSIDE_AIMS: readonly string[] = ["Anchor her outside the sands before the light goes", "Land the passengers at the cove", "Bring off as many of the royalists as the boats have time for", "Stand out to sea before daylight"];
+
+/** He means to lie outside. */
+export function liesOut(world: World): void {
+  const c = world.channel!;
+  if (c.outside !== "lies" && world.aims) { c.aimsWere = world.aims; world.aims = [...OUTSIDE_AIMS]; }
+  c.outside = "lies";
+}
+/** He goes in after all, or stands for the entry: the orders are what they were. */
+export function goesIn(world: World): void {
+  const c = world.channel;
+  if (!c?.outside) return;
+  if (c.aimsWere) world.aims = c.aimsWere;
+  delete c.aimsWere; delete c.outside;
+}
+
+/** His answer to the first lieutenant's question of lying outside, or to the pilot's of weighing: he waits there for the water, or he lies there. Yes to lying there is the order itself. */
+export function answeredOutside(world: World, asked: { kind: string; facts: Record<string, string> }, yes: boolean): void {
+  if (!world.channel || yes) return;
+  if (asked.kind === "lie-outside") world.channel.outside = "waits";
+  if (asked.kind === "bar-water" && asked.facts.weigh) liesOut(world);
+}
+
+/** Their light showing, and she outside to stay: the boats, for the four, and for a load of the soldiers if there is time for it. */
+function sendThem(world: World): LevelStep {
+  const more = tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2);
+  return more ? {
+    aim: "Their light is showing. Send the four in from here in the cutter, and then bring off a load of the soldiers.",
+    remind: "Their light's showing, sir. It's a long pull from here, but the boats can do it: the four in the cutter first, and then a load of the soldiers, who go up from the beach at nine. Shall we send the four in? (answer with one light, and land the passengers)",
+  } : {
+    aim: "Their light is showing. Send the four in from here in the cutter.",
+    remind: "Their light's showing, sir. The cutter can take the four in from here, but there's hardly the time to fetch any of the soldiers after it. Shall we send them in? (answer with one light, and land the passengers)",
+  };
+}
+
+/** The aims of a ship that lies outside by the captain's word, or has nothing else left to her tonight, till their light shows. Null in any other case. */
+export function lyingOutside(world: World): LevelStep | null {
+  const me = ours(world), to = me.crew.moored;
+  if (!outsideTheBar(world) || landed(world) || me.ship.aground || friendsGone(world) || world.service?.ended) return null;
+  const lies = meansToLieOut(world);
+  const seen = lastSeenLantern(world);
+  if (seen) return lies && seen.answered === undefined ? sendThem(world) : null;
+  if (!to) {
+    if (bringingUpOutside(world)) return { aim: "Bring her to an anchor outside the sands." };
+    return lies ? { aim: "Anchor her outside the sands, off the entry, darken ship, and send the boats in when the friends' light shows.", remind: "She's to lie outside, sir, and the boats to do it from there. Shall we bring her to an anchor off the entry? (anchor outside the sands)" } : null;
+  }
+  const light = world.lanterns?.[0], due = !!light && world.t >= light.from;
+  // With the marks in sight, and nothing said of lying here, she may go in yet; and whether to wait for another night is the landing's own matter (landing-aims.ts).
+  if ((!lies && marksSeen(world)) || world.service?.tellTomorrow || counselUnanswered(world)) return null;
+  const sits = sitsDownAt(world), dries = sits !== null ? ` She lies on ground that dries, and will sit down there at ${aboutTimeWords(sits)}.` : "", when = light && !due ? `, from ${aboutTimeWords(light.from)}` : "";
+  const watch = `atch for the friends' light${when}: the boats go in from here.${dries}`;
+  // He is not to be sent any closer in to look for it, as the landing's own reminder has it: there are the sands.
+  // Once it is dark he asks for it himself, as he would of any ship (officers.ts).
+  if (me.lights !== "darkened" && world.sky?.dark) return { aim: `Darken ship, and w${watch}`, same: "darken outside" };
+  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(due ? { remind: "No light yet from the shore, sir, and it's to be seen from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
+    : { aim: `Darken ship, and w${watch}`, same: "darken outside", remind: "They'll show us their light when it's dark, sir, and the boats go in from here. Shall we darken ship, so that nobody else sees us? (darken ship)" };
+}
+
+/** The anchor ordered down outside, where the ebb would leave her on the ground: the master asks first whether to lie farther out. Once. Whether he asked. */
+export function asksFartherOut(world: World, order: AnchorOrder): boolean {
+  const c = world.channel, v = ours(world), o = world.officers;
+  if (!c || c.driesAsked || !o.enabled || order.outside || order.fathoms !== undefined || (order.what !== "let-go" && order.what !== "come-to")) return false;
+  if (!outsideTheBar(world) || v.crew.moored || v.comingTo || v.ship.aground || landed(world)) return false;
+  const at = sitsDownAt(world);
+  if (at === null) return false;
+  c.driesAsked = true;
+  // One question about where she is to lie, and not the pilot's of the pool after it.
+  c.shortAsked = true;
+  const facts = { at: String(Math.round(at)), now: String(Math.max(1, Math.round(depthAt(world, v.ship) / FATHOM))), out: String(lieIn(world)) };
+  o.inquiry = { ...ofKind("dries-here"), facts, proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to", fathoms: lieIn(world) } }, orders: [{ kind: "anchor", deck: order }], at: world.t, matter: "dries here", offered: true };
+  return true;
+}
+
+/** What to ask of him at the entry, that she may be brought up in the depth she is to lie in (m); none, here. */
+export function berthDepth(world: World): { depth?: number } {
+  const lie = lieIn(world) * FATHOM;
+  return depthAt(world, ours(world).ship) >= lie ? {} : { depth: lie };
+}
+
+/**
+ * Bound for the entry to be anchored off it, and standing in: near enough to round her to, for she runs on some way while he does it (the evening of seed 4,
+ * 2026-12-28: rounded to at the entry itself in eight fathoms, she had the anchor down in five).
+ */
+export function nearEnough(world: World): boolean {
+  const s = ours(world).ship, to = orderedPlace(world, ENTRY);
+  if (!world.channel || !to || !outsideTheBar(world) || s.u < 1 || Math.abs(norm180(s.heading - world.channel.line)) > 90) return false;
+  const at = reckonedOf(world);
+  return Math.hypot(to.x - at.x, to.y - at.y) < RUNS_ON;
+}
+
+export type LiesOut = { how: "none" | "inside" | "aground" | "there" } | { how: "dries"; at: number } | { how: "here" | "bound"; fathoms: number };
+
+/** "Anchor outside the sands": the master takes her to the entry, if she is not off it, and brings her up where she floats at low water. In the dark she is taken no nearer than she is. */
+export function lieOutside(world: World): LiesOut {
+  const v = ours(world);
+  if (!world.channel) return { how: "none" };
+  if (v.ship.aground) return { how: "aground" };
+  if (!outsideTheBar(world)) return { how: "inside" };
+  liesOut(world);
+  if (v.crew.moored) { const at = sitsDownAt(world); return at === null ? { how: "there" } : { how: "dries", at }; }
+  if (v.comingTo) return { how: "there" };
+  if (entryUnlaid(world)) layOffEntry(world);
+  const at = reckonedOf(world), to = orderedPlace(world, ENTRY)!, fathoms = lieIn(world);
+  if (Math.hypot(to.x - at.x, to.y - at.y) < NEAR) { comeTo(world, v, berthDepth(world)); return { how: "here", fathoms }; }
+  if (!marksSeen(world)) { comeTo(world, v, {}); return { how: "here", fathoms: Math.round(depthAt(world, v.ship) / FATHOM) }; }
+  issueOrder(world, { kind: "make-for", target: ENTRY, name: to.name });
+  anchorWhenThere(world, v, {});
+  return { how: "bound", fathoms };
+}
+
+/** She lies outside by his own order, and might be taken in yet: the first lieutenant asks, once, whether he means to do it from there. */
+export function outsideChecks(world: World): Seen[] {
+  const c = world.channel, v = ours(world);
+  if (!c || c.outside || !v.crew.moored || v.comingTo || !outsideTheBar(world) || landed(world) || pilotAway(world)) return [];
+  const bar = barWater(world), light = marksUntil(world);
+  if (!bar || !marksSeen(world) || bar.from > light || world.t > Math.min(light, bar.until) - TO_GO_IN) return [];
+  return [noticed("lie-outside", { grace: 0, matter: "outside", facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to", outside: true } } })];
+}

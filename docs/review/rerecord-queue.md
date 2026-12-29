@@ -23,6 +23,11 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**"Anchor outside the sands and send the boats in" (2026-12-28), the pilot's channel.** `anchor` with `what: "come-to"` takes `outside?: true`: she is to lie outside the sands for the night, and the boats do it from there (`src/orders/channel-lie-outside.ts`).
+The lexicon reads "anchor outside the sands", "lie outside and send the boats in", "we'll do it with the boats from outside" (`OUTSIDE`, `src/command/deck-lexicon.ts`; fixture group `anchor-outside`, with no Jev lines yet). No new verb: Jev's `come_to_anchor`, whose
+description wants "or outside the sands, leaving the work to the boats"; "outside" is read from the words (`anchorValues`). Jev lines to add: "I'd rather not risk her on the bar, let her lie to seaward of the sands", "find us a berth clear of the banks and let the boats see to it",
+"bring up outside the bar, the cutter can do the rest".
+
 **Turn away from the fire (T261, 2026-12-28), every level.** Intent `{ kind: "turn-away" }`: the master's offer to turn her from a ship raking us, taken whether or not his question is still open. The lexicon reads "turn away from the fire", "turn us away",
 "turn away from her broadside" (`TURN_AWAY`, `src/command/deck-lexicon.ts`; fixture group `turn-away`). New verb `turn_away`: "Turn the ship away from an enemy's fire that is raking her, or about to: 'turn away from the fire', 'turn us away', 'get our stern out of her fire'." With the question open Jev reads the
 words as an answer already. Jev lines to add: "get our stern out of the way of that broadside", "swing her clear of their fire".

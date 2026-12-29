@@ -105,7 +105,8 @@ export function stepWaypoints(world: World): GameEvent[] {
     if (Math.abs(right) > (w.tack ? CALLED_TURN : CALLED) || about) continue;
     if (w.tack) { if (tackNow(world) !== w.tack) p.due = world.t; continue; }
     // Making for it by his order, the master tells of it in his own way when she is there.
-    if (bound === w.id) continue;
+    // Nor the line in, to a ship being brought to an anchor (channel-lie-outside.ts).
+    if (bound === w.id || (w.through !== undefined && ours(world).comingTo)) continue;
     p.called = true;
     out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? (standingOut(way, w.through) ? { out: true } : { on: norm360(w.through) }) : {}) } });
   }

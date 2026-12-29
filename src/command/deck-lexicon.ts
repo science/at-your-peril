@@ -421,10 +421,23 @@ function anchorNamed(w: string | undefined): AnchorId | undefined {
 const anchorOrder = (what: AnchorWhat, more: Partial<Extract<DeckIntent, { kind: "anchor" }>> = {}): DeckIntent => ({ kind: "anchor", what, ...more });
 const named = (w: string | undefined) => { const id = anchorNamed(w); return id ? { anchor: id } : {}; };
 
+/** To lie outside the sands of the pilot's bay tonight and send the boats in from there (channel-lie-outside.ts): said of the place, or of the boats. */
+const BY_BOATS = "(?:,? (?:and|to) (?:(?:send|have|let) (?:in )?(?:our |both )?boats?(?: (?:in|do it|go in|go|bring them off|fetch them))?(?: from (?:here|there))?|(?:use|do it (?:by|with|in)|leave it to) (?:our )?boats))";
+const SANDS = "(?:sands?|bar|banks?|shoals|channel)";
+const OUTSIDE = new RegExp(`^(?:(?:we'?ll|we will|we shall|i'?ll|i will|i mean to|i intend to|let us|let's) )?(?:${[
+  `(?:anchor|(?:come|bring (?:her|us|ship)) to(?: an)? anchor|(?:let go|drop)(?: our)? anchor|lie(?: at anchor)?|stay|remain|(?:keep|hold) (?:her|ship|us)) (?:outside(?: (?:of )?${SANDS})?|(?:off|clear of) ${SANDS})(?:,? off entry)?(?: tonight)?${BY_BOATS}?`,
+  // Farther out than she is, or in good water.
+  `(?:anchor|come to(?: an)? anchor) (?:further|farther) (?:out|off)(?: in deep(?:er)? water)?${BY_BOATS}?`,
+  `(?:anchor|come to(?: an)? anchor|lie) (?:in deep(?:er)? water|out here|off entry|off here)${BY_BOATS}`,
+  `(?:do it (?:by|with|in) (?:our )?boats|send (?:in )?(?:our |both )?boats(?: in)?) from outside(?: ${SANDS})?`,
+  "(?:do not|don't|not) take (?:her|ship|us) in(?: tonight)?",
+].join("|")})(?: tonight)?$`);
+
 /** "Have the cables bent", "anchor in nine fathoms", "veer to the long service", "slip the cable", "carry out the kedge". */
 function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   const m = (re: string) => new RegExp(`^(?:${re})$`).exec(said);
   let r: RegExpExecArray | null;
+  if (OUTSIDE.test(said)) return anchorOrder("come-to", { outside: true });
   // "Bend our anchors", "prepare the anchors", "make the anchors ready" (T93: the user's UAT; "bend our anchors" went to the sails).
   if (m("(?:have|get|make) (?:our )?(?:cables|anchors|bowers|ground tackle) (?:bent|ready|got ready)|(?:bend|prepare|ready|clear away) (?:our )?(?:cables|anchors|bowers|ground tackle)|bend on cables")) return anchorOrder("bend");
   // "Bend the kedge", "bend the stream anchor's hawser", "bend a hawser to the kedge" (T90).
@@ -2469,7 +2482,9 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
   const at = anchor ? { anchor } : {}, fathoms = fathomsSaid ? { fathoms: Number(fathomsSaid[1]) } : {};
   const scope = /\blong (?:service|stay|scope)\b/.test(clause) ? "long" as const : /\bshort\b/.test(clause) ? "short" as const : /\bmore\b/.test(clause) ? "more" as const : undefined;
   switch (what) {
-    case "come-to": return anchorOrder("come-to", { ...fathoms, ...(/\bspring\b/.test(clause) ? { spring: true } : {}) });
+    // Outside the sands of the pilot's bay, or clear of them (channel-lie-outside.ts).
+    case "come-to": if (/\b(?:outside|clear of|seaward of)\b.*\b(?:sands?|bar|banks?|shoals?|channel)\b/.test(clause)) return anchorOrder("come-to", { outside: true });
+      return anchorOrder("come-to", { ...fathoms, ...(/\bspring\b/.test(clause) ? { spring: true } : {}) });
     case "veer": return anchorOrder("veer", { ...at, ...(fathomsSaid ? fathoms : { scope: scope === "long" ? "long" : "more" }) });
     case "heave-in": return anchorOrder("heave-in", { ...at, ...(fathomsSaid ? fathoms : { scope: "short" }) });
     case "spring": {

@@ -519,6 +519,19 @@ What still goes by the truth, and why:
 - **Which side the bank lies when she is aground** (`channel-sand.ts`): a cast of the lead round the ship finds it.
 - **Outside, on the way to the entry, he and the master know the tide by his memory** (`pilotSet`), which is made from the true stream with an error in it. That was settled with the Jersey pilot (T219). Inside he makes no use of it.
 
+## The officers' faults, from the whole mission played (2026-12-28; as built)
+
+`docs/review/mission-2-whole.md` lists them. All of it is in `src/orders/` unless another folder is named.
+
+- **She lies outside by the captain's word** (`channel-lie-outside.ts`; the user: "playing it safe isn't terrible"). "Anchor outside the sands and send the boats in" is an order (`anchor` with `outside`). The master takes her to the entry and begins to round her to two and a half cables short of it, for she runs on a cable and a half
+  while he does it: brought to at the entry itself, she had the anchor down in five fathoms where he looked for seven. The first lieutenant says once what is given up. `Channel.outside` keeps his word, and the pilot's counsel of the marks and the bar and the calls to weigh are not raised while it stands. "Make for the entry" ends it.
+- **Anchored outside by a plain order,** he is asked once which he means: "lie here", or "wait for the water" (`lie-outside`). A no to the pilot's "Shall we weigh?" is taken as lying there too.
+- **Ground that dries** (`dries-here`): the anchor ordered down to seaward of the bar where she would sit down, the master says at what hour, and asks to anchor farther out. A no lets it go there. "Anchor off the entry" is brought up where she floats without a question.
+- **One voice at the entry too soon** (`arrivedEarly`, `channel-way.ts`): the master stands her off himself on the pilot's tack. Before, he steered for the bar, asked in the same minute to put her about for the lead, and the pilot had her stand off to windward.
+- **Short of the pool,** "next" puts the landing's own question (`channelStep`).
+- **Said wrongly, and mended:** the lee shore on the pilot's line, standing in; "steer north by west" when she steers it, and "weigh anchor" with the capstan manned; the light due at half past five, told to a ship in the pool that is shown it at sunset; the jolly boat to be picked up after the night was over.
+- **Her head turned in the pool:** she took the ground aft when she lay by the east bank with the tide still low. The master now asks for the turn when there is water all round her as far as her stern reaches (`roomToTurn`, `channel.ts`). The wind and the tide may still swing her on to that bank by themselves.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.

@@ -10838,6 +10838,46 @@
       ]
     },
     {
+      "id": "anchor-outside",
+      "section": "deck",
+      "status": "active",
+      "canonical": "anchor outside the sands",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "come-to",
+          "outside": true
+        }
+      },
+      "lexicon": [
+        "anchor outside the sands",
+        "anchor outside",
+        "anchor outside the sands and send the boats in",
+        "anchor outside the bar, and let the boats do it",
+        "come to an anchor outside the sands",
+        "bring her to an anchor outside the bar",
+        "let go the anchor outside the sands",
+        "lie outside the sands",
+        "lie outside and send the boats in",
+        "we'll lie outside the sands tonight and use the boats",
+        "stay outside the sands",
+        "keep her outside the sands and send in the boats",
+        "we'll do it with the boats from outside",
+        "send the boats in from outside the sands",
+        "anchor off the sands",
+        "anchor farther out",
+        "anchor further out in deeper water",
+        "anchor in deep water and send the boats in",
+        "anchor off the entry and send the boats in",
+        "anchor out here and send the boats in",
+        "I mean to lie outside",
+        "don't take her in tonight"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "anchor-come-to-spring",
       "section": "deck",
       "status": "active",
