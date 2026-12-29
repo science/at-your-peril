@@ -224,7 +224,7 @@ describe("Sir Edmund's letter, and nothing of d'Auvergne's own (T233, the user)"
 
   it("the letter kept, Sir Edmund answered, or both answered and burned, which pleases both of them", () => {
     const c = pickupEnded(atPickup(["erquy"]), "taken-off");
-    const [keep, answer, burn] = scene(c).beats.at(-1)!.choices!;
+    const [keep, answer, burn] = scene(c).beats[0]!.choices!;
     const kept = applyEffects(c, keep!.effects, "carrow-answer");
     expect(kept.letters.length).toBe(c.letters.length + 1); expect(kept.letters.at(-1)).toMatchObject({ from: "Admiral Sir Edmund Carrow", to: c.name });
     expect(regard(applyEffects(c, answer!.effects, "x"), "carrow")).toBe(regard(c, "carrow") + 1);
@@ -232,7 +232,7 @@ describe("Sir Edmund's letter, and nothing of d'Auvergne's own (T233, the user)"
     expect([regard(burned, "carrow") - regard(c, "carrow"), regard(burned, "dauvergne") - regard(c, "dauvergne"), burned.letters.length - c.letters.length]).toEqual([1, 1, 0]);
     // An empty service: answering at once flatters nobody.
     const e = pickupEnded(atPickup([]), "taken-off");
-    expect(regard(applyEffects(e, scene(e).beats.at(-1)!.choices![1]!.effects, "x"), "carrow")).toBe(regard(e, "carrow"));
+    expect(regard(applyEffects(e, scene(e).beats[0]!.choices![1]!.effects, "x"), "carrow")).toBe(regard(e, "carrow"));
   });
 });
 
@@ -320,8 +320,9 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
     for (const n of [100, 40, 0]) {
       let c = with_(n, n ? { dead: 4 } : {});
       for (const b of scene(c).beats) c = applyEffects(c, b.choices![0]!.effects, "service-close");
-      const letter = SCENES["carrow-answer"](c);
-      expect(text(letter)).toEqual(text(SCENES["carrow-answer"](applyEffects({ ...c, service: { ...c.service!, week: { ...c.service!.week!, royalists: undefined } } } as Career, [], "x"))));
+      // The letter alone: the last page after it is what he sees from his own deck, and nobody else reads it.
+      const letterOf = (x: Career) => ({ ...SCENES["carrow-answer"](x), beats: SCENES["carrow-answer"](x).beats.slice(0, -1) }), letter = letterOf(c);
+      expect(text(letter)).toEqual(text(letterOf(applyEffects({ ...c, service: { ...c.service!, week: { ...c.service!.week!, royalists: undefined } } } as Career, [], "x"))));
       c = applyEffects(c, letter.beats[0]!.choices![0]!.effects, "carrow-answer");
       for (const s of [text(letter), papers(c).join(" "), JSON.stringify(c.letters), JSON.stringify(c.log)]) expect(s).not.toMatch(/royalist|Kergoat|soldiers|Breton[^ ]? (?!coast)|a hundred/i);
     }
@@ -342,10 +343,26 @@ describe("the log and the abbé, by the whole week (found by playing it, docs/re
     const c = atPickup([], { killed: 1 }); c.service!.week!.log = [{ day: 1, choice: { kind: "raid", district: "brehat", battery: "brehat" }, how: "reported", outcome: "beaten-off", words: "" }];
     expect(text(SCENES["service-close"]!(pickupEnded(c, "taken-off")))).toContain("It has the attempt upon the battery at Bréhat, with the powder and shot that it cost, and the name of the man who did not come back, and it has the wind");
   });
+  it("a battery far from the cove that was attacked and stood, and a vessel cut out, drew the soldiers off as well as one that was blown up", () => {
+    const did = (choice: object, outcome: string) => { const c = atPickup([]); c.service!.week!.log = [{ day: 3, choice, how: "reported", outcome, words: "" } as never]; return text(SCENES["service-close"]!(pickupEnded(c, "taken-off"))); };
+    const beaten = did({ kind: "raid", district: "saint-quay", battery: "saint-quay" }, "beaten-off"); expect(beaten).toMatch(/"They were marched off along the coast on the \w+, because the battery at Saint-Quay had been attacked in the night,/); expect(beaten).not.toMatch(/nothing else to do/);
+    const c = atPickup([]), w = c.service!.week!; w.temptations = [{ id: "privateer", kind: "privateer", district: "saint-quay", harbour: "saint-quay", state: "taken", known: 1 }]; w.log = [{ day: 3, choice: { kind: "take", district: "saint-quay", temptation: "privateer" }, how: "reported", outcome: "taken", words: "" }];
+    expect(text(SCENES["service-close"]!(pickupEnded(c, "taken-off")))).toMatch(/because a vessel had been cut out of Saint-Quay in the night,/);
+    expect(did({ kind: "raid", district: "erquy", battery: "erquy" }, "beaten-off"), "at the cove itself").toMatch(/nothing else to do/);
+  });
   it("one man dead is prayed for as one", () => expect(text(SCENES["service-close"]!(pickupEnded(atPickup([], { killed: 1 }), "taken-off")))).toContain("when he is told one he writes it in the back of his breviary, and says that he will say a mass for him."));
   it("has nothing in it of the soldiers' dead, whom the abbé counts with ours", () => {
     const said = text(SCENES["service-close"]!(bloody(22)));
     expect(said).toContain("The abbé asks how many men were lost, and when he is told five of yours and four of M. de Kergoat's he writes it in the back of his breviary, and says that he will say a mass for them.");
     expect(said).toContain("the names of the five men who did not come back"); expect(text(SCENES["service-close"]!(bloody()))).toContain("when he is told five he writes it");
   });
+});
+
+describe("the mission's last page", () => {
+  const last = (c: Career) => { const b = SCENES["carrow-answer"]!(c).beats.at(-1)!; return { b, said: b.lines.join(" ").replace(/\s+/g, " ") }; };
+  it("comes after the letter and asks nothing: she sails for Plymouth, with the soldiers on the sands and nothing of it in the log", () => {
+    const c = atPickup(["erquy"]); c.service!.week!.royalists = royalistsOf(60); const { b, said } = last(pickupEnded(c, "taken-off"));
+    expect(b.choices).toBeUndefined(); expect(said).toMatch(/for Plymouth/); expect(said).toMatch(/M\. de Kergoat's men/); expect(said).toMatch(/in the log/);
+  });
+  it("and with none brought home, nobody drills there", () => { const { said } = last(pickupEnded(atPickup(["erquy"]), "taken-off")); expect(said).toMatch(/for Plymouth/); expect(said).not.toMatch(/Kergoat|drill/); });
 });

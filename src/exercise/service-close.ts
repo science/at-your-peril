@@ -90,6 +90,10 @@ function drewThemOff(week: Week): string | null {
   }
   const blown = DISTRICTS.flatMap((d) => (d.id === COVE_DISTRICT ? [] : d.batteries)).find((b) => week.targets[b] === "destroyed");
   if (blown) return `, because ${named(blown)} had been blown up`;
+  // A vessel cut out, and a battery that beat him off, were heard as far as one that was carried.
+  const heard = far.find((x) => x.outcome === "taken" || (x.choice.kind === "raid" && ["beaten-off", "failed"].includes(x.outcome)));
+  if (heard?.choice.kind === "raid") return `${on(heard.day + 1)}, because ${named(heard.choice.battery)} had been attacked in the night`;
+  if (heard?.choice.kind === "take") { const id = heard.choice.temptation, t = week.temptations.find((x) => x.id === id); return `${on(heard.day + 1)}, because a vessel had been cut out${t ? ` of ${place(t.harbour).name}` : ""} in the night`; }
   const drawn = DISTRICTS.filter((d) => d.id !== COVE_DISTRICT).sort((a, b) => week.attention[b.id] - week.attention[a.id])[0]!;
   if (week.attention[drawn.id] < REST + DRAWN) return null;
   const first = far.find((l) => "district" in l.choice && l.choice.district === drawn.id);
@@ -302,6 +306,14 @@ export function carrowLetter(c: Career): Letter {
   return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${asksForMarines(c)}${gold}${again}${tail} ${warm ? "You are not to speak of it." : "You will understand that nothing of it goes in the Gazette, and that you are not to speak of it."} I am, sir, your obedient humble servant, E. Carrow.`] };
 }
 
+/** The last page of the mission: she sails, and what can be seen from her deck of what was done in the week is kept out of the log with the rest. */
+function underWay(c: Career): Beat {
+  const r = c.service?.week?.royalists, ship = c.ship.name, master = personIn(c, "master")?.short ?? "the master";
+  return { title: "Under way", lines: paragraphs(
+    `The wind comes round to the southeast in the night, and as soon as there is light enough to see the buoys the ${ship} weighs from Gorey roads for Plymouth, with a cask of Captain d'Auvergne's cider lashed under the boats that nobody has been able to account for.`,
+    `${r && cameHome(r) ? `On the sands below the castle ${THEIR_OFFICER}'s men are being taught to march in step, and when they see who it is going by a good many of them leave off, and wave their hats, and are shouted at` : `The castle dips its colours to her as she goes by, which it is not obliged to do for a sloop`}. ${cap(master)} watches it through the glass until the point shuts it in, and then goes to the slate and writes in the log the hour, the wind, and the depth of water.`) };
+}
+
 /** Sir Edmund's letter come from Plymouth (Decided here 18; T233), and what the captain does with it. */
 export function carrowAnswer(c: Career): SceneScript {
   const letter = carrowLetter(c), pleased = c.missions["a-particular-service"]?.outcome !== "empty" && !c.service?.nephewKilled;
@@ -325,6 +337,7 @@ export function carrowAnswer(c: Career): SceneScript {
             effects: [{ regard: "carrow", by: pleased ? 1 : 0 }, { regard: "dauvergne", by: 1 }] },
         ] },
       ...comesBack(c, "carrow-answer"),
+      underWay(c),
     ],
   };
 }
