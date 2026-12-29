@@ -25,13 +25,17 @@ export function oneSlip(a: string, b: string): boolean {
   return short.slice(i) === long.slice(i + 1); // one letter dropped (or added)
 }
 
+/** "Bar poles", "bare pols" (the user's plays, 2026-12-26 to 29): words too short to be looked for one by one, and "bar" a word of its own among the sands. Together they are one thing. */
+const BARE_POLES = /\b(?:bare?|bear|baer|bair) (?:poles?|pols?|polls?|poels?|boles?)\b/gi;
+
 /**
  * The line with its slips put right, and each correction made (`[typed, read]`); null if there is
  * none to make. Only whole words of letters are looked at; case, figures and punctuation are kept.
  */
 export function correctSlips(text: string, known: ReadonlySet<string>): { text: string; fixes: [string, string][] } | null {
   const fixes: [string, string][] = [];
-  const out = text.replace(/[A-Za-z']+/g, (word) => {
+  const poles = text.replace(BARE_POLES, (said) => { if (said.toLowerCase() !== "bare poles") fixes.push([said.toLowerCase(), "bare poles"]); return "bare poles"; });
+  const out = poles.replace(/[A-Za-z']+/g, (word) => {
     const w = word.toLowerCase();
     if (w.length < SLIP_MIN || !/^[a-z]+$/.test(w) || known.has(w)) return word;
     let found: string | null = null;

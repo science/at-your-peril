@@ -108,7 +108,7 @@ const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels in
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *", "cast * off"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside",
   // In his own words (T246): "hail the cutter to come aboard".
-  "* come aboard", "* come in", "signal * with a light", "signal * with a lantern", "signal * with light", "signal * with lantern", "recall * with a light", "recall * with a lantern", "order * back", "order * back aboard", "call * alongside", "call * aboard", "call * in",
+  "* come aboard", "* come in", "recall * with a light", "recall * with a lantern", "order * back", "order * back aboard", "call * alongside", "call * aboard", "call * in",
   ...["hail", "tell", "signal", "order", "ask", "call"].flatMap((v) => ["come aboard", "come alongside", "come back", "come back aboard", "come in", "return"].map((w) => `${v} * to ${w}`)),
   // Getting her back from tow astern of a prize (the user, 2026-12-11).
   "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside",
@@ -827,6 +827,18 @@ function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   const of = placeIn(pair[1]!, ctx), and = placeIn(pair[2]!, ctx);
   if (!of || !and) return null;
   return when ? { kind: "measure", what: "wait", of, and, deg: Number(when[3]) } : { kind: "measure", what: "angle", of, and };
+}
+
+/**
+ * A light shown to one of our boats, so that she sees where the ship lies ("signal the cutter with a light", the user's play, 2026-12-27: she was coming back in the dark to a
+ * darkened ship). It was read as her recall, which in the middle of an errand would have called it off. On the nights that have lights agreed with the boat it is one light, with that meaning.
+ */
+const HER_LIGHT = "(?:(?:a|an|1|one|our) )?(?:light|lantern)", OUR_BOAT = `(${Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).join("|")}|boat)`;
+const LIGHT_TO_BOAT = new RegExp(`^(?:signal(?: to)?|flash) ${OUR_BOAT} with ${HER_LIGHT}$|^(?:show|give|flash) ${OUR_BOAT} (?:${HER_LIGHT}|where (?:we|ship|she) (?:are|is|lie|lies))$|^(?:show|hold up|hang out|put out|hoist) ${HER_LIGHT} (?:to|toward|towards|for) ${OUR_BOAT}$`);
+
+function readLightToBoat(said: string, ctx: ParseContext): DeckIntent | null {
+  const m = LIGHT_TO_BOAT.exec(said);
+  return !m ? null : ctx.boatLights ? { kind: "show-light", count: 1 } : { kind: "show-light", count: 1, to: BOAT_WORDS[(m[1] ?? m[2] ?? m[3])!] ?? "first-cutter" };
 }
 
 function readShowLight(said: string): DeckIntent | null {
@@ -1859,7 +1871,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (guided) return guided;
   const drawn = readDrawOff(said);
   if (drawn) return drawn;
-  const shown = readShowLight(said);
+  const shown = readShowLight(said) ?? readLightToBoat(said, ctx);
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);
   if (anchor) return anchor;

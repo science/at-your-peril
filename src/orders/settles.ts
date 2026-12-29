@@ -31,7 +31,7 @@ export function settles(act: DeckIntent, asked: OrderSpec): boolean {
     case "morning-tide": return false;
     case "boats-ready": return act.kind === "hoist" && act.way === "out" && act.boat === "jolly-boat";
     case "darken": return act.kind === "lights" && !act.on;
-    case "answer-light": return act.kind === "show-light";
+    case "answer-light": return act.kind === "show-light" && act.to === undefined;
     case "leadsman-out": return act.kind === "lead" && act.what === "stop";
     case "repair": return act.kind === "repair" && act.what === asked.what;
     case "rally": return act.kind === "rally" && act.how === asked.deck.how;

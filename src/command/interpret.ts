@@ -104,7 +104,7 @@ function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpret
 }
 
 function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
-  const r = readAsTyped(line, ctx), it = r.unresolved ? inFreeWords(line, ctx) ?? r : r;
+  const r = readAsTyped(line, ctx), it = r.unresolved ? courseAtSpeed(line, ctx) ?? staysailsReefed(line, ctx) ?? inFreeWords(line, ctx) ?? r : r;
   if (it.reply.kind === "directive") steadyOn(it.reply.directive);
   return it;
 }
@@ -123,6 +123,36 @@ function steadyOn(d: Directive): void {
 function readAsTyped(line: string, ctx: ParseContext): Interpretation {
   const r = interpretLexiconAsTyped(line, ctx);
   return r.unresolved ? landsmans(line, ctx) ?? r : r;
+}
+
+/** The words that join a speed to a course: "at 1 knot", "and make one knot". */
+const AT_SPEED = /^(.+?) (?:(?:and |then )?(?:making|make|keep|hold|do|doing|with|at)) ((?:about )?[\w. ]{1,20} knots?)$/;
+
+/**
+ * A course and a speed in one breath ("full and by at 1 knot", the user's play, 2026-12-26; "SSE at 3 knots"): the two orders, the course and then the speed, as "full and by,
+ * 1 knot" is read. Only a course alone: with a distance to be run on it the speed would wait till that was done. Null for any other line.
+ */
+function courseAtSpeed(line: string, ctx: ParseContext): Interpretation | null {
+  const m = AT_SPEED.exec(normaliseIn(line, ctx).text);
+  if (!m) return null;
+  const alone = (words: string) => { const r = readAsTyped(words, ctx); return !r.unresolved && r.reply.kind === "directive" && !r.reply.directive.then ? r.reply.directive.intent : null; };
+  const course = alone(m[1]!), speed = alone(`make ${m[2]!}`);
+  if (speed?.kind !== "keep-speed" || !course || (course.kind !== "steer" && course.kind !== "full-and-by") || "distanceNm" in course || "forS" in course) return null;
+  const r = readAsTyped(`${m[1]!}, then make ${m[2]!}`, ctx);
+  return r.unresolved ? null : r;
+}
+
+/** Reefs ordered in the staysails, which have none (docs/references/spare-sails.md: the storm staysails are sails of their own, smaller and of stouter canvas). */
+const REEFED_STAYS = /^(?:(?:set|make|make sail|get|carry|put her under|take in|under) )?(?:(?:a|1|single|2|double|3|treble|triple|close|\w+) )?reef(?:ed|s)?(?: down)?(?: (?:in|the|our|all|of))* (?:(?:fore|main|mizzen|topmast|topgallant|middle|lower|storm) )*staysails?$/;
+
+/** The master's answer to it, and what he can do in place of it, done at a yes. */
+function staysailsReefed(line: string, ctx: ParseContext): Interpretation | null {
+  const { text } = normaliseIn(line, ctx);
+  if (!REEFED_STAYS.test(text)) return null;
+  const base = { text, clauses: [text], unresolved: false, tier: "lexicon" as const }, none = "Our staysails have no reefs in them, sir: they're set or they're in.";
+  const plan = ctx.presets.find((p) => p === (/\b(?:close|3|treble|triple)\b/.test(text) ? "close-reefed topsails" : "double-reefed topsails"));
+  return plan ? { ...base, reply: { kind: "clarify", by: "master", question: `${none} It's the topsails I'd reef. Shall I put her under ${plan}?`, verb: "make-sail", confirm: { intent: { kind: "make-sail", preset: plan } } } }
+    : { ...base, reply: { kind: "no-order", message: none } };
 }
 
 /** A line nothing could read as it stands, put as the orders it is made of (free-words.ts); null if it is not to be made out. */

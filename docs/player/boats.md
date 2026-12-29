@@ -248,7 +248,9 @@ into the water and is hoisted in again.
 
 **Your last order to her is the one she keeps.** `recall the cutter` (or `hail the cutter to come aboard`) brings her
 alongside whatever you told her before: to follow, to heave to, to steer a course or to keep off. By night, beyond a
-hail, she can read no flags, and is shown a lantern, which she sees at two miles and a half. Told to follow you when
+hail, she can read no flags, and is shown a lantern, which she sees at two miles and a half. So
+`signal the cutter with a light` shows her where a darkened ship lies only when she is already coming back; to a boat
+about her orders it would be her recall, and he says so and shows none. Told to follow you when
 she is already on her way back, she comes alongside of herself once you heave to.
 
 **The first lieutenant reminds you.** If she has lain waiting for three minutes, in sight and not

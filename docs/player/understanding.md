@@ -44,9 +44,10 @@ While a line is with Jev or Claude, game time stands still.
 - **"Beg pardon, sir: cease firing?"**: the order he thinks you mean, when your words had a "not"
   in them, or seemed to hold several orders, or he was not sure. `yes` (or `aye`) carries it out;
   `no` lets it go; any other order forgets it.
-- **"Beg pardon, sir: I don't follow the 4 knots."**: a distance, a speed or a time in your words
-  that the order cannot hold ("steer 330 at 4 knots"). Give the order again, and that part as an
-  order of its own ("steer 330", then "make 4 knots").
+- **"Beg pardon, sir: I don't follow the 20 minutes."**: a distance, a speed or a time in your words
+  that the order cannot hold ("steer 330 for twenty minutes"). Give the order again without it, or with that part as an
+  order of its own. A speed on a course is understood: "steer 330 at 4 knots", "full and by at 1 knot".
+- **"There's no question waiting on you, sir."**: you said `yes` or `no` when nobody had asked you anything. Nothing was done.
 - **"No such sail plan, sir. Try: ..."**: a sail order he could not match to a plan.
 - **"I don't understand, sir."**: no tier could place the line. Try the forms in `help`, or
   other words. Offline, this is the answer to anything the lexicon does not know.

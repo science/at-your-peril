@@ -96,7 +96,7 @@ new cost. None needs a new Jev verb except the two new `ask_*` verbs in (c).
   faster than the hoy"), distances in a station ("a couple of cables back"), and "yards" in sail work; a time or a speed
   on a course ("for twenty minutes", "at 4 knots") gets a coded question, as the model asks now: "Steer 330, sir; and
   the four knots: shall I keep that speed?". Every journal loss of this kind (5) and 9 of the fixture's are values the
-  readers already almost handle.
+  readers already almost handle. (Since 2026-12-29 a speed on a course is read as the two orders, the course and then the speed, by `courseAtSpeed` in `interpret.ts`: the user typed "full and by at 1 knot".)
 - **(c) Questions answered in code.** Accept an `ask_*` verb as the top choice at a lower floor (0.4) when the question
   flag is up, or ask between two `ask_*` verbs. Add `ask_quarters` ("are we at quarters yet?") and `ask_struck` ("has
   the Vigilante struck?"), answered from the game's state as the other `ask_*` verbs are; and read "what distance is

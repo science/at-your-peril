@@ -151,6 +151,9 @@ const SOUND = "(?:check|measure|test|try|sound|take|get|find|give me|tell me|sho
 
 /** In any level: the anchor, the lead, the tide, the sails, the lights, the ship on the ground. */
 const ANYWHERE: readonly Row[] = [
+  // A signal returned (the user's plays, 2026-12-26 to 28): their light's, if it waits for its answer, or else a ship's or a boat's, or there is none to answer (deck.ts says which).
+  [/^return (?:(?:her|that|this|cutter's|boat's) )?signal$/, "answer her signal"],
+  [/^return (?:their |friends' |our friends' |that )?(?:light|lantern|flash|flashes)$|^return (?:their|friends'|our friends'|shore|shore's|shore party's) signal$|^return signal (?:from|to|of) (?:shore|friends|our friends|beach|cove)$/, "answer the light"],
   // Weighing.
   [/^(?:pull|haul|hoist|get|bring|take|raise|lift|draw|heave|winch)(?: (?:up|in))? (?:our )?anchor(?: (?:up|in|back|aboard))?(?: and (?:go|leave|get out|make sail|get under way|be off))$|^(?:weigh|up)(?: anchor)? and (?:go|leave|make sail|be off)$/, "get under way"],
   [/^(?:pull|haul|hoist|get|bring|take|draw|heave|winch) (?:up|in) (?:our )?anchor$|^(?:pull|haul|hoist|get|bring|take|draw|heave|winch) (?:our )?anchor (?:up|in|back|aboard)$|^(?:raise|lift|hoist) (?:our )?anchor$|^anchors? (?:up|aweigh)$/, "weigh anchor"],
@@ -330,6 +333,8 @@ const INWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT}|follow (?:jolly bo
 const OUTWARD: readonly Row[] = [[new RegExp(`^(?:${LINE_KEPT})$`), "stand out"]];
 
 const ADVICE = "(?:is going|goes|is doing|doing)";
+/** "Retrieve the shore party" (the user's play, 2026-12-26: asked whether to recall them or to take them off, with only one to be meant). */
+const RETRIEVED = /^(?:retrieve|recover|(?:bring|get|fetch)(?= .*(?:back|off|aboard|board|home)$)|(?:bring|get|fetch) back|collect)(?: our)? (?:shore |landing |raiding )?party(?: (?:back|off|aboard|on board|home|again|from (?:shore|beach|cove)))*$/;
 const RAID_ASHORE_ASKED: readonly Row[] = [
   [/^(?:call|break) (?:it |attack |raid )?off(?: (?:attack|raid|men))?$|^(?:give up|abandon|stop)(?: (?:it|attack|raid))$|^recall(?: (?:raid|everyone|everybody))?$|^(?:signal|sound|order|make|give|show)(?: a)? (?:retreat|recall|withdrawal)(?: light)?$|^fire (?:a|the|recall) gun to (?:recall|call back) them$|^call (?:party|men)$/, "recall the party"],
   [new RegExp(`^(?:tell|signal|order|have) ${PARTY} (?:to )?(?:come|withdraw|fall back|retreat|return|stop|get)(?: ${BACK})*$`), "recall the party"],
@@ -375,6 +380,8 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
       if (ctx.service === "land") tables.push(LANDED);
       tables.push(SENT, HER_NEWS, COAST);
     }
+    // Men at a raid are recalled, and people waiting on a beach are fetched; put ashore from a boat that is still away, they come back with her.
+    tables.push([[RETRIEVED, ctx.raid || !ctx.service || (ctx.service === "land" && ctx.ours?.boats.length) ? "recall the party" : "take off the shore party"]]);
     tables.push(ANYWHERE);
     for (const t of tables) {
       const line = rowOf(t, words);

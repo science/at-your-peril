@@ -150,7 +150,6 @@ describe("the layered parse with a classifier", () => {
   });
 
   it.each([
-    ["steer 330 at 4 knots", "steer_course", "4 knots"],
     ["keep her on ese for twenty minutes", "steer_course", "20 minutes"],
     ["luff a point for 2 cables", "luff", "2 cables"],
     ["tack in 3 cables", "tack", "3 cables"],

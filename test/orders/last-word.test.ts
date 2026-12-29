@@ -53,7 +53,7 @@ describe("recalled, she comes alongside, whatever she was told before", () => {
     expect(ours(w).hoists!.filter((h) => h.down === undefined).map((h) => h.kind)).toEqual(["prize"]);
   });
   it("called aboard in his own words", () => {
-    for (const l of ["hail the cutter to come aboard", "tell the cutter to come aboard", "signal the cutter to come alongside", "signal the cutter to come aboard", "order the cutter back aboard", "signal the cutter with a light"]) {
+    for (const l of ["hail the cutter to come aboard", "tell the cutter to come aboard", "signal the cutter to come alongside", "signal the cutter to come aboard", "order the cutter back aboard", "recall the cutter with a light"]) {
       const { s, w } = cutterOff("returning"); told(w, { kind: "follow" }); say(s, "wait 1");
       expect(say(s, l), l).toMatch(/Recall the cutter, aye aye, sir/);
     }

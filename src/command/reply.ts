@@ -15,7 +15,7 @@ export type Reply =
   | { kind: "directive"; directive: Directive }
   /** Understood in part: the officer needs one more fact. `verb` is the order he understood. */
   /** `confirm`: the order asked about ("Beg pardon, sir: cease firing?"), carried out on a yes (T148). */
-  | { kind: "clarify"; verb?: IntentKind; question: string; options?: IntentKind[]; confirm?: Directive;
+  | { kind: "clarify"; /** The master's to ask, and not the officer of the watch's. */ by?: "master"; verb?: IntentKind; question: string; options?: IntentKind[]; confirm?: Directive;
       /** The line the answer completes, "her" for what was asked (T150 item 5), and the ways given, to the sail each names. */
       complete?: string; ways?: Record<string, string> }
   /** Not an order the ship can carry out: a question, a remark, a negated order, or unknown words. */

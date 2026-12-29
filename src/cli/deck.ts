@@ -40,7 +40,8 @@ import { yaw } from "../orders/yaw.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
 import { landingToMake, mayComeAgain, oneNight, offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
-import { showsLights } from "../orders/clarity.ts";
+import { lightNow, showsLights } from "../orders/clarity.ts";
+import { lightsShow } from "../weather/light.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
@@ -1299,7 +1300,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "wet-sails") { wetSails(world, ours(world)); return ["Wet the sails, aye aye, sir: the buckets are going up to the tops."]; }
   if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
-  if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
+  if (order.kind === "show-light") return [order.to !== undefined ? lightToBoat(world, order.to) : showLightAnswer(world, order.count)];
   if (order.kind === "turn-away") return [world.officers.findings.some((f) => f.kind === "rake-coming") ? "I've no turn to clear us of it, sir. Give me a course, and I'll turn her." : "There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
   if (order.kind === "meet-outside") return [meetOutsideWords(world, meetOutside(world))];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
@@ -1974,6 +1975,23 @@ function hauledUp(world: World, id: string): string | null {
 }
 
 /** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */
+/**
+ * A light shown to one of our boats (the user's play, 2026-12-27: the cutter coming back in the dark, and the ship darkened at her anchor): she is shown where we lie. By night a
+ * lantern shown toward a boat is her recall (T246), so only one that is coming back already is shown it: another would leave her errand for it. The boat's officer steers for the ship by his own reckoning whether he sees it or not, so nothing in the world is changed. To the jolly boat at the bar a light is
+ * the word to come back (channel-lead.ts), and those ashore who wait for an answer would take it for theirs: he says so, and shows none.
+ */
+function lightToBoat(world: World, id: string): string {
+  const me = ours(world), name = boatName(me.cls, id), boat = boatVessel(world, id), guide = world.channel?.guide;
+  if (id === "jolly-boat" && guide && guide.stage !== "alongside") return "To the jolly boat a light is the word to come back to us, sir, so I've shown her none. (recall the jolly boat)";
+  if (!boat) return `The ${name}'s not away, sir.`;
+  if (me.boatRope?.vessel === boat.id || boatInPlace(world) === id) return `The ${name}'s alongside, sir, and wants no light.`;
+  if (!lightsShow(lightNow(world))) return "She wouldn't make out a lantern by daylight, sir.";
+  if (showsLights(me)) return "We're showing our lights already, sir, for her to find us by.";
+  if (shoreAwaitsAnswer(world)) return "They've had no answer yet to their light ashore, sir, and they'd take this for it. (answer the light)";
+  if (officerOf(world, id)?.duty !== "returning") return `By night a light shown to the ${name} is her recall, sir, and she's about her orders: I've shown her none. (recall the ${name})`;
+  return `One light toward the ${name}, aye aye, sir. If she sees it she'll know where we lie.`;
+}
+
 function showLightAnswer(world: World, count: number): string {
   if (world.patrol) { const said = nightLight(world, count); if (said) return said; }
   if (world.cliff) { const said = cliffLight(world, count); if (said) return said; }

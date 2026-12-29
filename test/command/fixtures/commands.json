@@ -1032,16 +1032,50 @@
       "id": "steer-unsupported-measure",
       "section": "clarify",
       "status": "active",
-      "canonical": "steer 330 at 4 knots",
+      "canonical": "steer ESE for twenty minutes",
       "expect": {
         "kind": "clarify"
       },
       "lexicon": [],
       "jev": [],
       "model": [
-        "steer 330 at 4 knots",
         "steer ESE for twenty minutes"
       ]
+    },
+    {
+      "id": "steer-at-a-speed",
+      "section": "conning",
+      "status": "active",
+      "canonical": "steer 330, then make 4 knots",
+      "expect": {
+        "kind": "directive",
+        "intent": { "kind": "steer", "course": { "kind": "absolute", "deg": 330 } },
+        "then": { "intent": { "kind": "keep-speed", "kn": 4 } }
+      },
+      "lexicon": [
+        "steer 330 at 4 knots",
+        "330 at 4 knots"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "full-and-by-at-a-speed",
+      "section": "conning",
+      "status": "active",
+      "canonical": "full and by, then make one knot",
+      "expect": {
+        "kind": "directive",
+        "intent": { "kind": "full-and-by" },
+        "then": { "intent": { "kind": "keep-speed", "kn": 1 } }
+      },
+      "lexicon": [
+        "full and by at 1 knot",
+        "full and by and make one knot",
+        "full and by, 1 knot"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "full-and-by",

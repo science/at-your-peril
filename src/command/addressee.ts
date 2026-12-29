@@ -72,7 +72,8 @@ export function guardAddressee(text: string, ctx: ParseContext, reply: Reply): R
     const ourSignal = (i: Intent) => i.kind !== "signal-vessel" || i.to === "prizes" || !ctx.ours || i.to.every((id) => ctx.ours!.prizes.includes(id) || ctx.ours!.boats.includes(id) || !!ctx.struck?.includes(id));
     // A boat's order passes only when it is our boat addressed: "call the hoy down to us" never recalls the cutter.
     const herBoat = (i: Intent) => i.kind !== "boat" || a.kind === "boat" || i.boat === a.id;
-    if (intents.every((i) => FOR_HER.has(i.kind) && ourSignal(i) && herBoat(i))) return null;
+    // A light shown to our boat is made to her (the user's play, 2026-12-27).
+    if (intents.every((i) => (FOR_HER.has(i.kind) && ourSignal(i) && herBoat(i)) || (i.kind === "show-light" && a.kind === "boat"))) return null;
   }
   // Read as an order for our own ship, though addressed to her: the signal to her, when she is one we can signal.
   if (a.kind === "prize" || a.kind === "boat" || (a.kind === "other" && (!ctx.ours || !!ctx.struck?.includes(a.id)))) {

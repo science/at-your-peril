@@ -540,7 +540,7 @@ them with the order ("I make her four knots, steering W"). He sails her by his t
                               It keeps no station. "match course and speed with the hoy": both
   give us a knot on the hoy   her speed and a knot over, no distance held: you gain at that rate.
                               "half a knot slower than her": under. "match her speed" ends it
-  make four knots             a speed of our own, held with the sails until another sail order
+  make four knots             a speed of our own, held by the sails; or "steer SSE at 3 knots"
   keep station two cables astern of the hoy
                               he cons. Astern is on her track: you turn where she turned ("follow
                               the hoy"). Also ahead, bow, beam, quarter; any side: "on her lee
@@ -1229,6 +1229,8 @@ Boats show no light.
 
   darken ship                 (or douse the lights, lights out): every light out, the binnacle
                               screened; nobody sees you by your lights
+  show the cutter a light     (or signal the cutter with a light): when she is coming back in the
+                              dark. About her orders, a light is her recall, and none is shown
   show lights                 (or light the lanterns): lit again
 
 A party ashore may signal with a lantern: a group of flashes every ten minutes. The officer of the

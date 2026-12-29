@@ -221,7 +221,7 @@ export type DeckIntent =
   /** Take a departure (night-and-boats.md, E2): the master's reckoning set from the captain's fix; null, none given. */
   | { kind: "departure"; by: DepartureBy | null }
   /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
-  | { kind: "show-light"; count: number }
+  | { kind: "show-light"; count: number; /** One of our own boats, coming back, shown where the ship lies: no answer to anybody ashore. */ to?: string }
   /** The jolly boat sent along the shore to draw off whoever is on the cliff (the-cliff-path.md; the prototype level alone): to which side, and whether she is to lie there till she is shown a light. */
   /** The marks on the land measured by the captain (marks.ts): a bearing, the angle between two, an angle waited for, or how the marks of the line stand. And in the pilot's channel: whether there is water on the bar, how far the pool is, where the jolly boat is. */
   | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line" | "bar" | "pool" | "pool-marks" | "jolly-boat"; of?: string; and?: string; deg?: number }

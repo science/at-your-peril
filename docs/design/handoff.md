@@ -29,6 +29,11 @@ Two faults from agents' plays of the landing night (`docs/review/mission-2-night
 
 - **A half point ordered is said back as a half point** ("SE ½ S for 2.3 miles", where it was "SE by S"): `courseName`, `courseWords`, `headName` and `headWords` in `core/angles.ts`, and `courseOrdered` in `view.ts`. They differ from `compassName` only where the course is exactly a half point,
   so whole points read as they did. Use them wherever a course that was ordered is repeated, and `compassName` for the wind, a bearing or a course that an officer worked out. Tests: `test/cli/half-point-course.test.ts`.
+- **The lines he typed that were not understood** (`test/cli/december-plays.test.ts`, each in its moment). "Return the signal" is the light if the shore waits for its answer, else a ship's or a boat's (rows in `plain-service.ts`). "Bar poles" and "bare pols" are put right as a pair
+  (`BARE_POLES`, `slips.ts`), so "the bar" is untouched. A speed on a course is the course and then the speed (`courseAtSpeed`, `interpret.ts`): the fixture's "steer 330 at 4 knots" was to be asked about, by a label older than the order to keep a speed, and is now read. A staysail has no
+  reefs: the master says so and offers the topsails (`staysailsReefed`). "Retrieve the shore party" is the recall at a raid and the taking off at the pickup (`RETRIEVED`). A bare yes or no with nothing asked is told so (`BARE_REPLY`, `session.ts`), and the clock and the orders are left alone.
+- **A light shown to a boat** ("signal the cutter with a light") was her recall. It is now `show-light` with `to`: shown to a boat coming back, and refused with the reason to one about her orders, because by night a lantern shown toward a boat is her recall (`seesLantern`, T246).
+  It changes nothing in the world: the boat's officer finds the ship by his own reckoning. "Recall the cutter with a light" is still the recall.
 
 ## Three questions of a captain who talks in whole sentences (2026-12-29)
 

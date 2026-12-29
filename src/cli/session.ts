@@ -792,6 +792,7 @@ const OUT_OF_IT = "stand out";
 const YES_NO = ["yes", "y", "no"];
 /** A yes, or a no, to "Beg pardon, sir: cease firing?" (T148). */
 const CONFIRM_YES = /^(?:yes|y|aye|aye aye|yes sir|aye sir|aye aye sir|make it so|carry on|do so|that's it|that is it|so i did|i did)[.!]*$/i;
+const BARE_REPLY = /^(?:yes|no)(?:,? (?:sir|please|thank you))*[.!]*$/i;
 const CONFIRM_NO = /^(?:no|no sir|belay that|never mind|not that|nothing of the kind)[.!]*$/i;
 /** A yes or no this long after a question that lapsed (s) is taken for its answer. */
 const LAPSED_S = 300;
@@ -1114,6 +1115,14 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (!r.unresolved && r.reply.kind === "directive") understood = { ...r, landsman: { words: howFar.words, sea: normalise(sea).text } };
     }
     if (understood?.landsman) s.landsman = understood.landsman;
+    // A yes or a no with nothing asked (the user's plays, 2026-12-27): said so, and nothing done; a no to a question of which is an answer, that it is neither.
+    if (understood && !howFar && BARE_REPLY.test(text) && (asked0 === undefined ? understood.unresolved || understood.reply.kind === "no-order" : understood.unresolved && /^no\b/i.test(text))) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: asked0 === undefined ? "no-order" : "answer", ...(asked0 === undefined ? {} : { answer: "no" as const }), tier: "lexicon" });
+      return [spoken("officer-of-the-watch", asked0 === undefined ? "There's no question waiting on you, sir." : "Very good, sir.")];
+    }
     // A line that begins "belay" and names nothing known is a belay still, never sent on to be asked about as something else (T113).
     const belayLead = !command && /^belay\b/i.test(text.trim());
     if (escalate && understood?.unresolved && s.providers && !belayLead) {
@@ -1155,7 +1164,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
       if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };
       // A landsman's order for the helm, with the master at it, is his to ask about (the agent's UAT, 2026-12-19).
-      return [spoken(understood?.landsman?.asked && conOf(world).helm === "master" ? "master" : "officer-of-the-watch", reply.question)];
+      return [spoken(reply.by ?? (understood?.landsman?.asked && conOf(world).helm === "master") ? "master" : "officer-of-the-watch", reply.question)];
     }
     if (reply.kind === "no-order") {
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
