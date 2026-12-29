@@ -5,6 +5,7 @@ import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.t
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
+import { setToLeeward, setWhileLying } from "./channel-set.ts";
 import { lyingOutside, meansToLieOut, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
@@ -17,6 +18,7 @@ import { ferryLeft, soldiersGone, soldiersOf } from "./ferry.ts";
 import { tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
+import { setTowards } from "./tide-set.ts";
 import { onErrand } from "./landing.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
@@ -229,21 +231,35 @@ export function channelStep(world: World): LevelStep | null {
     remind: c.shown ? "The entry's not laid off yet, sir, and we've the light till about a quarter to five. Rule the two lines as he showed you; or shall the master lay it off? (lay off the entry for me)"
       : "The entry's on no chart, sir. It must be laid off from the spire and the tree, and we've the light till about a quarter to five. Shall the master show how it's done? (ask the master for help; or lay off the entry for me)",
   };
+  // Lying to, she is set past the entry: the master has said so, and the first lieutenant has the same order for it (T267).
+  const set = setToLeeward(world);
+  if (set?.how === "late") return {
+    aim: "She is set too far to leeward to be at the entry with light enough to go in by. Anchor her outside the sands, and send the boats in when the friends' light shows.",
+    remind: "She's too far to leeward to be at the entry by the light, sir. The boats can do it from outside. Shall we anchor her there? (anchor outside the sands)",
+  };
+  if (set) {
+    const off = set.proposal.kind === "full-and-by" ? set.proposal.tack : undefined;
+    return {
+      aim: `She is set ${setTowards(set.toward)} while she lies, and will not fetch the entry for long. Fill, and ${off ? "stand off to windward till the pilot calls her in" : "stand in for it"}.`, same: "set to leeward",
+      remind: `She's set ${setTowards(set.toward)} while she lies here, sir, and away from the entry. Shall we fill, and ${off ? `stand off till the pilot calls us in? (full and by on the ${off} tack)` : "make for it? (make for the entry)"}`,
+    };
+  }
   // The pilot has him lie off till there is water, and the first lieutenant says the same (channel-early.test.ts).
-  const early = tooEarly(world), off = early && !early.off ? standOff(world) : "";
-  if (early?.off) return { aim: `Stand on as she goes, off the land, till there is water on the bar at ${aboutTimeWords(early.from)}. The pilot will say when it is time to turn back for the entry.` };
+  const early = tooEarly(world), off = early && !early.off ? standOff(world) : "", headsOut = Math.abs(norm180(me.ship.heading - c.line)) > 90;
+  if (early?.off && headsOut) return { aim: `Stand on as she goes, off the land, till there is water on the bar at ${aboutTimeWords(early.from)}. The pilot will say when it is time to turn back for the entry.` };
   if (early) return {
-    aim: `Stand off the entry till there is water on the bar, at ${aboutTimeWords(early.from)}.`,
+    aim: `Stand off the entry till there is water on the bar, at ${aboutTimeWords(early.from)}.${early.off ? " The pilot will say when it is time to turn back for it." : ""}`,
     // What she is doing already he does not ask for (evenings as told, 2026-12-28).
-    ...(standingOff(world, off) ? {} : { remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})` }),
+    ...(early.off || standingOff(world, off) ? {} : { remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})` }),
   };
   if (gainsRoom(world) && !entryOrdered(me)) return { aim: `Stand on till she is well to windward of the line, and then stand in for the entry again: the pilot will say when. The light serves till about a quarter to five.` };
   if (!early && pilotConsIn(world)) return marks;
   if (entryOrdered(me)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };
   // Asked at half past three from the offing, he said nothing of the water (a captain playing from the page, 2026-12-28).
+  const lie = setWhileLying(world), drifts = lie ? `She's set ${setTowards(lie.toward)} while she lies here, sir. ` : "";
   const wait = bar && bar.from > world.t ? `There's no water on the bar for her before ${aboutTimeWords(bar.from)}, but we may be off the entry in good time for it. ` : "";
   return {
     aim: `Bring her to the entry, where the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}, once there is water on the bar.`,
-    remind: `${wait}The entry's where the spire bears ${halfPointWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${halfPointWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,
+    remind: `${drifts}${wait}The entry's where the spire bears ${halfPointWords(ENTRY_BEARINGS.spire)}, sir, and the tree ${halfPointWords(ENTRY_BEARINGS.tree)}, and we've the light till about a quarter to five. Shall we stand in for it? (make for the entry)`,
   };
 }

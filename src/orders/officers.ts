@@ -74,6 +74,7 @@ import { ours } from "./world.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
 import { guideChecks } from "./channel-lead.ts";
 import { outsideChecks } from "./channel-lie-outside.ts";
+import { setChecks, standOffOrders } from "./channel-set.ts";
 import { questionLine } from "./to-the-line.ts";
 import { byTheSands, paceChecks, turnChecks } from "./channel.ts";
 import { waypointChecks } from "./waypoints.ts";
@@ -485,7 +486,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world), ...surfChecks(world), ...goneChecks(world), ...answerChecks(world), ...lightsChecks(world),
-    ...turnChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...sandChecks(world), ...outsideChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...turnChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -682,6 +683,7 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
     o.memory[q.matter] = { kind: q.kind, nature: specOf(q.kind).nature, level: 0, raises: 0, ...r, goneSince: null, at: world.t, accepted: true, did: q.proposal };
     // An officer's offer to work a sail, taken, keeps any station he holds (21's nerve playtest, 2026-12-19).
     const proposal: OrderSpec = q.proposal.kind === "handle-sail" ? { ...q.proposal, byOfficer: true } : q.proposal;
+    if (q.kind === "set-to-leeward") return standOffOrders(world, proposal);
     return [proposal, ...(q.orders?.slice(1) ?? [])];
   }
   turnDeclined(world, q);

@@ -14,6 +14,8 @@ import type { OrderSpec } from "../orders/types.ts";
 import type { PilotNow } from "../orders/pilot-counsel.ts";
 import { fathomWords } from "../orders/lead.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
+/** So many minutes behind it, she comes to the bar as the water does. ESTIMATE. */
+const AS_IT_COMES = 8;
 const minutesWords = (n: number): string => (n <= 1 ? "a minute" : `${numberWords(n)} minutes`);
 
 type Facts = Record<string, string>;
@@ -91,7 +93,12 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     case "bar-water":
       if (f.early) return `There's no water on the bar for her yet, Captain, nor will be till ${aboutTimeWords(Number(f.early))}: stand on, and you'll put her on it. Put her about and stand out, and come back to the entry then.${f.standOff ? ` (${f.standOff})` : ""}`;
       if (f.weigh) return `There'll be water on the bar for her by the time she's under way and up to it, Captain, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we weigh, and stand in for the entry?`;
-      if (f.open) return `${f.now ? "There's water on the bar for her now, Captain" : `It's about ${minutesWords(Number(f.back))} back to the bar for her, Captain, by the entry, and there'll be water on it in about ${minutesWords(Number(f.wet))}`}, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we stand in for the entry?`;
+      if (f.open) {
+        const light = `the light will show us the marks till ${aboutTimeWords(Number(f.light))}`, back = Number(f.back), wet = Number(f.wet);
+        if (f.now) return `There's water on the bar for her now, Captain, and ${light}. Shall we stand in for the entry?`;
+        // The hour first, by the clock, and then why he speaks before it: twice a captain with another hour in his head took the call for far too early (T267).
+        return `There'll be water on the bar for her at ${aboutTimeWords(Number(f.open))}, Captain, and it will take about ${minutesWords(back)} to work her back to it by the entry. If we go now, ${back - wet <= AS_IT_COMES ? "she'll come to the bar as the water does" : "the water will be there before her"}, and ${light}. Shall we stand in for the entry?`;
+      }
       return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}. Stand off to windward again, and come back to it then: if she lies to, the tide will set her past it.${f.standOff ? ` (${f.standOff})` : ""}`
         : `Mind the bar, Captain. There's water on it for you till ${tillWords(Number(f.until))}, and after that you're here till morning.`;
     default: return "";

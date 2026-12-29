@@ -1718,7 +1718,7 @@ spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by 
                                 (or: when the spire bears southeast half south) he sings out at it
   how do the marks stand?       whether the rock and the mill are in one, or which way to go
   is there water on the bar?    when, how far, and how long the light serves; "how far is the pool?"
-  lie off                       too early for the water: full and by off the land, and not hove to
+  lie off                       too early for the water: full and by, off the land. Do not heave to
 
 Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
 Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.

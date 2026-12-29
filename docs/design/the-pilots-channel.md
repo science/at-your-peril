@@ -519,6 +519,29 @@ What still goes by the truth, and why:
 - **Which side the bank lies when she is aground** (`channel-sand.ts`): a cast of the lead round the ship finds it.
 - **Outside, on the way to the entry, he and the master know the tide by his memory** (`pilotSet`), which is made from the true stream with an error in it. That was settled with the Jersey pilot (T219). Inside he makes no use of it.
 
+## The marks closing (T269; the user's play, 2026-12-28; as built)
+
+She stood in from the west of the line, south-southeast half east and then south-southeast, with the marks closing at 45 m a minute. The pilot said twice that the course would not bring them together, and gave southeast by east and then southeast, which would have taken her over the line in under a minute and on towards the east bank. He had taken the slant she came in on for the course that holds the marks in one.
+
+- **While the marks close he does not speak against the course.** By the bar she is to be where there is water for her, and where there is so already they are to be in one within two minutes. The helm but now altered, and her head well across towards the line, he looks for a quarter of a minute first.
+- **The course that holds them** he finds from how they draw. What she goes across the line, less what her head promises, is the set and her leeway. He keeps it as a speed, because as an angle, found while she was slow, it was twice too much at four knots. Till he has seen it he takes the course she came in on only if it is the line's own or to the westward of it.
+- **"They're coming in one"** is called the earlier the more she has to turn: twenty seconds, and six tenths of a second for each degree.
+
+## Coming up to the pool (T270; the user, 2026-12-28; as built)
+
+"We're in the pool, Captain. Shall we let go the anchor?" was asked with the spire sixty degrees from the mill, and the orders say sixty-four. The user: "we're approaching the pool and you should consider dropping anchor when your readings are showing us there." So, short of 62 degrees, he says how the angle stands and what it is to be, and leaves the moment to the captain. From 62 to 66 he asks. Past that, with way on her, he says that she is through the middle and must let go. If her way is all but gone short of it he asks where she is. In the dark he goes by the log, as before.
+
+## She will not lie there (T267; the user's play, 2026-12-28; as built)
+
+Hove to at ten past three off the entry, a cable to the east of the line, she was half a mile to leeward of it forty minutes later, and nobody had said so.
+
+- **The master says so once in good time,** within eight minutes of the place from which she can no longer fetch the entry on one board, and offers to fill and stand off on the tack that wins to windward. He says it again when she has gone past it, with how long the beat back is and how long there is to begin it in. When she can no longer be in the pool by the light he says that, and offers to anchor her outside for the boats.
+- **By what he can know:** his reckoning, the stream as the pilot has told him of it, and her drift by the log line.
+- **He keeps clear of the pilot:** he is silent for five minutes after the pilot's call, and if the call is that near he offers to make for the entry and not to stand off.
+- **Her drift measured,** and the beat back: filled at 15:24 she was 21 minutes to the entry, at 15:30 30, at 15:36 33 (and in after the light). By his figures 24, 31 and 38.
+- **The pilot's call** begins with the hour of the water by the clock.
+- **Played as told, seeds 1 to 8** (`scripts/channel-as-told.ts`, with the marks and the pool as above): all in the pool with the light, none on the sand, before and after. She anchors between 16:07 and 16:19, up to a quarter of an hour later than before, for he stands her on to come from the westward and has her let go farther up. In the first six the pilot corrects the helm 35 times, and not 56.
+
 ## The officers' faults, from the whole mission played (2026-12-28; as built)
 
 `docs/review/mission-2-whole.md` lists them. All of it is in `src/orders/` unless another folder is named.

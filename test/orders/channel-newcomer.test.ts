@@ -255,7 +255,7 @@ describe("standing off till there is water", () => {
     const { told } = off(at(15, 35));
     expect(told).toMatchObject({ proposal: { kind: "make-for", target: "entry" } });
     // With how long each will be, so that he can judge it (the user's UAT, 2026-12-28: called back while she stood away, he took it for far too early).
-    expect(pilotWords("bar-water", told!.facts)).toMatch(/minutes back to the bar for her, Captain, by the entry, .*water on it in about .* minutes?.*the light.*Shall we stand in for the entry\?/s);
+    expect(pilotWords("bar-water", told!.facts)).toMatch(/water on the bar for her at a quarter to four.*minutes to work her back to it by the entry.*the light.*Shall we stand in for the entry\?/s);
     expect(Number(told!.facts.back)).toBeGreaterThanOrEqual(Number(told!.facts.wet));
   });
   it("and not to one who is going in, nor before the entry is laid off, nor with the marks gone", () => {

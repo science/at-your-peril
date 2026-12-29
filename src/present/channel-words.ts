@@ -19,6 +19,7 @@ import { levelStep } from "../orders/level-orders.ts";
 import { ours, type World } from "../orders/world.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
+import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 
 /** Whoever answers for the channel: the pilot, or with him away in the jolly boat, the master. */
@@ -158,6 +159,14 @@ export function channelAdvice(world: World): string | null {
   return `I'd steer ${steer}, sir${l ? ", and keep the two lights opposite" : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;
 }
 
+
+/** The master, lying off the entry with the stream setting her past it (channel-set.ts). */
+export function setWords(f: Record<string, string>): string {
+  const mins = (n: number) => n <= 1 ? "a minute" : `${numberWords(n)} minutes`, where = `${setTowards(Number(f.toward))}, ${rateWords(Number(f.kn))}`;
+  if (f.how === "late") return `She's been set too far to leeward, sir: ${f.back ? `it would be ${mins(Number(f.back))} and more in beating up to the entry` : "she'd not work up to the entry against this stream"}, and there'd not be light enough left to take her in by the marks. The boats can do it from outside. Shall we anchor outside the sands, and leave it to them?`;
+  if (f.how === "gone") return `She's set to leeward of the entry now, sir, and must beat up to it: about ${mins(Number(f.back))}, and longer the longer she lies here. If she's to be in the pool by the light, we must be about it ${Number(f.within) <= 1 ? "now" : `within ${mins(Number(f.within))}`}. Shall we fill, and make for the entry?`;
+  return `She'll not keep her place lying here, sir. The tide and the wind are setting her ${where}, and in about ${mins(Number(f.fetches))} she'll not fetch the entry without beating up to it. Shall we fill, and ${f.tack ? `stand off on the ${f.tack} tack, to keep to windward till the pilot calls us in` : "make for the entry"}?`;
+}
 
 /** An event of hers, told. */
 export function jollyWords(what: string): string {

@@ -2,24 +2,19 @@
  * The way in by the pilot's channel, asked of the master ("what would you advise?") or left to him ("take us in"): the entry first, and from there the line by the marks.
  * A newcomer who asked on the way to it was told to keep the offing until dark, and "take us in" was answered of the landing by boat (2026-12-27, `docs/review/pilots-channel-newcomer.md`).
  */
-import { barLeft, barWater, channelStage, marksSeen, tooEarly } from "./channel.ts";
+import { barLeft, barWater, channelStage, marksSeen, standsOut, tooEarly } from "./channel.ts";
+import { setToLeeward } from "./channel-set.ts";
 import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { headingFor } from "./tide-set.ts";
-import { compassWords, norm180 } from "../core/angles.ts";
+import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { CABLE } from "../core/units.ts";
 import { ours, type World } from "./world.ts";
 
 /** By his reckoning she is at the entry within this (m). ESTIMATE. */
 const AT_IT = 2 * CABLE;
-
-/** The tack that takes her out from the sands, close-hauled. */
-const standsOut = (world: World): "larboard" | "starboard" => {
-  const wind = world.wind.meanDir + world.wind.veer, close = ours(world).crew.weatherliness.closeHauledTwa;
-  return Math.abs(norm180(wind + close - world.channel!.line)) > Math.abs(norm180(wind - close - world.channel!.line)) ? "larboard" : "starboard";
-};
 
 /** The tack on which she waits off the entry for the water on the bar: null with the water there, the marks gone, or no such waiting to be done. */
 export function standsOffFor(world: World): "larboard" | "starboard" | null {
@@ -47,6 +42,10 @@ export function wayIn(world: World): { go: "entry" } | { words: string } | null 
   const by = `the rock and the mill in one, or the rock just open to the left of it. (steer ${compassWords(v.ship.u >= 1 ? headingFor(world, c.line) : c.line)}; how do the marks stand?)`;
   if (stage === "line") return { words: `The way in is by the line, sir: ${by}` };
   if (entryUnlaid(world)) return { words: ENTRY_NOWHERE };
+  // Lying there she is set past it (channel-set.ts): he says what he would ask of his own accord.
+  const set = setToLeeward(world);
+  if (set?.how === "late") return { words: "She's set too far to leeward to be at the entry with light enough to go in by, sir. I'd anchor her outside the sands, and leave it to the boats. (anchor outside the sands)" };
+  if (set?.proposal.kind === "full-and-by") return { words: `She'll not keep her place lying here, sir. I'd fill, and stand off to windward till the pilot calls us in. (full and by on the ${set.proposal.tack} tack)` };
   const at = reckonedOf(world), to = orderedPlace(world, ENTRY)!, bar = barWater(world), left = barLeft(world);
   // The pilot has her wait for the water, and the master says the same of it.
   const early = tooEarly(world);

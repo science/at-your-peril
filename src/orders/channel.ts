@@ -316,6 +316,25 @@ export function pilotAnswers(world: World): boolean {
   return !!s && pilotConsIn(world) && (Math.abs(s.open) <= WIDE_OPEN || s.on >= MOUTH || atTheEntry(world));
 }
 
+/** The boards to a place `d` (m) from `at`, by the wind, the master's table and the set as the pilot has it: what she beats at (kn), and that set (m/s). `hand`, so much (deg) lower than she should lie. */
+function boardsTo(world: World, at: { x: number; y: number }, d: { x: number; y: number }, hand = 0) {
+  const v = ours(world), { closeHauledTwa, madeGoodTwa } = v.crew.weatherliness, wind = norm360(world.wind.meanDir), kn = Math.max(1, tableSpeed(v.cls, "plain sail", world.wind.meanSpeed / KNOT, closeHauledTwa) ?? BEATS_AT);
+  const s = pilotSet(world, at), set = { toward: norm360((Math.atan2(s.east, s.north) * 180) / Math.PI), kn: Math.hypot(s.east, s.north) / KNOT };
+  return { r: beatTo({ wind, made: madeGoodTwa + hand, kn, tack: norm180(wind - v.ship.heading) >= 0 ? "starboard" : "larboard", set }, d), kn, s };
+}
+/**
+ * She may be headed, or sag, by so much (deg) on a board to the entry: he counts on no more. ESTIMATE, by the user's evening (T267): filled where by the table she would just fetch it, she came
+ * down a cable and a half to leeward of it, six degrees below what she should have made.
+ */
+export const IN_HAND_FOR_IT = 5;
+/** And so much (deg) in reckoning how long she will be in beating up to it: measured on the same evening, filled at 15:24, 15:30 and 15:36, she was 21, 30 and 33 minutes, and by this 24, 31 and 38. */
+export const IN_HAND_BEATING = 2;
+/** She can come to it on the one board with something in hand, from where he reckons her, or from another place. */
+export function fetches(world: World, to: { x: number; y: number }, at: { x: number; y: number } = reckonedOf(world), hand = IN_HAND_FOR_IT): boolean {
+  const d = { x: to.x - at.x, y: to.y - at.y };
+  return Math.hypot(d.x, d.y) < 1 || boardsTo(world, at, d, hand).r.lies;
+}
+
 /** With no figure in the master's table for her full and by (kn), and what she loses in stays on each time of going about (s). ESTIMATES. */
 const BEATS_AT = 4, IN_STAYS = 150;
 /**
@@ -323,12 +342,10 @@ const BEATS_AT = 4, IN_STAYS = 150;
  * (He had her come straight back at five knots and a half, whatever the wind. Beating back against the stream she was three times as long, and the light went: ten evenings of
  * twelve played as told, 2026-12-28.)
  */
-export function timeTo(world: World, to: { x: number; y: number }): number {
+export function timeTo(world: World, to: { x: number; y: number }, hand = 0): number {
   const v = ours(world), at = reckonedOf(world), d = { x: to.x - at.x, y: to.y - at.y }, far = Math.hypot(d.x, d.y);
   if (far < 1) return 0;
-  const { closeHauledTwa, madeGoodTwa } = v.crew.weatherliness, wind = norm360(world.wind.meanDir), kn = Math.max(1, tableSpeed(v.cls, "plain sail", world.wind.meanSpeed / KNOT, closeHauledTwa) ?? BEATS_AT);
-  const s = pilotSet(world, at), set = { toward: norm360((Math.atan2(s.east, s.north) * 180) / Math.PI), kn: Math.hypot(s.east, s.north) / KNOT };
-  const r = beatTo({ wind, made: madeGoodTwa, kn, tack: norm180(wind - v.ship.heading) >= 0 ? "starboard" : "larboard", set }, d), way = r.ways[0];
+  const { closeHauledTwa } = v.crew.weatherliness, wind = norm360(world.wind.meanDir), { r, kn, s } = boardsTo(world, at, d, hand), way = r.ways[0];
   // To go about at all, if her head is the other way.
   const turn = Math.abs(norm180(v.ship.heading - (Math.atan2(d.x, d.y) * 180) / Math.PI)) > 90 ? IN_STAYS : 0;
   if (way) return way.reduce((sum, b) => sum + b.minutes * 60 + IN_STAYS, 0);
@@ -357,7 +374,35 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
 }
 
 /** How long she will be to the bar by way of the entry (s): down the line she has the wind free. */
-const toTheBar = (world: World, entry: { x: number; y: number }): number => timeTo(world, entry) + (BAR_FROM - byTheLine(entry).along) / (4 * KNOT);
+export const toTheBar = (world: World, entry: { x: number; y: number }): number => timeTo(world, entry) + (BAR_FROM - byTheLine(entry).along) / (4 * KNOT);
+
+/** From the entry to her anchor in the pool (s), with something for the marks not coming in one the first time. ESTIMATE, by nine evenings from the same place (T267): 22 to 48 minutes. */
+export const POOL_TAKES = 1800;
+/** The passengers are aboard yet: she is to be taken in. */
+export const inFor = (world: World): boolean => !world.shoreParties?.some((p) => p.kind === "passengers" && p.where !== "ship");
+/** The tack that takes her out from the sands, close-hauled. */
+export const standsOut = (world: World): "larboard" | "starboard" => {
+  const wind = world.wind.meanDir + world.wind.veer, close = ours(world).crew.weatherliness.closeHauledTwa;
+  return Math.abs(norm180(wind + close - world.channel!.line)) > Math.abs(norm180(wind - close - world.channel!.line)) ? "larboard" : "starboard";
+};
+/** Ordered to stand off full and by on that tack, whether or not she is round on it yet. */
+function standsOffByOrder(world: World): boolean {
+  const v = ours(world), h = v.crew.helm.order, o = v.order, tack = standsOut(world);
+  // Filled, and to be put about as soon as she has way on her.
+  if (v.queue?.specs.some((x) => x.kind === "full-and-by" && x.tack === tack)) return true;
+  if (o?.status === "active" && o.spec.kind !== "make-sail") return o.spec.kind === "full-and-by" && o.spec.tack === tack;
+  return h.kind === "wind" && !!h.full && (h.twa > 0 ? "starboard" : "larboard") === tack;
+}
+/** He has her stand on so much longer than the water needs (s), to come to the entry from the westward. ESTIMATE, by his run and seeds 1 to 3: till she was over the line, whenever that was, cost seed 1 nineteen minutes and gained her nothing. */
+const STANDS_ON = 150;
+/**
+ * Standing off so, she is to leeward of the line yet by the marks: called in from there she came to the entry half a cable and more to leeward of it, for she loses ground in stays and the
+ * master's reckoning is out by as much, and had to go round again (T267).
+ */
+function winsUp(world: World, entry: { x: number; y: number }): boolean {
+  const bar = barWater(world);
+  return !!bar && !ours(world).ship.aground && standsOffByOrder(world) && (marksAsSeen(world)?.open ?? 0) > 0 && world.t + toTheBar(world, entry) < bar.from + STANDS_ON;
+}
 
 /** At anchor outside, her anchor is to be got first (s). ESTIMATE. */
 const WEIGHING = 15 * 60;
@@ -374,7 +419,7 @@ export function tooEarly(world: World): { from: number; off: boolean } | null {
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   // Ordered so, and the order done as soon as she was full and by, she stands off by it still (played as told, 2026-12-28: he had her stand in again, and the pilot put her about).
   const h = v.crew.helm.order, byOrder = v.order?.status === "active" ? v.order.spec.kind !== "make-for" : h.kind === "wind" && !!h.full;
-  const off = byOrder && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90;
+  const off = (byOrder && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90) || (!v.crew.moored && standsOffByOrder(world));
   if (off) return world.t < bar.from - toTheBar(world, to) ? { from: bar.from, off } : null;
   return (far <= OFF_THE_ENTRY && world.t < bar.from - toTheBar(world, to) - NO_MATTER) || standsOnEarly(world, bar) ? { from: bar.from, off } : null;
 }
@@ -390,7 +435,9 @@ const ROOM_TAKES = 300;
  */
 export function gainsRoom(world: World): boolean {
   const v = ours(world), c = world.channel, to = orderedPlace(world, ENTRY);
-  if (!c || !to || channelStage(world) !== "offing" || !marksSeen(world) || v.crew.moored || v.ship.u < 0.5 || Math.abs(norm180(v.ship.heading - c.line)) < 90) return false;
+  if (!c || !to || channelStage(world) !== "offing" || !marksSeen(world) || v.crew.moored) return false;
+  if (winsUp(world, to)) return true;
+  if (v.ship.u < 0.5 || Math.abs(norm180(v.ship.heading - c.line)) < 90) return false;
   const s = marksAsSeen(world)!;
   return s.open > 0 && s.on < MOUTH && s.on >= APPROACH && world.t < marksUntil(world) - toTheBar(world, to) - ROOM_TAKES;
 }
@@ -712,7 +759,9 @@ export function channelChecks(world: World): Seen[] {
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: toThePool(s) }));
   }
   if (bar && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));
-  if (bar && stage === "offing" && s && s.on >= APPROACH && s.on < MOUTH && Math.abs(s.open) <= TOO_WIDE && world.t < bar.from && ours(world).ship.u > 0.5) {
+  if (bar && stage === "offing" && s && s.on >= APPROACH && s.on < MOUTH && Math.abs(s.open) <= TOO_WIDE && world.t < bar.from && ours(world).ship.u > 0.5
+    // Not of one who will come to the bar with the water: he had called her in for that himself, and twelve minutes after had her stand off again (T267).
+    && !(entryOrdered(ours(world)) && world.t + (BAR_FROM - s.on) / ours(world).ship.u >= bar.from)) {
     out.push(noticed("bar-water", { grace: 0, matter: "wants", proposal: null, facts: { from: String(Math.round(bar.from)) } }));
   }
   if (bar && me.crew.moored && standsInNow(world, bar)) {

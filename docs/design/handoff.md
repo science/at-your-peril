@@ -37,6 +37,14 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Untrue or undoing words:** "by the log we should be in the pool", said outside the sands; "off the beach by nine", said after nine; "stand in for it", said while she stood off by the pilot's order; and what was already in hand asked for again (the anchor, the course after it, heaving to). In the week, a plain "yes" to "Will you settle with us how it's to be done?" is an answer on the first day too.
 - **What it changes:** with no boat stranded, the way in as told brings off 54 to 76 men, where a night's second trip from outside used to be lost.
 
+## The marks closing, the pool by the captain's angle, and hove to off the entry (T269, T270, T267; 2026-12-28)
+
+Three faults of the user's own play, in `src/orders/channel.ts`. What was decided and measured: `the-pilots-channel.md`, "The marks closing", "Coming up to the pool" and "She will not lie there".
+
+- **T269, the marks closing.** `closing` keeps the pilot silent of the line while he sees the marks come together in good time. `learnTheSet` finds the course that holds them from how they draw with her steady on any course, as a speed across the line, and corrects it as she goes on. Tests: `test/orders/channel-closing.test.ts`.
+- **T270, the pool.** `pool-near` has the matters `up` (a remark, short of the angle), `there` (the question, within two degrees of it) and `past`. `comesUpToPool` is read by the first lieutenant's step and by "how far is the pool?" as well. Tests: `test/orders/channel-pool.test.ts`.
+- **T267, hove to off the entry.** The master's finding `set-to-leeward` (`src/orders/channel-set.ts`, words in `setWords`, `channel-words.ts`). `fetches` and `timeTo` in `channel.ts` take a margin in degrees, for the table is too hopeful. A yes to standing off fills her first and then tacks (`standOffOrders`), for from hove to she would wear and lose a cable. `gainsRoom` keeps the pilot from calling her in from standing off while she is to leeward of the line by the marks, for two and a half minutes past his hour at the most: without that end to it, seed 1 stood off for nineteen. Tests: `test/orders/channel-set.test.ts`.
+
 ## The safe way on the landing night (T258, 2026-12-28)
 
 `npm start pilots-channel`, the ship anchored outside the sands. Tests: `test/orders/ferry-outside.test.ts`.

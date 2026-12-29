@@ -307,6 +307,8 @@ export const FINDINGS = {
   // Outside the bar (channel-lie-outside.ts): the master, the anchor ordered down where the ebb would leave her; the first lieutenant, whether the captain means to do it from there.
   "dries-here": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lie-outside": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
+  // The master's (T267; channel-set.ts): lying off the entry, she is set to leeward of it. Once, and once more when she can no longer fetch it; and that it is too late.
+  "set-to-leeward": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true },
   // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
   // And his of the way out by night (channel-lead.ts): the jolly boat suggested, once; and the two lights called each time they open.

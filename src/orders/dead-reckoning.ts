@@ -291,6 +291,14 @@ function heave(world: World): Reckoned["log"] {
 /** A plain change of her speed (kn): SPEED_CHANGED_KN with way on her; at three knots and less a third of what the log gave, for half a knot is much to a ship making one. ESTIMATE. */
 const plainChange = (kn: number): number => Math.min(SPEED_CHANGED_KN, Math.max(0.3, kn / 3));
 
+/** Her drift to the side by the log line as last read (m/s over the water), lying with little or no way on her; nothing while the log reads her way. What way she has ahead is not in it. */
+export function driftByLog(world: World): { east: number; north: number } {
+  const log = world.reckoned?.log;
+  if (!log?.drift) return { east: 0, north: 0 };
+  const side = log.kn * KNOT * Math.sin((log.leeway * Math.PI) / 180), h = (ours(world).ship.heading * Math.PI) / 180;
+  return { east: side * Math.cos(h), north: -side * Math.sin(h) };
+}
+
 /** Below this speed ahead (kn) the log line reads her drift, not her way. */
 const DRIFT_BELOW_KN = 1;
 /** Drifting, the line is read again this often (s): her drift changes with the wind and the sea. */
