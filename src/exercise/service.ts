@@ -70,7 +70,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
   const out = structuredClone(c), { brought: _aboard, warned: _seen, landingNight: _date, ...service } = out.service ?? {}, date = serviceDate({ ...out, service });
   if (night.fast) return wrecked(c);
   if (night.landed) {
-    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
+    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
     // Left pulling after her in the jolly boat, he is in Jersey, and sits at no council that week (he was at breakfast the next morning).
     if (night.pilotLeft && service.pilot === "smuggler") { out.service.pilot = "master"; out.service.evening = "Master: We're without a pilot this week, sir, and without the jolly boat. Renouf should have her in Gorey by tonight, if the wind holds."; }
     return out;

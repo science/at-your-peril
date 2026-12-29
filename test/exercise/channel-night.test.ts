@@ -19,6 +19,9 @@ describe("the night over", () => {
     expect(servicePart(c)).toBe("week"); expect(c.service!.week!.royalists).toMatchObject({ came: 88, fit: 88, left: 32 }); expect(c.service!.week!.alarmed).toBeUndefined();
     expect(c.service!.week!.seed).toBe(7);
   });
+  it("and the week goes by three choices, as every new week does (T260)", () => {
+    expect(channelNightEnded(atNight(), { landed: true, brought: 88 }, 7).service!.week!.three).toEqual({});
+  });
   it("shut in till morning, the coast has been warned; and it costs him nobody's regard", () => {
     const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, seen: true }, 7);
     expect(c.service!.week!.alarmed).toBe(true); expect(regard(c)).toBe(regard(before)); expect(c.standing).toEqual(before.standing); expect(c.service!.stranded).toBeUndefined();
