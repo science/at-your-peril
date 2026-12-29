@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { raidLevel } from "../../src/cli/raid-level.ts";
-import { createSession, execute, submit } from "../../src/cli/session.ts";
+import { createSession, execute, standInAlert, submit } from "../../src/cli/session.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { carryOn, councilOptions, openCouncil } from "../../src/orders/raid-council.ts";
 import { recallRaid, RAIDERS } from "../../src/orders/raid-ashore.ts";
@@ -186,6 +186,14 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     const w = offTheCove(); sendTo(w); for (let i = 0; i < 4 * 7200 && !w.raid!.beats.some((b) => b.beat === "landed"); i++) stepWorld(w);
     w.officers.enabled = true; const s = createSession(w, { scenario: "raid", seed: 2, autoPause: "off" }), said = (await submit(s, "what do I do now?")).join("\n");
     expect(said).toMatch(/The party is away/); expect(said).not.toMatch(/First lieutenant:/); expect(said).toMatch(/Officer of the watch: /);
+  });
+
+  it("and killed in the week, he does not speak on the deck at all: neither in what is said nor in what stands open", async () => {
+    const w = raidLevel(2); w.people = [{ role: "second-lieutenant", name: "Mr Thomas Sayle", short: "Mr Sayle" }, { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow" }]; w.peopleChanged = true;
+    const s = createSession(w, { scenario: "raid", seed: 2, autoPause: "off" }), said = (await submit(s, "what do I do now?")).join("\n");
+    expect(said).toMatch(/Officer of the watch: We're to take the battery/); expect(said).not.toMatch(/First lieutenant:|1st Lieut/);
+    expect(standInAlert(w, "First lieutenant")).toBe("Officer of the watch"); expect(standInAlert(w, "Master")).toBe("Master");
+    delete w.peopleChanged; expect(standInAlert(w, "First lieutenant")).toBe("First lieutenant");
   });
 
   it("by day the deck sees the party land, and is told; by night it is not (BA9g)", () => {

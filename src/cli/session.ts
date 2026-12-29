@@ -571,13 +571,17 @@ function drain(s: Session, extra: string[] = []): string[] {
 /** One question put to the captain, told from another, or from the same asked again. */
 export const inquiryKey = (q: Inquiry | null): string | null => (q ? `${q.kind}|${q.matter}|${q.at}` : null);
 
-/** Advance real time by `wallSeconds` (call from a timer). */
-/** While the first lieutenant leads a party ashore, the officer of the watch answers in his place (the T90 UAT). */
+/** Whether there is no first lieutenant on deck to speak: he leads a party ashore (the T90 UAT), or the career has lost him. */
+const noFirstLieutenant = (world: World): boolean => firstLieutenantAway(world) || (!!world.peopleChanged && !!world.people && !world.people.some((p) => p.role === "first-lieutenant"));
+/** Who puts what stands open: the officer of the watch, in the first lieutenant's place. */
+export const standInAlert = (world: World, who: string): string => (who === ROLE_NAMES["first-lieutenant"] && noFirstLieutenant(world) ? ROLE_NAMES["officer-of-the-watch"] : who);
+/** With no first lieutenant on deck, the officer of the watch answers in his place. */
 function standIn(world: World, lines: string[]): string[] {
-  if (!firstLieutenantAway(world)) return lines;
+  if (!noFirstLieutenant(world)) return lines;
   return lines.map((l) => l.replace(/^((?:\[\d\d:\d\d\] )?(?:⚑ )?)First lieutenant: /, "$1Officer of the watch: "));
 }
 
+/** Advance real time by `wallSeconds` (call from a timer). */
 export function tick(s: Session, wallSeconds: number): string[] {
   const raw = ticked(s, wallSeconds);
   return handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
@@ -643,7 +647,7 @@ export function alertsOf(s: Session): Alert[] {
     for (let i = out.length - 1; i >= 0; i--) if (same(out[i]!)) out.splice(i, 1);
     out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text, answers, urgent: true });
   }
-  return out;
+  return out.map((a) => ({ ...a, who: standInAlert(world, a.who) }));
 }
 
 /**
