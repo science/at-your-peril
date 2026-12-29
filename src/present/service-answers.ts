@@ -34,7 +34,7 @@ import { plainStep } from "./plain-step.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const about = (s: number) => timeWords(Math.max(300, Math.round(s / 300) * 300));
+const about = (s: number) => timeWords(Math.max(300, Math.round(s / 300) * 300)).replace(/\d+/g, (n) => numberWords(Number(n)));
 
 /** "What are my orders?", "what now?": the aim of the moment and the order that serves it. Null in a level with none written. `told`: he has had the whole of them lately, and wants the step. */
 export function taskAnswer(world: World, told = false): string | null {
