@@ -58,6 +58,12 @@ describe("the book of a morning", () => {
 });
 
 describe("what is said in it", () => {
+  it("the officer killed leading the raid is told of by his empty stool, and is not written out besides as the man who did not come back", () => {
+    for (let s = 1; s <= 6; s++) {
+      const w = createWeek(s), fell = (n: number) => { raidPlayed(w, { kind: "raid", district: "erquy", battery: "erquy" }, { ended: "back", state: "spiked", killed: n, wounded: 0, missing: 0, lost: { officers: n > 1 ? [] : [{ role: "first-lieutenant", fate: "killed" }], marines: { killed: 0, wounded: 0, taken: 0 }, seamen: { killed: n > 1 ? n : 0, wounded: 0, taken: 0 } } }); return frameOf(begin(held(w).book)).lines.map((l) => l.words).join(" "); };
+      const said = fell(1); expect(said).toMatch(/stool/); expect(said, `seed ${s}`).not.toMatch(/did not come back|One man\b|one man off the books/);
+    }
+  });
   it("the men lost on more days than one are not all said to be lost at the last place (T242, P7: forty of them at Erquy, and one more hurt at Saint-Brieuc)", () => {
     const raid = (district: "erquy" | "brehat", w: Week, killed: number) => raidPlayed(w, { kind: "raid", district, battery: district }, { ended: "back", state: "standing", killed, wounded: 1, missing: 0 });
     for (let s = 1; s <= 6; s++) {

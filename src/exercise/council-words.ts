@@ -206,6 +206,8 @@ function deadMatter(x: Ctx): Line[] {
   const { week } = x, n = week.killed - (week.council?.dead ?? 0), o = oneOf(x, "order", "master", "french").name, l = newsDeed(week); if (n <= 0) return [];
   // The place of the last day's work is named only if they were all lost there, and not on the days before it.
   const fell = l?.lost, there = !!l && (l.day === 1 || (week.council?.day ?? 0) >= l.day || (!!fell && fell.marines.killed + fell.marines.missing + fell.seamen.killed + fell.seamen.missing + (fell.leader === "killed" ? 1 : 0) === n));
+  // The one lost is the officer who led them, and his empty stool has been spoken of.
+  if ((n === 1 && fell?.leader === "killed") || week.killed === (week.officers ?? []).filter((y) => y.fate !== "wounded").length) return [];
   const men = plural(n, "man", "men"), at = there && l && (l.choice.kind === "raid" || l.choice.kind === "take") ? placeName(l.choice) : undefined;
   if (at && l!.outcome === "beaten-off") return line(x.turn("dead-beaten", [
     `"We lost ${men} at ${at}, sir, and it is still there," says ${o}. "I'd sooner not send the others in at the same hour again."`,
