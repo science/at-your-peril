@@ -106,6 +106,7 @@ export function partyAnswer(world: World): string {
   if (onErrand(world, how) || p.where === "boat") {
     const boat = world.ships.find((v) => boatOfficerOf(v)?.landing), id = boat?.id ?? shoreBoat(world), due = boatOfficerOf(boat)?.due;
     const back = due !== undefined ? ` He looks to be back by ${aboutTimeWords(due)}.` : "";
+    if (how === "land" && p.where === "ship") return `They're getting down into the ${boatName(me.cls, id)}, sir, with ${boatOfficerName(me.cls, id)}.${back} (next)`;
     return how === "land" ? `They're away in the ${boatName(me.cls, id)} with ${boatOfficerName(me.cls, id)}, sir.${back} We'll know how they've fared when she's alongside. (next)`
       : `${boatOfficerName(me.cls, id)} is away in the ${boatName(me.cls, id)} to fetch them, sir.${back} (next)`;
   }

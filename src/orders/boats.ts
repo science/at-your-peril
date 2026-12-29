@@ -551,7 +551,7 @@ export function landWhenAlongside(world: World): GameEvent[] {
   return [{
     t: world.t, type: "BoatHoistedOut", significance: 2,
     data: {
-      boat: land.boat, name: boatName(me.cls, land.boat), alongside: true, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party",
+      boat: land.boat, name: boatName(me.cls, land.boat), alongside: true, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", ...(partyOf(world, land.party)?.kind === "passengers" ? { passengers: true } : {}),
       place: placeOf(world, land.place)?.name ?? "the beach", officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
     },
   }];
@@ -625,7 +625,7 @@ export function stepBoatWork(world: World): GameEvent[] {
     const told = out.find((e) => e.type === "BoatHoistedOut" && e.data?.boat === land.boat);
     if (r.ok && told) {
       told.data = {
-        ...told.data, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", place: placeOf(world, land.place)?.name ?? "the beach",
+        ...told.data, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", ...(partyOf(world, land.party)?.kind === "passengers" ? { passengers: true } : {}), place: placeOf(world, land.place)?.name ?? "the beach",
         officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
       };
     }

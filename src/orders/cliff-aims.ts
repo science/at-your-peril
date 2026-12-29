@@ -1,7 +1,7 @@
 /** The aims of the night of the cliff path (docs/design/the-cliff-path.md): the landing's, and the lookout's while the boat is in. */
 import { landingStep } from "./landing-aims.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { dueBack, errandBoat, onErrand } from "./landing.ts";
+import { missedAt, errandBoat, onErrand } from "./landing.ts";
 import { nextDay } from "./raid-council.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { answerReminder, GROUP_EVERY, lastSeenLantern } from "./lanterns.ts";
@@ -45,7 +45,7 @@ export function cliffStep(world: World): LevelStep | null {
 /** With their light seen, that day will break before the boat could be alongside again, if it will: he says so before she is sent. Null while there is time. */
 function tooLate(world: World): string | null {
   const party = world.shoreParties?.find((p) => p.id === world.service?.party), place = world.shorePlaces?.find((p) => p.id === world.service?.place);
-  const back = party && place ? dueBack(world, "take-off", party, place, false) : undefined;
+  const back = party && place ? missedAt(world, "take-off", party, place, false) : undefined;
   if (back === undefined) return null;
   const day = nextDay(world, back); // asked at every step of the night while their light is in sight: no further ahead than it matters
   if (day === null || back <= day) return null;

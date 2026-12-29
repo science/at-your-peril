@@ -123,6 +123,8 @@ export interface BoatOfficer extends Clearing {
   wreckTold?: number;
   /** When he looked to be back alongside, as he named it when sent (s; NB15). */
   due?: number;
+  /** When the ship begins to miss her, by the same reckoning with an allowance for the beach (s; landing.ts, `missedAt`). */
+  overdueAt?: number;
   /** How far off the place she was sent to the ship lay when she left, by the reckoning (m): what the ship has drifted since is told from it. */
   leftAt?: number;
   /** When the ship missed her, overdue (s). */
@@ -1572,7 +1574,7 @@ export function carryOutSignal(world: World, boat: Vessel, steps: readonly Prize
   // A newer word than any recall, and than the hour her officer looked to be back (T246).
   delete o.recalled;
   delete o.recall;
-  if (step.kind !== "annul") delete o.due;
+  if (step.kind !== "annul") { delete o.due; delete o.overdueAt; }
   const was = o.signalled;
   if (step.kind === "annul") {
     if (!was) return;

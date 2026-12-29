@@ -24,7 +24,8 @@ import type { GameEvent } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
 /** Her head within this of the heading (deg), so long (s), she is there. */
-const THERE = 11.25, ROUND_FOR = 60;
+export const THERE = 11.25;
+const ROUND_FOR = 60;
 /** The sweeps out and her head brought no nearer by so much (deg) in so long (s), he says that they cannot bring it further: sooner with it nearly round, within `NEARLY` (deg). ESTIMATES. */
 const NEARER = 3, TRIES = 300, NEARLY = 33.75, NEARLY_TRIES = 180;
 /** Sail on her at her anchor, he waits so long for the captain's word (s). ESTIMATE. */

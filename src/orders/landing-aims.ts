@@ -77,7 +77,7 @@ function drifted(world: World, boat: Vessel | null, name: string, aim: string): 
 /** The boat away on the errand: wait for her; long overdue, or the night over, what the first lieutenant would do. */
 export function boatAwayStep(world: World, from: string): LevelStep {
   const boat = errandBoat(world), o = boatOfficerOf(boat), name = boatName(ours(world).cls, boat?.id ?? "first-cutter"), aim = `Wait for the ${name} to come back ${from}.`;
-  if (o?.due === undefined || world.t < o.due + LONG_OVERDUE) return drifted(world, boat, name, aim) ?? { aim };
+  if (o?.due === undefined || world.t < (o.overdueAt ?? o.due) + LONG_OVERDUE) return drifted(world, boat, name, aim) ?? { aim };
   if (world.service?.ended) return { aim: `It is day, and the ${name} is not back: leave her, or wait.`, remind: `It's day, sir, and the ${name}'s not back. Shall we stand out to sea before we're seen? (stand out to sea)` };
   // In sight, there is a sign of her, and it is for her to come to us; standing in already, or weighing to do it, he does not ask for it again.
   if (boat && whereSeen(world, boat).where !== "unseen") return { aim: `${aim.slice(0, -1)}: she is in sight.` };

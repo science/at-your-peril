@@ -82,6 +82,22 @@ export function findPlaceAsked(clause: string, ctx: ParseContext): string | unde
   return new RegExp(`\\b(?:${WHERE_WHAT})\\b`).exec(said)?.[0].replace(/^the /, "");
 }
 
+/** "What's our heading?", "which way is she pointing?", "has her head come round yet?" (docs/review/mission-2-rehearsal.md). */
+const SHE = "(?:we|she|the ship)", HEAD = "(?:the ship's |our |her )?(?:head|bows?|heading|course)";
+const HEADING_ASKED = [
+  new RegExp(`^(?:what is|what's|give me|tell me|report)? ?${HEAD}(?: (?:now|at present|just now|at the moment|lie|lying))*$`),
+  new RegExp(`^(?:what|which) (?:heading|course) (?:are|is|do|does|have|has) ${SHE}(?: (?:on|steering|steer|making|holding|hold|keeping|got|now|at present|at the moment))*$`),
+  new RegExp(`^(?:which way|where) (?:are|is) ${SHE} (?:heading|headed|pointing|pointed|facing|steering)(?: (?:now|at present|just now|at the moment))*(?: and (?:has|is|have|are) ${SHE} .*)?$`),
+  new RegExp(`^which way (?:are|is) ${SHE} (?:going|lying)(?: now)?$`),
+  new RegExp(`^how (?:does|do|is|are) ${SHE} (?:head|heading|headed|pointing)(?: now)?$|^how(?:'s| is) her head(?: now)?$`),
+  new RegExp(`^(?:which way|where|how) (?:is|does|do|are)? ?(?:the ship's|our|her) (?:head|bows?)(?: (?:lie|lying|point|pointing|pointed|now|at present))*$|^where's (?:our|her) head(?: now)?$`),
+  new RegExp(`^(?:has|is|have) (?:our|her|the ship's) (?:head|bows?)(?: (?:come|got|been brought|gone|pointing|pointed|lying|facing))?(?: (?:round|out|right|there|where|the right way|the way))+(?: (?:i|we) (?:wanted|asked|ordered|said|told|want)(?: (?:it|you|for|her))*)?(?: yet| now)*$`),
+  new RegExp(`^(?:is|are) ${SHE} (?:pointing|heading|headed|facing|pointed)(?: (?:out|right|where|the right way|the way))+(?: (?:i|we) (?:wanted|asked|ordered|said|told|want)(?: (?:it|you|for|her))*)?(?: yet| now)*$|^(?:is|are) ${SHE} on (?:(?:our|her|the|the right) )?(?:course|heading)(?: (?:yet|now))*$`),
+];
+/** "She" is our own ship on a night's service, and where there is no other vessel she might be. */
+const OURS_ONLY = /\b(?:we|our|the ship|the ship's)\b|^(?:heading|course)\b/;
+const headingAsked = (said: string, ctx: ParseContext): boolean => (!!ctx.service || OURS_ONLY.test(said) || !(ctx.quarry ?? ctx.named ?? (ctx.watch ? ctx.watch.her : ctx.vessels?.[0]))) && said !== "course" && said !== "head" && said !== "our head" && said !== "her head" && HEADING_ASKED.some((f) => f.test(said));
+
 const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;
 
 /** Words that add nothing to an order once its verb is known. */
@@ -641,6 +657,13 @@ const FRAMES: Frame[] = [
     phrases: [""],
     whole: true,
     read: (rest) => (WHY_THIS_COURSE.test(rest) ? { kind: "ask", about: "intentions" } : null),
+  },
+  {
+    // Which way she is heading (docs/review/mission-2-rehearsal.md): the officer of the watch gives her head, and the course she is to steer.
+    verb: "ask",
+    phrases: [""],
+    whole: true, keepsHer: true, raw: true,
+    read: (rest, ctx) => (headingAsked(rest, ctx) ? { kind: "ask", about: "heading" } : null),
   },
   {
     // "Which ship?" (T82, said to a warning just given): the officer names the vessel he spoke of.

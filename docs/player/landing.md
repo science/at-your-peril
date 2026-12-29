@@ -16,18 +16,17 @@ alongside, on the boat rope, for the party to go down into her.
 - `land the passengers at the cove` (or `put the party ashore`, `take the passengers ashore`, `send
   the cutter to land the passengers`, `load the cutter`, `load the landing party in the cutter`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
   aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past nine in
-  the evening." The time he names is the pull there and back at muffled oars, the party handled on
-  the beach, and half an hour more, to the next half hour (for a short pull
-  in sheltered water, half as long again, to the quarter hour). A boat told to wait for the party names
-  none.
+  the evening." The time he names is the pull there and back at muffled oars, with the party got into her and
+  handled on the beach, to the next quarter hour. The first lieutenant allows him longer for the surf before he
+  misses him: half an hour or more. A boat told to wait for the party names none.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each. "The party", "the landing
   party" or "the shore party" means the only party aboard when none is called that.
 - Given while the boat is being hoisted out, the order is kept: "Mr Lisle will take them in as soon as
-  she's manned." When she is in the water the first lieutenant reports her away: "The cutter's in the
-  water, sir, and Mr Lisle is away to land the passengers at the cove: he looks to be back by ten
-  o'clock in the evening."
+  she's manned." When she is in the water the first lieutenant says so: "The cutter's in the
+  water, sir, and Mr Lisle is taking the passengers into her, to land them at the cove: he looks to be back by ten
+  o'clock in the evening." They are twelve minutes getting down into her, and he says when she is away.
 - Given with the boat still on the booms, he hoists her out first and keeps the order the same way:
   "I'll hoist out the cutter: Mr Lisle will take them in as soon as she's manned, in eight minutes."
 
@@ -257,6 +256,9 @@ hour, and `call me at` that hour will run time on to it.
   tells you what a trip would be from there, and what it would be from the pool.
 - `how long will the boats take?` and `how many can the boats carry?` The figure is beside the men who pull her.
 - `how long till high water?`, `how long until the tide turns?`, `when does it get light?` The master, by his tables and his almanac.
+- `is there light enough for it?` How long the marks will show; and "Is there light enough? If so, in we go" sends her in only if there is.
+- `what if we're still here at daybreak?` The first lieutenant, on what the morning would bring.
+- `what's that on the land, to the left?` The land, and the pilot's marks on that side. Those you have not yet found he only names.
 - `will the wind hold?` The master judges by the sky and by the glass, which is the barometer. The glass falls some hours before a great
   deal more wind, and rises before a great deal less. It tells him nothing of a small change, nor of a shift of wind, and he
   will not promise you the wind.

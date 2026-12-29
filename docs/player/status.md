@@ -14,6 +14,9 @@ In the game: `help status`.
 Ask "what's our speed?" (or "how fast are we going?", "what does the log give?") and the officer of
 the watch gives it as the log was last hove, to the half knot, with her leeway.
 
+Ask "what's our heading?" (or "which way is she pointing?", "what course are we steering?", "has her head come round yet?") and he gives
+her head by the compass and the course she is to steer. At anchor he says whether the sweeps have brought her round to where you ordered.
+
 ## The parts, in order
 
 - **08:00**: ship's time.

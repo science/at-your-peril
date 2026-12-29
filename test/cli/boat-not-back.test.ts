@@ -81,13 +81,13 @@ describe("the boat taken where nobody aboard could see or hear it", () => {
   });
   it("long overdue, he asks to stand in and look for her", () => {
     const w = taken(false), o = errandBoat(w)!.officer!;
-    Object.assign(o, { due: w.t - 7200 });
+    Object.assign(o, { due: w.t - 7200, overdueAt: w.t - 7200 });
     expect(patrolStep(w)!.remind).toMatch(/long overdue, sir, and no sign of her\. Shall we stand in closer/);
   });
 });
 
 describe("the order he asks for, already in hand (a captain who does as he is told, 2026-12-28)", () => {
-  const overdue = () => { const w = away(); luggerOff(w); Object.assign(errandBoat(w)!.officer!, { due: w.t - 7200 }); return w; };
+  const overdue = () => { const w = away(); luggerOff(w); Object.assign(errandBoat(w)!.officer!, { due: w.t - 7200, overdueAt: w.t - 7200 }); return w; };
   const closer = { kind: "make-for" as const, target: "cove", name: "the cove" };
   it("the anchor coming up for it, or she standing in already, he does not ask for it again", () => {
     const w = overdue(), me = ours(w);
@@ -113,7 +113,7 @@ describe("daybreak, and the boat not back", () => {
     const w = away(), p = partyOf(w, w.service!.party)!;
     luggerOff(w);
     Object.assign(p, where === "ashore" ? { where, place: w.service!.place } : { where });
-    Object.assign(errandBoat(w)!.officer!, { wrecked: w.t, due: w.t - 7200 });
+    Object.assign(errandBoat(w)!.officer!, { wrecked: w.t, due: w.t - 7200, overdueAt: w.t - 7200 });
     w.sky = { ...w.sky!, dark: false };
     const e = run(w, 2).find((x) => x.type === "ServiceEnded")!;
     return { w, said: describeEvent(e, w)! };

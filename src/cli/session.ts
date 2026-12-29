@@ -54,6 +54,9 @@ import { plainStep } from "../present/plain-step.ts";
 import { trialAdvice } from "../present/trial-advice.ts";
 import { firstAnswer, nextStepAdvice, weatherlyAdvice } from "../present/advice.ts";
 import { raidCloseAnswer, royalistsAnswer } from "../present/raid-answers.ts";
+import { caughtByDayAnswer, lightEnough, lightLeftAnswer } from "../present/by-day.ts";
+import { shoreSeenAnswer } from "../present/shore-seen.ts";
+import { headingAnswer } from "../present/heading-answer.ts";
 import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, taskAnswer } from "../present/service-answers.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
@@ -121,7 +124,7 @@ import { specOf } from "../orders/findings.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
-import { afterYes, askedApart, courseThen, doesThat, doesThatAnd, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
+import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
@@ -876,6 +879,9 @@ function adviceIn(s: Session, raw: readonly string[]): void {
 function saidApart(s: Session, line: string): string[] | null {
   const world = s.clock.world, q = world.officers.inquiry;
   if (s.askedBelay || s.askedHoistIn || s.confirming || world.council || s.dayEnded) return null;
+  // "Is there still daylight enough for it? If so, in we go": the question is answered, and the order given if there is.
+  const so = q ? null : ifLight(line);
+  if (so && placed(s, so.ask) && placed(s, so.order)) return lightEnough(world) ? [so.ask, so.order] : [so.ask];
   const proposed = q || s.askedNext ? null : proposedOrders(world);
   const asked = q ? inquiryWords(q, world) : proposed ? world.levelOrders!.proposed!.words : null;
   if (asked !== null) {
@@ -886,6 +892,9 @@ function saidApart(s: Session, line: string): string[] | null {
   }
   const a = s.advised, does = a && world.t - a.t <= ADVICE_HOLDS ? doesThatAnd(line) : null;
   if (does && (does.who === "any" || does.who === a!.who)) return [a!.order, ...(does.rest ? [does.rest] : [])];
+  // Nothing advised lately, and one thing laid before him yet among the alerts, with its orders: that, and the first of them ("do as he says, Mr Penhallow", 2026-12-29).
+  const laid = !does && doesThatAnd(line), put = laid ? alertsOf(s).filter((x) => x.answers.length && x.kind !== "orders" && (laid.who === "any" || x.who === SPEAKER_NAMES[laid.who])) : [];
+  if (laid && new Set(put.map((x) => x.answers[0])).size === 1) return [put[0]!.answers[0]!, ...(laid.rest ? [laid.rest] : [])];
   const reads = (l: string) => placed(s, l);
   return askedApart(line, reads) ?? (reads(line) ? null : courseThen(line, reads));
 }
@@ -895,7 +904,8 @@ const ADVICE_HOLDS = 300;
 /** One line, answered in the sea's words where the captain used a landsman's (T108, words-aboard.md). */
 function run(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const apart = !given && !answered && !escalate ? saidApart(s, typed) : null;
-  if (apart) return apart.flatMap((l) => run(s, l, undefined, false) as string[]);
+  // Two questions with one answer have it once.
+  if (apart) return apart.flatMap((l) => run(s, l, undefined, false) as string[]).filter((l, i, all) => !l || all.indexOf(l) === i);
   s.landsman = null;
   const held = s.held;
   s.held = false;
@@ -1244,6 +1254,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "people") return [...deckSaid, ...peopleAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
       if (compiled.ask === "damage") return [...deckSaid, ...damageReport(world)];
+      if (compiled.ask === "sight" && compiled.of === "land") return [...deckSaid, spoken("master", shoreSeenAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
       if (compiled.ask === "sight" && world.cliff) return [...deckSaid, spoken("officer-of-the-watch", lanternsWords(lanternsNow(world)))];
       if (compiled.ask === "sight") return [...deckSaid, spoken("master", sightAnswer(world))];
       if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
@@ -1271,11 +1282,13 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "bottom") return [...deckSaid, spoken("master", bottomAnswer(world, ours(world)))];
       if (compiled.ask === "draught") return [...deckSaid, spoken("master", draughtAnswer(ours(world)))];
       if (compiled.ask === "speed") return [...deckSaid, spoken("officer-of-the-watch", speedAnswer(world))];
+      if (compiled.ask === "heading") return [...deckSaid, spoken("officer-of-the-watch", headingAnswer(world))];
       if (compiled.ask === "gun-range") return [...deckSaid, spoken("first-lieutenant", gunRangeAnswer(ours(world), compiled.of as GunsAsked | undefined))];
       // The guns (T96 item 4): whether they bear on her, and when they will be ready.
       if (compiled.ask === "guns-bear") return [...deckSaid, spoken("first-lieutenant", gunsBearAnswer(world, compiled.of))];
       if (compiled.ask === "guns-ready") return [...deckSaid, spoken("first-lieutenant", gunsReadyAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
       if (compiled.ask === "hour" && compiled.of === "day") return [...deckSaid, spoken("master", dayAnswer(world))];
+      if (compiled.ask === "hour" && compiled.of === "light") return [...deckSaid, spoken("master", lightLeftAnswer(world))];
       if (compiled.ask === "hour") return [...deckSaid, spoken("officer-of-the-watch", `It's ${aboutTimeWords(world.t)}, sir.`)];
       if (compiled.ask === "weather" && compiled.of === "stays") return [...deckSaid, spoken("master", staysAnswer(world))];
       if (compiled.ask === "weather" && compiled.of === "hold") return [...deckSaid, spoken("master", windHoldAnswer(world))];
@@ -1289,6 +1302,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
       if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : partyAnswer)(world))];
+      if (compiled.ask === "hidden" && compiled.of === "day") return [...deckSaid, spoken("first-lieutenant", caughtByDayAnswer(world))];
       if (compiled.ask === "hidden") return [...deckSaid, spoken("first-lieutenant", hiddenAnswer(world))];
       if (compiled.ask === "arrival") return [...deckSaid, spoken("master", arrivalAnswer(world))];
       const raidNear = compiled.ask === "how-close" && !world.service ? raidCloseAnswer(world) : null;

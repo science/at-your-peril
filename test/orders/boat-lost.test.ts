@@ -12,7 +12,7 @@ import { BOTTOMS, type Coast } from "../../src/coast/coast.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { eventSpeaker } from "../../src/present/speaker.ts";
-import { dueBack, PER_HEAD } from "../../src/orders/landing.ts";
+import { dueBack, missedAt, PER_HEAD } from "../../src/orders/landing.ts";
 import { F5_WEATHERLINESS, sail } from "./support.ts";
 import { TEST_ORIGIN, testCoast } from "../coast/support.ts";
 
@@ -91,14 +91,17 @@ describe("a boat lost on her way back (NB15)", () => {
 });
 
 describe("the time her officer names (NB15)", () => {
-  it("is the pull there and back at muffled oars, the party handled, and half an hour, to the next half hour", () => {
+  it("is the pull there and back at muffled oars, and the party handled, to the next quarter hour; she is missed half an hour after that, at the next half hour", () => {
     const w = cutterOnTheRock(0);
     const place = { id: "cove", name: "the cove", x: ours(w).ship.x, y: ours(w).ship.y - 3000, seaward: 0 };
     const party = { id: "p", name: "the passengers", count: 4, names: [], kind: "passengers" as const, where: "ship" as const };
     const due = dueBack(w, "land", party, place, false)!;
-    expect(due - w.t).toBeGreaterThan(2 * 3000 / (2.5 * 0.514444) + 1800);
-    expect(due - w.t).toBeLessThan(2 * 3000 / (2.5 * 0.514444 * 0.9) + 1800 + 2 * 4 * PER_HEAD.passengers + 1800);
-    expect((due + 8 * 3600) % 1800).toBe(0);
+    const pull = 2 * 3000 / (2.5 * 0.514444), handled = 2 * 4 * PER_HEAD.passengers;
+    expect(due - w.t).toBeGreaterThan(pull + handled);
+    expect(due - w.t).toBeLessThan(pull / 0.9 + handled + 900);
+    expect((due + 8 * 3600) % 900).toBe(0);
+    const missed = missedAt(w, "land", party, place, false)!;
+    expect(missed - w.t).toBeGreaterThan(pull + handled + 1800); expect(missed - w.t).toBeLessThan(pull / 0.9 + handled + 3600); expect((missed + 8 * 3600) % 1800).toBe(0);
     expect(dueBack(w, "land", party, place, true)).toBeUndefined();
   });
 });

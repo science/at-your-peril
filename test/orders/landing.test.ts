@@ -3,6 +3,7 @@
  * comes off; the surf too heavy and she lies off, then comes back with them; left dry by the ebb and hauled down;
  * floating on the flood; and taking a party off.
  */
+import { partyAnswer } from "../../src/present/service-answers.ts";
 import { describe, expect, it } from "vitest";
 import { createWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -98,12 +99,13 @@ describe("landing the passengers", () => {
     const w = offTheCove();
     const minutes = (sec: number) => `${Math.round(sec / 60)} minutes`;
     sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    expect(partyAnswer(w)).toMatch(/They're getting down into the cutter, sir, with Mr Lisle\. He looks to be back by half past eight/);
     run(w, 3600, () => landing(w)?.stage === "beached");
     expect(boatsReport(w, minutes)).toMatch(/^The cutter is away to land the passengers at the cove\b/);
     run(w, 3600, () => passengers(w).where === "ashore");
     run(w, 60);
     expect(boatsReport(w, minutes)).toMatch(/^The cutter is away to land the passengers at the cove\b/);
-    officerOf(w)!.due = w.t;
+    officerOf(w)!.overdueAt = w.t;
     const missed = run(w, 5).filter((e) => e.type === "BoatOverdue");
     expect(missed).toHaveLength(1);
     expect(boatsReport(w, minutes)).toMatch(/^The cutter is away to land the passengers at the cove, and overdue: Mr Lisle looked to be back by /);
@@ -341,7 +343,7 @@ describe("the orders on deck", () => {
   it("\"land the passengers at the cove\": the first lieutenant sends the cutter", () => {
     const w = offTheCove();
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", party: "passengers", place: "cove" }))
-      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by nine o'clock in the evening."]);
+      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past eight in the evening."]);
     expect(officerOf(w)?.landing).toMatchObject({ how: "land", party: "passengers", place: "cove" });
   });
 
@@ -354,7 +356,7 @@ describe("the orders on deck", () => {
       .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in as soon as she's manned."]);
     const out = run(w, 1800, (es) => es.some((e) => e.type === "BoatHoistedOut"));
     const manned = out.find((e) => e.type === "BoatHoistedOut")!;
-    expect(describeEvent(manned, w)).toMatch(/^First lieutenant: The cutter's in the water, sir, and Mr Lisle is away to land the passengers at the cove: he looks to be back by [^.]+\.$/);
+    expect(describeEvent(manned, w)).toMatch(/^First lieutenant: The cutter's in the water, sir, and Mr Lisle is taking the passengers into her, to land them at the cove: he looks to be back by [^.]+\.$/);
     expect(landing(w)).toMatchObject({ how: "land", party: "passengers", place: "cove" });
     expect(officerOf(w)?.due).toBeGreaterThan(w.t);
   });
@@ -406,7 +408,7 @@ describe("the orders on deck", () => {
     const w = offTheCove();
     Object.assign(passengers(w), { where: "ashore", place: "cove" });
     expect(carryOutDeck(w, { kind: "take-off", boat: "first-cutter" }))
-      .toEqual(["First lieutenant: Take off the passengers from the cove, aye aye, sir. Mr Lisle will bring them off, and looks to be back by nine o'clock in the evening."]);
+      .toEqual(["First lieutenant: Take off the passengers from the cove, aye aye, sir. Mr Lisle will bring them off, and looks to be back by a quarter past eight in the evening."]);
   });
 });
 

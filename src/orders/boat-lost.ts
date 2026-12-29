@@ -56,7 +56,7 @@ export function watchOverdue(world: World): Said[] {
   const said: Said[] = [], me = ours(world);
   for (const v of world.ships) {
     const o = boatOfficerOf(v);
-    if (!o || o.due === undefined || o.overdueTold !== undefined || o.wreckTold !== undefined || world.t < o.due) continue;
+    if (!o || o.due === undefined || o.overdueTold !== undefined || o.wreckTold !== undefined || world.t < (o.overdueAt ?? o.due)) continue;
     if (me.boatRope?.vessel === v.id) continue;
     if (shipSees(world, me, vesselTarget(v))) continue; // late, but there she is (T246): no news to the captain
     o.overdueTold = world.t;

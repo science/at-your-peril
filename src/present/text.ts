@@ -892,7 +892,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       // Hoisted out for a landing ordered meanwhile (NB16): she is away at once.
       if (!d.landing) return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
       const errand = d.landing === "take-off" ? `take off ${d.party} from ${d.place}` : `land ${d.party} at ${d.place}`;
-      return `The ${d.name}'s ${d.alongside ? "alongside" : "in the water"}, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
+      // Three minutes for each of them to be got down into her: she is not away yet (the rehearsal of mission 2, 2026-12-29).
+      const goes = d.landing === "land" && d.passengers ? `is taking ${d.party} into her, to land them at ${d.place}` : `is away to ${errand}`;
+      return `The ${d.name}'s ${d.alongside ? "alongside" : "in the water"}, sir, and ${d.officer} ${goes}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
     }
     case "SurfSeen": return surfSeenWords(d);
     case "SurfEased": return SURF_EASED;

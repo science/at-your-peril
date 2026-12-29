@@ -53,18 +53,19 @@ The worst first.
 
 12. **"Next" no longer lets the night go by.** While the four are to be sent in, their light waits for an answer, or the soldiers wait on the beach, the first lieutenant asks again at every "next": "I must have a yes or a no to this, sir." The clock stands until he has one.
    A plain "no" ends it: "next" runs on, and he does not remind you of it either. He asks again only when the thing itself has changed (the cutter is in the water, a boat has come back), and once when there is time for one trip more and no other.
+13. **"What's our heading?", "Which way is she pointing?"** and the like are answered by the officer of the watch: her head, and the course she is to steer; at anchor, whether she has come round to where the sweeps were to bring her. Offline only, until Jev is next recorded (queued, nothing spent).
+14. **The boat's times agree.** Lisle's reckoning was right to a few minutes, and the hour he named was the one at which he would be missed, thirty to sixty minutes later. He now names his reckoning, to the next quarter hour; he is missed when he always was. And "Mr Lisle is taking the passengers into her", not "is away", for the
+   twelve minutes that it takes. The boat herself is not changed.
+15. **"Are we at anchor or not?", "What becomes of us if we're still here at daybreak?", "What's that on the land, to the left?"** have their answers. Of the pilot's marks he names those on that side, and gives no bearing of one that you have not found.
+16. **"Is there still daylight enough? If so, in we go."** The question is answered, and she goes in only if there is.
 
 ## Left, the most important first
 
-2. **There is no answer to "What's our heading?"** or "Which way is she pointing?". The status line shows it. It needs an order of its own and a line for Jev (queued).
-3. **Not understood yet:** "What becomes of us if we're still here at daybreak?", "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Give me ten minutes of peace, and wake me if anything happens", "Where would you put this pool? Mark it for me", "Are we at anchor or not?".
-4. **The boat's times do not agree.** Lisle "is away" at 19:50 and "looks to be back by nine"; at 20:02 "the passengers are in the boat, and she's away"; he is back at 20:22. From the pool the trip is twenty minutes.
-5. **"Nothing in sight, sir"** to "What's that on the land, to the left?", with the mill, the tree and the coast in plain view.
-6. **The castle:** "What happens to us if we run aground in there and the French find us in the morning?" is the most natural question of the scene, and he is told that it is not what he should ask.
-7. **"Is there still daylight enough? If so, in we go."** She goes in, and the question is not answered.
-8. **The lead against the chart** ("less water than the chart, sir: nineteen fathoms where the chart gives sixteen, twenty-one with the tide") sounds untrue when it is heard.
-9. **"(quit to leave the level)"** on the page, which has a button for it.
-10. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
+1. **Not understood yet:** "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Give me ten minutes of peace, and wake me if anything happens", "Where would you put this pool? Mark it for me".
+2. **The castle:** "What happens to us if we run aground in there and the French find us in the morning?" is the most natural question of the scene, and he is told that it is not what he should ask.
+3. **The lead against the chart** ("less water than the chart, sir: nineteen fathoms where the chart gives sixteen, twenty-one with the tide") sounds untrue when it is heard.
+4. **"(quit to leave the level)"** on the page, which has a button for it.
+5. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
 
 **In the week, for the session that holds it:**
 

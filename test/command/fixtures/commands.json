@@ -3700,6 +3700,34 @@
       ]
     },
     {
+      "id": "ask-heading",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what's our heading?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "heading"
+        }
+      },
+      "lexicon": [
+        "what's our heading?",
+        "which way are we pointing?",
+        "what course are we steering?",
+        "which way are we heading?",
+        "what heading are we on?",
+        "has our head come round yet?",
+        "are we on our course?"
+      ],
+      "jev": [
+        "what does the compass say?",
+        "which point of the compass are her bows on?",
+        "have we turned as far as I told you to?"
+      ],
+      "model": []
+    },
+    {
       "id": "ask-guns-bear",
       "section": "questions",
       "status": "active",
@@ -4432,7 +4460,6 @@
       "lexicon": [
         "don't tack",
         "do not wear yet",
-        "what's our heading?",
         "splice the mainbrace",
         "pipe the hands to dinner",
         "good morning, Mr Hale",

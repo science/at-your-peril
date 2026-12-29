@@ -4,6 +4,7 @@
  */
 import type { Speaker } from "../present/speaker.ts";
 import { isRemark } from "./free-words.ts";
+import { readPlainAsk } from "./plain-questions.ts";
 
 const plain = (text: string) => text.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\b(?:sir|please|if you please|mr \w+)\b/g, " ").replace(/\s+/g, " ").trim();
 
@@ -65,6 +66,14 @@ const NEXT_SAID = /(?<=[.?!;:])\s+|\s*,?\s+and\s+(?=(?:how|what|where|when|which
 export function askedApart(line: string, placed: (l: string) => boolean): string[] | null {
   const pieces = line.split(NEXT_SAID).map((p) => p?.trim()).filter((p): p is string => !!p && !isRemark(p));
   return pieces.length > 1 && line.includes("?") && pieces.every(placed) ? pieces : null;
+}
+
+/** "Is there still daylight enough? If so, in we go": the question, and the order that hangs on the answer. Of the light alone: whether there is enough of it is plain. */
+export function ifLight(line: string): { ask: string; order: string } | null {
+  const m = /^([^?]*\?)\s*(?:and\s+)?if (?:so|there is|there's enough|we have|it is|yes)[,;:]?\s+(?:then\s+)?(.+)$/i.exec(line.trim());
+  if (!m) return null;
+  const ask = readPlainAsk(plain(m[1]!));
+  return ask?.kind === "ask" && ask.about === "hour" && ask.of === "light" ? { ask: m[1]!, order: m[2]! } : null;
 }
 
 /** "Do that, and let's not dawdle", "do as he says. And set the topgallants": the advice taken, and what is to be done besides ("" for nothing). */

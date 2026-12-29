@@ -56,6 +56,17 @@ const LIGHT = [
   /^how long (?:is|will) (?:the )?night(?: (?:be|last))?$|^how (?:long|much) (?:darkness|dark|night)(?: (?:have we|is left|is there|do we have))*(?: left)?$/,
 ];
 
+const WE = "(?:we|she|the ship)", WE_ARE = `(?:${WE}(?: are| is| were|'re|'s)?|we're|she's)`;
+/** "What becomes of us if we're still here at daybreak?", "what if it gets light and we're still here?" (docs/review/mission-2-rehearsal.md). */
+const BY_DAY = new RegExp(`^what(?: (?:becomes|will become|would become|happens|will happen|would happen|comes)(?: (?:of|to) (?:us|her|the ship))?)? if ${WE_ARE}(?: (?:are|still|sat|sitting|lying|left|caught|stuck|fast|be|found|seen|get caught|here|there|in here|in the pool|at anchor|on the sand|inside|yet))* (?:at|by|in|when|come|till|until|after) (?:${DAY}|it(?:'s| is| gets)? (?:light|day)|the sun(?:'s| is) up)$`);
+/** "Is there still daylight enough for it?", "have we light enough to go in?" */
+const LIGHT_LEFT = [
+  /^(?:is|have|has|do|will|would)(?: (?:there|we|it|be|still|yet|have|got))* (?:day)?light enough(?: (?:left|yet|still|for (?:it|that|us|this)|to (?:go|get|stand|take her|run) in(?: by)?|to do it(?: by)?|to see by))*$/,
+  /^(?:is|have|has|do|will|would)(?: (?:there|we|it|be|still|yet|have|got))* enough (?:day)?light(?: (?:left|yet|still|for (?:it|that|us|this)|to (?:go|get|stand|take her|run) in(?: by)?|to do it(?: by)?|to see by))*$/,
+];
+/** "What's that on the land, to the left?", "what can we see on the shore?" */
+const ON_LAND = /^what(?:'s| is| are| do| can) (?:(?:that|this|it|those|we|you|i|there|see|make|out|over|can|big|tall|white|dark|thing|shape|building|make of that)\b ?)*(?:up )?(?:on|upon|along|above) (?:the|that) (?:land|shore|coast|cliffs?|hills?|hillside|headland)(?: over there)?(?: (?:to|on|over to|off to) (?:the |our )?(left|right|larboard|starboard|port)(?: hand| side| bow)?)?$/;
+
 const any = (fs: readonly RegExp[], said: string) => fs.some((f) => f.test(said));
 
 /** The question, or null when it is none of these. */
@@ -68,5 +79,9 @@ export function readPlainAsk(said: string): Intent | null {
   const tide = TIDES.find(([, f]) => f.test(said))?.[0];
   if (tide) return { kind: "ask", about: "tide", of: tide };
   if (any(LIGHT, said)) return { kind: "ask", about: "hour", of: "day" };
+  if (BY_DAY.test(said)) return { kind: "ask", about: "hidden", of: "day" };
+  if (any(LIGHT_LEFT, said)) return { kind: "ask", about: "hour", of: "light" };
+  const land = ON_LAND.exec(said);
+  if (land) return { kind: "ask", about: "sight", of: "land", ...(land[1] ? { side: /^(?:right|starboard)$/.test(land[1]) ? "starboard" as const : "larboard" as const } : {}) };
   return null;
 }

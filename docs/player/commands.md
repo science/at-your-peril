@@ -1776,6 +1776,10 @@ What you may ask, and who answers:
   how many can the boats carry?             beside the men who pull them
   how long till high water?                 the master, by his tables ("until the tide turns" too)
   when does it get light?                   daybreak and sunrise
+  is there light enough for it?             how long the marks will show, or the daylight
+  is there light enough? If so, in we go    she goes in only if there is
+  what if we're still here at daybreak?     what the morning would bring upon us
+  what's that on the land, to the left?     the land, and the pilot's marks on that side
   will the wind hold?                       the master, by the sky and the glass
   can we tack at this speed?                whether she has way enough on her to stay
 
@@ -2208,6 +2212,9 @@ STATUS
   what sail is set?           the master: the plan she is under. "Which ship?": the vessel spoken of
   what's our speed?           (or how fast are we going? what does the log give?) the officer of
                               the watch: her speed by the log to the half knot, and her leeway
+  what's our heading?         (or which way is she pointing? what course are we steering?) the
+                              officer of the watch: her head, and her course; at anchor, whether
+                              the sweeps have brought her round
 
 08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam
   | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line

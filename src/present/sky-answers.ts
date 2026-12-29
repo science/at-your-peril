@@ -68,6 +68,12 @@ export function tideInAnswer(world: World, what: "high" | "low" | "turn"): strin
   return `${long.charAt(0).toUpperCase()}${long.slice(1)}, sir. It's ${kind} water about ${aboutTimeWords(t)}, by my tables, and ${then}.`;
 }
 
+/** When day breaks next (game time): this night's, or the one after the day it is; null if the almanac has none within a day. */
+export function dayBreaks(world: World): number | null {
+  const dark = nextDark(world);
+  return nextDay({ ...world, t: (dark ?? world.t) + 600 } as World);
+}
+
 /** "When does it get light?" */
 export function dayAnswer(world: World): string {
   const ms = momentOf(world), dark = nextDark(world), now = dark === null || dark > world.t;

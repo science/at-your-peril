@@ -239,25 +239,36 @@ export type LandingAnswer = { ok: true; due?: number } | { ok: false; why: "not 
 export const PULL_RECKONED = 2.5 * 0.514444 * MUFFLED;
 /** A boat's pull, the oars not muffled (m/s): two and a half knots. */
 export const PULL_PLAIN = 2.5 * 0.514444;
-/** What he allows over his reckoning for the beach and the surf (s). ESTIMATE. */
+/** He names the hour he looks to be back to the quarter, later rather than sooner (s). */
+const NAMED_TO = 900;
+/** What is allowed over his reckoning, for the beach and the surf, before she is missed (s). ESTIMATE. */
 const DUE_ALLOWED = 1800;
-/** He names the time to the half hour, later rather than sooner (s). */
+/** That is taken to the half hour (s). */
 const DUE_TO = 1800;
-/** A trip reckoned shorter than this (s) is out of sheltered water close in: he allows half as much again, and names the quarter hour. ESTIMATE. */
+/** A trip reckoned shorter than this (s) is out of sheltered water close in: half as much again is allowed, to the quarter hour. ESTIMATE. */
 const SHORT_TRIP = 3600;
 
+/** The trip as he reckons it (s): the party into the boat, the pull in and out at muffled oars' pace, the party out of the boat or into it. */
+function tripReckoned(how: Landing["how"], party: ShoreParty, place: ShorePlace, from: Pt): number {
+  return (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind] + (2 * Math.hypot(place.x - from.x, place.y - from.y)) / PULL_RECKONED;
+}
+const clockTo = (t: number, to: number): number => Math.ceil((t + START_HOUR * 3600) / to) * to - START_HOUR * 3600;
+
 /**
- * When her officer looks to be back alongside (NB15): the party into the boat, the pull in and out at muffled oars'
- * pace, the party out of the boat or into it, and half an hour for the beach, named at the next half hour of the
- * clock; for a short pull, as from the pilot's pool, half as much again and the quarter hour. None when she waits off the beach for the party: when she comes back is theirs.
+ * When her officer looks to be back alongside (NB15), as he names it: the trip as he reckons it, at the next quarter hour. He used to name the hour at which she would be
+ * missed: "back by nine", of a boat that was back at twenty-two minutes past eight (the rehearsal of mission 2, 2026-12-29; measured, his reckoning is within a few minutes
+ * from the pool, and never short, from half a mile to three). None when she waits off the beach for the party: when she comes back is theirs.
  */
 export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship): number | undefined {
   if (wait || party.ferried) return undefined; // going to and fro, she has no time to be back by
-  const d = Math.hypot(place.x - from.x, place.y - from.y);
-  const handling = (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind];
-  const trip = handling + (2 * d) / PULL_RECKONED, short = trip < SHORT_TRIP, to = short ? DUE_TO / 2 : DUE_TO;
-  const clock = world.t + trip + (short ? trip / 2 : DUE_ALLOWED) + START_HOUR * 3600;
-  return Math.ceil(clock / to) * to - START_HOUR * 3600;
+  return clockTo(world.t + tripReckoned(how, party, place, from), NAMED_TO);
+}
+
+/** When the ship begins to miss her (NB15): half an hour over the trip for the beach, at the next half hour of the clock; for a short pull, as from the pilot's pool, half as much again and the quarter hour. */
+export function missedAt(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship): number | undefined {
+  if (wait || party.ferried) return undefined;
+  const trip = tripReckoned(how, party, place, from), short = trip < SHORT_TRIP;
+  return clockTo(world.t + trip + (short ? trip / 2 : DUE_ALLOWED), short ? DUE_TO / 2 : DUE_TO);
 }
 
 export function sendToLand(world: World, how: Landing["how"], boatId: string, partyId: string, placeId: string, opts: { wait?: boolean } = {}): LandingAnswer {
@@ -274,7 +285,7 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   const due = dueBack(world, how, party, place, !!opts.wait);
   boat.officer = {
     kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
-    oars: true, muffled: true, ...(due !== undefined ? { due } : {}), leftAt: offPlace(world, place.id),
+    oars: true, muffled: true, ...(due !== undefined ? { due, overdueAt: missedAt(world, how, party, place, !!opts.wait) } : {}), leftAt: offPlace(world, place.id),
     landing: {
       how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing",
       ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}), ...(how === "land" && opts.wait ? { wait: true as const } : {}),
