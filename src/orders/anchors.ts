@@ -36,7 +36,8 @@ import { stepLayingBack } from "./lay-back.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { questionLine } from "./to-the-line.ts";
 import { wayOut } from "./channel.ts";
-import { berthDepth, nearEnough, outsideTheBar } from "./channel-lie-outside.ts";
+import { outsideTheBar } from "./channel.ts";
+import { berthDepth, nearEnough } from "./channel-lie-outside.ts";
 import { ENTRY } from "./channel-entry.ts";
 
 /** Gravity (m/s²). */

@@ -12,7 +12,7 @@ import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { anchorWhenThere, comeTo } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { BAR_FROM, barWater, channelStage, marksSeen, marksUntil, pilotAway } from "./channel.ts";
+import { BAR_FROM, barWater, channelStage, marksSeen, marksUntil, outsideTheBar, pilotAway } from "./channel.ts";
 import { ENTRY, entryUnlaid, layOffEntry } from "./channel-entry.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
@@ -37,8 +37,6 @@ const TO_GO_IN = 1800;
 const RUNS_ON = 2.5 * CABLE;
 
 const landed = (world: World): boolean => !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where !== "ship");
-/** She is to seaward of the bar: outside, though it may be in the mouth of the channel. */
-export const outsideTheBar = (world: World): boolean => !!world.channel && (channelStage(world) === "offing" || byTheLine(ours(world).ship).along < BAR_FROM);
 /** The captain has said that she is to lie outside tonight, and she is outside. */
 export const meansToLieOut = (world: World): boolean => world.channel?.outside === "lies" && outsideTheBar(world);
 /** She is on her way to an anchor outside, or being brought to one. */

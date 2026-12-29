@@ -8,7 +8,8 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
-import { ferryLeft, onBeach, soldiersOf } from "../../src/orders/ferry.ts";
+import { channelStage } from "../../src/orders/channel.ts";
+import { ferryLeft, onBeach, soldiersOf, tooLateFor } from "../../src/orders/ferry.ts";
 import { lastSeenLantern } from "../../src/orders/lanterns.ts";
 import { tripsFor } from "../../src/orders/trips.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -75,6 +76,10 @@ describe("from outside the sands", () => {
 });
 
 describe("how many come down", () => {
+  it("anchored in the mouth of the channel, to seaward of the bar, she is outside for them too, and no bar is to shut on her", () => {
+    const s = outside(at(19, 0), { along: -1900 }), w = s.clock.world; say(s, "wait 1"); expect(channelStage(w)).toBe("line"); expect(onBeach(w)).toBe(22);
+    expect(tooLateFor(w, soldiersOf(w)!, "first-cutter")).toBe(false); expect(tripsFor(w)!.by).toBeUndefined();
+  });
   it("to a ship outside, as many as her two boats hold; with an hour and a half in hand still no more come off, and he says where the rest are", () => {
     const s = outside(at(18, 0)), w = s.clock.world; say(s, "wait 1"); expect(onBeach(w)).toBe(22); expect(ferryLeft(w)).toBe(22);
     expect(say(s, "send both boats for the soldiers")).toMatch(/sixteen of them.*rest.*wood/s);

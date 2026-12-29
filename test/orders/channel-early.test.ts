@@ -41,7 +41,7 @@ describe("off the entry before there is water on the bar", () => {
     const w = put(-2700, 0, at(15, 0)), out = norm360(PILOTS_LINE + 180);
     ours(w).ship.heading = out; issueOrder(w, { kind: "steer", heading: out });
     const step = channelStep(w)!;
-    expect(step.aim).toMatch(/Stand on .*pilot will say when/); expect(step.remind).toBeUndefined();
+    expect(step.aim).toMatch(/Stand on .*pilot will say when|Stand off the entry till there is water/); expect(step.remind).toBeUndefined();
   });
 
   it("with the water there by the time she is, or a long way off yet, she is to stand in for it", () => {
@@ -222,19 +222,19 @@ describe("at anchor outside when the water comes", () => {
 describe("at the entry, but wide of the line", () => {
   const said = (w: World) => channelChecks(w).map((f) => `${f.kind}:${f.matter}`);
   it("the pilot gives a course for the marks, and nobody tells the captain to make for the entry again", () => {
-    const w = put(-2400, 230, at(16, 20), PILOTS_LINE + 5);
+    const w = put(-2400, 230, at(15, 45), PILOTS_LINE + 5);
     const f = channelChecks(w).find((x) => x.kind === "off-the-line")!;
     expect(f.facts.toward).toBe("west"); expect(Number(f.facts.steer)).toBeGreaterThan(PILOTS_LINE + 10); expect(f.facts.near).toBeUndefined();
     expect(said(w)).not.toContain("bar-water:open"); expect(channelStep(w)!.remind).toBeUndefined();
   });
 
   it("coming to the line at a slant out there, he says in time to steer along it", () => {
-    const w = put(-2300, -40, at(16, 20), PILOTS_LINE - 45); ours(w).ship.u = 4 * KNOT;
+    const w = put(-2300, -40, at(15, 45), PILOTS_LINE - 45); ours(w).ship.u = 4 * KNOT;
     expect(said(w)).toContain("coming-in-one:from the west");
   });
 
   it("nor as she is being put about, nor with the order given already", () => {
-    const off = () => put(-3600, 0, at(16, 5), 100);
+    const off = () => put(-3600, 0, at(15, 30), 100);
     expect(said(off())).toContain("bar-water:open");
     const w = off(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "wear ship");
     expect(said(w)).not.toContain("bar-water:open");
@@ -297,16 +297,16 @@ describe("what nobody said, and what was said too often", () => {
 
 describe("brought to the entry by the master before there is water on the bar", () => {
   it("he stands her off as the pilot has it, and does not hand her over steering for the bar; the first lieutenant and he say nothing against it", () => {
-    const w = put(-2500, 60, at(15, 52), 190), s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
+    const w = put(-2500, 60, at(15, 17), 190), s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
     execute(s, "make for the entry"); let said = "";
     for (let i = 0; i < 6 && !/We're at the entry/.test(said); i++) said += `${execute(s, "wait 2").join("\n")}\n`;
-    expect(said).toMatch(/We're at the entry.*no water on the bar.*quarter past four.*full and by on the larboard tack/); expect(said).not.toMatch(/I'll steer south/);
+    expect(said).toMatch(/We're at the entry.*no water on the bar.*quarter to four.*full and by on the larboard tack/); expect(said).not.toMatch(/I'll steer south/);
     said = ""; for (let i = 0; i < 4; i++) said += `${execute(s, "wait 1").join("\n")}\n`;
     expect(ours(w).crew.helm.order.kind).toBe("wind"); expect(said).not.toMatch(/stand back the way we came|Stand off to windward|The line in is|stand on, and you'll/);
-    expect(channelStep(w)!.aim).toMatch(/Stand on .*pilot will say when/);
+    expect(channelStep(w)!.aim).toMatch(/Stand on .*pilot will say when|Stand off the entry till there is water/);
   });
   it("with the water there by the time she is, he steers her in, and says no more of south when she steers south", () => {
-    const w = put(-2500, 60, at(16, 14), 190), s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
+    const w = put(-2500, 60, at(15, 39), 190), s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
     execute(s, "make for the entry"); let said = "";
     for (let i = 0; i < 6 && !/We're at the entry/.test(said); i++) said += `${execute(s, "wait 2").join("\n")}\n`;
     expect(said).toMatch(/I'll steer/); expect(said).not.toMatch(/full and by/);

@@ -119,7 +119,7 @@ describe("the pilot knows what we know", () => {
   });
 
   it("the master asks for no sail to be made while she is in stays (evening 229, stopped in the wind's eye)", () => {
-    const w = put(-2300, 100, at(16, 16), 325); issueOrder(w, { kind: "keep-speed", kn: 3 }); expect(paceChecks(w)).toHaveLength(1);
+    const w = put(-2300, 100, at(15, 50), PILOTS_LINE); issueOrder(w, { kind: "keep-speed", kn: 3 }); expect(paceChecks(w)).toEqual([]); ours(w).ship.heading = 325; expect(paceChecks(w)).toHaveLength(1);
     ours(w).crew.manoeuvre = { kind: "tack", done: false } as never; expect(paceChecks(w)).toEqual([]);
   });
 

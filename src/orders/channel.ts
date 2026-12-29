@@ -417,6 +417,9 @@ export function offAndOn(world: World): boolean {
   return Math.hypot(along - mouth, off) <= OFF_AND_ON;
 }
 
+/** She is to seaward of the bar: outside, though it may be in the mouth of the channel. */
+export const outsideTheBar = (world: World): boolean => !!world.channel && (channelStage(world) === "offing" || byTheLine(ours(world).ship).along < BAR_FROM);
+
 /** The master is taking her up to the entry by order: the ground rises on the way there, as the chart says it does. `early`, whether or not there will be water when she comes to it. */
 export const boundForEntry = (world: World, early = false): boolean => entryOrdered(ours(world)) && offAndOn(world) && (early || !tooEarly(world));
 

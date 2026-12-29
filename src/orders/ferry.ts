@@ -6,7 +6,7 @@
  * and goes again. Once she could not be back in time for the ship to be got out over the bar, she lies alongside, and it is the captain who sends her.
  */
 import { skyPlace } from "../core/sky.ts";
-import { barWater, channelStage } from "./channel.ts";
+import { barWater, channelStage, outsideTheBar } from "./channel.ts";
 import { boatInPlace, boatName, boatVessel, shoreBoat } from "./boats.ts";
 import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { partyOf, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, type Landing, type ShoreParty } from "./landing.ts";
@@ -73,7 +73,7 @@ const SET = -0.8;
 /** The friends come down as she anchors among the sands, from sunset on (the user, 2026-12-28); for a ship that does not come in they keep to the hour agreed. */
 function watchForHer(world: World): void {
   const l = world.lanterns?.[0];
-  if (!l || world.t >= l.from - SEE_HER || !world.channel || !ours(world).crew.moored || channelStage(world) === "offing" || !world.origin || !world.epoch) return;
+  if (!l || world.t >= l.from - SEE_HER || !world.channel || !ours(world).crew.moored || outsideTheBar(world) || !world.origin || !world.epoch) return;
   if (skyPlace("sun", world.epoch + world.t * 1000, world.origin).altitude < SET) l.from = world.t + SEE_HER;
 }
 
@@ -101,7 +101,7 @@ export function inTheWood(world: World): number { const p = soldiersOf(world); r
 function comeDown(world: World, p: ShoreParty): void {
   const f = p.ferried!;
   if (!world.channel || f.seen) return;
-  if (channelStage(world) !== "offing" && (ours(world).crew.moored || channelStage(world) === "pool")) { f.seen = true; delete f.most; }
+  if (!outsideTheBar(world) && (ours(world).crew.moored || channelStage(world) === "pool")) { f.seen = true; delete f.most; }
   else if (p.place) f.most ??= Math.min(p.count, f.aboard + inBoats(world, f) + oneLoad(world));
 }
 
@@ -130,7 +130,7 @@ export function tripTakes(world: World, party: ShoreParty, boatId: string, from:
 /** Whether a boat sent now would be back too late for the ship to go out over the bar on this tide; false where there is no bar, or it has shut already. */
 export function tooLateFor(world: World, party: ShoreParty, boatId: string): boolean {
   const bar = barWater(world);
-  return !!bar && world.t >= bar.from && world.t < bar.until && world.t + tripTakes(world, party, boatId) + GETTING_OUT > bar.until;
+  return !!bar && !outsideTheBar(world) && world.t >= bar.from && world.t < bar.until && world.t + tripTakes(world, party, boatId) + GETTING_OUT > bar.until;
 }
 
 /** How long a boat sent now is in getting to the beach (s), from where the ship lies. */
