@@ -10,7 +10,7 @@ import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
-import type { LiesOut } from "../orders/channel-lie-outside.ts";
+import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
@@ -138,7 +138,7 @@ export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { mast
     case "there": return { master: "Aye aye, sir. She lies outside the sands now, and shall stay there.", ...more };
     case "dries": return { master: `Aye aye, sir. But she'll sit down where she lies now, at ${aboutTimeWords(r.at)}: I'd shift her farther out. (weigh anchor; then anchor outside the sands)`, ...more };
     case "here": return { master: `Aye aye, sir. I'll bring her to an anchor here, outside the sands, in ${numberWords(r.fathoms)} fathoms or thereabouts.`, ...more };
-    case "bound": return { master: `Aye aye, sir. I'll take her down to the entry, and anchor her outside the sands in ${numberWords(r.fathoms)} fathoms or thereabouts, where she'll float at low water.`, ...more };
+    case "bound": return { master: `Aye aye, sir. I'll take her down ${tooFarForBoats(world) ? "toward" : "to"} the entry, and anchor her outside the sands in ${numberWords(r.fathoms)} fathoms or thereabouts, where she'll float at low water.`, ...more };
   }
 }
 

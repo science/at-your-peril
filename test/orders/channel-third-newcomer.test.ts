@@ -8,6 +8,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { startTack } from "../../src/crew/manoeuvres.ts";
+import { layOffEntry } from "../../src/orders/channel-entry.ts";
 import { draughtOf } from "../../src/orders/lighten.ts";
 import { envOf, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -85,4 +86,34 @@ describe("held fast on the ground", () => {
     const calls = steps(w, 60).filter((e) => e.type === "Sounding");
     expect(calls.length).toBeLessThanOrEqual(5);
   }, 60_000);
+});
+
+describe("run far off the land, the pilot's call to go in not answered", () => {
+  /** Standing north-westward under plain sail, so many miles out from the entry. */
+  const farOff = (h: number, m: number, miles: number): World => {
+    const w = start(), me = ours(w), at0 = onTheLine(-2100 - miles * 1852, 0);
+    w.t = at(h, m); layOffEntry(w);
+    Object.assign(me.ship, at0, { heading: 325, u: 2.5, v: 0, r: 0 });
+    me.crew.helm.order = { kind: "course", heading: 325 }; me.lights = "darkened";
+    delete w.reckoned; for (let i = 0; i < 4; i++) stepWorld(w);
+    return w;
+  };
+  it("too far off to be at the entry by the light, he is told so, and not asked to stand in for it", () => {
+    const s = session(farOff(16, 17, 6));
+    expect(say(s, "what do we do now?")).toMatch(/She's too far off to be at the entry by the light, sir\. The boats can do it from outside\. Shall we stand back, and anchor her there\? \(anchor outside the sands\)/);
+    expect(say(session(farOff(15, 20, 1.5)), "what do we do now?")).toMatch(/Shall we stand in for it\?/);
+  });
+  it("with the light gone, he is not asked to anchor her where she is, ten miles from the boats' work, but to stand back", () => {
+    const w = farOff(17, 5, 10), s = session(w);
+    expect(say(s, "what do we do now?")).toMatch(/we're ten miles off the entry, too far for the boats\. Shall we stand back, and anchor her outside the sands\? \(anchor outside the sands\)/);
+    expect(say(s, "anchor outside the sands")).toMatch(/I'll take her down toward the entry, and anchor her outside the sands/);
+    expect(ours(w).order?.spec).toMatchObject({ kind: "make-for" });
+  });
+  it("and at the end of the night, with the friends gone, standing out to sea is leaving it, though there is no land near", () => {
+    const w = farOff(21, 5, 31), s = session(w);
+    say(s, "steer north"); // an order of his own, which closes the first lieutenant's question
+    expect(w.officers.inquiry).toBeNull();
+    expect(say(s, "stand out to sea")).not.toMatch(/no land near us to stand off from/);
+    expect(w.service!.ended).toBeTruthy();
+  });
 });

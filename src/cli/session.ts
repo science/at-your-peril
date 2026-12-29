@@ -113,7 +113,7 @@ import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
 import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
-import { shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
+import { friendsGone, shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
 import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
@@ -1277,6 +1277,14 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       deckSaid.push(spoken("first-lieutenant", "We'll leave the battery for tonight, then, sir? (stand out to sea again gives it up, and ends the night; any other order goes on with it)"));
     }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
+    // The friends gone from the beach, and no other night for it: standing out is leaving it, whether or not the first lieutenant's question of it is open yet. He went on advising
+    // it, and the master would not have it: the night could not be ended (a newcomer's play, 2026-12-28).
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && oneNight(world) && !world.service!.ended && friendsGone(world) && !errandBoat(world) && !ours(world).ship.aground) {
+      closeInquiry(world);
+      s.pending.push(spoken("master", STAND_OUT));
+      endTheDayNow(s, leaveForTonight(world));
+      return [...deckSaid, ...drain(s)];
+    }
     // The way out ordered with the master's question of the lee sand unanswered: the sail ordered before it is not lost by that (to-the-line.ts).
     const over = orderedOverTheQuestion(world, specs);
     if (over && "asks" in over) { pause(s.clock); return [...deckSaid, ...drain(s, [spoken("master", inquiryWords(world.officers.inquiry!, world))])]; }

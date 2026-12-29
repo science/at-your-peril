@@ -5,9 +5,9 @@
  * entry himself. She is brought up where she floats at low water, or he is asked. ESTIMATES are decided here.
  */
 import { norm180 } from "../core/angles.ts";
-import { CABLE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { byTheLine } from "../coast/pilots-bay.ts";
+import { byTheLine, PILOTS_ENTRY } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { anchorWhenThere, comeTo } from "./anchors.ts";
@@ -154,6 +154,12 @@ export function nearEnough(world: World): boolean {
 
 export type LiesOut = { how: "none" | "inside" | "aground" | "there" } | { how: "dries"; at: number } | { how: "here" | "bound"; fathoms: number };
 
+/** Farther than this from the entry (m), she is too far off for the boats to do anything from. ESTIMATE: an hour's pull. */
+const BOATS_REACH = 3 * NAUTICAL_MILE;
+/** How far off the entry he reckons her (m). */
+export const offTheEntry = (world: World): number => { const at = reckonedOf(world); return Math.hypot(PILOTS_ENTRY.x - at.x, PILOTS_ENTRY.y - at.y); };
+export const tooFarForBoats = (world: World): boolean => offTheEntry(world) > BOATS_REACH;
+
 /** "Anchor outside the sands": the master takes her to the entry, if she is not off it, and brings her up where she floats at low water. In the dark she is taken no nearer than she is. */
 export function lieOutside(world: World): LiesOut {
   const v = ours(world);
@@ -166,7 +172,8 @@ export function lieOutside(world: World): LiesOut {
   if (entryUnlaid(world)) layOffEntry(world);
   const at = reckonedOf(world), to = orderedPlace(world, ENTRY)!, fathoms = lieIn(world);
   if (Math.hypot(to.x - at.x, to.y - at.y) < NEAR) { comeTo(world, v, berthDepth(world)); return { how: "here", fathoms }; }
-  if (!marksSeen(world)) { comeTo(world, v, {}); return { how: "here", fathoms: Math.round(depthAt(world, v.ship) / FATHOM) }; }
+  // Too far for the boats, he takes her back toward it first, and brings her up when he is near it by his reckoning.
+  if (!marksSeen(world) && !tooFarForBoats(world)) { comeTo(world, v, {}); return { how: "here", fathoms: Math.round(depthAt(world, v.ship) / FATHOM) }; }
   issueOrder(world, { kind: "make-for", target: ENTRY, name: to.name });
   anchorWhenThere(world, v, {});
   return { how: "bound", fathoms };

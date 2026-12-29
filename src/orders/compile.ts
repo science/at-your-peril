@@ -5,6 +5,7 @@
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
 import { seaByTheLine } from "./channel.ts";
+import { friendsGone } from "./lanterns.ts";
 import { OFFING_NM, seawardCourse, standBackHeading } from "./pilotage.ts";
 import { bearingWords, offWords } from "./bearing-words.ts";
 import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
@@ -103,7 +104,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "stand-out": {
       const line = seaByTheLine(world), heading = line === null ? seawardCourse(world, ours(world)) : standBackHeading(world, ours(world), line);
       // The night's work over, he means to go home: that needs no land to stand off from.
-      if (heading === null && world.service?.ended) return { kind: "steer", heading: Math.round(ours(world).ship.heading), distanceNm: OFFING_NM, seaward: true };
+      if (heading === null && (world.service?.ended || friendsGone(world))) return { kind: "steer", heading: Math.round(ours(world).ship.heading), distanceNm: OFFING_NM, seaward: true };
       return heading === null ? NO_LAND_BY : { kind: "steer", heading, distanceNm: OFFING_NM, seaward: true };
     }
     case "stand-in": return standIn(world);

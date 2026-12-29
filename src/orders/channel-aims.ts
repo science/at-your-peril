@@ -5,7 +5,7 @@ import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.t
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
-import { setToLeeward, setWhileLying } from "./channel-set.ts";
+import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
 import { lyingOutside, meansToLieOut, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
@@ -272,6 +272,10 @@ export function channelStep(world: World): LevelStep | null {
   if (gainsRoom(world) && !entryOrdered(me)) return { aim: `Stand on till she is well to windward of the line, and then stand in for the entry again: the pilot will say when. The light serves till about a quarter to five.` };
   if (!early && pilotConsIn(world)) return marks;
   if (entryOrdered(me)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };
+  if (tooFarForLight(world)) return {
+    aim: "She is too far off to be at the entry with light enough to go in by. Stand back, anchor her outside the sands, and send the boats in when the friends' light shows.",
+    remind: "She's too far off to be at the entry by the light, sir. The boats can do it from outside. Shall we stand back, and anchor her there? (anchor outside the sands)",
+  };
   // Asked at half past three from the offing, he said nothing of the water (a captain playing from the page, 2026-12-28).
   const lie = setWhileLying(world), drifts = lie ? `She's set ${setTowards(lie.toward)} while she lies here, sir. ` : "";
   const wait = bar && bar.from > world.t ? `There's no water on the bar for her before ${aboutTimeWords(bar.from)}, but we may be off the entry in good time for it. ` : "";
