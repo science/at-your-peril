@@ -69,7 +69,7 @@ export function moorAim(world: World, aim: KeptAim): GameEvent[] {
   // Weighed again, or her cable slipped: that is what she is about now.
   if (tackleOf(v).some((a) => a.where === "down" && ((a.work?.kind === "heave" && a.work.weigh) || a.work?.kind === "slip"))) { dropAim(world, ANCHORS); return []; }
   // Given up before the anchor was let go, or weighed again since: he has said so himself.
-  if (!down && !v.comingTo) { dropAim(world, ANCHORS); return []; }
+  if (!down && !v.comingTo && !v.anchorThere) { dropAim(world, ANCHORS); return []; }
   if (!sweepsOut(v)) {
     // Laid in by the captain's order: the rest is left.
     if (aim.sweeps) return say("MooringLeft", {});

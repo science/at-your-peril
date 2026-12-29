@@ -43,7 +43,7 @@ import type { TurnedOff } from "./course-again.ts";
 import type { LeadTurned } from "./shoal-stop.ts";
 import { keepHerOff, keepOffFrom, worksBack, type KeepOff } from "./keep-off.ts";
 import type { Seen } from "./officers.ts";
-import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./anchors.ts";
+import { stepAnchors, swingRoom, type AnchoringPlace, type AnchorState, type ComingTo } from "./anchors.ts";
 import type { LayingBack } from "./lay-back.ts";
 import type { Expended } from "./expended.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
@@ -462,7 +462,7 @@ export interface Vessel {
   /** "Buoy the cable" given before she was at anchor (T193): done when the next anchor is down (anchors.ts, stepAnchors). */
   buoyNext?: true;
   /** To be brought to an anchor where she has been sent, when the order that takes her there is done (`anchorWhenThere`, anchors.ts). */
-  anchorThere?: { order: number; arrived?: true; anchor?: AnchorId; depth?: number };
+  anchorThere?: { order: number; arrived?: true; anchor?: AnchorId; depth?: number; /** The place, as ordered. */ place?: AnchoringPlace };
   /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */
   afterWeigh?: OrderSpec[];
   /** When she was last free of the ground with no orders waiting on it (T234): the master asks to cast her. And whether it was by her cable slipped, cut or parted. */

@@ -853,9 +853,14 @@ export function swingRoom(world: World, v: Vessel, a: Pick<AnchorState, "out" | 
 // depth (seven in a strong breeze), and reports her brought up with the depth, the ground and the cable veered.
 // ---------------------------------------------------------------------------------------------------------
 
+/** The place an anchoring was ordered for ("make for the cove, then anchor"): the order's own words of it. */
+export type AnchoringPlace = Pick<Extract<OrderSpec, { kind: "make-for" }>, "target" | "off">;
+
 /** The master's evolution in hand. */
 export interface ComingTo {
   anchor: AnchorId;
+  /** The place it was ordered for, if she was sent to one (same-berth.ts). */
+  place?: AnchoringPlace;
   /** The depth asked for (m); none, here. */
   depth?: number;
   phase: "standing-on" | "to-berth" | "rounding-to" | "veering";
@@ -1061,7 +1066,7 @@ export function anchorEndsSailing(world: World, v: Vessel): boolean {
 export function anchorWhenThere(world: World, v: Vessel, o: { depth?: number; anchor?: AnchorId }): { bending: number } | null {
   const order = v.order;
   if (order?.status !== "active" || order.spec.kind !== "make-for") return null;
-  v.anchorThere = { order: order.id, ...o };
+  v.anchorThere = { order: order.id, ...o, place: { target: order.spec.target, ...(order.spec.off ? { off: order.spec.off } : {}) } };
   const a = tackleOf(v).find((x) => x.id === o.anchor) ?? tackleOf(v)[0];
   if (!a || a.bent || a.work) return { bending: 0 };
   const r = bendCable(world, v, a.id);
@@ -1080,6 +1085,7 @@ function anchorIfThere(world: World, v: Vessel): GameEvent[] {
   // The depth he named is not to be had near where the master will lie: she is anchored there, and not left to drift about in search of it.
   const berth = t.depth === undefined || berthFor(world, v, hawseOf(v), t.depth, plannedScope(world));
   comeTo(world, v, { ...(berth && t.depth !== undefined ? { depth: t.depth } : {}), ...(t.anchor ? { anchor: t.anchor } : {}) });
+  if (v.comingTo && t.place) v.comingTo.place = t.place;
   return berth ? [] : [{ t: world.t, type: "NoSuchBerth", significance: 1, data: { asked: Math.round(t.depth! / FATHOM) } }];
 }
 

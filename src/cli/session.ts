@@ -42,7 +42,8 @@ import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watch.ts";
 import { anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
-import { FATHOM } from "../ship/ground-tackle.ts";
+import { anchorName, FATHOM } from "../ship/ground-tackle.ts";
+import { sameBerth } from "../orders/same-berth.ts";
 import { countWords, knotsWords, numberWords, theCount } from "../core/words.ts";
 import { soundHerIn, tideAnswer, waterAlong } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
@@ -1363,6 +1364,13 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (over && "goes" in over) specs = over.goes;
     // An order of his own answers any question put to him; a bare compass letter is only a course, and leaves it open (T162).
     if (!/^[nsew]$/i.test(text.trim())) closeInquiry(world);
+    // Sent where she is being brought to an anchor, or rides already, or is to be anchored: one end, and the anchoring stands (same-berth.ts).
+    const berth = there && (there.anchor.fathoms !== undefined || there.anchor.anchor) ? null : sameBerth(world, specs);
+    if (berth && berth.how !== "going") {
+      resume(s.clock);
+      return [...deckSaid, ...drain(s, [spoken("master", berth.how === "coming" ? "That's where I'm bringing her to an anchor now, sir." : `We're at ${berth.name} now, sir, and riding to ${anchorName(berth.anchor)}. (weigh anchor, if you'd shift her berth)`)])];
+    }
+    const anchorThere: AnchorDeck | null = berth ? { kind: "anchor", what: "come-to", ...(berth.depth !== undefined ? { fathoms: berth.depth / FATHOM } : {}), ...(berth.anchor ? { anchor: berth.anchor } : {}) } : there?.anchor ?? null;
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // Being pulled up to the pilot's line, the way out and more sail are for when she is there (to-the-line.ts).
     if (waitsOnTheLine(world, specs)) {
@@ -1391,7 +1399,10 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       resume(s.clock);
       if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds)}.`)])];
     }
-    const said = issueAndAcknowledge(world, specs) + (there ? anchorThereSaid(world, there.anchor) : "");
+    const ordered = issueAndAcknowledge(world, specs), bringing = ours(world).comingTo;
+    // To be anchored there and not here: this anchoring is left for that one, and not given up.
+    if (anchorThere && bringing && bringing.phase !== "veering") delete ours(world).comingTo;
+    const said = ordered + (anchorThere ? anchorThereSaid(world, anchorThere) : "");
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");
     const doubt = heard ? describeEvent(heard, world) : null;
@@ -1422,7 +1433,7 @@ function anchoringThere(d: Directive): { directive: Directive; anchor: AnchorDec
 function anchorThereSaid(world: World, o: AnchorDeck): string {
   const r = anchorWhenThere(world, ours(world), { ...(o.fathoms !== undefined ? { depth: o.fathoms * FATHOM } : {}), ...(o.anchor ? { anchor: o.anchor } : {}) });
   if (!r) return "";
-  return ` I'll bring her to an anchor ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms ` : ""}when we're there${r.bending ? `, and we'll have the cable bent in ${minutesSaid(r.bending)}` : ""}.`;
+  return ` I'll bring her to an anchor ${o.fathoms !== undefined ? `in ${numberWords(Math.round(o.fathoms))} fathoms ` : ""}when we're there${r.bending ? `, and we'll have the cable bent in ${minutesSaid(r.bending)}` : ""}.`;
 }
 
 /** A directive's orders on deck, carried out at once, and the rest of its sequence (none if nothing is left). */
