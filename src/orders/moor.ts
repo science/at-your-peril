@@ -23,10 +23,10 @@ import { lieOnOars, orderSweeps, sweepsOut, sweepsPulling } from "./sweeps.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
-/** Her head within this of the heading (deg), so long (s), she is round. */
-const ROUND = 33.75, ROUND_FOR = 60;
-/** The sweeps out and her head brought no nearer by so much (deg) in so long (s), he says that they cannot bring it further. ESTIMATE. */
-const NEARER = 3, TRIES = 300;
+/** Her head within this of the heading (deg), so long (s), she is there. */
+const THERE = 11.25, ROUND_FOR = 60;
+/** The sweeps out and her head brought no nearer by so much (deg) in so long (s), he says that they cannot bring it further: sooner with it nearly round, within `NEARLY` (deg). ESTIMATES. */
+const NEARER = 3, TRIES = 300, NEARLY = 33.75, NEARLY_TRIES = 180;
 /** Sail on her at her anchor, he waits so long for the captain's word (s). ESTIMATE. */
 const SAIL_WAITS = 20;
 
@@ -47,6 +47,16 @@ export function moorHer(world: World, heading: number, anchor?: AnchorId): ComeT
   }
   if (r.ok) keepAim(world, { about: ANCHORS, want: "moor", heading, owner: "master" });
   return r;
+}
+
+/**
+ * Her head ordered round at her anchor with the sweeps out: an aim, as mooring her is, so that he says when it is done, or that the cable will not let it be. She lay two hours
+ * under forty-eight men with her head three to five points short of north by west, and nobody said a word of it (a newcomer's play, 2026-12-28).
+ */
+export function keepTurning(world: World, heading: number): void {
+  const a = aimAbout(world, ANCHORS);
+  if (a && (a.want !== "moor" || a.heading === heading)) return;
+  Object.assign(keepAim(world, { about: ANCHORS, want: "moor", heading, sweeps: true, turnOnly: true, owner: "master" }), { turning: world.t, nearest: 360 });
 }
 
 /** Each step (seeing-done.ts). */
@@ -79,14 +89,15 @@ export function moorAim(world: World, aim: KeptAim): GameEvent[] {
     issueOrder(world, { kind: "steer", heading: aim.heading! }, v);
     return [];
   }
-  // Another course for her head: it is the captain's, and done as any is.
+  // Another course for her head: it is the captain's, and an aim of its own (`keepTurning`).
   if (helm.kind !== "course" || Math.abs(norm180(helm.heading - aim.heading!)) > 1) { dropAim(world, ANCHORS); return []; }
   if (!sweepsPulling(world, v)) { aim.turning = world.t; aim.moved = world.t; return []; }
   const off = Math.abs(norm180(v.ship.heading - aim.heading!));
-  if (off > ROUND) aim.moved = world.t;
+  if (off > THERE) aim.moved = world.t;
   if (off < (aim.nearest ?? 360) - NEARER) { aim.nearest = off; aim.turning = world.t; }
-  if (world.t - aim.moved >= ROUND_FOR) return say("HeadTurned", { heading: v.ship.heading });
-  return world.t - aim.turning >= TRIES ? say("HeadTurned", { heading: v.ship.heading, short: true }) : [];
+  const told = { heading: v.ship.heading, to: aim.heading, ...(aim.turnOnly ? { only: true } : {}) };
+  if (world.t - aim.moved >= ROUND_FOR) return say("HeadTurned", told);
+  return world.t - aim.turning >= (aim.nearest! <= NEARLY ? NEARLY_TRIES : TRIES) && off > THERE ? say("HeadTurned", { ...told, short: true }) : [];
 }
 
 /** At anchor with sail set, and no order about it since the anchor went: he asks whether to take it in. */

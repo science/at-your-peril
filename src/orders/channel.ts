@@ -267,6 +267,12 @@ function roomToTurn(world: World): boolean {
   return Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).every((a) => depthAt(world, { x: v.ship.x + r * Math.sin(a), y: v.ship.y + r * Math.cos(a) }) >= wants);
 }
 
+/** The sweeps manned, and her head ordered to the way out. */
+export function headOrderedOut(world: World): boolean {
+  const v = ours(world), helm = v.crew.helm.order;
+  return !!world.channel && sweepsOut(v) && helm.kind === "course" && Math.abs(norm180(helm.heading - norm360(world.channel.line + 180))) <= TO_TURN;
+}
+
 /**
  * The master's, at anchor in the pool (PC6): to have her head turned out by the sweeps while there is time, so that she is pointing
  * down the channel when the anchor leaves the ground. None once she has been ordered round, or while she weighs or slips.
@@ -277,8 +283,8 @@ export function turnChecks(world: World): Seen[] {
   if ((v.anchors ?? []).some((a) => a.work?.kind === "heave" || a.work?.kind === "slip")) return [];
   // By the bank at the side of the pool, with the tide making: he waits till there is water for her stern to go round in (the whole mission played, 2026-12-28: aground aft).
   if (tideHeight(world, world.t + 300, v.ship) > tideHeight(world, world.t, v.ship) && !roomToTurn(world)) return [];
-  const out = norm360(c.line + 180), wide = (h: number) => Math.abs(norm180(h - out)) > TO_TURN, helm = v.crew.helm.order, manned = sweepsOut(v);
-  if (!wide(v.ship.heading) || (manned && helm.kind === "course" && !wide(helm.heading))) return [];
+  const out = norm360(c.line + 180), manned = sweepsOut(v);
+  if (Math.abs(norm180(v.ship.heading - out)) <= TO_TURN || headOrderedOut(world)) return [];
   return [noticed("turn-her-out", {
     grace: SWUNG, matter: manned ? "manned" : "in", facts: { out: String(out) },
     proposal: manned ? { kind: "steer", heading: out } : { kind: "sweeps", work: "out", turn: out },

@@ -3,7 +3,7 @@ import { onSand, shutIn, type OnSand } from "./channel-sand.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
 import { lyingOutside, meansToLieOut, sitsDownAt } from "./channel-lie-outside.ts";
@@ -13,7 +13,7 @@ import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
-import { LINE } from "./to-the-line.ts";
+import { LINE, lineFirst } from "./to-the-line.ts";
 import { ferryLeft, soldiersGone, soldiersOf } from "./ferry.ts";
 import { JOLLY_HOLDS, loadAfterFour, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
@@ -136,6 +136,8 @@ export function channelStep(world: World): LevelStep | null {
   // The aim was still to pick up the jolly boat (the whole mission played, 2026-12-28).
   if (c.over) return { aim: "The night is over." };
   const me = ours(world), stage = channelStage(world), sweeps = sweepsServe(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? tillWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
+  // Ordered to the way out already, and the sweeps at it: he is not told to have it done, though the cable holds it short (moor.ts).
+  const turning = !!me.crew.moored && headOrderedOut(world);
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
     if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return me.crew.manoeuvre?.kind === "heave-to" ? { aim: "She is over the bar: lie to for the jolly boat, which is pulling after her with the pilot." }
@@ -159,7 +161,7 @@ export function channelStep(world: World): LevelStep | null {
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
     if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut && !leaves) {
-      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}.` });
+      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${pilotAway(world) ? "" : ", and have the jolly boat back in time for the pilot"}` : `Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}`}.` });
       return withTide(world, {
         aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows.`,
         remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${countWords(left)} of them, and every trip is twenty minutes. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
@@ -176,6 +178,11 @@ export function channelStep(world: World): LevelStep | null {
     }
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
     if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
+    // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
+    if (sailServes(world, sweeps) && lineFirst(world)) return {
+      aim: `Have the master pull her up to the line under the sweeps, and the topsails set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+      remind: `There's no room for her to pay off in where she lies, sir: the master would have her pulled up to the line with the sweeps, and the topsails set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her up to the line; set the topsails)`,
+    };
     if (sailServes(world, sweeps)) return {
       aim: `Set the topsails, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
       remind: `She's slow under the sweeps, sir, and she'll lie the channel under her topsails: there's water on the bar till ${shuts}, and none after it. Shall I set them?${toDo(["set the topsails", ...outOrders(world, sweeps)])}`,
@@ -217,10 +224,10 @@ export function channelStep(world: World): LevelStep | null {
   // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
   const light = world.lanterns?.[0];
   if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light && light.answered === undefined) {
-    return withTide(world, { aim: `Darken ship, have her head turned to ${out}, and watch for the friends' light: they show it when they see her at anchor.` });
+    return withTide(world, { aim: `Darken ship${turning ? "" : `, have her head turned to ${out}`}, and watch for the friends' light: they show it when they see her at anchor.` });
   }
   // Darkened there, they show it as soon as the sun is down and they see her: not at the hour agreed for a ship that lies off (the whole mission played, 2026-12-28).
-  if (me.crew.moored && stage === "pool" && light && light.answered === undefined && !lastSeenLantern(world) && !friendsGone(world) && !counselUnanswered(world) && !world.service?.ended && !world.service?.tellTomorrow) return withTide(world, { aim: `Lie at anchor, darkened, her head turned to ${out}, and watch for the friends' light: they show it as soon as the sun is down, when they see her here.` });
+  if (me.crew.moored && stage === "pool" && light && light.answered === undefined && !lastSeenLantern(world) && !friendsGone(world) && !counselUnanswered(world) && !world.service?.ended && !world.service?.tellTomorrow) return withTide(world, { aim: `Lie at anchor, darkened,${turning ? "" : ` her head turned to ${out},`} and watch for the friends' light: they show it as soon as the sun is down, when they see her here.` });
   const outside = outsideStep(world) ?? anchorOutside(world);
   if (outside) return outside;
   // At anchor outside, with the marks in sight: the way in is to be made yet, and there is an hour for it.

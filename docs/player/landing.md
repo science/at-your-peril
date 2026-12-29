@@ -523,7 +523,8 @@ the sail in, and the sweeps out to turn her head down the channel. Or `round her
 
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
-takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
+takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground. While she rides to her cable the sweeps may
+bring her head no nearer than two or three points from it. The master says so, and she comes round the rest of the way as the anchor comes up.
 Lying to the east of the line with the anchor up, she may fall off on to the sand while the sails fill. `pull her up to the line` has her swept up to
 it first; the master asks for it himself if you order sail there. When she is on the line he steers down the channel under the sweeps, and sets
 whatever sail you have ordered meanwhile.
@@ -545,7 +546,7 @@ finds his own way to Jersey, and you have no pilot for the week.
 With her head turned to north by west, and the sweeps still out to hold it there, weigh, set the topsails, and
 go out under sail. With no way on her she falls off to the east as the sails fill, and the sand is close there.
 So if she lies on the line, or to the east of it, the master asks to pull her up with the sweeps before any sail
-is set. Say yes: it takes about five minutes. The wind is on her beam, and she is clear in twenty minutes more.
+is set. Say yes: it takes about five minutes. The first lieutenant, asked what to do now, says the same. The wind is on her beam, and she is clear in twenty minutes more.
 
 The sweeps alone will take her out too, in fifty. If the wind has drawn ahead of the beam, use the sweeps, with the
 sail off her: under sail she cannot lie high enough, and once she is set to leeward of the line there

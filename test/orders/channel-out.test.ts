@@ -66,6 +66,21 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     expect(byTheLine(me().ship).along).toBeLessThan(-1200);
   }, 60_000);
 
+  it("nobody asks for the topsails there and then beside him: the first lieutenant's counsel is the master's, asked before sail is ordered and after", () => {
+    const FIRST = /the master would have her pulled up to the line with the sweeps, and the topsails set there\..*\(pull her up to the line; set the topsails\)/;
+    const s = aweigh(50), w = s.clock.world;
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+    w.service!.ended = "landed";
+    expect(say(s, "what do I do now?")).toMatch(FIRST);
+    expect(say(s, "Mr Penhallow, what would you advise?")).toMatch(/I'd have her up to the line under the sweeps first/);
+    say(s, "set the topsails");
+    expect(say(s, "what do I do now?")).toMatch(FIRST);
+    // Yes to it is yes to the master, and the topsails he ordered wait for the line.
+    expect(say(s, "yes")).toMatch(/I'll pull her up to it under the sweeps, and set the sail as soon as she's there/);
+    expect(say(s, "what do I do now?")).not.toMatch(/Shall (?:I|he)/);
+    expect(until(s, () => sailsSet(ours(s.clock.world)), 12)).toMatch(/up to the line, sir, with way on her/);
+  }, 60_000);
+
   it("told no, he sets them as ordered, and does not ask again", () => {
     const s = aweigh(50);
     say(s, "set the topsails");

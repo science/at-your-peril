@@ -53,6 +53,7 @@ export function aimsInHand(world: World): AimWords[] {
   const run = runInHand(world);
   return (run ? [run] : []).concat(lit, (world.kept ?? []).filter((a) => !a.own).map((a) => {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
+    if (a.turnOnly) return { id: a.about, at: a.at, words: `Her head to be turned to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing it round" };
     if (a.want === "moor") return { id: a.about, at: a.at, words: `To be moored, with her head ${compassWords(a.heading!)}`, stands: a.turning !== undefined ? "the sweeps are bringing her round" : tackleOf(me).some((x) => x.where === "down") ? "the sweeps are going out" : "she is being brought to" };
     if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };

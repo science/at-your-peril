@@ -39,9 +39,15 @@ export const sandOr = (world: World): string => (shoalName(world) === "the sand"
 export const fallingOffWords = (d: Record<string, unknown>, it: string): string => (typeof d.ahead === "number" ? `She's creeping ahead yet, sir, and ${it} ${yardsWords(d.ahead)} under her bows, with no way on her to steer by. (let go the anchor)` : `${d.astern ? "She's going astern" : `She's falling off to ${String(d.side)}`}, sir, with no way on her to steer by${typeof d.shoal === "number" ? `, and ${it} ${yardsWords(d.shoal)} to leeward` : ""}. (let go the anchor; or give me a course)`);
 export const sailAtAnchorWords = (): string => "She has sail on her yet, sir, and will sheer about her anchor with it.";
 
-/** At anchor with the sail in, her head round where it was ordered; or as far as they could bring it. */
-export const headTurnedWords = (d: Record<string, unknown>): string => d.short ? `The sweeps can bring her head no nearer than ${compassWords(Number(d.heading))}, sir: the wind has the better of them. They're holding her so.`
-  : `She's at her anchor with the sail in, sir, and her head's ${compassWords(Number(d.heading))}. The sweeps will hold it there. (in sweeps, to let her swing)`;
+/**
+ * At anchor, her head round where it was ordered; or as far as the sweeps could bring it. What stops it is the cable, which leads from her bow: beside the wind or the tide she
+ * hangs by it, short of the course. What serves is the cable coming in: measured, her head went from north-west to north in the three minutes of heaving up (2026-12-28).
+ */
+export function headTurnedWords(d: Record<string, unknown>): string {
+  const lies = `${d.only ? "Her" : "She's at her anchor with the sail in, sir, and her"} head's ${compassWords(Number(d.heading))}${d.only ? ", sir" : ""}`;
+  return d.short ? `${lies}, and the sweeps can bring it no nearer ${compassWords(Number(d.to))} while she rides to her cable: it has her by the bow. They'll bring it farther round as the cable comes in, and not before.`
+    : `${lies}. The sweeps will hold it there. (in sweeps, to let her swing)`;
+}
 
 /**
  * Told to heave to where she will carry on to shoal ground before she stops (T273; the user: "Obey, and warn once"): how far she will carry, and what is there,

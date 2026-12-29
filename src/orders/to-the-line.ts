@@ -68,6 +68,12 @@ export function questionLine(world: World, specs: OrderSpec[]): GameEvent | null
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
+/** Under her sweeps in there with no sail set, she lies where she is to be pulled up to the line before any is: the master's counsel, and nobody is to give another beside it. */
+export function lineFirst(world: World): boolean {
+  const lee = whyNotPulled(world) === null && sweepsOut(ours(world)) ? toLeeward(world) : null;
+  return !!lee && !roomEnough(world, lee.off);
+}
+
 /** Why she is not to be pulled up to the line, told to be: nothing of it to do, or something else to be done first. Null when she may be. */
 export type NotPulled = "none" | "outside" | "aground" | "inward" | "at-anchor" | "sail" | "no-marks" | "up" | "no-wind";
 export function whyNotPulled(world: World): NotPulled | null {

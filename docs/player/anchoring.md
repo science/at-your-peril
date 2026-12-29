@@ -70,7 +70,9 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   is what you meant; going in to an anchorage he names it for a course close to the wind too. Told to come to an anchor with no topsails set to back, he brings her to in this way himself.
 - `moor her with her head out` (or `anchor and turn her head out`, `moor her with her head to the north`): all of it by one order. He brings her
   to, lets go, has the sail in and the sweeps out, and they turn her head and hold it there; he says when it is done, or how near they can
-  bring it. "Out" is the way out of the pilot's channel; anywhere else he asks which way, so name a point of the compass. In a wind of
+  bring it. "Out" is the way out of the pilot's channel; anywhere else he asks which way, so name a point of the compass. Her cable
+  leads from her bow and holds her head up toward the anchor, so the sweeps may bring it only part of the way: after some minutes of trying he says how near it comes. It comes
+  farther round as the cable is hove in. `turn her head to north`, at anchor with the sweeps out, is told of in the same way. In a wind of
   twelve knots the sweeps cannot bring her head far from it. `belay the anchor`, `in sweeps` or another course stops it where it is.
   A ship with no sweeps is offered a spring instead.
 - By separate orders the officers offer the next thing, once: her way off, to let go; at anchor with sail set, to take it in; in the

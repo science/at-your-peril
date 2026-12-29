@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { keepTurning } from "./moor.ts";
 import { giveWayTogether, lieOnOars, lyingOnOars, setPace, turnsAtAnchor, turnSide, underSweeps } from "./sweeps.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
@@ -334,6 +335,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
         // Under any sail she sheers about her anchor, and the sweeps cannot hold her: it comes off first.
         if (Object.values(ship.sails).some(isSet) && cls.presets["bare poles"]) makeSail(crew, ship, cls, "bare poles", toKnots(env.wind.speed));
         orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });
+        if (mine) keepTurning(world, spec.heading);
       }
       // Rowed and not sailed, a course is a turn by the sweeps, whatever the wind: no tack, no wear, and no yards worked (T271).
       else if (mine && underSweeps(v)) orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });

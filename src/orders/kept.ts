@@ -38,6 +38,8 @@ export interface KeptAim {
   /** Moored with her head out (moor.ts): the sweeps ordered out for it, and since when they have been turning her (s). */
   sweeps?: true;
   turning?: number;
+  /** She lay at her anchor already, and only her head is to be turned. */
+  turnOnly?: true;
   /** The nearest they have brought her head to it (deg); `turning` is since then. */
   nearest?: number;
   owner: OfficerRole;
