@@ -316,6 +316,8 @@ export const FINDINGS = {
   "on-the-sand": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 } },
   // And before that, with the pilot gone to the bar: that it is time to weigh.
+  /** Out over the pilot's bar and running on, with a boat of ours still to come out after her (channel-sand.ts). */
+  "boats-to-come": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   "time-to-weigh": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 600, factor: 1, cap: 600 }, stops: true },
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },

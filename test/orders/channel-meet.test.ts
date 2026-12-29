@@ -7,7 +7,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
-import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
@@ -118,6 +118,33 @@ describe("going out with a boat still in", () => {
 
 /** In the pool with the first load aboard, the jolly boat gone down to the bar with her light, and the clock stopping for whatever is to be answered. */
 const lit = keptGame(() => inPool(at(18, 2), "normal"), (s) => { say(s, "send the jolly boat to the bar with a lantern"); say(s, "bring off the soldiers"); return until(s, (w) => soldiersOf(w)!.ferried!.held === "told", 60); });
+/** Running out under her topsails with the jolly boat left behind her at the bar, the pilot in her. */
+function pastTheBar(along: number): Session {
+  const { s } = lit(), w = s.clock.world, me = ours(w), out = PILOTS_LINE + 180;
+  until(s, () => w.channel!.guide?.stage === "lying", 45);
+  say(s, "recall the cutter"); me.anchors = []; delete me.crew.moored; w.officers.inquiry = null;
+  Object.assign(me.ship, onTheLine(along, 0), { heading: out, u: 2.5, v: 0, r: 0 });
+  me.crew.helm.order = { kind: "course", heading: out }; say(s, "set the topsails"); w.officers.inquiry = null;
+  return s;
+}
+// She ran on ten minutes past the bar at seed 3, for it was said only to a captain who asked; the cutter missed her in the dark, and the night was worth half as many men (2026-12-28).
+describe("clear of the sands with a boat of ours still to come", () => {
+  it("the first lieutenant says so of himself, the clock stopping for it, and a yes has her lie to", () => {
+    const s = pastTheBar(-2060), w = s.clock.world, said = say(s, "next 20");
+    expect(said).toMatch(/clear of the sands, sir, and the jolly boat.*pilot.*Shall we heave to for her\?/s);
+    expect(byTheLine(ours(w).ship).along).toBeGreaterThan(-2500);
+    say(s, "yes"); expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");
+  }, 120_000);
+  it("he says it once, and not among the sands, nor with every boat in", () => {
+    const asks = (w: World) => sandChecks(w).filter((f) => f.kind === "boats-to-come").length;
+    const s = pastTheBar(-1900), w = s.clock.world; expect(asks(w)).toBe(0);
+    Object.assign(ours(w).ship, onTheLine(-2200, 0)); expect(asks(w)).toBe(1);
+    const said = say(s, "wait 1") + say(s, "no") + say(s, "wait 8"); expect(said.match(/clear of the sands, sir, and/g)).toHaveLength(1);
+    w.channel!.guide!.stage = "alongside"; delete soldiersOf(w)!.ferried!.jolly; for (const v of w.ships.slice(1)) if (v.officer?.kind === "boat") delete v.officer;
+    expect(asks(w)).toBe(0);
+  }, 120_000);
+});
+
 /** What follows by a captain who does what his officers say, till `done`. */
 function played(first: string[], done: (w: World) => boolean): { w: World; said: string } {
   const { s } = lit(), w = s.clock.world, all: string[] = []; let told = "";

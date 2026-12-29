@@ -535,7 +535,7 @@ down to the bar. While there is time for her at the beach the master does not as
 
 She can lead instead: "have the jolly boat lead us out". She keeps two hundred yards ahead, but she pulls at
 only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is
-nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside. "Next" waits for her, once you are hove to. If you stand out to sea without her, the pilot
+nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside. If you run on with a boat still to come out, the first lieutenant asks once whether to heave to for her. "Next" waits for her, once you are hove to. If you stand out to sea without her, the pilot
 finds his own way to Jersey, and you have no pilot for the week.
 
 With her head turned to north by west, and the sweeps still out to hold it there, weigh, set the topsails, and

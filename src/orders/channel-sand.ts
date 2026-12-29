@@ -14,10 +14,12 @@
 import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
-import { BAR_FROM, barWater, channelStage, pilotAway } from "./channel.ts";
+import { BAR_FROM, barWater, channelStage, OUT, pilotAway } from "./channel.ts";
 import { noticed } from "./findings.ts";
 import { GETTING_OUT, soldiersOf } from "./ferry.ts";
-import { onErrand } from "./landing.ts";
+import { errandBoat, onErrand } from "./landing.ts";
+import { boatName } from "./boats.ts";
+import { whereSeen } from "./boat-officer.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
@@ -93,9 +95,25 @@ function timeToWeigh(world: World): Seen[] {
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
 
+/**
+ * Clear of the sands with a boat of ours still to come out after her: the first lieutenant asks to lie to, once, for he knows which are out, and that they look for her where she
+ * was last seen. It was said only to a captain who asked what to do, and a ship that ran on was missed in the dark by her own cutter (2026-12-28).
+ */
+function boatsToCome(world: World): Seen[] {
+  const v = ours(world), m = v.crew.manoeuvre?.kind, jolly = soldiersOf(world)?.ferried?.jolly;
+  if (!world.channel || v.crew.moored || v.ship.aground || byTheLine(v.ship).along > OUT || v.ship.u < HAS_WAY || m === "heave-to" || v.stopping || !landingDone(world)) return [];
+  const boat = errandBoat(world), out = [...(boat ? [`the ${boatName(v.cls, boat.id)}`] : []), ...(pilotAway(world) || jolly && jolly.stage !== "emptying" && jolly.stage !== "lowering" ? ["the jolly boat"] : [])];
+  if (!out.length) return [];
+  const seen = boat && whereSeen(world, boat);
+  return [noticed("boats-to-come", {
+    grace: 0, matter: "clear", proposal: { kind: "heave-to" },
+    facts: { boats: out.join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(pilotAway(world) ? { pilot: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}) },
+  })];
+}
+
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
-  const sand = onSand(world), out: Seen[] = timeToWeigh(world);
+  const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
   if (sand && (!sand.lifts || sand.at !== undefined) && !pilotAway(world)) {
     out.push(noticed("on-the-sand", {
       grace: PILOT_LOOKS, proposal: null, matter: sand.lifts ? "lifts" : "stays",
