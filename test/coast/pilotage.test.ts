@@ -249,12 +249,15 @@ describe("the master's warnings (CS7)", () => {
     expect(said(w, sail(w, 70), "little-under"), "again with hardly any").toEqual(["Master: Two fathoms is twelve feet, sir, and she draws ten feet ten inches: about a foot under her."]);
   });
 
-  it("gives what she draws with the depth, asked in little water, and not in deep", () => {
+  // The user's UAT, 2026-12-28: "how much under our keel?" got the bare depth.
+  it("gives what she has under her keel with the depth, always, and works it out for him in little water", () => {
     const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 180 }), v = w.ships[0]!;
     v.sounded = { t: w.t, fathoms: 2.5 };
     expect(depthAnswer(w, v)).toMatch(/^Two fathoms and a half at the last cast, sir.*\. That's fifteen feet, and she draws ten feet ten inches: about four feet under her\.$/);
     v.sounded = { t: w.t, fathoms: 9 };
-    expect(depthAnswer(w, v)).not.toMatch(/draws/);
+    expect(depthAnswer(w, v)).toMatch(/^Nine fathoms at the last cast, sir.*\. That's about seven fathoms under her keel\.$/);
+    v.sounded = { t: w.t, fathoms: 7.5 };
+    expect(depthAnswer(w, v)).toMatch(/That's about thirty-four feet under her keel\.$/);
   });
 
   // J7 4's measure (the landing, seed 2): 9½, 8½, 7¼, 6½ in four casts, not a fathom each time, and nothing said.
@@ -389,7 +392,7 @@ describe("the master's warnings (CS7)", () => {
     const w = sloop({ x: 0, y: 900 }, { coast, t: t0, wind: { from: 90, kn: 1 } }), v = w.ships[0]!;
     v.sounded = { t: w.t, fathoms: 6.5, bottom: "sand" };
     const now = tideHeight(w, w.t, v.ship), soon = tideHeight(w, w.t + 600, v.ship);
-    expect(depthAnswer(w, v)).toBe(`Six fathoms and a half at the last cast, sir, and the tide ${soon > now ? "rising" : "falling"}.`);
+    expect(depthAnswer(w, v)).toBe(`Six fathoms and a half at the last cast, sir, and the tide ${soon > now ? "rising" : "falling"}. That's about twenty-eight feet under her keel.`);
   });
 });
 

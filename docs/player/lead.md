@@ -83,7 +83,7 @@ her dragging." You may order the lead at any time:
   he gives it up after twenty minutes.
 - **"what water have we?"** (or "how much water have we?", "how deep is it here?", "what's the
   sounding?"): the master gives the last cast if it is
-  fresh, or has one got, and says whether the tide is rising or falling. At anchor he gives at once
+  fresh, or has one got, and says whether the tide is rising or falling, and how much of it is under her keel. At anchor he gives at once
   the depth where she lies, by the hand lead at the hawse, with the ground.
 - **"what does she draw?"** (or "what's our draught?", "her draught"): her draught fore and aft, in feet
   and inches: "She draws ten feet ten inches fore and aft, sir: she's on an even keel." Less once she
@@ -140,7 +140,7 @@ her keel, and says so when he sees less:
 - **"Two fathoms and a half is fifteen feet, sir, and she draws ten feet ten inches: about four feet under her."**: the
   last cast found less than a fathom beneath her keel. A fathom is six feet, and the leadsman calls the whole depth of the
   water, from the surface to the bottom. She touches when that is no more than she draws. He says it once, and
-  again with two feet or less under her. Ask "what water have we?" in little water and he sets the two side by side.
+  again with two feet or less under her. Ask "what water have we?" and he gives both figures.
 - **"The lead gives less water than the chart, sir"**: two casts close together each found a
   fathom or more less than the chart where he reckons her. Either the chart is wrong or his
   reckoning is. Trust the lead. He says it once for his reckoning, and again only after he has fixed

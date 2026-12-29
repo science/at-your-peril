@@ -80,7 +80,7 @@ describe("the lead's orders (CS6)", () => {
     expect(say(s, "what water have we?")).toBe("Master: We've had no cast this while, sir: I'll have one got.");
     const cast = sail(w, 60).find((e) => e.type === "Sounding")!;
     const fathoms = cast.data!.fathoms as number | null;
-    expect(say(s, "what water have we?")).toBe(`Master: ${fathoms === null ? "No bottom with the hand line" : fathomWords(fathoms)} at the last cast, sir.`);
+    expect(say(s, "what water have we?")).toContain(`Master: ${fathoms === null ? "No bottom with the hand line" : fathomWords(fathoms)} at the last cast, sir.`);
   });
 
   it("says the depth in fathoms and quarters", () => {

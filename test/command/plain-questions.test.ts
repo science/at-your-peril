@@ -21,6 +21,9 @@ const ASKED: Record<string, string[]> = {
 };
 
 describe("what he asks", () => {
+  // The user's UAT, 2026-12-28: he was told that there was sand on the arming.
+  it.each(["how much bottom", "how much bottom have we?", "how much under our keel?", "how much water under the keel?"])("%s: the depth, and not what the bottom is made of", (line) => expect(read(line)).toEqual({ kind: "ask", about: "depth" }));
+
   for (const [what, lines] of Object.entries(ASKED)) it.each(lines)(`%s: ${what}`, (line) => { const [about, of] = what.split(" "); expect(read(line)).toEqual({ kind: "ask", about, of }); });
 
   it.each([["when is high water?", { about: "tide" }], ["when do they show the light?", { about: "light" }], ["when is the light?", { about: "light" }], ["when will it be dark?", { about: "hidden" }], ["how many are left?", { about: "party" }],

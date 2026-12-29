@@ -1330,8 +1330,8 @@ doubt of where he reckons her; out past twenty. Yours calls till stopped; at anc
   get a cast of the lead     (or heave the lead): one cast; "of the deep-sea lead": hove to, 100 fm
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
-  what water have we?        (or how deep is it here?): the last cast, or one got; at anchor at once
-  what does she draw?        (or her draught): in feet; he adds it to the depth in little water
+  what water have we?        (or how much under our keel?): the last cast, and what is under her
+  what does she draw?        (or her draught): in feet
   when is high water?        (or how is the tide?): his reckoning, within half an hour
   how is the tide setting?   what he has found of a stream that no sailing directions give
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got

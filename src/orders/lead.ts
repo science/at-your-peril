@@ -323,7 +323,14 @@ export function besideDraught(fathoms: number, draught: number, sir = ""): strin
 
 /** Asked the depth, he sets it beside her draught when there is less than this under her (fathoms). ESTIMATE. */
 const SAY_DRAUGHT = 2;
-const andDraught = (v: Vessel, fathoms: number): string => (fathoms - draughtOf(v) / FATHOM < SAY_DRAUGHT ? ` That's ${besideDraught(fathoms, draughtOf(v))}.` : "");
+/** What is under her keel said in feet up to this (fathoms), and in fathoms past it. ESTIMATE. */
+const IN_FEET = 6;
+/** What she has under her keel, always: asked "how much under our keel?" he gave the bare depth (the user's UAT, 2026-12-28). In little water it is worked out for him, beside her draught. */
+function andDraught(v: Vessel, fathoms: number): string {
+  const under = fathoms - draughtOf(v) / FATHOM;
+  if (under < SAY_DRAUGHT) return ` That's ${besideDraught(fathoms, draughtOf(v))}.`;
+  return ` That's about ${under <= IN_FEET ? `${numberWords(Math.round(under * 6))} feet` : `${numberWords(Math.round(under))} fathoms`} under her keel.`;
+}
 
 export function depthAnswer(world: World, v: Vessel): string {
   const last = v.sounded;

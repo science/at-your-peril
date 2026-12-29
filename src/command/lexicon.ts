@@ -648,7 +648,7 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what water have we", "what water have we got", "what water are we in", "what water is she in", "what water do we have", "what water under us",
       "what water under her", "what water is there", "what water", "what depth have we", "what depth is there", "what depth", "what is the depth", "what's the depth",
-      "how much water under us", "how much water under her", "how much water under the keel", "how much water have we under us", "how deep is it", "how deep is the water",
+      "how much water under us", "how much water under her", "how much water under the keel", "how much under our keel", "how much bottom", "how much bottom have we", "how much bottom under us", "how much water have we under us", "how deep is it", "how deep is the water",
       "what is the sounding", "what's the sounding", "what was the last cast", "what did the lead give", "what does the lead give", "what is the lead giving",
       "how much water have we under her", "how much is under the keel", "how much is under her", "how much have we under the keel", "how much have we under her",
       "how much water have we", "how much water have we got", "how much water are we in",
