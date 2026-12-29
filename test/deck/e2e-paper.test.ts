@@ -60,20 +60,18 @@ describe.skipIf(!RUN)("his written orders laid before him as a level begins", ()
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
   it("the card of the keys (F1) is wholly on the page, and can be read to its last line", async () => {
-    await d.page.press("body", "Escape"); // the orders put away
-    for (const [width, height] of [[1280, 720], [1440, 900]] as const) {
-      await d.page.setViewportSize({ width, height }); await d.page.keyboard.press("F1");
-      const r = await d.page.evaluate(() => {
+    for (const height of [720, 900]) {
+      const page: Page = await browser.newPage({ viewport: { width: height === 720 ? 1280 : 1440, height }, deviceScaleFactor: 1 });
+      await page.goto(`${server.url}deck/${VIEW}`);
+      await page.waitForFunction(() => { const h = (window as unknown as { __deck?: DeckHandle }).__deck; return !!h && h.connected && h.framesIn > 0; });
+      await page.keyboard.press("F1");
+      const r = await page.evaluate(() => {
         const k = document.querySelector("#keys") as HTMLElement; k.scrollTop = k.scrollHeight;
         const b = k.getBoundingClientRect(), last = k.querySelector("li:last-child")!.getBoundingClientRect();
         return { shown: !k.hidden, top: b.top, under: innerHeight - b.bottom, last: b.bottom - last.bottom };
       });
       expect(r.shown).toBe(true); expect(r.top).toBeGreaterThanOrEqual(0); expect(r.under).toBeGreaterThanOrEqual(0); expect(r.last).toBeGreaterThanOrEqual(0);
-      await d.shot(`keys-${height}`);
-      await d.page.keyboard.press("F1");
     }
-    await d.page.setViewportSize({ width: 1280, height: 720 }); await d.page.reload();
-    await d.page.waitForFunction(() => { const h = (window as unknown as { __deck?: DeckHandle }).__deck; return !!h && h.connected && h.framesIn > 0; });
   });
 
   it.each(["first-command", "landing", "pickup", "anchorage", "raid", "raid-night", "landing-patrol", "cliff-path", "pickup-watched", "false-lights", "called-on-deck"])("%s: read from the first sentence to the last, the clock standing, and the aim in the tab and on the slate", async (level) => {
