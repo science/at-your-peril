@@ -50,13 +50,13 @@ The night of 28 December was worked on the host, with dev-1 shut down, so that U
 2. **The user plays mission 2.** How to start it and what to look for is in the same file. What they find goes before everything else.
 3. **When they have played it and say so:** the channel's night takes the old landing's place in every new career (`the-night-joined.md`). Until then only a save made with `--channel-night` has it.
 4. **When they have judged the faces:** painting, steps 5 to 7 of "For the host: paint them" in `the-jersey-scenes.md`. `paint.ts` costs money ($9.63 of the $20 was spent) and runs only from the main checkout. It does not need Unreal. Taking a photograph again does: the second d'Auvergne needs his castle pictures taken again and a standing coat cut, and that means the host once more, with dev-1 shut down.
-5. **Small things left at sea**, handed out 2026-12-29:
-   - Nobody offers to hoist out the jolly boat before the light is seen.
-   - "Make for the anchorage", after an order to anchor, gives up the anchoring.
-   - Not understood yet: "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Where would you put this pool? Mark it for me".
+5. **Small things left at sea:** done 2026-12-29, with the lines from the user's own logs of 25 to 28 December that were not understood (`handoff.md`).
 6. **At the next paid re-record of Jev:** the verb for her heading (`docs/review/rerecord-queue.md`). About 47 cents went on Jev in the night of the 28th.
 
 **Questions for the interview that are not in the play sheet**
+- Should Renouf say which way the bar lies, roughly ("to the southward")? He gives the hours of its water and the distance.
+- "Mark the pool for me" still has the master mark it on the chart, though such places were ruled the captain's to work out. Should it stay?
+- "Hoist out both boats" leaves the jolly boat at the davits, and the first lieutenant says why. Should it do what a yes to his own offer does (recommended: yes)?
 - For five minutes a plain "yes" steers the course that the pilot has just given (built; keep it?).
 - Going out with both boats still fetching costs nothing at the bar, though no light is left there. Should it be harder?
 - The boats want a metre of water, where 0.6 would float them. Right?
