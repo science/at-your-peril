@@ -7402,6 +7402,18 @@ After T271. The user's answers: heave to with the ground close ahead, "Obey, and
 
 On the host by night, with dev-1 shut down: "so we can generate unreal engine / blender shots as well as the work you are doing". The user's answer on how far: "Faces, rooms, photographs". That is steps 1 to 4 of `the-jersey-scenes.md`, "For the host: paint them": no painting, and no money spent. The user judges the faces before anything is painted.
 
+### T275. What two agent plays of mission 2 found, mended outside the channel's night (2026-12-28)
+
+From `mission-2-whole.md` ("Left"), `mission-2-newcomer.md` and the faults of `mission-2-scene-by-scene.md`, each marked there. Mended:
+
+- **The log.** Captain d'Auvergne asks for it and reads it, in either kind of career. The user: "The log book is a lie and will say that ship was raiding along the coast under orders from Jersey Captain: it never mentions the spies, the gold, the royalist soldiers. So grounding is not mentioned in the captain's log."
+- **Sir Edmund on a poor week** says what was done in it, and no longer that the coast was kept in alarm. D'Auvergne thanks a captain who brought the soldiers off, and took no battery, for the soldiers, and not for a coast that was never roused.
+- **The count** tells of soldiers searching the barns by day, and not of lanterns that the captain never saw.
+- **The council before the night** has the deck's hours for the water, and Renouf's twenty years are in the bay.
+- **At sea:** the master asks about an anchor only when she has lain to for five minutes; nobody advises making for the cove when the lead has turned the master from it; and "hove to" is said once, in place of the point of sail.
+
+Left, because each turns on a decision of the user's: whether Sir Edmund's letter may speak of the ship aground in the older career, and whether Erquy makes the pickup harder.
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.

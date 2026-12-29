@@ -368,12 +368,12 @@ The full words of each card are in `tools/scene/cards.json`, and on the storyboa
 
 **Faults.**
 
-- **Nobody asks for the log.** The false log is a point of the narrowed shape. It is signed at the end of the channel's night, and here there is one line on the stair about it.
+- **Nobody asks for the log.** The false log is a point of the narrowed shape. It is signed at the end of the channel's night, and here there is one line on the stair about it. *Mended 28 December 2026 (T275)*.
 - Sir Edmund writes "The Pelican was aground at the cove, he tells me" (decision 2).
-- His letter for a poor week says "You kept that coast in alarm for a week". In the play for this paper the ship lay five days unseen in the offing. D'Auvergne had said on the page before that he hoped the coast "would have more to think of than it has".
+- His letter for a poor week says "You kept that coast in alarm for a week". In the play for this paper the ship lay five days unseen in the offing. D'Auvergne had said on the page before that he hoped the coast "would have more to think of than it has". *Mended 28 December 2026 (T275)*.
 - With 120 men brought off and no battery destroyed, Sir Edmund writes that he "struck nothing on it that the French will miss" (decision 1).
-- "I sent for a hundred" (scene 8). *Recommended:* let the orders say "above a hundred men", so that both are true.
-- The count tells of soldiers with lanterns on the cliff after a raid at Erquy. The player was there and saw none (decision 6).
+- "I sent for a hundred" (scene 8). *Recommended:* let the orders say "above a hundred men", so that both are true. *Mended by 28 December 2026: d'Auvergne says "a hundred and twenty", as the orders do.*
+- The count tells of soldiers with lanterns on the cliff after a raid at Erquy. The player was there and saw none (decision 6). *Mended 28 December 2026 (T275)*: he tells of soldiers searching the barns by day.
 
 ---
 

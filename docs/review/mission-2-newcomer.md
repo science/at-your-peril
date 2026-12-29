@@ -48,10 +48,10 @@ What was told too often, or not understood:
 
 - **Told "yes" to the master's "shall we put her about?",** she stood out to sea on that course for as long as nobody said otherwise: this is how she came to be thirty-seven miles off. *Mended the same day by another worker* (`src/orders/course-again.ts`): the captain's order is kept, and the master asks to go back to it when she is clear.
 - **A raid at Erquy is a raid beside the cove.** The council says that it should be let alone. A captain who chooses it from the chart without a council is not told, nor afterwards at breakfast.
-- **In the raid, "are we close enough?" and "how close can we get?"** are not understood, though the help of the landing teaches both.
-- **The raid's first lieutenant said "make for the cove"** while the master would stand in no closer.
-- **After the council has settled a thing,** it must be pressed once more on the chart before it is done.
-- **The slate says "Close-hauled" and "hove to" at once.** It is true, and a landsman cannot make it out.
+- **In the raid, "are we close enough?" and "how close can we get?"** are not understood, though the help of the landing teaches both. *Mended the same day by another worker* (`src/present/raid-answers.ts`).
+- **The raid's first lieutenant said "make for the cove"** while the master would stand in no closer. *Mended 28 December 2026 (T275)*: the first time the lead turns her, the first lieutenant says that the master will tell the captain when he can try again; after the second, he offers to send the boat from where she is, and says how long a pull it is.
+- **After the council has settled a thing,** it must be pressed once more on the chart before it is done. *Mended the same day by another worker:* the settled plan stands chosen on the chart, with one button to do it.
+- **The slate says "Close-hauled" and "hove to" at once.** It is true, and a landsman cannot make it out. *Mended 28 December 2026 (T275)*: "Hove to on the starboard tack", once.
 - **The night is nearly black** in the ordinary view: the labels at its edge are what he goes by.
 
 ## Where it drags, and where it is good

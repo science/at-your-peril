@@ -50,8 +50,10 @@ The first eight are in the channel's own code (`src/orders/channel*.ts`, `src/cl
 8. **Turning her head in the pool** put her on the ground aft for a minute.
 9. **The boats bring more from outside than anybody says.** See the first question.
 10. **The pickup** (another worker is building a new one). It went well, and the call when the light shows is good. While the cutter is being lowered, "what do I do now?" still asks whether to hoist her out. "Hoist out the cutter and send in for them", his own words, is not understood, offline. Hove to seventeen cables off, the master asks in the same minute whether to anchor in twenty fathoms.
+    *Mended by 28 December 2026: the first two with the new pickup; and the master now asks about the anchor only when she has lain to for five minutes (T275).*
 11. **The council:** "And what is to be said against the others?" gives the objections without saying which plan each is against. At the first council the water on the bar is from "twenty minutes to four until twenty minutes past seven", and on deck from "a quarter to four" until "a quarter past seven".
-12. **Renouf:** the second choice at the council before the night, that he "has been taking cargoes in there for twenty years", may be read as the channel, which he has been in once. The castle says the bay.
+    *Mended by 28 December 2026: each objection names the plan it is against; and the council gives the deck's two hours (T275).*
+12. **Renouf:** the second choice at the council before the night, that he "has been taking cargoes in there for twenty years", may be read as the channel, which he has been in once. The castle says the bay. *Mended 28 December 2026 (T275)*: "into that bay for twenty years, and has been between those sands himself".
 13. **A landing given up at twenty to three** in the afternoon, before anything has been tried, is not questioned by anybody.
 
 ## Questions for the user

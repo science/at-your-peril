@@ -15,6 +15,23 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Coming to an anchor by the helm, and moored with her head out (T273, 2026-12-28)
+
+`anchoring.md`, "Coming to by the helm"; `sweeps.md`, "Got out for a move of themselves".
+- **Orders:** `round-up` (`src/orders/round-up.ts`, stepped by `stepRoundUp` before `updateOrders`; `Order.up`, `Vessel.roundedUp`); deck intent `anchor` / `moor` (`src/orders/moor.ts`, an aim in `kept.ts`). `comeTo` brings her to by the helm where `comesUp` says so.
+  "Round her up, then let go" and "let go, and turn her head out" are joined into one act in `deckActs` (`session.ts`).
+- **Officers:** kinds `let-go-here`, `sail-at-anchor`, `row-her`. While she is rounded up nobody offers sail or speaks of irons (`upInTheWind`), and the pilot leaves the pool to the master.
+- **Heave to** warns of shoal water within what she will carry (`heaveToWarning`). `shoalOn` and `spare` are the one judgement of water by what he knows; the pilot's is `pilotKnows` (`pilots-bay.ts`).
+- **Tests:** `test/orders/coming-to-anchor.test.ts` (the user's own moment); columns in the orders table. **For Jev:** `docs/review/rerecord-queue.md`.
+- **Found:** hove to with only a staysail set she has nothing to back, and carries on for five minutes while topsails are set.
+## The false log, a poor week's letter, and three small things at sea (T275, 2026-12-28)
+
+- **Jersey again** (`src/exercise/service-close.ts`): `falseLog` is what Captain d'Auvergne finds in the log, by the user's words: raiding by his orders, with the batteries and prizes as they were, and nothing of the passengers, the gold, the soldiers (their bread is "spoiled by the damp") or the ground she lay on. `poorWeek` is Sir Edmund's sentence for a week with no battery down, the best thing done in it first.
+- **`hoveByOrder` is joined by `layToAt`** (`officers.ts`): the master's offer to anchor waits for `LAIN_TO`, five minutes hove to (`anchor-watch.ts`, ESTIMATE). A test that waits for it must wait longer than it did.
+- **`World.leadTurned`** (`shoal-stop.ts`): where the lead turned him from a place, and how many times within three miles. `turnedHere` is read by `noCloser` (`raid-aims.ts`): after the second time nobody advises "make for the cove", and the first lieutenant sends the boat from where she is.
+- **Hove to, `CaptainView.pointOfSail` is "hove to on the starboard tack"**; `activity` says "hove to" still, and `besides` (`src/present/lying-to.ts`) leaves it out where both are shown.
+- **Found, and not mended:** `test/deck/e2e-called.test.ts` ("the day fought out") was red on `main` before this. The fight goes another way than the test waits for: the Sentinelle runs ashore. After she is aground and left, the first lieutenant still offers to close her.
+
 ## The sweeps say what they are doing, are made ready, and make a short move (T271, 2026-12-28)
 
 - **The fault:** under bare poles with the sweeps out, a course on the other tack was worn for (`orderHelmRound` spared a flat calm only). In the pilot's pool that put her on the bank.
