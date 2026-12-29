@@ -16,6 +16,12 @@ describe("advice followed", () => {
     expect(say("what would you advise?")).toContain("(full and by on the larboard tack)");
     expect(say(words)).toMatch(/full and by/i); expect(ours(w).order?.spec.kind).toBe("full-and-by");
   });
+  it("what he was told with the clock running is done, and the prompt after it is no advice", () => {
+    const { w, say } = begun(); say("lay off the entry for me"); say("make for the entry"); let told = "";
+    for (let i = 0; i < 6 && !/\(full and by on the larboard tack\)/.test(told); i++) told = say("next");
+    expect(told).toMatch(/\(full and by on the larboard tack\).*Your orders, sir\?/);
+    say("Do as he says, Mr Penhallow"); expect(ours(w).order?.spec).toMatchObject({ kind: "full-and-by", tack: "larboard" });
+  });
   it("with nothing advised, it is not guessed at", () => { const { say } = begun(); say("lay off the entry for me"); say("make for the entry"); say("wait 6"); expect(say("do that then")).toMatch(/understand/); });
 });
 

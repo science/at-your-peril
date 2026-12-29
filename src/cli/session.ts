@@ -860,6 +860,8 @@ export function promptFor(s: Session): string {
 function adviceIn(s: Session, raw: readonly string[]): void {
   const t = s.clock.world.t;
   for (const l of raw) {
+    // The prompt of a stopped clock advises nothing: "do as he says" was "belay" (played on the page, 2026-12-29).
+    if (/Your orders, sir\?/.test(l)) continue;
     const who = speakerOf(l), { answers } = who && l.includes("(") ? ordersPut(l, (order) => placed(s, order)) : { answers: [] as string[] };
     if (who && answers.length === 1 && !/^(?:resume|next|pause|help)\b/.test(answers[0]!)) s.advised = { order: answers[0]!, who, t };
   }

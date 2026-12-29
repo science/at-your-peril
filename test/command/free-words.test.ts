@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { ParseContext } from "../../src/command/context.ts";
+import { isRemark } from "../../src/command/free-words.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import type { Directive } from "../../src/orders/directive.ts";
 
@@ -136,6 +137,7 @@ describe("more of a landsman's sentences", () => {
     ["Off you go with our four then, Mr Lisle, and the jolly boat for as many of the soldiers as she'll hold", "land the passengers then send the jolly boat for the soldiers", IN],
     ["We're too far out, then. Take her in till there's a bottom we can anchor in, and have the cutter ready.", "anchor outside the sands then have the cutter ready", IN],
     ["Then there's no more we can do. Up anchor and home to Jersey.", "weigh anchor then go home", POOL],
+    ["Work her up to that entry, and don't let me run her ashore.", "make for the entry", IN],
     ["Was that the bar?", "is there enough water on the bar", IN],
     ["Pilot, can you still get us in?", "is there enough water on the bar", IN],
     ["All right, find us somewhere safe outside the sands to anchor and get the cutter over the side", "anchor outside the sands then hoist out the cutter", NONE],
@@ -187,3 +189,5 @@ it("elsewhere the words of the channel are left to be read as they were", () => 
   const sea: ParseContext = { presets: ["topsails"], marks: [{ id: "hoy", name: "the hoy", aliases: ["hoy"] }], vessels: ["hoy"] };
   for (const line of ["One more load each.", "How's the rock looking?"]) expect(read(line, sea), line).not.toEqual(read(line, POOL) ?? "none");
 });
+
+it("a word of how it is to be done is no order of its own", () => { for (const l of ["Handsomely now.", "Gently does it.", "Nice and slow", "don't let me run her ashore"]) expect(isRemark(l), l).toBe(true); expect(isRemark("Gently to the north")).toBe(false); });
