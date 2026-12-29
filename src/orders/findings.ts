@@ -179,6 +179,9 @@ export const FINDINGS = {
   // The first lieutenant's (recalling-the-boat.md, R8): the boat recalled and the ship not hove to for her. He
   // names the side she will come to, where he must have the boat rope ready, and offers to heave to.
   "boat-coming-back": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK, presses: true },
+  // The first lieutenant's (leaving-boat.ts, 2026-12-29): a boat sent in and the ship running from where she left us; he offers to heave to, or to stand back. Told no, said
+  // again when she has run a good deal further.
+  "leaving-boat": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },
   // The first lieutenant's (T247): she is coming back to us and has got no nearer for some minutes; he offers to heave to for her, or run down to her.
   // Said at longer and longer times: a boat lying dry behind the sands was told of thirty-three times in one night (2026-12-28).
   "boat-no-nearer": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: { after: 180, factor: 2, cap: 3600 } },

@@ -1840,10 +1840,8 @@ A battery's commander is alarmed by a ship of war seen within about two miles (u
 within three cables), or by shot falling about him. He fires on the nearest enemy he sees in his
 traverse, out to a mile and a half, each gun about once in two minutes.
 Batteries in sight are named like any mark: engage the gun on the point, fire at the battery as
-they bear. Ask the master where one lies, from his chart: "how does the battery bear?", "how far
-is the cape?", "where are the batteries?" ("The battery on the cape bears south, 4 miles").
-The guns are laid on it and fire as they bear; the ship is not moved, for it is ashore
-(make for the battery is answered with a request for a course).
+they bear. The ship is not moved, for it is ashore. Ask the master where one lies, from his chart:
+"how does the battery bear?", "how far is the cape?", "where are the batteries?"
   On a height        the first lieutenant warns you: your shot buries itself in the earth
   Low down           the master says you can knock it about: drive its gunners to cover, then
                      dismount its guns until it is silent
@@ -1862,6 +1860,7 @@ Taking it from the land side ("take us in closer" is to the landing place; hoist
 The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope
 and as many as she carries (the cutter, standing for the cutter and the launch, forty; the jolly
 boat ten); with none alongside they go as soon as one is. "belay" gives it up. Its buttons: Alerts.
+Near enough, he says whether to heave to for her or to anchor; run on without her, and he tells you.
   recall the party           (or fall back, bring them off): ashore, they fall back to the boat;
                              still in the boat, she comes back
   what work is in hand?      (or how goes the raid?) says where the party is

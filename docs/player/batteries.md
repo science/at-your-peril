@@ -177,6 +177,11 @@ The damage is real, as in your first command: the batteries' shot kills and woun
 
 Keep the ship in deep water, a mile or so off, while the boat is away, and at anchor (`have the cables bent` as you
 stand in, then `come to an anchor`): Erquy's bay is shoal, and a ship hove to goes ahead up to a knot and a half and
-would be on the drying bank before the party is back. The level ends when the party is back aboard, or lost ashore with no boat to bring them off, when the ship
+would be on the drying bank before the party is back. The first lieutenant looks where she would drift before he
+advises you: "We're near enough to send the party in, but she'd not lie here hove to: she'd be on the shoals in about ten
+minutes. We might come to an anchor, and hoist out the cutter." Where there is no ground to anchor on he would have
+the master take her where she can lie (`make for the cove`). By day, with the land in sight, the master goes in by it and
+does not stop for the lead alone. If you let her run while the boat is in, he says that you are running away from your own
+boat, and offers to heave to. The level ends when the party is back aboard, or lost ashore with no boat to bring them off, when the ship
 is lost to fire, or when you take her more than six miles from the battery with no party out. Your letter to the
 admiral says what was done and what it cost: the party's loss and the sloop's under the batteries' fire.

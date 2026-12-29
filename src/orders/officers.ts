@@ -39,6 +39,7 @@ import { boatName } from "./boats.ts";
 import { freeIn, LONG_SCOPE_KN, tackleOf } from "./anchors.ts";
 import { cableSlack, LEAST_WIND_KN, lies } from "./lay-back.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
+import { leavingBoat, looksForHer, type BoatLeft } from "./leaving-boat.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { isSet, presetArea, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
@@ -262,6 +263,8 @@ function keepMemory(o: Officers, t: number): void {
 }
 
 export interface Officers {
+  /** Where she lay when the boat now away on an errand went in (leaving-boat.ts). */
+  boatLeft?: BoatLeft;
   /** Standing in unsure of her place (T206, pilotage.ts): his doubt when he last asked to sound his way in (m), and how often it has grown since. */
   unsure?: { doubt: number; level: number; /** The order he sounds in under, told yes (its id). */ sounding?: number };
   /** She was hove to by an order given since the level began, and lies so yet (T178 part 3, the master's offer to anchor). */
@@ -1119,7 +1122,8 @@ function runsDownTo(me: Vessel, boat: Vessel): boolean {
 }
 
 function boatChecks(world: World): Seen[] {
-  const me = ours(world), out: Seen[] = [];
+  const me = ours(world), out: Seen[] = [], leaving = leavingBoat(world);
+  if (leaving) out.push(leaving);
   for (const boat of world.ships.slice(1)) {
     const bo = boatOfficerOf(boat);
     if (!bo) continue;
@@ -1138,6 +1142,8 @@ function boatChecks(world: World): Seen[] {
     if (world.patrol && !inSight(world, me, boat)) continue;
     // Nor while we run down to her at the captain's yes, till we are up with her (seed 12, 2026-12-28: "run down to her?", "heave to?", a yes to each, by turns till past ten).
     if (runsDownTo(me, boat)) continue;
+    // Nor while she stands in to look for a boat long overdue that nobody sees: "stand in closer?", "heave to?", a yes to each (the week played, 2026-12-28).
+    if (looksForHer(world, boat)) continue;
     // Nor among the pilot's sands: she comes out after us, and is waited for outside.
     if (noRoomToLieTo(world)) continue;
     if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {

@@ -363,6 +363,7 @@ function namedByBook(e: GameEvent, world: World): Record<string, unknown> | null
 export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string | null {
   // The boat for a struck vessel (the user's UAT, 2026-12-18: "We'll not hoist our own colours and fire" was not sensible).
   if (asked.kind === "prize-waiting") return asked.facts.enemy ? `She'll keep till ${theOf(asked.facts.enemy)}'s dealt with.` : "She'll keep: I'll have an eye on her.";
+  if (asked.kind === "leaving-boat") return "We'll stand on, then, and they'll have the longer pull.";
   if (asked.kind === "anchor-to-wait") return "We'll lie to, then.";
   if (asked.kind === "lie-outside") return "We'll wait for the water, and the pilot will say when we're to weigh.";
   if (asked.kind === "bar-water" && asked.facts.weigh) return "We'll lie here, then, and leave it to the boats.";
@@ -1287,7 +1288,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
-  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to", "boat-no-nearer": "the boat no nearer to us",
+  "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to", "leaving-boat": "the ship running from her own boat", "boat-no-nearer": "the boat no nearer to us",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
   stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "spares-aloft": "the spare topsails still in the tops", "refit-wanted": "the rig badly cut, the enemy not pressing", "refit-in-reach": "an enemy within reach while refitting", "refit-followed": "not getting clear of an enemy to refit", "stay-gone": "a mast unstayed", becalmed: "becalmed, her sweeps in", "sails-drawing": "the sails drawing, the sweeps out", "out-ranged": "an enemy's long guns reaching us in a calm", "sweeps-tiring": "the men at the sweeps tiring", "cannot-lie": "a course she will not lie",
 };
@@ -1849,6 +1850,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
     case "boat-coming-back":
       return end(`The ${f.name ?? "boat"}'s coming back to us, sir, and we're not hove to. Hove to on the ${f.tack} tack she'll come to our ${f.lee} side, and I'll have the boat rope ready there.`);
+    case "leaving-boat":
+      return `We're running away from our own boat, sir: ${knotsWords(Number(f.kn))} to the ${f.toward}, and the ${f.name} left us ${rangeWords(byEye(Number(f.nm)))} back. They'll look for us where they left us. ${f.place ? `Shall we stand back, and lie off ${f.place} for her?` : "Shall we heave to for her?"}`;
     case "boat-no-nearer":
       if (f.unseen === "yes") return `The ${f.name} should be coming back to us, sir, and we can't see her.${f.remedy === "heave-to" ? " Shall we heave to for her?" : ""}`;
       return `The ${f.name}'s trying to come back to us, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes.${f.remedy === "heave-to" ? " Shall we heave to for her?" : f.remedy === "close" ? " Shall we run down to her?" : ""}`;

@@ -15,6 +15,7 @@ import { ours, type World } from "./world.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { eveningHour } from "../core/clock.ts";
+import { LONG_OVERDUE } from "./leaving-boat.ts";
 import { makingFor, orderedPlace, type LevelStep } from "./level-orders.ts";
 
 /** Within this of the cove (m), by the reckoning, she is lying off it, as the orders ask: two miles. */
@@ -57,9 +58,6 @@ export function lateLight(world: World, from: number): string | null {
   const lead = feelsIn(world) ? " There's no bottom with the hand line, so we may be farther off than we think, and it will find us bottom before we're too near." : "";
   return `we should have seen it by now if we lay where we think.${lead} Shall we stand in closer? (take us closer to the land)`;
 }
-
-/** Overdue this long (s), the boat is spoken of again (T218: said once at eleven, and nothing more till daylight). */
-const LONG_OVERDUE = 1800;
 
 /** The boat away on the errand: wait for her; long overdue, or the night over, what the first lieutenant would do. */
 export function boatAwayStep(world: World, from: string): LevelStep {

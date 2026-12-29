@@ -200,7 +200,9 @@ A way to play it:
    If she goes in with their light seen and not answered, he asks once whether to show them one. He asks each time, until you have told him to send her in.
    If you are not sure what comes next once their light is seen, say `next`: the first lieutenant names the step before time runs on.
 5. She is away an hour or two. Say `next`, and time runs on until something happens: the boat sighted again, a light, a
-   change in the weather, a question ([Time](time.md)). Say it again to go on waiting.
+   change in the weather, a question ([Time](time.md)). Say it again to go on waiting. See that the ship waits as well: the boat
+   comes back to where you are. If she has way on and is leaving her, the first lieutenant says so when she has run about four cables, and
+   offers to heave to, or to stand back; told `no`, he says it again a mile off, and at three and six.
 6. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
    and the boat back, the service is done: "landed unseen". Then `stand out to sea`: the master takes her off (weighing
    first if she is at anchor), and the night is over. The last page says how it was left, whichever way it ended. Ordered before then, he takes her out all the same, and the first
