@@ -50,6 +50,7 @@ const CHANNEL: readonly Row[] = [
   [/^(?:are|will|shall|do) (?:we|she)(?: (?:going to|be going to))? (?:have|find|get) (?:enough |plenty of |any )?water(?: enough)?\b.*$/, "is there enough water on the bar"],
   [/^(?:you )?(?:tell|give|call)(?: (?:me|us|out))* (?:what|which way|course|courses|where)(?: (?:to|i|we|should|must|ought|have|are))* ?(?:steer|go|head|hold)?(?: .*)?$/, "what course should I steer"],
   [/^(?:take|bring|get|stand|go|sail|run|carry)(?: (?:her|us|ship))?(?: (?:on|in|back|closer|nearer))+ (?:till|until|to where|as far as|to)(?: (?:there is|there's|we (?:find|have|get)|she (?:finds|has)|a|some|any|where|place|bottom|ground|water|depth|that|which|we|she|you))+ can (?:anchor|lie|bring up|let go)(?: (?:in|on|there))*$/, "anchor outside the sands"],
+  [/^(?:carry|go|stand|keep|run) (?:on )?(?:in )?(?:on )?(?:to|for) where (?:we|she|you)(?:'ll|'re)? (?:(?:will|are|is|can|should|to|going|mean|means|want|wants) )*(?:anchor|be anchored|lie|bring up)$/, "anchor outside the sands"],
   [/^find (?:us |me |her )?(?:a |an |some )?(?:safe |good |quiet )?(?:somewhere|place|berth|spot|anchorage)(?: (?:safe|good|quiet))?(?: (?:out|outside|clear|off|of|sands?|bar))*(?: (?:to|for her to|where (?:we|she) can) (?:anchor|lie|wait|bring up))?$/, "anchor outside the sands"],
   [/^(?:have we|did we|we have) miss(?:ed)? (?:it|tide|water|our (?:tide|chance))$/, "is there enough water on the bar"],
   [/^what now$|^now what$|^what (?:do|should) (?:we|i) do now$|^what(?:'s| is)? next$/, "what do I do now"],
@@ -138,7 +139,7 @@ const LYING_TO: readonly Row[] = [
   [/^(?:has|have|is|are|did|do you think)(?: (?:boat|cutter|they|she))+ (?:got|get|gone|reached|reach|at|on|there|in)\b.*(?:beach|shore|cove|in|there)(?: yet)?$|^how (?:long|soon) will (?:boat|cutter|she|they|he|mr lisle) be (?:gone|away|back)$|^when will (?:boat|cutter|they|he) be back$/, "where is the boat"],
 ];
 /** The boat to go in with the passengers, and nobody landed yet. */
-const LANDS: readonly Row[] = [[/^(?:off|away|in)(?: (?:you|he|she|they) (?:go|goes))? with (?:boat|cutter|her|them|(?:our |your )?(?:4|passengers|guests|people|friends))$/, "land the passengers"]];
+const LANDS: readonly Row[] = [[/^(?:off|away|in)(?: (?:you|he|she|they) (?:go|goes))? with (?:(?:boat|cutter|her|them) (?:and|with) )?(?:boat|cutter|her|them|(?:our |your )?(?:4 )?(?:4|passengers|guests|people|friends)(?: of them)?)$/, "land the passengers"]];
 const HOME: readonly Row[] = [[/^(?:(?:go|head|steer|sail|get|take|bring|be|back|straight|off|us|her|all|everybody|them) )*(?:home|back to jersey|to jersey|to gorey)(?: to (?:jersey|gorey))?$/, "take us home"]];
 
 /** A remark, which asks nothing and orders nothing. It is let go only when nothing reads it. */

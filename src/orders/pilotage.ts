@@ -850,6 +850,8 @@ function makingFor(world: World, v: Vessel): { place: string; offNm: string; pul
 function leeShore(world: World, v: Vessel): Seen | null {
   if (v.crew.moored || v.comingTo || tackleOf(v).some((a) => a.where === "down")) { delete v.leeRoom; return null; }
   if (v === world.ships[0] && offAndOn(world)) return null;
+  // Standing down by order to the berth outside the sands that the master himself has chosen: "letting go here won't hold her", and he let go four minutes after (played on the page, 2026-12-29).
+  if (world.channel && v.anchorThere && v.order?.id === v.anchorThere.order && v.order.status === "active") { delete v.leeRoom; return null; }
   const notes = (v.leeRoom ??= []);
   if (!notes.length || world.t - notes[notes.length - 1]!.t >= LEE_NOTE - 1e-9) {
     // Not working to windward, the note says so and no more: no window that holds it is judged, so her place by the land and

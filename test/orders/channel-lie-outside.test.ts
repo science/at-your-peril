@@ -12,7 +12,8 @@ import { levelStep } from "../../src/orders/level-orders.ts";
 import { anchorValues } from "../../src/command/deck-lexicon.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
-import { ours, type World } from "../../src/orders/world.ts";
+import { layOffEntry } from "../../src/orders/channel-entry.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => { const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
@@ -121,4 +122,13 @@ it("weighing when no boat could have the soldiers off in time, he is not told of
     say(s, "let go the anchor"); say(s, "wait 5"); w.officers.inquiry = null; return say(s, "weigh anchor");
   };
   expect(weigh(18, 30)).toMatch(/on the beach yet/); expect(weigh(20, 40)).not.toMatch(/on the beach yet/);
+});
+
+it("standing down to the berth that he has chosen outside the sands, the master does not say that no anchor would hold her", () => {
+  const w = pilotsLevel(3), me = ours(w); w.t = at(16, 50); layOffEntry(w);
+  Object.assign(me.ship, onTheLine(-2100 - 3 * 1852, 300), { heading: 349, u: 2.5, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 349 }; me.lights = "darkened"; delete w.reckoned;
+  for (let i = 0; i < 4; i++) stepWorld(w);
+  const s = session(w); say(s, "anchor outside the sands"); const told: string[] = [];
+  for (let i = 0; i < 3 * 7200 && !me.crew.moored; i++) for (const e of stepWorld(w)) if (e.data?.kind) told.push(String(e.data.kind));
+  expect(me.crew.moored).toBeTruthy(); expect(told).not.toContain("lee-shore");
 });
