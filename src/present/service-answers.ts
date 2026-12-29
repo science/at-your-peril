@@ -43,7 +43,7 @@ export function taskAnswer(world: World, told = false): string | null {
   if (plain) return plain;
   // In the channel, the pilot's course before anything: it will not wait (a captain on the page, 2026-12-28).
   const his = pilotsCourse(world);
-  if (his !== null) return `Renouf would have her steer ${compassWords(his)}, sir, to bring the marks in one. (steer ${compassWords(his)})`;
+  if (his !== null && !ours(world).ship.aground) return `Renouf would have her steer ${compassWords(his)}, sir, to bring the marks in one. (steer ${compassWords(his)})`;
   const step = levelStep(world), aims = world.aims;
   const ashore = !!world.channel && !!step && !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore"); // the landing done, it is no longer said that they are to land them
   const whole = aims?.length && !(told && step) && !ashore ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";

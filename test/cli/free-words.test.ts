@@ -11,7 +11,7 @@ const begun = () => {
 };
 
 describe("advice followed", () => {
-  it.each(["Yes, do that then.", "Do that.", "All right, let's do as he says.", "do what the master advises, please", "Do that, and let's not dawdle."])("%s", (words) => {
+  it.each(["Yes, do that then.", "Do that.", "All right, let's do as he says.", "do what the master advises, please", "Do that, and let's not dawdle.", "Do that then, and quick about it"])("%s", (words) => {
     const { w, say } = begun(); say("lay off the entry for me"); say("resume"); say("wait 1");
     expect(say("what would you advise?")).toContain("(full and by on the larboard tack)");
     expect(say(words)).toMatch(/full and by/i); expect(ours(w).order?.spec.kind).toBe("full-and-by");

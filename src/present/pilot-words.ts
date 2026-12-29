@@ -110,7 +110,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
 
 /** How the tide sets and till when, as he has it. */
 export function pilotTideWords(n: PilotNow): string {
-  if (n.set.kn < 0.25) return "There's no tide to speak of here now.";
+  if (n.set.kn < 0.25) return "There's no stream to speak of here now.";
   return `The tide sets ${setTowards(n.set.toward)}, ${rateWords(n.set.kn)}${n.set.turns !== undefined ? `, till ${aboutTimeWords(n.set.turns)}` : ""}.`;
 }
 

@@ -43,3 +43,10 @@ it("asked after a light, the first lieutenant does not say that the friends have
 });
 it("the jolly boat coming off is not said to be aboard", () => { const { say } = outside(); const said = say("where are the boats?"); expect(said).toMatch(/jolly boat's coming off/); expect(said).not.toMatch(/jolly boat is aboard/); });
 it("what there is to do, asked after the landing, leaves out what is done", () => { const { say } = outside(); const said = say("what do I do now?"); expect(said).not.toMatch(/to land the passengers|take her in/); expect(said).toMatch(/boats|soldiers/); });
+it("fast on the sand he is not told to steer for the marks", () => {
+  const w = start(), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), ask = () => execute(s, "what do I do now?").join(" ");
+  Object.assign(me.ship, onTheLine(-1200, -60), { heading: PILOTS_LINE, u: 1.5, v: 0, r: 0 }); delete w.reckoned; delete w.channel!.planning; me.crew.helm.order = { kind: "course", heading: 180 } as never;
+  w.pilot = { ...w.pilot, seen: { t: w.t, found: [{ ...ofKind("off-the-line"), facts: { steer: "157.5" } }] } } as never;
+  expect(ask()).toMatch(/would have her steer south-southeast/);
+  me.ship.aground = { since: w.t } as never; expect(ask()).not.toMatch(/would have her steer/);
+});
