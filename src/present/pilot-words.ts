@@ -87,7 +87,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     case "bar-water":
       if (f.early) return `There's no water on the bar for her yet, Captain, nor will be till ${aboutTimeWords(Number(f.early))}: stand on, and you'll put her on it. Put her about and stand out, and come back to the entry then.${f.standOff ? ` (${f.standOff})` : ""}`;
       if (f.weigh) return `There'll be water on the bar for her by the time she's under way and up to it, Captain, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we weigh, and stand in for the entry?`;
-      if (f.open) return `${f.now ? "There's water on the bar for her now, Captain" : `It's about ${minutesWords(Number(f.back))} back to the entry for her, Captain, and there'll be water on the bar in about ${minutesWords(Number(f.wet))}`}, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we stand in for the entry?`;
+      if (f.open) return `${f.now ? "There's water on the bar for her now, Captain" : `It's about ${minutesWords(Number(f.back))} back to the bar for her, Captain, by the entry, and there'll be water on it in about ${minutesWords(Number(f.wet))}`}, and the light will show us the marks till ${aboutTimeWords(Number(f.light))}. Shall we stand in for the entry?`;
       return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}. Stand off to windward again, and come back to it then: if she lies to, the tide will set her past it.${f.standOff ? ` (${f.standOff})` : ""}`
         : `Mind the bar, Captain. There's water on it for you till ${tillWords(Number(f.until))}, and after that you're here till morning.`;
     default: return "";

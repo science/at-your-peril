@@ -658,7 +658,7 @@ export function channelChecks(world: World): Seen[] {
   if (bar && me.crew.moored && standsInNow(world, bar)) {
     out.push(noticed("bar-water", { grace: 0, matter: "weigh", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), weigh: "yes" }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } }));
   } else if (bar && standsInNow(world, bar)) {
-    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : { back: String(Math.max(1, Math.round(timeTo(world, orderedPlace(world, ENTRY)!) / 60))), wet: String(Math.max(1, Math.ceil((bar.from - world.t) / 60))) }) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
+    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : { back: String(Math.max(1, Math.ceil(toTheBar(world, orderedPlace(world, ENTRY)!) / 60))), wet: String(Math.max(1, Math.ceil((bar.from - world.t) / 60))) }) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
   }
   if (bar && stage !== "offing" && world.t >= bar.from && bar.until - world.t <= SHUTS_WITHIN) {
     out.push(noticed("bar-water", { grace: 0, matter: "going", proposal: null, facts: { until: String(Math.round(bar.until)) } }));
