@@ -31,6 +31,7 @@ g.w.officers.inquiry = { kind: "lights-showing", role: "first-lieutenant", natur
     expect(ours(w).sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "topsails" });
   });
   it("says so when the second is not understood", () => { const { w, say } = asked(); expect(say("Yes. And give the cook my compliments on the pudding.")).toMatch(/understand/); expect(w.officers.inquiry?.kind).not.toBe("lights-showing"); });
+  it("nor a question with it", () => { const { w, say } = asked(); expect(say("Yes, darken her, and what have we got till the tide turns, by the way?")).toMatch(/understand|tide|water/); expect(w.officers.inquiry?.kind).not.toBe("lights-showing"); });
   it("a yes that only enlarges on itself is one yes", () => { const { w, say } = asked(); expect(say("Yes, please do that, that's a good idea.")).not.toMatch(/understand/); expect(w.officers.inquiry?.kind).not.toBe("lights-showing"); });
 });
 

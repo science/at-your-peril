@@ -57,6 +57,7 @@ const CHANNEL: readonly Row[] = [
   [/^(?:are|is|have|do|does|will) (?:they|2|marks|2 marks|those marks|those 2|rock|mill|it|rock and mill|rock and windmill)(?: (?:come|coming|closing|getting|still|nearly|yet|now|all|look|looking|be))* (?:together|in line|in 1|lined up|line up|right|true|open|opening|apart|shut|closed|near|close|on)(?: (?:yet|now|enough|to you|with (?:each other|mill|windmill|rock)))*$/, "are we on the line"],
   [/^which (?:way|direction) (?:do|should|must) (?:we|i|she) (?:need|want|have|ought)? ?(?:to )?(?:go|turn|steer|come|head)\b.*$/, "what course should I steer"],
   // How far.
+  [/^(?:is|was) (?:this|that|it|here)(?: (?:place|pool|it|spot|anchorage|where|we|let go|anchor|drop|to|should|stop|our))+$/, "where is the pool"],
   [new RegExp(`^(?:how far|how much further|how much farther|how long|where)(?: is it| have we| do we have|'s)?(?: (?:got|left|still|to go|now))* (?:to|is|from|for)? ?(?:this |that |our |your )?(?:pool|anchorage)(?: .*)?$`), "where is the pool"],
   [/^how(?:'s| is| are| does| do) (?:that |those |our |seaweed |2 )*(?:rock|marks|mill|windmill)(?: (?:and|under|over) (?:that |seaweed )?(?:rock|mill|windmill))?(?: (?:look|looking|doing|bearing|standing|lie|lying|now|from here))*$/, "are we on the line"],
   [/^(?:what|which) (?:course|way|heading) (?:should|must|do|ought|shall|would) (?:i|we|she|you)(?: (?:to|be|have|want|like))* (?:steer|steering|hold|holding|make|making|go|going|head|heading|on)\b.*$/, "what course should I steer"],
@@ -106,6 +107,7 @@ const FETCHED: readonly Row[] = [
   [/^send jolly boat(?: (?:in|ashore|back|again|off))*$/, "send the jolly boat for soldiers"],
 ];
 const BOATS: readonly Row[] = [
+  [/^(?:turn|swing|bring|point|put|get)(?: (?:her|ship|us|her head|her bows))?(?: (?:round|around|about))?(?: (?:so (?:that )?(?:she is|she's|it is)|to|and))*(?: (?:face|facing|pointing|point|pointed|head|heading|lie|lying))*(?: (?:to|out|at|towards?|for|back))* (?:sea|way out|bar|out|way we came(?: in)?|open sea)(?: (?:after that|afterwards|after|again|now|ready|ready to go))*$/, "turn her head out"],
   [/^(?:put|get|land|set|take|send|see) (?:our |4 (?:of )?)*(?:guests|visitors|friends|passengers|people|them|agents)(?: (?:all|safely|quietly))* (?:ashore|in|in now|on beach|on shore|on to beach|off(?: ship)?)$|^get (?:our |4 (?:of )?)*(?:guests|visitors|friends|passengers|people|them|agents) in(?: to)? (?:cutter|boat)(?: and (?:send|get) (?:her|it|them) (?:in|off|away|ashore))?$/, "land the passengers"],
   [/^(?:put|get|have|lower|hoist|swing|sway) (cutter) (?:out|over(?: side)?|ready(?: in water)?|in(?: to)? water|down)(?: (?:now|ready|to go|to go in))*$/, "hoist out the cutter"],
   [/^(?:1|a|our|one) light(?: (?:back|in answer|to them|for them|from us|only))*$/, "answer the light"],

@@ -27,11 +27,11 @@ export function afterYes(line: string, asked: string, placed: (l: string) => boo
   if (!m) return null;
   const joined = /and|then|[.;:!]/i.test(m[1]!), inAsked = new Set(plain(asked).split(" "));
   const enlarges = (p: string): boolean => (p.includes(",") && p.split(",").every((x) => !x.trim() || enlarges(x))) || isRemark(p) || doesThat(p) !== null || plain(p).split(" ").every((w) => inAsked.has(w) || (w.length > 3 && [...inAsked].some((x) => x.slice(0, 3) === w.slice(0, 3))) || /^(?:do|them|it|her|that|so|then|now|at|once|one|a|the|and|yes|to|for|you|may|can)$/.test(w));
-  const pieces = line.slice(m[0].length).split(/(?<=[.?!;:])\s+/);
+  const said = line.slice(m[0].length).split(NEXT_SAID).filter(Boolean), pieces = [...said];
   while (pieces.length && enlarges(pieces[0]!)) pieces.shift();
   const rest = pieces.join(" ").trim().replace(/^(?:and|then|but)\s+/i, "");
   if (!rest) return "";
-  return joined || pieces.length < line.slice(m[0].length).split(/(?<=[.?!;:])\s+/).length || placed(rest) ? rest : null;
+  return joined || pieces.length < said.length || rest.endsWith("?") || placed(rest) ? rest : null;
 }
 
 const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk|up we go)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|with me|with you|together|we go|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
@@ -42,7 +42,7 @@ export function walkSaid(words: string): "deck" | "below" | null {
 }
 
 /** Where one thing said ends and a question begins: after a stop, or a question joined on to another by "and". */
-const NEXT_SAID = /(?<=[.?!;])\s+|\s*,?\s+and\s+(?=(?:how|what|where|when|which|who|why|are|is|can|will|do|does|have|has|could|should)\b)|\s*,\s+(?=(?:have|are|did|can|will) (?:we|they|you)\b)/i;
+const NEXT_SAID = /(?<=[.?!;:])\s+|\s*,?\s+and\s+(?=(?:how|what|where|when|which|who|why|are|is|can|will|do|does|have|has|could|should)\b)|\s*,\s+(?=(?:have|are|did|can|will) (?:we|they|you)\b)/i;
 /**
  * A line with a question in it and another thing beside, each to be read by itself: "What now, pilot? Have we missed the tide?" had "One thing at a time, sir",
  * or one of the two and no word of the other. Null where a piece is not to be made out, or there is only one that is no remark.
