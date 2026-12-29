@@ -17,6 +17,50 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T277. Why the boats cannot fetch soldiers all night (the user, 2026-12-29) *Being built.*
+
+The user: "We need a reason why the captain can't just take the ship out into deeper waters and keep ferrying the cutter and jolly boat into the beach to pull off more soldiers all night"; "a reasonably factual answer". And: "The patrol, and the commander of the royalist troops tells the captain this during the on-boarding: soldiers that can[not] be collected by midnight are ordered to disperse and hide. Then the reports come in from the cutter and jolly boat officers that "we can't pick up any more men, the water is too low, and the mud between the coast and the boats is waist deep and the men will drown trying to get to the boats. We'll have to leave them" (in period speech)".
+
+- **The commander says it as he comes aboard:** the French walk the sands at low water, so whoever has not been fetched by midnight is under orders to disperse and hide. It takes the place of "they leave the beach at nine" everywhere it is said or written, and of nine o'clock in the rule.
+- **The water ends the ferrying, and not the clock.** The boats go on till there is too little water between the pool and the high-water shore. Then the officer of the boat reports it: too little water, mud to a man's waist, men would drown in it, they must be left. In period speech, once for the night, from whichever boat finds it first. She may have come back with nobody.
+- The morning's flood is no second chance: they are gone, by the order above.
+- By the game's tide a boat has no water on the bar from about 20:35. Work out the hour for the beach from the same tide, say it in the plan, and measure again how many come off: as told, by the boats sent back as she goes out, and with both from the first. Nothing is tuned.
+- Kept: a ship that never went in brings off one boatload; the last load met outside is hinted at by nobody.
+
+### T278. The week for raiding: the feint, no gale, and what a warned coast costs (the user, 2026-12-29) *Being built.*
+
+- **The feint.** The user: "the best strategy, which can come up in war council, is conduct a surprise raid, then show the ship in on another location but don't raid it, then conduct a second raid in a different location. This scatters the defenses and confuses the defenders. Without that middle showing of the ship, the second raid should be harder." One officer puts it forward in council as his plan, beside the others' different plans.
+- **A second raid with no showing between:** half as hard as a warned coast: about one fifth less likely to succeed, and half as many killed and wounded again.
+- **No gale in the week,** in half the weeks or any: all three choices are the captain's. Ordinary wind still varies. `anchorage` stays a level by its name.
+- **A warned coast at Erquy, played:** the losses come down from four times to twice, the user's own figure. The chance at the cove stays as it is.
+- **The first lieutenant proposes the cove** for the landing at Erquy, and says why. The captain may still take the strand.
+- **The pickup a little harder after a raid at Erquy or an alarmed coast,** so that the officers' warning is true. It stays the simple pickup by the cutter.
+- Left out: batteries firing on the boats ("I thought the idea was to land the raiding force some distance from the forts, so the ship wasn't vulnerable to cannon fire?") and signal posts roused by a raid.
+
+### T279. What mission 2 is judged by; the extra boat cut; the bay on the chart (the user, 2026-12-29) *Being built.*
+
+- **Two esteems.** The user: "the raids matter more to the admirality and whatever sponsors like Darrow know about the task. But the french soliders delivered to Jersey Captain is what wins his esteem. That said, the deaths of a few in raiding does not diminish his esteem at all. I would say 75% esteem from soliders for Jersey and 75% esteem for successful raids from admirality (since the raids can be more easily shared in the halls, whereas the soliders might not be known to more than a narrow few)." So d'Auvergne: three quarters the soldiers brought off, one quarter the raids. The Admiralty and Sir Edmund: three quarters the raids, one quarter the soldiers. ("Darrow" is taken to be Sir Edmund Carrow.) No figure is shown to the player.
+- **The dockyard's extra boat is cut,** the scene with the master attendant and all: a third cutter or a larger launch. An old save that has one still loads.
+- **The pilot's bay is marked on the week's chart on an empty stretch of the same coast,** some miles from Erquy and its batteries, so that chart and castle scene agree.
+- The last page (she sails for Plymouth, the soldiers drilling) stays. The pilot is still lost for the week if she stands out to sea without him.
+
+### T280. The bar told in words, drawn if asked; both boats (the user, 2026-12-29) *Being built.*
+
+- **The pilot tells where the bar is by where the entry is,** and draws nothing of himself. The user: ""you can enter the channel only from the west, where the sandbar is lower, and by 415pm today you should have enough water to pass over."" "The text instructions are I think an interesting addition."
+- **Asked, it is drawn:** "players who want to ask for things to be drawn on the map can have that - so "draw the pool" or "draw the sandbar" can work." The pool is drawn today; the sandbar is to be added.
+- **On the roadmap, not now:** asking for it costs the captain some of his officers' regard, and he is told so before it is drawn.
+- **"Hoist out both boats"** does what a yes to the first lieutenant's own offer does.
+
+### T281. The faces, judged for the first time (the user, 2026-12-29) *Waits for a session on the host, with dev-1 shut down.*
+
+- **D'Auvergne: neither.** "They resemble Ashby too much. I think the nose. Try to make him more of an aristocratic frenchman." So neither the first nor "Bouillon".
+- **The count, the chevalier and Mademoiselle Corlay stand.**
+- **Renouf takes the abbé's face:** "the abbe and Renouf are too similar - I would pick the abbe portraits to use for the pilot".
+- **The abbé is made anew:** thin, small, sallow and dark as a Spaniard, young-looking, hawklike.
+- **The master a little stouter and jollier,** his face red from a life at sea; no beard, and "not that fat".
+- **Mr Ashby in the wide pictures: two versions of each,** one with him and one with the officer who has his place. That is two paintings more.
+- "I'll review more photos later": the rest of `look.html` is not yet judged, and nothing is painted till it is.
+
 ### T276. The work moved back from the host to dev-1 (the user, 2026-12-29)
 
 The user: "Write up a ticket to transfer the work back to the dev-1 vm and I'll restart there to continue the work."
@@ -46,7 +90,7 @@ The night of 28 December was worked on the host, with dev-1 shut down, so that U
 - Tell the user in a few lines whether all is well, and go on to step 3.
 
 **3. The work, in this order**
-1. **The interview**, when the user says "ready". The first two questions: what the mission is judged by, and which d'Auvergne (the page is `.claude/night-2026-12-28/pictures/look.html`; the second, older one is recommended). Then the questions in `docs/review/uat-2026-12-28.md`, and those below.
+1. **The interview.** Its first part was held 2026-12-29 (T277 to T281, `decisions.md`): questions 1, 3 to 6, 8 to 11, 13, 14, 16 and 17 of `docs/review/uat-2026-12-28.md` are answered. Left there: 2, 7, 12 and 15; and those below.
 2. **The user plays mission 2.** How to start it and what to look for is in the same file. What they find goes before everything else.
 3. **When they have played it and say so:** the channel's night takes the old landing's place in every new career (`the-night-joined.md`). Until then only a save made with `--channel-night` has it.
 4. **When they have judged the faces:** painting, steps 5 to 7 of "For the host: paint them" in `the-jersey-scenes.md`. `paint.ts` costs money ($9.63 of the $20 was spent) and runs only from the main checkout. It does not need Unreal. Taking a photograph again does: the second d'Auvergne needs his castle pictures taken again and a standing coat cut, and that means the host once more, with dev-1 shut down.
@@ -54,9 +98,6 @@ The night of 28 December was worked on the host, with dev-1 shut down, so that U
 6. **At the next paid re-record of Jev:** the verb for her heading (`docs/review/rerecord-queue.md`). About 47 cents went on Jev in the night of the 28th.
 
 **Questions for the interview that are not in the play sheet**
-- Should Renouf say which way the bar lies, roughly ("to the southward")? He gives the hours of its water and the distance.
-- "Mark the pool for me" still has the master mark it on the chart, though such places were ruled the captain's to work out. Should it stay?
-- "Hoist out both boats" leaves the jolly boat at the davits, and the first lieutenant says why. Should it do what a yes to his own offer does (recommended: yes)?
 - For five minutes a plain "yes" steers the course that the pilot has just given (built; keep it?).
 - Going out with both boats still fetching costs nothing at the bar, though no light is left there. Should it be harder?
 - The boats want a metre of water, where 0.6 would float them. Right?

@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29 (the interview on mission 2; T277 to T281 have the user's words)
+
+- **The mission wins two esteems, by different things.** Captain d'Auvergne's comes three quarters from the soldiers brought off and one quarter from the raids; the Admiralty's and Sir Edmund's, three quarters from the raids and one quarter from the soldiers. Men lost in the raids cost nothing with d'Auvergne. It takes the place of "a hundred men count as much as two batteries".
+- **The ferrying ends for want of water,** with mud to a man's waist between the shore and the boats, and the soldiers not fetched by midnight disperse and hide, for the French walk the sands at low water. It takes the place of nine o'clock.
+- **A hundred men stay just within the reach of a very good captain,** as measured, and no officer hints at the last load met outside.
+- **The week is for raiding.** The plan of a raid, the ship shown elsewhere, and a second raid is one officer's in council. A second raid without the showing is half as hard as one on a warned coast. No gale takes a day of it. A warned coast costs twice the men and not four times.
+- **The pickup is a little harder on a coast that has been alarmed.** The batteries do not fire on the boats, for the party is landed well away from them.
+- **The pilot tells the bar in words. What is asked for is drawn;** that it costs the officers' regard is for later.
+- **The dockyard's extra boat is cut. The pilot's bay lies on an empty stretch, miles from Erquy.** The last page stays, and so does the loss of the pilot when she puts to sea without him.
+- **The faces:** neither d'Auvergne; the abbé's face for Renouf, and a new abbé; the master stouter and redder.
+
 ## 2026-12-29 ("next", with the night's one task before him)
 
 - **"Next" does not run on while the night's one task waits for the captain's yes or no** (decided here, from the rehearsal of mission 2, `docs/review/mission-2-rehearsal.md`; for the user to judge when he plays): their light to be answered, the four to be sent in or fetched, the soldiers to be brought off. The first lieutenant asks again each time, and the clock stands.
