@@ -598,7 +598,7 @@ She gains a load for each boat while the ship goes out, and the boats are the so
 
 Found in agents' plays: a captain at anchor in the pool with half an hour before their light could be seen was never told that both boats could be got ready. The first lieutenant now offers it once (`boats-ready`;
 `src/orders/boats-ready.ts`, `test/orders/boats-ready.test.ts`), four minutes after the cable is veered: "We'll want both boats once their light's seen, sir, and they're at the davits yet. Shall I hoist them out now, and have them
-lie ready?" It gives way to the master's question of her head.
+lie ready?" The master's question of her head comes first.
 
 - **A yes** lowers the jolly boat and veers her astern on her painter, and then hoists out the cutter to the boat rope, which has one place: seven minutes. With the cutter lying there already he asks for the jolly boat alone, and the cutter keeps her place.
 - **A no,** or the captain's own order for the jolly boat, ends it. It is not made once the light has been seen or the captain has said that he is to be called for it, nor with the passengers landed.
