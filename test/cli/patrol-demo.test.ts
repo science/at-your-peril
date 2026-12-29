@@ -37,7 +37,7 @@ describe("the patrol lugger, played", () => {
     expect(played).toMatch(/A light on the shore, sir/);
     expect(say(s, "answer with one light")).toMatch(/One light toward the shore/);
     expect(say(s, "land the passengers at the cove")).toMatch(/I'll hoist out the cutter/);
-    on(s, /Mr Lisle is away/);
+    on(s, /Mr Lisle is taking the passengers into her/);
     expect(say(s, "show three lights")).toMatch(/Three lights toward the shore, aye aye, sir/);
     expect(errandBoat(w)).toBeTruthy();
     say(s, "show one light");

@@ -62,8 +62,8 @@ describe("the aim, as true at the moment the clock stops as after it", () => {
     for (let i = 0; i < 8 && !w.lanterns![0]!.watch?.reported; i++) execute(s, "next");
     execute(s, "answer with one light"); execute(s, "land the passengers at the cove");
     let said = "";
-    for (let i = 0; i < 6 && !/Mr Lisle is away/.test(said); i++) said = execute(s, "next").join("\n");
-    expect(said).toMatch(/Mr Lisle is away/);
+    for (let i = 0; i < 6 && !/Mr Lisle is taking the passengers into her/.test(said); i++) said = execute(s, "next").join("\n");
+    expect(said).toMatch(/Mr Lisle is taking the passengers into her/);
     expect(levelAim(w)).toMatch(/^Keep the ship unseen/);
   });
 });
