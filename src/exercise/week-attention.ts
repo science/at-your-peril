@@ -57,6 +57,12 @@ export function quietDay(att: Attention, busy: readonly DistrictId[]): void {
   for (const d of DISTRICTS) if (!busy.includes(d.id)) att[d.id] = REST + (att[d.id] - REST) / 2;
 }
 
+/** What is left at a place, after so many quiet days, of one noise made at another, with the alarm that ran along the coast from it. */
+export function leftOf(where: DistrictId, noise: Noise, at: DistrictId, days: number): number {
+  const a = restingAttention(); raise(a, where, noise);
+  return (a[at] - REST + NOISE.alarm) / 2 ** days;
+}
+
 /** The attention summed over the bay: what sends the warship out (model 5). */
 export function roused(att: Attention): number {
   return DISTRICTS.reduce((s, d) => s + att[d.id], 0);

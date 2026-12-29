@@ -50,7 +50,9 @@ export interface RaidNight {
   /** The royalist soldiers aboard who are fit to go with them (the-royalists.md, R2); absent, on a night of a week that was never told of any. */
   royalists?: number;
   /** What the night costs by the user's rule (`tollOf`): the dice for the killed and the wounded; and on a coast that was warned, whether the guard stands them off. Absent with `royalists`. */
-  toll?: { killed: number; wounded: number; warned?: { stoodOff: boolean } };
+  toll?: { killed: number; wounded: number; warned?: { stoodOff: boolean }; sitting?: true };
+  /** They are sitting up for her after another raid, and she has been shown nowhere since (week-feint.ts); and whether that is what stands them off. Never on a coast that was warned. */
+  sitting?: { stoodOff: boolean };
   /** When the moon sets, if there is light enough in her to matter. */
   moon: number | null;
   /** In a hundred: that they come up to it unseen, that they carry it, and that they are off again before anybody can stop them; and what the coast's watch adds to the cost. Before anything is settled. */
@@ -59,7 +61,7 @@ export interface RaidNight {
 }
 
 /** What is so on the night; what is given is as in `nightOf` (cutting-out.ts). */
-export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined }, rng: Rng): RaidNight {
+export function raidNightOf(o: { battery: string; day: number; first?: number | undefined; weather: DayWeather; leaders: readonly [Leader, Leader]; roused: number; armed: number; strength: number; royalists?: number | undefined; /** Every battery has been told of her, and stands to its guns (`Week.alarmed`). */ warned?: boolean | undefined; /** They are sitting up for her after another raid (week-feint.ts). */ sitting?: boolean | undefined }, rng: Rng): RaidNight {
   const site = SITES[o.battery]!, eve = dayEpoch(o.day, o.first) + 12 * 3_600_000, high = highWater(eve), at = place(BATTERY_PLACES[o.battery]!);
   let moon: number | null = null;
   if (moonPhase(eve).fraction > 0.1) for (let t = 18; t < 31; t += 0.25) if (skyPlace("moon", eve + (t - 20) * 3_600_000, at).altitude > 0) moon = t;
@@ -70,10 +72,11 @@ export function raidNightOf(o: { battery: string; day: number; first?: number | 
     clear: Math.round(86 - 26 * o.roused) + site.clear - (o.weather.force >= 5 ? 6 : 0), danger: Math.round(20 * o.roused) + 4 * o.armed,
     dice: { way: die("the way is lost"), seen: die("they are seen"), carry: die("it is carried"), clear: die("they are off in time"), work: die("the spikes are in when they are called"), sign: die("what is seen from the ship"), missing: die("somebody is left behind"), wounds: times(8, "a man wounded"), deaths: times(4, "a man killed"), leader: die("the officer who leads"), fell: times(15, "whether a man lost was a marine") },
   };
-  if (o.royalists === undefined && !o.warned) return night;
+  const up = (die: number): Pick<RaidNight, "sitting"> => (o.sitting && !o.warned ? { sitting: { stoodOff: die <= SAT_UP } } : {});
+  if (o.royalists === undefined && !o.warned) return o.sitting ? { ...night, ...up(die("those who sat up for them stand them off")) } : night;
   // Drawn last, so that no other die is moved.
   const toll = { killed: die("how many are killed"), wounded: die("how many are wounded") }, stood = die("a guard that was warned stands them off"); night.dice.fell.push(...times(90, "who each man lost was"));
-  return { ...night, toll: { ...toll, ...(o.warned ? { warned: { stoodOff: stood <= STOOD_OFF } } : {}) } };
+  return { ...night, ...up(stood), toll: { ...toll, ...(o.warned ? { warned: { stoodOff: stood <= STOOD_OFF } } : o.sitting ? { sitting: true } : {}) } };
 }
 
 /** What the royalists do for a raid at the most (`helpOf`; ESTIMATES): at the wall, on the way to it, and coming off, for they know the lanes and are more to turn round with. */
@@ -81,6 +84,9 @@ const HELP = { hold: 24, quiet: 16, clear: 8 };
 const help = (n: RaidNight) => helpOf(n.royalists ?? 0);
 /** On a coast that has been warned a raid is two fifths less likely to succeed, and has twice the killed and wounded (the user, 2026-12-28): so often in a hundred the double guard stands them off, whatever the plan. */
 const STOOD_OFF = 40, WARNED_COSTS = 2;
+/** A second raid with no showing of the ship between is half as hard as that (the user, 2026-12-29): one fifth less likely to succeed, and half as many killed and wounded again. So often in a hundred those who sat up stand them off; and what the figures are raised by, which is less than a half, because a party stood off loses more in any case (measured, scripts/feint.ts). */
+const SAT_UP = 20;
+export const SITTING_COSTS = 1.35;
 /** What a raid costs on the average, whoever is in it (the user, 2026-12-28), at the danger that the first lieutenant's plans come to on the average (measured): a quiet one costs much less, and a party that is beaten off much more. */
 const TOLL = { killed: 5, wounded: 15 }, USUAL_DANGER = 44;
 /** Seventy on shore are more to be hit than fifty, though they are the likelier to win (ESTIMATE): by so much, with all of the royalists that the boats hold. */
@@ -89,7 +95,7 @@ const MORE_ON_SHORE = 0.3;
 const MOST = 0.8;
 /** The killed and wounded of a raid by the user's rule, at so much danger, in a party of so many. The officer who led is among them, if he fell. */
 export function tollOf(danger: number, toll: NonNullable<RaidNight["toll"]>, party: number, leader?: number): { wounded: number; killed: number; leader?: "wounded" | "killed" } {
-  const by = (danger / USUAL_DANGER) * (toll.warned ? WARNED_COSTS : 1) * (1 + (MORE_ON_SHORE * Math.max(0, Math.min(party, OURS_WITH_THEM + MANY) - LANDED)) / (OURS_WITH_THEM + MANY - LANDED)), most = Math.floor(party * MOST), him = leader === undefined ? undefined : leader < danger / 20 ? "killed" as const : leader < danger / 5 ? "wounded" as const : undefined;
+  const by = (danger / USUAL_DANGER) * (toll.warned ? WARNED_COSTS : toll.sitting ? SITTING_COSTS : 1) * (1 + (MORE_ON_SHORE * Math.max(0, Math.min(party, OURS_WITH_THEM + MANY) - LANDED)) / (OURS_WITH_THEM + MANY - LANDED)), most = Math.floor(party * MOST), him = leader === undefined ? undefined : leader < danger / 20 ? "killed" as const : leader < danger / 5 ? "wounded" as const : undefined;
   const killed = Math.max(him === "killed" ? 1 : 0, Math.min(Math.round(most / 4), Math.round(TOLL.killed * by * (0.5 + toll.killed / 100)))), wounded = Math.max(him === "wounded" ? 1 : 0, Math.min(most - killed, Math.round(TOLL.wounded * by * (0.5 + toll.wounded / 100))));
   return { killed, wounded, ...(him ? { leader: him } : {}) };
 }
@@ -147,9 +153,9 @@ export const lostAshoreBy = (n: RaidNight, p: RaidPlan, c: RaidCame, marines: nu
 const MORE_TO_HIT = 12;
 /** What comes of a plan on this night. */
 export function comesOf(n: RaidNight, p: RaidPlan): RaidCame {
-  const d = n.dice, cost = (danger: number) => (n.toll ? tollOf(Math.max(0, danger), n.toll, landedIn(n, p), d.leader) : costOf(n, Math.max(0, danger))), few = p.stay === "few";
+  const d = n.dice, cost = (danger: number) => (n.toll ? tollOf(Math.max(0, danger), n.toll, landedIn(n, p), d.leader) : costOf(n, Math.max(0, danger) * (n.sitting ? SITTING_COSTS : 1))), few = p.stay === "few";
   if (p.then !== "light" && strays(n, p)) { const chased = p.hour === "late" && d.clear > 70; return { went: "lost", state: "standing", seen: chased, fought: false, chased, missing: 0, ...cost(chased ? 15 + n.danger : 0) }; }
-  const seen = quietOf(n, p) - (p.then === "light" ? LIT : 0) < d.seen, stood = !!n.toll?.warned?.stoodOff, first = !stood && holdOf(n, p) + (seen ? SEEN : 0) >= d.carry, fought = seen || !first;
+  const seen = quietOf(n, p) - (p.then === "light" ? LIT : 0) < d.seen, stood = !!(n.toll?.warned ?? n.sitting)?.stoodOff, first = !stood && holdOf(n, p) + (seen ? SEEN : 0) >= d.carry, fought = seen || !first;
   const carried = first || (p.then === "more" && !stood && holdOf(n, p) + (seen ? SEEN : 0) + TWENTY >= d.carry), more = p.then === "more" ? MORE_TO_HIT : 0;
   if (!carried) return { went: "beaten", state: "standing", seen, fought, chased: false, missing: 0, ...cost(52 + n.danger + more - (p.then === "signal" ? 14 : 0)) };
   const clear = clearOf(n, p, seen), chased = clear < d.clear, water = waterOff(n, p), dry = n.site.tide === "sand" || n.site.tide === "flats" ? water === "aground" || water === "ebb" : false;

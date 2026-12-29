@@ -15,6 +15,17 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
+
+- **"Where is the bar?"** (`measure`, `bar-place`; `barPlaceWords`, `channel-words.ts`) and Renouf's note of the entry tell it by where the entry is. **"Draw the sandbar"**, "draw the pool" (`lay-off`, part `bar`; `layOffBar`, `channel-entry.ts`): a mark in pencil like the pool's, rubbed out like it. The test is `test/orders/channel-bar.test.ts`.
+- **"Hoist out both boats"** in the pilot's channel is read as "hoist out the jolly boat and tow her astern", then "hoist out the cutter" (`boatsEach`, `plain-service.ts`), which is what a yes to the first lieutenant's offer does. A boat lowered from her davits to be towed wants no place on the boat rope, in any level (`hoistOutToTow`, `boats.ts`).
+## The feint, and no gale in the week (2026-12-29, T278's first three points)
+
+- **After a raid the coast sits up for her** until she has been shown at a third place: `src/exercise/week-feint.ts`, by the log alone (`DayLog.woke` marks a raid that was seen and came to nothing). A second raid then succeeds four times where it did five, with half as many killed and wounded again. The rule, what it costs, every measure and what is left out: `the-week-in-three.md`, "The feint". Tests: `test/exercise/week-feint.test.ts`. Measure: `npx tsx scripts/feint.ts` (`--came none,0,120`, `--alarmed`).
+- **At the council** it is the first lieutenant's plan (`again`, `off` in `council-plans.ts`; the master's if he is hurt); the objection is `sitting-up`. `Week.sittingTold` keeps him from saying it twice, as `coveTold` does of the cove; both are said by `forewarned` in `week-flow.ts`.
+- **No blow in a week of three choices** (`drawWeather`). `shelters` can never be true there, so "Ride out the blow", its council words and the `gale` trial morning are now for older weeks only.
+- **Found:** the attention by itself hardly ever made a second raid harder. It halves every quiet day, and a neighbour hears a third of the noise.
+
 ## An idle week remarked on; a vessel run ashore is done with (2026-12-29, T276)
 
 - **The council** (`council-words.ts`, `doneNothing`): on the last choice of three, when she has kept the offing with both of the others, the first lieutenant says so, and the soldiers' officer asks again when they are to land. An earlier morning already had its remark on two quiet days; the review had said that there was none.

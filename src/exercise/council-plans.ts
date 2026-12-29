@@ -8,6 +8,7 @@ import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { MANY, onList, shortOfHands } from "./royalists.ts";
+import { drawnTo, heardOn, sitUpFor } from "./week-feint.ts";
 import { choicesLeft, lastDeed, whenDone } from "./week-three.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
 
@@ -127,19 +128,24 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
 
   // With the wind on the land nobody goes near it, and it is the master who says so first.
   if (foul) put("master", OFFING);
-  // The first lieutenant has the orders by heart: noise, far from the cove, early in the week, and then quiet.
-  if (enough || days <= 1 || !far.length || (days <= 2 && broken)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, week.three && last ? undefined : far[0]); else put("order", far[0], (week.three ? !last : days >= 4) ? far[1] : undefined);
+  // The feint (the user, 2026-12-29; week-feint.ts): a raid, the ship shown at a third place to draw the soldiers there, and a raid where they have gone from. It is of no use where every battery has been warned.
+  const [one, two] = far, ways = week.three && !week.alarmed ? choicesLeft(week) : 0, sits = !!one && !!sitUpFor(week, one.district), drawn = !!one && !!drawnTo(week, one.district), been = week.log.find((l) => l.day === heardOn(week))?.choice as Raid | undefined;
+  const off = (...not: (DistrictId | undefined)[]): Choice | undefined => { const ds = nearest(week, DISTRICTS.filter((d) => d.id !== COVE_DISTRICT && !not.includes(d.id)).map((d) => ({ kind: "show" as const, district: d.id }))); return [...ds.filter((c) => isFar(c.district)), ...ds.filter((c) => !isFar(c.district))].find((c) => ways > 2 || can(c.district)); };
+  const again = !enough && days > 2 && ways === 2 && sits && !nowhere ? off(been?.district, one.district) : undefined;
+  // The first lieutenant has the orders by heart: noise, far from the cove, early in the week, and then quiet. The feint is put by the master, if he is not there to put it.
+  if (again) put(sitter("order") ? "order" : "master", again, one); else if (enough || days <= 1 || !far.length || (days <= 2 && broken && !drawn)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, week.three && last ? undefined : far[0]); else if (ways > 2 && two && heardOn(week) === undefined) put("order", one, off(one!.district, two.district), two);
+  else put("order", one, (week.three ? !last && !ways : days >= 4) ? two : undefined);
   // The surgeon speaks for his wounded when there are enough of them.
   if (onList(week) >= 3) put("surgeon", OFFING, week.three && last ? undefined : far[0]);
   // Their officer would have the castle, with people enough for it.
   if (many && !enough && days > 1 && !rest && (week.three || w.force < NO_LANDING_FORCE)) put("royalist", all.find((r) => r.battery === CASTLE && (week.three ? !!whenDone(week, r) : reachable(week.station, w).includes(r.district))));
   // The master would do what the weather lets him.
   const show = nearest(week, DISTRICTS.filter((d) => isFar(d.id) && !week.log.some((l) => "district" in l.choice && l.choice.district === d.id && (l.choice.kind === "show" || l.outcome === "destroyed"))).map((d): Extract<Choice, { kind: "show" }> => ({ kind: "show", district: d.id })));
-  const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, week.three && last ? undefined : far[0]); else if (foul) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
+  const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, week.three && last ? undefined : far[0]); else if (foul) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length && !again ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
   if (rest || nowhere) master();
   put("pilot", there);
   // The second lieutenant wants a fight, and failing one, to go and find it.
-  put("french", armed[0], armed.length && !(week.three && last) ? far[0] : undefined); put("french", there); put("french", unseen[0]); put("french", near[0] ?? far[0]);
+  put("french", armed[0], armed.length && !(week.three && last) ? far[0] : undefined); put("french", there); if (again || (drawn && !enough && days > 1 && !nowhere && !sitter("order"))) put("french", one); put("french", unseen[0]); put("french", near[0] ?? far[0]);
   if (out.length < 3) master();
   if (out.length < 2) put("order", OFFING);
   if (out.length < 2) put("master", OFFING);
@@ -147,7 +153,7 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   return out.slice(0, 3);
 }
 
-export type Against = "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "all-night" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing" | "back-in-time" | "seen-already";
+export type Against = "sitting-up" | "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "all-night" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing" | "back-in-time" | "seen-already";
 export interface Objection { sitter: Sitter; why: Against }
 
 /** What may be said against a thing, the weightiest first, each by a man whose matter it is; never by him who proposed it. */
@@ -164,6 +170,7 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("no-landing", noisy && w.force >= NO_LANDING_FORCE, "master");
   say("forbidden", aim.kind === "take" && week.temptations.find((t) => t.id === aim.temptation)?.kind === "convoy", "order", "master");
   say("near-the-cove", !!d && !isFar(d), "order", "pilot", "master");
+  say("sitting-up", aim.kind === "raid" && !!sitUpFor(week, aim.district), "order", "french", "master");
   // The fisherman's soldiers are not held against a place where we have looked since, and seen none.
   const guard = facts.find((f) => f.id === "guard" && f.about === d), word = facts.filter((f) => f.id === "soldiers" && f.about === d).at(-1), soldiers = !!word && !(guard && !guard.n && guard.day! >= word.day!);
   say("awake", noisy && (soldiers || !!guard?.n || news("craft") || news("beaten") || news("corvette") || (aim.kind === "raid" && !!week.alarmed)), ...(week.alarmed ? ["royalist" as const] : []), "french", "pilot", "order");

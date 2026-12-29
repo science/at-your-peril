@@ -1469,7 +1469,7 @@ each lies from the cove, the master's hours to it, what the chart prints and wha
                             (by number, in the chart's words, or with a key for Jev in your own)
   go                        go on with what was settled (or yes, straight after the council)
 On the chart's page, press a place, then what to do. What you order is done on the first of the two
-days that allows it. Too far for today, or the wind on the land: she stands for it all night, and it
+days that allows it. Too far for today, or too much sea: she stands for it all night, and it
 is done tomorrow. If neither day allows it, the choice is spent, and they tell you why.
 What may be done:
   Lie in the offing         unseen; the wounded mend and the coast settles
@@ -1477,7 +1477,8 @@ What may be done:
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in: they ask next morning if you'll try for her
-  Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
+After a raid every battery sits up for you, and a second is harder and costs more. Show her off a
+third place first, and land nobody: the soldiers march there, and the second is no harder.
 A raid on the Cap d'Erquy, above your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening

@@ -85,6 +85,8 @@ may be put forward. The likely next uses are the morning before the convoy fight
 **To see it.** `npm start the-week -- --seed 1`, then `council`. Or press "Call the officers to council" on the chart's page (`/scene/week.html`). For the storyboard with no week to play: `npm run scene`, then
 `scene.html?book=breakfast&morning=first`, and `far` (nothing in reach by dark), `wounded` (after a raid that failed), `gale`. The title card of each has the other three to go to. Three pictures of it are in `docs/design/council-shots/`.
 
+**The feint** (T278, 2026-12-29) is the first lieutenant's plan in a week of three choices: `the-week-in-three.md`, "The feint".
+
 **The parts.**
 
 - `src/exercise/council-facts.ts`: who sits there (`companyOf`) and what each knows (`councilFacts`), each fact with its source and day, from what `weekChart` and the week's log hold. The French attention is not read.

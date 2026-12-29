@@ -35,8 +35,8 @@ It takes her two days to get to a place, do anything there, and get clear of it 
 fifth mornings, and each choice is two days' work.
 
 - **What you order is done on the first of the two days that allows it.** If the place is near and the wind is right, that is today, and the next day passes at sea.
-- **If it cannot be today, it is done tomorrow.** A place may be too far off to reach before dark, or the wind may be blowing onto the land. She stands for it out of sight, all day and all night,
-  and is off it at daylight. You need not order this: the chart says beside the thing *Off it at daylight tomorrow*, or that it waits for the wind.
+- **If it cannot be today, it is done tomorrow.** A place may be too far off to reach before dark, or there may be too much sea for a boat to land. She stands for it out of sight, all day and all night,
+  and is off it at daylight. You need not order this: the chart says beside the thing *Off it at daylight tomorrow*, or that it waits for the sea to go down.
 - **If neither day allows it, the choice is spent,** and the first lieutenant tells you why. The master can tell you only of this morning's wind. He does not know tomorrow's.
 - **How a raid is to be done is settled on the day that it is done.** When that is the second day, the morning opens with that question and no other. You may still call it off, and then the choice is spent.
 - **When you look into a harbour, you may try for what you find.** The next morning the first lieutenant asks whether you will. If you let her be, she is still on the chart for your next choice.
@@ -121,13 +121,20 @@ stands for it nobody sees her, and the wounded do not mend. On the last day of t
 makes good less than half of it. A strong westerly can keep her from the western end of the bay all
 day.
 
-On a day when the wind blows onto the land she keeps off it, and what you have ordered waits for the next day. If the wind is on the land then too, nothing is done.
+The wind changes from day to day, but no gale comes in this week, and all three choices are yours. To ride out a gale at anchor, play the level `anchorage` (see [anchoring.md](anchoring.md)).
 
-On some weeks one day brings a westerly gale along the coast instead. If you have a choice to make that morning, the master says so:
-"It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." The
-morning then offers, after the places, **Ride out the blow at anchor in the cove**. Left to the officers, she
-mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. To ride out
-such a day yourself, play the level `anchorage` (see [anchoring.md](anchoring.md)).
+## A second raid, and the feint
+
+A battery that is raided wakes all the others. After a raid that anybody saw or heard, whether it succeeded or not, the soldiers at every battery on the coast sit up for you, and they do not leave off for a
+quiet day or two. A second raid is then about one fifth less likely to succeed, and costs about half as many killed and wounded again.
+
+You can draw them away. Show the ship off some other place, by day, and land nobody. The soldiers march there, and the next raid is no harder than the first was. It must be a third place: to show her where you were last
+tells them nothing, and to show her where you mean to go next brings them there to meet you.
+
+So the week's three choices may be spent on a raid, a showing, and a raid somewhere else, and your first lieutenant may put that to you at the council. If you choose a second raid without a showing, he says once, before anything is
+settled, that they are sitting up for you. The evening's report says whether they were, or had been marched away.
+
+On a coast that was warned already (`--alarmed`) every battery sits up all the week. A second raid is no harder there than the first, and a showing does not help. The raid on the Cap d'Erquy, if you play it yourself, goes by what you do there, and not by this.
 
 ## Cutting out a vessel: settle how it is done
 

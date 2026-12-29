@@ -187,7 +187,7 @@ the offing, and a choice to stand in is questioned ("With the wind where it is, 
 today"). A westerly of force 6 blows her off station: a station east of the head of the bay cannot be reached
 from the west that day. Decided here (6). In about half the weeks with a blow it is a westerly gale along the coast instead,
 when the cove under the land is shelter and the morning offers riding it out at anchor there
-(`mission-2-joined.md`, J4).
+(`mission-2-joined.md`, J4). **A week of three choices has neither blow** (the user, 2026-12-29; T278): the ordinary wind of its seed blows on that day (`the-week-in-three.md`, "No gale").
 
 ### 7. Temptations
 

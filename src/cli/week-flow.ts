@@ -15,7 +15,8 @@ import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
 import { place } from "../coast/places.ts";
-import type { DistrictId } from "../exercise/week-bay.ts";
+import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
+import { sitUpFor } from "../exercise/week-feint.ts";
 import { hoursWords, choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
 import { plain, readWeek } from "./week-said.ts";
 import { createWeek, isLeeShore, weekDays, type DayLog, type Week } from "../exercise/week.ts";
@@ -52,8 +53,8 @@ export interface WeekFlow {
   firstLieutenant?: string | undefined;
   /** A raid chosen, or a vessel to be cut out, and the question how it is to be done waiting (T233): to be played, or settled, or left to chance. Neither is settled without it. */
   asking?: Extract<Choice, { kind: "raid" | "take" }>;
-  /** With that question the first lieutenant says what a raid at Erquy does to the cove: the first time that one is chosen, and no other. */
-  rouses?: true;
+  /** With that question the first lieutenant says what there is against the raid, the first time that there is anything (`forewarned`). */
+  warned?: string[];
   /** She was found by looking in yesterday, and is asked about for the first time: he has not ordered it. */
   found?: true;
   /** It is to be played: by day or by night is being asked. */
@@ -180,19 +181,30 @@ const blows = (flow: WeekFlow): boolean => flow.week.weather[flow.week.day - 1]!
  */
 const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to take the passengers off. A raid will rouse the whole place, and I'd look to see soldiers on the cliff after it, over the very ground where those people must wait for our boat. I'd sooner make our noise farther along the coast.";
 
+/** What the first lieutenant has to say of a raid before it is settled, each thing said once, and not if he has said it at the council: that it rouses the cove; and that they are sitting up for her since the last one, and she has been shown nowhere since (week-feint.ts). */
+function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
+  const { week } = flow, out: string[] = [], raid = sitUpFor(week, c.district);
+  if (c.battery === "erquy" && !week.coveTold) { week.coveTold = true; out.push(ROUSES_THE_COVE); }
+  if (raid && week.sittingTold !== raid.day && !(isStormed(c.battery) && whenDone(week, c)?.day === 0 && blows(flow))) {
+    week.sittingTold = raid.day; const P = districtOf(raid.choice.district).name, at = districtOf(c.district).name;
+    out.push(`They know at every battery on this coast that we've been at ${P}, sir, and they'll be sitting up for us ${P === at ? "there" : `at ${at}`}. ${choicesLeft(week) > 1 ? "I'd sooner show her off some other place first, and land nobody, and let them march their soldiers to that." : "If they had seen her off some other place since, half of them would have been marched to it by now."}`);
+  }
+  return out;
+}
+
 /** How it is to be done. Of the raid that can be played it is asked plainly, outside the story (the user, 2026-12-25: "I think we can engage in metagaming here"). */
 function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>): string[] {
-  const { force } = flow.week.weather[flow.week.day - 1]!, played = !!flow.inHand?.(c), erquy = BATTERY_NAMES.erquy!, who = firstLieutenantAway(flow.week) ? "Master" : "First lieutenant";
+  const { force } = flow.week.weather[flow.week.day - 1]!, played = !!flow.inHand?.(c), erquy = BATTERY_NAMES.erquy!, who = firstLieutenantAway(flow.week) ? "Master" : "First lieutenant", warned = (flow.warned ?? []).map((w) => `${who}: ${w}`);
   // What cannot be played is spoken of by the officers, and nothing breaks in upon it (a playtest, 2026-12-26): that the plan tells on what comes of it is in the help.
   if (settles(c)) {
     const t = c.kind === "take" ? flow.week.temptations.find((x) => x.id === c.temptation)! : undefined, what = t ? `The ${t.kind === "privateer" ? "privateer" : "gun-boat"} in ${place(t.harbour).name}` : capital(BATTERY_NAMES[(c as { battery: string }).battery] ?? "The battery");
     if (blows(flow)) return [`Master: It's blowing a ${beaufortName(force)}, sir, and no boat can ${t ? "cut a vessel out" : "land a party"} on this coast in that. I'll take you in to look at it, if you wish; but you'd come away again with nobody sent and nobody hurt.`];
     if (flow.found && t) return [`${who}: That ${t.kind === "privateer" ? "privateer" : "gun-boat"} was at her moorings in ${place(t.harbour).name} when we lost the light last night, sir, and I don't believe that she'll have stirred. We might have her out of it tonight. ${canSettle(flow) ? "Will you settle with us how it's to be done?" : "There's no lieutenant on his legs to settle it with, and the master's mate must have the boats. Is it to be done?"}`];
-    return [canSettle(flow) ? `${who}: ${what}, sir, tonight. Will you settle with us how it's to be done?` : `${who}: ${what}, sir, tonight. There's no lieutenant on his legs to settle it with, and the master's mate must have ${t ? "the boats" : "the party"}. Is it to be done?`];
+    return [...warned, canSettle(flow) ? `${who}: ${what}, sir, tonight. Will you settle with us how it's to be done?` : `${who}: ${what}, sir, tonight. There's no lieutenant on his legs to settle it with, and the master's mate must have ${t ? "the boats" : "the party"}. Is it to be done?`];
   }
   if (c.kind !== "raid") return [];
   return [
-    ...(flow.rouses ? [`${who}: ${ROUSES_THE_COVE}`] : []),
+    ...warned,
     `(Outside the story) How is the raid on ${BATTERY_NAMES[c.battery] ?? c.battery} to be done?`,
     ...(played ? [] : [flow.inHand ? `It can't be played yet: only the raid on ${erquy} can.` : `It can't be played from the week by itself. In your career the raid on ${erquy} can.`]),
     ...(force >= NO_LANDING_FORCE ? [`It blows a ${beaufortName(force)}, force ${force}. In force ${NO_LANDING_FORCE} or more no boat can land a party on this coast, or cut a vessel out: left to chance, they come back with nobody sent and nobody hurt.${played ? " Play it, and you will find the same sea on the beach." : ""}`] : []),
@@ -223,7 +235,7 @@ function questionOf(flow: WeekFlow): { words: string[]; answers: string[] } | nu
     words: [`First lieutenant: ${capital(BATTERY_NAMES[flow.asking.battery] ?? flow.asking.battery)}, sir: by day or by night?`],
     answers: ["By day: the party lands in daylight under the guns, and sees what it is about.", "By night: the party lands in the dark, unseen if all goes well, and finds its way as it can."],
   };
-  if (flow.questioned && flow.week.three) return { words: [`${firstLieutenantAway(flow.week) ? "Master" : "First lieutenant"}: ${ROUSES_THE_COVE}`], answers: ["Go on with it all the same.", "Back to the chart of the bay."] };
+  if (flow.questioned && flow.week.three) return { words: (flow.warned ?? []).map((w) => `${firstLieutenantAway(flow.week) ? "Master" : "First lieutenant"}: ${w}`), answers: ["Go on with it all the same.", "Back to the chart of the bay."] };
   if (flow.questioned) return { words: ["Master: With the wind where it is, sir, I'd keep her off the land today."], answers: ["Stand in all the same.", "Keep the sea."] };
   return null;
 }
@@ -286,7 +298,7 @@ function dayTold(flow: WeekFlow, dated: boolean): string[] {
 
 /** The week goes on from where it stands until he is to be asked something: the days that pass, or on which she only does what was ordered, are done and told, and then comes the morning, or the question of a second day, or the end. */
 function goesOn(flow: WeekFlow, told: string[] = []): FlowResult {
-  const { week } = flow, lines = [...told]; delete flow.asking; delete flow.found; delete flow.rouses;
+  const { week } = flow, lines = [...told]; delete flow.asking; delete flow.found; delete flow.warned;
   for (;;) {
     const s = nextStep(week);
     if (s.do === "over") return { lines: [...lines, "", "THE WEEK'S END", "", ...paras(weekReport(week)), ""], then: MENU };
@@ -328,7 +340,7 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
     if (way === "back") { if (second) return calledOff(flow); delete flow.asking; return back(flow); }
     if (way === "settle" && ways[0]!.way === "settle") { const c = flow.asking; delete flow.asking; return { lines: openBoats(flow, c) }; }
     if (settles(flow.asking)) return { lines: [ways.length === 3 ? `(1 to settle how it is done, 2 to leave it to them, 3 or ${outOf(flow)}.)` : blows(flow) ? `(1 to stand in, 2 or ${outOf(flow)}.)` : `(1 to leave it to them, 2 or ${outOf(flow)}.)`] };
-    if (way === "play" && ways[0]!.way === "play") { flow.playing = true; delete flow.rouses; return { lines: questionLines(questionOf(flow)!) }; }
+    if (way === "play" && ways[0]!.way === "play") { flow.playing = true; delete flow.warned; return { lines: questionLines(questionOf(flow)!) }; }
     return { lines: [ways.length === 3 ? `(1 to play it, 2 to leave it to chance, 3 or ${outOf(flow)}.)` : `(1 to leave it to chance, 2 or ${outOf(flow)}.)`] };
   }
   if (flow.asking) {
@@ -401,15 +413,15 @@ const closed = (lines: string[], r: FlowResult): FlowResult => ({ ...r, lines: [
 
 /** A choice made: a raid, or a vessel to be cut out, asks how it is to be done (T233); the blow at anchor is played as a level in an older career's week; the rest are left to the officers. */
 function choose(flow: WeekFlow, c: Choice): FlowResult {
-  // Not to be done until tomorrow: she stands for it at once. Of a raid at Erquy he is told first what it does to the cove, for tomorrow is late to be told of it.
+  // Not to be done until tomorrow: she stands for it at once. Of a raid he is told first what there is against it, for tomorrow is late to be told of it.
   if (flow.week.three && whenDone(flow.week, c)?.day !== 0) {
-    if (c.kind !== "raid" || c.battery !== "erquy" || flow.week.coveTold) return doDay(flow, c);
-    flow.questioned = c; flow.week.coveTold = true; return { lines: questionLines(questionOf(flow)!) };
+    const warned = c.kind === "raid" ? forewarned(flow, c) : []; if (!warned.length) return doDay(flow, c);
+    flow.questioned = c; flow.warned = warned; return { lines: questionLines(questionOf(flow)!) };
   }
   if (c.kind === "raid" || (c.kind === "take" && isArmed(flow.week, c))) {
-    delete flow.questioned; delete flow.rouses;
+    delete flow.questioned; delete flow.warned;
     flow.asking = c;
-    if (c.kind === "raid" && c.battery === "erquy" && !flow.week.coveTold) flow.rouses = flow.week.coveTold = true;
+    if (c.kind === "raid") { const warned = forewarned(flow, c); if (warned.length) flow.warned = warned; }
     return { lines: questionLines(questionOf(flow)!) };
   }
   // Of three choices none is a day with nothing in it to decide: the blow is told in the evening (a newcomer's play, 2026-12-28).

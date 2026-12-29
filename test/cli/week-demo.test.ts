@@ -1,7 +1,7 @@
 /**
  * The week's demo script (docs/design/the-week.md, "Demo script"; WK9), every day left to the officers until the
  * episodes are built: played through the flow as a player would, the place chosen on the chart and then the thing (T227).
- * Seed 241: a westerly on the first four days, a privateer in Saint-Quay roads, and a wind onto the land on the fifth, which goes round in the night. By three choices since T260 (docs/design/the-week.md, "Three choices").
+ * Seed 241: a westerly on the first four days, a privateer in Saint-Quay roads, and a westerly still on the fifth, where there was a gale until T278. By three choices since T260 (docs/design/the-week.md, "Three choices").
  */
 import { describe, expect, it } from "vitest";
 import { openWeek, weekLine, type WeekFlow } from "../../src/cli/week-flow.ts";
@@ -32,9 +32,8 @@ describe("the week, the demo script", () => {
     // The second: the battery at Bréhat, that night; and Saturday passes.
     r = choose(flow, r.lines, /Bréhat,/, /Raid the battery at Bréhat/); expect(text(r)).toMatch(/Will you settle with us/);
     r = weekLine(flow, "2"); expect(text(r)).toMatch(/THE NIGHT.*on Saturday.*THE MORNING OF SUNDAY 4 DECEMBER 1796 \(day 5 of 6; the third of three choices\)/);
-    // The third: it blows onto the land, and she waits for it off the Pointe du Roselier; it goes round in the night.
-    expect(text(r)).toMatch(/It's blowing onto the land, and we can go in nowhere today\./);
-    r = choose(flow, r.lines, /Saint-Brieuc,/, /Raid the battery on the Pointe du Roselier/); expect(text(r)).toMatch(/It blew onto the land all day.*THE MORNING OF MONDAY 5 DECEMBER 1796 \(day 6 of 6\).*3\. Call it off/);
+    // The third: a raid again, with her shown nowhere since the last one (T278), which the first lieutenant says before it is settled. No gale takes the day from him.
+    r = choose(flow, r.lines, /Saint-Brieuc,/, /Raid the battery on the Pointe du Roselier/); expect(text(r)).toMatch(/They know at every battery on this coast that we've been at Bréhat, sir, and they'll be sitting up for us at Saint-Brieuc\./); expect(text(r)).toMatch(/Will you settle with us/);
     r = weekLine(flow, "2");
     // The seventh morning.
     expect(text(r)).toMatch(/THE WEEK'S END/);

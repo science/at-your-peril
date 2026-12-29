@@ -8,6 +8,7 @@ import { councilFacts, type Company, type Seat, type Sitter } from "./council-fa
 import { agreeNext, objections, planStands, proposals, settled, type Objection, type Plan } from "./council-plans.ts";
 import * as W from "./council-words.ts";
 import type { Book, Act, Line, Moment, Play, Saying, When, Own } from "./lightbox.ts";
+import { heardOn } from "./week-feint.ts";
 import { weekChart } from "./week-chart.ts";
 import { morningChoices, type Choice } from "./week-day.ts";
 import { lastDeed } from "./week-three.ts";
@@ -21,6 +22,8 @@ export interface Council {
   uses: Record<string, string[]>;
   /** Where the first lieutenant says of a raid at Erquy that it is too near the cove: heard here, he does not say it again at the chart (`Week.coveTold`). */
   cove: string[];
+  /** The same of where he hears that the coast is sitting up for her since the last raid (`Week.sittingTold`). */
+  sitting: string[];
 }
 
 /** The most choices of his own that the captain is offered at once. */
@@ -34,8 +37,8 @@ function others(week: Week, plans: readonly Plan[]): Choice[] {
 }
 
 export function councilOf(week: Week, company: Company): Council {
-  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {}, cove: string[] = [];
-  const ofCove = (o: Objection | undefined, c: Choice, where: string): void => { if (o?.why === "near-the-cove" && o.sitter.role === "first-lieutenant" && c.kind === "raid" && c.battery === "erquy") cove.push(where); };
+  const chart = weekChart(week), facts = councilFacts(week, company, chart), said = week.council?.said ?? {}, built: Record<string, number> = {}, uses: Council["uses"] = {}, cove: string[] = [], sitting: string[] = [];
+  const ofCove = (o: Objection | undefined, c: Choice, where: string): void => { if (o?.why === "sitting-up") sitting.push(where); if (o?.why === "near-the-cove" && o.sitter.role === "first-lieutenant" && c.kind === "raid" && c.battery === "erquy") cove.push(where); };
   let noted: string[] = [], shared = 1;
   const use = (id: string): void => { built[id] = (built[id] ?? 0) + shared; noted.push(id); }, tired = (id: string) => (said[id] ?? 0) * 10 + (built[id] ?? 0) * 15;
   const stands = planStands(week), mine = proposals(week, company, facts);
@@ -103,6 +106,7 @@ export function councilOf(week: Week, company: Company): Council {
     const o = objections(week, company, plan.aims[0]!, plan.by, facts).find((y) => !spoken.includes(y.why)); if (o) spoken.push(o.why); ofCove(o, plan.aims[0]!, `said doubt-${i + 1}`);
     const said = W.nothingMore(plan); acts[`doubt-${i + 1}`] = { answers: at(`said doubt-${i + 1}`, () => [o ? W.against(x, o, plan.aims[0]!) : said]), stays: true, again: o ? said : W.askedTwice(plan) };
   });
+  if (mine.some((p) => p.aims[0]!.kind === "show" && p.aims[1]?.kind === "raid")) sitting.push("plans");
   const [soonest, ...theirs] = contra, answers = [...theirs.filter((l): l is Line => !!l), ...at("weighed", () => [W.beat(x), W.beat(x)])];
   // What was only spoken of is not offered beside a man's plan that is for the same thing, in the same words.
   const weigh: Say[] = [
@@ -148,7 +152,7 @@ export function councilOf(week: Week, company: Company): Council {
     first: "table", moments, acts, goals: [{ id: "plan", words: "A plan for the week.", when: { count: "end", least: 1 } }],
     ends: ends.map((id, i) => ({ id, when: { count: "end", least: i, most: i }, lines: [] })), after: [],
   };
-  return { book, plans, uses, cove };
+  return { book, plans, uses, cove, sitting };
 }
 
 /** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. Nothing, if it was broken off. */
@@ -158,6 +162,7 @@ export function councilClosed(week: Week, council: Council, p: Play): void {
   held.held++; held.day = week.day; held.dead = week.killed;
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
   if (council.cove.some((where) => been.includes(where))) week.coveTold = true;
+  if (council.sitting.some((where) => been.includes(where))) week.sittingTold = heardOn(week)!;
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   if (p.end === "kept") agreeNext(week);
   const it = council.plans[p.end];

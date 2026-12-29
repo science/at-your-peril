@@ -98,6 +98,8 @@ export interface DayLog {
   between?: true;
   /** A raid that he played, by night: it is told as a night's work, and not an evening's. */
   dark?: true;
+  /** A raid that came to nothing, but was seen or fought: the coast has heard of it (week-feint.ts). */
+  woke?: true;
   /** Who led the party of a raid left to chance (T233), told so that no one takes it for one he played; absent when no party was sent. */
   led?: "first-lieutenant" | "second-lieutenant" | "master's-mate";
   /** A vessel tried for with the boats: how it went, by what the captain settled, or, if he left it to them, by what they did (T227; older weeks have none). */
@@ -157,6 +159,8 @@ export interface Week {
   alarmed?: true;
   /** The first lieutenant has said that a raid at Erquy rouses the cove: once in the week, at the chart (week-flow.ts) or at the council. */
   coveTold?: true;
+  /** The day of the raid for which they are sitting up along the coast, when he has been told that they are (week-feint.ts). */
+  sittingTold?: number;
   /** It goes by three choices, each of two days (week-three.ts; T260), and `hand` is what has been ordered and is not done yet. Absent in an older week, which has a choice every morning. */
   three?: { hand?: Choice };
   /** The last day by whose result those who advised it have been judged. */
@@ -211,8 +215,9 @@ const WESTERLY_DICE = 93;
  * from the north-west to the north-east: a lee shore. No other day blows onshore: a wind that would is turned off it.
  * In about half of those weeks (`westerly`, its own dice, so the rest of the week is unchanged) the blow is a westerly
  * gale along the coast instead, from west-south-west to west-north-west, and the cove under the land is shelter (J4).
+ * A week of three choices has no blow (the user, 2026-12-29; T278): it is drawn as ever, so that every other day is what it was, and on its day there is the ordinary wind that would have blown.
  */
-function drawWeather(rng: Rng, westerly: boolean, n = WEEK_DAYS): DayWeather[] {
+function drawWeather(rng: Rng, westerly: boolean, n = WEEK_DAYS, gales = true): DayWeather[] {
   const blowDay = rng.chance(0.5, "week: a blow") ? 2 + Math.floor(rng.next() * 4) : 0;
   const days: DayWeather[] = [];
   let from = norm(MEAN_FROM + rng.range(-TWO_POINTS, TWO_POINTS)), force = 3 + Math.floor(rng.next() * 2);
@@ -220,6 +225,7 @@ function drawWeather(rng: Rng, westerly: boolean, n = WEEK_DAYS): DayWeather[] {
     if (day > 1) ({ from, force } = nextDay(rng, from, force));
     if (day === blowDay) {
       const onto = norm(Math.round(rng.range(-45, 45)));
+      if (!gales) { const f = norm(Math.round(from)); days.push({ from: isLeeShore(f) ? norm(f + 180) : f, force }); continue; }
       // A westerly gale along the coast instead (J4): the cove under the land is shelter from it.
       // The same draw, halved about west: up to two points either side of it.
       days.push({ from: westerly ? norm(WESTERLY_BLOW + (onto > 180 ? onto - 360 : onto) / 2) : onto, force: 6, blow: true });
@@ -256,7 +262,7 @@ export function weatherAfter(last: DayWeather, seed: number, days: number): DayW
 /** A new week from its seed, after the landing on the night `landed` (T170: the 28th or, as before, the 29th). What that night left her with, if it was the pilot's channel (the-royalists.md): the soldiers brought off, and whether the coast has been warned of her. `three`: it goes by three choices, as every week does that is begun now (T260). */
 export function createWeek(seed: number, landed = 29, { royalists, alarmed, three }: { royalists?: Royalists; alarmed?: boolean; three?: boolean } = {}): Week {
   const rng = new Rng(seed * 7919 + 88), first = landed + 1;
-  const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }));
+  const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"), weekDays({ first }), !three);
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
   return { seed, day: 1, first, weather, station: "offing", attention: restingAttention(alarmed ? WARNED_ATTENTION : undefined), targets, wounded: 0, killed: 0, log: [],
