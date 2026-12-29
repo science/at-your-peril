@@ -257,10 +257,10 @@
    "size": "2048x1152"
   },
   "council-chart": {
-   "title": "The bay of Saint-Brieuc",
+   "title": "The pilot's bay, on the chart",
    "place": "cabin",
    "who": [],
-   "seen": "The chart alone, from straight above and close, engraved, on worn paper: the cape, the cove under it, soundings, small crosses for rocks, four of them newly put in with pencil. Grey daylight across it. Take the coast from the game's own chart (chart-view.ts), not from invention.",
+   "seen": "The chart alone, from straight above and close, engraved, on worn paper: a wide empty bay open to the north, stippled as sand that dries, with a few soundings off it, no house and no channel. Newly put in with pencil: four small crosses, for a ruined spire on the east side, a lone tree on the west head, and a rock at the head of the beach with a mill above it; two long lines, from the spire and from the tree, that meet out in the deep water; and a third from there, straight in to the rock through the sand, with a ring round the end of it. Grey daylight across it. Take the bay from the game's own chart of npm start pilots-channel (chart-view.ts), not from invention.",
    "size": "2048x1152"
   },
   "council-sails": {
