@@ -113,3 +113,12 @@ it("the four landed and the soldiers on the beach yet, \"next\" again does not s
   const said = [1, 2, 3].map(() => say(s, "next")).join("\n");
   expect(said).toMatch(/time yet for the boats.*send both boats for the soldiers/); expect(said).not.toMatch(/nothing here to wait for/);
 });
+
+it("weighing when no boat could have the soldiers off in time, he is not told of them as if one could", () => {
+  const weigh = (h: number, m: number) => {
+    const w = put(-2350, at(h, m)), s = session(w); ours(w).lights = "darkened"; w.service!.ended = "landed"; w.channel!.outside = "lies";
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); const p = soldiersOf(w)!; p.place = "cove"; p.ferried!.until = at(21);
+    say(s, "let go the anchor"); say(s, "wait 5"); w.officers.inquiry = null; return say(s, "weigh anchor");
+  };
+  expect(weigh(18, 30)).toMatch(/on the beach yet/); expect(weigh(20, 40)).not.toMatch(/on the beach yet/);
+});

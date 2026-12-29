@@ -82,7 +82,7 @@ const OUTWARD: readonly Row[] = [
   [/^(?:keep|hold|get) (?:her |us )?(?:in |on )?(?:2 )?lights in (?:line|1)\b.*$/, "stand out"],
   [/^(?:head|steer|make|pull|row|go|stand|run|follow)(?: (?:her|us|out|on|straight))* (?:for|to|by|after|towards?) (?:that |jolly boat's |pilot's |his |little )?light(?: (?:at|on|over|by) bar)?$/, "stand out"],
   [/^(?:we are|we're|we'll be) (?:off|leaving|going|away|on our way)(?: now)?$/, "stand out"],
-  [/^(?:get|take|bring|carry|sail) (?:us|her|them|everybody|everyone)(?: all)? (?:back )?(?:home|to jersey|to gorey)(?: to (?:jersey|gorey))?$/, "go home"],
+  [/^(?:(?:go|head|steer|sail|get|take|bring|carry|be|back|straight|off|us|her|all|everybody|everyone|them) )*(?:home|back to jersey|to jersey|to gorey)(?: to (?:jersey|gorey))?$/, "go home"],
 ];
 
 /** Anywhere: the depth under her, the great sails, the sweeps. */
@@ -193,7 +193,7 @@ function piecesRead(pieces: string[], ctx: ParseContext, reads: (line: string) =
     if (!said || ASIDE.test(said) || ASIDE.test(said.replace(LEAD, ""))) continue;
     const got = one(p);
     if (got) { if (out.at(-1) !== got) out.push(got); }
-    else if (!REMARK.test(said)) return null;
+    else if (!REMARK.test(said) && !REMARK.test(said.replace(LEAD, ""))) return null;
   }
   return out.length ? out.join(" then ").replace(/\bheave to then wait (?:here )?(?=until|for)/, "wait here ") : null; // to wait here is to heave to: told both, she was to be hove to twice
 }

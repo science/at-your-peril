@@ -1,4 +1,5 @@
 /** What is said of the jolly boat in the pilot's channel, and of the two lights (channel-lead.ts; the-pilots-channel.md, PC7). By docs/references/period-language.md. Invented. */
+import { tripsFor } from "../orders/trips.ts";
 import { countWords, numberWords } from "../core/words.ts";
 import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
@@ -124,7 +125,7 @@ export function meetOutsideWords(world: World, r: Meets): string {
 export function leftBehind(world: World): string | null {
   if (soldiersOf(world)?.ferried?.outside) return null; // they are to come out after her, by his order
   const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
-  const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" ? onBeach(world) : 0;
+  const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" && !tripsFor(world)?.boats.every((t) => t.trips === 0) ? onBeach(world) : 0; // none could be off in time: he has been told that
   if (!away.length && !men) return null;
   const boats = away.length ? `The ${away.join(" and the ")}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
   return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;
