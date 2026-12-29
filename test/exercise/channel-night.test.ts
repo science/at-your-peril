@@ -60,10 +60,16 @@ describe("what the mission is judged by", () => {
     }
     expect(carrowLetter(home(22)).lines.join(" ")).not.toMatch(/may not put upon paper/);
   });
-  it("at Mont Orgueil he asks for the log first, and finds nothing in it; and he asks only a captain who has such a night to leave out of it", () => {
+  it("at Mont Orgueil he asks for the log, which says nothing of the soldiers; and he needs no telling of it afterwards (T275)", () => {
+    const beats = (c: Career) => SCENES["service-close"](c).beats, close = (c: Career) => beats(c).find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ");
+    expect(close(home(88))).toMatch(/asks for the log.*nothing in it of the four passengers.*gold.*bread/); expect(close(home(0))).not.toMatch(/bread/);
+    const stair = beats(home(88)).at(-1)!; expect(stair.lines.join(" ")).not.toMatch(/I take it/); expect(stair.lines.join(" ").replace(/\s+/g, " ")).toMatch(/any more than there is in your log/);
+    expect(stair.choices!.map((c) => c.label)).toEqual(["Tell him that you saw nobody.", "Ask him what will become of them now."]);
+  });
+  it("a captain who lay in the offing, and brought the men off, is thanked for them and not for a coast that he never roused (T275)", () => {
     const close = (c: Career) => SCENES["service-close"](c).beats.find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ");
-    expect(close(home(88))).toMatch(/log.*28th of November.*stood off and on.*saw none of it/); expect(close(home(22))).toMatch(/stood off and on/);
-    const old = home(88); delete old.service!.channel; expect(close(old)).not.toMatch(/stood off and on/);
+    for (const n of [120, 60]) { expect(close(home(n))).not.toMatch(/roused|kept busy/); expect(close(home(n))).toMatch(/not do it in this room/); }
+    expect(close(home(120, ["brehat"]))).toMatch(/done for/);
   });
   it("aground at the pickup, and off by the flood: it is in no letter, and costs him nothing", () => {
     const c = home(50, [], false, { rock: false, floats: true, seen: true });

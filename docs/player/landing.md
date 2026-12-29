@@ -425,7 +425,7 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
-**One night.** The order gives you the 28th of November and no other. There is water on the bar from twenty to four until twenty past seven, and the marks can be made
+**One night.** The order gives you the 28th of November and no other. There is water on the bar from a quarter to four until a quarter past seven, and the marks can be made
 out until a quarter to five. The men on the beach go up from it at nine, and by daybreak they will have been hunted down. If the four are not landed that night the service has
 failed. `Call off the landing` gives it up, and the master asks first. If you miss the marks, anchor outside the sands and send the boats: they can land the four, and bring off one load.
 

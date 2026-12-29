@@ -10,6 +10,7 @@
  * invented, and the figures are ESTIMATES.
  */
 import { comesBack } from "./hooks.ts";
+import { place } from "../coast/places.ts";
 import { countWords, numberWords } from "../core/words.ts";
 import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
@@ -18,7 +19,7 @@ import { PASSENGERS } from "./jersey.ts";
 import { menCount, FEW, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
-import { DISTRICTS } from "./week-bay.ts";
+import { DISTRICTS, districtOf } from "./week-bay.ts";
 import type { Week } from "./week.ts";
 import { BATTERY_NAMES, dayName, temptationWords } from "./week-day.ts";
 
@@ -31,14 +32,31 @@ function weekDone(c: Career) {
   const destroyed = week ? Object.entries(week.targets).filter(([, s]) => s === "destroyed").map(([id]) => BATTERY_NAMES[id] ?? id) : [];
   const prizes = week ? week.prizes.map((id) => week.temptations.find((t) => t.id === id)).filter((t) => !!t).map((t) => temptationWords(t!).replace(/ at anchor(?=,|$)/, "")) : [];
   const officers = c.people.filter((p) => p.fate);
-  // Whether he ever stood in to the land: a week in the offing or at anchor has alarmed nobody.
-  const stirred = !!week?.log.some((d) => !["offing", "anchorage", "stand"].includes(d.choice.kind));
   const st = c.service?.stranded, nights = (["landing", "pickup"] as const).filter((n) => st?.[n]);
   return {
     outcome: c.missions["a-particular-service"]?.outcome ?? "approved",
-    destroyed, prizes, killed: week?.killed ?? 0, officers, nights, stirred,
+    destroyed, prizes, killed: week?.killed ?? 0, officers, nights,
     rock: nights.some((n) => st![n] === "rock"),
   };
+}
+
+/** What Sir Edmund says of a week in which no battery was destroyed: what was done in it, the best of it first, and no more than was done (T275). */
+function poorWeek(c: Career): string {
+  const week = c.service?.week, log = week?.log ?? [], prizes = weekDone(c).prizes;
+  const raids = (...of: string[]) => [...new Set(log.flatMap((l) => (l.choice.kind === "raid" && of.includes(l.outcome) ? [BATTERY_NAMES[l.choice.battery] ?? l.choice.battery] : [])))];
+  const spiked = raids("spiked"), beaten = raids("beaten-off", "failed"), left = raids("withdrawn", "avoided"), still = "the French have as many batteries upon that coast as they had before you came";
+  if (prizes.length || spiked.length) return `You ${list([...(prizes.length ? [`took ${list(prizes)}`] : []), ...(spiked.length ? [`spiked the guns of ${list(spiked)}`] : [])])}, for which I give you credit; but ${still}.`;
+  if (beaten.length) return `You tried ${list(beaten)}, and were beaten off, and ${still}.`;
+  if (left.length) return `You went in for ${list(left)}, and came away, and ${still}.`;
+  // Seen in the harbours' mouths and off the land; what the wind or a corvette kept him from was not done.
+  const looked = [...new Set(log.flatMap((l) => (l.choice.kind === "look" && l.outcome === "looked" ? [place(l.choice.harbour).name] : [])))];
+  const shown = [...new Set(log.flatMap((l) => (l.choice.kind === "show" && !["kept-off", "avoided"].includes(l.outcome) ? [districtOf(l.choice.district).name] : [])))];
+  const seen = [...(looked.length ? [`looked into ${list(looked)}`] : []), ...(shown.length ? [`showed yourself off ${list(shown)}`] : [])];
+  if (seen.length) return `You ${seen.join(", and ")}, and struck nothing.`;
+  if (log.some((l) => l.choice.kind === "take" && l.outcome !== "avoided" && l.outcome !== "kept-off")) return "You sent in after a vessel, and came away without her.";
+  if (log.some((l) => l.outcome === "avoided")) return "You met with one of their corvettes, and kept out of her way, and struck nothing.";
+  if (log.some((l) => l.outcome === "kept-off")) return "You tell him that the wind kept you off the land, and I must suppose that it did so all the week.";
+  return "You lay a week off that coast, by your own account, and the French upon it cannot have known that they were at war.";
 }
 
 /** The officers lost, by name and how: "Mr Lisle, taken ashore". */
@@ -94,7 +112,7 @@ function errandTold(c: Career): string[] {
   return [
     why ? `${opening}, and the men at Lamballe were paid before the week was out. "There is a guard kept on the bridge there, Captain, and they look into every cart," ${who.he} says. "They were marched off along the coast${why}, and we took the gold over under a load of seaweed, and nobody looked into it but an old man who wanted to buy the seaweed."`
       : `${opening}, and most of it is in France still, under a hearthstone. "The soldiers had nothing else to do this week than to look into carts, Captain," ${who.he} says. "We have paid a few of the men at Lamballe, a little at a time, and the others have another promise to put with the last one."`,
-    ...(near ? [`The last night was the worst of it, ${who.he} says, for there were soldiers quartered at Erquy, who walked the cliff with lanterns, and the ${c.service?.nephewKilled ? "three" : "four"} of them lay in a wet ditch from dark until they saw your light.`] : []),
+    ...(near ? [`The last day was the worst of it, ${who.he} says, for there were soldiers quartered at Erquy, who had been through every barn between the town and the cove, and the ${c.service?.nephewKilled ? "three" : "four"} of them lay in a wet ditch from noon until it was dark enough to go down to the beach.`] : []),
   ];
 }
 
@@ -142,11 +160,13 @@ function farewells(c: Career): string[] {
 function dauvergneHears(c: Career): string {
   const w = weekDone(c), surname = c.name.split(" ").at(-1);
   const done = w.destroyed.length ? `${list(w.destroyed)} ${w.destroyed.length > 1 ? "are" : "is"} done for` : "";
-  return w.outcome === "distinguished" ? `"My friends are back, ${surname}, and ${done || "the coast is roused from one end to the other"}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
+  // No battery is down: it is for the soldiers that he has to thank him, and he does that on the stair (inPrivate).
+  if (!done && w.outcome !== "empty") return `"My friends are back, ${surname}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. There is something else for which I have to thank you, and I had rather not do it in this room."`;
+  return w.outcome === "distinguished" ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
     : w.outcome === "empty" ? (c.service?.week && !c.service.goldLost && drewThemOff(c.service.week)
       ? `"My friends are back, ${surname}, and they tell me that they had the road to themselves, for which I have you to thank. There are as many batteries on that coast as there were a week ago, and I had hoped for fewer; but that was the errand, and it is done."`
       : `"My friends are back, and that was the errand. I had hoped the coast would have more to think of than it has."`)
-    : `"My friends are back, ${surname}, and ${done || "the coast has been kept busy"}. That is what I asked of you."`;
+    : `"My friends are back, ${surname}, and ${done}. That is what I asked of you."`;
 }
 
 const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
@@ -183,21 +203,31 @@ function inPrivate(c: Career): Beat | null {
   return {
     title: "On the stair", lines: paragraphs(
       `He comes down with you himself as far as the turn of the stair, where the sentry at the bottom cannot hear, and stops there with his hand on the rope.`, words, ...(gone ? [gone] : []),
-      `"There will be nothing of ${r.came ? "them" : "that"} in my letter to Sir Edmund," he says. "I take it that there is nothing in your log."`),
+      `"There will be nothing of ${r.came ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
     question: "What do you say to him?",
     choices: [
-      { label: "Tell him that there is nothing in it.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: by },
+      { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: by },
       n ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: by }
         : { label: "Ask him whether anybody can be sent for the others.", reply: paragraphs(`"Not to that beach," he says, "and not this winter." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: by },
     ],
   };
 }
 
-/** The log that says nothing (the-night-joined.md, J6; the user, 2026-12-28: "The log book is a lie"): he sees for himself that it does. */
+/**
+ * The log (T275; the user, 2026-12-28): "The log book is a lie and will say that ship was raiding along the coast under orders from Jersey Captain: it never mentions the spies, the gold,
+ * the royalist soldiers. So grounding is not mentioned in the captain's log." He sees for himself that it does say so. What she did by daylight is in it as it was done.
+ */
 function falseLog(c: Career): string[] {
-  if (!c.service?.channel) return [];
-  const master = personIn(c, "master")?.short ?? "the master";
-  return [`He asks for the log before anything else, and turns back in it to the ${c.service.landingNight ?? 28}th of November, where ${master} has written that the ${c.ship.name} stood off and on all night to annoy the enemy's coasting trade, and saw none of it. He reads the whole of that week, down to the soundings, and gives it back to you. "I have never read anything duller," he says. "I am obliged to ${master} for it."`];
+  const master = personIn(c, "master")?.short ?? "the master", ship = c.ship.name, w = weekDone(c), week = c.service?.week, r = week?.royalists;
+  const deeds = [...w.destroyed.map((b) => `the hour at which the powder was fired under ${b}`), ...(w.prizes.length ? [`the taking of ${list(w.prizes)}`] : [])];
+  const says = deeds.length ? `It has ${list(deeds)}, with the powder and shot that ${deeds.length > 1 ? "they" : "it"} cost, and it has the wind and the soundings for all the rest`
+    : week?.log.some((d) => ["look", "show", "raid", "take"].includes(d.choice.kind) && d.outcome !== "kept-off") ? `It has the places where she stood in to the land, and what was seen there, and the wind and the soundings for all the rest`
+      : `It has the wind and the soundings for every hour of the week, and very little besides`;
+  const ground = w.nights.length || week?.alarmed ? ` By ${master}'s account she was never in less than four fathoms.` : "";
+  return [
+    `Then he asks for the log, and takes it to the window, where the light is better. It says in ${master}'s round hand that the ${ship} was sent by his orders from Jersey to raid along the enemy's coast between Bréhat and the Cap Fréhel. ${says}; but there is nothing in it of the four passengers, or of the gold that they carried${r?.came ? `, and the bread that ${THEIR_OFFICER}'s people ate in a week is put down as spoiled by the damp` : ""}.${ground}`,
+    `"I have looked for my friends in it, and I can't find them," he says, and gives you back the book. "I am obliged to ${master}. He must have found that a hard thing to write."`,
+  ];
 }
 
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
@@ -226,7 +256,7 @@ export function serviceClose(c: Career): SceneScript {
         ] },
       { title: "Mont Orgueil", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table and a good many more pencil marks on it.`,
-          ...falseLog(c), dauvergneHears(c)),
+          dauvergneHears(c), ...falseLog(c)),
         question: "What do you tell him of the week?",
         choices: [
           { label: `All of it${hard.length ? `: ${list(hard)} as well as what was done` : ", as it happened"}.`,
@@ -257,7 +287,7 @@ export function carrowLetter(c: Career): Letter {
   const body = dead
     ? `I have had a letter from Captain d'Auvergne at Jersey. Of the four persons he put into your hands, three are returned to him. The count's nephew was killed upon the beach on the ${c.service?.landingNight ?? 29}th, covering the landing. They had been shown one light the night before, and had waited until near daylight for a boat that was not sent. ${done.length ? `He allows that you ${list(done)}. ` : ""}He says no more about you than that, and I have remarked it.`
     : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. ${done.length ? `He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. ` : ""}${privately}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
-    : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. ${w.stirred ? "You kept that coast in alarm for a week, and struck nothing on it that the French will miss." : "You lay a week off that coast, by your own account, and the French upon it cannot have known that they were at war."}`
+    : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. ${poorWeek(c)}`
     : `I have had a letter from Captain d'Auvergne at Jersey. His friends are safely returned to him, and I am to give you his thanks. ${done.length ? `He writes that you ${list(done)}. ` : ""}${privately}He is satisfied, and so am I, and it will not be forgotten at Plymouth.`;
   const ashore = w.nights.length ? ` The ${ship} was aground at the cove, he tells me, ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and he had rather they did not.` : "";
   const lost = [w.killed ? `${numberWords(w.killed)} of your men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);

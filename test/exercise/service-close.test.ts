@@ -88,10 +88,37 @@ describe("Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears
     expect(told(["saint-quay"], (c) => { c.service!.nephewKilled = true; })).toMatch(/Mademoiselle Corlay tells you/);
   });
 
-  it("a week that did nothing is told of as it was: the coast in alarm where he stirred it, and left asleep where he lay in the offing", () => {
-    const letter = (...log: object[]) => { const c = pickupEnded(atPickup([]), "taken-off"); c.service!.week!.log = log.map((choice, i) => ({ day: i + 1, choice, how: "reported", outcome: "quiet", words: "" }) as never); return carrowLetter(c).lines.join(" "); };
-    expect(letter({ kind: "offing" }, { kind: "show", district: "brehat" })).toMatch(/kept that coast in alarm for a week, and struck nothing/);
-    const idle = letter({ kind: "offing" }, { kind: "offing" }, { kind: "anchorage" }); expect(idle).not.toMatch(/alarm/); expect(idle).toMatch(/lay a week off that coast/);
+  it("Sir Edmund says of a poor week what was done in it, and not that the coast was kept in alarm (T275)", () => {
+    const letter = (days: [object, string][], change: (c: Career) => void = () => {}) => {
+      const c = pickupEnded(atPickup([]), "taken-off"); c.service!.week!.log = days.map(([choice, outcome], i) => ({ day: i + 1, choice, how: "reported", outcome, words: "" }) as never); change(c);
+      const said = carrowLetter(c).lines.join(" "); expect(said).not.toMatch(/in alarm|undefined|NaN/); return said;
+    };
+    const look = [{ kind: "look", district: "saint-cast", harbour: "saint-cast" }, "looked"] as [object, string], show = [{ kind: "show", district: "brehat" }, "seen"] as [object, string];
+    const raid = (outcome: string) => [{ kind: "raid", district: "saint-quay", battery: "saint-quay" }, outcome] as [object, string];
+    expect(letter([look, show])).toMatch(/looked into Saint-Cast, and showed yourself off Bréhat, and struck nothing/);
+    expect(letter([raid("beaten-off"), show])).toMatch(/tried the battery at Saint-Quay, and were beaten off/);
+    expect(letter([look, raid("spiked")])).toMatch(/spiked the guns of the battery at Saint-Quay/);
+    expect(letter([raid("withdrawn")])).toMatch(/went in for the battery at Saint-Quay, and came away/);
+    expect(letter([[{ kind: "show", district: "brehat" }, "kept-off"], [{ kind: "offing" }, "quiet"]])).toMatch(/the wind kept you off/);
+    const prize = letter([look], (c) => { const w = c.service!.week!; w.temptations = [{ id: "privateer", kind: "privateer", district: "brehat", harbour: "brehat", state: "taken" }]; w.prizes = ["privateer"]; });
+    expect(prize).toMatch(/You took a privateer lugger/); expect(prize).not.toMatch(/struck nothing/);
+    expect(letter([[{ kind: "offing" }, "quiet"], [{ kind: "anchorage" }, "rode-it-out"]])).toMatch(/lay a week off that coast/);
+  });
+
+  it("the count tells what he can have seen of the soldiers at Erquy, and not lanterns that the captain never saw (T275)", () => {
+    const said = text(scene(pickupEnded(atPickup(["erquy"]), "taken-off")));
+    expect(said).toMatch(/soldiers quartered at Erquy/); expect(said).toMatch(/barn/); expect(said).toMatch(/until it was dark/); expect(said).not.toMatch(/lantern|walked the cliff/);
+  });
+
+  it("Captain d'Auvergne asks for the log, and it says that she was raiding along the coast by his orders, and nothing of the passengers, the gold or the ground she lay on (T275, the user)", () => {
+    const castle = (c: Career) => scene(c).beats.find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ");
+    const quiet = castle(pickupEnded(atPickup([]), "taken-off")), raided = castle(pickupEnded(atPickup(["erquy"], { prizes: [] }), "taken-off"));
+    for (const t of [quiet, raided]) { expect(t).toMatch(/asks for the log/); expect(t).toMatch(/by (?:his|your) orders? from Jersey|orders of the Captain at Jersey/); expect(t).toMatch(/nothing in it of the four passengers/); expect(t).not.toMatch(/soldier|royalist|aground|undefined/); }
+    expect(raided).toMatch(/Erquy/); expect(quiet).not.toMatch(/powder/);
+    const at = atPickup([]), sand = castle(pickupEnded({ ...at, service: { ...at.service, stranded: { landing: "ground" } } } as Career, "taken-off"));
+    expect(sand).toMatch(/never in less than four fathoms/); expect(quiet).not.toMatch(/four fathoms/);
+    // No choice is added by it, and none of its numbers moved.
+    expect(scene(pickupEnded(atPickup([]), "taken-off")).beats[1]!.choices).toHaveLength(3);
   });
 
   it("the day and the reason are the week's own: what drew the guard off, and when (a third newcomer's week)", () => {
