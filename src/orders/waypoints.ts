@@ -10,6 +10,7 @@
 import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import { lyingFast } from "./anchor-watch.ts";
+import { channelStage, marksSeen } from "./channel.ts";
 import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
@@ -19,7 +20,7 @@ import { ours, type World } from "./world.ts";
 
 type Tack = "starboard" | "larboard";
 /** How she stands to a mark: `open`, it has been ahead of her since she last passed it; `due`, she has come to where she is to go about, and when. */
-export interface Passing { open?: true; due?: number; /** Told of, and not to be told of again till she has been away from it. */ called?: true }
+export interface Passing { open?: true; due?: number; /** Told of, and not to be told of again till she has been away from it. */ called?: true; /** Last made for by order (game time, s). */ bound?: number }
 export interface Waypoint {
   id: string;
   /** A letter, "P", or his own words, "the gap". */
@@ -39,6 +40,9 @@ const CALLED = 556, CALLED_TURN = 926;
 const TURN_AHEAD = 25, AHEAD = 5;
 /** Asked and not answered in this time (s), or gone about, it is past. ESTIMATE. */
 const DUE_FOR = 150;
+/** So unsure of her place (m), he will not swear to a mark; and so long after coming to a place by his order (s) it is not called again. ESTIMATES. */
+export const UNSURE_AT_MARK = 370;
+const JUST_TOLD = 300;
 /** With less way than this over the ground (m/s) she passes nothing. */
 const LEAST_WAY = 0.5 * KNOT;
 /** Called once, a mark is not called again till she has been so far from it (m): drifting by it hove to, she was told of it at every swing of her head (a newcomer's play, 2026-12-27). ESTIMATE. */
@@ -88,12 +92,13 @@ const tackNow = (world: World): Tack => (norm180(world.wind.meanDir + world.wind
 
 /** Each step, after his reckoning: the marks she has come up with. The pilot's entry is one of them, once it is on the chart. */
 export function stepWaypoints(world: World): GameEvent[] {
-  const entry = world.levelOrders?.places?.filter((p) => p.pencilled) ?? [], list: (Waypoint & { through?: number })[] = [...(world.waypoints ?? []), ...entry];
+  const entry = world.levelOrders?.places?.filter((p) => p.pencilled) ?? [], list: (Waypoint & { through?: number; pencilled?: unknown })[] = [...(world.waypoints ?? []), ...entry];
   if (!list.length || lyingFast(ours(world))) return [];
   const v = ours(world), at = reckonedOf(world), way = wayReckoned(world), speed = Math.hypot(way.x, way.y), out: GameEvent[] = [];
   const about = !!v.crew.manoeuvre && !v.crew.manoeuvre.done, bound = v.order?.status === "active" && v.order.spec.kind === "make-for" ? v.order.spec.target : null;
   for (const w of list) {
     const p = (w.passing ??= {});
+    if (bound === w.id) p.bound = world.t;
     if (p.due !== undefined && (about || tackNow(world) === w.tack || world.t - p.due > DUE_FOR)) delete p.due;
     const dx = w.x - at.x, dy = w.y - at.y;
     if (p.called && Math.hypot(dx, dy) > AWAY_AGAIN) delete p.called;
@@ -106,8 +111,11 @@ export function stepWaypoints(world: World): GameEvent[] {
     if (w.tack) { if (tackNow(world) !== w.tack) p.due = world.t; continue; }
     // Making for it by his order, the master tells of it in his own way when she is there.
     // Nor the line in, to a ship being brought to an anchor (channel-lie-outside.ts).
-    if (bound === w.id || (w.through !== undefined && ours(world).comingTo)) continue;
+    // And that he has just told: his order done as she came there, he said it over again at the next step (a newcomer's play, 2026-12-28).
+    if ((p.bound !== undefined && world.t - p.bound < JUST_TOLD) || (w.through !== undefined && ours(world).comingTo)) continue;
     p.called = true;
+    // So unsure of where she is, he leaves it to the pilot, who has her place by the marks: "the pool's abeam, and I'd not swear to it within a mile" (the same play).
+    if (w.pencilled && doubtOf(world) >= UNSURE_AT_MARK && marksSeen(world) && channelStage(world) !== "offing") continue;
     out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? (standingOut(way, w.through) ? { out: true } : { on: norm360(w.through) }) : {}) } });
   }
   return out;

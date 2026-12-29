@@ -8,7 +8,9 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { startTack } from "../../src/crew/manoeuvres.ts";
-import { layOffEntry } from "../../src/orders/channel-entry.ts";
+import { stepWaypoints } from "../../src/orders/waypoints.ts";
+import { layOffEntry, layOffPool } from "../../src/orders/channel-entry.ts";
+import { ofKind } from "../../src/orders/findings.ts";
 import { draughtOf } from "../../src/orders/lighten.ts";
 import { envOf, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -115,5 +117,39 @@ describe("run far off the land, the pilot's call to go in not answered", () => {
     expect(w.officers.inquiry).toBeNull();
     expect(say(s, "stand out to sea")).not.toMatch(/no land near us to stand off from/);
     expect(w.service!.ended).toBeTruthy();
+  });
+});
+
+describe("the entry and the pool, told once and by the better reckoning", () => {
+  /** Where he reckons her, along the line in and at four knots; and what he calls there. */
+  const reckonedAt = (w: World, along: number, off = 0): GameEvent[] => {
+    Object.assign(w.reckoned!, onTheLine(along, off)); Object.assign(ours(w).ship, onTheLine(along, off), { heading: PILOTS_LINE }); w.reckoned!.log.kn = 4;
+    w.t += 1;
+    return stepWaypoints(w).filter((e) => e.type === "WaypointPassed");
+  };
+  const sailing = (): World => { const w = start(); w.t = at(15, 50); say(session(w), "wait 1"); layOffEntry(w); return w; };
+  it("come to the entry by his order, the master does not say a second time that she is there", () => {
+    const w = sailing(), v = ours(w);
+    v.order = { id: 99, status: "active", spec: { kind: "make-for", target: "entry", name: "the entry" }, at: w.t } as never;
+    expect(reckonedAt(w, -2400)).toEqual([]);
+    v.order = null;
+    expect([...reckonedAt(w, -2120), ...reckonedAt(w, -2090)]).toEqual([]);
+    // Come up to by a course of the captain's, it is called as it was.
+    const own = sailing();
+    expect([...reckonedAt(own, -2400), ...reckonedAt(own, -2120), ...reckonedAt(own, -2090)]).toHaveLength(1);
+  });
+  it("unsure of her place by half a mile, he does not call the pool while the pilot has the marks to tell it by", () => {
+    const passed = (doubt: number) => { const w = sailing(); layOffPool(w); Object.assign(w.reckoned!.doubt!, { base: doubt, run: 0, t: w.t }); return [...reckonedAt(w, -300), ...reckonedAt(w, -8), ...reckonedAt(w, 5)].length; };
+    expect(passed(100)).toBe(1);
+    expect(passed(900)).toBe(0);
+  });
+});
+
+describe("yes to the pilot", () => {
+  it("is carried out and answered by the master, who has the helm", () => {
+    const w = start(); w.t = at(15, 17); layOffEntry(w); ours(w).lights = "darkened";
+    const s = session(w); say(s, "wait 1");
+    w.officers.inquiry = { ...ofKind("bar-water"), facts: {}, proposal: { kind: "make-for", target: "entry", name: "the entry" }, at: w.t, matter: "bar-water|open" };
+    expect(say(s, "yes")).toMatch(/(Penhallow|[Mm]aster).*: Make for the entry, aye aye, sir\. I have the helm/);
   });
 });

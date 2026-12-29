@@ -42,6 +42,7 @@ import { rangeWords } from "../core/distance.ts";
 import { compassName, compassWords, describeRelative, norm180, POINT } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { unseenWords, type Unseen } from "../orders/lanterns.ts";
+import { UNSURE_AT_MARK } from "../orders/waypoints.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { raidReportWords, raidTripWords } from "./raid-words.ts";
@@ -1262,7 +1263,7 @@ function chartWithTide(f: Readonly<Record<string, string>>): string {
 }
 
 /** Up with a waypoint this near (m) she is at it; and he says how sure he is when his doubt is more than this (m). ESTIMATES. */
-const AT_MARK = 100, UNSURE_AT_MARK = 370;
+const AT_MARK = 100;
 /** A cast this recent (s) is the depth the master gives on reaching a place in the orders. */
 const ARRIVAL_CAST_S = 180;
 

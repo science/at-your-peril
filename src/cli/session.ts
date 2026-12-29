@@ -1410,7 +1410,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (asked) answeredOutside(world, asked, answer === "yes");
   resume(s.clock);
   // The officer who asked answers, and carries out what he proposed.
-  const who = asked?.role ?? "master";
+  // The helm and the sails are the master's, though it was the pilot who asked: "Make for the entry, aye aye, sir. I have the helm" was the smuggler's (a newcomer's play, 2026-12-28).
+  const who = asked?.role === "pilot" && answer === "yes" ? "master" : asked?.role ?? "master";
   // A plain no names what he will not do (the user, 2026-12-12), from the question's purpose where it has one.
   const declined = answer === "no" && asked && !asked.orders ? ` ${declinedAnswer(asked) ?? declinedWords(asked.proposal)}` : "";
   // The boat risked in the surf, or the landing left for tomorrow (T178 part 2, surf-counsel.ts).
