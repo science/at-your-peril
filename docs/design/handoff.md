@@ -25,6 +25,11 @@ Two faults from agents' plays of the landing night (`docs/review/mission-2-night
 - **The first lieutenant offers both boats once** in the pool before the friends' light is seen (`src/orders/boats-ready.ts`, finding and order kind `boats-ready`; "Both boats ready before the light" in `the-pilots-channel.md`, with the measures). A boat hoisted out to tow with another on the boat rope now drops astern herself, and the other keeps her place (`launch`, `boats.ts`).
 - **"Make for the anchorage" keeps an anchoring in hand** (`sameBerth`, `src/orders/same-berth.ts`, asked in `runLine`, so by both paths; `ComingTo.place` and `Vessel.anchorThere.place` say what place it was ordered for).
 - **Not changed:** "hoist out both boats", said by the captain, still leaves the jolly boat at the davits, with the reason (one place on the boat rope).
+## What the user's plays of 25 to 28 December still said wrongly (2026-12-29)
+
+- **A half point ordered is said back as a half point** ("SE ½ S for 2.3 miles", where it was "SE by S"): `courseName`, `courseWords`, `headName` and `headWords` in `core/angles.ts`, and `courseOrdered` in `view.ts`. They differ from `compassName` only where the course is exactly a half point,
+  so whole points read as they did. Use them wherever a course that was ordered is repeated, and `compassName` for the wind, a bearing or a course that an officer worked out. Tests: `test/cli/half-point-course.test.ts`.
+
 ## Three questions of a captain who talks in whole sentences (2026-12-29)
 
 In the pilot's channel alone. The wordings are in `src/command/night-questions.ts`, the answers in `src/present/night-answers.ts`, the tests in `test/cli/night-questions.test.ts`.

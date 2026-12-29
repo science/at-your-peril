@@ -3,7 +3,7 @@
  * written orders, on the page and in the text game. Only what he has ordered: a boat coming back of herself is not among them.
  */
 import { anchorName } from "../ship/ground-tackle.ts";
-import { compassWords } from "../core/angles.ts";
+import { courseWords } from "../core/angles.ts";
 import { boatDistanceWords, boatOfficerOf, BOAT_KEEP_MILES } from "../orders/boat-officer.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
@@ -24,7 +24,7 @@ function stepWords(world: World, step: PrizeStep): string {
   switch (step.kind) {
     case "follow": return "to follow us";
     case "heave-to": return "to lie to";
-    case "course": return `to steer ${compassWords(step.heading)}${step.miles ? ` for ${boatDistanceWords(step.miles)}` : ""}`;
+    case "course": return `to steer ${courseWords(step.heading)}${step.miles ? ` for ${boatDistanceWords(step.miles)}` : ""}`;
     case "keep-from": return `to keep ${boatDistanceWords(step.miles ?? BOAT_KEEP_MILES)} from ${who(step.vessel)}`;
     case "lie-by": return `to lie by ${who(step.vessel)}`;
     default: return "to do as she was signalled";
@@ -52,9 +52,9 @@ export function aimsInHand(world: World): AimWords[] {
     : [];
   const run = runInHand(world);
   return (run ? [run] : []).concat(lit, (world.kept ?? []).filter((a) => !a.own).map((a) => {
-    if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
-    if (a.turnOnly) return { id: a.about, at: a.at, words: `Her head to be turned to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing it round" };
-    if (a.want === "moor") return { id: a.about, at: a.at, words: `To be moored, with her head ${compassWords(a.heading!)}`, stands: a.turning !== undefined ? "the sweeps are bringing her round" : tackleOf(me).some((x) => x.where === "down") ? "the sweeps are going out" : "she is being brought to" };
+    if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${courseWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
+    if (a.turnOnly) return { id: a.about, at: a.at, words: `Her head to be turned to ${courseWords(a.heading!)}`, stands: "the sweeps are bringing it round" };
+    if (a.want === "moor") return { id: a.about, at: a.at, words: `To be moored, with her head ${courseWords(a.heading!)}`, stands: a.turning !== undefined ? "the sweeps are bringing her round" : tackleOf(me).some((x) => x.where === "down") ? "the sweeps are going out" : "she is being brought to" };
     if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };
     if (a.about === LINE) return { id: a.about, at: a.at, words: a.then?.length ? "Sail to be set, once she is on the pilot's line" : "To be pulled up to the pilot's line", stands: "the sweeps are pulling her up to it" };

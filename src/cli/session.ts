@@ -69,7 +69,7 @@ import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import { chaseAgain, turnBack } from "../orders/yaw.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
-import { compassName, compassWords, norm180, parseCompass } from "../core/angles.ts";
+import { compassName, compassWords, courseName, courseWords, norm180, parseCompass } from "../core/angles.ts";
 import { closesAgain, holdsFor } from "../orders/dodge.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { ourSailAnswer, whichAnswer } from "./deck.ts";
@@ -2819,15 +2819,15 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": if (spec.seaward) return `Aye aye, sir. I'll stand her out to sea: ${compassName(spec.heading)}, and ${distanceWords(spec.distanceNm!)} of it will give us an offing.`;
-      if (turnsAtAnchor(ours(world), spec)) return `Aye aye, sir: the sweeps shall turn her head to ${compassName(spec.heading)}, and hold it there.`;
+      if (turnsAtAnchor(ours(world), spec)) return `Aye aye, sir: the sweeps shall turn her head to ${courseName(spec.heading)}, and hold it there.`;
       if (underSweeps(ours(world)) && !ours(world).ship.aground && !spec.seaward) return `${spec.getOut ? "I'll get the sweeps out for it, sir. " : ""}${rowedAnswer(world, spec)}`;
-      return spec.distanceNm === undefined && !(spec.forS !== undefined && spec.regardless) ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} ${forWords(spec)}.`;
+      return spec.distanceNm === undefined && !(spec.forS !== undefined && spec.regardless) ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${courseName(spec.heading)} ${forWords(spec)}.`;
     case "keep-on": return keepOnAnswer(world, spec);
     case "full-and-by": {
       const round = goingRound(world);
       // A course ordered that rounds to the nearest she lies, taken without asking (T91): the course said.
       const at = spec.nearest === undefined ? "" : `: ${compassName(spec.nearest)}`, run = forWords(spec) && ` ${forWords(spec)}`;
-      if (spec.wanted !== undefined) return `She'll not lie ${compassName(spec.wanted)}, sir. I've put her as near it as she'll go: ${compassName(spec.nearest!)}, full and by${run}.`;
+      if (spec.wanted !== undefined) return `She'll not lie ${courseName(spec.wanted)}, sir. I've put her as near it as she'll go: ${compassName(spec.nearest!)}, full and by${run}.`;
       if (round === null) return `Full and by${run}, sir${at}.`;
       const tack = `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack${run}, sir`;
       return at ? `${tack}${at}.${round === "." ? "" : ` ${round.charAt(2).toUpperCase()}${round.slice(3)}`}` : `${tack}${round}`;
@@ -2893,7 +2893,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "sweeps": {
       // As the order on deck is answered, with what it costs the guns at quarters (the agent's UAT, 2026-12-19).
       const said = ours(world).sweeps?.said;
-      const turning = spec.turn !== undefined && sweepsOut(ours(world)) ? `I'll bring her head round to ${compassWords(spec.turn)}, and hold it there.` : "";
+      const turning = spec.turn !== undefined && sweepsOut(ours(world)) ? `I'll bring her head round to ${courseWords(spec.turn)}, and hold it there.` : "";
       return said ? [said.master, turning, said.lieutenant ?? ""].filter(Boolean).join(" ") : "Aye aye, sir.";
     }
     case "repair": { const last = ours(world).repairs?.last; return last ? repairWords(last, spec) : "Aye aye, sir."; }

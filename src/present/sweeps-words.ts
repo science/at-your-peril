@@ -1,5 +1,5 @@
 /** What the master says of the sweeps (T271): how they stand when he is asked, the orders carried out by them, and when those are done. */
-import { compassWords, norm180 } from "../core/angles.ts";
+import { compassWords, courseWords, norm180 } from "../core/angles.ts";
 import { runWords } from "../core/distance.ts";
 import { KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { countWords, knotsWords } from "../core/words.ts";
@@ -26,16 +26,16 @@ const forRun = (nm: number): string => cap(runWords(nm));
 export function rowedAnswer(world: World, spec: Steer, sail = false): string {
   const v = ours(world), err = Math.abs(norm180(spec.heading - v.ship.heading)), turning = err > A_TURN, when = soon(world, v), off = sail ? " I'll have the sail off her." : "";
   if (spec.distanceNm !== undefined) {
-    const where = err > 6 ? ` ${compassWords(spec.heading)}` : " ahead", over = spec.sweeps === "run" ? runsOn(world, v) : 0;
+    const where = err > 6 ? ` ${courseWords(spec.heading)}` : " ahead", over = spec.sweeps === "run" ? runsOn(world, v) : 0;
     const past = over > spec.distanceNm * NAUTICAL_MILE + 10, stop = spec.sweeps !== "run" ? "" : past ? ` But she has ${quarter(v.ship.u / KNOT)} on her, and will run ${yardsWords(over)} before they can stop her.` : " I'll stop her there.";
     return `${forRun(spec.distanceNm)}${where} under the sweeps, aye aye, sir${when}.${turning ? " They'll turn her to it first." : ""}${stop}${off}`;
   }
   const after = spec.sweeps === "turn" ? ", and they'll hold her so" : "";
   if (turning) {
     const pulls = (v.sweeps!.side ?? Math.sign(norm180(spec.heading - v.ship.heading))) > 0 ? ["larboard", "starboard"] : ["starboard", "larboard"];
-    return `Aye aye, sir. The sweeps shall turn her to ${compassWords(spec.heading)}${when}: ${pulls[0]} side pulling, ${pulls[1]} side backing. She'll be ${minutesSaid(err / TURN_RATE)} coming round${after}.${off}`;
+    return `Aye aye, sir. The sweeps shall turn her to ${courseWords(spec.heading)}${when}: ${pulls[0]} side pulling, ${pulls[1]} side backing. She'll be ${minutesSaid(err / TURN_RATE)} coming round${after}.${off}`;
   }
-  return `Aye aye, sir: ${compassWords(spec.heading)} under the sweeps${when}.${off}`;
+  return `Aye aye, sir: ${courseWords(spec.heading)} under the sweeps${when}.${off}`;
 }
 
 /** The same, for an order that named the sweeps: getting them out goes first, with what it costs the guns after. */
@@ -64,7 +64,7 @@ function atWork(world: World, v: Vessel, out: boolean): string {
     return !out ? `Then they'll stop her, and lie on their oars, ${why}` : v.ship.u > 2 * STOPPED ? `They're backing water to stop her, and then they'll lie on their oars, ${why}` : `They're lying on their oars, ${why}`;
   }
   const to = helm.kind === "course" ? helm.heading : v.ship.heading, turning = Math.abs(norm180(to - v.ship.heading)) > A_TURN;
-  const pace = s.pace === undefined ? "" : ` at ${quarter(s.pace)}`, by = compassWords(to);
+  const pace = s.pace === undefined ? "" : ` at ${quarter(s.pace)}`, by = courseWords(to);
   if (!out) return run !== null ? `Then they'll pull her ${runWords(run / NAUTICAL_MILE)} ${by}, and stop her there` : turning ? `Then they'll turn her to ${by}` : `Then they'll pull her ${by}${pace}`;
   if (s.backing !== undefined) return "They're backing water, to stop her where you said";
   if (turning) return `They're turning her to ${by}, one side pulling and the other backing`;

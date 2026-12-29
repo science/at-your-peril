@@ -10,7 +10,7 @@ import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
 import { byEye as eyeNm, distanceWords, rangeWords, runWords } from "../core/distance.ts";
-import { compassName, describeRelative, norm180 } from "../core/angles.ts";
+import { compassName, courseName, describeRelative, headName, norm180 } from "../core/angles.ts";
 import { anchorName } from "../ship/ground-tackle.ts";
 import { CABLE, toKnots, NAUTICAL_MILE, YARD } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -149,7 +149,7 @@ export function perceive(world: World): CaptainView {
   return {
     t: world.t,
     heading: Math.round(ship.heading) % 360,
-    headingName: compassName(ship.heading),
+    headingName: headName(ship.heading, courseOrdered(ours(world))),
     speedKn: Math.round(toKnots(ship.u) * 2) / 2 || 0, // never negative zero, with a trace of sternway
     leewayDeg: Math.round(Math.abs(tel?.leewayDeg ?? 0)),
     heelDeg: Math.round(Math.abs(ship.heel)),
@@ -501,7 +501,13 @@ function heldCourse(v: Vessel): string | null {
   const o = v.crew.helm.order;
   if (o.kind !== "course" || !o.off || o.ordered === undefined) return null;
   const groups = o.held ?? [], gear = groups.length > 1 ? `${groups.slice(0, -1).join(", ")} and ${groups.at(-1)}` : groups[0];
-  return `steer ${compassName(o.ordered)} (held to ${compassName(o.heading)}${gear ? ` till the ${gear} braces are knotted` : ""})`;
+  return `steer ${courseName(o.ordered)} (held to ${compassName(o.heading)}${gear ? ` till the ${gear} braces are knotted` : ""})`;
+}
+
+/** The course she is to steer, as the captain ordered it: null when she goes by the wind, or the helm is held over. */
+export function courseOrdered(v: Vessel): number | null {
+  const o = v.crew.helm.order;
+  return o.kind === "course" ? o.ordered ?? o.heading : null;
 }
 
 export function describeOrder(spec: OrderSpec): string {
@@ -531,7 +537,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "yaw-beyond": return "yaw her and fire at this range";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;
     case "repel-boarders": return "muster the people to repel boarders";
-    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` ${forWords(spec)}`}${spec.sweeps === "run" ? " under the sweeps, and stop there" : spec.sweeps === "turn" ? ", turned by the sweeps" : ""}`;
+    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${courseName(spec.heading)}${spec.distanceNm === undefined ? "" : ` ${forWords(spec)}`}${spec.sweeps === "run" ? " under the sweeps, and stop there" : spec.sweeps === "turn" ? ", turned by the sweeps" : ""}`;
     case "full-and-by": return `full and by${spec.tack ? `, ${spec.tack} tack` : ""}${spec.distanceNm !== undefined || spec.forS !== undefined ? `${spec.tack ? "," : ""} ${forWords(spec)}` : ""}`;
     case "keep-on": return `go on as she is ${forWords(spec)}`;
     case "tack": return "come about";
@@ -555,7 +561,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "cease-fire": return "cease firing";
     case "bend": return spec.storm !== undefined ? (spec.storm ? "bend the storm canvas" : "bend the ordinary canvas again") : spec.up ? "get the spare topsails up into the tops" : `bend ${spec.name ?? "new sails"} from the sail room`;
     case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";
-    case "sweeps": if (spec.turn !== undefined) return `out sweeps, and turn her head to ${compassName(spec.turn)}`;
+    case "sweeps": if (spec.turn !== undefined) return `out sweeps, and turn her head to ${courseName(spec.turn)}`;
       return { out: "out sweeps", half: "man half the sweeps", in: "lay in the sweeps", relieve: "relieve the men at the sweeps", ready: "make the sweeps ready", stop: "hold water, and stop her" }[spec.work];
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
     case "colours": {
@@ -569,7 +575,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "match-course": return `steer ${possessive(spec.name)} course`;
     case "hook-on": return spec.when === "now" ? "hook on at once" : "hook on when the way is off her";
     case "recall-boat": return "recall the boat";
-    case "under-way": return `get her under way${spec.tack ? ` on the ${spec.tack} tack` : ""}${spec.heading !== undefined ? `, steering ${compassName(spec.heading)}` : ""}`;
+    case "under-way": return `get her under way${spec.tack ? ` on the ${spec.tack} tack` : ""}${spec.heading !== undefined ? `, steering ${courseName(spec.heading)}` : ""}`;
     case "back-sails": return spec.when === "now" ? "lay the yards aback at once" : spec.when === "shiver" ? "shiver the yards in place of backing them" : `take in ${spec.name} before the yards are backed`;
   }
 }

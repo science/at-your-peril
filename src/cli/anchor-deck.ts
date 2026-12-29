@@ -6,7 +6,7 @@
  */
 import { setTowards } from "../orders/tide-set.ts";
 import { rocky, bottomAt, depthAt } from "../coast/coast.ts";
-import { norm360 } from "../core/angles.ts";
+import { courseWords, norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import {
@@ -231,7 +231,7 @@ export function turnFirstAnswer(world: World, asked: Inquiry, yes: boolean, then
   const r = turnThenWeigh(world, heading, rest);
   if (!r.ok) return [`${MASTER}${r.master} We're at anchor yet. (weigh anchor, to weigh her as she lies)`];
   const after = rest.length ? `, then ${then(rest)}` : "";
-  return [`${MASTER}${r.master} I'll heave the cable in short and bring her head round to ${compassWords(heading)}, and weigh as soon as she's round${after}.`, ...(r.lieutenant ? [`${LIEUTENANT}${r.lieutenant}`] : [])];
+  return [`${MASTER}${r.master} I'll heave the cable in short and bring her head round to ${courseWords(heading)}, and weigh as soon as she's round${after}.`, ...(r.lieutenant ? [`${LIEUTENANT}${r.lieutenant}`] : [])];
 }
 
 function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {

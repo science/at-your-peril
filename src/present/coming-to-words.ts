@@ -1,5 +1,5 @@
 /** What the master says of coming to an anchor by the helm (T273; orders/round-up.ts, orders/moor.ts): rounding her up, letting go, and her head turned out. */
-import { compassWords } from "../core/angles.ts";
+import { compassWords, courseWords } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { cablesWords } from "./view.ts";
 import { yardsWords } from "../orders/sweeps.ts";
@@ -45,7 +45,7 @@ export const sailAtAnchorWords = (): string => "She has sail on her yet, sir, an
  */
 export function headTurnedWords(d: Record<string, unknown>): string {
   const lies = `${d.only ? "Her" : "She's at her anchor with the sail in, sir, and her"} head's ${compassWords(Number(d.heading))}${d.only ? ", sir" : ""}`;
-  return d.short ? `${lies}, and the sweeps can bring it no nearer ${compassWords(Number(d.to))} while she rides to her cable: it has her by the bow. They'll bring it farther round as the cable comes in, and not before.`
+  return d.short ? `${lies}, and the sweeps can bring it no nearer ${courseWords(Number(d.to))} while she rides to her cable: it has her by the bow. They'll bring it farther round as the cable comes in, and not before.`
     : `${lies}. The sweeps will hold it there. (in sweeps, to let her swing)`;
 }
 

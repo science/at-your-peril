@@ -8,7 +8,7 @@ import { letsHerLie } from "../orders/keep-off.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { easySail } from "../ship/ship.ts";
-import { compassName } from "../core/angles.ts";
+import { courseName } from "../core/angles.ts";
 import { alongsideStage } from "../crew/alongside.ts";
 import { planOf } from "../crew/under-way.ts";
 import { envOf } from "../orders/world.ts";
@@ -109,7 +109,7 @@ export function underWayAim(world: World): string | null {
   // The tack she ends on is said once: with the box-off or the wear when it is the same tack.
   const ends = plan.aim.kind === "wind" && plan.aim.twa < 0 ? -1 : 1;
   const said = (working || plan.first !== "fill") && ends === onto;
-  const after = plan.aim.kind === "course" ? `steer ${compassName(plan.aim.heading)}` : `sail her full and by${said ? "" : ` on the ${TACK(ends)} tack`}`;
+  const after = plan.aim.kind === "course" ? `steer ${courseName(plan.aim.heading)}` : `sail her full and by${said ? "" : ` on the ${TACK(ends)} tack`}`;
   if (working) {
     const doing = m.phase === "box-haul" ? "box-haul her round" : m.phase === "box off" ? `box her off onto the ${TACK(onto)} tack` : task.doing === "wear" ? `wear her round onto the ${TACK(onto)} tack` : task.doing === "tack" ? `go about onto the ${TACK(onto)} tack` : "bring her round";
     return `${doing} and ${after}`;
@@ -138,7 +138,7 @@ function captains(world: World, con: Con): { helm: string | null; sails: string 
   const v = ours(world), sail = v.sailOrder?.spec, steered = v.crew.helm.order;
   // His order done (a course steadied on), the helm goes on as it left her.
   // Riding to an anchor she is not hove to, whatever the helm was left at as she came to (the deck worker's play).
-  const asLeft = v.crew.manoeuvre?.kind === "heave-to" ? (v.crew.moored ? "riding to her anchor" : "hove to") : steered.kind === "course" ? `steer ${compassName(steered.heading)}` : steered.kind === "wind" ? "full and by" : null;
+  const asLeft = v.crew.manoeuvre?.kind === "heave-to" ? (v.crew.moored ? "riding to her anchor" : "hove to") : steered.kind === "course" ? `steer ${courseName(steered.heading)}` : steered.kind === "wind" ? "full and by" : null;
   return {
     helm: con.helm !== "captain" ? null : [v.order ? describeOrder(v.order.spec) : asLeft, v.keepOn?.order.spec.kind === "keep-on" ? forWords(v.keepOn.order.spec) : null].filter(Boolean).join(" ") || null,
     sails: con.sails === "captain" && sail ? (sail.kind === "make-sail" ? sail.preset : describeOrder(sail)) : null,
@@ -190,7 +190,7 @@ export function whoHasTheShip(world: World): string {
 function steering(world: World): string {
   const o = ours(world).crew.helm.order;
   if (ours(world).crew.moored) return ""; // at her anchor she steers nothing
-  return o.kind === "course" ? `: she steers ${compassName(o.heading)}` : o.kind === "wind" ? ": she is full and by" : "";
+  return o.kind === "course" ? `: she steers ${courseName(o.heading)}` : o.kind === "wind" ? ": she is full and by" : "";
 }
 
 /**

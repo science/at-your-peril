@@ -1,5 +1,5 @@
 /** What the master says of a distance or a time to be run as she is (orders/keep-on.ts, T266): as it is ordered, and when it is done. */
-import { compassName } from "../core/angles.ts";
+import { courseName, headName } from "../core/angles.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { runWords } from "../core/distance.ts";
 import { conOf } from "../orders/con.ts";
@@ -7,12 +7,12 @@ import { endsDefinitely } from "../orders/orders.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { ours, type World } from "../orders/world.ts";
 import { intended } from "./con.ts";
-import { describeOrder, forWords, timeWords } from "./view.ts";
+import { courseOrdered, describeOrder, forWords, timeWords } from "./view.ts";
 
 /** What she goes by with nothing but a course or the wind to steer by: "S by W", "full and by". */
 function steering(world: World): string {
-  const v = ours(world), helm = v.crew.helm.order;
-  return helm.kind === "wind" ? "full and by" : compassName(helm.kind === "course" ? helm.ordered ?? helm.heading : v.ship.heading);
+  const v = ours(world), to = courseOrdered(v);
+  return v.crew.helm.order.kind === "wind" ? "full and by" : to === null ? headName(v.ship.heading, null) : courseName(to);
 }
 
 /** The master's work or the manoeuvre in hand, that goes on under the run: "make for the cove", "come about". Null on a plain course. */
@@ -48,7 +48,7 @@ export function runDone(world: World, d: { distanceNm?: number; forS?: number },
   if (conOf(world).helm === "master") return `${head} I'm still to ${intended(world)}.`;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return head;
   const helm = v.crew.helm.order;
-  return helm.kind === "wind" ? `${head} Full and by on the ${helm.twa >= 0 ? "starboard" : "larboard"} tack.` : `${head} Steady on ${compassName(v.ship.heading)}.`;
+  return helm.kind === "wind" ? `${head} Full and by on the ${helm.twa >= 0 ? "starboard" : "larboard"} tack.` : `${head} Steady on ${headName(v.ship.heading, courseOrdered(v))}.`;
 }
 
 /** The run among the orders in hand: what it is, and how much of it is done. */

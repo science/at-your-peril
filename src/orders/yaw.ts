@@ -11,7 +11,7 @@
  * any other order in hand the helm is the captain's after it. Held abeam no more than YAW_HOLD_S, and never brought to
  * bear in YAW_LIMIT_S, he brings her back and says why.
  */
-import { compassName, norm180, norm360 } from "../core/angles.ts";
+import { compassName, courseName, norm180, norm360 } from "../core/angles.ts";
 import { dodgeWithin } from "../crew/station.ts";
 import { fireAsTheyBear, setGunTarget, withinWill } from "./firing.ts";
 import { reachWords } from "./gun-range.ts";
@@ -58,7 +58,7 @@ export function turnBack(v: Vessel): { spec: OrderSpec; words: string } | null {
   if (spec?.kind === "steer" && spec.seaward) return backTo(spec);
   if (spec?.kind === "steer" && spec.distanceNm !== undefined) return null;
   const helm = crew.helm.order;
-  if (helm.kind === "course") return { spec: { kind: "steer", heading: Math.round(helm.heading) }, words: `come back to ${compassName(helm.heading)}` };
+  if (helm.kind === "course") return { spec: { kind: "steer", heading: Math.round(helm.heading) }, words: `come back to ${courseName(helm.heading)}` };
   if (helm.kind === "wind") return { spec: { kind: "full-and-by" }, words: "bring her to the wind again" };
   return null;
 }
@@ -67,7 +67,7 @@ export function turnBack(v: Vessel): { spec: OrderSpec; words: string } | null {
 function backTo(next: OrderSpec): { spec: OrderSpec; words: string } | null {
   if (next.kind === "heave-to") return { spec: next, words: "heave her to again" };
   if (next.kind === "full-and-by") return { spec: next, words: "bring her to the wind again" };
-  if (next.kind === "steer" && next.forS === undefined && next.distanceNm === undefined) return { spec: next, words: `come back to ${compassName(next.heading)}` };
+  if (next.kind === "steer" && next.forS === undefined && next.distanceNm === undefined) return { spec: next, words: `come back to ${courseName(next.heading)}` };
   if (next.kind === "steer" && next.seaward && next.forS === undefined) return { spec: next, words: "stand out to sea again" };
   if (next.kind === "make-for" || next.kind === "chase") return { spec: next, words: "take up the chase again" };
   return null;

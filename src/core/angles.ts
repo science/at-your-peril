@@ -68,6 +68,20 @@ export function halfPointWords(deg: number): string {
   return by ? `${whole} half ${{ N: "north", S: "south", E: "east", W: "west" }[by]}` : whole;
 }
 
+/** Whether a course is a half point and nothing else, as only one ordered so is. */
+const isHalf = (deg: number): boolean => { const h = norm360(deg) / (POINT / 2); return Math.abs(h - Math.round(h)) < 1e-6 && Math.round(h) % 2 === 1; };
+
+/** A course as it was ordered: "SE ½ S" where it is a half point, and otherwise the nearest whole one. */
+export const courseName = (deg: number): string => (isHalf(deg) ? halfPointName(deg) : compassName(deg));
+/** The same as it is said: "southeast half south". */
+export const courseWords = (deg: number): string => (isHalf(deg) ? halfPointWords(deg) : compassWords(deg));
+
+/** Her head by name: by the course ordered while she is on it, for a half point would else be said as a whole one; `course`, null with none. */
+export const headName = (heading: number, course: number | null): string => courseName(onHalf(heading, course));
+/** The same as it is said. */
+export const headWords = (heading: number, course: number | null): string => courseWords(onHalf(heading, course));
+const onHalf = (heading: number, course: number | null): number => (course !== null && isHalf(course) && Math.abs(norm180(course - heading)) <= POINT / 2 ? course : Math.round(norm360(heading) / POINT) * POINT);
+
 /** Degrees for a compass point name ("SE by E", or as charts write it, "SEbE"; any case) or a number of degrees; null if neither. */
 export function parseCompass(text: string): number | null {
   const t = text.trim().toLowerCase();

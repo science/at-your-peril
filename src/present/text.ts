@@ -39,7 +39,7 @@ import { stationOf, trialInHand } from "../exercise/board.ts";
 import { onDeck } from "../orders/cabin.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { rangeWords } from "../core/distance.ts";
-import { compassName, compassWords, describeRelative, norm180, POINT } from "../core/angles.ts";
+import { compassName, compassWords, courseName, courseWords, describeRelative, headName, norm180, POINT } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { unseenWords, type Unseen } from "../orders/lanterns.ts";
 import { UNSURE_AT_MARK } from "../orders/waypoints.ts";
@@ -49,7 +49,7 @@ import { raidReportWords, raidTripWords } from "./raid-words.ts";
 import { runDone } from "./keep-on-words.ts";
 import { readyWords, rowedDone } from "./sweeps-words.ts";
 import { fallingOffWords, sandOr, headTurnedWords, helmDownWords, letGoWords, roundedUpWords, sailAtAnchorWords } from "./coming-to-words.ts";
-import { AT_ANCHOR, cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
+import { AT_ANCHOR, cablesWords, countWords, courseOrdered, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
@@ -166,7 +166,7 @@ function orderDone(e: GameEvent, world: World): string | null {
   const v = ours(world).ship;
   if (d.sweeps !== undefined) return rowedDone(world, d);
   if (d.distanceNm !== undefined || d.forS !== undefined) return runDone(world, d, e.type === "OrderStepDone");
-  if (kind === "steer") return `Steady, sir: ${compassName(v.heading)}.`;
+  if (kind === "steer") return `Steady, sir: ${headName(v.heading, courseOrdered(ours(world)))}.`;
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
@@ -222,12 +222,12 @@ export function underWayReply(world: World, why?: string, fromCourse = false): s
   if (why === "about-it") return "I'm about it already, sir: getting her out of irons.";
   if (why === "under-command") {
     const o = ours(world).order?.spec;
-    return `She's under command now, sir.${o?.kind === "steer" ? ` Aye aye: ${compassName(o.heading)}.` : ""}`;
+    return `She's under command now, sir.${o?.kind === "steer" ? ` Aye aye: ${courseName(o.heading)}.` : ""}`;
   }
   const aim = underWayAim(world);
   // A course ordered as she lies in irons: the master takes the ship to put her on it (the user, 2026-12-08).
   const course = ours(world).crew.underWay?.heading;
-  if (fromCourse && course !== null && course !== undefined) return `${compassName(course)}, aye aye, sir. She'll not answer her helm as she lies${aim ? `: I'll ${aim}` : ""}.`;
+  if (fromCourse && course !== null && course !== undefined) return `${courseName(course)}, aye aye, sir. She'll not answer her helm as she lies${aim ? `: I'll ${aim}` : ""}.`;
   return `Get her under way, aye aye, sir.${aim ? ` I'll ${aim}.` : ""}`;
 }
 
@@ -577,8 +577,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MayBeTakenAback": return "She'll lie it, sir, but it's close for this canvas: she may be taken aback.";
     case "BoxingOff": return "Back the head yards! I'm boxing her off, sir, and I'll have her on her course again.";
     case "FullAndByAgain": return `The ${cutGear(d.groups as string[])} are knotted, sir: she's full and by again, ${compassName(Number(d.course))}.`;
-    case "CourseHeldOff": return `She'll not hold ${compassName(Number(d.ordered))} with the ${cutGear(d.groups as string[])} cut, sir: the best she'll lie is ${compassName(Number(d.course))} till they're knotted.`;
-    case "CourseRestored": return `The ${cutGear(d.groups as string[])} are knotted, sir: she'll hold ${compassName(Number(d.course))} now.`;
+    case "CourseHeldOff": return `She'll not hold ${courseName(Number(d.ordered))} with the ${cutGear(d.groups as string[])} cut, sir: the best she'll lie is ${compassName(Number(d.course))} till they're knotted.`;
+    case "CourseRestored": return `The ${cutGear(d.groups as string[])} are knotted, sir: she'll hold ${courseName(Number(d.course))} now.`;
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
@@ -810,7 +810,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "YawDone": return yawDoneWords(d as Parameters<typeof yawDoneWords>[0]);
     case "YawToFire": return String(d.words);
-    case "BackOnCourse": return d.wind ? "Back on the wind, sir." : `Back on ${compassWords(Number(d.heading))}, sir.`;
+    case "BackOnCourse": return d.wind ? "Back on the wind, sir." : `Back on ${courseWords(Number(d.heading))}, sir.`;
     case "GivingWay": return `${d.up ? "Bearing up" : "Luffing"} to clear the ${d.name ?? "cutter"}, sir.`;
     case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;
     case "BoatBoardsStruck": return `The ${d.prize ?? "vessel"} has struck, sir: the ${d.name ?? "cutter"} is going alongside to take possession of her.`;
@@ -1361,9 +1361,9 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
   const master = role === "first-lieutenant" ? "Shall the master" : null;
   switch (p.kind) {
     case "round": return master ? q(`${master} take her round ${p.name}, leaving it to ${p.side}`, `${master} round ${p.name} to ${p.side}`) : q(`Shall we take her round it, leaving it to ${p.side}`, `Shall we round ${p.name} to ${p.side}`);
-    case "steer": if (f.clearOf) return q(`Shall we come back to ${compassWords(p.heading)}`);
+    case "steer": if (f.clearOf) return q(`Shall we come back to ${courseWords(p.heading)}`);
       if (f.out) return q(`Shall I turn her head to ${compassWords(p.heading)}`);
-      return f.back ? q("Shall we put her about and stand back the way we came") : f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
+      return f.back ? q("Shall we put her about and stand back the way we came") : f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${courseName(p.heading)}`);
     case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
@@ -1936,7 +1936,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "spare-wanted":
       return end(`${cap(f.sails!)}${f.plural === "yes" ? " are" : "'s"} split, sir, and there's ${f.plural === "yes" ? "a spare of each" : "a spare"} in the sail room.`);
     case "cannot-lie":
-      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. ${mayMeanUp(world, Number(f.course)) ? "Or if it's to take her way off, I can put the helm down and bring her head to it. (round her up into the wind) " : ""}Shall I keep her so, sir?`;
+      return `She'll not lie ${courseName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. ${mayMeanUp(world, Number(f.course)) ? "Or if it's to take her way off, I can put the helm down and bring her head to it. (round her up into the wind) " : ""}Shall I keep her so, sir?`;
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }

@@ -51,7 +51,7 @@ import { meetOutside } from "../orders/channel-meet.ts";
 import { readyBoats } from "../orders/boats-ready.ts";
 import { barDryFor, endFerry, ferryLeft, goneBefore, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
-import { POINT, norm360 } from "../core/angles.ts";
+import { courseWords, norm360, POINT } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, hailPrize, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
@@ -1404,10 +1404,10 @@ function turnHead(world: World, to: number | "out" | "about"): string[] {
   const me = ours(world), heading = to === "out" ? norm360((world.channel?.line ?? me.ship.heading) + 180) : to === "about" ? Math.round(norm360(me.ship.heading + 180)) % 360 : to;
   // Rowed and not at anchor, she is turned where she lies and held there (T271).
   if (!me.crew.moored && underSweeps(me) && !me.ship.aground) { const o = issueOrder(world, { kind: "steer", heading, sweeps: "turn" }); return [o.spec.kind === "steer" ? rowedAnswer(world, o.spec) : "Aye aye, sir."]; }
-  if (!me.crew.moored) return [`It's at anchor that the sweeps turn her head, sir. Under way, she wants a course. (steer ${compassWords(heading)})`];
+  if (!me.crew.moored) return [`It's at anchor that the sweeps turn her head, sir. Under way, she wants a course. (steer ${courseWords(heading)})`];
   issueOrder(world, { kind: "sweeps", work: "out", turn: heading });
   const said = me.sweeps?.said;
-  return [`${said?.master ?? "Aye aye, sir."} I'll bring her head round to ${compassWords(heading)}, and hold it there.`, ...(said?.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
+  return [`${said?.master ?? "Aye aye, sir."} I'll bring her head round to ${courseWords(heading)}, and hold it there.`, ...(said?.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
 }
 
 /**
@@ -1764,8 +1764,8 @@ function hailWords(world: World, s: PrizeStep, prize = false): string {
   switch (s.kind) {
     case "heave-to": return "Heave to!";
     case "course":
-      if (prize) return `Steer ${compassWords(s.heading)} ${milesWords(s.miles ?? COURSE_MILES)} miles!`;
-      return s.miles === undefined ? `Steer ${compassWords(s.heading)}!` : `Pull ${compassWords(s.heading)} ${boatDistanceWords(s.miles)}, and lie on your oars!`;
+      if (prize) return `Steer ${courseWords(s.heading)} ${milesWords(s.miles ?? COURSE_MILES)} miles!`;
+      return s.miles === undefined ? `Steer ${courseWords(s.heading)}!` : `Pull ${courseWords(s.heading)} ${boatDistanceWords(s.miles)}, and lie on your oars!`;
     case "port": return `Make for ${s.port ?? DEFAULT_PORT}!`;
     case "tow": return `Take the ${world.ships.find((v) => v.id === s.vessel)?.ship.name ?? "vessel"} in tow!`;
     case "close": return "Come alongside!";

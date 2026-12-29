@@ -10,7 +10,7 @@
  * at this range, and a yes holds until the range changes band. Beyond the gun captains' range nothing would fire, and
  * nothing is asked. Fire as they bear, or cease fire, ends the order.
  */
-import { compassName, norm180 } from "../core/angles.ts";
+import { courseName, norm180 } from "../core/angles.ts";
 import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
@@ -126,7 +126,7 @@ export function stepYawFire(world: World, v: Vessel): GameEvent[] {
     return [{ t, type: "YawToFire", significance: 1, data: { words: said } }];
   }
   delete yf.refused;
-  const spec = v.order?.spec, to = spec?.kind === "steer" ? ` to ${compassName(spec.heading)}` : "";
+  const spec = v.order?.spec, to = spec?.kind === "steer" ? ` to ${courseName(spec.heading)}` : "";
   const back = task.conned ? "take up our station on her again" : task.back?.words ?? "give you back the helm";
   return [{ t, type: "YawToFire", significance: 1, data: { side, words: `I'll yaw her${to} to bring the ${side} broadside to bear, sir, and ${back} once it's fired.` } }];
 }
