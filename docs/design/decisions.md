@@ -7,7 +7,7 @@ settled questions.
 
 - **One rule in place of a list of exceptions** (from a newcomer's night in the pilot's channel, `docs/review/mission-2-night-of-the-28th.md`: a question left open kept every other officer silent for hours). A danger that is due is always heard, and so are the matters of the night's work that will not wait (`presses` in `findings.ts`). What asks nothing is said over the open question, which stands. What asks something takes its place, and the question put aside is asked again afterwards if it still holds.
 - **A danger does not displace a danger, nor one matter of the night's work another** (decided here): two would take turns for ever. A test holds that no two kinds give way to each other.
-- **Asked again later each time** (decided here): at once the first time it was put aside, then after five minutes, ten, twenty, up to an hour. It keeps T115's lesson, an offer once asked 899 times in twenty minutes: only what may be raised now displaces anything.
+- **Asked again later each time** (decided here): at once the first time it was put aside, then after five minutes, ten, twenty, up to an hour; at quarters once only, unless it is a danger (`quarters.md`: an officer says a thing once in a fight). It keeps T115's lesson, an offer once asked 899 times in twenty minutes: only what may be raised now displaces anything.
 - **What stops the clock is as it was**, for each kind.
 - **A late yes is an answer** (decided here): within five minutes of the question being dropped, if the matter stands and what he would do is the same. If that has changed he asks again, so that nobody agrees to what was never put to him.
 

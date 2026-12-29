@@ -7,7 +7,7 @@ import { landingLevel } from "../../src/cli/landing-level.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { FINDINGS, ofKind, type FindingKind } from "../../src/orders/findings.ts";
-import { againIn, givesWay, saidOver } from "../../src/orders/heard.ts";
+import { againIn, givesWay, putAgain, saidOver } from "../../src/orders/heard.ts";
 import { answerInquiry, closeInquiry, type Inquiry } from "../../src/orders/officers.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import type { OrderSpec } from "../../src/orders/types.ts";
@@ -87,6 +87,15 @@ describe("a danger with another's question open", () => {
     const w = amongTheRocks(); w.officers.inquiry = stays(w); untilAsked(w, 600);
     const did = answerInquiry(w, "yes")!; expect(did).toBeTruthy(); issueOrder(w, did);
     for (let i = 0; i < 20; i++) for (const e of stepWorld(w)) expect(asks(e, "will-miss-stays")).toBe(false);
+  });
+  // Fought by a captain who answered nothing, the first lieutenant asked five times in the fight about the spare topsails (scripts/silent-captain.ts, 2026-12-29).
+  it("at quarters it is put again once, and after that not till the retreat is beaten, unless it is a danger", () => {
+    const w = amongTheRocks(), o = w.officers, before = { matter: "x", at: w.t - 2 * HOUR };
+    const put = (aside: number, kind: FindingKind = "will-miss-stays") => { o.inquiry = null; o.aside = [{ q: stays(w, { ...ofKind(kind), ...before, aside }), at: w.t }]; return putAgain(w, undefined)?.kind; };
+    expect(put(2)).toBe("will-miss-stays");
+    ours(w).quarters = { since: w.t, readyAt: w.t };
+    expect(put(1)).toBe("will-miss-stays"); expect(put(2)).toBeUndefined(); expect(o.aside).toHaveLength(1); expect(put(2, "sound-in")).toBe("sound-in");
+    delete ours(w).quarters; expect(put(2)).toBe("will-miss-stays");
   });
   it("a question whose cause goes while it waits is not put again", () => {
     const w = amongTheRocks(); w.officers.inquiry = stays(w, { ...ofKind("boat-coming-back"), matter: "boat-coming-back|", orders: undefined, offered: undefined });

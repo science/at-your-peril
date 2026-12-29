@@ -10,6 +10,7 @@
  */
 import { specOf, type Nature } from "./findings.ts";
 import { matterOf, puts, stands, type Finding, type Inquiry } from "./officers.ts";
+import { atQuarters } from "./quarters.ts";
 import type { World } from "./world.ts";
 
 /** When two come due together, the one that costs most if left goes first. */
@@ -97,7 +98,9 @@ export function putAgain(world: World, next: Come | undefined): Inquiry | null {
   const o = world.officers;
   if (!o.aside) return null;
   const left = world.wounded ? [] : o.aside.flatMap((a) => { const q = asItStands(world, a); return q ? [{ q, at: a.at }] : []; });
-  const ready = left.filter((a) => world.t >= a.q.at + againIn(a.q.aside ?? 1)).sort((a, b) => PRIORITY[specOf(a.q.kind).nature] - PRIORITY[specOf(b.q.kind).nature] || b.at - a.at)[0];
+  // At quarters an officer says a thing once, unless it is a danger (quarters.md): put again the once, it waits for the retreat.
+  const holds = (q: Inquiry) => atQuarters(world) && (q.aside ?? 1) > 1 && specOf(q.kind).nature !== "danger";
+  const ready = left.filter((a) => world.t >= a.q.at + againIn(a.q.aside ?? 1) && !holds(a.q)).sort((a, b) => PRIORITY[specOf(a.q.kind).nature] - PRIORITY[specOf(b.q.kind).nature] || b.at - a.at)[0];
   const back = ready && !(next && PRIORITY[next.nature] <= PRIORITY[specOf(ready.q.kind).nature]) ? ready : null, keep = left.filter((a) => a !== back);
   if (keep.length) o.aside = keep; else delete o.aside;
   if (!back) return null;

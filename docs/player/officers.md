@@ -251,7 +251,7 @@ silent when it matters:
   answered stands.
 - **If he asks you something,** his question takes the place of the one you left. That one is put to you
   again when you have answered him, if it still holds. Put aside more than once, it is put again later
-  each time.
+  each time; and at quarters only the once, till the retreat is beaten.
 - **A danger does not take the place of another danger.** Answer the one, and you will hear the other.
 - **Everything else waits** until you have answered. A question that can wait longer than most gives way
   to more: whether to darken ship, a struck prize's boat, the spare topsails.
