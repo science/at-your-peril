@@ -19,6 +19,7 @@ import type { Battery } from "./battery.ts";
 import { eyeOf, lightNow, POSTS, seeingFrom, type Post } from "./clarity.ts";
 import { reckonedOf, doubtWords } from "./dead-reckoning.ts";
 import { lastSeenLantern } from "./lanterns.ts";
+import { landShuts } from "./night-sight.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { lightsShow } from "../weather/light.ts";
 
@@ -58,6 +59,16 @@ function landOnRay(world: World, from: { x: number; y: number }, deg: number, re
 function seenBy(world: World, top: { x: number; y: number; height: number }): Post | undefined {
   const me = ours(world);
   return POSTS.find((p) => seeingFrom(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, p) }, { id: "land", ...top }).clarity > 0);
+}
+
+/** The ground behind a landing place stands so high at the least (m, ESTIMATE): what is looked for of it from the sea. */
+const PLACE_STANDS = 10;
+
+/** Whether our deck makes out a place on the shore by day: near enough and clear enough for the ground behind it, and no land between. */
+export function placeInSight(world: World, place: { x: number; y: number }): boolean {
+  if (!world.coast || lightsShow(lightNow(world))) return false;
+  const me = ours(world), eye = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") }, top = { x: place.x, y: place.y, height: Math.max(0, -depthAt(world, place)) + PLACE_STANDS };
+  return seeingFrom(world, eye, { id: "place", ...top }).hull > 0 && !landShuts(world, eye, top);
 }
 
 /** How far off the tallest ground could be made out now (m): no ray need go further. Short at night, long by day. */

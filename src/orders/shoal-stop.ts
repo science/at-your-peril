@@ -6,15 +6,19 @@
  * onto the shore two kilometres west of it; and hove to there, with no way to tack or wear clear, she struck.
  */
 import { issueOrder } from "./orders.ts";
-import { soundedIn, standBackHeading, wayBack } from "./pilotage.ts";
+import { soundedIn, standBackHeading, UNDER_KEEL, wayBack } from "./pilotage.ts";
+import { placeInSight } from "./land-watch.ts";
+import { draughtOf } from "./lighten.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { FATHOM } from "./lead.ts";
 import { masterTurned } from "./course-again.ts";
 import { standsClear } from "./keep-off.ts";
 import { orderedPlace } from "./level-orders.ts";
 import type { GameEvent } from "./types.ts";
-import { reckonedOf } from "./dead-reckoning.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { lightNow } from "./clarity.ts";
+import { lightsShow } from "../weather/light.ts";
 import { ours, type World } from "./world.ts";
 
 /** Where the lead turned him from a place, by his reckoning, and how many times near there. */
@@ -34,6 +38,14 @@ export function turnedHere(world: World, place: string): number {
  */
 export const STAND_OFF_FATHOMS = 5;
 
+/** Sure of her place by day within this (m), he goes in by the land and not by the lead. ESTIMATE: three cables, a line of soundings' own doubt. */
+const SURE = 3 * CABLE;
+/**
+ * Whether he goes in by the land and not by the lead alone: by day, the place itself in sight, or his bearings of the land good. (The week played, 2026-12-28: turned
+ * back twice "for want of a sight of the strand" at two of a clear afternoon.) He then stands on into any water that would float her at the bottom of the tide.
+ */
+const byTheLand = (world: World, place: { x: number; y: number }): boolean => !lightsShow(lightNow(world)) && (placeInSight(world, place) || (!!world.reckoned?.doubt && doubtOf(world) <= SURE));
+
 /**
  * After a step: if he is making for a place in the orders and the lead gives this or less, he heaves her to. Not for a place
  * she is to pass through, whose approach the pilot has given him.
@@ -47,6 +59,8 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   const tide = tideHeight(world, world.t, me.ship) / FATHOM;
   const cast = events.find((e) => e.type === "Sounding" && typeof e.data?.fathoms === "number" && (e.data.fathoms as number) - tide <= STAND_OFF_FATHOMS);
   if (!cast) return [];
+  const seen = byTheLand(world, place);
+  if (seen && ((cast.data!.fathoms as number) - tide) * FATHOM > draughtOf(me) + UNDER_KEEL) return [];
   soundedIn(world);
   const at = reckonedOf(world);
   world.leadTurned = { place: spec.target, x: at.x, y: at.y, times: turnedHere(world, spec.target) + 1 };
@@ -56,5 +70,5 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   issueOrder(world, { kind: "steer", heading: standBackHeading(world, me, wayBack(world, me)) });
   if (keeps) standsClear(world, keeps); // working back to her place: he goes on with it when he has sea room again
   else masterTurned(world, spec, turned); // and otherwise asks to, once she has it (course-again.ts)
-  return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, low: Math.max(0, Math.round((cast.data!.fathoms as number) - tide)), place: place.name } }];
+  return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, low: Math.max(0, Math.round((cast.data!.fathoms as number) - tide)), place: place.name, ...(seen ? { seen: true } : {}) } }];
 }

@@ -14,8 +14,8 @@
 import { onSand } from "./channel-sand.ts";
 import { PRESSING_FIRST, pressChecks, windOnBank } from "./on-the-ground.ts";
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
-import { bottomAt, chartBottom, chartSays, depthAt, rocky } from "../coast/coast.ts";
-import { believedDepth, openToTheSea } from "./pilotage.ts";
+import { bottomAt, chartSays, depthAt } from "../coast/coast.ts";
+import { anchorageHere, BATTERY_REACH, openToTheSea } from "./pilotage.ts";
 import { batteryBears, canServe } from "./battery.ts";
 import { enemiesInSight } from "./quarters.ts";
 import { bears } from "./firing.ts";
@@ -24,7 +24,7 @@ import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import { YARD } from "../core/units.ts";
-import { LONG_SCOPE, comingUp, holdingOf, launchNow, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
+import { LONG_SCOPE, comingUp, holdingOf, launchNow, tackleOf, type AnchorState } from "./anchors.ts";
 import { bitesIn } from "./lay-back.ts";
 import { landInSight } from "./land-watch.ts";
 import { noticed } from "./findings.ts";
@@ -137,8 +137,7 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
 
 /** In soundings: charted depth under this (m, 20 fathoms), the master would have the cables bent. ESTIMATE. */
 export const SOUNDINGS = 20 * FATHOM;
-/** A battery this near (m) and bearing on her at anchor, the first lieutenant offers a spring. ESTIMATE. */
-export const BATTERY_REACH = 2500;
+export { BATTERY_REACH };
 
 /** An enemy at anchor this near (m, gun-shot for a sloop's guns), and no broadside bearing, the first lieutenant offers a spring. ESTIMATE. */
 export const VESSEL_REACH = 1000;
@@ -199,8 +198,8 @@ export function anchorChecks(world: World): Seen[] {
   return [...watchChecks(world, v), ...pressChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v), ...leadChecks(v), ...waitChecks(world, v)];
 }
 
-/** How near the coast (m) he offers to anchor her, "within a few miles", and in how much water (m) at most: deeper, the cable is long to veer and longer to weigh. ESTIMATES. */
-const NEAR_COAST = 4 * NAUTICAL_MILE, MOST_WATER = 25 * FATHOM;
+/** How near the coast (m) he offers to anchor her, "within a few miles". ESTIMATE. */
+const NEAR_COAST = 4 * NAUTICAL_MILE;
 
 /** How often (s) he looks over the chart about her: it changes slowly, and the look is the costly part. */
 const WAIT_LOOK = 30;
@@ -244,15 +243,9 @@ function waitChecks(world: World, v: Vessel): Seen[] {
     return [noticed("buoy-offered", { due: world.t, facts: {}, matter: "the cable buoyed", proposal: { kind: "anchor", deck: { kind: "anchor", what: "buoy", anchor: a.id } } })];
   }
   if (!near || v.quarters || enemiesInSight(world, v, { madeOut: true }).length) return [];
-  if ((world.batteries ?? []).some((b) => canServe(b) && Math.hypot(b.x - v.ship.x, b.y - v.ship.y) <= BATTERY_REACH)) return [];
-  const bower = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
-  if (!bower) return [];
-  const { depth, by, noBottom } = believedDepth(world, v, v.ship), scope = plannedScope(world);
-  const cable = v.cls.groundTackle?.anchors.find((s) => s.id === bower.id)?.cable.length ?? 0;
-  if (!(depth > 0) || depth > MOST_WATER || depth * scope > cable) return [];
-  const ground = chartBottom(world, v.ship);
-  if (rocky(ground) || swingFoul(world, v, v.ship, scope)) return [];
-  const facts = { fathoms: String(Math.round(depth / FATHOM)), ground, ...(by === "chart" || noBottom ? { chart: "yes" } : {}), ...(open ? { open: "yes" } : {}), ...(tide ? { tide: "yes" } : {}) };
+  const here = anchorageHere(world, v);
+  if (!here) return [];
+  const facts = { fathoms: String(Math.round(here.depth / FATHOM)), ground: here.ground, ...(here.charted ? { chart: "yes" } : {}), ...(open ? { open: "yes" } : {}), ...(tide ? { tide: "yes" } : {}) };
   return [noticed("anchor-to-wait", { due: world.t, facts, matter: "an anchorage to wait in", proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to" } } })];
 }
 

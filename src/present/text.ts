@@ -16,7 +16,7 @@ import { fleetNightWords } from "./fleet-night-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { PILOTS_MATTERS } from "../orders/findings.ts";
 import { standsOffFor } from "../orders/channel-way.ts";
-import { pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
+import { holdingWords, pilotFixWords, pilotSetWords, pilotWords } from "./pilot-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { masterTides } from "../orders/pilotage.ts";
 import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
@@ -934,7 +934,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `The ${d.name} has struck, sir, ${describeRelative(Number(d.rel))}: she's on the rocks, and bilged.`
       : `Breakers and cries from the ${d.name}, sir, ${describeRelative(Number(d.rel))}: I fear she has struck.`;
     // Making for a place by the lead (shoal-stop.ts).
-    case "MasterStandsOff": return `${fathomWords(Number(d.fathoms))}, sir: ${d.low === undefined ? "five" : lowWords(Number(d.low))} at low water, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I'm putting her about to stand back the way we came.`;
+    case "MasterStandsOff": return d.seen ? `${fathomWords(Number(d.fathoms))}, sir: ${lowWords(Number(d.low))} at low water, and that's no water for her as near in as this. I know where we are, but I'll stand in no closer to ${d.place} here. I'm putting her about to stand back the way we came.` : `${fathomWords(Number(d.fathoms))}, sir: ${d.low === undefined ? "five" : lowWords(Number(d.low))} at low water, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I'm putting her about to stand back the way we came.`;
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "FerryCount": return ferryWords(d);
@@ -1590,7 +1590,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "less-than-chart":
       return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart gives ${chartWithTide(f)}.`;
     case "setting-down":
-      return end(`She's setting down on ${f.ground === "land" ? "the land" : "shoal water"}, sir: she'll be on it in ${aboutWords(Number(f.seconds))} as she drifts.`);
+      return end(`She's setting down on ${f.ground === "land" ? "the land" : "shoal water"}, sir: she'll be on it in ${aboutWords(Number(f.seconds))} as she drifts.${f.how === "anchor" ? ` ${holdingWords(f)}, and we've the boat to ${f.boat}${f.boat === "wait" ? " for" : ""}.` : ""}`);
     case "lee-shore": {
       const ground = f.ground === "land" ? "the land" : "the shoal water", fm = numberWords(Number(f.fathoms)), cable = numberWords(Number(f.cable));
       const losing = `She's losing ground to leeward, sir: at this rate she'll be on ${ground} in ${aboutWords(Number(f.seconds))}.`;

@@ -22,7 +22,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { PULL_PLAIN } from "./landing.ts";
 import { placeTarget } from "./level-orders.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
-import { chartDangers, chartSays, chartSaysAtLeast, coastPoint, DEFAULT_EPOCH, tideAtLeast, tideHeight, tideTurns } from "../coast/coast.ts";
+import { chartBottom, chartDangers, chartSays, chartSaysAtLeast, coastPoint, DEFAULT_EPOCH, rocky, tideAtLeast, tideHeight, tideTurns, type Bottom } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -34,7 +34,8 @@ import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
 import { boundForEntry, channelStage, knownGround, offAndOn, pilotAnswers, pilotAway, standsOutOver, tooEarly, waterSoon } from "./channel.ts";
-import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
+import { BEND_S, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
+import { canServe } from "./battery.ts";
 import type { Seen } from "./officers.ts";
 import { findsTheSet, tideSetAnswer } from "./tide-set.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -238,7 +239,7 @@ function shoalKnown(v: Vessel, at: { x: number; y: number }): { x: number; y: nu
 /** Shoal water on the bow, and the way he would take round it. */
 function shoalWater(world: World, v: Vessel): Seen | null {
   const speed = Math.hypot(v.ship.u, v.ship.v);
-  if (speed < UNDER_WAY) return null;
+  if (speed < UNDER_WAY || v.crew.moored) return null; // at anchor in a stream she has a knot through the water, and goes nowhere (yes-man, 2026-12-29: told five times to come to larboard)
   // Her way coming off already, heaving to or coming to an anchor: he does not ask to heave her to (T87).
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo) return null;
   // Getting her under way himself to stand off (under-way.ts), or turning her away by tack or wear: he is already
@@ -407,7 +408,7 @@ export function standBackHeading(world: World, v: Vessel, way = v.ship.heading +
  * instead, found in the measure (the landing, seed 1), she lost the way to go about and set onto the rocks.
  */
 function shoalingFast(world: World, v: Vessel): Seen | null {
-  if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
+  if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY || v.crew.moored) return null;
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo || v.crew.underWay) return null;
   // By the pilot's marks, with the water there, the ground rises where he takes her in: it is his to speak of.
   if (v === world.ships[0] && (boundForEntry(world) || (pilotAnswers(world) && !tooEarly(world)))) return null;
@@ -482,6 +483,64 @@ const STAND_OFF = 3 * KNOT;
 /** The point so far (m) from another on a true bearing. */
 const along = (p: { x: number; y: number }, deg: number, d: number) => ({ x: p.x + Math.sin((deg * Math.PI) / 180) * d, y: p.y + Math.cos((deg * Math.PI) / 180) * d });
 
+/** Hove to she forereaches and drifts at these shares of the wind, her head so far off it (deg): measured on the brig-sloop in force 3 to 5 (2026-12-29), and the same within a tenth in each. */
+const LIES_AHEAD = 0.068, LIES_ACROSS = 0.038, LIES_OFF = 70;
+/** Her head falls off and comes up while she lies: he looks along her drift, and this far (deg) either side of it. ESTIMATE. */
+const LIES_FAN = 20;
+
+/**
+ * What she would set down on if she were hove to where she is, on the tack she is on, and in how long (s): the stream, and what the wind gives her lying to; or her
+ * drift as it is, lying hove to already. Null when she could lie an hour. Asked before the captain is advised to heave to, that one officer's counsel is not the next one's danger.
+ */
+export function setsDownOn(world: World, v: Vessel = ours(world)): { seconds: number; ground: "land" | "shoal" } | null {
+  if (!world.coast || v.crew.moored || v.ship.aground) return null;
+  const stream = streamAt(world, v.ship), m = v.crew.manoeuvre, wind = world.wind.meanDir + world.wind.veer;
+  let g = groundVelocity(v.ship, stream);
+  if (!(m?.kind === "heave-to" && m.done)) {
+    const side = norm180(wind - v.ship.heading) >= 0 ? 1 : -1; // the wind on her starboard side
+    const w = world.wind.meanSpeed;
+    g = groundVelocity({ ...v.ship, heading: norm360(wind - side * LIES_OFF), u: LIES_AHEAD * w, v: -side * LIES_ACROSS * w }, stream);
+  }
+  const drift = Math.hypot(g.east, g.north);
+  if (drift < DRIFT_LEAST) return null;
+  const towards = norm360((Math.atan2(g.east, g.north) * 180) / Math.PI);
+  const met = [-LIES_FAN, 0, LIES_FAN].map((off) => shoalAhead(world, v, norm360(towards + off), drift, { reach: drift * DRIFT_AHEAD, leadOnly: lostByLead(world, v) }))
+    .filter((s): s is NonNullable<typeof s> => s !== null).sort((a, b) => a.distance - b.distance)[0];
+  return met ? { seconds: met.distance / drift, ground: met.depth <= 0 ? "land" : "shoal" } : null;
+}
+
+/** How long (s) she could lie hove to here: `Infinity` for an hour or more. */
+export const liesFor = (world: World, v: Vessel = ours(world)): number => setsDownOn(world, v)?.seconds ?? Infinity;
+
+/** Room to lie to for a boat got out, manned and sent (s, ESTIMATE): the cutter's minutes in the hoisting and manning, and the pilot's warning after them. */
+export const ROOM_TO_LIE = 600 + DRIFT_WARN;
+
+/** Deeper water than this (m) he does not offer to anchor in: the cable is long to veer and longer to weigh. ESTIMATE. */
+const MOST_ANCHOR_WATER = 25 * FATHOM;
+/** How far a battery on shore is a danger to a ship lying at anchor (m): ESTIMATE, near two kilometres and a half. */
+export const BATTERY_REACH = 2500;
+
+/** Whether she could come to an anchor where she is and lie there: water her cable serves, ground that holds, room to swing, a bower ready and no battery within reach. */
+export function anchorageHere(world: World, v: Vessel): { depth: number; ground: Bottom; charted: boolean } | null {
+  if (!world.coast || (world.batteries ?? []).some((b) => canServe(b) && Math.hypot(b.x - v.ship.x, b.y - v.ship.y) <= BATTERY_REACH)) return null;
+  const bower = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
+  if (!bower) return null;
+  const { depth, by, noBottom } = believedDepth(world, v, v.ship), scope = plannedScope(world);
+  const cable = v.cls.groundTackle?.anchors.find((s) => s.id === bower.id)?.cable.length ?? 0;
+  if (!(depth > 0) || depth > MOST_ANCHOR_WATER || depth * scope > cable) return null;
+  const ground = chartBottom(world, v.ship);
+  if (rocky(ground) || swingFoul(world, v, v.ship, scope)) return null;
+  return { depth, ground, charted: by === "chart" || !!noBottom };
+}
+
+/** A boat of hers going into the water, or away from her: she has to lie for it. */
+const boatOut = (v: Vessel): "send" | "wait" | null => {
+  const stages = Object.values(v.boats.boats).map((b) => b?.stage);
+  return stages.includes("hoisting out") ? "send" : stages.includes("afloat") ? "wait" : null;
+};
+/** Less than this before she is on it (s, ESTIMATE), there is not the time to round to and let the anchor bite: he fills. */
+const TIME_TO_ANCHOR = 300;
+
 /**
  * Hove to, or lying with little way and not at anchor: her drift over the ground, as he sees her go by the land and
  * the stream, will set her into shoal water within the hour. He proposes to fill and stand off close-hauled on the
@@ -502,6 +561,17 @@ function settingDown(world: World, v: Vessel): Seen | null {
   if (!shoal) return null;
   const seconds = shoal.distance / drift;
   if (v === world.ships[0] && waterSoon(world, seconds)) return null;
+  const rad = (towards * Math.PI) / 180;
+  const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
+  const due = Math.max(world.t, world.t + seconds - DRIFT_WARN), level = seconds <= DRIFT_NEAR ? 1 : 0, ground = shoal.depth <= 0 ? "land" : "shoal";
+  // With a boat of hers in hand she has to lie, and to fill is to leave it: an anchor serves for both, where there is ground for one and the time.
+  const boat = v === world.ships[0] ? boatOut(v) : null, hold = boat && hoveTo && seconds >= TIME_TO_ANCHOR ? anchorageHere(world, v) : null;
+  if (hold) {
+    return noticed("setting-down", {
+      due, facts: { seconds: String(Math.round(seconds)), ground, how: "anchor", fathoms: String(Math.round(hold.depth / FATHOM)), bottom: hold.ground, boat: boat! },
+      matter: `${known.x},${known.y}`, level, proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to" } },
+    });
+  }
   const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
   const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
   const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));
@@ -528,12 +598,9 @@ function settingDown(world: World, v: Vessel): Seen | null {
     if (fit.includes(own) && !shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) + margin })) heading = own;
     else about = true;
   }
-  const rad = (towards * Math.PI) / 180;
-  const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
   return noticed("setting-down", {
-    due: Math.max(world.t, world.t + seconds - DRIFT_WARN),
-    facts: { seconds: String(Math.round(seconds)), ground: shoal.depth <= 0 ? "land" : "shoal", how: "stand-off" },
-    matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading, standOff: true, ...(about ? { about } : {}) },
+    due, facts: { seconds: String(Math.round(seconds)), ground, how: "stand-off" },
+    matter: `${known.x},${known.y}`, level, proposal: { kind: "under-way", heading, standOff: true, ...(about ? { about } : {}) },
   });
 }
 

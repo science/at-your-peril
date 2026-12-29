@@ -30,6 +30,9 @@ const hundreds = (n: number): string => {
   return h === 0 ? numberWords(n) : `${h === 1 ? "a hundred" : h === 10 ? "a thousand" : `${numberWords(h)} hundred`}${rest}`;
 };
 
+/** The water and the ground he would let go in: "There's nine fathoms here, and sand". */
+export const holdingWords = (f: Facts): string => `There's ${numberWords(Number(f.fathoms))} fathoms here${f.bottom === "unknown" ? "" : `, and ${f.bottom}`}`;
+
 /** What he would have done about a danger, put to the captain. */
 function hisAsk(p: OrderSpec | null | undefined, f: Facts): string {
   if (!p) return "";
@@ -48,7 +51,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       return `${f.known ? `That's ${f.known} ahead` : "Shoal water ahead"}, Captain: ${water}, and ${rangeWords(Number(f.metres) / 1852)} off.${hisAsk(proposal, f)}`;
     }
     case "setting-down":
-      return `She's setting down on ${f.ground === "land" ? "the land" : "the shoal"}, Captain, and she'll be on it in ${aboutWords(Number(f.seconds))}.${hisAsk(proposal, f)}`;
+      return `She's setting down on ${f.ground === "land" ? "the land" : "the shoal"}, Captain, and she'll be on it in ${aboutWords(Number(f.seconds))}.${f.how === "anchor" ? ` ${holdingWords(f)}: I'd let go the anchor, with the boat to ${f.boat}${f.boat === "wait" ? " for" : ""}. Shall we?` : hisAsk(proposal, f)}`;
     case "losing-water":
       return `This water won't stay for you, Captain: she'll sit down here in ${aboutWords(Number(f.seconds))}.`;
     case "pilot-chart": {

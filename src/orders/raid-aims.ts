@@ -7,6 +7,7 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { colours } from "./colours.ts";
 import { makingFor, type LevelStep } from "./level-orders.ts";
+import { anchorageHere, liesFor, ROOM_TO_LIE, setsDownOn } from "./pilotage.ts";
 import { ours, type World } from "./world.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { lyingFast } from "./anchor-watch.ts";
@@ -22,6 +23,23 @@ export const pullWords = (d: number): string => aboutWords(Math.ceil(d / PULL_RE
 export const noCloser = (world: World, place: string): boolean => turnedHere(world, place) >= 2;
 /** Lying to: under a knot and a half through the water (m/s). */
 const LYING_TO = 0.77;
+
+/** Why she would not lie hove to here: what she would set down on, and how soon. */
+const wontLie = (world: World): string => {
+  const s = setsDownOn(world)!;
+  return `she'd be on the ${s.ground === "land" ? "land" : "shoals"} in ${aboutWords(s.seconds)}`;
+};
+
+/**
+ * Near enough for the boat: heave to for her, if she can lie so long (`ROOM_TO_LIE`); else come to an anchor, where there is ground for one; else go where the
+ * master can lie. One counsel for the boat and for the ship: the pilot is not to say a minute after it that she is setting down on the land.
+ */
+function lieFor(world: World): string {
+  if (liesFor(world) >= ROOM_TO_LIE) return "We're near enough to send the party in: we might heave to, and hoist out the cutter. (heave to; then hoist out the cutter)";
+  const near = `We're near enough to send the party in, but she'd not lie here hove to: ${wontLie(world)}.`;
+  if (anchorageHere(world, ours(world))) return `${near} We might come to an anchor, and hoist out the cutter. (anchor here; then hoist out the cutter)`;
+  return `${near} The master will ${makingFor(world) ? "heave her to where there's room to lie." : "know where there's room to lie. (make for the cove)"}`;
+}
 
 export function raidStep(world: World): LevelStep | null {
   const r = world.raid;
@@ -45,7 +63,7 @@ export function raidStep(world: World): LevelStep | null {
     return { aim: "Hoist out the cutter.", remind: `The cove bears ${bearingWords(world, at, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
   }
   const where = cove ? `The cove under the cape bears ${bearingWords(world, at, cove)}, sir. ` : "", aim = "Close the cape, outside their guns, and hoist out the cutter.";
-  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH) return { aim, remind: `${where}We're near enough to send the party in: we might heave to, and hoist out the cutter. (heave to; then hoist out the cutter)` };
+  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH) return { aim, remind: `${where}${lieFor(world)}` };
   if (makingFor(world)) return { aim, remind: `${where}We're standing in for it: we'll want the cutter in the water once we're within three miles.` };
   // Stood off by the lead (shoal-stop.ts), he is not to be sent in again by another officer: he says himself when he can try for it, once; and turned back again, the boat goes from here.
   if (cove && noCloser(world, "cove")) return { aim, remind: `${where}The master has been turned back twice by the lead, and won't take her closer. We might send the party in from here: it's a pull of ${pullWords(Math.hypot(cove.x - at.x, cove.y - at.y))}. (heave to; then hoist out the cutter)` };
@@ -67,6 +85,12 @@ function waitsFor(world: World, boat: "hoisting" | "away"): Pick<LevelStep, "rem
     if (noCloser(world, to)) return { remind: boat === "away" ? "The master has been turned back twice by the lead, sir, and won't take her closer. We might heave to here, and let the boat come out to us. (heave to)" : "The master won't take her closer, sir, and the cutter can't be lowered while we have this way on. (heave to)" };
     const why = boat === "away" ? "We're leaving the boat a long pull after us, sir" : "The cutter's swayed out, sir, and we're standing away";
     return making ? {} : { remind: `${why}: ${to === "cove" ? "the cove under the cape" : place.name} bears ${bearingWords(world, at, place)}. We might stand in again. (make for the ${to === "cove" ? "cove" : /\bstrand\b/.test(place.name) ? "strand" : place.name.replace(/^the /, "")})` };
+  }
+  // She is not to be hove to where she would set down on the land with the boat at the yards: the pilot would have her filled again.
+  if (liesFor(world) < ROOM_TO_LIE) {
+    const why = `hove to here ${wontLie(world)}`, first = boat === "hoisting" ? "We'll lower the cutter when there's room to lie, sir" : "The boat's within reach of us, sir, but there's no room to lie";
+    if (anchorageHere(world, me)) return { remind: `${first}: ${why}. We might come to an anchor for her. (anchor here)` };
+    return making || boat === "away" ? {} : { remind: `${first}: ${why}. The master will know where. (make for the cove)` };
   }
   if (boat === "hoisting") return { remind: "The cutter can't be lowered while we have this way on, sir. (heave to)" };
   return making ? { remind: "We're near enough for the boat to come back to us, sir: we might heave to and wait for her. (heave to)" } : {};
