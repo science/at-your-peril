@@ -46,6 +46,18 @@ The stills of the talks (`docs/design/the-stills.md`; the list is `../shots.json
     blender -b --factory-startup -P still.py -- $S <name>,<name>                 # developed
     (cd ..; npx tsx paint.ts paintings.json <name>,<name>)                      # the finish: it costs money, about 7 cents a picture
 
+**Mission 2's stills (T274) are lit by their rooms.** Seven people were made for them in `people.py` (their looks in `../cards.json`): `MAN=Count OUT=$W ./job.sh born.py 420` makes one, has him rigged and measures
+him for his clothes, and `MAN=Count SKIN=8k ./job.sh cine.py 900` builds him for film (25 GB free, about four minutes). Then his coat (`coat/coat.py`, a `POSE` and `CLOAK=1` if he wants one) and what he wears on his
+head (`coat/worn.py`: `cap`, `hood`, `specs-up`, `specs-down`, `ring`). `shoot.py` does the rest, from any checkout, with `RAW` the raw stills of the main one:
+
+    RAW=~/dev/at-your-peril/tools/scene/raw/jersey/stills CPU=0 SCALE=.75 SPP=200 PSPP=400 python3 shoot.py f3 probe,room,him,beyond supper-count     # on the graphics card, half a minute each
+    RAW=... SIZE=1080 TRACE=400 python3 shoot.py f3 man supper-count                    # Unreal: two to four minutes each
+    RAW=... python3 shoot.py f3 still supper-count
+
+The **probe** is the whole room seen from where his face will be, without him, once for each light; `sitting.py` hangs it about him as the sky, so the light on him is the room's own, from the right side and of the right
+softness. A flame or the sun is too small and sharp for that and is a lamp. Unreal heeds only the first sky light in a level: there is one, given each light's picture in turn, at a strength of pi (proved with a grey ball,
+`BALL=1`). `HIM` in `still.py` is how much of each light he takes beside his room.
+
 The project for film is `projects/Portrait` (`AYP_PROJECT`), a copy of the first with ray tracing and path tracing switched on. Never render the rooms on the card while Unreal is open: it has
 not the memory for both. On the processor (`CUDA_VISIBLE_DEVICES=`) they can go on together.
 

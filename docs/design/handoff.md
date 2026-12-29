@@ -1369,6 +1369,17 @@ openings". The game is unchanged (golden, 24 scenarios).
   Only with `world.coast`. `FixedByLand` is the event; `pointsMadeOut` reads the "-point" places of the level's orders within `POINTS_TOLD`. A pencilled position carries `doubt` (m), and `chart-view.ts` draws the circle (`doubtCircle`).
   `world.reckoned.out` is the truth of his error: no page or officer may show it.
 - **Tests of the lead or of the master unsure** hide the cove's points (`pointsHidden` in `lead-reckoning.test.ts`, `nearerThanHeThinks` in `unsure-master.test.ts`): by day they fix her before the lead can.
+### T274: the photographs of mission 2's opening (2026-12-29, agent-ada069676b171a887 worktree)
+
+No painting, nothing in the game changed: pictures for the user to judge before any money is spent. How: `tools/scene/unreal/README.md`, "Mission 2's stills".
+
+- **Where:** the people in `unreal/people.py`; their clothes in `unreal/coat/coat.py` (`CUTS`), `coat/worn.py` and `wardrobe.py`; the places in `blender/shots/` (`castle`, `deck`, `supper`, `council`, and `roads`, the anchorage
+  seen from the castle); the cameras in `shots.json`. The chart on the tables is the game's own (`chartsheet.ts`), and so are the ship and her deck (`shipshape.ts`).
+- **Found:** hair with a Melanin under .6 is blond in the film figure however grey it is asked to be. Grey is dark hair (.75 to .9) with Whiteness .4 to .9.
+- **Found:** Epic numbers the landmarks of some faces in another order. `worn.py` finds the ear by its shape.
+- **Found:** Epic's skins come out redder and pinker in a warm room than anybody's is. `complexion.py` eases each person's.
+- **Different from the list:** the cabin is built to her plans and has no stern windows, though the cards speak of them.
+
 ### T228: the chart table's tools (2026-12-25, deck-faults worktree)
 
 The page's alone (`tools/deck/src/chart-view.ts`, `chart.ts`); no order and nothing in the game changes.

@@ -73,6 +73,18 @@ LOOKS = {
     "leaves": dict(head=(4, 2, -3), eyes=(0, 0), look=8, face=dict(browRaiseIn=.32, browLateral=.10, eyeSquintInner=.16, eyeBlink=.06, mouthPressU=.16, mouthPressD=.16, mouthCornerPull=.08, jawChinRaiseD=.08)),
     # Puzzled, loyal, and a little amused.
     "puzzled": dict(head=(7, 2, -4), eyes=(0, 0), look=16, face=dict(browRaiseOuterL=.30, browRaiseInL=.14, browDownR=.14, browLateralR=.12, eyeSquintInner=.18, eyeCheekRaise=.12, mouthCornerPullL=.20, mouthDimpleL=.24, mouthPressU=.16, mouthPressD=.16)),
+    # The breakfast before the week. Mr Ashby reckons the days, his eyes on the chart; does not like the cost of it, and looks to the light.
+    "counting": dict(head=(3, 15, 0), eyes=(3, 18), look=6, face=dict(browDown=.20, browLateral=.24, eyeSquintInner=.24, mouthPressU=.18, mouthPressD=.18, mouthLipsTightenU=.14)),
+    "troubled": dict(head=(-25, 4, -2), eyes=(-13, 2), look=0, face=dict(browRaiseIn=.34, browLateral=.32, browDown=.12, eyeSquintInner=.24, mouthPressU=.24, mouthPressD=.24, mouthCornerDepress=.14)),
+    # Mr Penhallow, from under his brows; at his sum, his head bent; pensive and not afraid; and at the sky.
+    "stolid": dict(head=(1, 12, 0), eyes=(0, -12), look=6, face=dict(browRaiseOuter=.18, browLateral=.10, eyeSquintInner=.16, mouthPressU=.16, mouthPressD=.16)),
+    "sums": dict(head=(8, 27, 2), eyes=(3, 18), look=0, face=dict(browDown=.16, browLateral=.22, eyeSquintInner=.28, jawOpen=.05, mouthLipsTightenU=.12)),
+    "doubtful": dict(head=(5, 7, -8), eyes=(-3, -5), look=6, face=dict(eyeSquintInnerL=.50, eyeCheekRaiseL=.32, eyeBlinkL=.16, browDownL=.30, browRaiseOuterR=.32, eyeSquintInnerR=.16, mouthCornerDepressR=.42, mouthPressU=.20, mouthPressD=.20)),
+    "weather": dict(head=(-46, -5, 0), eyes=(-10, -4), look=0, face=dict(browDown=.20, browLateral=.18, eyeSquintInner=.42, eyeCheekRaise=.20, mouthPressU=.24, mouthPressD=.24, mouthCornerDepress=.10)),
+    # Renouf, placid; seeing a harbour in the beams overhead; and his small eyes gone in a smile.
+    "placid": dict(head=(3, 3, 1), eyes=(0, 0), look=6, face=dict(eyeBlink=.24, eyeSquintInner=.16, eyeCheekRaise=.10, mouthPressU=.12, mouthPressD=.12)),
+    "roof": dict(head=(20, -15, 3), eyes=(8, -14), look=0, face=dict(browRaiseIn=.20, browRaiseOuter=.24, eyeSquintInner=.12, mouthPressU=.08, mouthPressD=.08)),
+    "slits": dict(head=(5, 1, -5), eyes=(0, 0), look=6, face=dict(eyeCheekRaise=.70, eyeSquintInner=.46, eyeBlink=.24, mouthCornerPullL=.52, mouthCornerPullR=.22, mouthDimpleL=.46, mouthPressU=.16, mouthPressD=.16, noseNasolabialDeepen=.22)),
 }
 ALONE = ("jawOpen", "jawLeft", "jawRight", "jawFwd", "mouthLeft", "mouthRight")
 

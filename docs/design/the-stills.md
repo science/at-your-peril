@@ -71,6 +71,10 @@ checkout: where there is no ledger it refuses, and spends nothing (T215). The fi
 **Sir Edmund's skin** is made less red as he is developed and his hair greyer, both in the stills and in the live
 cabin (`unreal/complexion.py`); his gilt is not touched. Mr Ashby's red was asked for.
 
+**Mission 2's stills (T274, 2026-12-29)** are made the same way but for one thing: the man is lit by his own room. The room is first photographed all round from where his face will be, and that picture is the light he is
+taken in (`unreal/README.md`). `unreal/shoot.py` does a still from end to end. Two people in one picture are taken apart and laid in, the farther first (`men` in `shots.json`). `flag` darkens the right-hand side, where
+the words lie, as the picture is developed.
+
 ## Which still, and when
 
 `tools/scene/src/stills.ts`, tested by `test/scene/stills.test.ts`; Sir Edmund's are now told in his book (`the-lightbox.md`). The first of Sir Edmund's is always the one of him turning from the windows, and it is not shown again. After that, what is

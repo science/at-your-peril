@@ -48,6 +48,9 @@ which those are. A painting put in a card's place under the same name is all the
 only there, and `paint.ts` refuses to run anywhere else. **Money:** `paint.ts` stops by itself at $20 in all; $9.63 was spent by 2026-12-25. This job is 28 pictures, about $3 to $4 with some done again. Within the user's budget, no
 need to ask.
 
+**Steps 1 to 4 were done in the night of 2026-12-28 (T274)** for the castle, the gangway, the supper, the deck, the council, and the breakfast of those who are made (Mr Ashby, Mr Penhallow, Renouf); nothing is painted. The list of the stills is in `tools/scene/shots.json`, the raw photographs in
+`tools/scene/raw/jersey/stills` of the main checkout. Mr Lisle and Mr Rennie are not made, and the cards of the week have no photographs. Steps 5 to 7 wait for the user to look at the faces.
+
 **The method is the approved one and no other** (`the-stills.md`, "How a still is made"): the room rendered, the man taken in Unreal by the path tracer with each light apart, laid in and developed, then painted by `paint.ts`. The user
 of it: "this is the way". No free filter, and never a hand in the picture.
 
