@@ -143,7 +143,7 @@ What a raid costs there comes out of the play, and was not set to the user's fiv
 
 By night, or from the cove, it costs less: from 0.8 killed and 1.9 wounded to 4.3 and 11.4.
 
-**Not measured:** the cove with the town battery firing. The figures are for a ship lying undisturbed, and by them the cove is much the cheaper place. The first lieutenant proposes the strand because the cove lies under that gun, and until it is measured there is nothing to say against him.
+**With the town battery able to fire** (measured 2026-12-28; `batteries.md`, "With the coast's guns able to fire"): the cove still costs about half of what the strand does. By night with fifty it is carried 98 times in a hundred against 68; by day the two cannot be told apart by that. The first lieutenant still proposes the strand, because the cove lies under that gun. Whether he should propose the cove is the user's to say.
 
 ## The names the steps share
 
