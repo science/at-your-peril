@@ -2672,6 +2672,8 @@ function goingRound(world: World): string | null {
 
 /** `canvas`: what she carried, or was making, before the order: a plan with less is shortening sail. */
 function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
+  // Bare poles again, with none on her or the last of it coming in: nobody is sent to make sail (the user's game played on, 2026-12-28).
+  const atBarePoles = Object.values(ours(world).ship.sails).some((x) => x.stage !== "furled") ? "The hands are at it now, sir: bare poles." : "She has no sail on her now, sir: she's under bare poles.";
   switch (spec.kind) {
     case "tow": return "Aye aye, sir.";
     case "anchor": return "Aye aye, sir.";
@@ -2703,7 +2705,8 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";
     case "refit": return ours(world).order?.refit === "lying-to" ? "Aye aye, sir: she's clear of their guns, so I'll heave to and refit here." : "Haul off and refit, aye aye, sir: I'll stand away out of their reach and heave to.";
-    case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
+    case "make-sail": if (!canvas && !presetArea(ours(world).cls, spec.preset)) return atBarePoles;
+      return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
     case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
     case "handle-sail": {
       // The courses let fall again at quarters with an enemy in sight (T125): he obeys, and would have them up again.

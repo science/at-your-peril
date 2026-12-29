@@ -31,6 +31,11 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`World.leadTurned`** (`shoal-stop.ts`): where the lead turned him from a place, and how many times within three miles. `turnedHere` is read by `noCloser` (`raid-aims.ts`): after the second time nobody advises "make for the cove", and the first lieutenant sends the boat from where she is.
 - **Hove to, `CaptainView.pointOfSail` is "hove to on the starboard tack"**; `activity` says "hove to" still, and `besides` (`src/present/lying-to.ts`) leaves it out where both are shown.
 - **Found, and not mended:** `test/deck/e2e-called.test.ts` ("the day fought out") was red on `main` before this. The fight goes another way than the test waits for: the Sentinelle runs ashore. After she is aground and left, the first lieutenant still offers to close her.
+## "Hove to, sir" only when she is (2026-12-28)
+
+- **The fault:** under a staysail alone, slower than two knots, he said it twenty seconds after the order, with the topsail that he backs still furled. She ran on for eight minutes. That was part of how the user went aground in the pilot's pool.
+- **Now:** while the hands are still setting the main topsail she is not called hove to (`mainComing`, `src/crew/master.ts`; `coming` in `stepManoeuvre`). With no topsail coming at all it is as before. `test/orders/hove-to-truly.test.ts`.
+- **"Bare poles" with no sail on her** is answered as it is, and not with "All hands to make sail" (`acknowledge`, `session.ts`).
 
 ## The sweeps say what they are doing, are made ready, and make a short move (T271, 2026-12-28)
 

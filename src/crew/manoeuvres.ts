@@ -299,9 +299,9 @@ export function startHeaveTo(ship: ShipState, env: Env, closeHauledTwa: number, 
 /**
  * One step of the manoeuvre. `cls`, when given, lets the master judge whether she will stay
  * (chanceOfStaying): having missed stays and filled on her old tack, he tries the tack once more
- * only if he judges she will. Without it he wears.
+ * only if he judges she will. Without it he wears. `coming`: the sail he backs to lie to is still being made by the hands.
  */
-export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number, cls?: ShipClass): CrewEvent[] {
+export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmState, env: Env, dt: number, cls?: ShipClass, coming = false): CrewEvent[] {
   const events: CrewEvent[] = [];
   // Done, a manoeuvre is over; but hove to, the crew go on tending the head yards until she fills.
   if (m.done && m.phase !== "hove to") return events;
@@ -606,8 +606,9 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       }
       keepHerQuiet(ship, m, twa, awa, dt, cls, env);
       // Hove to, she lies with the wind forward of her beam: backing the main topsail with the wind aft slows her as
-      // much before she has come up (T28: "Hove to, sir." with two knots on and the wind on her quarter).
-      if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20 && !m.braking && Math.abs(twa) <= HOVE_TO_MOST_TWA) {
+      // much before she has come up (T28: "Hove to, sir." with two knots on and the wind on her quarter). Nor is she hove to
+      // while the topsail that he backs is still being set (T273: under a staysail alone, said with a knot and a half on her).
+      if (!coming && Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20 && !m.braking && Math.abs(twa) <= HOVE_TO_MOST_TWA) {
         m.phase = "hove to";
         m.done = true;
         events.push({ type: "ManoeuvreCompleted", kind: m.kind });

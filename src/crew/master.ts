@@ -23,7 +23,7 @@ import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
 import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
 import type { Bending } from "./bending.ts";
-import { createSailHandling, orderSailPlan, orderSailWork, presetTarget, sailsInHand, stepSailHandling, type SailHandling } from "./sail-handling.ts";
+import { createSailHandling, orderSailPlan, orderSailWork, presetTarget, sailCategory, sailsInHand, stepSailHandling, type SailHandling } from "./sail-handling.ts";
 import { heldIn, type BalanceState } from "./balance.ts";
 
 /** What the master knows of his ship's sailing to windward (from her polar). */
@@ -223,13 +223,22 @@ export function beatTo(crew: CrewState, mark: { x: number; y: number }, opts: { 
   crew.task = { kind: "beat", mark, arrival: opts.arrival ?? 2 * CABLE, lane: opts.lane ?? NAUTICAL_MILE };
 }
 
+/** The main topsail, which is backed to lie to, is still being set by the hands. */
+function mainComing(h: SailHandling, ship: ShipState, cls?: ShipClass): boolean {
+  if (!h.plan || !cls) return false;
+  return cls.sails.some((s) => {
+    const now = ship.sails[s.id];
+    return s.kind === "square" && s.trim === "main" && sailCategory(s, cls) === "topsail" && h.plan![s.id]?.stage === "set" && !!now && now.stage !== "set" && !now.lost && !now.split;
+  });
+}
+
 /** One step of the crew's work, before the ship is stepped. */
 export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number, rng: Rng, cls?: ShipClass): CrewEvent[] {
   const events: CrewEvent[] = stepSailHandling(crew.sails, ship, dt);
   // The watch goes on whatever else is in hand: a sighting of every vessel in sight, and of any an order is about.
   stepWatch(crew.watch, ship, dt, [crew.station?.target, crew.herCourse?.target]);
   if (crew.manoeuvre) {
-    events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls));
+    events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls, crew.manoeuvre.kind === "heave-to" && mainComing(crew.sails, ship, cls)));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
   if (crew.then && !crew.manoeuvre) { setHelmOrder(crew.helm, crew.then); delete crew.then; }
