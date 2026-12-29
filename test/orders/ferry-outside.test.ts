@@ -105,6 +105,12 @@ describe("on the falling tide", () => {
     expect(tripsAnswer(w)).toMatch(/bar/); expect(tripsAnswer(w)).not.toMatch(/not be there in/);
     expect(channelStep(w)!.remind ?? "").not.toMatch(/send (?:both|the)/);
   });
+  it("under orders for the soldiers when she comes back too late for the bar, the cutter is kept alongside, and he says why", () => {
+    const s = outside(at(19, 27)), w = s.clock.world, f = soldiersOf(w)!.ferried!; say(s, "hoist out the cutter"); until(s, (x) => x.ships.some((v) => v.id === "first-cutter") && !ours(x).boats.work, 20);
+    f.boat = "first-cutter"; ours(w).boats.landAfter = { boat: "first-cutter", how: "take-off", party: soldiersOf(w)!.id, place: "cove" };
+    const said = say(s, "wait 1"); expect(said).toMatch(/not the water left on the bar for the cutter/); expect(f.boat).toBeUndefined();
+    expect(boatOfficerOf(w.ships.find((v) => v.id === "first-cutter")!)).toBeFalsy();
+  });
   it("with nine o'clock gone and a boat still out, he waits for her, and speaks no more of the beach", () => {
     const s = outside(at(20, 50)), w = s.clock.world, f = soldiersOf(w)!.ferried!; f.jolly = { stage: "out", x: 0, y: 1200, load: 6 };
     expect(channelStep(w)!.aim).toMatch(/off the beach by nine/);

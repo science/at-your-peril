@@ -21,7 +21,7 @@ import { orderedPlace, type LevelStep } from "./level-orders.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { issueOrder } from "./orders.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
-import { tripsFor } from "./trips.ts";
+import { JOLLY_HOLDS, loadAfterFour } from "./trips.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
 
@@ -87,7 +87,7 @@ export function answeredOutside(world: World, asked: { kind: string; facts: Reco
 
 /** Their light showing, and she outside to stay: the boats, for the four, and for a load of the soldiers if there is time for it. */
 function sendThem(world: World): LevelStep {
-  const more = tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2);
+  const more = loadAfterFour(world) > JOLLY_HOLDS;
   return more ? {
     aim: "Their light is showing. Send the four in from here in the cutter, and then bring off a load of the soldiers.",
     remind: "Their light's showing, sir. It's a long pull from here, but the boats can do it: the four in the cutter first, and then a load of the soldiers, who go up from the beach at nine. Shall we send the four in? (answer with one light, and land the passengers)",

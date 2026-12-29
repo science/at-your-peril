@@ -2228,7 +2228,7 @@ function workDone(world: World): string {
   const within = (channelStage(world) ?? "offing") !== "offing", left = ferryLeft(world), men = soldiersOf(world)?.name ?? "";
   if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${countWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
   const time = tripsFor(world)?.boats.some((b) => b.trips);
-  if (left) return `(The passengers are landed, and it counts. T${theCount(left).slice(1)} ${men.replace(/^the /, "")} are upon the beach till nine${time ? ", and the boats may bring some of them off from here" : ", and no boat sent from here would find them there"}. Stand out to sea before daylight, or quit now to leave it.)`;
+  if (left) return `(The passengers are landed, and it counts. T${theCount(left).slice(1)} ${men.replace(/^the /, "")} are upon the beach till nine${time ? ", and the boats may bring some of them off from here" : ", and no boat sent from here could have them off in time"}. Stand out to sea before daylight, or quit now to leave it.)`;
   return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
 }
 

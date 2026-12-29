@@ -582,6 +582,9 @@ lieutenant says so: from where she usually lies, the last goes at about twenty p
 - **Both boats at it from the first,** and then as told: 38, 60, 60, 60. With the plan: 88 each time.
 - **Anchored outside from the first** (`channel-as-told.ts ... outside`): 22 each time, as before.
 
+From outside, the berth decides it. The cutter must be back from landing the four before she can go for the men. Close off the entry she is back at twenty past seven, and both boats bring their twenty-two. Half a mile farther out she is back at twenty-seven minutes to eight, too late, and only the jolly boat's six come off (one evening played at each, seed 1). The first
+lieutenant says which it will be before the four are sent (`loadAfterFour`, `trips.ts`), and keeps the cutter alongside if she comes back too late (`keptForBar`, `ferry.ts`).
+
 She gains a load for each boat while the ship goes out, and the boats are the sooner sent in again from outside.
 
 `src/exercise/ways.ts` does not hold it: that table is of the sea trials, whose par is a time, and the channel has no par and shows no score.

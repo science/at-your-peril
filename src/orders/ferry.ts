@@ -318,4 +318,12 @@ export function stepFerry(world: World): Said[] {
   return [told({ ...data, how: sendToLand(world, "take-off", id, p.id, p.place!).ok ? "again" : "stopped" })];
 }
 
+/** A boat back from landing the four, under orders to go in again for the men: kept alongside, if the bar would be dry for her by then. Null where she may go. */
+export function keptForBar(world: World, boatId: string): Said | null {
+  const p = soldiersOf(world), f = p?.ferried;
+  if (!f || f.boat !== boatId || !p.place || !barDryFor(world, p)) return null;
+  delete f.boat;
+  return told({ how: "kept", left: onBeach(world), aboard: f.aboard, name: boatName(ours(world).cls, boatId) });
+}
+
 const told = (data: Record<string, unknown>): Said => ({ type: "FerryCount", significance: data.how === "again" ? 1 : 2, data });

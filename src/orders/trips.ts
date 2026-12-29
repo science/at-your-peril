@@ -25,6 +25,18 @@ export function boatsHold(world: World): { id: string; name: string; holds: numb
   return (cls.boats ?? []).filter((b) => b.vessel && sound(world, b.id) && (!b.heavy || b.id === goes)).map((b) => ({ id: b.id, name: boatName(cls, b.id), holds: raid ? boatCarries(world, b.id) : holdsOf(cls, b.id) }));
 }
 
+/** From the order to her pulling away with the four in her: the boat manned, and the passengers got down into her (s; twelve minutes, by scripted evenings). ESTIMATE. */
+const AWAY_IN = 720;
+/** No more than the jolly boat can carry: too few to be called a load. */
+export const JOLLY_HOLDS = 6;
+/** Outside with the four yet to be landed: how many of the men could be brought off after it. The jolly boat goes as soon as the four are met; the cutter must be back from landing them. */
+export function loadAfterFour(world: World, from: Pt = knownAt(world)): number {
+  const p = soldiersOf(world), t = tripsFor(world, from);
+  if (!p || !t) return 0;
+  const last = Math.min(lastOverBar(world, p, from), p.ferried!.until ?? Infinity);
+  return t.boats.reduce((n, b) => n + (world.t + AWAY_IN + (b.id === JOLLY ? b.takes / 2 : b.takes) <= last ? b.holds : 0), 0);
+}
+
 /** The men to be brought off by loads: what the boats can do from `from`. Null with none to bring. */
 export function tripsFor(world: World, from: Pt = knownAt(world)): Trips | null {
   const p = soldiersOf(world), left = ferryLeft(world);

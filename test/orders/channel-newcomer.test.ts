@@ -371,9 +371,9 @@ describe("the first lieutenant's reminder", () => {
   const boats = (s: Session) => { const f = soldiersOf(s.clock.world)!.ferried; return [!!f?.boat, !!f?.jolly]; };
 
   /** Hove to half a mile outside the bar with their light showing, seen by the watch. */
-  const outside = (): Session => {
+  const outside = (along = -2900): Session => {
     const w = start(), me = ours(w); w.t = at(17, 40); me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning;
-    Object.assign(me.ship, onTheLine(-2900, 0), { heading: 330, u: 0.3, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 330 };
+    Object.assign(me.ship, onTheLine(along, 0), { heading: 330, u: 0.3, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 330 };
     const s = session(w);
     for (let i = 0; i < 8 && w.lanterns![0]!.watch?.reported === undefined; i++) say(s, "wait 1");
     w.officers.inquiry = null;
@@ -388,8 +388,13 @@ describe("the first lieutenant's reminder", () => {
     expect(aims.size).toBeGreaterThan(1); expect(told).toBe(1);
   });
 
+  // From half a mile the cutter was not back from the four till twenty-seven minutes to eight, and lay dry on the bar with the second load (2026-12-28).
+  it("from further out there is time for the jolly boat's load, and he says so", () => {
+    expect(channelStep(outside().clock.world)!.remind).toMatch(/jolly boat for six of the soldiers.*bar would be dry.*Shall we send the four in\?/s);
+  });
+
   it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes sends the four in", () => {
-    const s = outside(), w = s.clock.world;
+    const s = outside(-2350), w = s.clock.world;
     const step = channelStep(w)!;
     expect(step.aim).toMatch(/light is showing.*cutter.*load of the soldiers.*nine.*compass and the lead/s);
     expect(step.remind).toMatch(/about twenty of them.*Shall we send the four in\?.*\(answer with one light, and land the passengers.*\)/s);

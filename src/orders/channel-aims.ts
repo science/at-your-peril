@@ -15,7 +15,7 @@ import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { LINE } from "./to-the-line.ts";
 import { ferryLeft, soldiersGone, soldiersOf } from "./ferry.ts";
-import { tripsFor } from "./trips.ts";
+import { JOLLY_HOLDS, loadAfterFour, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { setTowards } from "./tide-set.ts";
@@ -58,12 +58,15 @@ function outsideStep(world: World): LevelStep | null {
 
 /** Their light showing, and she outside with no other night for it: the boats, for the four and for as many of the soldiers as there is time for. */
 function fromOutside(world: World): LevelStep | null {
-  const more = tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
+  const men = loadAfterFour(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
   // While there is water on the bar she may still be taken in for all of them, blind, if he will risk her.
   const feel = barLeft(world) ? "; or feel the way in for all of them, by the compass and the lead" : "", or = barLeft(world) ? `; or ${entry}, and feel the way in by the lead` : "";
-  return withTide(world, more ? {
+  return withTide(world, men > JOLLY_HOLDS ? {
     aim: `Their light is showing. Send the four in from here in the cutter, and bring off one load of the soldiers before they leave the beach at nine${feel}.`,
     remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here, but the boats can do it: the four in the cutter, and then one load of the soldiers before nine. That's about twenty of them. Shall we send the four in? (answer with one light, and land the passengers${or})`,
+  } : men ? {
+    aim: `Their light is showing. Send the four in from here in the cutter, and the jolly boat for ${countWords(men)} of the soldiers once they are ashore${feel}.`,
+    remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here: the four in the cutter, and the jolly boat for ${countWords(men)} of the soldiers. The bar would be dry before the cutter could be in and out a second time. Shall we send the four in? (answer with one light, and land the passengers${or})`,
   } : {
     aim: `Their light is showing. Send the four in from here in the cutter: there is no time to fetch the soldiers after it${feel}.`,
     remind: `Their light's showing, sir, and we've no marks to go in by. The cutter can take the four in from here, but there's no time to fetch any of the soldiers after it: they leave the beach at nine. Shall we send them in? (answer with one light, and land the passengers${or})`,
