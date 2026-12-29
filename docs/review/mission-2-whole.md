@@ -32,6 +32,8 @@ The whole hangs together, and the week, the letters and the scenes after it foll
 
 ## Left, the most important first
 
+**Since T263 there is one night, the 28th.** What is said below of the 29th and the 30th, and of a night put off, was so when it was played, and is so no longer.
+
 The play was made on the code of the morning. Since then `main` has had more of the channel. The 28th and the 30th were tried again on it (seed 7), and the 29th on the `main` of an hour before. What was mended meanwhile is said at 1, 5 and 6. On the 28th, 4 is as told; 2 was not played again, but the code that causes it is unchanged. The rest was not tried again.
 
 The first eight are in the channel's own code (`src/orders/channel*.ts`, `src/cli/pilots-level.ts`), which another session holds.
@@ -54,9 +56,9 @@ The first eight are in the channel's own code (`src/orders/channel*.ts`, `src/cl
 
 ## Questions for the user
 
-1. **How many should the boats bring off from outside the sands?** The orders, the council and the first lieutenant say two hours a trip, one trip, and about twenty men. The boats brought forty-four by nine, and twenty-eight more after the pool. The first trip took them an hour and a quarter. The second took twenty-eight minutes, for as the tide falls the water's edge comes out
+1. **How many should the boats bring off from outside the sands?** The orders, the council and the first lieutenant say two hours a trip, one trip, and about twenty men. The boats brought forty-four by nine, and twenty-eight more after the pool. The first trip took them an hour and a quarter. The second took twenty-eight minutes, for as the tide falls the water's edge comes out *Settled by the user, 2026-12-28: one boatload, and built so: twenty-two men, whose officer keeps the rest in the wood till he sees a ship in the pool.*
    towards the ship, and the soldiers walk to it. The reckoning (`tripTakes` in `src/orders/ferry.ts`) measures to the beach and not to the edge. Recommended: keep the boats as they are, for it is what the tide would do, and have the words and the reckoning say so. Or hold them to one load, and then the pool is worth more against the safe way: 94 to 44 as it is, and about 66 to 22 if held.
 2. **Where is the pilot's beach on the chart of the week?** The chart has "the cove" under the Cap d'Erquy, a mile from the battery there. Captain d'Auvergne put this beach at the head of a bay that is all sand, where nobody has lived, and the count speaks of a barn near it. If it stays by Erquy, the castle might say so; if not, the week's distances want another place.
 3. **Is losing the pilot for the week the right price** for leaving him in the jolly boat? It is built so. Nobody is hurt, and nothing is said of it at Jersey.
-4. **"The day was skipped, and counted as par"** is in the captain's papers. It is the one place in the career where he reads of par. Should it be "as it might fairly have gone"?
+4. **"The day was skipped, and counted as par"** is in the captain's papers. It is the one place in the career where he reads of par. Should it be "as it might fairly have gone"? *Reworded the same day: "The day was skipped: this letter stands for the day." Par is named nowhere.*
 5. **The third cutter, or the larger launch,** is asked for at the dockyard, and neither is in the ship on the channel's night. Should she take off more men, as the launch in the scene would ("she will put thirty men on a beach at once")?
