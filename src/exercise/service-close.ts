@@ -140,9 +140,9 @@ function farewells(c: Career): string[] {
     const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))}` : "";
     const theirs = c.service?.week?.royalists, gone = theirs ? theirs.dead + theirs.missing : 0;
     out.push(!w.killed && !w.officers.length && gone
-      ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for them.`
+      ? `The abbé asks how many of ${THEIR_OFFICER}'s men are dead, and when he is told ${numberWords(gone)} he writes it in the back of his breviary, and says that he will say a mass for ${gone === 1 ? "him" : "them"}.`
       : w.killed || w.officers.length
-      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for them${named}.`
+      ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for ${(w.killed || w.officers.length) + gone === 1 ? "him" : "them"}${named}.`
       : `The abbé thanks God, and then you, that nobody was lost.`);
   }
   if (acquaintance(c, "corlay")) {

@@ -96,6 +96,8 @@ export interface DayLog {
   words: string;
   /** A day on which he had nothing to choose, and nothing was done (T260): `words` are the narrator's, and not an officer's report. */
   between?: true;
+  /** A raid that he played, by night: it is told as a night's work, and not an evening's. */
+  dark?: true;
   /** Who led the party of a raid left to chance (T233), told so that no one takes it for one he played; absent when no party was sent. */
   led?: "first-lieutenant" | "second-lieutenant" | "master's-mate";
   /** A vessel tried for with the boats: how it went, by what the captain settled, or, if he left it to them, by what they did (T227; older weeks have none). */
@@ -106,7 +108,7 @@ export interface DayLog {
   saw?: 0 | 1 | 2;
   /** Who fell, on a day left to the officers on which anybody did (T214): the marines from the flagship apart from the seamen. Absent on a day in hand, and in older weeks. */
   lost?: LostMen;
-  /** What was done with the dead of a raid, in a week that has royalists: brought off, and buried at sea the next morning; or left (royalists.ts). */
+  /** What was done with the dead of a raid, in a week that has royalists or is of three choices: brought off, and buried at sea the next morning; or left (royalists.ts). */
   dead?: "brought" | "left";
   /** What of the enemy's was met there, as the evening's report told it (T227; older weeks have none). */
   met?: { patrols?: PatrolKind[]; corvette?: true };

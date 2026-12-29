@@ -5,9 +5,9 @@
  */
 import { countWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
-import { burialWords, leftWords, THEIR_OFFICER } from "./royalists.ts";
+import { burialWords, leftAshoreWords, leftWords, THEIR_OFFICER } from "./royalists.ts";
 import { districtOf } from "./week-bay.ts";
-import { dayName, endDay, mend, reportDay } from "./week-day.ts";
+import { dayName, endDay, mend, reportDay, reporter } from "./week-day.ts";
 import { justFound, nextStep, whenDone, type Step, type Wait } from "./week-three.ts";
 import { NO_LANDING_FORCE, weekDays, type Choice, type Week } from "./week.ts";
 
@@ -76,7 +76,7 @@ const wounded = (n: number, theirs: number): string => {
 export function passDay(week: Week, told = false): Told {
   // The next way each time, from a place of its own in every week; no die is thrown for it.
   const turn = week.seed + week.log.filter((l) => l.between).length, way = <T>(ways: readonly T[]): T => ways[turn % ways.length]!;
-  const d = dayName(week.day, false, week.first).split(" ")[0]!, { force } = week.weather[week.day - 1]!, stood = week.log.at(-1), found = justFound(week), her = found && week.temptations.find((t) => t.id === found.temptation), buried = burialWords(week)?.replace(/\bat daylight\b/i, (w) => `${w} on ${d}`), left = told ? undefined : leftWords(week);
+  const d = dayName(week.day, false, week.first).split(" ")[0]!, { force } = week.weather[week.day - 1]!, stood = week.log.at(-1), found = justFound(week), her = found && week.temptations.find((t) => t.id === found.temptation), buried = burialWords(week)?.replace(/\bat daylight\b/i, (w) => `${w} on ${d}`) ?? leftAshoreWords(week, d), left = told ? undefined : leftWords(week, reporter(week));
   const { mended, theirs } = mend(week), r = week.royalists;
   const first = buried ?? (stood?.choice.kind === "stand" ? way(CALLED_OFF)(d, districtOf(stood.choice.district).name)
     : her ? way(whenDone(week, found)?.day === 0 ? LET_ALONE : TOO_MUCH_SEA)(d, KIND[her.kind], place(her.harbour).name)
@@ -113,7 +113,7 @@ export function keptOffDay(week: Week, choice: Choice): Told {
  */
 export function passOn(week: Week, s: Extract<Step, { do: "pass" | "wait" | "kept-off" | "do" | "ask" }>, does: (c: Choice) => unknown): string {
   if (s.do === "pass") return passDay(week).words;
-  const left = leftWords(week);
+  const left = leftWords(week, reporter(week));
   if (s.do === "wait") standDay(week, s.choice, s.why); else if (s.do === "kept-off") keptOffDay(week, s.choice); else does(s.choice);
   const log = week.log.at(-1)!; if (left) log.words = `${left}\n${log.words}`;
   return log.words;

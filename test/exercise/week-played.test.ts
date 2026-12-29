@@ -6,8 +6,9 @@ import { planStands, proposals, type Plan } from "../../src/exercise/council-pla
 import { planWords, standsReport, type Ctx } from "../../src/exercise/council-words.ts";
 import { burialWords, royalistsOf } from "../../src/exercise/royalists.ts";
 import { passDay } from "../../src/exercise/week-between.ts";
+import { raidEnded } from "../../src/exercise/service.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
-import { endDay, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
+import { endDay, morningReport, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
 
 const RAID: Choice = { kind: "raid", district: "brehat", battery: "brehat" }, LOOK: Choice = { kind: "look", district: "saint-quay", harbour: "saint-quay" }, OFFING: Choice = { kind: "offing" };
@@ -69,5 +70,47 @@ describe("a fisherman, after a raid", () => {
       const said = w.known.find((k) => k.how === "fisherman")?.text; if (!said || /soldiers (about|marched)/.test(said)) continue; heard++; expect(said).toBe("A fisherman we stopped has seen no soldiers on the roads, sir, for all the noise that we've made.");
     }
     expect(heard).toBeGreaterThan(0);
+  });
+});
+
+describe("the dead, in a week with no soldiers aboard", () => {
+  const raided = (seed: number, lost: object, dead: "brought" | "left", came = 0): Week => { const w = week({ seed }, came); endDay(w, RAID, "reported", dead === "left" ? "beaten-off" : "destroyed", "x", undefined, undefined, { dead, lost: { marines: NONE, seamen: NONE, ...lost } as never }); return w; };
+  it("are buried by the captain, with no Bretons there to kneel, and the officer who led is named among them", () => {
+    expect(passDay(raided(1, { seamen: { ...NONE, killed: 3 }, leader: "killed" }, "brought")).words).toMatch(/^At daylight on Wednesday she lies to, and you read the service over four men of your own, the officer who led them among them, who go over the side one after another, each with a round shot at his feet\./);
+    const w = raided(1, { seamen: { ...NONE, killed: 1 } }, "brought"); expect(burialWords(w)).toBe("At daylight she lies to, and you read the service over one man of your own, who goes over the side with a round shot at his feet.");
+  });
+  it("and when they could not be brought off, the next day has them in it and not a joke", () => {
+    const said = [0, 1, 2].map((seed) => passDay(raided(seed + 3, { seamen: { ...NONE, killed: 3 }, leader: "killed" }, "left")).words);
+    expect(new Set(said).size).toBe(3); for (const x of said) { expect(x).toMatch(/four/); expect(x).not.toMatch(/mutton|shirts|stocking|rigging/); }
+    for (let seed = 3; seed < 6; seed++) { const x = passDay(raided(seed, { royalists: { ...NONE, killed: 2 } }, "left", 22)).words; expect(x).toMatch(/two/); expect(x, "not our own").not.toMatch(/sold|of your own/); }
+  });
+  it("a raid left to the officers keeps what became of them, and tells it, as it does with soldiers there", () => {
+    let brought = 0, left = 0;
+    for (let seed = 1; seed <= 60; seed++) for (const choice of [RAID, { kind: "raid", district: "erquy", battery: "erquy" } as Choice]) {
+      const w = week({ seed }); reportDay(w, choice); const l = w.log[0]!, n = !l.lost ? 0 : l.lost.marines.killed + l.lost.seamen.killed + (l.lost.leader === "killed" ? 1 : 0); if (!n) { expect(l.dead).toBeUndefined(); continue; }
+      expect(l.dead, l.words).toBeDefined(); if (l.outcome === "beaten-off") expect(l.dead).toBe("left"); expect(l.words).toMatch(l.dead === "left" ? /The dead (man was|were) left where/ : /The dead (man was|were) brought off/); if (l.dead === "left") left++; else brought++;
+    }
+    expect(Math.min(brought, left)).toBeGreaterThan(0);
+  });
+  it("those who die in the boats at a cutting-out are brought back in them, and buried", () => {
+    let n = 0;
+    for (let seed = 1; seed <= 60; seed++) { const w = week({ seed }, seed % 2 ? 60 : 0); w.temptations = [{ id: "privateer", kind: "privateer", district: "saint-quay", harbour: "saint-quay", state: "there", known: 1 }]; reportDay(w, { kind: "take", district: "saint-quay", temptation: "privateer" }); if (w.killed) { n++; expect(passDay(w).words).toMatch(/you read the service over/); } }
+    expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe("with the first lieutenant dead", () => {
+  it("he does not bring the news of those on the beach, and is counted once among those lost", () => {
+    const w = week({ officers: [{ role: "first-lieutenant", fate: "killed" }], killed: 4, day: 4 }); w.royalists = { ...royalistsOf(0), left: 120 }; const day = `${passDay(w).words}\n${morningReport(w).join("\n")}`;
+    expect(day).toMatch(/Master: The fishing boat that we spoke yesterday/); expect(day).not.toMatch(/First lieutenant:/); expect(day).toMatch(/Four men short of her company, killed or taken, the first lieutenant among them, sir\./);
+    w.day = 8; expect(weekReport(w).join("\n")).toMatch(/Four men killed, the first lieutenant among them, and no one on the surgeon's list\./);
+  });
+});
+
+describe("Erquy's raid, played", () => {
+  const over = (night: boolean): Career => { const c = career(); return { ...c, path: ["a-particular-service"], service: { ...c.service, week: week(), pending: { choice: { kind: "raid", district: "erquy", battery: "erquy" }, night } } }; };
+  it("by night, is told the next morning as what was done in the night", () => {
+    const came = { ended: "back", state: "spiked", killed: 0, wounded: 0, missing: 0 } as const;
+    expect(raidEnded(over(true), came).service!.week!.log[0]!.dark).toBe(true); expect(raidEnded(over(false), came).service!.week!.log[0]!.dark).toBeUndefined(); expect(raidEnded(over(true), null).service!.week!.log[0]!.dark).toBeUndefined();
   });
 });

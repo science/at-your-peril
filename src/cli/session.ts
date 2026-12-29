@@ -490,7 +490,7 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
-    s.pending.push("", ...ending(s, "The raid is over", raidLetter(w)), "", `(The level is over: ${raidEndWords(w)}. Quit to leave it.)`);
+    s.pending.push("", ...ending(s, "The raid is over", raidLetter(w)), "", `(The raid is over: ${raidEndWords(w)}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -692,7 +692,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
     const world = s.clock.world, t = world.t, q = world.officers.inquiry;
     s.note = s.journal ? { ...(q ? { inquiry: { kind: q.kind, role: q.role, question: inquiryWords(q, world) } } : {}) } : null;
     try {
-      const raw = await understand(s, line), out = handedOut(s, raw, namedAll(s.naming, raw));
+      const raw = await understand(s, line), out = handedOut(s, raw, namedAll(s.naming, standIn(s.clock.world, raw)));
       writeJournal(s, line, t, out);
       return out;
     } finally {

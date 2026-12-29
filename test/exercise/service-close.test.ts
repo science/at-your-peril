@@ -342,6 +342,7 @@ describe("the log and the abbé, by the whole week (found by playing it, docs/re
     const c = atPickup([], { killed: 1 }); c.service!.week!.log = [{ day: 1, choice: { kind: "raid", district: "brehat", battery: "brehat" }, how: "reported", outcome: "beaten-off", words: "" }];
     expect(text(SCENES["service-close"]!(pickupEnded(c, "taken-off")))).toContain("It has the attempt upon the battery at Bréhat, with the powder and shot that it cost, and the name of the man who did not come back, and it has the wind");
   });
+  it("one man dead is prayed for as one", () => expect(text(SCENES["service-close"]!(pickupEnded(atPickup([], { killed: 1 }), "taken-off")))).toContain("when he is told one he writes it in the back of his breviary, and says that he will say a mass for him."));
   it("has nothing in it of the soldiers' dead, whom the abbé counts with ours", () => {
     const said = text(SCENES["service-close"]!(bloody(22)));
     expect(said).toContain("The abbé asks how many men were lost, and when he is told five of yours and four of M. de Kergoat's he writes it in the back of his breviary, and says that he will say a mass for them.");

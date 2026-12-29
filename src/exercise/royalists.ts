@@ -94,24 +94,41 @@ export function alarmWords(w: Week): string | undefined {
     : `First lieutenant: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
 }
 
+/** Who fell on the last night, ours and theirs, if anybody did and it is known what was done with them (`dead`): so many, and in words, the officer who led them named among ours. */
+function lastFell(w: Week, dead: "brought" | "left"): { ours: number; theirs: number; again: number; who: string } | undefined {
+  const l = w.log.at(-1); if (l?.dead !== dead || !l.lost || l.day !== w.day - 1) return undefined;
+  const ours = oursOf(l.lost).killed, theirs = l.lost.royalists?.killed ?? 0, led = l.lost.leader !== "killed" ? "" : ours === 1 && !theirs ? `, ${l.led ? `the ${l.led.replace("-", " ")}` : "the officer who led them"},` : `, ${l.led ? `the ${l.led.replace("-", " ")}` : "the officer who led them"} among them,`;
+  const both = ours && theirs ? `${countWords(ours)} of your own people and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : ours ? `${countWords(ours)} ${some(ours, "man", "men")} of your own` : `${countWords(theirs)} of ${THEIR_OFFICER}'s men`;
+  return { ours, theirs, again: w.log.slice(0, -1).filter((x) => x.dead === dead).length, who: both + led };
+}
+
 /** The dead of the last night buried at sea, told as the captain does it. */
 export function burialWords(w: Week): string | undefined {
-  const l = w.log.at(-1); if (l?.dead !== "brought" || !l.lost || l.day !== w.day - 1) return undefined;
-  const ours = oursOf(l.lost).killed, theirs = l.lost.royalists?.killed ?? 0, again = w.log.slice(0, -1).some((x) => x.dead === "brought"), man = (n: number) => `${countWords(n)} ${some(n, "man", "men")}`;
-  const who = ours && theirs ? `${countWords(ours)} of your own people and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : ours ? `${man(ours)} of your own` : "", shot = ours + theirs > 1 ? "one after another, each with a round shot at his feet" : "with a round shot at his feet";
+  const f = lastFell(w, "brought"); if (!f) return undefined;
+  const { ours, theirs, again } = f, who = f.who.replace(/,$/, ""), all = ours + theirs, shot = all > 1 ? "one after another, each with a round shot at his feet" : "with a round shot at his feet";
   if (!ours) return again ? `At daylight ${theirs > 1 ? `${countWords(theirs)} more of the Bretons go` : "another of the Bretons goes"} over the side, and ${THEIR_OFFICER} says the prayers over ${some(theirs, "him", "them")} in Latin, without the book.`
     : `At daylight she lies to, and ${countWords(theirs)} of ${THEIR_OFFICER}'s men ${some(theirs, "goes", "go")} over the side, ${shot}. There is no priest aboard, and their officer says the prayers himself, while the watch on deck stand by with their hats off.`;
   return again ? `You read the service again at daylight, over ${who}, and there are few on deck this time who need to be told when to say Amen.`
-    : `At daylight she lies to, and you read the service over ${who}, who ${some(ours + theirs, "goes", "go")} over the side ${shot}. The Bretons kneel for it on the wet deck, and say their own prayers in Latin underneath yours.`;
+    : `At daylight she lies to, and you read the service over ${who}, who ${some(all, "goes", "go")} over the side ${shot}.${w.royalists && w.royalists.fit + w.royalists.wounded ? " The Bretons kneel for it on the wet deck, and say their own prayers in Latin underneath yours." : ""}`;
+}
+
+/** The day after a raid whose dead could not be brought off, by how often it has been so; nothing, on another day. `d`: the day. */
+export function leftAshoreWords(w: Week, d: string): string | undefined {
+  const f = lastFell(w, "left"); if (!f) return undefined;
+  const { ours, theirs, who } = f, n = ours || theirs, way = (w.seed + f.again) % 3;
+  if (way === 0) return `${ours ? "You read the service" : `${THEIR_OFFICER} says the prayers`} on ${d} for ${ours ? who.replace(/,$/, "") : `${countWords(theirs)} of his men`}, who could not be brought off, and there is nothing to put over the side.`;
+  if (way === 1) return ours ? `At noon on ${d} the clothes of the ${ours === 1 ? "man" : `${countWords(ours)} men`} who ${some(ours, "was", "were")} left on shore are sold at the mainmast, and the people pay three times what they are worth, because the money goes home.`
+    : `${THEIR_OFFICER} calls over the names of his people on ${d}, and stops for some time after each of the ${countWords(theirs)} that nobody answers to.`;
+  return `On ${d} the cook serves out dinner by the numbers of the day before, and what was meant for the ${n === 1 ? "one" : countWords(n)} who ${some(n, "was", "were")} left on shore is sent back to him from the messes.`;
 }
 
 /** Those left on the beach are heard of on the fourth morning, or on the first after it that a fishing boat could have been out on the day before. */
 const HEARD = 4, NO_FISHING = 6;
-export function leftWords(w: Week): string | undefined {
+export function leftWords(w: Week, who = "First lieutenant"): string | undefined {
   const r = w.royalists; if (!r?.left || !w.weather[HEARD - 2]) return undefined;
   let day = HEARD; while (day < w.weather.length && w.weather[day - 2]!.force >= NO_FISHING) day++;
   if (w.day !== day) return undefined;
-  return `${r.came ? THEIR_OFFICER : "First lieutenant"}: The fishing boat that we spoke yesterday was from Erquy, ${r.came ? "Captain" : "sir"}, and her master had it from the priest that ${r.left === 1 ? "the man whom we left on the beach was taken in the woods the next morning, and has been shot at Saint-Brieuc"
+  return `${r.came ? THEIR_OFFICER : who}: The fishing boat that we spoke yesterday was from Erquy, ${r.came ? "Captain" : "sir"}, and her master had it from the priest that ${r.left === 1 ? "the man whom we left on the beach was taken in the woods the next morning, and has been shot at Saint-Brieuc"
     : `the ${countWords(r.left).replace(/^a /, "")} whom we left on the beach were taken in the woods the next morning, and that those of them who had been in the army of the princes were shot at Saint-Brieuc, and the others marched to the prison at Brest`}.`;
 }
 

@@ -32,7 +32,7 @@ describe("a raid given up", () => {
     const { dir } = atRaid(), r = begin(dir), say = (l: string) => execute(r.session, l).join("\n");
     expect(say("stand out to sea")).toMatch(/irst lieutenant: We'll leave the battery for tonight, then, sir\? \(stand out to sea again gives it up, and ends the night; any other order goes on with it\)/);
     expect(r.session.clock.world.raidLevel!.ended).toBeUndefined();
-    expect(say("head out to sea")).toMatch(/The level is over: .*Quit to leave it/);
+    expect(say("head out to sea")).toMatch(/The raid is over: .*Quit to leave it/);
     const c = careerStore("hale", dir).load()!;
     expect(c.service!.pending).toBeUndefined(); expect(c.service!.week!.log.at(-1)).toMatchObject({ outcome: "withdrawn" }); expect(c.service!.week!.day).toBe(4);
     say("quit"); expect(r.career!.quit()).toBe("written");

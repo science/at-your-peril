@@ -281,7 +281,7 @@ function does(flow: WeekFlow, c: Choice, settled?: Settled): void {
 /** The last day as it is told: reported in the evening, with its date when others were told before it; or, if nothing was done on it, told in a few lines. */
 function dayTold(flow: WeekFlow, dated: boolean): string[] {
   const l = flow.week.log.at(-1)!, words = l.words.split("\n").flatMap((w, i) => [...(i ? [""] : []), ...wrap(w)]), note = chanceNote(flow, l); if (l.between) return ["", ...words];
-  return ["", `${l.night || l.raid ? "THE NIGHT" : "THE EVENING"}${dated ? ` OF ${dayName(l.day, false, flow.week.first).toUpperCase()}` : ""}`, "", ...(note ? [...wrap(note), ""] : []), ...words];
+  return ["", `${l.night || l.raid || l.dark ? "THE NIGHT" : "THE EVENING"}${dated ? ` OF ${dayName(l.day, false, flow.week.first).toUpperCase()}` : ""}`, "", ...(note ? [...wrap(note), ""] : []), ...words];
 }
 
 /** The week goes on from where it stands until he is to be asked something: the days that pass, or on which she only does what was ordered, are done and told, and then comes the morning, or the question of a second day, or the end. */

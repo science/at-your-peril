@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { raidLevel } from "../../src/cli/raid-level.ts";
-import { createSession, execute } from "../../src/cli/session.ts";
+import { createSession, execute, submit } from "../../src/cli/session.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { carryOn, councilOptions, openCouncil } from "../../src/orders/raid-council.ts";
 import { recallRaid, RAIDERS } from "../../src/orders/raid-ashore.ts";
@@ -180,6 +180,12 @@ describe("the raid after the T90 UAT (BA9e)", () => {
   it("the boat's own report of the raiding party is not told; the leader's is (fault 7)", () => {
     const e = { t: 0, type: "LandingReported", significance: 2 as const, data: { boat: "first-cutter", name: "first cutter", officer: "Mr Lisle", how: "land", count: 30, party: "the raiding party", done: true, surf: 0 } };
     expect(describeEvent(e, raidLevel(1))).toBeNull();
+  });
+
+  it("asked by the captain while he leads the party, the first lieutenant does not answer from the deck (the week played, 2026-12-29)", async () => {
+    const w = offTheCove(); sendTo(w); for (let i = 0; i < 4 * 7200 && !w.raid!.beats.some((b) => b.beat === "landed"); i++) stepWorld(w);
+    w.officers.enabled = true; const s = createSession(w, { scenario: "raid", seed: 2, autoPause: "off" }), said = (await submit(s, "what do I do now?")).join("\n");
+    expect(said).toMatch(/The party is away/); expect(said).not.toMatch(/First lieutenant:/); expect(said).toMatch(/Officer of the watch: /);
   });
 
   it("by day the deck sees the party land, and is told; by night it is not (BA9g)", () => {

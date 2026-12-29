@@ -206,7 +206,7 @@ export function raidEnded(c: Career, r: RaidPlayed | null): Career {
   const sv = c.service;
   if (!sv?.week || sv.pending?.choice.kind !== "raid") return c;
   const week = structuredClone(sv.week), before = week.killed;
-  const { words } = raidPlayed(week, sv.pending.choice, r);
+  const { words } = raidPlayed(week, sv.pending.choice, r, sv.pending.night);
   const { pending: _done, ...rest } = sv;
   const out: Career = { ...structuredClone(c), service: { ...rest, week, evening: words } };
   counselJudged(out, week);

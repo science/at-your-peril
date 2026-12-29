@@ -88,7 +88,7 @@ describe("the raid's level (BA9b)", () => {
     expect(said).toMatch(/Your letter to the admiral:/);
     expect(said).toMatch(/His Majesty's Sloop Albatross, off the Cap d'Erquy, 17 March 1796\./);
     expect(said).toMatch(/I did not judge it prudent to attempt them/);
-    expect(said).toMatch(/\(The level is over: the sloop has left the bay\. Quit to leave it\.\)/);
+    expect(said).toMatch(/\(The raid is over: the sloop has left the bay\. Quit to leave it\.\)/);
   });
 
   it("a party sent by day: the raid runs to its end, raidResult and the letter agree with it", () => {
