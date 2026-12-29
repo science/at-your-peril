@@ -69,7 +69,7 @@ export function lightAnswer(world: World): string {
   const l = lastSeenLantern(world) ?? world.lanterns?.[0], sv = world.service;
   if (!l || !sv) return "I know of no light to look for, sir.";
   if (sv.ended || l.met !== undefined) return "There'll be no more light tonight, sir: our friends have gone up from the beach.";
-  if (friendsGone(world)) return `They've gone home, sir: they had no light from us by nine.${mayComeAgain(world) ? " They'll come down again tomorrow night. (come back tomorrow)" : ""}`;
+  if (friendsGone(world)) return `They've gone ${oneNight(world) ? "up from the beach" : "home"}, sir: they had no light from us by nine.${mayComeAgain(world) ? " They'll come down again tomorrow night. (come back tomorrow)" : ""}`;
   if (toldTomorrow(world)) return "They've had our two lights, sir, and gone home till tomorrow night. (come back tomorrow)";
   if (l.answered !== undefined) return "They showed it, sir, and they've seen our answer: they know we're here.";
   const flashes = `${numberWords(l.flashes)} flashes`, seen = l.watch?.reported !== undefined;
@@ -185,7 +185,9 @@ export function ferryWords(d: Record<string, unknown>): string {
   const load = Number(d.load), left = Number(d.left), upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), boat = String(d.name);
   if (d.how === "gone") return `It's nine o'clock, sir, and they'll have gone up from the beach: there's nowhere to stand there unseen with the tide off the sands. ${Number(d.boats) ? `We have ${countWords(Number(d.boats))} coming off in the boats` : Number(d.aboard) ? `We have ${countWords(Number(d.aboard))}` : "We have none of them"}, and ${countWords(Number(d.shore))} are left behind.`;
   if (d.how === "kept") return `There's not the water left on the bar for the ${boat} to go in again, sir: she'd be dry on it coming out. I've kept her alongside. There are ${countWords(left)} on the beach yet.`;
-  if (d.over) return load ? `${upper(countWords(load))} of them up the side, sir. That's ${countWords(Number(d.aboard))} aboard, and nobody left on the beach to go back for.` : "She has brought nobody, sir: the beach was empty.";
+  // Those who are left behind are said (a newcomer's play, 2026-12-28: "nobody left on the beach", with twenty-two not brought off).
+  const behind = Number(d.behind ?? 0);
+  if (d.over) return load ? `${upper(countWords(load))} of them up the side, sir. That's ${countWords(Number(d.aboard))} aboard${behind ? `, and ${countWords(behind)} left behind: the rest have gone up from the beach, and there's nobody there now to go back for` : ", and nobody left on the beach to go back for"}.` : "She has brought nobody, sir: the beach was empty.";
   if (d.how === "wood") return `${upper(countWords(load))} of them up the side, sir. That's ${countWords(Number(d.aboard))} aboard, and all who came down to the beach. ${d.officer ? "Their officer is with them, M. de Kergoat, and he" : "M. de Kergoat"} has left the other ${countWords(Number(d.wood))} in the wood: he won't put them on the open sand without a ship in the pool.`;
   if (d.how === "all") return `That's the last of them, sir: ${countWords(Number(d.aboard))} aboard, and nobody left on the beach.`;
   const count = load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} on the beach yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;

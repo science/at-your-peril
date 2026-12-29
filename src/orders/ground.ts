@@ -97,7 +97,11 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   if (!g) {
     // Clear of the ground: told only once she has stayed clear a while (T89: "she floats" and "she's taken the
     // ground" told in the same second, driven up a slope or lifting on the last of the flood).
-    if (ship.aground) { delete ship.aground; v.clearSince = world.t; byTheStream(ship, stream, -1); }
+    if (ship.aground) {
+      const from = ship.aground.since;
+      if (!v.layAground || world.t - from > v.layAground.to - v.layAground.from) v.layAground = { from, to: world.t };
+      delete ship.aground; v.clearSince = world.t; byTheStream(ship, stream, -1);
+    }
     if (v.clearSince === undefined || world.t - v.clearSince < floatTold(v)) return [];
     delete v.clearSince;
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];

@@ -227,7 +227,7 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
   if (!due) return [];
   const load = b.load ?? 0;
   const first = !f.aboard; f.aboard += load; delete b.load; delete b.until;
-  const data = { load, left: ferryLeft(world), aboard: f.aboard, name: "jolly boat", ...(first && load ? { officer: true } : {}), ...(soldiersGone(world) ? { over: true } : {}) }, then = b.then;
+  const data = { load, left: ferryLeft(world), aboard: f.aboard, name: "jolly boat", ...(first && load ? { officer: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f) } : {}) }, then = b.then;
   const wood = data.left ? 0 : inTheWood(world);
   if (wood) { delete f.jolly; delete f.boat; if (then && then !== "home") toPilot(world, then); return [told({ ...data, wood, how: "wood" })]; }
   if (data.left === 0 && !soldiersGone(world)) { delete f.jolly; allAboard(p); if (then && then !== "home") toPilot(world, then); return [told({ ...data, how: "all" })]; }
@@ -306,7 +306,7 @@ export function stepFerry(world: World): Said[] {
   delete f.emptied; delete f.load;
   const first = !f.aboard;
   f.aboard += load;
-  const left = ferryLeft(world), data = { load, left, aboard: f.aboard, name: id ? boatName(ours(world).cls, id) : "", ...(first && load ? { officer: true } : {}), ...(soldiersGone(world) ? { over: true } : {}) };
+  const left = ferryLeft(world), data = { load, left, aboard: f.aboard, name: id ? boatName(ours(world).cls, id) : "", ...(first && load ? { officer: true } : {}), ...(soldiersGone(world) ? { over: true, behind: p!.count - f.aboard - inBoats(world, f) } : {}) };
   const wood = left ? 0 : inTheWood(world);
   if (wood) { delete f.boat; return [told({ ...data, wood, how: "wood" })]; }
   if (left === 0 && !soldiersGone(world)) { allAboard(p); return [told({ ...data, how: "all" })]; }

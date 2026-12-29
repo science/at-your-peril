@@ -52,6 +52,7 @@ import { fallingOffWords, sandOr, headTurnedWords, helmDownWords, letGoWords, ro
 import { AT_ANCHOR, cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
+import { COURSES } from "../crew/manoeuvres.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -432,6 +433,8 @@ function eventWords(e: GameEvent, world: World): string | null {
   if (d.quiet) return null; // the work of a routine already told once (T193)
   switch (e.type) {
     case "ManoeuvrePhase": {
+      // Hove to under her topsails alone, there is no course to come in, and none is called for.
+      if (d.phase === "haul up the courses" && !COURSES.some((id) => { const stage = ours(world).ship.sails[id]?.stage; return stage === "set" || stage === "flying" || ours(world).crew.manoeuvre?.haul?.includes(id); })) return null;
       const call = CALLS[String(d.phase)]?.replace("the spanker", `the ${spankerName(ours(world).cls)}`);
       return call ? `“${call}”` : null;
     }

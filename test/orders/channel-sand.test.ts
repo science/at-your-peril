@@ -165,17 +165,27 @@ describe("the night on the sand, told", () => {
     expect(nightOnSandWords({ ...pool, down: null }, { sand: false, aboard: false }).join(" ")).toMatch(/she has sat down in the pool, so gently that the watch below did not wake/);
   });
 
+  // "Takes them home before low water" (a newcomer's play, 2026-12-29), of men who, the one night being missed, are destroyed (the user, 2026-12-28).
+  it("with the four not landed, the page tells what became of the men in the wood: from a fishing boat, or by ear if she is there yet at daylight", () => {
+    const m = morningTide(ashore(touched(18, 13, "east", 2))), all = { all: 120, aboard: 0, boats: 0 };
+    const off = nightOnSandWords({ ...m, off: m.off ?? at(29) }, { sand: true, aboard: true, men: all }).join("\n");
+    expect(off).toMatch(/fishing boat from Erquy.*beaten at daybreak on the 29th.*hundred and twenty.*shot there/s); expect(off).not.toMatch(/\bhome\b/);
+    const fast = nightOnSandWords({ ...m, off: null }, { sand: true, aboard: true, men: all }).join("\n");
+    expect(fast).toMatch(/musketry in the wood above the cove/); expect(fast).not.toMatch(/fishing boat|\bhome\b/);
+  });
+
   // Nothing was said of them (a newcomer's evening, 2026-12-28): sixteen men in a cutter that had not got back.
   it("the soldiers are told of: on the beach, aboard, and in a boat that finds her in the night", () => {
     const m = { ...morningTide(ashore(touched(18, 13, "east", 2))), means: ["bowers" as const] }, told = (men: { all: number; aboard: number; boats: number }) => nightOnSandWords(m, { sand: true, aboard: false, men }).join("\n");
-    expect(told({ all: 60, aboard: 0, boats: 0 })).toMatch(/The sixty are still upon the beach.*takes them home/);
-    expect(told({ all: 60, aboard: 32, boats: 16 })).toMatch(/The boats find you.*sixteen of the soldiers.*forty-eight.*twelve who are left upon the beach/s);
+    expect(told({ all: 60, aboard: 0, boats: 0 })).toMatch(/The sixty are still upon the beach.*takes them back into the wood.*beaten at daybreak/);
+    expect(told({ all: 60, aboard: 32, boats: 16 })).toMatch(/The boats find you.*sixteen of the soldiers.*forty-eight.*twelve who are left upon the beach go back into the wood.*beaten at daybreak/s);
     expect(told({ all: 60, aboard: 60, boats: 0 })).toMatch(/The sixty soldiers.*hauling/s);
     expect(nightOnSandWords(m, { sand: true, aboard: true, men: { all: 60, aboard: 0, boats: 0 } }).join("\n")).toMatch(/sixty are still in the wood above the cove/);
     expect(told({ all: 60, aboard: 60, boats: 0 })).not.toMatch(/left upon the beach|boats find/);
     expect(nightOnSandWords(m, { sand: true, aboard: false }).join("\n")).not.toMatch(/soldiers/);
     expect(nightOnSandEnd(m, { landed: true, men: { all: 60, aboard: 32, boats: 16 } })).toMatch(/passengers are ashore, forty-eight of the sixty royalists are aboard/);
-    expect(nightOnSandEnd(m, { landed: false, men: { all: 60, aboard: 0, boats: 0 } })).toMatch(/none of the royalists was brought off/);
+    expect(nightOnSandEnd(m, { landed: false, men: { all: 60, aboard: 0, boats: 0 } })).toMatch(/none of the royalists was brought off.*The service has failed/);
+    expect(nightOnSandEnd(m, { landed: true, men: { all: 60, aboard: 0, boats: 0 } })).not.toMatch(/failed/);
   });
 
   it("a yes tells it, and ends the evening with what it cost", () => {

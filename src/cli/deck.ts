@@ -1291,7 +1291,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lighten") return [lightenAnswer(world, order)];
   if (order.kind === "guide") return [guideWords(order.want, sendGuide(world, order.want))];
   if (order.kind === "measure") return [measureAnswer(world, order)];
-  if (order.kind === "land" && landingToMake(world) && friendsGone(world)) return [`First lieutenant: It's past nine, sir, and their friends have gone home: there's nobody to land them to.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`];
+  if (order.kind === "land" && landingToMake(world) && friendsGone(world)) return [`First lieutenant: It's past nine, sir, and ${oneNight(world) ? "the men have gone up from the beach" : "their friends have gone home"}: there's nobody to land them to.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.
@@ -1960,7 +1960,7 @@ function hauledUp(world: World, id: string): string | null {
 function showLightAnswer(world: World, count: number): string {
   if (world.patrol) { const said = nightLight(world, count); if (said) return said; }
   if (world.cliff) { const said = cliffLight(world, count); if (said) return said; }
-  if (friendsGone(world)) return "They've gone home, sir: there's nobody ashore to see it.";
+  if (friendsGone(world)) return `They've gone ${oneNight(world) ? "up from the beach" : "home"}, sir: there's nobody there to see it.`;
   if (oneNight(world) && count !== 1) return `${numberWords(count).replace(/^./, (x) => x.toUpperCase())} would tell them nothing, sir: one light is all that was settled with them. (answer with one light)`;
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";

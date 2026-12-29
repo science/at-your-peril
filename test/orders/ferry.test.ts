@@ -147,6 +147,13 @@ describe("a boat sent for them", () => {
     expect(ferryWords(late)).toMatch(/we might not get the ship out.*asks you for one boat more/);
   });
 
+  // "Ninety-eight aboard, and nobody left on the beach to go back for", with twenty-two not brought off (a newcomer's play, 2026-12-29).
+  it("the last boat up after nine, he says how many are left behind, and nobody only when there is nobody", () => {
+    const last = { load: 16, left: 0, aboard: 98, name: "cutter", how: "stopped", over: true };
+    expect(ferryWords({ ...last, behind: 22 })).toMatch(/ninety-eight aboard, and twenty-two left behind/);
+    expect(ferryWords({ ...last, aboard: 120, behind: 0 })).toMatch(/nobody left on the beach/);
+  });
+
   it("ordered to be hoisted in, is off the work", () => {
     const s = inPool(), w = s.clock.world;
     say(s, "bring off the soldiers"); say(s, "wait 1");

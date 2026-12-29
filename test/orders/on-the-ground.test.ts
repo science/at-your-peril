@@ -32,6 +32,13 @@ function lying(side: "east" | "west", short: number): World {
   delete w.reckoned; delete w.channel!.planning;
   return w;
 }
+it("how long she lay there is kept once she floats, the longest time of any", () => {
+  const w = lying("west", 0.1), me = ours(w);
+  stepWorld(w); expect(me.ship.aground).toBeTruthy();
+  me.ship.aground!.since = w.t - 3600; const from = me.ship.aground!.since;
+  Object.assign(me.ship, onTheLine(-700, 0)); stepWorld(w);
+  expect(me.ship.aground).toBeFalsy(); expect(me.layAground!.from).toBe(from); expect(me.layAground!.to - from).toBeGreaterThanOrEqual(3600);
+});
 const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 

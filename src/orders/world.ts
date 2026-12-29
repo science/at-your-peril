@@ -493,6 +493,8 @@ export interface Vessel {
   leadLook?: { t: number; least: number };
   /** When her keel came clear of the ground, while her floating is not yet told (ground.ts, FLOAT_TOLD). */
   clearSince?: number;
+  /** The longest that she has lain on the ground (game time, s): from when, and till when she came clear of it (ground.ts). */
+  layAground?: { from: number; to: number };
   /** Her last touch that was told, and how many before it followed close on one another: she is bumping (ground.ts, BUMPING). */
   bumped?: { t: number; times: number };
   /** The last cast of the lead, as the master has it (lead.ts). */

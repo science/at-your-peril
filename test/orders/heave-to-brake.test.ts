@@ -12,6 +12,20 @@ import { describeEvent } from "../../src/present/text.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
+// "Clew up the courses!" in a brig under her topsails alone (a newcomer's play, 2026-12-29).
+it("the courses are called for only when there is one set to come in", () => {
+  const called = (stage: "set" | "furled") => {
+    const w = frigateAtSea({ preset: "double-reefed topsails", heading: 90, windKn: 12, speedKn: 4 }), me = ours(w);
+    for (const id of ["fore-course", "main-course"] as const) me.ship.sails[id]!.stage = stage;
+    issueOrder(w, { kind: "heave-to" });
+    const said: string[] = [];
+    for (let t = 0; t < 120; t++) for (const e of sail(w, 1)) said.push(describeEvent(e, w) ?? "");
+    return said.join("\n");
+  };
+  expect(called("furled")).not.toMatch(/courses/); expect(called("furled")).toMatch(/Back the main topsail/i);
+  expect(called("set")).toMatch(/Clew up the courses!/);
+});
+
 /** Settled on a course `off` degrees from the wind, then hove to: what happened over ten minutes. */
 function heaveTo(off: number, windKn: number, preset: string, order: Parameters<typeof issueOrder>[1] = { kind: "heave-to" }) {
   const w = frigateAtSea({ preset, heading: off, windKn, speedKn: 5 });

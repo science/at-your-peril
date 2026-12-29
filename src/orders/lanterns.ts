@@ -201,7 +201,7 @@ export function unseenWords(why: Unseen): string {
  */
 export function answerReminder(world: World): string {
   const l = lastSeenLantern(world);
-  if (l && goneHome(l, world.t)) return "It's past nine, sir, and their friends have gone home for the night.";
+  if (l && goneHome(l, world.t)) return oneNight(world) ? "It's past nine, sir, and they've gone up from the beach." : "It's past nine, sir, and their friends have gone home for the night.";
   if (l?.watch?.lost) return lostWords(world, l);
   // On the last night they come there is no tomorrow to send them home till (docs/review/mission-2-whole.md).
   const two = world.service && world.epoch !== undefined && !mayComeAgain(world) ? "two, and they'll go home, and not come down again" : "two, and they'll look for us tomorrow night";
