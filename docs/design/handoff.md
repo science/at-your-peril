@@ -45,6 +45,8 @@ From `docs/review/mission-2-the-week-played.md`.
 - **A danger grown worse is put again over his own unanswered question** (`worse` in `stepOfficers`); setting down on a shoal has a third and last warning at four minutes (`DRIFT_LAST`).
 - **By the sand:** `sandCloseAboard` (`channel-sand.ts`): nobody says "clear of the sands" with a bank close; "stand off" is the pilot's tack off it (`standsOffSand`, `ParseContext.lieOff`).
 - **The jolly boat to a ship set up abreast of the bar** went to and fro between her and the channel's line for hours (`Shuttle.over`, `ferry.ts`).
+- **The pickup:** lying to she drifts off the cove with the cutter in; past a mile the first lieutenant says so and offers to stand in again (`drifted`, `landing-aims.ts`; under way it is `leavingBoat`'s). `looksForHer` holds for standing in to the boat's own place at any hour. A boat is told by her errand and when she is looked for (`boatsWhere`, `cli/deck.ts`).
+- **Two things in one line** (`askedApart`, `captain-said.ts`): two questions, or an order and a question, are each answered.
 - **The inn:** a question with no word of refusal in it is never a refusal (`REFUSES`, `talk.ts`).
 
 ## What is heard over an open question; and what the newcomer left (2026-12-29)

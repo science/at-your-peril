@@ -41,7 +41,7 @@ export interface BoatLeft { boat: string; x: number; y: number }
  * for, and there is no boat yet to heave to for.
  */
 export function looksForHer(world: World, boat: Vessel): boolean {
-  const o = boatOfficerOf(boat), making = ours(world).order?.spec, place = o?.landing?.place ?? world.landingsDue?.find((d) => d.boat === boat.id)?.landing.place;
+  const o = boatOfficerOf(boat), making = ours(world).order?.spec, place = o?.landing?.place ?? world.landingsDue?.find((d) => d.boat === boat.id)?.landing?.place;
   if (errandBoat(world) !== boat || !makingFor(world) || whereSeen(world, boat).where !== "unseen") return false;
   return (making?.kind === "make-for" && making.target === place) || (o?.due !== undefined && world.t >= o.due + LONG_OVERDUE);
 }
