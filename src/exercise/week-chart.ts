@@ -209,11 +209,11 @@ export function weekChart(week: Week): WeekChart {
   const thing = (choice: Choice): Thing => { const when = week.three && whenDone(week, choice); return { choice, label: choiceLabel(week, choice), ...(when && when.day ? { note: WAITS[when.why] } : {}) }; };
   const places = DISTRICTS.map((d, i): ChartPlace => {
     const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d), why = week.three ? whyThree(week, d, p) : reach ? undefined : whyNot(p);
-    const things = offered.filter((c) => "district" in c && c.district === d.id).map(thing), hours = `${hoursWords(p.hours)}${p.beating ? ", beating to windward" : ""}`;
+    const things = offered.filter((c) => "district" in c && c.district === d.id).map(thing), against = p.beating ? ", beating to windward" : "", hours = `${hoursWords(p.hours)}${against}`, from = p.hours ? `${hoursWords(p.hours)} from here${against}` : hours;
     return {
       n: i + 1, id: d.id, name: d.name, at: { lat, lon }, off: stationAt(d.id), marks: marksOf(week, d),
       fromCove: bearingFrom(COVE_AT, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
-      hours: p.hours, hoursWords: hours, howFar: reach ? `${hours}.` : things.some((t) => t.note) ? `${hours}, and so not until tomorrow.` : "out of reach today.", reach, ...(why ? { why } : {}),
+      hours: p.hours, hoursWords: hours, howFar: reach ? `${from}.` : things.some((t) => t.note) ? `${from}, and so not until tomorrow.` : "out of reach today.", reach, ...(why ? { why } : {}),
       known: knownOf(week, d), ...(unseen ? { unseen } : {}),
       things,
     };

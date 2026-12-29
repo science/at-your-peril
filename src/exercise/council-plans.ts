@@ -128,18 +128,18 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   // With the wind on the land nobody goes near it, and it is the master who says so first.
   if (foul) put("master", OFFING);
   // The first lieutenant has the orders by heart: noise, far from the cove, early in the week, and then quiet.
-  if (enough || days <= 1 || !far.length || (days <= 2 && broken)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, far[0]); else put("order", far[0], (week.three ? !last : days >= 4) ? far[1] : undefined);
+  if (enough || days <= 1 || !far.length || (days <= 2 && broken)) put("order", OFFING); else if (nowhere || shelters(w)) put("order", OFFING, week.three && last ? undefined : far[0]); else put("order", far[0], (week.three ? !last : days >= 4) ? far[1] : undefined);
   // The surgeon speaks for his wounded when there are enough of them.
-  if (onList(week) >= 3) put("surgeon", OFFING, far[0]);
+  if (onList(week) >= 3) put("surgeon", OFFING, week.three && last ? undefined : far[0]);
   // Their officer would have the castle, with people enough for it.
   if (many && !enough && days > 1 && !rest && (week.three || w.force < NO_LANDING_FORCE)) put("royalist", all.find((r) => r.battery === CASTLE && (week.three ? !!whenDone(week, r) : reachable(week.station, w).includes(r.district))));
   // The master would do what the weather lets him.
   const show = nearest(week, DISTRICTS.filter((d) => isFar(d.id) && !week.log.some((l) => "district" in l.choice && l.choice.district === d.id && (l.choice.kind === "show" || l.outcome === "destroyed"))).map((d): Extract<Choice, { kind: "show" }> => ({ kind: "show", district: d.id })));
-  const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, far[0]); else if (foul) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
+  const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, week.three && last ? undefined : far[0]); else if (foul) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
   if (rest || nowhere) master();
   put("pilot", there);
   // The second lieutenant wants a fight, and failing one, to go and find it.
-  put("french", armed[0], armed.length ? far[0] : undefined); put("french", there); put("french", unseen[0]); put("french", near[0] ?? far[0]);
+  put("french", armed[0], armed.length && !(week.three && last) ? far[0] : undefined); put("french", there); put("french", unseen[0]); put("french", near[0] ?? far[0]);
   if (out.length < 3) master();
   if (out.length < 2) put("order", OFFING);
   if (out.length < 2) put("master", OFFING);

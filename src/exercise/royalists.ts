@@ -100,7 +100,7 @@ export function burialWords(w: Week): string | undefined {
   const ours = oursOf(l.lost).killed, theirs = l.lost.royalists?.killed ?? 0, again = w.log.slice(0, -1).some((x) => x.dead === "brought"), man = (n: number) => `${countWords(n)} ${some(n, "man", "men")}`;
   const who = ours && theirs ? `${countWords(ours)} of your own people and ${countWords(theirs)} of ${THEIR_OFFICER}'s` : ours ? `${man(ours)} of your own` : "", shot = ours + theirs > 1 ? "one after another, each with a round shot at his feet" : "with a round shot at his feet";
   if (!ours) return again ? `At daylight ${theirs > 1 ? `${countWords(theirs)} more of the Bretons go` : "another of the Bretons goes"} over the side, and ${THEIR_OFFICER} says the prayers over ${some(theirs, "him", "them")} in Latin, without the book.`
-    : `At daylight she lies to, and ${countWords(theirs)} of ${THEIR_OFFICER}'s men ${some(theirs, "goes", "go")} over the side, ${shot}. There is no priest aboard, and he has said the prayers himself, while the watch on deck stood by with their hats off.`;
+    : `At daylight she lies to, and ${countWords(theirs)} of ${THEIR_OFFICER}'s men ${some(theirs, "goes", "go")} over the side, ${shot}. There is no priest aboard, and their officer says the prayers himself, while the watch on deck stand by with their hats off.`;
   return again ? `You read the service again at daylight, over ${who}, and there are few on deck this time who need to be told when to say Amen.`
     : `At daylight she lies to, and you read the service over ${who}, who ${some(ours + theirs, "goes", "go")} over the side ${shot}. The Bretons kneel for it on the wet deck, and say their own prayers in Latin underneath yours.`;
 }

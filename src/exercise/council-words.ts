@@ -315,7 +315,7 @@ export function standsReport(week: Week, s: Stands, first: string): string {
   const next = s.next ?? s.today, to = doing(week, next), name = placeName(next);
   if (s.after) {
     const { plan } = s, he = plan.by === "captain" ? "The next thing would be to" : first === "First lieutenant" && plan.role === "first-lieutenant" ? "I'd" : `${plan.name} would`;
-    return `${first}: What we settled is done, sir. ${he} ${to} next${afterWhen(s)}, if you'd have it so.${s.state === "doubt" ? " But there's what the fisherman says about soldiers there." : ""}`;
+    return `${first}: What we settled is done, sir. ${he} ${to}${plan.by === "captain" ? "" : " next"}${afterWhen(s)}, if you'd have it so.${s.state === "doubt" ? " But there's what the fisherman says about soldiers there." : ""}`;
   }
   switch (s.state) {
     case "stands": return `${first}: What we settled stands, sir: to ${to}.`;
@@ -458,7 +458,7 @@ export function planWords(x: Ctx, plan: Plan, stands: Stands): Line {
   const off = (c: Choice | undefined) => (c && "district" in c ? x.chart.places.find((p) => p.id === c.district)!.fromCove.miles : 0), nearer = off(b) < off(a), been = "district" in a && week.log.some((l) => "district" in l.choice && l.choice.district === a.district && l.choice.kind !== "stand" && l.outcome !== "avoided");
   const miles = "district" in a ? numberWords(Math.round(x.chart.places.find((p) => p.id === a.district)!.fromCove.miles)) : "";
   if (plan.by === "order" && a.kind === "raid") return isFar(a.district) ? s("counting", late ? "far-late" : "far", ...[
-    `"I'd begin with ${battery(a.battery)}, sir," says ${n}. "It's ${miles} miles from the cove. Blow that up, and every soldier between there and Erquy has somewhere to go, and it is not our beach.${then ? ` Then I'd ${then}, while they are still running.` : ""}"`,
+    `"I'd ${week.three && late ? "finish" : "begin"} with ${battery(a.battery)}, sir," says ${n}. "It's ${miles} miles from the cove. Blow that up, and every soldier between there and Erquy has somewhere to go, and it is not our beach.${then ? ` Then I'd ${then}, while they are still running.` : ""}"`,
     `"${cap(battery(a.battery))}, sir, and soon," says ${n}. "A noise is of no use to those people on the last day. It must be early, and far off, ${then ? `and if we're quick we may ${then} too, and still be quiet at the end of it` : "and after it we must be quiet"}."`,
     `"I should like to have ${battery(a.battery)} behind us, sir," says ${n}. "I could man the boats twice over from those who have asked me about it.${then ? ` And I'd ${then} ${nearer ? "on the way home" : "after it, if they gave us the time"}.` : ""}"`,
     `"If you ask me, sir, ${at}," says ${n}, "and in the dark, and out again by breakfast. They would have ${miles} miles to march before they thought of looking anywhere else."`,

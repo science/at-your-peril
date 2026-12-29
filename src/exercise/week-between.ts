@@ -42,7 +42,7 @@ const CALLED_OFF = [
 /** A vessel found by looking in, and let alone; or the sea was too high for the boats. */
 const LET_ALONE = [
   (d: string, her: string, at: string) => `She leaves the ${her} lying in ${at} on ${d} and stands out to sea, with a good many of the people looking back over the hammocks.`,
-  (d: string, her: string, at: string) => `On ${d} she stands out from ${at}, and Mr Lisle, who had the ${her} cut out already in his own mind, does not come to dinner.`,
+  (d: string, her: string, at: string) => `On ${d} she stands out from ${at}, and one of the midshipmen, who had the ${her} cut out already in his own mind, does not come to his dinner.`,
   (d: string, her: string, at: string) => `The ${her} is let alone, and by noon on ${d} ${at} is out of sight astern, and the oars that somebody had begun to muffle are stowed as they were.`,
 ];
 const TOO_MUCH_SEA = [

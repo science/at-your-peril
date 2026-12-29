@@ -119,7 +119,7 @@ const FISHERMAN = 0.5;
  */
 function fishermansWord(week: Week): Pick<Known, "text" | "about"> {
   const most = DISTRICTS.reduce((a, d) => (week.attention[d.id] > week.attention[a.id] ? d : a), DISTRICTS[0]!);
-  if (week.attention[most.id] - REST < 0.1) return { text: "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was." };
+  if (week.attention[most.id] - REST < 0.1) return { text: week.log.some((l) => (l.choice.kind === "raid" || l.choice.kind === "take") && !["withdrawn", "kept-off", "avoided"].includes(l.outcome)) ? "A fisherman we stopped has seen no soldiers on the roads, sir, for all the noise that we've made." : "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was." };
   return soldiersAt(most);
 }
 
@@ -647,8 +647,8 @@ function threeHeads(week: Week): string[] {
 export function weekReport(week: Week): string[] {
   const days = week.three ? threeHeads(week) : week.log.map((l) => `${dayName(l.day, false, week.first)}: ${dayDone(l, week)}.`);
   // Of those who are not ours he is told below (homeWords).
-  const r = week.royalists, apart = !!r && r.fit < r.came, lost = week.killed ? `${capital(men(week.killed))} killed` : apart ? "None of our own people lost" : "No one lost";
-  const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and ${apart ? "none of them" : "no one"} on the surgeon's list.`;
+  const r = week.royalists, apart = !!r && r.fit < r.came, lost = week.killed ? (apart ? `${capital(countWords(week.killed))} of our own people killed` : `${capital(men(week.killed))} killed`) : apart ? "None of our own people lost" : "No one lost";
+  const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and ${!apart ? "no one" : week.killed ? "nobody else of ours" : "none of them"} on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
   const erquy = week.attention.erquy, saw = week.station === COVE_DISTRICT;
   const word = erquy < ERQUY_UNEASY ? (saw ? "The fishing boats were going out of Erquy as usual yesterday, sir, and we saw nothing on the cliffs above the cove." : "We stopped a boat out of Erquy this morning, sir. They all went to the fishing yesterday as usual, and he had seen nobody on the cliffs above the cove.")

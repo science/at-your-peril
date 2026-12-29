@@ -49,7 +49,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
       line(`By four o'clock the light is going, and the ${company.ship} is standing in for ${where} under her topsails, with the covers already off her boats. They go in tonight for ${she}, and your officers have come down to settle with you how it is to be done.`),
       again ? line(`"Not you, sir," says ${one}. "I have no later news of Sir Sidney Smith, but I suppose that he's still there."`) : line(`"It can't be you, sir," says ${one}, before you have said anything. "Sir Sidney Smith went in himself at Havre, in April, after a lugger, and he has been in prison in Paris ever since."`),
       line(n.leaders[0] === "first-lieutenant"
-        ? `"${one} is the older hand, and will do it better," says ${master}. "But if he's hit, sir, you've lost him for the cove as well."`
+        ? `"The people know ${one}, and will do it better for him," says ${master}. "But if he's hit, sir, you've lost him for the cove as well."`
         : `"We're short of officers to send, sir," says ${master}. "If ${one} is hit there's not much left behind him for the cove."`),
       ...(n.leaders[1] === "second-lieutenant" ? [again ? line(`${two} has the old blue jacket on again, and does not say anything, which has not been his way.`) : line(`${two} says that he would be very glad of it. He has put on an old blue jacket with no buttons to it, in case he should be asked.`)] : []),
     ],

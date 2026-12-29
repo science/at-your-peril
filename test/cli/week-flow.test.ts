@@ -29,7 +29,7 @@ describe("the week at the terminal", () => {
     expect(text(lines)).toMatch(/What are your orders for the day, sir\?/);
     const said = text(lines).replace(/\s+/g, " ");
     expect(said).toMatch(/She lies in the offing; .*the night of Tuesday 6 December/);
-    expect(said).toMatch(/1\. Bréhat, 24 miles northwest by west of the cove: about seven and a half hours, beating to windward\. .*2\. Saint-Quay.*3\. Saint-Brieuc.*4\. Erquy, 1 mile east-southeast of the cove: about four hours\..*5\. Fréhel.*6\. Saint-Cast/);
+    expect(said).toMatch(/1\. Bréhat, 24 miles northwest by west of the cove: about seven and a half hours from here, beating to windward\. .*2\. Saint-Quay.*3\. Saint-Brieuc.*4\. Erquy, 1 mile east-southeast of the cove: about four hours from here\..*5\. Fréhel.*6\. Saint-Cast/);
     expect(said).toMatch(/7\. Lie in the offing, out of sight of the land\./);
     expect(said, "what may be done at a place is not in the list").not.toMatch(/\d\. (Show|Look|Raid)/);
     expect(lines.length, "a screen or so, the opening and the first morning's words with it").toBeLessThan(60);
