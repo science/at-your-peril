@@ -133,7 +133,8 @@ be seen, by a lead left on the ground.
 ### Anchoring to wait for a boat
 
 Hove to, a ship does not lie still: she goes ahead up to a knot, and drifts to leeward. So when you order her to
-`heave to` within about four miles of the coast, with a boat away or a party still to land or fetch, the master asks:
+`heave to` within about four miles of the coast, with a boat away or a party still to land or fetch, and she has lain so
+for about five minutes, the master asks:
 "Shall I let go the anchor, sir? Twelve fathoms, sand." If the hand line has found no bottom, or has not been hove, he
 says the figure is the chart's: "The chart gives twenty-three fathoms, sand." He asks only where the chart shows no more than twenty-five
 fathoms, ground that holds and room to swing, and not with an enemy in sight, at quarters, or a battery in reach.

@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { raidStep } from "../../src/orders/raid-aims.ts";
+import { shoalStop } from "../../src/orders/shoal-stop.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -42,5 +45,31 @@ describe("how near, in the raid", () => {
   it("the landing's answer is the master's, as it was; and 'take us in closer' is still an order", () => {
     expect(ask(kept.landing(), "how close can we get?", "landing")).toMatch(/^Master: /);
     expect(ask(kept.raid(), "take us in closer")).toMatch(/Make for/);
+  });
+});
+
+describe("turned from the cove by the lead (a newcomer's play of mission 2, 2026-12-28; T275): he does not advise what the master will not do", () => {
+  /** Making for the cove, and the lead gives three fathoms. */
+  const turned = (w: World): World => {
+    const c = w.shorePlaces!.find((p) => p.id === "cove")!;
+    issueOrder(w, { kind: "make-for", target: "cove", name: c.name });
+    expect(shoalStop(w, [{ t: w.t, type: "Sounding", significance: 1, data: { fathoms: 3 } }]).map((e) => e.type)).toEqual(["MasterStandsOff"]);
+    return w;
+  };
+  const night = () => { const w = off(kept["raid-night"](), 3.6); ours(w).lights = "darkened"; return w; };
+  it("once, the master is to say when he can try for it again, and no order is put in the captain's mouth", () => {
+    const w = night(); expect(raidStep(w)?.remind).toMatch(/\(make for the cove\)/);
+    const said = raidStep(turned(w))?.remind; expect(said).toMatch(/The master has stood off for want of water, and he'll tell you when he can try for it again\./); expect(said).not.toMatch(/make for the cove/);
+  });
+  it("twice in the one place, the boat goes from where she is, and how long a pull it is", () => {
+    const w = turned(turned(night())), said = raidStep(w)?.remind;
+    expect(said).toMatch(/The master has been turned back twice by the lead, and won't take her closer/); expect(said).toMatch(/pull of about an hour/); expect(said).toMatch(/\(heave to; then hoist out the cutter\)/); expect(said).not.toMatch(/make for the cove/);
+    const asked = ask(w, "are we close enough?", "raid-night"); expect(asked).toMatch(/\(heave to; then hoist out the cutter\)/); expect(asked).not.toMatch(/make for the cove|three miles would do/);
+    // Come away from there, and it is another matter.
+    issueOrder(w, { kind: "steer", heading: 0 });
+    expect(raidStep(off(w, 9))?.remind).toMatch(/\(make for the cove\)/);
+  });
+  it("a shoal in one place and a shoal in another are not twice", () => {
+    const w = turned(off(turned(night()), 8)); expect(raidStep(off(w, 3.6))?.remind).not.toMatch(/twice/);
   });
 });

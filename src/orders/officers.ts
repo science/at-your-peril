@@ -262,6 +262,8 @@ export interface Officers {
   unsure?: { doubt: number; level: number; /** The order he sounds in under, told yes (its id). */ sounding?: number };
   /** She was hove to by an order given since the level began, and lies so yet (T178 part 3, the master's offer to anchor). */
   hoveByOrder?: true;
+  /** Since when she has lain hove to, the manoeuvre done (anchor-watch.ts). */
+  layToAt?: number;
   /** What he last made of the chart about her as a place to wait (anchor-watch.ts, every WAIT_LOOK): the land near, and open to the sea. */
   waitLook?: { t: number; near: boolean; open: boolean };
   /** False in a copy of the world sailed for par: nobody there to ask. */

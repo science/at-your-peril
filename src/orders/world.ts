@@ -39,6 +39,7 @@ import { draughtOf, stepLightening, type Lightening } from "./lighten.ts";
 import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
 import { stepDeepSea, type DeepSea } from "./deep-sea.ts";
 import type { TurnedOff } from "./course-again.ts";
+import type { LeadTurned } from "./shoal-stop.ts";
 import { keepHerOff, keepOffFrom, worksBack, type KeepOff } from "./keep-off.ts";
 import type { Seen } from "./officers.ts";
 import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./anchors.ts";
@@ -269,6 +270,8 @@ export interface World {
   /** Turned from a danger: what the captain had ordered, to be gone back to when she is clear; and what he has been asked once to go back to (course-again.ts). */
   turnedOff?: TurnedOff;
   coursesAgain?: string[];
+  /** Where the lead last turned the master from a place he was making for, and how many times thereabouts (shoal-stop.ts). */
+  leadTurned?: LeadTurned;
   /** Hove to off the place the captain sent her to: the master keeps her there against the stream (keep-off.ts). */
   keepOff?: KeepOff;
   /** Lanterns ashore showing a signal, and what our watch has made of each (lanterns.ts, night-and-boats.md, model 5). */

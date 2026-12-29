@@ -13,7 +13,19 @@ import { masterTurned } from "./course-again.ts";
 import { standsClear } from "./keep-off.ts";
 import { orderedPlace } from "./level-orders.ts";
 import type { GameEvent } from "./types.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { ours, type World } from "./world.ts";
+
+/** Where the lead turned him from a place, by his reckoning, and how many times near there. */
+export interface LeadTurned { place: string; x: number; y: number; times: number }
+/** So near where he was turned (m), it is the same shoal. ESTIMATE. */
+const THEREABOUTS = 3 * NAUTICAL_MILE;
+/** How many times the lead has turned him hereabouts from this place: twice, and he will take her no closer. */
+export function turnedHere(world: World, place: string): number {
+  const k = world.leadTurned, at = reckonedOf(world);
+  return k?.place === place && Math.hypot(k.x - at.x, k.y - at.y) <= THEREABOUTS ? k.times : 0;
+}
 
 /**
  * The depth at low water (fathoms at chart datum) at which he will stand in no closer by the lead alone: about 700 m
@@ -36,6 +48,8 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   const cast = events.find((e) => e.type === "Sounding" && typeof e.data?.fathoms === "number" && (e.data.fathoms as number) - tide <= STAND_OFF_FATHOMS);
   if (!cast) return [];
   soundedIn(world);
+  const at = reckonedOf(world);
+  world.leadTurned = { place: spec.target, x: at.x, y: at.y, times: turnedHere(world, spec.target) + 1 };
   // He has done what he was asking leave to do, or the like of it: the question goes with it.
   if (world.officers.inquiry?.facts.back) world.officers.inquiry = null;
   const keeps = world.keepOff, turned = world.turnedOff;

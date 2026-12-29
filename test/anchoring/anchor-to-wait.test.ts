@@ -9,12 +9,12 @@ import { landingLevel, type LandingNight } from "../../src/cli/landing-level.ts"
 import { anchorAnswer } from "../../src/cli/anchor-deck.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { BUOY_S, SLIP_READY_S, SLIP_S, buoyCable, slip, tackleOf } from "../../src/orders/anchors.ts";
-import { ours, type World } from "../../src/orders/world.ts";
-import { anchorChecks } from "../../src/orders/anchor-watch.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { anchorChecks, LAIN_TO } from "../../src/orders/anchor-watch.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 import { rideFor, riding } from "./support.ts";
 
-const OFFER = /Master: Shall I let go the anchor, sir\? (?:\w+(?:-\w+)?|The chart gives \w+(?:-\w+)?) fathoms, (?:sand|mud)\./;
+const OFFER = /Master: Shall I let go the anchor, sir\? (?:\w+(?:-\w+)?|The chart gives \w+(?:-\w+)?) fathoms, (?:sand|mud|gravel)\./;
 const BUOY = /First lieutenant: I'd buoy the cable, sir, so we can slip it if she drags\./;
 
 interface Play { s: Session; w: World; say: (line: string) => string; said: () => string }
@@ -32,7 +32,7 @@ function off(y: number, night: LandingNight = 29, hour?: "middle-watch", opts?: 
 }
 
 /** Run on `minutes`, past any report that stops the clock, until a question of `kind` is open. */
-function until(p: Play, kind: string, minutes = 5): string {
+function until(p: Play, kind: string, minutes = 12): string {
   const end = p.w.t + minutes * 60, out: string[] = [];
   for (let i = 0; i < 40 && p.w.t < end && p.w.officers.inquiry?.kind !== kind; i++) out.push(p.say("wait 1"));
   return out.join("\n");
@@ -56,6 +56,16 @@ describe("the master's offer to anchor (T178 part 3)", () => {
     expect(a.where, p.said()).toBe("down");
     expect(a.buoyed).toBe(true);
     expect(p.said()).toMatch(/First lieutenant: The cable's buoyed, sir, and ready to slip\./);
+  });
+
+  it("is not made while she is coming to, nor till she has lain so for a few minutes: the captain has a boat to get out first (T275)", () => {
+    const p = off(1400);
+    p.say("steer north"); until(p, "none", 1);
+    p.say("heave to");
+    const lies = () => { const m = ours(p.w).crew.manoeuvre; return m?.kind === "heave-to" && m.done; };
+    let since: number | null = null;
+    for (let i = 0; i < 3600 && p.w.officers.inquiry?.kind !== "anchor-to-wait"; i++) { stepWorld(p.w); if (lies()) since ??= p.w.t; }
+    expect(p.w.officers.inquiry?.kind).toBe("anchor-to-wait"); expect(p.w.t - since!).toBeGreaterThanOrEqual(LAIN_TO); expect(p.w.t - since!).toBeLessThan(LAIN_TO + 120);
   });
 
   it("is made too when he heaves her to of himself, at the end of 'make for the cove' (T187, 6)", () => {

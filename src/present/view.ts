@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import { HOVE_TO } from "./lying-to.ts";
 import { knotsWords } from "../core/words.ts";
 import { NUMBER_WORDS, numberWords, possessive } from "../core/words.ts";
 import { colours, NATION_NAMES } from "../orders/colours.ts";
@@ -156,7 +157,8 @@ export function perceive(world: World): CaptainView {
     wind: { dirName: compassName(world.watch.windDir), force, forceName: beaufortName(force), relative: describeRelative(norm180(world.watch.windDir - ship.heading)) },
     // Riding to an anchor at her hawse (T90): she is at anchor, whatever the wind's angle on her bow. In a calm no sail
     // draws, whatever the angle (sweeps.md).
-    pointOfSail: crew.moored ? AT_ANCHOR : world.wind.meanSpeed < BECALMED ? BECALMED_WORDS : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
+    pointOfSail: crew.moored ? AT_ANCHOR : world.wind.meanSpeed < BECALMED ? BECALMED_WORDS
+      : crew.manoeuvre?.kind === "heave-to" && crew.manoeuvre.phase === HOVE_TO ? `${HOVE_TO} on the ${twa >= 0 ? "starboard" : "larboard"} tack` : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
     ...sweepsSaid(world),
     sea: seaDescription(world.sea.waveHeight),
@@ -640,7 +642,7 @@ function activity(world: World): string | null {
   // Riding to an anchor she is not hove to: a heave-to left from coming to is not said (the deck worker's play, 2026-12-18).
   const m = ours(world).crew.moored && ours(world).crew.manoeuvre?.kind === "heave-to" ? undefined : ours(world).crew.manoeuvre;
   const parts: string[] = [];
-  if (m) parts.push(m.phase === "hove to" ? "hove to" : `${m.kind === "heave-to" ? "heaving to" : m.kind === "tack" ? "tacking" : "wearing"}: ${m.phase}`);
+  if (m) parts.push(m.phase === HOVE_TO ? HOVE_TO : `${m.kind === "heave-to" ? "heaving to" : m.kind === "tack" ? "tacking" : "wearing"}: ${m.phase}`);
   // What the hands are at, by what they are doing: "clewing up the fore course, the main course".
   const doing = new Map<string, string[]>();
   const order = (id: string) => ours(world).cls.sails.findIndex((s) => s.id === id);

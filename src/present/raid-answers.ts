@@ -8,11 +8,10 @@ import { bearingWords } from "../orders/bearing-words.ts";
 import { colours } from "../orders/colours.ts";
 import { nearWhy } from "../orders/compile.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
-import { PULL_RECKONED } from "../orders/landing.ts";
 import { landingPlace, standInPoint } from "../orders/level-orders.ts";
-import { NEAR_ENOUGH } from "../orders/raid-aims.ts";
+import { NEAR_ENOUGH, noCloser, pullWords } from "../orders/raid-aims.ts";
 import { ours, type World } from "../orders/world.ts";
-import { aboutWords, countWords, numberWords, upperFirst } from "../core/words.ts";
+import { countWords, numberWords, upperFirst } from "../core/words.ts";
 import { royalistsToGo } from "../orders/raid-council.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -34,19 +33,19 @@ const far = (world: World, a: Pt, b: Pt): string => bearingWords(world, a, b).re
 export function raidCloseAnswer(world: World): { boats: string; water: string } | null {
   const plan = world.raid?.plan ?? world.raidDue?.plan, place = landingPlace(world), batteries = world.batteries ?? [];
   if (!place || !batteries.length) return null;
-  const at = reckonedOf(world), d = apart(at, place), near = d <= NEAR_ENOUGH;
+  const at = reckonedOf(world), d = apart(at, place), near = d <= NEAR_ENOUGH, back = !near && noCloser(world, place.id);
   const aim = batteries.find((b) => b.id === (plan?.battery ?? world.raidLevel?.battery)) ?? batteries[0]!, guns = Math.min(...batteries.map((b) => apart(at, b)));
   const away = !!world.raid && world.raid.stage !== "over";
   const where = `We're ${bearingWords(world, place, at).replace(/^(.*), about (.*)$/, "about $2 $1")} of ${place.name}, and ${far(world, at, aim)} from ${aim.name}`;
-  const pull = `The boat would be ${aboutWords(Math.ceil(d / PULL_RECKONED / 300) * 300)} pulling ${away ? "out to us" : "in"} from ${away ? "there" : "here"}${near ? "" : ": within three miles would do"}.`;
+  const pull = `The boat would be ${pullWords(d)} pulling ${away ? "out to us" : "in"} from ${away ? "there" : "here"}${near ? "" : back ? ", for the master has been turned back twice by the lead, and won't take her closer" : ": within three miles would do"}.`;
   const reach = guns <= REACH ? "We're within reach of their guns, which carry a mile and a half."
     : guns <= ALARM_RANGE && colours(ours(world)) !== "french" ? "We're out of reach of their guns, which carry a mile and a half, but they may know us for a ship of war at two miles."
     : "Their guns carry a mile and a half, and I'd lie outside that.";
-  const next = away ? "" : near ? guns <= REACH ? "" : " (heave to; then hoist out the cutter)" : ` (make for ${place.name.replace(/ (?:under|below|on) .*/, "")})`;
+  const next = away ? "" : near || back ? guns <= REACH ? "" : " (heave to; then hoist out the cutter)" : ` (make for ${place.name.replace(/ (?:under|below|on) .*/, "")})`;
   // The water: as near as he would lay her on the side of it she is now, with room to get out again.
   const p = standInPoint(world, place, 0), room = apart(p, place), under = batteries.some((b) => apart(p, b) <= REACH);
   const say = room < CABLE ? "a cable" : room < NAUTICAL_MILE ? `${numberWords(Math.round(room / CABLE))} cables` : far(world, p, place);
   const water = d < room - CABLE ? `We're closer in than I like, sir: I'd lie no nearer ${place.name} than ${say}, for ${nearWhy(world)}.`
     : `There's water for her to within ${say} of ${place.name}, sir, and no nearer: ${nearWhy(world)}.${under && guns > REACH ? " That's well under their guns." : ""}`;
-  return { boats: `${near ? "Near enough" : "Not yet"}, sir, for the boats. ${where}. ${pull} ${reach}${next}`, water };
+  return { boats: `${near ? "Near enough, sir, for the boats" : back ? "As near as we can come, sir" : "Not yet, sir, for the boats"}. ${where}. ${pull} ${reach}${next}`, water };
 }

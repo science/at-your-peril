@@ -212,6 +212,9 @@ function boatToWaitFor(world: World): boolean {
   return (!!world.raidLevel && !world.raidLevel.ended) || world.ships.slice(1).some((x) => !!boatOfficerOf(x)) || (world.landingsDue?.length ?? 0) > 0;
 }
 
+/** So long (s) she has lain to by order before he speaks of an anchor: the captain heaves to for a boat to be got out, and the hands have that to do first (T275). ESTIMATE. */
+export const LAIN_TO = 300;
+
 /** So long after he has said that she gains nothing against the stream (s, ESTIMATE), he offers to anchor for it. */
 const TIDE_OFFER = 900;
 
@@ -224,12 +227,14 @@ function waitChecks(world: World, v: Vessel): Seen[] {
   const o = world.officers;
   if (!world.coast || v.ship.aground || v.comingTo || v.anchorThere) return [];
   if (v.deepSea) return []; // hove to for the deep-sea lead, and to stand on after it
-  if (v.crew.manoeuvre?.kind !== "heave-to") delete o.hoveByOrder;
+  const m = v.crew.manoeuvre;
+  if (m?.kind !== "heave-to") delete o.hoveByOrder;
+  if (m?.kind !== "heave-to" || !m.done) delete o.layToAt; else o.layToAt ??= world.t;
   if (!boatToWaitFor(world)) return [];
   const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead);
   // Or beating to a place and gaining nothing against the stream (tide-set.ts): to wait for the turn of it.
   const tide = world.t - (world.tideSet?.stemAt ?? -Infinity) < TIDE_OFFER && (!!world.keepOff?.board || (v.order?.status === "active" && v.order.spec.kind === "make-for"));
-  if (!down.length && !o.hoveByOrder && !tide) return [];
+  if (!down.length && !tide && !(o.hoveByOrder && o.layToAt !== undefined && world.t - o.layToAt >= LAIN_TO)) return [];
   if (!o.waitLook || world.t - o.waitLook.t >= WAIT_LOOK) o.waitLook = { t: world.t, near: coastNear(world, v), open: openToTheSea(world, v) };
   const { near, open } = o.waitLook;
   if (down.length) {

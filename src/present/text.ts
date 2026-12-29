@@ -9,6 +9,7 @@ import { pilotAway, channelStage, marksSeen, sailsSet, sweepsServe } from "../or
 import { yardsSaid, jollyWords, setWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { sortieWords } from "./sortie-words.ts";
+import { besides } from "./lying-to.ts";
 import { cliffEndWords, cliffReport, cliffWords } from "./cliff-words.ts";
 import { fleetNightWords } from "./fleet-night-words.ts";
 import { orderedDistanceWords } from "../orders/bearing-words.ts";
@@ -1237,7 +1238,8 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   const struck = Math.floor(v.t / 60) % 30 === 0;
   let s = `${struck ? shipsTime(v.t) : clockTime(v.t)}: ${v.pointOfSail === AT_ANCHOR ? AT_ANCHOR : `${speed}${trend}, ${v.pointOfSail}`}.`;
   if (v.mark) s += ` The mark bears ${v.mark.bearingName}, ${v.mark.distanceNm} miles.`;
-  if (v.activity) s += ` (${v.activity})`;
+  const doing = besides(v);
+  if (doing) s += ` (${doing})`;
   return s;
 }
 

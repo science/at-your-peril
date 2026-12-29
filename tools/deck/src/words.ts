@@ -6,6 +6,7 @@ import { clockWithSeconds } from "../../../src/core/clock.ts";
 import { compassName } from "../../../src/core/angles.ts";
 import { ladderPhrase, ladderSecondsLeft } from "../../../src/core/ladder.ts";
 import type { CaptainView } from "../../../src/present/view.ts";
+import { besides } from "../../../src/present/lying-to.ts";
 import { alertLine, type Alert } from "../../../src/present/alerts.ts";
 
 /** The nearest of the 32 points, short as a compass card writes it ("NbE"). */
@@ -63,7 +64,8 @@ export function slateLines(v: CaptainView, anchors: readonly string[] = [], aler
   if (v.order) lines.push(`Order: ${v.order}`);
   // An order that is done and says over again what is set is not said twice.
   if (v.sailOrder && v.sailOrder !== v.sails) lines.push(`Sail order: ${v.sailOrder}`);
-  if (v.activity) lines.push(`Doing: ${v.activity}`);
+  const doing = besides(v);
+  if (doing) lines.push(`Doing: ${doing}`);
   if (v.quarters) lines.push(v.quarters);
   if (v.colours) lines.push(`Colours: ${v.colours}`);
   // Another vessel's routine business (our boat in a prize's tow) is not the slate's (T145, the user).
