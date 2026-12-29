@@ -11,7 +11,7 @@ const begun = () => {
 };
 
 describe("advice followed", () => {
-  it.each(["Yes, do that then.", "Do that.", "All right, let's do as he says.", "do what the master advises, please"])("%s", (words) => {
+  it.each(["Yes, do that then.", "Do that.", "All right, let's do as he says.", "do what the master advises, please", "Do that, and let's not dawdle."])("%s", (words) => {
     const { w, say } = begun(); say("lay off the entry for me"); say("resume"); say("wait 1");
     expect(say("what would you advise?")).toContain("(full and by on the larboard tack)");
     expect(say(words)).toMatch(/full and by/i); expect(ours(w).order?.spec.kind).toBe("full-and-by");
@@ -35,8 +35,18 @@ g.w.officers.inquiry = { kind: "lights-showing", role: "first-lieutenant", natur
 });
 
 describe("on deck, said in the cabin the night begins in", () => {
-  it.each(["on deck", "I'm going up on deck.", "Let's go up on deck, I want to see it for myself.", "go on deck"])("%s", (words) => {
+  it.each(["on deck", "I'm going up on deck.", "Let's go up on deck, I want to see it for myself.", "go on deck", "Right, up on deck with me then", "Up we go on deck, then."])("%s", (words) => {
     const { s, say } = begun(); say("lay off the entry for me"); expect(s.clock.paused).toBe(true);
     say(words); expect(s.clock.paused).toBe(false);
+  });
+});
+
+describe("two questions in one breath, and a question with an order", () => {
+  it("each is answered in its turn", () => {
+    const { say } = begun(); say("lay off the entry for me"); say("resume"); say("wait 1");
+    const two = say("What now then, pilot? Have we missed the tide?");
+    expect(two).not.toMatch(/One thing at a time/); expect(two).toMatch(/water on the bar|enough from/);
+    const both = say("Set the topsails. How far is it to the entry?");
+    expect(both).toMatch(/topsails/i); expect(both).toMatch(/entry/); expect(both).not.toMatch(/One thing/);
   });
 });

@@ -34,9 +34,28 @@ export function afterYes(line: string, asked: string, placed: (l: string) => boo
   return joined || pieces.length < line.slice(m[0].length).split(/(?<=[.?!;:])\s+/).length || placed(rest) ? rest : null;
 }
 
-const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
+const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk|up we go)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|with me|with you|together|we go|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
 /** "Let's go up on deck, I want to see it for myself": where he is going; null when it is no walk of his. */
 export function walkSaid(words: string): "deck" | "below" | null {
   const m = WALK.exec(plain(words));
   return !m || /\b(?:and|then) (?!see|look|have a look)\w+/.test(m[0].slice(m[0].indexOf(m[1]!) + m[1]!.length)) ? null : /below|cabin/.test(m[1]!) ? "below" : "deck";
+}
+
+/** Where one thing said ends and a question begins: after a stop, or a question joined on to another by "and". */
+const NEXT_SAID = /(?<=[.?!;])\s+|\s*,?\s+and\s+(?=(?:how|what|where|when|which|who|why|are|is|can|will|do|does|have|has|could|should)\b)|\s*,\s+(?=(?:have|are|did|can|will) (?:we|they|you)\b)/i;
+/**
+ * A line with a question in it and another thing beside, each to be read by itself: "What now, pilot? Have we missed the tide?" had "One thing at a time, sir",
+ * or one of the two and no word of the other. Null where a piece is not to be made out, or there is only one that is no remark.
+ */
+export function askedApart(line: string, placed: (l: string) => boolean): string[] | null {
+  const pieces = line.split(NEXT_SAID).map((p) => p?.trim()).filter((p): p is string => !!p && !isRemark(p));
+  return pieces.length > 1 && line.includes("?") && pieces.every(placed) ? pieces : null;
+}
+
+/** "Do that, and let's not dawdle", "do as he says. And set the topgallants": the advice taken, and what is to be done besides ("" for nothing). */
+export function doesThatAnd(line: string): { who: Speaker | "any"; rest: string } | null {
+  const whole = doesThat(line);
+  if (whole) return { who: whole, rest: "" };
+  const m = /^(.*?)\s*[,.;!]+\s*(?:and\s+|then\s+|but\s+)?(.+)$/i.exec(line), who = m && doesThat(m[1]!);
+  return who ? { who, rest: isRemark(m[2]!) ? "" : m[2]! } : null;
 }

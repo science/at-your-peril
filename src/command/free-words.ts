@@ -44,6 +44,8 @@ const CHANNEL: readonly Row[] = [
   // The water on the bar, whichever end of the tide he means: the pilot tells both.
   [new RegExp(`^(?:is|will) there (?:yet |now |be )?(?:(?:water enough|enough water|water) )(?:yet )?(?:for (?:us|her) )?(?:to|on|over|at|in) .*(?:${GOING}|bar|entry|channel)(?: .*)?$`), "is there enough water on the bar"],
   [new RegExp(`^(?:when|when's|when is|what time|at what time|how soon|how long|by when)\\b(?! .*\\b(?:boats?|cutter|lisle|moon|turn (?:round|back)|go about|tack)\\b).*\\b(?:(?:we|us|ship|pilot|i) (?:want to |have to |must |can |could |got to |to )*(?:${GOING}) (?:out|in|over|across|clear|away|gone)|cross(?: bar)?|(?:over|on|across) bar|shuts? (?:us )?(?:in|out)|out of here|pilot (?:want|wish|like|mean)s? (?:to|us to) (?:go|leave|be off|weigh|start|get out))\\b.*$`), "is there enough water on the bar"],
+  [/^(?:have we|did we|we have) miss(?:ed)? (?:it|tide|water|our (?:tide|chance))$/, "is there enough water on the bar"],
+  [/^what now$|^now what$|^what (?:do|should) (?:we|i) do now$|^what(?:'s| is)? next$/, "what do I do now"],
   [/^(?:is it|isn't it|must it be) (?:about |nearly |yet )?time (?:we|i|she) (?:were|was|are|should be) (?:going|leaving|off|away|out|gone)\b.*$|^what (?:happens|if|becomes of us|would happen)\b.*\bmiss (?:our |this )?(?:tide|water|bar)\b.*$|^(?:can|may|could) we (?:go|get|stand) in (?:now |yet )?or is it (?:still )?too (?:early|soon|late)$|^(?:are we|we are|we're) too (?:early|soon|late)(?: (?:for (?:tide|bar|water)|aren't we))?$/, "is there enough water on the bar"],
   [/^(?:are|is) (?:we|she) (?:still )?(?:(?:too|much too) far|off|out|too much)(?: (?:over|off|out|across|gone))*(?: to (?:left|right|east|west|larboard|starboard|1 side))?$|^what do (?:2 )?marks (?:say|tell us|look like)(?: .*)?$|^how are we doing (?:for|on|with) (?:line|marks)$/, "are we on the line"],
   [/^which (?:way|direction) (?:do|should|must) (?:we|i|she) (?:need|want|have|ought)? ?(?:to )?(?:go|turn|steer|come|head)\b.*$/, "what course should I steer"],
@@ -74,6 +76,7 @@ const OUTWARD: readonly Row[] = [
 
 /** Anywhere: the depth under her, the great sails, the sweeps. */
 const ANYWHERE: readonly Row[] = [
+  [/^how (?:far|much further|much farther)(?: (?:is it|off|are we|have we|do we have|got|left|still|to go|now))* (?:to|from|off|till) (?:this |that |our |your )?(.+?)(?: (?:from here|now|still|yet))*$/, "how far off is the $1"],
   [/^(?:slow|ease|hold)(?: (?:her|us|ship))? (?:down|up|back)(?: (?:a (?:bit|little|touch)|a (?:bit|little) more|some|more))*$|^(?:go|sail) (?:a (?:bit|little) )?slower$/, "slow down"],
   [/^stop(?: (?:her|us|ship))? (?:here|there|just here|right here)$/, "heave to"],
   [/^(?:swing|turn|bring|point|put|come|get|round)(?: (?:her|us|ship|her head|her bows))?(?: (?:round|around|up|so|so that|she is|she's|pointing|to point|points|pointed|facing|to face|right|straight|and))+ (?:in to|to|at|up to|towards?|head to) wind(?: (?:to stop her|and stop her|and let her stop))?$/, "round her up into the wind"],
@@ -115,9 +118,9 @@ const LYING_TO: readonly Row[] = [
 const HOME: readonly Row[] = [[/^(?:(?:go|head|steer|sail|get|take|bring|be|back|straight|off|us|her|all|everybody|them) )*(?:home|back to jersey|to jersey|to gorey)(?: to (?:jersey|gorey))?$/, "take us home"]];
 
 /** A remark, which asks nothing and orders nothing. It is let go only when nothing reads it. */
-const REMARK = /^(?!.*\benough\b)(?:(?:a|half a|\S+) (?:miles?|cables?|fathoms?|feet|minutes?|hours?)$|i(?:'m|'ve|'ll|'d)? (?!want|need|say|order)|i said (?:both|so|it)|that(?:'s| is| was)\b|it(?:'s| is| was)\b|we(?:'re|'ve| are| have)\b|(?:he|she|they)(?:'s|'re| is| are) (?!to\b)|there(?:'s| is| are)\b|off (?:she|he|they|you) go(?:es)?$|good\b|well done|well$|splendid|thank|mind\b|not here$|never mind|you know\b|you(?:'re| are)\b)/;
+const REMARK = /^(?!.*\benough\b)(?:(?:a|half a|\S+) (?:miles?|cables?|fathoms?|feet|minutes?|hours?)$|i(?:'m|'ve|'ll|'d)? (?!want|need|say|order)|i said (?:both|so|it)|that(?:'s| is| was)\b|it(?:'s| is| was)\b|we(?:'re|'ve| are| have)\b|we (?:may|might)(?: just)? as well be\b|(?:he|she|they)(?:'s|'re| is| are) (?!to\b)|there(?:'s| is| are)\b|off (?:she|he|they|you) go(?:es)?$|good\b|well done|well$|splendid|thank|mind\b|not here$|never mind|you know\b|you(?:'re| are)\b)/;
 /** An order's tail, to the officer and not to the ship: "and tell me when we are nearly there", "and do what the pilot tells you". */
-const ASIDE = /^(?:(?:no )?(?:don't|we'll not|we won't) leave (?:her|them|him|jolly boat|boats?|anyone|anybody)(?: behind)?|mr \w+|pilot|renouf|gentlemen|let (?:her|ship) (?:stop|come to a stop|lose (?:her )?way)|all right|alright|right|very well|well|now|then|yes|no|oh|ah|(?:she's|she is) yours|you (?:take|have) her(?: now)?)$|^(?:and |then |but )*(?:(?:keep|have) (?:a |your )?(?:(?:sharp|good|close|weather) )*(?:eye|eyes|lookout|watch) (?:on|for|out)|tell me|let me know|call me|wake me|give me a shout|sing out)\b.*$|^(?:and |then |but )*(?:do|mind) (?:what|as|whatever) .*\b(?:says?|tells?|told|bids?)\b.*$|^(?:and |then |but )*tell (?:the )?(?:men|hands|people|them)(?: that| they've| they)? (?:to be (?:quick|careful|smart)|to look sharp|well done|done well|thank|i'm|i am)\b.*$|^(?:and |then |but )*(?:don't (?:dawdle|hang about|waste|be long|dally)|be quick|look sharp|quickly|quietly|as quick as|i'll watch|i'll leave it)\b.*$|^(?:and |then |but )*(?:i mean|for me|will you|would you|both of them)$/;
+const ASIDE = /^(?:(?:no )?(?:don't|we'll not|we won't) leave (?:her|them|him|jolly boat|boats?|anyone|anybody)(?: behind)?|mr \w+|pilot|renouf|gentlemen|let (?:her|ship) (?:stop|come to a stop|lose (?:her )?way)|all right|alright|right|very well|well|now|then|yes|no|oh|ah|(?:she's|she is) yours|you (?:take|have) her(?: now)?)$|^(?:and |then |but )*(?:(?:keep|have) (?:a |your )?(?:(?:sharp|good|close|weather) )*(?:eye|eyes|lookout|watch) (?:on|for|out)|tell me|let me know|call me|wake me|give me a shout|sing out)\b.*$|^(?:and |then |but )*(?:do|mind) (?:what|as|whatever) .*\b(?:says?|tells?|told|bids?)\b.*$|^(?:and |then |but )*tell (?:the )?(?:men|hands|people|them)(?: that| they've| they)? (?:to be (?:quick|careful|smart)|to look sharp|well done|done well|thank|i'm|i am)\b.*$|^(?:and |then |but )*(?:(?:let's not|don't) (?:dawdle|hang about|waste|be long|dally)|be quick|look sharp|quickly|quietly|as quick as|i'll watch|i'll leave it)\b.*$|^(?:and |then |but )*(?:i mean|for me|will you|would you|both of them)$/;
 /** Not to be taken apart: a denial, a choice of two, or a condition is his own affair and needs the whole line. */
 const WHOLE = /\b(?:don't|do not|never|not|or|if|unless|instead)\b/;
 
@@ -135,7 +138,8 @@ function rowOf(said: string, ctx: ParseContext): string | null {
   if (channel && ctx.service === "take-off") rows.push(...FETCHED);
   if (ctx.service && !channel) rows.push(...LYING_TO, ...HOME);
   if (ctx.service) rows.push(...BOATS, ...ANYWHERE);
-  return rows.find(([re]) => re.test(said))?.[1] ?? null;
+  const row = rows.find(([re]) => re.test(said));
+  return row ? said.replace(row[0], row[1]) : null;
 }
 
 /** One piece of the line, as an order the lexicon reads; null when it is none. */

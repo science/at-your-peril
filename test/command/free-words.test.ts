@@ -112,6 +112,8 @@ describe("more of a landsman's sentences", () => {
     ["Slow her down a bit, we're going too fast for my liking.", "slow down", IN],
     ["Stop her here, please, and put the anchor down.", "heave to then let go the anchor", IN],
     ["Can we go in now or is it too early?", "is there enough water on the bar", IN],
+    ["How far is it to the entry?", "how far off is the entry", IN],
+    ["Take her to the entry, we may as well be early", "make for the entry", IN],
     ["I've changed my mind. Go back out.", "stand out", IN],
     ["Swing her round so she's pointing into the wind, let her stop, and then drop the anchor.", "round her up into the wind then let go the anchor", IN],
     ["Right, get the four of them into the cutter and send her in.", "land the passengers", NONE],
@@ -141,6 +143,7 @@ describe("the pickup, the ship outside and the boat to go in", () => {
     ["When will the boat be back?", "where is the boat"],
     ["How far have we drifted from where she left us?", "how far off is the cove"],
     ["Lie off in about ten fathoms and keep a sharp lookout for their light", "wait here for the light"],
+    ["How far is it to the cove from here?", "how far off is the cove"],
     ["Go back in and look for her", "make for the cove"],
   ] as const)("%s", (line, order) => { same(line, order, NIGHT); });
 });
