@@ -2,7 +2,7 @@
  * "Proceed 1 mile", "keep going for 2 miles", "stay on this tack for half a mile", "carry on for ten minutes" (T230, T266): as she is, for a distance or
  * a time (orders/keep-on.ts). The distance by itself is that order too; a time by itself is none, and "carry on" with neither is the game's own command.
  */
-import { findDistance, parseDistance } from "../core/distance.ts";
+import { findRun, parseRun } from "../core/distance.ts";
 import type { Intent } from "../orders/directive.ts";
 import { waitMinutes } from "./service-words.ts";
 
@@ -15,7 +15,7 @@ const KEEP_ON = new RegExp(`^(?:(?:please )?(${GO_ON})${SO} ?(?:for )?(?:(?:anot
 export function readKeepOn(text: string): Extract<Intent, { kind: "keep-on" }> | null {
   const m = KEEP_ON.exec(text);
   if (!m) return null;
-  const said = m[2]!.replace(/^another /, "a "), nm = parseDistance(said), minutes = nm === null && m[1] ? timeSaid(said) : null;
+  const said = m[2]!.replace(/^another /, "a "), nm = parseRun(said), minutes = nm === null && m[1] ? timeSaid(said) : null;
   return nm ? { kind: "keep-on", distanceNm: nm, ...held(text) } : minutes ? { kind: "keep-on", minutes, ...held(text) } : null;
 }
 
@@ -29,14 +29,14 @@ const timeSaid = (said: string): number | null => (/\b(?:minutes?|mins?|hours?)\
 export function endsWithRun(text: string): { before: string; distanceNm?: number; minutes?: number } | null {
   const m = /^(.*?) ?(?:\bfor )((?:another )?\S.*)$/.exec(text);
   if (!m) return null;
-  const said = m[2]!.replace(/^another (?=\d)/, "").replace(/^another /, "a "), nm = parseDistance(said), minutes = nm === null ? timeSaid(said) : null;
+  const said = m[2]!.replace(/^another (?=\d)/, "").replace(/^another /, "a "), nm = parseRun(said), minutes = nm === null ? timeSaid(said) : null;
   return nm ? { before: m[1]!, distanceNm: nm } : minutes ? { before: m[1]!, minutes } : null;
 }
 
 const TIME = /(?:\d+(?:\.\d+)?|half an|a quarter of an|3 quarters of an|an?) (?:minutes?|mins?|hours?)(?: and a half)?/;
 /** The distance or the time among the words of an order that Jev has read as holding her steady: as `readKeepOn`, in any order. */
 export function findKeepOn(clause: string): Extract<Intent, { kind: "keep-on" }> | null {
-  const run = findDistance(clause);
+  const run = findRun(clause);
   if (run) return { kind: "keep-on", distanceNm: run.nm, ...held(clause) };
   const time = TIME.exec(clause), minutes = time && waitMinutes(time[0]);
   return minutes ? { kind: "keep-on", minutes, ...held(clause) } : null;

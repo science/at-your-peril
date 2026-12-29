@@ -296,6 +296,28 @@ What differs from the plan:
 - **Not built:** the sweeps drawn in the deck page (`tools/deck`) and on the god view's chart; the god view shows them in
   its panel.
 
+## Moved by the sweeps (T271, 2026-12-28)
+
+The user in the pilot's pool: the sweeps out, "north" ordered, and the master wore her on to the bank under bare poles; nobody could say what the
+sweeps were doing; and he wanted them made ready as the cutter is. `src/orders/sweeps-moves.ts`, `src/orders/sweeps.ts`, `src/command/sweeps-words.ts`,
+`src/present/sweeps-words.ts`; tests `test/orders/sweeps-moves.test.ts`, `test/orders/sweeps-pool.test.ts`.
+
+- **Rowed and not sailed** (`underSweeps`: sweeps out or going out, no sail set, not at anchor). As an order is compiled, `rowed` puts it into what the
+  sweeps do: a course is a turn where she lies, whatever the wind (`issueOrder`, never `orderHelmRound`); a distance is made and she stops there, unless
+  another order follows; "tack" and "wear" are a turn on to the other tack; "get her under way" is to give way; "heave to" is to stop. An order
+  with sail in it is left alone. `crew.rowed` has the pilot steer straight for a mark. Keeping station and laying aboard are still sail work.
+- **Backing water.** ESTIMATES: the push astern is 0.6 of the push ahead (`BACK_SHARE`); the blades held in the water are a drag (`HELD_DRAG`). From the
+  sloop's way the master reckons how far she carries (`carries`), and backs so far short of the distance. Turned with way on her, one side backs and the
+  other holds water till she is under 0.4 knots, then pulls.
+- **Which way round.** The shorter; more than 150 degrees, through the wind's eye, where the wind takes her way off; near ground, the other way if the
+  arc she draws has too little water on the first side and more on the other (`turnSide`, `waterTurning`).
+- **Measured** in the user's own game, 165 degrees in nine knots of wind with 0.9 knots on her: round in 4.9 minutes, 40 metres of track and never
+  more than 37 metres from where she began. The way was off her in two and a half minutes. It could be done from where he ordered it. A hundred yards from
+  rest: within ten yards.
+- **Made ready** (`readySweeps`): three quarters of the time to get them out (`READY_SHARE`, ESTIMATE). The men told off stay at their stations, so it
+  costs nothing at the guns; it may be done under sail at any speed; "secure the sweeps" undoes it.
+- **Not done:** sternway ordered ("back her fifty yards"). The French captains' use of theirs is unchanged: all of this is for our own ship.
+
 ## Not in this plan
 
 - **Towing by her boats in a calm: the next piece** (the user, 2026-12-18: later). Her boats ahead on a tow line, pulling

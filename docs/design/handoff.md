@@ -15,6 +15,14 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The sweeps say what they are doing, are made ready, and make a short move (T271, 2026-12-28)
+
+- **The fault:** under bare poles with the sweeps out, a course on the other tack was worn for (`orderHelmRound` spared a flat calm only). In the pilot's pool that put her on the bank.
+- **Now** (`sweeps.md`, "Moved by the sweeps"): rowed (`underSweeps`), a course is a turn where she lies, a distance is made and she stops, "stop her" backs water, and no sail is made for any of it (`src/orders/sweeps-moves.ts`: `rowed`, `moveBySweeps`). `steer` has `sweeps: "run" | "turn"`; `SweepsAt` has `lying`, `backing` and `side`; `Vessel.sweepsReady` is "ready the sweeps".
+- **Words:** `src/command/sweeps-words.ts` reads the orders and the question (`ask` about `sweeps`); `ParseContext.rowed` lets "turn her around" and "stop her" be theirs with no word of the sweeps. Yards and fathoms are read as a distance to run (`parseRun`, `core/distance.ts`). Answers: `src/present/sweeps-words.ts`.
+- **For Jev:** `docs/review/rerecord-queue.md`.
+- **Found:** a run ordered with a knot and a half on her while the sweeps are still going out cannot be stopped in a hundred yards; he says how far she will run.
+
 ## "Proceed one mile" keeps her as she goes (T266, 2026-12-28)
 
 - **The fault:** "proceed 1 mile" was made into a course, the heading she had at that instant, for a mile. Close-hauled that is a course a degree or two nearer than she lies, so he asked about the wind, and a yes dropped the mile.

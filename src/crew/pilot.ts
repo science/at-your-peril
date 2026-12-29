@@ -173,7 +173,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   // Working up to a gate or a mark, he beats by its lay lines: he holds his board until she will fetch it on the
   // other tack, by where she really goes, and tacks once; the lane only guards a long leg (T64).
   // No wind (under a knot, she moved by her sweeps or not at all): nothing to beat against, so no beating.
-  const beat = env.wind.speed < BECALMED ? null : beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa, task.beating);
+  const beat = env.wind.speed < BECALMED || crew.rowed ? null : beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa, task.beating);
   task.beating = !!beat && now.kind === "round";
   if (beat) {
     task.aim = beat.target;
@@ -505,7 +505,7 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
   // Knowing of a stream, he lays his course off up into it, at the way she has or a little to come (T224).
   const straight = bearingTo(ship, target), bearing = crew.allowFor ? headingToMake(straight, Math.max(ship.u, LAYS_AT), crew.allowFor) : straight;
   // No wind (under a knot): straight for it, her sweeps' work if she has them out; there is no wind's eye to work up to.
-  if (env.wind.speed < BECALMED) { keep(crew, { kind: "course", heading: bearing }); return; }
+  if (env.wind.speed < BECALMED || crew.rowed) { keep(crew, { kind: "course", heading: bearing }); return; }
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   const markTwa = norm180(env.wind.dir - bearing); // + = the point lies on the starboard-tack side
   if (Math.abs(markTwa) >= crew.weatherliness.madeGoodTwa) {

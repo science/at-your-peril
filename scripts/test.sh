@@ -476,7 +476,7 @@ case "$mode" in
     # Every state against every order (docs/design/orders-as-aims.md, A6), in six parts; what follows goes to each: --state, --order, -v.
     out=$(mktemp -d)
     for k in 1 2 3 4 5 6; do
-      scripts/gate.sh --mb 500 --cores 1 --label "orders table $k/6" -- bash -c 'npx tsx scripts/order-table.ts boats "$0/6" "${@}" && for t in anchors sail guns shore; do npx tsx scripts/order-table.ts $t "$0/6" "${@}"; done' "$k" "${@:2}" > "$out/$k.txt" 2>&1 &
+      scripts/gate.sh --mb 500 --cores 1 --label "orders table $k/6" -- bash -c 'npx tsx scripts/order-table.ts boats "$0/6" "${@}" && for t in anchors sail sweeps guns shore; do npx tsx scripts/order-table.ts $t "$0/6" "${@}"; done' "$k" "${@:2}" > "$out/$k.txt" 2>&1 &
     done
     wait
     sort "$out"/*.txt | grep -v "^count"

@@ -20,6 +20,7 @@ import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { endsWithRun, readKeepOn } from "./keep-on-words.ts";
+import { readMoveOn, readSweepsQuestion } from "./sweeps-words.ts";
 import { normalise } from "./normalise.ts";
 import { NOT_READ, plainAfter, plainFirst } from "./plain-service.ts";
 import { readBeGone, readServiceAsk, readStandIn, readWait } from "./service-words.ts";
@@ -1168,10 +1169,12 @@ export function parseClause(text: string, ctx: ParseContext): ClauseParse {
 
 /** The clause read as it stands. */
 function parseWords(text: string, ctx: ParseContext): ClauseParse {
+  const asked = readSweepsQuestion(text);
+  if (asked) return { status: "exact", intent: asked };
   // The orders on deck first: one that reads the clause whole is the order, as when they were read ahead of the parser.
   const deck = readDeck(text, ctx);
   if (deck) return { status: "exact", intent: deck };
-  const on = readKeepOn(text);
+  const on = readKeepOn(text) ?? readMoveOn(text);
   if (on) return { status: "exact", intent: on };
   const successes = new Map<string, Intent>();
   const clarify: { verb: IntentKind; question: string }[] = [];

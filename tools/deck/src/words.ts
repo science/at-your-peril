@@ -43,7 +43,7 @@ export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | nu
 }
 
 /** The sweeps on the slate: how they stand, the speed ordered of them, and the most they will give her. */
-const sweepsLine = (v: CaptainView): string => `${v.sweeps!.replace(/^getting the sweeps out/, "going out").replace(/^laying in the sweeps/, "being laid in").replace(/^half the sweeps out/, "half of them out").replace(/^sweeps out/, "out")}${v.sweepsKn ? `; ${fmt(v.sweepsKn)} kn at the most` : ""}`;
+const sweepsLine = (v: CaptainView): string => `${v.sweeps!.replace(/^getting the sweeps out/, "going out").replace(/^getting the sweeps ready/, "being got ready").replace(/^sweeps ready/, "ready").replace(/^laying in the sweeps/, "being laid in").replace(/^half the sweeps out/, "half of them out").replace(/^sweeps out/, "out")}${v.sweepsKn ? `; ${fmt(v.sweepsKn)} kn at the most` : ""}`;
 
 /** The slate: what the captain is told of his own ship and his orders, line by line; his anchors' lines (A11) after. */
 export function slateLines(v: CaptainView, anchors: readonly string[] = [], alerts: readonly Alert[] = [], soundings: readonly string[] = [], aim?: string): string[] {

@@ -39,9 +39,9 @@ describe("the sweeps, ordered on deck", () => {
   it("out sweeps with the watch; reported out and manned; she gathers way; laid in, reported in", () => {
     const w = calm(), s = createSession(w, { autoPause: "off" });
     const ordered = execute(s, "out sweeps");
-    expect(words(ordered)).toContain("Out sweeps, aye aye, sir.");
-    expect(who(ordered, "Out sweeps, aye aye, sir.")).toBe("master");
-    expect(words(execute(s, "man the sweeps"))).toContain("The sweeps are going out, sir.");
+    expect(words(ordered)).toContain("Out sweeps, aye aye, sir. They'll be out in four minutes.");
+    expect(who(ordered, "Out sweeps, aye aye, sir. They'll be out in four minutes.")).toBe("master");
+    expect(words(execute(s, "man the sweeps"))).toContain("The sweeps are going out, sir: four minutes yet.");
     const out = execute(s, "wait 15").join("\n");
     expect(out).toContain("Sweeps out and manned, sir.");
     expect(toKnots(ours(w).ship.u)).toBeGreaterThan(1.5);
@@ -56,7 +56,7 @@ describe("the sweeps, ordered on deck", () => {
     execute(s, "beat to quarters");
     execute(s, "wait 3");
     const all = execute(s, "out sweeps");
-    expect(words(all)).toContain("Out sweeps, aye aye, sir.");
+    expect(words(all)).toContain("Out sweeps, aye aye, sir. They'll be out in four minutes.");
     const fl = words(all).find((l) => l.startsWith("The after guns"))!;
     expect(fl).toMatch(/^The after guns' crews are at the sweeps, sir\.(?: Their places at the guns are taken by the idlers(?: and the hands to spare)?(?: as far as they go)?\.)? That leaves the (\w+) aftermost pairs of guns without crews\.$/);
     expect(who(all, fl)).toBe("first lieutenant");

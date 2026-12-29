@@ -11,7 +11,7 @@ import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
 import type { Company, NerveState } from "../crew/company.ts";
-import { stepSweeps, type SweepsAt } from "./sweeps.ts";
+import { lieOnOars, runToStop, stepSweeps, STOPPED, type SweepsAt, type SweepsReady } from "./sweeps.ts";
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
 import { stepDisguise, type Disguise } from "./disguise.ts";
@@ -418,6 +418,8 @@ export interface Vessel {
   parties?: Party[];
   /** Her sweeps, once ordered out (docs/design/sweeps.md; src/orders/sweeps.ts). Absent until then. */
   sweeps?: SweepsAt;
+  /** Her sweeps being made ready, or ready, and not ordered out yet (T271). Absent otherwise. */
+  sweepsReady?: SweepsReady;
   /** The captain's remedies for his people's nerve, ordered this action (--nerve; remedies.ts). */
   remedies?: Remedies;
   /** Her disguise under false colours (T120, disguise.ts): absent until first ordered. */
@@ -1335,7 +1337,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SpeedMade", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "FullAndByAgain", "CourseRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "SweepsOut", "SweepsIn", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing", "BroadsideReady", "YawToFire"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SpeedMade", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "FullAndByAgain", "CourseRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "SweepsReady", "SweepsOut", "SweepsIn", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing", "BroadsideReady", "YawToFire"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,
@@ -1368,7 +1370,7 @@ export function isRoutine(e: GameEvent): boolean {
   // A touch of a vessel meant to be close, short of a hard blow.
   if (e.type === "ContactStarted") return e.data?.meant === true && e.data.how !== "hard";
   if (e.type !== "OrderCompleted") return false;
-  return ROUTINE_ORDERS.has(e.data?.kind as string) && e.data?.distanceNm === undefined && e.data?.forS === undefined;
+  return ROUTINE_ORDERS.has(e.data?.kind as string) && e.data?.sweeps === undefined && e.data?.distanceNm === undefined && e.data?.forS === undefined;
 }
 
 const BRACING_TOLERANCE = 15; // degrees of yard still to swing
@@ -1377,6 +1379,7 @@ const ABACK_OVER = 1.5; // m/s of headway (three knots), her sails drawing: she 
 const ABACK_AGAIN = 600; // s
 const OVERPRESSED_REARM = 0.8; // report a section overpressed again only after it eases this far
 const OVERPRESSED_REARM_AFTER = 120; // s eased before it can be reported again
+const DRIVEN_ON = 60; // m past where backing water should have stopped her, and she has way on her yet: the wind has her
 const STEADY_FOR = 20; // s on course before a course order counts as done
 const CLOSE_QUARTERS = 45; // s: her course touches something this soon (midships passing it)
 const CLOSE_QUARTERS_EVERY = 4; // steps: he looks every 2 s
@@ -1391,6 +1394,12 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     if ((o.spec.kind === "steer" || o.spec.kind === "full-and-by" || o.spec.kind === "keep-on") && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
     // A course for a time is the master's turn from a rake or for a yaw, unless the captain gave the time (T266): his is `regardless`.
     if (((o.spec.kind === "steer" && o.spec.regardless) || o.spec.kind === "full-and-by" || o.spec.kind === "keep-on") && o.spec.forS !== undefined) data.forS = o.spec.forS;
+    // Stopped under the sweeps at the distance, or her head turned by them (T271).
+    if (o.spec.kind === "steer" && o.spec.sweeps && (o.spec.sweeps === "turn" || runToStop(v) !== null)) { 
+      data.sweeps = o.spec.sweeps;
+      const stop = runToStop(v);
+      if (stop !== null) { data.past = Math.round(v.run - stop); if (v.ship.u > STOPPED) data.driven = true; }
+    }
     if (o.spec.kind === "under-way" && crewEvents.some((e) => e.type === "UnderWayFailed")) data.failed = true;
     if (o.spec.kind === "chase") { data.name = o.spec.name; if (o.spec.how === "rake") data.how = "rake"; }
     // Made for a place in the level's written orders (J6): the master says she is there, and heaves her to on it.
@@ -1499,6 +1508,13 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       if (spec.distanceNm !== undefined) {
         v.run += Math.max(0, tel.speedKn) * KNOT * DT;
         done = v.run >= spec.distanceNm * NAUTICAL_MILE;
+        // Under the sweeps she is stopped there (T271): done when the way is off her, or the wind has set her on in spite of them.
+        const stop = runToStop(v);
+        if (stop !== null) {
+          const from = v.sweeps!.backing;
+          done = from !== undefined && (v.ship.u <= STOPPED || v.run > from + DRIVEN_ON);
+          if (done) lieOnOars(v);
+        }
         break;
       }
     // falls through: a plain course order is done once she is steady on it

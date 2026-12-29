@@ -3,7 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
-import { setPace, sweepsPulling, turnsAtAnchor, underSweeps } from "./sweeps.ts";
+import { giveWayTogether, lieOnOars, lyingOnOars, setPace, turnsAtAnchor, turnSide, underSweeps } from "./sweeps.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { orderRally } from "./remedies.ts";
@@ -117,6 +117,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (spec.kind === "keep-speed" && underSweeps(v)) {
     if (crew.speed) stopSpeed(v);
     setPace(world, v, spec.kn);
+    // Hove to, or lying on their oars: they give way, on the heading she has.
+    if (mine && lyingOnOars(v)) {
+      if (crew.manoeuvre) { if (v.order) v.order.status = "belayed"; v.order = null; orderHelm(crew, headsAsSheLies(v)); }
+      giveWayTogether(v);
+    }
     order.status = "completed";
     return order;
   }
@@ -219,6 +224,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (spec.kind === "sweeps") {
     orderSweeps(world, v, spec.work);
     enforce(world, v);
+    // Water backed: whatever course or distance was in hand is ended, and she is held where she lies.
+    if (spec.work === "stop" && underSweeps(v)) {
+      if (v.order) v.order.status = "belayed";
+      v.order = null; v.queue = null;
+      if (!crew.moored) orderHelm(crew, headsAsSheLies(v));
+    }
     // Got out to turn her where she lies: the course goes with them, an order of its own to the helm (the-pilots-channel.md, PC6).
     const turn: OrderSpec | null = spec.turn === undefined ? null : { kind: "steer", heading: spec.turn };
     if (turn && turnsAtAnchor(v, turn)) issueOrder(world, turn, v);
@@ -302,6 +313,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   v.steadyFor = 0;
   v.run = 0;
   crew.herCourse = null; // every order from here on takes the helm: steering a vessel's course ends
+  if (mine) giveWayTogether(v); // the sweeps' men, lying on their oars
   const close = crew.weatherliness.closeHauledTwa;
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.
@@ -321,7 +333,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
         if (Object.values(ship.sails).some(isSet) && cls.presets["bare poles"]) makeSail(crew, ship, cls, "bare poles", toKnots(env.wind.speed));
         orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });
       }
+      // Rowed and not sailed, a course is a turn by the sweeps, whatever the wind: no tack, no wear, and no yards worked (T271).
+      else if (mine && underSweeps(v)) orderHelm(crew, { kind: "course", heading: spec.heading, ordered: spec.heading });
       else orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading, ordered: spec.heading }, cls);
+      if (mine && underSweeps(v)) turnSide(world, v, spec.heading);
+      if (spec.sweeps === "turn") lieOnOars(v);
       break;
     case "full-and-by": {
       const s = spec.tack === "starboard" ? 1 : spec.tack === "larboard" ? -1 : side;
@@ -388,6 +404,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   return order;
 }
+
+/** The heading she has, as a course for the helm. */
+const headsAsSheLies = (v: Vessel) => ({ kind: "course" as const, heading: Math.round(v.ship.heading) % 360, ordered: Math.round(v.ship.heading) % 360 });
 
 /** Under this much wind (m/s, a knot: Beaufort's calm) there is nothing to fill her (under-way.md, U2). */
 export const CALM = KNOT;
@@ -675,7 +694,7 @@ export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(wo
   specs = underWayOnto(world, specs, v);
   if (sail) specs = withSail(world, specs, v);
   // Told to go on as she is, and she lies in irons (T266): he gets her under way for it.
-  if (sail && specs[0]?.kind === "keep-on" && isOurs(world, v) && !v.ship.aground && !(underSweeps(v) && sweepsPulling(world, v)) && stalled(v, envOf(world))) specs = [{ kind: "under-way" }, ...specs];
+  if (sail && specs[0]?.kind === "keep-on" && isOurs(world, v) && !v.ship.aground && !underSweeps(v) && stalled(v, envOf(world))) specs = [{ kind: "under-way" }, ...specs];
   const together = stepsTogether(specs);
   let order: Order | undefined;
   for (const spec of specs.slice(0, together)) order = issueOrder(world, spec, v);
@@ -700,6 +719,7 @@ function withSail(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] {
   const first = specs[0];
   if (!first || !PASSAGES.includes(first.kind) || !isOurs(world, v) || v.ship.aground || v.sailOrder?.status === "active") return specs;
   if (v.anchors?.some((x) => x.where === "down" && !x.lead)) return specs;
+  if (underSweeps(v)) return specs; // rowed there (T271): no sail nobody ordered
   if (Object.values(v.ship.sails).some((s) => isSet(s)) || beaufortForce(toKnots(world.wind.meanSpeed)) >= 8) return specs;
   return [{ kind: "under-way" }, ...specs];
 }
@@ -717,7 +737,7 @@ function underWayOnto(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] 
   if (first?.kind === "under-way" && first.heading === undefined && first.tack === undefined && second?.kind === "steer" && second.distanceNm === undefined && lies(second.heading)) {
     return [{ kind: "under-way", heading: second.heading }, ...rest];
   }
-  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !v.ship.aground && !turnsAtAnchor(v, first) && !(underSweeps(v) && sweepsPulling(world, v)) && lies(first.heading) && stalled(v, env)) { // pulled round by her sweeps, she wants no sail
+  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !v.ship.aground && !turnsAtAnchor(v, first) && !underSweeps(v) && lies(first.heading) && stalled(v, env)) { // pulled round by her sweeps, she wants no sail
     return [{ kind: "under-way", heading: first.heading }, ...specs.slice(1)];
   }
   return specs;
@@ -906,6 +926,7 @@ export function belay(world: World, v: Vessel = ours(world)): Order | null {
   v.order = null;
   for (const g of TRIM_GROUPS) v.ship.trim[g].mode = "auto";
   orderHelm(v.crew, { kind: "course", heading: v.ship.heading });
+  if (o && isOurs(world, v) && underSweeps(v)) lieOnOars(v); // rowed, she is not pulled on toward nothing (T271)
   return o;
 }
 

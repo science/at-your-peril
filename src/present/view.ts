@@ -22,7 +22,7 @@ import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { BECALMED, beaufortForce, beaufortName } from "../weather/beaufort.ts";
-import { sweepsKn, sweepsState } from "../orders/sweeps.ts";
+import { lyingOnOars, sweepsKn, sweepsState, underSweeps } from "../orders/sweeps.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -412,8 +412,9 @@ const fmtKn = (kn: number) => String(Math.round(kn * 4) / 4);
 function sweepsSaid(world: World): { sweeps?: string; sweepsKn?: number } {
   const v = ours(world), state = sweepsState(world, v);
   if (state === null || state === "in") return {};
+  if (state === "ready" || state === "getting ready") return { sweeps: state === "ready" ? "sweeps ready" : "getting the sweeps ready" };
   const half = v.sweeps!.manned === "half";
-  return { sweeps: state === "going out" ? "getting the sweeps out" : state === "laying in" ? "laying in the sweeps" : `${half ? "half the sweeps out" : "sweeps out"}${v.sweeps!.pace === undefined ? "" : `, ${fmtKn(v.sweeps!.pace)} kn ordered`}`, ...(state === "laying in" ? {} : { sweepsKn: Math.round(sweepsKn(world, v) * 4) / 4 }) };
+  return { sweeps: state === "going out" ? "getting the sweeps out" : state === "laying in" ? "laying in the sweeps" : `${half ? "half the sweeps out" : "sweeps out"}${state === "pulling" && underSweeps(v) && lyingOnOars(v) ? ", lying on their oars" : ""}${v.sweeps!.pace === undefined ? "" : `, ${fmtKn(v.sweeps!.pace)} kn ordered`}`, ...(state === "laying in" ? {} : { sweepsKn: Math.round(sweepsKn(world, v) * 4) / 4 }) };
 }
 
 /** Her point of sail riding to an anchor at her hawse. */
@@ -527,7 +528,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "yaw-beyond": return "yaw her and fire at this range";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;
     case "repel-boarders": return "muster the people to repel boarders";
-    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` ${forWords(spec)}`}`;
+    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` ${forWords(spec)}`}${spec.sweeps === "run" ? " under the sweeps, and stop there" : spec.sweeps === "turn" ? ", turned by the sweeps" : ""}`;
     case "full-and-by": return `full and by${spec.tack ? `, ${spec.tack} tack` : ""}${spec.distanceNm !== undefined || spec.forS !== undefined ? `${spec.tack ? "," : ""} ${forWords(spec)}` : ""}`;
     case "keep-on": return `go on as she is ${forWords(spec)}`;
     case "tack": return "come about";
@@ -551,7 +552,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "bend": return spec.storm !== undefined ? (spec.storm ? "bend the storm canvas" : "bend the ordinary canvas again") : spec.up ? "get the spare topsails up into the tops" : `bend ${spec.name ?? "new sails"} from the sail room`;
     case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";
     case "sweeps": if (spec.turn !== undefined) return `out sweeps, and turn her head to ${compassName(spec.turn)}`;
-      return { out: "out sweeps", half: "man half the sweeps", in: "lay in the sweeps", relieve: "relieve the men at the sweeps" }[spec.work];
+      return { out: "out sweeps", half: "man half the sweeps", in: "lay in the sweeps", relieve: "relieve the men at the sweeps", ready: "make the sweeps ready", stop: "hold water, and stop her" }[spec.work];
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
     case "colours": {
       const then = !spec.then ? "" : spec.then.how === "possess" ? " and send a boat to take possession" : spec.then.how === "lay-aboard" ? ` and lay ${spec.then.name} aboard`

@@ -8420,6 +8420,246 @@
       ]
     },
     {
+      "id": "sweeps-ready",
+      "section": "deck",
+      "status": "active",
+      "canonical": "ready the sweeps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "ready"
+        }
+      },
+      "lexicon": [
+        "ready the sweeps",
+        "get the sweeps ready",
+        "clear away the sweeps",
+        "stand by the sweeps",
+        "make the sweeps ready",
+        "prepare the sweeps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-run",
+      "section": "deck",
+      "status": "active",
+      "canonical": "use the sweeps to move us forward 100 yards",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "run": 0.049373650107991364
+        }
+      },
+      "lexicon": [
+        "use the sweeps to move us forward 100 yards",
+        "move ahead 100 yards under the sweeps",
+        "sweep her fifty fathoms ahead"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-run-cable",
+      "section": "deck",
+      "status": "active",
+      "canonical": "sweep her ahead a cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "run": 0.1
+        }
+      },
+      "lexicon": [
+        "sweep her ahead a cable",
+        "use the sweeps to take her ahead one cable"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-run-course",
+      "section": "deck",
+      "status": "active",
+      "canonical": "sweep her north for half a cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "run": 0.05,
+          "course": {
+            "kind": "absolute",
+            "deg": 0
+          }
+        }
+      },
+      "lexicon": [
+        "sweep her north for half a cable"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-course",
+      "section": "deck",
+      "status": "active",
+      "canonical": "use the sweeps to turn north",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "course": {
+            "kind": "absolute",
+            "deg": 0
+          }
+        }
+      },
+      "lexicon": [
+        "use the sweeps to turn north",
+        "under sweeps, steer north"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-about",
+      "section": "deck",
+      "status": "active",
+      "canonical": "have the sweeps turn us around",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "turn": "about"
+        }
+      },
+      "lexicon": [
+        "have the sweeps turn us around",
+        "use the sweeps to turn her round",
+        "turn her end for end with the sweeps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-about-rowed",
+      "section": "deck",
+      "status": "active",
+      "canonical": "turn her around",
+      "rowed": true,
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out",
+          "turn": "about"
+        }
+      },
+      "lexicon": [
+        "turn her around",
+        "turn us around",
+        "turn the ship round",
+        "bring her head round"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-stop",
+      "section": "deck",
+      "status": "active",
+      "canonical": "back water",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "stop"
+        }
+      },
+      "lexicon": [
+        "back water",
+        "hold water",
+        "lie on your oars",
+        "stop her with the sweeps"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-stop-rowed",
+      "section": "deck",
+      "status": "active",
+      "canonical": "stop her",
+      "rowed": true,
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "stop"
+        }
+      },
+      "lexicon": [
+        "stop her",
+        "take the way off her",
+        "way enough"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "sweeps-asked",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what are the sweeps doing?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "sweeps"
+        }
+      },
+      "lexicon": [
+        "what are the sweeps doing?",
+        "how are the sweeps?",
+        "status of the sweeps",
+        "are the sweeps out?",
+        "what can we do with the sweeps?",
+        "how long till the sweeps are out?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "proceed-yards",
+      "section": "deck",
+      "status": "active",
+      "canonical": "proceed 100 yards",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "distanceNm": 0.049373650107991364
+        }
+      },
+      "lexicon": [
+        "proceed 100 yards",
+        "move us forward 100 yards",
+        "go ahead 100 yards",
+        "move forward 50 fathoms"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "bend-one",
       "section": "deck",
       "status": "active",

@@ -71,6 +71,8 @@ export interface CrewState {
   boat?: boolean;
   /** She has sternway and the helm is held amidships for it (said once, when it is put there). */
   helmAmidships?: boolean;
+  /** Moved by her sweeps alone, no sail set (set by orders/sweeps.ts, T271): she goes where she is pointed, and nothing is beaten to or gone about for. */
+  rowed?: boolean;
   /** Riding to an anchor (set by orders/anchors.ts each step): she surges back on her cable, and that is no sternway to report. */
   moored?: boolean;
   /** The stream he allows for in the courses he lays, one he has found out for himself (m/s; orders/tide-set.ts, T224); none, he steers straight. */

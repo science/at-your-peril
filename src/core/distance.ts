@@ -2,7 +2,7 @@
  * Distances as a seaman gives them: in cables (a tenth of a nautical mile, about 185 m; see
  * docs/references/naval-glossary.md) or in nautical miles. Values are in nautical miles.
  */
-import { numberWords } from "./words.ts";
+import { countWords, numberWords } from "./words.ts";
 /** How many of each unit make a nautical mile (divided, so 9.3 cables is exactly 0.93). */
 const PER_MILE: Record<string, number> = { cable: 10, cables: 10, mile: 1, miles: 1, nm: 1 };
 
@@ -47,9 +47,28 @@ export function distanceWords(nm: number): string {
   return `${m} mile${m === 1 ? "" : "s"}`;
 }
 
+/** A short distance in yards or fathoms, as a move of the ship is given (T271): 100 yards, 50 fathoms. */
+const SHORT = /(\d+|an? (?:hundred|100)|a couple of (?:hundred|100)|half a hundred) (yards?|fathoms?)\b/i;
+const shortNm = (m: RegExpExecArray): number => {
+  const n = /^\d/.test(m[1]!) ? Number(m[1]) : /^an? (?:hundred|100)$/i.test(m[1]!) ? 100 : m[1] === "half a hundred" ? 50 : 200;
+  return (n * (/^f/i.test(m[2]!) ? 2 : 1)) / YARDS_PER_MILE;
+};
+/** The distance to run the whole text gives, yards and fathoms with the rest; null if it gives none. */
+export function parseRun(text: string): number | null {
+  const m = new RegExp(`^${SHORT.source}$`, "i").exec(text.trim()), nm = m ? shortNm(m) : parseDistance(text);
+  return nm !== null && nm > 0 ? nm : null;
+}
+/** The first distance to run inside a longer text, as `findDistance`, yards and fathoms with the rest. */
+export function findRun(text: string): { nm: number; text: string; index: number } | null {
+  const long = findDistance(text), m = new RegExp(`(?:^|(?<=\\s))${SHORT.source}`, "i").exec(text);
+  if (!m || (long && long.index < m.index) || !(shortNm(m) > 0)) return long;
+  return { nm: shortNm(m), text: m[0], index: m.index };
+}
+
 /** A distance to be run, as it is said back (T266): "a mile", "half a mile", "two miles", "five cables", "9.3 cables". */
 export function runWords(nm: number): string {
-  const m = round(nm, 2), c = round(nm * 10, 2);
+  const m = round(nm, 2), c = round(nm * 10, 2), y = nm * YARDS_PER_MILE;
+  if (c !== 0.5 && c !== 1 && y < 400 && Math.abs(y - Math.round(y)) < 1e-6) return `${countWords(Math.round(y))} yards`;
   if (m === 1) return "a mile";
   if (m === 0.5) return "half a mile";
   if (m === 1.5) return "a mile and a half";

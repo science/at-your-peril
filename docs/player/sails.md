@@ -522,6 +522,11 @@ long guns, and was lost when her sweeps were shot away.
 - **"Out sweeps"** ("man the sweeps", "sweep her"): every sweep manned. The Pelican's 16 sweeps
   take four minutes to get out and 48 men, and give her 2 knots in a flat calm. The master says
   "Sweeps out and manned, sir" when they are pulling.
+- **"Ready the sweeps"** ("get the sweeps ready", "clear away the sweeps"): cast loose and laid along by their ports, which is three
+  of the four minutes. The men stay at their stations. It can be done under sail, whatever her speed, and "out sweeps" then takes
+  a minute. "Secure the sweeps" undoes it. Ordered out before they are ready, they carry on from where they are.
+- **"How are the sweeps?"** ("what are the sweeps doing?", "what can we do with the sweeps?"): the master says how they stand, how
+  fast she would go under them, and what they can be told to do.
 - **"Man half the sweeps"**: every other sweep on each side, so she still goes straight. Half the
   men give about 0.7 of the speed.
 - **"Sweeps only"** ("under the sweeps"): the sweeps out, and what sail she has taken in.
@@ -531,6 +536,20 @@ long guns, and was lost when her sweeps were shot away.
 - **"Lay in the sweeps"** ("in sweeps", "rest the men at the sweeps"): in after two minutes, and
   the men go back to their stations.
 - **"Relieve the men at the sweeps"** ("fresh hands to the sweeps"): fresh men in their place.
+
+**Moved by the sweeps.** With no sail set, and the sweeps out or going out, she is rowed and not sailed. No order to move her then
+makes sail, tacks or wears.
+
+- **A distance.** "Proceed 100 yards", "move ahead a cable", "go ahead 50 fathoms": they pull her that far, back water, and stop her
+  there. If she has too much way on her to be stopped in the distance, the master says how far she will run.
+- **A turn.** "Turn her around" turns her end for end where she lies, one side pulling and the other backing. So does any course: "north".
+  From one knot in nine knots of wind she is round in about five minutes, and forty yards from where she began. Near
+  ground he takes her round on the side with the deeper water.
+- **Stopping.** "Stop her", "hold water", "take the way off her": the men back water till the way is off her, and lie on their oars.
+- **Lying on their oars.** Stopped, or hove to, they hold her where she is until you order a course, a distance or a speed.
+
+With sail set, or the sweeps in, say the sweeps by name: "use the sweeps to move us forward 100 yards", "have the sweeps turn us around".
+They are got out for it, and the sail comes off her.
 
 **Turning.** With the sweeps out, the helm still says where she is to head. The men on one side
 pull and those on the other back their sweeps, and she turns on the spot: a quarter of the compass

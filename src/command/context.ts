@@ -6,6 +6,7 @@ import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
 import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, type Known } from "../orders/known.ts";
 import type { Vessel, World } from "../orders/world.ts";
+import { underSweeps } from "../orders/sweeps.ts";
 import { kindWord, rigWord } from "../orders/stages.ts";
 import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
@@ -46,6 +47,8 @@ export interface ParseContext {
   lieOff?: "larboard" | "starboard";
   /** In the pilot's channel with the passengers landed: her way is out, and "follow the jolly boat" is no order to stand in. */
   outward?: true;
+  /** Moved by her sweeps alone (T271): "turn her around" and "stop her" are orders to the men at them. */
+  rowed?: true;
   presets: string[];
   marks: MarkRef[];
   /** The vessel to be laid aboard, when a boarding is in hand: "lay her aboard" means her. */
@@ -166,6 +169,7 @@ export function contextFor(world: World): ParseContext {
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place ? "take-off" : world.service.how ?? "land";
   if (world.service?.water) ctx.boatChannel = true;
+  if (underSweeps(ours(world))) ctx.rowed = true;
   if (world.raidDue || (world.raid && world.raid.stage !== "over")) ctx.raid = "ashore";
   else if (mayLeaveRaid(world)) ctx.raid = "ahead";
   if (world.cliff || world.patrol) ctx.boatLights = true;

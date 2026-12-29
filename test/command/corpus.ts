@@ -40,6 +40,8 @@ export interface Group {
   service?: ParseContext["service"];
   /** A battery to be taken from the land side, the party not yet sent or away, for this group's lines alone. */
   raid?: ParseContext["raid"];
+  /** Moved by her sweeps alone, for this group's lines alone (T271). */
+  rowed?: true;
 }
 
 export interface Corpus {
@@ -56,7 +58,7 @@ export function loadCorpus(): Corpus {
 
 /** The context a group's lines are read in: the shared one, with the group's own places. */
 export function contextOf(corpus: Corpus, g: Group): ParseContext {
-  if (!g.places && !g.tags && !g.picks && !g.vessels && !g.ours && !g.service && !g.raid) return corpus.context;
+  if (!g.places && !g.tags && !g.picks && !g.vessels && !g.ours && !g.service && !g.raid && !g.rowed) return corpus.context;
   return {
     ...corpus.context,
     marks: [...corpus.context.marks, ...(g.places ?? [])],
@@ -66,6 +68,7 @@ export function contextOf(corpus: Corpus, g: Group): ParseContext {
     ...(g.ours ? { ours: g.ours } : {}),
     ...(g.service ? { service: g.service } : {}),
     ...(g.raid ? { raid: g.raid } : {}),
+    ...(g.rowed ? { rowed: g.rowed } : {}),
   };
 }
 

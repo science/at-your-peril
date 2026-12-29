@@ -206,6 +206,19 @@ function clears(world: World, v: Vessel, heading: number, speed: number, past: n
   return [0, CABLE / 2, -CABLE / 2].every((beside) => !shoalAhead(world, v, heading, speed, { reach, beside, ...(off ? { off } : {}) }));
 }
 
+/** So far she may draw while she is turned by her sweeps, the way coming off her (m; measured, sweeps.md). */
+const TURNS_WITHIN = 45;
+/** The least water he believes she would have over what she wants (m), turned where she lies by her sweeps to that side (1, starboard): under the arc she draws as her way comes off. */
+export function waterTurning(world: World, v: Vessel, side: 1 | -1): number {
+  const need = draughtOf(v) + UNDER_KEEL, L = v.cls.hull.lwl / 2;
+  let least = Infinity;
+  for (const [deg, far] of [[30, TURNS_WITHIN / 2 + L], [60, TURNS_WITHIN + L], [90, TURNS_WITHIN + L], [120, TURNS_WITHIN + L]] as const) {
+    const h = ((v.ship.heading + side * deg) * Math.PI) / 180;
+    least = Math.min(least, believedDepth(world, v, { x: v.ship.x + far * Math.sin(h), y: v.ship.y + far * Math.cos(h) }).depth - need);
+  }
+  return least;
+}
+
 /** Whether a course is clear of shoal water as far as he looks, and for `past` metres at the least: for a turn made for another reason than the ground (dodge.ts), or a course taken up again (course-again.ts). */
 export function clearCourse(world: World, v: Vessel, heading: number, speed: number, past = 0): boolean {
   return !world.coast || clears(world, v, heading, speed, past);

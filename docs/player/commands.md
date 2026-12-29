@@ -23,7 +23,7 @@ Type help <topic> for any of these:
   orders     courses, turns, close-hauled, tacking, wearing, heaving to, belay
   sails      sail plans, shortening and making sail, the standing order to carry all she can
   aback      stop her quickly: lay all aback, back a topsail or several, and the risk to the masts
-  sweeps     row her in a calm with the long oars: all or half of them, laid in, the men relieved
+  sweeps     row her with the long oars: made ready, a distance, a turn where she lies, stopped
   wounded    with --nerve: the captain wounded, his orders sent up to the first lieutenant
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
@@ -273,45 +273,37 @@ Also found by: sweep, oars, row, rowing, calm, becalmed. The guide's page: [Swee
 SWEEPS
 
 A brig-sloop, a gun-brig or a lugger carries sweeps: long, heavy oars worked by several men each
-through small ports low in her side. In a calm the sails do nothing and the rudder does nothing
-either, for no water passes it. The sweeps are then the only way to move her or turn her.
-  out sweeps                  every sweep manned ("man the sweeps", "sweep her"). The Pelican's
-                              take four minutes to get out, and 48 men: 2 knots in a flat calm
-  sweeps only                 the same, and the sail taken in ("under the sweeps")
-  make one knot               with no sail set: they pull for that and no harder, or he says what
-                              is the most they can do. He makes no sail for it
-  man half the sweeps         every other sweep: half the men, about 0.7 of the speed
-  lay in the sweeps           in two minutes; the men go back ("in sweeps", "rest the men")
-  relieve the men at the sweeps  fresh men in their place ("fresh hands to the sweeps")
-The helm still says where she is to head: with the sweeps out, the men on one side pull and the
-others back, and she turns on the spot, a quarter of the compass in about three minutes. At anchor
-too: with the sweeps manned, "steer north" turns her head to it, ready to weigh; a wind slows it.
-Ordered to weigh head to wind with a shoal close to leeward, the master offers to turn her so first.
+through ports low in her side. In a calm they are the only way to move her or turn her.
+  out sweeps                  every sweep manned: the Pelican's take four minutes to get out and
+                              48 men, and give her 2 knots in a flat calm
+  ready the sweeps            three of the four minutes done beforehand, under sail or not
+  sweeps only                 out sweeps, and the sail taken in
+  how are the sweeps?         how they stand, what they will do for her, and what to tell them
+  man half the sweeps         half the men, about 0.7 of the speed
+  lay in the sweeps           in two minutes, and the men go back; "secure the sweeps" if ready
+  relieve the men at the sweeps  fresh men in their place
 
-They help in a light air and do nothing once the sails draw: past 4 knots they no longer push
-her, and the master will not get them out. Nor in a sea of a metre and a half.
+With no sail set and the sweeps out, or going out, she is rowed: no order to move makes sail,
+tacks or wears. Name the sweeps, and they are got out for it and the sail comes off her:
+  proceed 100 yards           (or cables, or fathoms) that far, and stopped there
+  turn her around             end for end where she lies, about five minutes. So is a course:
+                              "north" has one side pull and the other back
+  stop her                    the men back water till the way is off her ("hold water")
+  make one knot               that and no harder
+  use the sweeps to move us forward 100 yards; have the sweeps turn us around
+Stopped or hove to, they lie on their oars till there is a course, a distance or a speed for them.
+At anchor, "steer north" turns her head to it, ready to weigh; a wind slows it.
 
-At quarters the men come from the hands to spare and then the after guns' crews, made up from the
-idlers while any are left; the first lieutenant says what pairs of guns are left without crews.
+They do nothing once the sails draw: past 4 knots the master will not get them out, nor in a sea
+of a metre and a half. After an hour the men tire and she slows by an eighth: relieve them, or lay
+the sweeps in for a quarter of an hour. At quarters the men come from the hands to spare and then
+the after guns' crews; back at the guns they load a tenth slower for half an hour.
 
-After an hour at the sweeps the men tire and she slows, by about an eighth. Relieve them, or lay the
-sweeps in for a quarter of an hour's spell. Men back at the guns from the sweeps load a tenth
-slower for half an hour.
+The officers offer them when they matter: the master becalmed, or head to wind with a shoal close
+as she weighs; the first lieutenant at quarters in a calm, to sweep down on an enemy. In action a
+ball may break one. The French brigs and luggers carry them too.
 
-The officers offer them when they matter. Becalmed with an order to move and no way on her, the
-master asks to get the sweeps out; once the sails draw again, to lay them in. At quarters in a
-calm, with an enemy whose broadside at that range outweighs ours, the first lieutenant asks to
-sweep down on her; after an hour at the sweeps, to relieve the men. "Yes" gives the order.
-
-In a calm there is no wind's eye: the master steers straight for where he is going, and never
-tacks or wears her. Hove to, the men lie on their oars.
-
-In action a ball striking her side may break a sweep. The first lieutenant says how many are
-gone; with none left she can neither move nor turn in a calm. The French brigs and luggers carry
-sweeps too, and use them in a calm as their captains see fit.
-
-To try them, the first command in a flat calm all day (kept in a recorded game):
-  npm start first-command -- --calm
+To try them: npm start first-command -- --calm
 More: docs/player/sails.md
 ```
 

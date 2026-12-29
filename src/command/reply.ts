@@ -72,7 +72,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "cease-fire": case "grapple": case "cast-off": return true;
     case "hail-boat": return (i.vessel === undefined || mark(i.vessel) || known(i.vessel)) && (i.strike === undefined || i.strike === true);
     case "repel-boarders": return true;
-    case "sweeps": return (i.work === "out" || i.work === "half" || i.work === "in" || i.work === "relieve") && (i.turn === undefined || i.turn === "out" || (i.turn >= 0 && i.turn <= 360)) && (i.to === undefined || (i.to === "line" && i.work === "out")); // `alone` is only ever true
+    case "sweeps": return ["out", "half", "in", "relieve", "ready", "stop"].includes(i.work) && (i.run === undefined || (i.run > 0 && i.run < 50)) && (i.turn === undefined || i.turn === "out" || i.turn === "about" || (i.turn >= 0 && i.turn <= 360)) && (i.to === undefined || (i.to === "line" && i.work === "out")); // `alone` is only ever true
     case "man-guns": return ["marines", "trimmers", "both", "work", "crews"].includes(i.from) && (i.side === undefined || ((i.from === "work" || i.from === "crews") && (i.side === "larboard" || i.side === "starboard")));
     case "tow": return i.what === "cast-off" || (i.what === "take" && typeof i.vessel === "string" && (mark(i.vessel) || known(i.vessel)));
     case "chasers": return i.port === "bow" || i.port === "stern" || i.port === "back";

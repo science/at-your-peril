@@ -4,8 +4,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { broken } from "../support/order-table.ts";
-import { SAIL_COLUMNS, SAIL_ROWS } from "../support/order-table-ship.ts";
+import { SAIL_COLUMNS, SAIL_ROWS, SWEEP_COLUMNS, SWEEP_ROWS } from "../support/order-table-ship.ts";
 
 describe("every order about the ship, in every state", () => {
   it("the helm and the sails", () => { expect(broken(SAIL_ROWS, SAIL_COLUMNS)).toEqual([]); }, 300_000);
+  it("the sweeps", () => { expect(broken(SWEEP_ROWS, SWEEP_COLUMNS)).toEqual([]); }, 300_000);
 });

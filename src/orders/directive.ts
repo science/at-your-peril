@@ -6,6 +6,7 @@
  * Only things the captain perceives can be referred to: marks are named by their object id.
  */
 import type { PrizeStep } from "./prizes.ts";
+import type { SweepsWork } from "./types.ts";
 import type { ColoursOrder } from "./colours.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
@@ -40,7 +41,7 @@ export type Course =
   | { kind: "toward"; side: "east" | "west"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot", "beat"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot", "beat", "sweeps"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -160,7 +161,7 @@ export type DeckIntent =
    */
   | { kind: "man-guns"; from: GunHandsFrom; side?: GunSide }
   /** The sweeps (docs/design/sweeps.md): out (all of them), half of them, in, or fresh men to them (src/orders/sweeps.ts). */
-  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve"; /** By them alone: what sail she has is taken in. */ alone?: true; /** At anchor, her head turned to this (deg), or to the way out of the pilot's channel. */ turn?: number | "out"; /** Pulled up under them to the line of the pilot's marks, on her way out (to-the-line.ts). */ to?: "line" }
+  | { kind: "sweeps"; work: SweepsWork; /** By them alone: what sail she has is taken in. */ alone?: true; /** At anchor, her head turned to this (deg), or to the way out of the pilot's channel. */ turn?: number | "out" | "about"; /** So far (nm) under them, and stopped there (T271); `course`: on this course, or turned to it. */ run?: number; course?: Course; /** Pulled up under them to the line of the pilot's marks, on her way out (to-the-line.ts). */ to?: "line" }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted

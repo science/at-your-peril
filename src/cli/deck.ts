@@ -16,7 +16,10 @@ import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
 import { coloursExcused, escortsNotStruck, mayMakeForPort, summon } from "../orders/convoy.ts";
 import { takeDeparture } from "../orders/departure.ts";
-import { orderSweeps, sweepsOut } from "../orders/sweeps.ts";
+import { orderSweeps, sweepsOut, underSweeps } from "../orders/sweeps.ts";
+import { moveBySweeps } from "../orders/sweeps-moves.ts";
+import { resolveCourse } from "../orders/compile.ts";
+import { movedAnswer, rowedAnswer } from "../present/sweeps-words.ts";
 import { pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
@@ -1333,7 +1336,14 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "disguise" && order.how === "hail-french" && world.patrol) return [nightHail(world)];
   if (order.kind === "disguise" && order.how === "hail-french" && world.nightFleet) return [hailAnswer(world)];
   if (order.kind === "disguise") return [orderDisguise(world, order)];
-  if (order.kind === "sweeps" && order.turn !== undefined) return turnHead(world, order.turn);
+  if (order.kind === "sweeps" && order.turn !== undefined && (order.turn !== "about" || ours(world).crew.moored)) return turnHead(world, order.turn);
+  if (order.kind === "sweeps" && ours(world).crew.moored && order.course && order.run === undefined) return turnHead(world, resolveCourse(world, order.course));
+  if (order.kind === "sweeps" && (order.turn === "about" || order.run !== undefined || order.course)) {
+    const said = movedAnswer(world, moveBySweeps(world, order, order.course ? resolveCourse(world, order.course) : null));
+    return [said.master, ...(said.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
+  }
+  // Hold water, said to the men: what was in hand of a course or a distance is ended with it.
+  if (order.kind === "sweeps" && order.work === "stop") { issueOrder(world, { kind: "sweeps", work: "stop" }); return [ours(world).sweeps?.said?.master ?? orderSweeps(world, ours(world), "stop").master]; }
   if (order.kind === "sweeps" && order.to) return pullUp(world);
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work), sails = order.alone && Object.values(me.ship.sails).some(isSet) && !!me.cls.presets["bare poles"];
@@ -1371,8 +1381,10 @@ function pullUp(world: World): string[] {
 }
 
 /** "Turn her head out": the sweeps got out for it if they are not, and the course held at her anchor. */
-function turnHead(world: World, to: number | "out"): string[] {
-  const me = ours(world), heading = to === "out" ? norm360((world.channel?.line ?? me.ship.heading) + 180) : to;
+function turnHead(world: World, to: number | "out" | "about"): string[] {
+  const me = ours(world), heading = to === "out" ? norm360((world.channel?.line ?? me.ship.heading) + 180) : to === "about" ? Math.round(norm360(me.ship.heading + 180)) % 360 : to;
+  // Rowed and not at anchor, she is turned where she lies and held there (T271).
+  if (!me.crew.moored && underSweeps(me) && !me.ship.aground) { const o = issueOrder(world, { kind: "steer", heading, sweeps: "turn" }); return [o.spec.kind === "steer" ? rowedAnswer(world, o.spec) : "Aye aye, sir."]; }
   if (!me.crew.moored) return [`It's at anchor that the sweeps turn her head, sir. Under way, she wants a course. (steer ${compassWords(heading)})`];
   issueOrder(world, { kind: "sweeps", work: "out", turn: heading });
   const said = me.sweeps?.said;

@@ -152,6 +152,8 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   // "What do you make of the hoy?" and "who has the helm?" are questions, and orders: a question is sent up only when it is none of those.
   // Jev-only (T148, c): a question placed among the questions at T.asking is answered; a wrong answer only informs.
   const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.asking;
+  // The verb for asking after the sweeps is not taught yet (rerecord-queue.md): a question placed among their orders is that question.
+  if (a.question >= T.question && a.verb.choice === "sweeps" && (a.verb.probabilities.sweeps ?? 0) >= T.asking) return { status: "exact", intent: { kind: "ask", about: "sweeps" } };
   if (a.question >= T.question && !(askingOf && (a.question >= T.plainQuestion || (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept))) {
     return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
   }
@@ -882,6 +884,10 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
   // A signal to a prize holds its steps' distances (rerecord-queue.md).
   if (outcome.status === "exact" && outcome.intent.kind === "signal-vessel" && outcome.intent.steps.some((s) => "miles" in s && s.miles !== undefined)) {
     return unused(clause, outcome, all.filter((m) => !/^(?:miles?|nm|cables?|leagues?)$/.test(m.word)));
+  }
+  // A move under the sweeps holds its distance (T271).
+  if (outcome.status === "exact" && outcome.intent.kind === "sweeps" && outcome.intent.run !== undefined) {
+    return unused(clause, outcome, all.filter((m) => !/^(?:miles?|nm|cables?|yards?|fathoms?)$/.test(m.word)));
   }
   // A point given from a mark holds one distance (J6's UAT): any other measure is unused.
   if (outcome.status === "exact" && outcome.intent.kind === "make-for" && outcome.intent.off) {

@@ -12,6 +12,7 @@ import { nearerPoint, STAND_IN_WHOLE } from "./light-search.ts";
 import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { wayIn } from "./channel-way.ts";
 import { keepOnOrders } from "./keep-on.ts";
+import { rowed } from "./sweeps-moves.ts";
 import { orderedPlace, servicePlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
@@ -52,7 +53,7 @@ export function compileDirective(world: World, d: Directive): Compiled {
     if ("offered" in spec) return spec;
     specs.push(...(Array.isArray(spec) ? spec : [spec]));
   }
-  return { specs };
+  return { specs: rowed(world, specs) };
 }
 
 /** Under this way (kn) she cannot be turned across an enemy's end to rake her: she would lose it in the turn. */
@@ -361,7 +362,7 @@ function sailsNow(world: World): SailMap {
  * if he is steering by the wind; a course relative to the wind turns toward it (+) or away (−), on
  * whichever side the wind is.
  */
-function resolveCourse(world: World, c: Course): number {
+export function resolveCourse(world: World, c: Course): number {
   if (c.kind === "absolute") return norm360(c.deg);
   const helm = ours(world).crew.helm.order;
   const base = helm.kind === "course" ? helm.heading : Math.round(ours(world).ship.heading);

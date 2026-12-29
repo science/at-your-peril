@@ -3,15 +3,17 @@
  * `npx tsx scripts/order-table.ts sail|guns|shore`.
  */
 import { createSession } from "../../src/cli/session.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { sweepsOut, sweepsState } from "../../src/orders/sweeps.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
 import { atQuarters } from "../../src/orders/quarters.ts";
-import { ours, type World } from "../../src/orders/world.ts";
+import { createWorld, ours, type World } from "../../src/orders/world.ts";
 import { isSet, presetSet } from "../../src/ship/ship.ts";
-import { engaged, frigateAtSea, sail } from "../orders/support.ts";
+import { engaged, F5_WEATHERLINESS as SLOOP_LIES, frigateAtSea, sail } from "../orders/support.ts";
 import { say, until, type Column, type Row } from "./order-table.ts";
 
 const told = (w: World, lines: string[], seconds = 0): World => { const s = createSession(w, { autoPause: "off" }); for (const l of lines) say(s, l); if (seconds) sail(w, seconds); return w; };
@@ -55,6 +57,31 @@ export const SAIL_COLUMNS: Column[] = [
   { order: "proceed half a mile", say: "proceed half a mile", done: (w, from) => Math.hypot(me(w).x - from.x, me(w).y - from.y) > 0.4 * 1852 && !ours(w).keepOn, most: 40 },
   { order: "carry on for ten minutes", say: "carry on for ten minutes", done: (w, from) => w.t - from.t >= 600 && !ours(w).keepOn, most: 15 },
   { order: "get her under way", say: "get her under way", done: (w) => me(w).u > KNOT, holds: 1, most: 25 },
+];
+
+/* ---- the sweeps: the sloop under bare poles heading south, nine knots of wind on her beam (T271) ---- */
+
+const sloop = (preset = "bare poles", speedKn = 0): World => createWorld({ cls: ALBATROSS, name: "Pelican", preset, heading: 180, speedKn, wind: { from: 259, kn: 9 }, seed: 1, weatherliness: SLOOP_LIES, waveHeight: 0.3 });
+export const SWEEP_ROWS: Row[] = [
+  { state: "the sweeps in, under bare poles", make: () => sloop() },
+  { state: "the sweeps in, under topsails", make: () => sloop("topsails", 4) },
+  { state: "the sweeps getting ready", make: () => told(sloop(), ["ready the sweeps"], 60) },
+  { state: "the sweeps ready", make: () => told(sloop(), ["ready the sweeps"], 200) },
+  { state: "the sweeps going out, she hove to", make: () => told(sloop("bare poles", 1), ["heave to", "out sweeps"], 60) },
+  { state: "the sweeps out, the men on their oars", make: () => told(sloop(), ["out sweeps", "wait 5", "hold water"], 60) },
+  { state: "the sweeps pulling her on a course", make: () => told(sloop(), ["out sweeps", "steer south"], 400) },
+  { state: "the sweeps out, the topsails set", make: () => told(sloop("topsails", 1), ["out sweeps"], 300) },
+].map((r) => ({ ...r, about: /sweep|water|oars|round|yards/i }));
+const still = (w: World): boolean => Math.abs(me(w).u) < 0.3 * KNOT;
+export const SWEEP_COLUMNS: Column[] = [
+  { order: "ready the sweeps", say: "ready the sweeps", done: (w) => sweepsState(w, ours(w)) === "ready", most: 6 },
+  { order: "out sweeps", say: "out sweeps", done: (w) => sweepsState(w, ours(w)) === "pulling", most: 6 },
+  { order: "in sweeps", say: "in sweeps", done: (w) => !sweepsOut(ours(w)) && !ours(w).sweepsReady, most: 6 },
+  { order: "how are the sweeps", say: "how are the sweeps?", done: () => false, most: 1 },
+  { order: "hold water", say: "hold water", done: (w) => !!ours(w).sweeps?.lying && still(w), most: 10 },
+  { order: "turn her around", say: "have the sweeps turn her around", done: heads(0), holds: 2, most: 25 },
+  { order: "steer north", say: "steer north", done: heads(0), holds: 2, most: 25 },
+  { order: "move ahead 100 yards", say: "use the sweeps to move us forward 100 yards", done: (w) => !!ours(w).sweeps?.lying && still(w) && ours(w).run > 80, most: 25 },
 ];
 
 /* ---- the guns: a French frigate to be fired at, on the starboard beam unless said ---- */

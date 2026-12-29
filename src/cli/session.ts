@@ -138,6 +138,7 @@ import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
 import { boatName, heldForWay, noBoatLeft, shoreBoat } from "../orders/boats.ts";
 import { followsRun, keepOnAnswer } from "../present/keep-on-words.ts";
+import { rowedAnswer, sweepsAnswer } from "../present/sweeps-words.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, forWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
@@ -1203,6 +1204,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "party" && compiled.of === "royalists" && world.service?.water) return [...deckSaid, spoken("first-lieutenant", royalistsBelowWords(world))];
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot && !pilotAway(world) ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
       if (compiled.ask === "pilot") return [...deckSaid, pilotAway(world) ? spoken("master", "The pilot's in the jolly boat, sir, and out of hail.") : world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
+      if (compiled.ask === "sweeps") return [...deckSaid, spoken("master", sweepsAnswer(world))];
       if (compiled.ask === "beat") return [...deckSaid, spoken("master", beatAnswer(world, compiled.of ?? ""))];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
       // The ground under her and the sky (T91): from the lead, the chart, his tables and his almanac.
@@ -2685,6 +2687,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": if (spec.seaward) return `Aye aye, sir. I'll stand her out to sea: ${compassName(spec.heading)}, and ${distanceWords(spec.distanceNm!)} of it will give us an offing.`;
       if (turnsAtAnchor(ours(world), spec)) return `Aye aye, sir: the sweeps shall turn her head to ${compassName(spec.heading)}, and hold it there.`;
+      if (underSweeps(ours(world)) && !ours(world).ship.aground && !spec.seaward) return rowedAnswer(world, spec);
       return spec.distanceNm === undefined && !(spec.forS !== undefined && spec.regardless) ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} ${forWords(spec)}.`;
     case "keep-on": return keepOnAnswer(world, spec);
     case "full-and-by": {

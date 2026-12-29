@@ -9,6 +9,7 @@
  * order, as it was before (`parseClause` in lexicon.ts). Like every lexicon frame, a reader takes
  * the clause only if it accounts for every word in it; anything else goes to the tiers above.
  */
+import { readSweeps, sweepsFound } from "./sweeps-words.ts";
 import { royalistsIn } from "./royalist-words.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
 import { findCourse, parseCourse } from "./compass.ts";
@@ -187,24 +188,6 @@ const PUMP_FROM = (w: string): "guns" | "trimmers" | "spare" | "idlers" | null |
 /** A side of the guns named for men to the pumps (T131): "from the starboard guns". */
 const PUMP_SIDE = (w: string): GunSide | undefined => /\bstarboard\b/.test(w) ? "starboard" : /\b(?:larboard|port)\b/.test(w) ? "larboard" : undefined;
 const PUMP_WORDS = ["pumps", "pumping", "pumpers", "pump", "waisters", "trimmers", "afterguard", "topmen", "crews", "rig", "ply", "man", "men", "hands", "secure", "avast"];
-
-/**
- * The sweeps (docs/design/sweeps.md): out, half of them, in, or fresh men to them. "The" is already gone from `said`.
- * "Sweep her" alone is the sweeps; "sweep her decks" is an aim, read elsewhere.
- */
-const SWEEPS_HALF = /^(?:man|out|get out|ship) half (?:of )?(?:our |her )?sweeps$|^half sweeps$|^(?:man|out) sweeps on one side in two$/;
-const SWEEPS_OUT = /^(?:out|ship) (?:all )?sweeps$|^(?:get|run|put) (?:our |her |all )?sweeps out$|^(?:get|run|put) out (?:our |her |all )?sweeps$|^man (?:all )?(?:our |her )?sweeps$|^sweep her(?: along| ahead| on| up)?$|^(?:take|go|hands|all hands|men) to sweeps$|^sweeps out$|^use (?:our |her )?sweeps$/;
-const SWEEPS_ALONE = /^(?:(?:by|on|under|use) )?(?:our |her )?sweeps (?:only|alone)$|^only (?:our |her )?sweeps$|^under (?:our |her )?sweeps$|^row her(?: in| out| along)?(?: with| by| under)? (?:our |her )?sweeps (?:only|alone)$/;
-const SWEEPS_IN = /^in sweeps$|^lay (?:in )?(?:our |her )?sweeps(?: in)?$|^(?:unship|secure|stow) (?:our |her )?sweeps$|^(?:take|bring|get) (?:our |her )?sweeps in$|^(?:take|bring|get) in (?:our |her )?sweeps$|^rest (?:men|hands|people) at sweeps$|^(?:avast|belay|stop|cease) sweeping$|^sweeps in$/;
-const SWEEPS_RELIEVE = /^relieve (?:men |hands |people |crews? )?(?:at |on )?sweeps$|^(?:fresh|new) (?:hands|men) (?:to|at|on) sweeps$|^change (?:men|hands) at sweeps$|^relieve sweepers$/;
-function readSweeps(said: string): DeckIntent | null {
-  if (SWEEPS_HALF.test(said)) return { kind: "sweeps", work: "half" };
-  if (SWEEPS_RELIEVE.test(said)) return { kind: "sweeps", work: "relieve" };
-  if (SWEEPS_IN.test(said)) return { kind: "sweeps", work: "in" };
-  if (SWEEPS_ALONE.test(said)) return { kind: "sweeps", work: "out", alone: true };
-  if (SWEEPS_OUT.test(said)) return { kind: "sweeps", work: "out" };
-  return null;
-}
 
 function readPumps(said: string): DeckIntent | null {
   if (!/\bpump/.test(said)) return null;
@@ -1841,7 +1824,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (stall) return stall;
   const pumps = readPumps(said);
   if (pumps) return pumps;
-  const sweeps = readSweeps(said) ?? readTurnHead(said, ctx) ?? readToLine(said, ctx);
+  const sweeps = readSweeps(said, ctx.rowed) ?? readTurnHead(said, ctx) ?? readToLine(said, ctx);
   if (sweeps) return sweeps;
   // "Send the cutter in", with people for the shore, is our boat to the beach, and not a prize into port.
   const toPrizes = ctx.service && SERVICE_BOAT.test(said) ? null : readSignalVessel(said, ctx);
@@ -2503,13 +2486,16 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
   }
 }
 
-/** The sweeps' work said: half of them, fresh men, laid in, else got out. */
+/** The sweeps' work said: half of them, fresh men, laid in, made ready, stopped, a distance or a turn, else got out. */
 export function sweepsValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("sweeps", clause, ctx);
   if (lexed) return lexed;
-  if (/\bhalf\b|\bevery other\b/.test(clause)) return { kind: "sweeps", work: "half" };
+  if (/\bhalf\b(?! an?\b)|\bevery other\b/.test(clause)) return { kind: "sweeps", work: "half" };
   if (/\b(?:relieve|relief|fresh|change|new (?:hands|men)|worn out|tired)\b/.test(clause)) return { kind: "sweeps", work: "relieve" };
-  if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|stop|cease|inboard)\b|\bsweeps in\b/.test(clause)) return { kind: "sweeps", work: "in" };
+  if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|cease|inboard)\b|\bsweeps in\b|\bstop (?:sweeping|rowing)\b/.test(clause)) return { kind: "sweeps", work: "in" };
+  const found = sweepsFound(clause);
+  if (found) return found;
+  if (/\bstop\b/.test(clause)) return { kind: "sweeps", work: "in" };
   return { kind: "sweeps", work: "out", ...(/\b(?:only|alone)\b/.test(clause) ? { alone: true as const } : {}) };
 }
 

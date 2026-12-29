@@ -7,6 +7,9 @@ import type { ColoursOrder } from "./colours.ts";
 import type { DeckIntent } from "./directive.ts";
 import type { StationAt, StationMode } from "../crew/station.ts";
 
+/** What the sweeps can be ordered to (sweeps.ts). */
+export type SweepsWork = "out" | "half" | "in" | "relieve" | "ready" | "stop";
+
 export type OrderSpec =
   /**
    * Steer a compass course (degrees true). With a distance, hold it until the log shows that
@@ -19,6 +22,11 @@ export type OrderSpec =
       forS?: number;
       /** The turn from this vessel's rake: she is kept abeam, and it is held past `forS` while on the course it goes back to she would rake us (dodge.ts). */
       rake?: string;
+      /**
+       * Under the sweeps alone (sweeps.ts, T271). "run": they make the distance and stop her there, backing water. "turn":
+       * they bring her head round to it where she lies, and hold it there on their oars.
+       */
+      sweeps?: "run" | "turn";
       /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */
@@ -130,9 +138,9 @@ export type OrderSpec =
    * the first lieutenant's offer when the carpenter asks for men (real-damage.md, step 4b).
    */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
-  /** The sweeps out, half, in, or fresh men to them (sweeps.md): an officer's proposal, carried out at once. */
+  /** The sweeps out, half, in, or fresh men to them (sweeps.md): an officer's proposal, carried out at once. "ready": made ready to go out; "stop": water backed till the way is off her (T271). */
   /** `turn`: got out at an anchor to bring her head round to this and hold it there (deg true; the-pilots-channel.md, PC6). */
-  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve"; turn?: number }
+  | { kind: "sweeps"; work: SweepsWork; turn?: number }
   /** A repair by a party of men (repairs.ts): the leak fothered, a mast section fished. */
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" | "idlers" }
   /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */

@@ -97,7 +97,7 @@ import { partyMen } from "../orders/parties.ts";
 import { groupsAtQuarters, whereOf } from "../orders/nerve.ts";
 import { companyOf, companyStanding, companyTemper } from "../orders/company.ts";
 import { bandOf } from "../crew/company.ts";
-import { FATIGUE_AFTER, sweepsPush, sweepsState } from "../orders/sweeps.ts";
+import { FATIGUE_AFTER, sweepsPush, sweepsState, type SweepsState } from "../orders/sweeps.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -769,7 +769,7 @@ export interface ShipFrame {
    * Her sweeps, once ordered out (sweeps.md; added 2026-12-18, absent before and in a ship that never had them out): how
    * they stand, all or half manned, whether the men are tired, and their push along her keel now (N).
    */
-  sweeps?: { state: "going out" | "pulling" | "laying in" | "in"; manned: "all" | "half"; tired: boolean; push: number; broken?: number };
+  sweeps?: { state: SweepsState; manned: "all" | "half"; tired: boolean; push: number; broken?: number };
   /**
    * The fires in her (batteries.md, model 6; T125; added 2026-12-19, absent when none): where, how big (8 is lost), aloft in
    * a course or on deck, and, for another ship's course, what our people have told of it (seen.ts).
@@ -1313,9 +1313,8 @@ function nerveFrame(world: World, v: Vessel): Pick<ShipFrame, "nerve"> {
 
 /** How her sweeps stand (ShipFrame.sweeps): nothing until they are first ordered out. */
 function sweepsFrame(world: World, v: Vessel): Pick<ShipFrame, "sweeps"> {
-  const s = v.sweeps;
-  if (!s) return {};
-  const state = sweepsState(world, v)!;
+  const s = v.sweeps, state = sweepsState(world, v);
+  if (!s || !state) return state ? { sweeps: { state, manned: "all", tired: false, push: 0 } } : {};
   const push = state === "pulling" ? Math.round(sweepsPush(v, v.ship.u, world.sea.waveHeight, world.t)) : 0;
   return { sweeps: { state, manned: s.manned, tired: world.t - s.fresh >= FATIGUE_AFTER && state !== "in", push, ...(s.broken ? { broken: s.broken } : {}) } };
 }
