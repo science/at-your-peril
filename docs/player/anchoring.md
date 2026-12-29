@@ -67,7 +67,7 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   way is off he says how her head lies, and asks whether to let go. She does not lie so for long: with nothing ordered she falls off or
   goes astern, and he says so. With under a knot on her the helm will not bring her up. `round her up, then let go the anchor` is
   both at once. A course straight into the wind ("steer west" with the wind west) is still refused, and he names this order in case it
-  is what you meant. Told to come to an anchor with no topsails set to back, he brings her to in this way himself.
+  is what you meant; going in to an anchorage he names it for a course close to the wind too. Told to come to an anchor with no topsails set to back, he brings her to in this way himself.
 - `moor her with her head out` (or `anchor and turn her head out`, `moor her with her head to the north`): all of it by one order. He brings her
   to, lets go, has the sail in and the sweeps out, and they turn her head and hold it there; he says when it is done, or how near they can
   bring it. "Out" is the way out of the pilot's channel; anywhere else he asks which way, so name a point of the compass. In a wind of
