@@ -78,7 +78,7 @@ const firstDay = (w: Week) => (w.log[0]?.outcome === "repaired" ? 2 : 1);
 
 /** What is said of them at eight, by the first lieutenant, after the state of the ship. */
 export function musterWords(w: Week): string {
-  const r = w.royalists, short = shortOfHands(w) ? ` We've not the hands to land a party, sir, and work the ship as well. It must be something else, until the surgeon can give us some of them back.` : ""; if (!r?.came) return short;
+  const r = w.royalists, short = shortOfHands(w) ? ` We've not the hands to land a party, sir, and work the ship as well. It must be something else, until the surgeon can give us some of them back.` : ""; if (!r?.came) return r?.left && w.day === firstDay(w) ? ` I had the cable tier cleared for ${countWords(r.left)} soldiers, and it's empty. They are on that beach yet, or in the wood behind it, and it's daylight there now.${short}` : short;
   if (w.day === firstDay(w)) return r.came >= MANY ? ` We've ${countWords(r.came)} of ${THEIR_OFFICER}'s soldiers asleep on the deck between the guns, sir, and the watch can't get to a brace without treading on a Breton. She's a hard ship to work with so many in her, but I'll manage it.`
     : r.came >= FEW ? ` There are ${countWords(r.came)} of ${THEIR_OFFICER}'s soldiers asleep between the guns, sir, with their wet clothes hung on everything that will hold them. She's the harder to work for it, but I'll manage it.`
     : ` ${cap(countWords(r.came))} of ${THEIR_OFFICER}'s soldiers ${some(r.came, "is", "are")} asleep under the boats, sir, and in the way of everybody who wants a rope. I'll manage it.`;

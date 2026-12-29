@@ -1,6 +1,6 @@
 /** The words written on the sheet of the whole bay (tools/scene/src/week/words.ts; docs/design/the-council.md, C1). */
 import { describe, expect, it } from "vitest";
-import { captionOf, dayShort, hoursShort, openedAt, soundingsApart, stampOf, thingsBeside, trackNotes } from "../../tools/scene/src/week/words.ts";
+import { captionOf, dayShort, hoursShort, openedAt, reachShort, soundingsApart, stampOf, thingsBeside, trackNotes } from "../../tools/scene/src/week/words.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
 import { openWeek, weekLine, weekOpen, type WeekFlow } from "../../src/cli/week-flow.ts";
 import { createWeek } from "../../src/exercise/week.ts";
@@ -8,6 +8,13 @@ import { reportDay } from "../../src/exercise/week-day.ts";
 
 describe("what is written on the sheet", () => {
   it("the hours to the half", () => expect([0, 0.3, 0.9, 1.6, 4.1, 7.4].map(hoursShort)).toEqual(["she is here", "½ hour", "1 hour", "1½ hours", "4 hours", "7½ hours"]));
+
+  it("a place that she can be off at daylight tomorrow is not called too far (the week played, finding 7)", () => {
+    const things = (note?: string) => [{ choice: { kind: "show" as const, district: "brehat" as const }, label: "Show her off Bréhat.", ...(note ? { note } : {}) }];
+    expect(reachShort({ reach: true, hours: 4, things: things() })).toBe("4 hours");
+    expect(reachShort({ reach: false, hours: 11, things: things("Off it at daylight tomorrow.") })).toBe("tomorrow");
+    expect(reachShort({ reach: false, hours: 11, things: [] })).toBe("too far");
+  });
 
   it("what stands at a mark, and the day as it is pencilled", () => {
     expect(captionOf({ post: true, battery: "erquy" })).toBe("lookout post, battery");

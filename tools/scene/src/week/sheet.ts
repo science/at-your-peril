@@ -1,14 +1,14 @@
 /**
  * The sheet itself (docs/design/the-council.md, C1): the bay from Bréhat to Saint-Cast as the captain's chart prints it, by the drawing of the chart below decks
  * (tools/deck/src/chart-paper.ts), and on it in ink what the chart gives at each place and in pencil what has been learned. Each place has its number where the
- * ship would lie off it, with the master's hours; one she cannot reach today is grey. It is pressed there or at any of its marks.
+ * ship would lie off it, with the master's hours; one she cannot be off today or tomorrow is grey. It is pressed there or at any of its marks.
  */
 import type { ChartPlace, WeekChart } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import type { ChartSheet } from "../../../../src/present/chart-frame.ts";
 import { dotBox, fit, leaderEnd, local, placeLabel, toScreen, type LabelBox, type LabelSide, type LatLon } from "../../../deck/src/chart.ts";
 import { drawCoast, drawGrid, drawRose, drawRoseWind, drawScale, INK, PAPER, PENCIL, SERIF, TRACK } from "../../../deck/src/chart-paper.ts";
-import { captionOf, dayShort, hoursShort, soundingsApart, trackNotes } from "./words.ts";
+import { captionOf, dayShort, reachShort, soundingsApart, tomorrow, trackNotes } from "./words.ts";
 
 /** Bréhat to Saint-Cast, and north to the offing, with land enough to the west to write on. */
 export const BAY: ChartSheet = { south: 48.49, north: 49.12, west: -3.15, east: -2.02 };
@@ -108,7 +108,7 @@ export class Sheet {
 
   /** The place's number off the shore, its name and the hours to it. */
   private number(g: CanvasRenderingContext2D, p: ChartPlace, at: Px, placed: LabelBox[]): void {
-    const colour = p.reach ? INK : FAR, chosen = p.id === this.chosen;
+    const colour = p.reach || tomorrow(p) ? INK : FAR, chosen = p.id === this.chosen;
     this.hot.push({ id: p.id, at });
     this.later.push(() => {
       g.save();
@@ -118,7 +118,7 @@ export class Sheet {
     });
     const news = p.known.filter((f) => f.from !== "chart" && f.from !== "seen").at(-1);
     this.write(g, p.name.toUpperCase(), at, placed, { font: `bold 13px ${SERIF}`, colour, off: 8, ...(OFF_IT[p.id] ? { first: OFF_IT[p.id]! } : {}), under: [
-      { words: p.reach ? hoursShort(p.hours) : "too far", font: `italic 12px ${SERIF}`, colour },
+      { words: reachShort(p), font: `italic 12px ${SERIF}`, colour },
       ...(news ? [{ words: `soldiers, by a fisherman, ${dayShort(news.date!)}`, font: `italic 11px ${SERIF}`, colour: PENCIL }] : []),
     ] });
   }

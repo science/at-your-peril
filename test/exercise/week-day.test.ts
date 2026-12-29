@@ -3,7 +3,7 @@
  * resolved by the week's dice and reported in their words that evening, and the log.
  */
 import { describe, expect, it } from "vitest";
-import { createWeek, type Week } from "../../src/exercise/week.ts";
+import { createWeek, type DayLog, type Week } from "../../src/exercise/week.ts";
 import { morningChoices, morningReport, NO_LANDING_FORCE, raidNightFor, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
 import { passageHours } from "../../src/exercise/week-bay.ts";
 import { comesOf, hisRaid } from "../../src/exercise/storming.ts";
@@ -196,6 +196,23 @@ describe("the week's end", () => {
     expect(r).toContain("No one lost, and no one on the surgeon's list.");
     expect(r.at(-1)).toMatch(/^First lieutenant: .*fishing/);
     expect(r.join(" ")).not.toMatch(/\d\.\d/);
+  });
+
+  it("the boat out of Erquy talks of what was done that week, and not the same words every week (the week played, finding 6)", () => {
+    const log = (choice: Choice, outcome: DayLog["outcome"]) => [{ day: 3, choice, how: "reported" as const, outcome, words: "" }];
+    const raid: Choice = { kind: "raid", district: "saint-quay", battery: "saint-quay" };
+    for (const station of ["brehat", "erquy"] as const) {
+      const last = (l: DayLog[], also: Partial<Week> = {}) => { const w = Object.assign(westerly(), { station, day: 7, log: l, temptations: [{ id: "lugger", kind: "privateer", district: "saint-quay", harbour: "saint-quay", state: "taken" }] }, also); w.attention.erquy = 0.2; return weekReport(w).at(-1)!; };
+      const idle = last([]), blown = last(log(raid, "destroyed")), beaten = last(log(raid, "beaten-off")), taken = last(log({ kind: "take", district: "saint-quay", temptation: "lugger" }, "taken")), warned = last([], { alarmed: true });
+      expect(new Set([idle, blown, beaten, taken, warned]).size, station).toBe(5);
+      for (const said of [idle, blown, beaten, taken, warned]) {
+        expect(said).toMatch(/fish/); expect(said).toMatch(/cliffs above the cove/);
+        expect(said).not.toMatch(/roused|uneasy|quiet|alarmed|dangerous|care\b|soldiers.*(march|gone)/i);
+      }
+      expect(blown).toMatch(/Saint-Quay/); expect(beaten).toMatch(/Saint-Quay/); expect(warned).toMatch(/guard|sentries/);
+      // Erquy's own battery blown up, there is nobody to be on guard at it.
+      expect(last([], { alarmed: true, targets: { ...westerly().targets, erquy: "destroyed" } })).toBe(idle);
+    }
   });
 
   // The user (2026-12-17): the French attention is shown by signs only, never summed in words.

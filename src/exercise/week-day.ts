@@ -650,6 +650,30 @@ function threeHeads(week: Week): string[] {
 }
 
 /**
+ * The last morning's word of Erquy, when nothing is seen there out of the common: the boats at the fishing, nobody on the cliffs, and what is said there of the week he has
+ * had, by the last loud thing in it. That the soldiers went off to it is not said here: it is for him to think of, and for his passengers to tell him afterwards.
+ */
+function fishingWords(week: Week, saw: boolean): string {
+  const last = [...week.log].reverse().find((l) => (l.choice.kind === "raid" || l.choice.kind === "take") && ["destroyed", "spiked", "beaten-off", "failed", "taken"].includes(l.outcome)), c = last?.choice;
+  const guard = week.alarmed && week.targets.erquy !== "destroyed", none = "seen nobody on the cliffs above the cove";
+  if (saw) {
+    const raided = c?.kind === "raid" ? BATTERY_NAMES[c.battery] ?? c.battery : undefined, own = c?.kind === "raid" && c.battery === "erquy";
+    const nets = c?.kind === "take" ? "but they kept close under the land, and I think they have heard about the vessel that we took" : !raided ? "and one or two of them hail us now, for they have seen us every day"
+      : last!.outcome === "destroyed" || last!.outcome === "spiked" ? `though they gave us a wide berth, which they did not before ${own ? "we went in to the battery" : `they had heard of ${raided}`}` : `and some of them stood up and cheered as we went by, which will have been for ${own ? "their battery" : raided}`;
+    return `The fishing boats were going out of Erquy as usual yesterday, sir, ${nets}. We saw nothing on the cliffs above the cove${guard ? ", but there are two sentries at the battery now, where there was one" : ""}.`;
+  }
+  const stopped = "We stopped a boat out of Erquy this morning, sir.", at = guard ? " They keep a double guard at the battery still, he says, and the gunners complain of it." : "";
+  if (c?.kind === "raid") {
+    const where = c.battery === "erquy" ? "the battery over his own town" : BATTERY_NAMES[c.battery] ?? c.battery;
+    return last!.outcome === "destroyed" || last!.outcome === "spiked"
+      ? `${stopped} He had the whole story of ${where} from his brother-in-law, who makes us three hundred men, with a general.${at} He was at the fishing all yesterday, with the rest of them, and had ${none}.`
+      : `${stopped} They've been told in the town that we were all drowned at ${where}, and he looked along the deck as if he were counting us.${at} The boats were at the fishing yesterday, and he had ${none}.`;
+  }
+  if (c?.kind === "take") return `${stopped} He knew all about the vessel that we cut out, and what her owner paid for her, and I can't say that he seemed sorry for the man.${at} He had fished all yesterday, and had ${none}.`;
+  return `${stopped} They have all seen us, he says, and can't make out what we are waiting for.${at} He went to the fishing yesterday as usual, and had ${none}.`;
+}
+
+/**
  * The morning the week ends (model 1, "log"): each day in a line, what it cost, the prizes, and what has been seen
  * about Erquy, where the pickup will be. Signs only (the user, 2026-12-17): never the numbers, and never summed in
  * words ("roused", "quiet"): the captain judges from what was seen.
@@ -662,7 +686,7 @@ export function weekReport(week: Week): string[] {
   const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and ${!apart ? "no one" : week.killed ? "nobody else of ours" : "none of them"} on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
   const erquy = week.attention.erquy, saw = week.station === COVE_DISTRICT;
-  const word = erquy < ERQUY_UNEASY ? (saw ? "The fishing boats were going out of Erquy as usual yesterday, sir, and we saw nothing on the cliffs above the cove." : "We stopped a boat out of Erquy this morning, sir. They all went to the fishing yesterday as usual, and he had seen nobody on the cliffs above the cove.")
+  const word = erquy < ERQUY_UNEASY ? fishingWords(week, saw)
     : erquy < ERQUY_ROUSED ? (saw ? "The Erquy boats kept in harbour yesterday, sir, and there's a new tent on the cliff above the town." : "We've met no boats out of Erquy, sir, yesterday or today. There's one from Dahouët who says that they were told to stay in, and that a tent has been put up on the cliff.")
     : saw ? "There were soldiers on the cliffs above Erquy yesterday, sir: we saw their muskets in the sun. The post on the cape has had a man at the flagstaff at all hours." : "We stopped a boat from Dahouët this morning, sir. He says that there are soldiers on the cliffs above Erquy, and a man at the flagstaff on the cape at all hours.";
   const buried = burialWords(week), home = homeWords(week);

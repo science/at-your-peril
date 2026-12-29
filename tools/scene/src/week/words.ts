@@ -9,6 +9,11 @@ export function hoursShort(h: number): string {
   return `${whole || ""}${halves % 2 ? "½" : ""} hour${halves > 2 ? "s" : ""}`;
 }
 
+/** What is written under a place's name: the hours to it; for one she can be off only at daylight tomorrow, that; and no nearer than that, too far. */
+export const reachShort = (p: Pick<ChartPlace, "reach" | "hours" | "things">): string => (p.reach ? hoursShort(p.hours) : tomorrow(p) ? "tomorrow" : "too far");
+/** Whether something may be done there tomorrow that cannot be today. */
+export const tomorrow = (p: Pick<ChartPlace, "things">): boolean => p.things.some((t) => t.note);
+
 /** What stands at a mark: "post, battery, harbour". */
 export const captionOf = (m: Pick<Mark, "post" | "battery" | "harbour">): string => [m.post && "lookout post", m.battery && "battery", m.harbour && "harbour"].filter(Boolean).join(", ");
 

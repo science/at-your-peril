@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { alertsOf, createSession, execute } from "../../src/cli/session.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import { openCouncil } from "../../src/orders/raid-council.ts";
-import { closeInquiry } from "../../src/orders/officers.ts";
+import { closeInquiry, matterOf } from "../../src/orders/officers.ts";
+import { noticed } from "../../src/orders/findings.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 import { engaged, sail } from "../orders/support.ts";
 
@@ -61,6 +62,16 @@ describe("alerts: what is open and wants the captain (T145)", () => {
     expect(a!.answers).toContain("resume");
     expect(a!.answers).toContain("belay");
     s.clock.paused = false;
+    expect(alertsOf(s)).toEqual([]);
+  });
+
+  it("news that wants no order is among them for five minutes, and then no longer, though it be so still (the week played, finding 7)", () => {
+    const w = engaged({ south: 3000 }), s = createSession(w), f = noticed("less-than-chart", { grace: 0, facts: { fathoms: "5", chart: "7", paper: "4" }, matter: "here", proposal: null });
+    closeInquiry(w);
+    w.officers.findings = [{ ...f, since: w.t } as never];
+    w.officers.memory[matterOf(w.officers.findings[0]!)] = { kind: "less-than-chart", nature: "danger", at: w.t, goneSince: null } as never;
+    expect(alertsOf(s)).toEqual([expect.objectContaining({ kind: "danger", text: expect.stringMatching(/less water than the chart/) })]);
+    w.t += 360;
     expect(alertsOf(s)).toEqual([]);
   });
 

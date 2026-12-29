@@ -117,6 +117,7 @@ import { friendsGone, shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.
 import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { lapse, lapsedLately, takeUpAgain } from "../orders/heard.ts";
+import { specOf } from "../orders/findings.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -636,6 +637,7 @@ export function alertsOf(s: Session): Alert[] {
     const matter = matterOf(f), m = o.memory[matter];
     if (!m || m.goneSince !== null || told.has(matter) || (q && q.matter === matter)) continue;
     told.add(matter);
+    if (world.t - m.at > (specOf(f.kind).news ?? Infinity)) continue;
     // The pilot's "stand off" is past when it is time to stand in, though there is no water yet: it stood beside his own order to make for the entry.
     if (f.kind === "bar-water" && (f.facts.from || f.facts.early) && !tooEarly(world)) continue;
     const said = inquiryWords({ kind: f.kind, facts: f.facts, proposal: null }, world), { text, answers } = said.includes("(") ? ordersPut(said, (order) => placed(s, order)) : { text: said, answers: [] };

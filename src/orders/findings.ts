@@ -49,6 +49,8 @@ export interface FindingSpec {
    * another's question left open, which otherwise holds the rest of them silent.
    */
   helm?: true;
+  /** News, which wants no order: it stands among the open alerts for so long after it was said (s), and no longer, though the thing be so still. */
+  news?: number;
   /**
    * A matter that will not wait upon another's question: of the night's work, its moment passing; or the fight's, the captain's guns or his chase being at fault. It is
    * heard over an open question as a danger is, and gives way to a danger (heard.ts).
@@ -293,7 +295,7 @@ export const FINDINGS = {
   // the lead finding less than the chart; the falling tide leaving her short where she lies (pilotage.ts).
   // Told no, he asks again about that shoal only once she is within a cable of it (T91; level 1 there).
   "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
-  "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, news: 300 },
   "no-bottom-where-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "shoaling-fast": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   // Less than a fathom under her by the last cast: the cast beside what she draws, in feet; again with under two feet (the user's UAT, 2026-12-26).

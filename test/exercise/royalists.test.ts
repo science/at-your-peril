@@ -148,6 +148,9 @@ describe("the week with royalists aboard", () => {
     expect(brought).toBeGreaterThan(5); expect(left).toBeGreaterThan(5);
   });
   it("is told once by the first lieutenant what they do to his deck, and each morning how many are fit", () => {
+    // Nobody brought off: the first morning says so (the week played, finding 7), and no other does.
+    const empty = weekWith(1, 0); empty.royalists = { came: 0, fit: 0, wounded: 0, dead: 0, missing: 0, left: 120 };
+    expect(morningReport(empty).join("\n")).toMatch(/a hundred and twenty soldiers, and it's empty/); empty.day = 2; expect(morningReport(empty).join("\n")).not.toMatch(/empty/);
     for (const [came, said] of [[100, /a hundred of M\. de Kergoat's soldiers asleep/], [40, /forty of M\. de Kergoat's/], [16, /Sixteen of M\. de Kergoat's/]] as const) {
       const w = weekWith(1, came), one = morningReport(w).join("\n"); expect(one).toMatch(said); expect(one).toMatch(/I'll manage it/);
       reportDay(w, { kind: "offing" }); const two = morningReport(w).join("\n"); expect(two).not.toMatch(/manage it/); expect(two).toMatch(/M\. de Kergoat has [a-z- ]+ fit to land\./);
