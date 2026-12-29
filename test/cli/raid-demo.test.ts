@@ -122,7 +122,7 @@ describe("the raid on Erquy, the demo script", () => {
     waitUntil(() => s.dayEnded, 120);
     const all = log.join("\n");
     expect(all).not.toMatch(/has opened on us/);
-    expect(all).toMatch(/First lieutenant: We carried the battery on the cape.*spiked its guns, sir/);
+    expect(all).toMatch(/First lieutenant: We carried the battery on the cape.*spiked (?:its guns|them), sir/);
     expect(all).toMatch(/Your letter to the admiral:/);
     expect(all).toMatch(/carried it and spiked its guns\./);
     expect(all).toMatch(/The raid is over: the battery spiked and the party back aboard/);
@@ -158,7 +158,7 @@ describe("the raid on Erquy, the demo script", () => {
     expect(all).not.toMatch(/has opened on us|Smoke over the battery/);
     expect(all).not.toMatch(/The party's ashore at/);
     expect(all).toMatch(/An explosion at the battery on the cape, sir! That's the magazine gone\./);
-    expect(all).toMatch(/before they knew we were there and burst its guns, burned the carriages and blew up the magazine, sir/);
+    expect(all).toMatch(/before they knew of us, and burst them, burned the carriages and blew up the magazine, sir/);
     expect(all).toMatch(/29 November 1796/);
     expect(all).toMatch(/The raid is over: the battery destroyed and the party back aboard/);
     expect(batteryOf(w, ERQUY)!.guns.every((g) => g.state === "burst")).toBe(true);

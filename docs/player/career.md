@@ -195,7 +195,7 @@ The mission is played in parts, in order:
    letter, answer him, or answer him and burn it. Nothing of this service goes in the Gazette. The reward is your name within the service: a service that did
    what was hoped for, or better, raises Sir Edmund's opinion of you and your name as a seaman as
    much as an action in the Gazette would. Your papers record it as "Spoken of in the service".
-   After it there is no more of the career yet.
+   After it there is one page more, the Pelican sailing for Plymouth, and then no more of the career yet.
 
 ## Your papers
 

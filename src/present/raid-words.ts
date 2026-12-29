@@ -144,8 +144,9 @@ function reportWords(d: Record<string, unknown>, loss: string, name: string): st
   if (d.recalled && d.landed === false) return "We never got ashore, sir: we came back as you ordered.";
   if (d.recalled && !d.taken) return `We came off as you ordered, sir, ${loss}. ${capital(name)} stands as it was.`;
   if (!d.taken) return `We were beaten back at the top, sir, ${d.discovered ? "for they were ready for us" : "by a guard stronger than we looked for"}, and came off ${loss}. ${capital(name)} stands.`;
-  const work = d.destroyed ? "burst its guns, burned the carriages and blew up the magazine" : d.work === "destroy" ? "spiked its guns, but the troops came up before we could burst them" : "spiked its guns";
-  return `We carried ${name}${d.discovered ? ", though they had seen us coming," : " before they knew we were there"} and ${work}, sir. We came off ${loss}.`;
+  // "Them" after the guns have been spoken of: there was firing heard as they went in, and it was the party they had not known of.
+  const guns = d.discovered ? "its guns" : "them", work = d.destroyed ? `burst ${guns}, burned the carriages and blew up the magazine` : d.work === "destroy" ? `spiked ${guns}, but the troops came up before we could burst ${d.discovered ? "them" : "any"}` : `spiked ${guns}`;
+  return `We carried ${name}, ${d.discovered ? "though they had seen us coming," : "and were in among the guns before they knew of us,"} and ${work}, sir. We came off ${loss}.`;
 }
 
 const LETTER_LEADS: Record<RaidLeader, string> = { "first-lieutenant": "my first lieutenant", "second-lieutenant": "the second lieutenant", sergeant: "the sergeant of marines" };

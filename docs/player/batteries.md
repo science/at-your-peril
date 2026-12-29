@@ -133,8 +133,8 @@ explosion if the magazine goes up, musketry by the beach if the troops come up.
   about 600 m, cover them with grape and cut the troops' fire by three quarters.
 - `recall the party` (or `call the party back`, `fall back`, `bring them off`): they give up what they are about and fall back to the boat.
 
-When they are back aboard, the leader reports what was done and what it cost: "We carried the battery on the point
-before they knew we were there and spiked its guns, sir. We came off with the loss of three killed and wounded."
+When they are back aboard, the leader reports what was done and what it cost: "We carried the battery on the point,
+and were in among the guns before they knew of us, and spiked them, sir. We came off with the loss of three killed and wounded."
 
 ## The raid level
 

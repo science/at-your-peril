@@ -198,6 +198,9 @@ describe("the report, with royalists in the party", () => {
     const said = raidReportWords(D);
     expect(said).toMatch(/three of ours and nine of the royalists killed and wounded/);
     expect(said).toMatch(/brought our dead off with us/);
+    // The deck has heard the firing: what they did not know of was the party, until it was among them.
+    expect(said).toMatch(/^We carried the battery on the cape, and were in among the guns before they knew of us, and spiked them, sir\./);
+    expect(raidReportWords({ ...D, discovered: true })).toMatch(/^We carried the battery on the cape, though they had seen us coming, and spiked its guns, sir\./);
     expect(raidReportWords({ ...D, dead: "left", taken: false })).toMatch(/had to leave (?:our|the) dead/);
     expect(raidReportWords({ ...D, own: { killed: 0, wounded: 0, taken: 0 }, lost: 9 })).toMatch(/none of ours, and nine of the royalists/);
     expect(raidReportWords({ ...D, royalists: { killed: 3, wounded: 6, taken: 14 }, own: { killed: 1, wounded: 2, taken: 2 } })).toMatch(/[Ss]ixteen .*(?:left|taken)/);
