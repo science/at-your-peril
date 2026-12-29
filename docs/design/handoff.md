@@ -15,6 +15,15 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Mission 2 played whole by a newcomer, the night of 28 December (2026-12-29)
+
+`docs/review/mission-2-night-of-the-28th.md` says what was played, mended and left. Tests: `test/orders/channel-third-newcomer.test.ts`, one in `test/anchoring/officers.test.ts`, and the phrases in `test/command/misread-orders.test.ts`.
+- **One question open silences every other officer** (`officers.ts`), except the helm's remarks. "Shall I darken ship?" did it for four hours on the sand, with the friends' light showing. That question alone (`lights-showing`) now gives way: any due question down to `objective` is put first, any remark is said over it, and it is asked afresh after. **The rest still silence the others**: a question for the user.
+- **Fast on the ground** (`HELD_FAST`, `crew/master.ts`): no tack, wear, beat or route is begun. The lead repeats the same water every half hour (`AGROUND_CALL_S`, `lead.ts`). `on-the-sand` is a matter of its own for each grounding (`channel-sand.ts`); the friends' light is spoken of from the sand (`channel-aims.ts`). An anchor she was hauled off to is offered to be weighed (`hauledChecks`, `anchor-watch.ts`).
+- **Far off the land** (`tooFarForBoats`, `offTheEntry` in `channel-lie-outside.ts`, three miles; `tooFarForLight` in `channel-set.ts`): he is told to stand back and anchor outside, and not to anchor where she is or to stand in for the light. "Stand out to sea" once the friends have gone home ends the night, land near or not (`compile.ts`, `session.ts`).
+- **Told once, and by whom:** the entry come to by his order is not called again (`JUST_TOLD`, `waypoints.ts`); a pencilled place is not called past the bar when the master doubts his reckoning by `UNSURE_AT_MARK` and the marks can be seen; a yes to the pilot is answered by the master, who has the helm.
+- **`next` with the master bringing her to an anchor** sees it through (`anchorInHand`). "Hoist out both boats" is both. New plain questions are rows of `CHANNEL` in `plain-service.ts`, so they need no Jev lines: they are read as a line the lexicon has.
+
 ## Coming to an anchor by the helm, and moored with her head out (T273, 2026-12-28)
 
 `anchoring.md`, "Coming to by the helm"; `sweeps.md`, "Got out for a move of themselves".
