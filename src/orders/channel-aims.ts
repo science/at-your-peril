@@ -285,8 +285,11 @@ export function channelStep(world: World): LevelStep | null {
   };
   if (gainsRoom(world) && !entryOrdered(me)) return { aim: `Stand on till she is well to windward of the line, and then stand in for the entry again: the pilot will say when. The light serves till about a quarter to five.` };
   if (!early && pilotConsIn(world)) return marks;
-  if (entryOrdered(me)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };
-  if (tooFarForLight(world)) return {
+  // Ordered to it at twenty past four, two miles to windward: she beat on for it an hour, half of it in the dark, and nobody said that it was too late (played on the page, 2026-12-29).
+  const making = entryOrdered(me);
+  if (making && !tooFarForLight(world, true)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };
+  if (making || tooFarForLight(world)) return {
+    ...(making ? { atOnce: true as const, same: "bound for it too late" } : {}),
     aim: "She is too far off to be at the entry with light enough to go in by. Stand back, anchor her outside the sands, and send the boats in when the friends' light shows.",
     remind: "She's too far off to be at the entry by the light, sir. The boats can do it from outside. Shall we stand back, and anchor her there? (anchor outside the sands)",
   };

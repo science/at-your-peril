@@ -112,6 +112,12 @@ describe("run far off the land, the pilot's call to go in not answered", () => {
     expect(say(s, "what do we do now?")).toMatch(/She's too far off to be at the entry by the light, sir\. The boats can do it from outside\. Shall we stand back, and anchor her there\? \(anchor outside the sands\)/);
     expect(say(session(farOff(15, 20, 1.5)), "what do we do now?")).toMatch(/Shall we stand in for it\?/);
   });
+  it("ordered to the entry too late for the light, or with it gone, he is told so at once and not after an hour's beating", () => {
+    const told = (w: World) => { const s = session(w); say(s, "make for the entry"); expect(ours(w).order?.spec).toMatchObject({ kind: "make-for" }); const e = []; for (let i = 0; i < 240; i++) e.push(...stepWorld(w)); return e.filter((x) => x.type === "LevelReminder").map((x) => String(x.data!.words)); };
+    expect(told(farOff(16, 30, 2))).toEqual([expect.stringMatching(/too far off to be at the entry by the light/)]);
+    expect(told(farOff(16, 58, 1.5))).toEqual([expect.stringMatching(/The light's gone, sir, and the marks with it/)]);
+    expect(told(farOff(15, 20, 1.5))).toEqual([]);
+  });
   it("with the light gone, he is not asked to anchor her where she is, ten miles from the boats' work, but to stand back", () => {
     const w = farOff(17, 5, 10), s = session(w);
     expect(say(s, "what do we do now?")).toMatch(/we're ten miles off the entry, too far for the boats\. Shall we stand back, and anchor her outside the sands\? \(anchor outside the sands\)/);

@@ -89,6 +89,8 @@ export interface LevelStep {
   yes?: string;
   /** Their light is overdue and the ship under no order to close the place: never put off to the hour, for the stream carries her while he waits (T224). */
   late?: true;
+  /** What she is about by his order can no longer be done: told as soon as it is so, though she is making for the place. */
+  atOnce?: true;
 }
 
 /** Each level's step function, by its id: one line each. */
@@ -252,12 +254,12 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
   lo.aim = step.aim;
-  if ((step.same ?? step.aim) !== lo.same) { lo.same = step.same ?? step.aim; lo.quietSince = world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
+  if ((step.same ?? step.aim) !== lo.same) { lo.same = step.same ?? step.aim; lo.quietSince = step.atOnce ? world.t - REMIND_AFTER : world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   // On the ground she closes nothing: the friends' light showed for three hours, and he held his tongue because she was still "steering for the cove" (a newcomer's play, 2026-12-28).
   // Nor at anchor: "south", steered up the channel before she let go, kept him silent from five till the bar had shut (played on the page, 2026-12-29).
   const making = ours(world).order, fast = !!ours(world).ship.aground, moored = !!ours(world).crew.moored;
-  if (!fast && makingFor(world)) lo.quietSince = world.t;
+  if (!fast && makingFor(world) && !step.atOnce) lo.quietSince = world.t;
   // Nor is steering for one himself: a course within two points of a place in the orders, by the master's reckoning.
   // Only a course the captain ordered: the steer order is done once she is steady on it, and the helm keeps the
   // course; the course she starts the level on is not his (the anchorage begins heading for the anchorage).
@@ -278,7 +280,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   }
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   // The same step again: twice as long each time, to two hours (T218: twenty-two times in one night).
-  if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
+  if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late && !step.atOnce ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];
   lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
   // With an officer's question open, a yes is the answer to that.

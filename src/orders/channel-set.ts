@@ -101,10 +101,10 @@ export function standOffOrders(world: World, spec: OrderSpec): OrderSpec[] {
   return spec.kind === "full-and-by" && v.crew.manoeuvre?.kind === "heave-to" && spec.tack !== lies ? [{ kind: "full-and-by", tack: lies }, spec] : [spec];
 }
 
-/** Under way, and so far off that she cannot be at the entry before the marks are gone. */
-export function tooFarForLight(world: World): boolean {
+/** Under way, and so far off that she cannot be at the entry before the marks are gone: `bare`, though all goes well with her, for one who is making for it already. */
+export function tooFarForLight(world: World, bare = false): boolean {
   const entry = orderedPlace(world, ENTRY);
-  return !!entry && marksSeen(world) && marksUntil(world) - world.t < timeTo(world, entry, fetches(world, entry) ? IN_HAND_FOR_IT : IN_HAND_BEATING);
+  return !!entry && marksSeen(world) && marksUntil(world) - world.t < timeTo(world, entry, bare ? 0 : fetches(world, entry) ? IN_HAND_FOR_IT : IN_HAND_BEATING);
 }
 
 /** The master's word of it. */
