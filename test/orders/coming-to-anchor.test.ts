@@ -12,6 +12,7 @@ import { sailsSet } from "../../src/orders/channel.ts";
 import { sweepsOut } from "../../src/orders/sweeps.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { frigateAtSea } from "./support.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
@@ -66,6 +67,12 @@ describe("rounded up into the wind", () => {
 
   it("with no way on her, says that the helm will not bring her up", () => {
     expect(say(goingIn(-34, { kn: 0.2, bare: true }), "bring her head to wind")).toMatch(/She hasn't way enough on her to come up into the wind, sir: the helm won't turn her\. The sweeps would\./);
+  });
+
+  it("a point too near the wind under sail at sea is only a course, and nothing is said of rounding her up", () => {
+    const w = frigateAtSea({ preset: "topsails", heading: 60, windKn: 13, speedKn: 4 });
+    const s = createSession(w, { autoPause: "off" });
+    expect(say(s, "steer north by east")).toMatch(/She'll not lie N by E, sir: .*as near as she'll go\. Shall I keep her so, sir\?/);
   });
 
   it("a course into the wind is refused still, and he names the other thing meant", () => {

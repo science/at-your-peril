@@ -230,6 +230,9 @@ describe("the master and the lead (the-coast.md, Decided here; question 7)", () 
     keepLead(w, v, { by: "captain" });
     tackleOf(v)[0]!.bent = true;
     expect(letGo(w, v, "best-bower", 7 * depthAt(w, v.ship)).ok).toBe(true);
+    // The sail she was let go under comes first, for she sheers about with it (T273); the leadsman can wait, and is asked after when that is answered.
+    expect(said(w, sail(w, 120), "Inquiry")).toEqual(["Master: She has sail on her yet, sir, and will sheer about her anchor with it. Shall we take in all sail, sir?"]);
+    execute(s, "no"); // kept on her, to bed the anchor in this light air
     const asked = said(w, sail(w, 900), "Inquiry");
     expect(asked).toEqual([expect.stringMatching(/^Master: She's brought up, sir, and the leadsman's still in the chains\. Shall I take him out\? The anchor watch will feel for her dragging\.$/)]);
     expect(execute(s, "yes").join(" ")).toContain("the leadsman out of the chains");

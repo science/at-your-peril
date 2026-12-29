@@ -11,7 +11,8 @@ const ROUND_UP = new RegExp(`^(?:${[
   `(?:luff|bring|shoot|swing|run|steer|turn|put|throw|point|get|take|come|head|sail) (?:${HER} )?(?:up |round |around |right |to )?${WIND}`,
   `(?:bring|put|turn|get|swing|point|throw|lay) (?:her|our|ship's) head (?:up |round |right )?(?:into|to|in) (?:wind|wind's eye|eye of wind)`,
   `(?:luff|shoot|bring|put) (?:${HER} )?(?:up )?(?:all shaking|till she shakes|head to wind)`, "head (?:to|into) wind",
-  `(?:put )?(?:down with (?:your |our )?helm|(?:your |our )?helm (?:hard )?(?:down|a ?lee|a-lee))`, "hard (?:down with helm|a ?lee|a-lee)",
+  // Not "helm's a-lee" nor "hard a-lee": those are the calls of a tack.
+  "(?:put )?(?:(?:hard )?down with (?:your |our )?helm|(?:your |our )?helm (?:hard )?down)",
 ].join("|")})(?: (?:with|on|by) (?:way|speed) (?:she has|she's got|still on her|on her|she still has|we have))?(?: (?:and|to) (?:take|get|kill) (?:her )?way off(?: ${HER})?)?$`);
 
 export const readRoundUp = (text: string): Extract<Intent, { kind: "round-up" }> | null => (ROUND_UP.test(text.replace(/\bthe /g, "").replace(/\s+/g, " ").trim()) ? { kind: "round-up" } : null);

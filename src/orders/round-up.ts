@@ -15,13 +15,14 @@
 import { pilotKnows } from "../coast/pilots-bay.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
+import { POINT } from "../core/angles.ts";
 import { CABLE, KNOT } from "../core/units.ts";
 import { heaveToCarry } from "../crew/manoeuvres.ts";
 import { orderHelm } from "../crew/master.ts";
 import { isSet } from "../ship/ship.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { tackleOf } from "./anchors.ts";
-import { byTheSands } from "./channel.ts";
+import { byTheSands, channelStage } from "./channel.ts";
 import { noticed } from "./findings.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Seen } from "./officers.ts";
@@ -129,6 +130,13 @@ export function carriesHoveTo(world: World, v: Vessel): number {
 
 /** How far ahead she carries her way as she comes up to the wind (m), as the master judges it. */
 export const runsAhead = (v: Vessel): number => Math.min(LAG + RADIUS, CARRIES + CARRIES_PER_KN * (v.ship.u / KNOT)) * v.cls.hull.lwl;
+/** A course refused for the wind may be meant to take her way off: it is in the wind's very eye, or she is going in to be anchored. Under sail at sea, a point too near is only a course. */
+export function mayMeanUp(world: World, course: number): boolean {
+  const v = ours(world), off = Math.abs(norm180(course - world.wind.meanDir - world.wind.veer)), stage = channelStage(world);
+  const goesIn = !!v.comingTo || ((stage === "line" || stage === "pool") && Math.abs(norm180(v.ship.heading - world.channel!.line)) < 90);
+  return (off <= POINT / 2 || (off < 2 * POINT && goesIn)) && whyNotUp(world, v) === null;
+}
+
 /** Why she is not to be rounded up, or null. */
 export function whyNotUp(world: World, v: Vessel): NotUp | null {
   const { ship, crew } = v, off = Math.abs(norm180(windFrom(world, v) - ship.heading));

@@ -4,7 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
-import { whyNotUp } from "../orders/round-up.ts";
+import { mayMeanUp } from "../orders/round-up.ts";
 import { tideLostWords } from "./sand-words.ts";
 import { pilotAway, channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { yardsSaid, jollyWords, setWords } from "./channel-words.ts";
@@ -1921,7 +1921,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "spare-wanted":
       return end(`${cap(f.sails!)}${f.plural === "yes" ? " are" : "'s"} split, sir, and there's ${f.plural === "yes" ? "a spare of each" : "a spare"} in the sail room.`);
     case "cannot-lie":
-      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. ${f.ahead === "yes" && !ours(world).ship.aground && whyNotUp(world, ours(world)) === null ? "Or if it's to take her way off, I can put the helm down and bring her head to it. (round her up into the wind) " : ""}Shall I keep her so, sir?`;
+      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. ${mayMeanUp(world, Number(f.course)) ? "Or if it's to take her way off, I can put the helm down and bring her head to it. (round her up into the wind) " : ""}Shall I keep her so, sir?`;
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }
