@@ -23,6 +23,11 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**"Proceed 1 mile", "carry on for ten minutes" (T266, 2026-12-28), every level.** Intent `{ kind: "keep-on"`, with `distanceNm` or `minutes`, and `hold: "course" | "tack"` when he names either: on as she is, whatever she is doing, for so far or so long.
+The lexicon reads it whole-line (`readKeepOn`, `src/command/keep-on-words.ts`; fixture groups `proceed-1.8-miles`, `proceed-a-mile`, `hold-this-course-1.8-miles`, `stay-on-this-tack-half-a-mile`, `carry-on-ten-minutes`, `stay-on-this-tack-an-hour`).
+No new verb: Jev's `steady`, and the distance or the time is read from the words (`findKeepOn`, `decide.ts`). Its description wants "or to go on as she is for a distance or a time". `full_and_by` takes a distance or a time too (groups `full-and-by-a-mile`,
+`full-and-by-starboard-ten-minutes`), read from the words by the lexicon alone so far. Jev lines to add: "let her run on as she's going for a couple of miles", "leave her as she is this next half hour", "no change for another mile".
+
 **"Anchor outside the sands and send the boats in" (2026-12-28), the pilot's channel.** `anchor` with `what: "come-to"` takes `outside?: true`: she is to lie outside the sands for the night, and the boats do it from there (`src/orders/channel-lie-outside.ts`).
 The lexicon reads "anchor outside the sands", "lie outside and send the boats in", "we'll do it with the boats from outside" (`OUTSIDE`, `src/command/deck-lexicon.ts`; fixture group `anchor-outside`, with no Jev lines yet). No new verb: Jev's `come_to_anchor`, whose
 description wants "or outside the sands, leaving the work to the boats"; "outside" is read from the words (`anchorValues`). Jev lines to add: "I'd rather not risk her on the bar, let her lie to seaward of the sands", "find us a berth clear of the banks and let the boats see to it",

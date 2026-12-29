@@ -15,6 +15,16 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## "Proceed one mile" keeps her as she goes (T266, 2026-12-28)
+
+- **The fault:** "proceed 1 mile" was made into a course, the heading she had at that instant, for a mile. Close-hauled that is a course a degree or two nearer than she lies, so he asked about the wind, and a yes dropped the mile.
+- **The order:** `keep-on` (`types.ts`, `directive.ts`), read by `src/command/keep-on-words.ts`, made into orders by `src/orders/keep-on.ts`, answered by `src/present/keep-on-words.ts`. It is measured beside the helm order and is never the helm order itself: `Vessel.keepOn`, stepped in `updateOrders` (`world.ts`). So the course, the tack or the master's work in hand goes on untouched.
+- **A later distance takes the place of an earlier one,** and what was queued after the first follows the second. A new order for the helm ends it (`endKeepOn`, `orders.ts`), and so does `belay` (key `run`).
+- **`hold`:** a course or a tack named by the captain ("stay on this tack for half a mile") while the master is working her to a mark: that is held, and the same job is queued after it. `beat-to` takes `at`, the mark itself, so that he beats to the same place and not to one five miles from where she then is.
+- **The distance kept after a question:** `questionCourse` and `takeNearest` (`officers.ts`) carry `distanceNm` into full and by, and `full-and-by` takes `distanceNm` or `forS` as an order of its own ("full and by for a mile").
+- **What a steered distance says has changed a little:** "E for a mile", and at the end "We've run our mile, sir. Steady on E." (`runDone`).
+- **Tests:** `test/cli/proceed.test.ts`; two columns in the table of every order in every state (`order-table-ship.ts`). **Not done:** a named course for a time ("steer south for ten minutes") is not understood, as before.
+
 ## The channel night's officers (2026-12-28)
 
 `the-pilots-channel.md`, "The officers' faults, from the whole mission played". `src/orders/channel-lie-outside.ts`: `lieOutside`, `lyingOutside` (the aims there), `asksFartherOut`, `outsideChecks`, `nearEnough` and `berthDepth` (read by `anchorIfThere`, `anchors.ts`). An

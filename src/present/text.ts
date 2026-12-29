@@ -43,6 +43,7 @@ import { unseenWords, type Unseen } from "../orders/lanterns.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { raidReportWords, raidTripWords } from "./raid-words.ts";
+import { runDone } from "./keep-on-words.ts";
 import { AT_ANCHOR, cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -157,7 +158,7 @@ function orderDone(e: GameEvent, world: World): string | null {
   const d = e.data ?? {};
   const kind = d.kind;
   const v = ours(world).ship;
-  if (kind === "steer" && d.distanceNm !== undefined) return `We've run our ${distanceWords(Number(d.distanceNm))}, sir. Steady on ${compassName(v.heading)}.`;
+  if (d.distanceNm !== undefined || d.forS !== undefined) return runDone(world, d, e.type === "OrderStepDone");
   if (kind === "steer") return `Steady, sir: ${compassName(v.heading)}.`;
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;

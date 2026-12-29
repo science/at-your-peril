@@ -33,13 +33,14 @@ import { boatName, boatParty } from "./boats.ts";
 import { partyOf } from "./landing.ts";
 import { releaseParty } from "./parties.ts";
 import { ceaseFiring } from "./firing.ts";
-import { belay, stopSpeed, stopStation } from "./orders.ts";
+import { belay, endKeepOn, stopSpeed, stopStation } from "./orders.ts";
+import { runWords } from "../core/distance.ts";
 import { trackedVessel } from "./tracked.ts";
 import type { OrderSpec } from "./types.ts";
 import { envOf, ours, type World } from "./world.ts";
 
-export type BelayKey = "course" | "sail" | "sequence" | "grapnels" | "firing" | "boat" | "anchor";
-export const BELAY_KEYS: readonly BelayKey[] = ["course", "sail", "sequence", "grapnels", "firing", "boat", "anchor"];
+export type BelayKey = "run" | "course" | "sail" | "sequence" | "grapnels" | "firing" | "boat" | "anchor";
+export const BELAY_KEYS: readonly BelayKey[] = ["run", "course", "sail", "sequence", "grapnels", "firing", "boat", "anchor"];
 
 /** What a belay leaves to be said after its acknowledgement, and a boat he offers to hoist in (T113). */
 export interface Belayed { after?: string; offerHoistIn?: string }
@@ -109,7 +110,9 @@ export function belayables(world: World): Belayable[] {
     const id = v.crew.task.vessel;
     out.push({ key: "course", label: `keeping ${world.objects.find((o) => o.id === id)?.name ?? id} alongside`, at: world.t - v.crew.task.t });
   }
-  if (v.queue) out.push({ key: "sequence", label: "what was to follow", at: v.order?.issuedAt ?? 0 });
+  const run = v.keepOn?.order;
+  if (run?.spec.kind === "keep-on") out.push({ key: "run", label: `the run of ${run.spec.distanceNm !== undefined ? runWords(run.spec.distanceNm) : `${Math.round(run.spec.forS! / 60)} minutes`}`, at: run.issuedAt });
+  if (v.queue) out.push({ key: "sequence", label: "what was to follow", at: v.order?.issuedAt ?? run?.issuedAt ?? 0 });
   if (v.sailOrder) out.push({ key: "sail", label: sailLabel(v.sailOrder.spec), at: v.sailOrder.issuedAt });
   const g = world.grapple;
   if (g?.phase === "throwing" && !g.fore && !g.aft) out.push({ key: "grapnels", label: "the grapnels", at: g.at ?? 0 });
@@ -144,7 +147,7 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
   const v = ours(world), marks = new Map<BelayKey, unknown>();
   for (const b of belayables(world)) {
     marks.set(b.key, {
-      course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
+      run: v.keepOn, course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
       firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next ?? v.boats.landAfter,
       anchor: turningToWeigh(world) ?? tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS) ?? v.comingTo,
     }[b.key]);
@@ -186,6 +189,9 @@ export function belayThing(world: World, key: BelayKey): Belayed {
       if (v.order || v.crew.task?.kind === "alongside") belay(world); // what was to follow goes with the order it followed
       return {};
     }
+    case "run":
+      endKeepOn(v); // and what was to follow it; she holds on as she is
+      return {};
     case "sequence":
       v.queue = null;
       return {};

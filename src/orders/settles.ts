@@ -49,7 +49,7 @@ export function settles(act: DeckIntent, asked: OrderSpec): boolean {
     // in one list or the other, or this does not compile.
     case "steer": case "full-and-by": case "tack": case "wear": case "heave-to": case "refit": case "make-sail": case "carry-sail":
     case "handle-sail": case "beat-to": case "sail-course": case "round": case "make-for": case "chase": case "bring-to": case "lay-aboard":
-    case "keep-station": case "keep-speed": case "match-course": case "under-way":
+    case "keep-station": case "keep-speed": case "match-course": case "under-way": case "keep-on":
     // Ended by a rule of its own (officers.ts, `hook-on-with-way`), or by nothing but an answer.
     case "hook-on": case "sound-in": case "leave-the-day": case "risk-boat": case "wait-for-light": case "call-for-light": case "tell-tomorrow": case "yaw-beyond":
       return false;

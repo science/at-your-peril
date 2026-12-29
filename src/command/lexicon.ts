@@ -19,6 +19,7 @@ import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
+import { endsWithRun, readKeepOn } from "./keep-on-words.ts";
 import { normalise } from "./normalise.ts";
 import { NOT_READ, plainAfter, plainFirst } from "./plain-service.ts";
 import { readBeGone, readServiceAsk, readStandIn, readWait } from "./service-words.ts";
@@ -148,9 +149,10 @@ const FRAMES: Frame[] = [
     phrases: ["full and by", "keep her full and by", "close hauled", "bring her close hauled", "haul your wind", "on a wind",
       "by the wind", "as close to the wind as she'll lie"],
     read: (rest) => {
-      if (rest === "") return { kind: "full-and-by" };
-      const tack = parseTack(rest);
-      return tack ? { kind: "full-and-by", tack } : null;
+      const run = endsWithRun(rest), side = run ? run.before : rest, limit = run ? { ...(run.distanceNm !== undefined ? { distanceNm: run.distanceNm } : { minutes: run.minutes }) } : {};
+      if (side === "") return { kind: "full-and-by", ...limit };
+      const tack = parseTack(side);
+      return tack ? { kind: "full-and-by", tack, ...limit } : null;
     },
   },
   {
@@ -1149,16 +1151,6 @@ function beat(rest: string): SlotResult {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * A distance to run with no course named (T230, the user: "proceed 1.8 miles", "1.8 miles"): on as she is steering, for so far. The
- * distance alone is that order too; "carry on" and "go ahead" are it only with a distance after them.
- */
-const RUN_ON = /^(?:(?:proceed|continue|carry on|go on|keep on|run on|sail on|stand on|press on|go forwards?|go ahead|go straight(?: on| ahead)?|ahead|sail|run|go|(?:hold|keep|keep to|stay on|continue on|proceed on|maintain) (?:this|your|our|her|the) (?:present )?(?:course|heading)|steady as (?:she|you) goe?s?|steady)(?: (?:ahead|forwards?|onwards?))? ?(?:for )?(?:another )?)?(.+?)(?: (?:ahead|forwards?|onwards?|further|more|straight ahead|(?:on|in|along) (?:this|the|our|her) (?:present |current |same )?(?:course|heading|direction)|as she goes))?$/;
-function runOn(text: string): Intent | null {
-  const m = RUN_ON.exec(text), nm = m ? parseDistance(m[1]!) : null;
-  return nm ? { kind: "steer", course: { kind: "relative", deg: 0 }, distanceNm: nm } : null;
-}
-
-/**
  * Parse one normalised clause with the lexicon alone. A newcomer's words on mission 2's coast are put into its own first where it would take them
  * for something else, and after it where it cannot read them (plain-service.ts).
  */
@@ -1179,7 +1171,7 @@ function parseWords(text: string, ctx: ParseContext): ClauseParse {
   // The orders on deck first: one that reads the clause whole is the order, as when they were read ahead of the parser.
   const deck = readDeck(text, ctx);
   if (deck) return { status: "exact", intent: deck };
-  const on = runOn(text);
+  const on = readKeepOn(text);
   if (on) return { status: "exact", intent: on };
   const successes = new Map<string, Intent>();
   const clarify: { verb: IntentKind; question: string }[] = [];

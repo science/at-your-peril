@@ -139,7 +139,7 @@ import type { CrewEvent } from "../crew/events.ts";
 import { createCrew, orderHelm, orderManoeuvre, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
 import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { issueSteps } from "./orders.ts";
+import { endKeepOn, issueSteps } from "./orders.ts";
 import { conOf, handsChanged } from "./con.ts";
 import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 import { keepBalance } from "./balance.ts";
@@ -388,6 +388,8 @@ export interface Vessel {
   sailOrder: Order | null;
   /** The rest of a sequence of orders ("wear, then steer south"), issued when order `after` is done. */
   queue: { after: number; specs: OrderSpec[] } | null;
+  /** A distance or a time to be run as she is (T266), beside the helm order in force: the metres run of it. Absent when there is none. */
+  keepOn?: { order: Order; run: number };
   /** Seconds steady on the course ordered, toward the course order being done. */
   steadyFor: number;
   /** Metres run through the water, by the log, since the helm order in force was given. */
@@ -1366,7 +1368,7 @@ export function isRoutine(e: GameEvent): boolean {
   // A touch of a vessel meant to be close, short of a hard blow.
   if (e.type === "ContactStarted") return e.data?.meant === true && e.data.how !== "hard";
   if (e.type !== "OrderCompleted") return false;
-  return ROUTINE_ORDERS.has(e.data?.kind as string) && e.data?.distanceNm === undefined;
+  return ROUTINE_ORDERS.has(e.data?.kind as string) && e.data?.distanceNm === undefined && e.data?.forS === undefined;
 }
 
 const BRACING_TOLERANCE = 15; // degrees of yard still to swing
@@ -1386,7 +1388,9 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
   const complete = (o: Order) => {
     o.status = "completed";
     const data: Record<string, unknown> = { orderId: o.id, kind: o.spec.kind };
-    if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
+    if ((o.spec.kind === "steer" || o.spec.kind === "full-and-by" || o.spec.kind === "keep-on") && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
+    // A course for a time is the master's turn from a rake or for a yaw, unless the captain gave the time (T266): his is `regardless`.
+    if (((o.spec.kind === "steer" && o.spec.regardless) || o.spec.kind === "full-and-by" || o.spec.kind === "keep-on") && o.spec.forS !== undefined) data.forS = o.spec.forS;
     if (o.spec.kind === "under-way" && crewEvents.some((e) => e.type === "UnderWayFailed")) data.failed = true;
     if (o.spec.kind === "chase") { data.name = o.spec.name; if (o.spec.how === "rake") data.how = "rake"; }
     // Made for a place in the level's written orders (J6): the master says she is there, and heaves her to on it.
@@ -1449,6 +1453,16 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     complete(sail);
     v.sailOrder = null;
   }
+  const k = v.keepOn;
+  if (k?.order.spec.kind === "keep-on") {
+    const { distanceNm, forS } = k.order.spec;
+    // Hove to or brought up on the way, she runs no further, and that has been told of itself.
+    if (distanceNm !== undefined && (v.crew.manoeuvre?.kind === "heave-to" || v.crew.moored)) endKeepOn(v);
+    else {
+      k.run += Math.max(0, tel.speedKn) * KNOT * DT;
+      if (distanceNm !== undefined ? k.run >= distanceNm * NAUTICAL_MILE : t - k.order.issuedAt >= forS!) { delete v.keepOn; complete(k.order); }
+    }
+  }
   const o = v.order;
   if (!o) return next();
   const spec = o.spec;
@@ -1489,6 +1503,12 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       }
     // falls through: a plain course order is done once she is steady on it
     case "full-and-by": {
+      if (spec.kind === "full-and-by" && spec.forS !== undefined) { done = t - o.issuedAt >= spec.forS; break; }
+      if (spec.kind === "full-and-by" && spec.distanceNm !== undefined) {
+        v.run += Math.max(0, tel.speedKn) * KNOT * DT;
+        done = v.run >= spec.distanceNm * NAUTICAL_MILE;
+        break;
+      }
       const helm = v.crew.helm.order;
       const error = helm.kind === "course" ? norm180(helm.heading - v.ship.heading)
         : helm.kind === "wind" ? norm180(tel.twa - helm.twa) : 99;

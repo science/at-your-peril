@@ -16,7 +16,7 @@ import { conOf, sameHands, type Con } from "../orders/con.ts";
 import { nearestFoe } from "../orders/refit.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { ours, type World } from "../orders/world.ts";
-import { describeOrder } from "./view.ts";
+import { describeOrder, forWords } from "./view.ts";
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -125,9 +125,12 @@ export function underWayAim(world: World): string | null {
 
 const join = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "");
 
+/** What the master means to do with what he holds, in one phrase: "steer the hoy's course and hold her speed with the sails". */
+export const intended = (world: World, con: Con = conOf(world)): string => join(aims(world, con));
+
 /** "I intend to steer the hoy's course and hold her speed with the sails." */
 function intend(world: World, con: Con): string {
-  return `I intend to ${join(aims(world, con))}.`;
+  return `I intend to ${intended(world, con)}.`;
 }
 
 /** The captain's own order that stands for the helm and for the sails (null where none does, or the master has it). */
@@ -137,7 +140,7 @@ function captains(world: World, con: Con): { helm: string | null; sails: string 
   // Riding to an anchor she is not hove to, whatever the helm was left at as she came to (the deck worker's play).
   const asLeft = v.crew.manoeuvre?.kind === "heave-to" ? (v.crew.moored ? "riding to her anchor" : "hove to") : steered.kind === "course" ? `steer ${compassName(steered.heading)}` : steered.kind === "wind" ? "full and by" : null;
   return {
-    helm: con.helm !== "captain" ? null : v.order ? describeOrder(v.order.spec) : asLeft,
+    helm: con.helm !== "captain" ? null : [v.order ? describeOrder(v.order.spec) : asLeft, v.keepOn?.order.spec.kind === "keep-on" ? forWords(v.keepOn.order.spec) : null].filter(Boolean).join(" ") || null,
     sails: con.sails === "captain" && sail ? (sail.kind === "make-sail" ? sail.preset : describeOrder(sail)) : null,
   };
 }

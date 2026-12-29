@@ -48,7 +48,9 @@ export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps";
 export type Intent =
   /** With a distance, hold the course until the log shows it run, then ask for orders. */
   | { kind: "steer"; course: Course; distanceNm?: number }
-  | { kind: "full-and-by"; tack?: Hand }
+  | { kind: "full-and-by"; tack?: Hand; distanceNm?: number; minutes?: number }
+  /** "Proceed 1 mile", "carry on for ten minutes" (T266): as she is, for one or the other. `hold`: he named the course or the tack she is on. */
+  | { kind: "keep-on"; distanceNm?: number; minutes?: number; hold?: "course" | "tack" }
   | { kind: "tack" }
   | { kind: "wear" }
   | { kind: "heave-to" }

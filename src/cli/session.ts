@@ -137,7 +137,8 @@ import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/sh
 import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
 import { boatName, heldForWay, noBoatLeft, shoreBoat } from "../orders/boats.ts";
-import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
+import { followsRun, keepOnAnswer } from "../present/keep-on-words.ts";
+import { agoWords, canvasOut, declinedWords, describeOrder, forWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION, enemyInSight } from "../orders/quarters.ts";
@@ -1301,7 +1302,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       resume(s.clock);
       return [...deckSaid, ...drain(s, [weighing])];
     }
-    if (weighingNow(ours(world)) && !["make-sail", "handle-sail", "carry-sail", "shiver", "spill"].includes(specs[0]!.kind)) {
+    if (weighingNow(ours(world)) && !["make-sail", "handle-sail", "carry-sail", "shiver", "spill", "keep-on"].includes(specs[0]!.kind)) {
       const up = weighThen(world, ours(world), specs);
       resume(s.clock);
       if (up) return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: ${specs.map((x) => describeOrder(x)).join(", then ")}, as soon as the anchor's up, in ${minutesSaid(up.seconds)}.`)])];
@@ -2603,7 +2604,7 @@ function issueAndAcknowledge(world: World, specs: OrderSpec[]): string {
 /** Steering, turning or a speed ordered with no way on her, and nothing that would give her any (T247): he takes the order, and says why it will not come about yet. */
 function nothingToSteerBy(world: World, spec: OrderSpec): string {
   const me = ours(world), still = Math.abs(me.ship.u) < 0.5 && !sweepsOut(me) && !lyingFast(me);
-  const turns = spec.kind === "steer" || spec.kind === "full-and-by" || spec.kind === "wear" || spec.kind === "tack";
+  const turns = spec.kind === "steer" || (spec.kind === "keep-on" && !me.ship.aground) || spec.kind === "full-and-by" || spec.kind === "wear" || spec.kind === "tack";
   if (turns && me.ship.aground && Math.abs(me.ship.u) < 0.5) return " But she's aground, and won't turn till she floats.";
   if (!still || !(turns || spec.kind === "keep-speed")) return "";
   if (world.wind.meanSpeed < CALM) return " But there's not a breath, and she has no way on her to steer by.";
@@ -2632,7 +2633,10 @@ function issueAndSay(world: World, specs: OrderSpec[]): string {
   // Bound for the pilot's entry again, he means to go in after all (channel-lie-outside.ts).
   if (specs.some((x) => x.kind === "make-for" && x.target === ENTRY)) goesIn(world);
   const issued = issueOrders(world, specs);
-  const acknowledged = issued.spec.kind === "under-way" ? underWayReply(world, issued.why, first.kind === "steer") : acknowledge(first, world, canvas);
+  const acknowledged = issued.spec.kind === "under-way" ? `${underWayReply(world, issued.why, first.kind === "steer")}${first.kind === "keep-on" ? ` Then she'll go on ${forWords(first)}.` : ""}`
+    // Hove to, and told to proceed so far (T266): the filling away is said with it.
+    : lying && first.kind === "full-and-by" && forWords(first) && !goingRound(world) ? `Aye aye, sir: I'll fill away, and keep her full and by ${forWords(first)}.`
+    : `${acknowledge(first, world, canvas)}${first.kind === "keep-on" && specs.length === 1 ? followsRun(world) : ""}`;
   // An order about a vessel: the master says what the watch makes of her, or how long until it has her figure.
   const about = specs.slice(0, alongside ? 2 : 1).find((x) => x.kind === "keep-station" || x.kind === "match-course");
   const figure = about && (about.kind === "keep-station" || about.kind === "match-course") ? figureWithOrder(world, about.target) : null;
@@ -2679,14 +2683,15 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": if (spec.seaward) return `Aye aye, sir. I'll stand her out to sea: ${compassName(spec.heading)}, and ${distanceWords(spec.distanceNm!)} of it will give us an offing.`;
       if (turnsAtAnchor(ours(world), spec)) return `Aye aye, sir: the sweeps shall turn her head to ${compassName(spec.heading)}, and hold it there.`;
-      return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
+      return spec.distanceNm === undefined && !(spec.forS !== undefined && spec.regardless) ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} ${forWords(spec)}.`;
+    case "keep-on": return keepOnAnswer(world, spec);
     case "full-and-by": {
       const round = goingRound(world);
       // A course ordered that rounds to the nearest she lies, taken without asking (T91): the course said.
-      const at = spec.nearest === undefined ? "" : `: ${compassName(spec.nearest)}`;
-      if (spec.wanted !== undefined) return `She'll not lie ${compassName(spec.wanted)}, sir. I've put her as near it as she'll go: ${compassName(spec.nearest!)}, full and by.`;
-      if (round === null) return `Full and by, sir${at}.`;
-      const tack = `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack, sir`;
+      const at = spec.nearest === undefined ? "" : `: ${compassName(spec.nearest)}`, run = forWords(spec) && ` ${forWords(spec)}`;
+      if (spec.wanted !== undefined) return `She'll not lie ${compassName(spec.wanted)}, sir. I've put her as near it as she'll go: ${compassName(spec.nearest!)}, full and by${run}.`;
+      if (round === null) return `Full and by${run}, sir${at}.`;
+      const tack = `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack${run}, sir`;
       return at ? `${tack}${at}.${round === "." ? "" : ` ${round.charAt(2).toUpperCase()}${round.slice(3)}`}` : `${tack}${round}`;
     }
     case "tack": return spec.regardless ? "We'll try her, sir. Ready about!" : "Ready about, sir. Aye aye.";

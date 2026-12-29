@@ -130,7 +130,7 @@ ORDERS: STEERING AND MANOEUVRING
 
 Courses (points, quarter points or degrees; a point alone, "N", is a course, even asked a question):
   steer SW by W               steer 225               steer NW by N ¼ N    ("set course 225" too)
-  steer ESE 9.3 cables | steer 330 for 2 miles | proceed 1.8 miles   (as she heads; he reports)
+  steer ESE 9.3 cables        proceed 1 mile | carry on for ten minutes   (as she is; he reports)
   two points to starboard | ten degrees to port | port 15    (a turn from her present heading)
   a little more to the west   more to the east        (3 degrees; 6; "a good deal more", 12)
   luff a point | bear away two points               (toward the wind | away from it)
@@ -168,7 +168,7 @@ unasked: "Full and by, sir: N by W." With sternway (half a knot astern) the helm
 and you are told. A course ordered while she lies in irons or has sternway hands her to the
 master to get her onto it, as "get her under way, then steer" would.
 
-Plain speech works too: "set a course ESE 9.3 cables", "bring her two points to starboard",
+Plain speech works too: "bring her two points to starboard", "stay on this tack for half a mile",
 "put her about". See help speech for how your words are understood.
 More: docs/player/orders.md
 ```

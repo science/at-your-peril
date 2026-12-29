@@ -75,6 +75,7 @@ import {
 import { sightOf } from "../orders/midshipman.ts";
 import { boatWorkInHand, type BoatStage, type BoatWorkKind } from "../crew/boats.ts";
 import { isSet, mastStation, presetSet } from "../ship/ship.ts";
+import type { OrderSpec } from "../orders/types.ts";
 import { describeOrder, perceive, spilledWords, type CaptainView } from "../present/view.ts";
 import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { conOf, type Con } from "../orders/con.ts";
@@ -1419,7 +1420,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     }),
     forces: JSON.parse(JSON.stringify(forces)) as ShipFrame["forces"],
     crew: {
-      order: order ? describeOrder(order.spec) + runSoFar(v) : null,
+      order: [order ? describeOrder(order.spec) + runSoFar(order.spec, v.run) : null, v.keepOn ? describeOrder(v.keepOn.order.spec) + runSoFar(v.keepOn.order.spec, v.keepOn.run) : null].filter(Boolean).join("; ") || null,
       sailOrder: sailOrder ? describeOrder(sailOrder.spec) : null,
       manoeuvre: crew.manoeuvre ? { kind: crew.manoeuvre.kind, phase: crew.manoeuvre.phase } : null,
       helm: { ...helm },
@@ -1692,10 +1693,9 @@ function exerciseFrame(world: World): ExerciseFrame | null {
 }
 
 /** For a course order with a distance: how far the log has run so far, for UAT in the god view. */
-function runSoFar(v: Vessel): string {
-  const spec = v.order?.spec;
-  if (spec?.kind !== "steer" || spec.distanceNm === undefined) return "";
-  const run = v.run / NAUTICAL_MILE;
+function runSoFar(spec: OrderSpec, metres: number): string {
+  if ((spec.kind !== "steer" && spec.kind !== "full-and-by" && spec.kind !== "keep-on") || spec.distanceNm === undefined) return "";
+  const run = metres / NAUTICAL_MILE;
   return run === 0 ? " (0 run)" : ` (${distanceWords(run < 1 ? Math.round(run * 100) / 100 : run)} run)`;
 }
 

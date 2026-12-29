@@ -34,7 +34,8 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
       return ["absolute", "relative", "wind", "toward"].includes(i.course.kind) && Number.isFinite(i.course.deg)
         && (i.course.kind !== "absolute" || (i.course.deg >= 0 && i.course.deg < 360))
         && (i.distanceNm === undefined || i.distanceNm > 0);
-    case "full-and-by": return i.tack === undefined || SIDES.has(i.tack);
+    case "full-and-by": return (i.tack === undefined || SIDES.has(i.tack)) && (i.distanceNm === undefined || i.distanceNm > 0) && (i.minutes === undefined || i.minutes > 0);
+    case "keep-on": return ((i.distanceNm ?? 0) > 0) !== ((i.minutes ?? 0) > 0) && (i.hold === undefined || i.hold === "course" || i.hold === "tack");
     case "make-sail": return ctx.presets.includes(i.preset);
     case "shift-sail": return ["less", "more", "reef", "unreef"].includes(i.by);
     case "handle-sail": return SAIL_WORK.includes(i.work) && canonicalSails(i.sails) === i.sails;

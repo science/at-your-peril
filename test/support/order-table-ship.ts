@@ -52,6 +52,8 @@ export const SAIL_COLUMNS: Column[] = [
   { order: "take in all sail", say: "take in all sail", done: plan("bare poles"), most: 25 },
   { order: "reef the topsails", say: "reef the topsails", done: (w) => ["fore-topsail", "main-topsail"].some((id) => (me(w).sails[id]?.reef ?? 0) > 0) && ours(w).crew.sails.plan === null, most: 25 },
   { order: "make three knots", say: "make three knots", done: (w) => Math.abs(me(w).u / KNOT - 3) < 0.6, holds: 2, most: 30 },
+  { order: "proceed half a mile", say: "proceed half a mile", done: (w, from) => Math.hypot(me(w).x - from.x, me(w).y - from.y) > 0.4 * 1852 && !ours(w).keepOn, most: 40 },
+  { order: "carry on for ten minutes", say: "carry on for ten minutes", done: (w, from) => w.t - from.t >= 600 && !ours(w).keepOn, most: 15 },
   { order: "get her under way", say: "get her under way", done: (w) => me(w).u > KNOT, holds: 1, most: 25 },
 ];
 

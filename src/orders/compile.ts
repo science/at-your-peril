@@ -11,6 +11,7 @@ import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
 import { nearerPoint, STAND_IN_WHOLE } from "./light-search.ts";
 import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { wayIn } from "./channel-way.ts";
+import { keepOnOrders } from "./keep-on.ts";
 import { orderedPlace, servicePlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
@@ -46,7 +47,7 @@ export function compileDirective(world: World, d: Directive): Compiled {
   if (d.intent.kind === "ask") return d.then ? { error: QUESTION_IN_SEQUENCE } : { ask: d.intent.about, ...(d.intent.side ? { side: d.intent.side } : {}), ...(d.intent.job ? { job: d.intent.job } : {}), ...(d.intent.of ? { of: d.intent.of } : {}), ...(d.intent.crews ? { crews: true as const } : {}) };
   const specs: OrderSpec[] = [];
   for (let step: Directive | undefined = d; step; step = step.then) {
-    const spec = compileIntent(world, step.intent);
+    const spec = step.intent.kind === "keep-on" ? keepOnOrders(world, step.intent, !step.then) : compileIntent(world, step.intent);
     if (typeof spec === "string") return { error: spec };
     if ("offered" in spec) return spec;
     specs.push(...(Array.isArray(spec) ? spec : [spec]));
@@ -93,7 +94,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       const heading = resolveCourse(world, i.course);
       return i.distanceNm === undefined ? { kind: "steer", heading } : { kind: "steer", heading, distanceNm: i.distanceNm };
     }
-    case "full-and-by": return i.tack ? { kind: "full-and-by", tack: i.tack } : { kind: "full-and-by" };
+    case "keep-on": return keepOnOrders(world, i, false);
+    case "full-and-by": return { kind: "full-and-by", ...(i.tack ? { tack: i.tack } : {}), ...(i.distanceNm !== undefined ? { distanceNm: i.distanceNm } : i.minutes !== undefined ? { forS: Math.round(i.minutes * 60) } : {}) };
     case "tack": case "wear": case "heave-to": case "refit": return { kind: i.kind };
     case "stand-out": {
       const line = seaByTheLine(world), heading = line === null ? seawardCourse(world, ours(world)) : standBackHeading(world, ours(world), line);

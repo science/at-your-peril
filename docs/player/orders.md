@@ -26,8 +26,15 @@ north.
     knotted)".
 - `steer ESE 9.3 cables`, `steer 330 for 2 miles`: a course for a set distance. When she has
   run it, the officer reports, and `next` stops there. A cable is a tenth of a nautical mile.
-- `proceed 1.8 miles`, `hold this course for 5 cables`, or the distance alone, `1.8 miles`: on as
-  she is steering, for so far. He names the course back to you, and reports when she has run it.
+- `proceed 1.8 miles`, `carry on for ten minutes`, or the distance alone, `1.8 miles`: on as she is,
+  for so far or so long. He says what that is, "Aye aye, sir: full and by for a mile", and reports
+  when it is done: "We've run our mile, sir. Full and by on the larboard tack." Nothing else is
+  changed by it. If the master has work in hand, such as beating to a mark or keeping station, he
+  goes on with that, and tells you when you have run your distance. Hove to, a distance means that
+  he fills away for it, while a time means that she lies as she is. At anchor she can run no
+  distance, and he says so. `belay` gives up the distance and leaves her as she goes.
+- `hold this course for 5 cables`, `stay on this tack for half a mile`: the same, but if the master
+  is working her to a mark or a ship, he leaves that for so long, and then takes it up again.
 - `two points to starboard`, `ten degrees to port`, `a point to larboard`: a turn from the
   heading she has now. "Port" and "larboard" both mean left.
 - `port 15`, `steer starboard 10`, `turn 10 degrees to starboard`: in a turn, a bare number is

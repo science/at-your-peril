@@ -814,7 +814,8 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
   const side = off > 0 || (off === 0 && norm180(wind - v.ship.heading) >= 0) ? 1 : -1;
   const tack = side > 0 ? "starboard" : "larboard";
   const facts = { course: String(first.heading), nearest: String(norm360(wind - side * close)), tack, ahead: Math.abs(off) < POINT ? "yes" : "no" };
-  const proposal: OrderSpec = { kind: "full-and-by", tack };
+  // The distance he gave is kept, full and by (T266); an offing is the master's own, on the course he chose for it.
+  const proposal: OrderSpec = { kind: "full-and-by", tack, ...(first.distanceNm !== undefined && !first.seaward ? { distanceNm: first.distanceNm } : {}) };
   const his = ofKind("cannot-lie");
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), orders: [{ ...first, regardless: true }, ...specs.slice(1)] };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
@@ -828,7 +829,7 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
  */
 export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   const o = world.officers, v = ours(world), first = specs[0];
-  if (first?.kind !== "steer" || first.distanceNm !== undefined || first.regardless || !o.enabled || o.silenced.includes("cannot-lie") || turnsAtAnchor(v, first) || underSweeps(v)) return specs;
+  if (first?.kind !== "steer" || first.seaward || first.regardless || !o.enabled || o.silenced.includes("cannot-lie") || turnsAtAnchor(v, first) || underSweeps(v)) return specs;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return specs;
   const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
   const off = norm180(wind - first.heading);
@@ -837,7 +838,7 @@ export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
   const point = (deg: number) => Math.round(norm360(deg) / POINT) % 32;
   const same = point(first.heading) === point(wind - side * close), now = norm180(wind - v.ship.heading);
   if (!same && !(byTheSands(world) && Math.sign(now) === side)) return specs;
-  return [{ kind: "full-and-by", tack: side > 0 ? "starboard" : "larboard", nearest: norm360(wind - side * close), ...(same ? {} : { wanted: first.heading }) }, ...specs.slice(1)];
+  return [{ kind: "full-and-by", tack: side > 0 ? "starboard" : "larboard", nearest: norm360(wind - side * close), ...(same ? {} : { wanted: first.heading }), ...(first.distanceNm !== undefined ? { distanceNm: first.distanceNm } : {}) }, ...specs.slice(1)];
 }
 
 /** Out of irons (out-of-irons.md, I4): she has lain in irons this long since she missed stays, and he tells the captain (s). */

@@ -13,6 +13,7 @@ import type { PrizeStep } from "../orders/prizes.ts";
 import { comingBackNow, unansweredTo } from "../orders/seeing-done.ts";
 import { LINE } from "../orders/to-the-line.ts";
 import { ours, type World } from "../orders/world.ts";
+import { runInHand } from "./keep-on-words.ts";
 import { minutesWords } from "./view.ts";
 
 export interface AimWords { id: string; at: number; words: string; stands: string }
@@ -48,7 +49,8 @@ export function aimsInHand(world: World): AimWords[] {
   const lit: AimWords[] = land?.light
     ? [{ id: land.boat, at: land.at ?? 0, words: `The ${boatName(me.cls, land.boat)} to ${land.how === "land" ? "land" : "take off"} ${partyOf(world, land.party)?.name ?? "the party"}`, stands: "she waits for their light on the shore" }]
     : [];
-  return lit.concat((world.kept ?? []).filter((a) => !a.own).map((a) => {
+  const run = runInHand(world);
+  return (run ? [run] : []).concat(lit, (world.kept ?? []).filter((a) => !a.own).map((a) => {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
     if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };

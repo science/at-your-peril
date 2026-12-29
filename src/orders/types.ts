@@ -23,7 +23,14 @@ export type OrderSpec =
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */
   /** `nearest`: the course she lies at that, when the captain ordered one that rounds to it (T91): said as it is taken. */
-  | { kind: "full-and-by"; tack?: "starboard" | "larboard"; nearest?: number; /** The course he ordered, when she would not lie so near as that. */ wanted?: number }
+  | { kind: "full-and-by"; tack?: "starboard" | "larboard"; nearest?: number; /** The course he ordered, when she would not lie so near as that. */ wanted?: number;
+      /** For so far by the log (nm), or so long (s), and then he reports, holding it (T266). */
+      distanceNm?: number; forS?: number }
+  /**
+   * Whatever she is doing, for so far (nm) or so long (s), and then he reports (T266): "proceed 1 mile". It is measured beside the helm order in
+   * force (`Vessel.keepOn`), which it neither changes nor ends.
+   */
+  | { kind: "keep-on"; distanceNm?: number; forS?: number }
   /**
    * Go about. `regardless`: the captain has heard the master's doubt that she will stay, and means
    * it (out-of-irons.md); he does not question it again.
@@ -58,7 +65,8 @@ export type OrderSpec =
    */
   | { kind: "fill"; groups: TrimGroupId[]; name: string }
   /** Work up to a point this far away on this bearing from where she is now. */
-  | { kind: "beat-to"; bearing: number; distanceNm: number }
+  /** `at`: the point itself, taken up again after a run on one tack (T266). */
+  | { kind: "beat-to"; bearing: number; distanceNm: number; at?: { x: number; y: number } }
   /** Sea trials: the master sails what is left of the course. */
   | { kind: "sail-course" }
   /** Round a buoy (by id), leaving it to the side given, or the side the course asks. */

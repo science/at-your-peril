@@ -47,6 +47,17 @@ export function distanceWords(nm: number): string {
   return `${m} mile${m === 1 ? "" : "s"}`;
 }
 
+/** A distance to be run, as it is said back (T266): "a mile", "half a mile", "two miles", "five cables", "9.3 cables". */
+export function runWords(nm: number): string {
+  const m = round(nm, 2), c = round(nm * 10, 2);
+  if (m === 1) return "a mile";
+  if (m === 0.5) return "half a mile";
+  if (m === 1.5) return "a mile and a half";
+  if (c === 1) return "a cable";
+  if (m > 1 && Number.isInteger(m)) return `${numberWords(m)} miles`;
+  return m < 1 && Number.isInteger(c) ? `${numberWords(c)} cables` : distanceWords(nm);
+}
+
 /**
  * A range as the eye judges it (nm): the coarser the further off (the-captains-view.md, "Range by
  * eye"). To the half cable inside five cables, the cable inside two miles, the half mile inside

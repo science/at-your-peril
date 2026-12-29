@@ -14,6 +14,7 @@ import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, VERBS, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
+import { findKeepOn } from "./keep-on-words.ts";
 import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, HELD_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { findPlaceAsked } from "./lexicon.ts";
@@ -385,7 +386,7 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
     }
     case "luff": return ok({ kind: "steer", course: { kind: "wind", deg: findAmount(clause) ?? POINT } });
     case "bear_away": return ok({ kind: "steer", course: { kind: "wind", deg: -(findAmount(clause) ?? POINT) } });
-    case "steady": return ok({ kind: "steer", course: { kind: "relative", deg: 0 } });
+    case "steady": return ok(findKeepOn(clause) ?? { kind: "steer", course: { kind: "relative", deg: 0 } });
     case "full_and_by": {
       const tack = findSide(clause);
       return ok(tack ? { kind: "full-and-by", tack } : { kind: "full-and-by" });
@@ -902,6 +903,7 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
     return unused(clause, outcome, all.filter((m) => m.index < d.index || m.index >= d.index + d.text.length));
   }
   const i = outcome.status === "exact" ? outcome.intent : null;
+  if (i?.kind === "keep-on" && i.minutes !== undefined) return unused(clause, outcome, all.filter((m) => !/^(?:minutes?|hours?)$/.test(m.word)));
   const run = i && "distanceNm" in i && i.distanceNm !== undefined ? findRun(clause) : null;
   const used = (at: number) => !!run && at >= run.index && at < run.index + run.text.length;
   return unused(clause, outcome, all.filter((m) => !used(m.index)));

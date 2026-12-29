@@ -685,11 +685,7 @@
       "expect": {
         "kind": "directive",
         "intent": {
-          "kind": "steer",
-          "course": {
-            "kind": "relative",
-            "deg": 0
-          },
+          "kind": "keep-on",
           "distanceNm": 1.8
         }
       },
@@ -697,13 +693,160 @@
         "1.8 miles",
         "Proceed for 1.8 miles",
         "stand on for 1.8 miles",
-        "hold this course for 1.8 miles",
         "carry on for 1.8 miles",
         "go forward 1.8 miles",
         "ahead 1.8 miles",
         "sail on another 1.8 miles",
+        "steady as she goes for 1.8 miles",
+        "keep going for 1.8 miles",
+        "keep on for 1.8 miles",
+        "hold on for 1.8 miles",
+        "keep her so for 1.8 miles",
+        "carry on as we are for 1.8 miles"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "proceed-a-mile",
+      "section": "conning",
+      "status": "active",
+      "canonical": "proceed 1 mile",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "distanceNm": 1
+        }
+      },
+      "lexicon": [
+        "proceed 1 mile",
+        "proceed another mile",
+        "keep going for a mile",
+        "let her run on for a mile"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "hold-this-course-1.8-miles",
+      "section": "conning",
+      "status": "active",
+      "canonical": "hold this course for 1.8 miles",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "distanceNm": 1.8,
+          "hold": "course"
+        }
+      },
+      "lexicon": [
+        "hold this course for 1.8 miles",
         "continue 1.8 miles on this heading",
-        "steady as she goes for 1.8 miles"
+        "stay on this course for another 1.8 miles",
+        "maintain course for 1.8 miles"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "stay-on-this-tack-half-a-mile",
+      "section": "conning",
+      "status": "active",
+      "canonical": "stay on this tack for half a mile",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "distanceNm": 0.5,
+          "hold": "tack"
+        }
+      },
+      "lexicon": [
+        "stay on this tack for half a mile",
+        "keep on this tack for half a mile",
+        "carry on half a mile on this tack",
+        "hold this tack for half a mile"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "carry-on-ten-minutes",
+      "section": "conning",
+      "status": "active",
+      "canonical": "carry on for ten minutes",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "minutes": 10
+        }
+      },
+      "lexicon": [
+        "carry on for ten minutes",
+        "keep going for 10 minutes",
+        "stand on for ten minutes more",
+        "keep on as we are for ten minutes"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "stay-on-this-tack-an-hour",
+      "section": "conning",
+      "status": "active",
+      "canonical": "stay on this tack for half an hour",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "minutes": 30,
+          "hold": "tack"
+        }
+      },
+      "lexicon": [
+        "stay on this tack for half an hour",
+        "continue on this tack for half an hour"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "full-and-by-a-mile",
+      "section": "conning",
+      "status": "active",
+      "canonical": "full and by for a mile",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "full-and-by",
+          "distanceNm": 1
+        }
+      },
+      "lexicon": [
+        "full and by for a mile",
+        "keep her full and by for 1 mile"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "full-and-by-starboard-ten-minutes",
+      "section": "conning",
+      "status": "active",
+      "canonical": "full and by on the starboard tack for ten minutes",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "full-and-by",
+          "tack": "starboard",
+          "minutes": 10
+        }
+      },
+      "lexicon": [
+        "full and by on the starboard tack for ten minutes"
       ],
       "jev": [],
       "model": []

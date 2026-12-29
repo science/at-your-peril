@@ -83,6 +83,13 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  if (spec.kind === "keep-on") {
+    // Another distance takes an earlier one's place, and what was to follow that follows this.
+    const o = v.order, had = v.keepOn?.order ?? (o && (o.spec.kind === "full-and-by" || (o.spec.kind === "steer" && !o.spec.seaward)) && endsDefinitely(o.spec) ? o : null);
+    if (had) { had.status = "belayed"; if (o === had) v.order = null; if (v.queue?.after === had.id) v.queue.after = order.id; }
+    v.keepOn = { order, run: 0 };
+    return order;
+  }
   if (spec.kind === "signal-gun") {
     // At once, beside the orders in force: the gunner sees to it.
     fireSignalGun(world, spec.to);
@@ -375,7 +382,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       const d = spec.distanceNm * NAUTICAL_MILE;
       const b = toRad(spec.bearing);
       crew.manoeuvre = null;
-      beatTo(crew, { x: ship.x + d * Math.sin(b), y: ship.y + d * Math.cos(b) });
+      beatTo(crew, spec.at ? { ...spec.at } : { x: ship.x + d * Math.sin(b), y: ship.y + d * Math.cos(b) });
       break;
     }
   }
@@ -643,8 +650,19 @@ export function issueOrders(world: World, specs: OrderSpec[], v: Vessel = ours(w
   const [first, ...rest] = specs;
   if (!first) throw new Error("no orders");
   const waitsOnSail = v.sailOrder !== null && v.queue?.after === v.sailOrder.id;
-  if (rest.length || !isSailOrder(first) || waitsOnSail) v.queue = null;
-  return issueSteps(world, specs, v);
+  if (rest.length || !(isSailOrder(first) || first.kind === "keep-on") || waitsOnSail) v.queue = null;
+  const run = v.keepOn, was = v.order, order = issueSteps(world, specs, v);
+  // Another order for the helm ends a run in hand (T266); a turn for the minute, from a rake or to fire, does not.
+  if (run && v.keepOn === run && v.order && v.order !== was && !(first.kind === "steer" && first.forS !== undefined)) endKeepOn(v);
+  return order;
+}
+
+/** The distance or the time to be run as she is (T266) is given up, and what was to follow it. */
+export function endKeepOn(v: Vessel): void {
+  if (!v.keepOn) return;
+  v.keepOn.order.status = "belayed";
+  if (v.queue?.after === v.keepOn.order.id) v.queue = null;
+  delete v.keepOn;
 }
 
 /**
@@ -656,6 +674,8 @@ export function issueOrders(world: World, specs: OrderSpec[], v: Vessel = ours(w
 export function issueSteps(world: World, specs: OrderSpec[], v: Vessel = ours(world), sail = true): Order {
   specs = underWayOnto(world, specs, v);
   if (sail) specs = withSail(world, specs, v);
+  // Told to go on as she is, and she lies in irons (T266): he gets her under way for it.
+  if (sail && specs[0]?.kind === "keep-on" && isOurs(world, v) && !v.ship.aground && !(underSweeps(v) && sweepsPulling(world, v)) && stalled(v, envOf(world))) specs = [{ kind: "under-way" }, ...specs];
   const together = stepsTogether(specs);
   let order: Order | undefined;
   for (const spec of specs.slice(0, together)) order = issueOrder(world, spec, v);
@@ -856,6 +876,8 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "steer":
       return spec.distanceNm !== undefined;
     case "full-and-by":
+    case "keep-on":
+      return spec.distanceNm !== undefined || spec.forS !== undefined;
     case "carry-sail": // a standing order: it holds until another sail order replaces it
     case "keep-station": // standing, too: on station, he keeps it
     case "keep-speed": // and a speed of our own
@@ -871,6 +893,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
  */
 export function objectiveInHand(world: World, v: Vessel = ours(world)): Order | null {
   if (v.order && endsDefinitely(v.order.spec)) return v.order;
+  if (v.keepOn) return v.keepOn.order;
   return v.sailOrder && endsDefinitely(v.sailOrder.spec) ? v.sailOrder : null;
 }
 
@@ -878,6 +901,7 @@ export function objectiveInHand(world: World, v: Vessel = ours(world)): Order | 
 export function belay(world: World, v: Vessel = ours(world)): Order | null {
   const o = v.order;
   v.queue = null;
+  endKeepOn(v);
   if (o) o.status = "belayed";
   v.order = null;
   for (const g of TRIM_GROUPS) v.ship.trim[g].mode = "auto";

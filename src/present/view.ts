@@ -8,7 +8,7 @@ import { NUMBER_WORDS, numberWords, possessive } from "../core/words.ts";
 import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
-import { byEye as eyeNm, distanceWords, rangeWords } from "../core/distance.ts";
+import { byEye as eyeNm, distanceWords, rangeWords, runWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { anchorName } from "../ship/ground-tackle.ts";
 import { CABLE, toKnots, NAUTICAL_MILE, YARD } from "../core/units.ts";
@@ -160,7 +160,7 @@ export function perceive(world: World): CaptainView {
     sails: sailsSet(world),
     ...sweepsSaid(world),
     sea: seaDescription(world.sea.waveHeight),
-    order: ours(world).order ? describeOrder(ours(world).order!.spec) : heldCourse(ours(world)),
+    order: [ours(world).order ? describeOrder(ours(world).order!.spec) : heldCourse(ours(world)), ours(world).keepOn ? describeOrder(ours(world).keepOn!.order.spec) : null].filter(Boolean).join("; ") || null,
     sailOrder: ours(world).sailOrder ? describeOrder(ours(world).sailOrder!.spec) : null,
     activity: activity(world),
     mark: task ? {
@@ -277,6 +277,10 @@ export function agoWords(s: number): string {
   const m = Math.round(s / 60);
   return m < 1 ? "just now" : m === 1 ? "a minute ago" : `${m} minutes ago`;
 }
+/** A time ordered, as it is said back (T266): "ten minutes", "half an hour", "an hour and a half". */
+export const timeWords = (s: number): string => (s >= 3600 && s % 900 === 0 ? hoursWords(s) : s === 1800 ? "half an hour" : s === 60 ? "a minute" : s < 60 ? `${Math.round(s)} seconds` : minutesWords(s));
+/** A distance or a time ordered: "for a mile", "for ten minutes"; nothing, if neither was. */
+export const forWords = (d: { distanceNm?: number; forS?: number }): string => (d.distanceNm !== undefined ? `for ${runWords(d.distanceNm)}` : d.forS !== undefined ? `for ${timeWords(d.forS)}` : "");
 export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
 /** The status's line of quarters: clearing, cleared, the guns and their standing orders. */
@@ -523,8 +527,9 @@ export function describeOrder(spec: OrderSpec): string {
     case "yaw-beyond": return "yaw her and fire at this range";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;
     case "repel-boarders": return "muster the people to repel boarders";
-    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` for ${distanceWords(spec.distanceNm)}`}`;
-    case "full-and-by": return spec.tack ? `full and by, ${spec.tack} tack` : "full and by";
+    case "steer": return `${spec.seaward ? "stand out to sea, " : ""}steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` ${forWords(spec)}`}`;
+    case "full-and-by": return `full and by${spec.tack ? `, ${spec.tack} tack` : ""}${spec.distanceNm !== undefined || spec.forS !== undefined ? `${spec.tack ? "," : ""} ${forWords(spec)}` : ""}`;
+    case "keep-on": return `go on as she is ${forWords(spec)}`;
     case "tack": return "come about";
     case "wear": return "wear ship";
     case "heave-to": return "heave to";

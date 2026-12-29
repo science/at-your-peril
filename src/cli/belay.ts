@@ -23,6 +23,7 @@ const FILL = new Set(["the", "that", "this", "order", "orders", "my", "our", "of
 const ALL = new Set(["all", "everything", "both", "every", "lot"]);
 /** The words each thing answers to. */
 const WORDS: Record<BelayKey, ReadonlySet<string>> = {
+  run: new Set(["run", "running", "distance", "mile", "miles", "time"]),
   course: new Set(["course", "helm", "heading", "turn", "turning", "tack", "tacking", "wear", "wearing", "manoeuvre", "maneuver", "station", "chase",
     "laying", "aboard", "alongside", "steering", "heaving", "to"]),
   sail: new Set(["sail", "sails", "canvas", "reef", "reefs", "reefing", "making", "shortening", "setting", "furling", "matching", "speed", "carrying", "hands"]),
@@ -36,7 +37,7 @@ const WORDS: Record<BelayKey, ReadonlySet<string>> = {
   anchor: new Set(["anchor", "anchors", "weighing", "weigh", "capstan", "cable", "heaving", "heave", "in", "at", "best", "small", "bower", "sheet"]),
 };
 /** Checked in this order: "avast heaving" is the grapnels, "belay heaving to" the course. */
-const ORDER: BelayKey[] = ["grapnels", "sail", "firing", "sequence", "course", "boat", "anchor"];
+const ORDER: BelayKey[] = ["run", "grapnels", "sail", "firing", "sequence", "course", "boat", "anchor"];
 
 const wordsOf = (line: string) => line.toLowerCase().replace(/[^a-z' ]+/g, " ").split(" ").filter(Boolean);
 
@@ -91,6 +92,7 @@ function notInHand(world: World, key: BelayKey): string {
       return up && up.stage !== "hove in" ? "It's off the bottom already, sir: to stop her I must let go again." : "There's no cable coming in, sir.";
     }
     case "boat": return alongside(world) ? "She's in the water, sir: shall I hoist her in?" : "There's no boat being cleared away or hoisted out, sir.";
+    case "run": return "There's no distance being run, sir.";
     case "course": return "There's no course or manoeuvre in hand, sir: she holds her head.";
     case "sail": return "There's no sail order in hand, sir.";
     case "sequence": return "There's nothing to follow, sir.";
@@ -104,7 +106,7 @@ function notInHand(world: World, key: BelayKey): string {
 }
 
 /** What follows the acknowledgement, by the thing stopped. */
-const AFTER: Partial<Record<BelayKey, string>> = { course: "Steady as she goes.", sail: "The sails stay as they are." };
+const AFTER: Partial<Record<BelayKey, string>> = { run: "She goes on as she is.", course: "Steady as she goes.", sail: "The sails stay as they are." };
 
 /** A boat of ours lying alongside on her boat rope, in the water and not being worked: the one he offers to hoist in. */
 function alongside(world: World): string | null {
@@ -148,7 +150,7 @@ export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<
     : inHand.filter((b) => b.key === ask.what);
   const said = stop.map((b) => ({ b, r: belayThing(world, b.key) }));
   // Belaying the course takes what was to follow with it: it is not named as well.
-  const told = stop.filter((b) => !(b.key === "sequence" && stop.some((x) => x.key === "course")));
+  const told = stop.filter((b) => !(b.key === "sequence" && stop.some((x) => x.key === "course" || x.key === "run")));
   const boat = said.find((x) => x.b.key === "boat")?.r;
   const after = stop.some((b) => b.key === "course") ? AFTER.course : told.length === 1 ? (AFTER[told[0]!.key] ?? said.find((x) => x.b.key === told[0]!.key)?.r.after) : undefined;
   return {
