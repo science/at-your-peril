@@ -17,6 +17,68 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T276. The work moved back from the host to dev-1 (the user, 2026-12-29)
+
+The user: "Write up a ticket to transfer the work back to the dev-1 vm and I'll restart there to continue the work."
+
+The night of 28 December was worked on the host, with dev-1 shut down, so that Unreal could have the memory. The night's work is finished and nothing was left half done. Do the steps in order.
+
+**How things stood at 9:00 on 29 December**
+- `main` was at faca2c9, with this ticket the only thing to land after it. Staging was empty, no test was running and no helper was at work.
+- The user's game folder, `.claude/worktrees/scenes-16`, was at 9e8b377, built and tried. The one landing since then holds picture tools only, so the game there is the newest.
+- Unreal and Blender were closed.
+- The user had not yet played the narrowed mission, judged the faces or been interviewed.
+
+**What both machines see, and what they do not**
+- `~/dev` and `~/.claude` are one folder on both. So the repository, every worktree, the saves, the raw pictures, `credentials/`, the session's transcript and the memory need no copying, and no `git pull`.
+- `/tmp` is each machine's own. The scripts and figures worth keeping from the host's were copied to `.claude/night-2026-12-28/` in the main checkout (ignored by git): `pictures/scripts/`, `lead/tools/`, `lead/measures/`.
+- Unreal, its project with the built faces (`~/.local/opt/unreal/projects/Portrait`) and the cut coats (`~/.local/opt/unreal/work`) are on the host alone, and are not in the backup. The recipes for them are in the repository (`tools/scene/unreal/`).
+
+**1. The user, on the host**
+- Close the Claude session there first. One session must not be open on both machines, and git must not be run in this repository from both at once.
+- Start the machine: `~/dev/dev-vm-manager/boot-vm dev-1`.
+- On dev-1, the same session again: `cd ~/dev/at-your-peril/.claude/worktrees/safe-way && claude --resume 5d8d8cf1-f98c-4b8d-a0a1-7b3de7bcdac0 "We are on dev-1 now. Do ticket T276."`, with the permission option they want. A new session started in that folder can do the ticket as well: everything it needs is named here.
+
+**2. The session, first thing on dev-1**
+- `hostname` says dev-1; `free -g` and `nproc`. It has 12 GB, against the host's 31, so the gate gives fewer workers: leave a waiting job to wait.
+- `coord status` and `coord staging`; `git status` in safe-way is clean; `coord sync`.
+- `./scripts/test.sh typecheck`, one small `check`, and one browser file: `./scripts/test.sh deck e2e-patrol`.
+- Tell the user in a few lines whether all is well, and go on to step 3.
+
+**3. The work, in this order**
+1. **The interview**, when the user says "ready". The first two questions: what the mission is judged by, and which d'Auvergne (the page is `.claude/night-2026-12-28/pictures/look.html`; the second, older one is recommended). Then the questions in `docs/review/uat-2026-12-28.md`, and those below.
+2. **The user plays mission 2.** How to start it and what to look for is in the same file. What they find goes before everything else.
+3. **When they have played it and say so:** the channel's night takes the old landing's place in every new career (`the-night-joined.md`). Until then only a save made with `--channel-night` has it.
+4. **When they have judged the faces:** painting, steps 5 to 7 of "For the host: paint them" in `the-jersey-scenes.md`. `paint.ts` costs money ($9.63 of the $20 was spent) and runs only from the main checkout. It does not need Unreal. Taking a photograph again does: the second d'Auvergne needs his castle pictures taken again and a standing coat cut, and that means the host once more, with dev-1 shut down.
+5. **Small things left at sea**, which wait for nobody:
+   - Nobody offers to hoist out the jolly boat before the light is seen.
+   - "Make for the anchorage", after an order to anchor, gives up the anchoring.
+   - An idle week draws no remark till Jersey.
+   - Not understood yet: "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Where would you put this pool? Mark it for me".
+   - In the called-on-deck prototype the first lieutenant offers to close the *Sentinelle* when she is aground.
+6. **At the next paid re-record of Jev:** the verb for her heading (`docs/review/rerecord-queue.md`). About 47 cents went on Jev in the night of the 28th.
+
+**Questions for the interview that are not in the play sheet**
+- For five minutes a plain "yes" steers the course that the pilot has just given (built; keep it?).
+- Going out with both boats still fetching costs nothing at the bar, though no light is left there. Should it be harder?
+- The boats want a metre of water, where 0.6 would float them. Right?
+- When she lies on the sand all night and the four were not landed, the hundred and twenty are destroyed (built). Right?
+- A "yes" typed in the second that a danger displaces a question goes to the danger. Should he ask again?
+- In the older career, may Sir Edmund's letter still name the grounding?
+- Should the noise at Erquy fade more slowly (recommended: yes)? Should the week say that the road is clear (yes)? Should nights of too much surf be told in a few lines (yes)? Should the wind on the land be told for both days of a choice (leave it out)?
+- Are two days to each choice right, and may the choices that change nothing be cut?
+- May the master heave to near a bank with only a staysail set, by the helm?
+- Does the hour of the council still matter? Should Mr Ashby, left free, have an ending of his own?
+- Raking fire: may he ask a second time on a course that is held?
+- "Proceed 1 mile" when hove to, and "steer south for ten minutes": what should each do?
+- Older ones: `docs/review/overnight-2026-12-27.md`, questions 1 to 3, 19, 21, 22, 26 to 28 and 38; `docs/review/inn-players.md`; "Start here" in `docs/review/overnight-2026-12-25.md`.
+
+**Left alone**
+- About forty old worktrees. Most hold nothing that is not on `main`. These branches have commits that git does not find there, some of them only because the work was landed in another form: agent-a20e86664ec6c104e, agent-a2a36a4b87acd3db5, agent-a9fc1198aa799787c, agent-aced817bfb9bd394e, agent-acf8717419e81d5aa, ashby-career, ashby-talk, batteries, ships-by-parts, time-shares, true-windage, unsure-master. Look at each before it is ended, and ask the user about any that holds work of its own.
+- `~/dev/at-your-peril-scenes`, until the user says that it may go (T215, step 4). A game of the user's has been running from it on the host, on port 5180.
+
+**Done when** the checks of step 2 have passed on dev-1 and the user has been told. The work of step 3 then goes on under its own tickets, and this one is deleted.
+
 ### T256. The royalists as the measure of the landing night (scenes-16) (the user, 2026-12-28) *Go-ahead 2026-12-28; R1 to R3, R6 and R7 built, by the user's rule of the same day; R4 (Erquy) being built. R5, the career, waits for the user's play.*
 
 The user: the number of royalists brought off "is itself a kind of score and also, the more royalists you have the easier the fort-raid missions should be ... less likely to result in marines or sailors injured and killed". `the-royalists.md`, R1 to R7; it takes the place of RB7. Found first: as built, a quick passage in wins no time for the boats.
