@@ -24,6 +24,11 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Nobody on deck speaks as the first lieutenant when he is dead or ashore** (`noFirstLieutenant`, `standIn`, `standInAlert` in `session.ts`): the officer of the watch does.
 - **Found, and not mended:** a raid on Erquy that the captain plays himself takes no account of a warned coast (`raidOptionsFor` reads the district's attention and not `week.alarmed`), where one left to chance is two fifths less likely to succeed. `drawWeather` never puts the wind on the land two days running.
 
+## The pickup and Erquy's raid: what the player of the week left (2026-12-29)
+
+From `docs/review/mission-2-the-week-played.md`.
+
+- **"Come back tomorrow" at the pickup** has the two lights in it: `twoLightsFirst` (`src/cli/session.ts`), taken by yes to the surf's question there and by yes to `no-word-ashore`. `owedWord` (`night-signal.ts`) now holds at the pickup, where they show their light till day whatever they have seen of us. The captain's own order is questioned once (`offerToSignal`), and given again it is obeyed. Tests: `test/cli/pickup-two-lights.test.ts`.
 ## What is heard over an open question; and what the newcomer left (2026-12-29)
 
 - **The rule** is `src/orders/heard.ts` (`givesWay`, `saidOver`, `setAside`, `putAgain`), used once in `stepOfficers`. Two fields of `FindingSpec` steer it: `presses`, a matter that will not wait, and `waits`, a question that can wait for more than a danger. **Do not add an exception for one kind in `officers.ts`: give the kind its field.** `stands` (officers.ts) says whether an open question still holds. Tests: `test/orders/heard-over.test.ts`.

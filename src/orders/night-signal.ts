@@ -13,7 +13,7 @@ import { LATE } from "./feel-in.ts";
 import { lyingOff } from "./landing-aims.ts";
 import { friendsHome } from "./patrol-watch.ts";
 import { lastSeenLantern, NOT_TONIGHT, showLight, toldTomorrow } from "./lanterns.ts";
-import { landingToMake, leaveForTonight, mayComeAgain, oneNight } from "./surf-counsel.ts";
+import { landingToMake, leaveForTonight, mayComeAgain, oneNight, takingOffToMake } from "./surf-counsel.ts";
 import { tackleOf } from "./anchors.ts";
 import { inPoolTillDark } from "./channel.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -25,9 +25,13 @@ import { CABLE, toKnots } from "../core/units.ts";
 /** Whether the friends ashore have seen our two lights, and gone home till tomorrow. */
 export { NOT_TONIGHT, toldTomorrow };
 
-/** Whether the friends would be left on the beach tonight looking for a boat: a landing still to make, our one light shown them, not told tomorrow, and not gone home at an alarm we know of. */
+/**
+ * Whether the friends would be left on the beach tonight looking for a boat: a landing still to make and our one light shown them, or those to be fetched, who keep
+ * their light showing till day whatever they have seen of us and may come again tomorrow; not told tomorrow, and not gone home at an alarm we know of.
+ */
 export function owedWord(world: World): boolean {
-  return !!landingToMake(world) && !!world.lanterns?.some((l) => l.expecting || l.answer === 1) && !toldTomorrow(world) && !world.service!.unsignalled && !onErrand(world, "land") && !friendsHome(world);
+  const waiting = landingToMake(world) ? !!world.lanterns?.some((l) => l.expecting || l.answer === 1) : !!takingOffToMake(world) && !!world.lanterns?.length && mayComeAgain(world);
+  return waiting && !toldTomorrow(world) && !world.service!.unsignalled && !onErrand(world, "land") && !onErrand(world, "take-off") && !friendsHome(world);
 }
 
 /** So much nearer the cove (m) the two lights are worth showing again. ESTIMATE. */
@@ -38,6 +42,8 @@ export function offerToSignal(world: World): boolean {
   const o = world.officers;
   if (!owedWord(world) || oneNight(world) || !o.enabled || o.silenced.includes("no-word-ashore")) return false;
   const l = world.lanterns![0]!, seen = lastSeenLantern(world);
+  // At the pickup he is asked once: he has said that he will stay to show them, and orders her away after all (2026-12-29).
+  if (world.service!.tellTomorrow && takingOffToMake(world)) { world.service!.unsignalled = true; return false; }
   // He has lain here for it already, and it is overdue: told again to leave the night he does not ask to lie here for it once more (T224).
   if (world.service!.tellTomorrow && !seen && world.t >= l.from + LATE) { world.service!.unsignalled = true; return false; }
   // The two shown from about here already, and their light not seen since: told again to leave the night he leaves it, and does not offer them once more (2026-12-28).

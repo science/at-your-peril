@@ -112,7 +112,7 @@ import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, d
 import { figureWithOrder } from "../orders/tracked.ts";
 import { targetName } from "../orders/firing.ts";
 import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.ts";
-import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
+import { offerToSignal, owedWord, tellTomorrow } from "../orders/night-signal.ts";
 import { friendsGone, shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
 import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
@@ -1663,6 +1663,8 @@ const lowerNowAsked = (q: { kind: string; facts: Record<string, string | undefin
 function choiceWords(q: { kind: string; facts: Record<string, string | undefined> }): string | null {
   const c = CHOICES[q.kind];
   if (!c || !c.when(q.facts)) return null;
+  // The last night they wait: there is no tomorrow to come back on.
+  if (q.kind === "surf-counsel" && q.facts.last) return "risk it; wait";
   return lowerNowAsked(q) ? `${c.say[0]}; ${c.say[1]}; lower her now` : `${c.say[0]}; ${c.say[1]}`;
 }
 
@@ -1711,11 +1713,8 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   // Before the night is left, two lights to the friends ashore (T225): no leaves them with no word, and it is kept that he was told.
   if (asked?.kind === "no-word-ashore") {
     if (answer !== "yes" && answer !== "no") return null;
-    const told = answer === "yes" ? tellTomorrow(world) : null;
-    if (told === "wait") return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll wait for it, and I'll show them the two myself.")]);
-    if (told && told !== "told") return drain(s, [spoken("signal-midshipman", `Two lights toward the shore, sir. ${told.shown && told.unseen ? unseenWords(told.unseen) : ""}`.trim())]);
-    if (answer === "no") world.service!.unsignalled = true;
-    else s.pending.push(spoken("signal-midshipman", "Two lights toward the shore, aye aye, sir. Theirs has gone in."));
+    if (answer === "yes") return twoLightsFirst(s);
+    world.service!.unsignalled = true;
     s.pending.push(spoken("master", STAND_OUT));
     endTheDayNow(s, leaveForTonight(world));
     return drain(s);
@@ -1723,8 +1722,20 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   if ((asked?.kind !== "surf-counsel" || answer !== "no") && ((asked?.kind !== "leave-the-night" && asked?.kind !== "friends-gone") || answer !== "yes")) return null;
   // The last night they wait (T218): there is no tomorrow to come back on.
   if (asked.kind === "surf-counsel" && !mayComeAgain(world)) return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll lie off, and see if it goes down. They'll not wait past daybreak.")]);
+  // At the pickup his question has the two lights in it, and yes to it is yes to them: she goes when they have been seen (2026-12-29).
+  if (asked.kind === "surf-counsel" && owedWord(world) && world.service?.how === "take-off") return twoLightsFirst(s);
   if (offerToSignal(world)) { pause(s.clock); return drain(s, [spoken("first-lieutenant", inquiryWords(world.officers.inquiry!, world))]); }
   s.pending.push(spoken("master", STAND_OUT));
+  endTheDayNow(s, leaveForTonight(world));
+  return drain(s);
+}
+
+/** Two lights to those ashore, and the night left when they have been seen: now, or when their own light shows, or shows again. */
+function twoLightsFirst(s: Session): string[] {
+  const world = s.clock.world, told = tellTomorrow(world);
+  if (told === "wait") return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll wait for it, and I'll show them the two myself.")]);
+  if (told !== "told") return drain(s, [spoken("signal-midshipman", `Two lights toward the shore, sir. ${told.shown && told.unseen ? unseenWords(told.unseen) : ""}`.trim())]);
+  s.pending.push(spoken("signal-midshipman", "Two lights toward the shore, aye aye, sir. Theirs has gone in."), spoken("master", STAND_OUT));
   endTheDayNow(s, leaveForTonight(world));
   return drain(s);
 }

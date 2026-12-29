@@ -73,7 +73,8 @@ describe("too much surf to take them off (T218)", () => {
     p.w.service!.tooRough = true;
     expect(pickupStep(p.w)!.aim).toMatch(/lie off until it goes down, or come back tomorrow/);
     expect(p.say("how is the surf?")).toMatch(/too much surf on that beach for any boat/);
-    expect(p.say("come back tomorrow")).toMatch(/night is over: the passengers are left for tomorrow/);
+    expect(p.say("come back tomorrow")).toMatch(/two lights/); // questioned once
+    expect(p.say("go without")).toMatch(/night is over: the passengers are left for tomorrow/);
     expect(p.s.dayEnded).toBe(true);
   });
   it("but not on the last night of the four", () => {

@@ -20,12 +20,13 @@ const night = (n: 6 | 9, kn: number): World => {
 const send = { kind: "take-off", boat: "first-cutter" } as const;
 
 describe("a night too hard for the boat, at the pickup", () => {
-  it("in a strong breeze he asks before she goes in, and to come back tomorrow ends the night", () => {
+  it("in a strong breeze he asks before she goes in, and to come back tomorrow is to show them two lights first", () => {
     const w = night(6, 24), s = createSession(w, { scenario: "pickup", seed: 1, autoPause: "off" });
     expect(whyNotAnotherNight(w)).toBeNull();
     expect(offerSurfCounsel(w, send)).not.toBeNull();
-    expect(inquiryWords(w.officers.inquiry!, w)).toMatch(/blowing hard for an open boat.*Shall we risk it, or come back tomorrow\?/);
-    execute(s, "come back tomorrow");
+    expect(inquiryWords(w.officers.inquiry!, w)).toMatch(/blowing hard for an open boat.*Shall we risk it, or show them two lights and come back tomorrow\?/);
+    expect(execute(s, "come back tomorrow").join("\n")).toMatch(/we'll wait for it, and I'll show them the two myself/); // their light is not due yet
+    execute(s, "come back tomorrow"); // told again, he goes without
     expect(w.service!.ended).toBe("refused");
     expect(s.dayEnded).toBe(true);
   });

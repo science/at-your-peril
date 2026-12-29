@@ -288,6 +288,12 @@ boat goes in empty and brings them out: `send the boat`, or `take off the passen
 6th to the 9th of December. If the surf is too high for the boat, `come back tomorrow` ends the night and tries the next,
 with the weather a day older. On the ninth there is no tomorrow.
 
+**The two lights.** Those ashore show their light till daybreak, and two lights from you tell them to look for you the next night. When
+the first lieutenant asks "Shall we risk it, or show them two lights and come back tomorrow?", yes to the second is yes to
+both: he shows the two, sees theirs go in, and then the ship stands out. If their light has not shown yet he waits for it; if you are too
+far off for yours to be made out he says so, and you may close them. Order `come back tomorrow` of yourself, with no lights shown,
+and he asks once whether to show them first. `Go without`, or the same order again, and you leave them with no word.
+
 Your officers give their counsel here too (see below): in a strong wind, or with more surf than a boat can land in, the
 first lieutenant asks before the boat goes whether to risk her or come back tomorrow. On the ninth he says there is no
 other night, and `no` then means to lie off and see if it goes down. A gale on all four nights can lose them.
@@ -328,10 +334,10 @@ boats through surf. At the landing the nights are fit for the boat. At the picku
 Ask for it yourself at any time: `how is the surf?` (or `can we land in this surf?`, `how is the beach?`). They
 answer as they see it now, or "It's too far off to tell yet, sir". `what would you advise?` speaks of the surf too.
 
-On a night of the pickup that they do not like, the clock stops and the first lieutenant asks: "Shall we risk it, or come back
-tomorrow?"
+On a night of the pickup that they do not like, the clock stops and the first lieutenant asks: "Shall we risk it, or show them two
+lights and come back tomorrow?"
 
-- **`come back tomorrow`** (or `no`, `not tonight`, `we'll try again tomorrow night`) stands her out to sea, and the
+- **`come back tomorrow`** (or `no`, `not tonight`, `we'll try again tomorrow night`) stands her out to sea, when the two lights have been shown and seen, and the
   night is over. The career goes on to the next night, and nothing is counted against you.
 - **`risk it`** (or `yes`) lets the boat go in when you order her. If he asked because you had just ordered her in,
   she goes at once.

@@ -39,7 +39,7 @@ export function landingToMake(world: World): Service | null {
 type TakeOffOrder = Extract<DeckIntent, { kind: "take-off" }>;
 
 /** The pickup still to be made (T218): the orders forbid the boat with no light shown, as the landing's do. */
-function takingOffToMake(world: World): Service | null {
+export function takingOffToMake(world: World): Service | null {
   const sv = world.service;
   return sv && !sv.ended && sv.how === "take-off" && world.shoreParties?.find((p) => p.id === sv.party)?.where === "ashore" ? sv : null;
 }

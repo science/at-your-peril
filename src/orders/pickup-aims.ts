@@ -14,6 +14,14 @@ import type { LevelStep } from "./level-orders.ts";
 import { tideTooLate } from "./boat-tide.ts";
 import { ours, type World } from "./world.ts";
 
+/** Lying off to show them two lights: the hour of theirs, where to look for it if it is late, and closer in if ours was not made out. */
+function toShowTwo(world: World, cove: { id: string; x: number; y: number; name: string }): LevelStep {
+  const aim = "Watch for their light, and show them two, for tomorrow night. Then stand out.", l = world.lanterns![0]!;
+  if (world.service!.twoUnseen) return { aim: "Close them, and show them two lights, for tomorrow night. Then stand out.", remind: "Their light's still showing, sir: they've not made out our two. We might close them, and I'll show them again; or we must go without a word to them. (take us closer to the land; or come back tomorrow)" };
+  const late = lastSeenLantern(world) ? null : lateLight(world, l.from);
+  return late ? { aim, remind: `No light yet from the shore, sir. The cove bears ${bearingWords(world, reckonedOf(world), cove)}: ${late}`, late: true } : { aim };
+}
+
 export function pickupStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
@@ -40,9 +48,11 @@ export function pickupStep(world: World): LevelStep | null {
       ...(world.officers.inquiry?.kind === "surf-counsel" ? {} : { remind: `It's no easier for the boat yet, sir, and I'll tell you when it is. ${again ? "Shall we wait, or send her as it is, or come back tomorrow? (come back tomorrow; or take off the shore party)" : "There's no other night. Shall we wait, or send her as it is? (take off the shore party)"}` }),
     };
   }
-  const again = mayComeAgain(world), gone = again ? "Shall we stand out, and come back tomorrow? (come back tomorrow)" : "It was the last night that we were given. Shall we stand out to sea? (stand out to sea)";
+  const again = mayComeAgain(world), gone = again ? "Shall we show them two lights, and come back tomorrow? (come back tomorrow)" : "It was the last night that we were given. Shall we stand out to sea? (stand out to sea)";
   const over = again ? "Stand out, and come back tomorrow." : "It was the last night: stand out to sea.";
   if (toldTomorrow(world) && again) return { aim: "They have had two lights, for tomorrow night. Stand out, and come back tomorrow.", remind: "They've had our two lights, sir, and will look for us tomorrow night. Shall we stand out? (come back tomorrow)" };
+  // The two lights agreed to, and not shown yet or not made out: there is nothing else to be done tonight (2026-12-29).
+  if (world.service?.tellTomorrow && again) return toShowTwo(world, cove);
   if (tideTooLate(world)) return { aim: `It is too late in the tide to send the boat in. ${over}`, remind: `It's too late in the tide to send a boat in, sir: she'd not be out over the bar again before it shut. ${gone}` };
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {

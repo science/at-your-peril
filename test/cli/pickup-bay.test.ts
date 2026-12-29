@@ -96,7 +96,8 @@ describe("the tide shut", () => {
     expect(pickupStep(p.w)!.remind).toMatch(/\(come back tomorrow\)/);
     expect(p.say("take off the passengers")).toMatch(/no water for her on the bar .*come out/i);
     expect(p.w.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "landing") || !!ours(p.w).boats.landAfter).toBe(false);
-    expect(p.say("come back tomorrow")).toMatch(/the passengers are left for tomorrow/);
+    expect(p.say("come back tomorrow")).toMatch(/two lights/); // questioned once, for they would look for her all night
+    expect(p.say("go without")).toMatch(/the passengers are left for tomorrow/);
     expect(p.s.dayEnded).toBe(true);
   });
   it("on the last night there is no tomorrow to offer", () => {

@@ -7,6 +7,7 @@
  * For each game: how it ended, what she struck, and
  * - a LOOP: two of his officers' offers (or an offer and what he is told to do) taken by turns, three times each within half an hour;
  * - a REPEAT: the same offer taken four times within half an hour, or the same order obeyed four times running.
+ * `raid@sse3` or `pickup-bay:6@ese4` is a day of the career: that wind (its quarter and its force), and the Jersey pilot aboard.
  * A level is named as in src/cli/levels.ts; `landing:28` is the landing on the 28th, and `called-on-deck+engage` the level begun with orders of his own (`OPENINGS`). With none named, all of `PLAN` below. `--out` keeps
  * every line typed and printed, a file for each game.
  */
@@ -17,7 +18,10 @@ import { startLevel, type LevelOptions } from "../src/cli/game.ts";
 import { execute } from "../src/cli/session.ts";
 import { throughGate, grantedWorkers } from "../src/core/gate.ts";
 import { inOrder, isWorker, serveTasks, shareTasks, WORKER_MB } from "../src/core/workers.ts";
-import { norm180 } from "../src/core/angles.ts";
+import { norm180, parseCompass } from "../src/core/angles.ts";
+import { COVE_FETCH } from "../src/cli/landing-level.ts";
+import { forceToKnots } from "../src/weather/beaufort.ts";
+import { windSea } from "../src/weather/sea-state.ts";
 import { shipsTime } from "../src/present/text.ts";
 import type { OrderSpec } from "../src/orders/types.ts";
 import { ours, type GameEvent, type World } from "../src/orders/world.ts";
@@ -90,9 +94,17 @@ function endOf(w: World, over: boolean): string {
   return `${how.join(", ") || "-"}${over ? "" : " (not over)"}`;
 }
 
+/** The options of a day of the career by its wind ("sse3"): the raid's, or a night's at the cove. */
+function careerDay(level: string, said: string): Partial<LevelOptions> {
+  const m = /^([nsew]+)(\d)$/i.exec(said), from = m && parseCompass(m[1]!.toUpperCase());
+  if (!m || from === null) throw new Error(`no such wind: ${said}`);
+  const wind = { from, kn: forceToKnots(Number(m[2])) };
+  return level.startsWith("raid") ? { raid: { wind, waveHeight: windSea(wind.kn, from, COVE_FETCH), pilot: true, ship: "Pelican", orders: "service", day: 3 } } : { pickup: { wind }, cove: { pilot: true } };
+}
+
 export function playYes(k: Task): Played {
-  const [name, night] = k.level.replace(/\+.*/, "").split(":") as [string, string?];
-  const r = startLevel(name, { seed: k.seed, autoPause: "normal", station: null, save: null, replay: null, damage: null, ...(night ? { night: Number(night) } : {}), par: false } as LevelOptions);
+  const [named, day] = k.level.replace(/\+.*/, "").split("@") as [string, string?], [name, night] = named.split(":") as [string, string?];
+  const r = startLevel(name, { seed: k.seed, autoPause: "normal", station: null, save: null, replay: null, damage: null, ...(night ? { night: Number(night) } : {}), ...(day ? careerDay(name, day) : {}), par: false } as LevelOptions);
   if ("error" in r) return { level: k.level, seed: k.seed, end: r.error, hours: 0, struck: [], loops: [], repeats: [], unread: [], error: r.error };
   const s = r.session, w = s.clock.world, began = w.t, taken: Taken[] = [], unread: string[] = [], struck: string[] = [], lines = [...r.lines];
   s.observers.push((_w, events: GameEvent[]) => {
@@ -119,7 +131,7 @@ export function playYes(k: Task): Played {
     for (const line of OPENINGS[k.level] ?? []) say(line);
     doAsTold(s, say, k.turns, true);
   } catch (e) { if (e !== done) { error = (e as Error).stack ?? String(e); lines.push(error); } }
-  if (k.out) writeFileSync(join(k.out, `${k.level.replace(":", "-")}.${k.seed}.txt`), lines.join("\n"));
+  if (k.out) writeFileSync(join(k.out, `${k.level.replace(/[:@]/g, "-")}.${k.seed}.txt`), lines.join("\n"));
   return { level: k.level, seed: k.seed, end: endOf(w, s.dayEnded || !!w.exercise?.result), hours: (w.t - began) / 3600, struck, loops: loopsIn(taken), repeats: repeatsIn(taken), unread: [...new Set(unread)], ...(error ? { error: error.split("\n")[0]! } : {}) };
 }
 

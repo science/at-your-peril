@@ -1412,7 +1412,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
     case "call-for-light": { const ask = "Shall I call you when it shows?"; return [ask, ask]; }
-    case "risk-boat": { const ask = f.last ? "Shall we risk it?" : "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
+    case "risk-boat": { const ask = f.last ? "Shall we risk it?" : f.hard ? "Shall we risk it, or show them two lights and come back tomorrow?" : "Shall we risk it, or come back tomorrow?"; return [ask, ask]; }
     case "another-night": { const ask = !f.gone ? "Shall we give it up all the same?" : f.last ? "Shall we stand out to sea?" : "Shall we stand out, and come back tomorrow night?"; return [ask, ask]; }
     case "go-for": { const ask = p.from || p.lines ? "Shall we go for her?" : "Shall we engage her?"; return [ask, p.from || p.lines ? `Shall we go for ${theOf(p.name)}?` : `Shall we engage ${theOf(p.name)}?`]; }
     case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
