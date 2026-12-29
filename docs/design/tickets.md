@@ -44,7 +44,7 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - **The pilot's bay is marked on the week's chart on an empty stretch of the same coast,** some miles from Erquy and its batteries, so that chart and castle scene agree.
 - The last page (she sails for Plymouth, the soldiers drilling) stays. The pilot is still lost for the week if she stands out to sea without him.
 
-### T280. The bar told in words, drawn if asked; both boats (the user, 2026-12-29) *Being built.*
+### T280. The bar told in words, drawn if asked; both boats (the user, 2026-12-29) *Built 2026-12-29; waiting on the user's play. The cost in regard is on the roadmap.*
 
 - **The pilot tells where the bar is by where the entry is,** and draws nothing of himself. The user: ""you can enter the channel only from the west, where the sandbar is lower, and by 415pm today you should have enough water to pass over."" "The text instructions are I think an interesting addition."
 - **Asked, it is drawn:** "players who want to ask for things to be drawn on the map can have that - so "draw the pool" or "draw the sandbar" can work." The pool is drawn today; the sandbar is to be added.

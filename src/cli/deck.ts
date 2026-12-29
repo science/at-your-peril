@@ -11,7 +11,7 @@ import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
 import { poolMarksAnswer } from "../present/night-answers.ts";
-import { lieOutsideWords, barWords, guideWords, meetOutsideWords, NO_LIGHT, jollyAway, jollyOut, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, barPlaceWords, barWords, guideWords, meetOutsideWords, NO_LIGHT, jollyAway, jollyOut, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -24,7 +24,7 @@ import { movedAnswer, rowedAnswer } from "../present/sweeps-words.ts";
 import { pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
-import { ENTRY, ENTRY_NOWHERE, entryAt, entryMarks, entryUnlaid, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
+import { ENTRY, ENTRY_NOWHERE, entryAt, entryMarks, entryUnlaid, layOffBar, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
 import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY, partLaidWords, poolHelp, poolMarkedWords } from "../present/entry-words.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
@@ -2041,8 +2041,9 @@ function layOffAnswer(world: World, o: Extract<DeckIntent, { kind: "lay-off" }>)
     return entryHelp(world);
   }
   if (o.what === "master") {
-    if (o.part !== "line" && o.part !== "pool") layOffEntry(world);
+    if (!o.part || o.part === "way") layOffEntry(world);
     if (!o.part) return entryLaidWords(world);
+    if (o.part === "bar") { layOffBar(world); return partLaidWords(world, "bar"); }
     if (o.part !== "pool") layOffLine(world);
     if (o.part !== "line") layOffPool(world);
     return partLaidWords(world, o.part);
@@ -2086,6 +2087,7 @@ function waypointAnswer(world: World, o: Extract<DeckIntent, { kind: "waypoint" 
 function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>): string {
   // By night it is the two lights that he goes by (channel-lead.ts).
   if (o.what === "bar") return barWords(world);
+  if (o.what === "bar-place") return barPlaceWords(world);
   if (o.what === "pool") return poolWords(world);
   if (o.what === "pool-marks") return poolMarksAnswer(world);
   if (o.what === "jolly-boat") return jollyWhere(world);

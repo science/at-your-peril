@@ -8,7 +8,7 @@ import { crossBearings } from "./departure.ts";
 import { chartToTrue, ruleBearing } from "./chart.ts";
 import type { DepartureBy } from "./directive.ts";
 import { orderedPlace } from "./level-orders.ts";
-import { angleBetween, byTheLine, ENTRY_BEARINGS, PILOTS_POOL } from "../coast/pilots-bay.ts";
+import { angleBetween, byTheLine, ENTRY_BEARINGS, onTheLine, PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { bearingTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -17,7 +17,7 @@ import type { World } from "./world.ts";
 
 type Pt = { x: number; y: number };
 
-export const ENTRY = "entry", POOL = "pool";
+export const ENTRY = "entry", POOL = "pool", BAR = "bar";
 /** The master's answer to anything asked of it before then. */
 export const ENTRY_NOWHERE = "The entry's on no chart, sir: we must lay it off from the pilot's two bearings. (ask the master for help; or lay off the entry for me)";
 /** The marks bear so nearly what the pilot gives (deg), the master makes it the same. ESTIMATE: a cable at their distance. */
@@ -48,9 +48,9 @@ function markPlace(world: World, place: { id: string; name: string; through?: nu
 export const markEntry = (world: World, at: Pt): void => markPlace(world, { id: ENTRY, name: "the entry", through: world.channel!.line }, at);
 export const markPool = (world: World, at: Pt): void => markPlace(world, { id: POOL, name: "the pool" }, at);
 
-/** The entry or the pool rubbed out of the chart, where he has marked it; false if he has not, or it is neither. */
+/** The entry, the pool or the bar rubbed out of the chart, where he has marked it; false if he has not, or it is neither. */
 export function eraseMarked(world: World, id: string): boolean {
-  if ((id !== ENTRY && id !== POOL) || !orderedPlace(world, id)?.pencilled) return false;
+  if ((id !== ENTRY && id !== POOL && id !== BAR) || !orderedPlace(world, id)?.pencilled) return false;
   world.levelOrders!.places = world.levelOrders!.places!.filter((p) => p.id !== id);
   return true;
 }
@@ -89,3 +89,6 @@ export function layOffLine(world: World): void {
 
 /** The master marks the pool: on that line, where the angle is what the pilot gives. */
 export const layOffPool = (world: World): void => markPool(world, PILOTS_POOL);
+
+/** The bar drawn where the pilot has it, across the line in (T280): only at the captain's word, for nobody marks it for him unasked. */
+export const layOffBar = (world: World): void => markPlace(world, { id: BAR, name: "the bar" }, onTheLine(world.channel!.bar.along));

@@ -741,7 +741,9 @@ function placeIn(words: string, ctx: ParseContext): string | null {
 /** The bar, the pool and the jolly boat are the pilot's channel's, and asked after only where the orders name its entry. */
 const BAR_WATER = /^(?:(?:is there|have we|will there be|when is there|when will there be|how long is there|how much|what) (?:enough )?(?:water|depth)(?: is(?: there)?)?|how (?:deep|much) is(?: water)?|what is depth|what is water|is it deep enough) (?:on|over|at) (?:bar|entry|entrance)(?: (?:now|yet|for her|for us))?$/;
 /** How far it is, and whether there is time for it yet: the pilot tells both together. */
-const BAR_ELSE = /^(?:when (?:does|will) bar (?:shut|close)|(?:how long|when)(?: is it)? (?:till|until|before) bar (?:shuts|closes)|when (?:must|should|do) we (?:be out|go out|get out|leave|weigh)|how (?:deep|much water) is(?: there)?(?: in)? channel|how much water is there in channel|how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|where(?: exactly)?(?: is|'s) bar(?: located| lying| from (?:us|here))?|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet| tonight| (?:by|at) night| in dark| after dark)?$/;
+const BAR_ELSE = /^(?:when (?:does|will) bar (?:shut|close)|(?:how long|when)(?: is it)? (?:till|until|before) bar (?:shuts|closes)|when (?:must|should|do) we (?:be out|go out|get out|leave|weigh)|how (?:deep|much water) is(?: there)?(?: in)? channel|how much water is there in channel|how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet| tonight| (?:by|at) night| in dark| after dark)?$/;
+/** Where it lies, and how it is passed: told by where the entry is (T280). */
+const BAR_PLACE = /^(?:where(?: exactly)?(?: is|'s) bar(?: located| lying| from (?:us|here))?|where(?: exactly)? does bar lie|which way (?:is|does) bar(?: lie| from (?:us|here))?|(?:how|where) (?:do|can|should|shall|must) (?:we|i|she) (?:get|go|pass|cross|come|sail)(?: (?:over|across|past))? bar|(?:make|steer|stand in|head) for bar)(?: now)?$/;
 const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
@@ -763,10 +765,13 @@ function readLighten(said: string): DeckIntent | null {
 const MARK_ENTRY = /^(?:mark|put|pencil|plot|set|lay|lay off|lay down)(?: down)? (entry|pool)(?: down)? (?:at|where|by|from|with) (.+)$/;
 const MASTER_LAYS = /^(?:(?:you|master|have master|let master|get master to|please|will you|ask master to) )*(?:lay off|lay down|lay|find|work out|plot|mark|show|rule)(?: me| us)? (entry|line(?: in)?|pool|channel|way in)(?: (?:for (?:me|us)|yourself|on chart|by pilots? bearings|by bearings))+$|^(?:(?:you|master|have master|let master|get master to|please|ask master to) )*(?:lay off|lay down|work out|find) (entry|line(?: in)?|pool|channel|way in)$/;
 const HOW_ENTRY = /^(?:(?:tell me |show me |explain |ask master )?how (?:do|can|should|would|am) (?:i|we)(?: to)? (?:find|lay off|lay down|mark|work out|plot)|(?:show me|tell me|explain) how to (?:find|lay off|lay down|mark|work out|plot)|(?:help|help me|help us)(?: to)? (?:find|with|lay off|mark|plot)|(?:tell me|show me|explain) how (?:i|we) (?:find|lay off|mark)|mark|plot) (entry|line(?: in)?|pool|channel|way in)(?: on chart)?$/;
-const LAID_PART: Record<string, "line" | "pool" | "way"> = { line: "line", "line in": "line", pool: "pool", channel: "way", "way in": "way" };
+/** "Draw the pool", "draw the sandbar on the chart": what the captain would not work out himself is drawn for him (T280; the user, 2026-12-29). The bar is no task of his, and to mark it is to have it drawn. */
+const DRAWN = /^(?:(?:you|master|pilot|renouf|have master|let master|get master to|please|will you|can you|could you|ask master to) )*(?:(?:draw|sketch|pencil|pencil in)(?: (?:me|us|in))? (entry|line(?: in)?|pool|channel|way in|bar)|(?:mark|plot|put|show|show me|show us|lay off|lay down) (bar))(?: (?:in|down|for (?:me|us)|(?:on|on to|onto) (?:(?:my|our|this) )?chart))*$/;
+const SAND_BAR = /\bsand[ -]?bar\b/g;
+const LAID_PART: Record<string, "line" | "pool" | "way" | "bar"> = { bar: "bar", line: "line", "line in": "line", pool: "pool", channel: "way", "way in": "way" };
 function readLayOff(said: string, ctx: ParseContext): DeckIntent | null {
   const part = (m: RegExpExecArray) => { const p = LAID_PART[m.slice(1).find((x) => x !== undefined) ?? ""]; return p ? { part: p } : {}; };
-  const how = HOW_ENTRY.exec(said), lays = how ? null : MASTER_LAYS.exec(said);
+  const how = HOW_ENTRY.exec(said), lays = how ? null : MASTER_LAYS.exec(said) ?? DRAWN.exec(said.replace(SAND_BAR, "bar"));
   // Only the entry is spoken of so where there is no channel: "the line" and "the pool" are other things elsewhere.
   const here = (p: object) => !("part" in p) || ctx.marks.some((m) => m.place && m.id === "spire");
   if (how && here(part(how))) return { kind: "lay-off", what: "how", ...part(how) };
@@ -812,7 +817,9 @@ const readToLine = (said: string, ctx: ParseContext): DeckIntent | null => (ctx.
 function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
-    if (BAR_WATER.test(said) || BAR_ELSE.test(said)) return { kind: "measure", what: "bar" };
+    const bar = said.replace(SAND_BAR, "bar");
+    if (BAR_PLACE.test(bar)) return { kind: "measure", what: "bar-place" };
+    if (BAR_WATER.test(bar) || BAR_ELSE.test(bar)) return { kind: "measure", what: "bar" };
     if (TO_POOL.test(said)) return { kind: "measure", what: "pool" };
     if (JOLLY_WHERE.test(said)) return { kind: "measure", what: "jolly-boat" };
   }

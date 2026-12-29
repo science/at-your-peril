@@ -419,5 +419,7 @@ export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
   // The jolly boat is wanted besides the cutter only where there is work for both (the men on the pilot's beach).
   // Or where he says both (a newcomer's play, 2026-12-28: the cutter's order was answered, and nothing said of the other).
   const which = verb === "hoist out" ? (ctx.service === "take-off" || /\bboth\b/.test(said) ? PULLING : PULLING.slice(0, 1)) : afloat.length ? afloat : PULLING.slice(0, 1);
+  // In the pilot's channel there is one place on the boat rope: what a yes to the first lieutenant's own offer does (boats-ready.ts; T280, the user, 2026-12-29).
+  if (verb === "hoist out" && which.length > 1 && ctx.marks.some((m) => m.place && m.id === "spire")) return ["hoist out the jolly boat and tow her astern", "hoist out the cutter"];
   return which.map((id) => `${verb} the ${name(id)}`);
 }

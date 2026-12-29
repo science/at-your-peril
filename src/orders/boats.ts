@@ -285,7 +285,8 @@ export function secureCleared(world: World, id: string = FIRST_CUTTER): SecureAn
  * shipped, and then, without a second order, veered astern on her painter with nobody in her.
  */
 export function hoistOutToTow(world: World, id: string = FIRST_CUTTER): HoistAnswer {
-  const r = hoistOut(world, id);
+  // One lowered from her davits is veered astern, clear of whatever lies at the boat rope (T280).
+  const r = hoistOut(world, id, ours(world).boats.boats[id]?.stowage !== "booms");
   if (r.ok) ours(world).boats.towOut = id;
   return r;
 }

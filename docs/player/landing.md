@@ -498,6 +498,9 @@ or six knots she is on the sand before you have seen the marks open and brought 
 "Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it, and so with "the line", "the pool", or "the channel" for all three. With no chart before you, "mark
 the entry where the tree bears southwest and the spire bears 141" serves as well.
 
+**The bar** is on no chart, and nobody marks it for you unasked. "Where is the bar?" has the pilot tell you, by where the entry is, how to come to it and when there is water to pass over it. If you would sooner see it, say "draw the
+sandbar", and it is drawn on your chart; and so with "draw the pool". "Erase the bar" rubs it out.
+
 **Have the master take her there.** "Make for the entry", once it is marked, has him take her there by his reckoning, and put her on the pilot's
 line with the tide allowed for. It is the least trouble and the least sure. His reckoning may be out by a cable or more,
 so ask how the marks stand at once, and go on asking.
@@ -547,7 +550,8 @@ it first; the master asks for it himself if you order sail there. When she is on
 whatever sail you have ordered meanwhile.
 While you wait for the friends' light the first lieutenant asks once: "We'll want both boats once their light's seen, sir, and they're at the davits yet. Shall I hoist them
 out now, and have them lie ready?" Say yes, and in seven minutes the jolly boat lies astern on her painter and the cutter alongside. The cutter can then take the
-passengers in as soon as the light is answered, and the jolly boat, when you send her, is away in two minutes and not four. Say no, and he does not ask again.
+passengers in as soon as the light is answered, and the jolly boat, when you send her, is away in two minutes and not four. Say no, and he does not ask again. "Hoist out both boats" is the same as the yes, whenever
+you say it.
 With the cutter in the water already, he asks only for the jolly boat.
 The aim, in `status`, says how long there is water on the bar yet. "Is there water on the bar?", asked before you go in, tells the light as well: the tide serves
 for hours, but the marks can be made out only till dusk, and he will not take her in without them.

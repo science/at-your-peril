@@ -185,7 +185,7 @@ describe("small words put right", () => {
   }, 60_000);
   it("both boats, said so, are both hoisted out", () => {
     const ctx = contextFor(start());
-    expect(boatsEach("hoist out both boats", ctx)).toEqual(["hoist out the cutter", "hoist out the jolly boat"]);
+    expect(boatsEach("hoist out both boats", ctx)).toEqual(["hoist out the jolly boat and tow her astern", "hoist out the cutter"]);
     expect(boatsEach("hoist out the boats", ctx)).toEqual(["hoist out the cutter"]);
   });
   it("a boat's petty officer begins his sentence with a capital", () => {

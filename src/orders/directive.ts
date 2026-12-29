@@ -224,13 +224,13 @@ export type DeckIntent =
   | { kind: "show-light"; count: number; /** One of our own boats, coming back, shown where the ship lies: no answer to anybody ashore. */ to?: string }
   /** The jolly boat sent along the shore to draw off whoever is on the cliff (the-cliff-path.md; the prototype level alone): to which side, and whether she is to lie there till she is shown a light. */
   /** The marks on the land measured by the captain (marks.ts): a bearing, the angle between two, an angle waited for, or how the marks of the line stand. And in the pilot's channel: whether there is water on the bar, how far the pool is, where the jolly boat is. */
-  | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line" | "bar" | "pool" | "pool-marks" | "jolly-boat"; of?: string; and?: string; deg?: number }
+  | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line" | "bar" | "bar-place" | "pool" | "pool-marks" | "jolly-boat"; of?: string; and?: string; deg?: number }
   /** The jolly boat in the pilot's channel with a dark lantern: to lie at the bar as a mark, or to lead the ship; or how the two lights stand (channel-lead.ts). */
   | { kind: "guide"; want: "lie" | "lead" }
   /** To float higher: her fresh water started, or so many guns hove overboard (lighten.ts); with nothing named, what may go is asked. */
   | { kind: "lighten"; what?: "water" | "guns"; count?: number }
   /** The pilot's entry laid off on the chart (channel-entry.ts): marked by the captain at a point or by two bearings, laid off by the master, or how it is done. */
-  | { kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy; /** The entry, unless he names another part of the way in, or the whole of it. */ part?: "line" | "pool" | "way" }
+  | { kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy; /** The entry, unless he names another part of the way in, or the whole of it. */ part?: "line" | "pool" | "way" | "bar" }
   /** A place of the captain's own on his chart (waypoints.ts): marked at a point, or where she is; `tack`, where she is to go about on to that tack; or named again. */
   | { kind: "waypoint"; what: "mark" | "name"; at?: DepartureBy; which?: string; name?: string; tack?: Hand }
   | { kind: "draw-off"; side?: "east" | "west"; ready?: true }

@@ -9,7 +9,7 @@ import { barLeft, barWater, channelStage, comesUpToPool, knownInPool, marksUntil
 import { entryUnlaid, POOL_ANGLE } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
-import { planHelp } from "./entry-words.ts";
+import { barWithin, planHelp } from "./entry-words.ts";
 import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
 import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
@@ -37,6 +37,27 @@ export function barWords(world: World): string {
   if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.${lightToo(world, true)}${far}`, `There is, sir, and there will be for ${left} yet.${lightToo(world, false)}${far}`);
   const from = aboutTimeWords(bar.from), until = tillWords(bar.until);
   return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`);
+}
+
+/**
+ * "Where is the bar?" The pilot tells it by where the entry is, and by when there is water to pass over it (T280; the user, 2026-12-29: "you can enter the channel only from the west,
+ * where the sandbar is lower, and by 415pm today you should have enough water to pass over"). It is drawn for nobody who has not asked. Once she is over it, how far off and which way.
+ */
+export function barPlaceWords(world: World): string {
+  const c = world.channel;
+  if (!c) return "There's no bar here that I know of, sir.";
+  const pilot = !pilotAway(world), sir = pilot ? "Captain" : "sir", at = byTheLine(reckonedOf(world)).along, say = (words: string) => asked(world, words, words);
+  if (at > c.bar.along - CABLE) {
+    const off = Math.abs(at - c.bar.along);
+    return say(off < CABLE ? `We're upon it now, ${sir}.` : `The bar's ${orderedDistanceWords(off / NAUTICAL_MILE)} from us, ${compassWords(norm360(c.line + 180))}, on the line of the rock and the mill. ${waterThere(world)}`);
+  }
+  return say(`It lies across the mouth of the channel, ${sir}, ${barWithin(world)} within the entry. The sands dry higher on both sides of it, and there's no other place where she can pass over them. Come to the entry from the westward, for the flood will set her to the east. ${waterThere(world)} (${entryUnlaid(world) ? "how do I find the entry?" : "make for the entry"}; draw the bar)`);
+}
+
+/** When there is water on the bar for her, in a sentence. */
+function waterThere(world: World): string {
+  const bar = barWater(world), left = barLeft(world);
+  return !bar ? "There won't be water enough for her to pass over it on this tide." : left ? `There's water enough for her to pass over it, and there will be for ${left} yet.` : `There'll be water enough for her to pass over it from ${aboutTimeWords(bar.from)} until ${tillWords(bar.until)}.`;
 }
 
 /** Short of the bar, how long the marks will be seen, which is as much to a ship going in as the water is. */

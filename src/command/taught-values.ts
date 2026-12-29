@@ -30,7 +30,7 @@ const POSITION = /\b\d{1,2} (?:degrees )?\d{1,2}(?:\.\d+)?(?: minutes)? (?:n|nor
 /** The bar, the pool and the jolly boat in the pilot's channel: his to answer, whatever kind of question Jev takes it for. */
 export function pilotsOwn(clause: string, ctx: ParseContext): Of<"measure"> | null {
   if (!inChannel(ctx)) return null;
-  return /\bbar\b/.test(clause) ? { kind: "measure", what: "bar" } : /\bpool\b/.test(clause) ? { kind: "measure", what: "pool" } : /\bjolly boat\b/.test(clause) ? { kind: "measure", what: "jolly-boat" } : null;
+  return /\bbar\b/.test(clause) ? { kind: "measure", what: /\b(?:where|which way|cross)\b/.test(clause) ? "bar-place" : "bar" } : /\bpool\b/.test(clause) ? { kind: "measure", what: "pool" } : /\bjolly boat\b/.test(clause) ? { kind: "measure", what: "jolly-boat" } : null;
 }
 
 /** The marks on the land measured: a bearing, the angle between two, either waited for, or how the two of the line stand. */
@@ -55,7 +55,7 @@ export function measureValues(verb: "take_bearing" | "measure_angle" | "wait_for
 export function layOffValues(clause: string, ctx: ParseContext): Intent | Asked {
   const lexed = lexedAs("lay-off", clause, ctx);
   if (lexed) return lexed;
-  const said = /\bpool\b/.test(clause) ? "pool" as const : /\bline\b/.test(clause) ? "line" as const : /\bwhole (?:way|channel)\b|\bway in\b/.test(clause) ? "way" as const : undefined;
+  const said = /\b(?:sand ?)?bar\b/.test(clause) ? "bar" as const : /\bpool\b/.test(clause) ? "pool" as const : /\bline\b/.test(clause) ? "line" as const : /\bwhole (?:way|channel)\b|\bway in\b/.test(clause) ? "way" as const : undefined;
   // Only the entry is laid off where there is no channel of the pilot's.
   const part = said && ctx.marks.some((m) => m.place && m.id === "spire") ? { part: said } : {};
   if (/\bhow\b|\bteach\b/.test(clause)) return { kind: "lay-off", what: "how", ...part };

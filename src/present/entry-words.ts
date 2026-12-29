@@ -2,6 +2,9 @@
 import { compassWords, halfPointWords, norm360 } from "../core/angles.ts";
 import { entryMarks, entryUnlaid, entryWrong, POOL, POOL_ANGLE, poolWrong } from "../orders/channel-entry.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
+import { byTheLine, PILOTS_ENTRY } from "../coast/pilots-bay.ts";
+import { CABLE } from "../core/units.ts";
+import { numberWords } from "../core/words.ts";
 import type { World } from "../orders/world.ts";
 
 export const NO_ENTRY = "I know of no entry here to lay off, sir.";
@@ -46,10 +49,14 @@ export function poolMarkedWords(at: { x: number; y: number }): string {
 }
 
 /** What the master has laid off at a word. */
-export function partLaidWords(world: World, part: "line" | "pool" | "way"): string {
+export function partLaidWords(world: World, part: "line" | "pool" | "way" | "bar"): string {
+  if (part === "bar") return `I've drawn the bar on your chart, sir, where the pilot has it: across the line of the rock and the mill, ${barWithin(world)} within the entry.`;
   if (part === "line") return `I've ruled the line in, sir, from the mill over the white rock and out to sea: ${compassWords(world.channel!.line)} going in.`;
   if (part === "pool") return `I've marked the pool, sir, on the line of the rock and the mill, where the spire is ${POOL_ANGLE} degrees from the mill.`;
   return `I've laid it all off, sir: the entry where the spire's line and the tree's cross; the line in, ${compassWords(world.channel!.line)}, by the rock and the mill; and the pool on it, where the spire is ${POOL_ANGLE} degrees from the mill. (make for the entry)`;
 }
+
+/** How far the bar lies within the entry, by the pilot: "three cables". */
+export const barWithin = (world: World): string => { const n = Math.round((world.channel!.bar.along - byTheLine(PILOTS_ENTRY).along) / CABLE); return `${numberWords(n)} cable${n === 1 ? "" : "s"}`; };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

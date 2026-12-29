@@ -35,7 +35,7 @@ it once after the rebase, because where both sides changed the same lines both v
 Two faults from agents' plays of the landing night (`docs/review/mission-2-night-of-the-28th.md`, "Left" 7 and 9).
 - **The first lieutenant offers both boats once** in the pool before the friends' light is seen (`src/orders/boats-ready.ts`, finding and order kind `boats-ready`; "Both boats ready before the light" in `the-pilots-channel.md`, with the measures). A boat hoisted out to tow with another on the boat rope now drops astern herself, and the other keeps her place (`launch`, `boats.ts`).
 - **"Make for the anchorage" keeps an anchoring in hand** (`sameBerth`, `src/orders/same-berth.ts`, asked in `runLine`, so by both paths; `ComingTo.place` and `Vessel.anchorThere.place` say what place it was ordered for).
-- **Not changed:** "hoist out both boats", said by the captain, still leaves the jolly boat at the davits, with the reason (one place on the boat rope).
+- "Hoist out both boats", said by the captain: T280, above.
 ## What the user's plays of 25 to 28 December still said wrongly (2026-12-29)
 
 - **A half point ordered is said back as a half point** ("SE ½ S for 2.3 miles", where it was "SE by S"): `courseName`, `courseWords`, `headName` and `headWords` in `core/angles.ts`, and `courseOrdered` in `view.ts`. They differ from `compassName` only where the course is exactly a half point,
