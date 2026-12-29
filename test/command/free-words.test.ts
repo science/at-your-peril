@@ -133,6 +133,8 @@ describe("more of a landsman's sentences", () => {
     ["All right, take her out again for a bit and we'll come back at a quarter to four. What's the hurry?", "stand off", { ...IN, lieOff: "larboard" }],
     ["It's black as your hat. Can we still get in, Renouf, or have we left it too late?", "is there enough water on the bar", IN],
     ["Anchor her here then, and put the lights out", "anchor here then darken ship", IN],
+    ["Off you go with our four then, Mr Lisle, and the jolly boat for as many of the soldiers as she'll hold", "land the passengers then send the jolly boat for the soldiers", IN],
+    ["We're too far out, then. Take her in till there's a bottom we can anchor in, and have the cutter ready.", "anchor outside the sands then have the cutter ready", IN],
     ["Pilot, can you still get us in?", "is there enough water on the bar", IN],
     ["All right, find us somewhere safe outside the sands to anchor and get the cutter over the side", "anchor outside the sands then hoist out the cutter", NONE],
     ["Good. Have the cutter ready in the water, and tell our four to get their things together", "hoist out the cutter", NONE],

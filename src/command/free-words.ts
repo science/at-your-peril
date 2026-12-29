@@ -49,6 +49,7 @@ const CHANNEL: readonly Row[] = [
   [/^(?:can|could|will) (?:you|we|she|it)(?: (?:still|yet|even))* (?:get|take|bring|go|make|be)(?: (?:us|her|it|done))?(?: (?:in|there|over|to bar|to entry|over bar))*(?: (?:in time|tonight|now|still|renouf|pilot|mr \w+))*(?: or (?:is it|have we|are we|did we|has it)\b.*\btoo late\b.*)?$/, "is there enough water on the bar"],
   [/^(?:are|will|shall|do) (?:we|she)(?: (?:going to|be going to))? (?:have|find|get) (?:enough |plenty of |any )?water(?: enough)?\b.*$/, "is there enough water on the bar"],
   [/^(?:you )?(?:tell|give|call)(?: (?:me|us|out))* (?:what|which way|course|courses|where)(?: (?:to|i|we|should|must|ought|have|are))* ?(?:steer|go|head|hold)?(?: .*)?$/, "what course should I steer"],
+  [/^(?:take|bring|get|stand|go|sail|run|carry)(?: (?:her|us|ship))?(?: (?:on|in|back|closer|nearer))+ (?:till|until|to where|as far as|to)(?: (?:there is|there's|we (?:find|have|get)|she (?:finds|has)|a|some|any|where|place|bottom|ground|water|depth|that|which|we|she|you))+ can (?:anchor|lie|bring up|let go)(?: (?:in|on|there))*$/, "anchor outside the sands"],
   [/^find (?:us |me |her )?(?:a |an |some )?(?:safe |good |quiet )?(?:somewhere|place|berth|spot|anchorage)(?: (?:safe|good|quiet))?(?: (?:out|outside|clear|off|of|sands?|bar))*(?: (?:to|for her to|where (?:we|she) can) (?:anchor|lie|wait|bring up))?$/, "anchor outside the sands"],
   [/^(?:have we|did we|we have) miss(?:ed)? (?:it|tide|water|our (?:tide|chance))$/, "is there enough water on the bar"],
   [/^what now$|^now what$|^what (?:do|should) (?:we|i) do now$|^what(?:'s| is)? next$/, "what do I do now"],
@@ -106,7 +107,7 @@ const FETCHED: readonly Row[] = [
   [/^(?:fetch|get|bring|collect|go for) (?:rest|others|remainder|more|last of them|rest of them|them all)(?: (?:off|aboard|back|away))*$/, "send the cutter for soldiers"],
   [/^(?:leave|let) (?:both |2 )?boats (?:to )?(?:follow|come after|catch up with|join) (?:us|ship)(?: (?:out|outside|later|after))*$/, "meet us outside"],
   [new RegExp(`^(?:send|get|have|take|let|tell|put|order) (?:both|both of them|2|both our|our 2)(?: boats?)?\\b.* (?:and|to|for) .*\\b${MEN}\\b.*$|^${LOAD}(?: (?:for|from|by))?(?: (?:each|both|both boats|both of them|(?:the )?2 of them|each of them|each boat|every boat))$|^both boats (?:to )?(?:go|can go)(?: (?:back|in|again|out))* for .*\\b${MEN}\\b.*$`), "send both boats for the soldiers"],
-  [new RegExp(`^(?:(?:can|could|may|will|let|have|send|get|tell|then) )?(?:our )?jolly boat (?:(?:can|could|may|will|to) )?(?:(?:go|come|pull|row) )?(?:(?:back|in|again|off|ashore) )*(?:(?:and|to|for|too|fetch|bring|get|take|carry|collect|pick up|a few|off|some|more|of) )*${MEN}(?: (?:of them|off|aboard|back|in|too|now|meanwhile|while (?:she's|he's|they're|cutter's|cutter is|they are|she is) (?:gone|away|in|at it)))*$`), "send the jolly boat for soldiers"],
+  [new RegExp(`^(?:(?:can|could|may|will|let|have|send|get|tell|then) )?(?:our )?jolly boat (?:(?:can|could|may|will|to) )?(?:(?:go|come|pull|row) )?(?:(?:back|in|again|off|ashore) )*(?:(?:and|to|for|too|fetch|bring|get|take|carry|collect|pick up|a few|off|some|more|as many|of) )*${MEN}(?: (?:of them|off|aboard|back|in|too|now|meanwhile|as (?:she'll|she|he|he'll|it|will|can)(?: (?:will|can|could|hold|holds|take|takes|carry|carries))*|while (?:she's|he's|they're|cutter's|cutter is|they are|she is) (?:gone|away|in|at it)))*$`), "send the jolly boat for soldiers"],
   [new RegExp(`^(?:(?:can|could|may|will|let|have|send|get|tell) )(?:our )?cutter (?:(?:can|could|may|will|to) )?(?:(?:go|come|pull|row) )?(?:(?:back|in|again|off|ashore) )*(?:(?:and|to|for|too|fetch|bring|get|take|carry|collect|pick up|a few|off|some|more|of) )*${MEN}(?: (?:of them|off|aboard|back|in))*$`), "send the cutter for soldiers"],
   [/^send jolly boat(?: (?:in|ashore|back|again|off))*$/, "send the jolly boat for soldiers"],
 ];
@@ -136,7 +137,7 @@ const LYING_TO: readonly Row[] = [
   [/^(?:has|have|is|are|did|do you think)(?: (?:boat|cutter|they|she))+ (?:got|get|gone|reached|reach|at|on|there|in)\b.*(?:beach|shore|cove|in|there)(?: yet)?$|^how (?:long|soon) will (?:boat|cutter|she|they|he|mr lisle) be (?:gone|away|back)$|^when will (?:boat|cutter|they|he) be back$/, "where is the boat"],
 ];
 /** The boat to go in with the passengers, and nobody landed yet. */
-const LANDS: readonly Row[] = [[/^(?:off|away|in) with (?:boat|cutter|her|them|4|our 4)$/, "land the passengers"]];
+const LANDS: readonly Row[] = [[/^(?:off|away|in)(?: (?:you|he|she|they) (?:go|goes))? with (?:boat|cutter|her|them|(?:our |your )?(?:4|passengers|guests|people|friends))$/, "land the passengers"]];
 const HOME: readonly Row[] = [[/^(?:(?:go|head|steer|sail|get|take|bring|be|back|straight|off|us|her|all|everybody|them) )*(?:home|back to jersey|to jersey|to gorey)(?: to (?:jersey|gorey))?$/, "take us home"]];
 
 /** A remark, which asks nothing and orders nothing. It is let go only when nothing reads it. */
@@ -157,7 +158,7 @@ const TOO = /(?: (?:as well|too|also|besides))(?= |$)/g;
 function rowOf(said: string, ctx: ParseContext): string | null {
   const channel = ctx.marks.some((m) => m.place && m.id === "entry"), rows: Row[] = [];
   if (channel) rows.push(...CHANNEL, ...(ctx.lieOff ? LYING_OFF : []), ...(ctx.outward ? OUTWARD : INWARD));
-  if (channel && ctx.service === "take-off") rows.push(...FETCHED);
+  if (channel && ctx.service) rows.push(...FETCHED);
   if (ctx.service && !channel) rows.push(...LYING_TO, ...HOME);
   if (ctx.service === "land") rows.push(...LANDS);
   if (ctx.service) rows.push(...BOATS, ...ANYWHERE);
