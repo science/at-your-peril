@@ -25,6 +25,16 @@ Two faults from agents' plays of the landing night (`docs/review/mission-2-night
 - **The first lieutenant offers both boats once** in the pool before the friends' light is seen (`src/orders/boats-ready.ts`, finding and order kind `boats-ready`; "Both boats ready before the light" in `the-pilots-channel.md`, with the measures). A boat hoisted out to tow with another on the boat rope now drops astern herself, and the other keeps her place (`launch`, `boats.ts`).
 - **"Make for the anchorage" keeps an anchoring in hand** (`sameBerth`, `src/orders/same-berth.ts`, asked in `runLine`, so by both paths; `ComingTo.place` and `Vessel.anchorThere.place` say what place it was ordered for).
 - **Not changed:** "hoist out both boats", said by the captain, still leaves the jolly boat at the davits, with the reason (one place on the boat rope).
+## Three questions of a captain who talks in whole sentences (2026-12-29)
+
+In the pilot's channel alone. The wordings are in `src/command/night-questions.ts`, the answers in `src/present/night-answers.ts`, the tests in `test/cli/night-questions.test.ts`.
+- **"What's the plan if I get there before there's enough water?"** (`ask`, `tide`, of `early`): the pilot, or the master with him away. The hour of the water, how long she would have to wait if she stood in now, and on which tack to stand off and on.
+  In the dark, at anchor, inside the bar and aground he answers for that.
+- **"Is there truly no way to get those poor devils off?"** (`ask`, `party`, of `way-off`): the first lieutenant, by the boats, the bar, the hour and the light. He offers an ordinary order where one would serve, and says what one boat more would cost where the tide is
+  nearly gone. He never says that nothing can be done where the boats might still meet the ship outside, and never speaks of that himself: it is the captain's to find (`channel-meet.ts`).
+- **"Where would you put this pool? Mark it for me."** (`measure`, `pool-marks`): the pilot, by his marks and the angle. He puts nothing on the chart.
+- The wordings are rows tried last, by `plainAfter`, only where nothing else has read the line, so none was taken from another reading (every line of the fixtures and the tests compared before and after).
+- **Found:** `barWater` counts by whole minutes, and in the minute that the bar shuts it still gives the hours just past. `tideOnBar` looks on to the next tide.
 
 ## Four small faults of talk that the rehearsal found (2026-12-29)
 

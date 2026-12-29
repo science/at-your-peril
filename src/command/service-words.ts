@@ -8,6 +8,7 @@ import type { Intent } from "../orders/directive.ts";
 import { numberWords } from "./normalise.ts";
 import { findOffPlace, parseMark } from "./slots.ts";
 import { readBoatChannel } from "./boat-channel.ts";
+import { readNightAsk } from "./night-questions.ts";
 import { readPlainAsk } from "./plain-questions.ts";
 import { readThing, thingIn } from "./wait-words.ts";
 
@@ -146,6 +147,8 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   if (channel) return channel;
   const plain = readPlainAsk(said.replace(/^(?:renouf|pilot|master|lieutenant|mr \S+) /, ""));
   if (plain) return plain;
+  const night = readNightAsk(said, ctx);
+  if (night) return night;
   if (GET_OFF.test(said) || any(WELCOME_ADVICE, said)) return { kind: "ask", about: "advice" };
   // The master's advice (lexicon.ts), with "now" at the end of it or without.
   if (/^what should we do\b/.test(said)) return null;

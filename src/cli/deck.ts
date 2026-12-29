@@ -10,6 +10,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
+import { poolMarksAnswer } from "../present/night-answers.ts";
 import { lieOutsideWords, barWords, guideWords, meetOutsideWords, NO_LIGHT, jollyAway, jollyOut, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
@@ -2068,6 +2069,7 @@ function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>
   // By night it is the two lights that he goes by (channel-lead.ts).
   if (o.what === "bar") return barWords(world);
   if (o.what === "pool") return poolWords(world);
+  if (o.what === "pool-marks") return poolMarksAnswer(world);
   if (o.what === "jolly-boat") return jollyWhere(world);
   const lights = o.what === "line" ? lightsLie(world) : null;
   if (lights) return lightsWords(lights);

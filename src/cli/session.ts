@@ -58,6 +58,7 @@ import { raidCloseAnswer, royalistsAnswer } from "../present/raid-answers.ts";
 import { caughtByDayAnswer, lightEnough, lightLeftAnswer } from "../present/by-day.ts";
 import { shoreSeenAnswer } from "../present/shore-seen.ts";
 import { headingAnswer } from "../present/heading-answer.ts";
+import { tooEarlyAnswer, wayOffAnswer } from "../present/night-answers.ts";
 import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, taskAnswer } from "../present/service-answers.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
@@ -1270,6 +1271,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
+      if (compiled.ask === "tide" && compiled.of === "early") { const a = tooEarlyAnswer(world); return [...deckSaid, spoken(a.who, a.words)]; }
       // With a pilot aboard, how the tide sets is his to say (T219).
       if (compiled.ask === "tide" && (compiled.of === "high" || compiled.of === "low" || compiled.of === "turn")) return [...deckSaid, spoken("master", tideInAnswer(world, compiled.of))];
       if (compiled.ask === "tide" && world.service?.water) return [...deckSaid, spoken("master", `${tideAnswer(world)} ${boatWaterAnswer(world)}`)];
@@ -1304,6 +1306,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", advice(s))];
       }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
+      if (compiled.ask === "party" && compiled.of === "way-off") return [...deckSaid, spoken("first-lieutenant", wayOffAnswer(world))];
       if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : partyAnswer)(world))];
       if (compiled.ask === "hidden" && compiled.of === "day") return [...deckSaid, spoken("first-lieutenant", caughtByDayAnswer(world))];
       if (compiled.ask === "hidden") return [...deckSaid, spoken("first-lieutenant", hiddenAnswer(world))];

@@ -9,6 +9,7 @@
  * chasing and convoy levels keep their readings.
  */
 import type { ParseContext } from "./context.ts";
+import { NIGHT } from "./night-questions.ts";
 import { royalistsIn } from "./royalist-words.ts";
 
 /** A clause that is better not read than read as it would be. */
@@ -363,7 +364,7 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
     if (ctx.raid === "ahead") tables.push(RAID_BEGUN);
     if (ctx.service) {
       const afloat = !!ctx.ours?.boats.length;
-      if (ctx.marks.some((m) => m.place && m.id === "entry")) tables.push(ctx.outward ? OUTWARD : INWARD, CHANNEL);
+      if (ctx.marks.some((m) => m.place && m.id === "entry")) tables.push(ctx.outward ? OUTWARD : INWARD, CHANNEL, NIGHT);
       if (afloat) tables.push(BOAT_AWAY);
       else tables.push(HOISTED_OUT);
       if (ctx.service === "take-off") tables.push(FETCHED);

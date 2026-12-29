@@ -259,6 +259,11 @@ hour, and `call me at` that hour will run time on to it.
 - `is there light enough for it?` How long the marks will show; and "Is there light enough? If so, in we go" sends her in only if there is.
 - `what if we're still here at daybreak?` The first lieutenant, on what the morning would bring.
 - `what's that on the land, to the left?` The land, and the pilot's marks on that side. Those you have not yet found he only names.
+- `what if we get there before there's enough water?` The pilot says when there will be enough, how long you would have to wait if you stood in now, and how
+  the ship may pass the time outside. By dark, or on the way out, he answers for that instead.
+- `is there no way to get those men off?` The first lieutenant says how it stands with the soldiers on the beach. If there is an order that would still serve he names it, and if the tide is nearly gone he says
+  what one boat more might cost. He tells you only of his own way of doing it.
+- `where would you put the pool?` The pilot gives it by his marks and the angle between them. He does not mark it: the chart is yours.
 - `will the wind hold?` The master judges by the sky and by the glass, which is the barometer. The glass falls some hours before a great
   deal more wind, and rises before a great deal less. It tells him nothing of a small change, nor of a shift of wind, and he
   will not promise you the wind.

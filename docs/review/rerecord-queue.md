@@ -31,6 +31,9 @@ head has come round to where it was ordered: 'what's our heading?', 'which way i
 **Three questions of the same night (2026-12-29), wordings of verbs that Jev has.** The lexicon reads them; say them in the verbs' descriptions, and read `of` from the words with `readPlainAsk` (`plain-questions.ts`). `ask_hidden`: also what becomes of us if we are still here at daybreak (`of: "day"`). `ask_hour`: also whether there is
 light enough yet for what is to be done (`of: "light"`). `ask_sight`: also what is that on the land, on either side (`of: "land"`, `side`).
 
+**Three more, of the pilot's channel (2026-12-29), wordings of verbs that Jev has.** The lexicon reads them (`src/command/night-questions.ts`). The tide's verb: also what is to be done if we are there before there is water enough (`of: "early"`). The shore party's:
+also whether there is any way yet to get the men off (`of: "way-off"`). `measure`: also where the pilot would put his pool, or how it is to be known (`what: "pool-marks"`).
+
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
 
 **The cliff path (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if it joins mission 2. Intent `{ kind: "draw-off"; side?: "east" | "west"; ready?: true }`: the jolly boat sent along the shore
