@@ -65,7 +65,7 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The jolly boat rowed to and fro** after a landing place that moved as the ship swung to her anchor: `edgeAt` (`ferry.ts`) looks for it along the pilot's line.
 - **Shut in with the sea two cables ahead:** with the pilot away in the boat nobody said that it was time to weigh. The first lieutenant does now (`time-to-weigh`, `channel-sand.ts`), and she is not given up for the night while she is coming down to the bar with water on it (`clearsYet`).
 - **Untrue or undoing words:** "by the log we should be in the pool", said outside the sands; "off the beach by nine", said after nine; "stand in for it", said while she stood off by the pilot's order; and what was already in hand asked for again (the anchor, the course after it, heaving to). In the week, a plain "yes" to "Will you settle with us how it's to be done?" is an answer on the first day too.
-- **What it changes:** with no boat stranded, the way in as told brings off 54 to 76 men, where a night's second trip from outside used to be lost.
+- **What it changes:** with no boat stranded, the way in as told brings off 54 to 70 men (54 to 76 as first counted, while the boats could still cross dry sand), where a night's second trip from outside used to be lost.
 
 ## The marks closing, the pool by the captain's angle, and hove to off the entry (T269, T270, T267; 2026-12-28)
 
@@ -79,7 +79,7 @@ Three faults of the user's own play, in `src/orders/channel.ts`. What was decide
 `the-pilots-channel.md`, "The smart way": the last load fetched while the ship goes out, and the boats met outside; the figures are there. `Ferried.outside` (`ferry.ts`) is the plan, set by `meetOutside` (`src/orders/channel-meet.ts`); the words are taken apart by `meetApart` (`src/command/meet-outside.ts`),
 which puts the meeting first, because the sending of the boats is answered by it. **`noRoomToLieTo(world)`** (`channel.ts`): whatever would have her heave to must ask it first; the master's yes-or-no put her on the bank three evenings of four.
 How a boat gains on us is counted only from when we are clear of the sands (`seeing-done.ts`).
-**A boat upon a landing is exempt from the ground** (`stepGround`): her errand must keep her in the water by itself. She crossed dry banks in the channel till this; `lastOverBar` (`ferry.ts`) says when the last may go in from outside. Counts of men brought off from before this are too high. No officer may speak of the plan before the captain does. Tests: `test/orders/channel-meet.test.ts`; whole nights, `scripts/channel-smart-way.ts`.
+**A boat upon a landing is exempt from the ground** (`stepGround`): her errand must keep her in the water by itself. She crossed dry banks in the channel till this; `lastOverBar` (`ferry.ts`) says when the last may go in from outside. Counts of men brought off from before this are too high. No officer may speak of the plan before the captain does. **A boat bound out over the bar** from anywhere inside it steers by `outByLine` (`channel.ts`, read by `wayRound` and by the jolly boat), and not by `shoalRoute`, which finds no way over a bar that will be dry within two hours. Tests: `test/orders/channel-meet.test.ts`; whole nights, `scripts/channel-smart-way.ts`.
 
 ## The safe way on the landing night (T258, 2026-12-28)
 

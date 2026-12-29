@@ -260,8 +260,8 @@ His regard is read at the end: whether he asks for the captain again, and what S
 
 **Choices.**
 
-- *Into the pool, or anchored outside:* the pool gives a prompt captain 88 to 104 men, and a slow one about 64. From outside, the boats bring off about 22 (T258, being built).
-- *One boat more, after the first lieutenant's warning:* 104 to 120. In nine evenings of ten she still got out.
+- *Into the pool, or anchored outside:* the pool gives a captain who does as he is told 54 to 70 men, and 60 to 82 if he sends both boats from the first. From outside, the boats bring off 22 (T258). Measured 2026-12-28, four evenings each; `the-pilots-channel.md`, "The smart way".
+- *One boat more, after the first lieutenant's warning:* 104 to 120, counted while the boats could still row over dry sand, and not played again since. In nine evenings of ten she still got out.
 - *Stay past the tide:* all 120, but she is shut in or aground until morning. A horseman sees her, and the coast is warned. A raid is then carried about four tenths less often, and costs up to twice as many men.
 - *What the number is worth in the week,* measured over 800 weeks each: with 50 men or more, 1.4 to 1.5 batteries destroyed, and about one of our own killed. With 16, 1.1 and 4. With none, 0.95 and 9.
 - *Those left behind* are heard of about the fourth morning, shot or in prison.

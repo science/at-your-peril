@@ -93,6 +93,8 @@ R1 to R4 change nothing in the career. R5 does, and waits for the user's word th
 
 **Settled from that, for the user to overrule**
 
+(The counts of men in this section and in "As built: R1" were taken before the boats were kept off the dry sand, 2026-12-28, and are too high. Those that hold are in `the-pilots-channel.md`, "The smart way". The evenings of one boat more, and of the beach emptied, have not been played again.)
+
 - **A hundred and twenty on the beach** (ESTIMATE). With the signal as she anchors, a prompt captain who sent no boat against the first lieutenant's warning brought off 88 to 104 (eight evenings). So the last of them can only be had by overruling him.
 - **His warning must be true.** On three of those eight evenings he was obeyed and she still took the ground going out. It was thought at first that his allowance of forty minutes (`GETTING_OUT`) was too short. It is not: see R1 as built.
 - **Their leader is M. de Kergoat,** invented: a Breton gentleman who served in the King's regiment of his province before the war. He speaks for them aboard.

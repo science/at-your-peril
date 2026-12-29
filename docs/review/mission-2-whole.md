@@ -5,6 +5,8 @@ An agent played the career at its own prompts (`play.ts career`, offline), as a 
 
 ## What was played
 
+(The men brought off in these plays were counted before the boats were kept off the dry sand, later the same day, and are too high. What each way gives now is in `docs/design/the-pilots-channel.md`, "The smart way".)
+
 1. **The whole mission, by the pool** (`m2w`). About 45 answers ashore, 126 lines on the channel's night, some 45 answers in the week, 41 lines at the pickup and 6 answers after it: about 260 in all.
    - *Ashore:* Mr Ashby recommended and gone, Mr Lisle first, Mr Sayle second, the marines asked for, a third cutter, the pilot and the lead both listened to. Nothing stopped him.
    - *The night of the 28th* (from twenty to three till half past eight): in the pool at five to four, the light at eleven minutes to five, the four landed at half past five, sixty-six men taken off from the pool, over the bar at three minutes past seven, and twenty-eight more by boats from outside: ninety-four.

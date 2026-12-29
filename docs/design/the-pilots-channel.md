@@ -576,20 +576,22 @@ The rest was words: the plan could not be said, the first lieutenant asked to be
 held by the ground (`stepGround`), so nothing stopped her. The jolly boat pulled straight across the banks. Both now keep to the pilot's line (`landing.ts`; `byChannel`, `ferry.ts`). No boat is sent in from outside when the bar would be dry before she was over it again (`lastOverBar`; `BOAT_WANTS`, the metre of the pickup night), and the first
 lieutenant says so: from where she usually lies, the last goes at about twenty past seven. Nothing else in the physics or the times was changed. **Measured** (`npx tsx scripts/channel-smart-way.ts <prefix> 1,2,3,4 cutter|both|quick|pool`), the men brought off at seeds 1, 2, 3 and 4, none aground:
 
-- **As told** (`scripts/channel-as-told.ts`): 32, 54, 54, 54. While the boats crossed the sand it was 54, 76, 70, 76.
-- **As told, then the cutter sent for the load and the jolly boat at the bar:** 64 each time.
-- **As told, then both boats sent, and no light at the bar:** 76 each time.
-- **Both boats at it from the first,** and then as told: 38, 60, 60, 60. With the plan: 88 each time.
+- **As told** (`scripts/channel-as-told.ts`): 54, 70, 54, 70. While the boats crossed the sand it was 54, 76, 70, 76, with other faults since mended.
+- **As told, then the cutter sent for the load and the jolly boat at the bar:** 64, 80, 64, 80.
+- **As told, then both boats sent, and no light at the bar:** 76, 86, 76, 86.
+- **Both boats at it from the first,** and then as told: 60, 82, 66, 82. With the plan: 88, 104, 88, 104.
 - **Anchored outside from the first** (`channel-as-told.ts ... outside`): 22 each time, as before.
 
 From outside, the berth decides it. The cutter must be back from landing the four before she can go for the men. Close off the entry she is back at twenty past seven, and both boats bring their twenty-two. Half a mile farther out she is back at twenty-seven minutes to eight, too late, and only the jolly boat's six come off (one evening played at each, seed 1). The first
 lieutenant says which it will be before the four are sent (`loadAfterFour`, `trips.ts`), and keeps the cutter alongside if she comes back too late (`keptForBar`, `ferry.ts`).
 
+**A boat lost in the pool, and mended:** at seed 2, both boats at it from the first, the cutter left the channel as she came out to the ship at anchor outside, and went round in the pool with sixteen men in her till the ebb left her dry. A way among shoals is laid on the lowest water of the next two hours (`shoalRoute`), and so there was none over the bar, though she would have been over it in half an hour. A boat bound out over the bar now keeps to the pilot's line (`outByLine`, `channel.ts`), the cutter as the jolly boat did.
+
 She gains a load for each boat while the ship goes out, and the boats are the sooner sent in again from outside.
 
 `src/exercise/ways.ts` does not hold it: that table is of the sea trials, whose par is a time, and the channel has no par and shows no score.
 
-**Not settled:** going out with no light at the bar cost nothing on any of these eight evenings. The steady course held her in the channel.
+**Not settled:** going out with no light at the bar cost nothing on any of the eight evenings played so (both boats sent, at four seeds, in two ways). The steady course held her in the channel.
 
 ## Not verified
 
