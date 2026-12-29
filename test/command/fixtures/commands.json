@@ -8598,7 +8598,7 @@
       "id": "sweeps-stop-rowed",
       "section": "deck",
       "status": "active",
-      "canonical": "stop her",
+      "canonical": "way enough",
       "rowed": true,
       "expect": {
         "kind": "directive",
@@ -8608,8 +8608,6 @@
         }
       },
       "lexicon": [
-        "stop her",
-        "take the way off her",
         "way enough"
       ],
       "jev": [],
