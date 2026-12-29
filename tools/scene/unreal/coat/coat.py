@@ -284,7 +284,7 @@ def ring(p):                                                       # how far fro
 def coat_is(p):
     if p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
     if STANDS and p.y > 13.5 and any((p - A.C).length < 24 and (p - A.C).dot((A.C - A.B).normalized()) > -2.5 for A in arms.values()): return False
-    if STANDS and p.z < 141 and abs(p.x) > 17.5: return False      # his sleeves are made apart: so near his back they would be torn off it
+    if STANDS and p.z < 145 and abs(p.x) > 17.5 - 3.4 * ease(145, 141, p.z): return False      # his sleeves are made apart: so near his back they would be torn off it; and his sides (`side`, below)
     arm = sleeve(p)
     if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < arm[1] - 2.5
     if p.z < 90 or (p.y < J["spine_05"].y and abs(p.x) < opening(p.z)): return False
@@ -292,6 +292,7 @@ def coat_is(p):
 
 
 def vest_is(p):
+    if STANDS and abs(p.x) > 11.5: return False                     # what is under his arms is all coat
     if (sleeve(p) or (0,))[0] > 12: return False
     return 92 < p.z < 156 and abs(p.x) < 15 and p.y < J["spine_05"].y + 2 and not (abs(p.x) < 5.2 * ease(143, 153, p.z) + 0.1 and p.z > 143)
 
@@ -592,7 +593,29 @@ if arms:
     if STANDS:
         for s, A in arms.items():
             a, b_, c_ = A.a, A.B, A.C; F = (c_ - b_).normalized()
-            limb(f"sleeve{s}", [(a + Vector((-s * 3.5, 0, 3.2)), 6.6, 7.0), (a + Vector((s * 1.6, 0, -2.5)), 7.2, 7.8), (a.lerp(b_, 0.5), 6.6, 7.2), (b_ - (b_ - a).normalized() * 3, 6.0, 6.6), (b_ + F * 4, 5.8, 6.4), (b_.lerp(c_, 0.6), 5.2, 5.6), (c_ - F * 3.0, 4.7, 5.0)], BLUE)
+            top_ = lambda x: max((v.co.z for v in coat.data.vertices if abs(v.co.x * s - x) < 0.8), default=a.z + 6)      # as high as the coat's own shoulder there, and just over it past the seam
+            q_, t_ = abs(a.x), top_(abs(a.x) - 1.0)                    # its head is a dome, for a limb's rings lie flat: it has to come down from the shoulder
+            arm_ = limb(f"sleeve{s}", [(Vector((s * (q_ - 1.8), a.y, t_ + 0.35)), 1.2, 1.3), (Vector((s * (q_ - 1.4), a.y, t_ - 0.9)), 4.6, 5.0), (Vector((s * (q_ - 0.8), a.y, t_ - 3.6)), 6.9, 7.4), (Vector((s * (q_ + 0.4), a.y, t_ - 8.5)), 7.4, 8.0), (a.lerp(b_, 0.5), 6.6, 7.2), (b_ - (b_ - a).normalized() * 3, 6.0, 6.6), (b_ + F * 4, 5.8, 6.4), (b_.lerp(c_, 0.6), 5.2, 5.6), (c_ - F * 3.0, 4.7, 5.0)], BLUE)
+            # Under the arm, where the trunk was cut from the arm it hung in one skin with, a side is let in, just within the coat's own line: one saw the shirt or the lining through the hole.
+            rows, mid_ = [], J["spine_05"].y - 1.0
+            for i in range(44):
+                z = 100 + 45 * i / 43; row = []
+                for j in range(40):
+                    q = math.radians(-66 + 126 * j / 39); d = Vector((s * math.cos(q), -math.sin(q), 0)); hit = coat_all.ray_cast(Vector((0, mid_, z)), d)[0]
+                    r = min((hit - Vector((0, mid_, z))).length if hit is not None else 99, 17.3 / math.cos(q)) - 0.55; row.append(Vector((0, mid_, z)) + d * r)
+                rows.append(row)
+            for _ in range(4): rows = [[(rows[i][j] * 2 + rows[max(0, i - 1)][j] + rows[min(43, i + 1)][j] + rows[i][max(0, j - 1)] + rows[i][min(39, j + 1)]) / 6 for j in range(40)] for i in range(44)]
+            strip(f"side{s}", rows, BLUE, 0.25)
+            # Past the armhole the coat goes in under the sleeve, along a fair line: left as it was, the two lay all but in one surface and crossed each other in rags.
+            over = BVHTree.FromObject(arm_, bpy.context.evaluated_depsgraph_get())
+            for v in coat.data.vertices:
+                p = v.co; w = ease(q_ - 4.4, q_ - 1.8, p.x * s)
+                if w <= 0 or p.z < a.z - 26: continue
+                hit, n, _, far = over.find_nearest(p)
+                if hit is None or far > 9: continue
+                axis = a.lerp(b_, max(0, min(1, (p - a).dot(b_ - a) / (b_ - a).length_squared))); n = (hit - axis).normalized(); high = (p - hit).dot(n)
+                if high > -0.9: v.co = p - n * (high + 0.9) * w * ease(a.z - 15, a.z - 8, p.z) * ease(4.5, 2.5, high)      # not below the arm, nor what stands well before it
+            coat.data.update()
         for s in (1, -1):                                           # his shoes, square in the toe
             limb(f"shoe{s}", [((s * 12, 9.0, 3.6 + up), 1.0, 1.0), ((s * 12, 8.0, 3.8 + up), 3.3, 3.8), ((s * 12, 2, 4.0 + up), 3.9, 4.6), ((s * 12.6, -6, 3.2 + up), 4.5, 3.2), ((s * 13.2, -14, 2.4 + up), 4.4, 2.3), ((s * 13.5, -17.5, 2.0 + up), 1.6, 1.0)], HORN)
         if CUT.get("gown"):                                         # her skirts, gathered at the waist, to the ankle
@@ -606,7 +629,7 @@ if arms:
             strip("petticoat", rows, BLUE, 0.4, closed=True)
         for s in () if CUT.get("gown") else (1, -1):
             limb(f"thigh{s}", [((s * 7.5, 1, 92 + up), 8.0, 9.5), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], WHITE)
-            limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], LINEN)
+            limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], WHITE)      # worsted, of the breeches' colour: linen burned in the light of a lantern on the deck
             # The skirts, from the waist to the knee, hanging in their pleats from the two buttons at his back, and open between them.
             rows = []
             for i in range(28):
@@ -755,6 +778,6 @@ if look:
         lo.rotation_euler = (Vector((0, 0, 150)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens, cam.data.clip_end = 70 if not arms else 62, 5000
-    cam.location = (38, -165, 160) if not arms else ((-90, -330, 150) if CLOAK else (70, 330, 150)) if STANDS else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 105 + RISE if STANDS else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.location = (38, -165, 160) if not arms else ((-90, -330, 150) if CLOAK or os.environ.get("FRONT") else (70, 330, 150)) if STANDS else (45, -215, 165); cam.rotation_euler = (Vector((0, 0, 152 if not arms else 105 + RISE if STANDS else 136)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = look; bpy.ops.render.render(write_still=True)
 print("AYP coat done", flush=True)
