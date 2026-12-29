@@ -118,6 +118,12 @@ describe("run far off the land, the pilot's call to go in not answered", () => {
     expect(told(farOff(16, 58, 1.5))).toEqual([expect.stringMatching(/The light's gone, sir, and the marks with it/)]);
     expect(told(farOff(15, 20, 1.5))).toEqual([]);
   });
+  it("the pilot's question of standing in goes when she could not be there by the light", () => {
+    const w = farOff(15, 45, 1.5); for (let i = 0; i < 400 && w.officers.inquiry?.kind !== "bar-water"; i++) stepWorld(w);
+    expect(w.officers.inquiry?.proposal).toMatchObject({ kind: "make-for" });
+    w.t = at(16, 40); for (let i = 0; i < 40; i++) stepWorld(w);
+    expect(w.officers.inquiry?.kind).not.toBe("bar-water");
+  });
   it("with the light gone, he is not asked to anchor her where she is, ten miles from the boats' work, but to stand back", () => {
     const w = farOff(17, 5, 10), s = session(w);
     expect(say(s, "what do we do now?")).toMatch(/we're ten miles off the entry, too far for the boats\. Shall we stand back, and anchor her outside the sands\? \(anchor outside the sands\)/);
