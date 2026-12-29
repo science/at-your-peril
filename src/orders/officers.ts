@@ -61,6 +61,7 @@ import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, judgeSail, presetWithin, recommendSail, withinStress, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
+import { forgetHisOrders, givesWay, PRIORITY, putAgain, saidOver, setAside, type Aside } from "./heard.ts";
 import { answerChecks, goneChecks, lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
 import { tellPlan, watchTomorrow } from "./night-signal.ts";
 import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
@@ -237,7 +238,7 @@ function onlySaid(world: World, f: Pick<Finding, "kind" | "matter" | "facts">): 
   return had === "asked" || !!f.facts.either || (had === "turned" && closesAgain(ours(world)));
 }
 /** Whether he puts it as a question: he has something to propose, and has not had his answer to it for good. */
-const puts = (world: World, f: Finding): boolean => !!f.proposal && !onlySaid(world, f);
+export const puts = (world: World, f: Finding): boolean => !!f.proposal && !onlySaid(world, f);
 
 /** A matter told and not taken up, that a judge may think worth saying again: not one the captain has said he knows of, or will hear no more of. */
 function mayBeSaidAgain(o: Officers, f: Finding): boolean {
@@ -293,6 +294,8 @@ export interface Officers {
   findings: Finding[];
   /** The question put to the captain and not yet answered: one at a time. */
   inquiry: Inquiry | null;
+  /** Questions put aside unanswered for a graver one, to be put again (heard.ts). */
+  aside?: Aside[];
   /** The matters raised and not acted on, by matterOf: he does not repeat himself before REASK allows. */
   memory: Record<string, Raised>;
   /** Kinds of finding the captain will hear no more of, until he says the officers may speak freely. */
@@ -345,10 +348,9 @@ export interface Inquiry {
    * from a finding: it stands until he answers, gives another order, or it is done some other way.
    */
   offered?: true;
+  /** How often it has been put aside unanswered for a graver one (heard.ts). */
+  aside?: number;
 }
-
-/** When two come due together, the one that costs most if left goes first. */
-const PRIORITY: Record<Nature, number> = { danger: 0, harm: 1, objective: 2, strain: 3, opportunity: 4 };
 
 /** Two points of a change in the course steered is a new situation. */
 const COURSE_CHANGE = 2 * POINT - 1e-6;
@@ -414,9 +416,29 @@ function raised(o: Officers, f: Finding, t: number): string {
 }
 
 /** What he says of it, asking nothing. A word for the helm (`FindingSpec.helm`) stops a fast run. */
-function remarked(o: Officers, f: Finding, t: number): GameEvent {
-  raised(o, f, t);
+function remarked(world: World, f: Finding, t: number): GameEvent {
+  raised(world.officers, f, t);
+  if (f.kind === "rake-coming" && f.facts.either) { // one answer for the two of them: he asks of neither again in this fight
+    askedOnce(world, f);
+    askedOnce(world, { kind: f.kind, matter: f.facts.eitherId });
+  }
   return { t, type: "Remark", significance: specOf(f.kind).helm ? 2 : 1, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts } };
+}
+
+/** Whether what an open question asks is still to be answered: its cause there yet, and the thing not done some other way. One about the captain's own orders stands until he answers it. */
+export function stands(world: World, q: Inquiry): boolean {
+  const o = world.officers, me = ours(world), m = me.crew.manoeuvre;
+  if (!q.orders && !q.offered && !o.findings.some((f) => f.kind === q.kind)) return false;
+  // Either of two enemies may rake us (T171, 4): his question is about the one, and goes with her.
+  if (q.kind === "rake-coming" && !q.orders && !q.offered && !o.findings.some((f) => f.kind === "rake-coming" && matterOf(f) === q.matter)) return false;
+  if (q.offered && q.kind === "to-quarters" && me.quarters) return false; // the drum has beaten
+  if (q.offered && q.kind === "false-colours" && (q.facts.struck || q.facts.alarm) && colours(me) === nationOf(me)) return false; // ours hoisted by order
+  if (q.offered && q.kind === "run-out" && q.proposal.kind === "guns" && wantedOut(me, q.proposal.side)) return false; // run out by order
+  if (q.kind === "way-on-for-boat" && wayNoMatter(world)) return false; // heaving to, the way off her, or the boat on her rope
+  if (q.kind === "hook-on-with-way" && !waitingToHookOn(world)) return false; // hooked on, or the hoisting given up
+  if (q.kind === "aback-strain" && !me.backing) return false; // the yards backed, or the order given up
+  if (q.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - me.ship.heading)) <= ABACK_TWA)) return false; // rounding to, or the wind no longer aft
+  return true;
 }
 
 /** One step of the officers' watch, after the world has stepped. Returns what they say: an `Inquiry`, or nothing. */
@@ -507,58 +529,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   });
   keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
-  if (o.inquiry && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === o.inquiry!.kind)) o.inquiry = null;
-  // Either of two enemies may rake us (T171, 4): his question is about the one, and goes with her.
-  if (o.inquiry?.kind === "rake-coming" && !o.inquiry.orders && !o.inquiry.offered && !o.findings.some((f) => f.kind === "rake-coming" && matterOf(f) === o.inquiry!.matter)) o.inquiry = null;
-  if (o.inquiry?.offered && o.inquiry.kind === "to-quarters" && ours(world).quarters) o.inquiry = null; // the drum has beaten
-  if (o.inquiry?.offered && o.inquiry.kind === "false-colours" && (o.inquiry.facts.struck || o.inquiry.facts.alarm) && colours(ours(world)) === nationOf(ours(world))) o.inquiry = null; // ours hoisted by order
-  if (o.inquiry?.offered && o.inquiry.kind === "run-out" && o.inquiry.proposal.kind === "guns" && wantedOut(ours(world), o.inquiry.proposal.side)) o.inquiry = null; // run out by order
-  if (o.inquiry?.kind === "way-on-for-boat" && wayNoMatter(world)) o.inquiry = null; // heaving to, the way off her, or the boat on her rope
-  if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
-  if (o.inquiry?.kind === "aback-strain" && !ours(world).backing) o.inquiry = null; // the yards backed, or the order given up
-  // A question that can wait gives way to a matter come due, but only to one he would raise now: one he was told no
-  // about, and may not raise again yet, would close the question and leave it to be asked afresh the next step, and
-  // the next (T115: the prize's offer asked 899 times in twenty minutes, the carpenter's want of hands declined).
-  const comeDue = (worst: Nature) => o.findings.some((f) => puts(world, f) && t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY[worst]
-    && f.kind !== o.inquiry?.kind && mayRaise(world, f, t, inAction) && !world.wounded);
-  // The spare topsails can wait (C5): left unanswered, the offer gives way to a matter of harm or danger come due.
-  if ((o.inquiry?.kind === "spares-below" || o.inquiry?.kind === "spares-aloft") && comeDue("harm")) o.inquiry = null;
-  // A struck prize's boat can wait on the fight (the coordinator's default 2, from the agent's UAT, 2026-12-19): left
-  // unanswered, the offer gives way to a matter of harm or danger come due, and is asked afresh once that is answered.
-  if (o.inquiry?.kind === "prize-waiting" && comeDue("harm")) {
-    delete o.memory[o.inquiry.matter];
-    o.inquiry = null;
-  }
-  // Bending the cables can wait likewise: unanswered, it gives way to a danger come due, as shoal water ahead (the-coast.md, CS7).
-  if (o.inquiry?.kind === "cables-unbent" && comeDue("danger")) o.inquiry = null;
-  // And to the first lieutenant's counsel on the surf (T178 part 2), asked afresh once that is answered.
-  if ((o.inquiry?.kind === "cables-unbent" || o.inquiry?.kind === "stand-in-offered") && o.findings.some((f) => f.kind === "surf-counsel" && mayRaise(world, f, t, inAction))) {
-    delete o.memory[o.inquiry.matter];
-    o.inquiry = null;
-  }
-  // Darkening ship can wait on anything he or another would ask, and is asked afresh after it: unanswered, it kept them all silent for six hours, she on the sand and the
-  // friends' light showing, till the night was lost (a newcomer's play, 2026-12-28).
-  if (o.inquiry?.kind === "lights-showing" && comeDue("objective")) {
-    delete o.memory[o.inquiry.matter];
-    o.inquiry = null;
-  }
-  // A question that can wait gives way to the ship gone for being the wrong one, or the guns idle under fire (T184).
-  if (o.inquiry && CAN_WAIT.has(o.inquiry.kind) && o.findings.some((f) => FIGHT_FIRST.has(f.kind) && t >= f.dueAt && mayRaise(world, f, t, inAction)) && !world.wounded) {
-    delete o.memory[o.inquiry.matter];
-    o.inquiry = null;
-  }
-  // His offer to take her in can wait on any danger, and is not put again after it (stand-in-offer.ts); so can the first lieutenant's to call him (call-offer.ts).
-  // Nor can going back to what she was turned from (course-again.ts).
-  if ((o.inquiry?.kind === "stand-in-offered" || o.inquiry?.kind === "call-offered" || o.inquiry?.kind === "course-again") && comeDue("danger")) o.inquiry = null;
-  // Unsure of her place and not answered (T206), his question gives way to a nearer danger, and is not put again after it.
-  if (o.inquiry?.kind === "sound-in" && comeDue("danger")) o.inquiry = null;
-  // The surf's question gives way in its turn to a danger come due, as her setting down on the shoal while it stood open
-  // (T187, 7), and is asked afresh once that is answered.
-  if (o.inquiry?.kind === "surf-counsel" && !o.inquiry.offered && comeDue("danger")) {
-    delete o.memory[o.inquiry.matter];
-    o.inquiry = null;
-  }
-  if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
+  if (o.inquiry && !stands(world, o.inquiry)) o.inquiry = null;
   // Asked to haul up the courses and given no answer (T137, Q6, the user's interview, 2026-12-20): two minutes on, with
   // the enemy closing inside half a mile, the master does it himself, as the captain's yes would, and says so.
   if (o.inquiry?.kind === "fighting-sail" && t - o.inquiry.at >= FIGHTING_SAIL_WAIT && (closingFoe(world)?.range ?? Infinity) <= HALF_MILE) {
@@ -568,38 +539,34 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     if (o.carrying?.ceiling?.name === "fighting sail") o.carrying.ceiling.own = true;
     said.push({ t, type: "FightingSailTaken", significance: 2, data: { role: "master", fore: facts.fore ?? "no", light: facts.light ?? "no" } });
   }
-  if (o.inquiry) {
-    // A word for the helm that asks nothing is said over it, and the question stands: left unanswered, the master's of anchoring kept the pilot silent till she struck
-    // (a newcomer's play, 2026-12-28).
-    // Over the question of our lights, any word is.
-    const lights = o.inquiry.kind === "lights-showing";
-    const word = o.findings.find((x) => (lights || specOf(x.kind).helm) && !x.proposal && t >= x.dueAt && mayRaise(world, x, t, inAction));
-    return word ? [...said, remarked(o, word, t)] : said;
-  }
-
   const due = o.findings
     // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
     .filter((f) => t >= f.dueAt && mayRaise(world, f, t, inAction) && !(world.wounded && puts(world, f)))
-    .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)) || Number(p.kind === "lights-showing") - Number(q.kind === "lights-showing"));
+    .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(!!specOf(q.kind).presses) - Number(!!specOf(p.kind).presses) || Number(p.kind === "lights-showing") - Number(q.kind === "lights-showing"));
+  // With a question open: what matters more takes its place, what asks nothing is said over it, and the rest waits (heard.ts). Only what he may raise now: one he was told no
+  // about would close the question and leave it to be asked afresh the next step, and the next (T115: the prize's offer asked 899 times in twenty minutes).
+  const open = o.inquiry, over = open ? due.find((x) => puts(world, x) && givesWay(open, x)) : undefined;
+  if (open && !over) {
+    const word = due.find((x) => !puts(world, x) && saidOver(open, x));
+    return word ? [...said, remarked(world, word, t)] : said;
+  }
+  if (over) setAside(world);
   // That there is nothing to do is said last, when no other question is due or soon will be (call-offer.ts).
-  let f = due.find((x) => x.kind !== "call-offered") ?? due[0];
-  if (world.judging) { // put to a judge (judged.ts; T247, A7)
+  let f = over ?? due.find((x) => x.kind !== "call-offered") ?? due[0];
+  if (world.judging && !over) { // put to a judge (judged.ts; T247, A7)
     const told = o.findings.filter((x) => t >= x.dueAt && x.proposal && !world.wounded && !inAction && !due.includes(x) && mayBeSaidAgain(o, x));
     const ordered = f ? [f, ...due.filter((x) => x !== f)] : [];
     const pick = judgedSpeech(world, ordered.map((x) => dueOf(o, x)), told.map((x) => dueOf(o, x)));
     f = [...ordered, ...told].find((x) => matterOf(x) === pick);
   }
+  const again = putAgain(world, f);
+  if (again) return [...said, { t, type: "Inquiry", significance: specOf(again.kind).stops === false ? 1 : 2, data: { kind: again.kind, role: again.role, nature: again.nature, facts: again.facts, proposal: again.proposal } }];
   if (!f || (f.kind === "call-offered" && o.findings.some((x) => x !== f && x.proposal && x.dueAt <= t + SOON && mayRaise(world, x, t, inAction)))) return said;
   // Nothing to propose: he mentions it, and asks nothing.
-  if (!f.proposal || !puts(world, f)) {
-    if (f.kind === "rake-coming" && f.facts.either) { // one answer for the two of them: he asks of neither again in this fight
-      askedOnce(world, f);
-      askedOnce(world, { kind: f.kind, matter: f.facts.eitherId });
-    }
-    return [...said, remarked(o, f, t)];
-  }
+  if (!puts(world, f)) return [...said, remarked(world, f, t)];
   const matter = raised(o, f, t);
-  o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal, at: t, matter };
+  o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal!, at: t, matter };
+  if (o.aside) o.aside = o.aside.filter((a) => a.q.matter !== matter);
   askedOnce(world, f);
   const asks: GameEvent = { t, type: "Inquiry", significance: specOf(f.kind).stops === false ? 1 : 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };
   // The master's offer to anchor in the open (T178 part 3): the first lieutenant would have the cable buoyed. Yes does both.
@@ -702,6 +669,7 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   if (!q) return null;
   const r = o.memory[q.matter];
   if (kind === "yes") {
+    if (sails(q.proposal)) forgetHisOrders(world);
     turnAgreed(world, q);
     const rakes = ours(world).quarters?.rakes;
     if (q.kind === "rake-coming" && rakes && q.proposal.kind === "steer" && q.proposal.rake) rakes[q.proposal.rake] = "turned";
@@ -1320,18 +1288,13 @@ export function askOfRake(world: World): boolean {
   return !!f;
 }
 
-/** Questions left open while the ship goes on, which give way to a matter of the fight. */
-const CAN_WAIT = new Set<FindingKind>(["spares-below", "spares-aloft", "prize-waiting", "cables-unbent"]);
-
 /** Another question due within this (s, ESTIMATE), it is not said yet that there is nothing to do. */
 const SOON = 300;
-
-/** Matters of the fight that go before others of their nature, and that those above give way to (T184). */
-const FIGHT_FIRST = new Set<FindingKind>(["wrong-ship", "guns-idle"]);
 
 /** The captain gave an order of his own instead: that closes any question (it stays raised, as if he had said no). */
 export function closeInquiry(world: World): void {
   world.officers.inquiry = null;
+  forgetHisOrders(world);
 }
 
 /**

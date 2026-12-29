@@ -49,6 +49,16 @@ export interface FindingSpec {
    * another's question left open, which otherwise holds the rest of them silent.
    */
   helm?: true;
+  /**
+   * A matter that will not wait upon another's question: of the night's work, its moment passing; or the fight's, the captain's guns or his chase being at fault. It is
+   * heard over an open question as a danger is, and gives way to a danger (heard.ts).
+   */
+  presses?: true;
+  /**
+   * A question that can wait for more than a danger: it gives way to any other of this nature come due, or of a graver one, and whatever asks nothing is said over it
+   * (heard.ts). Put again after.
+   */
+  waits?: Nature;
 }
 
 /** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
@@ -168,7 +178,7 @@ export const FINDINGS = {
   "boat-waiting": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
   // The first lieutenant's (recalling-the-boat.md, R8): the boat recalled and the ship not hove to for her. He
   // names the side she will come to, where he must have the boat rope ready, and offers to heave to.
-  "boat-coming-back": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK },
+  "boat-coming-back": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: BOAT_REASK, presses: true },
   // The first lieutenant's (T247): she is coming back to us and has got no nearer for some minutes; he offers to heave to for her, or run down to her.
   // Said at longer and longer times: a boat lying dry behind the sands was told of thirty-three times in one night (2026-12-28).
   "boat-no-nearer": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: { after: 180, factor: 2, cap: 3600 } },
@@ -225,7 +235,7 @@ export const FINDINGS = {
   "her-boat-offered": { role: "first-lieutenant", nature: "opportunity", about: "boats", closedBy: "cause" },
   // The first lieutenant's (T83 d): the day's object. A struck vessel left ten minutes with no boat sent, and each hour
   // more; the convoy out of sight an hour, and each hour more (career-parson-1: five hours, and six).
-  "prize-waiting": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
+  "prize-waiting": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause", waits: "harm" },
   // The first lieutenant's (T185): the master having said the chase can't be caught, shall we go back for the escort struck?
   "give-up-chase": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE },
   "convoy-lost": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
@@ -241,21 +251,21 @@ export const FINDINGS = {
   // her or come back tomorrow? The clock stops for it. And the master's, on a fair night the captain would give up.
   // The officer of the watch's and the first lieutenant's (T184; wrong-ship.ts): the ship the captain named is another sail than
   // the one his orders went to; an enemy firing on us with no gun of ours ordered to answer her. Each once for that ship.
-  "wrong-ship": { role: "officer-of-the-watch", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE, stops: true },
-  "guns-idle": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, stops: true },
-  "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  "wrong-ship": { role: "officer-of-the-watch", nature: "objective", about: "convoy", closedBy: "cause", reask: ONCE, stops: true, presses: true },
+  "guns-idle": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, stops: true, presses: true },
+  "surf-counsel": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },
   // The first lieutenant's (T225; night-signal.ts): the night to be left, and the friends on the beach with no word of it.
-  "no-word-ashore": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", stops: true },
+  "no-word-ashore": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", stops: true, presses: true },
   "no-light": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (T218; surf-counsel.ts): dark, on a coast where she is not to be seen, and her lights showing.
-  "light-unanswered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
-  "lights-showing": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  "light-unanswered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },
+  "lights-showing": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, waits: "opportunity" },
   // The master's, at the start of a night off the cove (stand-in-offer.ts): shall he make for it? Once; an order for the helm answers it.
   // Nothing to do but wait (call-offer.ts): once for each wait, whatever he is told.
   "call-offered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   "stand-in-offered": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (2026-12-26; surf-counsel.ts): nine o'clock, and the friends gone home with no light from us.
-  "friends-gone": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  "friends-gone": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },
   "leave-the-night": { role: "master", nature: "objective", about: "boats", closedBy: "cause", stops: true },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
@@ -270,9 +280,9 @@ export const FINDINGS = {
   // again; standing away and not getting clear of her, he says so.
   "refit-in-reach": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   "refit-followed": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
-  "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
+  "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, waits: "harm" },
   // The first lieutenant, the retreat beaten with spare topsails still in the tops: strike them below (T33). Once each retreat.
-  "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
+  "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, waits: "harm" },
   // The first lieutenant's (T106): the enemy's shot or aim changed, as it arrives (grape, chain, bar; at our rigging or
   // decks; or back to round shot at our hull). Told once for each change (enemy-fire.ts).
   "enemy-shot": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE },
@@ -290,7 +300,7 @@ export const FINDINGS = {
   "setting-down": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   // Standing in unsure of her place and too fast for the lead (T206, the user, 2026-12-22): shall he shorten sail and sound
   // his way in? Told no, asked again only when he is less sure still (a level worse).
-  "sound-in": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "sound-in": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, waits: "danger" },
   // Losing ground on a lee shore (T100): with room to veer, he offers to bring her to an anchor; too close in for it
   // (a level worse, so said after a no), he says letting go won't hold her and clawing off is the only course.
   "lee-shore": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
@@ -306,23 +316,23 @@ export const FINDINGS = {
   "coming-in-one": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true },
   // Coming on to the bar: that it is the bar, and how far on the pool is; and the anchor ordered down short of it (the user's game, 2026-12-27).
-  "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, presses: true },
   "short-of-pool": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // Outside the bar (channel-lie-outside.ts): the master, the anchor ordered down where the ebb would leave her; the first lieutenant, whether the captain means to do it from there.
   "dries-here": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lie-outside": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   // The master's (T267; channel-set.ts): lying off the entry, she is set to leeward of it. Once, and once more when she can no longer fetch it; and that it is too late.
-  "set-to-leeward": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
+  "set-to-leeward": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true, presses: true },
   "bar-water": { role: "pilot", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true },
   // The master's, at anchor in the pilot's pool: her head to be turned to the way out.
   // And his of the way out by night (channel-lead.ts): the jolly boat suggested, once; and the two lights called each time they open.
   // PC8 (channel-sand.ts): the pilot on what the tide will do for her on the sand; the first lieutenant, tonight's tide lost.
-  "on-the-sand": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
-  "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 } },
+  "on-the-sand": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, presses: true },
+  "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 }, presses: true },
   // And before that, with the pilot gone to the bar: that it is time to weigh.
   /** Out over the pilot's bar and running on, with a boat of ours still to come out after her (channel-sand.ts). */
-  "boats-to-come": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
-  "time-to-weigh": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 600, factor: 1, cap: 600 }, stops: true },
+  "boats-to-come": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true, presses: true },
+  "time-to-weigh": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 600, factor: 1, cap: 600 }, stops: true, presses: true },
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   // Sail ordered in the channel with no way on her and the lee sand close: he would pull her to the line under the sweeps first (to-the-line.ts).
@@ -331,7 +341,7 @@ export const FINDINGS = {
   "line-first": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
   // The master's, heading down into the channel with too much way on her (the user, 2026-12-26): once. The clock stops: the bar is five minutes off.
-  "channel-pace": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
+  "channel-pace": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true, presses: true },
   // Clear of what he turned her from with the captain's yes: back to what the captain had ordered? (course-again.ts)
   "course-again": { role: "master", nature: "objective", about: "pilotage", closedBy: "cause", reask: ONCE, stops: true },
   // She is at the captain's own mark to go about (waypoints.ts): asked there, and not again of the same coming to it.
