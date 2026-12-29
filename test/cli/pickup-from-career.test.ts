@@ -40,6 +40,11 @@ describe("the pickup from a career with the channel", () => {
     const d = career(), t = night(d.dir).session; t.clock.world.service!.ended = "refused"; execute(t, "wait 1"); expect(d.load().missions["a-particular-service"]).toBeUndefined(); expect(d.load().service).toMatchObject({ part: "pickup", pickupNight: 7 });
   });
 });
+it("sent for in the first words that come, the cutter goes for them (a playtest, 2026-12-28)", () => {
+  for (const line of ["send in for them", "hoist out the cutter and send in for them", "send in for the passengers with the cutter"]) {
+    const s = night(career().dir).session, said = execute(s, line).join(" "); expect(said, line).toMatch(/We've not had their light, sir\. Shall we wait for it\?/); expect(said, line).not.toMatch(/don't understand/);
+  }
+});
 it("a career without the channel goes to the old cove, as before", () => {
   const c = career({ channel: undefined as never }); expect(openCareer(careerStore("hale", c.dir)).then).toEqual({ level: "pickup", service: true });
 });

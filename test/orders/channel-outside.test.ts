@@ -5,6 +5,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { boatsOnly } from "../../src/orders/channel-outside.ts";
+import { channelPlan } from "../../src/orders/channel-plan.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -17,6 +18,11 @@ function off(w: World, along: number, t: number): World {
   const me = ours(w); Object.assign(me.ship, onTheLine(along, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 }); for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 90 }; w.t = t; delete w.reckoned; delete w.channel!.planning; return w;
 }
+
+it("on the last night the list on the chart asks for the entry, and for no line in and no pool: she cannot be taken in", () => {
+  expect(channelPlan(pilotsLevel(1, 30))!.steps.map((x) => x.id)).toEqual(["entry"]);
+  expect(channelPlan(pilotsLevel(1, 28))!.steps.map((x) => x.id)).toEqual(["entry", "line", "pool"]);
+});
 
 describe("the 30th", () => {
   it("she cannot be taken in on that night, and can on the others", () => { expect(boatsOnly(last())).toBe(true); expect(boatsOnly(second())).toBe(false); expect(boatsOnly(first())).toBe(false); });

@@ -139,7 +139,7 @@ export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT
     if (now) return now[1]!;
   }
   // They are ashore, and there is nobody to be sent in but the boat.
-  if (ctx.service === "take-off" && new RegExp(`^(?:send|load|bring|put|get|take)(?: in)? ${PEOPLE} (?:in|in to boat|in boat|in to cutter|in cutter)$|^send in ${PEOPLE}$`).test(said)) return "fetch them";
+  if (ctx.service === "take-off" && new RegExp(`^(?:send|load|bring|put|get|take)(?: in)? ${PEOPLE} (?:in|in to boat|in boat|in to cutter|in cutter)$|^send in (?:for )?${PEOPLE}(?: with (?:the )?(?:boat|cutter))?$`).test(said)) return "fetch them";
   return rowOf(FIRST_SERVICE, said);
 }
 
