@@ -77,6 +77,7 @@ const INWARD: readonly Row[] = [
   [new RegExp(`^(?:you )?(?:take|steer|bring|con|carry|run) ${SHIP}(?: (?:right|straight))? in(?: (?:then|now|for me|pilot|yourself|by marks|on marks))*(?: (?:and )?i'll (?:watch|look on|leave it to you))?$`), "take her in"],
 ];
 const OUTWARD: readonly Row[] = [
+  [/^(?:take|bring|get|go|come|stand|move)(?: (?:us|her|ship|back|in|closer|nearer|up))* (?:to|towards?|by|near|off) (?:bar|sands) and (?:anchor|bring up|let go anchor|drop anchor)(?: (?:there|here|again))*$/, "anchor outside the sands"],
   [/^(?:keep|hold|get) (?:her |us )?(?:in |on )?(?:2 )?lights in (?:line|1)\b.*$/, "stand out"],
   [/^(?:head|steer|make|pull|row|go|stand|run|follow)(?: (?:her|us|out|on|straight))* (?:for|to|by|after|towards?) (?:that |jolly boat's |pilot's |his |little )?light(?: (?:at|on|over|by) bar)?$/, "stand out"],
   [/^(?:we are|we're|we'll be) (?:off|leaving|going|away|on our way)(?: now)?$/, "stand out"],
@@ -85,6 +86,7 @@ const OUTWARD: readonly Row[] = [
 
 /** Anywhere: the depth under her, the great sails, the sweeps. */
 const ANYWHERE: readonly Row[] = [
+  [/^(?:are|is|have|has) (?:we|she|ship)(?: (?:still|not|been))* (?:drift|drifting|drifted|being (?:carried|set)|setting)(?: (?:away|off|down|out|far|much|inshore|to leeward))*(?: (?:from|to|on|towards?) .*)?$/, "where are we"],
   [/^how (?:far|much further|much farther)(?: (?:is it|off|are we|have we|do we have|got|left|still|to go|now))* (?:to|from|off|till) (?:this |that |our |your )?(.+?)(?: (?:from here|now|still|yet))*$/, "how far off is the $1"],
   [/^how (?:do|can|shall|will|might) (?:we|i|you) (?:get|bring|haul|heave|pull|work|float)(?: (?:her|ship|us|back|out|clear))* (?:off|free|afloat|loose|unstuck)\b.*$|^(?:are we|is she) (?:stuck|fast|lost|aground)(?: (?:here|fast|for good|now|on (?:sand|bank|mud)))*$/, "what would you advise"],
   [/^(?:slow|ease|hold)(?: (?:her|us|ship))? (?:down|up|back)(?: (?:a (?:bit|little|touch)|a (?:bit|little) more|some|more))*$|^(?:go|sail) (?:a (?:bit|little) )?slower$/, "slow down"],
@@ -102,7 +104,7 @@ const FETCHED: readonly Row[] = [
   [/^(?:fetch|get|bring|collect|go for) (?:rest|others|remainder|more|last of them|rest of them|them all)(?: (?:off|aboard|back|away))*$/, "send the cutter for soldiers"],
   [/^(?:leave|let) (?:both |2 )?boats (?:to )?(?:follow|come after|catch up with|join) (?:us|ship)(?: (?:out|outside|later|after))*$/, "meet us outside"],
   [new RegExp(`^(?:send|get|have|take|let|tell|put|order) (?:both|both of them|2|both our|our 2)(?: boats?)?\\b.* (?:and|to|for) .*\\b${MEN}\\b.*$|^${LOAD}(?: (?:for|from|by))?(?: (?:each|both|both boats|both of them|(?:the )?2 of them|each of them|each boat|every boat))$|^both boats (?:to )?(?:go|can go)(?: (?:back|in|again|out))* for .*\\b${MEN}\\b.*$`), "send both boats for the soldiers"],
-  [new RegExp(`^(?:(?:can|could|may|will|let|have|send|get|tell|then) )?(?:our )?jolly boat (?:(?:can|could|may|will|to) )?(?:(?:go|come|pull|row) )?(?:(?:back|in|again|off|ashore) )*(?:(?:and|to|for|too|fetch|bring|get|take|carry|collect|pick up|a few|off|some|more|of) )*${MEN}(?: (?:of them|off|aboard|back|in))*$`), "send the jolly boat for soldiers"],
+  [new RegExp(`^(?:(?:can|could|may|will|let|have|send|get|tell|then) )?(?:our )?jolly boat (?:(?:can|could|may|will|to) )?(?:(?:go|come|pull|row) )?(?:(?:back|in|again|off|ashore) )*(?:(?:and|to|for|too|fetch|bring|get|take|carry|collect|pick up|a few|off|some|more|of) )*${MEN}(?: (?:of them|off|aboard|back|in|too|now|meanwhile|while (?:she's|he's|they're|cutter's|cutter is|they are|she is) (?:gone|away|in|at it)))*$`), "send the jolly boat for soldiers"],
   [new RegExp(`^(?:(?:can|could|may|will|let|have|send|get|tell) )(?:our )?cutter (?:(?:can|could|may|will|to) )?(?:(?:go|come|pull|row) )?(?:(?:back|in|again|off|ashore) )*(?:(?:and|to|for|too|fetch|bring|get|take|carry|collect|pick up|a few|off|some|more|of) )*${MEN}(?: (?:of them|off|aboard|back|in))*$`), "send the cutter for soldiers"],
   [/^send jolly boat(?: (?:in|ashore|back|again|off))*$/, "send the jolly boat for soldiers"],
 ];
@@ -112,6 +114,7 @@ const BOATS: readonly Row[] = [
   [/^(?:put|get|have|lower|hoist|swing|sway) (cutter) (?:out|over(?: side)?|ready(?: in water)?|in(?: to)? water|down)(?: (?:now|ready|to go|to go in))*$/, "hoist out the cutter"],
   [/^(?:over (?:side )?with (?:her|cutter|boat)|out with (?:cutter|boat))$/, "hoist out the cutter"],
   [/^show them (?:ours|our light|1|1 light)$/, "answer the light"],
+  [/^(?:send |now )?(?:both|2|both of) (?:(?:the |our )?boats |of them )?(?:(?:in|off|back|away|out) )*(?:for|after|to fetch|to get) (?:soldiers|men|royalists|them|rest)(?:(?: (?:and|as|with))? (?:as many (?:trips|times|loads|of them) as .*|as often as .*|to and fro .*|back and forth .*))?$/, "send both boats for the soldiers"],
   [/^(?:1|a|our|one) light(?: (?:back|in answer|to them|for them|from us|only))*$/, "answer the light"],
   [/^(?:put|get|have|lower|hoist|swing|sway) (?:both |2 |our )*boats? (?:out|over|in|in to|down)(?: (?:side|water))?(?: (?:both(?: of them)?|2 of them))$/, "hoist out both boats"],
 ];

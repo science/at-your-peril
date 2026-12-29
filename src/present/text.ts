@@ -1407,7 +1407,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "deep-sea-lead": { const ask = f.hove ? "Shall I get a cast of the deep-sea lead?" : "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
     case "sound-in": { const ask = "Shall I shorten sail and sound our way in?"; return [ask, ask]; }
     case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
-    case "morning-tide": return ["Shall I see to it?", "Shall I see to it?"];
+    case "morning-tide": { const ask = f.sand ? "Shall I have the bowers carried out, to heave her off on the morning tide?" : "Shall I make her ready to sit down, and we'll take her out on the morning tide?"; return [ask, ask]; }
     case "guide": return ["Shall I send her?", "Shall I send the jolly boat?"];
     case "answer-light": { const ask = "Shall I show them one light?"; return [ask, ask]; }
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }

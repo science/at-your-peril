@@ -8,6 +8,8 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
 import { morningTide, onSand } from "../../src/orders/channel-sand.ts";
+import { channelStep } from "../../src/orders/channel-aims.ts";
+import { soldiersOf } from "../../src/orders/ferry.ts";
 import { draughtOf } from "../../src/orders/lighten.ts";
 import { believedDepth } from "../../src/orders/pilotage.ts";
 import { hour as hourOf, nightOnSandEnd, nightOnSandWords } from "../../src/present/sand-words.ts";
@@ -197,4 +199,12 @@ describe("the night on the sand, told", () => {
     expect(told).toMatch(/\(The night is over: the passengers are ashore, none of the royalists was brought off, and she came off on the morning tide.*water.*Quit to leave it\.\)/s);
     expect(s.dayEnded).toBe(true);
   });
+});
+
+it("on the sand till morning with the four landed, he offers the boats for the soldiers, and next says so", () => {
+  const w = touched(18, 50, "west"), p = w.shoreParties!.find((x) => x.kind === "passengers")!;
+  Object.assign(p, { where: "ashore", place: "cove", met: true }); w.service!.ended = "landed"; soldiersOf(w)!.place = "cove"; w.lanterns![0]!.answered = w.t; w.lanterns![0]!.watch = { ...w.lanterns![0]!.watch!, reported: w.t } as never;
+  expect(onSand(w)?.lifts).toBe(false);
+  expect(channelStep(w)!.remind).toMatch(/on the beach, sir, .* sand or no sand/);
+  expect(execute(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), "next").join(" ")).toMatch(/Shall we send for them/);
 });

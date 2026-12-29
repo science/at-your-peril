@@ -203,7 +203,8 @@ const CLOSING_WAY = 0.514;
  * lost). Null when there is none, or the boat is being worked: then "next" runs time on.
  */
 export function stepForNext(world: World): string | null {
-  if (world.service?.ended || ours(world).boats.work || !world.lanterns?.some((l) => l.watch?.reported !== undefined)) return null;
+  // In the pilot's channel there is the men's fetching yet, and the way out, when the four are landed.
+  if ((world.service?.ended && !(world.channel && world.service.ended === "landed")) || ours(world).boats.work || !world.lanterns?.some((l) => l.watch?.reported !== undefined)) return null;
   return tellStep(world);
 }
 

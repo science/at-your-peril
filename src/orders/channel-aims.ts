@@ -14,7 +14,7 @@ import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { LINE, lineFirst } from "./to-the-line.ts";
-import { ferryLeft, soldiersGone, soldiersOf } from "./ferry.ts";
+import { ferryLeft, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
 import { JOLLY_HOLDS, loadAfterFour, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -159,6 +159,11 @@ export function channelStep(world: World): LevelStep | null {
       yes: "send both boats for the soldiers",
     };
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: "They're ashore, sir, and she's clear of the sands: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)" };
+    // On the sand with men yet on the beach: the boats float where she does not, and nobody said so (played on the page, 2026-12-29).
+    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !f!.boat && !f!.jolly && tripsFor(world)?.boats.some((b) => tripsTillGone(world, b.takes) > 0)) return {
+      aim: `She is on the sand till the morning tide. Bring off ${men.name} meanwhile, ${countWords(left)} of them: the boats float where she does not.`,
+      remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are on the beach, sir, ${countWords(left)} of them, and the boats can go in from where she lies, sand or no sand. Shall we send for them? (send both boats for the soldiers)`,
+    };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
