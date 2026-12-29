@@ -44,6 +44,12 @@ describe("off the entry before there is water on the bar", () => {
     expect(step.aim).toMatch(/Stand on .*pilot will say when|Stand off the entry till there is water/); expect(step.remind).toBeUndefined();
   });
 
+  // The order was done as soon as she was full and by, and he had her stand in again: the pilot put her about a second time (played as told, 2026-12-28).
+  it("full and by as she was told, the order done, he still has her stand on till the pilot calls her", () => {
+    const w = put(-3300, 300, at(14, 58)), me = ours(w); me.ship.heading = 330; me.crew.helm.order = { kind: "wind", twa: -67.5, full: true }; me.order = null;
+    const step = channelStep(w)!; expect(step.aim).toMatch(/Stand on .*pilot will say when/); expect(step.remind).toBeUndefined();
+  });
+
   it("with the water there by the time she is, or a long way off yet, she is to stand in for it", () => {
     expect(channelStep(put(-2700, 0, at(16, 10), 100))!.remind).toMatch(/\(make for the entry\)/);
     expect(channelStep(put(-7000, 0, at(15, 5)))!.remind).toMatch(/\(make for the entry\)/);

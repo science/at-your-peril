@@ -47,6 +47,8 @@ describe("the week by three choices, at the chart", () => {
     const g = flow([], lugger()); said(g, "look into saint-quay"); expect(said(g, "no")).toMatch(/Thursday.*THE MORNING OF FRIDAY/); expect(g.week.temptations[0]!.state).toBe("there"); expect(said(g, "saint-quay")).toMatch(/Cut out the privateer/);
     const h = flow([WEST, GALE], lugger()); expect(said(h, "look into saint-quay")).toMatch(/too much sea.*THE MORNING OF FRIDAY/);
   });
+  // "Will you settle with us how it's to be done?" was answered "yes", and he was shown the numbers again, for ever (played by a captain who says yes, 2026-12-28).
+  it("asked on the day itself whether he will settle it with them, a plain yes is an answer", () => { const f = flow([LIGHT]); expect(said(f, "raid saint-quay")).toMatch(/tonight\. Will you settle with us/); expect(said(f, "yes")).toMatch(/THE BATTERY AT SAINT-QUAY/); });
   it("the council is called only on a morning with a choice", () => { const f = flow(); expect(weekOpen(f)!.council).toBeDefined(); const g = flow([LIGHT, LIGHT], FAR); said(g, "raid bréhat"); expect(weekOpen(g)!.council).toBeUndefined(); });
   it("on the second day of something else, what was settled for another place is not spoken of", () => {
     const f = flow([LIGHT, LIGHT], { ...FAR, plan: { by: "captain" as const, name: "", day: 1, aims: [{ kind: "raid" as const, district: "saint-quay" as const, battery: "saint-quay" }] } }); expect(weekOpen(f)!.settled).toBeDefined();

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { channelStage } from "../../src/orders/channel.ts";
 import { ferryLeft, onBeach, soldiersOf, tooLateFor } from "../../src/orders/ferry.ts";
@@ -72,6 +73,21 @@ describe("from outside the sands", () => {
   it("the four landed, he asks for the boats to go for the soldiers while there is time, and then to stand out", () => {
     expect(channelStep(outside(at(19, 5)).clock.world)!.remind).toMatch(/soldiers.*Shall we send.*\(send both boats for the soldiers/s);
     expect(channelStep(outside(at(20, 50)).clock.world)!.remind).toMatch(/stand out/);
+  });
+});
+
+describe("on the falling tide", () => {
+  // The cutter took the flat sand to load, the ebb left her there, and her crew hauled her half a mile after it: back at eighteen minutes past eleven, or at half past two,
+  // and the ship waiting for her (played by a captain who does as he is told, 2026-12-28).
+  it.each([[19, 0], [19, 8], [19, 20]])("sent at %i.%i, she is kept afloat as she loads, and is back within the time he gave for it", (h, m) => {
+    const s = outside(at(h, m)), w = s.clock.world; say(s, "wait 1"); say(s, "send both boats for the soldiers");
+    let dry = false; for (let i = 0; i < 110 && aboard(w) < 22; i++) { say(s, "wait 1"); dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
+    expect(dry).toBe(false); expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(h, m) + 100 * 60);
+  }, 120_000);
+  it("with nine o'clock gone and a boat still out, he waits for her, and speaks no more of the beach", () => {
+    const s = outside(at(20, 50)), w = s.clock.world, f = soldiersOf(w)!.ferried!; f.jolly = { stage: "out", x: 0, y: 1200, load: 6 };
+    expect(channelStep(w)!.aim).toMatch(/off the beach by nine/);
+    w.t = at(21, 1); expect(channelStep(w)!.aim).toMatch(/last of the royalists.*Wait for/); expect(channelStep(w)!.aim).not.toMatch(/by nine/);
   });
 });
 

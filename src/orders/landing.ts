@@ -112,6 +112,8 @@ export const BAIL_S = 600;
 export const PER_HEAD: Record<ShoreParty["kind"], number> = { passengers: 180, armed: 10 };
 /** How much deeper than her class's draught she floats laden (m, ESTIMATE): the cutter 0.45 m light, 0.6 m laden. */
 const LADEN = 0.15;
+/** Taking in a load on the ebb he does not let her take the sand: so much more water than she wants laden is left under her (m), over what the tide will take, and so long to shove off (s). ESTIMATES: the men wade to the thigh. */
+const KEEPS_AFLOAT = 0.1, SHOVES_OFF = 60;
 /** How fast her crew haul her down the sand toward the water (m/s; ESTIMATE, 5 m a minute: eight men, a ton and a half). */
 export const HAUL_RATE = 5 / 60;
 /** Lying off for heavy surf, how long he waits for it to ease before he comes back (s, ESTIMATE). */
@@ -200,6 +202,18 @@ function seawardOf(place: ShorePlace, boat: Pt): number {
 /** Her draught as she floats now (m). */
 const draughtOf = (boat: Vessel, o: BoatOfficer) => boat.cls.hull.draught + (partyIn(o) ? LADEN : 0);
 const partyIn = (o: BoatOfficer) => !!o.landing && ((o.landing.how === "land") !== !!o.landing.done);
+
+/**
+ * The water (m) at which she is stopped to do her work at the beach: where her keel takes the sand; but come for a load of men on a falling tide, further out, that she
+ * may lie afloat till they are in her. On the flat sand of the pilot's bay the ebb left her dry in the three minutes that sixteen men took, and she was half the night
+ * getting back to the water (played as told, 2026-12-28).
+ */
+function stopsIn(world: World, boat: Vessel, o: BoatOfficer, party: ShoreParty, place: ShorePlace): number {
+  const l = o.landing!, light = draughtOf(boat, o);
+  if (l.how !== "take-off" || !party.ferried) return light;
+  const takes = loadFor(world, boat.id) * PER_HEAD[party.kind] + SHOVES_OFF, falls = tideHeight(world, world.t, place) - tideHeight(world, world.t + takes, place);
+  return falls > 0 ? boat.cls.hull.draught + LADEN + falls + KEEPS_AFLOAT : light;
+}
 
 /** Her bow and her stern (m from her centre along her heading). */
 function ends(boat: Vessel): { bow: Pt; stern: Pt } {
@@ -332,8 +346,9 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
           }
         }
       }
-      if (depthAt(world, bow) > draughtOf(boat, o)) break;
-      if (place.lane ? out <= place.lane.beach : Math.abs(across(s, place, seaward)) <= ON_LINE || Math.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE) beach(world, boat, l, party);
+      const atPlace = place.lane ? out <= place.lane.beach : Math.abs(across(s, place, seaward)) <= ON_LINE || Math.hypot(s.x - place.x, s.y - place.y) <= AT_PLACE;
+      if (depthAt(world, bow) > (atPlace ? stopsIn(world, boat, o, party, place) : draughtOf(boat, o))) break;
+      if (atPlace) beach(world, boat, l, party);
       else l.off = { ...offGround(world, s, draughtOf(boat, o)), t: world.t };
       break;
     }

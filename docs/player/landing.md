@@ -75,6 +75,9 @@ crew haul her down the sand after it, about five metres a minute. On a flat stra
 out faster than that, and then she waits for the flood to float her. On the flood she floats where
 she lies, and her crew keep her nose on the sand.
 
+Coming for soldiers who are to be ferried off on a falling tide, she does not go in so far. She lies in
+water enough to float her with her load in her, and the men wade out to her.
+
 ## The report
 
 At night nothing of the boat's work is seen from the ship. When she is alongside again, the first

@@ -13,7 +13,7 @@
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { KNOT, YARD } from "../core/units.ts";
-import { barLeft, barWater, channelStage, lightsOut, OUT, type Guide } from "./channel.ts";
+import { barLeft, barWater, channelStage, lightsOut, OUT, outsideTheBar, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
 import { fromTheWater, GETTING_OUT, soldiersOf } from "./ferry.ts";
@@ -147,6 +147,8 @@ export function stepGuide(world: World): GameEvent[] {
     if (away() <= HOOKS_ON) {
       if (me.u > HOOKS_AT) return g.waits ? [] : ((g.waits = true), tell("way-on", 2));
       g.stage = "alongside"; delete g.waits;
+      // He kept no log of her while he was away; and out over the bar there is no more use for it ("By the log we should be in the pool", he said there, 2026-12-28).
+      if (outsideTheBar(world)) delete world.channel!.lost;
       return tell("back", 2);
     }
     pullTo(g, me);

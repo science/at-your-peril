@@ -12,6 +12,7 @@ import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { partyOf, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, type Landing, type ShoreParty } from "./landing.ts";
 import { DT, ours, removeVessel, type World } from "./world.ts";
 import { depthAt } from "../coast/coast.ts";
+import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import type { Pt } from "../core/shapes.ts";
 import type { ShipClass } from "../ship/types.ts";
 
@@ -146,6 +147,8 @@ export const goneBefore = (world: World, party: ShoreParty): boolean => party.fe
 export const JOLLY = "jolly-boat";
 /** To lower her with her crew (s), as when she takes the pilot (channel-lead.ts); and the least water she floats in, laden (m). ESTIMATES. */
 const LOWERED_IN = 240, FLOATS_IN = 0.5;
+/** The bar is behind her from here on (m along the pilot's line). */
+const INSIDE_BAR = -1200;
 
 /** The jolly boat put to it. False if she is away with the pilot, or at it already. */
 export function sendJolly(world: World): "sent" | "at it" | "pilot" {
@@ -165,8 +168,17 @@ export function fromTheWater(world: World): void {
   b.stage = "stowed";
 }
 
-/** Where a boat takes the ground, pulling from the ship to the place. */
-function edgeAt(world: World, place: Pt): Pt {
+/**
+ * Where a boat takes the ground, pulling from the ship to the place. In the pilot's bay she goes in by his channel, and the edge is where it shoals, inside the bar: looked
+ * for on the straight line from the ship, it leapt a quarter of a mile from the one bank to the other as she swung to her anchor, and the boat rowed to and fro after it for
+ * an hour (played as told, 2026-12-28).
+ */
+function edgeAt(world: World, place: Pt, from: Pt): Pt {
+  if (world.channel) {
+    const head = byTheLine(place).along;
+    for (let m = Math.min(head, Math.max(INSIDE_BAR, byTheLine(from).along)); m < head; m += 5) if (depthAt(world, onTheLine(m)) < FLOATS_IN) return onTheLine(m);
+    return place;
+  }
   const me = ours(world).ship, d = Math.hypot(place.x - me.x, place.y - me.y) || 1, at = (m: number) => ({ x: me.x + ((place.x - me.x) * m) / d, y: me.y + ((place.y - me.y) * m) / d });
   for (let m = 0; m < d; m += 5) if (depthAt(world, at(m)) < FLOATS_IN) return at(m);
   return place;
@@ -184,7 +196,7 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
   if (b.stage === "lowering") { b.x = me.x; b.y = me.y; if (due) { b.stage = "in"; delete b.until; } return []; }
   if (b.stage === "in") {
     if (b.then) { b.stage = "out"; return []; } // called back before she was in
-    if (pullTo(b, edgeAt(world, placeOf(world, p.place!)!))) { b.stage = "loading"; b.load = loadFor(world, JOLLY); b.until = world.t + b.load * PER_HEAD.armed; }
+    if (pullTo(b, edgeAt(world, placeOf(world, p.place!)!, b))) { b.stage = "loading"; b.load = loadFor(world, JOLLY); b.until = world.t + b.load * PER_HEAD.armed; }
     return [];
   }
   if (b.stage === "loading") { if (due) { b.stage = "out"; delete b.until; } return []; }

@@ -1,5 +1,6 @@
 /**
- * The pilot's channel by a captain who does only what his officers tell him (the-pilots-channel.md, "Played as told"): npx tsx scripts/channel-as-told.ts <output prefix> 1,2,3
+ * The pilot's channel by a captain who does only what his officers tell him (the-pilots-channel.md, "Played as told"): npx tsx scripts/channel-as-told.ts <output prefix> 1,2,3 [outside]
+ * With `outside`, by the safe way: anchored outside the sands from the first, and the boats sent in.
  * One line for each evening, and its transcript in <output prefix>-<seed>.txt. About three minutes for five evenings.
  */
 import { writeFileSync } from "node:fs";
@@ -27,7 +28,8 @@ for (const seed of process.argv[3]!.split(",").map(Number)) {
   const w = pilotsLevel(seed), s = createSession(w, { scenario: "pilots-channel", seed, autoPause: "normal" }), all: string[] = [];
   let pool = 0, ground = 0; const look = () => { const h = 8 + w.t / 3600; if (!pool && channelStage(w) === "pool" && ours(w).crew.moored) pool = h; if (!ground && ours(w).ship.aground) ground = h; };
   const say = (line: string) => { const said = execute(s, line).join("\n"); all.push(`> ${line}`, said); look(); return said; };
-  say("lay off the entry for me"); say("take us in"); obey(s, say);
+  if (process.argv[4] === "outside") say("anchor outside the sands and send the boats in"); else { say("lay off the entry for me"); say("take us in"); }
+  obey(s, say);
   writeFileSync(`${process.argv[2]}-${seed}.txt`, all.join("\n"));
   console.log("SEED", seed, "ended", w.service?.ended, "pool", pool.toFixed(2), "aground", ground.toFixed(2), "at", (8 + w.t / 3600).toFixed(2), "lines", all.length / 2);
 }

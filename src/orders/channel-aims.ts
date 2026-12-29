@@ -13,7 +13,7 @@ import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { LINE } from "./to-the-line.ts";
-import { ferryLeft, soldiersOf } from "./ferry.ts";
+import { ferryLeft, soldiersGone, soldiersOf } from "./ferry.ts";
 import { tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -37,7 +37,7 @@ export function sailServes(world: World, sweeps = sweepsServe(world)): boolean {
 export function outOrders(world: World, sweeps: boolean): string[] {
   const me = ours(world), by = sweeps && !sweepsOut(me), helm = me.crew.helm.order, out = outCourse(world), weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh);
   return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored && !weighing ? ["weigh anchor"] : []),
-    ...(!me.crew.moored && helm.kind === "course" && Math.abs(norm180(helm.heading - out)) < STEERS_SO ? [] : [`steer ${compassWords(out)}`])];
+    ...((!me.crew.moored && helm.kind === "course" && Math.abs(norm180(helm.heading - out)) < STEERS_SO) || me.afterWeigh?.some((x) => x.kind === "steer" && Math.abs(norm180(x.heading - out)) < STEERS_SO) ? [] : [`steer ${compassWords(out)}`])];
 }
 /** Steering within this (deg) of a course, she steers it. */
 const STEERS_SO = 3;
@@ -119,8 +119,10 @@ function standingOff(world: World, order: string): boolean {
 /** The course that the pilot would have her steer by the marks, as he last called it, and that is not steered; null when there is none, and when it is too late for one. */
 export function pilotsCourse(world: World): number | null {
   if (!marksSeen(world) || pilotAway(world) || mustGoRound(world) || knownInPool(world)) return null;
+  // As near the wind as she will lie, on her way to it: she can be steered no nearer.
+  const nearest = (steer: number): boolean => { const h = ours(world).crew.helm.order, wind = world.wind.meanDir + world.wind.veer; return h.kind === "wind" && !!h.full && Math.abs(norm180(wind - steer)) < Math.abs(h.twa) + 3 && norm180(wind - steer) * h.twa > 0; };
   const f = world.pilot?.seen?.found.find((x) => (x.kind === "off-the-line" && !x.facts.late || x.kind === "coming-in-one") && x.facts.steer !== undefined), helm = ours(world).crew.helm.order;
-  return !f || (helm.kind === "course" && Math.abs(norm180(helm.heading - Number(f.facts.steer))) < 3) ? null : Number(f.facts.steer);
+  return !f || (helm.kind === "course" && Math.abs(norm180(helm.heading - Number(f.facts.steer))) < 3) || nearest(Number(f.facts.steer)) ? null : Number(f.facts.steer);
 }
 
 export function channelStep(world: World): LevelStep | null {
@@ -131,10 +133,12 @@ export function channelStep(world: World): LevelStep | null {
   const me = ours(world), stage = channelStage(world), sweeps = sweepsServe(world), bar = barWater(world), out = compassWords(c.line + 180), shuts = bar ? tillWords(bar.until) : "", sand = onSand(world), shut = shutIn(world);
   const landed = world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land");
   if (landed) {
-    if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
+    if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return me.crew.manoeuvre?.kind === "heave-to" ? { aim: "She is over the bar: lie to for the jolly boat, which is pulling after her with the pilot." }
+      : { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
     // Outside the sands with some of them to be had yet (the user's safe way, 2026-12-28).
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world), time = tripsFor(world)?.boats.filter((b) => b.trips) ?? [];
     const lies = channelStage(world) === "offing" || (outsideTheBar(world) && !!me.crew.moored);
+    if (lies && !sand && men?.where === "ashore" && left && soldiersGone(world)) return { aim: `The boats are out yet with the last of ${men.name}. Wait for them, and then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. They are off the beach by nine: then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && time.length && me.ship.u < 0.5) return {
       aim: `Bring off a load of ${men.name} from here, before they go up from the beach at nine. Then stand out to sea.`,
@@ -153,15 +157,23 @@ export function channelStep(world: World): LevelStep | null {
       });
     }
     // Over the bar already, though not yet in the clear.
-    if (byTheLine(me.ship).along < BAR_FROM && me.crew.moored) return {
-      aim: `She lies at anchor outside the bar, and there's nothing to keep her: weigh, and stand ${out} till she is clear of the sands.`,
-      remind: `She's outside the bar already, sir, and may go when you like. Shall we weigh, and stand out?${toDo(outOrders(world, sweeps))}`,
-    };
+    if (byTheLine(me.ship).along < BAR_FROM && me.crew.moored) {
+      const orders = outOrders(world, sweeps);
+      return {
+        aim: `She lies at anchor outside the bar, and there's nothing to keep her: weigh, and stand ${out} till she is clear of the sands.`,
+        ...(orders.length ? { remind: `She's outside the bar already, sir, and may go when you like. Shall we weigh, and stand out?${toDo(orders)}` } : {}),
+      };
+    }
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
     if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
     if (sailServes(world, sweeps)) return {
       aim: `Set the topsails, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
       remind: `She's slow under the sweeps, sir, and she'll lie the channel under her topsails: there's water on the bar till ${shuts}, and none after it. Shall I set them?${toDo(["set the topsails", ...outOrders(world, sweeps)])}`,
+    };
+    // The hour gone by with her coming down to it: there is water enough yet, and none to turn back in (channel-sand.ts, `clearsYet`).
+    if (!shut && bar && bar.from > world.t) return {
+      aim: `She is going out over the bar on the last of the water: hold on ${out}, and touch nothing, till she is over it.`,
+      ...(Math.abs(norm180((me.crew.helm.order.kind === "course" ? me.crew.helm.order.heading : me.ship.heading) - outCourse(world))) < 12 ? {} : { remind: `There's water on the bar for her yet, sir, but not for long. Shall we hold on, and have her over it? (steer ${compassWords(outCourse(world))})` }),
     };
     const soon = !!bar && !!barLeft(world) && bar.until - world.t < 3600;
     if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
@@ -198,6 +210,8 @@ export function channelStep(world: World): LevelStep | null {
     ...(weighsNow(world) ? { remind: "It's time we were under way, sir, if she's to be at the entry with the water and the light. Shall we weigh? (weigh anchor)" } : {}),
   };
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
+  // Going down already (played as told, 2026-12-28).
+  if (stage === "pool" && (me.anchors ?? []).some((a) => a.where === "down")) return { aim: "The anchor is down in the pool: let her bring up to it." };
   if (stage === "pool" && (marksSeen(world) || knownInPool(world))) return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
   const dark = darkStep(world);
   if (stage !== "offing" && dark) return dark;

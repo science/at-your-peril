@@ -36,6 +36,9 @@ const TO_GO_IN = 1800;
 /** So far (m) she runs on while she is rounded to, and a little over. ESTIMATE: a cable and a half under plain sail, measured; and a cable. */
 const RUNS_ON = 2.5 * CABLE;
 
+/** Their light so long behind its hour (s), he says that there is none yet: he said it as the first flash showed (2026-12-28). ESTIMATE. */
+const A_FEW_MINUTES = 300;
+
 const landed = (world: World): boolean => !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where !== "ship");
 /** The captain has said that she is to lie outside tonight, and she is outside. */
 export const meansToLieOut = (world: World): boolean => world.channel?.outside === "lies" && outsideTheBar(world);
@@ -105,7 +108,7 @@ export function lyingOutside(world: World): LevelStep | null {
     if (bringingUpOutside(world)) return { aim: "Bring her to an anchor outside the sands." };
     return lies ? { aim: "Anchor her outside the sands, off the entry, darken ship, and send the boats in when the friends' light shows.", remind: "She's to lie outside, sir, and the boats to do it from there. Shall we bring her to an anchor off the entry? (anchor outside the sands)" } : null;
   }
-  const light = world.lanterns?.[0], due = !!light && world.t >= light.from;
+  const light = world.lanterns?.[0], due = !!light && world.t >= light.from, late = !!light && world.t >= light.from + A_FEW_MINUTES;
   // With the marks in sight, and nothing said of lying here, she may go in yet; and whether to wait for another night is the landing's own matter (landing-aims.ts).
   if ((!lies && marksSeen(world)) || world.service?.tellTomorrow || counselUnanswered(world)) return null;
   const sits = sitsDownAt(world), dries = sits !== null ? ` She lies on ground that dries, and will sit down there at ${aboutTimeWords(sits)}.` : "", when = light && !due ? `, from ${aboutTimeWords(light.from)}` : "";
@@ -113,7 +116,7 @@ export function lyingOutside(world: World): LevelStep | null {
   // He is not to be sent any closer in to look for it, as the landing's own reminder has it: there are the sands.
   // Once it is dark he asks for it himself, as he would of any ship (officers.ts).
   if (me.lights !== "darkened" && world.sky?.dark) return { aim: `Darken ship, and w${watch}`, same: "darken outside" };
-  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(due ? { remind: "No light yet from the shore, sir, and it's to be seen from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
+  return me.lights === "darkened" ? { aim: `W${watch}`, same: "watch outside", ...(late ? { remind: "No light yet from the shore, sir, and it's to be seen from here when they show it. There's nothing to do but wait. (wait for the light)" } : {}) }
     : { aim: `Darken ship, and w${watch}`, same: "darken outside", remind: "They'll show us their light when it's dark, sir, and the boats go in from here. Shall we darken ship, so that nobody else sees us? (darken ship)" };
 }
 

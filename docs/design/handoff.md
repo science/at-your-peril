@@ -20,6 +20,13 @@ it once after the rebase, because where both sides changed the same lines both v
 `the-pilots-channel.md`, "The officers' faults, from the whole mission played". `src/orders/channel-lie-outside.ts`: `lieOutside`, `lyingOutside` (the aims there), `asksFartherOut`, `outsideChecks`, `nearEnough` and `berthDepth` (read by `anchorIfThere`, `anchors.ts`). An
 `anchorThere` now keeps the ship in the master's hands from her arrival till she is brought up (`conOf`). Tests: `test/orders/channel-lie-outside.test.ts`, the last of `channel-early.test.ts` and of `channel-told-true.test.ts`.
 
+**Mission 2 by the yes-man** (the same day; `scripts/yes-man.ts`, and `scripts/channel-as-told.ts <prefix> 1,2,3 [outside]`, the last word being the safe way). Tests: the last of `ferry-outside.test.ts`, `channel-early.test.ts`, `channel-told-true.test.ts`, `week-three-flow.test.ts`.
+- **The cutter lost in the dark for hours** had been left dry by the ebb while sixteen men got into her, and was hauled half a mile after the water at five metres a minute. For a ferried load on a falling tide she now stops where she will still float laden (`stopsIn`, `landing.ts`), and the men wade.
+- **The jolly boat rowed to and fro** after a landing place that moved as the ship swung to her anchor: `edgeAt` (`ferry.ts`) looks for it along the pilot's line.
+- **Shut in with the sea two cables ahead:** with the pilot away in the boat nobody said that it was time to weigh. The first lieutenant does now (`time-to-weigh`, `channel-sand.ts`), and she is not given up for the night while she is coming down to the bar with water on it (`clearsYet`).
+- **Untrue or undoing words:** "by the log we should be in the pool", said outside the sands; "off the beach by nine", said after nine; "stand in for it", said while she stood off by the pilot's order; and what was already in hand asked for again (the anchor, the course after it, heaving to). In the week, a plain "yes" to "Will you settle with us how it's to be done?" is an answer on the first day too.
+- **What it changes:** with no boat stranded, the way in as told brings off 54 to 76 men, where a night's second trip from outside used to be lost.
+
 ## The safe way on the landing night (T258, 2026-12-28)
 
 `npm start pilots-channel`, the ship anchored outside the sands. Tests: `test/orders/ferry-outside.test.ts`.

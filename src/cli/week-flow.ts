@@ -323,7 +323,7 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
   if (flow.sitting) { const r = councilLine(flow, said); return { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
   if (flow.boats) { const r = boatsLine(flow, said); return r.done ? closed(r.lines, doDay(flow, r.done.choice, r.done.settled)) : { lines: r.over ? [...r.lines, ...back(flow).lines] : r.lines }; }
   if (flow.asking && !flow.playing) {
-    const ways = raidWays(flow, flow.asking), yes = replyOffline(line), second = !isChoice(flow.week), way = second && yes === "yes" ? ways[0]!.way : second && (yes === "no" || /^(call it off|let (her|it) be)\b/.test(line)) ? "back" : /^\d+$/.test(line) ? ways[Number(line) - 1]?.way : /^play\b/.test(line) ? "play" : /^settle\b/.test(line) ? "settle" : /^(leave|chance)\b/.test(line) ? "chance" : /^back\b/.test(line) ? "back" : undefined;
+    const ways = raidWays(flow, flow.asking), yes = replyOffline(line), second = !isChoice(flow.week), way = (second || ways[0]!.way === "settle") && yes === "yes" ? ways[0]!.way : second && (yes === "no" || /^(call it off|let (her|it) be)\b/.test(line)) ? "back" : /^\d+$/.test(line) ? ways[Number(line) - 1]?.way : /^play\b/.test(line) ? "play" : /^settle\b/.test(line) ? "settle" : /^(leave|chance)\b/.test(line) ? "chance" : /^back\b/.test(line) ? "back" : undefined;
     if (way === "chance") return doDay(flow, flow.asking);
     if (way === "back") { if (second) return calledOff(flow); delete flow.asking; return back(flow); }
     if (way === "settle" && ways[0]!.way === "settle") { const c = flow.asking; delete flow.asking; return { lines: openBoats(flow, c) }; }

@@ -11,11 +11,12 @@
  * The morning tide rises no higher than the evening's (she is neaped, if she went on at the top of it), so what it costs to get her off is
  * worked from the water she wants at the top of it. The figures marked ESTIMATE are decided here.
  */
-import { byTheLine } from "../coast/pilots-bay.ts";
+import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
-import { norm360 } from "../core/angles.ts";
+import { norm180, norm360 } from "../core/angles.ts";
 import { BAR_FROM, barWater, channelStage, pilotAway } from "./channel.ts";
 import { noticed } from "./findings.ts";
+import { GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { onErrand } from "./landing.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
 import type { Seen } from "./officers.ts";
@@ -59,18 +60,41 @@ export function onSand(world: World): OnSand | null {
   return { side, clear, lee, lifts: true, at: t };
 }
 
-/** The bar has shut with her inside it, tonight's tide being done; null with no channel, before the tide, and outside or to seaward of it, where she may go when she likes. */
+/** Within so much of the way out (deg), with so much way on her (m/s), she is going out; and so much under her keel is enough to go over with (m), though he would not start with it. ESTIMATES. */
+const GOING_OUT = 60, HAS_WAY = 0.5, SCRAPES_BY = 0.05;
+/**
+ * The hour he gave for the bar is gone by, and she is coming down to it under way: he kept a foot in hand, and there is water to float her over yet when she gets there. Given
+ * up for the night here, she was let sit down on the sand with the sea two cables ahead of her (played as told, 2026-12-28).
+ */
+function clearsYet(world: World): boolean {
+  const c = world.channel!, v = ours(world), { along } = byTheLine(v.ship);
+  if (v.crew.moored || v.ship.aground || v.ship.u < HAS_WAY || Math.abs(norm180(v.ship.heading - c.line - 180)) > GOING_OUT) return false;
+  return tideHeight(world, world.t + Math.max(0, along - c.bar.along) / v.ship.u, onTheLine(c.bar.along)) >= c.bar.dries + draughtOf(v) + SCRAPES_BY;
+}
+
+/** The bar has shut with her inside it, tonight's tide being done; null with no channel, before the tide, and outside or to seaward of it, where she may go when she likes, or going out over it yet. */
 export function shutIn(world: World): { opens: number } | null {
   const stage = channelStage(world), bar = barWater(world);
-  return stage && stage !== "offing" && bar && bar.from > world.t && (stage === "pool" || byTheLine(ours(world).ship).along >= BAR_FROM) ? { opens: bar.from } : null;
+  return stage && stage !== "offing" && bar && bar.from > world.t && (stage === "pool" || byTheLine(ours(world).ship).along >= BAR_FROM) && !clearsYet(world) ? { opens: bar.from } : null;
 }
 
 /** The passengers' part of the night is over: landed and the boat back, or too late for it. */
 const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land")) || world.t >= TOO_LATE;
 
+/**
+ * It is time to weigh, if she is to be out over the bar on this tide: the first lieutenant asks, with the pilot away in the jolly boat, who would else have spoken of the bar.
+ * Not with a boat of ours at the beach: that is the captain's own choice, and he has been told what it costs (ferry.ts).
+ */
+function timeToWeigh(world: World): Seen[] {
+  const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried;
+  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || !pilotAway(world) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
+  if (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off") || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
+  return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
+}
+
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
-  const sand = onSand(world), out: Seen[] = [];
+  const sand = onSand(world), out: Seen[] = timeToWeigh(world);
   if (sand && (!sand.lifts || sand.at !== undefined) && !pilotAway(world)) {
     out.push(noticed("on-the-sand", {
       grace: PILOT_LOOKS, proposal: null, matter: sand.lifts ? "lifts" : "stays",

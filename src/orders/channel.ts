@@ -370,7 +370,9 @@ export function tooEarly(world: World): { from: number; off: boolean } | null {
   const v = ours(world), bar = barWater(world), to = orderedPlace(world, ENTRY), at = reckonedOf(world);
   if (!bar || !to || channelStage(world) !== "offing") return null;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
-  const off = v.order?.status === "active" && v.order.spec.kind !== "make-for" && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90;
+  // Ordered so, and the order done as soon as she was full and by, she stands off by it still (played as told, 2026-12-28: he had her stand in again, and the pilot put her about).
+  const h = v.crew.helm.order, byOrder = v.order?.status === "active" ? v.order.spec.kind !== "make-for" : h.kind === "wind" && !!h.full;
+  const off = byOrder && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90;
   if (off) return world.t < bar.from - toTheBar(world, to) ? { from: bar.from, off } : null;
   return (far <= OFF_THE_ENTRY && world.t < bar.from - toTheBar(world, to) - NO_MATTER) || standsOnEarly(world, bar) ? { from: bar.from, off } : null;
 }

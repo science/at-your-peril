@@ -313,6 +313,8 @@ export const FINDINGS = {
   // PC8 (channel-sand.ts): the pilot on what the tide will do for her on the sand; the first lieutenant, tonight's tide lost.
   "on-the-sand": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "tide-lost": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 1, cap: 1800 } },
+  // And before that, with the pilot gone to the bar: that it is time to weigh.
+  "time-to-weigh": { role: "first-lieutenant", nature: "objective", about: "pilotage", closedBy: "cause", reask: { after: 600, factor: 1, cap: 600 }, stops: true },
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   // Sail ordered in the channel with no way on her and the lee sand close: he would pull her to the line under the sweeps first (to-the-line.ts).
