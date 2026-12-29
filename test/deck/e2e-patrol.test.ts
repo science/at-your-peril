@@ -30,6 +30,8 @@ describe.skipIf(!RUN)("the patrol lugger, played from the page alone", () => {
   }, 120_000);
 
   it("the lugger is on the picture as the watch have her", async () => {
+    // "Next" does not run past their light unanswered (2026-12-29): he will see what the lugger does first, and says so.
+    await p.until(/we've not answered it/); await p.say("no");
     await p.until(/That will be the lugger/);
     await p.lookAt(/the lugger/);
     await p.sees(/The lugger/);
