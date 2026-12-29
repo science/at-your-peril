@@ -303,6 +303,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       : outcome === "dragged"
         ? "We rode out the blow at anchor in the cove, sir, but she dragged in the worst of it: we let go the second bower and she brought up, and we weighed when it took off."
         : "We rode out the blow at anchor in the cove, sir, but the best bower's cable parted in the worst of it: the anchor's lost, and she rode to the small bower.";
+    if (week.royalists?.fit) said += ` ${THEIR_OFFICER}'s people were kept below, clear of the cable, and he says that he has no complaint to make of it.`;
     return endDay(week, choice, "reported", outcome, said);
   }
   if (choice.kind === "stand") {

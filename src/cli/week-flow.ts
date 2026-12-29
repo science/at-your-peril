@@ -399,7 +399,7 @@ const isArmed = (week: Week, c: Extract<Choice, { kind: "take" }>): boolean => w
 /** What was told last in the scene, before the day's report. */
 const closed = (lines: string[], r: FlowResult): FlowResult => ({ ...r, lines: [...lines, ...r.lines] });
 
-/** A choice made: a raid, or a vessel to be cut out, asks how it is to be done (T233); the blow at anchor is played as a level in the career; the rest are left to the officers. */
+/** A choice made: a raid, or a vessel to be cut out, asks how it is to be done (T233); the blow at anchor is played as a level in an older career's week; the rest are left to the officers. */
 function choose(flow: WeekFlow, c: Choice): FlowResult {
   // Not to be done until tomorrow: she stands for it at once. Of a raid at Erquy he is told first what it does to the cove, for tomorrow is late to be told of it.
   if (flow.week.three && whenDone(flow.week, c)?.day !== 0) {
@@ -412,7 +412,8 @@ function choose(flow: WeekFlow, c: Choice): FlowResult {
     if (c.kind === "raid" && c.battery === "erquy" && !flow.week.coveTold) flow.rouses = flow.week.coveTold = true;
     return { lines: questionLines(questionOf(flow)!) };
   }
-  if (!flow.inHand?.(c)) return doDay(flow, c);
+  // Of three choices none is a day with nothing in it to decide: the blow is told in the evening (a newcomer's play, 2026-12-28).
+  if (flow.week.three || !flow.inHand?.(c)) return doDay(flow, c);
   delete flow.questioned;
   // The blow ridden out at anchor (J4): no question, the level at once.
   flow.play = { choice: c, night: false };

@@ -126,9 +126,8 @@ On a day when the wind blows onto the land she keeps off it, and what you have o
 On some weeks one day brings a westerly gale along the coast instead. If you have a choice to make that morning, the master says so:
 "It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." The
 morning then offers, after the places, **Ride out the blow at anchor in the cove**. Left to the officers, she
-mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. In your
-career you sail that day yourself, as the anchorage level, with the day's wind (see
-[anchoring.md](anchoring.md)). If she is wrecked there, the day is offered to you again.
+mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. To ride out
+such a day yourself, play the level `anchorage` (see [anchoring.md](anchoring.md)).
 
 ## Cutting out a vessel: settle how it is done
 
@@ -194,9 +193,8 @@ If she is late, the first of the nights is lost, and she goes in on the next.
 ## Each evening
 
 A day left to your officers is reported that evening by the first lieutenant. The dice that decide it
-are the week's own, weighted by what the French know of you. In your career two kinds of day may be sailed by you
-instead, as levels: the raid on the battery at Erquy, if you choose to play it, and riding out a westerly blow at anchor in the
-cove. Their evening reports say what you did.
+are the week's own, weighted by what the French know of you. In your career one kind of day may be sailed by you
+instead, as a level: the raid on the battery at Erquy, if you choose to play it. Its evening report says what you did.
 
 What a day costs stays with the ship for the rest of the week. Men killed, or left ashore when a
 party could not be brought off, leave her short of her company, and every party your officers lead

@@ -1485,10 +1485,9 @@ A raid on any other battery, or a vessel cut out, isn't played: the dice decide,
   2. Leave it to them       the first lieutenant does it in his own way
 In force 6 or more no boat can land, or cut a vessel out: nobody is sent, and nobody is hurt.
 On the last day the master says if the passage back is too long. Late, she loses a night.
-The rest is left to the officers and reported that evening; in a career the blow at anchor is sailed
-by you. What the French know of you is never a number: it shows in fishermen's news (which may be
-wrong), smoke and patrol craft. A corvette from Saint-Malo comes out when the coast is roused; the
-orders forbid engaging her.
+The rest is left to the officers and reported that evening. What the French know of
+you is never a number: it shows in fishermen's news (which may be wrong), smoke and patrol craft. A
+corvette from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
 
 The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
 See docs/player/the-week.md
