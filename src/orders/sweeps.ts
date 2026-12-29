@@ -270,7 +270,7 @@ export type SweepsOrder =
   | { ok: false; why: "none" | "out" | "in" | "fast" | "sea" | "no men" | "broken" | "sail" | "moored" };
 
 /** Why her sweeps cannot be got out now, if they cannot. */
-function cannotSweep(world: World, v: Vessel): SweepsOrder | null {
+export function cannotSweep(world: World, v: Vessel): SweepsOrder | null {
   if (!v.cls.sweeps) return { ok: false, why: "none" };
   if (sweepsWorking(v, "all") === 0) return { ok: false, why: "broken" };
   if (v.ship.u > SWEEP_STROKE_KN * KNOT) return { ok: false, why: "fast" };

@@ -32,7 +32,8 @@ import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { boatName } from "./boats.ts";
 import { sweepsOut } from "./sweeps.ts";
-import { tackleOf } from "./anchors.ts";
+import { comesUp, tackleOf } from "./anchors.ts";
+import { comesToRest } from "./round-up.ts";
 import { beatTo } from "../core/beating.ts";
 import { tableSpeed } from "./objectives.ts";
 import { pilotSet } from "./pilot-aboard.ts";
@@ -572,8 +573,10 @@ function toThePool(s: MarksSeen): Record<string, string> {
  */
 export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind: "anchor" }>): boolean {
   const c = world.channel, o = world.officers;
-  if (!c || c.shortAsked || !o.enabled || pilotAway(world) || (order.what !== "let-go" && order.what !== "come-to")) return false;
+  if (!c || c.shortAsked || !o.enabled || pilotAway(world) || (order.what !== "let-go" && order.what !== "come-to" && order.what !== "moor")) return false;
   if (channelStage(world) !== "line" || !marksSeen(world) || world.t >= barTop(world) || ours(world).ship.aground || ours(world).crew.moored) return false;
+  // Brought to by the helm with the way she has, she comes to rest in the pool (round-up.ts, T273).
+  if (order.what !== "let-go" && comesUp(world, ours(world)) && byTheLine(comesToRest(world, ours(world))).along >= POOL_FROM) return false;
   c.shortAsked = true;
   const s = marksAsSeen(world)!;
   o.inquiry = { ...ofKind("short-of-pool"), facts: { ...toThePool(s), ...(s.on >= BAR_FROM && s.on <= BAR_TO ? { bar: "yes" } : {}) }, proposal: { kind: "anchor", deck: order }, at: world.t, matter: "short of the pool", offered: true };
@@ -775,7 +778,10 @@ export function channelChecks(world: World): Seen[] {
   }
   // At the foot of the pool and to the east of the line she would swing on to the bank: while she has way to carry her further up, he holds his tongue.
   const foul = !!s && s.on < BERTH_FROM && s.open > BERTH_OPEN && me.ship.u > WAY_OFF, nears = comesUpToPool(world), short = s ? Number(toThePool(s).want) - s.spire : 0;
-  if (nears && goingIn) out.push(noticed("pool-near", { grace: 0, matter: "up", proposal: null, facts: { up: "yes", ...toThePool(s!), ...(me.ship.u > TOO_MUCH_WAY && sailsSet(me) ? { way: "yes" } : {}) } }));
+  // Being rounded up, or brought to an anchor: the master has it in hand, and asks for the anchor himself when her way is off (round-up.ts, T273).
+  const inHand = !!me.comingTo || !!me.roundedUp || (me.order?.spec.kind === "round-up" && me.order.status === "active");
+  if (inHand) { /* nothing of the pool from the pilot */ }
+  else if (nears && goingIn) out.push(noticed("pool-near", { grace: 0, matter: "up", proposal: null, facts: { up: "yes", ...toThePool(s!), ...(me.ship.u > TOO_MUCH_WAY && sailsSet(me) ? { way: "yes" } : {}) } }));
   // And through the middle with way on her yet, he speaks up, whatever has been asked or answered.
   else if (s && channelStage(world) === "pool" && goingIn && !me.crew.moored && !me.ship.aground && !(me.anchors ?? []).some((a) => a.work) && short < -IS_THERE && me.ship.u > WAY_OFF) {
     out.push(noticed("pool-near", { grace: 0, matter: "past", proposal: null, facts: { past: "yes", ...toThePool(s) } }));

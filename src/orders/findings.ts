@@ -215,6 +215,9 @@ export const FINDINGS = {
   // once for the anchors she lies to (anchors.ts, `sailAsked`).
   "riding-sail": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
   // The master's (T254): ordered to weigh while she lies head to wind with no room to leeward, he offers to turn her with the sweeps first (turn-first.ts).
+  // Rounded up into the wind, her way off her (round-up.ts); at anchor with sail still on her (anchors-next.ts): asked once of each.
+  "let-go-here": { role: "master", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
+  "sail-at-anchor": { role: "master", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
   "turn-first": { role: "master", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
   // The first lieutenant's (T62): a vessel struck, not yet ours, and no boat of ours to send to her; shall we hail
   // her to send her own boat? Asked once for each vessel; offered too when the captain's order needs a boat.
@@ -322,6 +325,8 @@ export const FINDINGS = {
   "jolly-offered": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE },
   "lights-open": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
   // Sail ordered in the channel with no way on her and the lee sand close: he would pull her to the line under the sweeps first (to-the-line.ts).
+  // A move ordered with no sail on her and the sweeps in, near the ground (sweeps-moves.ts, T273).
+  "row-her": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
   "line-first": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
   // The master's, heading down into the channel with too much way on her (the user, 2026-12-26): once. The clock stops: the bar is five minutes off.

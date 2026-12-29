@@ -189,6 +189,7 @@ export function whoHasTheShip(world: World): string {
 /** How she is steered when the helm comes back to the captain: ": she steers W by N". */
 function steering(world: World): string {
   const o = ours(world).crew.helm.order;
+  if (ours(world).crew.moored) return ""; // at her anchor she steers nothing
   return o.kind === "course" ? `: she steers ${compassName(o.heading)}` : o.kind === "wind" ? ": she is full and by" : "";
 }
 

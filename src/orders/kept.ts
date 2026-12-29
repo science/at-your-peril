@@ -22,7 +22,7 @@ export interface KeptAim {
   /** What it is about: a boat's id, or ANCHORS. */
   about: string;
   /** A boat alongside; a boat doing as she was signalled; an anchor let go as soon as its cable is bent; the anchor weighed once her head is turned (turn-first.ts); she herself pulled to the pilot's line before sail is set (to-the-line.ts); an anchor carried out as soon as the launch is free for it. */
-  want: "alongside" | "told" | "let-go" | "weigh" | "on-the-line" | "lay-out";
+  want: "alongside" | "told" | "let-go" | "weigh" | "on-the-line" | "lay-out" | "moor";
   /** What she was signalled to do. */
   step?: PrizeStep;
   /** Or the prize she was signalled to take possession of. */
@@ -35,6 +35,11 @@ export interface KeptAim {
   heading?: number;
   then?: OrderSpec[];
   short?: number;
+  /** Moored with her head out (moor.ts): the sweeps ordered out for it, and since when they have been turning her (s). */
+  sweeps?: true;
+  turning?: number;
+  /** The nearest they have brought her head to it (deg); `turning` is since then. */
+  nearest?: number;
   owner: OfficerRole;
   at: number;
   /** Nobody ordered it: she is coming back of herself. */

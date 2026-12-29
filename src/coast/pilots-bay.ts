@@ -171,6 +171,9 @@ const STREAMS: readonly StreamZone[] = [
   { name: "the head of the bay", x: 0, y: 300, core: 800, reach: 2100, flood: 90, springsKn: 0.15, lagMinutes: 0, turn: 0, source: "sheltered by the land on both sides: ESTIMATE, as the fixture bay's cove" },
 ];
 
+/** The floor of the channel and the pool as the pilot carries it in his head (m above low water), or null off the end of them: their shape is his trade. */
+export const pilotKnows = (p: Pt): number | null => { const h = cut(p.x, p.y); return Number.isFinite(h) ? h : null; };
+
 function ground(channel: boolean): Coast {
   const cell = 25, x0 = -4000, y0 = -2500, cols = 320, rows = 400;
   const depth = new Int16Array(cols * rows), bottom = new Uint8Array(cols * rows);

@@ -24,6 +24,7 @@ import { herVessel, type ParseContext } from "./context.ts";
 import { findOffPlace, findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { MEET_OUTSIDE } from "./meet-outside.ts";
+import { moorFound, readMoor } from "./coming-to-words.ts";
 import { canonicalSails } from "../ship/groups.ts";
 
 const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", "spanker"];
@@ -422,6 +423,8 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   const m = (re: string) => new RegExp(`^(?:${re})$`).exec(said);
   let r: RegExpExecArray | null;
   if (OUTSIDE.test(said)) return anchorOrder("come-to", { outside: true });
+  const moored = readMoor(said);
+  if (moored) return moored;
   // "Bend our anchors", "prepare the anchors", "make the anchors ready" (T93: the user's UAT; "bend our anchors" went to the sails).
   if (m("(?:have|get|make) (?:our )?(?:cables|anchors|bowers|ground tackle) (?:bent|ready|got ready)|(?:bend|prepare|ready|clear away) (?:our )?(?:cables|anchors|bowers|ground tackle)|bend on cables")) return anchorOrder("bend");
   // "Bend the kedge", "bend the stream anchor's hawser", "bend a hawser to the kedge" (T90).
@@ -2468,7 +2471,8 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
   const scope = /\blong (?:service|stay|scope)\b/.test(clause) ? "long" as const : /\bshort\b/.test(clause) ? "short" as const : /\bmore\b/.test(clause) ? "more" as const : undefined;
   switch (what) {
     // Outside the sands of the pilot's bay, or clear of them (channel-lie-outside.ts).
-    case "come-to": if (/\b(?:outside|clear of|seaward of)\b.*\b(?:sands?|bar|banks?|shoals?|channel)\b/.test(clause)) return anchorOrder("come-to", { outside: true });
+    case "come-to": { const moor = moorFound(clause); if (moor) return moor; }
+      if (/\b(?:outside|clear of|seaward of)\b.*\b(?:sands?|bar|banks?|shoals?|channel)\b/.test(clause)) return anchorOrder("come-to", { outside: true });
       return anchorOrder("come-to", { ...fathoms, ...(/\bspring\b/.test(clause) ? { spring: true } : {}) });
     case "veer": return anchorOrder("veer", { ...at, ...(fathomsSaid ? fathoms : { scope: scope === "long" ? "long" : "more" }) });
     case "heave-in": return anchorOrder("heave-in", { ...at, ...(fathomsSaid ? fathoms : { scope: "short" }) });

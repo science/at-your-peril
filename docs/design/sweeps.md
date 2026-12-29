@@ -318,6 +318,14 @@ sweeps were doing; and he wanted them made ready as the cutter is. `src/orders/s
   costs nothing at the guns; it may be done under sail at any speed; "secure the sweeps" undoes it.
 - **Not done:** sternway ordered ("back her fifty yards"). The French captains' use of theirs is unchanged: all of this is for our own ship.
 
+### Got out for a move of themselves (T273, 2026-12-28)
+
+The user is "very worried that if I ask to move forward 100 yards in a particular direction the master will raise the sails rather than using the
+sweeps". With no sail set and the sweeps ready or getting ready (`liesReady`), a move or a turn is made into the sweeps' work as if they were out, and the
+first order carries `getOut`: `issueOrder` gets them out before it steers. With them in, no way on her (under half a knot) and shoal water within two cables
+(ESTIMATE) he asks (`questionRowing`, kind `row-her`); yes gets them out and gives the order as rowed, no gives it as it was, and no sail is made either way.
+"Get her under way" is still an order for sail. A distance of yards or cables on a named course is read with no word of the sweeps (`readMoveTo`).
+
 ## Not in this plan
 
 - **Towing by her boats in a calm: the next piece** (the user, 2026-12-18: later). Her boats ahead on a tow line, pulling

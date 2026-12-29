@@ -27,6 +27,8 @@ export type OrderSpec =
        * they bring her head round to it where she lies, and hold it there on their oars.
        */
       sweeps?: "run" | "turn";
+      /** The sweeps lie ready and she has no sail set: they are got out for it first (T273). */
+      getOut?: true;
       /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */
@@ -47,6 +49,8 @@ export type OrderSpec =
   | { kind: "wear" }
   /** `atOnce`: the yards are backed with everything set, not waiting for sail to come in (laying-aback.md). */
   | { kind: "heave-to"; atOnce?: boolean }
+  /** The sail clewed up and the helm put down with the way she has, till the turn into the wind has taken it off her (round-up.ts, T273). */
+  | { kind: "round-up" }
   /** Haul off out of the enemy's reach, heave to and put the rig right (balance-and-spares.md, C6): the master's until refitted. */
   | { kind: "refit" }
   /**
@@ -241,6 +245,8 @@ export interface Order {
   refit?: "opening" | "lying-to";
   /** When he began standing away (s): kept to tell when she cannot get clear (T26). */
   refitFrom?: number;
+  /** Rounding her up (round-up.ts): the side the wind is on (1 starboard), how far on he meant to put the helm down (m), when he did, no room for it known; and her way off. */
+  up?: { side: 1 | -1; on: number; down?: number; foul?: true; done?: true };
   /** An intercept: the master has said the meeting point is dead to windward (the user, 2026-12-11). */
   windwardTold?: boolean;
   /** A chase: the range (m) when the master last said she draws ahead with no meeting point left. */

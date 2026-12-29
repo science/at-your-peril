@@ -548,6 +548,9 @@ makes sail, tacks or wears.
 - **Stopping.** "Stop her", "hold water", "take the way off her": the men back water till the way is off her, and lie on their oars.
 - **Lying on their oars.** Stopped, or hove to, they hold her where she is until you order a course, a distance or a speed.
 
+**Not out yet.** With no sail set and the sweeps *made ready*, a course, a distance or a turn gets them out by itself: "I'll get the sweeps out for
+it, sir." With them laid in, no way on her and the ground close, he asks whether to get them out for it, and makes no sail unasked.
+
 With sail set, or the sweeps in, say the sweeps by name: "use the sweeps to move us forward 100 yards", "have the sweeps turn us around".
 They are got out for it, and the sail comes off her.
 

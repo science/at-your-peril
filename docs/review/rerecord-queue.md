@@ -23,6 +23,13 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+**Rounded up into the wind, and moored with her head out (T273, 2026-12-28), every level.** Intent `{ kind: "round-up"`: the helm put down with the way she has, to come head to wind and lose her way ("round her up into the wind", "round to", "bring her head to wind",
+"shoot her up into the wind"; `readRoundUp`, `src/command/coming-to-words.ts`; fixture group `round-up`). New verb `round_up`: "Put the helm down and bring the ship's head right up into the wind, so that she loses her way: 'round her up into the wind', 'round to',
+'shoot her up into the wind'. Not a course to be sailed close to the wind." And `anchor` takes `what: "moor"` with `head: "out"` or degrees: brought to, let go, the sail in, and her head turned by the sweeps (`readMoor`, `moorFound`; groups `anchor-moor-out`,
+`anchor-moor-heading`). No new verb for that: Jev's `come_to_anchor`, whose description wants "or moor her with her head turned out, or to a point of the compass"; where her head is to lie is read from the words (`anchorValues`). Until it is taught, a request to moor her so
+that Jev places under `come_to_anchor` is read right already. A move of so many yards on a course (group `steer-yards`) is Jev's `steer`. Jev lines to add: "use what way she has to point her at the breeze and stop", "shove the helm over and let her run up into the wind's eye";
+"fetch up here with her bows toward the sea", "bring up and have her lying with her nose out to seaward".
+
 **"Proceed 1 mile", "carry on for ten minutes" (T266, 2026-12-28), every level.** Intent `{ kind: "keep-on"`, with `distanceNm` or `minutes`, and `hold: "course" | "tack"` when he names either: on as she is, whatever she is doing, for so far or so long.
 The lexicon reads it whole-line (`readKeepOn`, `src/command/keep-on-words.ts`; fixture groups `proceed-1.8-miles`, `proceed-a-mile`, `hold-this-course-1.8-miles`, `stay-on-this-tack-half-a-mile`, `carry-on-ten-minutes`, `stay-on-this-tack-an-hour`).
 No new verb: Jev's `steady`, and the distance or the time is read from the words (`findKeepOn`, `decide.ts`). Its description wants "or to go on as she is for a distance or a time". `full_and_by` takes a distance or a time too (groups `full-and-by-a-mile`,

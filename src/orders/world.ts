@@ -11,6 +11,7 @@ import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
 import type { Company, NerveState } from "../crew/company.ts";
+import { groundTold, stepRoundUp } from "./round-up.ts";
 import { lieOnOars, runToStop, stepSweeps, STOPPED, type SweepsAt, type SweepsReady } from "./sweeps.ts";
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
@@ -453,6 +454,8 @@ export interface Vessel {
   sailsWetAt?: number;
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
+  /** Lying where she was rounded up, her way off her (round-up.ts): when, her head then, the order, and that he has said she is falling off. */
+  roundedUp?: { at: number; heading: number; order: number; told?: true; /** The anchor told him with her way coming off, and not asked after. */ anchorTold?: true };
   /** The master laying her back on a slack cable till the anchor bites (lay-back.ts, T223): absent unless he is. */
   layingBack?: LayingBack;
   /** "Buoy the cable" given before she was at anchor (T193): done when the next anchor is down (anchors.ts, stepAnchors). */
@@ -1003,6 +1006,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (world.convoy && !world.forecast) events.push(...watchWindward(world));
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
+  events.push(...stepRoundUp(world, me));
   events.push(...updateOrders(world, me, crewEvents, tel));
   // The captain below wounded (--nerve) is not conning her: who has the helm is the first lieutenant's business.
   const changed = world.wounded ? null : handsChanged(t, hands, conOf(world, me), events);
@@ -1404,6 +1408,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       if (stop !== null) { data.past = Math.round(v.run - stop); if (v.ship.u > STOPPED) data.driven = true; }
     }
     if (o.spec.kind === "under-way" && crewEvents.some((e) => e.type === "UnderWayFailed")) data.failed = true;
+    if (o.spec.kind === "round-up") { data.head = v.ship.heading; data.off = Math.abs(norm180(envOf(world, v.ship).wind.dir - v.ship.heading)); if (v.comingTo) data.anchors = true; else if (v === ours(world)) { const f = groundTold(world, v); if (f !== null) data.fathoms = f; } }
     if (o.spec.kind === "chase") { data.name = o.spec.name; if (o.spec.how === "rake") data.how = "rake"; }
     // Made for a place in the level's written orders (J6): the master says she is there, and heaves her to on it.
     const place = o.spec.kind === "make-for" && v === ours(world) && placeTarget(world, o.spec.target) ? o.spec : null;
@@ -1484,6 +1489,9 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     case "wear":
     case "heave-to":
       done = crewEvents.some((e) => e.type === "ManoeuvreCompleted");
+      break;
+    case "round-up":
+      done = !!o.up?.done;
       break;
     case "beat-to":
       done = crewEvents.some((e) => e.type === "MarkReached");

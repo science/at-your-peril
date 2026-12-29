@@ -71,7 +71,7 @@ export const SWEEP_ROWS: Row[] = [
   { state: "the sweeps out, the men on their oars", make: () => told(sloop(), ["out sweeps", "wait 5", "hold water"], 60) },
   { state: "the sweeps pulling her on a course", make: () => told(sloop(), ["out sweeps", "steer south"], 400) },
   { state: "the sweeps out, the topsails set", make: () => told(sloop("topsails", 1), ["out sweeps"], 300) },
-].map((r) => ({ ...r, about: /sweep|water|oars|round|yards/i }));
+].map((r) => ({ ...r, about: /sweep|water|oars|round|yards|head to wind/i }));
 const still = (w: World): boolean => Math.abs(me(w).u) < 0.3 * KNOT;
 export const SWEEP_COLUMNS: Column[] = [
   { order: "ready the sweeps", say: "ready the sweeps", done: (w) => sweepsState(w, ours(w)) === "ready", most: 6 },
@@ -81,6 +81,7 @@ export const SWEEP_COLUMNS: Column[] = [
   { order: "hold water", say: "hold water", done: (w) => !!ours(w).sweeps?.lying && still(w), most: 10 },
   { order: "turn her around", say: "have the sweeps turn her around", done: heads(0), holds: 2, most: 25 },
   { order: "steer north", say: "steer north", done: heads(0), holds: 2, most: 25 },
+  { order: "round her up", say: "round her up into the wind", done: heads(259), holds: 1, most: 25 },
   { order: "move ahead 100 yards", say: "use the sweeps to move us forward 100 yards", done: (w) => !!ours(w).sweeps?.lying && still(w) && ours(w).run > 80, most: 25 },
 ];
 

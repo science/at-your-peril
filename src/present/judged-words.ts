@@ -26,7 +26,7 @@ const QUIET: Record<QuietWhy, string> = {
 /** What the captain has told his officers of how his orders are to be carried out (the user, 2026-12-27; decisions.md). */
 const RULE = "The captain's standing rule for his officers: an order once given is to be seen done, the officer going on to his next means without coming back for leave; but under a quiet order he does nothing that can be heard or seen from far off (a gun, a rocket, a blue light) without asking first.";
 
-const WANT = { alongside: "to come alongside", told: "to do as she was signalled", "let-go": "to be let go", weigh: "to be weighed", "lay-out": "to be carried out" } as const;
+const WANT = { alongside: "to come alongside", told: "to do as she was signalled", "let-go": "to be let go", weigh: "to be weighed", "lay-out": "to be carried out", moor: "to be let go and her head turned" } as const;
 function stands(a: JudgedFacts["aims"][number], near: boolean): string {
   switch (a.stands) {
     case "unanswered": return "our signal for it is flying, and she has not answered";

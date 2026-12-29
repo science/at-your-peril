@@ -86,6 +86,13 @@ export function readMoveOn(text: string): Extract<Intent, { kind: "keep-on" }> |
   return nm ? { kind: "keep-on", distanceNm: nm } : null;
 }
 
+/** The same on a course named: "move her north 100 yards", "proceed 100 yards to the north", "steer north for 100 yards" (T273). */
+const TO_MOVE = new RegExp(`^(?:steer|head|${GO.slice(3, -1)})\\b`);
+export function readMoveTo(text: string): Extract<Intent, { kind: "steer" }> | null {
+  const said = text.replace(/\bthe /g, ""), move = TO_MOVE.test(said) && /\byards?\b|\bcables?\b/.test(said) ? readMove(said) : null;
+  return move?.run !== undefined && move.course ? { kind: "steer", course: move.course, distanceNm: move.run } : null;
+}
+
 const THEM = "(?:sweeps|men at sweeps|hands at sweeps|sweepers|men on sweeps)";
 const QUESTIONS: readonly RegExp[] = [
   new RegExp(`^(?:what|how) (?:are|is|do|about)(?: (?:our|her|all))? ${THEM}(?: (?:doing|up to|at|about|stand|standing|getting on|coming on|coming along|going on|going|like|now|yet|just now))*$`),

@@ -8,7 +8,7 @@ import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { orderRally } from "./remedies.ts";
 import { sailEndsSlack } from "./disguise.ts";
-import { orderSweeps } from "./sweeps.ts";
+import { orderSweeps, sweepsOut } from "./sweeps.ts";
 import { orderedPlace, placeTarget } from "./level-orders.ts";
 import { leeRoomPoint } from "./pilotage.ts";
 import { wayLaid } from "./tide-set.ts";
@@ -60,6 +60,7 @@ import type { Order, OrderSpec } from "./types.ts";
 import { manPumps, stopPumps } from "./water.ts";
 import { bendSails, bendStorm, rouseSpares, strikeSpares } from "./spares.ts";
 import { beginRefit } from "./refit.ts";
+import { beginRoundUp } from "./round-up.ts";
 import { enforce } from "./rulings.ts";
 
 /**
@@ -110,7 +111,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // one to the next, the sails as he has them spilled, and he judges the new speed at once (the-watch-on-vessels.md, V4).
   const carried = isSpeedOrder(spec) ? takeKeeper(world, v, spec) : null;
   // A speed of our own ends with any sail order, and with whatever works the sails itself (a station, laying aboard, heaving to).
-  const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to" || spec.kind === "under-way";
+  const endsSpeed = isSailOrder(spec) || spec.kind === "keep-station" || spec.kind === "lay-aboard" || spec.kind === "heave-to" || spec.kind === "round-up" || spec.kind === "under-way";
   if (spec.kind === "under-way" && isOurs(world, v)) helmOrdered(world, spec);
   if (spec.kind === "under-way") return underWayOrder(world, v, order, spec);
   // Under her sweeps alone a speed is what the men are to pull for, and no sail is made for it (the user's UAT, 2026-12-28).
@@ -328,6 +329,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   if (sailAfter) makeSail(crew, ship, cls, sailAfter, toKnots(env.wind.speed));
   switch (spec.kind) {
     case "steer":
+      if (spec.getOut && !sweepsOut(v)) { orderSweeps(world, v, "out"); enforce(world, v); }
       if (turnsAtAnchor(v, spec)) {
         // Under any sail she sheers about her anchor, and the sweeps cannot hold her: it comes off first.
         if (Object.values(ship.sails).some(isSet) && cls.presets["bare poles"]) makeSail(crew, ship, cls, "bare poles", toKnots(env.wind.speed));
@@ -365,6 +367,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       break;
     case "refit":
       beginRefit(world, v);
+      break;
+    case "round-up":
+      beginRoundUp(world, v, order);
       break;
     case "chase": {
       // Steering for her, or for where they will meet: a route of one leg, moved as she moves (make-for-and-intercept.md).
@@ -888,6 +893,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "round":
     case "make-for":
     case "bring-to":
+    case "round-up": // when her way is off her
     case "refit": // when the rig is put right
     case "chase": // when she is up with her
     case "lay-aboard": // when she lies alongside

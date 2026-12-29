@@ -22,6 +22,7 @@ import { knownOf, nameOf } from "./known.ts";
 import { shipSees, targetOf } from "./clarity.ts";
 import type { AskAbout, AskJob, Course, Directive, Intent } from "./directive.ts";
 import type { OrderSpec } from "./types.ts";
+import { notUpWords, whyNotUp } from "./round-up.ts";
 import { nextPlan, reefStep, type Refusal, type SailMap } from "../ship/plans.ts";
 import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { sailsNamed, type SailWork } from "../ship/groups.ts";
@@ -98,6 +99,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "keep-on": return keepOnOrders(world, i, false);
     case "full-and-by": return { kind: "full-and-by", ...(i.tack ? { tack: i.tack } : {}), ...(i.distanceNm !== undefined ? { distanceNm: i.distanceNm } : i.minutes !== undefined ? { forS: Math.round(i.minutes * 60) } : {}) };
     case "tack": case "wear": case "heave-to": case "refit": return { kind: i.kind };
+    case "round-up": { const why = whyNotUp(world, ours(world)); return why ? notUpWords(world, why) : { kind: "round-up" }; }
     case "stand-out": {
       const line = seaByTheLine(world), heading = line === null ? seawardCourse(world, ours(world)) : standBackHeading(world, ours(world), line);
       // The night's work over, he means to go home: that needs no land to stand off from.

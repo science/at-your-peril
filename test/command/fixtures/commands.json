@@ -11236,6 +11236,111 @@
       ]
     },
     {
+      "id": "round-up",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "round her up into the wind",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "round-up"
+        }
+      },
+      "lexicon": [
+        "round her up",
+        "round to",
+        "round her up into the wind",
+        "bring her head to wind",
+        "bring her head to the wind",
+        "bring her up into the wind",
+        "luff her up into the wind",
+        "shoot her up into the wind",
+        "turn her into the wind",
+        "put her head into the wind",
+        "down with the helm",
+        "hard down with the helm",
+        "helm's alee",
+        "round her up into the wind and take the way off her"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-moor-out",
+      "section": "deck",
+      "status": "active",
+      "canonical": "moor her with her head out",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "moor",
+          "head": "out"
+        }
+      },
+      "lexicon": [
+        "moor her with her head out",
+        "moor her head to seaward",
+        "moor her with her head to seaward",
+        "anchor and turn her head out",
+        "anchor with her head out",
+        "let go the anchor and turn her head out",
+        "come to an anchor with her head to seaward",
+        "moor her pointing out",
+        "moor her facing out",
+        "moor her with the bows out"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-moor-heading",
+      "section": "deck",
+      "status": "active",
+      "canonical": "moor her with her head to the north",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "moor",
+          "head": 0
+        }
+      },
+      "lexicon": [
+        "moor her with her head to the north",
+        "anchor with her head north",
+        "anchor and bring her head to the north",
+        "moor her facing north"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "steer-yards",
+      "section": "course",
+      "status": "active",
+      "canonical": "steer north for a hundred yards",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "absolute",
+            "deg": 0
+          },
+          "distanceNm": 0.049373650107991364
+        }
+      },
+      "lexicon": [
+        "steer north for 100 yards",
+        "move her north 100 yards",
+        "proceed 100 yards to the north",
+        "go 100 yards north"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "anchor-outside",
       "section": "deck",
       "status": "active",

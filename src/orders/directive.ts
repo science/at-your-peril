@@ -57,6 +57,8 @@ export type Intent =
   | { kind: "heave-to" }
   /** "Haul off and refit" (balance-and-spares.md, C6): out of her reach, hove to, the rig put right. */
   | { kind: "refit" }
+  /** "Round her up into the wind" (round-up.ts, T273). */
+  | { kind: "round-up" }
   /** "Stand out to sea" (T187, 3): the master's own course clear of the land, for an offing. */
   | { kind: "stand-out" }
   /** "Take us in closer" (T218): nearer the place the orders name, by half what is left, as near as the master will lie. */
@@ -304,10 +306,12 @@ export type DeckIntent =
     toward?: number; windward?: true;
     /** `come-to` alone: outside the sands of the pilot's bay for the night, the boats to do it from there (channel-lie-outside.ts). */
     outside?: true;
+    /** `moor` alone (moor.ts, T273): where her head is to be turned once she is at anchor, the way out of the pilot's channel or a heading (deg true). */
+    head?: "out" | number;
   };
 
 /** What an anchoring order does. */
-export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "buoy" | "spring" | "kedge" | "recover" | "lay-back" | "make-fast";
+export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "buoy" | "spring" | "kedge" | "recover" | "lay-back" | "make-fast" | "moor";
 
 export type DeckKind = DeckIntent["kind"];
 /**

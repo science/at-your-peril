@@ -7,6 +7,7 @@ import { compassWords } from "../core/angles.ts";
 import { boatDistanceWords, boatOfficerOf, BOAT_KEEP_MILES } from "../orders/boat-officer.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
+import { tackleOf } from "../orders/anchors.ts";
 import { ANCHORS, type KeptAim } from "../orders/kept.ts";
 import { partyOf } from "../orders/landing.ts";
 import type { PrizeStep } from "../orders/prizes.ts";
@@ -52,6 +53,7 @@ export function aimsInHand(world: World): AimWords[] {
   const run = runInHand(world);
   return (run ? [run] : []).concat(lit, (world.kept ?? []).filter((a) => !a.own).map((a) => {
     if (a.want === "weigh") return { id: a.about, at: a.at, words: `To weigh, with her head turned first to ${compassWords(a.heading!)}`, stands: "the sweeps are bringing her round" };
+    if (a.want === "moor") return { id: a.about, at: a.at, words: `To be moored, with her head ${compassWords(a.heading!)}`, stands: a.turning !== undefined ? "the sweeps are bringing her round" : tackleOf(me).some((x) => x.where === "down") ? "the sweeps are going out" : "she is being brought to" };
     if (a.want === "lay-out") return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be carried out${a.where?.way ? ` ${a.where.way}` : ""}`, stands: "the launch is wanted for it, and is not free yet" };
     if (a.about === ANCHORS) return { id: a.about, at: a.at, words: `${capital(anchorName(a.anchor!))} to be let go`, stands: "its cable is being bent" };
     if (a.about === LINE) return { id: a.about, at: a.at, words: a.then?.length ? "Sail to be set, once she is on the pilot's line" : "To be pulled up to the pilot's line", stands: "the sweeps are pulling her up to it" };

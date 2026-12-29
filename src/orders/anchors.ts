@@ -30,6 +30,7 @@ import { boatWorkInHand, tooMuchSeaToHoist } from "../crew/boats.ts";
 import { setAllowed } from "./tide-set.ts";
 import { startLayingOut } from "./laying-out.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
+import { carriesHoveTo, shoalOn, whereToTurn, whyNotUp } from "./round-up.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { stepLayingBack } from "./lay-back.ts";
@@ -60,6 +61,8 @@ export interface AnchorState {
   out: number;
   /** On the bottom (down or slipped): its place in the world (m). */
   at?: { x: number; y: number };
+  /** When it was let go (s). */
+  letGoAt?: number;
   /** Laid out by boat while she was aground, to haul her off: afloat again, it only holds her (anchor-watch.ts). */
   hauls?: true;
   /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
@@ -302,6 +305,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   delete v.turnAsked; // another anchoring: he may ask again to turn her before she weighs (turn-first.ts)
   a.where = "down";
   a.at = at;
+  a.letGoAt = world.t;
   pencil(world, v, a);
   delete a.lead;
   delete a.hauls;
@@ -979,10 +983,22 @@ function berthLegs(world: World, v: Vessel, p: Pt): RouteLeg[] | null {
 
 export type ComeToAnswer = { ok: true } | { ok: false; why: "not bent"; seconds: number } | { ok: false; why: "no such anchor" | "already" };
 
-/** The master heaves her to, to let go. */
+/**
+ * How he takes the way off her to let go: her yards laid aback, as ever; or by the helm alone (round-up.ts, T273) where she has no square sail set to back, or
+ * would carry on to shoal ground hove to and has room to come up into the wind.
+ */
+export function comesUp(world: World, v: Vessel): boolean {
+  if (v !== ours(world) || whyNotUp(world, v)) return false;
+  const square = v.cls.sails.filter((s) => s.kind === "square");
+  if (!square.length) return false;
+  if (!square.some((s) => isSet(v.ship.sails[s.id]!))) return true;
+  return shoalOn(world, v, carriesHoveTo(world, v) + v.cls.hull.lwl) !== null && !whereToTurn(world, v).foul;
+}
+
+/** The master brings her to, to let go. */
 function roundTo(world: World, v: Vessel, c: ComingTo): void {
   c.phase = "rounding-to";
-  issueOrder(world, { kind: "heave-to" }, v);
+  issueOrder(world, { kind: comesUp(world, v) ? "round-up" : "heave-to" }, v);
   c.since = world.nextOrderId;
 }
 
@@ -1012,7 +1028,7 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
     ? { anchor: named.id, phase: "rounding-to" }
     : { anchor: named.id, depth: o.depth, phase: "standing-on", side: Math.sign(here - o.depth) || 1 };
   const set = presetSet(v.ship, v.cls), easy = easySail(v.cls);
-  if (set !== easy && set !== "bare poles") issueOrder(world, { kind: "make-sail", preset: easy, own: true }, v);
+  if (set !== easy && set !== "bare poles" && !(v.comingTo.phase === "rounding-to" && comesUp(world, v))) issueOrder(world, { kind: "make-sail", preset: easy, own: true }, v);
   // A depth asked: he chooses the berth by his chart, its swing clear (berthFor), and takes her there; with none in
   // reach he stands on her heading with the lead going, as before. Hove to, standing on her heading she only drifted
   // (the seed 3 play: an hour and a half before the drift found nine fathoms, and then by the western point's rocks).

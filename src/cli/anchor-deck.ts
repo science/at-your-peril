@@ -26,7 +26,11 @@ import { FATHOM, type AnchorId, anchorName } from "../ship/ground-tackle.ts";
 import { currentWind } from "../weather/wind.ts";
 import { toKnots } from "../core/units.ts";
 import { closeInquiry } from "../orders/officers.ts";
-import { weighedEarly } from "../orders/channel.ts";
+import { wayOut, weighedEarly } from "../orders/channel.ts";
+import { weighingNow } from "../orders/anchors.ts";
+import { moorHer } from "../orders/moor.ts";
+import { yardsWords } from "../orders/sweeps.ts";
+import { isSet } from "../ship/ship.ts";
 import { leftBehind } from "../present/channel-words.ts";
 
 type AnchorOrder = Extract<DeckIntent, { kind: "anchor" }>;
@@ -55,7 +59,7 @@ function chosen(v: Vessel, o: AnchorOrder, want: AnchorState["where"][]): Anchor
 }
 
 /** Carry out an anchoring order on deck, and the answer. */
-const TAKES_HER = new Set<AnchorOrder["what"]>(["lay-back", "come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
+const TAKES_HER = new Set<AnchorOrder["what"]>(["moor", "lay-back", "come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
 
 export function anchorAnswer(world: World, o: AnchorOrder): string[] {
   const v = ours(world);
@@ -75,6 +79,7 @@ export function anchorAnswer(world: World, o: AnchorOrder): string[] {
     case "bend": return [bendAnswer(world, v, o)];
     case "come-to": return [comeToAnswer(world, v, o)];
     case "let-go": return [letGoAnswer(world, v, o)];
+    case "moor": return moorAnswer(world, v, o);
     case "veer": return [veerAnswer(world, v, o)];
     case "heave-in": return [heaveInAnswer(world, v, o)];
     case "weigh": {
@@ -120,7 +125,33 @@ function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const a = tackleOf(v).find((x) => x.id === v.comingTo!.anchor)!;
   const spring = o.spring && rigSpring(world, v, a.id, 1).ok ? ", with a spring on the cable from the starboard quarter" : "";
   const bending = a.work?.kind === "bend" ? `, once the cables are bent: ${minutesWords(Math.max(0, a.work.until - world.t))}` : "";
+  const up = broughtTo(v);
+  if (up) return `${MASTER}Aye aye, sir. I'll ${up}, and let go as the way comes off her${spring}${bending}.${badGround(world, v)}`;
   return `${MASTER}Aye aye, sir. I'll bring her to ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms` : "here"}${spring}${bending}.${badGround(world, v)}`;
+}
+
+/** Brought to by the helm alone (round-up.ts): what he does first, or null where it is done by backing her yards. */
+function broughtTo(v: Vessel): string | null {
+  const o = v.order;
+  if (o?.spec.kind !== "round-up" || o.status !== "active") return null;
+  return o.up?.down === undefined ? `stand on ${yardsWords(o.up?.on ?? 0)}, where there's room, and round her up` : "round her up";
+}
+
+/** "Moor her with her head out" (T273, moor.ts): all of it by the one order, and what he will do said in the order he will do it. */
+function moorAnswer(world: World, v: Vessel, o: AnchorOrder): string[] {
+  const heading = o.head === "out" ? wayOut(world) : o.head!, weighing = weighingNow(v);
+  if (heading === null) return [`${MASTER}Which way would you have her head, sir? (moor her with her head to the north, or whatever point you like)`];
+  const at = tackleOf(v).some((a) => a.where === "down" && !a.lead), head = compassWords(heading);
+  if (v.ship.aground) return [`${MASTER}She's aground, sir: she must float before I can bring her to.`];
+  if (!v.cls.sweeps) return [`${MASTER}She's no sweeps to turn her with, sir. I can bring her to an anchor with a spring on the cable, and heave on that to cast her head one way or the other. (anchor here with a spring)`];
+  if (!at && !tackleOf(v).some((a) => BOWERS.includes(a.id) && (a.bent || a.work?.kind === "bend"))) for (const id of BOWERS) bendCable(world, v, id);
+  const r = moorHer(world, heading, o.anchor);
+  if (!r.ok) return [r.why === "not bent" ? notBent(v) : `${LIEUTENANT}She has no such anchor, sir.`];
+  const sail = Object.values(v.ship.sails).some(isSet), a = v.comingTo && tackleOf(v).find((x) => x.id === v.comingTo!.anchor);
+  if (at) return [`${MASTER}Aye aye, sir. ${weighing ? "I'll leave off weighing, and veer the cable again. " : ""}${sail ? "I'll have the sail off her, and " : "I'll have "}the sweeps out, and turn her head to ${head}.`];
+  const bending = a?.work?.kind === "bend" ? `The cables are to be bent first, ${minutesWords(Math.max(0, a.work.until - world.t))}. ` : "";
+  const on = broughtTo(v) ?? (v.order?.spec.kind === "heave-to" ? "heave her to" : "bring her to");
+  return [`${MASTER}Aye aye, sir. ${bending}I'll ${on}, let go as the way comes off her, get the sail in, and turn her head to ${head} with the sweeps.${badGround(world, v)}`];
 }
 
 function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {

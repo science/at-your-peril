@@ -61,6 +61,23 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   scope after it. Never where she lies aground: she would strike on it. With its cable not bent, he has it bent first and lets
   go as soon as it is, about ten minutes on; `belay the anchor` before then keeps it at the cathead.
 
+- `round her up into the wind` (or `round to`, `bring her head to wind`, `luff her up into the wind`, `shoot her up into the wind`): the
+  helm is put down with the way she has, and the sail clewed up, so that the turn itself takes the way off her. It is how a ship came to
+  her anchor, with no yard to back. With shoal water close inside the turn he stands on till there is room, and says how far. When her
+  way is off he says how her head lies, and asks whether to let go. She does not lie so for long: with nothing ordered she falls off or
+  goes astern, and he says so. With under a knot on her the helm will not bring her up. `round her up, then let go the anchor` is
+  both at once. A course straight into the wind ("steer west" with the wind west) is still refused, and he names this order in case it
+  is what you meant. Told to come to an anchor with no topsails set to back, he brings her to in this way himself.
+- `moor her with her head out` (or `anchor and turn her head out`, `moor her with her head to the north`): all of it by one order. He brings her
+  to, lets go, has the sail in and the sweeps out, and they turn her head and hold it there; he says when it is done, or how near they can
+  bring it. "Out" is the way out of the pilot's channel; anywhere else he asks which way, so name a point of the compass. In a wind of
+  twelve knots the sweeps cannot bring her head far from it. `belay the anchor`, `in sweeps` or another course stops it where it is.
+  A ship with no sweeps is offered a spring instead.
+- By separate orders the officers offer the next thing, once: her way off, to let go; at anchor with sail set, to take it in; in the
+  pool with her head the wrong way, to get the sweeps out and turn it.
+- `heave to` close to shoal water: he obeys, and if she will carry on to it he says so once. "She'll carry her way two cables yet, and
+  there's the sand two cables ahead. The anchor would hold her."
+
 - Let go on rock and the master warns: "The bottom's rock here, sir: she'll hold poorly, and it will
   chafe the cable." Sand and mud are what he looks for.
 

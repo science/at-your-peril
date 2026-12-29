@@ -8,7 +8,7 @@ import type { ParseContext } from "./context.ts";
 import { WAIT_THINGS } from "../orders/waits.ts";
 import { BOAT_IDS } from "./deck-lexicon.ts";
 
-const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover", "lay-back", "make-fast"]);
+const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "buoy", "spring", "kedge", "recover", "lay-back", "make-fast", "moor"]);
 const ANCHOR_IDS = new Set(["best-bower", "small-bower", "sheet", "stream", "kedge"]);
 
 export type Reply =
@@ -58,7 +58,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
           && (i.position.range === undefined || i.position.range > 0)));
     case "ask": return (ASK_ABOUT as readonly string[]).includes(i.about) && (i.side === undefined || (i.about === "guns" && ["starboard", "larboard", "lee", "weather"].includes(i.side)) || (i.about === "guns-ready" && ["starboard", "larboard"].includes(i.side)));
     case "under-way": return i.tack === undefined || i.tack === "larboard" || i.tack === "starboard";
-    case "tack": case "wear": case "heave-to": case "refit": case "stand-out": case "stand-in": case "sail-course": case "carry-sail": case "belay": return true;
+    case "tack": case "wear": case "heave-to": case "round-up": case "refit": case "stand-out": case "stand-in": case "sail-course": case "carry-sail": case "belay": return true;
     // The orders on deck (every-order-understood.md, O3).
     case "quarters": return i.beat === "to" || i.beat === "retreat";
     case "guns": return ["cast-loose", "run-out", "run-in", "secure"].includes(i.work) && side(i.side) && (i.port === undefined || i.port === "bow" || i.port === "stern");
@@ -79,6 +79,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "anchor": return ANCHOR_WHATS.has(i.what) && (i.toward === undefined || (typeof i.toward === "number" && i.toward >= 0 && i.toward < 360)) && (i.anchor === undefined || ANCHOR_IDS.has(i.anchor))
       && (i.fathoms === undefined || (i.fathoms > 0 && i.fathoms <= 200)) && (i.scope === undefined || ["long", "short", "more"].includes(i.scope))
       && (i.outside === undefined || (i.outside === true && i.what === "come-to"))
+      && (i.what === "moor" ? i.head === "out" || (typeof i.head === "number" && i.head >= 0 && i.head <= 360) : i.head === undefined)
       && (i.how === undefined || (i.what === "spring" && ["rig", "heave", "bear"].includes(i.how)))
       && (i.target === undefined || (i.how === "bear" && (mark(i.target) || known(i.target))));
     case "lights": return typeof i.on === "boolean";

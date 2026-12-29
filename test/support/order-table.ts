@@ -48,7 +48,7 @@ export function play(row: Row, col: Column, enough = false): Outcome {
   const w = row.make(), s = createSession(w, { autoPause: "off" });
   say(s, "wait 1");
   const v = ours(w), from: World0 = { x: v.ship.x, y: v.ship.y, t: w.t, out: tackleOf(v)[0]?.out ?? 0 };
-  const answer = say(s, col.say), later: string[] = [], about = row.about ?? /cutter|boat|anchor|cable|capstan|recall|Mr Lisle/i;
+  const answer = say(s, col.say), later: string[] = [], about = row.about ?? /cutter|boat|anchor|cable|capstan|recall|Mr Lisle|sweeps|head to wind/i;
   if (/don't understand/.test(answer)) return { state: row.state, order: col.order, answer, verdict: "HEARD", minutes: 0, later };
   let minutes = 0, held = 0;
   const most = col.most ?? 30, holds = col.holds ?? 0;
@@ -156,6 +156,8 @@ const fast = (w: World): boolean => tackleOf(ours(w)).some((a) => a.where === "d
 export const ANCHOR_COLUMNS: Column[] = [
   { order: "let go", say: "let go the anchor", done: (w) => best(w).where === "down" || fast(w), holds: 3, most: 30 },
   { order: "come to an anchor", say: "come to an anchor", done: (w) => fast(w) && !ours(w).comingTo, holds: 3, most: 45 },
+  { order: "moor her, head east", say: "moor her with her head to the east", done: (w) => fast(w) && !ours(w).comingTo && !ours(w).ship.aground && Math.abs(norm180(ours(w).ship.heading - 90)) < 45, holds: 2, most: 60 },
+  { order: "round her up", say: "round her up into the wind", done: (w) => Math.abs(norm180(ours(w).ship.heading - 270)) < 25 && ours(w).ship.u < 0.4, holds: 1, most: 15 },
   { order: "let go the small bower", say: "let go the small bower", done: (w) => tackleOf(ours(w)).find((a) => a.id === "small-bower")!.where === "down", most: 30 },
   { order: "veer to seventy fathoms", say: "veer to seventy fathoms", done: (w) => tackleOf(ours(w)).some((a) => a.where === "down" && a.out > 122), most: 20 },
   { order: "heave in short", say: "heave in to a short stay", done: (w) => tackleOf(ours(w)).some((a) => a.where === "down" && a.out < 32 && !a.work), most: 40 },

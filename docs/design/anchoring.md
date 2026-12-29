@@ -752,6 +752,37 @@ turned first touched (25 games), and of the same 25 weighed as she lay, 23 did. 
 **Not done.** Vessels lying to leeward are not counted among the dangers. In more wind or sea than the sweeps serve in he says nothing at all, though the danger is
 greater.
 
+## Coming to by the helm (T273, 2026-12-28)
+
+The user, coming into the pilot's pool: "I wanted to steer her into the wind with the way still on her, then go to bare poles, and use the sweeps to
+rotate the ship while she drifted down and drop anchor pointed out, but I guess I should have dropped anchor first?" His answers: heave to with the ground close
+ahead, "Obey, and warn once"; mooring with her head out, "Both". The practice is Dana's, "Coming to anchor" (`docs/references/anchors.md`): the topsails clewed up,
+the helm put down, and the anchor let go when she has lost her headway.
+
+- **Rounding her up** (`src/orders/round-up.ts`, order `round-up`; words `src/present/coming-to-words.ts`, read by `src/command/coming-to-words.ts`). The helm hard down and
+  the sail clewed up. Before he puts it down he looks along her track (`trackRound`) for water, by what he knows: the pilot's soundings with the pilot aboard and in his
+  channel, else the chart and the lead (`spare`). Without room he stands on up to four cables for it (`whereToTurn`); with none anywhere, he takes the best there is and says so.
+- **How she comes up,** measured in open water for every class: the sloop under bare poles in ten knots of wind runs about 95 metres ahead whatever way she had, turning
+  on a radius of 2.55 of her lengths. Under 0.9 of a knot she does not come all the way up, and the order is refused. In the pool she carries further than in the open, so
+  the figures lean that way. They are right for the sloop and cautious for the larger classes.
+- **Her way off** (under 0.3 m/s) he says so, and asks to let go if there is ground (`let-go-here`); if another officer's question is open he tells it instead. Left lying,
+  he says once that she creeps ahead, falls off or gathers sternway, with the shoal water near (`FallingOff`). She may touch some ten minutes after the order if nothing is done.
+- **One rule for both** (`comesUp` in `anchors.ts`): told to come to an anchor, he rounds her up himself with no square sail set to back, or where hove to she would
+  carry on to shoal ground. Otherwise he heaves her to, as before. The pilot does not ask about anchoring short of the pool when she will come to rest in it.
+- **Heave to:** with no square sail set the topsails must be set to be backed, which takes five minutes, and she runs on about 220 metres for each knot she has
+  (`NOTHING_TO_BACK`). `heaveToWarning` says so once if shoal water lies within that.
+
+### One order for all of it
+
+"Moor her with her head out": `src/orders/moor.ts`, deck intent `anchor` with `what: "moor"` and `head`. It comes to as above; then an aim in hand (`kept.ts`, "moor") orders the
+sweeps out as the helm goes down, so that they are manned as the anchor goes, and steers for the heading. Done with her head within three points for a minute; given up, and said,
+when they have brought it no nearer in five minutes. Another course, the sweeps laid in or the anchor belayed ends it there.
+
+**Measured** from the user's own moment (16:38, a knot and seven tenths, 210 metres short of the pool's middle and 34 west of the line, wind W by S nine knots, the fore topmast
+staysail alone set). Rounded up: he stands on 120 yards, the helm goes down at a minute and a half, her way is off at five minutes, 160 metres on. Moored with her head out: anchor down at
+five minutes, her head within three points of north by west at seven, on it at nine and a half. Neither touches, nor from 40 metres west of the line to 40 east.
+Hove to: 330 metres, and on the bank at eight minutes. In twelve knots of wind the sweeps bring her head only some three points from the wind.
+
 ## The user's answers (2026-12-16)
 
 The six questions went to the main session for the interview; the answers are kept under T75 in

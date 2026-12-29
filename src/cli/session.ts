@@ -138,6 +138,8 @@ import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
 import { boatName, heldForWay, noBoatLeft, shoreBoat } from "../orders/boats.ts";
 import { followsRun, keepOnAnswer } from "../present/keep-on-words.ts";
+import { heaveToWarning, roundUpAnswer } from "../present/coming-to-words.ts";
+import { rowThen } from "../orders/sweeps-moves.ts";
 import { rowedAnswer, sweepsAnswer } from "../present/sweeps-words.ts";
 import { agoWords, canvasOut, declinedWords, describeOrder, forWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -1347,6 +1349,19 @@ function anchorThereSaid(world: World, o: AnchorDeck): string {
 function deckActs(d: Directive): { acts: DeckIntent[]; rest: Directive | null } {
   const acts: DeckIntent[] = [], others: Directive[] = [];
   for (let step: Directive | undefined = d; step; step = step.then) {
+    // "Round her up, then let go the anchor" (T273): one thing, and the anchor is for when her way is off.
+    const next = step.then?.intent;
+    if (step.intent.kind === "round-up" && next?.kind === "anchor" && ["let-go", "come-to", "moor"].includes(next.what)) {
+      acts.push(next.what === "let-go" ? { ...next, what: "come-to" } : next);
+      step = step.then!;
+      continue;
+    }
+    // "... let go, and turn her head out": moored so, by the one order (moor.ts).
+    const had = acts.at(-1);
+    if (step.intent.kind === "sweeps" && (step.intent.turn === "out" || typeof step.intent.turn === "number") && had?.kind === "anchor" && (had.what === "let-go" || had.what === "come-to")) {
+      acts[acts.length - 1] = { ...had, what: "moor", head: step.intent.turn };
+      continue;
+    }
     if (isDeckIntent(step.intent)) acts.push(step.intent);
     else others.push({ ...(step.to ? { to: step.to } : {}), intent: step.intent });
   }
@@ -1417,6 +1432,11 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (asked?.kind === "turn-first") {
     const said = answer === "yes" || answer === "no" ? [] : [spoken("master", ANSWERED[answer])];
     return drain(s, [...said, ...turnFirstAnswer(world, asked, answer === "yes", orderedWords, (x) => { const l = weighFirst(world, x); return l ? [l] : []; })]);
+  }
+  // Yes to getting the sweeps out for the move he ordered (T273, sweeps-moves.ts).
+  if (asked?.kind === "row-her" && answer === "yes") {
+    const r = rowThen(world, asked.orders!);
+    return drain(s, [spoken("master", "why" in r ? r.why : issueAndAcknowledge(world, r.specs))]);
   }
   // Yes to pulling her to the pilot's line before sail is set on her (to-the-line.ts): the orders wait till she is there.
   if (asked?.kind === "line-first" && answer === "yes") {
@@ -2689,7 +2709,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": if (spec.seaward) return `Aye aye, sir. I'll stand her out to sea: ${compassName(spec.heading)}, and ${distanceWords(spec.distanceNm!)} of it will give us an offing.`;
       if (turnsAtAnchor(ours(world), spec)) return `Aye aye, sir: the sweeps shall turn her head to ${compassName(spec.heading)}, and hold it there.`;
-      if (underSweeps(ours(world)) && !ours(world).ship.aground && !spec.seaward) return rowedAnswer(world, spec);
+      if (underSweeps(ours(world)) && !ours(world).ship.aground && !spec.seaward) return `${spec.getOut ? "I'll get the sweeps out for it, sir. " : ""}${rowedAnswer(world, spec)}`;
       return spec.distanceNm === undefined && !(spec.forS !== undefined && spec.regardless) ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} ${forWords(spec)}.`;
     case "keep-on": return keepOnAnswer(world, spec);
     case "full-and-by": {
@@ -2703,7 +2723,8 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     }
     case "tack": return spec.regardless ? "We'll try her, sir. Ready about!" : "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";
-    case "heave-to": return "Heave to, aye aye, sir.";
+    case "heave-to": return `Heave to, aye aye, sir.${heaveToWarning(world)}`;
+    case "round-up": return roundUpAnswer(world);
     case "refit": return ours(world).order?.refit === "lying-to" ? "Aye aye, sir: she's clear of their guns, so I'll heave to and refit here." : "Haul off and refit, aye aye, sir: I'll stand away out of their reach and heave to.";
     case "make-sail": if (!canvas && !presetArea(ours(world).cls, spec.preset)) return atBarePoles;
       return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;

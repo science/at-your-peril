@@ -20,8 +20,9 @@ import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { deckLexiconWords, readDeck, readFirstQuestion, readGunsBearQuestion, readGunsQuestion, readGunsReadyQuestion, readQuartersQuestion, readStruckQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 import { endsWithRun, readKeepOn } from "./keep-on-words.ts";
-import { readMoveOn, readSweepsQuestion } from "./sweeps-words.ts";
+import { readMoveOn, readMoveTo, readSweepsQuestion } from "./sweeps-words.ts";
 import { normalise } from "./normalise.ts";
+import { readRoundUp } from "./coming-to-words.ts";
 import { NOT_READ, plainAfter, plainFirst } from "./plain-service.ts";
 import { readBeGone, readServiceAsk, readStandIn, readWait } from "./service-words.ts";
 
@@ -172,6 +173,8 @@ const FRAMES: Frame[] = [
     phrases: ["heave to", "heave her to", "lie to", "lay to", "bring her to", "stop her heave to", "take the way off her", "take the way off"],
     read: nothing({ kind: "heave-to" }),
   },
+  // Into the wind with the way she has (T273), read whole: "luff her up" alone is a point.
+  { verb: "round-up", phrases: [""], whole: true, keepsHer: true, raw: true, read: readRoundUp },
   {
     verb: "refit",
     phrases: ["haul off and refit", "haul off to refit", "haul off and repair", "haul off to repair", "haul off and repair the rigging",
@@ -1174,7 +1177,7 @@ function parseWords(text: string, ctx: ParseContext): ClauseParse {
   // The orders on deck first: one that reads the clause whole is the order, as when they were read ahead of the parser.
   const deck = readDeck(text, ctx);
   if (deck) return { status: "exact", intent: deck };
-  const on = readKeepOn(text) ?? readMoveOn(text);
+  const on = readKeepOn(text) ?? readMoveOn(text) ?? readMoveTo(text);
   if (on) return { status: "exact", intent: on };
   const successes = new Map<string, Intent>();
   const clarify: { verb: IntentKind; question: string }[] = [];

@@ -26,6 +26,7 @@ import { toKnots } from "../core/units.ts";
 import { FATHOM, anchorName } from "../ship/ground-tackle.ts";
 import { stopHeaving, tackleOf } from "./anchors.ts";
 import { aimAbout, ANCHORS, dropAim } from "./kept.ts";
+import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
@@ -133,6 +134,8 @@ export function belayables(world: World): Belayable[] {
     if (at >= 0) out.splice(at, 1);
     out.push({ key: "anchor", label: "weighing", at: waits.at });
   }
+  // Moored with her head out (T273): brought to first, which is one thing with it; then her head.
+  if (waits?.want === "moor" && !bringing) out.push({ key: "anchor", label: "turning her head", at: waits.at });
   if (waits?.anchor && !coming.length) out.push({ key: "anchor", label: `${waits.want === "lay-out" ? "carrying out" : "letting go"} ${anchorName(waits.anchor)}`, at: waits.at });
   // The last given first; of two given together, in the order above.
   return out.map((b, i) => ({ b, i })).sort((p, q) => q.b.at - p.b.at || p.i - q.i).map((x) => x.b);
@@ -227,8 +230,15 @@ export function belayThing(world: World, key: BelayKey): Belayed {
     case "anchor": {
       if (v.comingTo && v.comingTo.phase !== "veering") {
         delete v.comingTo;
+        if (mooring(world)) dropAim(world, ANCHORS);
         if (v.order) belay(world);
         return { after: "The anchor will be kept at the cathead." };
+      }
+      // Her head left as it is, the men lying on their oars; the sweeps go on out if they are going.
+      if (mooring(world)) {
+        dropAim(world, ANCHORS);
+        if (v.order?.spec.kind === "steer") belay(world);
+        return { after: "She'll lie to her anchor as she is." };
       }
       if (turningToWeigh(world)) dropAim(world, ANCHORS); // the capstan is stopped below, and the sweeps hold her head as it is
       else if (aimAbout(world, ANCHORS)?.want === "lay-out") { dropAim(world, ANCHORS); return {}; }

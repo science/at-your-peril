@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { whyNotUp } from "../orders/round-up.ts";
 import { tideLostWords } from "./sand-words.ts";
 import { pilotAway, channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { yardsSaid, jollyWords, setWords } from "./channel-words.ts";
@@ -46,6 +47,7 @@ import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { raidReportWords, raidTripWords } from "./raid-words.ts";
 import { runDone } from "./keep-on-words.ts";
 import { readyWords, rowedDone } from "./sweeps-words.ts";
+import { fallingOffWords, sandOr, headTurnedWords, helmDownWords, letGoWords, roundedUpWords, sailAtAnchorWords } from "./coming-to-words.ts";
 import { AT_ANCHOR, cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -197,6 +199,7 @@ function orderDone(e: GameEvent, world: World): string | null {
     if (d.work === "shake-out") return `A reef shaken out of ${name}, sir.`;
     return `${bare.charAt(0).toUpperCase()}${bare.slice(1)} ${sailWorkWords(d.work as SailWork, name).done}, sir.`;
   }
+  if (kind === "round-up") return d.anchors ? null : roundedUpWords(d);
   if (kind === "under-way") {
     if (d.failed) return "She'll not come round under the canvas she has, sir.";
     return `She's under command, sir, on the ${tackOf(world)} tack: ${compassName(v.heading)}, ${knotsWords(Math.round(toKnots(v.u) * 2) / 2)}.`;
@@ -677,6 +680,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "SweepsOut": return `${d.manned === "half" ? "Half the sweeps out and manned, sir." : "Sweeps out and manned, sir."}${d.lying ? " They'll hold her where she is till you've a course or a distance for them." : ""}`;
+    case "HelmDown": return helmDownWords(world, d);
+    case "FallingOff": return fallingOffWords(d, sandOr(world));
+    case "HeadTurned": return headTurnedWords(d);
+    case "MooringLeft": return typeof d.why === "string" ? `${d.why} She'll lie to her anchor as she is.` : "The sweeps are in, sir, so I leave off turning her: she'll lie to her anchor as the wind has her.";
     case "SweepsReady": return readyWords(Number(d.seconds));
     case "SweepsIn": return "Sweeps laid in, sir.";
     case "SweepsToQuarters": return toQuartersWords(d as unknown as SweepsOrder);
@@ -1262,7 +1269,8 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "dries-here": "the anchor let go where the tide will leave her", "lie-outside": "lying outside the sands", "set-to-leeward": "set to leeward of the entry", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
+  "let-go-here": "letting go the anchor here", "sail-at-anchor": "sail set at anchor",
+  "pilot-chart": "the pilot's pencil on the chart", "pilots-ground": "ground the pilot knows", "set-off-course": "set off her course by the tide", "tide-against": "the tide about to turn against us", "dries-here": "the anchor let go where the tide will leave her", "lie-outside": "lying outside the sands", "set-to-leeward": "set to leeward of the entry", "row-her": "a move ordered with no sail set and the sweeps in", "line-first": "sail set close to the lee sand", "off-the-line": "the pilot's marks open", "coming-in-one": "the pilot's marks closing", "pool-near": "the pool close ahead", "on-the-bar": "the bar, and the pool beyond it", "short-of-pool": "anchoring short of the pool", "bar-water": "the water on the bar", "channel-pace": "the pace to take her in at", "go-about": "your mark to go about", "turn-her-out": "her head turned to the way out", "turn-first": "her head turned before she weighs", "jolly-offered": "the jolly boat to light us out", "lights-open": "the two lights open",
   "shoal-water": "shoal water ahead", "course-again": "going back to what was ordered", "sound-in": "standing in unsure of our place", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "little-under": "little water under her", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
@@ -1688,6 +1696,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("We're open to the sea here, sir, with the land under our lee.");
     case "slip-offered":
       return end("An enemy's in sight, sir, and we're riding at anchor.");
+    case "let-go-here":
+      return end(letGoWords(f));
+    case "sail-at-anchor":
+      return end(sailAtAnchorWords());
     case "turn-first": {
       const it = f.what === "rocks" ? "there are rocks" : f.what === "drying" ? "there's ground that dries" : "there's shoal water";
       const what = f.what === "sand" ? "the sand is close on either hand" : `${it} ${rangeWords(Number(f.distance) / NAUTICAL_MILE)} to the ${compassWords(Number(f.bearing))} of her`;
@@ -1878,6 +1890,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "lie-outside":
       return "Do we lie here for the night, sir, and leave it to the boats? They can take the four in from here, and bring off one load of the soldiers; the rest are left on the beach. Or do we only wait for the water, till the pilot says it's time to weigh? (lie here; or wait for the water)";
     case "set-to-leeward": return setWords(f);
+    case "row-her": return `She's no sail on her, sir, and no way, and the ground's close all about us. The sweeps would ${f.does === "move" ? "move" : "turn"} her without sail. Shall I get them out for it, sir?`;
     case "line-first":
       if (f.again) return "Aye aye, sir, as soon as she's moving. But shall I pull her up to the line with the sweeps first, and then set the sail? (yes; or no, and the sail's set now)";
       return `${f.off ? `She lies to the ${f.side} of the line, sir, and there's no way on her.` : "There's little or no way on her, sir."} Set sail now, and she'll fall off to leeward before she gathers any, with the sand close to the ${f.side} of her. I'd pull her up to the line with the sweeps first, and set the sail when she's moving. Shall I? (yes; or no, and the sail's set now)`;
@@ -1908,7 +1921,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "spare-wanted":
       return end(`${cap(f.sails!)}${f.plural === "yes" ? " are" : "'s"} split, sir, and there's ${f.plural === "yes" ? "a spare of each" : "a spare"} in the sail room.`);
     case "cannot-lie":
-      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. Shall I keep her so, sir?`;
+      return `She'll not lie ${compassName(Number(f.course))}, sir: ${f.ahead === "yes" ? "the wind's dead ahead" : "that's inside the wind"}. Full and by on the ${f.tack} tack, ${compassName(Number(f.nearest))}, is as near as she'll go${sweepsServe(world) && sailsSet(ours(world)) && (channelStage(world) ?? "offing") !== "offing" ? " under sail; with the sail off her and the sweeps manned she'd go where she's pointed" : ""}. ${f.ahead === "yes" && !ours(world).ship.aground && whyNotUp(world, ours(world)) === null ? "Or if it's to take her way off, I can put the helm down and bring her head to it. (round her up into the wind) " : ""}Shall I keep her so, sir?`;
     case "aback-strain":
       return end(`The ${f.mast} will not stand ${f.over ? `her topsail${f.many ? "s" : ""}` : "it"} aback in this, sir.`);
   }

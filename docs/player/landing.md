@@ -517,6 +517,10 @@ If you change your mind while the marks can be seen, `make for the entry`. If yo
 order the anchor up with a boat still away, and `belay weighing` stops it. The first lieutenant tells you if there are soldiers on the beach yet.
 "Stand out to sea" does not take her out by itself from in here: the master answers with the way out by the channel, and the orders for it.
 
+**Coming to an anchor in the pool.** `moor her with her head out`, given as she comes up to it, is all of it by one order: rounded up into the wind, the anchor let go,
+the sail in, and the sweeps out to turn her head down the channel. Or `round her up into the wind`, and `let go the anchor` when the master says her way is off.
+`heave to` with only a staysail set carries her on for five minutes, and there is a bank beyond the pool: the master warns you.
+
 **At anchor in the pool.** Let go with little way on her, and darken ship. She swings head to wind, which is
 not the way out. The master offers to get the sweeps out and turn her head to north by west. Say yes, or "turn her head out" before he asks: it
 takes ten minutes or more, and she must be pointing down the channel when the anchor leaves the ground.
