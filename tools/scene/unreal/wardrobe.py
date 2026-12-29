@@ -8,6 +8,7 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 # colour, roughness, how much nap catches the light and its colour, metal, centimetres to one tile of the pattern
 CLOTHS = {"blue": ("kersey", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016, 0.030), 0, 7.0),
           "white": ("kersey", (0.50, 0.45, 0.35), 0.92, 0.30, (0.40, 0.37, 0.30), 0, 7.0),
+          "breeches": ("kersey", (0.075, 0.060, 0.042), 0.92, 0.30, (0.09, 0.075, 0.055), 0, 7.0),         # a landsman's
           "linen": ("linen", (0.70, 0.68, 0.62), 0.80, 0.25, (0.6, 0.6, 0.58), 0, 5.0),
           "hand": ("linen", (0.40, 0.205, 0.135), 0.55, 0, (0, 0, 0), 0, 3.0),
           "gilt": ("gilt", (0.86, 0.56, 0.20), 0.30, 0, (0, 0, 0), 1, 3.0),
@@ -20,8 +21,8 @@ CLOTHS = {"blue": ("kersey", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016
           "gold": ("gilt", (0.86, 0.58, 0.22), 0.22, 0, (0, 0, 0), 1, 3.0)}
 # What is of another colour on some of them: the coat's own cloth is `blue` whatever its colour, and the waistcoat's and breeches' `white`.
 OWN = {"Count": dict(blue=(0.030, 0.0165, 0.0085), white=(0.33, 0.27, 0.18)),                              # a brown coat that was good, the collar of it a darker velvet
-       "Armand": dict(blue=(0.0060, 0.0130, 0.0075), white=(0.36, 0.31, 0.22)),
-       "Abbe": dict(blue=(0.0110, 0.0098, 0.0082), white=(0.0150, 0.0135, 0.0115)),                       # black gone rusty
+       "Armand": dict(blue=(0.0060, 0.0130, 0.0075), white=(0.36, 0.31, 0.22), breeches=(0.11, 0.088, 0.055)),
+       "Abbe": dict(blue=(0.0110, 0.0098, 0.0082), white=(0.0150, 0.0135, 0.0115), breeches=(0.0120, 0.0108, 0.0092)),                       # black gone rusty
        "Corlay": dict(blue=(0.0055, 0.0080, 0.0170), white=(0.030, 0.024, 0.022), cloak=(0.030, 0.0185, 0.0105)),
        "Renouf": dict(blue=(0.0065, 0.0110, 0.0230), white=(0.30, 0.27, 0.21)),
        "Penhallow": dict(white=(0.30, 0.245, 0.155))}

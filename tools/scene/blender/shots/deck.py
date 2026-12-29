@@ -2,7 +2,7 @@
 The quarterdeck and waist of the Pelican, from the game's own shape of her (../../shipshape.ts writes it; the drawing of the page): her planks, paint, iron and canvas are made here, for a
 photograph. X runs forward, Y to larboard, Z up, metres, from her own middle at the water; her deck is at 1.0. She lies in Gorey roads with the castle over the rail.
 States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `dusk` (the last yellow in the west), `dawn` (a pale line in the east, and she `sailing`); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
-castle there, as she has swung to her anchor; `casks`, `binnacle`; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
+castle there, as she has swung to her anchor; `casks`, `binnacle`; `bag:roll|sack|chest:x:y:turn`, a passenger's things on the planks; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
 """
 import os
 
@@ -222,12 +222,32 @@ def casks(at):
         group(g, (at[0] + x, at[1] + y, DECK + 0.36 + z), (R.random() * 6, math.pi / 2, 0), "cask")
 
 
+def bag(kind, x, y, turn):
+    """What a passenger comes aboard with: a leather roll with its straps, a sack tied at the neck, or a small deal chest."""
+    if kind == "roll":
+        hide, strap = leather((0.085, 0.040, 0.018), 0.5, 0.6), leather((0.03, 0.016, 0.009), 0.45, 0.4)
+        g = [lathe("roll", [(0.0, -0.31), (0.135, -0.31), (0.152, -0.295), (0.158, -0.15), (0.160, 0.0), (0.158, 0.15), (0.152, 0.295), (0.135, 0.31), (0, 0.31)], mat=hide, seg=64, wobble=0.006)]
+        g += [lathe("strap", [(0.158, h - 0.017), (0.165, h - 0.015), (0.165, h + 0.015), (0.158, h + 0.017)], mat=strap, seg=64) for h in (-0.17, 0.17)]
+        group(g, (x, y, DECK + 0.158), (0, math.pi / 2, turn), "bag")
+    elif kind == "sack":
+        g = [lathe("sack", [(0, 0), (0.15, 0.005), (0.20, 0.05), (0.21, 0.13), (0.185, 0.24), (0.12, 0.335), (0.052, 0.385), (0.045, 0.40), (0.075, 0.44), (0.095, 0.48), (0.06, 0.47), (0, 0.42)], mat=canvas((0.12, 0.095, 0.06)), seg=48, wobble=0.02),
+             lathe("cord", [(0.046, 0.384), (0.056, 0.392), (0.046, 0.400)], mat=leather((0.05, 0.03, 0.02), 0.8, 0.2), seg=32)]
+        group(g, (x, y, DECK), (0.05, -0.06, turn), "bag")
+    else:
+        deal, bound = timber((0.10, 0.062, 0.030), (0.26, 0.17, 0.095), "X", 40.0, 0.7, wear=0.6, dirt=0.6), iron(0.5)
+        g = [box("chest", (0.62, 0.33, 0.27), (0, 0, 0.135), mat=deal, bev=0.006), box("lid", (0.64, 0.35, 0.045), (0, 0, 0.294), mat=deal, bev=0.008)]
+        g += [box("band", (0.032, 0.356, 0.322), (h, 0, 0.158), mat=bound, bev=0.002) for h in (-0.2, 0.2)]
+        group(g, (x, y, DECK), (0, 0, turn), "bag")
+
+
 def build(state, view):
     s = set(state); night, dusk = "night" in s, "dusk" in s
     ship("sailing" in s); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("dawn" if "dawn" in s else "night" if night else "dusk" if dusk else "morning")
     if "offing" not in s: shore(night, dusk)
     lamps = [tuple(map(float, q.split(":")[1:])) for q in state if q.startswith("lantern:")]
     for q in lamps: lantern(q[:2])
+    for q in state:
+        if q.startswith("bag:"): k, *at = q.split(":")[1:]; bag(k, *map(float, at))
     if "casks" in s: casks((2.2, -2.9))
     if "binnacle" in s: point("binnacle", (-8.45, 0.0, 1.78), 4.0, 0.03, "lantern")
     if s & {"morning"}:

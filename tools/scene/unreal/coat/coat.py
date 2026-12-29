@@ -58,7 +58,7 @@ def cloth(n, rgb, rough=0.85):
 
 # facing: the lapels' cloth; edge: the collar's piping; lace: rows of it on the cuff; bullion: his epaulettes; stock: a black stock and no neckcloth tied; button: of what;
 # fall: a collar that turns down, and of what; shut: buttoned to the throat; kerchief: knotted about the neck, of its own cloth; ease: cut for a stouter man, in centimetres.
-CUTS = {"lieutenant": dict(facing="white", edge="white"), "admiral": dict(lace=3, bullion=True), "captain": dict(bullion=True, stock=True),
+CUTS = {"lieutenant": dict(facing="white", edge="white"), "admiral": dict(lace=3, bullion=True), "captain": dict(bullion=True), "captain-stock": dict(bullion=True, stock=True),
         "civil": dict(button="horn", fall="blue"), "gentleman": dict(button="horn", fall="velvet", ease=0.7), "riding": dict(button="horn", fall="blue", shut=True),
         "jacket": dict(button="horn", fall="blue", kerchief=True, ease=0.4), "gown": dict(button="horn", gown=True, shut=True)}
 CUT = CUTS[rank]
@@ -66,6 +66,7 @@ CLOAK = os.environ.get("CLOAK") == "1"
 if CLOAK: made_for += "-cloak"
 BLUE, WHITE, LINEN, GILT = cloth("blue", (0.012, 0.018, 0.045)), cloth("white", (0.62, 0.59, 0.51)), cloth("linen", (0.78, 0.76, 0.71)), cloth("gilt", (0.83, 0.58, 0.22), 0.32)
 HORN, VELVET, STOCK, KERCHIEF, WOOL = cloth("horn", (0.03, 0.022, 0.016), 0.4), cloth("velvet", (0.035, 0.022, 0.014)), cloth("stock", (0.008, 0.008, 0.009), 0.6), cloth("kerchief", (0.30, 0.03, 0.02)), cloth("cloak", (0.05, 0.03, 0.02))
+BREECHES = WHITE if rank.split("-")[0] in ("lieutenant", "admiral", "captain") else cloth("breeches", (0.08, 0.066, 0.05))      # an officer's are white as his waistcoat; a landsman's of darker stuff
 NAMED = {"white": WHITE, "blue": BLUE, "velvet": VELVET, "horn": HORN, "gilt": GILT}
 AT_NECK = KERCHIEF if CUT.get("kerchief") else STOCK if CUT.get("stock") else LINEN
 
@@ -281,7 +282,12 @@ def ring(p):                                                       # how far fro
     return math.hypot(p.x, (p.y - (NECK.y + 0.6)) * 0.92)
 
 
+MADE_FOOT = STANDS and not CUT.get("gown")                         # on his feet, waistcoat and coat are made pieces below the waist (`round_him`): they followed the figure's own belly and thighs, and swelled
+HIGHER = 0.6 * RISE if MADE_FOOT else 0                            # a shorter man's hips are higher in the pattern, and his fronts stop higher, or there is no room for the curve of them
+
+
 def coat_is(p):
+    if MADE_FOOT and p.z < 111.5 + HIGHER and p.y < 1.5: return False
     if p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
     if STANDS and p.y > 13.5 and any((p - A.C).length < 24 and (p - A.C).dot((A.C - A.B).normalized()) > -2.5 for A in arms.values()): return False
     if STANDS and p.z < 145 and abs(p.x) > 17.5 - 3.4 * ease(145, 141, p.z): return False      # his sleeves are made apart: so near his back they would be torn off it; and his sides (`side`, below)
@@ -294,7 +300,7 @@ def coat_is(p):
 def vest_is(p):
     if STANDS and abs(p.x) > 11.5: return False                     # what is under his arms is all coat
     if (sleeve(p) or (0,))[0] > 12: return False
-    return 92 < p.z < 156 and abs(p.x) < 15 and p.y < J["spine_05"].y + 2 and not (abs(p.x) < 5.2 * ease(143, 153, p.z) + 0.1 and p.z > 143)
+    return (113 + HIGHER if MADE_FOOT else 92) < p.z < 156 and abs(p.x) < 15 and p.y < J["spine_05"].y + 2 and not (abs(p.x) < 5.2 * ease(143, 153, p.z) + 0.1 and p.z > 143)
 
 
 def out(p):                                                        # a coat stands off more at the breast and the arm's hollow than on the shoulder
@@ -347,11 +353,31 @@ def button(n, at, way, r=1.05):
     return o
 
 
+def round_him(n, tree, mat, a, b, top, foot, way, off, thick, over=None):
+    """A piece that leaves a garment at the height `top` and hangs from there to `foot`, drawn in to a round of a by b; way(h) says from what angle to what, from his front, it goes."""
+    rows, c = [], Vector((0, 0.8, 0))
+    for i in range(26):
+        h = i / 25; q0, q1 = way(h); row = []
+        for j in range(44):
+            q = q0 + (q1 - q0) * j / 43; d = Vector((math.sin(q), -math.cos(q), 0)); z = top + (foot(q) - top) * h
+            hit = tree.ray_cast(c + Vector((0, 0, max(z, top - 5))), d)[0]; even = 1 / math.hypot(d.x / a, d.y / b); r_ = Vector((hit.x, hit.y - c.y)).length + off if hit is not None else even
+            under = over.ray_cast(c + Vector((0, 0, max(z, top - 5))), d)[0] if over else None
+            if under is not None: r_ = max(r_, Vector((under.x, under.y - c.y)).length + 1.3)      # and never within what it lies on
+            row.append(c + d * (r_ + (even - r_) * (ease(0.05, 0.75, h) if not over else ease(0.15, 1.0, h))) + Vector((0, 0, z)))
+        rows.append(row)
+    return strip(n, soft(rows, 5), mat, thick)
+
+
+if MADE_FOOT:
+    round_him("vest-foot", vest_all, WHITE, 15.3, 10.9 + 0.2 * RISE, 117 + HIGHER, lambda q: 97.0 + RISE + 1.6 * math.exp(-(q / 0.07) ** 2), lambda h: (-1.25, 1.25), 0.25, 0.3)
+    for s in (1, -1):
+        edge_ = 0.02 if CUT.get("shut") else 0.42                   # the fronts are cut away in a curve from the lapel's foot to the skirts at his side
+        round_him(f"front-foot{s}", coat_all, BLUE, 16.9, 12.4 + 0.2 * RISE, 114.5 + HIGHER, lambda q: 97.0 + RISE, lambda h: (s * (edge_ + (1.42 - edge_) * h ** 1.15), s * 1.75), -0.1, 0.4, vest_all)
 coat_whole = BVHTree.FromPolygons([v.co.copy() for v in coat.data.vertices], [list(p.vertices) for p in coat.data.polygons])
 FACING = NAMED[CUT.get("facing", "blue")]
-TOP, FOOT = 155.6, 112.0
+TOP, FOOT = 155.6, 112.0 + HIGHER
 if CUT.get("shut") and not CUT.get("gown"):                          # one row of buttons down the middle, the left front lapped over the right
-    rows = soft([[front(coat_all, -1.6 + 3.4 * j / 9, 153.5 - 41 * i / 40, 0.5 + 0.12 * math.sin(i * 0.9)) or Vector((0, -12, 150)) for j in range(10)] for i in range(41)])
+    rows = soft([[front(coat_all, -1.6 + 3.4 * j / 9, 153.5 - (41 - HIGHER) * i / 40, 0.5 + 0.12 * math.sin(i * 0.9)) or Vector((0, -12, 150)) for j in range(10)] for i in range(41)])
     strip("lap", rows, BLUE, 0.4)
     for k in range(8): button(f"front{k}", rows[1 + 5 * k][5] + Vector((0, -0.35, 0)), Vector((0, -1, 0.08)), 0.95)
 for s in () if CUT.get("shut") else (1, -1):
@@ -530,22 +556,6 @@ for k in range(6):                                                  # the waistc
     p = front(vest_all, 0.5, z, 0.1)
     if p is not None: button(f"vest{k}", p, Vector((0, -1, 0.05)), 0.72)
 
-if CUT.get("bullion"):                                              # two epaulettes: strap, crescent, bullion
-    for s in (1, -1):
-        a = J["upperarm_l" if s > 0 else "upperarm_r"]
-        def on(x, y, off=0.3):
-            p, n, _, _ = coat_all.ray_cast(Vector((s * x, y, 190)), Vector((0, 0, -1)))
-            return p + (n if n.z > 0 else -n) * off if p is not None else Vector((s * x, y, a.z))
-        strip(f"strap{s}", soft([[on(9.5 + 9.2 * i / 11, a.y + 0.3 + (j / 8 - 0.5) * (5.4 + 1.4 * ease(6, 11, i)), 0.55 + 0.25 * math.sin(math.pi * j / 8)) for j in range(9)] for i in range(12)]), GILT, 0.5)
-        c = on(19.6, a.y + 0.3, 0.6)
-        for ringn, r in enumerate((4.4, 3.8)):
-            strip(f"crescent{s}{ringn}", [[c + Vector((s * (r + 0.55 * math.cos(q)) * math.cos(t) * 0.62, (r + 0.55 * math.cos(q)) * math.sin(t), 0.55 * math.sin(q) - 1.6 * math.cos(t) * 0.62 + 0.2 * ringn)) for q in np.linspace(0, 2 * math.pi, 10, endpoint=False)] for t in np.linspace(-1.75, 1.75, 40)], GILT, 0.05, closed=True)
-        for k in range(34):
-            t = -1.65 + 3.3 * k / 33
-            top = c + Vector((s * 4.5 * math.cos(t) * 0.62, 4.5 * math.sin(t), -1.9 * math.cos(t) * 0.62))
-            sway = Vector((s * (0.9 + 0.3 * math.sin(k * 2.3)) * math.cos(t), 0.9 * math.sin(t), -6.6))
-            strip(f"bullion{s}{k}", [[top + sway * h + Vector((0.36 * math.cos(q) * (1 + 0.12 * math.sin(h * 60)), 0.36 * math.sin(q) * (1 + 0.12 * math.sin(h * 60)), 0)) for q in np.linspace(0, 2 * math.pi, 8, endpoint=False)] for h in np.linspace(0, 1, 26)], GILT, 0.02, closed=True, level=0)
-
 # --- the garments given a thickness
 for o, thick in ((coat, 0.4), (vest, 0.3), (shirt, 0.15)):
     apply(o, "SOLIDIFY", thickness=thick, offset=0)
@@ -585,7 +595,19 @@ def limb(n, line, mat):
         w, h = (line[k][j] * (1 - u) + line[k + 1][j] * u for j in (1, 2))
         side = Vector((1, 0, 0)); up = side.cross(d).normalized()
         rows.append([c + side * math.cos(a) * w * f + up * math.sin(a) * h * f for a in [2 * math.pi * j / 24 for j in range(24)] for f in [1 + 0.022 * math.sin(i * 1.7 + 2 * math.cos(a)) * math.sin(3 * a + i * 0.4)]])
+    if mat is None:                                                 # a solid, stopped at both ends, to be sewn to others (`sewn`)
+        w = len(rows[0]); m = len(rows); vs_ = [p for r in rows for p in r] + [sum(rows[0], Vector()) / w, sum(rows[-1], Vector()) / w]
+        fs_ = [[i * w + j, i * w + (j + 1) % w, (i + 1) * w + (j + 1) % w, (i + 1) * w + j] for i in range(m - 1) for j in range(w)] + [[(j + 1) % w, j, m * w] for j in range(w)] + [[(m - 1) * w + j, (m - 1) * w + (j + 1) % w, m * w + 1] for j in range(w)]
+        return mesh(n, vs_, fs_, BREECHES)
     return strip(n, rows, mat, 0.3, closed=True)
+
+
+def sewn(parts, rounds):
+    """Solids made one, and the seams smoothed out of them."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in parts:
+        b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); apply(parts[0], "REMESH", mode="VOXEL", voxel_size=0.7, use_smooth_shade=True); apply(parts[0], "SMOOTH", factor=0.5, iterations=rounds)
 
 
 if arms:
@@ -599,9 +621,9 @@ if arms:
             # Under the arm, where the trunk was cut from the arm it hung in one skin with, a side is let in, just within the coat's own line: one saw the shirt or the lining through the hole.
             rows, mid_ = [], J["spine_05"].y - 1.0
             for i in range(44):
-                z = 100 + 45 * i / 43; row = []
+                low_ = 100 + max(0, RISE); z = low_ + (145 - low_) * i / 43; row = []
                 for j in range(40):
-                    q = math.radians(-66 + 126 * j / 39); d = Vector((s * math.cos(q), -math.sin(q), 0)); hit = coat_all.ray_cast(Vector((0, mid_, z)), d)[0]
+                    fore_ = 60 - 66 * ease(118 + HIGHER, 114 + HIGHER, z) if MADE_FOOT else 60; q = math.radians(-66 + (fore_ + 66) * j / 39); d = Vector((s * math.cos(q), -math.sin(q), 0)); hit = coat_all.ray_cast(Vector((0, mid_, z)), d)[0]
                     r = min((hit - Vector((0, mid_, z))).length if hit is not None else 99, 17.3 / math.cos(q)) - 0.55; row.append(Vector((0, mid_, z)) + d * r)
                 rows.append(row)
             for _ in range(4): rows = [[(rows[i][j] * 2 + rows[max(0, i - 1)][j] + rows[min(43, i + 1)][j] + rows[i][max(0, j - 1)] + rows[i][min(39, j + 1)]) / 6 for j in range(40)] for i in range(44)]
@@ -628,8 +650,10 @@ if arms:
                 rows.append(row)
             strip("petticoat", rows, BLUE, 0.4, closed=True)
         for s in () if CUT.get("gown") else (1, -1):
-            limb(f"thigh{s}", [((s * 7.5, 1, 92 + up), 8.0, 9.5), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], WHITE)
-            limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], WHITE)      # worsted, of the breeches' colour: linen burned in the light of a lantern on the deck
+            if s > 0: limb("hips", [((0, 0.6 - 0.1 * up, 102 + up), 13.0, 9.0 + 0.1 * up), ((0, 0.6 - 0.1 * up, 98 + up), 14.6, 9.6 + 0.1 * up), ((0, 0.8 - 0.06 * up, 90 + up), 15.6, 9.8 + 0.06 * up), ((0, 1, 82 + up), 14.5, 9.2), ((0, 1, 77 + up), 11.0, 7.0)], None)      # and his breeches are one garment above the fork
+            limb(f"thigh{s}", [((s * 7.3, 1, 92 + up), 6.8, 8.2), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], None)
+            if s < 0: sewn([bpy.data.objects[q] for q in ("hips", "thigh1", "thigh-1")], 40)
+            limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], BREECHES)      # worsted, of the breeches' colour: linen burned in the light of a lantern on the deck
             # The skirts, from the waist to the knee, hanging in their pleats from the two buttons at his back, and open between them.
             rows = []
             for i in range(28):
@@ -645,6 +669,28 @@ if arms:
     for s in () if STANDS else (1, -1):
         limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
         limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
+
+if CUT.get("bullion"):                                              # two epaulettes: strap, crescent, bullion
+    lies_on = coat_all
+    if STANDS and arms:                                             # his sleeve's head stands over the coat's shoulder, and the strap lies on both
+        pts, fcs = [], []
+        for o in [q for q in bpy.data.objects if q.name.startswith("sleeve")] + [coat]:
+            k = len(pts); pts += [v.co.copy() for v in o.data.vertices]; fcs += [[i + k for i in p.vertices] for p in o.data.polygons]
+        lies_on = BVHTree.FromPolygons(pts, fcs)
+    for s in (1, -1):
+        a = J["upperarm_l" if s > 0 else "upperarm_r"]
+        def on(x, y, off=0.3):
+            p, n, _, _ = lies_on.ray_cast(Vector((s * x, y, 190)), Vector((0, 0, -1)))
+            return p + (n if n.z > 0 else -n) * off if p is not None else Vector((s * x, y, a.z))
+        strip(f"strap{s}", soft([[on(9.5 + 9.2 * i / 11, a.y + 0.3 + (j / 8 - 0.5) * (5.4 + 1.4 * ease(6, 11, i)), 0.55 + 0.25 * math.sin(math.pi * j / 8)) for j in range(9)] for i in range(12)]), GILT, 0.5)
+        c = on(19.6, a.y + 0.3, 0.6)
+        for ringn, r in enumerate((4.4, 3.8)):
+            strip(f"crescent{s}{ringn}", [[c + Vector((s * (r + 0.55 * math.cos(q)) * math.cos(t) * 0.62, (r + 0.55 * math.cos(q)) * math.sin(t), 0.55 * math.sin(q) - 1.6 * math.cos(t) * 0.62 + 0.2 * ringn)) for q in np.linspace(0, 2 * math.pi, 10, endpoint=False)] for t in np.linspace(-1.75, 1.75, 40)], GILT, 0.05, closed=True)
+        for k in range(34):
+            t = -1.65 + 3.3 * k / 33
+            top = c + Vector((s * 4.5 * math.cos(t) * 0.62, 4.5 * math.sin(t), -1.9 * math.cos(t) * 0.62))
+            sway = Vector((s * (0.9 + 0.3 * math.sin(k * 2.3)) * math.cos(t), 0.9 * math.sin(t), -6.6))
+            strip(f"bullion{s}{k}", [[top + sway * h + Vector((0.36 * math.cos(q) * (1 + 0.12 * math.sin(h * 60)), 0.36 * math.sin(q) * (1 + 0.12 * math.sin(h * 60)), 0)) for q in np.linspace(0, 2 * math.pi, 8, endpoint=False)] for h in np.linspace(0, 1, 26)], GILT, 0.02, closed=True, level=0)
 
 if CLOAK:
     # Gathered into a band at the throat, over the shoulders, and down in deep folds, a little open before; its hood lies back about the neck.
@@ -721,7 +767,7 @@ if CLOAK:
         hood.append(line)
     hood = [[hood[i][j] for i in range(26)] for j in range(120)]
     strip("hood", hood, WOOL, 0.3, closed=True)
-for m in (BLUE, WHITE, LINEN, GILT, SKIN, HORN, VELVET, STOCK, KERCHIEF, WOOL):
+for m in dict.fromkeys((BREECHES, BLUE, WHITE, LINEN, GILT, SKIN, HORN, VELVET, STOCK, KERCHIEF, WOOL)):
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o is not face and o.data.materials and o.data.materials[0] == m]
     if not parts: continue
     bpy.ops.object.select_all(action="DESELECT")
@@ -749,7 +795,7 @@ bpy.ops.export_scene.fbx(filepath=f"{WORK}/{made_for}-coat.fbx", use_selection=T
 
 if arms:                                                            # and his whole shape, to shade the table he sits at (../../blender/shots/flagship.py)
     save = {"lift": SEAT}
-    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
+    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock", "breeches", "horn") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
         v_, f_, n_ = [], [], 0
         for o in objs:
             v_ += [tuple(v.co) for v in o.data.vertices]

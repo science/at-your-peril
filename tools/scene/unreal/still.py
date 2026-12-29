@@ -87,7 +87,7 @@ for n in names.split(","):
         away = flat(f"{folder}/man/{m['file']}.away.exr").mean(-1); a = np.clip(1 - away / np.percentile(away, 99), 0, 1)[..., None]
         skin = lambda c: np.array(c, np.float32) ** (.38 if key in HIM else .7)      # his lamps are the room's, less coloured: skin is red enough of itself
         man = sum(flat(f"{folder}/man/{m['file']}.{g}.exr") * light[g][0] * v * m.get("gain", {}).get(g, 1) * skin(light[g][1]) for g, v in lit.items())
-        if "low" in s: t0, t1, k = s["low"]; y = np.clip((np.arange(man.shape[0]) / man.shape[0] - t0) / (t1 - t0), 0, 1)[:, None, None]; man *= 1 - (1 - k) * y * y * (3 - 2 * y)      # and one before a lantern on the deck, or their legs are brighter than their faces
+        if "low" in m: t0, t1, k = m["low"]; y = np.clip((np.arange(man.shape[0]) / man.shape[0] - t0) / (t1 - t0), 0, 1)[:, None, None]; man *= 1 - (1 - k) * y * y * (3 - 2 * y)      # and one before a lantern on the deck, or their legs are brighter than their faces
         man = complexion.put_right(man, m["man"], share=m.get("pale", 1.0))
         if man.shape[0] != h:      # the room was tried at less than its size
             man, a = small(man, h, w), small(a, h, w)

@@ -36,7 +36,7 @@ ROOMS["inn-gloves"] = {**ROOMS["inn"], "him": (6, 158), "turn": -0.25, "drop": 4
 ROOMS["flagship-turning"] = {**ROOMS["flagship-standing"], "turn": 0.85, "sky": [("rect", (0, 560, 134), (-38, 335, 150), 580, 104, 420), ("rect", (-60, -160, 170), (-38, 335, 150), 420, 200, 6.0)], "lamp": [("point", (40, 180, 150), None, 9, 0, 3.0)]}      # half round again
 # Rooms lit by their probes. sun: from where, by azimuth to the right of straight away and by height, and the opening it comes in by (../blender/shots).
 # In a shot's `state`, lantern:x:y is the horn lantern on the deck there and candle:x:y a candle on the table, both in metres: they are lamps here too, for they are small, and near him.
-FLAMES = {"lantern": dict(up=1.408, roof=(.080, .055)), "candle": dict(up=.9015)}
+FLAMES = {"lantern": dict(up=1.128, roof=(.080, .055)), "candle": dict(up=.9015)}
 ROOMS["deck"] = dict(floor=100, probe=("sky", "sun", "lantern", "town"), fov=30, wide=16 / 9)
 ROOMS["supper"] = dict(probe=("candle", "lamp"), fov=30, wide=16 / 9)
 ROOMS["council"] = dict(probe=("sky",), fov=30, wide=16 / 9)

@@ -1388,6 +1388,10 @@ No painting, nothing in the game changed: pictures for the user to judge before 
 - **Found:** hair with a Melanin under .6 is blond in the film figure however grey it is asked to be. Grey is dark hair (.75 to .9) with Whiteness .4 to .9.
 - **Found:** Epic numbers the landmarks of some faces in another order. `worn.py` finds the ear by its shape.
 - **Found:** Epic's skins come out redder and pinker in a warm room than anybody's is. `complexion.py` eases each person's.
+- **Two faces for d'Auvergne:** `Dauvergne` and `Bouillon` in `people.py`; the second is about 45, with darker brows and some grey. The user chooses. If it is the second, put `Bouillon` for `Dauvergne` in `shots.json` and take the castle's again.
+- **Standing coats:** below the waist the waistcoat and coat are made pieces and not the body's shape (`round_him` in `coat.py`), and the breeches are solids sewn into one (`sewn`): a shell without a thickness is eaten by Blender's remesh. A landsman's
+  breeches are a cloth of their own, darker (`breeches` in `wardrobe.py`): by a lantern on the deck pale ones were brighter than the faces.
+- **Passengers' things on the deck:** `bag:roll|sack|chest:x:y:turn` in a deck shot's `state` (`blender/shots/deck.py`).
 - **Different from the list:** the cabin is built to her plans and has no stern windows, though the cards speak of them.
 
 ### T228: the chart table's tools (2026-12-25, deck-faults worktree)
