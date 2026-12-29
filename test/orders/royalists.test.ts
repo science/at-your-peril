@@ -68,7 +68,7 @@ describe("the men on the beach", () => {
 
 describe("the way out by the two lights", () => {
   const lit = (off: number, heading = PILOTS_LINE + 180) => {
-    const w = lying(at(19, 20), -600, off, false), me = ours(w);
+    const w = lying(at(18, 45), -600, off, false), me = ours(w);
     Object.assign(w.channel!, { guide: { stage: "lying", want: "lie", ...onTheLine(-2020) } });
     me.crew.helm.order = { kind: "course", heading };
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.where = "ship";
@@ -91,7 +91,7 @@ describe("a course to be given", () => {
     const w = start(), me = ours(w), line = PILOTS_LINE + 180;
     Object.assign(me.ship, onTheLine(-600, -34), { heading: line + 17, u: 0.8, v: 0, r: 0 });
     for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
-    w.t = at(19, 0); me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning; delete w.lanterns;
+    w.t = at(18, 25); me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning; delete w.lanterns;
     me.crew.helm.order = { kind: "course", heading: line + 17 };
     Object.assign(w.channel!, { guide: { stage: "lying", want: "lie", ...onTheLine(-2020) } });
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.where = "ship";

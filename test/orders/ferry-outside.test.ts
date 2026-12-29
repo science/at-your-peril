@@ -65,7 +65,7 @@ describe("from outside the sands", () => {
     const s = outside(at(17, 25), { landed: false }), w = s.clock.world; until(s, (x) => !!lastSeenLantern(x) || x.t > at(17, 45), 25);
     const { remind } = channelStep(w)!;
     expect(remind).not.toMatch(/can't come off without the ship/);
-    expect(remind).toMatch(/one load of the soldiers/); expect(remind).toMatch(/nine/); expect(remind).toMatch(/come back tomorrow/);
+    expect(remind).toMatch(/one load of the soldiers/); expect(remind).toMatch(/nine/); expect(remind).not.toMatch(/tomorrow/);
   });
 
   it("the four landed, he asks for the boats to go for the soldiers while there is time, and then to stand out", () => {

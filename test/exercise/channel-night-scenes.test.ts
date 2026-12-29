@@ -21,8 +21,8 @@ describe("the castle", () => {
   const all = ["asksPilot", "asksMen", "asksTrust", "takes"];
   it("tells of the men, the channel, the arms, and that nobody will ask where she touched", () => {
     const t = told("castle", channel.castle!, all);
-    for (const of of [/hundred and twenty/, /channel through those sands that is upon no chart/, /lie outside/, /muskets/, /court martial/, /Nothing about this service will ever be reported or recorded/, /Kergoat/, /third of them there will be no water/]) expect(t).toMatch(of);
-    expect(t).not.toMatch(/below the cape at Erquy|Keep out of sight of the land until the evening|wait for your boat until an hour before daylight|You may have him for the voyage/);
+    for (const of of [/hundred and twenty/, /channel through those sands that is upon no chart/, /lie outside/, /muskets/, /court martial/, /Nothing about this service will ever be reported or recorded/, /Kergoat/, /must be that night, and it cannot be another/, /daybreak on the twenty-ninth/]) expect(t).toMatch(of);
+    expect(t).not.toMatch(/three nights: |show them two|the thirtieth|below the cape at Erquy|Keep out of sight of the land until the evening|wait for your boat until an hour before daylight|You may have him for the voyage/);
   });
   it("Renouf goes in her, and he is not to be refused", () => {
     const offered = (p: ReturnType<typeof begin>) => sayingsOf(p).map((s) => s.act);
@@ -41,10 +41,10 @@ describe("the passengers", () => {
 });
 
 describe("the chart", () => {
-  it("is of the channel: the marks, the hours on each of the nights, and the two ways of doing it", () => {
+  it("is of the channel: the marks, the hours of the one night, and the two ways of doing it", () => {
     const t = told("council", channel.council!);
     for (const of of [/two lines close together/, /white rock under the mill/, /twenty minutes to four until twenty minutes past seven/, /lie outside, in good water/, /muskets in the hold/]) expect(t).toMatch(of);
-    expect(t).not.toMatch(/One in the morning|floats up to the dry sand|Be off by seven/);
+    expect(t).toMatch(/there is no other night to try it in/); expect(t).not.toMatch(/thirtieth|One in the morning|floats up to the dry sand|Be off by seven/);
     const p = begin(BOOKS.council!, { pilot: "aboard", ...channel.council }); expect(frameOf(p).goals.map((g) => g.id)).toEqual(["agreed"]);
   });
   it("the hour of the boat is asked as before for the older night", () => { expect(told("council", {})).toMatch(/One in the morning/); });

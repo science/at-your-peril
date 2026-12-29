@@ -27,7 +27,7 @@ const aim = (s: Session) => channelStep(s.clock.world)!.aim;
 
 /** The four ashore, so far along the line, under bare poles; at anchor, or adrift there. */
 function there(o: { along?: number; t?: number; men?: boolean; anchored?: boolean } = {}): Session {
-  const w = start(), me = ours(w), { along = 0, t = at(18, 30), men = true, anchored = true } = o;
+  const w = start(), me = ours(w), { along = 0, t = at(17, 55), men = true, anchored = true } = o;
   Object.assign(me.ship, onTheLine(along, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };
@@ -87,7 +87,7 @@ describe("nobody is left without a word", () => {
   // "S by E", he said, which was in again over the sands: his reckoning had her there yet (the evening played on the page, 2026-12-28).
   it("stand out to sea, over the bar, is by the pilot's line and not by where the chart puts her", () => {
     for (const astray of [0, 1000]) {
-      const s = there({ along: OUT - 260, men: false, anchored: false, t: at(17, 37) }), w = s.clock.world;
+      const s = there({ along: OUT - 260, men: false, anchored: false, t: at(17, 2) }), w = s.clock.world;
       delete w.service!.ended; w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ship"; // the night's work not done, and so not over
       say(s, "wait 1"); shiftReckoned(w, onTheLine(astray, 80).x - onTheLine(0, 0).x, onTheLine(astray, 80).y - onTheLine(0, 0).y);
       if (astray) expect(Math.abs(norm180(seawardCourse(w, ours(w))! - (PILOTS_LINE + 180))), "by the chart, where he reckons her").toBeGreaterThan(90);
@@ -96,7 +96,7 @@ describe("nobody is left without a word", () => {
   });
 
   it("and over the bar, with the pilot in the jolly boat still, he is asked first", () => {
-    const s = there({ along: OUT - 100, men: false, anchored: false, t: at(19, 40) }); pilotGone(s.clock.world, "leading", OUT);
+    const s = there({ along: OUT - 100, men: false, anchored: false, t: at(19, 5) }); pilotGone(s.clock.world, "leading", OUT);
     const said = say(s, "stand out to sea");
     expect(said).not.toMatch(/night is over/); expect(said).toMatch(/pilot.*jolly boat.*Shall we leave/s);
     expect(say(s, "stand out to sea")).toMatch(/night is over/);
@@ -105,7 +105,7 @@ describe("nobody is left without a word", () => {
 
 describe("the night over, told", () => {
   const out = (men: number, o: { pilot?: boolean } = {}) => {
-    const s = there({ along: OUT - 100, anchored: false, t: at(19, 10) }), w = s.clock.world, p = soldiersOf(w)!;
+    const s = there({ along: OUT - 100, anchored: false, t: at(18, 35) }), w = s.clock.world, p = soldiersOf(w)!;
     p.ferried!.aboard = men; if (men === p.count) { p.where = "ship"; delete p.place; }
     if (o.pilot) { pilotGone(w, "leading", OUT); say(s, "stand out to sea"); }
     return say(s, "stand out to sea");
@@ -129,18 +129,18 @@ describe("the aim is so", () => {
   });
 
   it("gives the bar's shutting by the minutes left, when there is less than an hour", () => {
-    const s = there({ men: false, t: at(19, 5) });
+    const s = there({ men: false, t: at(18, 30) });
     expect(aim(s)).toMatch(/before the bar shuts, about .* minutes from now/); expect(aim(s)).not.toMatch(/eight o'clock/);
-    expect(aim(there({ men: false, t: at(17, 45) }))).toMatch(/before the bar shuts at/);
+    expect(aim(there({ men: false, t: at(17, 10) }))).toMatch(/before the bar shuts at/);
   });
 
   it("outside the bar is outside it: nothing more of the channel", () => {
-    const s = there({ along: -1980, men: false, anchored: false, t: at(19, 40) });
+    const s = there({ along: -1980, men: false, anchored: false, t: at(19, 5) });
     expect(aim(s)).not.toMatch(/by the channel/);
   });
 
   it("on the sand for the night, leaves room for the master's sail on the west bank, which the wind blows off, and not on the east", () => {
-    const on = (off: number) => { const s = there({ men: false, anchored: false, t: at(19, 0) }); Object.assign(ours(s.clock.world).ship, onTheLine(-900, off), { aground: { since: s.clock.world.t, lacking: 0.5, x: 0, y: 0 } }); return aim(s); };
+    const on = (off: number) => { const s = there({ men: false, anchored: false, t: at(18, 25) }); Object.assign(ours(s.clock.world).ship, onTheLine(-900, off), { aground: { since: s.clock.world.t, lacking: 0.5, x: 0, y: 0 } }); return aim(s); };
     expect(on(-80)).toMatch(/till the morning tide, unless the master can press her off with sail/);
     expect(on(80)).toMatch(/till the morning tide\./);
   });
@@ -148,7 +148,7 @@ describe("the aim is so", () => {
 
 describe("the master", () => {
   it("calls the entry once as she drifts by it, and not at every turn of her head; and again when she has been away from it and come back", () => {
-    const w = start(), me = ours(w); delete w.channel!.planning; w.t = at(16, 0); w.officers.enabled = false;
+    const w = start(), me = ours(w); delete w.channel!.planning; w.t = at(15, 25); w.officers.enabled = false;
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); say(s, "lay off the entry for me");
     const e = w.levelOrders!.places!.find((p) => p.pencilled)!;
     // Made to go to and fro past it: the way she makes is by her heading, his reckoning being where she is.
@@ -160,7 +160,7 @@ describe("the master", () => {
   });
 
   it("keeping a speed, makes no more sail when she takes the ground, and tells of no speed not made", () => {
-    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.t = at(16, 10);
+    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.t = at(15, 35);
     Object.assign(me.ship, onTheLine(-3200, 0), { heading: 190, u: 2, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 190 };
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
     w.officers.enabled = false;
@@ -184,8 +184,8 @@ describe("the master", () => {
 describe("the course out, between the two lights", () => {
   const out = PILOTS_LINE + 180;
   const lying = (off: number, helm = out): number => {
-    const w = there({ along: -300, t: at(19, 0), men: false }).clock.world, me = ours(w);
-    Object.assign(me.ship, onTheLine(-300, off)); me.crew.helm.order = { kind: "course", heading: helm }; pilotGone(w); w.t = at(19, 0);
+    const w = there({ along: -300, t: at(18, 25), men: false }).clock.world, me = ours(w);
+    Object.assign(me.ship, onTheLine(-300, off)); me.crew.helm.order = { kind: "course", heading: helm }; pilotGone(w); w.t = at(18, 25);
     expect(lightsLie(w)).not.toBeNull();
     return Math.round(norm180(outCourse(w) - out));
   };
@@ -210,8 +210,8 @@ describe("the ending's count of the men", () => {
 /** A scripted evening (2026-12-28): anchored on the seaward side of the bar, she was told to hold on, and then that the bar had shut her in till morning. */
 describe("at anchor to seaward of the bar", () => {
   it("she is not shut in when the bar shuts: nothing is asked about the morning tide, and she is to weigh and stand out", () => {
-    const s = there({ along: -1850, t: at(19, 40), men: false }), w = s.clock.world;
-    for (const t of [w.t, at(20, 10)]) {
+    const s = there({ along: -1850, t: at(19, 5), men: false }), w = s.clock.world;
+    for (const t of [w.t, at(19, 35)]) {
       w.t = t;
       expect(shutIn(w)).toBeNull();
       expect(sandChecks(w).map((f) => f.kind)).not.toContain("tide-lost");
@@ -220,7 +220,7 @@ describe("at anchor to seaward of the bar", () => {
     }
   });
   it("and on the bar itself or within it, she is", () => {
-    const s = there({ along: -1500, t: at(19, 40), men: false }); s.clock.world.t = at(20, 10);
+    const s = there({ along: -1500, t: at(19, 5), men: false }); s.clock.world.t = at(19, 35);
     expect(shutIn(s.clock.world)).not.toBeNull();
   });
 });
@@ -228,7 +228,7 @@ describe("at anchor to seaward of the bar", () => {
 /** The same evenings: told only "steer north by west", he went out at a knot and a half under the sweeps with the wind on her beam, and the bar shut before her. */
 describe("the way out, the anchor up and the wind serving", () => {
   const away = (o: { along?: number; veer?: number } = {}): Session => {
-    const s = there({ along: o.along ?? 0, t: at(19, 0), men: false }), w = s.clock.world;
+    const s = there({ along: o.along ?? 0, t: at(18, 25), men: false }), w = s.clock.world;
     say(s, "out sweeps"); say(s, "wait 6"); say(s, "weigh anchor"); say(s, "wait 8"); w.officers.inquiry = null;
     if (o.veer) w.wind.meanDir += o.veer;
     return s;

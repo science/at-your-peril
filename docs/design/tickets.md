@@ -7349,6 +7349,14 @@ The master says: "The [name] looks to be on course to rake us. If you intend to 
 
 In the first command and in thick weather, "what do I do now?" is answered with a basic step, such as closing with the warships to sink or capture them. The better way, the merchants first, is not suggested. As a game begins the player is told once that he can ask "I'd welcome your advice on our situation", or "what do I do now?".
 
+### T263. The pilot's channel has one night (the user, 2026-12-28)
+
+"Be at this location at this night and this time." The 28th and no other; missed, the hundred and twenty are destroyed and the mission has failed. The weather that night always lets a boat reach the shore. Built the same day: `the-night-joined.md`, "One night".
+
+### T264. Waiting off the entry for the water (the user's UAT, 2026-12-28)
+
+Two complaints, from the journal of 17:01 that day. **The master** asked for more sail as she stood out, when the captain had slowed her to wait: mended, he speaks only of a speed ordered for the way in, and only when there is water for her (`paceChecks`, `Channel.inward`). **The pilot** called her back "vastly too early": the journal says not. He spoke at 15:33, the water came at 15:39, and with the turn she was still a quarter of a mile short of the entry at 15:41. But nothing he said let the captain judge it, so he says now how many minutes back it is, and in how many the water comes. Also read: "where is the bar located?", and "can we tack at this speed?" (`staysAnswer`). And found on the way: a course ordered under the sweeps, her head near the wind, had the master set sail and box her off; the sweeps turn her now (`underWayOnto`).
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.

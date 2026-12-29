@@ -881,7 +881,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "NoSuchBerth": return `There's no berth in ${numberWords(Number(d.asked))} fathoms near us that I'd trust, sir: I'll bring her to an anchor here.`;
     case "PartyAway": return d.again ? "The passengers are in the boat again, sir, and she's away." : "The passengers are in the boat, sir, and she's away. The old gentleman desires me to thank you for his passage. The young woman felt the oars all along, to see that they were muffled, before she'd sit down.";
     case "SurfFair": return SURF_FAIR;
-    case "NightPlan": return `${d.dark ? "They'll show us their light as soon as the sun's down" : `Their light's due at ${d.hour}`}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat; two, and they'll go home${d.leave ? `. If they've had nothing from us by nine, they'll go home too${d.last ? ", and this is the last night they come" : ", and come down again tomorrow night"}` : " and look for us tomorrow night"}.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
+    case "NightPlan": return `${d.dark ? "They'll show us their light as soon as the sun's down" : `Their light's due at ${d.hour}`}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat${d.last === "only" ? ". If they've had nothing from us by nine, they'll be gone, and there's no other night for it" : `; two, and they'll go home${d.leave ? `. If they've had nothing from us by nine, they'll go home too${d.last ? ", and this is the last night they come" : ", and come down again tomorrow night"}` : " and look for us tomorrow night"}`}.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
     case "ToldTomorrow": return d.told ? "Two lights shown, sir, and theirs has gone in: they've gone home." : `Two lights shown, sir. ${unseenWords((d.why ?? "far") as Unseen)}`;
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
@@ -936,6 +936,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       : d.how === "left-ashore" ? `Day's breaking, sir, and ${d.party} are still ashore. We must stand off before we're seen.`
       // The gold lost in the surf (T175): the night, and the service, are over.
       // Left for another night by the captain's word (T178 part 2).
+      // The one night of the pilot's channel: the men on that beach are not there in the morning.
+      : d.how === "refused" && d.last === "only" ? "We've the passengers aboard still, sir, and those men are on that shore yet. There's no other night for them."
       : d.how === "refused" && d.unsignalled ? "We've left them on that beach looking for our boat, sir. They'll wait for her till near daylight."
       : d.how === "refused" && d.told ? "They've had our two lights, sir, and gone up from the beach. We'll come back tomorrow."
       : d.how === "refused" && d.last ? "That was the last of the three nights, sir, and they'll not come down again. We've the passengers aboard still, and Captain d'Auvergne must be told of it."
@@ -1038,7 +1040,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "BoatStove": {
       const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
-      const none = !d.last ? "" : ` There's not a boat left that will swim: ${d.last === "take-off" ? "there's no taking them off tonight." : "there's no landing tonight. (come back tomorrow)"}`;
+      const none = !d.last ? "" : ` There's not a boat left that will swim: ${d.last === "take-off" ? "there's no taking them off tonight." : d.last === "only" ? "there's no landing them now." : "there's no landing tonight. (come back tomorrow)"}`;
       return (d.cause === "sea" ? `The ${d.name}'s stove, sir! The sea threw her against the side ${when}.`
         : `The ${d.name}'s stove, sir! She was dashed against the side ${when}: we have too much way on.`) + none;
     }
@@ -1733,9 +1735,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "no-light":
       return end(world.lanterns?.some((l) => l.expecting) ? "We've not had their light since eight, sir." : "We've not had their light, sir.");
     case "leave-the-night":
-      return end("This is the last of the three nights, sir: they'll not come down again.");
+      return end(f.last === "only" ? "There's no other night, sir. That wood's to be beaten at daybreak, and there are a hundred and twenty men there who are looking for us." : "This is the last of the three nights, sir: they'll not come down again.");
     case "friends-gone":
-      return end(`It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
+      return end(`It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}${f.last === "only" ? ": there's nobody upon that beach now, and there's no other night for it" : `: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}`}.`);
     case "leave-the-day":
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
     case "make-for-port": {
@@ -1849,7 +1851,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.how === "opposite") return `The two lights are opposite, sir: she's on the line again. (steer ${f.steer})`;
       return `The lights are opening, sir: they both lie to ${f.hand}, and I judge us ${yardsSaid(Number(f.yards))} off the line. She wants to go to the ${f.toward}. (steer ${f.steer})`;
     case "channel-pace":
-      if (f.out) return end("She's standing out again, sir, and I have her eased for the channel yet. At this pace she'll not be back at the entry while there's light for the marks.");
+      if (f.out) return end("She's standing out again, sir, and I have her eased yet, as you wanted her for the channel. There's water on the bar, and at this pace it will cost us some of the light.");
       if (f.haste) return end(`We're standing down into the channel at ${numberWords(Number(f.now))} knots, sir, and I can't ask you to ease her: any slower, and the light would be gone before the pool. We must watch the marks the closer for it.`);
       return end(`We're standing down into the channel, sir, at ${numberWords(Number(f.now))} knots. If the marks open at this pace, we'll be on the sand before we can bring her back. ${f.light ? "I'd have her at four: any slower, and we'd lose the light before the pool." : "I'd take her in at three, and watch the marks as we go."}`);
     case "course-again": {

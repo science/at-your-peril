@@ -495,7 +495,7 @@ export interface Service {
   nephewKilled?: true;
   /** The landing night is the pilot's channel, and not the older cove (the-night-joined.md): off, till the user has played it. */
   channel?: true;
-  /** On that night: the royalist soldiers aboard already, from a night on which the four were not landed; and the coast warned, for she was seen on the sand by daylight. */
+  /** Read by nothing now: of careers kept while the channel had three nights (until 2026-12-28), what an earlier one had left. */
   brought?: number;
   warned?: true;
   /** Gone on without the gold, lost when the boat capsized on the 28th (T170). */
@@ -503,12 +503,12 @@ export interface Service {
 }
 
 /** What the career brings to a night at the cove (T225): the beach watched, because the friends were left there with no word; the count's nephew dead; and the Jersey pilot aboard (T219). */
-export interface CoveNight { /** The 28th as it was until 2026-12-26, too rough for the boat (the user has it out of the game): for the tests of what the officers say of surf, and of a boat capsized. */ rough?: true; watched?: true; nephewKilled?: true; pilot?: true; /** The landing put off from an earlier night: she has been off this coast already, and is not come from Jersey. */ again?: true; /** The channel's night (the-night-joined.md): so many of the soldiers aboard already, from an earlier one. */ brought?: number }
+export interface CoveNight { /** The 28th as it was until 2026-12-26, too rough for the boat (the user has it out of the game): for the tests of what the officers say of surf, and of a boat capsized. */ rough?: true; watched?: true; nephewKilled?: true; pilot?: true; /** The landing put off from an earlier night: she has been off this coast already, and is not come from Jersey. */ again?: true; }
 
 /** That, for the night in hand; null if there is nothing out of the common. */
 export function coveNightOf(c?: Career | null): CoveNight | null {
   const s = c?.service, landing = (s?.part ?? "landing") === "landing";
-  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c), ...(landing && (s?.landingNight ?? 28) > 28 ? { again: true as const } : {}), ...(landing && s?.brought ? { brought: s.brought } : {}) };
+  const out: CoveNight = { ...(landing && s?.unsignalled && s.landingNight !== 28 ? { watched: true as const } : {}), ...(!landing && s?.nephewKilled ? { nephewKilled: true as const } : {}), ...pilotOf(c), ...(landing && !s?.channel && (s?.landingNight ?? 28) > 28 ? { again: true as const } : {}) };
   return Object.keys(out).length ? out : null;
 }
 
@@ -517,9 +517,9 @@ export function pilotOf(c?: Pick<Career, "service"> | null): { pilot?: true } {
   return c?.service?.pilot === "smuggler" ? { pilot: true } : {};
 }
 
-/** The date of mission 2's night in hand (T170): the pickup's in December, else the landing's in November. */
+/** The date of mission 2's night in hand (T170): the pickup's in December, else the landing's in November, of which the pilot's channel has one and no other. */
 export function serviceDate(c?: Career | null): number {
-  return c?.service?.part === "pickup" ? c.service.pickupNight ?? 6 : c?.service?.landingNight ?? 28;
+  return c?.service?.part === "pickup" ? c.service.pickupNight ?? 6 : c?.service?.channel ? 28 : c?.service?.landingNight ?? 28;
 }
 
 /** When the boat goes in (T170): as chosen in the council; older saves' night read ("half-moon" the flood, "dark" the middle watch); else the flood. */

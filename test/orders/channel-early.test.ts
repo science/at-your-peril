@@ -31,14 +31,14 @@ const put = (along: number, off: number, t: number, heading = PILOTS_LINE): Worl
 
 describe("off the entry before there is water on the bar", () => {
   it("the first lieutenant has her stand off, as the pilot does, in words that the parser reads", () => {
-    const w = put(-2700, 0, at(15, 30)), step = channelStep(w)!;
-    expect(step.aim).toMatch(/Stand off .*quarter past four/);
+    const w = put(-2700, 0, at(14, 55)), step = channelStep(w)!;
+    expect(step.aim).toMatch(/Stand off .*quarter to four/);
     expect(step.remind).toMatch(/isn't the water .*Shall we stand off till then\? \(full and by on the larboard tack\)/);
     expect(interpretOffline("full and by on the larboard tack", contextFor(w)).unresolved).toBeFalsy();
   });
 
   it("standing off by order, he has nothing to do but wait for the pilot's word", () => {
-    const w = put(-2700, 0, at(15, 35)), out = norm360(PILOTS_LINE + 180);
+    const w = put(-2700, 0, at(15, 0)), out = norm360(PILOTS_LINE + 180);
     ours(w).ship.heading = out; issueOrder(w, { kind: "steer", heading: out });
     const step = channelStep(w)!;
     expect(step.aim).toMatch(/Stand on .*pilot will say when/); expect(step.remind).toBeUndefined();
@@ -50,13 +50,13 @@ describe("off the entry before there is water on the bar", () => {
   });
 
   it("a long way off, bringing her to it, he names the hour of the water too; and once there is water, no more of it", () => {
-    expect(channelStep(put(-7000, 0, at(15, 32)))!.remind).toMatch(/no water on the bar .*before a quarter past four.*\(make for the entry\)/);
-    expect(channelStep(put(-7000, 0, at(16, 20)))!.remind).not.toMatch(/water on the bar/);
+    expect(channelStep(put(-7000, 0, at(14, 57)))!.remind).toMatch(/no water on the bar .*before a quarter to four.*\(make for the entry\)/);
+    expect(channelStep(put(-7000, 0, at(15, 45)))!.remind).not.toMatch(/water on the bar/);
   });
 
   it("the master asks for no three knots into a channel she is not going into yet, nor as she is put about", () => {
-    expect(paceChecks(put(-2800, 0, at(15, 44)))).toEqual([]);
-    const w = put(-2800, 0, at(16, 8)); expect(paceChecks(w)[0]?.kind).toBe("channel-pace");
+    expect(paceChecks(put(-2800, 0, at(15, 9)))).toEqual([]);
+    const w = put(-2800, 0, at(15, 33)); expect(paceChecks(w)[0]?.kind).toBe("channel-pace");
     const s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "wear ship");
     expect(paceChecks(w)).toEqual([]);
   });
@@ -89,7 +89,7 @@ describe("at the entry, with the water there", () => {
   it("nor on the way up to it before the water is there, the pilot having asked him to stand in so early; with five fathoms or less he does", () => {
     // Evenings 7 and 8: at eight minutes to four, in nine fathoms, the pilot's "shall we stand in?" just answered yes. Turned back twice, he lost the light.
     const kinds = (fathoms: number[]) => {
-      const w = put(-2360, 357, at(15, 52), 189); ours(w).ship.u = 4.5 * KNOT; issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
+      const w = put(-2360, 357, at(15, 17), 189); ours(w).ship.u = 4.5 * KNOT; issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
       ours(w).casts = fathoms.map((f, i) => ({ t: w.t - 90 + 30 * i, x: ours(w).ship.x, y: ours(w).ship.y + 300 - 100 * i, fathoms: f }) as never);
       return pilotageChecks(w).map((f) => f.kind);
     };
@@ -168,19 +168,23 @@ describe("at the entry, with the water there", () => {
   });
 
   it("eased to three knots for the channel and then sent out again, the master asks to give her her sail back (evening 81, which stood out and in at three knots till dark)", () => {
-    const w = put(-2300, 100, at(16, 16), 325); ours(w).ship.u = 3 * KNOT;
-    expect(paceChecks(w)).toEqual([]);
-    issueOrder(w, { kind: "keep-speed", kn: 3 });
+    const w = put(-2300, 100, at(15, 50), PILOTS_LINE); ours(w).ship.u = 3 * KNOT;
+    issueOrder(w, { kind: "keep-speed", kn: 3 }); expect(paceChecks(w)).toEqual([]); // standing in at it, that is what it was for
+    ours(w).ship.heading = 325; w.t += 120;
     const f = paceChecks(w); expect(f).toHaveLength(1);
     expect(f[0]).toMatchObject({ kind: "channel-pace", matter: "out", proposal: { kind: "make-sail", preset: "plain sail" } });
-    ours(w).ship.heading = PILOTS_LINE; expect(paceChecks(w)).toEqual([]); // standing in at it, that is what it was for
+  });
+
+  it("slowed by the captain as she stands out, or while there is no water for her yet, she is as he wants her, and nothing is said of it (the user's UAT, 2026-12-28)", () => {
+    const slowed = (t: number, heading: number) => { const w = put(-2300, 100, t, heading); ours(w).ship.u = 3 * KNOT; paceChecks(w); issueOrder(w, { kind: "keep-speed", kn: 3 }); paceChecks(w); ours(w).ship.heading = 325; w.t += 60; return paceChecks(w); };
+    expect(slowed(at(15, 50), 325)).toEqual([]); expect(slowed(at(15, 5), 325)).toEqual([]); expect(slowed(at(15, 5), PILOTS_LINE)).toEqual([]);
   });
 
   it("with the order in hand already, he says that it is in hand and does not ask for it again", () => {
-    const w = put(-3300, 60, at(16, 7), 100); expect(channelStep(w)!.remind).toMatch(/\(make for the entry\)/);
+    const w = put(-3300, 60, at(15, 32), 100); expect(channelStep(w)!.remind).toMatch(/\(make for the entry\)/);
     issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
     expect(channelStep(w)).toMatchObject({ aim: expect.stringMatching(/^She is standing in for the entry/) }); expect(channelStep(w)!.remind).toBeUndefined();
-    const off = put(-2700, 300, at(15, 40)); expect(channelStep(off)!.remind).toMatch(/\(full and by on the larboard tack\)/);
+    const off = put(-2700, 300, at(15, 5)); expect(channelStep(off)!.remind).toMatch(/\(full and by on the larboard tack\)/);
     const s = createSession(off, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "full and by on the larboard tack");
     expect(channelStep(off)!.aim).toMatch(/^Stand off the entry till there is water/); expect(channelStep(off)!.remind).toBeUndefined();
     ours(off).crew.helm.order = { kind: "wind", twa: -70, full: true }; ours(off).order = null; expect(channelStep(off)?.remind).toBeUndefined(); // settled on it
@@ -189,8 +193,8 @@ describe("at the entry, with the water there", () => {
 
   it("a few minutes too soon at five knots and in time at three, she is not turned back for it", () => {
     const told = (t: number) => channelChecks(put(-2250, 100, t)).map((f) => `${f.kind}:${f.matter}`);
-    expect(told(at(16, 6))).not.toContain("bar-water:early");
-    expect(told(at(15, 55))).toContain("bar-water:early");
+    expect(told(at(15, 32))).not.toContain("bar-water:early");
+    expect(told(at(15, 20))).toContain("bar-water:early");
   });
 
   it("told by the pilot that she must go round again, he hears the same from the first lieutenant", () => {

@@ -46,16 +46,16 @@ export interface Args {
   attention?: number;
   /** So many royalist soldiers came off the beach on the landing night (--royalists 100; the-royalists.md): the week by itself reads it (R3), and the raid on Erquy (R4). Absent unless given. */
   royalists?: number;
-  /** The night of the pilot's channel (--night 28; the-night-joined.md, J1). Absent unless given: the 29th. */
+  /** The night of the pilot's channel (--night 28), which has no other: taken, and changing nothing. */
   night?: number;
   /** The week by itself: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
   alarmed?: true;
 }
 
-/** "28": which of the three nights the pilot's channel is played on (--night). */
+/** "28": the one night of the pilot's channel (--night). */
 export function parseNight(s: string | undefined): number {
   const n = Number(s);
-  if (n !== 28 && n !== 29 && n !== 30) throw new Error("--night takes 28, 29 or 30: the three nights of November on which the friends come down to the beach (pilots-channel)");
+  if (n !== 28) throw new Error("--night takes 28 and no other: the pilot's channel has one night, the 28th of November");
   return n;
 }
 /** "100": the soldiers brought off the beach (--royalists). */

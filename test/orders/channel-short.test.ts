@@ -57,7 +57,7 @@ describe("the anchor ordered down short of the pool", () => {
   });
   it("lying there, the aims say that she is short of it, and when she will sit down", () => {
     const s = session(put(-1530)); say(s, "drop anchor"); say(s, "yes"); say(s, "wait 5");
-    expect(levelStep(s.clock.world)!.aim).toMatch(/short of the pool.*sit down.*(?:seven|eight) o'clock/s);
+    expect(levelStep(s.clock.world)!.aim).toMatch(/short of the pool.*sit down.*(?:seven|eight)/s);
   });
   it("their light answered from there, \"next\" asks whether to send the four in, and does not run the night by (the whole mission played, 2026-12-28: an hour and forty minutes, and then an hour and a half)", () => {
     const w = put(-1000, at(17, 10)), s = session(w); Object.assign(ours(w).ship, { u: 0, v: 0 }); say(s, "bare poles"); say(s, "let go the anchor"); say(s, "darken ship");

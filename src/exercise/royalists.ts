@@ -111,8 +111,8 @@ export function leftWords(w: Week): string | undefined {
   const r = w.royalists; if (!r?.left || !w.weather[HEARD - 2]) return undefined;
   let day = HEARD; while (day < w.weather.length && w.weather[day - 2]!.force >= NO_FISHING) day++;
   if (w.day !== day) return undefined;
-  return `${r.came ? THEIR_OFFICER : "First lieutenant"}: The fishing boat that we spoke yesterday was from Erquy, ${r.came ? "Captain" : "sir"}, and her master had it from the priest that ${r.left === 1 ? "the man whom we left on the beach was taken in the woods on the second day, and has been shot at Saint-Brieuc"
-    : `the ${countWords(r.left).replace(/^a /, "")} whom we left on the beach were taken in the woods on the second day, and that those of them who had been in the army of the princes were shot at Saint-Brieuc, and the others marched to the prison at Brest`}.`;
+  return `${r.came ? THEIR_OFFICER : "First lieutenant"}: The fishing boat that we spoke yesterday was from Erquy, ${r.came ? "Captain" : "sir"}, and her master had it from the priest that ${r.left === 1 ? "the man whom we left on the beach was taken in the woods the next morning, and has been shot at Saint-Brieuc"
+    : `the ${countWords(r.left).replace(/^a /, "")} whom we left on the beach were taken in the woods the next morning, and that those of them who had been in the army of the princes were shot at Saint-Brieuc, and the others marched to the prison at Brest`}.`;
 }
 
 /** What is said of them as the week ends. */

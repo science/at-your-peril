@@ -110,7 +110,7 @@ export const passengers: Book = {
       ],
       says: [
         { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the cove, the three nights, the signals, the week along the coast, and what they carry.", when: COVE },
-        { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the channel, the three nights, the men who are to be fetched, the week along the coast, and what the four of them carry.", when: CHANNEL },
+        { act: "tellsAll", words: "(Tell him all of it.)", told: "You tell him all of it: the channel, the one night that there is for it, the men who are to be fetched, the week along the coast, and what the four of them carry.", when: CHANNEL },
         { act: "tellsSome", words: "(Tell him the place and the night, and that there is more which you may not tell him.)", told: "You tell him the place and the night, and that there is more which you may not tell him." },
         { act: "passesOn", words: "(Tell him the place and the night, and what Mademoiselle Corlay says of the last boat.)", told: "You tell him the place and the night, and what Mademoiselle Corlay says went wrong with the last boat.", when: { count: "corlay", least: 1 } },
         { act: "tellsNone", words: "They are passengers, {ashby}, and nobody need know more than that." },

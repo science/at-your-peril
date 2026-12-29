@@ -6,7 +6,7 @@ import { aimsInHand } from "../present/aims-in-hand.ts";
 import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
 import { boatWaterAnswer, royalistsBelowWords, shipOutsideWords } from "../present/boat-tide-words.ts";
 import { pickupOutWords } from "../present/pickup-out-words.ts";
-import { nightOutWords } from "../present/night-out-words.ts";
+import { nightLostWords, nightOutWords } from "../present/night-out-words.ts";
 import { landingOutWords } from "../present/landing-out-words.ts";
 import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
@@ -115,7 +115,7 @@ import { awaitBriefed, goForRightShip, noteBriefed } from "../orders/wrong-ship.
 import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
 import { shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
 import { ridingToAnchor } from "../orders/boat-officer.ts";
-import { BOAT_BLOW, leaveForTonight, mayComeAgain, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
+import { BOAT_BLOW, leaveForTonight, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -166,7 +166,7 @@ import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine } f
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { boatsOut, isThing, waitCome, waitLook, type WaitThing } from "../orders/waits.ts";
 import { holdsAnswer, tripAnswer, tripsAnswer } from "../present/boat-answers.ts";
-import { dayAnswer, glassNow, tideInAnswer, windHoldAnswer } from "../present/sky-answers.ts";
+import { dayAnswer, glassNow, staysAnswer, tideInAnswer, windHoldAnswer } from "../present/sky-answers.ts";
 import { SAID_ALREADY, thingCome, thingHere, thingLooked, thingNot } from "../present/wait-words.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunCrewsWords, gunsInHand } from "../present/guns-state.ts";
@@ -422,7 +422,7 @@ const LEAVE = { words: "Leave the level", line: "quit" };
 const ending = (s: Session, title: string, lines: string[], buttons = [LEAVE]): string[] => reading(s, { title, lines, buttons, unasked: true });
 
 /** What came of the night that he could not know on board, and how the landing or the pickup was left, for its last page, whichever way he left it. */
-const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world), ...pickupOutWords(world)].flatMap((x) => [x, ""]);
+const lastOfNight = (world: World): string[] => [...cliffLast(world), ...landingOutWords(world), ...nightLostWords(world), ...pickupOutWords(world)].flatMap((x) => [x, ""]);
 
 /** The lines as the captain has them, with the readings found among them. `out` has a line for each of `raw`. */
 function handedOut(s: Session, raw: readonly string[], out: string[]): string[] {
@@ -474,7 +474,7 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "ServiceEnded" && e.data?.how === "refused") {
     // The landing left for another night (T178 part 2): nothing more happens tonight.
     const last = !!e.data.last, taking = s.clock.world.service?.how === "take-off";
-    s.pending.push("", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), last ? "(The night is over, and the landing is given up. Quit to leave it.)" : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it${!s.clock.world.channel ? "" : s.inCareer ? ", and go on to the next night" : ", and begin the level again to try it on the next"}.)`]));
+    s.pending.push("", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), last ? `(The night is over, and the landing is given up${oneNight(s.clock.world) ? ": the service has failed" : ""}. Quit to leave it.)` : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it.)`]));
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -1216,6 +1216,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "guns-ready") return [...deckSaid, spoken("first-lieutenant", gunsReadyAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
       if (compiled.ask === "hour" && compiled.of === "day") return [...deckSaid, spoken("master", dayAnswer(world))];
       if (compiled.ask === "hour") return [...deckSaid, spoken("officer-of-the-watch", `It's ${aboutTimeWords(world.t)}, sir.`)];
+      if (compiled.ask === "weather" && compiled.of === "stays") return [...deckSaid, spoken("master", staysAnswer(world))];
       if (compiled.ask === "weather" && compiled.of === "hold") return [...deckSaid, spoken("master", windHoldAnswer(world))];
       if (compiled.ask === "weather") return [...deckSaid, spoken("master", weatherAnswer(world))];
       if (compiled.ask === "surf") return [...deckSaid, ...(compiled.of === "boat" ? cutterOut(world) : []), ...surfAnswer(world)];
@@ -1245,7 +1246,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
     let specs = takeNearest(world, compiled.specs);
     // Off to sea with the night's work over (T187, 3): the night ends, as when it is left for tomorrow.
-    if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", "She's fast ashore, sir: she must be got off first. (come back tomorrow leaves her to the officers, and ends the night)")];
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", `She's fast ashore, sir: she must be got off first. (${oneNight(world) ? "call off the landing" : "come back tomorrow"} leaves her to the officers, and ends the night)`)];
     // From inside the bar there is the channel to go out by first, and that is the captain's to order (channel-words.ts).
     const byChannel = specs[0]!.kind === "steer" && specs[0]!.seaward ? standOutAnswer(world) : null;
     if (byChannel) { const left = leftBehind(world); return [...deckSaid, spoken("master", byChannel), ...(left ? [spoken("first-lieutenant", left)] : [])]; }
@@ -2243,7 +2244,7 @@ function leftUndone(world: World): string[] {
   if (boat) return [spoken("first-lieutenant", `The ${boatName(ours(world).cls, boat.id)}'s not back to us, sir.`)];
   if (!sv || sv.ended) return [];
   if (sv.how === "take-off") return [spoken("first-lieutenant", "We've not got them off yet, sir.")];
-  return [spoken("first-lieutenant", `We've ${world.shoreParties?.find((p) => p.id === sv.party)?.name ?? "them"} aboard still, sir. (come back tomorrow leaves it for tonight)`)];
+  return [spoken("first-lieutenant", `We've ${world.shoreParties?.find((p) => p.id === sv.party)?.name ?? "them"} aboard still, sir. (${oneNight(world) ? "call off the landing gives it up: there is no other night" : "come back tomorrow leaves it for tonight"})`)];
 }
 
 /** "What's the weather like?" (T218): the wind and the sea, as he has them now, and the glass. */

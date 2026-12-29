@@ -19,7 +19,7 @@ import { nightOutWords } from "../../src/present/night-out-words.ts";
 import { describeOrder, sailsSet } from "../../src/present/view.ts";
 import { keptWorld } from "../support/kept.ts";
 
-const start = keptWorld(() => pilotsLevel(1, 28));
+const start = keptWorld(() => pilotsLevel(1));
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
 /** Over the bar in the dark with topsails set, the four ashore and the pilot pulling after her in the jolly boat. */
@@ -95,12 +95,12 @@ describe("small words", () => {
     if ("error" in r) throw new Error(r.error);
     expect(r.lines.join("\n")).not.toMatch(/still being built|no career/);
   });
-  it("the landing left for tomorrow, the career goes on to it, and he is not told to begin the level again", () => {
+  it("the night given up, neither the career nor the level by itself speaks of another", () => {
     const over = (service: boolean) => {
       const dir = mkdtempSync(join(tmpdir(), "ayp-")); if (service) careerStore("hale", dir).save(careerAtService("Thomas Hale", { channel: true }));
-      const r = startLevel("pilots-channel", { seed: 6, autoPause: "off", station: null, save: service ? "hale" : null, replay: null, dir, ...(service ? { service: true as const } : { night: 28 }) });
-      if ("error" in r) throw new Error(r.error); return say(r.session, "come back tomorrow");
+      const r = startLevel("pilots-channel", { seed: 6, autoPause: "off", station: null, save: service ? "hale" : null, replay: null, dir, ...(service ? { service: true as const } : {}) });
+      if ("error" in r) throw new Error(r.error); return say(r.session, "call off the landing") + say(r.session, "yes");
     };
-    expect(over(true)).toMatch(/left for tomorrow\. Quit to leave it, and go on to the next night\.\)/); expect(over(false)).toMatch(/begin the level again/);
+    for (const service of [true, false]) { expect(over(service)).toMatch(/the service has failed\. Quit to leave it\.\)/); expect(over(service)).not.toMatch(/next night|begin the level again|tomorrow/); }
   });
 });

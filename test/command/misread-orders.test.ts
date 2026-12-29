@@ -171,7 +171,7 @@ describe("not read, and an order there is for them", () => {
       "take her in": ["take her in by the marks", "cross the bar", "go up the channel", "let the pilot take her in", "pilot, take her in", "stay on the line"],
       "are we on the line": ["are we on the marks", "how far off the line are we", "where are the marks"],
       "is there enough water on the bar": ["can we cross the bar", "when can we go in", "when must we leave"],
-      "how far is the bar": ["where is the bar"],
+      "how far is the bar": ["where is the bar", "where is the bar located", "Renouf, where is the bar located?", "pilot, where is the bar located?"],
       "take a bearing of the spire": ["where is the spire"],
       "make for the entry": ["go to the entrance"],
       "take a sounding": ["check the depth", "sound"],

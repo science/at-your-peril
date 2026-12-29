@@ -28,8 +28,8 @@ const session = (w: World): Session => createSession(w, { scenario: "pilots-chan
 const read = (w: World, line: string) => { const r = interpretOffline(line, contextFor(w)).reply; return r.kind === "directive" ? r.directive.intent : r.kind; };
 
 describe("told to lie off till there is water on the bar", () => {
-  it.each(["lie off", "stand off", "stand off and on", "stand off till there is water on the bar", "lie off until there's water on the bar", "stand off the entry", "lie off and on till a quarter past four", "stand off again", "keep off till then"])(
-    "%s: she stands off full and by, and keeps her place to windward", (line) => expect(read(put(-2700, at(15, 47)), line)).toEqual({ kind: "full-and-by", tack: "larboard" }));
+  it.each(["lie off", "stand off", "stand off and on", "stand off till there is water on the bar", "lie off until there's water on the bar", "stand off the entry", "lie off and on till a quarter to four", "stand off again", "keep off till then"])(
+    "%s: she stands off full and by, and keeps her place to windward", (line) => expect(read(put(-2700, at(15, 12)), line)).toEqual({ kind: "full-and-by", tack: "larboard" }));
 
   it("with the water there, or the four landed, the words mean what they always did", () => {
     const w = put(-2700, at(16, 30));
@@ -38,7 +38,7 @@ describe("told to lie off till there is water on the bar", () => {
   });
 
   it("the pilot gives the order for it, and does not advise lying to", () => {
-    const s = session(put(-3100, at(15, 47)));
+    const s = session(put(-3100, at(15, 12)));
     let said = execute(s, "steer south by east").join(" ");
     for (let i = 0; i < 6 && !/not the water on the bar/.test(said); i++) said += ` ${execute(s, "wait 1").join(" ")}`;
     expect(said).toMatch(/not the water on the bar.*\(full and by on the larboard tack\)/);
@@ -47,7 +47,7 @@ describe("told to lie off till there is water on the bar", () => {
   });
 
   it("told twice in a minute, it stands once among the alerts, with a button for the order in it", () => {
-    const s = session(put(-3100, at(15, 47)));
+    const s = session(put(-3100, at(15, 12)));
     let said = execute(s, "make for the entry").join(" ");
     for (let i = 0; i < 8 && !(/There's no water on the bar for her yet/.test(said) && /There's not the water on the bar/.test(said)); i++) said += ` ${execute(s, "wait 1").join(" ")}`;
     expect(said).toMatch(/There's no water on the bar for her yet/); expect(said).toMatch(/There's not the water on the bar/);
@@ -58,19 +58,19 @@ describe("told to lie off till there is water on the bar", () => {
   });
 
   it("the master advises the same, and not to make for the entry", () => {
-    expect(channelAdvice(put(-2700, at(15, 47)))).toMatch(/no water on the bar.*\(full and by on the larboard tack\)/);
-    expect(channelAdvice(put(-2700, at(16, 12)))).not.toMatch(/full and by on the larboard/);
+    expect(channelAdvice(put(-2700, at(15, 12)))).toMatch(/no water on the bar.*\(full and by on the larboard tack\)/);
+    expect(channelAdvice(put(-2700, at(15, 37)))).not.toMatch(/full and by on the larboard/);
   });
 });
 
 describe("the pilot's warning that there is no water yet", () => {
   it("goes from the alerts when it is time to stand in again: it said stand off beside his own order to make for the entry", () => {
-    const w = put(-2900, at(15, 47)), s = session(w);
+    const w = put(-2900, at(15, 12)), s = session(w);
     let said = execute(s, "steer south by east").join(" ");
     for (let i = 0; i < 6 && !/not the water on the bar/.test(said); i++) said += ` ${execute(s, "wait 1").join(" ")}`;
     const warned = () => alertsOf(s).filter((a) => a.kind === "danger" && /not? the water|no water/.test(a.text)).length;
     expect(warned()).toBe(1);
-    w.t = at(16, 10); expect(warned()).toBe(0);
+    w.t = at(15, 35); expect(warned()).toBe(0);
   });
 });
 

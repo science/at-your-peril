@@ -158,7 +158,7 @@ describe("going about off the entry", () => {
   });
 
   it("to stand off, short of the bar, is to stand out: never to go about onto the tack that leads in upon the sands", () => {
-    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.t = at(16, 12);
+    const w = start(), me = ours(w); delete w.reckoned; delete w.channel!.planning; w.t = at(15, 37);
     for (const [along, east] of [[-1900, -300], [-1700, -300], [-1700, 300], [-1700, 500]] as const) {
       Object.assign(me.ship, onTheLine(along, east), { heading: 327, u: 0.3, v: 0 });
       const p = pilotageChecks(w).find((f) => f.kind === "setting-down")!.proposal as { heading: number; about?: boolean };
@@ -226,7 +226,7 @@ describe("the marks and the bar, in his words", () => {
   });
 
   it("the bar is told of with its distance", () => {
-    expect(say(session(((): World => { const w = start(); delete w.reckoned; Object.assign(ours(w).ship, onTheLine(-3000, 0)); w.t = at(16, 0); return w; })()), "how far is the bar?")).toMatch(/quarter past four.*cables (?:from us|on)/s);
+    expect(say(session(((): World => { const w = start(); delete w.reckoned; Object.assign(ours(w).ship, onTheLine(-3000, 0)); w.t = at(15, 25); return w; })()), "how far is the bar?")).toMatch(/quarter to four.*cables (?:from us|on)/s);
   });
 });
 
@@ -251,10 +251,11 @@ describe("standing off till there is water", () => {
     return { s, w, told: pilotChecks(w).find((f) => f.kind === "bar-water" && f.matter === "open") };
   };
   it("the pilot says when to stand in again, in time to be at the entry with the water, and would have her make for it", () => {
-    expect(off(at(15, 40)).told).toBeUndefined();
-    const { told } = off(at(16, 10));
+    expect(off(at(15, 5)).told).toBeUndefined();
+    const { told } = off(at(15, 35));
     expect(told).toMatchObject({ proposal: { kind: "make-for", target: "entry" } });
-    expect(pilotWords("bar-water", told!.facts)).toMatch(/water on the bar.*the light.*Shall we stand in for the entry\?/s);
+    // With how long each will be, so that he can judge it (the user's UAT, 2026-12-28: called back while she stood away, he took it for far too early).
+    expect(pilotWords("bar-water", told!.facts)).toMatch(/minutes back to the entry for her, Captain, .*water on the bar in about .* minutes.*the light.*Shall we stand in for the entry\?/s);
   });
   it("and not to one who is going in, nor before the entry is laid off, nor with the marks gone", () => {
     expect(off(at(16, 10), { bound: true }).told).toBeUndefined();
@@ -280,8 +281,8 @@ describe("the light gone, and she still outside", () => {
     delete w.reckoned; Object.assign(me.ship, onTheLine(-3500, 0), { heading: 327, u: 2, v: 0 });
     w.t = at(16, 20); expect(channelStep(w)!.remind).toMatch(/we've the light till/);
     w.t = at(17, 5); const step = channelStep(w)!;
-    expect(step.remind).not.toMatch(/we've the light/); expect(`${step.aim} ${step.remind}`).toMatch(/light.*gone.*compass.*tomorrow/s);
-    expect(say(s, "come back tomorrow")).toMatch(/tomorrow/i);
+    expect(step.remind).not.toMatch(/we've the light/); expect(`${step.aim} ${step.remind}`).toMatch(/light's gone.*boats can do it from outside.*\(let go the anchor\)/s);
+    expect(say(s, "come back tomorrow")).toMatch(/There's no other night, sir/);
   });
 });
 
@@ -292,11 +293,11 @@ describe("the bar before its water, and the pool come to", () => {
     return { w, s, me, found: (kind: string, matter: string) => pilotChecks(w).find((f) => f.kind === kind && f.matter === matter) };
   };
   it("standing in for a bar that has no water, she is told so in time to turn, and is not conned over it", () => {
-    const early = put(at(15, 50), -2100, 2.5);
+    const early = put(at(15, 15), -2100, 2.5);
     const f = early.found("bar-water", "early");
     expect(pilotWords("bar-water", f!.facts)).toMatch(/no water on the bar.*till .*put her about/is);
-    expect(put(at(15, 50), -1600, 2.5).found("on-the-bar", "in")).toBeUndefined();
-    expect(put(at(16, 30), -1600, 2.5).found("on-the-bar", "in")).toBeDefined();
+    expect(put(at(15, 15), -1600, 2.5).found("on-the-bar", "in")).toBeUndefined();
+    expect(put(at(15, 55), -1600, 2.5).found("on-the-bar", "in")).toBeDefined();
   });
   it("and not when there will be water by the time she is there, nor on her way out", () => {
     expect(put(at(16, 30), -2100, 2.5).found("bar-water", "early")).toBeUndefined();
@@ -389,14 +390,14 @@ describe("the first lieutenant's reminder", () => {
   it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes sends the four in", () => {
     const s = outside(), w = s.clock.world;
     const step = channelStep(w)!;
-    expect(step.aim).toMatch(/outside the sands.*cutter.*load of the soldiers.*tomorrow/s);
-    expect(step.remind).toMatch(/about twenty of them.*Shall we send the four in\?.*\(answer with one light, and land the passengers; or come back tomorrow.*\)/s);
+    expect(step.aim).toMatch(/light is showing.*cutter.*load of the soldiers.*nine.*compass and the lead/s);
+    expect(step.remind).toMatch(/about twenty of them.*Shall we send the four in\?.*\(answer with one light, and land the passengers.*\)/s);
     say(s, "next"); const said = say(s, "yes"); expect(said).toMatch(/One light/); expect(said).toMatch(/Land the passengers at the cove/);
   });
 
   it("too late in the evening for a load before nine, he does not promise one", () => {
     const s = outside(), w = s.clock.world; w.t = (19 + 40 / 60 - 8) * 3600;
-    expect(channelStep(w)!.remind).toMatch(/no time.*soldiers.*nine.*Shall we come back tomorrow\?/s); expect(channelStep(w)!.aim).not.toMatch(/bring off one load/);
+    expect(channelStep(w)!.remind).toMatch(/no time.*soldiers.*nine.*Shall we send them in\?/s); expect(channelStep(w)!.aim).not.toMatch(/bring off one load/);
   });
 
   it("the four landed from there, he is told that the soldiers are left", () => {
@@ -406,7 +407,7 @@ describe("the first lieutenant's reminder", () => {
     expect(channelStep(w)!.aim).toMatch(/Heave to.*cutter/); expect(channelStep(w)!.remind).toMatch(/swayed out.*Shall we heave to\? \(heave to\)/);
     say(s, "heave to");
     let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
-    expect(said).toMatch(/passengers are landed, and it counts\. The hundred and twenty royalists are upon the beach till nine/s);
+    expect(said).toMatch(/passengers are landed, and it counts\. The twenty-two royalists are upon the beach till nine/s);
     expect(said).not.toMatch(/night's work is done/);
   }, 120_000);
 

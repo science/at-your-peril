@@ -5,7 +5,6 @@
 import { compassWords, halfPointWords, norm360 } from "../core/angles.ts";
 import { angleBetween, ENTRY_BEARINGS, PILOTS_ENTRY } from "../coast/pilots-bay.ts";
 import { channelStage } from "./channel.ts";
-import { boatsOnly } from "./channel-outside.ts";
 import { ENTRY, POOL, POOL_ANGLE } from "./channel-entry.ts";
 import { orderedPlace } from "./level-orders.ts";
 import type { World } from "./world.ts";
@@ -32,6 +31,5 @@ export function channelPlan(world: World): Plan | null {
     { id: "pool", words: "Mark the pool", done: !!orderedPlace(world, POOL),
       how: `The pilot gives: the pool is on the line in, where the ruined spire is ${POOL_ANGLE} degrees from the mill.\nTo mark it: take the "Station pointer". Click the spire and then the mill, and set it to ${POOL_ANGLE}. Bring it to your line, click where it stops, and name it the pool.` },
   ];
-  // On the last night she lies outside, and the entry is all that she wants (the-night-joined.md, J1).
-  return { waiting: !!c.planning, line: ["mill", "rock"], steps: boatsOnly(world) ? steps.filter((s) => s.id === "entry") : steps };
+  return { waiting: !!c.planning, line: ["mill", "rock"], steps };
 }

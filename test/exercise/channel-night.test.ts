@@ -23,20 +23,14 @@ describe("the night over", () => {
     const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, seen: true }, 7);
     expect(c.service!.week!.alarmed).toBe(true); expect(regard(c)).toBe(regard(before)); expect(c.standing).toEqual(before.standing); expect(c.service!.stranded).toBeUndefined();
   });
-  it("the four not landed, the next night follows, with the soldiers who are aboard kept", () => {
-    const c = channelNightEnded(atNight(), { landed: false, brought: 16, seen: true }, 7);
-    expect(servicePart(c)).toBe("landing"); expect(serviceDate(c)).toBe(29); expect(c.service).toMatchObject({ brought: 16, warned: true });
-    const then = channelNightEnded(c, { landed: true, brought: 40 }, 7);
-    expect(then.service!.week).toMatchObject({ royalists: { came: 40 }, alarmed: true });
+  it("the four not landed, the service has failed: the men are lost, and it is an attempt, to be played again from the same night", () => {
+    const c = channelNightEnded(atNight(), { landed: false, brought: 0 }, 7);
+    expect(c.missions[SERVICE]?.attempts).toBe(1); expect(servicePart(c)).toBe("landing"); expect(serviceDate(c)).toBe(28); expect(c.service!.channel).toBe(true); expect(c.service!.week).toBeUndefined();
+    expect(c.service!.evening).toMatch(/failed/); expect(c.service!.evening).toMatch(/hundred and twenty/); expect(c.service!.evening).not.toMatch(/three nights|next night|tomorrow|second night/);
   });
-  it("told over in the morning: the second night leaves half an hour at the bar, and on the third she cannot be taken in", () => {
-    const second = channelNightEnded(atNight(), { landed: false, brought: 0 }, 7), third = channelNightEnded(second, { landed: false, brought: 0 }, 7);
-    expect(second.service!.evening).toMatch(/second night of the three.*half an hour/s);
-    expect(third.service!.evening).toMatch(/last night of the three.*not.*marks.*boats/s);
-  });
-  it("the third night lost, it is an attempt, and all of it begins again", () => {
-    const c = channelNightEnded(channelNightEnded(atNight(29), { landed: false, brought: 16, seen: true }, 7), { landed: false, brought: 16 }, 7);
-    expect(c.missions[SERVICE]?.attempts).toBe(1); expect(serviceDate(c)).toBe(28); expect(c.service!.brought).toBeUndefined(); expect(c.service!.warned).toBeUndefined(); expect(c.service!.channel).toBe(true);
+  it("a career kept while there were three nights is at the 28th, and nothing is carried over", () => {
+    const old = { ...atNight(29), service: { ...atNight(29).service!, brought: 16, warned: true } } as Career; expect(serviceDate(old)).toBe(28);
+    const c = channelNightEnded(old, { landed: true, brought: 40 }, 7); expect(c.service!.week).toMatchObject({ royalists: { came: 40 } }); expect(c.service!.week!.alarmed).toBeUndefined();
   });
 });
 

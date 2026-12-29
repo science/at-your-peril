@@ -13,7 +13,7 @@ import { LATE } from "./feel-in.ts";
 import { lyingOff } from "./landing-aims.ts";
 import { friendsHome } from "./patrol-watch.ts";
 import { lastSeenLantern, NOT_TONIGHT, showLight, toldTomorrow } from "./lanterns.ts";
-import { landingToMake, leaveForTonight, mayComeAgain } from "./surf-counsel.ts";
+import { landingToMake, leaveForTonight, mayComeAgain, oneNight } from "./surf-counsel.ts";
 import { tackleOf } from "./anchors.ts";
 import { inPoolTillDark } from "./channel.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
@@ -36,7 +36,7 @@ const NEARER = 3 * CABLE;
 /** The first lieutenant's offer to show them two lights before the night is left: whether he asked. */
 export function offerToSignal(world: World): boolean {
   const o = world.officers;
-  if (!owedWord(world) || !o.enabled || o.silenced.includes("no-word-ashore")) return false;
+  if (!owedWord(world) || oneNight(world) || !o.enabled || o.silenced.includes("no-word-ashore")) return false;
   const l = world.lanterns![0]!, seen = lastSeenLantern(world);
   // He has lain here for it already, and it is overdue: told again to leave the night he does not ask to lie here for it once more (T224).
   if (world.service!.tellTomorrow && !seen && world.t >= l.from + LATE) { world.service!.unsignalled = true; return false; }
@@ -77,7 +77,7 @@ export function tellPlan(world: World): GameEvent[] {
   if (!anchored && !(slow && lyingOff(world, cove))) return [];
   sv.planTold = true;
   const h = eveningHour(l.from);
-  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, ...(inPoolTillDark(world) ? { dark: true } : {}), near: offThem(world) <= LANTERN_RANGE, ...(l.until === undefined ? {} : { leave: true }), ...(mayComeAgain(world) ? {} : { last: true }), ...(world.t > l.from - LEAST_WAIT ? { soon: true } : {}) } }];
+  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, ...(inPoolTillDark(world) ? { dark: true } : {}), near: offThem(world) <= LANTERN_RANGE, ...(l.until === undefined ? {} : { leave: true }), ...(mayComeAgain(world) ? {} : { last: oneNight(world) ? "only" : true }), ...(world.t > l.from - LEAST_WAIT ? { soon: true } : {}) } }];
 }
 
 /** How far off the friends' light the master has her (m), by the cove he knows. */

@@ -3,7 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
-import { setPace, turnsAtAnchor, underSweeps } from "./sweeps.ts";
+import { setPace, sweepsPulling, turnsAtAnchor, underSweeps } from "./sweeps.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { fireSignalGun } from "./signal-gun.ts";
 import { orderRally } from "./remedies.ts";
@@ -697,7 +697,7 @@ function underWayOnto(world: World, specs: OrderSpec[], v: Vessel): OrderSpec[] 
   if (first?.kind === "under-way" && first.heading === undefined && first.tack === undefined && second?.kind === "steer" && second.distanceNm === undefined && lies(second.heading)) {
     return [{ kind: "under-way", heading: second.heading }, ...rest];
   }
-  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !v.ship.aground && !turnsAtAnchor(v, first) && lies(first.heading) && stalled(v, env)) {
+  if (first?.kind === "steer" && first.distanceNm === undefined && isOurs(world, v) && !v.ship.aground && !turnsAtAnchor(v, first) && !(underSweeps(v) && sweepsPulling(world, v)) && lies(first.heading) && stalled(v, env)) { // pulled round by her sweeps, she wants no sail
     return [{ kind: "under-way", heading: first.heading }, ...specs.slice(1)];
   }
   return specs;

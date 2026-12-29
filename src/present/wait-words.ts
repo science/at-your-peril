@@ -9,7 +9,7 @@ import { momentOf } from "../orders/clarity.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { moonAnswer } from "../orders/master-asks.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
-import { whyNotAnotherNight } from "../orders/surf-counsel.ts";
+import { mayComeAgain, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
 import type { WaitLook, WaitThing } from "../orders/waits.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
@@ -29,7 +29,7 @@ function noMarksBy(world: World, t: number): boolean {
 }
 
 /** Tomorrow, where the night may still be left for it. */
-const tomorrow = (world: World): string => (world.service && whyNotAnotherNight(world) === null ? " (come back tomorrow)" : "");
+const tomorrow = (world: World): string => (world.service && whyNotAnotherNight(world) === null && mayComeAgain(world) ? " (come back tomorrow)" : "");
 
 /** It is so already. */
 export function thingHere(world: World, what: WaitThing): string {

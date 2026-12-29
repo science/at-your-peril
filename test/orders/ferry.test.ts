@@ -26,7 +26,7 @@ const say = (s: Session, line: string) => execute(s, line).join("\n");
 const until = (s: Session, done: () => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
 
 /** At anchor in the pool at six, darkened, the four ashore and met, and the soldiers down on the beach. */
-function inPool(t = at(18, 0)): Session {
+function inPool(t = at(17, 25)): Session {
   const w = start(), me = ours(w);
   Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 });
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
@@ -76,7 +76,7 @@ describe("a boat sent for them", () => {
   });
 
   it("goes to and fro till she has them all, and the first lieutenant counts them up the side", () => {
-    const s = inPool(at(17, 45)), w = s.clock.world, from = w.t;
+    const s = inPool(at(17, 10)), w = s.clock.world, from = w.t;
     expect(say(s, "bring off the soldiers")).toMatch(/cutter.*sixteen at a time/s);
     const said = until(s, () => ferryLeft(w) === 104, 40);
     expect(said).toMatch(/Ashby.*Sixteen of them up the side, sir, and a hundred and four on the beach yet\. The cutter's away again\./);
@@ -118,7 +118,7 @@ describe("a boat sent for them", () => {
   });
 
   it("is kept alongside once she could not be back in time for the bar, and goes again at the captain's word", () => {
-    const s = inPool(at(18, 45)), w = s.clock.world;
+    const s = inPool(at(18, 10)), w = s.clock.world;
     say(s, "bring off the soldiers");
     const said = until(s, () => ferryLeft(w) === 104, 40);
     expect(said).toMatch(/If the cutter goes in again she'll not be back till .*the bar shuts at .*I've kept her alongside/);

@@ -24,7 +24,7 @@ function turned(off = 0): Session {
   Object.assign(me.ship, onTheLine(0, off), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
   for (const x of Object.values(me.ship.sails)) x.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };
-  w.t = at(18, 54);
+  w.t = at(18, 19);
   me.lights = "darkened";
   delete w.reckoned;
   delete w.channel!.planning;

@@ -86,10 +86,10 @@ describe("going out", () => {
 });
 
 describe("what he may ask", () => {
-  const w = () => put(-2600, -100, at(15, 58), "in");
+  const w = () => put(-2600, -100, at(15, 23), "in");
   it("is there water on the bar?", () => {
-    expect(say(session(w()), "is there water on the bar?")).toMatch(/Pilot: Not yet, Captain.*quarter past four/);
-    expect(say(session(put(-2100, 0, at(16, 40), "in")), "is there water on the bar?")).toMatch(/Pilot: There is, Captain.*for/);
+    expect(say(session(w()), "is there water on the bar?")).toMatch(/Pilot: Not yet, Captain.*quarter to four/);
+    expect(say(session(put(-2100, 0, at(16, 5), "in")), "is there water on the bar?")).toMatch(/Pilot: There is, Captain.*for/);
   });
   it("where the pool is, and how to come to it", () => {
     for (const line of ["how far is the pool?", "make for the pool", "take us into the pool"]) expect(say(session(put(-1200, 0, at(16, 25), "in")), line), line).toMatch(/pool.*cables.*south by east/i);
@@ -121,7 +121,7 @@ describe("at her anchor in the pool", () => {
 describe("going about with the lead shoaling", () => {
   /** Standing in on the starboard tack with the lead falling at every cast, as in the user's game of 2026-12-26. */
   const shoaling = (tacking: boolean) => {
-    const w = put(-2700, 300, at(16, 0), "in", 3), me = ours(w), s = session(w);
+    const w = put(-2700, 300, at(15, 25), "in", 3), me = ours(w), s = session(w);
     me.ship.heading = 141;
     if (tacking) { say(s, "tack"); for (let i = 0; i < 80 && me.crew.manoeuvre?.phase !== "helm's a-lee"; i++) stepWorld(w); }
     const p = me.ship, from = (k: number) => ({ x: p.x - 60 * k * Math.sin(141 * Math.PI / 180), y: p.y - 60 * k * Math.cos(141 * Math.PI / 180) });

@@ -103,6 +103,7 @@ export function landingStep(world: World): LevelStep | null {
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
   if (world.service?.ended === "capsized") return { aim: "There is no landing now: the gold is lost. Stand out to sea before daylight." };
   if (noBoatLeft(world)) {
+    if (!mayComeAgain(world)) return { aim: "No boat is left that will swim, and there is no other night: there is no landing now. Stand out to sea.", remind: "There's not a boat left that will swim, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" };
     return {
       aim: "No boat is left that will swim: there is no landing tonight. Come back tomorrow.",
       remind: "There's not a boat left that will swim, sir: there's no landing tonight. Shall we stand off, and come back tomorrow? (come back tomorrow)",

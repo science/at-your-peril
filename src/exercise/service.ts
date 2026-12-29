@@ -4,7 +4,7 @@
  * career out.
  */
 import { counselJudged } from "./council-regard.ts";
-import { pilotOf, type Career } from "./career.ts";
+import { pilotOf, serviceDate, type Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
@@ -62,27 +62,21 @@ export interface ChannelNight { landed: boolean; brought: number; seen?: boolean
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the coast warned if she
- * was seen. Not landed, the next night follows with those men still aboard. The ground touched costs him nobody's opinion: it is only what comes of it that
- * does (the user, 2026-12-28: "Failing the mission is what matters").
+ * was seen. Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
+ * ground touched costs him nobody's opinion: it is only what comes of it that does (the user, 2026-12-28: "Failing the mission is what matters").
  */
 export function channelNightEnded(c: Career, night: ChannelNight, seed: number): Career {
-  const date = c.service?.landingNight ?? 28, out = structuredClone(c), { brought: _aboard, warned, ...service } = out.service ?? {}, seen = !!(warned || night.seen);
+  // A career kept while there were three nights may have these of an earlier one.
+  const out = structuredClone(c), { brought: _aboard, warned: _seen, landingNight: _date, ...service } = out.service ?? {}, date = serviceDate({ ...out, service });
   if (night.fast) return wrecked(c);
   if (night.landed) {
-    out.service = { ...service, part: "week", landed: "landed", landingNight: date, week: createWeek(seed, date, { royalists: royalistsOf(night.brought), ...(seen ? { alarmed: true } : {}) }) };
+    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
     // Left pulling after her in the jolly boat, he is in Jersey, and sits at no council that week (he was at breakfast the next morning).
     if (night.pilotLeft && service.pilot === "smuggler") { out.service.pilot = "master"; out.service.evening = "Master: We're without a pilot this week, sir, and without the jolly boat. Renouf should have her in Gorey by tonight, if the wind holds."; }
     return out;
   }
-  if (date !== 30) {
-    const kept = night.brought ? ` M. de Kergoat has ${countWords(night.brought)} of his people aboard, and the rest will come down again.` : "";
-    const then = date === 28 ? "Our friends will come down again tonight, the second night of the three. The tide's later by better than half an hour, and the light is not: there'll be half an hour, no more, when she has water on the bar and marks to see it by."
-      : "Our friends will come down again tonight, the last night of the three. She can't be taken in: there'll not be the water on the bar until the marks are gone. We must lie outside, and do it with the boats.";
-    out.service = { ...service, landingNight: date === 28 ? 29 : 30, ...(night.brought ? { brought: night.brought } : {}), ...(seen ? { warned: true as const } : {}), evening: `Master: We've lain the day out of sight of the land, sir.${kept} ${then}` };
-    return out;
-  }
   const tried = recordAttempt({ ...out, service }, SERVICE);
-  tried.service = { ...tried.service, landingNight: 28, evening: "The three nights are gone, and the friends ashore will not come down to the beach again: the landing has failed. (The service is to be played again, from the 28th.)" };
+  tried.service = { ...tried.service, evening: "The night of the 28th was lost, and with it the hundred and twenty men who were waiting upon that beach: the service has failed. (It is to be played again, from the afternoon of the 28th.)" };
   return tried;
 }
 

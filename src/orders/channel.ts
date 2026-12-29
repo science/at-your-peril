@@ -49,6 +49,8 @@ export interface Channel {
   sights?: Sights;
   /** He has asked whether to let go the anchor short of the pool: not asked again. */
   shortAsked?: true;
+  /** When she last headed in for the land: a speed ordered before that was for the way in. */
+  inward?: number;
   /** When the pilot last found that she could not win back to the line before the sand: it is not taken back in a moment (backToLine). */
   tooLate?: number;
   /** What he has watched of the marks lately (channel-sight.ts). */
@@ -452,7 +454,9 @@ function beatingUp(world: World): boolean {
 export function paceChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
   // Eased for the channel and sent out again to come at it afresh, she wants her way back: at three knots she stood out and in till the light went (evening 81).
-  const eased = v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active" && v.sailOrder.spec.kn <= PACES[1]!;
+  // Eased by the captain as she stood out, or while he waits for the water, she is as he wants her (the user's UAT, 2026-12-28).
+  if (c && Math.abs(norm180(v.ship.heading - c.line)) <= 90) c.inward = world.t;
+  const eased = v.sailOrder?.spec.kind === "keep-speed" && v.sailOrder.status === "active" && v.sailOrder.spec.kn <= PACES[1]! && v.sailOrder.issuedAt <= (c?.inward ?? -Infinity) && !tooEarly(world);
   // In stays she is told of nothing that would take the hands from it (evening 229: stopped in the wind's eye).
   const turning = !!v.crew.manoeuvre && !v.crew.manoeuvre.done;
   if (c && eased && !turning && !v.crew.moored && !v.ship.aground && marksSeen(world) && world.t < barTop(world) && channelStage(world) === "offing"
@@ -654,7 +658,7 @@ export function channelChecks(world: World): Seen[] {
   if (bar && me.crew.moored && standsInNow(world, bar)) {
     out.push(noticed("bar-water", { grace: 0, matter: "weigh", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), weigh: "yes" }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } }));
   } else if (bar && standsInNow(world, bar)) {
-    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : {}) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
+    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : { back: String(Math.max(1, Math.round(timeTo(world, orderedPlace(world, ENTRY)!) / 60))), wet: String(Math.max(1, Math.ceil((bar.from - world.t) / 60))) }) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
   }
   if (bar && stage !== "offing" && world.t >= bar.from && bar.until - world.t <= SHUTS_WITHIN) {
     out.push(noticed("bar-water", { grace: 0, matter: "going", proposal: null, facts: { until: String(Math.round(bar.until)) } }));

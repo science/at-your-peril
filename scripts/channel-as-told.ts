@@ -16,7 +16,7 @@ function obey(s: ReturnType<typeof createSession>, say: (l: string) => string): 
     const last = spoken().at(-1) ?? "", his = spoken().filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "", steer = his === last ? /[Ss]teer ([a-z -]+?)(?: now| till|,|\.)/.exec(his) : null;
     if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say("take in all sail");
     if (/in the pool, Captain/.test(his) && !ours(w).crew.moored) { turn("let go the anchor"); continue; }
-    if (w.officers.inquiry) { turn(w.officers.inquiry.kind === "surf-counsel" ? "come back tomorrow" : "yes"); if (!s.dayEnded && !w.officers.inquiry) turn("next 10"); continue; }
+    if (w.officers.inquiry) { turn("yes"); if (!s.dayEnded && !w.officers.inquiry) turn("next 10"); continue; }
     if (steer) { say(`steer ${steer[1]}`); turn("next 10"); continue; }
     const now = say("what do I do now?"), order = [...now.matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; ")[0]!.trim();
     if (order && order !== told && order !== "next") { told = order; said = say(order); if (w.officers.inquiry || s.dayEnded) continue; } else told = "";

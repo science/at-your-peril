@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-28 (T263: the pilot's channel has one night)
+
+- **The landing night is the 28th of November and no other. Missed, the hundred and twenty royalists are destroyed and the mission has failed** (the user: "be at this location at this night and this time"; "later nights means destruction of the 120 man military unit and failure of the mission"). It takes the place of the three nights of 2026-12-26 for the pilot's channel; the older cove, which is set aside, keeps them.
+- **The reason is known before he sails** (decided here, from the user's: "the military unit certainly can't just wait around nearby and hope not to be discovered"): their wood is to be beaten at daybreak on the 29th. Being discovered as she pulls away was ruled out by the user, for the four must be fetched from the same cove.
+- **The 28th, of the three there were** (decided here): it has the most water while the marks can be seen, 65 minutes.
+- **The weather is always fit for a boat** (the user: "needs to be acceptable to reach shore").
+- **A failure is an attempt** (decided here): the night may be played again, or skipped, as with any mission tried honestly.
+- **The four landed and no soldiers brought off is no failure** (decided here): the week goes on without them, with our own people taking all the losses.
+
 ## 2026-12-28 (one boatload from outside the sands)
 
 - **A ship that never comes into the pool gets one load of the royalists, twenty-two men, however early the boats go in** (the user: "get back one only one boatload of royalist soliders (maybe 20?)"). Counted by the hour alone, an early start brought off forty-four, nearly as good for the raids as the pool. Why it is so (decided here, from the user's "as soon as the ship makes it into the pool"): their officer brings down to the open sand as many as two boats hold, and keeps the rest in the wood until he sees a ship in the pool. The orders say so, and so does the first lieutenant.

@@ -4,7 +4,7 @@ import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { BAR_FROM, barLeft, barWater, channelStage, entryOrdered, gainsRoom, knownInPool, lightsOut, marksSeen, mustGoRound, OUT, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
-import { anchorOutside, boatsOnly } from "./channel-outside.ts";
+import { anchorOutside } from "./channel-outside.ts";
 import { lyingOutside, meansToLieOut, outsideTheBar, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
@@ -19,7 +19,7 @@ import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { onErrand } from "./landing.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
-import { counselUnanswered, mayComeAgain } from "./surf-counsel.ts";
+import { counselUnanswered } from "./surf-counsel.ts";
 import { ours, type World } from "./world.ts";
 
 /**
@@ -51,30 +51,21 @@ export const toDo = (orders: string[]): string => orders.length ? ` (${orders.jo
 function outsideStep(world: World): LevelStep | null {
   const l = lastSeenLantern(world), stage = channelStage(world);
   if (stage === "pool" || stage === "line" || marksSeen(world) || !l || l.answered !== undefined || friendsGone(world) || world.service?.ended) return null;
-  // The last night of the three (the-night-joined.md, J1): from here, or not at all.
-  if (!mayComeAgain(world)) return lastFromOutside(world);
-  const open = barLeft(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry", feel = open ? ", or feel the way in by the compass and the lead" : "", or = open ? `; or ${entry}` : "";
-  // One trip for the four, and another for a load of the soldiers, if they are still there for it.
-  if (tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2)) return withTide(world, {
-    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Send the four in from here in the cutter, and bring off one load of the soldiers before they go home at nine; or come back tomorrow, and take her in for all of them${feel}.`,
-    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The boats can do it from here, but it's a long pull: the four in the cutter, and then one load of the soldiers before they go home at nine. That's about twenty of them. Or we may come back tomorrow, and take her in for the rest. Shall we send the four in? (answer with one light, and land the passengers; or come back tomorrow${or})`,
-  });
-  return withTide(world, {
-    aim: `Their light is showing, and she is outside the sands with no marks to go in by. Come back tomorrow for all of them, or send the four in from here in the cutter and leave the soldiers${feel}.`,
-    remind: `Their light's showing, sir, and we're outside yet with no marks to go in by. The cutter could take the four in from here, but there's no time to fetch any of the soldiers after it: they go home at nine. Shall we come back tomorrow? (come back tomorrow; or answer with one light, and land the passengers${or})`,
-  });
+  return fromOutside(world);
 }
 
-/** Their light showing on the last night, and she outside: the boats, for the four and for as many of the soldiers as there is time for. */
-function lastFromOutside(world: World): LevelStep {
-  const more = tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2);
-  return more ? {
-    aim: "Their light is showing. Send the four in from here in the cutter, and bring off one load of the soldiers before they go home at nine.",
-    remind: "Their light's showing, sir, and this is the last night of the three. It's a long pull from here, but the boats can do it: the four in the cutter, and then one load of the soldiers before they go home at nine. That's about twenty of them. Shall we send the four in? (answer with one light, and land the passengers)",
+/** Their light showing, and she outside with no other night for it: the boats, for the four and for as many of the soldiers as there is time for. */
+function fromOutside(world: World): LevelStep | null {
+  const more = tripsFor(world)?.boats.some((b) => b.trips === undefined || b.trips >= 2), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
+  // While there is water on the bar she may still be taken in for all of them, blind, if he will risk her.
+  const feel = barLeft(world) ? "; or feel the way in for all of them, by the compass and the lead" : "", or = barLeft(world) ? `; or ${entry}, and feel the way in by the lead` : "";
+  return withTide(world, more ? {
+    aim: `Their light is showing. Send the four in from here in the cutter, and bring off one load of the soldiers before they leave the beach at nine${feel}.`,
+    remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here, but the boats can do it: the four in the cutter, and then one load of the soldiers before nine. That's about twenty of them. Shall we send the four in? (answer with one light, and land the passengers${or})`,
   } : {
-    aim: "Their light is showing. Send the four in from here in the cutter: there is no time to fetch the soldiers after it.",
-    remind: "Their light's showing, sir, and this is the last night of the three. The cutter can take the four in from here, but there's no time to fetch any of the soldiers after it: they go home at nine. Shall we send them in? (answer with one light, and land the passengers)",
-  };
+    aim: `Their light is showing. Send the four in from here in the cutter: there is no time to fetch the soldiers after it${feel}.`,
+    remind: `Their light's showing, sir, and we've no marks to go in by. The cutter can take the four in from here, but there's no time to fetch any of the soldiers after it: they leave the beach at nine. Shall we send them in? (answer with one light, and land the passengers${or})`,
+  });
 }
 
 /** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
@@ -102,12 +93,13 @@ export function darkStep(world: World): LevelStep | null {
       remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
     };
   }
-  // Outside yet, neither the entry nor the line can be found by eye. By the compass and the lead, or another night (a newcomer's play, 2026-12-28: he
-  // was told at five minutes past five that there was light till a quarter to).
-  return {
-    aim: "The light is gone, and the marks with it. Go in by the compass and the lead, with the master's reckoning for the entry, or stand off and come back tomorrow.",
-    remind: `The light's gone, sir, and the marks with it: we can only go in by the compass and the lead. Shall we come back tomorrow? (come back tomorrow; or ${entryUnlaid(world) ? "lay off the entry for me" : "make for the entry"})`,
+  // Past nine there is nobody to go in for, on this night or any other.
+  if (friendsGone(world) && !world.service?.ended) return {
+    aim: "There is nobody upon the beach now, and there is no other night for it. Stand out to sea.",
+    remind: "It's past nine, sir, and there's nobody upon that beach now. Shall we stand out to sea? (stand out to sea)",
   };
+  // Outside yet, neither the entry nor the line can be found by eye.
+  return { aim: "The light is gone, and the marks with it. Lie outside the sands, and send the boats in when the friends' light shows." };
 }
 
 /** The order that has her stand off the entry: full and by on the tack that takes her off the land, so that she holds her place to windward and comes back with the wind free; else the course out. */
@@ -198,10 +190,10 @@ export function channelStep(world: World): LevelStep | null {
   }
   // Darkened there, they show it as soon as the sun is down and they see her: not at the hour agreed for a ship that lies off (the whole mission played, 2026-12-28).
   if (me.crew.moored && stage === "pool" && light && light.answered === undefined && !lastSeenLantern(world) && !friendsGone(world) && !counselUnanswered(world) && !world.service?.ended && !world.service?.tellTomorrow) return withTide(world, { aim: `Lie at anchor, darkened, her head turned to ${out}, and watch for the friends' light: they show it as soon as the sun is down, when they see her here.` });
-  const outside = outsideStep(world) ?? anchorOutside(world, !mayComeAgain(world));
+  const outside = outsideStep(world) ?? anchorOutside(world);
   if (outside) return outside;
   // At anchor outside, with the marks in sight: the way in is to be made yet, and there is an hour for it.
-  if (me.crew.moored && (stage === "offing" || outsideTheBar(world)) && marksSeen(world) && bar && world.t < bar.until && !boatsOnly(world)) return {
+  if (me.crew.moored && (stage === "offing" || outsideTheBar(world)) && marksSeen(world) && bar && world.t < bar.until) return {
     aim: `She lies at anchor outside. Weigh in time to be at the entry when there is water on the bar, at ${aboutTimeWords(bar.from)}: the pilot will say when.`,
     ...(weighsNow(world) ? { remind: "It's time we were under way, sir, if she's to be at the entry with the water and the light. Shall we weigh? (weigh anchor)" } : {}),
   };

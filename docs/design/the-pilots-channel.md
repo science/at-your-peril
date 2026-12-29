@@ -25,7 +25,7 @@ Nothing in the `landing` level or in the career changes. Whether it takes the la
 
 ## The evening, stage by stage
 
-It is the 29th of November 1796, with the wind westerly, nine knots. The hours are the game's own tide and sun for that day.
+It was planned for the 29th of November 1796, with the wind westerly, nine knots, and the hours below are the game's own tide and sun for that day. Since T263 it is the 28th and no other night, when everything of the tide is some 35 minutes earlier: water on the bar from twenty to four until twenty past seven.
 
 1. **Finding the entry (from a quarter to four).** The captain rules the pilot's two bearings on the chart: the spire of a ruined church on the
    east side, and a lone tree on a hill to the west. They cross at the entry. The difference between the two bearings is the angle to set on

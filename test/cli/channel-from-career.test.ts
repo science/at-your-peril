@@ -28,11 +28,12 @@ function landed(s: ReturnType<typeof night>["session"], men: number): void {
 }
 
 describe("the night begun", () => {
-  it("is the pilot's channel for a career that has it, on the night the career is at, with the men who are aboard", () => {
-    const c = career({ landingNight: 29, brought: 16 }), r = openCareer(careerStore("hale", c.dir)); expect(r.then).toEqual({ level: "pilots-channel", service: true });
-    const w = night(c.dir).session.clock.world; expect(new Date(w.epoch!).getUTCDate()).toBe(29); expect(soldiersOf(w)!.ferried!.aboard).toBe(16);
+  it("is the pilot's channel for a career that has it, on the one night that there is, whatever an older save has of others", () => {
+    for (const kept of [{}, { landingNight: 29 as const, brought: 16 }]) {
+      const c = career(kept), r = openCareer(careerStore("hale", c.dir)); expect(r.then).toEqual({ level: "pilots-channel", service: true });
+      const w = night(c.dir).session.clock.world; expect(new Date(w.epoch!).getUTCDate()).toBe(28); expect(soldiersOf(w)!.ferried!.aboard).toBe(0);
+    }
   });
-  it("and on the first of them, the 28th", () => { const w = night(career().dir).session.clock.world; expect(new Date(w.epoch!).getUTCDate()).toBe(28); });
 });
 
 describe("the night over", () => {
@@ -42,9 +43,10 @@ describe("the night over", () => {
     expect(r.career!.quit()).toBe("written"); expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 54 } } }); expect(c.load().service!.week!.alarmed).toBeUndefined();
     expect(openCareer(careerStore("hale", c.dir)).lines.join(" ")).toMatch(/M\. de Kergoat|royalists/);
   });
-  it("quit before the four are landed, the career waits at it; put off to the next night, it goes on to that", () => {
-    const c = career(), r = night(c.dir); expect(r.career!.quit()).toBe("not-counted"); expect(c.load().service!.landingNight).toBeUndefined();
-    const again = night(c.dir); execute(again.session, "come back tomorrow"); expect(again.session.dayEnded).toBe(true); expect(again.career!.quit()).toBe("written"); expect(c.load().service!.landingNight).toBe(29);
+  it("quit before the four are landed, the career waits at it; given up, the service has failed, and may be played again or skipped", () => {
+    const c = career(), r = night(c.dir); expect(r.career!.quit()).toBe("not-counted"); expect(c.load().missions["a-particular-service"]?.attempts ?? 0).toBe(0);
+    const again = night(c.dir); execute(again.session, "call off the landing"); execute(again.session, "yes"); expect(again.session.dayEnded).toBe(true); expect(again.career!.quit()).toBe("written"); expect(c.load().missions["a-particular-service"]?.attempts).toBe(1);
+    const said = openCareer(careerStore("hale", c.dir)).lines.join(" "); expect(said).toMatch(/hundred and twenty men/); expect(said).toMatch(/failed/); expect(said).toMatch(/Play it again/); expect(said).not.toMatch(/three nights|tomorrow/);
   });
   it("a night that ended with her on the sand has warned the coast, and one on which she could not be got off is played again", () => {
     const s = night(career().dir).session, w = s.clock.world; landed(s, 80); s.dayEnded = true; ours(w).ship.aground = { x: 0, y: 0 } as never;

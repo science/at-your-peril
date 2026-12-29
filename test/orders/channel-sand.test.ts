@@ -49,7 +49,7 @@ describe("hove on, aground in a tideway", () => {
   }, 60_000);
 
   it("she goes the way the cable pulls her, and is not carried over the sand by the stream", () => {
-    const w = touched(16, 36, "east"), me = ours(w);
+    const w = touched(16, 1, "east"), me = ours(w);
     expect(layOut(w, me, "best-bower", { bearing: PILOTS_LINE + 90, distance: 137 }).ok).toBe(true);
     const bower = tackleOf(me).find((a) => a.id === "best-bower")!;
     for (let i = 0; i < 4000 && bower.where !== "down"; i++) stepWorld(w);
@@ -71,17 +71,17 @@ const ashore = (w: World): World => { w.shoreParties!.find((p) => p.kind === "pa
 
 describe("what the tide will do for her, by the bank she is on", () => {
   it("the east bank is to leeward and the west to windward; tonight's tide floats her early on, and not at the top of it", () => {
-    expect(onSand(touched(16, 36, "east"))).toMatchObject({ side: "east", lee: true, lifts: true });
-    expect(onSand(touched(16, 36, "west", 2))).toMatchObject({ side: "west", lee: false, lifts: true });
-    expect(onSand(touched(17, 37, "east", 2))).toMatchObject({ lifts: false });
-    expect(onSand(touched(18, 24, "east", 2))).toMatchObject({ lifts: false });
+    expect(onSand(touched(16, 1, "east"))).toMatchObject({ side: "east", lee: true, lifts: true });
+    expect(onSand(touched(16, 1, "west", 2))).toMatchObject({ side: "west", lee: false, lifts: true });
+    expect(onSand(touched(17, 2, "east", 2))).toMatchObject({ lifts: false });
+    expect(onSand(touched(17, 49, "east", 2))).toMatchObject({ lifts: false });
     expect(onSand(start())).toBeNull();
   });
 });
 
 describe("on the bank to leeward with the tide making", () => {
   it("the pilot says that the wind holds her there, and the first lieutenant offers an anchor across the channel; a yes and a heave bring her off", () => {
-    const w = touched(16, 36, "east"), s = session(w);
+    const w = touched(16, 1, "east"), s = session(w);
     let said = run(s, 3);
     expect(said).toMatch(/Pilot: .*tide's making, Captain, and she'll lift at about .*wind.*westward/s);
     expect(said).toMatch(/Ashby.*fast aground, sir\. Shall I carry out the stream anchor to the westward, across the channel\?/);
@@ -95,7 +95,7 @@ describe("on the bank to leeward with the tide making", () => {
   }, 60_000);
 
   it("the master does not take the sails and give them back each time she lifts and touches", () => {
-    const s = session(touched(16, 36, "east"));
+    const s = session(touched(16, 1, "east"));
     const said = say(s, "take in all sail") + run(s, 45);
     expect((said.match(/I have the sails/g) ?? []).length).toBeLessThanOrEqual(1);
   }, 60_000);
@@ -103,7 +103,7 @@ describe("on the bank to leeward with the tide making", () => {
 
 describe("on the bank to windward with the tide making", () => {
   it("the pilot says that she will blow clear, and nobody offers an anchor", () => {
-    const said = run(session(touched(16, 36, "west", 2)), 4);
+    const said = run(session(touched(16, 1, "west", 2)), 4);
     expect(said).toMatch(/Pilot: .*lift.*wind/s);
     expect(said).not.toMatch(/stream anchor/);
   });
@@ -111,7 +111,7 @@ describe("on the bank to windward with the tide making", () => {
 
 describe("the tide lost", () => {
   it("on the sand with the ebb making nobody offers what cannot serve: the pilot says so, and the first lieutenant asks about the morning", () => {
-    const s = session(ashore(touched(18, 24, "east", 2)));
+    const s = session(ashore(touched(17, 49, "east", 2)));
     const said = run(s, 5);
     expect(said).toMatch(/Pilot: .*not come off/s);
     expect(said).not.toMatch(/Shall I carry out the stream anchor/);
@@ -120,7 +120,7 @@ describe("the tide lost", () => {
   });
 
   it("with the passengers aboard yet, their landing comes first", () => {
-    const s = session(touched(17, 37, "east", 2));
+    const s = session(touched(17, 2, "east", 2));
     expect(run(s, 5)).not.toMatch(/morning tide.*\?/);
     expect(say(s, "status")).toMatch(/land the passengers from where she lies/i);
   });
@@ -130,7 +130,7 @@ describe("the tide lost", () => {
     Object.assign(me.ship, onTheLine(-40), { heading: PILOTS_LINE + 180, u: 0, v: 0 });
     for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
     me.lights = "darkened";
-    w.t = at(19, 50);
+    w.t = at(19, 15);
     const s = session(w);
     say(s, "let go the anchor");
     const said = run(s, 12);
@@ -142,7 +142,7 @@ describe("the tide lost", () => {
 
 describe("the night on the sand, told", () => {
   it("what it costs her is worked from the water she wants at the top of the morning tide", () => {
-    const early = morningTide(ashore(touched(18, 48, "east", 2))), top = morningTide(ashore(touched(18, 6, "east", 2)));
+    const early = morningTide(ashore(touched(18, 13, "east", 2))), top = morningTide(ashore(touched(17, 31, "east", 2)));
     expect(early.wants).toBeLessThan(top.wants);
     expect(early.means).toEqual(["water", "bowers"]);
     expect(top.means).toEqual(["water", "bowers", "dig"]);
@@ -152,14 +152,14 @@ describe("the night on the sand, told", () => {
 
   // "At about half past eight she sits down", told of a ship that had been on the sand since 18:33, at past ten (the newcomer's play).
   it("the hour she takes the ground is the tide's, and none is told if she is on it already", () => {
-    const m = morningTide(ashore(touched(18, 48, "east", 2)));
+    const m = morningTide(ashore(touched(18, 13, "east", 2)));
     expect(m.down).toBeNull();
-    expect(m.over).toBeGreaterThan(at(18, 48));
+    expect(m.over).toBeGreaterThan(at(18, 13));
     expect(m.over).toBeLessThan(m.low);
     const w = start(), me = ours(w);
-    Object.assign(me.ship, onTheLine(0, 0), { u: 0, v: 0 }); w.t = at(19, 30);
+    Object.assign(me.ship, onTheLine(0, 0), { u: 0, v: 0 }); w.t = at(18, 55);
     const pool = morningTide(w), draught = draughtOf(me);
-    expect(pool.down).toBeGreaterThan(at(19, 30));
+    expect(pool.down).toBeGreaterThan(at(18, 55));
     expect(believedDepth(w, me, me.ship, pool.down!).depth).toBeLessThan(draught + 0.1);
     expect(nightOnSandWords(pool, { sand: false, aboard: false }).join(" ")).toContain(`at about ${hourOf(pool.down!)} she sits down in the pool`);
     expect(nightOnSandWords({ ...pool, down: null }, { sand: false, aboard: false }).join(" ")).toMatch(/she has sat down in the pool, so gently that the watch below did not wake/);
@@ -167,7 +167,7 @@ describe("the night on the sand, told", () => {
 
   // Nothing was said of them (a newcomer's evening, 2026-12-28): sixteen men in a cutter that had not got back.
   it("the soldiers are told of: on the beach, aboard, and in a boat that finds her in the night", () => {
-    const m = { ...morningTide(ashore(touched(18, 48, "east", 2))), means: ["bowers" as const] }, told = (men: { all: number; aboard: number; boats: number }) => nightOnSandWords(m, { sand: true, aboard: false, men }).join("\n");
+    const m = { ...morningTide(ashore(touched(18, 13, "east", 2))), means: ["bowers" as const] }, told = (men: { all: number; aboard: number; boats: number }) => nightOnSandWords(m, { sand: true, aboard: false, men }).join("\n");
     expect(told({ all: 60, aboard: 0, boats: 0 })).toMatch(/The sixty are still upon the beach.*takes them home/);
     expect(told({ all: 60, aboard: 32, boats: 16 })).toMatch(/The boats find you.*sixteen of the soldiers.*forty-eight.*twelve who are left upon the beach/s);
     expect(told({ all: 60, aboard: 60, boats: 0 })).toMatch(/The sixty soldiers.*hauling/s);
@@ -179,10 +179,10 @@ describe("the night on the sand, told", () => {
   });
 
   it("a yes tells it, and ends the evening with what it cost", () => {
-    const w = ashore(touched(18, 48, "east", 2)), s = session(w);
+    const w = ashore(touched(18, 13, "east", 2)), s = session(w);
     run(s, 5);
     const told = say(s, "yes");
-    expect(told).toMatch(/low water, at about a quarter past twelve, you/);
+    expect(told).toMatch(/low water, at about half past eleven, you/);
     expect(told).toMatch(/lanterns/);
     expect(told).toMatch(/\(The night is over: the passengers are ashore, none of the royalists was brought off, and she came off on the morning tide.*water.*Quit to leave it\.\)/s);
     expect(s.dayEnded).toBe(true);

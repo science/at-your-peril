@@ -13,6 +13,7 @@ const ASKED: Record<string, string[]> = {
   "party trip": ["how long will the boats take?", "how long will the boat take?", "how long does a trip take?", "how long is a trip?", "how long does the cutter take there and back?", "how long will the jolly boat be?", "how long will the boats be gone?", "how long will each trip take?"],
   "party holds": ["how many can the boats carry?", "how many men can the boats carry?", "how many can the cutter hold?", "how many men does the cutter hold?", "how many will the jolly boat take?", "how many can we take at a time?", "how many can they carry each?"],
   "weather hold": ["will the wind hold?", "Will the wind change?", "is the wind going to drop?", "will the wind last?", "will this wind hold?", "how long will the wind hold?", "will the wind hold till morning?", "what does the glass say?", "how is the glass?", "is it going to blow tonight?", "Renouf, will the wind hold?"],
+  "weather stays": ["can we tack at this speed?", "can we tack?", "will she tack?", "can she tack now?", "will she stay?", "have we way enough to tack?", "has she enough way on to go about?", "are we going fast enough to tack?", "will she miss stays?"],
   "tide high": ["how long till high water?", "how long until high tide?", "how long is it till high water?", "how long until the ebb?", "when does the ebb start?"],
   "tide low": ["how long till low water?", "how long until low tide?", "when does the flood make?"],
   "tide turn": ["how long until the tide turns?", "how long before the tide turns?", "how much longer will the flood run?"],

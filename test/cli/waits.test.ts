@@ -23,13 +23,13 @@ const atHour = (h: number, m: number) => { const p = pilots(); p.w.t = at(h, m);
 
 describe("water on the bar", () => {
   it("he lies to, is told the hour, and the pilot says when there is water", () => {
-    const p = atHour(16, 0), from = barWater(p.w)!.from, said = p.say("heave to until there's water on the bar");
-    expect(said).toMatch(/Heave to, aye aye, sir\..*we'll lie here till there's water on the bar, (which should be about a quarter past four|and it can't be many minutes)/s);
+    const p = atHour(15, 25), from = barWater(p.w)!.from, said = p.say("heave to until there's water on the bar");
+    expect(said).toMatch(/Heave to, aye aye, sir\..*we'll lie here till there's water on the bar, (which should be about a quarter to four|and it can't be many minutes)/s);
     expect(said).toMatch(/Pilot: There's water on the bar now, Captain, and there will be for about three hours/);
     expect(p.w.t - from).toBeGreaterThanOrEqual(0); expect(p.w.t - from).toBeLessThan(5);
   }, 60_000);
   it("the order after it is carried out then, and not before", () => {
-    const p = atHour(16, 5), from = barWater(p.w)!.from;
+    const p = atHour(15, 30), from = barWater(p.w)!.from;
     p.say("lay off the entry for me");
     const said = p.say("wait until there's water on the bar, then make for the entry");
     expect(said).toMatch(/There's water on the bar now, Captain.*Make for the entry, aye aye, sir/s);
@@ -49,14 +49,14 @@ describe("water on the bar", () => {
 
 describe("the tide", () => {
   it("till high water, by the master's tables, and he says that it has come as it comes", () => {
-    const p = atHour(17, 50), said = p.say("wait till high water");
+    const p = atHour(17, 15), said = p.say("wait till high water");
     expect(said).toMatch(/till high water, (which should be about|and it can't be many)/); expect(said).toMatch(/Master\): It's high water, sir: the tide has done making\./);
     expect(p.say("wait for the ebb")).toMatch(/ebbing already/);
   }, 60_000);
   it("till the ebb makes, and till the tide turns", () => {
-    expect(atHour(17, 50).say("wait until the ebb makes")).toMatch(/The tide has turned, sir, and the ebb's making/);
-    expect(atHour(17, 50).say("wait until the tide turns")).toMatch(/The tide has turned, sir\./);
-    expect(atHour(17, 50).say("wait for the flood")).toMatch(/flood's making already/);
+    expect(atHour(17, 15).say("wait until the ebb makes")).toMatch(/The tide has turned, sir, and the ebb's making/);
+    expect(atHour(17, 15).say("wait until the tide turns")).toMatch(/The tide has turned, sir\./);
+    expect(atHour(17, 15).say("wait for the flood")).toMatch(/flood's making already/);
   }, 60_000);
   it("a tide away, he names the hour and how to be called at it", () => {
     const p = atHour(18, 30), t = p.w.t, said = p.say("wait till high water");
@@ -107,7 +107,7 @@ describe("the surf", () => {
 
 describe("in the pool", () => {
   it("he is moored, and waits as he lies: no order to heave to", () => {
-    const p = atHour(17, 50);
+    const p = atHour(17, 15);
     Object.assign(p.v.ship, onTheLine(0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
     for (const x of Object.values(p.v.ship.sails)) x.stage = "furled";
     p.say("let go the anchor"); p.say("wait 3");

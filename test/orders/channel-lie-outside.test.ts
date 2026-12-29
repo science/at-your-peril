@@ -15,7 +15,7 @@ import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
-const start = keptWorld(() => { const w = pilotsLevel(1, 28), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
+const start = keptWorld(() => { const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "lay off the entry for me"); delete w.channel!.planning; return w; });
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
 const say = (s: Session, line: string) => execute(s, line).join("\n");

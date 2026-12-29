@@ -8,25 +8,31 @@ It is R5 of `the-royalists.md`, and M4 of `mission-2-finished.md`. What each sce
 
 `npm start -- --channel-night`, or `play.ts career new <name> --channel-night`. It is written into the career when mission 2 begins, so that a career goes on as it began. A career without it changes in nothing.
 
-## The three nights
+## One night
 
-Worked out from the game's own tide and light, 2026-12-28. Nothing was fitted.
+The user, 2026-12-28, in the evening: "this mission can no longer be "three nights, captain picks" -- it has to be "be at this location at this night and this time, and you can attempt the pickup - later nights means destruction of the 120 man military unit and failure of the mission. So the weather on this particular night needs to be acceptable to reach shore (...) the military unit certainly can't just wait around nearby and hope not to be discovered."
 
-- **The 28th.** There is water on the bar from twenty to four, and the marks can be seen until a quarter to five. That is 65 minutes in which she can go in. The bar shuts at twenty past seven.
-- **The 29th.** Water from a quarter past four, so 30 minutes. It shuts at five to eight. This is the night that `npm start pilots-channel` plays.
-- **The 30th.** The water comes at ten to five, after the marks have gone. She cannot go in by them. She lies outside the sands and sends the boats, which is the safe way (T258).
+So T263 took out the 29th and the 30th, which had been built the same day.
 
-So a captain who fails and comes back finds it harder each time, and the last night still serves for the four and a load of the soldiers. The master and the pilot say so when the night is told over in the morning.
+- **The night is the 28th.** There is water on the bar from twenty to four, and the marks can be seen until a quarter to five. That is 65 minutes in which she can go in. The bar shuts at twenty past seven. She begins at twenty to three.
+- **Why no other.** The wood is to be beaten at daybreak on the 29th by three battalions from Saint-Brieuc, and d'Auvergne has it from the clerk who copied the order. It is said at the castle, in the written order and by the master if the captain would give the night up. It is no surprise sprung on him as he sails. It also leaves the shore quiet again by the 6th of December, when the four are fetched from the same bay.
+- **The weather serves.** A light wind from west by south and a smooth sea all the evening, whatever the dice: `scripts/one-night-sea.ts`.
+- **The night lost.** The captain calls off the landing, or nine o'clock passes with the four aboard. On the third day a fishing boat tells him what became of the men (`nightLostWords`). In the career it is an attempt: played again from the 28th, or skipped (`channelNightEnded`).
+- **Two lights mean nothing** on that beach. They were the signal for "tomorrow".
+- **Men left behind** when the four are landed are taken the next morning, and he hears of it in the week (`leftWords`).
+- **The rule in the code** is `oneNight(world)` in `src/orders/surf-counsel.ts`: a landing with a pilot's channel. The older cove keeps its three nights, and the pickup its four.
+
+A career saved while there were three nights is at the 28th, and nothing that an earlier night left is carried over.
 
 ## The steps
 
-- **J1. The level on each of the three nights.** `pilotsLevel(seed, night)`: the date, the hour at which she begins (an hour before the water, on the 30th at dusk), and the orders' words, dated and true for that night. `npm start pilots-channel -- --night 28`. Played as told on each.
-- **J2. What the night leaves behind.** The number brought off, whether the coast saw her by daylight, and the ground touched, from the level into `createWeek` (which takes `royalists` and `alarmed` already). The next night's attempt keeps the soldiers who are aboard already.
-- **J3. The words before it.** The castle, the passengers and the council: the hundred and twenty men, the arms, the channel, the promise that nothing will be recorded, the three nights. Renouf comes whatever is said. The scenes keep their pictures.
+- **J1. The level on its night:** the date, the hour at which she begins (an hour before the water), and the orders' words. Built for three nights, and since T263 for one.
+- **J2. What the night leaves behind.** The number brought off, whether the coast saw her by daylight, and the ground touched, from the level into `createWeek` (which takes `royalists` and `alarmed` already).
+- **J3. The words before it.** The castle, the passengers and the council: the hundred and twenty men, the arms, the channel, the promise that nothing will be recorded, the one night. Renouf comes whatever is said. The scenes keep their pictures.
 - **J4. The pickup in the same bay** (being built as a level by its own name).
 - **J5. What it all counts for.** The result of the mission, and Sir Edmund's letter, which may not know of any of it.
 - **J6. Jersey again.** The false log is asked for, and is in order.
-- **J7. Played whole,** offline and as told, on each of the three nights and both ways; then by the user.
+- **J7. Played whole,** offline and as told, both ways; then by the user.
 
 ## As built
 

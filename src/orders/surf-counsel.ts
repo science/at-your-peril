@@ -147,7 +147,7 @@ export function surfChecks(world: World): Seen[] {
 /** Nine o'clock, no light shown them, and the friends gone home: the first lieutenant says so, once, and asks whether to leave it till tomorrow. */
 export function goneChecks(world: World): Seen[] {
   if (!landingToMake(world) || !friendsGone(world) || whyNotAnotherNight(world) !== null) return [];
-  const facts = { gone: "yes", ...(lastSeenLantern(world) ? { seen: "yes" } : {}), ...(mayComeAgain(world) ? {} : { last: "yes" }) };
+  const facts = { gone: "yes", ...(lastSeenLantern(world) ? { seen: "yes" } : {}), ...lastNight(world) };
   return [noticed("friends-gone", { due: world.t, facts, matter: "our friends gone home", proposal: { kind: "another-night" } })];
 }
 
@@ -206,9 +206,15 @@ export function riskTheBoat(world: World): void {
   delete world.service.tellTomorrow; // the boat goes in: no two lights for tomorrow
 }
 
+/** The landing in the pilot's channel: one night and no other, for the men on that beach are not there in the morning (the user, 2026-12-28). */
+export const oneNight = (world: World): boolean => !!world.channel && !!world.service && world.service.how !== "take-off";
+/** For the facts of what is asked and told: the last night there is, and whether it was ever the only one. */
+const lastNight = (world: World): { last?: string } => (mayComeAgain(world) ? {} : { last: oneNight(world) ? "only" : "yes" });
+
 /** Whether the orders give another night after this one (T170): the pickup's last is the 9th of December, the landing's the 30th of November. */
 const LAST_NIGHT = 9, LAST_LANDING = 30;
 export function mayComeAgain(world: World): boolean {
+  if (oneNight(world)) return false;
   return new Date(world.epoch!).getUTCDate() < (world.service?.how === "take-off" ? LAST_NIGHT : LAST_LANDING);
 }
 
@@ -227,7 +233,7 @@ export function whyNotAnotherNight(world: World): "no landing" | "taking off" | 
 /** The last of the landing's nights: the master says so, and asks before it is given up. On the others nothing is asked: one night is as good as another (the user, 2026-12-26). */
 export function offerToLeaveNight(world: World): boolean {
   if (!landingToMake(world) || mayComeAgain(world) || !world.officers.enabled || noBoatLeft(world)) return false;
-  world.officers.inquiry = { ...ofKind("leave-the-night"), facts: {}, proposal: { kind: "another-night" }, at: world.t, matter: "the last of the nights", offered: true };
+  world.officers.inquiry = { ...ofKind("leave-the-night"), facts: { ...lastNight(world) }, proposal: { kind: "another-night" }, at: world.t, matter: "the last of the nights", offered: true };
   return true;
 }
 
@@ -236,5 +242,8 @@ export function leaveForTonight(world: World): GameEvent | null {
   if (whyNotAnotherNight(world) !== null) return null;
   world.service!.ended = "refused";
   world.officers.inquiry = null;
-  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", ...(world.service!.unsignalled ? { unsignalled: true } : toldTomorrow(world) ? { told: true } : friendsHome(world) ? { home: "alarm" } : friendsGone(world) ? { home: "hour" } : {}), ...(mayComeAgain(world) ? {} : { last: true }), rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
+  return { t: world.t, type: "ServiceEnded", significance: 2, data: { how: "refused", party: "", ...(world.service!.unsignalled ? { unsignalled: true } : toldTomorrow(world) ? { told: true } : friendsHome(world) ? { home: "alarm" } : friendsGone(world) ? { home: "hour" } : {}), ...(mayComeAgain(world) ? {} : { last: oneNight(world) ? "only" : true }), rough: !!world.service!.tooRough || tooHard(world, world.service!) } };
 }
+
+/** Whether the officers would call the wind or the sea too much for a boat now. */
+export const tooHardNow = (world: World): boolean => !!world.service && (tooHard(world, world.service) || world.sea.waveHeight > SURF_MOST);

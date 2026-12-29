@@ -136,18 +136,18 @@ describe("the pilot in his channel", () => {
     });
   });
 
-  it("gives the hours of the bar: from about a quarter past four to about a quarter to eight", () => {
+  it("gives the hours of the bar: from about a quarter to four to about a quarter to eight", () => {
     const b = barWater(start())!;
-    expect(b.from).toBeGreaterThan(at(16, 5));
-    expect(b.from).toBeLessThan(at(16, 25));
-    expect(b.until).toBeGreaterThan(at(19, 30));
-    expect(b.until).toBeLessThan(at(19, 55));
+    expect(b.from).toBeGreaterThan(at(15, 30));
+    expect(b.from).toBeLessThan(at(15, 50));
+    expect(b.until).toBeGreaterThan(at(18, 55));
+    expect(b.until).toBeLessThan(at(19, 20));
   });
 
   it("warns her off the bar while it wants water", () => {
-    const w = put(-2100, 0, at(15, 55));
+    const w = put(-2100, 0, at(15, 20));
     expect(kinds(w)).toContain("bar-water");
-    expect(kinds(put(-2100, 0, at(16, 30)))).not.toContain("bar-water");
+    expect(kinds(put(-2100, 0, at(15, 55)))).not.toContain("bar-water");
   });
 });
 
@@ -238,6 +238,6 @@ describe("the master's advice at anchor in the pool (PC6)", () => {
   it("the aim tells what is left of the tide", () => {
     const s = anchored();
     say(s, "wait 5");
-    expect(levelStep(s.clock.world)!.aim).toMatch(/water on the bar for about three hours/);
+    expect(levelStep(s.clock.world)!.aim).toMatch(/water on the bar for about two hours and a half/);
   }, 60_000);
 });

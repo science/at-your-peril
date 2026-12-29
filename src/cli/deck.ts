@@ -35,7 +35,7 @@ import { orderWreck } from "../orders/wreck.ts";
 import { yaw } from "../orders/yaw.ts";
 import { yawToFire } from "../orders/yaw-fire.ts";
 import { wetSails } from "../orders/wet-sails.ts";
-import { landingToMake, mayComeAgain, offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
+import { landingToMake, mayComeAgain, oneNight, offerSurfCounsel, offerToLeaveNight, offerToWaitForLight, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
@@ -1946,6 +1946,7 @@ function showLightAnswer(world: World, count: number): string {
   if (world.patrol) { const said = nightLight(world, count); if (said) return said; }
   if (world.cliff) { const said = cliffLight(world, count); if (said) return said; }
   if (friendsGone(world)) return "They've gone home, sir: there's nobody ashore to see it.";
+  if (oneNight(world) && count !== 1) return `${numberWords(count).replace(/^./, (x) => x.toUpperCase())} would tell them nothing, sir: one light is all that was settled with them. (answer with one light)`;
   const r = showLight(world, count);
   if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);

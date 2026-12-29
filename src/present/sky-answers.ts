@@ -12,7 +12,8 @@ import { toKnots } from "../core/units.ts";
 import { momentOf } from "../orders/clarity.ts";
 import { masterTides } from "../orders/pilotage.ts";
 import { nextDark, nextDay } from "../orders/raid-council.ts";
-import type { World } from "../orders/world.ts";
+import { wouldStay } from "../orders/officers.ts";
+import { ours, type World } from "../orders/world.ts";
 
 /** The glass feels a change this long before it (s), of so much wind (kn). ESTIMATES. */
 const FELT_BEFORE = 6 * 3600, FELT_KN = 8;
@@ -30,6 +31,20 @@ export function glassNow(world: World): Glass {
 function skyWords(world: World): string {
   if (world.overcast) return "it's thick overhead, and I can read nothing in it";
   return world.sky?.dark ? "the stars are clear" : "there's nothing in the sky to windward";
+}
+
+/** "Can we tack at this speed?" (the user's UAT, 2026-12-28). */
+export function staysAnswer(world: World): string {
+  const v = ours(world), slow = toKnots(v.ship.u) < 2;
+  if (v.crew.moored) return "She's at anchor, sir. She must be under way first.";
+  if (v.ship.aground) return "She's aground, sir. She'll do nothing till she's afloat.";
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return v.crew.manoeuvre.kind === "tack" ? "We're about it now, sir." : "Not till she's done with what she's at, sir.";
+  if (toKnots(world.wind.meanSpeed) < 1) return "There's no wind to do it with, sir.";
+  switch (wouldStay(world)) {
+    case "yes": return "She'll stay, sir. (tack)";
+    case "doubt": return "She may, sir, and she may not. I'd sooner give her more way first. (make all sail; or tack)";
+    case "no": return slow ? "I'd not try it, sir: she'd miss stays. She wants more way on her first, or I can wear her. (make all sail; or wear ship)" : "I'd not try it, sir: she'd miss stays. I can wear her, if there's room to leeward. (wear ship)";
+  }
 }
 
 /** "Will the wind hold?" */

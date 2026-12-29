@@ -7,7 +7,7 @@ Settled by interview the same day. Where an older plan says otherwise, this one 
 ## The shape
 
 1. **Jersey.** The inn is by day, in the afternoon: the words move, and the paintings stay. Then the castle, the passengers and the orders.
-2. **The landing night, one night on one map: the pilot's channel** (T241, T256). It has two ways, and the captain chooses by what he does.
+2. **The landing night, one night on one map: the pilot's channel** (T241, T256). It is the 28th of November and no other (T263): missed, the hundred and twenty are destroyed and the mission has failed. It has two ways, and the captain chooses by what he does.
    - **Into the pool.** The user calls it the "winning strategy" for accolades. The ship lies in the pool, and the boats make trip after trip.
    - **Anchored further out.** The cutter and the jolly boat go in and bring back one boatload of royalists, about twenty (the user: "maybe 20?"). "Playing it safe isn't terrible", but the first raid costs so many of them that afterwards our marines and seamen go forward, and a raid fails more often.
 3. **The week, three choices.** Three mornings with a council matter. The other days pass in a few lines.

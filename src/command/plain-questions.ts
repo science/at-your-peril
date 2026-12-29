@@ -35,6 +35,13 @@ const HOLDS = [
   /^(?:will|is) (?:it|there) (?:going to )?(?:be )?(?:blow(?: up| harder| hard| a gale)?|a gale|a storm|a blow|more wind)(?: (?:tonight|later|before .+))*$/,
 ];
 
+const TACKS = "(?:tack|stay|go about|come about|go round|come round|tack her)", AT_THIS = "(?: (?:at this speed|at this pace|like this|as we are|as she is|now|here|yet|with this way on(?: her)?|in this wind|in this sea|under this sail))*";
+const STAYS = [
+  new RegExp(`^(?:can|will|would|could|shall) (?:we|she|the ship) (?:be able to )?${TACKS}${AT_THIS}$`), new RegExp(`^will (?:we|she) miss stays${AT_THIS}$`),
+  new RegExp(`^(?:have we|has she|is there|do we have|does she have) (?:got )?(?:the |enough )?(?:way|speed)(?: enough)?(?: on(?: her)?)? to ${TACKS}${AT_THIS}$`),
+  new RegExp(`^(?:are we|is she) (?:going |moving |sailing )?(?:fast|quick|slow) ?(?:enough )?to ${TACKS}${AT_THIS}$`), new RegExp(`^(?:are we|is she) (?:going |moving |sailing )?too slow(?:ly)? to ${TACKS}${AT_THIS}$`),
+];
+
 const HOW_LONG = "(?:how long(?: is it| have we| will it be| do we have)?|how much (?:time|longer)(?: is there| have we)?)(?: got)?(?: left)? (?:till|until|to|before)", WHEN = "(?:when|what time|at what time|how soon)";
 const TIDES: readonly (readonly ["high" | "low" | "turn", RegExp])[] = [
   ["high", new RegExp(`^${HOW_LONG} (?:it is |it's )?(?:the )?(?:high water|top of (?:the )?tide|tide is (?:high|full|in|up)|ebb(?: (?:makes|starts|begins|sets in))?|tide (?:goes out|falls|starts to (?:fall|go out|ebb)))$|^${WHEN} (?:does|will|is) (?:the )?(?:ebb|tide) (?:to )?(?:make down|start (?:to (?:fall|ebb|go out)|falling|ebbing|going out)|begin(?: to (?:fall|ebb|go out))?|go out|fall)$|^${WHEN} (?:does|will) the ebb (?:make|start|begin|set in)$`)],
@@ -57,6 +64,7 @@ export function readPlainAsk(said: string): Intent | null {
   if (any(TAKES, said)) return { kind: "ask", about: "party", of: "trip" };
   if (any(CARRIES, said)) return { kind: "ask", about: "party", of: "holds" };
   if (any(HOLDS, said)) return { kind: "ask", about: "weather", of: "hold" };
+  if (any(STAYS, said)) return { kind: "ask", about: "weather", of: "stays" };
   const tide = TIDES.find(([, f]) => f.test(said))?.[0];
   if (tide) return { kind: "ask", about: "tide", of: tide };
   if (any(LIGHT, said)) return { kind: "ask", about: "hour", of: "day" };

@@ -42,7 +42,7 @@ describe("how many trips can we make?", () => {
     const t = tripsFor(s.clock.world)!, can = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
     expect(said).toMatch(can >= SOLDIERS ? /time enough for the hundred and twenty still to come/ : /at the most, and there are a hundred and twenty still to come/);
   });
-  it("too late for another, he says so", () => expect(say(inPool(at(19, 20)), "how many trips can we make?")).toMatch(/no time for another, sir.*a hundred and twenty still to come/));
+  it("too late for another, he says so", () => expect(say(inPool(at(18, 45)), "how many trips can we make?")).toMatch(/no time for another, sir.*a hundred and twenty still to come/));
   it("the bar shut on her, there is all night for it", () => expect(say(inPool(at(20, 30)), "how many trips can we make?")).toMatch(/As many as they'll stay for, sir, now the bar has shut on us/));
   it("all of them aboard: there are none to fetch", () => {
     const s = inPool(at(18)); soldiersOf(s.clock.world)!.ferried!.aboard = SOLDIERS;
@@ -69,6 +69,12 @@ describe("how long will the boats take, and how many can they carry?", () => {
   });
 });
 
+describe("can we tack at this speed? (the user's UAT, 2026-12-28)", () => {
+  const off = (kn: number, short = false) => { const w = bay(); if (short) for (const [n, x] of Object.entries(ours(w).ship.sails)) if (!/topsail|jib/.test(n)) x.stage = "furled"; const me = ours(w).ship; me.heading = 258 + 68; me.u = kn * 0.5144; ours(w).crew.helm.order = { kind: "wind", twa: -68 }; return session(w, "pilots-channel"); };
+  it("way enough on her: she'll stay, and it is no order to tack", () => { const s = off(4.5); expect(say(s, "can we tack at this speed?")).toMatch(/aster\)?: She'll stay, sir/); expect(ours(s.clock.world).crew.manoeuvre).toBeFalsy(); });
+  it("next to none, and under short sail: he'd not try it, and says what would serve", () => expect(say(off(1, true), "can we tack at this speed?")).toMatch(/aster\)?: I'd not try it, sir: .*(?:more way|wear)/));
+});
+
 describe("will the wind hold?", () => {
   it("nothing coming: the glass is steady, and he will not answer for it", () => expect(say(session(cove(), "landing"), "will the wind hold?")).toMatch(/aster\)?: I think so, sir\. The glass is steady.*I'd not answer for the wind till morning/));
   it("a gale some hours off: the glass is falling", () => {
@@ -86,7 +92,7 @@ describe("will the wind hold?", () => {
 describe("the tide and the day", () => {
   it("how long till high water, and the hour of it", () => {
     const s = session(bay(), "pilots-channel");
-    expect(say(s, "how long till high water?")).toMatch(/About two hours and three quarters, sir\. It's high water about six o'clock in the evening, by my tables, and the ebb makes after it\./);
+    expect(say(s, "how long till high water?")).toMatch(/About two hours and three quarters, sir\. It's high water about half past five in the afternoon, by my tables, and the ebb makes after it\./);
     expect(say(s, "how long until the tide turns?")).toBe(say(s, "how long till high water?"));
   });
   it("when does it get light: day yet, and when it breaks; by night, when it breaks", () => {

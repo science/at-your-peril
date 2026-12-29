@@ -728,6 +728,14 @@ function stayingAgainst(world: World): "way" | "sea" | "light" | "" {
   return kn < LIGHT_AIR_KN ? "light" : "";
 }
 
+/** What chance he gives her of staying, put about as she is. It draws nothing from the world's dice. */
+function stayingChance(world: World): number {
+  const v = ours(world), env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: streamAt(world, v.ship) };
+  return chanceOfStaying(v.ship, v.crew.helm, v.cls, env, v.crew.weatherliness.closeHauledTwa, reckoningSeed(world), v.crew.boat, { wind: world.wind.params, samples: TACK_TRIES });
+}
+/** "Can we tack at this speed?": as he would judge the order. */
+export const wouldStay = (world: World): "yes" | "doubt" | "no" => { const chance = stayingChance(world); return chance >= DOUBT_BELOW ? "yes" : chance >= 0.5 ? "doubt" : "no"; };
+
 export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, first = specs[0], v = ours(world);
   if (specs.length === 1 && turnsAtAnchor(v, first)) return null; // the sweeps turn her where she lies
@@ -738,9 +746,7 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
   if (first?.kind === "steer") return questionCourse(world, first, specs);
   if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
-  const env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: streamAt(world, v.ship) };
-  const chance = chanceOfStaying(v.ship, v.crew.helm, v.cls, env, v.crew.weatherliness.closeHauledTwa, reckoningSeed(world), v.crew.boat,
-    { wind: world.wind.params, samples: TACK_TRIES });
+  const chance = stayingChance(world);
   if (chance >= DOUBT_BELOW) return null;
   const facts = { chance: chance.toFixed(1), way: toKnots(v.ship.u) < 2 ? "little" : "some" };
   const his = ofKind("will-miss-stays");

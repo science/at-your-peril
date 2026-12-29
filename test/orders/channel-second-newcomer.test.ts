@@ -47,7 +47,7 @@ function there(o: There = {}): Session {
 
 describe("a boat coming back to the ship fast on the sand", () => {
   it("is pulled to her, as to a ship at anchor, and not left beating about in shoal water under her lugs", () => {
-    const s = there({ along: 156, off: -42, t: at(20, 6), heading: PILOTS_LINE });
+    const s = there({ along: 156, off: -42, t: at(19, 31), heading: PILOTS_LINE });
     say(s, "wait 1");
     expect(ours(s.clock.world).ship.aground).toBeTruthy();
     say(s, "bring off the soldiers");
@@ -92,7 +92,7 @@ describe("the light gone, and she outside yet", () => {
   it("asked what he would advise, the master speaks of the channel, and does not send her in to the cove", () => {
     const said = say(dark(), "what would you advise?");
     expect(said).toMatch(/the marks/);
-    expect(said).toMatch(/come back tomorrow/);
+    expect(said).toMatch(/send the boats in/); expect(said).not.toMatch(/tomorrow/);
     expect(said).not.toMatch(/keep the offing|ten fathoms|the cove bears/);
   });
 
@@ -120,7 +120,7 @@ describe("the light gone, and she outside yet", () => {
 
 describe("what he and the pilot say of the marks", () => {
   const seen = (along: number, off: number, heading = PILOTS_LINE) => {
-    const w = there({ ashore: false, along, off, heading, t: at(16, 25) }).clock.world;
+    const w = there({ ashore: false, along, off, heading, t: at(15, 50) }).clock.world;
     for (const k of ["main-topsail", "fore-topsail"] as const) if (ours(w).ship.sails[k]) ours(w).ship.sails[k]!.stage = "set";
     ours(w).ship.u = 1.5;
     return w;
@@ -172,7 +172,7 @@ describe("on the sand", () => {
   });
 
   it("the tide lost with her on the bank, she is on the sand in what is told, though the bar is shut", () => {
-    const s = there({ along: 156, off: -60, t: at(20, 6), heading: PILOTS_LINE });
+    const s = there({ along: 156, off: -60, t: at(19, 31), heading: PILOTS_LINE });
     say(s, "wait 1");
     expect(ours(s.clock.world).ship.aground).toBeTruthy();
     expect(sandChecks(s.clock.world).find((f) => f.kind === "tide-lost")!.facts.sand).toBe("yes");
@@ -210,7 +210,7 @@ it("the leadsman with less than a fathom under his hand calls the feet, and not 
 });
 
 it("standing out over the ground by the bar with water enough on it, nobody asks to heave her to on it", () => {
-  const w = there({ along: -1600, off: 340, t: at(16, 33), heading: PILOTS_LINE + 180 }).clock.world, me = ours(w);
+  const w = there({ along: -1600, off: 340, t: at(15, 58), heading: PILOTS_LINE + 180 }).clock.world, me = ours(w);
   me.ship.u = 2;
   for (let off = 310; off <= 700; off += 30) {
     Object.assign(me.ship, onTheLine(-1600, off)); delete w.reckoned; delete me.pilotSeen;
@@ -220,7 +220,7 @@ it("standing out over the ground by the bar with water enough on it, nobody asks
 });
 
 describe("what any captain would say, on the way in and out", () => {
-  const out = () => { const s = there({ ashore: false, along: -3200, off: 300, t: at(15, 40) }); say(s, "lay off the entry for me"); return s; };
+  const out = () => { const s = there({ ashore: false, along: -3200, off: 300, t: at(15, 5) }); say(s, "lay off the entry for me"); return s; };
   it("is understood by the lexicon alone", () => {
     const s = out();
     for (const line of ["hold the course", "keep her as she goes", "when should we tack for the entry?", "can we lay the entry on this tack?", "can she fetch the entry?", "when does the bar shut?", "when must we be out?",
@@ -233,7 +233,7 @@ describe("what any captain would say, on the way in and out", () => {
     const s = out();
     expect(say(s, "can we lay the entry on this tack?")).toBe(say(s, "how do we beat up to the entry?"));
     expect(say(s, "when should we tack for the entry?")).toBe(say(s, "how do we beat up to the entry?"));
-    expect(say(s, "when does the bar shut?")).toMatch(/until a little before eight o'clock/);
+    expect(say(s, "when does the bar shut?")).toMatch(/until (?:about )?(?:twenty past seven|a quarter past seven|half past seven)/);
   });
 });
 
@@ -247,12 +247,12 @@ describe("lying by the entry for the water", () => {
   const drifts = (w: World) => pilotageChecks(w).some((f) => f.kind === "setting-down");
 
   it("he would have her stand off when the water is long in coming, and not when it is due before she is near the sand", () => {
-    expect(drifts(lying(15, 55, -1980))).toBe(true);
-    expect(drifts(lying(16, 9, -1980))).toBe(false);
+    expect(drifts(lying(15, 20, -1980))).toBe(true);
+    expect(drifts(lying(15, 36, -1980))).toBe(false);
   });
 
   it("the water come, the pilot says so though she lies at the entry with her head in", () => {
-    const w = lying(16, 16), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    const w = lying(15, 41), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
     say(s, "lay off the entry for me");
     expect(channelChecks(w).find((f) => f.kind === "bar-water")?.facts.now).toBe("yes");
   });
@@ -269,14 +269,14 @@ describe("the light gone with her in the channel", () => {
   }, 60_000);
 
   it("and says nothing of it going out", () => {
-    const w = there({ along: -1073, off: -5, t: at(19, 10) }).clock.world;
+    const w = there({ along: -1073, off: -5, t: at(18, 35) }).clock.world;
     ours(w).ship.u = 1.5;
     expect(channelChecks(w).some((f) => f.facts.dark)).toBe(false);
   });
 });
 
 it("she stands out as he told her to, and he does not call her back to the marks before she is clear", () => {
-  const w = there({ ashore: false, along: -1600, off: 75, t: at(16, 28), heading: PILOTS_LINE + 160 }).clock.world;
+  const w = there({ ashore: false, along: -1600, off: 75, t: at(15, 53), heading: PILOTS_LINE + 160 }).clock.world;
   ours(w).ship.u = 1; ours(w).crew.helm.order = { kind: "wind", twa: -60 };
   expect(channelChecks(w).some((f) => f.kind === "off-the-line")).toBe(false);
 });

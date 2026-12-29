@@ -159,13 +159,10 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     hidden: true,
     describe: "The pilot's channel.\n"
-      + "HMS Pelican, 18, brig-sloop, under plain sail off a bay whose head is all sand, at a quarter past three in the afternoon, the 29th of November; close-hauled to the north-west in a light breeze from west by south, the flood making against her, an hour and a half of light left. "
-      + "The passengers and a Jersey pilot are aboard. Take her in by his marks, land them, and have her out before the ebb. orders has his directions. "
+      + "HMS Pelican, 18, brig-sloop, under plain sail off a bay whose head is all sand, at twenty minutes to three in the afternoon, the 28th of November; close-hauled to the north-west in a light breeze from west by south, the flood making against her, two hours of light left. "
+      + "The passengers and a Jersey pilot are aboard. Take her in by his marks, land them, bring off what soldiers you can, and have her out before the ebb. There is no other night for it. orders has his directions. "
       + "The clock stands until you let it run: first work out on the chart the entry, the line in and the pool." + BEING_BUILT,
-    // The night it is, of the three (the-night-joined.md, J1).
-    describeWorld: (w) => { const d = new Date(w.epoch!).getUTCDate(), as = SCENARIOS["pilots-channel"]!.describe; return d === 28 ? as.replace("at a quarter past three in the afternoon, the 29th", "at twenty minutes to three in the afternoon, the 28th").replace("an hour and a half of light left", "two hours of light left")
-      : d === 30 ? as.replace("at a quarter past three in the afternoon, the 29th", "at four in the afternoon, the 30th").replace("an hour and a half of light left", "the light going").replace("Take her in by his marks, land them, and have her out before the ebb.", "There will be no water on the bar until the marks are gone: lie outside the sands, land them with the boats, and bring off what soldiers you can.").replace("first work out on the chart the entry, the line in and the pool", "first settle on the chart where she is to lie") : as; },
-    create: (seed?: number, o?: ScenarioOptions) => pilotsLevel(seed ?? 1, landingNightOf(o?.night), o?.cove),
+    create: (seed?: number) => pilotsLevel(seed ?? 1),
   },
   // The pickup in the pilot's bay (the-pilots-channel.md, "The pickup in the same bay"): by name, until the channel is joined to the career.
   "pickup-bay": {

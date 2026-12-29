@@ -422,10 +422,9 @@ up into the tide by as much as keeps the marks in one. She may not be able to po
 is there too. The master then offers the nearest course that she can lie. Answer him, for until you do
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
-**Three nights.** The order gives you the 28th, the 29th or the 30th of November, and the tide is about forty minutes later on each. On the 28th
-there is an hour of water on the bar with the marks in sight. On the 29th there is half an hour. On the 30th the water comes when the light has gone,
-so the ship cannot be taken in: anchor her outside the sands before dark, and send the boats from there. By itself the level is the 29th.
-`npm start pilots-channel -- --night 28` plays the first night, and `--night 30` the last.
+**One night.** The order gives you the 28th of November and no other. There is water on the bar from twenty to four until twenty past seven, and the marks can be made
+out until a quarter to five. The men on the beach go up from it at nine, and by daybreak they will have been hunted down. If the four are not landed that night the service has
+failed. `Call off the landing` gives it up, and the master asks first. If you miss the marks, anchor outside the sands and send the boats: they can land the four, and bring off one load.
 
 **It begins at the chart.** When the page opens you are in your cabin, with the clock stopped and the chart up. Two pages lie over it. The first
 is your order. The second says where you stand: what hangs upon taking the ship in, the tide, and what is to be done first. Press **To the chart**. The pilot has put

@@ -1497,7 +1497,7 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     time, at your word. "Anchor outside the sands" lies out of the
                                     channel, with time for one load, till nine. "send both boats"
 Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
-"where are they?", "call off the landing" (another night).
+"where are they?", "call off the landing" (the pilot's channel has no other night).
 The party and the place may be left out when there is only one. Ordered while she is being hoisted
 out, she goes when she is manned.
 
@@ -1711,6 +1711,7 @@ What you may ask, and who answers:
   how long till high water?                 the master, by his tables ("until the tide turns" too)
   when does it get light?                   daybreak and sunrise
   will the wind hold?                       the master, by the sky and the glass
+  can we tack at this speed?                whether she has way enough on her to stay
 
 The glass is the barometer. It falls some hours before a great deal more wind and rises before a
 great deal less. It says nothing of a small change, nor of a shift of wind, and he will never

@@ -23,8 +23,9 @@ it once after the rebase, because where both sides changed the same lines both v
 ## The safe way on the landing night (T258, 2026-12-28)
 
 `npm start pilots-channel`, the ship anchored outside the sands. Tests: `test/orders/ferry-outside.test.ts`.
-**The last night of the three** (`the-night-joined.md`, J1): `boatsOnly` (`src/orders/channel-outside.ts`) says that the marks will be gone before the bar has water. The first lieutenant
-then has her anchored outside (`anchorOutside`), the pilot says nothing of the bar, and when the light shows the boats are offered with no other night. Tests: `test/orders/channel-outside.test.ts`.
+**One night, and no other** (T263, `the-night-joined.md`): `oneNight(world)` in `src/orders/surf-counsel.ts` is the landing in the pilot's channel, and `mayComeAgain` is false for it. Anything an officer says of
+tomorrow must ask `mayComeAgain`, and of two lights `oneNight`. Facts and events carry `last: "only"`. The night lost is told by `nightLostWords` (`night-out-words.ts`) and kept by `channelNightEnded`.
+With the light gone and she outside, the first lieutenant has her anchored (`anchorOutside`, `src/orders/channel-outside.ts`) and offers the boats. Tests: `test/cli/pilots-nights.test.ts`, `test/orders/channel-outside.test.ts`.
 
 - **What was wrong:** nothing kept a captain outside from sending the cutter to and fro all night. Eighty men were aboard by one in the morning, with nothing risked. The officers said that the soldiers could not come off without the ship, so nobody tried it.
 - **The rule:** the soldiers go up from the beach at nine (`Ferried.until`, the hour at which the friends go home). By ten the bay is dry sand inside the bar. `ferryLeft`, `onBeach` and `soldiersGone` in `src/orders/ferry.ts` hold it, so that whoever asks how many are to come gets it right; `tripsTillGone` counts the trips there is time for, and no boat is sent that would find the beach empty (`goneBefore`). It holds in the pool too, for a ship that is shut in.
