@@ -236,6 +236,7 @@ export class ChartPage {
 
   /** Where a pencil mark or printed mark was last drawn (the browser test). */
   screenOf(id: string): { px: number; py: number } | null {
+    if (id === "her place") return this.ownAt && { px: this.ownAt.px, py: this.ownAt.py };
     const t = this.targets.find((x) => x.kind === "pencil" && x.id === id) ?? this.printedAt.find((x) => x.name === id);
     return t ? { px: t.px, py: t.py } : null;
   }

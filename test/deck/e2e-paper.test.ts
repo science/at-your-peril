@@ -60,16 +60,18 @@ describe.skipIf(!RUN)("his written orders laid before him as a level begins", ()
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
   it("the card of the keys (F1) is wholly on the page, and can be read to its last line", async () => {
+    // A browser of its own for each, closed after it: a page left open goes on drawing the sea, and slows every test after this one.
     for (const height of [720, 900]) {
-      const page: Page = await browser.newPage({ viewport: { width: height === 720 ? 1280 : 1440, height }, deviceScaleFactor: 1 });
+      const own = await deckBrowser(), page: Page = await own.newPage({ viewport: { width: height === 720 ? 1280 : 1440, height }, deviceScaleFactor: 1 });
       await page.goto(`${server.url}deck/${VIEW}`);
-      await page.waitForFunction(() => { const h = (window as unknown as { __deck?: DeckHandle }).__deck; return !!h && h.connected && h.framesIn > 0; });
+      await page.waitForFunction(() => { const h = (window as unknown as { __deck?: DeckHandle }).__deck; return !!h && h.connected && h.framesIn > 0; }, undefined, { timeout: 60_000 });
       await page.keyboard.press("F1");
       const r = await page.evaluate(() => {
         const k = document.querySelector("#keys") as HTMLElement; k.scrollTop = k.scrollHeight;
         const b = k.getBoundingClientRect(), last = k.querySelector("li:last-child")!.getBoundingClientRect();
         return { shown: !k.hidden, top: b.top, under: innerHeight - b.bottom, last: b.bottom - last.bottom };
       });
+      await own.close();
       expect(r.shown).toBe(true); expect(r.top).toBeGreaterThanOrEqual(0); expect(r.under).toBeGreaterThanOrEqual(0); expect(r.last).toBeGreaterThanOrEqual(0);
     }
   });
@@ -88,6 +90,8 @@ describe.skipIf(!RUN)("his written orders laid before him as a level begins", ()
     await d.page.keyboard.press("Escape");
     expect(await d.shut()).toBe(true);
     expect(flat(await d.page.textContent("#written"))).toContain(flat(w.aim!));
+    // The slate is written again with the next frame drawn, which is a moment late on a busy machine.
+    await d.page.waitForFunction((aim) => document.querySelector("#slate")!.textContent!.replace(/\s+/g, " ").includes(aim), flat(w.aim!), { timeout: 20_000 }).catch(() => {});
     expect(flat(await d.page.textContent("#slate"))).toContain(`Aim: ${flat(w.aim!)}`);
     expect(s.clock.world.t).toBe(t0);
   }, 60_000);

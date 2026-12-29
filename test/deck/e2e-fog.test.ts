@@ -205,12 +205,12 @@ describe.skipIf(!RUN)("the captain's view in the browser: into the fog, and belo
       expect(Math.hypot(after.at!.px - first.at.px, after.at!.py - first.at.py)).toBeGreaterThan(40);
       await page.evaluate(() => (window as unknown as E).__deck.chartTool("move"));
     }
-    // The rule (CT8): a leg from her plotted position fills the order line with its order.
+    // The rule (CT8): a leg from her place, by the reckoning once that has carried her on from the last fix (T265), fills the order line with its order.
     type D = { __deck: { chart: () => { pencil: { id: string; kind: string; t: number }[] }; chartTool(t: string): void; chartScreen(id: string): { px: number; py: number } | null; chartLegs: number } };
     const own = await page.evaluate(() => {
       const d = (window as unknown as D).__deck, ps = d.chart().pencil.filter((m) => m.kind === "position").sort((a, b) => b.t - a.t);
       d.chartTool("rule");
-      return { first: ps[ps.length - 1]!.id, at: d.chartScreen(ps[0]!.id)! };
+      return { first: ps[ps.length - 1]!.id, at: d.chartScreen("her place")! };
     });
     await page.mouse.move(own.at.px, own.at.py); await page.mouse.down();
     for (const k of [1, 2, 3, 4, 5]) await page.mouse.move(own.at.px + 30 * k, own.at.py - 16 * k);
