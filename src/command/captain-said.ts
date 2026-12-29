@@ -34,6 +34,12 @@ export function afterYes(line: string, asked: string, placed: (l: string) => boo
   return joined || pieces.length < said.length || rest.endsWith("?") || placed(rest) ? rest : null;
 }
 
+/** "Yes, not a glimmer. And let the men rest on their oars.": the yes as he put it, for Jev to read, and what he said after it, which was dropped. */
+export function yesThen(line: string): string[] | null {
+  const said = line.split(/(?<=[.?!;])\s+/), rest = said.slice(1).filter((p) => p.trim().endsWith("?") || !isRemark(p));
+  return LEAD.test(line) && rest.length ? [said[0]!, rest.join(" ")] : null;
+}
+
 const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk|up we go)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|with me|with you|together|we go|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
 /** "Let's go up on deck, I want to see it for myself": where he is going; null when it is no walk of his. */
 export function walkSaid(words: string): "deck" | "below" | null {
