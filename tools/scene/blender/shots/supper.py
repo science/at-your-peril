@@ -29,7 +29,7 @@ def table(cloth_on=True):
     for y in (Y0 + 0.08, Y1 - 0.08): u.append(box("rail", (X1 - X0 - 0.3, 0.022, 0.085), (0, y, T - 0.066), mat=mah, bev=0.003))
     join(u, "under")
     if not cloth_on: return
-    linen, over, nx, ny, v, f = cloth((0.60, 0.575, 0.51), 900.0, 0.9, 0.25, 0.35), 0.16, 230, 120, [], []
+    linen, over, nx, ny, v, f = cloth((0.60, 0.575, 0.51), 900.0, 0.9, 0.25, 0.35), 0.27, 260, 150, [], []
     for j in range(ny + 1):
         for i in range(nx + 1):
             x, y = X0 - over + (X1 - X0 + 2 * over) * i / nx, Y0 - over + (Y1 - Y0 + 2 * over) * j / ny
