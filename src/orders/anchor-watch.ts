@@ -99,7 +99,8 @@ function watchChecks(world: World, v: Vessel): Seen[] {
  * shut on her (played as told, 2026-12-28). Riding to a bower, or among the pilot's sands, he would slip it, for to weigh it hauls her to it; with nothing else down, weigh it.
  */
 function hauledChecks(v: Vessel): Seen[] {
-  const tackle = tackleOf(v), a = tackle.find((x) => x.hauls && x.where === "down" && !x.work);
+  // The hands heaving on it yet are doing her no good either: she lay two hours and a half to one that came home as fast as it was hove in (a newcomer's play, 2026-12-28).
+  const tackle = tackleOf(v), a = tackle.find((x) => x.hauls && x.where === "down" && (!x.work || (x.work.kind === "heave" && !x.work.weigh && v.clearSince === undefined)));
   if (!a) return [];
   const slip = tackle.some((x) => x.where === "down" && !x.lead);
   return [noticed("stream-offered", { grace: 0, facts: { anchor: anchorName(a.id), holds: slip ? "slip" : "weigh" }, matter: `holds:${a.id}`, proposal: { kind: "anchor", deck: { kind: "anchor", what: slip ? "slip" : "weigh", anchor: a.id } } })];

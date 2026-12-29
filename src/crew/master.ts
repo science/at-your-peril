@@ -232,23 +232,31 @@ function mainComing(h: SailHandling, ship: ShipState, cls?: ShipClass): boolean 
   });
 }
 
+/** With less way than this (m/s) on the ground, it holds her. */
+const HELD_FAST = 0.1;
+
 /** One step of the crew's work, before the ship is stepped. */
 export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number, rng: Rng, cls?: ShipClass): CrewEvent[] {
   const events: CrewEvent[] = stepSailHandling(crew.sails, ship, dt);
   // The watch goes on whatever else is in hand: a sighting of every vessel in sight, and of any an order is about.
   stepWatch(crew.watch, ship, dt, [crew.station?.target, crew.herCourse?.target]);
+  // Held fast on the ground she neither tacks nor wears, and there is nothing to con her by: he goes on with it when she floats. He called the hands about on the sand, and
+  // then reported her in irons every half hour till the morning tide (a newcomer's play, 2026-12-28). A boat is rowed off.
+  const fast = !!ship.aground && !crew.boat && Math.hypot(ship.u, ship.v) < HELD_FAST;
+  if (fast && crew.manoeuvre && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   if (crew.manoeuvre) {
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls, crew.manoeuvre.kind === "heave-to" && mainComing(crew.sails, ship, cls)));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
   if (crew.then && !crew.manoeuvre) { setHelmOrder(crew.helm, crew.then); delete crew.then; }
   // Getting her under way, he starts and watches the manoeuvres that get her out (under-way.md, U2).
-  if (crew.underWay) events.push(...stepUnderWay(crew, crew.underWay, ship, env, dt));
+  if (crew.underWay && !fast) events.push(...stepUnderWay(crew, crew.underWay, ship, env, dt));
   // Tacking or wearing, the braces are in hand: the sailing model does not count the masts weaker from ahead (ShipState.inStays).
   const working = !!crew.manoeuvre && crew.manoeuvre.kind !== "heave-to";
   if (working) ship.inStays = true;
   else if (ship.inStays) delete ship.inStays;
-  if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre, cls));
+  if (fast) { /* nothing to be conned */ }
+  else if (crew.route) events.push(...stepRoute(crew, crew.route, ship, env, !crew.manoeuvre, cls));
   else if (crew.task?.kind === "beat" && !crew.manoeuvre) events.push(...stepBeat(crew, crew.task, ship, env, cls));
   else if (crew.task?.kind === "alongside" && !crew.manoeuvre) events.push(...stepAlongside(crew, crew.task, ship, env, dt, cls));
   // Hove to by a vessel making a little way, she has drawn off: he fills away and closes her again (T141).

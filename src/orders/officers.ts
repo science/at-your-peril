@@ -536,6 +536,12 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     delete o.memory[o.inquiry.matter];
     o.inquiry = null;
   }
+  // Darkening ship can wait on anything he or another would ask, and is asked afresh after it: unanswered, it kept them all silent for six hours, she on the sand and the
+  // friends' light showing, till the night was lost (a newcomer's play, 2026-12-28).
+  if (o.inquiry?.kind === "lights-showing" && comeDue("objective")) {
+    delete o.memory[o.inquiry.matter];
+    o.inquiry = null;
+  }
   // A question that can wait gives way to the ship gone for being the wrong one, or the guns idle under fire (T184).
   if (o.inquiry && CAN_WAIT.has(o.inquiry.kind) && o.findings.some((f) => FIGHT_FIRST.has(f.kind) && t >= f.dueAt && mayRaise(world, f, t, inAction)) && !world.wounded) {
     delete o.memory[o.inquiry.matter];
@@ -565,14 +571,16 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry) {
     // A word for the helm that asks nothing is said over it, and the question stands: left unanswered, the master's of anchoring kept the pilot silent till she struck
     // (a newcomer's play, 2026-12-28).
-    const word = o.findings.find((x) => specOf(x.kind).helm && !x.proposal && t >= x.dueAt && mayRaise(world, x, t, inAction));
+    // Over the question of our lights, any word is.
+    const lights = o.inquiry.kind === "lights-showing";
+    const word = o.findings.find((x) => (lights || specOf(x.kind).helm) && !x.proposal && t >= x.dueAt && mayRaise(world, x, t, inAction));
     return word ? [...said, remarked(o, word, t)] : said;
   }
 
   const due = o.findings
     // The captain below wounded (--nerve): what an officer would propose is the first lieutenant's to decide, not put to him.
     .filter((f) => t >= f.dueAt && mayRaise(world, f, t, inAction) && !(world.wounded && puts(world, f)))
-    .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)));
+    .sort((p, q) => PRIORITY[p.nature] - PRIORITY[q.nature] || Number(FIGHT_FIRST.has(q.kind)) - Number(FIGHT_FIRST.has(p.kind)) || Number(p.kind === "lights-showing") - Number(q.kind === "lights-showing"));
   // That there is nothing to do is said last, when no other question is due or soon will be (call-offer.ts).
   let f = due.find((x) => x.kind !== "call-offered") ?? due[0];
   if (world.judging) { // put to a judge (judged.ts; T247, A7)

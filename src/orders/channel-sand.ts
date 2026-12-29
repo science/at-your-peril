@@ -18,6 +18,7 @@ import { BAR_FROM, barWater, channelStage, OUT, pilotAway } from "./channel.ts";
 import { noticed } from "./findings.ts";
 import { GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
+import { friendsGone } from "./lanterns.ts";
 import { boatName } from "./boats.ts";
 import { whereSeen } from "./boat-officer.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
@@ -81,7 +82,7 @@ export function shutIn(world: World): { opens: number } | null {
 }
 
 /** The passengers' part of the night is over: landed and the boat back, or too late for it. */
-const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land")) || world.t >= TOO_LATE;
+const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land")) || (friendsGone(world) && !onErrand(world, "land")) || world.t >= TOO_LATE;
 
 /**
  * It is time to weigh, if she is to be out over the bar on this tide: the first lieutenant asks, with the pilot away in the jolly boat, who would else have spoken of the bar.
@@ -116,7 +117,8 @@ export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
   if (sand && (!sand.lifts || sand.at !== undefined) && !pilotAway(world)) {
     out.push(noticed("on-the-sand", {
-      grace: PILOT_LOOKS, proposal: null, matter: sand.lifts ? "lifts" : "stays",
+      // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28).
+      grace: PILOT_LOOKS, proposal: null, matter: `${sand.lifts ? "lifts" : "stays"}|${Math.round(ours(world).ship.aground!.since)}`,
       facts: { ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
     }));
   }

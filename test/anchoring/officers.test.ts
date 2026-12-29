@@ -7,7 +7,7 @@ import { knots } from "../../src/core/units.ts";
 import { describe, expect, it } from "vitest";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { letGo, tackleOf, weigh } from "../../src/orders/anchors.ts";
+import { heaveTo, letGo, tackleOf, weigh } from "../../src/orders/anchors.ts";
 import { anchorsSeen } from "../../src/present/anchors-seen.ts";
 import { DRIVING_M, ridingAnswer } from "../../src/orders/anchor-watch.ts";
 import { stepWorld } from "../../src/orders/world.ts";
@@ -101,6 +101,13 @@ describe("afloat again, with the anchor still out that was to haul her off (2026
     expect(describeEvent(q, w)).toMatch(/^First lieutenant: She's afloat, sir, and the stream anchor's still out .* Shall I slip it, with a buoy on the end\?$/);
     const s = createSession(w, { autoPause: "off" }); execute(s, "yes"); execute(s, "wait 2");
     expect(st.where).toBe("slipped");
+  });
+  it("she floats with the hands at the capstan heaving on it: he offers to weigh it all the same, and yes weighs it", () => {
+    const { w, v, st } = afloat(false);
+    expect(heaveTo(w, v, "stream", 10).ok).toBe(true);
+    expect(asked(rideFor(w, 4), "stream-offered")!.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "weigh", anchor: "stream" } });
+    execute(createSession(w, { autoPause: "off" }), "yes");
+    expect(st.work).toMatchObject({ kind: "heave", weigh: true });
   });
   it("with nothing else down, he offers to weigh it; and one laid out for some other purpose he leaves alone", () => {
     expect(asked(rideFor(afloat(false).w, 4), "stream-offered")!.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "weigh", anchor: "stream" } });

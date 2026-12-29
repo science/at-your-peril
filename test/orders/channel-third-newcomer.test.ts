@@ -1,0 +1,88 @@
+/**
+ * Mission 2 played whole by a newcomer on the night of 28 December (docs/review/mission-2-night-of-the-28th.md): what was said that was not so, and what was not said, once
+ * she was on the sand or left to run on. Each test is a thing that stopped him.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { startTack } from "../../src/crew/manoeuvres.ts";
+import { draughtOf } from "../../src/orders/lighten.ts";
+import { envOf, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { keptWorld } from "../support/kept.ts";
+
+const start = keptWorld(() => pilotsLevel(1));
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+const session = (w: World): Session => createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const finding = (e: GameEvent, kind: string) => (e.type === "Inquiry" || e.type === "Remark") && e.data?.kind === kind;
+
+/** Fast on the bank to leeward, no sail set: the four aboard yet, and she showing her lights. */
+function onTheSand(h: number, m = 0): World {
+  const w = start(), me = ours(w);
+  w.t = at(h, m);
+  let off = 40;
+  while (depthAt(w, onTheLine(-700, off)) > draughtOf(me) - 0.5 && off < 120) off += 0.5;
+  Object.assign(me.ship, onTheLine(-700, off), { heading: PILOTS_LINE, u: 0, v: 0, r: 0 });
+  me.crew.helm.order = { kind: "course", heading: PILOTS_LINE };
+  for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+  delete w.reckoned; delete w.channel!.planning;
+  for (let i = 0; i < 4; i++) stepWorld(w);
+  if (!me.ship.aground) throw new Error("she is not on the sand");
+  return w;
+}
+const steps = (w: World, minutes: number): GameEvent[] => { const out: GameEvent[] = []; for (let i = 0; i < minutes * 120; i++) out.push(...stepWorld(w)); return out; };
+
+describe("a question left unanswered does not silence the others", () => {
+  it("asked whether to darken ship and given no answer, the pilot and the first lieutenant go on about the sand and the friends' light", () => {
+    const w = onTheSand(17, 10);
+    for (let i = 0; i < 1200 && w.officers.inquiry?.kind !== "lights-showing"; i++) stepWorld(w);
+    expect(w.officers.inquiry?.kind).toBe("lights-showing");
+    const said = steps(w, 5);
+    expect(said.some((e) => finding(e, "on-the-sand"))).toBe(true);
+  }, 60_000);
+});
+
+describe("the evening lost on the sand", () => {
+  it("is told, with the question of our lights still open", () => {
+    const w = onTheSand(20, 56);
+    expect(w.officers.inquiry?.kind).toBe("lights-showing");
+    const said = steps(w, 10);
+    expect(said.filter((e) => finding(e, "tide-lost"))).toHaveLength(1);
+  }, 60_000);
+});
+
+describe("on the sand with their light showing", () => {
+  it("the first lieutenant asks to send the four in from where she lies", () => {
+    const w = onTheSand(17, 25); ours(w).lights = "darkened";
+    const said = steps(w, 30).filter((e) => e.type === "LevelReminder").map((e) => String(e.data!.words)).join("\n");
+    expect(said).toMatch(/Their light's showing, sir, and the boats can go in from where she lies/);
+    expect(said).toMatch(/\(answer with one light, and land the passengers\)/);
+  }, 60_000);
+  it("and asks it though she took the ground steering for the cove, by an order that stands yet", () => {
+    const w = onTheSand(17, 25); ours(w).lights = "darkened";
+    w.levelOrders!.steered = PILOTS_LINE; w.levelOrders!.toward = true;
+    expect(steps(w, 30).filter((e) => e.type === "LevelReminder").map((e) => String(e.data!.words)).join("\n")).toMatch(/Their light's showing, sir, and the boats can go in/);
+  }, 60_000);
+  it("and once they have gone up from the beach he does not speak of waiting for their light", () => {
+    const w = onTheSand(20, 58); ours(w).lights = "darkened"; steps(w, 4);
+
+    expect(say(session(w), "what do we do now?")).not.toMatch(/when the friends' light shows/);
+  }, 60_000);
+});
+
+describe("held fast on the ground", () => {
+  it("nobody goes about, or lies in irons, or box-hauls her", () => {
+    const w = onTheSand(17, 40), me = ours(w);
+    me.crew.manoeuvre = startTack(me.ship, envOf(w), me.crew.weatherliness.closeHauledTwa);
+    steps(w, 2);
+    expect(me.crew.manoeuvre).toBeNull();
+  });
+  it("the leadsman does not call the same water every five minutes", () => {
+    const w = onTheSand(17, 40);
+    say(session(w), "keep the lead going");
+    const calls = steps(w, 60).filter((e) => e.type === "Sounding");
+    expect(calls.length).toBeLessThanOrEqual(5);
+  }, 60_000);
+});

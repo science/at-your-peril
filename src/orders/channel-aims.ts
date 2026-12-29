@@ -194,6 +194,15 @@ export function channelStep(world: World): LevelStep | null {
       ...(orders.length ? { remind: `${f?.outside && atIt ? "The boats are to look for us outside, sir" : "The passengers are ashore, sir, and the tide won't wait"}: there's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
     };
   }
+  if (sand && !me.crew.moored && !onErrand(world, "land")) {
+    const l = lastSeenLantern(world);
+    if (friendsGone(world)) return { aim: `The friends have gone up from the beach, and there is no landing them now. ${sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : "She is on the sand till the morning tide: get her off on it, and out."}` };
+    // Their light showed for three hours and a half with her on the sand, and he spoke of it only when he was asked (a newcomer's play, 2026-12-28).
+    if (l && l.answered === undefined && !world.service?.ended) return {
+      aim: "Their light is showing. Answer it, and land the passengers from where she lies: the boats float where she does not.",
+      remind: "Their light's showing, sir, and the boats can go in from where she lies, sand or no sand. Shall we send the four in? (answer with one light, and land the passengers)",
+    };
+  }
   if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : onErrand(world, "land") ? "She is on the sand till the morning tide. The passengers are on their way in to the beach." : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };
   // The captain means to do it with the boats, or nothing else is left tonight: she lies outside for them.
   const lies = lyingOutside(world);
