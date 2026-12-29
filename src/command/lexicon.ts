@@ -661,7 +661,8 @@ const FRAMES: Frame[] = [
       // The user's words in the UAT of the landing (T93), and the like: "here" and "of water" said too.
       "what's the depth of water here", "what is the depth of water here", "what's the depth of water", "what is the depth of water",
       "what's the depth here", "what is the depth here", "how deep is it here", "how deep is the water here", "what's the sounding here",
-      "what is the sounding here", "what's the water here", "what is the water here", "how much water is there here"],
+      "what is the sounding here", "what's the water here", "what is the water here", "how much water is there here",
+      ...["", " under us", " under her", " under the keel", " under our keel", " under the ship"].flatMap((w) => [`how much water is there${w}`, ...(w ? [`how much water is${w}`, `how much water have we${w}`] : [])])],
     read: nothing({ kind: "ask", about: "depth" }),
   },
   {

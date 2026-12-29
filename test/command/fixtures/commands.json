@@ -3638,7 +3638,11 @@
         "what's the depth of water here?",
         "how deep is it here?",
         "what's the sounding?",
-        "what is the depth here?"
+        "what is the depth here?",
+        "how much water is there under us?",
+        "how much water is there under the keel?",
+        "how much water is under her?",
+        "how much water is there?"
       ],
       "jev": [
         "how much water is under us right now"
