@@ -239,7 +239,8 @@ function falseLog(c: Career): string[] {
 
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {
-  const ship = c.ship.name, first = personIn(c, "first-lieutenant")?.short ?? "your first lieutenant";
+  const ship = c.ship.name, // The first lieutenant, or, if he was lost in the week, the next who is left.
+    left = (["first-lieutenant", "second-lieutenant", "master"] as const).find((r) => personIn(c, r)) ?? "master", first = personIn(c, left)?.short ?? "the master's mate";
   const d = regardOf(c, "dauvergne"), renouf: Effect[] = owedRenouf(c) ? [{ paid: "renouf", pounds: 21 }] : [];
   const w = weekDone(c), alone = inPrivate(c);
   const hard = [w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
@@ -256,7 +257,7 @@ export function serviceClose(c: Career): SceneScript {
             effects: [{ regard: "kerhallec", by: 1 }, { regard: "corlay", by: 1 }, ...lastSeen(c, "castle"), ...renouf] },
           { label: "See them over the side, and stay with your ship.",
             reply: paragraphs(`You see them into the boat and go below. By the time the castle sends for you ${first} has had the decks washed and the people fed, and is waiting for you at the gangway in his best coat.`),
-            effects: [{ regard: "first-lieutenant", by: 1 }, ...lastSeen(c, "ship"), ...renouf] },
+            effects: [{ regard: left, by: 1 }, ...lastSeen(c, "ship"), ...renouf] },
           { label: "Ask Mademoiselle Corlay whether she will cross again.",
             reply: paragraphs(`"If I am asked," she says. "And if it is the ${ship}." She goes down into the boat without waiting for a hand.`),
             effects: [{ regard: "corlay", by: 1 }, { ledger: { who: "corlay", kind: "owes-him", cause: "you carried her over to the Breton coast and brought her off again" } }, ...lastSeen(c, "again"), ...renouf] },

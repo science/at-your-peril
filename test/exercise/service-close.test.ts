@@ -365,6 +365,10 @@ describe("an officer lost in the week", () => {
     expect(text(SCENES["carrow-answer"]!(lostHim(10, "taken")))).toContain("You lost ten of your men, and Mr Robert Ashby, who was taken ashore, was one of them, and I am sorry for it.");
     expect(text(SCENES["carrow-answer"]!(lostHim(1)))).toContain("You lost Mr Robert Ashby, killed, and I am sorry for it.");
   });
+  it("does not wait at the gangway in his best coat: the second lieutenant does, and nobody's regard is moved for the dead", () => {
+    const ship = (c: Career) => SCENES["service-close"]!(c).beats[0]!.choices![1]!, alive = ship(pickupEnded(atPickup([]), "taken-off")), dead = ship(lostHim(10)), said = dead.reply.join(" ").replace(/\s+/g, " "), second = lostHim(10).people.find((p) => p.role === "second-lieutenant")!.short;
+    expect(alive.effects).toContainEqual({ regard: "first-lieutenant", by: 1 }); expect(said).toContain(`${second} has had the decks washed`); expect(said).not.toMatch(/first lieutenant/); expect(dead.effects).not.toContainEqual({ regard: "first-lieutenant", by: 1 });
+  });
   it("and the abbé prays for him by name with the others", () => expect(text(SCENES["service-close"]!(lostHim(10)))).toContain("a mass for them, and for Mr Robert Ashby by name."));
 });
 
