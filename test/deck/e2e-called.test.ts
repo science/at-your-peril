@@ -44,8 +44,8 @@ describe.skipIf(!RUN)("called on deck, played from the page alone", () => {
   }, 180_000);
 
   it("the day fought out, and its end read on the paper", async () => {
-    // How the day goes is the game's: some of them draw off, or the last is driven in.
-    await p.until(/They're drawing off, sir|That's the last of them in, sir/, 60, fought);
+    // How the day goes is the game's: some of them draw off, or have had enough, or run ashore, or the last is driven in.
+    await p.until(/They're drawing off, sir|They've had enough, sir|are breaking off, sir|is hard aground, sir|That's the last of them in, sir/, 60, fought);
     await p.say("stand out to sea");
     await p.until(/The level is over/, 30, fought);
     await p.shot("end");
