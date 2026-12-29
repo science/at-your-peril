@@ -6,6 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
+import { stepWorld, ours } from "../../src/orders/world.ts";
+import { lapse } from "../../src/orders/heard.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 
 describe("a question that lapsed before it was answered", () => {
@@ -34,5 +36,32 @@ describe("a question that lapsed before it was answered", () => {
     expect(reply!.join("\n")).toContain("Master: No need now, sir: she's clear of it.");
     // A second yes has nothing to answer.
     expect(execute(s, "yes").join("\n")).toContain("I don't understand");
+  });
+});
+
+// "Shall I let go the anchor, sir?", and a yes a few minutes on was not understood (a newcomer's play, 2026-12-29).
+describe("a question dropped as time ran on, and the captain's yes a little later", () => {
+  /** The master has asked whether to bend the cables, and the question has been dropped with no answer; so many minutes ago. */
+  const dropped = (minutes: number, meanwhile: (w: ReturnType<typeof raidLevel>) => void = () => {}) => {
+    const s = createSession(raidLevel(3, { night: true }), { scenario: "raid-night", seed: 3, autoPause: "off" }), w = s.clock.world;
+    for (let i = 0; i < 2400 && w.officers.inquiry?.kind !== "cables-unbent"; i++) stepWorld(w);
+    expect(w.officers.inquiry?.kind).toBe("cables-unbent");
+    lapse(w); expect(w.officers.inquiry).toBeNull(); meanwhile(w);
+    for (let i = 0; i < minutes * 120; i++) stepWorld(w);
+    return s;
+  };
+  it("is his answer while the matter stands", () => {
+    const s = dropped(4), said = execute(s, "yes").join("\n");
+    expect(said).toMatch(/cables?/); expect(said).not.toMatch(/understand|No need now/);
+    expect(s.clock.world.officers.inquiry).toBeNull(); expect(ours(s.clock.world).anchors?.some((a) => a.work?.kind === "bend")).toBe(true);
+  });
+  it("and so is his no", () => expect(execute(dropped(2), "no").join("\n")).not.toMatch(/understand|No need now/));
+  it("the matter gone, he says that it has passed", () => {
+    const s = dropped(0, (w) => { for (const a of ours(w).anchors ?? []) a.bent = true; }); stepWorld(s.clock.world);
+    expect(execute(s, "yes").join("\n")).toMatch(/No need now, sir: that's past\./);
+  });
+  it("what he would do having changed, he asks again before he does it", () => {
+    const s = dropped(1), q = s.clock.world.officers.lapsed!.q; q.proposal = { kind: "heave-to" };
+    const said = execute(s, "yes").join("\n"); expect(said).toMatch(/\?/); expect(s.clock.world.officers.inquiry?.kind).toBe("cables-unbent");
   });
 });

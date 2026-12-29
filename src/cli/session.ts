@@ -116,6 +116,7 @@ import { offerToSignal, tellTomorrow } from "../orders/night-signal.ts";
 import { friendsGone, shoreAwaitsAnswer, unseenWords } from "../orders/lanterns.ts";
 import { ridingToAnchor } from "../orders/boat-officer.ts";
 import { BOAT_BLOW, leaveForTonight, mayComeAgain, oneNight, riskTheBoat, surfNow, surfOpinion } from "../orders/surf-counsel.ts";
+import { lapse, lapsedLately, takeUpAgain } from "../orders/heard.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -993,12 +994,17 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     delete s.waitingFor;
     delete s.waitThen;
     // A question that lapsed before it was answered: the officer who asked says there is no need now.
-    const lapsed = s.lastAsked && !world.officers.inquiry && !asked && world.t - s.lastAsked.t <= LAPSED_S ? s.lastAsked : null;
+    // If the matter stands yet, it is before him again, and this is his answer (heard.ts).
+    const late = !world.officers.inquiry && !asked ? lapsedLately(world) : null;
+    const lapsed = late ?? (s.lastAsked && !world.officers.inquiry && !asked && world.t - s.lastAsked.t <= LAPSED_S ? s.lastAsked : null);
     if (lapsed && replyOffline(text)) {
+      const again = takeUpAgain(world);
+      if (again === "answer") return runLine(s, text, undefined, escalate);
       const entry: CommandEntry = { t: world.t, line: text };
       s.history.push(entry);
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
       note(s, { kind: "answer", answer: replyOffline(text)!, tier: "lexicon" });
+      if (again === "asks") { pause(s.clock); return drain(s, [spoken(lapsed.role, inquiryWords(world.officers.inquiry!, world))]); }
       s.lastAsked = null;
       return drain(s, [spoken(lapsed.role, lapsed.nature === "danger" ? ours(world).ship.aground ? "It's too late for that, sir: she's ashore." : "No need now, sir: she's clear of it." : "No need now, sir: that's past.")]);
     }
@@ -2435,7 +2441,7 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   if (look?.is === "here") return [thingHere(world, thing!)];
   if (look?.is === "not") return [thingNot(world, thing!, look)];
   const out: string[] = [];
-  if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) closeInquiry(world);
+  if (!world.officers.inquiry || world.officers.inquiry.kind === "call-offered" || !questionCannotWait(world.officers.inquiry.kind)) lapse(world);
   const m = v.crew.manoeuvre;
   // On her way to the cove, where the light is to be seen, she goes on to it and waits there (a playtest, 2026-12-26: hove to two miles and a half off, she drifted out to five).
   const spec = v.order?.spec, to = w.what === "light" && !w.here && makingFor(world) && spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;

@@ -61,7 +61,7 @@ import type { OrderSpec, GameEvent } from "./types.ts";
 import { designWindKn, judgeSail, presetWithin, recommendSail, withinStress, sailTerms, spareWounded, steeredTwa, type SailCeiling, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
-import { forgetHisOrders, givesWay, PRIORITY, putAgain, saidOver, setAside, type Aside } from "./heard.ts";
+import { forgetHisOrders, givesWay, lapse, PRIORITY, putAgain, saidOver, setAside, type Aside } from "./heard.ts";
 import { answerChecks, goneChecks, lightsChecks, surfChecks, watchSurf } from "./surf-counsel.ts";
 import { tellPlan, watchTomorrow } from "./night-signal.ts";
 import { idleGunsChecks, wrongShipChecks } from "./wrong-ship.ts";
@@ -296,6 +296,8 @@ export interface Officers {
   inquiry: Inquiry | null;
   /** Questions put aside unanswered for a graver one, to be put again (heard.ts). */
   aside?: Aside[];
+  /** The last question dropped with no answer, and when (heard.ts). */
+  lapsed?: Aside;
   /** The matters raised and not acted on, by matterOf: he does not repeat himself before REASK allows. */
   memory: Record<string, Raised>;
   /** Kinds of finding the captain will hear no more of, until he says the officers may speak freely. */
@@ -478,7 +480,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
     // A question about the sail no longer fits the situation. One about the course and the objectives
     // does: a wind shift or a sail set does not change them.
     // Nor does it make flogging canvas safe: that question closes when the canvas is.
-    if (o.inquiry && !o.inquiry.orders && specOf(o.inquiry.kind).closedBy === "conditions") o.inquiry = null;
+    if (o.inquiry && !o.inquiry.orders && specOf(o.inquiry.kind).closedBy === "conditions") lapse(world);
   }
   // Nothing is raised while sail is being made or taken in, or in stays: the clock waits.
   const m = ours(world).crew.manoeuvre;
@@ -529,7 +531,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   });
   keepMemory(o, t);
   // A question whose cause has gone (the captain saw to it himself) is dropped unasked-for.
-  if (o.inquiry && !stands(world, o.inquiry)) o.inquiry = null;
+  if (o.inquiry && !stands(world, o.inquiry)) lapse(world);
   // Asked to haul up the courses and given no answer (T137, Q6, the user's interview, 2026-12-20): two minutes on, with
   // the enemy closing inside half a mile, the master does it himself, as the captain's yes would, and says so.
   if (o.inquiry?.kind === "fighting-sail" && t - o.inquiry.at >= FIGHTING_SAIL_WAIT && (closingFoe(world)?.range ?? Infinity) <= HALF_MILE) {
@@ -567,6 +569,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const matter = raised(o, f, t);
   o.inquiry = { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal!, at: t, matter };
   if (o.aside) o.aside = o.aside.filter((a) => a.q.matter !== matter);
+  delete o.lapsed;
   askedOnce(world, f);
   const asks: GameEvent = { t, type: "Inquiry", significance: specOf(f.kind).stops === false ? 1 : 2, data: { kind: f.kind, role: f.role, nature: f.nature, facts: f.facts, proposal: f.proposal } };
   // The master's offer to anchor in the open (T178 part 3): the first lieutenant would have the cable buoyed. Yes does both.
@@ -666,6 +669,7 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   const o = world.officers, q = o.inquiry;
   const kind: ReplyKind = reply === true ? "yes" : reply === false ? "no" : reply;
   o.inquiry = null;
+  delete o.lapsed;
   if (!q) return null;
   const r = o.memory[q.matter];
   if (kind === "yes") {
@@ -1294,6 +1298,7 @@ const SOON = 300;
 /** The captain gave an order of his own instead: that closes any question (it stays raised, as if he had said no). */
 export function closeInquiry(world: World): void {
   world.officers.inquiry = null;
+  delete world.officers.lapsed;
   forgetHisOrders(world);
 }
 

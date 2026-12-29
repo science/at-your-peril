@@ -52,6 +52,31 @@ export function setAside(world: World): void {
   o.aside = [...(o.aside ?? []).filter((a) => a.q.matter !== q.matter), { q: { ...q, aside: (q.aside ?? 0) + 1 }, at: world.t }];
 }
 
+/** The open question dropped with no answer, as time ran on or its cause went: kept, for his answer may be on its way (`takeUpAgain`). */
+export function lapse(world: World): void {
+  const o = world.officers;
+  if (o.inquiry) o.lapsed = { q: o.inquiry, at: world.t };
+  o.inquiry = null;
+}
+
+/** His answer to a question that lapsed so lately (s) is taken for the answer to it. ESTIMATE. */
+const ANSWERS_WITHIN = 300;
+/**
+ * A yes or no with nothing before him, and a question of late dropped unanswered: before him again, if the matter still stands. "answer": as it was, and what he says is
+ * his answer; "asks": what the officer would do has changed, and he must ask again; null: there is none, or it is past.
+ */
+export function takeUpAgain(world: World): "answer" | "asks" | null {
+  const o = world.officers, was = o.lapsed;
+  if (!was || o.inquiry || world.wounded || world.t - was.at > ANSWERS_WITHIN) return null;
+  delete o.lapsed;
+  const q = asItStands(world, was);
+  if (!q) return null;
+  o.inquiry = q;
+  return q.matter === was.q.matter && JSON.stringify(q.proposal) === JSON.stringify(was.q.proposal) ? "answer" : "asks";
+}
+/** Who asked what lapsed so lately, for him to say that it is past. */
+export const lapsedLately = (world: World): Inquiry | null => { const l = world.officers.lapsed; return l && world.t - l.at <= ANSWERS_WITHIN ? l.q : null; };
+
 /** The captain has given an order of his own: his earlier orders, or an offer made upon them, are not to be put to him again. */
 export function forgetHisOrders(world: World): void {
   const o = world.officers, left = (o.aside ?? []).filter((a) => !a.q.orders && !a.q.offered);
@@ -79,5 +104,6 @@ export function putAgain(world: World, next: Come | undefined): Inquiry | null {
   const q = { ...back.q, at: world.t }, r = o.memory[q.matter];
   if (r) r.at = world.t;
   o.inquiry = q;
+  delete o.lapsed;
   return q;
 }

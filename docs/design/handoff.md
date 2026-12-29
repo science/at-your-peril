@@ -15,10 +15,19 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## What is heard over an open question; and what the newcomer left (2026-12-29)
+
+- **The rule** is `src/orders/heard.ts` (`givesWay`, `saidOver`, `setAside`, `putAgain`), used once in `stepOfficers`. Two fields of `FindingSpec` steer it: `presses`, a matter that will not wait, and `waits`, a question that can wait for more than a danger. **Do not add an exception for one kind in `officers.ts`: give the kind its field.** `stands` (officers.ts) says whether an open question still holds. Tests: `test/orders/heard-over.test.ts`.
+- **A captain who answers nothing:** `npx tsx scripts/silent-captain.ts [level...] [--seeds 1-2] [--hours 6]` counts what is said to him and how often; the other end of `scripts/yes-man.ts`. Run both after a change to what officers raise.
+- **A question dropped unanswered** is kept five minutes (`lapse`, `takeUpAgain`): a bare yes or no then answers it (`session.ts`).
+- **Her head ordered round at anchor** is an aim (`keepTurning`, `moor.ts`): it is done, or the master says how near the cable lets it come and that it will come round as she heaves up. In the pilot's pool the cable holds her bow some 15 to 50 degrees short of the way out.
+- **Sail in the channel:** the first lieutenant's counsel asks `lineFirst` (`to-the-line.ts`) and is the master's.
+- **The last pages of the night** (`night-out-words.ts`, `sand-words.ts`): `Vessel.layAground` keeps her longest time on the ground, told if it was half an hour or more; the four not landed, the men in the wood are destroyed on every page. The log goes on lying, by the user's word.
+
 ## Mission 2 played whole by a newcomer, the night of 28 December (2026-12-29)
 
 `docs/review/mission-2-night-of-the-28th.md` says what was played, mended and left. Tests: `test/orders/channel-third-newcomer.test.ts`, one in `test/anchoring/officers.test.ts`, and the phrases in `test/command/misread-orders.test.ts`.
-- **One question open silences every other officer** (`officers.ts`), except the helm's remarks. "Shall I darken ship?" did it for four hours on the sand, with the friends' light showing. That question alone (`lights-showing`) now gives way: any due question down to `objective` is put first, any remark is said over it, and it is asked afresh after. **The rest still silence the others**: a question for the user.
+- **One question open silenced every other officer.** Mended for every kind on 2026-12-29: the entry above.
 - **Fast on the ground** (`HELD_FAST`, `crew/master.ts`): no tack, wear, beat or route is begun. The lead repeats the same water every half hour (`AGROUND_CALL_S`, `lead.ts`). `on-the-sand` is a matter of its own for each grounding (`channel-sand.ts`); the friends' light is spoken of from the sand (`channel-aims.ts`). An anchor she was hauled off to is offered to be weighed (`hauledChecks`, `anchor-watch.ts`).
 - **Far off the land** (`tooFarForBoats`, `offTheEntry` in `channel-lie-outside.ts`, three miles; `tooFarForLight` in `channel-set.ts`): he is told to stand back and anchor outside, and not to anchor where she is or to stand in for the light. "Stand out to sea" once the friends have gone home ends the night, land near or not (`compile.ts`, `session.ts`).
 - **Told once, and by whom:** the entry come to by his order is not called again (`JUST_TOLD`, `waypoints.ts`); a pencilled place is not called past the bar when the master doubts his reckoning by `UNSURE_AT_MARK` and the marks can be seen; a yes to the pilot is answered by the master, who has the helm.

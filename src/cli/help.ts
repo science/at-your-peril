@@ -344,9 +344,8 @@ ${more("time.md")}`,
     id: "officers", title: "Officers and their questions", aliases: ["officer", "answer", "answers", "reply", "master", "lieutenant", "silence", "questions", "inquiry", "names", "name"],
     summary: "who speaks up and why, answering their questions, silencing them",
     guide: "officers.md",
-    body: `OFFICERS (every line said to you begins with who says it: "Master: Steady, sir: ESE."; officers
-with names, in the first command, are named in full the first time ("Mr Robert Ashby, first
-lieutenant:"), then short ("Mr Ashby (1st Lieut.):", "⚑ Answer Mr Ashby"); the rest by post.)
+    body: `OFFICERS (each line begins with who says it: "Master: Steady, sir: ESE."; an officer with a name,
+in the first command, in full the first time, then short: "Mr Ashby (1st Lieut.):".)
 
   The master         sail (too much, too little, studding sails forward of the beam, headed, canvas
                       flogging in a wind that will split it), a tack she will not stay through
@@ -374,8 +373,9 @@ Your answer:
   speak freely                lift every silence (status lists what is silenced)
   any order                   an order of your own answers the question too (resume asks it again)
 
-The officer of the watch's cry is never silenced. With a Jev key, answer in your own words
-("I've seen the buoy, I mean to shave it close"): Jev reads it, given the question.
+A question left open gives way to a danger, and to a night's work that will not wait (their light,
+the surf, the tide); it is put again after. A yes within five minutes still answers one dropped.
+The officer of the watch's cry is never silenced. With a Jev key, answer in your own words.
 
 At quarters the vessel engaged is meant to be close: they warn of her only if she will be run
 aboard hard, over a knot and a half. Other matters once unless worse; more sail not at all.

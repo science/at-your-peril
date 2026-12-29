@@ -130,6 +130,7 @@ export function woundCaptain(world: World, by: string): GameEvent {
   world.wounded = { t: world.t, by };
   world.officers.inquiry = null; // a question put to him goes unanswered: the first lieutenant decides now
   delete world.officers.aside;
+  delete world.officers.lapsed;
   // The worst shock of all to her people (the-remedies.md, R1; 21's K2): nothing with --nerve off or before quarters.
   // The first lieutenant takes the deck, unless the officers are down already (T139, 2).
   const officersDown = !!ours(world).nerve?.shocks.some((s) => s.kind === "officers-down");

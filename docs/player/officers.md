@@ -240,6 +240,22 @@ A danger on the course reads like this:
     [08:04] Master: The Mewstone buoy is right ahead, sir. As she lies, I fear we shall pass
     very close aboard of it, and may touch it. Shall we alter course a point to starboard, sir?
 
+### With another's question open
+
+Only one question is before you at a time. Left unanswered, it does not keep the other officers
+silent when it matters:
+
+- **A danger is always heard.** So is what will not wait in a night's work with the boats (their light
+  not answered, the surf, a boat coming back to us, the tide about to be lost), and an enemy firing on
+  us with no gun ordered to answer. If he asks you nothing, he says it, and the question you have not
+  answered stands.
+- **If he asks you something,** his question takes the place of the one you left. That one is put to you
+  again when you have answered him, if it still holds. Put aside more than once, it is put again later
+  each time.
+- **A danger does not take the place of another danger.** Answer the one, and you will hear the other.
+- **Everything else waits** until you have answered. A question that can wait longer than most gives way
+  to more: whether to darken ship, a struck prize's boat, the spare topsails.
+
 ## Answering
 
 - **Yes** (`yes`, `aye`, `make it so`, `very well`): he carries out his proposal as your order,
@@ -269,9 +285,11 @@ A danger on the course reads like this:
 - **`resume`** (or `go`) is not an answer: a question that stopped the clock (a danger, or one that
   cannot wait) is asked again, and it stays open until you say yes or no or give an order. One that
   can wait stays open too, flagged ⚑ in the prompt, and `resume` runs the clock on meanwhile.
-- **Too late:** with the clock running on (auto-pause off, or a long wait), a matter can pass before
-  you answer, as when she runs over the shoal he warned of. A yes or no within five minutes is then
-  answered by him: "No need now, sir: she's clear of it."
+- **Late, or too late:** with the clock running on (auto-pause off, or a long wait), a question can be
+  dropped before you answer it. A yes or no within five minutes of that is still your answer, if the
+  matter stands. If what he would do has changed meanwhile, he puts it to you again as it is now. If it
+  has passed, as when she runs over the shoal he warned of, he says so: "No need now, sir: she's clear
+  of it."
 
 Answers can be combined: "No, I know it" counts as noted, and "No. Say no more." as silence.
 
