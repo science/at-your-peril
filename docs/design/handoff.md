@@ -411,6 +411,7 @@ what play found: `the-pilots-channel.md`, "As built".
   with `main`, and so do thirty of `main`'s, alone, after another level and under the same load. The cause is not known; the printed lines of the odd run were not kept. If it comes again, run it with `-v`.
 
 On the page (PC5): the frame's `landmarks` (`src/present/landmarks.ts`), present in this level alone, turns on the marks (`tools/deck/src/landmarks3d.ts`), the sextant (Alt+X, `sextant.ts`, `drawMirror` in `main.ts`,
+In the dark `landmarks` is empty, and `landShapes` holds the same marks for the page to draw and nothing else (T272): no names, no glass, no sextant.
 which draws the scene a second time and copies the right half over the first) and the chart on deck (Alt+C, `holdChart`; `chartOnDeck` in `channel.ts` lets `chart` and `erase` through). The glass held on a mark sends
 `study <mark>`; the server shows the master's words only when two bearings cross. Browser test: `test/deck/e2e-marks.test.ts`.
 

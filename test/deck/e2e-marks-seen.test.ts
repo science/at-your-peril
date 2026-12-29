@@ -16,7 +16,7 @@ import { pause } from "../../src/time/controller.ts";
 import { deckBrowser, deckPage, PAGE, RUN, SHOTS, VIEW, type Browser, type DeckHandle, type Page } from "./e2e-support.ts";
 
 type Hid = { by: string; go: number | null } | null;
-type Deck = DeckHandle & { hiddenMarks(): Record<string, Hid>; landAway(): { dx: number; dy: number } | null; chartLegs: number; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null };
+type Deck = DeckHandle & { hiddenMarks(): Record<string, Hid>; marksDrawn(): string[]; landAway(): { dx: number; dy: number } | null; chartLegs: number; chartAt(at: { lat: number; lon: number }): { px: number; py: number } | null };
 type W = { __deck: Deck };
 /** A second, or in the new view, drawn here without a card, five (ms). */
 const SLOW = /view=new/.test(VIEW) ? 5000 : 1000;
@@ -108,6 +108,30 @@ describe.skipIf(!RUN)("the pilot's marks, the land and his lines", () => {
     expect(a.name!.left).toBeGreaterThanOrEqual(a.edge);
     expect(a.name!.top).toBeLessThan(a.foot);
   }, 120 * SLOW);
+
+  it("when the light goes the marks lose their names and stand there still, darkening with the land (the user, 2026-12-28)", async () => {
+    const w = session.clock.world, was = w.t, ship = { ...ours(w).ship };
+    Object.assign(ours(w).ship, onTheLine(-300), { heading: PILOTS_LINE });
+    const drawn = () => page.evaluate(() => (window as unknown as W).__deck.marksDrawn());
+    const at = async (hour: number, name: string) => {
+      w.t = (hour - 8) * 3600;
+      await page.evaluate(() => (window as unknown as W).__deck.send("status"));
+      await lookTo(150);
+      await page.waitForFunction((t: number) => Math.abs((window as unknown as { __deck: { latest(): { t: number } } }).__deck.latest().t - t) < 1, w.t, { timeout: 30 * SLOW });
+      await page.waitForTimeout(2 * SLOW);
+      await shot(name);
+      return (await labels()).filter((l) => /rock|mill|spire|tree/i.test(l.text)).length;
+    };
+    expect(await at(16.5, "seen-8-light-1630")).toBeGreaterThan(0);
+    expect(await at(16.9, "seen-8-light-1654")).toBe(0);
+    expect(await drawn()).toEqual(["mill", "rock", "spire", "tree"]);
+    expect(await at(17.4, "seen-8-light-1724")).toBe(0);
+    expect(await at(19, "seen-8-light-1900")).toBe(0);
+    expect(await drawn()).toEqual(["mill", "rock", "spire", "tree"]);
+    w.t = was; Object.assign(ours(w).ship, ship);
+    await page.evaluate(() => (window as unknown as W).__deck.send("status"));
+    await page.waitForTimeout(SLOW);
+  }, 180 * SLOW);
 
   it("his lines are on the chart still when the page is loaded again, and the line in is ticked", async () => {
     const legs = () => page.evaluate(() => (window as unknown as W).__deck.chartLegs);

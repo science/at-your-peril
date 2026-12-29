@@ -526,7 +526,7 @@ whatever sail you have ordered meanwhile.
 The aim, in `status`, says how long there is water on the bar yet. "Is there water on the bar?", asked before you go in, tells the light as well: the tide serves
 for hours, but the marks can be made out only till dusk, and he will not take her in without them.
 
-**Going out in the dark.** The marks cannot be made out once the light goes. The master suggests the jolly
+**Going out in the dark.** Once the light goes the marks are shapes on the land: they lose their names, and no bearing can be taken of them. The master suggests the jolly
 boat: the pilot goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
 the bar. The friends leave a second light on the white rock, astern of you. When the two lights are opposite
 each other, you are on the line. When both lie to one side of you, go to that side. "How do the lights

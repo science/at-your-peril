@@ -7,7 +7,13 @@ import * as THREE from "three";
 import type { LandmarkSeen } from "../../../src/present/landmarks.ts";
 import { offsetToScene } from "./geometry.ts";
 
-export interface LandmarkModel { root: THREE.Group; height: number; fade(air: number, toward: THREE.Color): void; dispose(): void }
+export interface LandmarkModel {
+  root: THREE.Group;
+  height: number;
+  /** Thinned by the air toward its colour; and what shines of a white thing by day goes with the daylight (0 to 1). */
+  fade(air: number, toward: THREE.Color, day?: number): void;
+  dispose(): void;
+}
 
 const lambert = (color: number) => new THREE.MeshLambertMaterial({ color, fog: false });
 
@@ -21,9 +27,9 @@ function ragged(r: number, own: number): THREE.BufferGeometry {
 
 /** A mark by its kind, `h` metres from its foot to its top. */
 export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkModel {
-  const root = new THREE.Group(), mats: { m: THREE.MeshLambertMaterial; base: THREE.Color }[] = [];
+  const root = new THREE.Group(), mats: { m: THREE.MeshLambertMaterial; base: THREE.Color; glow: THREE.Color }[] = [];
   const mesh = (g: THREE.BufferGeometry, m: THREE.MeshLambertMaterial, x = 0, y = 0, z = 0) => {
-    if (!mats.some((e) => e.m === m)) mats.push({ m, base: m.color.clone() });
+    if (!mats.some((e) => e.m === m)) mats.push({ m, base: m.color.clone(), glow: m.emissive.clone() });
     const o = new THREE.Mesh(g, m);
     o.position.set(x, y, z);
     root.add(o);
@@ -69,7 +75,9 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
   }
   return {
     root, height: h,
-    fade(air, toward) { for (const { m, base } of mats) m.color.copy(base).lerp(toward, 1 - Math.max(0, Math.min(1, air))); },
+    fade(air, toward, day = 1) {
+      for (const { m, base, glow } of mats) { m.color.copy(base).lerp(toward, 1 - Math.max(0, Math.min(1, air))); m.emissive.copy(glow).multiplyScalar(day); }
+    },
     dispose() { root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); for (const { m } of mats) m.dispose(); },
   };
 }
@@ -91,7 +99,7 @@ export class LandmarksView {
   constructor(scene: THREE.Scene) { this.scene = scene; }
 
   /** Each stood where this frame says, faded by the air; those not seen now taken away. */
-  place(list: readonly LandmarkSeen[] | undefined, toward: THREE.Color): void {
+  place(list: readonly LandmarkSeen[] | undefined, toward: THREE.Color, day = 1): void {
     const seen = new Set<string>();
     for (const m of list ?? []) {
       seen.add(m.id);
@@ -104,7 +112,7 @@ export class LandmarksView {
       }
       const [x, y, z] = offsetToScene(m.dx, m.dy);
       v.root.position.set(x, y + m.foot, z);
-      v.fade(Math.sqrt(m.air), toward);
+      v.fade(Math.sqrt(m.air), toward, day);
     }
     for (const [id, v] of this.models) if (!seen.has(id)) { this.scene.remove(v.root); v.dispose(); this.models.delete(id); }
   }

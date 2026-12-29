@@ -27,7 +27,7 @@ import { soundingLines } from "./soundings.ts";
 import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
-import { landmarksSeen, type LandmarkSeen } from "./landmarks.ts";
+import { landmarksSeen, landShapes, type LandmarkSeen } from "./landmarks.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { lyingFast } from "../orders/anchor-watch.ts";
 import { inIrons } from "../crew/under-way.ts";
@@ -145,6 +145,8 @@ export interface PovFrame {
   land?: LandPlace;
   /** The pilot's marks on the land that can be made out now (landmarks.ts): in his channel alone, where the sextant and the chart are on deck too; none in the dark. */
   landmarks?: LandmarkSeen[];
+  /** The same in the dark, to be drawn and nothing else: the page neither names them nor lets the glass or the sextant find them. */
+  landShapes?: LandmarkSeen[];
   /**
    * On a coast: where the master reckons she is (lat, lon), for the page to lay off the charted shore from it (the
    * user's UAT, 2026-12-17: at night the coast is drawn as the captain knows it, from the chart and his reckoning).
@@ -303,6 +305,8 @@ export interface Ghost {
 /** Directions in which the frame says how far one can see. */
 const RAYS = 16;
 
+const darkShapes = (world: World): Pick<PovFrame, "landShapes"> => { const shapes = landShapes(world); return shapes ? { landShapes: shapes } : {}; };
+
 export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
   const env = envOf(world), ship = me.ship;
   const app = apparentWind(ship, env.wind, streamAt(world, ship)); // the wind felt on deck, as she moves over the ground
@@ -318,7 +322,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null, ...(stationOf(world).moving ? { arrives: stationOf(world).moving!.arrives } : {}), ...(world.wounded ? { wounded: true as const } : {}) },
     ...nightOf(world, me),
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
-    ...(world.channel ? { landmarks: landmarksSeen(world)! } : {}),
+    ...(world.channel ? { landmarks: landmarksSeen(world)!, ...darkShapes(world) } : {}),
     ...(world.coast && soundingLines(world).length ? { soundings: soundingLines(world) } : {}),
     anchors: anchorsSeen(world, me),
     ...((world.nightFleet || world.patrol || world.cliff) && me === ours(world) ? { night: nightSeen(world)! } : {}),

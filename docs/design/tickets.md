@@ -7381,6 +7381,23 @@ Close-hauled on the starboard tack in the pilot's channel (seed 8549, 15:03), `p
 
 "I'm measuring 60 degrees from the ruined spire to the mill but the pilot says we are in the pool." The measure was right: he asks to let go at 60, for the way she carries, and the middle is at 64. The user, on what he should say: "we're approaching the pool and you should consider dropping anchor when your readings are showing us there" or something like that. Handed out the same evening, with T267 and T269.
 
+### T271. The sweeps say what they are doing, are made ready, and turn or move her a little (the user's UAT, 2026-12-28)
+
+"It's hard to know what's going on with the sweeps. I ask about them but I get no information"; "a "ready sweeps" command that like "ready the cutter" gets the sweeps ready to go in the water, and speeds up the actual deployments". And of the same evening: "I tried to put out her sweeps and then turn her around (which should have the larboard side pushing opposite the starboard side)": "north" under bare poles with the sweeps manned was taken for a wear, and she went on to the bank. Handed out the same evening.
+
+### T272. The landmarks stay in the dark, without their names (the user's UAT, 2026-12-28)
+
+"The light should just fade and at the current moment when the light goes, the labels should go and the ability to take bearings on the landmarks should be disabled, but the landmarks themselves should remain naturally visible." `landShapes` in the captain's frame (`src/present/landmarks.ts`): drawn by the page, and nothing else.
+
+### T273. Coming to an anchor in the pool (the user's interview, 2026-12-28)
+
+After T271. The user's answers: heave to with the ground close ahead, "Obey, and warn once"; mooring her with her head out, "Both" (one order that does it all, and the four orders with an officer offering the next after each); what "heave to" was wanted for: "I wanted to steer her into the wind with the way still on her, then go to bare poles, and use the sweeps to rotate the ship while she drifted down and drop anchor pointed out, but I guess I should have dropped anchor first?"
+
+- "Round her up", "bring her head to wind", "luff her up into the wind": her way taken off by the turn (Dana, "Coming to anchor", `anchors.md`). Now a course into the wind is refused: "She'll not lie W by S, sir".
+- "Moor her with her head out": anchor, sail in, sweeps out, her head turned, each reported.
+- The master's one warning on "heave to": how far she will carry, and the anchor.
+- Out of it, unless the user says otherwise: warping her round by a boat, and the spring in the pool.
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.

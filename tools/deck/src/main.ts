@@ -735,7 +735,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
   woodsView.place(landView.sent, f.land);
-  landmarksView.place(f.landmarks, fogColour);
+  // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28).
+  landmarksView.place(f.landShapes ?? f.landmarks, fogColour, day);
   if (f.landmarks && onDeck) lookForMarks(f, shape);
   landNear = onDeck ? landOutOfPicture(f, seen, day) : null;
   const dry = dryPlaces(eye, shape);
@@ -814,7 +815,7 @@ function drawFine(f: PovFrame, toSun: THREE.Vector3, seen: number, fogginess: nu
   const smalls = new Map(f.things.map((t) => [t.id, smallOf(f, t)]));
   for (const [id, x] of vessels) { const small = smalls.get(id), clear = THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0); if (x.shape === "sail") { v.unknown(x.model.root, x.model.shape.masts[0]!.tops.at(-1)!, clear); continue; } v.dress(x.model.root, false, clear, small); x.model.fade(1, fogColour); x.crew?.fade(1, fogColour); x.bow.mesh.visible = false; }
   for (const [id, x] of marks) { const small = smalls.get(id); v.dress(x.model.root, false, THREE.MathUtils.lerp(clearOf(id), 1, small?.lift ?? 0), small); x.model.fade(1, fogColour); }
-  for (const [id, root] of landmarksView.roots) { const m = f.landmarks?.find((x) => x.id === id); if (m) v.dress(root, false, shownAt(m.air, fogginess)); }
+  for (const [id, root] of landmarksView.roots) { const m = (f.landShapes ?? f.landmarks)?.find((x) => x.id === id); if (m) v.dress(root, false, shownAt(m.air, fogginess)); }
   v.land(landView.wide, landView.rocks, landView.sent, f.land, scene, woodsView.root);
   // Their wakes are in the water's own foam.
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) w.mesh.mesh.visible = false;
@@ -2291,6 +2292,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** The glass study's plot as last drawn (plot.ts), or null when none is shown. */
   studyPlot: () => plotDrawn,
   /** Each of the pilot's marks hidden from where he stands (hidden.ts); and the nearest land when none is in the picture (ashore.ts). */
+  marksDrawn: () => landmarksView.roots.map(([id]) => id).sort(),
   hiddenMarks: () => Object.fromEntries((feed.latest()?.landmarks ?? []).map((m) => [m.id, hiddenMarks.of(m.id, look.station)])),
   landAway: () => landNear,
   /** The sextant: whether it is up, and its arm's angle (deg). */

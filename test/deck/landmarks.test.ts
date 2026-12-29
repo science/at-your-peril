@@ -12,6 +12,17 @@ describe("a mark on the land", () => {
       expect(box.min.y, kind).toBeLessThanOrEqual(0.5);
     }
   });
+  it("has no light of its own in the dark: the white rock went on shining at seven in the evening (2026-12-28)", () => {
+    const glow = (day: number) => {
+      const m = buildLandmark("rock", 12); let most = 0;
+      m.fade(1, new THREE.Color(0), day);
+      m.root.traverse((o) => { if (o instanceof THREE.Mesh) { const e = (o.material as THREE.MeshLambertMaterial).emissive; most = Math.max(most, e.r, e.g, e.b); } });
+      return most;
+    };
+    expect(glow(1)).toBeGreaterThan(0.1);
+    expect(glow(0.5)).toBeCloseTo(glow(1) / 2, 5);
+    expect(glow(0)).toBe(0);
+  });
   it("has its name written over it only when the captain has found it: the glass held on it, or a bearing asked for (T255)", () => {
     const m = { name: "the lone tree", kind: "tree", dx: 0, dy: 1, foot: 1, top: 2, air: 1 } as const;
     expect(foundMarks([{ ...m, id: "tree" }, { ...m, id: "spire", taken: { bearing: 141, t: 5 } }]).map((x) => x.id)).toEqual(["spire"]);

@@ -25,9 +25,21 @@ describe("the marks in the captain's frame", () => {
     expect(spire.top).toBeGreaterThan(spire.foot + 8);
     for (const m of f.landmarks!) expect(m.air, m.id).toBeGreaterThan(0.1);
   });
-  it("are gone in the dark, and no other level has any", () => {
-    expect(captainFrame(at(17.5)).landmarks).toEqual([]);
-    expect(captainFrame(landingLevel(1)).landmarks).toBeUndefined();
+  it("in the dark are none he can tell or take a bearing of, and stand there still as shapes on the land (the user's UAT, 2026-12-28)", () => {
+    const s = session(at(16.25));
+    say(s, "study spire steady");
+    s.clock.world.t = 9.5 * 3600;
+    const f = captainFrame(s.clock.world);
+    expect(f.landmarks).toEqual([]);
+    expect(f.landShapes!.map((m) => m.kind).sort()).toEqual(["mill", "rock", "spire", "tree"]);
+    // Nothing he took of them by day goes with a shape.
+    for (const m of f.landShapes!) expect(m).not.toHaveProperty("taken");
+    expect(say(s, "study spire steady")).not.toMatch(/bears/);
+  });
+  it("by day they are not sent twice, and no other level has any", () => {
+    expect(captainFrame(at(16.25)).landShapes).toBeUndefined();
+    const f = captainFrame(landingLevel(1));
+    expect([f.landmarks, f.landShapes]).toEqual([undefined, undefined]);
   });
 });
 
