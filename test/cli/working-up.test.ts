@@ -163,7 +163,12 @@ describe("working up, the demo script", () => {
     let log = "";
     // He takes his officers' advice: to close her, and to turn from her rake. With the carronades served quicker (T97,
     // 2026-12-18) a captain who let the Circe rake him unanswered was ruled beaten at 09:13.
-    for (let i = 0; i < 200 && !results(s).some((r) => r.trial === "sham-fight"); i++) { log += say(s, w().officers.inquiry ? "yes" : "next 1"); await breathe(); }
+    // The master asks of her rake once while we keep station on her (T261), and then only says it: he orders the turn himself.
+    for (let i = 0, said = ""; i < 200 && !results(s).some((r) => r.trial === "sham-fight"); i++) {
+      said = say(s, w().officers.inquiry ? "yes" : /Master: The Circe .*rak(e|ing) us/.test(said) ? "turn away from the fire" : "next 1");
+      log += said;
+      await breathe();
+    }
     expect(log).toMatch(/The umpires rule the Circe beaten, sir/);
     expect(results(s).at(-1)).toMatchObject({ trial: "sham-fight", accomplished: true });
     expect(say(s, "beat the retreat")).toMatch(/aye aye/i);

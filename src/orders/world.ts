@@ -85,7 +85,7 @@ import { watchOverdue, wreckBoat } from "./boat-lost.ts";
 import { adviseNext, type RunOn } from "./run-on.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
-import { endStation } from "../crew/station.ts";
+import { comingRound, endStation } from "../crew/station.ts";
 import { FLAG_HEIGHT, flagHeight, GLASS, readRange, stepSignals, type Hoist } from "./signals.ts";
 import { clearEquivalent, targetOf as sightTarget } from "./clarity.ts";
 import type { Nation } from "./colours.ts";
@@ -1493,7 +1493,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       break;
     case "steer":
       if (spec.forS !== undefined) {
-        done = !holdsHerAbeam(world, v, o) && world.t - o.issuedAt >= spec.forS;
+        done = !holdsHerAbeam(world, v, o) && world.t - o.issuedAt >= spec.forS && !(spec.rake && comingRound(v.ship, spec.heading, o.issuedAt, world.t));
         break;
       }
       if (spec.distanceNm !== undefined) {

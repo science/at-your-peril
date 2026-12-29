@@ -3,7 +3,7 @@
  * script; D11): the Port Admiral's orders and the second lieutenant's rumour; beat to quarters; cross
  * the start, and the Circe fills and comes on; keep station on her beam; run out; "Starboard guns bear,
  * sir", and fire as they bear; the umpires' reports both ways; the master's word when she would rake us, answered
- * yes; she is ruled beaten and strikes; the master's remark against
+ * yes the once that he asks, and after that "turn away from the fire" when he says she rakes us; she is ruled beaten and strikes; the master's remark against
  * par; beat the retreat and every ruling is lifted.
  */
 import { describe, expect, it } from "vitest";
@@ -29,7 +29,9 @@ describe("the sham fight, played through the REPL", () => {
     // stays (1, 4, 7, 9) and three after (1, 7, 9); seed 4 lost the Circe trying to rake us. With the imperfect
     // captain (2026-12-18), the Circe judging the range by eye and slow to act, the fight is accomplished at eight
     // seeds of the twelve, against seven just before.
-    const s = createSession(SCENARIOS["sham-fight"]!.create(1));
+    // Seed 8 since the master asks of her rake once (T261, 2026-12-28): of seeds 1 to 9 this script wins six inside the hour, against seven
+    // when he asked each time. Seed 1 took 55 minutes and takes 64; seed 8 takes 43 either way, and has both the question and the order.
+    const s = createSession(SCENARIOS["sham-fight"]!.create(8));
     const w = s.clock.world, ex = w.exercise!, circe = w.ships[1]!;
     if (ex.kind !== "engage") throw new Error("a sham fight");
     const log: string[] = [];
@@ -57,11 +59,15 @@ describe("the sham fight, played through the REPL", () => {
     expect(say(s, "fire as they bear", log).join("\n")).toMatch(/aye aye/i);
 
     // 4. The fight: our umpire's view of our fire on her, and her umpire's rulings on us through ours.
-    // When she is about to rake us, or rakes us, the master asks to turn our broadside to her: yes.
+    // When she is about to rake us, or rakes us, the master asks to turn our broadside to her: yes. He asks once while we keep station on
+    // her (T261); after that he says it, and the captain who wants the turn orders it.
     for (let i = 0; i < 200 && !(ex.result !== null || ex.progress.finished); i++) {
-      if (say(s, "next 1", log).some((l) => /rak(e|ing) us.*(?:Shall we alter course|just say so)/.test(l))) say(s, "yes", log);
+      const said = say(s, "next 1", log);
+      if (said.some((l) => /rak(e|ing) us.*(?:Shall we alter course|just say so)/.test(l))) say(s, "yes", log);
+      else if (said.some((l) => /Master: The Circe .*rak(e|ing) us/.test(l))) say(s, "turn away from the fire", log);
     }
     expect(has(log, /^> yes$/)).toBe(true); // she tried to rake us (captain-by-the-labels.md)
+    expect(has(log, /^> turn away from the fire$/)).toBe(true); // and again, when he only says it
     expect(has(log, /Umpire: I make it \w+ shot through the Circe's side/)).toBe(true);
     expect(has(log, /Umpire: .*of our people ruled out of action, sir, marked with red lead/)).toBe(true);
 

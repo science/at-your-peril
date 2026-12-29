@@ -17,7 +17,7 @@
  * Her speed is held by the speed keeper.
  */
 import { closestToWind } from "./helmsman.ts";
-import { norm180, norm360, toDeg } from "../core/angles.ts";
+import { norm180, norm360, POINT, toDeg } from "../core/angles.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
@@ -158,9 +158,9 @@ export interface StationTask extends StationOrder {
   view: { point: { x: number; y: number } | null; want: number };
   /**
    * Turning away from a rake, at the captain's yes to his offer (ticket T20): he steers this heading, the sail as it
-   * is, until `until` (s), and then takes up the station again. `judged`: he has seen whether she has the way to turn.
+   * is, until `until` (s), or till she is round if it is a rake he turns from, and then takes up the station again. `judged`: he has seen whether she has the way to turn.
    */
-  dodge?: { heading: number; until: number; /** The vessel whose rake it turns her from (orders/dodge.ts). */ rake?: string; judged?: true };
+  dodge?: { heading: number; began: number; until: number; /** The vessel whose rake it turns her from (orders/dodge.ts). */ rake?: string; judged?: true };
 }
 
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
@@ -220,6 +220,11 @@ const TURNS_WELL_KN = 4;
 
 /** How long (s) he holds the turn away from a rake before he takes up the station again: the minute the offer spoke of. */
 export const DODGE_S = 60;
+/** With little way on her she is not round in the minute: he holds the turn from a rake till she is, this long at most (s, ESTIMATE), and round is this near it (deg). */
+export const ROUND_MOST_S = 240;
+const ROUND_WITHIN = 2 * POINT;
+/** Whether she has yet to come round to the turn from a rake begun at `began`. */
+export const comingRound = (ship: ShipState, heading: number, began: number, now: number): boolean => now - began < ROUND_MOST_S && Math.abs(norm180(ship.heading - heading)) > ROUND_WITHIN;
 
 /**
  * The captain's yes to his offer to turn away from a rake, while he cons a station (ticket T20): a step within the
@@ -228,7 +233,7 @@ export const DODGE_S = 60;
 export function dodgeWithin(crew: CrewState, heading: number, now: number, seconds = DODGE_S, rake?: string): boolean {
   const task = crew.station;
   if (!task?.conned) return false;
-  task.dodge = { heading, until: now + seconds, ...(rake !== undefined ? { rake } : {}) };
+  task.dodge = { heading, began: now, until: now + seconds, ...(rake !== undefined ? { rake } : {}) };
   return true;
 }
 
@@ -243,6 +248,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const watch = crew.watch, reck = reckoningOf(watch, task.vessel), est = reck.est, now = watch.t;
   // Turning away from a rake (ticket T20): the heading he was told, the sail as it is; then the station again. With
   // little way on her he fills what he had spilled or eased for the station: she turns by the way she has (T222).
+  if (task.dodge?.rake !== undefined && now >= task.dodge.until - 1 && comingRound(ship, task.dodge.heading, task.dodge.began, now)) task.dodge.until = now + 1;
   if (task.dodge && now < task.dodge.until) {
     if (!task.dodge.judged) {
       task.dodge.judged = true;

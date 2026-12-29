@@ -71,6 +71,27 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     }
   });
 
+  it.each([
+    ["closing her", { kind: "keep-station", target: "vigilante", name: "Vigilante", mode: "close", until: 2 * CABLE, engage: true }],
+    ["chasing her", { kind: "chase", target: "vigilante", name: "Vigilante", how: "pursue" }],
+  ] as const)("%s with little way on her, slow to come round, she is brought round before he goes back to it, though it takes more than the minute (working up's sham fight, 08:50)", (_how, order) => {
+    const w = scene(), me = ours(w), s = createSession(w, { autoPause: "off" });
+    issueOrder(w, order);
+    run(w, 5);
+    me.ship.u = 1.2 * KNOT;
+    const away = Math.round((me.ship.heading + 255) % 360), from = w.t;
+    offer(w, away);
+    w.officers.inquiry!.proposal = { kind: "steer", heading: away, rake: "vigilante" };
+    execute(s, "yes");
+    let nearest = 180;
+    const turning = () => !!me.crew.station?.dodge || me.order?.spec.kind === "steer";
+    expect(turning()).toBe(true);
+    while (turning() && w.t < from + 600) { stepWorld(w); nearest = Math.min(nearest, Math.abs(norm180(me.ship.heading - away))); }
+    expect(nearest).toBeLessThan(25);
+    expect(w.t - from).toBeGreaterThan(60);
+    expect(w.t - from).toBeLessThanOrEqual(241);
+  });
+
   it("hove to, with nothing else in hand, he turns for the minute and heaves her to again (T83, career-peer-1 09:43)", () => {
     const w = scene();
     const s = createSession(w, { autoPause: "off" });

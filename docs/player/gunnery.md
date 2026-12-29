@@ -757,7 +757,8 @@ Cleared for action against a ship, the officers tell you what they see without b
   or keeping station on her, `turn away` is a step within that order. He steers the turn for
   the minute and then takes up the order again: "Aye aye, sir: I'll steer NW for the minute, and
   then close Vigilante again. If she rakes us again then, we'll have to take it, unless you give me a
-  course." If she was steering a course, or lying to, he turns "till she's past
+  course." With little way on her she is slow to come round, and he holds the turn till she is, four minutes at the
+  most. If she was steering a course, or lying to, he turns "till she's past
   raking us", and keeps the enemy abeam while going back would have us raked again, for up to ten
   minutes. He offers no turn on to shoal water, and while he turns her from one enemy's rake he does not ask to
   turn from another's.
