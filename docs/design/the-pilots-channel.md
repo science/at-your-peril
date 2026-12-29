@@ -555,6 +555,39 @@ Hove to at ten past three off the entry, a cable to the east of the line, she wa
 - **Said wrongly, and mended:** the lee shore on the pilot's line, standing in; "steer north by west" when she steers it, and "weigh anchor" with the capstan manned; the light due at half past five, told to a ship in the pool that is shown it at sunset; the jolly boat to be picked up after the night was over.
 - **Her head turned in the pool:** she took the ground aft when she lay by the east bank with the tide still low. The master now asks for the turn when there is water all round her as far as her stern reaches (`roomToTurn`, `channel.ts`). The wind and the tide may still swing her on to that bank by themselves.
 
+## The smart way: the last load fetched while she goes out (the user, 2026-12-28; as built)
+
+The user: "The boats can fetch men while the ship is making its way out of the channel ... the "smart way" could be for the captain to collect 54-76 men on board and then weigh anchor and head out of the channel while sending the two boats back for one more load, and meet those boats out in the deeper water."
+
+It works because the bar shuts on the ship at about a quarter past seven, and on a boat, which wants a metre, not till about twenty-five minutes to nine. **The thought is the captain's to find.** No officer puts it to him, and "what do I do now?" gives the plain step as before.
+
+**What stood in the way** (played by script on the game as it was, seeds 1 to 4): six evenings of eight went on the sand. As soon as the cutter was on her way back, the master asked to heave to for her, in a channel two hundred yards wide, on the ebb; and a yes to that is the end of the night.
+The rest was words: the plan could not be said, the first lieutenant asked to belay weighing, nobody said to wait for the boats once she was out, and there he wanted to run down to a cutter that was coming to us.
+
+**As built** (`src/orders/channel-meet.ts`, `src/command/meet-outside.ts`; `test/orders/channel-meet.test.ts`):
+
+- **Nobody asks to heave to among the sands** (`noRoomToLieTo`, `channel.ts`), whether or not the plan was spoken of. The first lieutenant says that the cutter must follow her out.
+- **The order:** "have the boats meet us outside", alone or with the rest of the plan in one line. A captain who only sends a boat and weighs has done the same, and is told who is not back yet.
+- **Told of it,** the first lieutenant says what it risks: a pull of a mile and a half in the dark with the boats full, and no news of them till they are alongside. He keeps no boat alongside for the ship's tide after that, and asks to weigh in time although one is at the beach (`time-to-weigh`).
+- **Outside,** he asks to lie to for the boats. They go in again from there of themselves, while there is time to be out over the bar again.
+- **The light at the bar is not dropped.** The jolly boat is either there with the pilot or at the beach, and the first lieutenant says so when both boats are sent. Without her light he goes out by the compass alone.
+
+**The boats rowed over dry sand, and every count before this was too high.** Coming off to a ship outside, the cutter steered along the cove's own line, which leaves the channel, and crossed the bank 200 metres wide of it with the ground two and a half metres clear of the water. A boat upon a landing is not
+held by the ground (`stepGround`), so nothing stopped her. The jolly boat pulled straight across the banks. Both now keep to the pilot's line (`landing.ts`; `byChannel`, `ferry.ts`). No boat is sent in from outside when the bar would be dry before she was over it again (`lastOverBar`; `BOAT_WANTS`, the metre of the pickup night), and the first
+lieutenant says so: from where she usually lies, the last goes at about twenty past seven. Nothing else in the physics or the times was changed. **Measured** (`npx tsx scripts/channel-smart-way.ts <prefix> 1,2,3,4 cutter|both|quick|pool`), the men brought off at seeds 1, 2, 3 and 4, none aground:
+
+- **As told** (`scripts/channel-as-told.ts`): 32, 54, 54, 54. While the boats crossed the sand it was 54, 76, 70, 76.
+- **As told, then the cutter sent for the load and the jolly boat at the bar:** 64 each time.
+- **As told, then both boats sent, and no light at the bar:** 76 each time.
+- **Both boats at it from the first,** and then as told: 38, 60, 60, 60. With the plan: 88 each time.
+- **Anchored outside from the first** (`channel-as-told.ts ... outside`): 22 each time, as before.
+
+She gains a load for each boat while the ship goes out, and the boats are the sooner sent in again from outside.
+
+`src/exercise/ways.ts` does not hold it: that table is of the sea trials, whose par is a time, and the channel has no par and shows no score.
+
+**Not settled:** going out with no light at the bar cost nothing on any of these eight evenings. The steady course held her in the channel.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.

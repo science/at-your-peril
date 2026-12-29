@@ -76,7 +76,7 @@ import { guideChecks } from "./channel-lead.ts";
 import { outsideChecks } from "./channel-lie-outside.ts";
 import { setChecks, standOffOrders } from "./channel-set.ts";
 import { questionLine } from "./to-the-line.ts";
-import { byTheSands, paceChecks, turnChecks } from "./channel.ts";
+import { byTheSands, noRoomToLieTo, paceChecks, turnChecks } from "./channel.ts";
 import { waypointChecks } from "./waypoints.ts";
 import { courseAgainChecks, turnAgreed, turnDeclined } from "./course-again.ts";
 import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut, turnsAtAnchor, underSweeps } from "./sweeps.ts";
@@ -1057,7 +1057,7 @@ function waitingToHookOn(world: World): boolean {
  */
 export function wayAtRecall(world: World, boat: string, name: string, haul?: "haul"): "heave-to" | "asked" | null {
   const me = ours(world), o = world.officers;
-  if (me.crew.manoeuvre?.kind === "heave-to") return null;
+  if (me.crew.manoeuvre?.kind === "heave-to" || noRoomToLieTo(world)) return null;
   if (me.crew.station?.conned && me.crew.station.target.id === boat) return "heave-to";
   const way = Math.abs(toKnots(me.ship.u));
   if (!o.enabled || way <= TOO_MUCH_WAY || o.silenced.includes("way-on-for-boat")) return null;
@@ -1153,6 +1153,8 @@ function boatChecks(world: World): Seen[] {
     if (world.patrol && !inSight(world, me, boat)) continue;
     // Nor while we run down to her at the captain's yes, till we are up with her (seed 12, 2026-12-28: "run down to her?", "heave to?", a yes to each, by turns till past ten).
     if (runsDownTo(me, boat)) continue;
+    // Nor among the pilot's sands: she comes out after us, and is waited for outside.
+    if (noRoomToLieTo(world)) continue;
     if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     } else {

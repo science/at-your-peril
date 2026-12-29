@@ -78,6 +78,8 @@ One idea serves four trials. That proves the mechanism and proves those levels c
 but it is the same lesson four times. The roadmap's intent, an idea of its own for each level,
 is still owed for them.
 
+**The pilot's channel** has one too, and is no trial: the last load of soldiers fetched while the ship goes out (`the-pilots-channel.md`, "The smart way").
+
 ## The hoy: what was tried, and why the intercept does not yet beat the stern chase
 
 Par for the hoy is already the stern chase (`the-con.md`, P1). The intercept was built as a

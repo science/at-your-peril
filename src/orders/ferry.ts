@@ -6,12 +6,12 @@
  * and goes again. Once she could not be back in time for the ship to be got out over the bar, she lies alongside, and it is the captain who sends her.
  */
 import { skyPlace } from "../core/sky.ts";
-import { barWater, channelStage, outsideTheBar } from "./channel.ts";
+import { barWater, boatBar, channelStage, outsideTheBar } from "./channel.ts";
 import { boatInPlace, boatName, boatVessel, shoreBoat } from "./boats.ts";
 import { boatOfficerOf, type Said } from "./boat-officer.ts";
 import { partyOf, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, type Landing, type ShoreParty } from "./landing.ts";
 import { DT, ours, removeVessel, type World } from "./world.ts";
-import { depthAt } from "../coast/coast.ts";
+import { depthAt, tideHeight } from "../coast/coast.ts";
 import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import type { Pt } from "../core/shapes.ts";
 import type { ShipClass } from "../ship/types.ts";
@@ -40,6 +40,8 @@ export interface Ferried {
   gone?: true;
   /** The boats held alongside for the tide, and the captain told of it; at his word one boat more goes, and he is asked again. */
   held?: "told" | "go";
+  /** The captain means to take the ship out while they are at it, and has told the boats to meet her outside the bar (channel-meet.ts): the ship's tide is no matter to them. */
+  outside?: true;
   /** The jolly boat put to it too. */
   jolly?: Shuttle;
 }
@@ -139,16 +141,38 @@ const inThere = (world: World, party: ShoreParty, from: Pt): number => { const p
 /** How many trips a boat may make, each of `takes`, and still find them on the beach. No end to them, where they keep no hour. */
 export function tripsTillGone(world: World, takes: number, from: Pt = ours(world).ship): number {
   const p = soldiersOf(world), u = p?.ferried!.until;
-  return u === undefined ? Infinity : Math.max(0, Math.floor((u - world.t - inThere(world, p!, from)) / takes) + 1);
+  if (!p || u === undefined) return Infinity;
+  return Math.max(0, Math.floor((Math.min(u - inThere(world, p, from), lastOverBar(world, p, from)) - world.t) / takes) + 1);
 }
+/** The last a boat may leave a ship outside the bar, and be out over it again with the men in her before it dries (game time); no end to it from inside. */
+export function lastOverBar(world: World, party: ShoreParty, from: Pt = ours(world).ship): number {
+  const bar = boatBar(world), place = placeOf(world, party.place ?? "") ?? world.shorePlaces?.[0];
+  if (!bar || !place || byTheLine(from).along > OVER_BAR) return Infinity;
+  // Dry now: this tide's has run off, or is still to come.
+  if (world.t < bar.from) return tideHeight(world, world.t + 600, place) < tideHeight(world, world.t, place) ? -Infinity : Infinity;
+  const over = onTheLine(OVER_BAR);
+  return bar.until - inThere(world, party, from) - holdsOf(ours(world).cls, shoreBoat(world)) * PER_HEAD.armed - Math.hypot(place.x - over.x, place.y - over.y) / PULL_RECKONED;
+}
+/** Whether a boat sent now would find no water on the bar as she came out: she would lie on the sand till the morning tide with the men in her. */
+export const barDryFor = (world: World, party: ShoreParty): boolean => world.t > lastOverBar(world, party);
 /** Whether a boat sent now would find the beach empty. */
 export const goneBefore = (world: World, party: ShoreParty): boolean => party.ferried?.until !== undefined && world.t + inThere(world, party, ours(world).ship) >= party.ferried.until;
 
 export const JOLLY = "jolly-boat";
 /** To lower her with her crew (s), as when she takes the pilot (channel-lead.ts); and the least water she floats in, laden (m). ESTIMATES. */
 const LOWERED_IN = 240, FLOATS_IN = 0.5;
-/** The bar is behind her from here on (m along the pilot's line). */
-const INSIDE_BAR = -1200;
+/** The bar is behind her from here on, standing in; and from there on, coming out (m along the pilot's line). */
+const INSIDE_BAR = -1200, OVER_BAR = -1750;
+/** How far ahead of her upon the line the jolly boat steers (m). */
+const JOLLY_AHEAD = 100;
+/** Where a boat steers for on her way between a ship outside the sands and the beach: along the pilot's channel, and not across the banks to either side of it. */
+function byChannel(world: World, from: Pt, to: Pt): Pt {
+  if (!world.channel) return to;
+  const a = byTheLine(from).along, b = byTheLine(to).along;
+  if (a > OVER_BAR && b < OVER_BAR) return onTheLine(Math.max(OVER_BAR - 1, a - JOLLY_AHEAD));
+  if (a < OVER_BAR && b > OVER_BAR) return onTheLine(OVER_BAR + 1);
+  return b > a && a < INSIDE_BAR ? onTheLine(a + JOLLY_AHEAD) : to;
+}
 
 /** The jolly boat put to it. False if she is away with the pilot, or at it already. */
 export function sendJolly(world: World): "sent" | "at it" | "pilot" {
@@ -196,11 +220,12 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
   if (b.stage === "lowering") { b.x = me.x; b.y = me.y; if (due) { b.stage = "in"; delete b.until; } return []; }
   if (b.stage === "in") {
     if (b.then) { b.stage = "out"; return []; } // called back before she was in
-    if (pullTo(b, edgeAt(world, placeOf(world, p.place!)!, b))) { b.stage = "loading"; b.load = loadFor(world, JOLLY); b.until = world.t + b.load * PER_HEAD.armed; }
+    const edge = edgeAt(world, placeOf(world, p.place!)!, b), next = byChannel(world, b, edge);
+    if (pullTo(b, next) && next === edge) { b.stage = "loading"; b.load = loadFor(world, JOLLY); b.until = world.t + b.load * PER_HEAD.armed; }
     return [];
   }
   if (b.stage === "loading") { if (due) { b.stage = "out"; delete b.until; } return []; }
-  if (b.stage === "out") { if (pullTo(b, me)) { b.stage = "emptying"; b.until = world.t + (b.load ?? 0) * PER_HEAD.armed; } return []; }
+  if (b.stage === "out") { const next = byChannel(world, b, me); if (pullTo(b, next) && next === me) { b.stage = "emptying"; b.until = world.t + (b.load ?? 0) * PER_HEAD.armed; } return []; }
   if (!due) return [];
   const load = b.load ?? 0;
   const first = !f.aboard; f.aboard += load; delete b.load; delete b.until;
@@ -236,9 +261,11 @@ const AT_THE_QUICKEST = 960;
  * Kept from going in again by the tide: what the captain is told, and nothing after till he has sent one again; null where she may go. His word sends one boat more, as
  * M. de Kergoat asks, and then he is told again, and whether the ship would be shut in for it (`lost`): she used to go to and fro till the beach was empty, and the bar shut.
  */
-function heldFor(world: World, p: ShoreParty, id: string): { first?: true; back?: number; shuts?: number; lost?: true; beach?: true } | null {
+function heldFor(world: World, p: ShoreParty, id: string): { first?: true; back?: number; shuts?: number; lost?: true; beach?: true; bar?: true } | null {
   const f = p.ferried!;
   if (goneBefore(world, p)) return { first: true, beach: true };
+  if (barDryFor(world, p)) return { first: true, bar: true };
+  if (f.outside) return null; // they come out to the ship, wherever she is by then
   if (f.held === "told") return {};
   if (!tooLateFor(world, p, id)) return null;
   f.held = "told";

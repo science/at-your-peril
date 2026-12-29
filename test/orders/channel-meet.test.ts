@@ -1,0 +1,143 @@
+/**
+ * The smart way on the landing night (the user, 2026-12-28; docs/design/the-pilots-channel.md, "The smart way"): the last load is fetched while the ship goes out by the
+ * channel, and the boats meet her outside the bar. It is the captain's to find: nobody puts it to him, and told of it they carry it out.
+ */
+import { describe, expect, it } from "vitest";
+import { pilotsLevel } from "../../src/cli/pilots-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { interpretOffline } from "../../src/command/interpret.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { boatVessel } from "../../src/orders/boats.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { channelStep } from "../../src/orders/channel-aims.ts";
+import { outsideTheBar } from "../../src/orders/channel.ts";
+import { sandChecks } from "../../src/orders/channel-sand.ts";
+import { ferryLeft, soldiersOf } from "../../src/orders/ferry.ts";
+import type { Directive } from "../../src/orders/directive.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { keptGame, keptWorld } from "../support/kept.ts";
+
+const start = keptWorld(() => pilotsLevel(1));
+const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
+const say = (s: Session, line: string) => execute(s, line).join("\n");
+const until = (s: Session, done: (w: World) => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(s.clock.world); i++) said += `\n${say(s, "wait 1")}`; return said; };
+const aboard = (w: World) => soldiersOf(w)!.ferried!.aboard;
+
+/** At anchor in the pool with her head turned out, darkened, the four ashore, and the soldiers down on the beach. */
+function inPool(t: number, autoPause: "off" | "normal" = "off"): Session {
+  const w = start(), me = ours(w), out = PILOTS_LINE + 180;
+  Object.assign(me.ship, onTheLine(0, 0), { heading: out, u: 0, v: 0, r: 0 });
+  for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+  me.crew.helm.order = { kind: "course", heading: out };
+  w.t = t; me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning;
+  Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+  soldiersOf(w)!.place = "cove";
+  const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause });
+  say(s, "let go the anchor"); say(s, "out sweeps"); say(s, "steer north by west");
+  return s;
+}
+/** The first load up the side, and the cutter kept alongside for the tide. */
+const held = keptGame(() => inPool(at(18, 2)), (s) => { say(s, "bring off the soldiers"); return until(s, (w) => soldiersOf(w)!.ferried!.held === "told", 60); });
+
+describe("told in plain words", () => {
+  const kinds = (line: string) => { const r = interpretOffline(line, contextFor(held().s.clock.world)).reply, out: string[] = []; if (r.kind !== "directive") return r.kind; for (let d: Directive | undefined = r.directive; d; d = d.then) out.push(d.intent.kind === "anchor" ? d.intent.what : d.intent.kind); return out; };
+  for (const line of ["have the boats meet us outside", "meet the boats outside the bar", "we'll pick them up outside the sands", "tell the boats to join us in deeper water", "the boats can meet us out past the bar", "tell the cutter to follow us out", "tell the boats to come out to us"]) {
+    it(line, () => expect(kinds(line)).toEqual(["meet-outside"]));
+  }
+  for (const line of ["send both boats back for one more load and meet them outside the bar", "send the boats in for another load, we'll meet them outside", "have the boats fetch one more load and join us outside",
+    "send the two boats back for one more load, and meet those boats out in the deeper water"]) {
+    it(line, () => expect(kinds(line)).toEqual(["meet-outside", "take-off", "take-off"]));
+  }
+  it("with the anchor, all in one line", () => {
+    expect(kinds("send both boats for the soldiers, then weigh anchor and meet the boats outside")).toEqual(["meet-outside", "take-off", "take-off", "weigh"]);
+    // The user's own words, 2026-12-28.
+    expect(kinds("weigh anchor and head out of the channel while sending the two boats back for one more load, and meet those boats out in the deeper water")).toEqual(["meet-outside", "take-off", "take-off", "weigh"]);
+    expect(kinds("weigh anchor and go out while the boats fetch another load")).toEqual(["meet-outside", "take-off", "take-off", "weigh"]);
+  });
+  it("and other lines about the boats and the bar are read as they were", () => {
+    expect(kinds("send both boats for the soldiers")).toEqual(["take-off", "take-off"]);
+    expect(kinds("recall the cutter")).not.toContain("meet-outside");
+    expect(kinds("anchor outside the sands")).not.toContain("meet-outside");
+    expect(kinds("weigh anchor and steer north by west")).toEqual(["weigh", "steer"]);
+    expect(kinds("have the jolly boat lead us out")).toEqual(["guide"]);
+  });
+});
+
+describe("the boats told to come out to her", () => {
+  it("nobody has put it to him; told, they say what it risks, and the tide is not argued", () => {
+    const { s, played } = held();
+    expect(played).not.toMatch(/meet (?:us|her|them) outside|over the bar to us/);
+    expect(say(s, "what do I do now?")).not.toMatch(/outside/);
+    const told = say(s, "send both boats for one more load and meet them outside the bar");
+    expect(told).toMatch(/dark/); expect(told).toMatch(/no light/);
+    expect(told).toMatch(/sixteen/); expect(told).toMatch(/six/);
+    expect(told).not.toMatch(/ask you again|I don't understand|bar shuts/);
+    expect(boatOfficerOf(boatVessel(s.clock.world, "first-cutter"))?.duty).toBe("landing");
+    expect(say(s, "weigh anchor")).not.toMatch(/not back yet|belay weighing/);
+  });
+  it("it is time to weigh with a boat at the beach, if she is to meet them; and else nothing is said of it", () => {
+    const { s } = held(), w = s.clock.world;
+    say(s, "send the cutter for the soldiers"); say(s, "wait 1"); w.t = at(18, 40);
+    const weighs = () => sandChecks(w).some((x) => x.kind === "time-to-weigh");
+    expect(weighs()).toBe(false);
+    say(s, "have the boats meet us outside");
+    expect(weighs()).toBe(true);
+    expect(channelStep(w)!.remind).toMatch(/weigh anchor/);
+  });
+  it("in the pool yet when they come back, she sends them in again without asking", () => {
+    const { s } = held(), w = s.clock.world, n = aboard(w);
+    say(s, "send the cutter for one more load and meet her outside");
+    const said = until(s, (x) => aboard(x) > n, 40);
+    expect(said).toMatch(/The cutter's away again/); expect(said).not.toMatch(/kept her alongside/);
+  }, 60_000);
+});
+
+/** Going out by the channel under her topsails, the cutter astern with a load. */
+function goingOut(along: number): Session {
+  const { s } = held(), w = s.clock.world, me = ours(w), out = PILOTS_LINE + 180;
+  say(s, "send the cutter for the soldiers");
+  until(s, () => boatOfficerOf(boatVessel(w, "first-cutter"))?.duty === "returning", 40);
+  me.anchors = []; delete me.crew.moored; w.officers.inquiry = null;
+  Object.assign(me.ship, onTheLine(along, 0), { heading: out, u: 2.2, v: 0, r: 0 });
+  me.crew.helm.order = { kind: "course", heading: out };
+  return s;
+}
+const asksToHeaveTo = (w: World) => { stepWorld(w); return w.officers.findings.filter((x) => x.proposal?.kind === "heave-to").map((x) => x.kind); };
+
+describe("going out with a boat still in", () => {
+  it("nobody asks to heave to for her in the channel, where there is no room for it", () => {
+    for (const along of [-300, -900, -1500, -1900]) expect(asksToHeaveTo(goingOut(along).clock.world), String(along)).toEqual([]);
+  }, 60_000);
+  it("and outside it the first lieutenant does", () => {
+    const s = goingOut(-2300), w = s.clock.world;
+    expect(asksToHeaveTo(w).length).toBeGreaterThan(0);
+    expect(channelStep(w)!.remind).toMatch(/heave to/);
+  }, 60_000);
+});
+
+/** In the pool with the first load aboard, the jolly boat gone down to the bar with her light, and the clock stopping for whatever is to be answered. */
+const lit = keptGame(() => inPool(at(18, 2), "normal"), (s) => { say(s, "send the jolly boat to the bar with a lantern"); say(s, "bring off the soldiers"); return until(s, (w) => soldiersOf(w)!.ferried!.held === "told", 60); });
+/** What follows by a captain who does what his officers say, till `done`. */
+function played(first: string[], done: (w: World) => boolean): { w: World; said: string } {
+  const { s } = lit(), w = s.clock.world, all: string[] = []; let told = "";
+  const does = (l: string) => { const t = say(s, l); all.push(t); return t; };
+  for (const l of first) does(l);
+  for (let i = 0; i < 200 && !s.dayEnded && !done(w); i++) {
+    if (w.officers.inquiry) { does("yes"); continue; }
+    const order = [...does("what do I do now?").matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; ")[0];
+    if (order && order !== told && order !== "next") { told = order; does(order); } else { told = ""; does("next 5"); }
+  }
+  return { w, said: all.join("\n") };
+}
+describe("played from the pool", () => {
+  // Whole nights, four of them each way: scripts/channel-smart-way.ts, and the figures in the-pilots-channel.md. It is won here: a load up the side outside, and the boat away again.
+  it("the ship out over the bar, she has a load more than by weighing first, and her boat is in again for the next", () => {
+    const smart = played(["send the cutter for one more load and meet her outside the bar", "weigh anchor"], (w) => aboard(w) >= 32), t = smart.w.t;
+    expect(aboard(smart.w)).toBe(32); expect(outsideTheBar(smart.w)).toBe(true); expect(ours(smart.w).ship.aground).toBeFalsy();
+    expect(boatOfficerOf(boatVessel(smart.w, "first-cutter"))?.duty).toBe("landing");
+    expect(smart.said).not.toMatch(/taken the ground|got no nearer|run down to her/);
+    const told = played(["weigh anchor"], (w) => w.t >= t);
+    expect(aboard(told.w)).toBe(16);
+  }, 240_000);
+});

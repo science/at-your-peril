@@ -18,6 +18,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { launchNow, layOut, letGoHere, tackleOf } from "./anchors.ts";
 import { boatOfficerOf, carryOutSignal, goToTake, HAIL, obeyRecall, recallBoat, seesLantern, whereSeen } from "./boat-officer.ts";
 import { boatName, boatVessel } from "./boats.ts";
+import { noRoomToLieTo } from "./channel.ts";
 import { clarity, lightNow, vesselTarget } from "./clarity.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim, type KeptAim } from "./kept.ts";
 import { judge, judgedPick } from "./judged.ts";
@@ -112,7 +113,8 @@ export function seeDone(world: World): GameEvent[] {
     if (!o) continue; // on the line, being hauled in to us
     if (h) { out.push(...nextMeans(world, boat, h)); a.moved = world.t; continue; }
     const r = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y);
-    if (a.best === undefined || r < a.best - GAINED) { a.best = r; a.moved = world.t; }
+    // Among the pilot's sands it is we who leave her, on purpose: how she gains on us is counted from when we are clear ("no nearer these eleven minutes", 2026-12-28).
+    if (a.best === undefined || r < a.best - GAINED || noRoomToLieTo(world)) { a.best = r; a.moved = world.t; }
   }
   return out;
 }

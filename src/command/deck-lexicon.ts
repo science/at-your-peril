@@ -23,6 +23,7 @@ import { norm360 } from "../core/angles.ts";
 import { herVessel, type ParseContext } from "./context.ts";
 import { findOffPlace, findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
+import { MEET_OUTSIDE } from "./meet-outside.ts";
 import { canonicalSails } from "../ship/groups.ts";
 
 const SHIVER_GROUPS: readonly ShiverGroup[] = ["fore", "main", "mizzen", "spanker"];
@@ -1848,6 +1849,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const laid = readLayOff(said, ctx);
   if (laid) return laid;
   if (TURN_AWAY.test(said)) return { kind: "turn-away" };
+  if (said === MEET_OUTSIDE) return { kind: "meet-outside" };
   const lighter = readLighten(said);
   if (lighter) return lighter;
   const guided = readGuide(said);

@@ -10,7 +10,7 @@ import { errandBoat } from "../orders/landing.ts";
 import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
-import { lieOutsideWords, barWords, guideWords, jollyAway, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, barWords, guideWords, meetOutsideWords, NO_LIGHT, jollyAway, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -46,7 +46,8 @@ import { lyingFast } from "../orders/anchor-watch.ts";
 import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal.ts";
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
-import { endFerry, ferryLeft, goneBefore, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, tooLateFor } from "../orders/ferry.ts";
+import { meetOutside } from "../orders/channel-meet.ts";
+import { barDryFor, endFerry, ferryLeft, goneBefore, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, tooLateFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -1283,6 +1284,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "turn-away") return [world.officers.findings.some((f) => f.kind === "rake-coming") ? "I've no turn to clear us of it, sir. Give me a course, and I'll turn her." : "There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
+  if (order.kind === "meet-outside") return [meetOutsideWords(world, meetOutside(world))];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];
   if (order.kind === "waypoint") return [waypointAnswer(world, order)];
@@ -1919,15 +1921,16 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   if (inTheWood(world) && !left) return "There's nobody on the beach to fetch, sir: all who came down are aboard, and the rest won't leave the wood without a ship in the pool.";
   if (!party.place) return "They won't come down to the beach till the passengers are ashore, sir.";
   if (goneBefore(world, party) && f.boat !== boatId) return "She'd not be there in time, sir. They'll be off the beach by nine, and she'd find nobody.";
-  const more = !!f.held && tooLateFor(world, party, boatId), one = (id: string) => `${headCount(Math.min(holdsOf(me.cls, id), left))} of them, and I'll ask you again when she's back`;
+  if (barDryFor(world, party) && f.boat !== boatId && !(boatId === JOLLY && f.jolly)) return "She'd not get out again, sir: the bar would be dry before she was back over it, and she'd lie on the sand till the morning with the men in her.";
+  const meets = !!f.outside && !outside, more = !!f.held && !meets && tooLateFor(world, party, boatId), one = (id: string) => `${headCount(Math.min(holdsOf(me.cls, id), left))} of them, and I'll ask you again when she's back`;
   if (f.held) f.held = "go"; // told of the tide, he sends one boat more
   if (boatId === JOLLY) switch (sendJolly(world)) {
     case "pilot": return "The jolly boat's away with the pilot in her, sir. (recall the jolly boat)";
     case "at it": return `The jolly boat's at it, sir: ${headCount(left)} to come yet.`;
-    case "sent": return once ? `The jolly boat for ${numberWords(Math.min(left, holdsOf(me.cls, JOLLY)))} more, aye aye, sir.` : more ? `One trip more for the jolly boat, aye aye, sir, for ${one(JOLLY)}.` : `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${headCount(left)} to come yet.${outside ? "" : " We'll want her back for the pilot before we go out."}`;
+    case "sent": return meets ? `The jolly boat for ${numberWords(Math.min(left, holdsOf(me.cls, JOLLY)))} more, aye aye, sir. ${NO_LIGHT}` : once ? `The jolly boat for ${numberWords(Math.min(left, holdsOf(me.cls, JOLLY)))} more, aye aye, sir.` : more ? `One trip more for the jolly boat, aye aye, sir, for ${one(JOLLY)}.` : `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${headCount(left)} to come yet.${outside ? "" : " We'll want her back for the pilot before we go out."}`;
   }
   if (f.boat === boatId) return `The ${name}'s at it, sir: ${headCount(left)} to come yet.`;
-  const go = f.most !== undefined && outside ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them. There are ${headCount(left)} come down, and the rest are staying in the wood without a ship in the pool` : once ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them: there's time for no more before nine` : more ? `One boat more, aye aye, sir. ${upper(officer)} will go in the ${name} for ${one(boatId)}` : `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
+  const go = meets ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them` : f.most !== undefined && outside ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them. There are ${headCount(left)} come down, and the rest are staying in the wood without a ship in the pool` : once ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them: there's time for no more before nine` : more ? `One boat more, aye aye, sir. ${upper(officer)} will go in the ${name} for ${one(boatId)}` : `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
   if (f.emptied !== undefined) { f.boat = boatId; return `${go}.`; }
   const r = sendToLand(world, "take-off", boatId, party.id, place.id);
   if (r.ok) { f.boat = boatId; return `${go}.`; }

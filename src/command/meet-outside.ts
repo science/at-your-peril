@@ -1,0 +1,47 @@
+/**
+ * The captain's plan in his own words (docs/design/the-pilots-channel.md, "The smart way"): "weigh and go out while the boats fetch one more load, and meet them outside the bar".
+ * It is taken apart into the orders it is made of, that of the meeting first, since the others are answered by it: they are not kept from going by the ship's tide.
+ */
+import type { ParseContext } from "./context.ts";
+
+/** The order of the meeting, as it is handed on to be read. */
+export const MEET_OUTSIDE = "meet us outside";
+
+const THE = "(?:both of |both |all |our |the |those |these |2 )*";
+const BOATS = `(?:${THE}(?:boats?|cutter|jolly boat)|both|them|they|she|her)`;
+const PLACE = "(?:the )?(?:(?:pilot's |pilots )?(?:bar|sands?|sandbanks?|banks|channel|entry|entrance|shoals|pool)|bay)";
+const WATER = "(?:the )?(?:(?:deeper|deep|open) (?:water|sea)|offing|sea)";
+const OUT = `(?:out(?: there)? )?(?:outside(?: of)?(?: ${PLACE})?|(?:beyond|clear of|past|off|over) ${PLACE}|(?:in|at|into) ${WATER})`;
+const US = "(?:us|me|ship|the ship)";
+const WE = "(?:(?:we'll|we will|we shall|i'll|i will|i shall|we can|ship will|the ship will|and|to|then) )*";
+const MAY = "(?:(?:can|will|shall|should|are to|is to|must|may|to) )*";
+const JOIN = `(?:(?:meet|join|rejoin|find|follow|come (?:out )?to) ${US} (?:${OUT}|out)|come out (?:after|to) ${US}|catch us up|catch up with us)`;
+const MEETINGS: readonly RegExp[] = [
+  new RegExp(`\\b${WE}(?:meet|collect|pick up|take up|recover|wait for)(?: up)?(?: with)? ${BOATS} ${OUT}`),
+  new RegExp(`\\b${WE}pick ${BOATS} up ${OUT}`),
+  new RegExp(`\\b(?:and |then )*(?:have|tell|order|get|let) ${BOATS} (?:to )?${JOIN}`),
+  new RegExp(`\\b(?:and |then )*(?:${BOATS} ${MAY}|and ${MAY})?${JOIN}`),
+];
+
+/** The rest of the line, order by order: the anchor, the ship going out, and the boats sent in again. */
+const WEIGH = new RegExp(`^${WE}weigh(?: (?:the )?anchor)?(?: now| at once)?$`);
+const GOES = new RegExp(`^${WE}(?:(?:take|get|bring|sail) (?:her|us|ship|the ship) (?:out|under way)|(?:go|head|stand|get|sail|move|run|make our way) out|get under way|leave)(?: (?:of|by|through|down|over|past))?(?: ${PLACE})?(?: now| at once)?$`);
+const LOAD = "(?:1|another|a last|the last|last|a final|the final|1 last|1 final)(?: more)? (?:load|boatload|trip|run|lot|round)(?: (?:of|for) (?:the )?(?:them|men|soldiers|royalists))?";
+const MEN = `(?:${LOAD}|(?:the |more |the rest of the )*(?:soldiers|royalists|men|them)|the rest|more)`;
+const AGAIN = "(?: (?:back|in|again|out|off|ashore))*";
+const SENDS = new RegExp(`^(?:(?:we'll |and )*(?:send|sending|have|get|let|tell|order) )?(${BOATS})(?: to)?(?: (?:go|goes|going|are|is))?${AGAIN}(?: (?:and|for|to))*(?: (?:fetch|fetches|get|bring off|bring|bringing|fetching|collect|make|do|pick up))?(?: ${MEN})?${AGAIN}$`);
+/** Which boats, as the order for them is read: named one by one, or both. */
+const whom = (said: string): string => (/jolly/.test(said) ? "send the jolly boat for soldiers" : /cutter|\bboat\b|\bher\b|\bshe\b/.test(said) ? "send the cutter for soldiers" : "send both boats for soldiers");
+
+/** The orders in the line, with the meeting first; null where no meeting is spoken of. */
+export function meetApart(text: string, ctx: ParseContext): string[] | null {
+  if (!ctx.outward) return null; // in the pilot's channel, the passengers landed: nowhere else have the boats two places to come back to
+  const m = MEETINGS.map((re) => re.exec(text)).find((x) => x);
+  const rest = m ? `${text.slice(0, m.index)} | ${text.slice(m.index + m[0].length)}` : text;
+  const parts = rest.split(/\s*(?:\||\b(?:and then|then|and|while|whilst|so|but)\b|(?=\b(?:we'll|we will|i'll)\b))\s*/).map((p) => p.trim()).filter((p) => p && !/^(?:can|could|will|now)$/.test(p));
+  const read = parts.map((p) => (WEIGH.test(p) ? "weigh anchor" : GOES.test(p) ? "go out" : SENDS.test(p) ? whom(p) : null)), goes = read.includes("go out") || read.includes("weigh anchor"), sends = read.some((r) => r?.startsWith("send"));
+  // With no word of a meeting, the ship going out while the boats fetch a load is the same plan.
+  if (!m && !(/\bwhile\b|\bwhilst\b/.test(text) && goes && sends && !read.includes(null))) return null;
+  if (!read.includes(null)) return [MEET_OUTSIDE, ...read.filter((r): r is string => r!.startsWith("send")), ...(goes ? ["weigh anchor"] : [])];
+  return [MEET_OUTSIDE, ...rest.split(/\s*(?:\||\b(?:and then|then)\b)\s*/).map((p) => p.trim().replace(/^(?:and|but|so) | (?:and|but|so)$/g, "")).filter((p) => p && p !== "and")];
+}

@@ -7411,6 +7411,23 @@
       "model": []
     },
     {
+      "id": "meet-outside",
+      "section": "deck",
+      "status": "active",
+      "canonical": "meet us outside",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "meet-outside"
+        }
+      },
+      "lexicon": [
+        "meet us outside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "draw-off",
       "section": "deck",
       "status": "active",

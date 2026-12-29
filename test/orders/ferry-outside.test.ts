@@ -6,7 +6,8 @@
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
-import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { channelStage } from "../../src/orders/channel.ts";
@@ -22,9 +23,9 @@ const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
 /** At anchor outside the bar with her lights out; the four landed and met already, or still aboard. */
-function outside(t: number, { landed = true, along = -2350 } = {}): Session {
+function outside(t: number, { landed = true, along = -2350, off = 0 } = {}): Session {
   const w = start(), me = ours(w);
-  Object.assign(me.ship, onTheLine(along, 0), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 });
+  Object.assign(me.ship, onTheLine(along, off), { heading: PILOTS_LINE + 90, u: 0, v: 0, r: 0 });
   for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
   me.crew.helm.order = { kind: "course", heading: PILOTS_LINE + 90 };
   w.t = t; me.lights = "darkened"; delete w.reckoned; delete w.channel!.planning;
@@ -38,7 +39,7 @@ const aboard = (w: World) => soldiersOf(w)!.ferried!.aboard;
 
 describe("from outside the sands", () => {
   it("both boats bring off a load, and by nine the rest are off the beach", () => {
-    const s = outside(at(19, 40)), w = s.clock.world;
+    const s = outside(at(19, 20)), w = s.clock.world;
     say(s, "send both boats for the soldiers");
     const said = until(s, (x) => x.t > at(21, 1) && !ferryLeft(x), 180);
     expect(aboard(w)).toBeGreaterThanOrEqual(16); expect(aboard(w)).toBeLessThanOrEqual(38);
@@ -56,11 +57,11 @@ describe("from outside the sands", () => {
     expect(soldiersOf(s.clock.world)!.ferried!.boat).toBeUndefined();
   });
 
-  it("the trips there is time for are counted till nine", () => {
+  it("the trips there is time for are counted till the bar is dry for the boats, before the men go up at nine", () => {
     const t = tripsFor(outside(at(19, 5)).clock.world)!;
     expect(t.boats[0]).toMatchObject({ holds: 16, trips: expect.any(Number) as number });
     expect(t.boats[0]!.trips).toBeGreaterThanOrEqual(1); expect(t.boats[0]!.trips).toBeLessThanOrEqual(2);
-    expect(tripsAnswer(outside(at(19, 5)).clock.world)).toMatch(/by nine/);
+    expect(tripsAnswer(outside(at(19, 5)).clock.world)).toMatch(/bar will be dry for the boats by .*eight|bar will be dry for the boats by .*nine/);
   });
 
   it("with their light showing, the first lieutenant puts the boats to the captain, and what they can do", () => {
@@ -84,6 +85,26 @@ describe("on the falling tide", () => {
     let dry = false; for (let i = 0; i < 110 && aboard(w) < 22; i++) { say(s, "wait 1"); dry ||= w.ships.slice(1).some((v) => boatOfficerOf(v)?.landing?.dry !== undefined); }
     expect(dry).toBe(false); expect(aboard(w)).toBe(22); expect(w.t).toBeLessThan(at(h, m) + 100 * 60);
   }, 120_000);
+  // Both rowed across the banks: the cutter came off along the cove's own line, 200 yards wide of the channel, with sixteen men in her, over sand eight feet clear of the water (2026-12-28).
+  it("both boats keep to the channel, with water under them all the way in and all the way out", () => {
+    const s = outside(at(19, 12), { off: -350 }), w = s.clock.world; say(s, "wait 1"); say(s, "send both boats for the soldiers");
+    const least = { cutter: 9, jolly: 9 }; let wide = 0;
+    for (let i = 0; i < 220 && aboard(w) < 22; i++) {
+      say(s, "wait 0.5");
+      const c = w.ships.find((v) => v.id === "first-cutter"), l = c && boatOfficerOf(c)?.landing, j = soldiersOf(w)!.ferried!.jolly;
+      for (const p of [l?.stage === "standing-out" ? c!.ship : null, j && (j.stage === "in" || j.stage === "out") ? j : null]) { const b = p && byTheLine(p); if (b && b.along > -1700 && b.along < -600) wide = Math.max(wide, Math.abs(b.off)); }
+      if (c && l?.stage === "standing-out") least.cutter = Math.min(least.cutter, depthAt(w, c.ship));
+      if (j && (j.stage === "in" || j.stage === "out")) least.jolly = Math.min(least.jolly, depthAt(w, j));
+    }
+    expect(aboard(w)).toBe(22); expect(least.cutter).toBeGreaterThan(0.6); expect(least.jolly).toBeGreaterThan(0.45); expect(wide).toBeLessThan(60);
+  }, 120_000);
+  it("she is not sent in when the bar would be dry before she was out again, and he says so", () => {
+    const s = outside(at(19, 57)), w = s.clock.world; say(s, "wait 1");
+    expect(say(s, "send the cutter for the soldiers")).toMatch(/dry|water/); expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
+    expect(tripsFor(w)!.boats.every((b) => b.trips === 0)).toBe(true);
+    expect(tripsAnswer(w)).toMatch(/bar/); expect(tripsAnswer(w)).not.toMatch(/not be there in/);
+    expect(channelStep(w)!.remind ?? "").not.toMatch(/send (?:both|the)/);
+  });
   it("with nine o'clock gone and a boat still out, he waits for her, and speaks no more of the beach", () => {
     const s = outside(at(20, 50)), w = s.clock.world, f = soldiersOf(w)!.ferried!; f.jolly = { stage: "out", x: 0, y: 1200, load: 6 };
     expect(channelStep(w)!.aim).toMatch(/off the beach by nine/);
@@ -130,7 +151,7 @@ describe("standing out from there", () => {
     expect(say(done(at(20, 50)), "next")).toMatch(/nothing here to wait for/);
   });
   it("he sends for a load, and does not speak of having them all", () => {
-    const s = done(at(19, 30)), said = say(s, "send both boats for the soldiers");
+    const s = done(at(19, 10)), said = say(s, "send both boats for the soldiers");
     expect(said).not.toMatch(/till we have them all|for the pilot/); expect(said).toMatch(/sixteen of them/);
   });
   it("those left are named without a slip", () => {

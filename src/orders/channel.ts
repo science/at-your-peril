@@ -25,6 +25,7 @@ import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steered, steered
 import { luxAt } from "../weather/light.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
+import { BOAT_WANTS } from "./boat-tide.ts";
 import type { Sights } from "./marks.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind, type FindingKind } from "./findings.ts";
@@ -216,10 +217,15 @@ export function sweepsServe(world: World): boolean {
 }
 
 /** The hours there is water on the bar for her, on the tide nearest now (game time, s); null with no channel, or if there never is. */
-export function barWater(world: World): { from: number; until: number } | null {
+export const barWater = (world: World): { from: number; until: number } | null => onBarFor(world, draughtOf(ours(world)) + TO_SPARE);
+/** The same for one of the boats: she has over an hour more of the ebb than the ship. */
+export const boatBar = (world: World): { from: number; until: number } | null => onBarFor(world, BOAT_WANTS);
+
+/** The hours with so much water on the bar (m): this tide's, or, if it has run off, the next one's. */
+function onBarFor(world: World, deep: number): { from: number; until: number } | null {
   const c = world.channel;
   if (!c) return null;
-  const top = onTheLine(c.bar.along), wants = c.bar.dries + draughtOf(ours(world)) + TO_SPARE, on = (t: number) => tideHeight(world, t, top) >= wants;
+  const top = onTheLine(c.bar.along), wants = c.bar.dries + deep, on = (t: number) => tideHeight(world, t, top) >= wants;
   let t = world.t;
   if (!on(t)) for (const end = t + 13 * 3600; !on(t); t += 60) if (t > end) return null;
   let from = t, until = t;
@@ -470,6 +476,17 @@ export function offAndOn(world: World): boolean {
 
 /** She is to seaward of the bar: outside, though it may be in the mouth of the channel. */
 export const outsideTheBar = (world: World): boolean => !!world.channel && (channelStage(world) === "offing" || byTheLine(ours(world).ship).along < BAR_FROM);
+
+/**
+ * Under way among the pilot's sands: the channel is a hundred yards wide, and there is no lying to in it for a boat. She is not asked to till she is clear of them: a yes to
+ * that put her on the bank three evenings of four (scripts/channel-smart-way.ts, 2026-12-28).
+ */
+export function noRoomToLieTo(world: World): boolean {
+  const v = ours(world);
+  if (!world.channel || v.crew.moored || v.ship.aground) return false;
+  const { along, off } = byTheLine(v.ship);
+  return along > OUT && along <= HEAD && Math.abs(off) <= EDGE;
+}
 
 /** The master is taking her up to the entry by order: the ground rises on the way there, as the chart says it does. `early`, whether or not there will be water when she comes to it. */
 export const boundForEntry = (world: World, early = false): boolean => entryOrdered(ours(world)) && offAndOn(world) && (early || !tooEarly(world));

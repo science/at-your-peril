@@ -26,6 +26,7 @@ import { DT, ours, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
 import { goneHome, toldTomorrow } from "./lanterns.ts";
 import { clearTo, clearWide } from "./clear-water.ts";
+import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { toKnots } from "../core/units.ts";
 import { START_HOUR } from "../core/clock.ts";
 import { makeSail } from "../crew/master.ts";
@@ -418,7 +419,8 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       // Out along the place's line until the water to the ship is clear of the ground, then back to her (T87).
       const from = projection(s, place, seaward);
       if (place.lane ? from >= place.lane.mouth : clearTo(world, s, me.ship, draughtOf(boat, o)) || from > LINE_REACH) { comeBack(world, boat, o); break; }
-      const out = along(place, seaward, from + (place.lane ? LANE_AHEAD : 200));
+      // In the pilot's bay his channel is the way out, and not the cove's own line, which leaves it for the bank.
+      const line = world.channel && byTheLine(s).along, out = line ? onTheLine(line - LANE_AHEAD) : along(place, seaward, from + (place.lane ? LANE_AHEAD : 200));
       pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
       break;
     }

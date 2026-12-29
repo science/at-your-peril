@@ -140,6 +140,10 @@ export function channelStep(world: World): LevelStep | null {
     // Outside the sands with some of them to be had yet (the user's safe way, 2026-12-28).
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world), time = tripsFor(world)?.boats.filter((b) => b.trips) ?? [];
     const lies = channelStage(world) === "offing" || (outsideTheBar(world) && !!me.crew.moored);
+    // Out by the channel with a boat in yet for them: she is not to sail away from it.
+    const atIt = men?.where === "ashore" && left > 0 && !!(f!.boat || f!.jolly || onErrand(world, "take-off"));
+    if (atIt && lies && !sand && !me.crew.moored && me.crew.manoeuvre?.kind !== "heave-to" && !me.stopping && me.ship.u >= 0.5) return byTheLine(me.ship).along > OUT ? { aim: `She is over the bar. Hold on ${out} till she is clear of the sands, and lie to there for the boats.` }
+      : { aim: "She is over the bar, and clear of the sands: take the way off her, and lie to for the boats.", remind: "We're clear of the sands, sir, and the boats are coming out after us. Shall we heave to for them? (heave to)" };
     if (lies && !sand && men?.where === "ashore" && left && soldiersGone(world)) return { aim: `The boats are out yet with the last of ${men.name}. Wait for them, and then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. They are off the beach by nine: then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && time.length && me.ship.u < 0.5) return {
@@ -150,7 +154,8 @@ export function channelStep(world: World): LevelStep | null {
     if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: "They're ashore, sir, and she's clear of the sands: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)" };
     if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
-    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut) {
+    const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
+    if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut && !leaves) {
       if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}.` });
       return withTide(world, {
         aim: `Bring off ${men.name} from the beach, ${countWords(left)} of them, in as many trips as the tide allows.`,
@@ -183,7 +188,7 @@ export function channelStep(world: World): LevelStep | null {
     return {
       aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts${soon ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
       // All of it in hand, he asks for none of it again (the whole mission played, 2026-12-28: "steer north by west", and she was steering it).
-      ...(orders.length ? { remind: `The passengers are ashore, sir, and the tide won't wait: there's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
+      ...(orders.length ? { remind: `${f?.outside && atIt ? "The boats are to look for us outside, sir" : "The passengers are ashore, sir, and the tide won't wait"}: there's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
     };
   }
   if (sand && !me.crew.moored) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and go on up the channel.` : onErrand(world, "land") ? "She is on the sand till the morning tide. The passengers are on their way in to the beach." : "She is on the sand till the morning tide: when the friends' light shows, land the passengers from where she lies." };

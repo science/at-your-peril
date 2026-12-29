@@ -11,9 +11,11 @@ import { beatAnswer } from "./beat-words.ts";
 import { planHelp } from "./entry-words.ts";
 import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
 import type { LiesOut } from "../orders/channel-lie-outside.ts";
+import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { boatName } from "../orders/boats.ts";
 import { onBeach, soldiersOf } from "../orders/ferry.ts";
+import { rangeWords } from "../core/distance.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { levelStep } from "../orders/level-orders.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -99,8 +101,24 @@ function jollyFetching(world: World): string | null {
 /** The jolly boat ordered in when she is away from the ship: where she is, and the order that has her back. Null when she is aboard. */
 export const jollyAway = (world: World): string | null => pilotAway(world) || jollyFetching(world) ? `${jollyWhere(world)} (recall the jolly boat)` : null;
 
+/** What it costs to have the jolly boat at the beach when the ship goes out in the dark. */
+export const NO_LIGHT = "But she can't be in two places: with her at the beach there's no light at the bar for us to go out by.";
+
+/** "Have the boats meet us outside" (channel-meet.ts): done, and what there is against it. */
+export function meetOutsideWords(world: World, r: Meets): string {
+  if (r.ok) return `${r.away ? "Aye aye, sir. They don't know of it, but they'll see that we're gone when they come off, and pull out after us over the bar." : "Aye aye, sir. They'll come out to us over the bar, and not look for us in the pool."} It's a pull of ${rangeWords(r.nm)} in the dark with the boats full, and we'll have no news of them till they're alongside.${r.dark ? ` ${NO_LIGHT.replace("But she", "And the jolly boat")}` : ""}`;
+  switch (r.why) {
+    case "no bar": return "There's no bar here to meet them outside of, sir.";
+    case "nobody": return "There's nobody on the beach for the boats to fetch, sir.";
+    case "gone": return "They've gone up from the beach, sir: there's nobody there to fetch.";
+    case "outside": return "We're outside the bar now, sir, and they'll come to us here.";
+    case "shut": return `The bar's shut on her till ${aboutTimeWords(r.opens)}, sir: the boats could get out over it, and we can't.`;
+  }
+}
+
 /** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The pilot gone ahead in the jolly boat is left by nobody: he leads. */
 export function leftBehind(world: World): string | null {
+  if (soldiersOf(world)?.ferried?.outside) return null; // they are to come out after her, by his order
   const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
   const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" ? onBeach(world) : 0;
   if (!away.length && !men) return null;

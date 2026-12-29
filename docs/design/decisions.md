@@ -12,6 +12,13 @@ settled questions.
 - **A failure is an attempt** (decided here): the night may be played again, or skipped, as with any mission tried honestly.
 - **The four landed and no soldiers brought off is no failure** (decided here): the week goes on without them, with our own people taking all the losses.
 
+## 2026-12-28 (the boats met outside the pilot's bar)
+
+- **The last load may be fetched while the ship goes out, and it brings off more** (the user: "That seems like a good way to exceed expectations"). No officer proposes it; told of it, they do it and say what it risks.
+- **The jolly boat fetches or lights the bar, and not both at once** (decided here, from the user's design of the light): the captain chooses, and is told what he gives up.
+- **Nobody asks to heave to for a boat inside the sands** (decided here): there is no room for it.
+- **A boat is not sent in when the bar would be dry before she was out again** (decided here, for the boats had been crossing dry sand): from outside, the last goes at about twenty past seven. It lowers what every way brings off.
+
 ## 2026-12-28 (one boatload from outside the sands)
 
 - **A ship that never comes into the pool gets one load of the royalists, twenty-two men, however early the boats go in** (the user: "get back one only one boatload of royalist soliders (maybe 20?)"). Counted by the hour alone, an early start brought off forty-four, nearly as good for the raids as the pool. Why it is so (decided here, from the user's "as soon as the ship makes it into the pool"): their officer brings down to the open sand as many as two boats hold, and keeps the rest in the wood until he sees a ship in the pool. The orders say so, and so does the first lieutenant.

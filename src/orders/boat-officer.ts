@@ -65,6 +65,7 @@ import { boatSeesUs } from "./seeing-done.ts";
 import { wayAsked } from "./officers.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo, clearWide } from "./clear-water.ts";
+import { noRoomToLieTo } from "./channel.ts";
 import { SHOVE_MOST } from "./ground.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { shoalRoute } from "./shoal-route.ts";
@@ -2065,7 +2066,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     const again = o.standingSaid !== undefined && world.t - o.standingSaid < STANDING_AGAIN;
     const told = !again && !(world.patrol && at.where === "unseen");
     if (told) o.standingSaid = world.t;
-    if (told && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...at, ...(riding ? { riding: true } : {}) } });
+    if (told && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...at, ...(riding ? { riding: true } : {}), ...(noRoomToLieTo(world) ? { sands: true } : {}) } });
   } else if (o.standingOff && !busy && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is

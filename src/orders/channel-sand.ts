@@ -83,12 +83,13 @@ const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) =
 
 /**
  * It is time to weigh, if she is to be out over the bar on this tide: the first lieutenant asks, with the pilot away in the jolly boat, who would else have spoken of the bar.
- * Not with a boat of ours at the beach: that is the captain's own choice, and he has been told what it costs (ferry.ts).
+ * Not with a boat of ours at the beach: that is the captain's own choice, and he has been told what it costs (ferry.ts). But if the boats are to meet her outside, it is asked,
+ * for they are not what she waits for.
  */
 function timeToWeigh(world: World): Seen[] {
-  const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried;
-  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || !pilotAway(world) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
-  if (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off") || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
+  const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried, meet = !!f?.outside;
+  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!pilotAway(world) && !meet) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
+  if (!meet && (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
 

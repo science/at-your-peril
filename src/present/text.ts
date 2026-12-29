@@ -1039,6 +1039,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatHookingOn": return d.refused ? `${ROLE_NAMES["first-lieutenant"]}: The ${d.name}'s alongside, sir, but it's blowing too hard to hoist her in: I'd not answer for her.`
       : `${ROLE_NAMES["first-lieutenant"]}: We're hooking on to the ${d.name}, sir, to hoist her in as you ordered.`;
     case "BoatStandingOff": {
+      if (d.sands) return `The ${d.name}'s coming off, sir${d.where === "off" ? `, ${rangeWords(Number(d.nm))} from us` : ""}. There's no room to lie to for her among these sands: she'll have to follow us out, and we can take her people in there.`;
       const kept = `she'll not come alongside ${d.riding ? "against this tide till it slackens" : "while we have this way on"}.`;
       return d.where === "unseen" ? `We can't see the ${d.name}, sir, but ${kept}`
         : d.where === "off" ? `The ${d.name}'s coming back, sir, and is ${rangeWords(Number(d.nm))} off: ${kept}`

@@ -3,16 +3,16 @@
  * she is there and back, and how many trips there is time for before the ship must be got out over the bar. By the figures the boats themselves go by
  * (ferry.ts), and from where the ship is known to lie: by the master's reckoning, or by the pilot's marks when she is in his channel.
  */
-import { channelStage, barWater, outsideTheBar, pilotAway } from "./channel.ts";
+import { boatBar, channelStage, barWater, outsideTheBar, pilotAway } from "./channel.ts";
 import { boatName, shoreBoat } from "./boats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { ferryLeft, GETTING_OUT, holdsOf, JOLLY, soldiersGone, soldiersOf, tripsTillGone, tripTakes } from "./ferry.ts";
+import { ferryLeft, GETTING_OUT, holdsOf, JOLLY, lastOverBar, soldiersGone, soldiersOf, tripsTillGone, tripTakes } from "./ferry.ts";
 import { boatCarries } from "./raid-ashore.ts";
 import { ours, type World } from "./world.ts";
 import type { Pt } from "../core/shapes.ts";
 
 export interface BoatTrips { id: string; name: string; holds: number; /** There and back, with the men in and out of her (s). */ takes: number; /** How many trips there is time for, where the tide sets an end to them. */ trips?: number }
-export interface Trips { boats: BoatTrips[]; /** Still to come aboard. */ left: number; /** She must be weighed by this (game time), to be out over the bar. */ by?: number; /** The bar has shut on her: the tide is lost. */ shut?: true; /** They are off the beach by this (game time), where that is what ends the trips. */ gone?: number }
+export interface Trips { boats: BoatTrips[]; /** From outside: when the bar dries for the boats (game time), if it is that which ends the trips, and not the men going up from the beach. */ dries?: number; /** Still to come aboard. */ left: number; /** She must be weighed by this (game time), to be out over the bar. */ by?: number; /** The bar has shut on her: the tide is lost. */ shut?: true; /** They are off the beach by this (game time), where that is what ends the trips. */ gone?: number }
 
 /** Where the officers have her. */
 export const knownAt = (world: World): Pt => (world.channel && channelStage(world) !== "offing" ? ours(world).ship : reckonedOf(world));
@@ -32,8 +32,9 @@ export function tripsFor(world: World, from: Pt = knownAt(world)): Trips | null 
   const bar = barWater(world), inside = !outsideTheBar(world), shut = inside && !!bar && world.t < bar.from, by = inside && bar && !shut ? bar.until - GETTING_OUT : undefined;
   const tide = (takes: number) => (by === undefined ? Infinity : Math.max(0, Math.floor((by - world.t) / takes))), till = p.ferried!.until;
   const boats = [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i && sound(world, id) && !(id === JOLLY && pilotAway(world)));
+  const dries = lastOverBar(world, p, from);
   return {
-    left, ...(by !== undefined ? { by } : {}), ...(by === undefined && till !== undefined ? { gone: till } : {}), ...(shut ? { shut: true as const } : {}),
+    left, ...(till !== undefined && dries < till ? { dries: boatBar(world)!.until } : {}), ...(by !== undefined ? { by } : {}), ...(by === undefined && till !== undefined ? { gone: till } : {}), ...(shut ? { shut: true as const } : {}),
     boats: boats.map((id) => {
       const takes = tripTakes(world, p, id, from);
       const n = Math.min(tide(takes), tripsTillGone(world, takes, from));

@@ -74,6 +74,12 @@ Three faults of the user's own play, in `src/orders/channel.ts`. What was decide
 - **T269, the marks closing.** `closing` keeps the pilot silent of the line while he sees the marks come together in good time. `learnTheSet` finds the course that holds them from how they draw with her steady on any course, as a speed across the line, and corrects it as she goes on. Tests: `test/orders/channel-closing.test.ts`.
 - **T270, the pool.** `pool-near` has the matters `up` (a remark, short of the angle), `there` (the question, within two degrees of it) and `past`. `comesUpToPool` is read by the first lieutenant's step and by "how far is the pool?" as well. Tests: `test/orders/channel-pool.test.ts`.
 - **T267, hove to off the entry.** The master's finding `set-to-leeward` (`src/orders/channel-set.ts`, words in `setWords`, `channel-words.ts`). `fetches` and `timeTo` in `channel.ts` take a margin in degrees, for the table is too hopeful. A yes to standing off fills her first and then tacks (`standOffOrders`), for from hove to she would wear and lose a cable. `gainsRoom` keeps the pilot from calling her in from standing off while she is to leeward of the line by the marks, for two and a half minutes past his hour at the most: without that end to it, seed 1 stood off for nineteen. Tests: `test/orders/channel-set.test.ts`.
+## The smart way on the landing night (2026-12-28)
+
+`the-pilots-channel.md`, "The smart way": the last load fetched while the ship goes out, and the boats met outside; the figures are there. `Ferried.outside` (`ferry.ts`) is the plan, set by `meetOutside` (`src/orders/channel-meet.ts`); the words are taken apart by `meetApart` (`src/command/meet-outside.ts`),
+which puts the meeting first, because the sending of the boats is answered by it. **`noRoomToLieTo(world)`** (`channel.ts`): whatever would have her heave to must ask it first; the master's yes-or-no put her on the bank three evenings of four.
+How a boat gains on us is counted only from when we are clear of the sands (`seeing-done.ts`).
+**A boat upon a landing is exempt from the ground** (`stepGround`): her errand must keep her in the water by itself. She crossed dry banks in the channel till this; `lastOverBar` (`ferry.ts`) says when the last may go in from outside. Counts of men brought off from before this are too high. No officer may speak of the plan before the captain does. Tests: `test/orders/channel-meet.test.ts`; whole nights, `scripts/channel-smart-way.ts`.
 
 ## The safe way on the landing night (T258, 2026-12-28)
 

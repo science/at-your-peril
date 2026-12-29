@@ -38,6 +38,10 @@ The lexicon reads "anchor outside the sands", "lie outside and send the boats in
 description wants "or outside the sands, leaving the work to the boats"; "outside" is read from the words (`anchorValues`). Jev lines to add: "I'd rather not risk her on the bar, let her lie to seaward of the sands", "find us a berth clear of the banks and let the boats see to it",
 "bring up outside the bar, the cutter can do the rest".
 
+**"Have the boats meet us outside" (2026-12-28), the pilot's channel.** Intent `{ kind: "meet-outside" }`, no slots: the boats fetching the soldiers are to come out to the ship over the bar, and not to the pool. The lexicon takes the whole plan apart (`meetApart`, `src/command/meet-outside.ts`; fixture
+group `meet-outside`): "send both boats for one more load and meet them outside the bar", "weigh and go out while the boats fetch another load". New verb `boats_meet_outside`: "Have the boats that are at the beach come out to the ship outside the channel, the ship having gone out without them: 'have the boats meet us
+outside', 'they can follow us out'". Jev lines to add: "we'll be waiting for them clear of the banks", "let them find us in the offing when they've loaded".
+
 **Turn away from the fire (T261, 2026-12-28), every level.** Intent `{ kind: "turn-away" }`: the master's offer to turn her from a ship raking us, taken whether or not his question is still open. The lexicon reads "turn away from the fire", "turn us away",
 "turn away from her broadside" (`TURN_AWAY`, `src/command/deck-lexicon.ts`; fixture group `turn-away`). New verb `turn_away`: "Turn the ship away from an enemy's fire that is raking her, or about to: 'turn away from the fire', 'turn us away', 'get our stern out of her fire'." With the question open Jev reads the
 words as an answer already. Jev lines to add: "get our stern out of the way of that broadside", "swing her clear of their fire".
