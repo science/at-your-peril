@@ -23,6 +23,34 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
+Nothing but the three prototypes below, whose verbs wait until the user joins them to a mission.
+
+**The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
+
+**The cliff path (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if it joins mission 2. Intent `{ kind: "draw-off"; side?: "east" | "west"; ready?: true }`: the jolly boat sent along the shore
+to draw soldiers off. The lexicon reads "draw them off (to the westward)", "make a noise to the westward", "send the jolly boat to the west point to wait for a light" (fixture groups `draw-off*`). Jev: one verb `draw_off`
+("send a boat along the shore to make a noise and draw the soldiers away from the beach"), the side and whether she waits read from the words. New wordings of `show-light` (one light): "call the boat off", "call her off", "tell the cutter to come off" (`CALL_OFF`).
+
+**The false lights (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if the false lights join mission 3. Intent `{ kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who" | "between"; target?: string; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }`:
+a French night signal made back to them. The lexicon reads "send up a rocket and fire three guns", "two lanterns and one gun", "make their signal to turn to starboard (with a rocket)", "fire another gun", "put a cask over with a lantern", "what does the slate say", "who would take us for the admiral", "put us between them and their admiral" (fixture groups `night-*`). Jev: one verb `night_signal` ("counterfeit the enemy fleet's night signal with rockets, lanterns and guns, or ask what is known of it"), the rest read from the words. Listed in `WAITING_FOR_RERECORD` until the run.
+
+## Done
+
+### The re-record of 2026-12-29 (the night of the 28th; Jev's half alone)
+
+One run within the user's $10 for Jev: 843 answers at about 9,300 tokens, some 35 cents with the replies and the letter (reckoned from the size of a request, since the run does not count its
+tokens; the runs of 2026-12-25 and 26 are down only as "cents", so there is no exact total). Fourteen verbs taught: `round_up`, `turn_away`, `ask_sweeps`, `boats_meet_outside`, `lighten_ship`, `mark_waypoint`, `ask_beat`, `lay_off_entry`,
+`send_guide_boat`, `take_bearing`, `measure_angle`, `wait_for_angle`, `ask_marks`, `edge_toward`; and wider descriptions for `steady`, `heave_to`, `recall_boat`, `ask_advice`, `come_to_anchor`, `lay_out_anchor`, `sweeps`, `wait_for`,
+`ask_how_close`, `take_off_party` and `storm_battery`. Their values are read in `src/command/taught-values.ts`.
+
+Scorecard, Jev alone, 668 lines: right 565, a question back that offers the right order 81, one that offers others 6, not made out 16, wrong none. Two were wrong as recorded; those and some twenty others were mended by a plain word in
+`decide.ts` (`saidPlainly`, `askedPlainly`), tested in `test/command/taught-channel.test.ts`. The letter's recording was kept as it was, as before: one of its wordings fell the other way again.
+
+Not taught, and left to the lexicon: the `of` of a question (`ask_party`, `ask_weather`, `ask_tide` and `ask_hour` give the general answer), and `full_and_by` for a distance or a time. Not made out, of the new lines: "I'd rather not risk her on the bar, let her lie to
+seaward of the sands", for a line with "not" in it is carried out only when Jev is sure of it.
+
+The items, as they were queued:
+
 **Rounded up into the wind, and moored with her head out (T273, 2026-12-28), every level.** Intent `{ kind: "round-up"`: the helm put down with the way she has, to come head to wind and lose her way ("round her up into the wind", "round to", "bring her head to wind",
 "shoot her up into the wind"; `readRoundUp`, `src/command/coming-to-words.ts`; fixture group `round-up`). New verb `round_up`: "Put the helm down and bring the ship's head right up into the wind, so that she loses her way: 'round her up into the wind', 'round to',
 'shoot her up into the wind'. Not a course to be sailed close to the wind." And `anchor` takes `what: "moor"` with `head: "out"` or degrees: brought to, let go, the sail in, and her head turned by the sweeps (`readMoor`, `moorFound`; groups `anchor-moor-out`,
@@ -69,8 +97,6 @@ read whole-line by `src/command/plain-questions.ts`. Jev keeps the verbs it has 
 
 **The sweeps by themselves (2026-12-28), every level.** `sweeps` takes `alone?: true`: "sweeps only", "sweeps alone", "under the sweeps", for which the sail comes off her too. No new verb: Jev's `sweeps`, with "only" or "alone" read from the words (`sweepsValues`).
 
-Nothing.
-
 #### A boat recalled quietly, or with a gun (T247, 2026-12-27)
 
 No new intent and no new verb. `boat` with `what: "recall"` takes `quietly` ("recall the cutter quietly", "recall her without a gun") and `gun` ("fire a gun to recall her", "recall the cutter with a gun"); fixture groups `boat-recall-quietly` and
@@ -80,7 +106,43 @@ already; "fire a gun with the recall" is that still. And a boat told to keep "ha
 **"I'd welcome your advice on our situation" (T262, 2026-12-28), every level.** No new intent and no new verb: `ask` about `advice`, read by the lexicon (`WELCOME_ADVICE`, `src/command/service-words.ts`; fixture group `ask-advice`). Jev's `ask_advice` description wants "a captain's
 civil request for it: 'I'd welcome your advice on our situation'". Jev lines to add: "gentlemen, I should be obliged for your thoughts", "I'd take it kindly if you'd tell me how you see things".
 
-## Done
+**T225 (2026-12-25).** New wordings read by the lexicon, to be taught to Jev: "tell them tomorrow night", "show two lights", "not tonight, tell them tomorrow" (`TELL_TOMORROW`); "can we send the cutter out?", "is it safe for the boat?"
+(`BOAT_OUT`); "what should we do now?"; "can we see the light from here?".
+
+**The men on the beach (2026-12-28, T252), the pilot's channel alone.** `take-off` with new words for the people: "bring off the soldiers", "take off the royalists", "send the jolly boat for the soldiers". No new verb; lines for Jev only if the level joins mission 2.
+
+**The pilot's entry laid off on the chart (2026-12-26), the pilot's channel alone.** Intent `{ kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy }`: the place where two bearings cross, marked by the captain at a position or by the two bearings, laid off by the master, or how it is done asked. The lexicon reads "mark the entry at 48°39.22'N 2°28.45'W", "lay off the entry for me" and "how do I find the entry" (fixture groups `lay-off-*`). Jev: one verb `lay_off_entry` ("mark on the chart, or have the master work out, the place where the channel begins"), with whether he does it, the master does it, or he asks how. And `ask` about `advice` has new wordings: "ask the master for help", "ask for help from the master".
+
+**The rest of the way in laid off (2026-12-27, T248), the pilot's channel alone.** `lay-off` takes `part?: "line" | "pool" | "way"`: the line in, the pool, or the whole; without it, the entry. The lexicon reads "lay off the line for me", "lay off the pool for me", "lay off the channel for me", "how do I find the pool?", "mark the pool at 48°38.44'N 2°28.17'W", only where the spire is among the places (tests in `test/orders/channel-plan.test.ts`, since the fixture's sea has no places). Jev: the part read from the words under the verb `lay_off_entry`.
+
+**The captain's waypoints (2026-12-26, T244), every level.** Intent `{ kind: "waypoint"; what: "mark" | "name"; at?: DepartureBy; which?: string; name?: string; tack?: Hand }`: a place of his own marked on his chart, at a position or where she is, with a name if he gives one, or as where to go about; or one marked before given a new name. The lexicon reads "mark a waypoint here", "mark a waypoint at 48°39.22'N 2°28.45'W called the gap", "... to go about on to the larboard tack", "call waypoint B the gap" (fixture groups `waypoint-*`). Jev: one verb `mark_waypoint` ("mark a place on the chart for the captain, or name one he has marked"), the name taken from the words. And `ask` takes `about: "beat"` with a place: "how do we beat up to the entry?", "how do we work up to waypoint B?".
+
+**Lightening her (2026-12-26), every level.** Intent `{ kind: "lighten"; what?: "water" | "guns"; count?: number }`: her fresh water started over the side, or so many guns hove overboard, to have her float higher; with neither named the first lieutenant says what may go. The lexicon reads "start the water", "heave four guns overboard" and "lighten her" (fixture groups `lighten-water`, `lighten-guns`, `lighten-her`). Jev: a verb `lighten_ship`. Neither can be undone: a gun count not said is to be left out, never guessed.
+
+**The bar, the pool and the jolly boat (2026-12-26), the pilot's channel alone.** `measure` takes `what: "bar" | "pool" | "jolly-boat"`: "is there water on the bar?", "how far is the pool?", "where is the jolly boat?".
+
+**An anchor laid out by the compass (2026-12-26), every level.** The `lay_out_anchor` verb takes a direction as well as ahead or astern: `toward` (a point of the compass) or `windward` ("carry out the stream anchor to the westward"; fixture groups `anchor-lay-out-westward`, `anchor-lay-out-windward`).
+
+**The jolly boat in the pilot's channel (2026-12-26), the same level.** Intent `{ kind: "guide"; want: "lie" | "lead" }`: the jolly boat sent with the pilot and a dark lantern, to lie at the bar as a mark or to lead the ship out. The lexicon reads "send the jolly boat to the bar with a lantern" and "have the jolly boat lead us out" (fixture groups `guide-lie`, `guide-lead`). Jev: a verb `send_guide_boat` ("send the jolly boat down the channel with a light, to lie there as a mark or to lead the ship") and one choice, lie or lead.
+
+**The pilot's channel (2026-12-26), a level by name, not in the career.** Intent `{ kind: "measure"; what: "bearing" | "angle" | "wait" | "line"; of?: string; and?: string; deg?: number }`: marks on the land measured by the captain. The lexicon reads
+"what does the spire bear?", "take a bearing of the tree", "what is the angle between the spire and the tree?", "tell me when the spire and the tree are 84 degrees apart", "how do the marks stand?" (fixture group `measure-line`; the rest in
+`test/orders/marks.test.ts`, since the fixture's sea has no places). Jev: verbs `take_bearing` ("take the compass bearing of a mark on the land"), `measure_angle` ("measure with the sextant the angle between two marks on the land"), `wait_for_angle`
+("tell the captain when the angle between two marks comes to a figure") and `ask_marks` ("ask whether the two leading marks are in one"), the marks and the figure read from the words. And a new course of `steer`,
+`{ kind: "toward"; side: "east" | "west"; deg }`: "a little more to the west" 3 degrees, "more to the west" 6, "a good deal more to the west" 12 (groups `call-west*`, `call-east-much`). Jev: a verb `edge_toward`
+("bring her head a few degrees nearer the east or the west, as called by somebody watching the marks: 'more to the west', 'a little east'").
+
+**A newcomer's words (2026-12-27, `pilots-channel-newcomer.md`), every level.** No new intent and no new verb; lines read by the lexicon, to be taught to Jev as further wordings. `ask` about `task`: "what's our situation?", "how do we stand?". `ask` about `advice`: "what should we do now?", "how do we get her off the sand?", "get us off".
+`steer`: a fraction with its number, and counted toward a point as well as toward north, south, east or west: "south one half west", "south one half sbw" (group `steer-half-toward-a-point`). `waypoint`: "mark a waypoint a mile north of the entry" (`at` of kind `bearing`: the place bears south of it, a mile). `take-off`: "send the jolly boat for the soldiers" before they are to be had, and
+"send both boats for the soldiers", which the normaliser makes two orders. `guide`: "send the jolly boat to the bar with the pilot". `ask` about `bearing`: "are we at the entry?". `ask` about `beat`: "how do we get to the entry?" (it was `lay-off`, how). `measure`, `wait` with one mark and a bearing: "tell me when the spire bears southeast half south" (`of`, `deg`, and no `and`: new to Jev). `measure` of the `bar`: "how far is the bar?", "can we still go in?", "is it too late to go in?". Of the `line`: "do the marks stand in line?", "are we on the line?". `sweeps`, `out`, with `turn` (degrees, or "out"; new to Jev, read only where the pilot's entry is on the chart): "turn her head out", "turn her head to north by west".
+
+**The last of the newcomer's words (2026-12-28), every level with people for the shore.** No new intent and no new verb. `land` and `take-off`: "send the cutter in" (it was read as `signal-vessel`, a prize sent into port), "send the cutter in again",
+"send in the four"; "send the boats" is made two orders by the normaliser. `ask` about `position`: "take a fix". About `hidden`: "how long have we till the light goes?". About `advice`: "press her off with sail". `measure` the `bar`: "can we go in by night?".
+`wait-for`: "call me when the light shows", "let me know when the boat's back", "tell me when it's dark".
+
+**A newcomer's words on mission 2's coast (2026-12-28, `misread-orders.md`).** No new intent and no new verb; the wordings are the rows of `src/command/plain-service.ts`, and `test/command/misread-orders.test.ts` has a sample of each with the line it means. Those Jev is likeliest to get
+wrong, because the words mean something else in other levels: with people for the shore, `boat` recall: "bring her home", "call them off", "come back"; `land` or `take-off`: "send them in", "take them in", "go in for them"; `stand-out`: "back off", "leave the bay", "run out". With a battery to be taken, `storm`: "send the men in",
+"attack", "land at the cove"; the party ashore, `withdraw`: "fall back", "bring them off", "send the boat for them"; `ask` about `work`: "is the battery taken?", "any news?". In every level: `pumps`: "pump out the water" (not `lighten`, unless the water is called fresh); a question back, how far: "port", "steer to port" (not home).
 
 ### The re-record of 2026-12-26 (scenes-16 worktree)
 
@@ -1657,50 +1719,3 @@ groups `engage-hoy` and `engage`; "engage the enemy", "engage the hoy" and "atta
 the fire-as-they-bear groups, and "attack her" from the `no-order` traps (whose canonical is now "don't
 tack"). The Jev line "engage the hoy with the guns as they bear" stays as-they-bear. Listed with `gauge`
 and `rake` in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
-
-**T225 (2026-12-25).** New wordings read by the lexicon, to be taught to Jev: "tell them tomorrow night", "show two lights", "not tonight, tell them tomorrow" (`TELL_TOMORROW`); "can we send the cutter out?", "is it safe for the boat?"
-(`BOAT_OUT`); "what should we do now?"; "can we see the light from here?".
-
-**The men on the beach (2026-12-28, T252), the pilot's channel alone.** `take-off` with new words for the people: "bring off the soldiers", "take off the royalists", "send the jolly boat for the soldiers". No new verb; lines for Jev only if the level joins mission 2.
-
-**The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
-
-**The cliff path (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if it joins mission 2. Intent `{ kind: "draw-off"; side?: "east" | "west"; ready?: true }`: the jolly boat sent along the shore
-to draw soldiers off. The lexicon reads "draw them off (to the westward)", "make a noise to the westward", "send the jolly boat to the west point to wait for a light" (fixture groups `draw-off*`). Jev: one verb `draw_off`
-("send a boat along the shore to make a noise and draw the soldiers away from the beach"), the side and whether she waits read from the words. New wordings of `show-light` (one light): "call the boat off", "call her off", "tell the cutter to come off" (`CALL_OFF`).
-
-**The false lights (2026-12-26), a prototype level, not in the career.** To be taught to Jev only if the false lights join mission 3. Intent `{ kind: "night-signal"; what: "make" | "add" | "cask" | "slate" | "who" | "between"; target?: string; call?: "rocket" | "lanterns"; guns?: number; means?: "hold" | "starboard" | "larboard" | "bring-to" }`:
-a French night signal made back to them. The lexicon reads "send up a rocket and fire three guns", "two lanterns and one gun", "make their signal to turn to starboard (with a rocket)", "fire another gun", "put a cask over with a lantern", "what does the slate say", "who would take us for the admiral", "put us between them and their admiral" (fixture groups `night-*`). Jev: one verb `night_signal` ("counterfeit the enemy fleet's night signal with rockets, lanterns and guns, or ask what is known of it"), the rest read from the words. Listed in `WAITING_FOR_RERECORD` until the run.
-
-**The pilot's entry laid off on the chart (2026-12-26), the pilot's channel alone.** Intent `{ kind: "lay-off"; what: "mark" | "master" | "how"; at?: DepartureBy }`: the place where two bearings cross, marked by the captain at a position or by the two bearings, laid off by the master, or how it is done asked. The lexicon reads "mark the entry at 48°39.22'N 2°28.45'W", "lay off the entry for me" and "how do I find the entry" (fixture groups `lay-off-*`). Jev: one verb `lay_off_entry` ("mark on the chart, or have the master work out, the place where the channel begins"), with whether he does it, the master does it, or he asks how. And `ask` about `advice` has new wordings: "ask the master for help", "ask for help from the master".
-
-**The rest of the way in laid off (2026-12-27, T248), the pilot's channel alone.** `lay-off` takes `part?: "line" | "pool" | "way"`: the line in, the pool, or the whole; without it, the entry. The lexicon reads "lay off the line for me", "lay off the pool for me", "lay off the channel for me", "how do I find the pool?", "mark the pool at 48°38.44'N 2°28.17'W", only where the spire is among the places (tests in `test/orders/channel-plan.test.ts`, since the fixture's sea has no places). Jev: the part read from the words under the verb `lay_off_entry`.
-
-**The captain's waypoints (2026-12-26, T244), every level.** Intent `{ kind: "waypoint"; what: "mark" | "name"; at?: DepartureBy; which?: string; name?: string; tack?: Hand }`: a place of his own marked on his chart, at a position or where she is, with a name if he gives one, or as where to go about; or one marked before given a new name. The lexicon reads "mark a waypoint here", "mark a waypoint at 48°39.22'N 2°28.45'W called the gap", "... to go about on to the larboard tack", "call waypoint B the gap" (fixture groups `waypoint-*`). Jev: one verb `mark_waypoint` ("mark a place on the chart for the captain, or name one he has marked"), the name taken from the words. And `ask` takes `about: "beat"` with a place: "how do we beat up to the entry?", "how do we work up to waypoint B?".
-
-**Lightening her (2026-12-26), every level.** Intent `{ kind: "lighten"; what?: "water" | "guns"; count?: number }`: her fresh water started over the side, or so many guns hove overboard, to have her float higher; with neither named the first lieutenant says what may go. The lexicon reads "start the water", "heave four guns overboard" and "lighten her" (fixture groups `lighten-water`, `lighten-guns`, `lighten-her`). Jev: a verb `lighten_ship`. Neither can be undone: a gun count not said is to be left out, never guessed.
-
-**The bar, the pool and the jolly boat (2026-12-26), the pilot's channel alone.** `measure` takes `what: "bar" | "pool" | "jolly-boat"`: "is there water on the bar?", "how far is the pool?", "where is the jolly boat?".
-
-**An anchor laid out by the compass (2026-12-26), every level.** The `lay_out_anchor` verb takes a direction as well as ahead or astern: `toward` (a point of the compass) or `windward` ("carry out the stream anchor to the westward"; fixture groups `anchor-lay-out-westward`, `anchor-lay-out-windward`).
-
-**The jolly boat in the pilot's channel (2026-12-26), the same level.** Intent `{ kind: "guide"; want: "lie" | "lead" }`: the jolly boat sent with the pilot and a dark lantern, to lie at the bar as a mark or to lead the ship out. The lexicon reads "send the jolly boat to the bar with a lantern" and "have the jolly boat lead us out" (fixture groups `guide-lie`, `guide-lead`). Jev: a verb `send_guide_boat` ("send the jolly boat down the channel with a light, to lie there as a mark or to lead the ship") and one choice, lie or lead.
-
-**The pilot's channel (2026-12-26), a level by name, not in the career.** Intent `{ kind: "measure"; what: "bearing" | "angle" | "wait" | "line"; of?: string; and?: string; deg?: number }`: marks on the land measured by the captain. The lexicon reads
-"what does the spire bear?", "take a bearing of the tree", "what is the angle between the spire and the tree?", "tell me when the spire and the tree are 84 degrees apart", "how do the marks stand?" (fixture group `measure-line`; the rest in
-`test/orders/marks.test.ts`, since the fixture's sea has no places). Jev: verbs `take_bearing` ("take the compass bearing of a mark on the land"), `measure_angle` ("measure with the sextant the angle between two marks on the land"), `wait_for_angle`
-("tell the captain when the angle between two marks comes to a figure") and `ask_marks` ("ask whether the two leading marks are in one"), the marks and the figure read from the words. And a new course of `steer`,
-`{ kind: "toward"; side: "east" | "west"; deg }`: "a little more to the west" 3 degrees, "more to the west" 6, "a good deal more to the west" 12 (groups `call-west*`, `call-east-much`). Jev: a verb `edge_toward`
-("bring her head a few degrees nearer the east or the west, as called by somebody watching the marks: 'more to the west', 'a little east'").
-
-**A newcomer's words (2026-12-27, `pilots-channel-newcomer.md`), every level.** No new intent and no new verb; lines read by the lexicon, to be taught to Jev as further wordings. `ask` about `task`: "what's our situation?", "how do we stand?". `ask` about `advice`: "what should we do now?", "how do we get her off the sand?", "get us off".
-`steer`: a fraction with its number, and counted toward a point as well as toward north, south, east or west: "south one half west", "south one half sbw" (group `steer-half-toward-a-point`). `waypoint`: "mark a waypoint a mile north of the entry" (`at` of kind `bearing`: the place bears south of it, a mile). `take-off`: "send the jolly boat for the soldiers" before they are to be had, and
-"send both boats for the soldiers", which the normaliser makes two orders. `guide`: "send the jolly boat to the bar with the pilot". `ask` about `bearing`: "are we at the entry?". `ask` about `beat`: "how do we get to the entry?" (it was `lay-off`, how). `measure`, `wait` with one mark and a bearing: "tell me when the spire bears southeast half south" (`of`, `deg`, and no `and`: new to Jev). `measure` of the `bar`: "how far is the bar?", "can we still go in?", "is it too late to go in?". Of the `line`: "do the marks stand in line?", "are we on the line?". `sweeps`, `out`, with `turn` (degrees, or "out"; new to Jev, read only where the pilot's entry is on the chart): "turn her head out", "turn her head to north by west".
-
-**The last of the newcomer's words (2026-12-28), every level with people for the shore.** No new intent and no new verb. `land` and `take-off`: "send the cutter in" (it was read as `signal-vessel`, a prize sent into port), "send the cutter in again",
-"send in the four"; "send the boats" is made two orders by the normaliser. `ask` about `position`: "take a fix". About `hidden`: "how long have we till the light goes?". About `advice`: "press her off with sail". `measure` the `bar`: "can we go in by night?".
-`wait-for`: "call me when the light shows", "let me know when the boat's back", "tell me when it's dark".
-
-**A newcomer's words on mission 2's coast (2026-12-28, `misread-orders.md`).** No new intent and no new verb; the wordings are the rows of `src/command/plain-service.ts`, and `test/command/misread-orders.test.ts` has a sample of each with the line it means. Those Jev is likeliest to get
-wrong, because the words mean something else in other levels: with people for the shore, `boat` recall: "bring her home", "call them off", "come back"; `land` or `take-off`: "send them in", "take them in", "go in for them"; `stand-out`: "back off", "leave the bay", "run out". With a battery to be taken, `storm`: "send the men in",
-"attack", "land at the cove"; the party ashore, `withdraw`: "fall back", "bring them off", "send the boat for them"; `ask` about `work`: "is the battery taken?", "any news?". In every level: `pumps`: "pump out the water" (not `lighten`, unless the water is called fresh); a question back, how far: "port", "steer to port" (not home).

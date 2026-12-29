@@ -55,6 +55,9 @@ export const THRESHOLDS = {
   plainQuestion: 0.9,
 };
 
+/** Orders that sound like a refusal in themselves: to stop, to leave her as she is, to wait. A word of negation is still one. */
+const SOUNDS_NEGATED = new Set<Verb>(["belay", "steady", "wait_for"]);
+
 /** Words that make a clause a negation, found in code since Jev's own sense of it is noisy. */
 const NEGATION = /\b(?:don't|do not|not|never|nor|mustn't|shan't|won't)\b/;
 /**
@@ -162,11 +165,17 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.asking;
   // A question placed among the orders to the sweeps is one about them, and moves no oar.
   if (a.question >= T.question && a.verb.choice === "sweeps" && (a.verb.probabilities.sweeps ?? 0) >= T.asking) return { status: "exact", intent: { kind: "ask", about: "sweeps" } };
-  if (a.question >= T.question && !(askingOf && (a.question >= T.plainQuestion || (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept))) {
+  const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
+  const about = a.question >= T.question ? askedPlainly(a.verb.choice, a.verb.probabilities[a.verb.choice] ?? 0, clause) : null;
+  if (about) return unusedMeasure(clause, values(about, clause, a, ctx), ctx);
+  // Torn between two questions, he is asked which: it is not left not understood.
+  const between = askingOf && !!ranked[1] && QUESTION_VERBS.includes(ranked[1][0]) && ranked[0]![1] + ranked[1][1] >= T.pair;
+  if (a.question >= T.question && !(askingOf && (between || a.question >= T.plainQuestion || (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept))) {
     return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
   }
-  if (a.offTopic >= T.offTopic) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
-  const ranked = (Object.entries(a.verb.probabilities) as [Verb, number][]).sort((x, y) => y[1] - x[1]);
+  // A question he is sure of is answered, whatever else it sounds like ("what do you say to this weather?"): the answer only informs.
+  const sureOfIt = askingOf && a.question >= T.plainQuestion && ranked[0]![1] >= T.sure;
+  if (a.offTopic >= T.offTopic && !sureOfIt) return { status: "escalate", reason: `not about sailing (${a.offTopic.toFixed(2)})` };
   // What the words settle against Jev's first choice takes its place, with the share of both.
   const first = saidPlainly(ranked[0]![0], clause, ctx);
   const top: [Verb, number] = first === ranked[0]![0] ? ranked[0]! : [first, Math.min(1, ranked[0]![1] + (ranked.find(([v]) => v === first)?.[1] ?? 0))];
@@ -174,7 +183,7 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   // A negation, or several orders, with Jev sure of one order: asked whether it is meant, never carried out unasked,
   // for "don't fire" may find Jev as sure of firing (T148, d).
   const doubt = NEGATION.test(clause) ? "a negation word"
-    : a.negated >= T.negated && a.verb.choice !== "belay" ? `negated (${a.negated.toFixed(2)})`
+    : a.negated >= T.negated && !SOUNDS_NEGATED.has(a.verb.choice) ? `negated (${a.negated.toFixed(2)})`
     : opts.single && a.multi >= T.multi ? `several orders (${a.multi.toFixed(2)})` : null;
   if (doubt) return top[1] >= T.sure ? confirmed(top[0], clause, a, ctx, doubt) : { status: "escalate", reason: doubt };
   if (askingOf && a.question >= T.plainQuestion) return unusedMeasure(clause, values(top[0], clause, a, ctx), ctx);
@@ -270,6 +279,15 @@ const FOLLOW_US = /\b(?:follow|tag along|come (?:along|on|after)|keep up)\b/;
  */
 function saidPlainly(verb: Verb, clause: string, ctx: ParseContext): Verb {
   const has = (r: RegExp) => r.test(clause);
+  // The re-record of 2026-12-28.
+  if (verb === "ask_float" && has(/\b(?:flood|ebb)\b/) && !has(/\b(?:float|lift|off)\b/)) return "ask_tide";
+  if (verb === "ask_arrival" && ctx.raid && has(/\b(?:pull|row)\b/)) return "ask_how_close";
+  if ((verb === "wait_for" || verb === "stand_out") && has(/\b(?:them|(?:the|both|our|2) boats)\b/) && has(/\b(?:wait\w*|meet|find|join|look) /) && has(CLEAR_OF_SANDS)) return "boats_meet_outside";
+  if (verb === "wait_for_angle" && has(/\b(?:lights?|lanterns?)\b/)) return "wait_for";
+  if (verb === "let_go_anchor" && has(CLEAR_OF_SANDS)) return "come_to_anchor";
+  if ((verb === "alter_course" || verb === "tack") && has(/\b(?:mark|note|pencil|put|write)\b.*\bchart\b/)) return "mark_waypoint";
+  if ((verb === "mark_waypoint" || verb === "take_departure") && has(/\b(?:make|put|mark) (?:the )?entry\b/) && !has(/\bwaypoint\b/)) return "lay_off_entry";
+  if (verb === "handle_sail" && has(/\b(?:bear down on|(?:get|go|carry on|run) after|stand after)\b/)) return "make_for";
   if (verb === "ask_task" && has(/\b(?:will|do|are|would) you\b/)) return "ask_intentions";
   if ((verb === "ask_work" || verb === "ask_weather") && has(/\b(?:surf|breakers)\b/)) return "ask_surf";
   if (verb === "ask_party" && has(/\bthemselves (?:known|seen)\b|\b(?:lantern|light|signal)\b/)) return "ask_light";
@@ -284,6 +302,19 @@ function saidPlainly(verb: Verb, clause: string, ctx: ParseContext): Verb {
   if (verb === "keep_station" && has(/^(?:call (?:across|over|out)|sing out|hail|signal)\b/) && has(FOLLOW_US)) return "signal_prizes";
   if ((verb === "signal_prizes" || verb === "ask_struck") && has(/\bstrike\b/) && has(/^(?:hail|call|order|tell|summon)\b/) && !has(/\bboat\b/)) return "hail_for_boat";
   return verb;
+}
+
+/** Outside the sands of the pilot's bay, or beyond them. */
+const CLEAR_OF_SANDS = /\b(?:outside|clear of|past|beyond|seaward (?:side )?of)\b.*\b(?:bar|sands?|sandbanks?|banks?|shoals?|channel)\b|\boffing\b/;
+
+/** A question whose own words say what it is about, whatever Jev placed it under. Only questions: the worst that comes of one misread is an answer not asked for. */
+function askedPlainly(verb: Verb, p: number, clause: string): Verb | null {
+  const has = (r: RegExp) => r.test(clause);
+  if (has(/\b(?:surf|breakers)\b/) && (QUESTION_VERBS.includes(verb) || p < THRESHOLDS.ask)) return "ask_surf";
+  if (verb === "man_guns" && has(/\b(?:crews?|manned)\b/)) return "ask_guns";
+  if (verb === "ask_advice" && p >= THRESHOLDS.asking && has(/\bhow you see (?:things|it|matters)\b|\byour (?:thoughts|opinion|counsel|view)\b/)) return "ask_advice";
+  if (has(/\bwhy do we keep (?:ending up|coming out|finding ourselves)\b/)) return "ask_tide";
+  return null;
 }
 
 /** Orders on deck that differ only in a value the words say plainly. */

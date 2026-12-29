@@ -144,3 +144,51 @@ describe("verbs known before, with values they had not", () => {
     expect(read("get those Bretons off the beach in the jolly boat", "take_off_party")).toEqual(exact({ kind: "take-off", boat: "jolly-boat", party: "soldiers" }));
   });
 });
+
+/** Jev's answer with its figures as he gave them: the verbs in order, and what he made of it as a question, a refusal, or no matter of the ship's. */
+const figures = (verbs: Partial<Record<Verb, number>>, of: { question?: number; negated?: number; offTopic?: number } = {}): JevAnswers => {
+  const probabilities = Object.fromEntries(VERBS.map((v) => [v, verbs[v] ?? 0])) as Record<Verb, number>;
+  const choice = (Object.keys(verbs) as Verb[]).reduce((a, b) => (verbs[a]! >= verbs[b]! ? a : b));
+  return { verb: { choice, probabilities }, question: of.question ?? 0.04, negated: of.negated ?? 0.1, offTopic: of.offTopic ?? 0.1, multi: 0.2 };
+};
+const heard = (line: string, a: JevAnswers, ctx = SEA) => decide(normalise(line).text, a, ctx, { single: true });
+
+describe("a plain word settles what Jev had wrong at the re-record of 2026-12-28", () => {
+  it.each<[string, Verb, unknown]>([
+    ["will we have the flood under us this afternoon", "ask_float", { kind: "ask", about: "tide" }],
+    ["we'll be waiting for them clear of the banks", "wait_for", { kind: "meet-outside" }],
+    ["let them find us in the offing when they've loaded", "stand_out", { kind: "meet-outside" }],
+    ["give me a call when you see their light", "wait_for_angle", { kind: "wait-for", what: "light" }],
+    ["drop the hook on the seaward side of the sandbanks", "let_go_anchor", { kind: "anchor", what: "come-to", outside: true }],
+    ["note on the chart that we go about here onto larboard", "alter_course", { kind: "waypoint", what: "mark", tack: "larboard" }],
+    ["bear down on the hoy", "handle_sail", { kind: "keep-station", target: "hoy", mode: "close" }],
+    ["get after the hoy", "handle_sail", { kind: "keep-station", target: "hoy", mode: "close" }],
+  ])("%s", (line, verb, intent) => expect(read(line, verb, SEA, /^will/.test(line) ? 0.97 : 0.04)).toEqual(exact(intent)));
+
+  it("the entry put down at a position is the entry marked, and not a waypoint", () => {
+    expect(read("I make the entry at 48 39.22 N 2 28.45 W, put it down there", "mark_waypoint", CHANNEL)).toMatchObject(exact({ kind: "lay-off", what: "mark" }));
+    expect(read("mark a waypoint for me a mile north of the entry", "mark_waypoint", CHANNEL)).toMatchObject(exact({ kind: "waypoint", what: "mark" }));
+  });
+
+  it("the men's pull to a battery is how near she lies, and to nothing else", () => {
+    const long = "would the men have a long pull of it from where we are";
+    expect(read(long, "ask_arrival", { ...SEA, raid: "ahead" }, 0.96)).toEqual(exact({ kind: "ask", about: "how-close" }));
+    expect(read(long, "ask_arrival", SEA, 0.96)).toEqual(exact({ kind: "ask", about: "arrival" }));
+  });
+
+  it("holding on as she is, and waiting, sound like a refusal and are none; a word of refusal is still asked about", () => {
+    expect(heard("leave her as she is this next half hour", figures({ steady: 0.84 }, { negated: 0.91 }))).toEqual(exact({ kind: "keep-on", minutes: 30 }));
+    expect(heard("leave her be till the water lifts her", figures({ wait_for: 0.9 }, { negated: 0.91 }))).toEqual(exact({ kind: "wait-for", what: "afloat" }));
+    expect(heard("do not wait for the light", figures({ wait_for: 0.9 }, { negated: 0.97 })).status).toBe("escalate");
+    expect(heard("have the guns let go", figures({ fire_broadside: 0.9 }, { negated: 0.91 })).status).toBe("escalate");
+  });
+
+  it("a question whose answer only informs is answered, or asked back, sooner than not understood", () => {
+    expect(heard("what do you say to this weather", figures({ ask_weather: 0.99 }, { question: 0.96, offTopic: 0.89 }))).toEqual(exact({ kind: "ask", about: "weather" }));
+    expect(heard("what's for dinner today", figures({ ask_weather: 0.5 }, { question: 0.96, offTopic: 0.89 })).status).toBe("escalate");
+    expect(heard("what have we got loaded and ready", figures({ ask_guns: 0.66, ask_guns_ready: 0.21 }, { question: 0.89 })).status).toBe("clarify");
+    expect(heard("what are the breakers doing", figures({ ask_work: 0.24, ask_sweeps: 0.14, ask_surf: 0.1 }, { question: 0.97 }))).toEqual(exact({ kind: "ask", about: "surf" }));
+    expect(heard("have all the guns got crews?", figures({ man_guns: 0.63, ask_guns_ready: 0.1 }, { question: 0.94 }))).toEqual(exact({ kind: "ask", about: "guns", crews: true }));
+    expect(heard("I'd take it kindly if you'd tell me how you see things", figures({ ask_advice: 0.64, make_of: 0.24 }, { question: 0.82, offTopic: 0.83 }))).toEqual(exact({ kind: "ask", about: "advice" }));
+  });
+});

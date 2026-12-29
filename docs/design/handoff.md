@@ -23,6 +23,13 @@ it once after the rebase, because where both sides changed the same lines both v
 - **Her head ordered round at anchor** is an aim (`keepTurning`, `moor.ts`): it is done, or the master says how near the cable lets it come and that it will come round as she heaves up. In the pilot's pool the cable holds her bow some 15 to 50 degrees short of the way out.
 - **Sail in the channel:** the first lieutenant's counsel asks `lineFirst` (`to-the-line.ts`) and is the master's.
 - **The last pages of the night** (`night-out-words.ts`, `sand-words.ts`): `Vessel.layAground` keeps her longest time on the ground, told if it was half an hour or more; the four not landed, the men in the wood are destroyed on every page. The log goes on lying, by the user's word.
+## Jev's re-record: the sweeps, rounding up, the pilot's channel, the chart (2026-12-29)
+
+`docs/review/rerecord-queue.md`, "The re-record of 2026-12-29": what was taught, the scorecard and the cost. The queue is empty but for the three prototypes that are in no mission.
+- **Values** of the new verbs: `src/command/taught-values.ts`, the lexicon's reading of the line first. What the words do not give is asked: no waypoint is put where she is when another place is named, and a count of guns to go overboard not said is left out.
+- **In the pilot's channel** a question about the bar, the pool or the jolly boat is the pilot's, whatever verb Jev chose (`pilotsOwn`).
+- **`decide.ts`:** `askedPlainly` and new rows of `saidPlainly` (a plain word against Jev's first choice); "leave her as she is" and "hold on till" are no refusals (`SOUNDS_NEGATED`); a question he is sure of is answered though it sounds off the point; torn between two questions, he asks which.
+- **A live run asks each thing once** (`RecordedClassifier`), where the two passes of `pipeline.test.ts` paid twice. Tests: `test/command/taught-channel.test.ts`.
 
 ## Mission 2 played whole by a newcomer, the night of 28 December (2026-12-29)
 
