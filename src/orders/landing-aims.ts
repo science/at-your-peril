@@ -38,10 +38,11 @@ export function lyingOff(world: World, cove: { x: number; y: number }): boolean 
 
 /**
  * What to say to be off the cove as the orders ask: darken her, and make for it (T218: carried off it, the lieutenant said
- * where she ought to be and not the order that takes her there). Nothing while the master makes for a place already.
+ * where she ought to be and not the order that takes her there). Nothing while the master makes for a place already, or
+ * is bringing her to an anchor by order: told yes to that, the captain was told the next minute to make for the cove, and so round again.
  */
 export function closeItWords(world: World, cove: { x: number; y: number; name: string }): string {
-  const me = ours(world), r = reckonedOf(world), going = me.order?.spec.kind === "make-for" && me.order.status === "active";
+  const me = ours(world), r = reckonedOf(world), going = (me.order?.spec.kind === "make-for" && me.order.status === "active") || !!me.comingTo || !!me.anchorThere;
   const off = !going && Math.hypot(cove.x - r.x, cove.y - r.y) > LYING_OFF && !lyingOff(world, cove);
   const say = [...(me.lights === "darkened" ? [] : ["darken ship"]), ...(off ? [`make for ${cove.name}`] : [])];
   return say.length ? ` (${say.join("; then ")})` : "";

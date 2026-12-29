@@ -2,6 +2,8 @@
  * One counsel for lying off Erquy with a boat to send (the week played, 2026-12-28): the first lieutenant said "heave to, and hoist out the cutter", the
  * pilot, a minute later, that she was setting down on the land and must fill; three times round in five minutes. He looks where she would drift before he says it.
  */
+import { closeItWords } from "../../src/orders/landing-aims.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
 import { describe, expect, it } from "vitest";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import { chartSays } from "../../src/coast/coast.ts";
@@ -94,5 +96,18 @@ describe("off Erquy, with the boat to send", () => {
       if (under) return;
     }
     expect.unreachable("no shoal within reach of her on any heading");
+  });
+});
+
+describe("off the cove by night, and the master bringing her to an anchor", () => {
+  it("the first lieutenant does not put the course for the cove against the anchor he was told to let go", () => {
+    const w = landingLevel(2, 28), me = ours(w), cove = w.shorePlaces!.find((p) => p.id === "cove")!;
+    me.lights = "darkened";
+    expect(closeItWords(w, cove)).toBe(" (make for the cove)");
+    me.comingTo = { anchor: "best-bower", phase: "rounding-to" };
+    expect(closeItWords(w, cove)).toBe("");
+    delete me.comingTo;
+    me.anchorThere = { order: 1 };
+    expect(closeItWords(w, cove)).toBe("");
   });
 });
