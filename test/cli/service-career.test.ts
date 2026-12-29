@@ -233,6 +233,7 @@ describe("the anchorage from the week's morning (J4)", () => {
   function atBlow(dir: string): void {
     atWeek(dir);
     const store = careerStore("hale", dir), c = store.load()!;
+    delete c.service!.week!.three; // an older save's week, a choice each morning: in a week of three choices the blow is told (week-three-flow.test.ts)
     c.service!.week!.weather[0] = { from: 280, force: 6, blow: true };
     store.save(c);
   }
@@ -276,6 +277,7 @@ describe("the anchorage from the week is the career's day (J6)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atWeek(dir);
     const store = careerStore("hale", dir), c0 = store.load()!;
+    delete c0.service!.week!.three; // as above
     c0.service!.week!.weather[0] = { from: 280, force: 6, blow: true };
     c0.ship = { ...c0.ship, name: "Vesper" };
     store.save(c0);
