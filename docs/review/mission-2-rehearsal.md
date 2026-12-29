@@ -49,9 +49,13 @@ The worst first.
 10. **"Shall I see to it?"** at the prompt now says what it is that he would see to.
 11. **At the inn,** a question is never taken for a refusal of the ship. "Before you pack your chest, who's going to look after my ship?" had ended the scene.
 
+**Mended after the fourth night, 29 December, early morning:**
+
+12. **"Next" no longer lets the night go by.** While the four are to be sent in, their light waits for an answer, or the soldiers wait on the beach, the first lieutenant asks again at every "next": "I must have a yes or a no to this, sir." The clock stands until he has one.
+   A plain "no" ends it: "next" runs on, and he does not remind you of it either. He asks again only when the thing itself has changed (the cutter is in the water, a boat has come back), and once when there is time for one trip more and no other.
+
 ## Left, the most important first
 
-1. **"Next" with a question open lets the night go by.** Most of what was lost was lost so: he asks, is not understood, presses "next", and twenty minutes are gone. The first lieutenant's reminder comes after twenty minutes, then forty, then eighty. In the fourth night their light stood unanswered from 18:17 to 18:57 so.
 2. **There is no answer to "What's our heading?"** or "Which way is she pointing?". The status line shows it. It needs an order of its own and a line for Jev (queued).
 3. **Not understood yet:** "What becomes of us if we're still here at daybreak?", "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Give me ten minutes of peace, and wake me if anything happens", "Where would you put this pool? Mark it for me", "Are we at anchor or not?".
 4. **The boat's times do not agree.** Lisle "is away" at 19:50 and "looks to be back by nine"; at 20:02 "the passengers are in the boat, and she's away"; he is back at 20:22. From the pool the trip is twenty minutes.
@@ -70,6 +74,5 @@ The worst first.
 
 ## Questions for the user
 
-1. **Should "next" stop at the first lieutenant's question when it is about the night's one task** (their light answered, and the four still aboard)? I recommend yes: ask it again at each "next" until he says yes or no. As it is, "next" is the
-   key that loses the night.
+1. **Is it right that "next" does not run on while the night's one task waits for your yes or no** (their light seen and the four aboard; the soldiers on the beach)? It is built so (12, above), and is yours to judge when you play. A "no" ends it at once.
 2. **May the pilot's course be steered by a plain "yes" or "do that"?** It is so now, for five minutes after he has given it. I recommend keeping it.

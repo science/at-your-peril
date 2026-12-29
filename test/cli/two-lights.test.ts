@@ -80,11 +80,12 @@ describe("two lights: not tonight, tomorrow (T225)", () => {
 });
 
 describe("next, with the business of the light to go on with", () => {
-  it("he is told the step at once, and once, and the time does not run past it", () => {
+  it("he is told the step at once, and at each next till he answers, and the time does not run past it", () => {
     const p = lit(1.2), t = p.w.t;
     expect(p.say("next")).toMatch(/First lieutenant: There's their light from the shore, sir, and we've not answered it\..*\(answer with one light; or show two lights\)/);
+    expect(p.say("next")).toMatch(/I must have an answer to this, sir\. There's their light from the shore, and we've not answered it\./);
     expect(p.w.t).toBe(t);
-    p.say("next");
+    p.say("no"); p.say("next");
     expect(p.w.t).toBeGreaterThan(t);
   });
 

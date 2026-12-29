@@ -351,7 +351,10 @@ TIME
                               (a course with no distance, full and by, no orders) it asks first.
                               A boat away on a landing: until she is sighted, or anything happens.
                               On a long passage of the master's, and in a raid: to the first thing
-                              that matters, past shifts of wind, courses steadied on and sail set
+                              that matters, past shifts of wind, courses steadied on and sail set.
+                              With the night's one task waiting for your word (their light seen,
+                              the soldiers on the beach), the first lieutenant asks for a yes or
+                              a no, each time; after a no he leaves it till things have changed
   next 30                     run on for 30 game minutes at most
   wait 10                     run on 10 game minutes (default 10), without stopping when the
                               order is done

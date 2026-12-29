@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29 ("next", with the night's one task before him)
+
+- **"Next" does not run on while the night's one task waits for the captain's yes or no** (decided here, from the rehearsal of mission 2, `docs/review/mission-2-rehearsal.md`; for the user to judge when he plays): their light to be answered, the four to be sent in or fetched, the soldiers to be brought off. The first lieutenant asks again each time, and the clock stands.
+- **A plain "no" ends it** (the user: to be stopped again and again after a "no" is "quite annoying"): neither "next" nor his reminders put that step again until the thing itself is another. This holds for every step of a level's orders, and not only for the night's task. One trip more and no other for the soldiers counts as another.
+
 ## 2026-12-29 (a warned coast, when the raid on Erquy is played)
 
 - **By causes, and no factor on the dice** (for the user's rule of 2026-12-28, "Maybe each raid is 40% less likely to succeed and has double the dead and wounded?", which a raid left to chance follows by the figures themselves). On a coast that was warned, the raid that the captain plays finds the guard doubled and awake, a picket on the strand, and the village's soldiers under arms at the near end of it (`src/orders/raid-warned.ts`). He can see the picket, and the first lieutenant tells him the rest before the party goes.

@@ -146,10 +146,10 @@ export function landingStep(world: World): LevelStep | null {
     if (work?.kind === "hoist-out" && work.boat === id) return work.held
       ? { aim: `Heave to, so that the ${boat} can be lowered, and land the passengers at the cove.`, remind: `The ${boat}'s swayed out, sir, and there's too much way on the ship to lower her. Shall we heave to? (heave to)` }
       : { aim: `Wait for the ${boat} to be hoisted out, and land the passengers at the cove.` };
-    if (!boatVessel(world, id)) return { aim: `Hoist out the ${boat} and land the passengers at the cove.`, remind: `Their light's answered, sir: shall we hoist out the ${boat} and send the passengers in? (hoist out the ${boat})` };
-    return { aim: `Send the passengers in to the cove in the ${boat}.`, remind: `The ${boat}'s in the water, sir: shall ${officer} take the passengers in? (land the passengers at the cove)` };
+    if (!boatVessel(world, id)) return { aim: `Hoist out the ${boat} and land the passengers at the cove.`, remind: `Their light's answered, sir: shall we hoist out the ${boat} and send the passengers in? (hoist out the ${boat})`, task: true };
+    return { aim: `Send the passengers in to the cove in the ${boat}.`, remind: `The ${boat}'s in the water, sir: shall ${officer} take the passengers in? (land the passengers at the cove)`, task: true };
   }
-  if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: answerReminder(world) };
+  if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: answerReminder(world), task: true };
   const where = bearingWords(world, reckonedOf(world), cove), light = eveningHour(lantern?.from ?? 12 * 3600), when = `${light.hour} ${light.part}`;
   if (lantern && world.t >= lantern.from) {
     const late = lateLight(world, lantern.looked ?? lantern.from);

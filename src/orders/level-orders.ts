@@ -72,8 +72,10 @@ export interface LevelOrders {
   call?: { t: number; facts: Record<string, string> };
   /** The step last told in answer to "next" (stepForNext). */
   nexted?: string;
+  /** What he has said no to since the aim last changed, each by its key (keyOf): not put to him again. */
+  refused?: string[];
   /** What he last proposed, reminding the captain, and when: a yes does it (proposedOrders). Any order given drops it. */
-  proposed?: { words: string; yes?: string; t: number };
+  proposed?: { words: string; yes?: string; t: number; /** What a no to it refuses. */ key?: string };
   /** When the level began, and what the master made then of the way to the place. */
   began?: number;
   passage?: { seconds: number; far: number; foul: boolean };
@@ -91,6 +93,8 @@ export interface LevelStep {
   late?: true;
   /** What she is about by his order can no longer be done: told as soon as it is so, though she is making for the place. */
   atOnce?: true;
+  /** The night's one task, or part of it: at "next" he asks for it each time, till he has a yes or a no (the rehearsal of mission 2, 2026-12-29). */
+  task?: true;
 }
 
 /** Each level's step function, by its id: one line each. */
@@ -207,13 +211,33 @@ const CLOSING_WAY = 0.514;
 export function stepForNext(world: World): string | null {
   // In the pilot's channel there is the men's fetching yet, and the way out, when the four are landed.
   if ((world.service?.ended && !(world.channel && world.service.ended === "landed")) || ours(world).boats.work || !world.lanterns?.some((l) => l.watch?.reported !== undefined)) return null;
-  return tellStep(world);
+  const said = tellStep(world);
+  if (said) return said;
+  // The night's one task is asked for till he has an answer: the second "next" ran two hours past the light they had answered, with the four aboard.
+  // With another officer's question open there is one before him already.
+  const step = levelStep(world), words = step?.remind ?? "";
+  if (!step?.task || !words.endsWith(")") || world.officers.inquiry || refused(world, step)) return null;
+  noteCaptain(world);
+  propose(world, step);
+  return `I must have ${words.includes("?") ? "a yes or a no" : "an answer"} to this, sir. ${words.replace(/, sir(?=[,:.])/, "")}`;
 }
 
-/** The next step told at the captain's asking; null if there is none, or it is the one last told so. */
+/** What a no refuses: the step, by its aim, without what the clock alone changes in it. */
+const keyOf = (step: LevelStep): string => `${step.same ?? step.aim}${step.late ? "|late" : ""}`;
+const refused = (world: World, step: LevelStep): boolean => !!world.levelOrders?.refused?.includes(keyOf(step));
+
+/** The captain has said no to what was proposed: it is not put to him again till the aim is another (the user: to be stopped again and again after a "no" is "quite annoying"). */
+export function refuseProposed(world: World): void {
+  const lo = world.levelOrders, p = lo?.proposed;
+  if (!lo || !p) return;
+  if (p.key) lo.refused = [...(lo.refused ?? []), p.key];
+  delete lo.proposed;
+}
+
+/** The next step told at the captain's asking; null if there is none, or it is the one last told so, or he has said no to it. */
 export function tellStep(world: World): string | null {
   const lo = world.levelOrders, step = levelStep(world), remind = step?.remind;
-  if (!lo || !remind || lo.nexted === remind) return null;
+  if (!lo || !remind || lo.nexted === remind || refused(world, step)) return null;
   lo.nexted = remind;
   lo.quietSince = lo.remindedAt = world.t;
   lo.reminded = (lo.reminded ?? 0) + 1;
@@ -221,7 +245,7 @@ export function tellStep(world: World): string | null {
   return remind;
 }
 
-const propose = (world: World, step: LevelStep): void => { world.levelOrders!.proposed = { words: step.remind!, ...(step.yes ? { yes: step.yes } : {}), t: world.t }; };
+const propose = (world: World, step: LevelStep): void => { world.levelOrders!.proposed = { words: step.remind!, ...(step.yes ? { yes: step.yes } : {}), t: world.t, key: keyOf(step) }; };
 
 /** A reminder is answered yes or no within this long (s). */
 const ANSWERED_IN = 300;
@@ -254,7 +278,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
   lo.aim = step.aim;
-  if ((step.same ?? step.aim) !== lo.same) { lo.same = step.same ?? step.aim; lo.quietSince = step.atOnce ? world.t - REMIND_AFTER : world.t; delete lo.remindedAt; delete lo.reminded; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
+  if ((step.same ?? step.aim) !== lo.same) { lo.same = step.same ?? step.aim; lo.quietSince = step.atOnce ? world.t - REMIND_AFTER : world.t; delete lo.remindedAt; delete lo.reminded; delete lo.refused; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   // On the ground she closes nothing: the friends' light showed for three hours, and he held his tongue because she was still "steering for the cove" (a newcomer's play, 2026-12-28).
   // Nor at anchor: "south", steered up the channel before she let go, kept him silent from five till the bar had shut (played on the page, 2026-12-29).
@@ -278,6 +302,7 @@ export function stepLevelOrders(world: World): GameEvent[] {
     if (/^Lie off/.test(step.aim)) lo.toward = true;
     return [];
   }
+  if (refused(world, step)) return [];
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   // The same step again: twice as long each time, to two hours (T218: twenty-two times in one night).
   if (world.t - since < Math.min(REMIND_MOST, (lo.toward && !step.late && !step.atOnce ? REMIND_AFTER_STEERED : REMIND_AFTER) * 2 ** (lo.reminded ?? 0))) return [];

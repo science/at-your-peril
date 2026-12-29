@@ -199,6 +199,7 @@ A way to play it:
    `send her in` sends them now.
    If she goes in with their light seen and not answered, he asks once whether to show them one. He asks each time, until you have told him to send her in.
    If you are not sure what comes next once their light is seen, say `next`: the first lieutenant names the step before time runs on.
+   It is what you were sent for, so he asks it again at every `next` until he has a yes or a no. After a `no`, time runs on, and he does not ask it again unless things have changed.
 5. She is away an hour or two. Say `next`, and time runs on until something happens: the boat sighted again, a light, a
    change in the weather, a question ([Time](time.md)). Say it again to go on waiting. See that the ship waits as well: the boat
    comes back to where you are. If she has way on and is leaving her, the first lieutenant says so when she has run about four cables, and
@@ -500,7 +501,8 @@ He can tell you no more than that: neither where she is now, nor which side of t
 **What to ask on the way.** "Can we lay the entry on this tack?" and "when should we tack for the entry?" have the master give the boards to it. "When does the bar shut?" has the pilot give the hours of water on the bar.
 
 **When you don't know what to do.** "What would you advise?" gives the boards to the entry by daylight, and at the entry the line and the course for it. "Take us in" makes for the entry, and there gives the line. "Next" has the first
-lieutenant say once what is to be done. "Yes" does what he proposed, and "next" again runs on.
+lieutenant say what is to be done. "Yes" does what he proposed, and "next" again runs on. While the four are to be sent in, or the soldiers to be fetched, "next" does
+not run on: he asks again until he has a yes or a no. A "no" ends it, but he tells you once more when there is time for one trip and no other.
 
 **How far in.** As she comes over the bar the pilot says so, and how far on the pool is. The spire's angle from the mill tells you: about 33 degrees on the
 bar, and 64 in the pool. The lead gives little more water in the pool than on the bar, so do not go by the lead alone. Order the anchor down short of the pool and he asks first: that ground dries.

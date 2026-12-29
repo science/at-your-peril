@@ -90,10 +90,10 @@ function sendThem(world: World): LevelStep {
   const more = loadAfterFour(world) > JOLLY_HOLDS;
   return more ? {
     aim: "Their light is showing. Send the four in from here in the cutter, and then bring off a load of the soldiers.",
-    remind: "Their light's showing, sir. It's a long pull from here, but the boats can do it: the four in the cutter first, and then a load of the soldiers, who go up from the beach at nine. Shall we send the four in? (answer with one light, and land the passengers)",
+    remind: "Their light's showing, sir. It's a long pull from here, but the boats can do it: the four in the cutter first, and then a load of the soldiers, who go up from the beach at nine. Shall we send the four in? (answer with one light, and land the passengers)", task: true,
   } : {
     aim: "Their light is showing. Send the four in from here in the cutter.",
-    remind: "Their light's showing, sir. The cutter can take the four in from here, but there's hardly the time to fetch any of the soldiers after it. Shall we send them in? (answer with one light, and land the passengers)",
+    remind: "Their light's showing, sir. The cutter can take the four in from here, but there's hardly the time to fetch any of the soldiers after it. Shall we send them in? (answer with one light, and land the passengers)", task: true,
   };
 }
 

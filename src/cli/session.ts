@@ -75,7 +75,7 @@ import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, stepForNext, tellStep } from "../orders/level-orders.ts";
+import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, stepForNext, tellStep } from "../orders/level-orders.ts";
 import { channelStage, tooEarly, pilotAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
@@ -782,6 +782,8 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
 
 const ESCALATE = Symbol("escalate");
 // Not "n": a bare N is north at sea, whatever question is open (T162).
+/** The night's work done, and the captain asked whether to stand out to sea: what his no to it is kept as (level-orders.ts, `refused`). */
+const OUT_OF_IT = "stand out";
 const YES_NO = ["yes", "y", "no"];
 /** A yes, or a no, to "Beg pardon, sir: cease firing?" (T148). */
 const CONFIRM_YES = /^(?:yes|y|aye|aye aye|yes sir|aye sir|aye aye sir|make it so|carry on|do so|that's it|that is it|so i did|i did)[.!]*$/i;
@@ -1013,7 +1015,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       return [...said, spoken("first-lieutenant", `And then, sir? ${words}`)];
     }
     if (proposal && toIt === "no") {
-      delete world.levelOrders!.proposed;
+      refuseProposed(world);
       const entry: CommandEntry = { t: world.t, line: text };
       s.history.push(entry);
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
@@ -1926,13 +1928,14 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       const step = tellStep(world) ?? levelStep(world)?.remind;
       if (step) return [spoken("first-lieutenant", step)];
     }
-    if (nightDone(world) && !inChannel) {
+    // He has said no to that: he is asked whether to run on, and not that again.
+    if (nightDone(world) && !inChannel && !world.levelOrders?.refused?.includes(OUT_OF_IT)) {
       // Told of the soldiers already, and "next" again: it is not true that there is nothing to wait for (played from outside, 2026-12-28).
       const men = ours(world).crew.moored && tripsFor(world)?.boats.some((b) => b.trips);
       const words = men ? "There's time yet for the boats to bring some of the soldiers off, sir. Shall we leave them, and stand out to sea? (stand out to sea; or send both boats for the soldiers)"
         : `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`;
       // A yes is to that, and not to running on; it ran the clock on, and he asked again.
-      if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t }; }
+      if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t, key: OUT_OF_IT }; }
       return [spoken("first-lieutenant", words)];
     }
     // An officer's question is open, with its own yes and no beside it: it is put again, once, and no other yes is asked for over it; "next" after that is to run on.
