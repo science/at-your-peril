@@ -720,7 +720,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
 async function understand(s: Session, line: string): Promise<string[]> {
   noteCaptain(s.clock.world); // the captain's order: the first lieutenant's reminder waits again (T93)
   const apart = saidApart(s, line);
-  if (apart) { const said: string[] = []; for (const l of apart) said.push(...await understand(s, l)); return said; }
+  if (apart) { const said: string[] = []; for (const l of apart) said.push(...await understand(s, l)); return eachOnce(said); }
   const first = run(s, line, undefined, true);
   if (first !== ESCALATE) return first;
   s.busy = true;
@@ -901,11 +901,13 @@ function saidApart(s: Session, line: string): string[] | null {
 /** Advice given this long ago (s) is what "do that" means yet. */
 const ADVICE_HOLDS = 300;
 
+/** Two questions with one answer have it once. */
+const eachOnce = (said: string[]): string[] => said.filter((l, i, all) => !l || all.indexOf(l) === i);
+
 /** One line, answered in the sea's words where the captain used a landsman's (T108, words-aboard.md). */
 function run(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const apart = !given && !answered && !escalate ? saidApart(s, typed) : null;
-  // Two questions with one answer have it once.
-  if (apart) return apart.flatMap((l) => run(s, l, undefined, false) as string[]).filter((l, i, all) => !l || all.indexOf(l) === i);
+  if (apart) return eachOnce(apart.flatMap((l) => run(s, l, undefined, false) as string[]));
   s.landsman = null;
   const held = s.held;
   s.held = false;

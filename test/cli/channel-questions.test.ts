@@ -1,7 +1,7 @@
 /** Four plain questions of the rehearsal that nobody answered (docs/review/mission-2-rehearsal.md): at anchor or not, the morning, what is on the land, and whether there is light enough. */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
-import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
+import { alertsOf, createSession, execute, submit, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { ifLight } from "../../src/command/captain-said.ts";
 import { contextFor } from "../../src/command/context.ts";
@@ -68,6 +68,10 @@ describe("answered", () => {
   it("two questions of the water in one line, and their one answer once", () => {
     const said = say(put(-5000, at(15)), "is there enough water for us yet, and how long before it shuts us in?");
     expect(said).not.toMatch(/don't understand/); expect(said.match(/Not yet, Captain\. She'll have enough from/g)).toHaveLength(1);
+  });
+  it("and once in the game as it is played too, where a line may go on to Jev", async () => {
+    const said = (await submit(put(-5000, at(15)), "is there enough water for us yet, and how long before it shuts us in?")).join("\n");
+    expect(said.match(/Not yet, Captain\. She'll have enough from/g)).toHaveLength(1);
   });
   it("\"do as he says\", with an offer standing before him since a while ago: the first order of it", () => {
     const w = start(), s = session(w); w.levelOrders!.proposed = { words: levelStep(w)!.remind!, t: w.t - 600 };
