@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { setGunTarget } from "../../src/orders/firing.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
@@ -70,18 +71,29 @@ describe("a rake by the ship we are not fighting (T171, 4)", () => {
     expect(scene({ lugger: { ...ASTERN, cables: 7 } }).asked(20)).toEqual([]);
   });
 
-  it("not of one who cannot fire on us: struck, not cleared for action, or with no gun left on the side that bears", () => {
+  it("not of one who cannot fire on us: struck, not at quarters, or with no gun left on the side that bears", () => {
     const struck = scene();
     rulingsOf(struck.lugger).beaten = { t: struck.w.t, why: "men" };
     expect(struck.asked(20)).toEqual([]);
 
     const housed = scene();
-    expect(housed.asked(20, () => { delete housed.lugger.quarters; })).toEqual([]);
+    delete housed.lugger.officer; // nobody aboard who would beat to quarters for us
+    delete housed.lugger.quarters;
+    expect(housed.asked(20)).toEqual([]);
 
     const disarmed = scene();
     const side = norm180((Math.atan2(disarmed.us.ship.x - disarmed.lugger.ship.x, disarmed.us.ship.y - disarmed.lugger.ship.y) * 180) / Math.PI - disarmed.lugger.ship.heading) > 0 ? "starboard" : "larboard";
     for (const g of disarmed.lugger.cls.armament!) if (g.side === side) ensureGuns(disarmed.lugger).state[g.id]!.dismounted = true;
     expect(disarmed.asked(20)).toEqual([]);
+  });
+
+  it("he knows only what shows from our deck: he warns of her as soon as her people are at quarters, ready to fire or not (the user, 2026-12-28)", () => {
+    const clearing = scene();
+    clearing.lugger.quarters!.readyAt = clearing.w.t + 600;
+    expect(clearing.asked(20)).toHaveLength(1);
+
+    const crewless = scene(), st = ensureGuns(crewless.lugger);
+    expect(crewless.asked(20, () => { st.men = Object.fromEntries(Object.values(billFor(crewless.lugger.cls).crewOf).map((c) => [c, 0])); })).toHaveLength(1);
   });
 
   it("the turn he offers does not lay us open to the other: no turn, and he only warns", () => {

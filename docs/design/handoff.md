@@ -56,6 +56,7 @@ With the light gone and she outside, the first lieutenant has her anchored (`anc
 **The master's question** (`rake-coming`) is asked once for each ship in a fight. The fight's memory is `Quarters.rakes` (`"asked"`, or `"turned"` by a yes), so a new beat to quarters begins afresh. `onlySaid` (`src/orders/officers.ts`) makes the matter a remark once she is `"asked"`; the finding keeps its
 proposal, so "what would you advise?" and "turn away from the fire" still get the turn (`askOfRake`). After a yes the question comes again with the fact `again`, in the old words. The words are in `inquiryWords`, the two answers ("turn away", "hold on") in `CHOICES` (`src/cli/session.ts`).
 **The order** `{ kind: "turn-away" }` is new; its Jev verb waits in `docs/review/rerecord-queue.md`.
+**What he knows of her** (the user, 2026-12-28): `ableToRake` (`src/orders/dodge.ts`) goes by what shows, an armed enemy at quarters with a gun mounted on that side, and not by whether she has cleared, loaded or has men to serve it.
 **`FindingSpec.stops: false`** is a danger that does not stop normal auto-pause: `rake-officer` is the only one, and its question is raised at significance 1 so that a fast run goes on too. `EscortComesDown` drops to 1 when that ship is `"asked"`.
 Tests: `test/orders/rake-no.test.ts`.
 ### Mission 2's week by three choices (T260, 2026-12-28)

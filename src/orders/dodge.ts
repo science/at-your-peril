@@ -14,9 +14,7 @@ import { KNOT, toKnots } from "../core/units.ts";
 import { orderHelmRound } from "../crew/master.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { armedEnemy } from "./enemies.ts";
-import { gunPace } from "./guns.ts";
 import { clearCourse } from "./pilotage.ts";
-import { clearedForAction } from "./quarters.ts";
 import { sightOf } from "./sight.ts";
 import { factsOf } from "./tactics.ts";
 import type { Order, OrderSpec } from "./types.ts";
@@ -30,13 +28,14 @@ const LOOKS = 5, DRAWN = 2 * POINT;
 const TURNING_WAY = 3 * KNOT;
 
 /**
- * An enemy who can fire on us (T171, 4): armed, unstruck, no merchant, cleared for action, and with a gun she can still
- * serve on a side (`side`, or either). All of it shows from our deck within her guns' reach: her ports, and her people.
+ * An enemy who may fire on us (T171, 4): armed, unstruck, no merchant, her people at quarters, and with a gun mounted on a side (`side`, or
+ * either). All of it shows from our deck within her guns' reach. Whether she has cleared yet, has loaded, or has the men to serve a gun
+ * does not, and he does not go by it (the user, 2026-12-28: "The master shouldn't have special knowledge about when the other ship is
+ * ready to fire").
  */
 export function ableToRake(world: World, me: Vessel, v: Vessel, side?: GunSide): boolean {
-  if (!armedEnemy(world, me, v) || !clearedForAction(world, v) || world.convoy?.vessels.some((c) => c.id === v.id && c.role === "merchant")) return false;
-  const st = v.guns;
-  return !!st && (v.cls.armament ?? []).some((g) => (!side || g.side === side) && !st.state[g.id]?.dismounted && gunPace(v, st, g) !== null);
+  if (!armedEnemy(world, me, v) || !v.quarters || world.convoy?.vessels.some((c) => c.id === v.id && c.role === "merchant")) return false;
+  return (v.cls.armament ?? []).some((g) => (!side || g.side === side) && !v.guns?.state[g.id]?.dismounted);
 }
 
 /** The headings that bring her abeam, the nearer first: such as our ship will lie, and has the water for. */

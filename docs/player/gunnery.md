@@ -756,6 +756,8 @@ Cleared for action against a ship, the officers tell you what they see without b
   raking us", and keeps the enemy abeam while going back would have us raked again, for up to ten
   minutes. He offers no turn on to shoal water, and while he turns her from one enemy's rake he does not ask to
   turn from another's.
+- **The master cannot tell whether she is ready to fire.** He goes by what shows from the deck: how she lies, that she is an enemy with
+  guns, and that her people are at quarters. So he may warn you of a broadside that does not come.
 - The first lieutenant asks when you fire as they bear at a vessel beyond the range at which most of
   your broadside does good work with the shot it holds, but still within reach of some gun, a minute after she lies a tenth beyond it, and
   again each ten minutes it holds: "The Vigilante is four cables off, sir, beyond our carronades' good
