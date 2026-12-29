@@ -123,6 +123,8 @@ export interface BoatOfficer extends Clearing {
   wreckTold?: number;
   /** When he looked to be back alongside, as he named it when sent (s; NB15). */
   due?: number;
+  /** How far off the place she was sent to the ship lay when she left, by the reckoning (m): what the ship has drifted since is told from it. */
+  leftAt?: number;
   /** When the ship missed her, overdue (s). */
   overdueTold?: number;
   /** The way in he has chosen (kept unless the other becomes much the better). */

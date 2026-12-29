@@ -124,6 +124,27 @@ describe("more of a landsman's sentences", () => {
   ] as const)("%s", (line, order, ctx) => { same(line, order, ctx as ParseContext); });
 });
 
+describe("the pickup, the ship outside and the boat to go in", () => {
+  const NIGHT: ParseContext = { presets: ["topsails", "all plain sail"], marks: [{ id: "cove", name: "the cove", aliases: [], place: true, seaward: 349 }], service: "take-off", boatChannel: true };
+  it.each([
+    ["When could a boat get in over the bar this evening?", "when does the bar shut"],
+    ["Whereabouts is this cove of theirs then? I can't make it out at all.", "where is the cove"],
+    ["Is it safe for the boat, honestly? I don't want to drown anybody.", "how is the surf"],
+    ["Show them ours, one light, and get the cutter ready to go in", "answer the light then hoist out the cutter"],
+    ["All right, off she goes then, and tell them to be quick about it", "send the boat"],
+    ["Home to Jersey, Mr Penhallow, as quick as she'll go", "take us home"],
+    ["We've got them all, let's be off home", "take us home"],
+    ["Six miles! Good God. Take us back in towards the cove, as fast as you like", "make for the cove"],
+    ["Very well, we'll lie off here in ten fathoms and keep a sharp lookout for their light", "wait here for the light"],
+    ["Has the boat got to the beach yet, do you think?", "where is the boat"],
+    ["How long will the boat be gone?", "how long will the trip take"],
+    ["When will the boat be back?", "where is the boat"],
+    ["How far have we drifted from where she left us?", "how far off is the cove"],
+    ["Lie off in about ten fathoms and keep a sharp lookout for their light", "wait here for the light"],
+    ["Go back in and look for her", "make for the cove"],
+  ] as const)("%s", (line, order) => { same(line, order, NIGHT); });
+});
+
 it("elsewhere the words of the channel are left to be read as they were", () => {
   const sea: ParseContext = { presets: ["topsails"], marks: [{ id: "hoy", name: "the hoy", aliases: ["hoy"] }], vessels: ["hoy"] };
   for (const line of ["One more load each.", "How's the rock looking?"]) expect(read(line, sea), line).not.toEqual(read(line, POOL) ?? "none");

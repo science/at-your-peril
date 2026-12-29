@@ -71,7 +71,7 @@ import { OWN_BOAT } from "../orders/compile.ts";
 import { keepAim } from "../orders/kept.ts";
 import { comingBackNow, gunOfHimself, gunServes, unansweredTo } from "../orders/seeing-done.ts";
 import { signalChecks } from "../orders/midshipman.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, menLeft, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, landingErrand, hoistOut, hoistWhenIn, hoistOutNext, hoistOutToTow, menLeft, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { signalledWords, awayBoat, boatDistanceWords, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, sendToLieBy, signalBoat, veerAstern, waitingToHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -613,6 +613,8 @@ function boatsWhere(world: World): string {
     const prize = (id?: string) => (id ? `the ${spokenName(world, id) ?? world.ships.find((x) => x.id === id)?.ship.name ?? "prize"}` : "her prize");
     const where = by === me ? "in tow astern of us"
       : by ? `in tow of ${prize(by.id)} with ${boatOfficerName(me.cls, b.id)}`
+      // Sent in for people, she is not seen to come off: what she went for, and when he looks to have her back ("The cutter is away." was all; played on the page, 2026-12-29).
+      : landingErrand(world, b.id) ? `away ${landingErrand(world, b.id)}${o?.due !== undefined ? `, and ${boatOfficerName(me.cls, b.id)} ${world.t > o.due ? "looked" : "looks"} to be back by ${aboutTimeWords(o.due)}` : ""}`
       : o?.duty === "possessing" || o?.duty === "making-sail" ? `on her way to ${prize(o.prize)}`
       : o?.signalled ? signalledWords(world, o)!
       : o?.duty === "returning" ? "on her way back to us"
@@ -626,8 +628,8 @@ function boatsWhere(world: World): string {
     away.length ? `${capital(away.length > 1 ? `${away.slice(0, -1).join(", ")}, and ${away.at(-1)}` : away[0]!)}.` : "",
     jollyOut(world) ?? "",
     fitted.length ? `${are(fitted)} aboard.` : "",
-    kept.length ? `${are(kept)} aboard, kept for the anchors.` : "",
-    unfitted.length ? `${are(unfitted)} aboard, but not fitted for a prize crew.` : "",
+    kept.length && !world.service ? `${are(kept)} aboard, kept for the anchors.` : "",
+    unfitted.length && !world.service ? `${are(unfitted)} aboard, but not fitted for a prize crew.` : "",
     stove.length ? `${are(stove)} stove.` : "",
   ].filter(Boolean).join(" ");
 }

@@ -14,7 +14,7 @@ type Row = readonly [RegExp, string];
 
 /** Words said before or after an order that add nothing to it. */
 const LEAD = /^(?:(?:yes|well|now|so|then|right|good|all right|alright|very well|and|but|or rather|i mean|i think|pilot|renouf|mr \w+|i want to|i want you to|i'd like to|i'd like you to|let us|let's|we'll|we will|can you|could you|will you|would you|you can|you may|just) )+/;
-const TAIL = /(?: (?:then|now|again|will you|would you|for me|if you would|if you can|if you will|i think|i mean|at once|right away|straight away|quickly|sir|pilot|renouf|mr \w+|can't (?:she|he|they|we)|won't you))+$/;
+const TAIL = /(?: (?:then|now|again|will you|would you|for me|if you would|if you can|if you will|i think|i mean|at once|right away|straight away|quickly|sir|pilot|renouf|mr \w+|can't (?:she|he|they|we)|won't you|(?:do you|d'you) (?:think|reckon|suppose)|as (?:quick|quickly|fast|soon) as (?:you|she|we|they|ever|can|could|like|will|may|go|'ll|possible| )+))+$/;
 
 /** What is said of a course after it is given: how it is to be kept, and till when. The pilot says when it is to be changed. */
 const COURSE_TALK = new RegExp(`^(?:(?:and|then|now|it is|please|again|with you|for me|pilot|quick|quickly|smartly|sharp|gently|handsomely|as quick as you (?:like|can)|quick as you (?:like|can)|be quick(?: about it)?|look sharp|steer small|steady|nothing off|don't \\w+(?: about)?|no \\w+|(?:hold|keep) (?:her|it|them|those|us|on|that|marks|rock|the marks|the rock)(?: (?:there|so|steady|on|on it|at that|like that|lined up|in line|in 1|together|as she goes|just there|where she is|where they are))*|(?:till|until|while) (?:the |those |that )?(?:they|there(?:'s| is| are)|marks?|rock|mill|tree|spire|\\d marks|you|i|we)\\b.*)(?: |$))*$`);
@@ -98,10 +98,26 @@ const BOATS: readonly Row[] = [
   [/^(?:put|get|have|lower|hoist|swing|sway) (?:both |2 |our )*boats? (?:out|over|in|in to|down)(?: (?:side|water))?(?: (?:both(?: of them)?|2 of them))$/, "hoist out both boats"],
 ];
 
+/** The boat to be sent in from a ship lying off, and what is asked of her: the pickup, and the landing at a cove. */
+const LYING_TO: readonly Row[] = [
+  [/^(?:when|what time|how soon)\b.* (?:boat|cutter|they|she) .*\b(?:over|across|past|on) bar\b.*$/, "when does the bar shut"],
+  [/^(?:where|whereabouts|which way)(?: is|'s)? (?:this |that |our )?(cove|beach)(?: (?:of theirs|then|from here|now|lie|lies))*$/, "where is the cove"],
+  [/^(?:is|will) (?:it|that|sea|boat|cutter|she|they)(?: be)? (?:really )?(?:safe|all right|too rough|too dangerous)(?: enough)?(?: (?:for|in|on|to|with))*(?: (?:boat|cutter|men|them|go|in|send|there|now|tonight|that|surf|beach|honestly))*$/, "how is the surf"],
+  [/^(?:take|bring|get|sail|steer|turn|go|come|stand|head|run|put)(?: (?:us|her|ship))?(?: (?:back|in|round|closer))+ (?:to|towards?|for|near) (?:cove|beach)(?: again)?$/, "make for the cove"],
+  [/^how (?:far|much) (?:have|has|did) (?:we|she|ship) (?:drift|drifted|gone|moved|been set)\b.*$/, "how far off is the cove"],
+  [/^(?:go|stand|sail|head|turn)(?: (?:in|back|on|and|to))* (?:look for|find|search for|meet|get|fetch) (?:her|them|boat|cutter|(?:that|our) (?:boat|cutter))$/, "make for the cove"],
+  [/^show them (?:ours|our light|a light|1|1 light)$|^1 light$/, "answer the light"],
+  [/^(?:get|have|make) (cutter|boat) (?:ready|out|manned)(?: (?:to go|to go in|to send|in))*$/, "hoist out the cutter"],
+  [/^(?:off (?:she|they) goes?|off with (?:her|them)|away (?:she|they) goes?|away with (?:her|them|boat|cutter)|in (?:she|they) goes?)$/, "send the boat"],
+  [/^(?:lie|lay|stay|wait|stop|hold|stand)(?: (?:off|to|on))+(?: here)?(?: in (?:about )?\S+ fathoms)?(?: and)? (?:keep|have|watch|look|wait)\b.*\blight\b.*$/, "wait here for the light"],
+  [/^(?:has|have|is|are|did|do you think)(?: (?:boat|cutter|they|she))+ (?:got|get|gone|reached|reach|at|on|there|in)\b.*(?:beach|shore|cove|in|there)(?: yet)?$|^how (?:long|soon) will (?:boat|cutter|she|they|he|mr lisle) be (?:gone|away|back)$|^when will (?:boat|cutter|they|he) be back$/, "where is the boat"],
+];
+const HOME: readonly Row[] = [[/^(?:(?:go|head|steer|sail|get|take|bring|be|back|straight|off|us|her|all|everybody|them) )*(?:home|back to jersey|to jersey|to gorey)(?: to (?:jersey|gorey))?$/, "take us home"]];
+
 /** A remark, which asks nothing and orders nothing. It is let go only when nothing reads it. */
-const REMARK = /^(?!.*\benough\b)(?:i(?:'m|'ve|'ll|'d)? (?!want|need|say|order)|i said (?:both|so|it)|that(?:'s| is| was)\b|it(?:'s| is| was)\b|we(?:'re|'ve| are| have)\b|(?:he|she|they)(?:'s|'re| is| are) (?!to\b)|there(?:'s| is| are)\b|off (?:she|he|they|you) go(?:es)?$|good\b|well done|well$|splendid|thank|mind\b|not here$|never mind|you know\b|you(?:'re| are)\b)/;
+const REMARK = /^(?!.*\benough\b)(?:(?:a|half a|\S+) (?:miles?|cables?|fathoms?|feet|minutes?|hours?)$|i(?:'m|'ve|'ll|'d)? (?!want|need|say|order)|i said (?:both|so|it)|that(?:'s| is| was)\b|it(?:'s| is| was)\b|we(?:'re|'ve| are| have)\b|(?:he|she|they)(?:'s|'re| is| are) (?!to\b)|there(?:'s| is| are)\b|off (?:she|he|they|you) go(?:es)?$|good\b|well done|well$|splendid|thank|mind\b|not here$|never mind|you know\b|you(?:'re| are)\b)/;
 /** An order's tail, to the officer and not to the ship: "and tell me when we are nearly there", "and do what the pilot tells you". */
-const ASIDE = /^(?:(?:no )?(?:don't|we'll not|we won't) leave (?:her|them|him|jolly boat|boats?|anyone|anybody)(?: behind)?|mr \w+|pilot|renouf|gentlemen|let (?:her|ship) (?:stop|come to a stop|lose (?:her )?way)|all right|alright|right|very well|well|now|then|yes|no|oh|ah|(?:she's|she is) yours|you (?:take|have) her(?: now)?)$|^(?:and |then |but )*(?:(?:keep|have) (?:a |your )?(?:(?:sharp|good|close|weather) )*(?:eye|eyes|lookout|watch) (?:on|for|out)|tell me|let me know|call me|wake me|give me a shout|sing out)\b.*$|^(?:and |then |but )*(?:do|mind) (?:what|as|whatever) .*\b(?:says?|tells?|told|bids?)\b.*$|^(?:and |then |but )*tell (?:the )?(?:men|hands|people|them)(?: that| they've| they)? (?:well done|done well|thank|i'm|i am)\b.*$|^(?:and |then |but )*(?:don't (?:dawdle|hang about|waste|be long|dally)|be quick|look sharp|quickly|quietly|as quick as|i'll watch|i'll leave it)\b.*$|^(?:and |then |but )*(?:i mean|for me|will you|would you|both of them)$/;
+const ASIDE = /^(?:(?:no )?(?:don't|we'll not|we won't) leave (?:her|them|him|jolly boat|boats?|anyone|anybody)(?: behind)?|mr \w+|pilot|renouf|gentlemen|let (?:her|ship) (?:stop|come to a stop|lose (?:her )?way)|all right|alright|right|very well|well|now|then|yes|no|oh|ah|(?:she's|she is) yours|you (?:take|have) her(?: now)?)$|^(?:and |then |but )*(?:(?:keep|have) (?:a |your )?(?:(?:sharp|good|close|weather) )*(?:eye|eyes|lookout|watch) (?:on|for|out)|tell me|let me know|call me|wake me|give me a shout|sing out)\b.*$|^(?:and |then |but )*(?:do|mind) (?:what|as|whatever) .*\b(?:says?|tells?|told|bids?)\b.*$|^(?:and |then |but )*tell (?:the )?(?:men|hands|people|them)(?: that| they've| they)? (?:to be (?:quick|careful|smart)|to look sharp|well done|done well|thank|i'm|i am)\b.*$|^(?:and |then |but )*(?:don't (?:dawdle|hang about|waste|be long|dally)|be quick|look sharp|quickly|quietly|as quick as|i'll watch|i'll leave it)\b.*$|^(?:and |then |but )*(?:i mean|for me|will you|would you|both of them)$/;
 /** Not to be taken apart: a denial, a choice of two, or a condition is his own affair and needs the whole line. */
 const WHOLE = /\b(?:don't|do not|never|not|or|if|unless|instead)\b/;
 
@@ -117,6 +133,7 @@ function rowOf(said: string, ctx: ParseContext): string | null {
   const channel = ctx.marks.some((m) => m.place && m.id === "entry"), rows: Row[] = [];
   if (channel) rows.push(...CHANNEL, ...(ctx.lieOff ? LYING_OFF : []), ...(ctx.outward ? OUTWARD : INWARD));
   if (channel && ctx.service === "take-off") rows.push(...FETCHED);
+  if (ctx.service && !channel) rows.push(...LYING_TO, ...HOME);
   if (ctx.service) rows.push(...BOATS, ...ANYWHERE);
   return rows.find(([re]) => re.test(said))?.[1] ?? null;
 }
@@ -166,6 +183,6 @@ export function freeWords(line: string, ctx: ParseContext, reads: (line: string)
   };
   // But a course with talk after it is first of all a course ("south then, and hold her there"), and two orders joined are read as two before the line is read as one, or the second would be lost in the talk after the first.
   const one = (p: string): string | null => courseSaid(bareOf(normalise(p).text), reads) ?? byAnd(p) ?? pieceRead(p, ctx, reads);
-  const sentences = line.split(/(?<=[.?!;:])\s+/).filter((x) => /[a-z]/i.test(x));
+  const sentences = line.split(/(?<=[.?!;:])\s+/).filter((x) => /[a-z]/i.test(x) && !/^[\w ]+ (?:miles?|cables?|fathoms?|feet|minutes?|hours?)!+$/i.test(x)); // "Six miles!": what he was told, said over
   return sentences.length > 1 ? piecesRead(sentences, ctx, reads, one) : one(line);
 }

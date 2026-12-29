@@ -12,6 +12,7 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import { reckonedOf } from "./dead-reckoning.ts";
 import { ferryBack, loadFor, type Ferried } from "./ferry.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
 import { cliffEnds } from "./cliff-watch.ts";
@@ -147,6 +148,12 @@ export function partyOf(world: World, id: string): ShoreParty | null {
   return world.shoreParties?.find((p) => p.id === id) ?? null;
 }
 
+/** How far off a place the ship lies, by the reckoning (m). */
+export function offPlace(world: World, id: string): number {
+  const p = placeOf(world, id), r = reckonedOf(world);
+  return p ? Math.hypot(p.x - r.x, p.y - r.y) : 0;
+}
+
 export function placeOf(world: World, id: string): ShorePlace | null {
   return world.shorePlaces?.find((p) => p.id === id) ?? null;
 }
@@ -267,7 +274,7 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   const due = dueBack(world, how, party, place, !!opts.wait);
   boat.officer = {
     kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
-    oars: true, muffled: true, ...(due !== undefined ? { due } : {}),
+    oars: true, muffled: true, ...(due !== undefined ? { due } : {}), leftAt: offPlace(world, place.id),
     landing: {
       how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing",
       ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}), ...(how === "land" && opts.wait ? { wait: true as const } : {}),

@@ -179,7 +179,9 @@ export function arrivalAnswer(world: World): string {
   }
   if (!place) return "We're not making for any place, sir: she holds her course until you alter it.";
   const at = reckonedOf(world), nm = Math.hypot(place.x - at.x, place.y - at.y) / NAUTICAL_MILE;
-  return `We're not making for ${place.name} yet, sir: it bears ${bearingWords(world, at, place)}.${nm > 0.3 ? ` At four knots it's ${about((nm / 4) * 3600)}.` : ""} (make for ${place.name})`;
+  // To windward it is a beat, reckoned as it is for one she is making: "an hour and a half to beat up there", and "45 minutes" the next minute (played on the page, 2026-12-29).
+  const upwind = Math.abs(norm180(world.wind.meanDir - (Math.atan2(place.x - at.x, place.y - at.y) * 180) / Math.PI)) < 60, time = (nm / 4) * 3600;
+  return `We're not making for ${place.name} yet, sir: it bears ${bearingWords(world, at, place)}.${nm > 0.3 ? upwind ? ` It lies to windward: ${about(time * 1.7)} to beat up to it, by my guess.` : ` At four knots it's ${about(time)}.` : ""} (make for ${place.name})`;
 }
 
 /** The count of the men brought off by loads, as each boatload is up the side (ferry.ts). */

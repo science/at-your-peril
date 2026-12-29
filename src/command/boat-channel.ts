@@ -18,7 +18,7 @@ const SHIP_IN = [
 
 const BOAT = "(?:(?:the |our )?(?:boat|cutter)|she|mr lisle|he)";
 const BOAT_WATER = [
-  /^(?:when|what time|how long)(?: \S+){0,4} (?:the )?bar(?: (?:shut|close|open|closed|dry|passable|clear))?$|^(?:when|how long) (?:can|will|must|should) (?:the |our )?(?:boat|cutter)(?: \S+){0,6}$/,
+  /^(?:when|what time|how long)(?: \S+){0,4} (?:the )?bar(?: (?:shut|close|open|closed|dry|passable|clear))?$|^(?:when|how long) (?:can|will|must|should) (?:the |our )?(?:boat|cutter)(?! be (?:back|gone|away|here|alongside)\b)(?: \S+){0,6}$/,
   /^(?:what about|how about|tell me (?:about|of)|and) (?:the )?tides?$|^(?:will|does|do) (?:the )?tide serve(?: (?:us|the boat|the cutter))?$/,
   new RegExp(`^how (?:will|does|do|can|shall|is) ${BOAT}(?: to)? (?:find|know|see|keep(?: to| in)?|get|go|come|steer)(?: \\S+){0,6}$`),
   new RegExp(`^(?:will|does|has|is|can) (?:there )?(?:be )?(?:${BOAT} )?(?:have |find |got )?(?:enough |any )?water(?: enough)?(?: (?:for|under|in|on|over)(?: (?:the |our )?(?:boat|cutter|her|channel|bar))*)*$`),

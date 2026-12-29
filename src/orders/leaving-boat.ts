@@ -36,10 +36,14 @@ const OPENING = KNOT;
 /** Where the ship lay when her boat went in. */
 export interface BoatLeft { boat: string; x: number; y: number }
 
-/** Standing in by the captain's order for a boat long overdue that nobody sees: it is what the first lieutenant asked for, and there is no boat yet to heave to for. */
+/**
+ * Standing in by the captain's order for the place the boat was sent to, or for any once she is long overdue, and nobody sees her: it is what the first lieutenant asked
+ * for, and there is no boat yet to heave to for.
+ */
 export function looksForHer(world: World, boat: Vessel): boolean {
-  const due = boatOfficerOf(boat)?.due;
-  return due !== undefined && world.t >= due + LONG_OVERDUE && errandBoat(world) === boat && makingFor(world) && whereSeen(world, boat).where === "unseen";
+  const o = boatOfficerOf(boat), making = ours(world).order?.spec, place = o?.landing?.place ?? world.landingsDue?.find((d) => d.boat === boat.id)?.landing.place;
+  if (errandBoat(world) !== boat || !makingFor(world) || whereSeen(world, boat).where !== "unseen") return false;
+  return (making?.kind === "make-for" && making.target === place) || (o?.due !== undefined && world.t >= o.due + LONG_OVERDUE);
 }
 
 /** Whether she runs from the boat she has sent in, and what he would do. */

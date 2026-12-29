@@ -14,7 +14,7 @@ import { anchorChecks, LAIN_TO } from "../../src/orders/anchor-watch.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 import { rideFor, riding } from "./support.ts";
 
-const OFFER = /Master: Shall I let go the anchor, sir\? (?:\w+(?:-\w+)?|The chart gives \w+(?:-\w+)?) fathoms, (?:sand|mud|gravel)\./;
+const OFFER = /Master: Shall I let go the anchor, sir, while we wait\? (?:\w+(?:-\w+)?|The chart gives \w+(?:-\w+)?) fathoms, (?:sand|mud|gravel)\./;
 const BUOY = /First lieutenant: I'd buoy the cable, sir, so we can slip it if she drags\./;
 
 interface Play { s: Session; w: World; say: (line: string) => string; said: () => string }
@@ -90,8 +90,8 @@ describe("the master's offer to anchor (T178 part 3)", () => {
     p.say("heave to");
     until(p, "anchor-to-wait");
     const q = p.w.officers.inquiry!, words = (facts: Record<string, string>) => inquiryWords({ ...q, facts }, p.w);
-    expect(words({ fathoms: "25", ground: "sand", chart: "yes" })).toBe("Shall I let go the anchor, sir? The chart gives twenty-five fathoms, sand.");
-    expect(words({ fathoms: "12", ground: "sand" })).toBe("Shall I let go the anchor, sir? Twelve fathoms, sand.");
+    expect(words({ fathoms: "25", ground: "sand", chart: "yes" })).toBe("Shall I let go the anchor, sir, while we wait? The chart gives twenty-five fathoms, sand.");
+    expect(words({ fathoms: "12", ground: "sand" })).toBe("Shall I let go the anchor, sir, while we wait? Twelve fathoms, sand.");
     const v = ours(p.w);
     const offered = (fathoms: number | null) => {
       const cast = { t: p.w.t, x: v.ship.x, y: v.ship.y, fathoms };

@@ -3,17 +3,18 @@
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
 import { feelsIn, LATE } from "./feel-in.ts";
-import { errandBoat, onErrand } from "./landing.ts";
-import { boatOfficerOf, whereSeen } from "./boat-officer.ts";
+import { errandBoat, offPlace, onErrand } from "./landing.ts";
+import { rangeWords } from "../core/distance.ts";
+import { boatOfficerOf, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
 import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { counselUnanswered, mayComeAgain, oneNight } from "./surf-counsel.ts";
 import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
-import { ours, type World } from "./world.ts";
+import { ours, type Vessel, type World } from "./world.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { eveningHour } from "../core/clock.ts";
 import { LONG_OVERDUE } from "./leaving-boat.ts";
 import { makingFor, orderedPlace, type LevelStep } from "./level-orders.ts";
@@ -60,10 +61,23 @@ export function lateLight(world: World, from: number): string | null {
   return `we should have seen it by now if we lay where we think.${lead} Shall we stand in closer? (take us closer to the land)`;
 }
 
+/** Lying to she has gone so much farther off the place since the boat left her (m), and it is spoken of. ESTIMATE: a mile. */
+const DRIFTED = NAUTICAL_MILE;
+
+/** Lying to with the boat in, and drifted (running from her is `leavingBoat`'s, leaving-boat.ts): she went from a mile off the cove to six in two hours and a half, and nobody spoke (played on the page, 2026-12-29). */
+function drifted(world: World, boat: Vessel | null, name: string, aim: string): LevelStep | null {
+  const me = ours(world), was = boatOfficerOf(boat)?.leftAt, l = boatOfficerOf(boat)?.landing, at = l && world.shorePlaces?.find((p) => p.id === l.place);
+  if (was === undefined || !at || me.crew.moored || me.ship.aground || Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY || makingFor(world) || whereSeen(world, boat!).where !== "unseen") return null;
+  const now = offPlace(world, at.id);
+  if (now - was < DRIFTED) return null;
+  const words = `We've drifted, sir: ${at.name} was ${rangeWords(was / NAUTICAL_MILE)} off when the ${name} left us, and it's ${rangeWords(now / NAUTICAL_MILE)} now, and she has to find us in the dark.`;
+  return { aim: `${aim.slice(0, -1)}: we have drifted, and might stand in again.`, remind: `${words} Shall we stand in again, and wait for her there? (make for ${at.name})` };
+}
+
 /** The boat away on the errand: wait for her; long overdue, or the night over, what the first lieutenant would do. */
 export function boatAwayStep(world: World, from: string): LevelStep {
   const boat = errandBoat(world), o = boatOfficerOf(boat), name = boatName(ours(world).cls, boat?.id ?? "first-cutter"), aim = `Wait for the ${name} to come back ${from}.`;
-  if (o?.due === undefined || world.t < o.due + LONG_OVERDUE) return { aim };
+  if (o?.due === undefined || world.t < o.due + LONG_OVERDUE) return drifted(world, boat, name, aim) ?? { aim };
   if (world.service?.ended) return { aim: `It is day, and the ${name} is not back: leave her, or wait.`, remind: `It's day, sir, and the ${name}'s not back. Shall we stand out to sea before we're seen? (stand out to sea)` };
   // In sight, there is a sign of her, and it is for her to come to us; standing in already, or weighing to do it, he does not ask for it again.
   if (boat && whereSeen(world, boat).where !== "unseen") return { aim: `${aim.slice(0, -1)}: she is in sight.` };

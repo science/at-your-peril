@@ -45,7 +45,7 @@ describe("the sweeps, ordered on deck", () => {
     const out = execute(s, "wait 15").join("\n");
     expect(out).toContain("Sweeps out and manned, sir.");
     expect(toKnots(ours(w).ship.u)).toBeGreaterThan(1.5);
-    expect(words(execute(s, "out sweeps"))).toContain("The sweeps are out and manned already, sir, and the men doing all they can.");
+    expect(words(execute(s, "out sweeps"))).toContain("The sweeps are out and manned, sir, and the men doing all they can.");
     expect(words(execute(s, "lay in the sweeps"))).toContain("In sweeps, aye aye, sir.");
     expect(execute(s, "wait 3").join("\n")).toContain("Sweeps laid in, sir.");
     expect(words(execute(s, "relieve the men at the sweeps"))).toContain("The sweeps are in, sir.");

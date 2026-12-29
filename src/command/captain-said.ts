@@ -26,7 +26,7 @@ export function afterYes(line: string, asked: string, placed: (l: string) => boo
   const m = LEAD.exec(line);
   if (!m) return null;
   const joined = /and|then|[.;:!]/i.test(m[1]!), inAsked = new Set(plain(asked).split(" "));
-  const enlarges = (p: string): boolean => (p.includes(",") && p.split(",").every((x) => !x.trim() || enlarges(x))) || isRemark(p) || doesThat(p) !== null || plain(p).split(" ").every((w) => inAsked.has(w) || /^(?:do|them|it|her|that|so|then|now|at|once|one|a|the|and|yes|to|for|you|may|can)$/.test(w));
+  const enlarges = (p: string): boolean => (p.includes(",") && p.split(",").every((x) => !x.trim() || enlarges(x))) || isRemark(p) || doesThat(p) !== null || plain(p).split(" ").every((w) => inAsked.has(w) || (w.length > 3 && [...inAsked].some((x) => x.slice(0, 3) === w.slice(0, 3))) || /^(?:do|them|it|her|that|so|then|now|at|once|one|a|the|and|yes|to|for|you|may|can)$/.test(w));
   const pieces = line.slice(m[0].length).split(/(?<=[.?!;:])\s+/);
   while (pieces.length && enlarges(pieces[0]!)) pieces.shift();
   const rest = pieces.join(" ").trim().replace(/^(?:and|then|but)\s+/i, "");

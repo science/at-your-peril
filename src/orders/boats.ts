@@ -651,7 +651,7 @@ const STAGE_WORDS: Record<string, string> = {
  * The errand a boat of ours was sent on, in the words of the status (NB15): "to land the passengers at the cove". Kept
  * until she is alongside again, for the ship does not see her come off the beach. Null if she is on none.
  */
-function landingErrand(world: World, id: string): string | null {
+export function landingErrand(world: World, id: string): string | null {
   const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((d) => d.boat === id)?.landing;
   if (!l) return null;
   const party = partyOf(world, l.party)?.name ?? "the party", place = placeOf(world, l.place)?.name ?? "the beach";
