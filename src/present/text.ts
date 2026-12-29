@@ -984,6 +984,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidAssault": return `Firing at ${d.name}, sir! They're going in.`;
     case "RaidTaken": return d.dark ? `A rocket from ${d.name}, sir: they've carried it!` : `The colours are coming down at ${d.name}, sir! They've carried it.`;
     case "RaidRepulsed": return d.dark ? `The firing's died away at ${d.name}, sir, and no rocket.` : `The firing's stopped at ${d.name}, sir, and their colours still fly.`;
+    case "RaidTurnedBack": return d.dark ? null : `The soldiers are up at ${d.name} before them, sir. Our people have turned back: they're coming down.`;
     case "RaidExplosion": return `An explosion at ${d.name}, sir! That's the magazine gone.`;
     case "RaidLanded": return d.dark ? null : `${d.waits ? "The first of the party are" : "The party's"} ashore at ${d.place}, sir${d.waits ? ", and lying close under the bank while the boats come back for the others" : ""}.`; // seen through the glass by day
     case "RaidTrip": return raidTripWords(d);

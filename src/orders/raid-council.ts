@@ -27,6 +27,8 @@ export interface Council {
   asking: CouncilItem | null;
   /** He has said himself how many of ours go: they are not made up again when the royalists' number is changed. */
   menSet?: true;
+  /** He says why he would land at the place that he would: as the plan is first laid before the captain, and not again (`RaidGround.placeSaid`). */
+  advises?: true;
 }
 
 /** With royalists enough, no more of ours than this go: the officer, the marines, and those who lay the powder (the-royalists.md, "The rule"). */
@@ -94,15 +96,20 @@ function batteryFor(world: World, words?: string): Battery | null {
   return all.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] ?? null;
 }
 
-/** The places the party may land at: the level's, with no picket on them first (raid-warned.ts), then out of every battery's guns first (underTheGuns), then the shortest climb. */
+/**
+ * The places the party may land at: the level's, with no picket on them first (raid-warned.ts), then the shortest climb. It was those out of every battery's guns first, and so the
+ * strand, which cost twice the men that the cove does, and carried the battery no oftener (batteries.md, "With the coast's guns able to fire"; the user, 2026-12-29).
+ */
 function placesFor(world: World, b: Battery): string[] {
   const climbs = world.raidGround?.climbS ?? {};
   return Object.keys(climbs).filter((id) => placeOf(world, id)).sort((p, q) => {
-    const arc = (id: string) => (underTheGuns(world, placeOf(world, id)!) ? 1 : 0);
     const picket = (id: string) => (world.raidGround?.warned?.picket.place === id ? 1 : 0);
-    return picket(p) - picket(q) || arc(p) - arc(q) || climbs[p]! - climbs[q]!;
+    return picket(p) - picket(q) || climbs[p]! - climbs[q]!;
   });
 }
+
+/** The place he would land them at himself, and the other that the plan might have. */
+export const placesHeWould = (world: World): readonly string[] => placesFor(world, (world.batteries ?? []).find((b) => b.id === world.council!.plan.battery)!);
 
 /** The first moment from now that it is dark (game time), or null within a day. */
 export function nextDark(world: World): number | null {
@@ -146,7 +153,9 @@ export function openCouncil(world: World, opts: { battery?: string; work?: RaidW
     plan: { battery: b.id, leader: "first-lieutenant", men: seamenWith(world, 0, boat), marines: world.raidGround?.marines ?? 0, boats: [boat], place, work: opts.work ?? "spike" },
     asking: null,
   };
-  if (world.raidGround?.royalists) royalistsGo(world, opts.royalists ?? inOneTrip(world, boat));
+  const g = world.raidGround!;
+  if (places.length > 1 && !g.placeSaid) g.placeSaid = world.council.advises = true;
+  if (g.royalists) royalistsGo(world, opts.royalists ?? inOneTrip(world, boat));
   return { ok: true };
 }
 
@@ -169,6 +178,7 @@ export function councilOptions(world: World, item: CouncilItem): (string | numbe
 /** A number typed at the council: an item (its options then offered), or an option of the item asked. */
 export function councilPick(world: World, n: number): { asking: CouncilItem } | { set: CouncilItem } | { refused: true } {
   const c = world.council!;
+  delete c.advises;
   if (!c.asking) {
     const item = councilItems(world)[n - 1];
     if (!item) return { refused: true };

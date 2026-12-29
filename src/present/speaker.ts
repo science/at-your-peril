@@ -177,7 +177,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   FireFound: "first-lieutenant", FireSpreading: "first-lieutenant", FireOut: "first-lieutenant", FireLost: "first-lieutenant",
   // The raid ashore (model 8): the officer of the watch hears and sees it from the deck; the leader reports on his return.
   PicketSeen: "lookout",
-  RaidDiscovered: "officer-of-the-watch", RaidAssault: "officer-of-the-watch", RaidTaken: "officer-of-the-watch", RaidRepulsed: "officer-of-the-watch",
+  RaidDiscovered: "officer-of-the-watch", RaidAssault: "officer-of-the-watch", RaidTaken: "officer-of-the-watch", RaidRepulsed: "officer-of-the-watch", RaidTurnedBack: "officer-of-the-watch",
   RaidExplosion: "officer-of-the-watch", RaidAtBeach: "officer-of-the-watch", RaidTroops: "officer-of-the-watch",
   RaidAway: "officer-of-the-watch", RaidLanded: "officer-of-the-watch", RaidTrip: "officer-of-the-watch", RaidPartyLost: "officer-of-the-watch",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.

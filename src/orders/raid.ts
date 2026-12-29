@@ -86,7 +86,7 @@ const MARINE = 1.3;
 /** The guard's strength for each man: ready, or surprised; less when driven from its guns. */
 const GUARD = { ready: 1.5, surprised: 0.7, slackened: 0.6 };
 /** Losses in the assault: a share of the guard's strength, won or lost. */
-const ASSAULT_LOSS = { won: 0.1, lost: 0.3 };
+const ASSAULT_LOSS = { won: 0.1, lost: 0.3, /** Beaten off by a guard that they knew to be doubled: they fall back at the first fire, and do not fight it out at the bank (raid-warned.ts). */ brokenOff: 0.1 };
 /** The troops' fire on the party within reach, men for each minute; a quarter with the ship's grape on the beach. */
 const TROOP_FIRE = 0.6, COVERED = 0.25;
 /** The way down to the boats, against the climb up. */

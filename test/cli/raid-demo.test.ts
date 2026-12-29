@@ -73,7 +73,7 @@ function dayRaid(seed: number, way: "par" | "smart") {
   waitUntil(heard(/The cutter's in the water, sir/), 20);
   say("storm the battery");
   say("3");
-  say("2");
+  say("1");
   say("carry on");
   waitUntil(() => s.dayEnded, 240);
   const r = raidResult(w)!, me = ours(w);
@@ -114,8 +114,8 @@ describe("the raid on Erquy, the demo script", () => {
     say("hoist out the cutter");
     waitUntil(heard(/The cutter's in the water, sir/), 20);
     expect(say("storm the battery")).toMatch(/To take the battery on the cape from the land side, sir/);
-    expect(say("3")).toMatch(/2\. the cove under the cape, a twelve-minute climb/);
-    say("2");
+    expect(say("3")).toMatch(/1\. the cove under the cape, a twelve-minute climb/);
+    say("1");
     expect(say("carry on")).toMatch(/First lieutenant: Aye aye, sir\. The party's going down into the boat\./);
     // 4. The battery on the cape carried and spiked, its colours down; the party brought off; the letter.
     waitUntil(heard(/They've carried it\./), 180);
@@ -150,7 +150,7 @@ describe("the raid on Erquy, the demo script", () => {
     waitUntil(heard(/The cutter's in the water, sir/), 20);
     expect(say("land the party to destroy the battery")).toMatch(/4\. The work: destroy them/);
     say("3");
-    say("2");
+    say("1");
     say("carry on");
     waitUntil(() => s.dayEnded, 240);
     const all = log.join("\n");

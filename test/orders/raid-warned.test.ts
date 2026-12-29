@@ -15,7 +15,7 @@ import { discoveryChance } from "../../src/orders/raid.ts";
 import { picketSees } from "../../src/orders/raid-warned.ts";
 import { Rng } from "../../src/core/rng.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
-import { councilLines } from "../../src/present/raid-words.ts";
+import { councilLines, raidReportWords } from "../../src/present/raid-words.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { eventSpeaker } from "../../src/present/speaker.ts";
 
@@ -63,6 +63,7 @@ describe("Erquy warned (the raid played by hand)", () => {
     const said = councilLines(w).join("\n");
     expect(said).toMatch(/They've been warned, sir\. .*forty-four men/);
     expect(said).toMatch(/picket .* on the strand/);
+    expect(said).toMatch(/I shan't stand and fight it out under that bank/);
     // One guard, whoever counts it.
     expect(said).toMatch(/few against a guard of forty-four/);
     w.council!.plan.place = "strand";
@@ -87,6 +88,34 @@ describe("Erquy warned (the raid played by hand)", () => {
     for (let i = 0; i < 2 * 240 && w.raid!.stage !== "beach"; i++) stepRaid(w), (w.t += 0.5);
     expect(w.raid!.stage).toBe("beach");
     expect(w.t - w.raid!.alarmAt!).toBeLessThan(marchFor(w.raidGround!, "strand"));
+  });
+
+  it("sent on up from the strand, they find the soldiers of the village there before them: they turn back, and are not thrown away against them", () => {
+    const w = lying({ warned: true });
+    w.umpires = { raid: new Rng(3) };
+    const events = ashore(w, "strand"), step = () => { w.t += 0.5; events.push(...stepRaid(w)); };
+    for (let i = 0; i < 2 * 3600 && w.raid!.stage !== "beach"; i++) step();
+    const back = events.find((e) => e.type === "RaidTurnedBack")!;
+    expect(w.raid!.turnedBack).toBe(true);
+    expect(events.some((e) => e.type === "RaidAssault")).toBe(false);
+    expect(describeEvent(back, w)).toMatch(/soldiers are up at the battery on the cape before them, sir\. Our people have turned back/);
+    expect(raidReportWords({ ...back.data, turnedBack: true, picket: true, lost: 3 })).toMatch(/^We were seen as we landed, sir, and the soldiers of the village were up at the battery before us\..*stands\.$/);
+  });
+
+  it("beaten off, a party that was told of the double guard falls back at the first fire, and loses the fewer; one that was not fights it out", () => {
+    const lost = (warned: boolean): number => {
+      let n = 0, beaten = 0;
+      const w = lying(warned ? { warned: true } : {}), was = structuredClone(w.batteries!);
+      for (let seed = 1; seed <= 60; seed++) {
+        Object.assign(w, { batteries: structuredClone(was), umpires: { raid: new Rng(seed), "raid:losses": new Rng(seed) } });
+        delete w.raid; delete w.shoreParties; delete w.ships.find((v) => v.id === "first-cutter")!.officer; ours(w).boatRope = { vessel: "first-cutter" } as never;
+        ashore(w, "cove");
+        for (let i = 0; i < 2 * 1200 && !w.raid!.beats.some((b) => b.beat === "assault"); i++) { w.t += 0.5; stepRaid(w); }
+        if (!w.raid!.taken) { beaten++; n += w.raid!.lost; }
+      }
+      return n / beaten;
+    };
+    expect(lost(true)).toBeLessThan(lost(false) * 0.8);
   });
 
   it("the picket sees boats by day almost for certain; in the dark about as often as not, and less when the first to answer the sentry are French", () => {

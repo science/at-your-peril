@@ -202,7 +202,7 @@ function raidOrders(world: World, night: boolean, service = false, warned = fals
   const cape = world.batteries!.find((b) => b.id === ERQUY)!;
   const cove = world.shorePlaces!.find((p) => p.id === "cove")!;
   const when = warned
-    ? `They have been warned of you: by the last account the guard at every battery is doubled, a picket is kept on the strand, and the soldiers lie under arms at the near end of the village.${night ? " Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then." : ""}`
+    ? `They have been warned of you: by the last account the guard at every battery is doubled, a picket is kept on the strand, and the soldiers lie under arms in the village.${night ? " Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then." : ""}`
     : night
     ? "Go in after dark, and when the moon is down: a ship darkened is not seen from the shore then. Their furnace will be cold and their guard unready, if you are not discovered."
     // Written at Jersey before the landing: a coast that has been roused since is his officers' to tell him of.

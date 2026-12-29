@@ -54,14 +54,14 @@ describe("the raid's level (BA9b)", () => {
     for (const b of day.batteries!) expect(batteryBears(b, strand) && dist(b, strand) < 2800).toBe(false);
   });
 
-  it("the council takes the strand first, and the second lieutenant says it is a long climb", () => {
+  it("the council takes the cove first, which a gun bears on; and of the strand the second lieutenant says that it is a long climb", () => {
     const w = raidLevel(1);
     w.raidGround!.regard = { "second-lieutenant": 0 };
     expect(openCouncil(w, {}).ok).toBe(true);
-    expect(w.council!.plan.place).toBe("strand");
-    expect(councilFlaws(w).map((f) => f.flaw)).toContain("long-climb");
-    w.council!.plan.place = "cove";
+    expect(w.council!.plan.place).toBe("cove");
     expect(councilFlaws(w).map((f) => f.flaw)).toContain("boats-in-arc");
+    w.council!.plan.place = "strand";
+    expect(councilFlaws(w).map((f) => f.flaw)).toContain("long-climb");
   });
 
   it("by night it is dark at six in the evening, in November", () => {

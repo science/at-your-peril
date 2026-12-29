@@ -28,7 +28,7 @@ import { boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
 import { boatLost } from "./boat-lost.ts";
-import { doubled, picketSees, type Warned } from "./raid-warned.ts";
+import { doubled, picketSees, tooMany, type Warned } from "./raid-warned.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { batteryOf, type Battery } from "./battery.ts";
@@ -57,6 +57,8 @@ export interface RaidGround {
   troops: number;
   /** The coast was warned (raid-warned.ts): what the French have made ready. */
   warned?: Warned;
+  /** The first lieutenant has said why he would land where he would (raid-council.ts): once in the raid. */
+  placeSaid?: true;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
   marines?: number;
   /** Royalist soldiers aboard and fit, whom the captain may send with the party (the-royalists.md, R4). */
@@ -98,6 +100,8 @@ export interface Raid {
   picketMet?: true;
   /** Landed where it is, and not seen by it. */
   picketPassed?: true;
+  /** Found the soldiers of the village at the battery before them, and came down again without going in at it (raid-warned.ts). */
+  turnedBack?: true;
   /** When the troops were alarmed. */
   alarmAt?: number;
   taken?: boolean;
@@ -628,7 +632,7 @@ export function stepRaid(world: World): GameEvent[] {
     const dark = lightNow(world) < DAYLIGHT_LUX;
     // The deck cannot see the party land or come down to the beach at night, and is not told: what it is not told
     // does not stop the game (the agent's UAT, 2026-12-19: "Your orders, sir?" twice in the night raid, nothing said).
-    const unseen = dark && (type === "RaidLanded" || type === "RaidAtBeach");
+    const unseen = dark && (type === "RaidLanded" || type === "RaidAtBeach" || type === "RaidTurnedBack");
     out.push({ t, type, significance: unseen ? 0 : significance, data: { battery: b.id, name: b.name, dark, ...data } });
   };
   const g = world.raidGround!;
@@ -676,11 +680,17 @@ export function stepRaid(world: World): GameEvent[] {
     beat(world, r, "discovered");
     say("RaidDiscovered", 2);
   }
+  // The soldiers of the village at the battery before them: a party that was told of them goes no farther (raid-warned.ts).
+  if (r.stage === "climbing" && g.warned && troopsUp && tooMany(situation(world, r, b).guard, ashoreNow(r, party))) {
+    r.turnedBack = true;
+    goDown(world, r, (t - (r.until - r.climbS!)) / r.climbS!);
+    say("RaidTurnedBack", 2);
+  }
   if (r.stage === "climbing" && t >= r.until) {
     const sit = situation(world, r, b);
     const ready = !!r.discovered || sit.alarmed;
     r.taken = dice.chance(assaultChance(up(r), sit, ready), "raid.assault");
-    const fell = Math.min(ashoreNow(r, party) - (r.taken ? 1 : 0), poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : RAID.assaultLoss.lost)));
+    const fell = Math.min(ashoreNow(r, party) - (r.taken ? 1 : 0), poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : g.warned ? RAID.assaultLoss.brokenOff : RAID.assaultLoss.lost)));
     fall(world, r, Math.max(0, fell));
     // Heard, the troops march from the assault: by day or against a ready guard always, and no die is drawn; by
     // night, a guard surprised, by half (batteries.md Decided here 12). Repulsed, they are heard going down.
@@ -757,7 +767,7 @@ export function stepRaid(world: World): GameEvent[] {
   if (r.stage !== "boats" && (r.loads ? r.loads.every((l) => home(world, r, l)) : party.where === "ship")) {
     r.stage = "over";
     beat(world, r, "off");
-    say("RaidReported", 2, { leader: r.plan.leader, taken: !!r.taken, done: !!r.done, destroyed: !!r.destroyed, lost: r.lost, discovered: !!r.discovered, recalled: !!r.recalled, work: r.plan.work, ...(r.loads ? royalistsTold(world) : {}) });
+    say("RaidReported", 2, { leader: r.plan.leader, taken: !!r.taken, done: !!r.done, destroyed: !!r.destroyed, lost: r.lost, discovered: !!r.discovered, recalled: !!r.recalled, work: r.plan.work, ...(r.turnedBack ? { turnedBack: true, ...(r.picketMet ? { picket: true } : {}) } : {}), ...(r.loads ? royalistsTold(world) : {}) });
   }
   return out;
 }

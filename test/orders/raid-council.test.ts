@@ -3,11 +3,12 @@
  * level's defaults, each item changed by number, the flaws the officers see in it, and "carry on" sending them.
  */
 import { describe, expect, it } from "vitest";
-import { carryOn, councilOptions, councilPick, councilFlaws, openCouncil, royalistsGo, planSituation } from "../../src/orders/raid-council.ts";
+import { belayCouncil, carryOn, councilOptions, councilPick, councilFlaws, openCouncil, royalistsGo, planSituation } from "../../src/orders/raid-council.ts";
 import { ours } from "../../src/orders/world.ts";
 import { offErquyPoint, RAID_COVE } from "./battery-support.ts";
 import { councilOpen } from "../../src/cli/raid-deck.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
+import { councilLines } from "../../src/present/raid-words.ts";
 
 describe("the raid's council (BA8b)", () => {
   it("with marines aboard, offers no more seamen than the boat has room for beside them: thirty were offered, and twenty-eight went (the newcomer's mission 2)", () => {
@@ -63,7 +64,25 @@ describe("the raid's council (BA8b)", () => {
     // A place the level has not: the default, as if none were named.
     const n = raidLevel(1);
     openCouncil(n, { place: "harbour mouth" });
-    expect(n.council!.plan.place).toBe("strand");
+    expect(n.council!.plan.place).toBe("cove");
+  });
+
+  it("the first lieutenant proposes the cove, and says why once; the captain may have the strand, and is obeyed (the user, 2026-12-29)", () => {
+    const w = raidLevel(1), said = () => councilLines(w).join("\n");
+    openCouncil(w);
+    expect(w.council!.plan.place).toBe("cove");
+    expect(said()).toMatch(/I'd land them at the cove under the cape\. It's twelve minutes to the battery from there, sir, and twenty from the strand/);
+    expect(said()).toMatch(/one gun that bears on it/);
+    councilPick(w, 3); councilPick(w, 2);
+    expect(w.council!.plan.place).toBe("strand");
+    expect(said()).not.toMatch(/I'd land|I'd sooner/);
+    belayCouncil(w); openCouncil(w);
+    expect(said()).not.toMatch(/I'd land/);
+    // Ordered to the strand at the first word, he says it that once, and lands them there.
+    const s = raidLevel(1);
+    openCouncil(s, { place: "strand" });
+    expect(councilLines(s).join("\n")).toMatch(/We'll land at the strand below the town, as you say\. I'd sooner it were the cove under the cape\./);
+    expect(s.council!.plan.place).toBe("strand");
   });
 
   it("will not open with no battery in the level, or with a raid already ashore", () => {

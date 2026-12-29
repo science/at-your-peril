@@ -7,9 +7,15 @@
  *   look for a party on the climb as those of an alarmed battery do. It is not alarmed: nobody has seen her, and a party not seen still comes upon them by surprise.
  * - **A picket on the strand,** which is where the village would have a boat land: they see her boats by day and may by night, fire on those
  *   landing, give the alarm, and fall back upon the battery.
- * - **The soldiers of the village under arms** at the end of it nearest the cape, and not in their billets.
+ * - **The soldiers of the village under arms,** and not in their billets: they are up sooner by the time that it takes to turn out, a quarter of the whole.
  *
- * All the figures are ESTIMATES, chosen before the raid was measured with them and not altered since.
+ * Our own people know all this before they go (`warnedWords`, raid-words.ts), and it tells on what they do (the user, 2026-12-29: twice the killed and wounded of a quiet
+ * raid, and not four times):
+ *
+ * - **They do not fight it out.** Beaten off, they fall back at the first fire, and lose a third of what a party does that stays to dispute the bank.
+ * - **They do not go in against the soldiers of the village** when those are up at the battery first and two to one: they turn back on the climb (`tooMany`).
+ *
+ * All the figures are ESTIMATES. Those of the guard and the picket were chosen before the raid was measured; the soldiers' time and the third were chosen to come to the user's figure.
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { lightsShow } from "../weather/light.ts";
@@ -27,10 +33,14 @@ export interface Warned {
   told?: true;
 }
 
-export const WARNED: { picket: Warned["picket"]; march: number } = { picket: { place: "strand", men: 12 }, march: 0.5 };
+export const WARNED: { picket: Warned["picket"]; march: number } = { picket: { place: "strand", men: 12 }, march: 0.75 };
 
 /** The soldiers put into a battery beside its gunners. */
 export const doubled = (world: World, b: Battery): number => (world.raidGround?.warned ? b.gunners : 0);
+
+/** They turn back if there are so many against each of them, the soldiers of the village being up at the battery first (ESTIMATE: at two to one or less a leader would still try it). */
+const TOO_MANY = 2;
+export const tooMany = (guard: number, party: number): boolean => guard > TOO_MANY * party;
 
 /** The picket sees boats landing where it lies: by day; in the dark; with the moon up; and in the dark, the first of the party to answer its sentry being French. */
 const PICKET_SEES = { day: 0.95, dark: 0.5, moon: 0.8, answered: 0.5 };

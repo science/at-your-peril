@@ -4,7 +4,7 @@
  * (The plan put them in src/exercise/raid-words.ts; the officers' names are the present layer's, so they are here.)
  */
 import type { CouncilItem } from "../orders/raid-council.ts";
-import { planSituation, councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, royalistsToGo } from "../orders/raid-council.ts";
+import { planSituation, councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, placesHeWould, royalistsToGo, underTheGuns } from "../orders/raid-council.ts";
 import { partySize, type FlawId, type RaidLeader, type RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
 import { doubled } from "../orders/raid-warned.ts";
@@ -83,9 +83,20 @@ function warnedWords(world: World, plan: RaidPlan): string[] {
   if (!g || !w || !b) return [];
   const at = placeOf(world, w.picket.place)?.name ?? "the beach", other = Object.keys(g.climbS).find((id) => id !== w.picket.place), dark = planSituation(world, plan).dark;
   const guard = `They've been warned, sir. There's a double guard at ${b.name}, ${countWords(b.gunners - b.down + doubled(world, b))} men, and their sentries are awake. The soldiers of the village lie under arms, and will be up with us ${aboutWords(marchFor(g, plan.place))} after the first shot.`;
+  const leads = plan.leader === "first-lieutenant" ? "I shan't" : "I've told him not to", down = plan.leader === "first-lieutenant" ? "I'll bring them" : "he's to bring them";
   const picket = plan.place !== w.picket.place ? `There's a picket of ${countWords(w.picket.men)} on ${at}, and nobody that we know of where we're to land.`
     : `There's a picket of ${countWords(w.picket.men)} on ${at} itself. ${dark ? "They may not see the boats in the dark, but I shouldn't count upon it" : "They'll see the boats before we touch the sand"}, and then every man of them will be waiting for us at the top.${other ? ` I'd land them at ${placeOf(world, other)!.name}.` : ""}`;
-  return [spoken("first-lieutenant", `${guard} ${picket} We're likelier to be thrown off than we were, and if we are it will cost us more men.`)];
+  return [spoken("first-lieutenant", `${guard} ${picket} We're likelier to be thrown off than we were, and it will cost us more men. ${leads} stand and fight it out under that bank: if they're too many for us ${down} straight down again.`)];
+}
+
+/** Why he would land them where he would, by what the captain has seen or been told: the climb, the village, and the gun that bears on the boats. On a coast that was warned the picket is his reason (`warnedWords`). */
+function placeAdvice(world: World, plan: RaidPlan): string[] {
+  const g = world.raidGround;
+  if (!world.council?.advises || !g || g.warned) return [];
+  const [best, other] = placesHeWould(world) as [string, string], at = placeOf(world, best)!, not = placeOf(world, other)!, mins = (s: number) => countWords(Math.round(s / 60));
+  const why = `It's ${mins(g.climbS[best]!)} minutes to the battery from there, sir, and ${mins(g.climbS[other]!)} from ${not.name}, which lies at the soldiers' own door: they'd be down on it in ${mins(marchFor(g, other))} minutes, and they want ${mins(marchFor(g, best))} to come round to ${at.name}.`;
+  const guns = underTheGuns(world, at) ? ` ${plan.place === best ? "There's one gun that bears on it, and I'd sooner have that than a company of foot." : "There's a gun that bears on it, I know, and I'd sooner have the gun than a company of foot."}` : "";
+  return [spoken("first-lieutenant", `${plan.place === best ? `I'd land them at ${at.name}.` : `We'll land at ${not.name}, as you say. I'd sooner it were ${at.name}.`} ${why}${guns}`)];
 }
 
 /** The first lieutenant on those he would leave aboard, when he sends one boatload of more: the boats full with fifty, or what a second trip would cost. */
@@ -112,7 +123,7 @@ export function councilLines(world: World): string[] {
   const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}`);
   const head = `To take ${b?.name ?? "the battery"} from the land side, sir: ${LEADERS[plan.leader]}, as it stands.`;
   const flaws = councilFlaws(world).map((f) => spoken(FLAW_SPEAKER[f.who] ?? "first-lieutenant", flawWords(world, f.flaw, plan)));
-  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...leftAboard(world, plan), ...warnedWords(world, plan), ...flaws];
+  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...placeAdvice(world, plan), ...leftAboard(world, plan), ...warnedWords(world, plan), ...flaws];
 }
 
 /** The options of the item asked, numbered. */
@@ -155,6 +166,7 @@ function afterRoyalists(d: Record<string, unknown>): { loss: string; said: strin
 function reportWords(d: Record<string, unknown>, loss: string, name: string): string {
   if (d.recalled && d.landed === false) return "We never got ashore, sir: we came back as you ordered.";
   if (d.recalled && !d.taken) return `We came off as you ordered, sir, ${loss}. ${capital(name)} stands as it was.`;
+  if (d.turnedBack) return `We were seen${d.picket ? " as we landed" : ""}, sir, and the soldiers of the village were up at the battery before us. They were too many for us, so I didn't go in at it: we came down again, and came off ${loss}. ${capital(name)} stands.`;
   if (!d.taken) return `We were beaten back at the top, sir, ${d.discovered ? "for they were ready for us" : "by a guard stronger than we looked for"}, and came off ${loss}. ${capital(name)} stands.`;
   // "Them" after the guns have been spoken of: there was firing heard as they went in, and it was the party they had not known of.
   const guns = d.discovered ? "its guns" : "them", work = d.destroyed ? `burst ${guns}, burned the carriages and blew up the magazine` : d.work === "destroy" ? `spiked ${guns}, but the troops came up before we could burst ${d.discovered ? "them" : "any"}` : `spiked ${guns}`;
@@ -208,6 +220,7 @@ export function raidLetter(world: World): string[] {
       : r.lostAll ? (r.lostAt === "battery"
         ? (r.lostToTroops === false ? "They were overpowered in the assault." : "They were overpowered in the assault, the troops of the district having come up to the battery.")
         : "They were overpowered by the troops of the district before the boat could bring them off.")
+      : r.turnedBack ? "They were seen, and finding the troops of the district drawn up in the battery before them, and in much superior force, they returned to the boats without attempting it."
       : r.recalled ? (landed ? "I judged it necessary to recall them before they could effect their object." : "I judged it necessary to recall them before they had landed.")
       : "They found the enemy prepared, and were obliged to re-embark.");
     if (r.lostAll && r.lostAt === "boat") parts.push("The boat bringing them off was lost on the rocks, and with her the party.");
