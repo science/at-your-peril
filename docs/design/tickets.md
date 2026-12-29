@@ -39,7 +39,7 @@ The night of 28 December was worked on the host, with dev-1 shut down, so that U
 - Start the machine: `~/dev/dev-vm-manager/boot-vm dev-1`.
 - On dev-1, the same session again: `cd ~/dev/at-your-peril/.claude/worktrees/safe-way && claude --resume 5d8d8cf1-f98c-4b8d-a0a1-7b3de7bcdac0 "We are on dev-1 now. Do ticket T276."`, with the permission option they want. A new session started in that folder can do the ticket as well: everything it needs is named here.
 
-**2. The session, first thing on dev-1**
+**2. The session, first thing on dev-1** *Done 2026-12-29: the type check, a small check and a browser file passed there.*
 - `hostname` says dev-1; `free -g` and `nproc`. It has 12 GB, against the host's 31, so the gate gives fewer workers: leave a waiting job to wait.
 - `coord status` and `coord staging`; `git status` in safe-way is clean; `coord sync`.
 - `./scripts/test.sh typecheck`, one small `check`, and one browser file: `./scripts/test.sh deck e2e-patrol`.
@@ -50,12 +50,10 @@ The night of 28 December was worked on the host, with dev-1 shut down, so that U
 2. **The user plays mission 2.** How to start it and what to look for is in the same file. What they find goes before everything else.
 3. **When they have played it and say so:** the channel's night takes the old landing's place in every new career (`the-night-joined.md`). Until then only a save made with `--channel-night` has it.
 4. **When they have judged the faces:** painting, steps 5 to 7 of "For the host: paint them" in `the-jersey-scenes.md`. `paint.ts` costs money ($9.63 of the $20 was spent) and runs only from the main checkout. It does not need Unreal. Taking a photograph again does: the second d'Auvergne needs his castle pictures taken again and a standing coat cut, and that means the host once more, with dev-1 shut down.
-5. **Small things left at sea**, which wait for nobody:
+5. **Small things left at sea**, handed out 2026-12-29:
    - Nobody offers to hoist out the jolly boat before the light is seen.
    - "Make for the anchorage", after an order to anchor, gives up the anchoring.
-   - An idle week draws no remark till Jersey.
    - Not understood yet: "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Where would you put this pool? Mark it for me".
-   - In the called-on-deck prototype the first lieutenant offers to close the *Sentinelle* when she is aground.
 6. **At the next paid re-record of Jev:** the verb for her heading (`docs/review/rerecord-queue.md`). About 47 cents went on Jev in the night of the 28th.
 
 **Questions for the interview that are not in the play sheet**
@@ -77,7 +75,7 @@ The night of 28 December was worked on the host, with dev-1 shut down, so that U
 - About forty old worktrees. Most hold nothing that is not on `main`. These branches have commits that git does not find there, some of them only because the work was landed in another form: agent-a20e86664ec6c104e, agent-a2a36a4b87acd3db5, agent-a9fc1198aa799787c, agent-aced817bfb9bd394e, agent-acf8717419e81d5aa, ashby-career, ashby-talk, batteries, ships-by-parts, time-shares, true-windage, unsure-master. Look at each before it is ended, and ask the user about any that holds work of its own.
 - `~/dev/at-your-peril-scenes`, until the user says that it may go (T215, step 4). A game of the user's has been running from it on the host, on port 5180.
 
-**Done when** the checks of step 2 have passed on dev-1 and the user has been told. The work of step 3 then goes on under its own tickets, and this one is deleted.
+**Done when** the checks of step 2 have passed on dev-1 and the user has been told. This ticket then stays only as the list of what is left, and is deleted when the interview has been held.
 
 ### T256. The royalists as the measure of the landing night (scenes-16) (the user, 2026-12-28) *Go-ahead 2026-12-28; R1 to R3, R6 and R7 built, by the user's rule of the same day; R4 (Erquy) being built. R5, the career, waits for the user's play.*
 

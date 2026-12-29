@@ -15,6 +15,11 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## An idle week remarked on; a vessel run ashore is done with (2026-12-29, T276)
+
+- **The council** (`council-words.ts`, `doneNothing`): on the last choice of three, when she has kept the offing with both of the others, the first lieutenant says so, and the soldiers' officer asks again when they are to land. An earlier morning already had its remark on two quiet days; the review had said that there was none.
+- **Called on deck** (`beyondGoodWork`, `lieutenant.ts`): no offer to close a vessel that her own people have run ashore and left, though our guns are still laid on her.
+
 ## Four small faults of talk that the rehearsal found (2026-12-29)
 
 From `docs/review/mission-2-rehearsal.md`, "Left" 6 and "In the week".

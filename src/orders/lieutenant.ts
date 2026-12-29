@@ -541,6 +541,8 @@ function beyondGoodWork(world: World): Seen | null {
   if (st.free?.within === "effective") return null;
   const her = world.ships.find((v) => v.id === st.target && v !== me);
   if (!her) return null;
+  // Run ashore by her own people, who have left her: he has said himself that we have done with her (T276).
+  if (world.sortie?.ships.some((x) => x.id === her.id && x.ashore !== undefined)) return null;
   // Already ordered to close her (his own offer taken, or making for her): nothing to propose while she closes
   // (the agent's UAT, 2026-12-19: asked again two minutes after the yes).
   if (closingOn(world, her.id)) return null;

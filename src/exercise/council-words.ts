@@ -169,6 +169,9 @@ function firstMatter(x: Ctx): Line[] {
   return out;
 }
 
+/** The last choice of three, and she has kept the offing with both of the others: nobody on the coast has so much as seen her (T276). */
+const doneNothing = (week: Week): boolean => { const did = week.log.filter((l) => !l.between); return !!week.three && choicesLeft(week) === 1 && did.length > 1 && did.every((l) => l.choice.kind === "offing" && l.outcome === "quiet"); };
+
 /** What the first lieutenant has to say of the day before, or of what was done with the last choice. */
 function yesterday(x: Ctx): Line[] {
   const { week } = x, l = newsDeed(week), o = nameOf(x, "order"); if (!l || !o) return [];
@@ -193,6 +196,7 @@ function yesterday(x: Ctx): Line[] {
   if (l.outcome === "stood") return count("y-stood", [`"Nobody has set eyes on us since yesterday morning, sir," says ${o}, "and there's ${name}, where we said that it would be."`, `"There's ${name}, sir," says ${o}. "I looked at it through the glass at first light, and they had their washing out."`]);
   if (c.kind === "show") return count("y-show", [x.week.three ? `"They'll have talked of nothing but us at ${name} for two days, sir," says ${o}. "It never cost us a man."` : `"They'll have talked of nothing but us at ${name} since yesterday, sir," says ${o}. "It cost us a day, and not a man."`, `"They had a good look at us off ${name}, sir," says ${o}. "I had the people wash their shirts first."`, `"That's ${name} up all night, and all of ours asleep," says ${o}. "I could wish that it were always that way about."`]);
   if (l.outcome === "rode-it-out") return count("y-rode", [x.week.three ? `"She lay very quiet in the cove, sir," says ${o}, "and two watches slept through dinner. I don't know when that was last done."` : `"She lay very quiet yesterday, sir," says ${o}, "and two watches slept through dinner. I don't know when that was last done."`]);
+  if (doneNothing(week)) return count("nothing-done", [`"${cap(plural(week.day - 1, "day"))} gone, sir, and there's nobody on that shore the worse for us," says ${o}. "I don't say that it was wrong. I say that this morning is the last of it."`], "counting");
   if (left <= 1) return count("last", [`"She goes in for them tomorrow night, sir," says ${o}. "I'd have the boats looked over today, whatever else we do."`, `"One day, sir," says ${o}. "I had the oars out last night, and muffled them afresh."`]);
   if (week.three && nearEnd(week, 2)) return wants(x, "order", "raid") ? count("last-choice-raid", [`"${cap(plural(left, "day"))}, sir, and then the cove," says ${o}. "If there's a noise still to be made, it must be made now."`]) : count("last-choice", [`"${cap(plural(left, "day"))}, sir, and then the cove," says ${o}. "If there's a noise still to be made, it should have been made already."`]);
   if (left <= 2 && wants(x, "order", "raid")) return count("last-but-one-raid", [`"Two days, sir, and then the cove," says ${o}. "If there's a noise still to be made, it must be made today."`]);
@@ -277,7 +281,8 @@ function royalistMatter(x: Ctx): Line[] {
   else if (n >= MANY) out.push(...line(x.pick("theirs-many", [`"We've ${countWords(n)} soldiers to land with our own people, sir," says ${o}. "${n > MANY ? "Fifty of them is as many as the boats will hold with twenty of ours, and I'd take those seventy anywhere on this chart. The rest may have the next one" : "With twenty of ours that fills the boats, and I'd take that party anywhere on this chart"}."`]), o, "counting"));
   else if (n >= FEW) out.push(...line(x.pick("theirs-some", [`"With ${countWords(n)} of ${k}'s people to go on shore, sir, I need land only ${countWords(partyOf(n).ours)} of ours," says ${o}. "That's ${countWords(LANDED - partyOf(n).ours)} who may stay in the ship and be shot at by nobody."`]), o, "counting"));
   else out.push(...line(x.pick("theirs-few", [`"${cap(countWords(n))} ${n === 1 ? "soldier is one" : `soldiers are ${countWords(n)}`} of our own who needn't land, sir," says ${o}. "I can't make more of ${n === 1 ? "him" : "them"} than that."`]), o, "counting"));
-  if (!dead && !week.alarmed && n) out.push(...line(x.pick("theirs-ask", [`${k} has shaved, which nobody else at the table has had time to do. "My people have asked me already when they are to be landed, Captain," he says, "and I have told them that I will ask you."`]), k));
+  if (n && doneNothing(week)) out.push(...line(x.pick("theirs-ask-again", [`"They have asked me again this morning, Captain," says ${k}, "and I have no more ways of telling them to wait."`]), k));
+  else if (!dead && !week.alarmed && n) out.push(...line(x.pick("theirs-ask", [`${k} has shaved, which nobody else at the table has had time to do. "My people have asked me already when they are to be landed, Captain," he says, "and I have told them that I will ask you."`]), k));
   return out;
 }
 

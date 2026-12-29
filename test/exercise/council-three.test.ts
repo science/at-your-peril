@@ -33,6 +33,17 @@ describe("a plan, in a week of three choices", () => {
   });
 });
 
+describe("the last choice of a week in which nothing has been done (T276)", () => {
+  const said = (w: Week, c: Choice = OFFING): string => { while (choicesLeft(w) > 1) { const it = councilOf(w, companyOf(career(), w)); councilClosed(w, it, play(begin(it.book), [it.book.moments.table!.says!.findIndex((x) => x.act === "leave") + 1])); giveChoice(w, c); } return JSON.stringify(councilOf(w, companyOf(career(), w)).book); };
+  it("is told of by the first lieutenant, and the soldiers' officer asks again when they are to land", () => {
+    const w = week([], { royalists: royalistsOf(60) }), table = said(w);
+    expect(table).toMatch(/days gone, sir, and there's nobody on that shore the worse for us/); expect(table).toMatch(/no more ways of telling them/);
+  });
+  it("is not told of when he has shown her on the coast, and nobody asks for soldiers whom she has not", () => {
+    expect(said(week([], { royalists: royalistsOf(60) }), { kind: "show", district: "saint-cast" })).not.toMatch(/the worse for us|no more ways/); expect(said(week())).not.toMatch(/no more ways/);
+  });
+});
+
 describe("the councils of many weeks", () => {
   it("propose what may be ordered, count the days in twos, and never speak of standing for a place as a thing by itself", () => {
     const wrong = /\b(a day gone|a day we shan't|another day of it|quiet day of it|stand for [\w-]+ through the night|for a day at sea|is as good tomorrow|One of the three|undefined)\b/i;

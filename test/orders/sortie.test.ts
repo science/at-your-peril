@@ -2,12 +2,16 @@
 import { describe, expect, test } from "vitest";
 import { calledOnDeckLevel } from "../../src/cli/called-on-deck-level.ts";
 import { rangeTo } from "../../src/core/relative.ts";
-import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { closingOn } from "../../src/orders/lieutenant.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { canCut, refugeOf, sailingTime, shipOf } from "../../src/orders/sortie.ts";
+import { canCut, refugeOf, sailingTime, shipOf, sortieShip } from "../../src/orders/sortie.ts";
+import { fireAsTheyBear, setGunTarget } from "../../src/orders/firing.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
 import { sortieOutcome } from "../../src/orders/sortie-watch.ts";
 import { meetingReport } from "../../src/present/sortie-words.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -126,4 +130,18 @@ describe("our own ship on a rock", () => {
     expect(sortieOutcome(w).lost).toBe(true);
     expect(meetingReport(w).join(" ")).toMatch(/on the rock.*nobody will come to it/);
   });
+});
+
+describe("one of them run ashore by her own people", () => {
+  // T276: "We've done with her", he says; and a minute later, the guns still laid on her from far off, he offered to close her.
+  const offered = (ashore: boolean): string[] => {
+    const w = calledOnDeckLevel(1, WEST), brig = shipOf(w, "sentinelle")!, us = ours(w), out: string[] = [];
+    beatToQuarters(w); runOn(w, CLEAR_FOR_ACTION + 1);
+    const at = bodyToWorld(us.ship, 0, 4 * CABLE); Object.assign(brig.ship, { x: at.x, y: at.y, heading: us.ship.heading });
+    if (ashore) { sortieShip(w, "sentinelle")!.ashore = w.t; (w.sortie!.watch.ashore ??= []).push("sentinelle"); }
+    runOut(w, "starboard"); setGunTarget(w, "sentinelle"); fireAsTheyBear(w);
+    runOn(w, 100, () => { const k = w.officers.inquiry?.kind; if (k) out.push(k); return false; });
+    return out;
+  };
+  test("is not to be closed, though the guns are laid on her from beyond their good work", () => { expect(offered(false)).toContain("beyond-good-work"); expect(offered(true)).not.toContain("beyond-good-work"); });
 });
