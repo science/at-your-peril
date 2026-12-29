@@ -79,13 +79,19 @@ export const steeredSinceOpen = (world: World): boolean => { const w = world.cha
 /** The helm has been so this long (s). */
 export const steeredFor = (world: World): number => { const h = world.channel?.watched?.helm; return h ? world.t - h.since : 0; };
 
+/** He has watched them long enough, the helm as it is, to tell how they draw. */
+export function watched(world: World): boolean {
+  const stood = world.channel?.watched?.stood ?? [], first = stood[0], last = stood[stood.length - 1];
+  return !!first && !!last && last.t - first.t >= LEAST && world.t - last.t <= LEAST;
+}
+
 /**
  * How she goes across the line, by the marks (deg from it, + to the west): from how they have drawn while he watched, and the log; before he has watched long enough,
  * from her head. Nobody aboard sees the stream: this is what shows of it.
  */
 export function crossesBy(world: World, seen: MarksSeen): number {
-  const me = ours(world).ship, stood = world.channel!.watched?.stood ?? [], first = stood[0], last = stood[stood.length - 1];
-  if (!first || !last || last.t - first.t < LEAST || world.t - last.t > LEAST) return norm180(me.heading - world.channel!.line);
+  const me = ours(world).ship, stood = world.channel!.watched?.stood ?? [], first = stood[0]!, last = stood[stood.length - 1]!;
+  if (!watched(world)) return norm180(me.heading - world.channel!.line);
   const west = -(last.open - first.open) / (last.t - first.t) / showsAs(1, seen.on);
   return (Math.asin(Math.max(-1, Math.min(1, west / Math.max(0.5, me.u)))) * 180) / Math.PI;
 }

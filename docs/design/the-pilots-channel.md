@@ -503,7 +503,7 @@ What he does with it:
 
 - **The marks open:** he names a course by the whole point: two points to one side of the course that has been holding them, three or more if they are wide open, or as near the wind as she lies.
 - **The marks not closing though she is steered so:** he says that the course won't bring them together, and names one a point or more further across. If she can lie no higher, and she is outside the bar, he sends her round again. He counts only on a course she can lie: once he named one, the master said that she would not lie it, and a minute later he sent her about.
-- **The course that holds them in one** is what the master brought her in on. If the marks open while she is steered so, he makes it a point more, and says only that they are opening: it is no fault of the course ordered. The helm altered, he judges afresh how they draw.
+- **The course that holds them in one** is what the master brought her in on, till he has seen how they draw (T269, below). If the marks open while she is steered so, he makes it a point more, and says only that they are opening: it is no fault of the course ordered. The helm altered, he judges afresh how they draw.
 - **At the entry** he speaks as soon as the water will be on the bar by the time she comes to it. He used to wait for the hour itself, and the master had her put about for the lead in the meantime.
 - **In the dark** he says once how far on the pool was and how the marks stood when he lost them, the line by the compass, and to keep the lead going. By the log he says when she should be in the pool.
 

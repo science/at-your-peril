@@ -21,7 +21,7 @@ import { ENTRY, entryUnlaid } from "./channel-entry.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
 import { momentOf } from "./clarity.ts";
-import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steered, steeredFor, steeredSinceOpen, watchMarks, type MarksSeen, type Watched } from "./channel-sight.ts";
+import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steered, steeredFor, steeredSinceOpen, watched, watchMarks, type MarksSeen, type Watched } from "./channel-sight.ts";
 import { luxAt } from "../weather/light.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
@@ -57,6 +57,8 @@ export interface Channel {
   watched?: Watched;
   /** The course that holds the marks in one, as he has found it: so many points to the west of the line. */
   lean?: number;
+  /** He has it from how the marks drew, and not only from the course she came in on. */
+  leanSeen?: true;
   /** When he last found that it wanted another point. */
   leaned?: number;
   /** How the marks stood when he last saw them, and how far she has run by the log since he lost them (m), to when. */
@@ -570,24 +572,61 @@ function backToLine(world: World, s: MarksSeen): { steer: number; across: number
 const holds = (world: World): number => norm360(world.channel!.line + (world.channel!.lean ?? 0) * POINT);
 /** Brought in on a course so near the line's (points), it is the master's allowance for the set, and he goes on with it. */
 const CAME_IN = 1.5, MOST_LEAN = 2;
-/** He takes up the course she came in on; and seeing the marks open though she is steered as he said, he finds that it wants a point more. */
+/** Steady on her course so long (s), and her head within so much of it (deg), how the marks draw is the set and not her turning. ESTIMATES. */
+const SETTLED = 60, STEADY = 4;
+/** With less way than this (m/s) she slides as much as she sails, and he learns nothing of the set by her course. ESTIMATE. */
+const LEARNS_AT = 1;
+/** What he has found he keeps, till it is out by so much of a point: he names whole points, and does not change his mind with every look. ESTIMATE. */
+const KEEPS_IT = 0.7;
+/**
+ * He finds the course that holds them in one: by how they draw with her steady on any course, for what she goes across the line more or less than her head promises is the set and her leeway.
+ * Till he has seen it he takes up the course she came in on, if it is the line's own or to the westward of it, up into the set, as the master lays her; the user's own slant in from the west was
+ * taken for it once, with the marks closing on it, and he would have had her on the east bank (T269). And seeing the marks open though she is steered as he said, he finds that it wants a point more.
+ */
 function learnTheSet(world: World, s: MarksSeen): void {
   const c = world.channel!, h = steered(world);
   if (h === null || s.on < EARLY_FROM || s.on > POOL_FROM) return;
-  const points = norm180(h - c.line) / POINT;
-  if (c.lean === undefined) { if (Math.abs(points) <= CAME_IN) c.lean = Math.round(points); return; }
+  const points = norm180(h - c.line) / POINT, head = ours(world).ship.heading;
+  if (watched(world) && ours(world).ship.u >= LEARNS_AT && steeredFor(world) >= SETTLED && Math.abs(norm180(head - h)) <= STEADY) {
+    // As a speed across the line, which is hers whatever way she has: found while she was slow and kept as an angle, it had her two points up into it at four knots, and through the line unwarned.
+    const u = Math.max(0.5, ours(world).ship.u), rad = Math.PI / 180, set = u * (Math.sin(norm180(head - c.line) * rad) - Math.sin(crossesBy(world, s) * rad));
+    const wants = Math.max(-MOST_LEAN, Math.min(MOST_LEAN, Math.asin(Math.max(-1, Math.min(1, set / u))) / rad / POINT));
+    if (c.lean === undefined || Math.abs(wants - c.lean) > KEEPS_IT) { c.lean = Math.round(wants); c.leaned = world.t; }
+    c.leanSeen = true;
+    return;
+  }
+  if (c.lean === undefined) { if (points > -0.5 && points <= CAME_IN) c.lean = Math.round(points); return; }
   const since = c.watched!.helm!.since;
   if (!isOpen(s) || Math.abs(norm180(h - holds(world))) > CLOSES || (c.leaned ?? -1) >= since || steeredFor(world) < SHOULD_TELL || crossesBy(world, s) * s.open > 0) return;
   c.lean = Math.max(-MOST_LEAN, Math.min(MOST_LEAN, c.lean + Math.sign(s.open))); c.leaned = world.t;
 }
 
-/** The marks will be in one within so long (s), with her head more than so much (deg) from the course that holds them so: he says so, for she is so long answering her helm. ESTIMATES. */
-const ON_IT_IN = 30, SLANT = 8;
+/** Closing, they are to be in one within so long (s) once she is over water that floats her on either hand. ESTIMATE. */
+const IN_GOOD_TIME = 120;
+/** How long till the marks are in one, she going so (s), or no more than so far open (breadths); Infinity if they do not close. */
+function inOneIn(world: World, s: MarksSeen, slant: number, but = 0): number {
+  const across = ours(world).ship.u * Math.sin((slant * Math.PI) / 180);
+  return across <= 0 ? Infinity : Math.max(0, Math.abs(s.open) - but) / showsAs(across, s.on);
+}
+/** Her head so far across towards the line (deg), the helm but now altered, and the sand not near: he looks how they draw before he speaks. ESTIMATE. */
+const WELL_ACROSS = 15;
+/** He sees them closing, and soon enough: at the bar she will be where there is water for her, and where there is so already they will be in one within two minutes. The helm but now altered, he goes by the course that holds them. */
+function closing(world: World, s: MarksSeen): boolean {
+  const u = ours(world).ship.u, h = steered(world), side = Math.sign(s.open);
+  if (u < 0.5 || h === null || Math.abs(norm180(h - world.channel!.line)) > 90) return false;
+  if (!watched(world) && s.on < MOUTH && norm180(h - world.channel!.line) * side >= WELL_ACROSS) return true;
+  const slant = watched(world) ? crossesBy(world, s) * side : norm180(h - holds(world)) * side, toBar = (world.channel!.bar.along - s.on) / u;
+  if (slant < HARDLY) return false;
+  return toBar > 0 && inOneIn(world, s, slant, FLOATS) <= toBar || (Math.abs(s.open) <= FLOATS && inOneIn(world, s, slant) <= IN_GOOD_TIME);
+}
+
+/** The marks will be in one within so long (s), and so much more for each degree she is to turn, with her head more than so much (deg) from the course that holds them so: he says so, for she is so long answering her helm. ESTIMATES. */
+const ON_IT_IN = 20, TURNING = 0.6, SLANT = 8;
 /** The marks are closing at a slant and she will run across: the course that holds them in one. Null while there is time, or when she is steered so. */
 function crossing(world: World, s: MarksSeen): number | null {
   const v = ours(world), slant = crossesBy(world, s) * Math.sign(s.open), steer = holds(world), helm = v.crew.helm.order;
   if (slant <= 0 || v.ship.u < 0.5 || Math.abs(norm180(v.ship.heading - steer)) < SLANT) return null;
-  if (Math.abs(s.open) / showsAs(v.ship.u * Math.sin((slant * Math.PI) / 180), s.on) > ON_IT_IN) return null;
+  if (inOneIn(world, s, slant) > ON_IT_IN + TURNING * Math.abs(norm180(v.ship.heading - steer))) return null;
   return helm.kind === "course" && Math.abs(norm180(helm.heading - steer)) < CLOSES ? null : steer;
 }
 
@@ -629,7 +668,8 @@ export function channelChecks(world: World): Seen[] {
     const about = me.crew.manoeuvre, turning = !!about && !about.done && (about.kind === "tack" || about.kind === "wear")
       // Put about and standing out, as he told her to: he does not call her back to the marks before she is clear (the second newcomer: told both within a minute).
       || (Math.abs(norm180(me.ship.heading - c.line)) > 90 && !(helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) <= 90));
-    if (!doing && !turning) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : `${away !== null ? ":away" : ""}${near ? ":sand" : ""}`}`, proposal: null,
+    // And closing in good time they want nothing of him, whatever she steers (T269).
+    if (!doing && !turning && !closing(world, s)) out.push(noticed("off-the-line", { grace: 0, matter: `${go}${back.late ? `:late${helm.kind === "course" && Math.abs(norm180(helm.heading - c.line)) < 90 ? `:${Math.round(helm.heading)}` : ""}` : `${away !== null ? ":away" : ""}${near ? ":sand" : ""}`}`, proposal: null,
       facts: { go, toward: s.open > 0 ? "west" : "east", steer: String(Math.round(back.steer)), ...(back.late ? { late: "yes" } : {}), ...(away !== null ? { away: String(Math.round(away)) } : {}), ...(near ? { near: "yes" } : {}) } }));
   }
   // The light gone with her in the channel: the line by the compass, how the marks stood when he lost them, and the lead. He gives it once, and has no other to give.

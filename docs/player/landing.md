@@ -465,7 +465,7 @@ If you must be to one side of the line on the way in, be a little to the west: t
 **The pilot knows what you can see.** He goes by the rock, the mill and the spire's angle, as you do. When the marks open he says so, and names a course that should bring them back. He does not know how
 the tide is setting her: if the marks don't close on that course, he will see it, and give you another.
 
-**Turn as you come on to the line, and not when you are on it.** A course that wins her back to the line will carry her across it. The pilot says "They're coming in one" about half a minute before, with the course that should keep her there: watch whether it does. Be exact with the marks: near the
+**Turn as you come on to the line, and not when you are on it.** A course that wins her back to the line will carry her across it. The pilot says "They're coming in one" about half a minute before, with the course that should keep her there: watch whether it does. While he sees the marks closing in good time he says nothing against your course, whatever it is. Be exact with the marks: near the
 pool the rock a degree open from the mill is most of the way from the line to the sand.
 
 **If she touches,** the slate says AGROUND, which side the bank is, and the feet of water on either side of her. With the wind off the bank, make sail: "all plain sail" presses her off it in half the time that the tide would take. With the wind on to it, take the sail off her, and have an anchor carried out to the deep water. She will not
