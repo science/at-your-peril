@@ -16,6 +16,7 @@ import { markOfLabel, VERBS, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findKeepOn } from "./keep-on-words.ts";
 import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, HELD_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
+import { guideValues, layOffValues, lightenValues, measureValues, pilotsOwn, recallHow, towardValues, waypointValues } from "./taught-values.ts";
 import type { StationMode } from "../crew/station.ts";
 import { findPlaceAsked } from "./lexicon.ts";
 import { waitValues } from "./service-words.ts";
@@ -102,13 +103,17 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   stand_out: "stand-out", stand_in: "stand-in", wait_for: "wait-for", leave_for_tonight: "another-night", wet_sails: "wet-sails", run_in_guns: "guns", buoy_cable: "anchor", ask_surf: "ask", ask_task: "ask", ask_light: "ask", ask_party: "ask", ask_hidden: "ask", ask_arrival: "ask", ask_how_close: "ask", ask_hour: "ask", ask_weather: "ask", ask_first: "ask", ask_quarters: "ask", ask_struck: "ask",
   // Taught at the re-record of 2026-12-26 (T219, T223, T224).
   lay_back: "anchor", make_cable_fast: "anchor", ask_snubbing: "ask", ask_pilot: "ask",
+  // Taught at the re-record of 2026-12-28.
+  round_up: "round-up", turn_away: "turn-away", ask_sweeps: "ask", boats_meet_outside: "meet-outside", lighten_ship: "lighten", mark_waypoint: "waypoint", ask_beat: "ask",
+  lay_off_entry: "lay-off", send_guide_boat: "guide", take_bearing: "measure", measure_angle: "measure", wait_for_angle: "measure", ask_marks: "measure", edge_toward: "steer",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
   "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats",
   "ask_which", "ask_sail", "ask_depth", "ask_anchor", "ask_tide", "ask_bearing", "ask_aground", "ask_float", "ask_moon", "ask_bottom", "ask_draught",
   "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready", "ask_people",
-  "ask_surf", "ask_task", "ask_light", "ask_party", "ask_hidden", "ask_arrival", "ask_how_close", "ask_hour", "ask_weather", "ask_first", "ask_quarters", "ask_struck", "ask_snubbing", "ask_pilot"];
+  "ask_surf", "ask_task", "ask_light", "ask_party", "ask_hidden", "ask_arrival", "ask_how_close", "ask_hour", "ask_weather", "ask_first", "ask_quarters", "ask_struck", "ask_snubbing", "ask_pilot",
+  "ask_sweeps", "ask_beat", "lay_off_entry" /* "how do I find the entry?" */, "take_bearing", "measure_angle", "ask_marks"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -145,6 +150,9 @@ const SAY: Record<Verb, string> = {
   ask_people: "tell you how the people are", rally_people: "steady the people", use_discretion: "fight her as I see fit", disguise_ship: "disguise her", make_for_port: "make for the rendezvous", glass_aloft: "send an officer aloft with a glass",
   stand_out: "stand out to sea", stand_in: "stand in for the land", wait_for: "lie to and wait", leave_for_tonight: "come back tomorrow night", wet_sails: "wet the sails", run_in_guns: "run in the guns", buoy_cable: "buoy the cable", ask_surf: "tell you how the surf is", ask_task: "tell you what is asked of us", ask_light: "tell you about their light", ask_party: "tell you about the passengers", ask_hidden: "tell you whether we are seen", ask_arrival: "tell you when we'll be there", ask_how_close: "tell you how near we may go", ask_hour: "tell you the time", ask_weather: "tell you the weather", ask_first: "tell you which I'd fight first", ask_quarters: "tell you whether we are at quarters", ask_struck: "tell you whether she has struck",
   lay_back: "lay her back on her cable", make_cable_fast: "make the cable fast", ask_snubbing: "tell you what will ease her at her cable", ask_pilot: "ask the pilot",
+  round_up: "round her up into the wind", turn_away: "turn her away from the fire", ask_sweeps: "tell you how the sweeps stand", boats_meet_outside: "have the boats meet us outside", lighten_ship: "lighten her",
+  mark_waypoint: "mark a waypoint on the chart", ask_beat: "tell you how to beat up to it", lay_off_entry: "lay off the entry", send_guide_boat: "send the jolly boat with a light", take_bearing: "take a bearing of it",
+  measure_angle: "measure the angle between the marks", wait_for_angle: "sing out when the marks come to it", ask_marks: "tell you how the marks stand", edge_toward: "bring her head a little that way",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -152,7 +160,7 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
   // "What do you make of the hoy?" and "who has the helm?" are questions, and orders: a question is sent up only when it is none of those.
   // Jev-only (T148, c): a question placed among the questions at T.asking is answered; a wrong answer only informs.
   const askingOf = QUESTION_VERBS.includes(a.verb.choice) && (a.verb.probabilities[a.verb.choice] ?? 0) >= T.asking;
-  // The verb for asking after the sweeps is not taught yet (rerecord-queue.md): a question placed among their orders is that question.
+  // A question placed among the orders to the sweeps is one about them, and moves no oar.
   if (a.question >= T.question && a.verb.choice === "sweeps" && (a.verb.probabilities.sweeps ?? 0) >= T.asking) return { status: "exact", intent: { kind: "ask", about: "sweeps" } };
   if (a.question >= T.question && !(askingOf && (a.question >= T.plainQuestion || (a.verb.probabilities[a.verb.choice] ?? 0) >= T.accept))) {
     return { status: "escalate", reason: `a question (${a.question.toFixed(2)})` };
@@ -537,6 +545,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
   const sided = <T extends Intent>(i: T): T => (side ? { ...i, side } : i);
   const boat = findBoat(clause) ?? "first-cutter";
   const vessel = () => findVessel(clause, ctx, findMark);
+  const read = (found: Intent | { ask: string }) => ("ask" in found ? ask(found.ask) : ok(found));
   // The boat to the struck vessel named: never the boat sent, nor any boat of ours, nor a mark that is no
   // vessel; a misspelt name must not fall back on "cutter" (UAT, 2026-12-11).
   // Our boat named beside her does not hide her (T60): "send a boarding party in the cutter to take the ship Marie-Jeanne".
@@ -600,7 +609,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "secure_boat": return ok({ kind: "hoist", way: "secure", boat });
     case "send_boat_away": return POSSESS_WORDS.test(clause) ? possess() : ok({ kind: "boat", what: "away", boat });
     case "take_possession": return possess();
-    case "recall_boat": return ok({ kind: "boat", what: "recall", boat });
+    case "recall_boat": return ok({ kind: "boat", what: "recall", boat, ...recallHow(clause) });
     case "answer_signal": return ok({ kind: "signal", what: "answer" });
     case "ask_repeat": return ok({ kind: "signal", what: "repeat" });
     case "make_of": {
@@ -636,7 +645,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       const job = workJob(clause);
       return ok(job ? { kind: "ask", about: "work", job } : { kind: "ask", about: "work" });
     }
-    case "ask_boats": return ok({ kind: "ask", about: "boats" });
+    case "ask_boats": return ok(pilotsOwn(clause, ctx) ?? { kind: "ask", about: "boats" });
     case "repel_boarders": return ok({ kind: "repel-boarders" });
     case "man_guns": return ok(manGunsValues(clause, ctx));
     case "ask_which": return ok({ kind: "ask", about: "which" });
@@ -649,7 +658,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "cast_lead": return ok({ kind: "lead", what: "cast" });
     case "stop_lead": return ok({ kind: "lead", what: "stop" });
     case "deep_sea_lead": return ok({ kind: "lead", what: "deep" });
-    case "ask_depth": return ok({ kind: "ask", about: "depth" });
+    case "ask_depth": return ok(pilotsOwn(clause, ctx) ?? { kind: "ask", about: "depth" });
     case "bend_cables": case "come_to_anchor": case "let_go_anchor": case "veer_cable": case "heave_in_cable": case "weigh_anchor":
     case "buoy_cable": case "slip_cable": case "cut_cable": case "spring": case "lay_out_anchor": case "recover_anchor": case "lay_back": case "make_cable_fast": {
       const what = ({ bend_cables: "bend", come_to_anchor: "come-to", let_go_anchor: "let-go", veer_cable: "veer", heave_in_cable: "heave-in", weigh_anchor: "weigh",
@@ -665,6 +674,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "withdraw_party": return ok({ kind: "withdraw" });
     case "ask_tide": return ok({ kind: "ask", about: "tide" });
     case "ask_bearing": {
+      const pilots = pilotsOwn(clause, ctx);
+      if (pilots) return ok(pilots);
       const of = findPlaceAsked(clause, ctx);
       return ok(of ? { kind: "ask", about: "bearing", of } : { kind: "ask", about: "bearing", of: "land" });
     }
@@ -697,6 +708,20 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "wait_for": {
       const wait = waitValues(clause);
       return wait ? ok(wait) : ask("Wait for what, sir: the light, the dark, the boat, the tide, or an hour?");
+    }
+    case "round_up": return ok({ kind: "round-up" });
+    case "turn_away": return ok({ kind: "turn-away" });
+    case "boats_meet_outside": return ok({ kind: "meet-outside" });
+    case "ask_sweeps": return ok({ kind: "ask", about: "sweeps" });
+    case "lighten_ship": return ok(lightenValues(clause, ctx));
+    case "send_guide_boat": return ok(guideValues(clause, ctx));
+    case "mark_waypoint": return read(waypointValues(clause, ctx));
+    case "lay_off_entry": return read(layOffValues(clause, ctx));
+    case "edge_toward": return read(towardValues(clause));
+    case "take_bearing": case "measure_angle": case "wait_for_angle": case "ask_marks": return read(measureValues(verb, clause, ctx));
+    case "ask_beat": {
+      const to = findPlaceAsked(clause, ctx) ?? findMark(clause, ctx);
+      return to ? ok({ kind: "ask", about: "beat", of: to }) : ask("Up to what place, sir?");
     }
     case "ask_struck": {
       const of = vessel();
@@ -900,6 +925,7 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
   // A ruse to gain time (T148): the time it is to buy is no value of it.
   const kept = holds?.kind === "anchor" ? (holds.fathoms !== undefined ? /^(?:fathoms?|cables?)$/ : /^cables?$/)
     : holds?.kind === "departure" && holds.by?.kind === "bearing" ? /^(?:miles?|nm|cables?)$/
+    : holds?.kind === "waypoint" && holds.at?.kind === "bearing" ? /^(?:miles?|nm|cables?)$/
     : holds?.kind === "glass-aloft" ? /^glass(?:es)?$/
     : holds?.kind === "signal" && holds.what === "stall" ? /^(?:seconds?|minutes?|hours?|glass(?:es)?)$/ : null;
   if (kept) return unused(clause, outcome, all.filter((m) => !kept.test(m.word)));
@@ -909,6 +935,7 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
     return unused(clause, outcome, all.filter((m) => m.index < d.index || m.index >= d.index + d.text.length));
   }
   const i = outcome.status === "exact" ? outcome.intent : null;
+  if (i?.kind === "keep-on" && i.distanceNm !== undefined) return unused(clause, outcome, all.filter((m) => !/^(?:miles?|nm|cables?|yards?|fathoms?)$/.test(m.word)));
   if (i?.kind === "keep-on" && i.minutes !== undefined) return unused(clause, outcome, all.filter((m) => !/^(?:minutes?|hours?)$/.test(m.word)));
   const run = i && "distanceNm" in i && i.distanceNm !== undefined ? findRun(clause) : null;
   const used = (at: number) => !!run && at >= run.index && at < run.index + run.text.length;

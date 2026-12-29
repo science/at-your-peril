@@ -35,7 +35,9 @@ export function endsWithRun(text: string): { before: string; distanceNm?: number
 
 const TIME = /(?:\d+(?:\.\d+)?|half an|a quarter of an|3 quarters of an|an?) (?:minutes?|mins?|hours?)(?: and a half)?/;
 /** The distance or the time among the words of an order that Jev has read as holding her steady: as `readKeepOn`, in any order. */
-export function findKeepOn(clause: string): Extract<Intent, { kind: "keep-on" }> | null {
+export function findKeepOn(words: string): Extract<Intent, { kind: "keep-on" }> | null {
+  // "Another mile", "this next half hour": as "a mile", "half an hour".
+  const clause = words.replace(/\bhalf hour\b/g, "half an hour").replace(/\b(?:another|(?:the |this )?next) (?=\d|half|an? )/g, "").replace(/\b(?:another|next) (?=(?:mile|cable|hour)\b)/g, "a ");
   const run = findRun(clause);
   if (run) return { kind: "keep-on", distanceNm: run.nm, ...held(clause) };
   const time = TIME.exec(clause), minutes = time && waitMinutes(time[0]);

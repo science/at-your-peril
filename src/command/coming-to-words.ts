@@ -41,5 +41,5 @@ export function readMoor(said: string): Extract<DeckIntent, { kind: "anchor" }> 
 export function moorFound(clause: string): Extract<DeckIntent, { kind: "anchor" }> | null {
   const said = clause.replace(/\bthe /g, ""), whole = readMoor(said);
   if (whole) return whole;
-  return /\b(?:head|bows?|nose)\b.*\b(?:out|seaward|to sea)\b|\b(?:pointing|pointed|facing) (?:out|seaward|to sea)/.test(said) ? { kind: "anchor", what: "moor", head: "out" } : null;
+  return /\b(?:head|bows?|nose)\b.*\b(?:out|seaward|offing|(?:to|toward|towards) sea)\b|\b(?:pointing|pointed|facing) (?:back )?(?:out|seaward|(?:to|toward|towards) sea)/.test(said) ? { kind: "anchor", what: "moor", head: "out" } : null;
 }

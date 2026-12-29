@@ -388,7 +388,7 @@ const CABLE_OF = `${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`;
 const CABLE_WORDS = "(?:her |our |its |his )?(?:cable|anchor|anchor cable|best bower|main anchor|bower)";
 
 /** Where an anchor is laid out: "windward", "the westward", "north-west"; null when it is neither. */
-function laidToward(w: string): { windward: true } | { toward: number } | null {
+export function laidToward(w: string): { windward: true } | { toward: number } | null {
   if (/^(?:the )?windward$/.test(w)) return { windward: true };
   const deg = parseCourse(w.replace(/^the /, "").replace(/wards?$/, ""));
   return deg === null ? null : { toward: deg };
@@ -731,7 +731,7 @@ const WHEN_ANGLE = /^(?:tell me|sing out|call out|call|let me know|say|report|ha
 const WHEN_BEARS = /^(?:tell me|sing out|call out|call|let me know|say|report|hail me) when (?:(.+?) (?:bears|is bearing|comes to bear|is at|gets to|comes to)|bearing (?:of|on) (.+?) (?:is|comes to|gets to|reaches)) (.+)$/;
 const MARKS_STAND = /^(?:what are (?:pilot's |leading )?marks|(?:do|are) (?:marks|leading marks) (?:stand |standing )?in line(?: now)?|are we (?:on|in) line|how (?:do|are) (?:marks|leading marks|lights|(?:2|two) lights) (?:stand|look|bear|lie|doing)(?: now)?|are (?:marks|leading marks|rock and mill) (?:in line|in (?:one|1)|open|closed|lined up)(?: now)?|how do rock and mill (?:stand|look|bear))$/;
 /** What a player may call a mark besides the last word of its name. */
-const MARK_WORDS: Record<string, string> = { church: "spire", steeple: "spire", "church spire": "spire", ruin: "spire", ruins: "spire", windmill: "mill", trees: "tree" };
+export const MARK_WORDS: Record<string, string> = { church: "spire", steeple: "spire", "church spire": "spire", ruin: "spire", ruins: "spire", windmill: "mill", trees: "tree" };
 function placeIn(words: string, ctx: ParseContext): string | null {
   const want = MARK_WORDS[words] ?? words, places = ctx.marks.filter((m) => m.place);
   const plain = (n: string) => n.toLowerCase().replace(/^the /, "");
@@ -2451,7 +2451,7 @@ export function deckLexiconWords(): string[] {
 
 type Of<K extends DeckIntent["kind"]> = Extract<DeckIntent, { kind: K }>;
 /** The lexicon's reading of the whole line, if it is an order of this kind. */
-function lexedAs<K extends DeckIntent["kind"]>(kind: K, clause: string, ctx: ParseContext): Of<K> | null {
+export function lexedAs<K extends DeckIntent["kind"]>(kind: K, clause: string, ctx: ParseContext): Of<K> | null {
   const read = readDeck(clause, ctx);
   return read?.kind === kind ? (read as Of<K>) : null;
 }
@@ -2472,7 +2472,7 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
   switch (what) {
     // Outside the sands of the pilot's bay, or clear of them (channel-lie-outside.ts).
     case "come-to": { const moor = moorFound(clause); if (moor) return moor; }
-      if (/\b(?:outside|clear of|seaward of)\b.*\b(?:sands?|bar|banks?|shoals?|channel)\b/.test(clause)) return anchorOrder("come-to", { outside: true });
+      if (/\b(?:outside|clear of|seaward (?:side )?of)\b.*\b(?:sands?|sandbanks?|bar|banks?|shoals?|channel)\b/.test(clause)) return anchorOrder("come-to", { outside: true });
       return anchorOrder("come-to", { ...fathoms, ...(/\bspring\b/.test(clause) ? { spring: true } : {}) });
     case "veer": return anchorOrder("veer", { ...at, ...(fathomsSaid ? fathoms : { scope: scope === "long" ? "long" : "more" }) });
     case "heave-in": return anchorOrder("heave-in", { ...at, ...(fathomsSaid ? fathoms : { scope: "short" }) });
@@ -2484,7 +2484,8 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
       return anchorOrder("spring", { how: /\b(?:heave|haul)\b/.test(clause) ? "heave" : "rig" });
     }
     case "kedge": {
-      const way = /\bastern\b/.test(clause) ? { astern: true as const } : /\bahead\b/.test(clause) ? { ahead: true as const } : {};
+      const to = /\b(?:to|toward|towards) ((?:the )?[a-z]+(?: by [a-z]+| [a-z]*(?:east|west)\w*)?)\b/.exec(clause);
+      const way = /\bastern\b/.test(clause) ? { astern: true as const } : /\bahead\b/.test(clause) ? { ahead: true as const } : /\bwindward\b/.test(clause) ? { windward: true as const } : (to && laidToward(to[1]!)) ?? {};
       return anchorOrder("kedge", { anchor: anchor ?? (/\bkedge\b/.test(clause) ? "kedge" : "stream"), ...way });
     }
     case "recover": return anchorOrder("recover");
@@ -2499,6 +2500,10 @@ export function sweepsValues(clause: string, ctx: ParseContext): DeckIntent {
   if (/\bhalf\b(?! an?\b)|\bevery other\b/.test(clause)) return { kind: "sweeps", work: "half" };
   if (/\b(?:relieve|relief|fresh|change|new (?:hands|men)|worn out|tired)\b/.test(clause)) return { kind: "sweeps", work: "relieve" };
   if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|cease|inboard)\b|\bsweeps in\b|\bstop (?:sweeping|rowing)\b/.test(clause)) return { kind: "sweeps", work: "in" };
+  // In the pilot's channel, her head turned to the way out, or she pulled up to the line of his marks.
+  const channel = ctx.marks.some((m) => m.place && m.id === "entry");
+  if (channel && /\b(?:head|bows?|nose)\b.*\b(?:out|seaward|to sea)\b/.test(clause)) return { kind: "sweeps", work: "out", turn: "out" };
+  if (channel && /\bline\b/.test(clause)) return { kind: "sweeps", work: "out", to: "line" };
   const found = sweepsFound(clause);
   if (found) return found;
   if (/\bstop\b/.test(clause)) return { kind: "sweeps", work: "in" };
@@ -2510,6 +2515,8 @@ export function showLightValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("show-light", clause, ctx);
   if (lexed) return lexed;
   const m = /\b(a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?)\b/.exec(clause);
+  // Told that it is to be another night: two, whatever words he has for the lanterns (T225).
+  if (!m && /\btomorrow\b|\banother night\b/.test(clause)) return { kind: "show-light", count: 2 };
   return { kind: "show-light", count: (m ? LIGHT_COUNTS[m[1]!] : 1) ?? 1 };
 }
 
@@ -2632,6 +2639,7 @@ export function landingValues(kind: "land" | "take-off", clause: string, ctx: Pa
   // The party and the cove by their words (the live run of 2026-12-19): guests or gentlemen are the passengers; the
   // party is the party when landed and the shore party when taken off, as the lexicon reads them.
   const party = /\b(?:passengers|guests|gentlemen|lady|agents)\b/.test(clause) ? "passengers"
+    : /\b(?:soldiers|royalists|bretons)\b/.test(clause) ? "soldiers"
     : /\b(?:shore |landing )?party\b/.test(clause) ? (kind === "land" ? "party" : "shore party") : undefined;
   const place = /\bcove\b/.test(clause) ? "cove" : undefined;
   return { kind, boat: findBoat(clause) ?? "first-cutter", ...(party ? { party } : {}), ...(place ? { place } : {}) };

@@ -2,7 +2,9 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Recording } from "../../src/command/recorded.ts";
+import type { ParseContext } from "../../src/command/context.ts";
+import type { Classifier } from "../../src/command/jev.ts";
+import { RecordedClassifier, Recording } from "../../src/command/recorded.ts";
 
 const file = () => join(mkdtempSync(join(tmpdir(), "rec-")), "r.json");
 
@@ -26,5 +28,16 @@ describe("a recording of paid answers", () => {
     again.put("new", "wear", 3);
     again.save({ prune: true });
     expect(Object.keys(JSON.parse(readFileSync(f, "utf8")))).toEqual(["kept", "new"]);
+  });
+
+  it("asks a live service each thing once in a run, whatever is on the record from before", async () => {
+    const asked: string[] = [], ctx: ParseContext = { presets: [], marks: [] };
+    const live = { classify: async (clause: string) => { asked.push(clause); return { n: asked.length } as never; } } as Classifier;
+    const f = file(), before = new RecordedClassifier(new Recording(f), live);
+    await before.classify("tack", ctx);
+    before.recording.save();
+    const again = new RecordedClassifier(new Recording(f), live);
+    expect([await again.classify("tack", ctx), await again.classify("tack", ctx)]).toEqual([{ n: 2 }, { n: 2 }]);
+    expect(asked).toEqual(["tack", "tack"]);
   });
 });

@@ -725,7 +725,30 @@
         "keep going for a mile",
         "let her run on for a mile"
       ],
-      "jev": [],
+      "jev": [
+        "no change for another mile",
+        "just keep her going like this for another mile"
+      ],
+      "model": []
+    },
+    {
+      "id": "proceed-two-miles",
+      "section": "conning",
+      "status": "active",
+      "canonical": "proceed two miles",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "distanceNm": 2
+        }
+      },
+      "lexicon": [
+        "proceed two miles"
+      ],
+      "jev": [
+        "let her run on as she's going for a couple of miles"
+      ],
       "model": []
     },
     {
@@ -790,7 +813,29 @@
         "stand on for ten minutes more",
         "keep on as we are for ten minutes"
       ],
-      "jev": [],
+      "jev": [
+        "as we are for the next ten minutes"
+      ],
+      "model": []
+    },
+    {
+      "id": "carry-on-half-an-hour",
+      "section": "conning",
+      "status": "active",
+      "canonical": "carry on for half an hour",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-on",
+          "minutes": 30
+        }
+      },
+      "lexicon": [
+        "carry on for half an hour"
+      ],
+      "jev": [
+        "leave her as she is this next half hour"
+      ],
       "model": []
     },
     {
@@ -3391,7 +3436,9 @@
       ],
       "jev": [
         "what's your counsel, master?",
-        "how would you handle her now?"
+        "how would you handle her now?",
+        "gentlemen, I should be obliged for your thoughts",
+        "I'd take it kindly if you'd tell me how you see things"
       ],
       "model": [
         "master, I'd value your opinion on what to do with her"
@@ -4281,7 +4328,8 @@
       ],
       "jev": [
         "I want some sea room between us and that coast",
-        "let's be away from here before it's light"
+        "let's be away from here before it's light",
+        "we've done here, get us out of this bay"
       ],
       "model": []
     },
@@ -6019,7 +6067,8 @@
         "answer the light with two lanterns"
       ],
       "jev": [
-        "two lanterns over the side for the shore party"
+        "two lanterns over the side for the shore party",
+        "let them know ashore with the lanterns that it'll be tomorrow night"
       ],
       "model": [
         "reply to the shore with a pair of lights, not one"
@@ -6141,7 +6190,9 @@
         "take off the soldiers",
         "fetch the soldiers off"
       ],
-      "jev": [],
+      "jev": [
+        "get those soldiers off the beach and aboard"
+      ],
       "model": []
     },
     {
@@ -6161,7 +6212,9 @@
         "send the jolly boat to bring off the soldiers",
         "bring off the soldiers in the jolly boat"
       ],
-      "jev": [],
+      "jev": [
+        "have the jolly boat pick up the royalists from the shore"
+      ],
       "model": []
     },
     {
@@ -6305,7 +6358,9 @@
         "send sixty of the royalists ashore to spike the guns",
         "land the party to take the battery with sixty of the royalists"
       ],
-      "jev": [],
+      "jev": [
+        "put sixty of the Bretons ashore and have that battery out of it"
+      ],
       "model": []
     },
     {
@@ -7044,8 +7099,262 @@
         "do the marks stand in line?",
         "are we on the line?"
       ],
-      "jev": [],
+      "jev": [
+        "have we got the two marks lined up yet",
+        "is the one mark right behind the other"
+      ],
       "model": []
+    },
+    {
+      "id": "measure-bearing",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what does the spire bear?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "bearing",
+          "of": "spire"
+        }
+      },
+      "lexicon": [
+        "what does the spire bear?",
+        "take a bearing of the spire"
+      ],
+      "jev": [
+        "how is that old spire lying from us by the compass",
+        "get me the compass on that spire"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "spire",
+          "name": "the ruined spire",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "tree",
+          "name": "the lone tree",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "measure-angle",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what is the angle between the spire and the tree?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "angle",
+          "of": "spire",
+          "and": "tree"
+        }
+      },
+      "lexicon": [
+        "what is the angle between the spire and the tree?"
+      ],
+      "jev": [
+        "put the sextant on the spire and the tree"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "spire",
+          "name": "the ruined spire",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "tree",
+          "name": "the lone tree",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "measure-wait",
+      "section": "deck",
+      "status": "active",
+      "canonical": "tell me when the spire and the tree are 84 degrees apart",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "wait",
+          "of": "spire",
+          "and": "tree",
+          "deg": 84
+        }
+      },
+      "lexicon": [
+        "tell me when the spire and the tree are 84 degrees apart"
+      ],
+      "jev": [
+        "give me a shout once the spire and the tree have opened to 84 degrees"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "spire",
+          "name": "the ruined spire",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "tree",
+          "name": "the lone tree",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "measure-wait-bearing",
+      "section": "deck",
+      "status": "active",
+      "canonical": "tell me when the tree bears southwest",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "wait",
+          "of": "tree",
+          "deg": 225
+        }
+      },
+      "lexicon": [
+        "tell me when the tree bears southwest"
+      ],
+      "jev": [
+        "give me a shout once the tree is bearing southwest"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "spire",
+          "name": "the ruined spire",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "tree",
+          "name": "the lone tree",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "measure-bar",
+      "section": "deck",
+      "status": "active",
+      "canonical": "is there water on the bar?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "measure",
+          "what": "bar"
+        }
+      },
+      "lexicon": [
+        "is there water on the bar?"
+      ],
+      "jev": [
+        "how many feet will there be on the bar"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "spire",
+          "name": "the ruined spire",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "tree",
+          "name": "the lone tree",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "ask-beat-entry",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how do we beat up to the entry?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "beat",
+          "of": "entry"
+        }
+      },
+      "lexicon": [
+        "how do we beat up to the entry?"
+      ],
+      "jev": [
+        "what's the best way of working up to the entry against this wind"
+      ],
+      "model": [],
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "spire",
+          "name": "the ruined spire",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "tree",
+          "name": "the lone tree",
+          "aliases": [],
+          "place": true
+        }
+      ]
     },
     {
       "id": "lighten-water",
@@ -7065,7 +7374,9 @@
         "pump out the fresh water",
         "start her water"
       ],
-      "jev": [],
+      "jev": [
+        "she draws too much, get rid of the fresh water"
+      ],
       "model": []
     },
     {
@@ -7086,7 +7397,9 @@
         "throw four guns over the side",
         "heave 4 of her guns overboard"
       ],
-      "jev": [],
+      "jev": [
+        "four of the guns will have to go over the side"
+      ],
       "model": []
     },
     {
@@ -7105,7 +7418,9 @@
         "throw the guns overboard",
         "heave the guns over the side"
       ],
-      "jev": [],
+      "jev": [
+        "let some of her guns go over the side"
+      ],
       "model": []
     },
     {
@@ -7124,7 +7439,9 @@
         "lay off the entry for me",
         "have the master lay off the entry"
       ],
-      "jev": [],
+      "jev": [
+        "work out for me where the channel starts"
+      ],
       "model": []
     },
     {
@@ -7143,7 +7460,9 @@
         "how do I find the entry",
         "show me how to lay off the entry"
       ],
-      "jev": [],
+      "jev": [
+        "teach me how to find the place where the channel begins"
+      ],
       "model": []
     },
     {
@@ -7166,7 +7485,9 @@
       "lexicon": [
         "mark the entry at 48°39.22'N 2°28.45'W"
       ],
-      "jev": [],
+      "jev": [
+        "I make the entry at 48 39.22 N 2 28.45 W, put it down there"
+      ],
       "model": []
     },
     {
@@ -7186,7 +7507,10 @@
         "put down a waypoint",
         "pencil a waypoint on the chart where we are"
       ],
-      "jev": [],
+      "jev": [
+        "put a cross on my chart where we are",
+        "note this spot on the chart"
+      ],
       "model": []
     },
     {
@@ -7210,7 +7534,9 @@
       "lexicon": [
         "mark a waypoint at 48°39.22'N 2°28.45'W and call it the gap"
       ],
-      "jev": [],
+      "jev": [
+        "put a cross on the chart at 48 39.22 N 2 28.45 W and call it the gap"
+      ],
       "model": []
     },
     {
@@ -7229,7 +7555,9 @@
       "lexicon": [
         "mark a waypoint here to go about on the larboard tack"
       ],
-      "jev": [],
+      "jev": [
+        "note on the chart that we go about here onto larboard"
+      ],
       "model": []
     },
     {
@@ -7268,7 +7596,9 @@
         "lighten her",
         "lighten the ship"
       ],
-      "jev": [],
+      "jev": [
+        "make her lighter so she'll float higher"
+      ],
       "model": []
     },
     {
@@ -7292,7 +7622,9 @@
         "station the jolly boat at the end of the channel",
         "send the jolly boat to the bar with the pilot"
       ],
-      "jev": [],
+      "jev": [
+        "put the jolly boat in the channel with a lantern for us to steer by"
+      ],
       "model": []
     },
     {
@@ -7314,7 +7646,9 @@
         "send the pilot ahead in the jolly boat to lead us",
         "tell the jolly boat to light us out"
       ],
-      "jev": [],
+      "jev": [
+        "let the jolly boat go in front and we'll follow her light out"
+      ],
       "model": []
     },
     {
@@ -7338,7 +7672,9 @@
         "more west",
         "come more to the westward"
       ],
-      "jev": [],
+      "jev": [
+        "her head wants to come round toward the west some more"
+      ],
       "model": []
     },
     {
@@ -7362,7 +7698,9 @@
         "a touch west",
         "more to the west a little"
       ],
-      "jev": [],
+      "jev": [
+        "bring her head round a shade nearer the west"
+      ],
       "model": []
     },
     {
@@ -7386,7 +7724,9 @@
         "well to the eastward",
         "much more east"
       ],
-      "jev": [],
+      "jev": [
+        "bring her head over a good deal nearer the east"
+      ],
       "model": []
     },
     {
@@ -7407,7 +7747,11 @@
         "turn away from her broadside",
         "turn us from their fire"
       ],
-      "jev": [],
+      "jev": [
+        "get our stern out of the way of that broadside",
+        "swing her clear of their fire",
+        "she's about to rake us, get us turned away from her"
+      ],
       "model": []
     },
     {
@@ -7424,7 +7768,11 @@
       "lexicon": [
         "meet us outside"
       ],
-      "jev": [],
+      "jev": [
+        "we'll be waiting for them clear of the banks",
+        "let them find us in the offing when they've loaded",
+        "tell both boats to look for us in deep water past the bar"
+      ],
       "model": []
     },
     {
@@ -8017,7 +8365,8 @@
         "how far have we run?"
       ],
       "jev": [
-        "whereabouts are we now, master"
+        "whereabouts are we now, master",
+        "get me a fix of where we are"
       ],
       "model": [
         "work out where the reckoning puts us and tell me the latitude"
@@ -8129,7 +8478,8 @@
       "jev": [
         "turn the hands to at the pumps",
         "set the hands to pumping",
-        "rig both pumps and keep them at it"
+        "rig both pumps and keep them at it",
+        "there's water in the hold, get it out of her"
       ],
       "model": [
         "she's making water fast, I want those pumps working at once"
@@ -8356,7 +8706,9 @@
         "under the sweeps",
         "by the sweeps alone"
       ],
-      "jev": [],
+      "jev": [
+        "the oars only, I want no canvas on her"
+      ],
       "model": []
     },
     {
@@ -8456,7 +8808,10 @@
         "make the sweeps ready",
         "prepare the sweeps"
       ],
-      "jev": [],
+      "jev": [
+        "get those long oars laid out handy, we may want them",
+        "have the rowers standing by their oars in case it falls calm"
+      ],
       "model": []
     },
     {
@@ -8477,7 +8832,9 @@
         "move ahead 100 yards under the sweeps",
         "sweep her fifty fathoms ahead"
       ],
-      "jev": [],
+      "jev": [
+        "give her a hundred yards or so with the oars"
+      ],
       "model": []
     },
     {
@@ -8497,7 +8854,9 @@
         "sweep her ahead a cable",
         "use the sweeps to take her ahead one cable"
       ],
-      "jev": [],
+      "jev": [
+        "row the ship up about a cable"
+      ],
       "model": []
     },
     {
@@ -8564,7 +8923,9 @@
         "use the sweeps to turn her round",
         "turn her end for end with the sweeps"
       ],
-      "jev": [],
+      "jev": [
+        "spin her on the spot with the oars"
+      ],
       "model": []
     },
     {
@@ -8608,7 +8969,9 @@
         "lie on your oars",
         "stop her with the sweeps"
       ],
-      "jev": [],
+      "jev": [
+        "dig the oars in and stop her"
+      ],
       "model": []
     },
     {
@@ -8650,7 +9013,11 @@
         "what can we do with the sweeps?",
         "how long till the sweeps are out?"
       ],
-      "jev": [],
+      "jev": [
+        "what use are the oars to us here",
+        "how are the men getting on with the oars",
+        "are those long oars any good to us in this"
+      ],
       "model": []
     },
     {
@@ -10223,7 +10590,9 @@
         "recall the cutter without a gun",
         "call her back quietly"
       ],
-      "jev": [],
+      "jev": [
+        "get the cutter back here without anyone hearing"
+      ],
       "model": []
     },
     {
@@ -10247,7 +10616,9 @@
         "recall the cutter with a gun",
         "recall her and fire a gun"
       ],
-      "jev": [],
+      "jev": [
+        "let off a gun so the cutter knows to come back"
+      ],
       "model": []
     },
     {
@@ -11261,7 +11632,12 @@
         "hard down with the helm",
         "round her up into the wind and take the way off her"
       ],
-      "jev": [],
+      "jev": [
+        "use what way she has to point her at the breeze and stop",
+        "shove the helm over and let her run up into the wind's eye",
+        "throw her nose up into the wind till she stops",
+        "let her shoot up head to wind and lose her way"
+      ],
       "model": []
     },
     {
@@ -11289,7 +11665,12 @@
         "moor her facing out",
         "moor her with the bows out"
       ],
-      "jev": [],
+      "jev": [
+        "fetch up here with her bows toward the sea",
+        "bring up and have her lying with her nose out to seaward",
+        "park her here pointing back out to sea",
+        "let her ride here with her head to the offing"
+      ],
       "model": []
     },
     {
@@ -11376,7 +11757,12 @@
         "I mean to lie outside",
         "don't take her in tonight"
       ],
-      "jev": [],
+      "jev": [
+        "I'd rather not risk her on the bar, let her lie to seaward of the sands",
+        "find us a berth clear of the banks and let the boats see to it",
+        "bring up outside the bar, the cutter can do the rest",
+        "drop the hook on the seaward side of the sandbanks"
+      ],
       "model": []
     },
     {
@@ -12025,7 +12411,9 @@
         "lay out the stream anchor to the west",
         "lay the stream anchor out to the west"
       ],
-      "jev": [],
+      "jev": [
+        "take the stream anchor off to the westward in the launch"
+      ],
       "model": []
     },
     {
@@ -12046,7 +12434,9 @@
         "carry out the stream anchor to windward",
         "lay out the stream anchor to windward"
       ],
-      "jev": [],
+      "jev": [
+        "get the stream anchor out up to windward of us"
+      ],
       "model": []
     },
     {
@@ -12920,7 +13310,9 @@
         "wait until they show the light",
         "wait for the signal"
       ],
-      "jev": [],
+      "jev": [
+        "give me a call when you see their light"
+      ],
       "model": [],
       "service": "land"
     },
@@ -13010,7 +13402,9 @@
         "wait until we can cross the bar",
         "wait for enough water on the bar"
       ],
-      "jev": [],
+      "jev": [
+        "let us bide till she can get over the bar"
+      ],
       "model": []
     },
     {
@@ -13066,7 +13460,9 @@
         "wait for the turn of the tide",
         "wait for slack water"
       ],
-      "jev": [],
+      "jev": [
+        "we'll go when the tide has turned"
+      ],
       "model": []
     },
     {
@@ -13122,7 +13518,9 @@
         "wait until the moon is down",
         "wait for the moon to set"
       ],
-      "jev": [],
+      "jev": [
+        "hold on till that moon's gone in"
+      ],
       "model": []
     },
     {
@@ -13159,7 +13557,9 @@
         "wait for both boats",
         "wait for the boats to come back"
       ],
-      "jev": [],
+      "jev": [
+        "we'll stop for the two boats"
+      ],
       "model": []
     },
     {
@@ -13178,7 +13578,9 @@
         "wait until the sea is calmer",
         "wait until it is safe to land"
       ],
-      "jev": [],
+      "jev": [
+        "sit tight while that surf quietens"
+      ],
       "model": []
     },
     {
@@ -13196,7 +13598,9 @@
       "lexicon": [
         "wait for the tide to lift us"
       ],
-      "jev": [],
+      "jev": [
+        "leave her be till the water lifts her"
+      ],
       "model": []
     },
     {
@@ -13222,7 +13626,8 @@
       ],
       "jev": [
         "remind me what we've come here for",
-        "so what is it the Admiralty wants of us tonight"
+        "so what is it the Admiralty wants of us tonight",
+        "so where do things stand with us"
       ],
       "model": [],
       "service": "land"
@@ -13363,7 +13768,10 @@
         "are we near enough to attack?",
         "can we go any nearer?"
       ],
-      "jev": [],
+      "jev": [
+        "would the men have a long pull of it from where we are",
+        "is this as near as you'd take her to those guns"
+      ],
       "model": [],
       "raid": "ahead"
     },

@@ -61,13 +61,17 @@ export class Recording {
 }
 
 export class RecordedClassifier implements Classifier {
+  /** What the live service has answered in this run: each thing is paid for once, however many tests ask it. */
+  readonly #answered = new Set<string>();
+
   constructor(readonly recording: Recording, readonly live?: Classifier) {}
 
   async classify(clause: string, ctx: ParseContext): Promise<JevAnswers> {
     const key = hashOf(jevRequest(clause, ctx));
-    if (this.live) {
+    if (this.live && !this.#answered.has(key)) {
       const answer = await this.live.classify(clause, ctx);
       this.recording.put(key, clause, answer);
+      this.#answered.add(key);
       return answer;
     }
     const answer = this.recording.get<JevAnswers>(key);

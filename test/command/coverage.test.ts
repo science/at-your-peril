@@ -18,7 +18,7 @@ const NO_JEV_VERB = new Set<IntentKind>(["shift-sail" /* named make_sail: the st
  * verb changes the key of every recorded answer, so they are added together just before the run. Each must be
  * in the queue; empty the set as the run is made.
  */
-const WAITING_FOR_RERECORD = new Set<IntentKind>(["night-signal", "draw-off", "measure", "guide", "lighten", "lay-off", "waypoint", "turn-away", "meet-outside", "round-up"]);
+const WAITING_FOR_RERECORD = new Set<IntentKind>(["night-signal", "draw-off"]);
 
 const KINDS: Record<IntentKind, true> = {
   "draw-off": true, "turn-away": true, "meet-outside": true, "round-up": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, steer: true, "keep-on": true, "full-and-by": true, tack: true, wear: true, "heave-to": true, "make-sail": true, "carry-sail": true, "shift-sail": true,

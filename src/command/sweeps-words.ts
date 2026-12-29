@@ -114,8 +114,10 @@ export function readSweepsQuestion(text: string): { kind: "ask"; about: "sweeps"
 export function sweepsFound(clause: string): Sweeps | null {
   const said = clause.replace(/\bthe /g, ""), lexed = readSweeps(said, true);
   if (lexed) return lexed;
-  if (/\bready\b|\bprepare\b|\bstand by\b|\bclear(?:ed)? away\b/.test(said)) return { kind: "sweeps", work: "ready" };
-  if (/\b(?:turn|swing|spin|slew)\b.*\b(?:round|around|about|end for end)\b/.test(said)) return { kind: "sweeps", work: "out", turn: "about" };
+  if (/\bready\b|\bprepare\b|\bstand(?:ing)? by\b|\bclear(?:ed)? away\b|\bhandy\b|\blaid out\b/.test(said)) return { kind: "sweeps", work: "ready" };
+  if (/\b(?:turn|swing|spin|slew)\b.*\b(?:round|around|about|end for end|on the spot|on spot)\b/.test(said)) return { kind: "sweeps", work: "out", turn: "about" };
+  // "Dig the oars in and stop her": her way taken off by them, and not they laid in.
+  if (/\b(?:stop|hold|check) (?:her|us|ship)\b/.test(said)) return { kind: "sweeps", work: "stop" };
   const run = findRun(said);
   if (!run) return null;
   const to = /\b(?:to|toward|towards)(?: the)? ([a-z ]+)$/.exec(said.replace(run.text, "").replace(/\s+/g, " ").trim()), deg = to ? parseCourse(to[1]!) : null;
