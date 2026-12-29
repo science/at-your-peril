@@ -118,6 +118,8 @@ describe("more of a landsman's sentences", () => {
     ["South southeast then, and shout when they're close", "steer south southeast", IN],
     ["Are they coming together?", "are we on the line", IN],
     ["Damnation. How do we get her off again?", "what would you advise", IN],
+    ["South by east, steady so, and tell me when we're at the pool", "steer south by east", IN],
+    ["South, and steady", "steer south", IN],
     ["Pilot, can you still get us in?", "is there enough water on the bar", IN],
     ["All right, find us somewhere safe outside the sands to anchor and get the cutter over the side", "anchor outside the sands then hoist out the cutter", NONE],
     ["Good. Have the cutter ready in the water, and tell our four to get their things together", "hoist out the cutter", NONE],

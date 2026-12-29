@@ -104,8 +104,19 @@ function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpret
 }
 
 function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
-  const r = readAsTyped(line, ctx);
-  return r.unresolved ? inFreeWords(line, ctx) ?? r : r;
+  const r = readAsTyped(line, ctx), it = r.unresolved ? inFreeWords(line, ctx) ?? r : r;
+  if (it.reply.kind === "directive") steadyOn(it.reply.directive);
+  return it;
+}
+
+/** "South by east, steady so": to be kept on the course just given, and not a second order for the heading she has, which put her back on it (played on the page, 2026-12-29). */
+function steadyOn(d: Directive): void {
+  const i = d.intent, n = d.then?.intent;
+  if (i.kind === "steer" && Object.keys(i).length === 2 && i.course.kind === "absolute" && n?.kind === "steer" && Object.keys(n).length === 2 && n.course.kind === "relative" && n.course.deg === 0) {
+    const after = d.then!.then;
+    if (after) d.then = after; else delete d.then;
+  }
+  if (d.then) steadyOn(d.then);
 }
 
 /** The line as typed, or with a landsman's words put into the sea's. */
