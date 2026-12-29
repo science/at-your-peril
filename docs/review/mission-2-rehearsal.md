@@ -1,7 +1,7 @@
 # Mission 2 rehearsed in a captain's own words (29 December 2026)
 
 Played from the browser pages, with Jev reading the lines, in the career and by name. The player was a man who knows a little of the sea: he talks in whole sentences, asks questions, gives two orders in
-one breath, and does not use the game's words. Some 200 lines went to Jev, at a cost of about eleven cents.
+one breath, and does not use the game's words. About 215 lines went to Jev, at a cost of about eleven cents (reckoned from the price of an earlier run, not read from a bill).
 
 ## How it ended
 
@@ -13,6 +13,7 @@ one breath, and does not use the game's words. Some 200 lines went to Jev, at a 
    brought off; she sat on the sand all night, and was seen. The story of that night is very good.
 3. **The landing a third time, on the mended game** (seed 90210). Hove to on the bar with the sand ten yards off: warned at once, stood out, came round again. The light went. She anchored outside, and the four were landed at 19:38. None of the
    soldiers could be fetched in time.
+4. **And a fourth** (seed 5150), to try the mends. Too early, stood out too far, and anchored outside, all in his own words. The four were landed at 19:58, and again it was too late for the soldiers.
 
 ## What was not understood
 
@@ -28,24 +29,29 @@ one breath, and does not use the game's words. Some 200 lines went to Jev, at a 
 - **Leaving:** "One more trip for both of them, but tell them not to come back here: we'll pick them up in deep water" (your own plan).
 - **"I'm going up on deck",** which left him in the cabin.
 
-After the mending, about 70 of the 90 lines are read as he meant them, without Jev. The rest are under "Left".
+After the mending, about three in four of those lines are read as he meant them, without Jev. The rest are under "Left".
 
 ## Mended
 
-1. **Whole sentences are taken apart before Jev is asked** (`src/command/free-words.ts`, `captain-said.ts`). A sentence that cannot be read still leaves the whole line to Jev, or is told as not understood. Nothing is dropped.
-2. **He is reminded of the four.** At anchor on the course that he had last steered, the first lieutenant took him to be still steering for the cove, and said nothing from 16:53 until the bar had shut.
-3. **Too late for the entry, or in the dark,** he is told so at once. The master had beaten on for it for an hour, half of that in the dark, and nobody spoke.
-4. **On the sand for the night,** the first lieutenant offers the boats for the soldiers. They float where she does not.
-5. **Lying to off a bank:** a danger that grows worse is told again, and there is a last warning at four minutes. Before, she was set on to the sand with nobody speaking after the first word.
-6. **At the pickup, with the boat in,** she drifted from one mile to six without a word. Now the first lieutenant says so at a mile, and offers to stand in.
-7. **Untrue or double:** "we're clear of the sands" a minute after "she's setting down on the shoal"; "the jolly boat is aboard" when she lay at the bar; "stand in and look for her?" and "heave to?" in the same minute; the
+The worst first.
+
+1. **"Do as he says, Mr Penhallow"**, just after the pilot had told him to put her about, was carried out as "Belay the course". The advice was taken from the prompt ("resume; belay; or a new order") and not from the pilot. This was a fault of the night's own first landing (3:19), and is mended in the last.
+2. **Whole sentences are taken apart before Jev is asked** (`src/command/free-words.ts`, `captain-said.ts`). A sentence that cannot be read still leaves the whole line to Jev, or is told as not understood. Nothing is dropped.
+3. **He is reminded of the four.** At anchor on the course that he had last steered, the first lieutenant took him to be still steering for the cove, and said nothing from 16:53 until the bar had shut.
+4. **Too late for the entry, or in the dark,** he is told so at once. The master had beaten on for it for an hour, half of that in the dark, and nobody spoke.
+5. **On the sand for the night,** the first lieutenant offers the boats for the soldiers. They float where she does not.
+6. **Lying to off a bank:** a danger that grows worse is told again, and there is a last warning at four minutes. Before, she was set on to the sand with nobody speaking after the first word.
+7. **At the pickup, with the boat in,** she drifted from one mile to six without a word. Now the first lieutenant says so at a mile, and offers to stand in.
+8. **Untrue or double:** "we're clear of the sands" a minute after "she's setting down on the shoal"; "the jolly boat is aboard" when she lay at the bar; "stand in and look for her?" and "heave to?" in the same minute; the
    soldiers "on the beach yet" when no boat could reach them in time; all hundred and twenty "waited on the beach" when twenty-two had come down.
-8. **"Shall I see to it?"** at the prompt now says what it is that he would see to.
-9. **At the inn,** a question is never taken for a refusal of the ship. "Before you pack your chest, who's going to look after my ship?" had ended the scene.
+9. **Two counsels at once:** Mr Ashby's "she's too far off, shall we anchor?" with Renouf's "shall we make for the entry?" still open beside it, so that a yes was a yes to the wrong one; and the master's "letting go here won't hold her, clawing off is the only course" as he stood down to
+   the berth that he had chosen, and anchored there four minutes after.
+10. **"Shall I see to it?"** at the prompt now says what it is that he would see to.
+11. **At the inn,** a question is never taken for a refusal of the ship. "Before you pack your chest, who's going to look after my ship?" had ended the scene.
 
 ## Left, the most important first
 
-1. **"Next" with a question open lets the night go by.** Most of what was lost was lost so: he asks, is not understood, presses "next", and twenty minutes are gone. The first lieutenant's reminder comes after twenty minutes, then forty, then eighty.
+1. **"Next" with a question open lets the night go by.** Most of what was lost was lost so: he asks, is not understood, presses "next", and twenty minutes are gone. The first lieutenant's reminder comes after twenty minutes, then forty, then eighty. In the fourth night their light stood unanswered from 18:17 to 18:57 so.
 2. **There is no answer to "What's our heading?"** or "Which way is she pointing?". The status line shows it. It needs an order of its own and a line for Jev (queued).
 3. **Not understood yet:** "What becomes of us if we're still here at daybreak?", "Is there truly no way to get those poor devils off?", "What's the plan if I get there before there's enough water?", "Give me ten minutes of peace, and wake me if anything happens", "Where would you put this pool? Mark it for me", "Are we at anchor or not?".
 4. **The boat's times do not agree.** Lisle "is away" at 19:50 and "looks to be back by nine"; at 20:02 "the passengers are in the boat, and she's away"; he is back at 20:22. From the pool the trip is twenty minutes.
