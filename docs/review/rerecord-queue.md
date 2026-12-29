@@ -23,7 +23,10 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-Nothing but the three prototypes below, whose verbs wait until the user joins them to a mission.
+Nothing but the heading, below, and the three prototypes, whose verbs wait until the user joins them to a mission.
+
+**Which way she is heading (2026-12-29, `mission-2-rehearsal.md`, "Left", 2): not built.** "What's our heading?", "Which way is she pointing?", "Is her head pointing the way I wanted?" have no intent at all, and neither the lexicon nor Jev can answer
+them. It wants an `ask` about `heading` (her head, the course ordered, and at anchor how far she has been turned), a lexicon frame, fixture lines, and one more kind under Jev's questions.
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
 

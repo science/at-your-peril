@@ -48,6 +48,9 @@ From `docs/review/mission-2-the-week-played.md`.
 - **The pickup:** lying to she drifts off the cove with the cutter in; past a mile the first lieutenant says so and offers to stand in again (`drifted`, `landing-aims.ts`; under way it is `leavingBoat`'s). `looksForHer` holds for standing in to the boat's own place at any hour. A boat is told by her errand and when she is looked for (`boatsWhere`, `cli/deck.ts`).
 - **Two things in one line** (`askedApart`, `captain-said.ts`): two questions, or an order and a question, are each answered.
 - **The inn:** a question with no word of refusal in it is never a refusal (`REFUSES`, `talk.ts`).
+- **A course with something after it that nobody can make out** is steered, and the rest told as not understood (`courseThen`); so is a "yes" to what the first lieutenant has just proposed (`yesAndMore`, not where the rest puts it off or takes it back). "South by east, steady so" is one course (`steadyOn`, `interpret.ts`).
+- **The first lieutenant's reminders** (`level-orders.ts`): at anchor she is steering for no place, whatever her helm was last given. `LevelStep.atOnce`: what she is about by his order can no longer be done (bound for the entry too late for the light, or in the dark), so it is told at once, though she is making for the place. On the sand for the night he offers the boats for the soldiers (`channel-aims.ts`). In the channel "next" tells the step after the landing as before it.
+- **Patterns for whole sentences must not repeat a group of overlapping words** (`COURSE_WORD` is tested word by word): one such ran for ever on a line of forty words.
 
 ## What is heard over an open question; and what the newcomer left (2026-12-29)
 
