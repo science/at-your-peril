@@ -75,7 +75,7 @@ of it: "this is the way". No free filter. Hands are seen since 2026-12-30 (T286)
 4. **The photographs, before any money is spent.** Put them side by side. Each person must be the same person in every picture of them. The image model paints faults as faithfully as the rest.
 5. **One painting of each person,** then look. Then the others, each given that first painting beside its photograph, so that the hand and the face stay the same.
 6. **The wide pictures** (`3840x2160` in the list): the room, the gangway, the supper table, the deck, the chart table, the anchorage, the ship sailing. About 13 cents each.
-7. **Into the game:** `tools/scene/stills.sh <name>...`, then `python3 tools/scene/cards.py --left` should say none.
+7. **Into the game,** only what the user has judged: the paintings of `raw/jersey/painted`, by the same `ffmpeg` line as `tools/scene/stills.sh` has for `raw/stills/painted`, into `public/stills/<name>.webp`. The name of the try that was chosen is in `.claude/day-2026-12-30/pictures/NOTES-*.md`. In the game since 2026-12-30: `gangway-lantern`, `gangway-count`, `gangway-corlay`, `supper-count`, `deck-morning`, `council-table`, `breakfast-penhallow-plain`, `dauvergne-chart`. Then `python3 tools/scene/cards.py --left` should say none.
 
 **If a person cannot be made in the time,** make one good portrait photograph of them by the first step, and give it to the image model as the likeness for all their pictures, with a render of the place for the light. That is second best, and say so in the
 handoff for each picture made that way.
