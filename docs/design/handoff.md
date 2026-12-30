@@ -26,6 +26,9 @@ so no draw moved. `test/exercise/narrator.test.ts` holds one trick out ("I don't
 - **What:** the speech and narration of the castle, the passengers, the chart, the pilot's channel, the soldiers and the close at Gorey, so that people answer and stop, are told apart, and do not know what they cannot. Before and after, for the user to judge: `docs/review/copy-mission-2-scenes.md`. No fact, signal, act or `meant` text is changed.
 - **Found:** the lines said just before the captain may use his own words are part of the request that Jev's answers are recorded by (`aboutOf`, `src/exercise/own-words.ts`). A word changed in one of them needs a paid re-record of `test/fixtures/own-words/jev.json`, so those lines were left. `test/command/own-words.test.ts` fails if one is touched.
 - D'Auvergne's words on the soldiers stand twice, in `books/castle.ts` (`asksMen`) and in the notes of the written order (`src/cli/pilots-level.ts`): change both together.
+The words of a morning at the council are part of what Jev is asked about the captain's answer, so a change to them wants a recording (`test/command/own-words.test.ts`, with `LIVE_JEV=1`) and a reading of it with `TOLD=1`,
+since a pass prints nothing. Two sentences were put back after such a reading, Mr Rennie's "I make no objection to anybody's plan" and "You have asked for it, and you get it.": with the new ones a wrong thing was done 2.7
+times in a hundred and not 2.1 (the test allows 3).
 
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)
 
