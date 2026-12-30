@@ -117,7 +117,8 @@ export function watchSurf(world: World): GameEvent[] {
   }
   sv.surfTold = true;
   const said = [masterSees(world, sv, how)];
-  if (!tooHard(world, sv)) said.push({ t: world.t, type: "SurfFair", significance: 1, data: {} });
+  // "It can be done", and in the next breath too late in the tide for it (2026-12-30): with no water for her on the bar he says nothing of the surf.
+  if (!tooHard(world, sv) && !tideTooLate(world)) said.push({ t: world.t, type: "SurfFair", significance: 1, data: {} });
   return said;
 }
 

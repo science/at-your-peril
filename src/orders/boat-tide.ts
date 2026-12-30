@@ -7,6 +7,8 @@ import { tideHeight } from "../coast/coast.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { PER_HEAD, PULL_RECKONED, type Service } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
+import { passageTo } from "./stand-in-offer.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import type { World } from "./world.ts";
 
 /** What a boat wants under her on the bar (m): the cutter laden draws 0.6, and in the trough of what swell there is she must not strike. ESTIMATE. */
@@ -34,6 +36,20 @@ function roundTo(world: World, place: ShorePlace, off: number): number {
 export function tideTooLate(world: World): boolean {
   const w = world.service?.water, place = w && world.shorePlaces?.find((p) => p.id === world.service!.place);
   return !!w && !!place && world.t + roundTo(world, place, w.off) > w.until;
+}
+
+/** She lies so far off when a boat is sent from off the place (m), and the boat is so long in getting out (s). ESTIMATES. */
+const SENT_FROM = 2 * NAUTICAL_MILE, HOISTED = 600;
+/**
+ * Too late only from where the ship is: stood in to the place first, she could send the boat yet, and have her out over the bar in time. (Eight miles off
+ * at half past eight, with water on the bar till a quarter to two, the first lieutenant said that it was too late in the tide, and a night was lost by
+ * believing him: played on the page, 2026-12-30.)
+ */
+export function onlyTooFar(world: World): boolean {
+  if (!tideTooLate(world)) return false;
+  const w = world.service!.water!, place = world.shorePlaces!.find((p) => p.id === world.service!.place)!, s = reckonedOf(world), far = Math.hypot(place.x - s.x, place.y - s.y);
+  if (far <= SENT_FROM) return false;
+  return world.t + passageTo(world, place).seconds + HOISTED + roundTo(world, place, w.off) - (far - SENT_FROM) / PULL_RECKONED <= w.until;
 }
 
 /** The last she can be sent from where the ship lies (game time, s); null where the tide is no matter. */

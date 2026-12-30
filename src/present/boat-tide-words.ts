@@ -5,7 +5,7 @@
 import { compassWords, norm360 } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { countWords } from "../core/words.ts";
-import { lastSending, tideTooLate } from "../orders/boat-tide.ts";
+import { lastSending, onlyTooFar, tideTooLate } from "../orders/boat-tide.ts";
 import { boatName, shoreBoat } from "../orders/boats.ts";
 import { mayComeAgain } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -24,7 +24,7 @@ export function boatWaterAnswer(world: World): string {
   if (!w) return "";
   const last = lastSending(world), due = world.t < w.from ? `There'll be water for the ${boat} over the bar from ${aboutTimeWords(w.from)}` : world.t < w.until ? `There's water for the ${boat} over the bar now` : `There's no more water for the ${boat} over the bar tonight, sir: it was shut ${aboutTimeWords(w.until)}`;
   if (world.t >= w.until) return `${due}.`;
-  const must = tideTooLate(world) ? " It's too late to send her in: she'd not be out over it again." : last !== null ? ` She should be away from us by ${aboutTimeWords(last)}, to be out over it again.` : "";
+  const must = onlyTooFar(world) ? " We're too far off to send her from here: we must stand in first." : tideTooLate(world) ? " It's too late to send her in: she'd not be out over it again." : last !== null ? ` She should be away from us by ${aboutTimeWords(last)}, to be out over it again.` : "";
   return `${due}, sir, until ${tillWords(w.until)}.${must} She finds the channel by their light: so long as she keeps that light ${compassWords(norm360((place?.seaward ?? 0) + 180))} of her, she's in it.`;
 }
 
@@ -36,6 +36,7 @@ export function shipOutsideWords(world: World): string {
 
 /** The boat ordered in when she could not come out again. */
 export function tideShutWords(world: World): string {
+  if (onlyTooFar(world)) return `It's too far to send her from here, sir. She'd be back at the bar after it had shut, and lie among the sands till day. There's time yet, if we stand in first. (make for ${world.shorePlaces!.find((p) => p.id === world.service!.place)!.name})`;
   return `It's too late in the tide, sir. There'd be no water for her on the bar by the time that she was ready to come out over it, and she'd lie among the sands till day.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`;
 }
 

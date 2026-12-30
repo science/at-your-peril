@@ -11,9 +11,9 @@ import { answerReminder, lastSeenLantern, toldTomorrow } from "./lanterns.ts";
 import { boatAwayStep, closeItWords, dayStep, lateLight, lyingOff } from "./landing-aims.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { KEPT_WAITING } from "./cove-rounds.ts";
-import type { LevelStep } from "./level-orders.ts";
+import { makingFor, type LevelStep } from "./level-orders.ts";
 import { LATE_BY, passageTo } from "./stand-in-offer.ts";
-import { tideTooLate } from "./boat-tide.ts";
+import { onlyTooFar, tideTooLate } from "./boat-tide.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { ours, type World } from "./world.ts";
 
@@ -72,6 +72,10 @@ export function pickupStep(world: World): LevelStep | null {
   if (world.service?.tellTomorrow && again) return toShowTwo(world, cove);
   const off = drivenStep(world, again);
   if (off) return off;
+  if (onlyTooFar(world)) {
+    const aim = `Stand in for ${cove.name} again, and send the boat from there.`;
+    return makingFor(world) ? { aim } : { aim, remind: `The cove bears ${bearingWords(world, reckonedOf(world), cove)}, sir, and that's too far to send a boat: she'd be back at the bar after it had shut. There's time yet, if we stand in for it now. Shall we? (make for ${cove.name})` };
+  }
   if (tideTooLate(world)) return { aim: `It is too late in the tide to send the boat in. ${over}`, remind: `It's too late in the tide to send a boat in, sir: she'd not be out over the bar again before it shut. ${gone}` };
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {

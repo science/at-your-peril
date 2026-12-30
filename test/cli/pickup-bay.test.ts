@@ -12,6 +12,7 @@ import { depthAt } from "../../src/coast/coast.ts";
 import { byTheLine, onTheLine, PILOTS_BAR } from "../../src/coast/pilots-bay.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { pickupStep } from "../../src/orders/pickup-aims.ts";
+import { watchSurf } from "../../src/orders/surf-counsel.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { ordersText } from "../../src/present/written-orders.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
@@ -100,6 +101,17 @@ describe("the tide shut", () => {
     expect(p.say("go without")).toMatch(/the passengers are left for tomorrow/);
     expect(p.s.dayEnded).toBe(true);
   });
+  it("eight miles off with the night before her, she is only too far, and is asked to stand in and not to give the night up", () => {
+    const p = outside(6, 3), at = onTheLine(-2600), far = { x: at.x, y: at.y + 8 * 1852 };
+    Object.assign(ours(p.w).ship, far); Object.assign(p.w.reckoned!, far);
+    Object.assign(p.w.wind, { meanDir: 255, meanSpeed: 8 });
+    expect(pickupStep(p.w)!.remind).toMatch(/too far to send a boat.*There's time yet, if we stand in for it now\. Shall we\? \(make for the cove\)/);
+    Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 1 });
+    expect(p.say("take off the passengers")).toMatch(/too far to send her from here, sir\..*\(make for the cove\)/);
+    expect(p.say("when does the bar shut?")).toMatch(/must stand in first/);
+    p.w.t = p.w.service!.water!.until - 1800;
+    expect(pickupStep(p.w)!.remind).toMatch(/too late in the tide/);
+  });
   it("on the last night there is no tomorrow to offer", () => {
     const p = outside(9, 6);
     Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 1 });
@@ -123,6 +135,14 @@ describe("the hour of their light, and the wind (played on the page, 2026-12-30)
     expect(fair).toMatch(/We should be off it, darkened, by half past seven, when their light should show/);
     expect(foul).toMatch(/We'll not be off it by half past seven, when their light should show, with the wind as it is, and the sooner we begin the better\. \(darken ship; then make for the cove\)/);
     expect(foul).not.toMatch(/We should be off it/);
+  });
+});
+
+describe("the surf judged when it is too late in the tide for a boat", () => {
+  it("nobody says that it can be done", () => {
+    const told = (hours: number) => { const p = outside(6, hours); delete p.w.service!.surfTold; Object.assign(p.w.lanterns![0]!, { watch: { reported: p.w.t } }); return watchSurf(p.w).map((e) => e.type); };
+    expect(told(1)).toEqual(["SurfSeen", "SurfFair"]);
+    expect(told(6)).toEqual(["SurfSeen"]);
   });
 });
 
