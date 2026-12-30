@@ -374,7 +374,7 @@ function learned(x: Ctx, p: ChartPlace, self: boolean): string[] {
 
 /** What they say of Erquy when the cove is the pilot's bay, three miles along the shore from it (T279). */
 const BY_THE_BAY = {
-  lieutenant: ["I know that we're to leave it alone, sir. It's a pity, for it's the one part of this coast that we've had a good look at.", "I'll say nothing of Erquy, sir. I've been asked to say nothing of it, by several people."],
+  lieutenant: ["I know that we're to leave it alone, sir. It's a pity, for it's the one part of this coast where I could find my way in the dark.", "I'll say nothing of Erquy, sir. I've been asked to say nothing of it, by several people."],
   orders: ["The cove is three miles along the shore from it, sir. I'd as soon fire a gun at the passengers.", "I want everybody in Erquy to be thinking about herrings, sir, on every day from this to the end of it."],
 };
 

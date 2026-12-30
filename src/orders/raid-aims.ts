@@ -63,6 +63,8 @@ export function raidStep(world: World): LevelStep | null {
     return { aim: "Hoist out the cutter.", remind: `The cove bears ${bearingWords(world, at, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
   }
   const where = cove ? `The cove under the cape bears ${bearingWords(world, at, cove)}, sir. ` : "", aim = "Close the cape, outside their guns, and hoist out the cutter.";
+  // Standing out of the bay with nobody sent, she will soon have left it, and the raid with it: said at once, whatever else is asked.
+  if (world.raidLevel?.out !== undefined) return { aim: "Stand in again for the cape, or give the raid up.", atOnce: true, remind: `We're standing out of the bay, sir, and we've landed nobody. ${where.replace(", sir.", ".")}Shall we stand in again, or are we to leave the battery be? (make for the cove; or stand out to sea)` };
   if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH) return { aim, remind: `${where}${lieFor(world)}` };
   if (makingFor(world)) return { aim, remind: `${where}We're standing in for it: we'll want the cutter in the water once we're within three miles.` };
   // Stood off by the lead (shoal-stop.ts), he is not to be sent in again by another officer: he says himself when he can try for it, once; and turned back again, the boat goes from here.

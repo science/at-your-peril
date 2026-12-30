@@ -296,9 +296,18 @@ function counted(world: World, r: Raid, killed: number): Pick<RaidResult, "kille
 }
 
 /** A level that ends with the raid (the raid level): its battery, and how it ended once it has. */
-export interface RaidLevel { battery: string; ended?: "back" | "lost" | "burnt" | "left" }
-/** Farther than this from the battery with no party out, she has left the bay (m). */
-const LEFT_M = 6 * 1852;
+export interface RaidLevel {
+  battery: string; ended?: "back" | "lost" | "burnt" | "left";
+  /** Since when she has been standing out of the bay with nobody sent: the captain is told of it (raid-aims.ts), and has `LEFT_AFTER` to think better of it. */
+  out?: number;
+}
+/** Farther than this from the battery with no party out, she is standing out of the bay (m), and farther than this she has left it. */
+const OUT_M = 5 * 1852, LEFT_M = 6 * 1852;
+/**
+ * Told that she is leaving it, he has so long (s) before the raid is given up for him, and is told a second time in it. Turned off a shoal by the master, she stood to the northward for half an hour by
+ * three words of "next", and the raid was over with nobody asked (mission-2-newcomer-2.md, the raid played).
+ */
+const LEFT_AFTER = 45 * 60;
 
 /** Nobody ashore, sent or being told off for it: the raid may be given up. */
 const nobodySent = (world: World): boolean => (!world.raid || world.raid.stage === "over") && !world.raidDue && !world.council;
@@ -319,8 +328,9 @@ export function watchRaidLevel(world: World): GameEvent[] {
   const l = world.raidLevel;
   if (!l || l.ended) return [];
   const me = ours(world), b = world.batteries?.find((x) => x.id === l.battery), r = world.raid;
-  const idle = nobodySent(world);
-  const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? (r.lostAll ? "lost" : "back") : idle && b && Math.hypot(me.ship.x - b.x, me.ship.y - b.y) > LEFT_M ? "left" : null;
+  const far = b && nobodySent(world) && !(me.order?.spec.kind === "make-for" && me.order.status === "active") ? Math.hypot(me.ship.x - b.x, me.ship.y - b.y) : 0;
+  if (far > OUT_M) l.out ??= world.t; else delete l.out;
+  const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? (r.lostAll ? "lost" : "back") : far > LEFT_M && world.t - l.out! >= LEFT_AFTER ? "left" : null;
   if (!how) return [];
   l.ended = how;
   return [{ t: world.t, type: "RaidEnded", significance: 3, data: { how, battery: l.battery, name: b?.name ?? l.battery } }];

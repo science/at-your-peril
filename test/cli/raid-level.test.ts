@@ -78,11 +78,26 @@ describe("the raid's level (BA9b)", () => {
     expect(raidResult(day)).toBeNull();
   });
 
+  it("standing out of the bay with nobody sent, he is asked first, and has time to stand in again; 'next' does not run past it", () => {
+    const w = raidLevel(1, { night: true, wind: { from: 236, kn: 11 } }), s = createSession(w, { autoPause: "normal" });
+    execute(s, "darken ship"); execute(s, "steer north by west");
+    let said = "";
+    for (let i = 0; i < 30 && !/leave the battery be/.test(said); i++) said = [...execute(s, "next 20"), ...tick(s, 1500)].join(" ").replace(/\s+/g, " ");
+    expect(said).toMatch(/We're standing out of the bay, sir, and we've landed nobody\. The cove under the cape bears .*\(make for the cove; or stand out to sea\)/);
+    expect(w.raidLevel!.ended).toBeUndefined();
+    execute(s, "make for the cove");
+    expect(ours(w).order?.spec.kind).toBe("make-for");
+    tick(s, 1500);
+    expect(w.raidLevel!.ended).toBeUndefined();
+    expect(w.raidLevel!.out).toBeUndefined();
+  });
+
   it("ends when she leaves the bay with no party out: the letter says the batteries were not attempted", () => {
     const w = raidLevel(1);
     const s = createSession(w, { autoPause: false });
     execute(s, "go");
     ours(w).ship.y += 3 * 1852;
+    w.raidLevel!.out = w.t - 3600; // told of it an hour since
     const said = tick(s, 2).join("\n");
     expect(w.raidLevel!.ended).toBe("left");
     expect(said).toMatch(/Your letter to the admiral:/);
