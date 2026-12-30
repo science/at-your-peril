@@ -45,11 +45,14 @@ which those are. A painting put in a card's place under the same name is all the
 ## For the host: paint them
 
 **Who:** a session on the host, with dev-1 shut down (Unreal needs the memory; see `tools/scene/unreal/README.md`). **Where:** the main checkout, `~/dev/at-your-peril`, because the raw pictures and the ledger of money spent are
-only there, and `paint.ts` refuses to run anywhere else. **Money:** `paint.ts` stops by itself at $20 in all; $9.63 was spent by 2026-12-25. This job is 28 pictures, about $3 to $4 with some done again. Within the user's budget, no
+only there, and `paint.ts` refuses to run anywhere else. **Money:** `paint.ts` stops by itself at $30 in all; the ledger in the main checkout says what is spent. This job is 28 pictures, about $3 to $4 with some done again. Within the user's budget, no
 need to ask.
 
 **Steps 1 to 4 were done in the night of 2026-12-28 (T274)** for the castle, the gangway, the supper, the deck, the council, and the breakfast of those who are made (Mr Ashby, Mr Penhallow, Renouf); nothing is painted. The list of the stills is in `tools/scene/shots.json`, the raw photographs in
 `tools/scene/raw/jersey/stills` of the main checkout. Mr Lisle and Mr Rennie are not made, and the cards of the week have no photographs. Steps 5 to 7 wait for the user to look at the faces.
+
+**In the night of 2026-12-29 (T283)** the four changed faces were built (d'Auvergne, the abbé, Renouf, the master), every picture with one of them was taken again (`raw/jersey/stills/g1`), and a first set was painted for the user to judge
+(`raw/jersey/painted`; the page is `.claude/night-2026-12-29/pictures/look.html`). The job for the paint is written by `tools/scene/jersey-paintings.py`. The rest wait for the user's word.
 
 **The method is the approved one and no other** (`the-stills.md`, "How a still is made"): the room rendered, the man taken in Unreal by the path tracer with each light apart, laid in and developed, then painted by `paint.ts`. The user
 of it: "this is the way". No free filter, and never a hand in the picture.
