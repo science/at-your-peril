@@ -36,6 +36,10 @@ describe("next, with an end to wait for (T226)", () => {
     expect(p.say("next")).toMatch(/First lieutenant: The night's work is done, sir, and there's nothing here to wait for\. Shall we stand out to sea\? \(stand out to sea; or quit\)/);
   });
 
+  it("in the career he is offered no \"quit\": the night is over when she stands out to sea", () => {
+    const p = game(); landed(p); p.s.inCareer = true; expect(p.say("next")).toMatch(/Shall we stand out to sea\? \(stand out to sea\)/);
+  });
+
   it("a yes to that stands her out to sea: it ran the clock on, and he asked the same again till daylight (a play from the page, 2026-12-28)", () => {
     const p = game(); landed(p); p.say("next"); const t = p.w.t;
     const said = p.say("yes");

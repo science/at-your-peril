@@ -491,6 +491,7 @@ export function declinedWords(spec: OrderSpec): string {
   // the damage" while the boatswain's mates went on knotting).
   if (spec.kind === "repair" && spec.what === "rigging") return "The boatswain will have no more hands: his mates go on knotting and splicing as they are.";
   if (spec.kind === "repair" && spec.what === "sails") return "The sailmaker will have no more hands: he and his mates go on with the sails as they are.";
+  if (spec.kind === "morning-tide") return "We'll leave her as she lies, and nothing got ready for the ground.";
   const what = spec.kind === "sweeps" && spec.turn !== undefined ? `get the sweeps out, and turn her head to ${courseName(spec.turn)}` : spec.kind === "sweeps" && spec.work === "out" ? "get the sweeps out" : spec.kind === "make-sail" && spec.preset === "bare poles" ? "take in all sail" : spec.kind === "make-sail" ? `set ${spec.preset}` : spec.kind === "pumps" && !spec.stop ? "send men to the pumps" : describeOrder(spec);
   return `We'll not ${what}.`;
 }

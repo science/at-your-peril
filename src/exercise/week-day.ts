@@ -689,6 +689,8 @@ function fishingWords(week: Week, saw: boolean): string {
       : `${stopped} They've been told in the town that we were all drowned at ${where}, and he looked along the deck as if he were counting us.${at} The boats were at the fishing yesterday, and he had ${none}.`;
   }
   if (c?.kind === "take") return `${stopped} He knew all about the vessel that we cut out, and what her owner paid for her, and I can't say that he seemed sorry for the man.${at} He had fished all yesterday, and had ${none}.`;
+  // She lay out of sight of the land all the week, and he was told that the whole of Erquy had seen her (mission 2 played on the page, 2026-12-30).
+  if (week.log.every((l) => l.choice.kind === "offing")) return `${stopped} It was the first that he had seen of us all this week, he says, and nobody has talked of us in the town.${at} He went to the fishing yesterday as usual, and had ${none}.`;
   return `${stopped} They have all seen us, he says, and can't make out what we are waiting for.${at} He went to the fishing yesterday as usual, and had ${none}.`;
 }
 

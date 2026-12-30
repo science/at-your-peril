@@ -15,6 +15,22 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Mission 2: the raid on deck, the pickup with militia, and the nights that fail (2026-12-30)
+
+The second part of `docs/review/mission-2-newcomer-2.md`. What to know before changing this ground:
+
+- **`missions[...].honest` is for good.** Whether the career stands at a part that was tried and lost is `atALoss` (`career-flow.ts`): the landing by its part, the pickup by `service.pickupLost`, the week never. A part added to a mission needs its answer there, or a night lost once stops the career for ever.
+- **`stepForNext` (`level-orders.ts`)** is held back by an officer's question only if it was asked since the last reminder. An old one left open had silenced it for hours.
+- **`saidOrders`** (the same file): wrap any answer that ends in "(orders)" in it, and a yes gives them.
+- **`friendsGone` with nobody landed** has its own steps in `channel-aims.ts`: shut (`shutAim`), and open (`sailOut`, shared with the way out after a landing).
+- **`onlyTooFar` (`boat-tide.ts`):** the tide would serve if she were nearer. It is not `tideTooLate`, and the night is not over.
+- **`EITHER_WAY` (`master.ts`):** within four degrees of the opposite course he wears.
+- **`Session.liesStill`:** at anchor and aground are reported once in a long wait.
+- **`wrecked` on `World.channel`:** the ship lost, for what is said after.
+- **`onceAfloat` (`interpret.ts`):** "X when she's off" is "wait until she floats, then X".
+
+Tests: `raid-newcomer`, `pool-light`, `pickup-bay`, `channel-from-career` in `test/cli`.
+
 ## Mission 2 played by a newcomer, the channel's bad nights (2026-12-30, T284)
 
 `docs/review/mission-2-newcomer-2.md` says what was played, what was mended and what is open. What to know before changing this ground:

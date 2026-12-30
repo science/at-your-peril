@@ -25,7 +25,7 @@ const WAITS: Record<string, string[]> = {
   surf: ["wait until the surf goes down", "wait for the sea to go down", "wait till the surf dies down", "wait until the waves are smaller", "wait until the sea is calmer", "wait until it is safe to land", "wait until the surf eases"],
   rock: ["tell me when you see the white rock", "call me when the white rock shows", "let me know when you can make out the white rock", "wait until we see the rock", "tell me when the white rock can be seen again"],
   light: ["tell me when there's a light on the beach", "let me know when you see a light ashore", "call me when a light shows on the beach", "tell me as soon as there is a signal from the shore"],
-  afloat: ["wait until she floats", "wait for the tide to lift us", "wait until we are afloat"],
+  afloat: ["wait until she floats", "wait for the tide to lift us", "wait until we are afloat", "wait till she's off", "wait until she is off the sand"],
 };
 
 describe("what is waited for", () => {
@@ -36,6 +36,9 @@ describe("what is waited for", () => {
 
   it("an order after it is kept for when it has come", () =>
     expect(read("wait until there's water on the bar, then make for the entry")).toMatchObject({ intent: { kind: "wait-for", what: "bar" }, then: { intent: { kind: "make-for", target: "entry" } } }));
+
+  it.each(["set the topsails when she's off", "set the topsails when she floats", "when she floats, set the topsails", "set the topsails as soon as she's afloat", "once we're off the sand set the topsails", "set the topsails once she comes off"])("an order for when she is off the ground: %s", (line) =>
+    expect(read(line)).toMatchObject({ intent: { kind: "wait-for", what: "afloat" }, then: { intent: { kind: "make-sail" } } }));
 
   it.each([["let us bide till she can get over the bar", "bar"], ["we'll go when the tide has turned", "tide"], ["sit tight while that surf quietens", "surf"], ["we'll stop for the two boats", "boats"], ["till that moon's gone in", "moonset"], ["sing out if that white rock should show itself", "rock"], ["bide till that lantern on the white rock shows", "light"], ["hang about for Mr Lisle and the cutter", "boat"]])("from words in any order: %s", (line, what) =>
     expect(waitValues(line)).toEqual({ kind: "wait-for", what }));

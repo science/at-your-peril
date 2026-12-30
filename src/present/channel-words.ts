@@ -208,6 +208,11 @@ export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { mast
   }
 }
 
+/** The landing left for the night from inside the bar: she is to be got out first, and by what orders. */
+export function outFirstWords(world: World): string {
+  return `We must get her out over the bar first, sir.${toDo(outOrders(world, sweepsServe(world))) || " (what now?)"}`;
+}
+
 /** "Stand out to sea", from inside the bar: it is by the channel, and not at a word. Null outside it. */
 export function standOutAnswer(world: World): string | null {
   const stage = channelStage(world);

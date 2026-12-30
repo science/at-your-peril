@@ -242,6 +242,16 @@ function toPages(f: CareerFlow, level: string): FlowResult {
   return { lines: pageLines(f, st) };
 }
 
+/**
+ * Whether the career stands at the part of the mission that was tried and not done. The attempt is kept for good, and the landing lost once and
+ * then made was "not yet done" for ever after: he was offered the landing again in place of the week, and again in place of the pickup.
+ */
+function atALoss(c: Career, mission: MissionId): boolean {
+  if (mission !== SERVICE) return true;
+  const part = servicePart(c);
+  return part === "week" ? false : part === "pickup" ? !!c.service?.pickupLost : true;
+}
+
 /** The step at the head of the career's path, begun. */
 function proceed(f: CareerFlow): FlowResult {
   const c = f.career!;
@@ -269,7 +279,7 @@ function proceed(f: CareerFlow): FlowResult {
       f.stage = { kind: "done" };
       return { lines: ["", m.title.toUpperCase(), "", ...wrap("This mission is not yet built. Your career waits here, with your orders in your papers: type papers at the levels to read them.")], then: MENU };
     }
-    if (r?.honest) {
+    if (r?.honest && atALoss(c, head)) {
       f.stage = { kind: "decide", mission: head };
       // A day that ended with nothing struck or taken does not pass the gate: say so (T83, C4).
       const why = r.outcome === "empty" ? " The Admiral will not let a day stand in which nothing was struck or taken: play it again, or skip it." : "";

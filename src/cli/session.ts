@@ -82,7 +82,7 @@ import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, stepForNext, tellStep, toldStep } from "../orders/level-orders.ts";
+import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, saidOrders, stepForNext, tellStep, toldStep } from "../orders/level-orders.ts";
 import { marksSeen, channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
@@ -152,7 +152,7 @@ import { followsRun, keepOnAnswer } from "../present/keep-on-words.ts";
 import { heaveToWarning, roundUpAnswer } from "../present/coming-to-words.ts";
 import { rowThen } from "../orders/sweeps-moves.ts";
 import { rowedAnswer, sweepsAnswer } from "../present/sweeps-words.ts";
-import { agoWords, canvasOut, declinedWords, describeOrder, forWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
+import { AGROUND, AT_ANCHOR, agoWords, canvasOut, declinedWords, describeOrder, forWords, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION, enemyInSight } from "../orders/quarters.ts";
@@ -246,6 +246,8 @@ export interface Session {
   askedHowFar?: { complete: (answer: string) => string; words: string[] };
   lastReport: CaptainView | null;
   lastReportT: number;
+  /** How she was last said to lie, at anchor or aground, the hour left out: said once, and again when it is not the same. */
+  liesStill?: string | undefined;
   compressing: boolean;
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
@@ -538,7 +540,10 @@ function onStep(s: Session, w: World, events: GameEvent[]): void {
   if (s.compressing && w.t - s.lastReportT >= PROGRESS_EVERY) {
     const v = perceive(w);
     // Below, the cabin sees nothing of her way: no running report (the landing at the chart).
-    if (onDeck(w)) s.pending.push(progressReport(v, s.lastReport));
+    // Lying at anchor or on the ground she lies as she lay, and it is not said again each quarter of an hour of a night.
+    const said = progressReport(v, s.lastReport), still = v.pointOfSail === AT_ANCHOR || v.pointOfSail === AGROUND ? said.replace(/^[^:]*:\d\d[^:]*: /, "") : undefined;
+    if (onDeck(w) && (still === undefined || still !== s.liesStill)) s.pending.push(said);
+    if (onDeck(w)) s.liesStill = still;
     s.lastReport = v;
     s.lastReportT = w.t;
   }
@@ -1404,7 +1409,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && nightAground(world)) return [spoken("master", `She's fast ashore, sir: she must be got off first. (${oneNight(world) ? "call off the landing" : "come back tomorrow"} leaves her to the officers, and ends the night)`)];
     // From inside the bar there is the channel to go out by first, and that is the captain's to order (channel-words.ts).
     const byChannel = specs[0]!.kind === "steer" && specs[0]!.seaward ? standOutAnswer(world) : null;
-    if (byChannel) { const left = leftBehind(world); return [...deckSaid, spoken("master", byChannel), ...(left ? [spoken("first-lieutenant", left)] : [])]; }
+    if (byChannel) { const left = leftBehind(world); return [...deckSaid, spoken("master", saidOrders(world, byChannel)), ...(left ? [spoken("first-lieutenant", left)] : [])]; }
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && guideAway(world) && !s.boatLeft) {
       s.boatLeft = true;
       return [...deckSaid, spoken("first-lieutenant", "The jolly boat's pulling after us yet, sir, with five men in her. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
@@ -2051,7 +2056,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       // Told of the soldiers already, and "next" again: it is not true that there is nothing to wait for (played from outside, 2026-12-28).
       const men = ours(world).crew.moored && tripsFor(world)?.boats.some((b) => b.trips);
       const words = men ? "There's time yet for the boats to bring some of the soldiers off, sir. Shall we leave them, and stand out to sea? (stand out to sea; or send both boats for the soldiers)"
-        : `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea; or quit)`;
+        : `${errandDone(world) ? "The night's work is done, sir, and there's nothing here to wait for" : "There's no more to be done here tonight, sir"}. Shall we stand out to sea? (stand out to sea${s.inCareer ? "" : "; or quit"})`;
       // A yes is to that, and not to running on; it ran the clock on, and he asked again.
       if (world.levelOrders) { s.askedNext = false; world.levelOrders.proposed = { words, t: world.t, key: OUT_OF_IT }; }
       return [spoken("first-lieutenant", words)];

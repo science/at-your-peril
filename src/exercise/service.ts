@@ -160,7 +160,7 @@ function hazarded(c: Career, s: Stranded, night: "landing" | "pickup"): void {
 /** Not floated by the flood, or bilged: the night is an attempt, and is played again. */
 function wrecked(c: Career): Career {
   const out = recordAttempt(c, SERVICE);
-  out.service = { ...out.service, evening: "Master: She's fast, sir, and the flood won't lift her: she must be lightened and hove off, and the coast is roused. (The night is to be played again.)" };
+  out.service = { ...out.service, ...(servicePart(c) === "pickup" ? { pickupLost: true as const } : {}), evening: "Master: She's fast, sir, and the flood won't lift her: she must be lightened and hove off, and the coast is roused. (The night is to be played again.)" };
   return out;
 }
 
@@ -289,7 +289,7 @@ export function weekKept(c: Career, week: Week): Career {
 
 /** The six days done: the pickup night is next (J5). */
 export function weekDone(c: Career): Career {
-  const out = { ...structuredClone(c), service: { ...c.service, part: "pickup" as const } }, week = c.service?.week, home = week?.log.length ? homewardAtLast(week) : null;
+  const { pickupLost: _before, ...service } = c.service ?? {}, out = { ...structuredClone(c), service: { ...service, part: "pickup" as const } }, week = c.service?.week, home = week?.log.length ? homewardAtLast(week) : null;
   // The passage back is told; and if it was too long for her, the first of the nights is gone (T227, a player's diary: she had been a day's beating away, and was off the cove by the afternoon).
   if (!week || !home || !home.hours) return out;
   const from = week.station === "offing" ? "from the offing" : `from ${districtOf(week.station).name}`, long = hoursWords(home.hours);
@@ -305,13 +305,13 @@ const LAST_PICKUP = 9;
  * the 9th; then they are left ashore, an honest attempt, played again from the 6th.
  */
 function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
-  const out = structuredClone(c);
+  const { pickupLost: _before, ...service } = c.service ?? {}, out: Career = { ...structuredClone(c), service };
   if (night < LAST_PICKUP) {
     out.service = { ...out.service, pickupNight: (night + 1) as 7 | 8 | 9, evening: "Master: She stood off before daylight, sir, out of sight of the land. We'll be off the cove again tonight, and the moon sets an hour later." };
     return out;
   }
   const tried = recordAttempt(out, SERVICE);
-  tried.service = { ...tried.service, pickupNight: 6, evening: "The fourth night passes with the passengers not taken off, and Captain d'Auvergne's orders allow no more: they are left ashore. (The pickup is to be played again, from the 6th.)" };
+  tried.service = { ...tried.service, pickupNight: 6, pickupLost: true, evening: "The fourth night passes with the passengers not taken off, and Captain d'Auvergne's orders allow no more: they are left ashore. (The pickup is to be played again, from the 6th.)" };
   return tried;
 }
 

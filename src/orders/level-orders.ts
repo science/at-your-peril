@@ -258,6 +258,12 @@ export function toldStep(world: World, words: string): void {
   if (!step.remind && /\((?!orders: )[^()]+\)$/.test(words)) propose(world, { ...step, remind: words });
 }
 
+/** Orders put after an answer of the master's or of any officer ("The way out from here is by the channel, sir. (weigh anchor; steer north by west)"): a yes to it gives them. */
+export function saidOrders(world: World, words: string): string {
+  if (world.levelOrders && /\((?!orders: )[^()]+\)$/.test(words)) world.levelOrders.proposed = { words, t: world.t };
+  return words;
+}
+
 /** A reminder is answered yes or no within this long (s). */
 const ANSWERED_IN = 300;
 /**

@@ -47,15 +47,13 @@ Not so, or badly told:
 
 **Orders not understood:** some forty wordings, the commonest of what I typed without thinking, read now with and without Jev. They are in `rerecord-queue.md`, to be taught to him.
 
-## Still open (worst first)
+## Still open
 
-1. **"Off it by half past seven"** (Mr Ashby at the pickup), when the master makes it two hours and a quarter.
-2. **"Set the topsails when she's off"** (the sand) is not understood.
-3. **"Next 15" through seven hours on the sand** is twenty-eight lines of "aground". A bare "next" goes from one event to the next.
+Nothing of the list that stood here: the hour at the pickup, "set the topsails when she's off" and the lines of "aground" were mended on 30 December, in the part below.
 
 ## Not played
 
-The raid at Erquy on the deck; the new view of the deck (no graphics card here); the pickup by night with a gale; the night with no boats sent for the soldiers at all; anything with Jev answering, for no paid call was made.
+The new view of the deck (no graphics card here); the pickup by night with a gale; anything with Jev answering, for no paid call was made.
 
 ## Questions for the user
 
@@ -66,3 +64,49 @@ The raid at Erquy on the deck; the new view of the deck (no graphics card here);
 ## To go on
 
 `/home/steve/dev/at-your-peril/.claude/night-2026-12-29/newcomer/`: `start <folder> <game port> <control port> newcomer <seed>`, then `tochannel`, `obey` (does as the pilot says until she is moored), `adv` ("next 15" until a question), `s`, `g`, `pn`; each says what it does at its head. `n1` to `n6` hold the nights' transcripts.
+
+# The rest of it: the raid on deck, the week after a night on the sand, the pickup with militia, the nights that fail (30 December, before daylight)
+
+From the pages alone, offline, on the changes of the 29th.
+
+## What was played, and how each ended
+
+- **The raid at Erquy by night at the cove,** with fifty royalists aboard: twice. The first time she was let run out of the bay with nobody landed and the day was spent; the second, twelve marines, eight seamen and the fifty: the guns spiked, one royalist lost, back at 22:24.
+- **The raid by day at the strand,** the wind foul: five hours' beating, anchored after dark, the guns spiked, back at ten minutes to two, one royalist wounded.
+- **The pickup after both,** with militia on the beach: on the 6th left for tomorrow by two lights; on the 7th the boat was fired on and came back without them; on the 8th the boat was sent, called back, and all four came off at 23:41. Gorey, Mont Orgueil, the stair, Sir Edmund's letter and the end of the mission are all right after it.
+- **The week after the grounded night:** Bréhat by the officers, beaten off; shown off Saint-Cast; one day in the offing; the pickup missed on the 6th, and made on the 7th with the boat called back and sent again. The coast was not warned: no night in the career leaves it so since the 29th, so the doubled losses were not met.
+- **The friends' light never answered, shut in, and the ship lost** at seven in the morning under the field gun. The career offers the night again, or the skip.
+- **The landing called off** outside the sands. The same.
+- **Out of the pool with nobody landed,** and aground on the way: not played to its end.
+- **The night played again after it was lost,** the four landed, and no boat sent for the soldiers. The night closes in its own words, and the week begins with nobody brought off.
+
+## Found, and mended
+
+1. **A dead end, the worst of all. The night of the 28th lost once, then played again and the four landed, the career still said "tried once, and not yet done. Play it again."** It never came to the week: the landing again, or the skip, and nothing else. The same stood before the pickup. A career that is stuck in this way goes on when it is opened now. (`atALoss` in `career-flow.ts`)
+2. **The raid was spent without a word** when she stood out of the bay with nobody sent. He is asked first.
+3. **In the pool with the friends' light showing, "next" ran on to the shutting of the bar,** and nobody asked for an answer to it. He must answer it now.
+4. **With nobody landed and the bar open, nobody asked to get her out,** and she lay there till the gun came. The first lieutenant asks, and by the way that is safe: pulled up to the line first, and sail made there. Told only to set the topsails, she was on the bank in a minute.
+5. **"The way out from here is by the channel, sir. (weigh anchor; steer north by west)", "yes": "There's no question waiting on you."** A yes gives the orders. So it does after "call off the landing" in the pool, and after "what now?" when he ends on an order.
+6. **At the pickup, fourteen miles off with the tide still to serve,** they said that it was too late, and the night was given up. He asks to stand in.
+7. **Ordered on to the opposite course the master put her head through the wind** and lay in irons off the cove. He wears her.
+8. **The master said that clawing off was the only course** four minutes before he tacked her himself.
+9. **After two raids at Erquy the council "had not had a sight of Erquy".** And d'Auvergne had men fall among the guns who had never come up to the wall.
+10. **Mr Ashby's "half past seven"** against the master's two hours and a quarter. He gives no hour that the master says is out of reach.
+11. **Two lights shown from too far off:** "their light's still showing, sir".
+12. **The last paper of a night,** put away by typing, took "Leave the level" with it.
+13. **After a night with nobody landed:** the pilot would have the soldiers put in; the morning tide was promised in the morning; an anchor was to be a-weigh "in about 370 minutes"; and of a lost ship, "The day is done". And the page still bade him bring her to the entry with the landing given up.
+14. **"Set the topsails when she's off"** is read, and any order put off in that way: the wait, and then the order.
+15. **"At anchor" and "aground"** are said once, and not each quarter of an hour of a night.
+16. **The speech about the militia** came word for word on each night of the pickup. It is shorter after the first.
+
+## Seen, and left
+
+- At the pickup in a westerly wind the master stands in close, and within a minute or two the pilot would have her off the shoal. They come to terms each time, and she is not harmed.
+- "With the last of the light, at three o'clock in the afternoon", of the ship shown off Saint-Cast.
+- Not played: a raid by day with a fair wind; the raid as the night's own weather would spoil it; the prototypes.
+
+## Questions for the user
+
+1. **Nobody brought off, and the four landed,** goes on to the week as a success with a sad page. Is that what you want, or has the service failed there too?
+2. **The skip** is offered as soon as the 28th is lost once. Skipped, the whole mission is passed over, the week and the pickup with it. Should it pass over the night only?
+3. **No night in the career leaves the coast warned now.** Is the rule of the doubled losses to be met with at all?

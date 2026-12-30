@@ -13,10 +13,20 @@ const TILL = new RegExp(`^(?:(?:can|could|shall|should|may) we |let's |let us |w
 const US = "(?:us|her|the ship)";
 const FALLS = "(?:goes?|gone|going|dies?|died|drops?|dropped|calms?|calmed|settles?|to go|to die|to drop|to calm|to settle) ?(?:down|away)?|(?:is|are|gets?) (?:down|calmer|calm|calm enough|smaller|lower|less|quieter|easier|smoother)|eases?|to ease|moderates?|to moderate";
 
+/** She is off the ground: "she's off", "she floats", "we come off the sand". */
+const OFF = "(?:she|the ship|we)(?:'s| is|'re| are)? (?:off|afloat|floating|floats?|lifts?|comes? off|clear|free)(?: (?:of )?the (?:ground|sands?|bank|mud))?(?: again)?";
+const WHEN = "(?:when|once|as soon as|the moment)";
+const THEN_AFTER = new RegExp(`^(.+?) ${WHEN} ${OFF}$`), THEN_BEFORE = new RegExp(`^${WHEN} ${OFF} (.+)$`);
+
+/** "Set the topsails when she's off": the order that is to wait till she floats, as he would have it by "wait until she floats, then set the topsails". Null if nothing is put off till then. */
+export function orderOnceAfloat(said: string): string | null {
+  return THEN_AFTER.exec(said)?.[1] ?? THEN_BEFORE.exec(said)?.[1] ?? null;
+}
+
 const THINGS: readonly (readonly [WaitThing, RegExp])[] = [
   ["bar", new RegExp(`^(?:there(?:'s| is| will be) )?(?:enough |more |some |deep )?water (?:enough )?(?:for ${US} )?(?:on|over|at) (?:the )?bar(?: for ${US})?$|^(?:the )?bar (?:opens?|is open|to open|is covered|covers|has (?:enough )?water(?: (?:on|over) it)?|will (?:take|float|carry) ${US})$`
     + `|^(?:we|she|the ship) can (?:get|go|cross|pass|sail|come)(?: (?:in|out))?(?: over)? (?:the )?bar$|^there(?:'s| is) (?:enough water|water enough)(?: (?:for ${US}|to (?:go|get|take ${US}) in(?: over (?:the )?bar)?))?$`)],
-  ["afloat", new RegExp(`^(?:the )?(?:tide|flood|water) (?:to )?(?:lifts?|floats?) ${US}(?: off)?$|^(?:we|she|the ship) (?:floats?|lifts?|(?:is|are) (?:afloat|floating))(?: again)?$|^(?:we're|she's) (?:afloat|floating)(?: again)?$|^(?:enough water|there(?:'s| is) (?:enough water|water enough)) to float ${US}(?: off)?$`)],
+  ["afloat", new RegExp(`^(?:the )?(?:tide|flood|water) (?:to )?(?:lifts?|floats?) ${US}(?: off)?$|^(?:we|she|the ship) (?:floats?|lifts?|(?:is|are) (?:afloat|floating))(?: again)?$|^(?:we're|she's) (?:afloat|floating)(?: again)?$|^(?:enough water|there(?:'s| is) (?:enough water|water enough)) to float ${US}(?: off)?$|^${OFF}$`)],
   ["high-water", /^(?:near |nearly |about )?(?:the )?(?:high water|top of (?:the )?tide|full tide|height of the tide)$|^(?:the )?tide(?: is|'s) (?:high|full|in|up)$|^(?:the )?tide to (?:be (?:high|full)|come in|fill)$/],
   ["low-water", /^(?:near |nearly |about )?(?:the )?(?:low water|bottom of (?:the )?tide|dead low water)$|^(?:the )?tide(?: is|'s) (?:low|out|down)$/],
   ["ebb", /^(?:the )?ebb(?: tide)?(?: (?:makes|to make|starts|to start|begins|to begin|sets in|to set in|runs|to run|has (?:made|begun|started)))?$|^(?:the )?tide (?:ebbs|to ebb|falls|to fall|goes out|to go out|is (?:ebbing|falling|going out)|(?:starts|begins) (?:to (?:ebb|fall|go out)|ebbing|falling|going out))$/],

@@ -12,6 +12,7 @@ import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours } from "../../src/orders/world.ts";
+import { pickupEnded, weekDone } from "../../src/exercise/service.ts";
 import { newCareer, type Career, type Service } from "../../src/exercise/career.ts";
 
 function career(service: Partial<Service> = {}): { dir: string; load: () => Career } {
@@ -48,6 +49,17 @@ describe("the night over", () => {
     const c = career(), r = night(c.dir); expect(r.career!.quit()).toBe("not-counted"); expect(c.load().missions["a-particular-service"]?.attempts ?? 0).toBe(0);
     const again = night(c.dir); execute(again.session, "call off the landing"); execute(again.session, "yes"); expect(again.session.dayEnded).toBe(true); expect(again.career!.quit()).toBe("written"); expect(c.load().missions["a-particular-service"]?.attempts).toBe(1);
     const said = openCareer(careerStore("hale", c.dir)).lines.join(" "); expect(said).toMatch(/hundred and twenty men/); expect(said).toMatch(/failed/); expect(said).toMatch(/Play it again/); expect(said).not.toMatch(/three nights|tomorrow/);
+  });
+  it("lost once and then played again and the four landed, the career goes on to the week, and after it to the pickup", () => {
+    const c = career(), lost = night(c.dir); execute(lost.session, "call off the landing"); execute(lost.session, "yes"); lost.career!.quit(); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1);
+    const r = night(c.dir); landed(r.session, 54); execute(r.session, "wait 1"); execute(r.session, "stand out to sea"); r.career!.quit(); expect(c.load().service!.part).toBe("week");
+    const week = openCareer(careerStore("hale", c.dir)); expect(week.lines.join(" ")).not.toMatch(/not yet done/); expect(week.then).not.toEqual({ level: "pilots-channel", service: true });
+    // The week done, the pickup's first night is told of as for anybody; left ashore on its last, he may play it again or skip.
+    const store = careerStore("hale", c.dir), pickup = weekDone(c.load()); store.save(pickup);
+    const first = openCareer(store); expect(first.lines.join(" ")).not.toMatch(/not yet done/); expect(first.then).toEqual({ level: "pickup-bay", service: true });
+    let at = pickup; for (let i = 0; i < 4; i++) at = pickupEnded(at, "refused"); store.save(at);
+    expect(openCareer(store).lines.join(" ")).toMatch(/not yet done.*Play it again/); store.save(pickupEnded(at, "refused"));
+    expect(openCareer(store).then).toEqual({ level: "pickup-bay", service: true });
   });
   it("left with her shut in among the sands, the night is not over, and nothing is written of it yet", () => {
     const s = night(career().dir).session, w = s.clock.world; landed(s, 80); Object.assign(ours(w).ship, onTheLine(0)); w.t = 12 * 3600;

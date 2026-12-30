@@ -90,7 +90,9 @@ export function stepCoveRounds(world: World): GameEvent[] {
   const due = world.lanterns?.[0];
   if (!r.told && world.officers.enabled && world.sky?.dark && due && world.t >= due.from - TOLD_BEFORE) {
     r.told = true;
-    if (world.t < due.from) events.push({ t: world.t, type: "RoundsExpected", significance: 2, data: { why: r.why, ...(r.many ? { many: true } : {}) } });
+    // On a later night than the 6th he has said it all before (2026-12-30: word for word on each of three nights).
+    const again = !!world.epoch && new Date(world.epoch).getUTCDate() > 6;
+    if (world.t < due.from) events.push({ t: world.t, type: "RoundsExpected", significance: 2, data: { why: r.why, ...(r.many ? { many: true } : {}), ...(again ? { again: true } : {}) } });
   }
   if (roundBy(world)) lieClose(world, r.by.until + CLEAR);
   events.push(...atTheBoat(world, r));

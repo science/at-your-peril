@@ -204,7 +204,7 @@ function inPrivate(c: Career): Beat | null {
     : r.came >= FEW ? `"${asked}, ${surname}, and you brought off ${many}. I know that beach, and I know what it is in December, and I don't reproach you with it. But I had hoped for more, and I'd sooner you heard that from me than from somebody else."`
     : `"${asked}, ${surname}, and you brought off ${many}. I stood at the window for some time this morning in case there should be others. You'll have had your reasons, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
   // Among the guns only where they got in to them: beaten off twice at Bréhat, they never came to the wall (2026-12-30).
-  const tookOne = c.service!.week!.log.some((l) => l.choice.kind === "raid" && (l.outcome === "destroyed" || l.outcome === "spiked"));
+  const tookOne = Object.values(c.service!.week!.targets).includes("destroyed") || c.service!.week!.log.some((l) => l.choice.kind === "raid" && (l.outcome === "destroyed" || l.outcome === "spiked"));
   const gone = !lost ? "" : `"${cap(countWords(lost))} of them ${lost === 1 ? "is" : "are"} not here," he says. "Kergoat tells me that ${lost === 1 ? "he" : "they"} fell ${tookOne ? "among the guns" : "on the rocks under a battery"} with ${lost === 1 ? "a musket in his hand" : "muskets in their hands"}, and that it was what ${lost === 1 ? "he" : "they"} came for."`;
   return {
     title: "On the stair", lines: paragraphs(

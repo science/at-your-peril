@@ -11,6 +11,7 @@ import { boatsJoined, possessedVessel, wholeSignalToVessel, readFirstQuestion } 
 import { findMark, parseMark } from "./slots.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import { splitClauses } from "./clauses.ts";
+import { orderOnceAfloat } from "./wait-words.ts";
 import type { ParseContext } from "./context.ts";
 import { decide, type JevOutcome } from "./decide.ts";
 import type { Classifier, JevAnswers } from "./jev.ts";
@@ -203,6 +204,12 @@ function anchorOff(clause: string, ctx: ParseContext): string[] | null {
   return read.status === "exact" && read.intent.kind === "make-for" ? [go, `anchor${m[1] ?? m[3] ?? ""}`] : null;
 }
 
+/** "Set the topsails when she's off": the wait, and then the order. Null where it is read whole already, or where what is to wait is no order of his. */
+function onceAfloat(text: string, ctx: ParseContext): string[] | null {
+  const order = orderOnceAfloat(text);
+  return order && parseClause(text, ctx).status !== "exact" && parseClause(order, ctx).status === "exact" ? ["wait until she floats", order] : null;
+}
+
 function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretation {
   const n = normaliseIn(line, ctx), to = n.to;
   // A vessel named by her kind (T150 item 5): the one in sight, or the question which.
@@ -211,7 +218,7 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (guideWhole(text, ctx) ?? meetApart(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (guideWhole(text, ctx) ?? meetApart(text, ctx) ?? onceAfloat(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));

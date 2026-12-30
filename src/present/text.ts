@@ -2507,6 +2507,7 @@ const ROUNDS_WHY: Record<string, string> = {
 };
 /** What the first lieutenant looks for from the rounds, and what he would do about them, as the night begins. */
 function roundsExpected(d: Record<string, unknown>): string {
+  if (d.again) return "There's that round of the militia along the beach by night yet, sir. It may be late before our friends can show a light, and I'd have the cutter in the water for it, and the ship as near in as the master likes.";
   return `${ROUNDS_WHY[String(d.why)] ?? ROUNDS_WHY.soldiers}${d.many ? ", and pretty often" : ""}. Those people will show no light while there's anybody near them, so it may be late, and I shouldn't think the worse of our place for it. When it does show, they'll have the beach to themselves for a while. I'd have the cutter in the water by then, and the ship as near in as the master likes, and lose no time about it.`;
 }
 

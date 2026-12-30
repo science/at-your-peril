@@ -28,6 +28,9 @@ The heading, the passengers into a boat, the boat asked after and three question
 **Which way she is heading (2026-12-29, `mission-2-rehearsal.md`, 13): built, and read by the lexicon.** Intent `{ kind: "ask", about: "heading" }`. Jev: one verb `ask_heading`: "Ask which way our own ship is heading or pointing, what course she is steering, or whether her
 head has come round to where it was ordered: 'what's our heading?', 'which way is she pointing?'." In `decide.ts` it is `ok({ kind: "ask", about: "heading" })`, with the other `ask_` verbs in its three tables. Its lines for Jev stand in the fixture already (group `ask-heading`), and are skipped as unrecorded until the run.
 
+**The raid's first step, and an order for when she floats (2026-12-30, `mission-2-newcomer-2.md`): more wordings of verbs Jev has.** `ask_task` or whatever reads "what now?": also "how do we get there?", "how should we begin?", "what do you propose?", "what's the first step?", "what's your plan?". `make_for`: "take her in to
+the cove", "bring us in under the cape". `wait_for` with an order after it: "set the topsails when she's off", "once she floats, make sail".
+
 **The boats told to meet us outside (2026-12-29): more wordings of a verb Jev has.** `boats_meet_outside`: also "signal the cutter and jolly boat to meet us in open water", "hail the cutter to meet us at sea", "let the boats know we'll meet them outside".
 
 **The passengers down into a boat before she is sent (2026-12-29, the user's play), built, and read by the lexicon.** Intent `{ kind: "embark"; boat; party?; out?: true }`: down into a boat lying alongside, to sit in her till she goes, or up out of her again. Jev: one verb `embark`: "Put the

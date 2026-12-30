@@ -11,7 +11,7 @@ import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
 import { poolMarksAnswer } from "../present/night-answers.ts";
-import { lieOutsideWords, barPlaceWords, barWords, lieOutQuestion, meetOutQuestion, weighByWords, guideWords, meetOutsideWords, rockWords, NO_LIGHT, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, outFirstWords, barPlaceWords, barWords, lieOutQuestion, meetOutQuestion, weighByWords, guideWords, meetOutsideWords, rockWords, NO_LIGHT, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -22,7 +22,7 @@ import { moveBySweeps } from "../orders/sweeps-moves.ts";
 import { resolveCourse } from "../orders/compile.ts";
 import { movedAnswer, rowedAnswer } from "../present/sweeps-words.ts";
 import { pullToTheLine, whyNotPulled, type NotPulled } from "../orders/to-the-line.ts";
-import { orderedPlace } from "../orders/level-orders.ts";
+import { orderedPlace, saidOrders } from "../orders/level-orders.ts";
 import { eraseWaypoint, markWaypoint, nameTaken, waypointName, waypointOf } from "../orders/waypoints.ts";
 import { ENTRY, ENTRY_NOWHERE, entryAt, entryMarks, entryUnlaid, layOffBar, layOffEntry, layOffLine, layOffPool, markEntry, markPool } from "../orders/channel-entry.ts";
 import { entryHelp, entryLaidWords, entryMarkedWords, NO_ENTRY, partLaidWords, poolHelp, poolMarkedWords } from "../present/entry-words.ts";
@@ -1235,7 +1235,7 @@ function anotherNightAnswer(world: World): string {
     case "taking off": if (world.service?.water) return `We've time to fetch them yet. ${boatWaterAnswer(world)}`;
       return "They may show their light at any hour tonight, sir: if we've not got them off by daybreak, we'll come back tomorrow night.";
     case "landed": return "They're out of the ship already, sir.";
-    case "in the channel": return "We must get her out over the bar first, sir. (take her out)";
+    case "in the channel": return saidOrders(world, outFirstWords(world));
     case "boat away": return "The boat's away with them, sir: she must be recalled first.";
     case null: return offerToLeaveNight(world) ? `Master: ${inquiryWords(world.officers.inquiry!, world)}` : offerToSignal(world) ? `First lieutenant: ${inquiryWords(world.officers.inquiry!, world)}` : `Master: ${STAND_OUT}`;
   }

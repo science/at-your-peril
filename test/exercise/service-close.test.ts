@@ -300,6 +300,10 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
   it("the dead of the raids are spoken of, and not held against the captain", () => {
     const c = with_(70, { dead: 6, missing: 2, wounded: 5 }), said = last(c).lines.join(" ").replace(/\s+/g, " ");
     expect(said).toMatch(/seventy/); expect(said).toMatch(/[Ee]ight/);
+    expect(said).toMatch(/fell among the guns/);
+    // Beaten off before the wall, they never came to the guns.
+    const beaten = pickupEnded((() => { const at = atPickup([]), r = royalistsOf(20); Object.assign(r, { dead: 5, fit: 15 }); at.service!.channel = true; Object.assign(at.service!.week!, { royalists: r, log: [{ day: 1, choice: { kind: "raid", battery: "brehat" }, outcome: "beaten-off" }] }); return at; })(), "taken-off");
+    expect(last(beaten).lines.join(" ").replace(/\s+/g, " ")).toMatch(/fell on the rocks under a battery/);
     expect(text(scene(with_(5, { dead: 3, missing: 2 })))).toMatch(/nobody has come up the hill but Kergoat/);
     const by = (x: Career) => regard(x, "dauvergne"); expect(by(with_(104, { dead: 40, wounded: 20 }))).toEqual(by(with_(104)));
   });

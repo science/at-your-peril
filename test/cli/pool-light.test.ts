@@ -34,6 +34,20 @@ describe("in the pool, nothing ordered, and their light showing", () => {
   }
 });
 
+describe("leaving the pool with nobody landed", () => {
+  for (const [how, say] of [["typed", (s: ReturnType<typeof inPool>["s"], l: string) => Promise.resolve(execute(s, l))], ["live", (s: ReturnType<typeof inPool>["s"], l: string) => submit(s, l)]] as const)
+    it.each(["call off the landing", "take her out"])(`%s: he is told by what orders she is got out, and a yes gives them (${how})`, async (line) => {
+      const { s } = inPool(), told = (await say(s, line)).join("\n");
+      expect(told).toMatch(/\((?:out sweeps|weigh anchor)[^()]*\)/);
+      const yes = (await say(s, "yes")).join("\n"); expect(yes).not.toMatch(/no question waiting/); expect(yes).toMatch(/sweeps|capstan|anchor/i);
+    });
+});
+
+it("lying at anchor or on the ground is said once in a long wait, and not each quarter of an hour", () => {
+  const s = createSession(inPool().w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), said = execute(s, "wait 90").concat(execute(s, "wait 60")).join("\n");
+  expect(said.match(/: at anchor\./g)).toHaveLength(1);
+});
+
 describe("the friends gone with nobody landed, and she in the pool", () => {
   /** The morning's tide: `opens` hours after the bar has water again, or before it. */
   const morning = (after: number, gone: "moored" | "under way") => {

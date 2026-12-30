@@ -495,6 +495,8 @@ export interface Service {
   landingNight?: 28 | 29 | 30;
   /** The night of the pickup in hand, in December 1796 (T170): the 6th to the 9th. */
   pickupNight?: 6 | 7 | 8 | 9;
+  /** The pickup itself was tried and lost, and is to be played again or skipped: an attempt at the landing is no attempt at this. */
+  pickupLost?: true;
   /** The boat capsized on the 28th (T170), the captain yet to choose: the night again, or on without the gold. */
   capsized?: true;
   /** The friends left on the beach on the 28th with no word (T225): the beach is watched on the next night; and the count's nephew killed there, covering the landing. */

@@ -124,6 +124,9 @@ describe("the rounds at the cove", () => {
       expect(words).toMatch(/light.*late/);
       expect(words).toMatch(/cutter in the water/);
       expect(/battery/.test(words)).toBe(day.rounds!.why === "raid");
+      const next = pickupLevel(1, 7, day); next.t = next.lanterns![0]!.from - 60; next.sky = undefined;
+      const again = describeEvent(run(next, 0.02).find((e) => e.type === "RoundsExpected")!, next)!;
+      expect(again).toMatch(/round of the militia.*by night yet.*cutter in the water/); expect(again.length).toBeLessThan(words.length * 0.6);
     }
   });
 });

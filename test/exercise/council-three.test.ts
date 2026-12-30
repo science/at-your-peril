@@ -10,6 +10,7 @@ import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { giveChoice } from "../../src/exercise/week-between.ts";
 import { choicesLeft, nextStep } from "../../src/exercise/week-three.ts";
 import { morningChoices, type Choice } from "../../src/exercise/week-day.ts";
+import { weekReport } from "../../src/exercise/week-day.ts";
 import { createWeek, type DayWeather, type Week } from "../../src/exercise/week.ts";
 
 const WEST: DayWeather = { from: 270, force: 4 }, LIGHT: DayWeather = { from: 270, force: 3 };
@@ -73,4 +74,9 @@ describe("the councils of many weeks", () => {
       }
     }
   });
+});
+
+it("a week spent out of sight of the land: nobody at Erquy is said to have seen her", () => {
+  const w = week(), quiet = (day: number, choice: Choice) => ({ day, choice, how: "reported" as const, outcome: "quiet" as const, words: "" });
+  w.log = [quiet(1, OFFING), quiet(3, OFFING), quiet(5, OFFING)]; expect(weekReport(w).join(" ")).toMatch(/first that he had seen of us/); expect(weekReport(w).join(" ")).not.toMatch(/all seen us/);
 });

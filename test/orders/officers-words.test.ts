@@ -168,6 +168,7 @@ describe("10. an offer of hands declined, read back as it is", () => {
   // on knotting. Declined, the work goes on with the men already at it.
   it("the boatswain's hands and the sailmaker's: no more men, and the mates go on", () => {
     expect(declinedWords({ kind: "repair", what: "rigging" })).toBe("The boatswain will have no more hands: his mates go on knotting and splicing as they are.");
+    expect(declinedWords({ kind: "morning-tide" })).not.toMatch(/^We'll not make her ready/);
     expect(declinedWords({ kind: "repair", what: "sails" })).toBe("The sailmaker will have no more hands: he and his mates go on with the sails as they are.");
     expect(declinedWords({ kind: "repair", what: "leak" })).toBe("We'll not fother the leak.");
   });
