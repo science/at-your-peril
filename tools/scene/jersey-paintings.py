@@ -6,6 +6,7 @@ Then, from the main checkout alone, where the ledger is, and it costs money:   c
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); CARDS = json.load(open(HERE + "/cards.json"))["pictures"]; RAW = "raw/jersey/"
+AT = os.environ.get("AT", HERE)      # the tools/scene whose raw/ holds the photographs and the portraits, when this is run from a worktree, which has none
 # What the paint may put right, or must know, about each. The photograph cannot have the hair of 1796: Epic makes none.
 WHO = {
     "dauvergne": ("Captain d'Auvergne", "a post captain in the King's navy in 1796 and a nobleman with the look of the old French court, a man in his forties with a long, pale, fine-boned face, a thin high-bridged nose and tired, heavy eyelids; he is close shaven, with the faint grey shadow of a man's beard on his jaw. Plain dark blue coat with blue lapels, a gold epaulette on each shoulder with nothing worked on it, plain gilt buttons, white waistcoat, high white linen neckcloth",
@@ -48,7 +49,7 @@ if __name__ == "__main__":
     for a in sys.argv[2:]:
         name, photo = a.split("="); card = name.split(".")[0]
         whom = [card[5:].split("-")[0]] if card.startswith("face-") else CARDS[card]["who"]; whom = {"gangway-lantern": ["ashby", "count", "armand", "abbe", "corlay"]}.get(card, whom)
-        given = [] if card.startswith("face-") else [w for w in whom if os.path.exists(f"{HERE}/{RAW}painted/{portraits.get(w, 'face-' + w)}.png") or w in portraits][:5]
+        given = [] if card.startswith("face-") else [w for w in whom if os.path.exists(f"{AT}/{RAW}painted/{portraits.get(w, 'face-' + w)}.png") or w in portraits][:5]
         sizes[name] = "1536x1536" if card.startswith("face-") else CARDS[card]["size"]
         style = "public/mix/inn-wide-first.webp"
         job["pictures"][name] = {"prompt": words(card, whom, None if card.startswith("face-") else CARDS[card], given), "from": [f"{RAW}{photo}.png", style] + [f"{RAW}painted/{portraits.get(w, 'face-' + w)}.png" for w in given]}

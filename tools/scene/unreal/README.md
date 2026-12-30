@@ -58,6 +58,12 @@ The **probe** is the whole room seen from where his face will be, without him, o
 softness. A flame or the sun is too small and sharp for that and is a lamp. Unreal heeds only the first sky light in a level: there is one, given each light's picture in turn, at a strength of pi (proved with a grey ball,
 `BALL=1`). `HIM` in `still.py` is how much of each light he takes beside his room.
 
+**A face changed on purpose (T283).** Three things in a recipe of `people.py` shape a face beyond its mix. `moves` moves points of the face by name (`FEATURES`: the tip of the nose, its bridge, a lid), in centimetres; use it for a new
+face, because Epic numbers the landmarks of each face differently, and `marks`, which goes by number, then moves the wrong point. `body_cm` sets measures of the body (`Height`, `Waist`). `TRIALS=file.json` lays variants of one person on a
+quick sheet (`sheet.py`) without writing them into the file. A hair groom cannot be scaled or thinned: what the hair of 1796 wants, the paint must do.
+
+**To have the stills painted (T283):** `../jersey-paintings.py` writes the job for `paint.ts` out of each card's `seen` and its own table of what each person is and what the paint may put right. Paint the portraits first and look at them.
+
 The project for film is `projects/Portrait` (`AYP_PROJECT`), a copy of the first with ray tracing and path tracing switched on. Never render the rooms on the card while Unreal is open: it has
 not the memory for both. On the processor (`CUDA_VISIBLE_DEVICES=`) they can go on together.
 
