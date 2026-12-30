@@ -13,6 +13,7 @@
  * The figures marked ESTIMATE are decided here.
  */
 import { angleBetween, byTheLine, onTheLine, PILOTS_POOL, type Landmark } from "../coast/pilots-bay.ts";
+import { aboutTime } from "../core/clock.ts";
 import { aboutWords } from "../core/words.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
@@ -377,14 +378,27 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (pilotConsIn(world) || (v.crew.manoeuvre && !v.crew.manoeuvre.done && v.crew.manoeuvre.kind !== "heave-to")) return false;
   if (v.queue?.specs.some((x) => x.kind === "make-for" && x.target === ENTRY)) return false;
   if (channelStage(world) !== "offing" || world.t >= bar.until || !to || entryUnlaid(world) || v.ship.aground || !marksSeen(world)) return false;
-  if (v.crew.moored) return world.t < marksUntil(world) - WEIGHING && !tackleOf(v).some((a) => a.work) && world.t >= bar.from - toTheBar(world, to) - WEIGHING;
+  if (v.crew.moored) return world.t < marksUntil(world) - WEIGHING && !tackleOf(v).some((a) => a.work) && world.t >= namedFrom(bar) - toTheBar(world, to) - WEIGHING;
   if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
   if (gainsRoom(world)) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
   // Too late for the light, and more than a mile off, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
-  return world.t >= bar.from - toTheBar(world, to) && (far < NAUTICAL_MILE || world.t + timeTo(world, to) <= marksUntil(world));
+  return world.t >= namedFrom(bar) - toTheBar(world, to) && (far < NAUTICAL_MILE || world.t + timeTo(world, to) <= marksUntil(world));
 }
+
+/**
+ * The hour the captain has been told of water on the bar, by which she is called in for it: the quarter that is named, or the water itself if that is later. By the minute of the water she
+ * was called at 15:26 for thirteen minutes' sailing and "a quarter to four" (the user, 2026-12-29: "we'd arrive too soon if I leave now").
+ */
+export const namedFrom = (bar: { from: number }): number => Math.max(bar.from, aboutTime(bar.from));
+/** Within a mile of the entry, and standing straight in she would be at the bar before that hour: nobody asks him to go yet. From further off he is to bring her nearer. */
+export function beforeItsTime(world: World): boolean {
+  const bar = barWater(world), to = orderedPlace(world, ENTRY), at = reckonedOf(world);
+  return !!bar && !!to && Math.hypot(to.x - at.x, to.y - at.y) < NAUTICAL_MILE && world.t < namedFrom(bar) - toTheBar(world, to);
+}
+/** She has no way on her to go in with till she is filled: hove to, or lying to. */
+const noWayOn = (v: Vessel): boolean => v.crew.manoeuvre?.kind === "heave-to" || v.ship.u < KNOT;
 
 /** How long she will be to the bar by way of the entry (s): down the line she has the wind free. */
 export const toTheBar = (world: World, entry: { x: number; y: number }): number => timeTo(world, entry) + (BAR_FROM - byTheLine(entry).along) / (4 * KNOT);
@@ -433,7 +447,7 @@ export function tooEarly(world: World): { from: number; off: boolean } | null {
   // Ordered so, and the order done as soon as she was full and by, she stands off by it still (played as told, 2026-12-28: he had her stand in again, and the pilot put her about).
   const h = v.crew.helm.order, byOrder = v.order?.status === "active" ? v.order.spec.kind !== "make-for" : h.kind === "wind" && !!h.full;
   const off = (byOrder && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90) || (!v.crew.moored && standsOffByOrder(world));
-  if (off) return world.t < bar.from - toTheBar(world, to) ? { from: bar.from, off } : null;
+  if (off) return world.t < namedFrom(bar) - toTheBar(world, to) ? { from: bar.from, off } : null;
   return (far <= OFF_THE_ENTRY && world.t < bar.from - toTheBar(world, to) - NO_MATTER) || standsOnEarly(world, bar) ? { from: bar.from, off } : null;
 }
 
@@ -808,7 +822,7 @@ export function channelChecks(world: World): Seen[] {
   if (bar && me.crew.moored && standsInNow(world, bar)) {
     out.push(noticed("bar-water", { grace: 0, matter: "weigh", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), weigh: "yes" }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } }));
   } else if (bar && standsInNow(world, bar)) {
-    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : { back: String(Math.max(1, Math.ceil(toTheBar(world, orderedPlace(world, ENTRY)!) / 60))), wet: String(Math.max(1, Math.ceil((bar.from - world.t) / 60))) }) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
+    out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : { back: String(Math.max(1, Math.ceil(toTheBar(world, orderedPlace(world, ENTRY)!) / 60))), wet: String(Math.max(1, Math.ceil((namedFrom(bar) - world.t) / 60))), ...(noWayOn(me) ? { lies: "yes" } : {}) }) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
   }
   if (bar && stage !== "offing" && world.t >= bar.from && bar.until - world.t <= SHUTS_WITHIN) {
     out.push(noticed("bar-water", { grace: 0, matter: "going", proposal: null, facts: { until: String(Math.round(bar.until)) } }));

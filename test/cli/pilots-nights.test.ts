@@ -26,8 +26,8 @@ describe("the one night", () => {
   it("a boat may land upon that beach", () => { // all the evening, over sixteen seeds: scripts/one-night-sea.ts
     const s = game(fresh()); expect(tooHardNow(s.clock.world)).toBe(false); execute(s, "wait 10"); expect(tooHardNow(s.clock.world)).toBe(false);
   });
-  it("the orders name it, say that there is no other, and why", () => {
-    const said = orders(fresh()); expect(said).toMatch(/night of the 28th instant, and in no other/); expect(said).toMatch(/daybreak/); expect(said).not.toMatch(OTHER_NIGHT);
+  it("the orders name it, and say that there is no other; the why of it is M. de Kergoat's to tell (test/cli/pilots-orders.test.ts)", () => {
+    const said = orders(fresh()); expect(said).toMatch(/night of the 28th instant, and in no other/); expect(said).not.toMatch(OTHER_NIGHT);
     expect(said).toMatch(/no surf|smooth/);
   });
   it("--night takes the 28th alone for it", () => {

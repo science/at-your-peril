@@ -39,6 +39,9 @@ export function aboutTimeWords(t: number): string {
   return `${said} ${part}`;
 }
 
+/** The hour that `aboutTimeWords` names for a time, as a time (game s): the nearest quarter. */
+export const aboutTime = (t: number): number => t + Math.round(secondOfDay(t) / 900) * 900 - secondOfDay(t);
+
 /** An hour that something lasts until, never given as later than it is: "a little before eight o'clock in the evening" (the second newcomer: told eight of a bar that shut at six minutes to). */
 export function tillWords(t: number): string {
   const said = aboutTimeWords(t), quarter = Math.round(secondOfDay(t) / 900) * 900;

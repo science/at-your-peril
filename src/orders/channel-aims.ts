@@ -3,7 +3,7 @@ import { onSand, sandCloseAboard, shutIn, type OnSand } from "./channel-sand.ts"
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, OUT, barLeft, barWater, beforeItsTime, channelStage, comesUpToPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
 import { BOTH_IN, lyingOutside, meansToLieOut, ONE_TRIP, sitsDownAt } from "./channel-lie-outside.ts";
@@ -302,6 +302,8 @@ export function channelStep(world: World): LevelStep | null {
     aim: "She is too far off to be at the entry with light enough to go in by. Stand back, anchor her outside the sands, and send the boats in when the friends' light shows.",
     remind: "She's too far off to be at the entry by the light, sir. The boats can do it from outside. Shall we stand back, and anchor her there? (anchor outside the sands)",
   };
+  // She would be there before the hour he was told: the pilot calls her in, and the first lieutenant does not ask before him (the user's play, 2026-12-29).
+  if (bar && beforeItsTime(world)) return { aim: `Bring her to the entry, where the ruined spire bears ${halfPointWords(ENTRY_BEARINGS.spire)} and the lone tree ${halfPointWords(ENTRY_BEARINGS.tree)}, once there is water on the bar, at ${aboutTimeWords(bar.from)}. She would be there before it now: the pilot will say when it is time to stand in.` };
   // Asked at half past three from the offing, he said nothing of the water (a captain playing from the page, 2026-12-28).
   const lie = setWhileLying(world), drifts = lie ? `She's set ${setTowards(lie.toward)} while she lies here, sir. ` : "";
   const wait = bar && bar.from > world.t ? `There's no water on the bar for her before ${aboutTimeWords(bar.from)}, but we may be off the entry in good time for it. ` : "";

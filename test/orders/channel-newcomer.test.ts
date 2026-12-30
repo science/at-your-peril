@@ -482,7 +482,7 @@ describe("the first lieutenant's reminder", () => {
     const away = inPool(at(19), false).clock.world; tackleOf(ours(away)).forEach((a) => { if (a.where === "down") a.where = "aboard" as never; }); worlds.push(away);
     const dark = start(); Object.assign(ours(dark).ship, onTheLine(-900), { heading: PILOTS_LINE, u: 1.5 }); dark.t = at(17, 30); worlds.push(dark);
     const pool = start(); Object.assign(ours(pool).ship, onTheLine(0), { heading: PILOTS_LINE, u: 1 }); pool.t = at(16, 30); worlds.push(pool);
-    const laid = session(); say(laid, "lay off the entry for me"); worlds.push(laid.clock.world);
+    const laid = session(); say(laid, "lay off the entry for me"); laid.clock.world.t = at(15, 40); worlds.push(laid.clock.world);
     for (const w of worlds) {
       const words = /\(([^()]*)\)$/.exec(channelStep(w)!.remind!)![1]!;
       for (const one of words.split("; ")) expect(interpretOffline(one.replace(/^or /, ""), contextFor(w)).unresolved, one).toBeFalsy();

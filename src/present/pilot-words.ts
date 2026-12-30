@@ -100,7 +100,7 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
         const light = `the light will show us the marks till ${aboutTimeWords(Number(f.light))}`, back = Number(f.back), wet = Number(f.wet);
         if (f.now) return `There's water on the bar for her now, Captain, and ${light}. Shall we stand in for the entry?`;
         // The hour first, by the clock, and then why he speaks before it: twice a captain with another hour in his head took the call for far too early (T267).
-        return `There'll be water on the bar for her at ${aboutTimeWords(Number(f.open))}, Captain, and it will take about ${minutesWords(back)} to work her back to it by the entry. If we go now, ${back - wet <= AS_IT_COMES ? "she'll come to the bar as the water does" : "the water will be there before her"}, and ${light}. Shall we stand in for the entry?`;
+        return `There'll be water on the bar for her at ${aboutTimeWords(Number(f.open))}, Captain, and ${f.lies ? "once she has filled, and has her way on her, " : ""}it will take about ${minutesWords(back)} to work her back to it by the entry. If we ${f.lies ? "fill" : "go"} now, ${back - wet <= AS_IT_COMES ? "she'll come to the bar as the water does" : "the water will be there before her"}, and ${light}. Shall we stand in for the entry?`;
       }
       return f.from ? `There's not the water on the bar for her yet, Captain. I'd not cross it before ${aboutTimeWords(Number(f.from))}. Stand off to windward again, and come back to it then: if she lies to, the tide will set her past it.${f.standOff ? ` (${f.standOff})` : ""}`
         : `Mind the bar, Captain. There's water on it for you till ${tillWords(Number(f.until))}, and after that you're here till morning.`;

@@ -187,7 +187,7 @@ describe("at the entry, with the water there", () => {
   });
 
   it("with the order in hand already, he says that it is in hand and does not ask for it again", () => {
-    const w = put(-3300, 60, at(15, 32), 100); expect(channelStep(w)!.remind).toMatch(/\(make for the entry\)/);
+    const w = put(-3300, 60, at(15, 38), 100); expect(channelStep(w)!.remind).toMatch(/\(make for the entry\)/);
     issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
     expect(channelStep(w)).toMatchObject({ aim: expect.stringMatching(/^She is standing in for the entry/) }); expect(channelStep(w)!.remind).toBeUndefined();
     const off = put(-2700, 300, at(15, 5)); expect(channelStep(off)!.remind).toMatch(/\(full and by on the larboard tack\)/);
@@ -240,7 +240,7 @@ describe("at the entry, but wide of the line", () => {
   });
 
   it("nor as she is being put about, nor with the order given already", () => {
-    const off = () => put(-3600, 0, at(15, 30), 100);
+    const off = () => put(-3600, 0, at(15, 36), 100);
     expect(said(off())).toContain("bar-water:open");
     const w = off(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); execute(s, "wear ship");
     expect(said(w)).not.toContain("bar-water:open");
