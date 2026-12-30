@@ -68,7 +68,7 @@ A captain who takes a raid whenever one is put to him has 1.46 with fifty and 1.
 
 "It's possible for the captain to anchor further out, send the cutter and jolly boat in, and get back one only one boatload of royalist soliders (maybe 20?). So playing it safe isn't terrible but they'll lose enough men in the first raid that the rest have to go forward with marines/sailors and have higher risk of failure."
 
-Built: from outside the sands the boats bring off 22, and are back between half past eight and ten. The soldiers are off the beach by nine (decided here), which is what makes it one load.
+Built: from outside the sands the boats bring off 22. What makes it one load is the water (T277, 2026-12-29; `the-pilots-channel.md`, "The water ends the ferrying"). There is enough at the beach for the trip that lands the four and for no second, so their officer has a load waiting with the friends, and it comes back in the same boats, by about half past seven. Until then it was nine o'clock that ended it, and the load was fetched by a second trip.
 
 ## Steps
 

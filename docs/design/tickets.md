@@ -17,7 +17,7 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
-### T277. Why the boats cannot fetch soldiers all night (the user, 2026-12-29) *Being built.*
+### T277. Why the boats cannot fetch soldiers all night (the user, 2026-12-29) *Built 2026-12-29 (`the-pilots-channel.md`, "The water ends the ferrying").*
 
 The user: "We need a reason why the captain can't just take the ship out into deeper waters and keep ferrying the cutter and jolly boat into the beach to pull off more soldiers all night"; "a reasonably factual answer". And: "The patrol, and the commander of the royalist troops tells the captain this during the on-boarding: soldiers that can[not] be collected by midnight are ordered to disperse and hide. Then the reports come in from the cutter and jolly boat officers that "we can't pick up any more men, the water is too low, and the mud between the coast and the boats is waist deep and the men will drown trying to get to the boats. We'll have to leave them" (in period speech)".
 

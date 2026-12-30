@@ -52,6 +52,15 @@ A ship that lifted on the rock and came down again was bilged afresh each time, 
 
 `leftAlone` (`src/command/left-alone.ts`), asked at the head of `runLine` (`session.ts`), so by both paths: with a time it is `wait N`, with none it is `next`, and "I'll be below" before it sends him down as the clock runs. A thing that is named ("when the light shows", "when we are off the cove") is left to the waits, which read it already.
 
+## The water ends the ferrying (2026-12-29, T277)
+
+Plan, hours and figures: `the-pilots-channel.md`, "The water ends the ferrying". It replaces nine o'clock and the boats' bar in every older entry on the soldiers of the pilot's channel (`goneBefore`, `goneUp`, `lastOverBar`, `barDryFor`, `keptForBar` and `boatBar` are gone).
+
+- **The rule** is in `src/orders/ferry.ts`: `flatDries` (the hour for a boat), `lastToBeach`, `tooShoalFor`, `tripsTillGone` (it takes the boat now), and `flatServes` at the edge of the flat, for the cutter in `landing.ts` and the jolly boat in `stepJolly`. `Ferried.left` is that the captain has been told; `soldiersGone` waits for it, and for any boat still on her way in.
+- **From outside** the soldiers come back with the boats that land the four: `waitingWithFriends`, `goesWithFour`; a `Landing` to land may have a `load`. `backWithFour` (`trips.ts`) is how many.
+- **Words:** `ferryWords` (`service-answers.ts`), `wayOffAnswer`, `tripsAnswer`, `ONE_TRIP` (`channel-lie-outside.ts`). Tests: `test/orders/ferry-water.test.ts`.
+- **Found:** `flatDries` has no end while `world.channel` is not yet set, so a level sets the light's hour after its channel.
+- **Not settled:** the four may still be landed over the mud by a boat that comes in late.
 ## An idle week remarked on; a vessel run ashore is done with (2026-12-29, T276)
 
 - **The council** (`council-words.ts`, `doneNothing`): on the last choice of three, when she has kept the offing with both of the others, the first lieutenant says so, and the soldiers' officer asks again when they are to land. An earlier morning already had its remark on two quiet days; the review had said that there was none.

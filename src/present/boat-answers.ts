@@ -31,7 +31,7 @@ const fromThePool = (world: World): BoatTrips[] | null => (channelStage(world) =
 /** "How many trips can we make?" */
 export function tripsAnswer(world: World): string {
   const t = tripsFor(world), men = soldiersOf(world);
-  if (men && !t && soldiersGone(world)) return "None, sir: the soldiers were to be off the beach by nine, and there's nobody there to fetch.";
+  if (men && !t && soldiersGone(world)) return "None, sir: there's too little water left for a boat to come to them.";
   if (men && !t && inTheWood(world)) return "No more tonight, sir, from out here: all who came down to the beach are aboard, and the rest are in the wood. They won't come down without a ship in the pool.";
   if (men && !t) return `There are no more to fetch, sir: we have all ${countWords(men.count)} of them aboard.`;
   if (!t) return oneTrip(world);
@@ -39,11 +39,12 @@ export function tripsAnswer(world: World): string {
   if (!first) return `We've no boat left to send for them, sir, and there are ${still}.`;
   const pool = fromThePool(world);
   if (pool) {
-    const n = t.boats.reduce((k, b) => k + (b.trips ?? 0) * b.holds, 0), till = t.gone === undefined ? "" : n ? ` ${t.dries ? "The bar will be dry for the boats" : "They'll be off the beach"} by ${t.dries ? aboutTimeWords(t.dries) : "nine"}, and till then there's time for ${list(t.boats.filter((b) => b.trips).map((b) => `${trips(b.trips!)} of the ${b.name}`))}: ${countWords(Math.min(n, t.left, men?.ferried?.seen ? Infinity : oneLoad(world)))} men, at the most${men?.ferried?.seen ? "" : ", for no more will come down without a ship in the pool"}.` : t.dries ? " The bar would be dry before she was out over it again." : " They'll be off the beach by nine, and she'd not be there in time.";
+    const n = t.boats.reduce((k, b) => k + (b.trips ?? 0) * b.holds, 0), till = t.gone === undefined ? "" : n ? ` There'll be no water for a boat to come to them after ${tillWords(t.gone)}, and till then there's time for ${list(t.boats.filter((b) => b.trips).map((b) => `${trips(b.trips!)} of the ${b.name}`))}: ${countWords(Math.min(n, t.left, men?.ferried?.seen ? Infinity : oneLoad(world)))} men, at the most${men?.ferried?.seen ? "" : ", for no more will come down without a ship in the pool"}.` : ` There'll be no water for a boat to come to them after ${tillWords(t.gone)}, and she'd not be there in time.`;
     if (!marksSeen(world) || t.boats.every((b) => !b.trips)) return `From out here the ${first.name} would be ${long(first.takes)} upon each trip, sir.${till}`;
     return `From out here the ${first.name} would be ${long(first.takes)} upon each trip, sir. ${each(pool).replace(/^The (.*?), sir, and/, "From the pool the $1, and")}. That's ${trips(Math.ceil(t.left / first.holds))} for the ${first.name} alone, to bring off ${countWords(t.left)}.${till}`;
   }
-  if (t.shut) return `As many as they'll stay for, sir, now the bar has shut on us: we can't have her out before the next tide.${t.gone === undefined ? "" : " They'll be off the beach by nine."} ${each(t.boats).replace(", sir,", ",")}. There are ${still}.`;
+  if (t.shut && t.boats.every((b) => !(b.trips ?? 1))) return `None, sir: there's too little water left for a boat to come to them. There are ${still}.`;
+  if (t.shut) return `As many as the water will let us, sir, now the bar has shut on us: we can't have her out before the next tide.${t.gone === undefined ? "" : ` There'll be none for a boat to come to them after ${tillWords(t.gone)}.`} ${each(t.boats).replace(", sir,", ",")}. There are ${still}.`;
   if (t.by === undefined) return `${each(t.boats)}. There are ${still}.`;
   const room = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
   if (!room) return `There's no time for another, sir, if the ship's to be out over the bar on this tide. There are ${still}.`;

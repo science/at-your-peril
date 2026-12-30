@@ -390,21 +390,21 @@ describe("the first lieutenant's reminder", () => {
   });
 
   // From half a mile the cutter was not back from the four till twenty-seven minutes to eight, and lay dry on the bar with the second load (2026-12-28).
-  it("from further out there is time for the jolly boat's load, and he says so", () => {
-    expect(channelStep(outside().clock.world)!.remind).toMatch(/jolly boat for six of the soldiers.*bar would be dry.*Shall we send the four in\?/s);
+  it("from further out there is water for the one trip, and he says so", () => {
+    expect(channelStep(outside().clock.world)!.remind).toMatch(/water for this trip, and for no other.*both of them now.*Shall we send them both\?/s);
   });
 
   it("outside the sands in the dark, their light showing: what may still be done is laid before him, and a yes sends the four in", () => {
     const s = outside(-2350), w = s.clock.world;
     const step = channelStep(w)!;
-    expect(step.aim).toMatch(/light is showing.*cutter.*load of the soldiers.*nine.*compass and the lead/s);
-    expect(step.remind).toMatch(/about twenty of them.*Shall we send the four in\?.*\(answer with one light, and land the passengers.*\)/s);
+    expect(step.aim).toMatch(/light is showing.*cutter.*jolly boat.*load of the soldiers.*that trip and no other.*compass and the lead/s);
+    expect(step.remind).toMatch(/about twenty of them.*Shall we send them both\?.*\(answer with one light, and land the passengers.*\)/s);
     say(s, "next"); const said = say(s, "yes"); expect(said).toMatch(/One light/); expect(said).toMatch(/Land the passengers at the cove/);
   });
 
-  it("too late in the evening for a load before nine, he does not promise one", () => {
-    const s = outside(), w = s.clock.world; w.t = (19 + 40 / 60 - 8) * 3600;
-    expect(channelStep(w)!.remind).toMatch(/no time.*soldiers.*nine.*Shall we send them in\?/s); expect(channelStep(w)!.aim).not.toMatch(/bring off one load/);
+  it("too late in the evening for a load while there is water, he does not promise one", () => {
+    const s = outside(), w = s.clock.world; w.t = (19 - 8) * 3600;
+    expect(channelStep(w)!.remind).toMatch(/water will have left that beach.*soldiers.*Shall we send them in\?/s); expect(channelStep(w)!.aim).not.toMatch(/bring back a load/);
   });
 
   it("the four landed from there, he is told that the soldiers are left", () => {
@@ -414,7 +414,7 @@ describe("the first lieutenant's reminder", () => {
     expect(channelStep(w)!.aim).toMatch(/Heave to.*cutter/); expect(channelStep(w)!.remind).toMatch(/swayed out.*Shall we heave to\? \(heave to\)/);
     say(s, "heave to");
     let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
-    expect(said).toMatch(/passengers are landed, and it counts\. The twenty-two royalists are upon the beach till nine/s);
+    expect(said).toMatch(/passengers are landed, and it counts\. (?:The [a-z-]+ royalists are upon the beach yet, and the water will have left it|[A-Z][a-z-]+ of the royalists are coming off in the boats)/s);
     expect(said).not.toMatch(/night's work is done/);
   }, 120_000);
 

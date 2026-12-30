@@ -17,6 +17,8 @@ const OUT_OF_SIGHT = 5400;
 /** Daybreak of the 29th of November (game time, s): seven in the morning. ESTIMATE. */
 const DAYBREAK = 23 * 3600;
 
+/** The ebb leaves the beach, and no boat can come to them (game time, s): about half past seven (ferry.ts, `flatDries`). */
+const LAST_WATER = 11.5 * 3600;
 /** She lay so long on the sand (s) before it is any part of the night's story: a touch, and off again, is none. ESTIMATE. */
 const LAY_THERE = 1800;
 /**
@@ -25,7 +27,7 @@ const LAY_THERE = 1800;
  */
 function whileAground(world: World): { words: string; waiting: boolean } | null {
   const lay = ours(world).layAground;
-  return lay && lay.to - lay.from >= LAY_THERE ? { words: `on the sand from ${hour(lay.from)} until ${aboutTimeWords(lay.to)}`, waiting: lay.from < (soldiersOf(world)?.ferried?.until ?? Infinity) } : null;
+  return lay && lay.to - lay.from >= LAY_THERE ? { words: `on the sand from ${hour(lay.from)} until ${aboutTimeWords(lay.to)}`, waiting: lay.from < LAST_WATER } : null;
 }
 
 /** Told of the pilot's channel alone, with the four ashore; nothing elsewhere. */
@@ -41,7 +43,7 @@ export function nightOutWords(world: World): string[] {
   const soldiers = !left
     ? `${below(capital(all))} The arms that Captain d'Auvergne has found for them are in the hold under their feet, and when M. de Kergoat hears of it he takes a lantern and goes down to look at the cases before he will eat.`
     : n ? `${below(`${capital(countWords(n))} of ${all}`)} M. de Kergoat has been round them with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore. He does not ask you what can be done for them, for the wood ${day ? "was" : "is"} to be beaten at daybreak, and he knows how far it is to the next one.`
-    : `${some ? `${capital(countWords(some))} of ${all} came down to the beach, and` : capital(all)} waited${some ? "" : " on the beach"} for your boats until ${soldiersGone(world) ? "nine o'clock" : "you were gone"}${some ? ". The rest had not left the wood" : ""}, and ${day ? "had only what was left of the night" : "they have only until daybreak"} to find some other place to hide in. Captain d'Auvergne has arms in your hold for a company of men that he has not got, and as there is to be no letter about it you will have to tell him so to his face.`;
+    : `${some ? `${capital(countWords(some))} of ${all} came down to the beach, and` : capital(all)} waited${some ? "" : " on the beach"} for your boats until ${soldiersGone(world) ? "the tide had left the beach" : "you were gone"}${some ? ". The rest had not left the wood" : ""}, and ${day ? "had only what was left of the night" : "they have only until daybreak"} to find some other place to hide in. Captain d'Auvergne has arms in your hold for a company of men that he has not got, and as there is to be no letter about it you will have to tell him so to his face.`;
   const ashore = `The four ${four.met === false ? "are ashore" : "were met upon the beach"}, and by the time that it is light they should be ten miles inland, where you can be of no more use to them until the night on which they are to be fetched.`;
   const pilot = pilotAway(world) ? ["Renouf and the jolly boat's crew were still pulling after you when you made sail. He has been farther than this in an open boat, and in worse weather, and some time tomorrow it should bring them into Jersey with something to say to you."] : [];
   const log = "Mr Penhallow brings you the log to sign. He has written in his best hand that the Pelican stood off and on all night to annoy the enemy's coasting trade, and saw none of it; and he asks you, with a perfectly grave face, whether there is anything that you would wish to add.";

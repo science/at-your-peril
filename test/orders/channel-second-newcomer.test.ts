@@ -47,7 +47,7 @@ function there(o: There = {}): Session {
 
 describe("a boat coming back to the ship fast on the sand", () => {
   it("is pulled to her, as to a ship at anchor, and not left beating about in shoal water under her lugs", () => {
-    const s = there({ along: 156, off: -42, t: at(19, 31), heading: PILOTS_LINE });
+    const s = there({ along: 156, off: -75, t: at(19, 4), heading: PILOTS_LINE }); // while there is water for the boat at the beach
     say(s, "wait 1");
     expect(ours(s.clock.world).ship.aground).toBeTruthy();
     say(s, "bring off the soldiers");
@@ -179,7 +179,7 @@ describe("on the sand", () => {
   });
 
   it("the aim does not have the passengers landed when they are in the boat", () => {
-    const s = there({ ashore: false, along: 156, off: -60, t: at(19, 50), heading: PILOTS_LINE });
+    const s = there({ ashore: false, along: 156, off: -75, t: at(19, 10), heading: PILOTS_LINE });
     say(s, "wait 1");
     expect(channelStep(s.clock.world)!.aim).toMatch(/land the passengers/);
     say(s, "land the passengers at the cove"); say(s, "wait 8");

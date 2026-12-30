@@ -902,7 +902,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "NoSuchBerth": return `There's no berth in ${numberWords(Number(d.asked))} fathoms near us that I'd trust, sir: I'll bring her to an anchor here.`;
     case "PartyAway": return d.again ? "The passengers are in the boat again, sir, and she's away." : "The passengers are in the boat, sir, and she's away. The old gentleman desires me to thank you for his passage. The young woman felt the oars all along, to see that they were muffled, before she'd sit down.";
     case "SurfFair": return SURF_FAIR;
-    case "NightPlan": return `${d.dark ? "They'll show us their light as soon as the sun's down" : `Their light's due at ${d.hour}`}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat${d.last === "only" ? ". If they've had nothing from us by nine, they'll be gone, and there's no other night for it" : `; two, and they'll go home${d.leave ? `. If they've had nothing from us by nine, they'll go home too${d.last ? ", and this is the last night they come" : ", and come down again tomorrow night"}` : " and look for us tomorrow night"}`}.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
+    case "NightPlan": return `${d.dark ? "They'll show us their light as soon as the sun's down" : `Their light's due at ${d.hour}`}, sir, and ${d.near ? "we should see it from here" : "we're too far off to be sure of it: within two miles would do"}. One light from us, and they'll look for the boat${d.last === "only" ? `. If they've had nothing from us by ${d.until}, there'll be no water left for a boat to come to them, and there's no other night for it` : `; two, and they'll go home${d.leave ? `. If they've had nothing from us by nine, they'll go home too${d.last ? ", and this is the last night they come" : ", and come down again tomorrow night"}` : " and look for us tomorrow night"}`}.${d.soon ? " There's nothing to do till then but wait. (wait for the light)" : ""}`;
     case "ToldTomorrow": return d.told ? "Two lights shown, sir, and theirs has gone in: they've gone home." : `Two lights shown, sir. ${unseenWords((d.why ?? "far") as Unseen)}`;
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
@@ -1774,7 +1774,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "leave-the-night":
       return end(f.last === "only" ? "There's no other night, sir. That wood's to be beaten at daybreak, and there are a hundred and twenty men there who are looking for us." : "This is the last of the three nights, sir: they'll not come down again.");
     case "friends-gone":
-      return end(`It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}${f.last === "only" ? ": there's nobody upon that beach now, and there's no other night for it" : `: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}`}.`);
+      return end(f.last === "only" ? `The water's gone from before that beach, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}. No boat can come to them now, and there's no other night for it.` : `It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
     case "leave-the-day":
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
     case "make-for-port": {
@@ -2461,12 +2461,13 @@ function landingWords(d: Record<string, unknown>): string {
   const quiet = d.beach === "passed" ? ` There were soldiers about: the boat lay in under the rocks with her oars in until they had gone along the top of the beach.` : "";
   // Met on the beach by their friends, or not (NB17).
   const met = d.met === true ? ", and their friends were on the beach to meet them" : "";
+  const soldiers = d.soldiers ? ` He has ${countWords(Number(d.soldiers))} of the soldiers in her, who were waiting there with them.` : "";
   const people = !d.passengers || d.broughtOff ? ""
     : d.how !== "land" ? " The old gentleman was the first up the side, sir. He's wet to the waist, and desires his compliments to you."
     : d.met === true ? ` The young woman went up the sand alone, and ${who} kept the others in the boat till she showed him her hand.` : "";
   const alone = d.met === false ? " No one was on the beach to meet them: they went up alone." : "";
   const lay = d.lay ? ` They lay still on the sand ${times(Number(d.lay))} while a lantern went by, sir, and that is what kept him.` : "";
-  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${lay}${roundNote(d, who)}${people}${alone}${quiet}`;
+  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${lay}${roundNote(d, who)}${people}${soldiers}${alone}${quiet}`;
 }
 
 const ROUNDS_WHY: Record<string, string> = {

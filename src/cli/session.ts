@@ -2373,8 +2373,9 @@ function nightOver(s: Session): string[] {
 function workDone(world: World): string {
   const within = (channelStage(world) ?? "offing") !== "offing", left = ferryLeft(world), men = soldiersOf(world)?.name ?? "";
   if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${countWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
-  const time = tripsFor(world)?.boats.some((b) => b.trips);
-  if (left) return `(The passengers are landed, and it counts. T${theCount(left).slice(1)} ${men.replace(/^the /, "")} are upon the beach till nine${time ? ", and the boats may bring some of them off from here" : ", and no boat sent from here could have them off in time"}. Stand out to sea before daylight, or quit now to leave it.)`;
+  const shore = onBeach(world), time = tripsFor(world)?.boats.some((b) => b.trips), royalists = men.replace(/^the /, "");
+  if (left && !shore) return `(The passengers are landed, and it counts. ${countWords(left).replace(/^./, (x) => x.toUpperCase())} of the ${royalists} are coming off in the boats. When they are aboard, stand out to sea before daylight; or quit now to leave it.)`;
+  if (left) return `(The passengers are landed, and it counts. T${theCount(shore).slice(1)} ${royalists} are upon the beach yet${time ? ", and the boats may bring some of them off from here while there is water" : ", and the water will have left it before a boat sent from here could come to them"}. Stand out to sea before daylight, or quit now to leave it.)`;
   return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
 }
 

@@ -75,6 +75,9 @@ const BAR = { ...PILOTS_BAR, half: 200 };
 const POOL = { dries: 4.5, radius: 120 };
 /** The beach: where the sands meet it, and its slope up to the head of it. */
 const BEACH = { foot: 150, slope: 15, top: 13 };
+/** The flat between the pool and the beach, as high as the sands: how much it dries (m), how far in from the middle of the pool a boat comes to it, and how broad it is (m). The ebb leaves mud upon it (T277). */
+const POOL_EDGE = POOL.radius + (SANDS.dries - POOL.dries) * CHANNEL.slope;
+export const PILOTS_FLAT = { dries: SANDS.dries, along: POOL_EDGE, wide: PILOTS_POOL.y - POOL_EDGE - BEACH.foot };
 /** The cove's beach lies between these eastings; beyond them the shore comes out on either hand to a headland, and runs on (the user, 2026-12-28: "coastline that looks real"). */
 const COVE = { half: 380 };
 /** Where the shore lies (y, m), by easting, before the sea has worn it: joined smoothly. */

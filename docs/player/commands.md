@@ -1557,8 +1557,9 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro
                                     till all are aboard, or the tide is short: then one trip at a
-                                    time, at your word. "Anchor outside the sands" lies out of the
-                                    channel, with time for one load. "send both boats"
+                                    time, at your word. By half past seven the boats have no water
+                                    to come to the beach. "Anchor outside the sands" lies out of the
+                                    channel, with water for one trip: "send both boats"
   have the boats meet us outside    (the pilot's channel) they come out to the ship over the bar
 Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
 "where are they?", "call off the landing" (the pilot's channel has no other night).

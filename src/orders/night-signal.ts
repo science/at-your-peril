@@ -83,7 +83,7 @@ export function tellPlan(world: World): GameEvent[] {
   if (!anchored && !(slow && lyingOff(world, cove))) return [];
   sv.planTold = true;
   const h = eveningHour(l.from);
-  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, ...(inPoolTillDark(world) ? { dark: true } : {}), near: offThem(world) <= LANTERN_RANGE, ...(l.until === undefined ? {} : { leave: true }), ...(mayComeAgain(world) ? {} : { last: oneNight(world) ? "only" : true }), ...(world.t > l.from - LEAST_WAIT ? { soon: true } : {}) } }];
+  return [{ t: world.t, type: "NightPlan", significance: 1, data: { hour: `${h.hour} ${h.part}`, ...(inPoolTillDark(world) ? { dark: true } : {}), near: offThem(world) <= LANTERN_RANGE, ...(l.until === undefined ? {} : { leave: true, until: eveningHour(l.until).hour }), ...(mayComeAgain(world) ? {} : { last: oneNight(world) ? "only" : true }), ...(world.t > l.from - LEAST_WAIT ? { soon: true } : {}) } }];
 }
 
 /** How far off the friends' light the master has her (m), by the cove he knows. */

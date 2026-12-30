@@ -26,6 +26,6 @@ it("their light showing, he offers the boats; and while there is water on the ba
   const words = said(s.clock.world); expect(words).toMatch(/cutter/); expect(words).toMatch(/one light/); expect(words).toMatch(/soldiers/); expect(words).toMatch(/lead/); expect(words).not.toMatch(/tomorrow|night of the three/);
 });
 
-it("past nine there is nobody to go in for: he would stand out to sea", () => {
-  const words = said(off(-2300, at(21, 5))); expect(words).toMatch(/\(stand out to sea\)/); expect(words).not.toMatch(/tomorrow|let go the anchor/);
+it("the water gone from the beach, there is nobody to go in for: he would stand out to sea", () => {
+  const words = said(off(-2300, at(19, 40))); expect(words).toMatch(/\(stand out to sea\)/); expect(words).not.toMatch(/tomorrow|let go the anchor/);
 });

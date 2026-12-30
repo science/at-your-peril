@@ -6,7 +6,7 @@ import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
 import { BAR_FROM, OUT, barLeft, barWater, channelStage, comesUpToPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
-import { lyingOutside, meansToLieOut, sitsDownAt } from "./channel-lie-outside.ts";
+import { BOTH_IN, lyingOutside, meansToLieOut, ONE_TRIP, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
 import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
@@ -15,7 +15,7 @@ import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { LINE, lineFirst } from "./to-the-line.ts";
 import { ferryLeft, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
-import { JOLLY_HOLDS, loadAfterFour, tripsFor } from "./trips.ts";
+import { backWithFour, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { setTowards } from "./tide-set.ts";
@@ -58,18 +58,15 @@ function outsideStep(world: World): LevelStep | null {
 
 /** Their light showing, and she outside with no other night for it: the boats, for the four and for as many of the soldiers as there is time for. */
 function fromOutside(world: World): LevelStep | null {
-  const men = loadAfterFour(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
+  const men = backWithFour(world), entry = entryUnlaid(world) ? "lay off the entry for me" : "make for the entry";
   // While there is water on the bar she may still be taken in for all of them, blind, if he will risk her.
   const feel = barLeft(world) ? "; or feel the way in for all of them, by the compass and the lead" : "", or = barLeft(world) ? `; or ${entry}, and feel the way in by the lead` : "";
-  return withTide(world, men > JOLLY_HOLDS ? {
-    aim: `Their light is showing. Send the four in from here in the cutter, and bring off one load of the soldiers before they leave the beach at nine${feel}.`,
-    remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here, but the boats can do it: the four in the cutter, and then one load of the soldiers before nine. That's about twenty of them. Shall we send the four in? (answer with one light, and land the passengers${or})`, task: true,
-  } : men ? {
-    aim: `Their light is showing. Send the four in from here in the cutter, and the jolly boat for ${countWords(men)} of the soldiers once they are ashore${feel}.`,
-    remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here: the four in the cutter, and the jolly boat for ${countWords(men)} of the soldiers. The bar would be dry before the cutter could be in and out a second time. Shall we send the four in? (answer with one light, and land the passengers${or})`, task: true,
+  return withTide(world, men ? {
+    aim: `Their light is showing. Send the four in from here in the cutter, and the jolly boat with her: the boats bring back a load of the soldiers, and there will be water for that trip and no other${feel}.`,
+    remind: `Their light's showing, sir, and we've no marks to go in by. It's a long pull from here, but the boats can do it. ${ONE_TRIP} Shall we send them both? (${BOTH_IN}${or})`, yes: BOTH_IN, task: true,
   } : {
-    aim: `Their light is showing. Send the four in from here in the cutter: there is no time to fetch the soldiers after it${feel}.`,
-    remind: `Their light's showing, sir, and we've no marks to go in by. The cutter can take the four in from here, but there's no time to fetch any of the soldiers after it: they leave the beach at nine. Shall we send them in? (answer with one light, and land the passengers${or})`, task: true,
+    aim: `Their light is showing. Send the four in from here in the cutter: there will be no water by then to bring the soldiers off${feel}.`,
+    remind: `Their light's showing, sir, and we've no marks to go in by. The cutter can take the four in from here, but the water will have left that beach before she could bring any of the soldiers off it. Shall we send them in? (answer with one light, and land the passengers${or})`, task: true,
   });
 }
 
@@ -98,10 +95,10 @@ export function darkStep(world: World): LevelStep | null {
       remind: `The marks are gone with the light, sir. She may go on by the compass, with a man in the chains: the deeper water is the channel. Shall we feel our way in? (steer ${steer}; let go the anchor in the pool)`,
     };
   }
-  // Past nine there is nobody to go in for, on this night or any other.
+  // The water gone from the beach, there is nobody to go in for, on this night or any other.
   if (friendsGone(world) && !world.service?.ended) return {
-    aim: "There is nobody upon the beach now, and there is no other night for it. Stand out to sea.",
-    remind: "It's past nine, sir, and there's nobody upon that beach now. Shall we stand out to sea? (stand out to sea)",
+    aim: "There is no water left for a boat to come to the beach, and there is no other night for it. Stand out to sea.",
+    remind: "There's no water left for a boat to come to that beach, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)",
   };
   // Outside yet, neither the entry nor the line can be found by eye.
   return { aim: "The light is gone, and the marks with it. Lie outside the sands, and send the boats in when the friends' light shows." };
@@ -152,15 +149,17 @@ export function channelStep(world: World): LevelStep | null {
     if (atIt && lies && !sand && !me.crew.moored && me.crew.manoeuvre?.kind !== "heave-to" && !me.stopping && me.ship.u >= 0.5) return byTheLine(me.ship).along > OUT ? { aim: `She is over the bar. Hold on ${out} till she is clear of the sands, and lie to there for the boats.` }
       : { aim: "She is over the bar, and clear of the sands: take the way off her, and lie to for the boats.", remind: "We're clear of the sands, sir, and the boats are coming out after us. Shall we heave to for them? (heave to)" };
     if (lies && !sand && men?.where === "ashore" && left && soldiersGone(world)) return { aim: `The boats are out yet with the last of ${men.name}. Wait for them, and then stand out to sea.` };
-    if (lies && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. They are off the beach by nine: then stand out to sea.` };
+    if (lies && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. There will be no water for another after it: then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && time.length && me.ship.u < 0.5) return {
-      aim: `Bring off a load of ${men.name} from here, before they go up from the beach at nine. Then stand out to sea.`,
-      remind: `The soldiers are on the beach, sir, till nine, and there's time for the boats to bring some of them off from here. It's ${aboutWords(time[0]!.takes)} there and back. Shall we send for them? (send both boats for the soldiers; or stand out to sea)`,
+      aim: `Bring off a load of ${men.name} from here, while there is water for a boat to come to them. Then stand out to sea.`,
+      remind: `The soldiers are on the beach, sir, and there's water yet for the boats to bring some of them off from here. It's ${aboutWords(time[0]!.takes)} there and back. Shall we send for them? (send both boats for the soldiers; or stand out to sea)`,
       yes: "send both boats for the soldiers", task: true,
     };
-    if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: "They're ashore, sir, and she's clear of the sands: there's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)" };
+    // Those yet on the beach are not passed over (T277).
+    const lost = men?.where === "ashore" && !f!.left && left > 0 ? " There's no time from here for a boat to come to the soldiers who are left before the water goes from that beach." : "";
+    if (byTheLine(me.ship).along <= OUT) return { aim: "Done: the passengers are ashore, and she is clear of the sands. Stand out to sea before daylight.", remind: `The four are ashore, sir, and she's clear of the sands.${lost} There's nothing to keep us here. Shall we stand out to sea before daylight? (stand out to sea)` };
     // On the sand with men yet on the beach: the boats float where she does not, and nobody said so (played on the page, 2026-12-29).
-    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !f!.boat && !f!.jolly && tripsFor(world)?.boats.some((b) => tripsTillGone(world, b.takes) > 0)) return {
+    if (sand && !sand.lifts && men?.where === "ashore" && left && !f!.held && !f!.boat && !f!.jolly && tripsFor(world)?.boats.some((b) => tripsTillGone(world, b.takes, b.id) > 0)) return {
       aim: `She is on the sand till the morning tide. Bring off ${men.name} meanwhile, ${countWords(left)} of them: the boats float where she does not.`,
       remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are on the beach, sir, ${countWords(left)} of them, and the boats can go in from where she lies, sand or no sand. Shall we send for them? (send both boats for the soldiers)`, task: true,
     };

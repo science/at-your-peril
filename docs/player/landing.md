@@ -453,7 +453,7 @@ is there too. The master then offers the nearest course that she can lie. Answer
 she keeps the old course. Come to the entry from up-tide, and you have room to spare.
 
 **One night.** The order gives you the 28th of November and no other. There is water on the bar from a quarter to four until a quarter past seven, and the marks can be made
-out until a quarter to five. The men on the beach go up from it at nine, and by daybreak they will have been hunted down. If the four are not landed that night the service has
+out until a quarter to five. The boats have water to come to the beach until about half past seven. Those who have not been fetched by midnight are under orders to disperse and hide, for the French walk the sands at low water, and by daybreak most of them will have been hunted down. If the four are not landed that night the service has
 failed. `Call off the landing` gives it up, and the master asks first. If you miss the marks, anchor outside the sands and send the boats: they can land the four, and bring off one load.
 
 **It begins at the chart.** When the page opens you are in your cabin, with the clock stopped and the chart up. Two pages lie over it. The first
@@ -536,10 +536,14 @@ Their friends watch for you from sunset. They show their light a minute or so af
 "Bring off the soldiers" puts the cutter to it. She takes sixteen at a time beside her own people, and goes to and fro without another order till all are aboard. A trip takes her nearly twenty minutes. "Send the jolly boat for the soldiers" puts
 the jolly boat to it too, with six at a time. The first lieutenant counts them up the side: "Sixteen of them up the side, sir, and a hundred and four on the beach yet." "How many soldiers are left?" asks him.
 
-**From outside the sands.** You need not take the ship in. Anchor off the entry, and the friends show their light at half past five. Send the four in with the cutter. She is back at about seven, or later if you lie farther out. `Send both boats for the soldiers` then brings off one load, twenty-two men. No more come down than two boats hold: their officer keeps the rest in the wood until there is a ship in the pool.
-There is no time for more. The boats have water on the bar for more than an hour after it has shut on the ship, till about twenty to nine, and the first lieutenant will not send one that would be dry on it coming out: from outside they must be away by about twenty past seven. Lie close off the entry, then: from half a mile farther out the cutter is not back from landing the four in time to go again, and only the jolly boat's six come off. The soldiers go up from the beach at nine, whoever is left, for the tide is running off the sands and there is nowhere there to stand unseen. It puts nothing at risk, and it leaves a hundred men behind who would have been worth having in the raids afterwards.
+**From outside the sands.** You need not take the ship in. Anchor off the entry, and the friends show their light at half past five. There will be water for one trip and no second, so send both boats at once: `answer with one light, and land the passengers, and send the jolly boat for the soldiers`,
+or say yes when the first lieutenant asks it. The four go in the cutter. As many of the soldiers as two boats hold are waiting with the friends, and when the four are out of her they get in: sixteen in the cutter, and six in the jolly boat. The cutter sent alone brings back her sixteen. The boats are back soon after seven, or later if you lie farther out.
+Their officer keeps the rest in the wood, and will not bring them down without a ship in the pool. It puts nothing at risk, and it leaves a hundred men behind who would have been worth having in the raids afterwards.
 
-Two things limit it. The bar shuts at about eight o'clock, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
+**The water ends it.** Between the pool and the beach is a flat of sand as high as the banks. By about half past seven the ebb has left too little water on it to float a boat with men in her, and what is left is mud to a man's waist. A boat that comes to it too late turns back with nobody.
+Her officer reports it, once in the night, and those still on the beach must be left. A boat must be in at the beach by about twenty past seven to load and be off again. The morning's tide is no second chance: by then they have dispersed.
+
+Two things more limit it in the pool. The bar shuts at about a quarter past seven, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
 once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and she will be seen. And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
 work. Those who are left are left.
 

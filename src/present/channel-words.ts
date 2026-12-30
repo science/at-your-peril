@@ -135,7 +135,7 @@ function jollyFetching(world: World): string | null {
   switch (b?.stage) {
     case undefined: return null;
     case "lowering": return "They're lowering the jolly boat now, sir, to go in for the soldiers.";
-    case "in": return "The jolly boat's pulling in to the beach for the soldiers, sir.";
+    case "in": return soldiersOf(world)!.place ? "The jolly boat's pulling in to the beach for the soldiers, sir." : "The jolly boat's gone in with the cutter, sir, to bring back what she holds of the soldiers.";
     case "loading": return "The jolly boat's at the beach, sir, taking the soldiers in.";
     case "out": return `The jolly boat's coming off to us, sir${b!.load ? `, with ${numberWords(b!.load)} of them` : ""}.`;
     case "emptying": return "The jolly boat's alongside, sir, and her people coming up the side.";
@@ -161,7 +161,7 @@ export function meetOutsideWords(world: World, r: Meets): string {
   switch (r.why) {
     case "no bar": return "There's no bar here to meet them outside of, sir.";
     case "nobody": return "There's nobody on the beach for the boats to fetch, sir.";
-    case "gone": return "They've gone up from the beach, sir: there's nobody there to fetch.";
+    case "gone": return "There's no water left for a boat to come to them, sir: they must be left.";
     case "outside": return "We're outside the bar now, sir, and they'll come to us here.";
     case "shut": return `The bar's shut on her till ${aboutTimeWords(r.opens)}, sir: the boats could get out over it, and we can't.`;
   }
@@ -180,7 +180,7 @@ export function leftBehind(world: World): string | null {
 /** "Anchor outside the sands": what the master does of it, and then, once, what the first lieutenant says that he gives up by it (the user, 2026-12-28: the safe way "isn't terrible"). */
 export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { master: string; lieutenant?: string } {
   const bar = barWater(world), light = marksUntil(world), still = marksSeen(world) && !!bar && bar.from < light;
-  const gives = told ? undefined : `The boats will do it from there, then, sir, when their friends show the light: the four first, and then one load of the soldiers. The rest are left on the beach.${still ? ` If you think better of it, the marks can be seen till ${light < Infinity ? aboutTimeWords(light) : "the light goes"}. (make for the entry)` : ""}`;
+  const gives = told ? undefined : `The boats will do it from there, then, sir, when their friends show the light: the four in the cutter, and one load of the soldiers back in the two boats, for there'll be water for one trip and no more. The rest are left.${still ? ` If you think better of it, the marks can be seen till ${light < Infinity ? aboutTimeWords(light) : "the light goes"}. (make for the entry)` : ""}`;
   const more = gives ? { lieutenant: gives } : {};
   switch (r.how) {
     case "none": return { master: "I know of no sands here for her to lie outside of, sir. Give me a depth, and I'll anchor her in it. (anchor in ten fathoms)" };

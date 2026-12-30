@@ -20,6 +20,12 @@ settled questions.
 - **The dockyard's extra boat is cut. The pilot's bay lies on an empty stretch, miles from Erquy.** The last page stays, and so does the loss of the pilot when she puts to sea without him.
 - **The faces:** neither d'Auvergne; the abbé's face for Renouf, and a new abbé; the master stouter and redder.
 
+## 2026-12-29 (T277, the hour the water fails)
+
+- **The hour is computed from the tide and each boat's draught, and is no longer chosen:** about half past seven at the beach of the pilot's channel.
+- **From outside the sands the soldiers come back in the boats that land the four** (decided here): there is water for one trip and no second, and d'Auvergne's order promises as many as two boats hold. In the pool the first trip is left as it was.
+- **It costs the pool a load or so, and nothing was tuned to win it back.** The best evening played by script is 88, where the user has asked for a hundred within a very good captain's reach: for the user.
+
 ## 2026-12-29 ("next", with the night's one task before him)
 
 - **"Next" does not run on while the night's one task waits for the captain's yes or no** (decided here, from the rehearsal of mission 2, `docs/review/mission-2-rehearsal.md`; for the user to judge when he plays): their light to be answered, the four to be sent in or fetched, the soldiers to be brought off. The first lieutenant asks again each time, and the clock stands.

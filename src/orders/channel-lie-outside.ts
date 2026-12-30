@@ -21,7 +21,7 @@ import { orderedPlace, type LevelStep } from "./level-orders.ts";
 import { friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { issueOrder } from "./orders.ts";
 import { counselUnanswered } from "./surf-counsel.ts";
-import { JOLLY_HOLDS, loadAfterFour } from "./trips.ts";
+import { backWithFour } from "./trips.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
 
@@ -85,15 +85,19 @@ export function answeredOutside(world: World, asked: { kind: string; facts: Reco
   if (asked.kind === "bar-water" && asked.facts.weigh) liesOut(world);
 }
 
-/** Their light showing, and she outside to stay: the boats, for the four, and for a load of the soldiers if there is time for it. */
+/** What the tide allows a ship outside, and why both boats are wanted for it. */
+export const ONE_TRIP = "There'll be water for this trip, and for no other, so we'll want both of them now: the four in the cutter, and the jolly boat in with her. The soldiers' officer has a load waiting with the friends, and they'll come back in the boats, about twenty of them.";
+/** The orders for it. */
+export const BOTH_IN = "answer with one light, and land the passengers, and send the jolly boat for the soldiers";
+
+/** Their light showing, and she outside to stay: the boats, for the four, and for a load of the soldiers if there is water for it. */
 function sendThem(world: World): LevelStep {
-  const more = loadAfterFour(world) > JOLLY_HOLDS;
-  return more ? {
-    aim: "Their light is showing. Send the four in from here in the cutter, and then bring off a load of the soldiers.",
-    remind: "Their light's showing, sir. It's a long pull from here, but the boats can do it: the four in the cutter first, and then a load of the soldiers, who go up from the beach at nine. Shall we send the four in? (answer with one light, and land the passengers)", task: true,
+  return backWithFour(world) ? {
+    aim: "Their light is showing. Send the four in from here in the cutter, and the jolly boat with her: the boats bring back a load of the soldiers, and there will be water for that trip and no other.",
+    remind: `Their light's showing, sir. It's a long pull from here, but the boats can do it. ${ONE_TRIP} Shall we send them both? (${BOTH_IN})`, yes: BOTH_IN, task: true,
   } : {
     aim: "Their light is showing. Send the four in from here in the cutter.",
-    remind: "Their light's showing, sir. The cutter can take the four in from here, but there's hardly the time to fetch any of the soldiers after it. Shall we send them in? (answer with one light, and land the passengers)", task: true,
+    remind: "Their light's showing, sir. The cutter can take the four in from here, but the water will have left that beach before she could bring any of the soldiers off it. Shall we send them in? (answer with one light, and land the passengers)", task: true,
   };
 }
 

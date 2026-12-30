@@ -125,7 +125,7 @@ export function landingStep(world: World): LevelStep | null {
   if (friendsGone(world)) return mayComeAgain(world)
     ? { aim: "Their friends have gone home for the night. Stand out, and come back tomorrow.", remind: "They've gone home, sir, with no light from us. Shall we stand out, and come back tomorrow? (come back tomorrow)" }
     // In the pilot's channel they were soldiers with a wood to go to, and no home (a newcomer's play, 2026-12-28).
-    : oneNight(world) ? { aim: "The men have gone up from the beach, and there is no other night for it. Stand out to sea.", remind: "They've gone up from the beach, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }
+    : oneNight(world) ? { aim: "There is no water left for a boat to come to the beach, and there is no other night for it. Stand out to sea.", remind: "There's no water left for a boat to come to that beach, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }
     : { aim: "Their friends have gone home, and it was the last night. Stand out to sea.", remind: "They've gone home, sir, and they'll not come down again. Shall we stand out to sea? (stand out to sea)" };
   // Two lights to be shown for tomorrow night, and theirs overdue: the surf is no matter now, and she may be lying where it cannot be seen (T224).
   const owed = world.service?.tellTomorrow && !lastSeenLantern(world) ? world.lanterns?.[0] : undefined, unseen = owed && lateLight(world, owed.looked ?? owed.from);

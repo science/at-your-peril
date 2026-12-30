@@ -16,7 +16,7 @@ import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, clearRope, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
-import { keptForBar } from "./ferry.ts";
+import { keptForWater } from "./ferry.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { offerSurfCounsel } from "./surf-counsel.ts";
 import { drawInOrder, drawMarines, drawParty, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
@@ -543,7 +543,7 @@ export function landWhenAlongside(world: World): GameEvent[] {
   const me = ours(world), land = me.boats.landAfter;
   if (!land || waitsForLight(world) || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
   me.boats.landAfter = null;
-  const kept = land.how === "take-off" ? keptForBar(world, land.boat) : null;
+  const kept = land.how === "take-off" ? keptForWater(world, land.boat) : null;
   if (kept) return [{ ...kept, t: world.t }];
   // The surf got up while they waited: the question he would have asked had she been ordered in now.
   const order = { kind: land.how, boat: land.boat, party: land.party, place: land.place };

@@ -14,7 +14,7 @@ import { createWorld, ours, type World } from "../orders/world.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { tackleOf } from "../orders/anchors.ts";
-import { SOLDIERS } from "../orders/ferry.ts";
+import { flatDries, SOLDIERS } from "../orders/ferry.ts";
 import { shipPilot } from "../orders/pilot-aboard.ts";
 import { knownPoint } from "../orders/dead-reckoning.ts";
 import type { LevelOrders } from "../orders/level-orders.ts";
@@ -25,7 +25,7 @@ import { barWater } from "../orders/channel.ts";
 import { plotBrief } from "../orders/chart.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180 } from "../core/angles.ts";
-import { FRIENDS_LEAVE, landingEpoch } from "./landing-level.ts";
+import { landingEpoch } from "./landing-level.ts";
 
 /**
  * Twenty minutes to three in the afternoon (s after 08:00) of the one night there is (the user, 2026-12-28: "at this location at this night and this time"): an hour's beat to the
@@ -48,6 +48,8 @@ const CLEAR = 10 * NAUTICAL_MILE;
  * to the north-west, goes about, and comes down across the line on which the spire has its bearing; on that she turns down to the entry.
  */
 const OFFING = { x: 300, y: 4200 };
+/** Midnight, near low water: whoever has not been fetched by then has his officer's orders to disperse and hide (the user, 2026-12-29). */
+const DISPERSE = 16 * 3600;
 /** The beach at the head of the bay, at the top of this tide. */
 export const PILOTS_COVE = { id: "cove", name: "the cove", x: 0, y: 100, seaward: 0 };
 
@@ -69,8 +71,8 @@ export function pilotsLevel(seed = 1): World {
   world.shorePlaces = [{ ...PILOTS_COVE }];
   world.shoreParties = [{ id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship", names: ["the count", "his nephew", "the priest", "the young woman"] },
     // Why it is the ship that goes in (the user, 2026-12-28): a hundred men to be brought off, trip after trip (ferry.ts).
-    { id: "soldiers", name: "the royalists", count: SOLDIERS, kind: "armed", where: "ashore", ferried: { aboard: 0, until: FRIENDS_LEAVE } }];
-  world.lanterns = [{ id: "friends", name: "the light on the shore", x: PILOTS_COVE.x, y: 40, height: 16, from: LIGHT_FROM, until: FRIENDS_LEAVE, flashes: 3, party: "passengers" }];
+    { id: "soldiers", name: "the royalists", count: SOLDIERS, kind: "armed", where: "ashore", ferried: { aboard: 0, until: DISPERSE } }];
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: PILOTS_COVE.x, y: 40, height: 16, from: LIGHT_FROM, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove", surfTold: true };
   world.aims = ["Take her in by the pilot's marks before the light goes", "Land the passengers at the cove", "Bring off as many of the royalists as the tide allows", "Have her out before the ebb leaves her there"];
   shipPilot(world);
@@ -79,6 +81,8 @@ export function pilotsLevel(seed = 1): World {
   world.officers = createOfficers(world);
   world.pilot!.charted = true;
   world.channel = { line: PILOTS_LINE, marks: PILOTS_MARKS, bar: PILOTS_BAR, planning: true };
+  // They have no use for a light after there is no water to bring a boat to them.
+  world.lanterns[0]!.until = flatDries(world, undefined, LIGHT_FROM);
   world.levelOrders = pilotsOrders(world);
   plotBrief(world); // where she lies, on the chart he begins at
   return world;
@@ -90,7 +94,7 @@ export function pilotsLevel(seed = 1): World {
  */
 function pilotsOrders(world: World): LevelOrders {
   const spire = halfPointWords(ENTRY_BEARINGS.spire), tree = halfPointWords(ENTRY_BEARINGS.tree), line = compassWords(PILOTS_LINE), out = compassWords(PILOTS_LINE + 180);
-  const bar = barWater(world)!, from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until);
+  const bar = barWater(world)!, from = aboutTimeWords(bar.from), until = aboutTimeWords(bar.until), dry = aboutTimeWords(flatDries(world, undefined, LIGHT_FROM));
   const angle = (a: string, b: string, p: { x: number; y: number }) => Math.round(angleBetween(a, b, p));
   return {
     id: "pilots-channel",
@@ -99,12 +103,12 @@ function pilotsOrders(world: World): LevelOrders {
     lines: [
       "Whereas four persons, now embarked in His Majesty's Sloop Pelican under your command, are to be landed upon the coast of Brittany with the money that they carry for the King's friends there, and a hundred and twenty men of the Royalist party are the same night to be brought off from it, you are hereby required and directed to proceed to the bay which has been named to you, there to put the four ashore at the cove at the head of it, in the night of the 28th instant, and in no other, and to embark as many of the others as your boats can bring off.",
       "So many cannot be brought off in one night by boats sent in from the offing, which would be two hours upon each trip. You are therefore to take the Sloop herself in, by the channel through the sands, if the wind and the light will serve you; and if they will not, you may lie without, and have what your boats can bring you. It is upon no chart. Renouf, a pilot of this island, was in it in October, and is embarked with you to show you the marks; but the charge of her remains with you.",
-      "Their friends will be at the head of the cove from sunset, and will show a light as soon as they see you at anchor in the pool, in groups of three flashes; and if they do not see you there, from half past five. You are to answer it with one light, and to send in your boat with the four; and when they have been met, the soldiers will come down to the beach: all of them, if you lie in the pool; and if you do not, as many as two boats will hold, for their officer will not put the rest upon open sand with no ship by them. They are to be off it by nine, whoever is left, for the tide will be running off the sands, and there is a guard that rides along that shore in the night. There will be no second night. Those men have been driven from one wood to another since October, and the last of them is to be beaten at daybreak on the 29th, by three battalions from Saint-Brieuc; so that whoever has not been brought off will be taken there, and shot, and no boat will be able to come near that shore for a week.",
+      `Their friends will be at the head of the cove from sunset, and will show a light as soon as they see you at anchor in the pool, in groups of three flashes; and if they do not see you there, from half past five. You are to answer it with one light, and to send in your boat with the four; and when they have been met, the soldiers will come down to the beach: all of them, if you lie in the pool; and if you do not, as many as two boats will hold, who will be waiting there with the friends, for there will be water for one trip and no second, and their officer will not put the rest upon open sand with no ship by them. After ${dry} the ebb will have left too little water for a boat to come to that beach. The enemy's patrols walk the sands at low water, and whoever has not been fetched by midnight has his officer's orders to disperse and hide. There will be no second night. Those men have been driven from one wood to another since October, and the last of them is to be beaten at daybreak on the 29th, by three battalions from Saint-Brieuc; so that whoever has not been brought off will be taken there, and shot, and no boat will be able to come near that shore for a week.`,
       `You are to bring the Sloop out over the bar before the ebb shuts it, and are to judge for yourself how many trips the tide allows your boats, and how many men you must leave. The arms for these men are in your hold, and you will have my directions for their employment. Your log is to show that you were upon that coast to annoy the enemy, under my orders, and nothing else; and you are to give me your account by word of mouth. For so doing this shall be your order. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.\n\nGiven under my hand at Mont Orgueil, in Jersey, the 24th of November, 1796. To the Commander of His Majesty's Sloop Pelican.`,
     ],
     notes: [
       { head: "At twenty minutes to three", text: `You are down in your cabin, with the chart of the bay spread upon the table. The master has brought it to you with his tide tables, and Renouf, the pilot, has marked with a cross each of the landmarks that he steers by, and written beside it what he has of it; the rest you have set down as he told it to you. The Pelican is standing to the north-west under plain sail, close-hauled in a light breeze from west by south, about two miles from the head of the bay and to leeward of the entry. There are two hours of light left in which to find it. The sea is smooth, and there is no surf upon that beach tonight that would trouble a boat.` },
-      { head: "What hangs upon it", text: "The four would be nothing by themselves: the cutter could take them in from deep water, and be back in two hours. It is the soldiers who bring the ship in. The cutter will hold sixteen of them beside her own people, and the jolly boat six, so that from the offing there would be time for one trip, and hardly for a second, before they go up from the beach at nine; from the pool it is a quarter of a mile to the beach, and a boat may be there and back in twenty minutes. You will hardly have them all, and will have to say yourself which boat is to be the last, knowing that those who are left upon the beach have only until the morning. For that you put the ship among the sands on a falling light, and if she is not out again before the ebb shuts the bar she will lie there in the morning for the French to find. The pilot will want the jolly boat too, to lie at the bar with a lantern when you go out." },
+      { head: "What hangs upon it", text: "The four would be nothing by themselves: the cutter could take them in from deep water, and be back in two hours. It is the soldiers who bring the ship in. The cutter will hold sixteen of them beside her own people, and the jolly boat six, so that from the offing there would be water for one trip, and none for a second, before the ebb has left that beach; from the pool it is a quarter of a mile to the beach, and a boat may be there and back in twenty minutes. You will hardly have them all, and will have to say yourself which boat is to be the last, knowing that those who are left upon the beach have only until the morning. For that you put the ship among the sands on a falling light, and if she is not out again before the ebb shuts the bar she will lie there in the morning for the French to find. The pilot will want the jolly boat too, to lie at the bar with a lantern when you go out." },
       { head: "Captain d'Auvergne, when he gave you the order", text: "“Every man that you bring me is one more to put ashore against a battery, and one fewer of yours to be hurt there. I know that you are obliged to report it if your keel so much as touches the bottom, and I know what a court martial may make of a captain who has done it. You may put that out of your mind. Nothing about this service will ever be reported or recorded, by you or by me, and nobody will ask you where you had her. Bring me those men.” He sent off a sextant to you afterwards, which is a better one than the service gives." },
       { head: "The master, of the tide", text: `There will be water for us on the bar from ${from} until ${until}. The marks cannot be made out after a quarter to five. Until then the flood sets across the bay to the eastward, at rather less than a knot, and it will be against you with the wind.` },
       { head: "Renouf, of the marks", shut: true, text: "There is no house on that shore, and you will see no smoke. The spire is what is left of a church, on a bare hill to the eastward, and stands higher than anything about it. The lone tree is on the west head by itself against the sky. It leans to the east, with all its leaf on that side. There are other trees along that cliff which a stranger may take for it, but they are shorter, and they are in company. The white rock lies at the foot of a bare hollow between two woods. The mill is over it, where the hollow comes up to the ridge, and two of its arms are gone. The wood to the right of the hollow comes down to the beach, and it is from under those trees that our friends will show their light." },

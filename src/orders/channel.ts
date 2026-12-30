@@ -25,7 +25,6 @@ import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steered, steered
 import { luxAt } from "../weather/light.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
-import { BOAT_WANTS } from "./boat-tide.ts";
 import type { Sights } from "./marks.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind, type FindingKind } from "./findings.ts";
@@ -221,8 +220,6 @@ export function sweepsServe(world: World): boolean {
 
 /** The hours there is water on the bar for her, on the tide nearest now (game time, s); null with no channel, or if there never is. */
 export const barWater = (world: World): { from: number; until: number } | null => onBarFor(world, draughtOf(ours(world)) + TO_SPARE);
-/** The same for one of the boats: she has over an hour more of the ebb than the ship. */
-export const boatBar = (world: World): { from: number; until: number } | null => onBarFor(world, BOAT_WANTS);
 
 /** The hours with so much water on the bar (m): this tide's, or, if it has run off, the next one's. */
 function onBarFor(world: World, deep: number): { from: number; until: number } | null {

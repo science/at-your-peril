@@ -178,10 +178,10 @@ function played(first: string[], done: (w: World) => boolean): { w: World; said:
 }
 describe("played from the pool", () => {
   // Whole nights, four of them each way: scripts/channel-smart-way.ts, and the figures in the-pilots-channel.md. It is won here: a load up the side outside, and the boat away again.
-  it("the ship out over the bar, she has a load more than by weighing first, and her boat is in again for the next", () => {
+  it("the ship out over the bar, she has a load more than by weighing first, and there is no water by then to go in for another", () => {
     const smart = played(["send the cutter for one more load and meet her outside the bar", "weigh anchor"], (w) => aboard(w) >= 32), t = smart.w.t;
     expect(aboard(smart.w)).toBe(32); expect(outsideTheBar(smart.w)).toBe(true); expect(ours(smart.w).ship.aground).toBeFalsy();
-    expect(boatOfficerOf(boatVessel(smart.w, "first-cutter"))?.duty).toBe("landing");
+    expect(boatOfficerOf(boatVessel(smart.w, "first-cutter"))?.duty).not.toBe("landing"); expect(smart.said.match(/waist/g)).toHaveLength(1);
     expect(smart.said).not.toMatch(/taken the ground|got no nearer|run down to her/);
     const told = played(["weigh anchor"], (w) => w.t >= t);
     expect(aboard(told.w)).toBe(16);

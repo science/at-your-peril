@@ -46,8 +46,8 @@ describe("the night given up", () => {
     const { s } = giveUp(), end = execute(s, "yes").join("\n"); expect(s.dayEnded).toBe(true); expect(end).toMatch(/daybreak/); expect(end).toMatch(/shot/); expect(end).not.toMatch(/tomorrow|three nights|on the next/);
     expect(soldiersOf(s.clock.world)!.ferried!.aboard).toBe(0);
   });
-  it("past nine with nobody landed, the first lieutenant says that it was the only night", () => {
-    const w = fresh(); w.t = at(21, 1); const said = execute(game(w), "wait 5").join("\n"); expect(said).toMatch(/nine o'clock/); expect(said).toMatch(/no other night/); expect(said).not.toMatch(/tomorrow|three nights/);
+  it("the water gone from the beach with nobody landed, the first lieutenant says that it was the only night", () => {
+    const w = fresh(); w.t = at(19, 35); const said = execute(game(w), "wait 5").join("\n"); expect(said).toMatch(/water's gone from before that beach/); expect(said).toMatch(/no other night/); expect(said).not.toMatch(/tomorrow|three nights/);
   });
 });
 

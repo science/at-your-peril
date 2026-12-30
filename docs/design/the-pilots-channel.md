@@ -595,6 +595,30 @@ She gains a load for each boat while the ship goes out, and the boats are the so
 
 **Not settled:** going out with no light at the bar cost nothing on any of the eight evenings played so (both boats sent, at four seeds, in two ways). The steady course held her in the channel.
 
+## The water ends the ferrying (T277; the user, 2026-12-29; as built)
+
+The user asked for "a reasonably factual answer" to why the boats cannot fetch soldiers all night: "the water is too low, and the mud between the coast and the boats is waist deep and the men will drown trying to get to the boats". It takes the place of nine o'clock, and the figures and the hours for the boats in "The smart way" above are from before it.
+
+**The hour is the tide's.** Between the pool and the beach is a flat about 230 m wide which dries as high as the banks, 8 m (`PILOTS_FLAT`, `pilots-bay.ts`). The cutter with men in her floats in 0.6 m and the jolly boat in 0.5 m. On the falling tide of the 28th the flat has too little for the cutter from about 19:28, and for the jolly boat from about 19:31 (`flatDries`, `ferry.ts`).
+To cross it, load, and be off it again, the cutter must be at its edge by about 19:18 and the jolly boat by about 19:23. The bar has a metre for a boat till 20:37, so it is never the bar that ends it for them. A ship in the pool is a few minutes from the flat. From half a mile outside the bar it is forty minutes, and the last boat leaves her at about twenty to seven.
+
+- **Nobody is stranded.** Her officer looks at the edge of the flat (`flatServes`), and turns back if she could not be off again. In the measures below no boat took the ground.
+- **The report** is made once in the night, by the officer of whichever boat finds it first (`FerryCount`, `how: "mud"`; `kept`, if she was about to be sent). With no boat at the work the first lieutenant says it by the tide (`gone`). The clock stops for it, except for a ship under way. After it `soldiersGone` is true, the officers' next step is to stand out, and the morning's flood changes nothing.
+- **M. de Kergoat** says as he comes aboard that whoever is not fetched by midnight is to disperse and hide (`Ferried.until`), and so do the written orders.
+- **From outside, the load comes back in the boats that land the four** (`waitingWithFriends`, `goesWithFour`). There is water for one trip and no second, and so it was agreed ashore. The first lieutenant says before they go that both boats are wanted for it. The cutter sent alone brings sixteen. In the pool nothing of this holds: the men come down when the four have been met, as before.
+- **The friends' light** is no longer shown when there is no water left for a boat (`Lantern.until`).
+
+**Measured,** before at seeds 1 to 4 and after at seeds 1 to 6, each the same at every seed but one, which is given as two figures. No ship took the ground, and no boat was left dry. Nothing was tuned.
+
+- **As told:** 70 before, 48 after. The 22 that are lost were fetched from outside after she was out.
+- **As told, then both boats sent as she goes out:** 86 before, 70 after.
+- **Both boats at it from the first,** and then the same: 104 or 110 before, 88 after.
+- **Anchored outside:** 22 before and after.
+
+**Tried and not kept: the cutter filled on the first trip in the pool too.** It adds nobody to any of the three (seeds 1 to 4: 48, 70, and 82 or 88). Every load comes a quarter of an hour sooner, but the first lieutenant's reckoning of the bar then holds the boats a quarter of an hour sooner too, and the ship sails at 18:24 and not at 18:38. It would help only a captain who then sends one boat more against his advice.
+
+**Not settled:** the four themselves may still be landed over the mud, if their light is answered in time and the boat comes to the beach after the water has gone. That was so before.
+
 ## Both boats ready before the light (2026-12-29; as built)
 
 Found in agents' plays: a captain at anchor in the pool with half an hour before their light could be seen was never told that both boats could be got ready. The first lieutenant now offers it once (`boats-ready`;

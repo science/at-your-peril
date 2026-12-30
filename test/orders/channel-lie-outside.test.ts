@@ -37,13 +37,13 @@ const GO_IN = /stand in for the entry|make for the entry|Shall we weigh|come bac
 describe("\"anchor outside the sands and send the boats in\"", () => {
   it("the master takes her there and anchors her where she floats at low water; what he gives up is said once; and nobody has him stand off, stand in or weigh", () => {
     const w = beating(at(15, 40)), s = session(w), first = say(s, "anchor outside the sands and send the boats in");
-    expect(first).toMatch(/outside the sands/); expect(first).toMatch(/fathoms/); expect(first).toMatch(/one load of the soldiers.*left on the beach/); expect(first).not.toMatch(/tomorrow|another night/);
+    expect(first).toMatch(/outside the sands/); expect(first).toMatch(/fathoms/); expect(first).toMatch(/one load of the soldiers.*one trip and no more.*The rest are left/); expect(first).not.toMatch(/tomorrow|another night/);
     const said = till(s, (x) => !!ours(x).crew.moored && !ours(x).comingTo);
     expect(ours(w).crew.moored).toBeTruthy(); expect(atLow(w)).toBeGreaterThan(1.2); expect(byTheLine(ours(w).ship).along).toBeGreaterThan(-3200);
     expect(said).not.toMatch(GO_IN); expect(said).not.toMatch(/They're opening|helm is yours/);
     const rest = till(s, (x) => x.t > at(16, 45)); w.t = at(17, 28); till(s, (x) => x.lanterns![0]!.watch?.reported !== undefined);
     expect(rest).not.toMatch(GO_IN);
-    expect(levelStep(w)!.remind).toMatch(/Shall we send (?:the four|them) in\? \(answer with one light/); expect(levelStep(w)!.remind).not.toMatch(/tomorrow|make for the entry/);
+    expect(levelStep(w)!.remind).toMatch(/Shall we send them both\? \(answer with one light/); expect(levelStep(w)!.remind).not.toMatch(/tomorrow|make for the entry/);
     expect(say(s, "what do I do now?")).not.toMatch(/pilot's marks/);
   }, 120_000);
   it("there already, he is taken at his word; and from the pool he is told how she must go", () => {
@@ -108,20 +108,20 @@ it("Jev's verb for coming to an anchor has \"outside\" read from the words", () 
 });
 
 it("the four landed and the soldiers on the beach yet, \"next\" again does not say that there is nothing to wait for", () => {
-  const w = put(-2350, at(19, 0)), s = session(w); ours(w).lights = "darkened"; w.service!.ended = "landed"; w.channel!.outside = "lies";
+  const w = put(-2350, at(18, 20)), s = session(w); ours(w).lights = "darkened"; w.service!.ended = "landed"; w.channel!.outside = "lies";
   Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.place = "cove";
   say(s, "let go the anchor"); say(s, "wait 5"); w.officers.inquiry = null;
   const said = [1, 2, 3].map(() => say(s, "next")).join("\n");
-  expect(said).toMatch(/time yet for the boats.*send both boats for the soldiers/); expect(said).not.toMatch(/nothing here to wait for/);
+  expect(said).toMatch(/water yet for the boats.*send both boats for the soldiers/); expect(said).not.toMatch(/nothing here to wait for/);
 });
 
 it("weighing when no boat could have the soldiers off in time, he is not told of them as if one could", () => {
   const weigh = (h: number, m: number) => {
     const w = put(-2350, at(h, m)), s = session(w); ours(w).lights = "darkened"; w.service!.ended = "landed"; w.channel!.outside = "lies";
-    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); const p = soldiersOf(w)!; p.place = "cove"; p.ferried!.until = at(21);
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); const p = soldiersOf(w)!; p.place = "cove";
     say(s, "let go the anchor"); say(s, "wait 5"); w.officers.inquiry = null; return say(s, "weigh anchor");
   };
-  expect(weigh(18, 30)).toMatch(/on the beach yet/); expect(weigh(20, 40)).not.toMatch(/on the beach yet/);
+  expect(weigh(18, 15)).toMatch(/on the beach yet/); expect(weigh(19, 0)).not.toMatch(/on the beach yet/);
 });
 
 it("standing down to the berth that he has chosen outside the sands, the master does not say that no anchor would hold her", () => {

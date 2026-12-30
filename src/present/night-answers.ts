@@ -12,16 +12,17 @@ import { barLeft, barWater, channelStage, comesUpToPool, knownInPool, marksSeen,
 import { ENTRY, entryUnlaid, POOL, POOL_ANGLE, poolWrong } from "../orders/channel-entry.ts";
 import { bringingUpOutside, meansToLieOut } from "../orders/channel-lie-outside.ts";
 import { setToLeeward, tooFarForLight } from "../orders/channel-set.ts";
-import { barDryFor, ferryLeft, goneBefore, inTheWood, onBeach, soldiersGone, soldiersOf, tripTakes } from "../orders/ferry.ts";
+import { ferryLeft, flatDries, inTheWood, onBeach, soldiersGone, soldiersOf, tooShoalFor, tripTakes } from "../orders/ferry.ts";
 import { onErrand } from "../orders/landing.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
-import { loadAfterFour, tripsFor } from "../orders/trips.ts";
+import { backWithFour, tripsFor } from "../orders/trips.ts";
 import { ours, type World } from "../orders/world.ts";
 import type { Speaker } from "./speaker.ts";
 import { poolWords } from "./channel-words.ts";
 import { partyAnswer } from "./service-answers.ts";
 
 export interface Answered { who: Speaker; words: string }
+const upperFirst = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const landed = (world: World): boolean => !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
 
 // ---- "What's the plan if I get there before there's enough water?" ----
@@ -75,7 +76,6 @@ function waitOutside(world: World, sir: string, opens: number, from: string, las
 
 // ---- "Is there truly no way to get those poor devils off?" ----
 
-const NINE = "They go up from the beach at nine";
 const there = (n: number): string => `There ${n === 1 ? "is one" : `are ${countWords(n)}`} of them on the beach yet`;
 
 /** The first lieutenant's to answer: how it stands with the men on the beach, and what an ordinary order would still do for them. */
@@ -84,9 +84,9 @@ export function wayOffAnswer(world: World): string {
   if (!p || !f) return partyAnswer(world);
   const have = f.aboard ? ` We have ${countWords(f.aboard)} aboard.` : "";
   if (p.where !== "ashore") return `They're off, sir: all ${countWords(p.count)} of them are aboard, and there's nobody left on the beach.`;
-  if (soldiersGone(world)) {
+  if (soldiersGone(world) || (!p.place && !onErrand(world, "land") && flatDries(world) < world.t)) {
     const boats = ferryLeft(world);
-    return `Not now, sir. It's past nine, and they've gone up from the beach: a boat would find nobody there.${boats ? ` The last ${numberWords(boats)} that we could get are in our boats.` : ""}${have} The rest must shift for themselves, and the wood's to be beaten at daybreak.`;
+    return `Not now, sir. There's too little water for a boat to come to them, and nothing but mud where it was, to a man's waist.${boats ? ` The last ${numberWords(boats)} that we could get are in our boats.` : ""}${have} The rest must shift for themselves, and the wood's to be beaten at daybreak.`;
   }
   if (!p.place) return notDownYet(world, f.downAt !== undefined);
   const left = ferryLeft(world), beach = onBeach(world), wood = inTheWood(world);
@@ -105,9 +105,9 @@ function notDownYet(world: World, coming: boolean): string {
     const bar = barWater(world);
     if (bar && bar.from < marksUntil(world)) return `${yet}, and all of them will come for a ship in the pool. If we're in by the light, the boats can go to and fro for them. From out here it would be one load and no more.`;
   }
-  const n = loadAfterFour(world);
-  return n ? `${yet}. From out here the boats might bring off about ${numberWords(n)} of them after that, if we lose no time over it, and the rest won't leave the wood without a ship in the pool.${shipIn(world)}`
-    : `Not from out here, sir. They come down when the four have been put ashore, and by then there'd be no time for a boat to fetch any of them.${shipIn(world)}`;
+  const n = backWithFour(world);
+  return n ? `They're not lost yet, sir. ${upperFirst(numberWords(n))} of them will be waiting with the friends who meet the four, and can come back in the boats that land them, if we lose no time over it. The rest won't leave the wood without a ship in the pool.${shipIn(world)}`
+    : `Not from out here, sir. They come down when the four have been put ashore, and by then there'd be no water for a boat to bring any of them off.${shipIn(world)}`;
 }
 
 /** Whether the ship herself could go in for them yet, from outside. */
@@ -131,11 +131,10 @@ function stillThere(world: World, beach: number): string {
     return `${some}${t!.shut ? " The bar has shut on us, and they needn't hurry back for the tide." : ""} (${order})`;
   }
   const first = boats[0]!;
-  if (goneBefore(world, p)) return `${there(beach)}, sir. ${NINE}, and a boat sent now would not be there in time.`;
+  if (tooShoalFor(world, p, first.id)) return `${there(beach)}, sir. ${flatDries(world) < world.t ? "But there's too little water now" : `But by ${aboutTimeWords(flatDries(world))} there'll be too little water`} for a boat to come to them, and one sent now would be too late.`;
   // By the captain's own order they come out to the ship: her tide is no matter to them.
   if (f.outside && !out) return `There's time for it yet, sir, since they're to come out to us over the bar. ${there(beach)}. (send both boats for the soldiers)`;
-  if (barDryFor(world, p)) return `${there(beach)}, sir, but the bar would be dry before a boat was out over it again, and she'd lie on the sand till the morning with the men in her.`;
-  if (out || !bar) return `${there(beach)}, sir. ${NINE}, and there's no time for a boat to be in and out again before that.`;
+  if (out || !bar) return `${there(beach)}, sir, and there's no time for a boat to be in and out again before the water leaves that beach.`;
   // Inside, and the tide is what ends it: what his own way costs. One boat more goes at the captain's word (ferry.ts, `heldFor`).
   const back = world.t + tripTakes(world, p, first.id), lost = back > bar.until;
   return `I've no way to offer you that doesn't put the ship in hazard, sir. ${there(beach)}. If the ${first.name} went in now she'd be alongside again about ${aboutTimeWords(back)}, and the bar shuts at ${tillWords(bar.until)}: ${lost ? "the ship would be shut in here till the morning tide" : "we might not get the ship out"}. It's for you to say whether she goes. (send the ${first.name} for the soldiers)`;

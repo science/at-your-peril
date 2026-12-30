@@ -13,7 +13,7 @@
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
 import { reckonedOf } from "./dead-reckoning.ts";
-import { ferryBack, loadFor, type Ferried } from "./ferry.ts";
+import { ferryBack, flatServes, loadFor, onFlat, waitingWithFriends, type Ferried } from "./ferry.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
 import { roundTold, type MetRound } from "./cove-rounds.ts";
 import { cliffEnds } from "./cliff-watch.ts";
@@ -99,8 +99,9 @@ export interface Landing {
   cut?: { why: "hailed" | "called" | "seen" | "coming"; out: string[] };
   /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
   afloat?: true;
-  /** Men brought off by loads (ferry.ts): how many are in her. */
+  /** Men brought off by loads (ferry.ts): how many are in her; and whether she is over the edge of the flat before the beach, or has found too little water there and turned back. */
   load?: number;
+  flat?: "over" | "turned";
   /** What the rounds at the cove came to for her (cove-rounds.ts). */
   round?: MetRound;
 }
@@ -116,9 +117,10 @@ export const BAIL_S = 600;
 /** How long each person takes over the bows, with baggage or armed (s, ESTIMATES). */
 export const PER_HEAD: Record<ShoreParty["kind"], number> = { passengers: 180, armed: 10 };
 /** How much deeper than her class's draught she floats laden (m, ESTIMATE): the cutter 0.45 m light, 0.6 m laden. */
-const LADEN = 0.15;
+export const LADEN = 0.15;
 /** Taking in a load on the ebb he does not let her take the sand: so much more water than she wants laden is left under her (m), over what the tide will take, and so long to shove off (s). ESTIMATES: the men wade to the thigh. */
-const KEEPS_AFLOAT = 0.1, SHOVES_OFF = 60;
+const KEEPS_AFLOAT = 0.1;
+export const SHOVES_OFF = 60;
 /** How fast her crew haul her down the sand toward the water (m/s; ESTIMATE, 5 m a minute: eight men, a ton and a half). */
 export const HAUL_RATE = 5 / 60;
 /** Lying off for heavy surf, how long he waits for it to ease before he comes back (s, ESTIMATE). */
@@ -212,7 +214,7 @@ function seawardOf(place: ShorePlace, boat: Pt): number {
 
 /** Her draught as she floats now (m). */
 const draughtOf = (boat: Vessel, o: BoatOfficer) => boat.cls.hull.draught + (partyIn(o) ? LADEN : 0);
-const partyIn = (o: BoatOfficer) => !!o.landing && ((o.landing.how === "land") !== !!o.landing.done);
+const partyIn = (o: BoatOfficer) => !!o.landing && ((o.landing.how === "land") !== !!o.landing.done || (o.landing.how === "land" && !!o.landing.load));
 
 /**
  * The water (m) at which she is stopped to do her work at the beach: where her keel takes the sand; but come for a load of men on a falling tide, further out, that she
@@ -331,6 +333,11 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         pull(world, boat, o, l.off, Infinity);
         if (Math.hypot(l.off.x - s.x, l.off.y - s.y) < ARRIVED || world.t - l.off.t > OFF_GROUND_S) { delete l.off; delete l.via; }
         break;
+      }
+      // For a load of men, with too little water left before the beach to have them in her and be off again: her officer turns back (ferry.ts, T277).
+      if (l.how === "take-off" && party.ferried && !l.flat && onFlat(world, s)) {
+        l.flat = flatServes(world, party, boat.id) ? "over" : "turned";
+        if (l.flat === "turned") { l.stage = "standing-out"; break; }
       }
       // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
       let aim: Pt;
@@ -455,6 +462,8 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
  */
 function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): void {
   if (l.done) return;
+  // The four are out of her, and the soldiers who waited with their friends are getting in (ferry.ts).
+  if (l.how === "land" && l.load) { if (world.t >= l.until!) { delete l.until; l.done = true; } return; }
   const takingOff = l.how === "take-off" || !!l.broughtOff;
   if (takingOff && !(party.where === "ashore" && party.place === l.place)) return;
   // Of men brought off by loads she takes her fill, or what is left (ferry.ts); the rest wait for her on the beach.
@@ -473,6 +482,8 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
     if (light) party.met = light.met !== undefined || goneHome(light, world.t) ? false : light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
     soldiersComeDown(world, party);
+    const waiting = party.kind === "passengers" && party.met !== false ? waitingWithFriends(world, boat.id, l.place) : 0;
+    if (waiting) { l.load = waiting; l.until = world.t + waiting * PER_HEAD.armed; delete l.done; }
   }
   else if (!party.ferried) { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
 }
@@ -604,6 +615,7 @@ export function watchLandings(world: World): Said[] {
     if (party?.ferried && !due.landing.gaveUp) { ferryBack(world, due.landing); continue; }
     if (party?.where === "boat" && party.boat === due.boat) { party.where = "ship"; delete party.boat; }
     said.push(landingReport(world, due.boat, due.landing));
+    if (due.landing.load) ferryBack(world, due.landing); // soldiers with him, from the trip that landed the four
   }
   return said;
 }
@@ -618,7 +630,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
       ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(l.round ? roundTold(l.round) : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
-      ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
+      ...(l.how === "land" && l.load ? { soldiers: l.load } : {}), ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(party?.kind === "passengers" && party.id === world.service?.party ? { passengers: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
       ...(l.how === "land" && l.done && l.party === world.service?.party && world.service.beach ? { beach: world.service.beach } : {}),
