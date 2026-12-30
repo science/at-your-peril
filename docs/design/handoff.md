@@ -1583,6 +1583,19 @@ openings". The game is unchanged (golden, 24 scenarios).
   Only with `world.coast`. `FixedByLand` is the event; `pointsMadeOut` reads the "-point" places of the level's orders within `POINTS_TOLD`. A pencilled position carries `doubt` (m), and `chart-view.ts` draws the circle (`doubtCircle`).
   `world.reckoned.out` is the truth of his error: no page or officer may show it.
 - **Tests of the lead or of the master unsure** hide the cove's points (`pointsHidden` in `lead-reckoning.test.ts`, `nearerThanHeThinks` in `unsure-master.test.ts`): by day they fix her before the lead can.
+### T283: the changed faces, and the first paintings of mission 2 (2026-12-30, agent-aabb9b5c739ae684b worktree)
+
+For the user to judge; nothing of it is in `public/` or in the game. The page to look at is `.claude/night-2026-12-29/pictures/look.html` in the main checkout.
+
+- **Who has changed:** `PrinceThree` (d'Auvergne) and `AbbeTwo` (Le Moal) are the ones photographed; `PrinceOne` and `AbbeOne` are the second choice. They keep these names in `people.py` and `shots.json` until the user has chosen.
+  `Renouf` has the body and the look of the old abbé, and `Penhallow` is rounder and merrier. The faces before are kept in `~/.local/opt/unreal/kept-2026-12-29`.
+- **How a face is changed:** `moves` and `body_cm` in `people.py`; `tools/scene/unreal/README.md`, "A face changed on purpose".
+- **Found:** a look is an animation, and a joint it does not name goes to the proportions of Epic's own skeleton. On a man whose height was changed the skin of his shoulders then came through his coat. `faces.py` names all his joints and says whose they are
+  (`retarget_source_asset`), for those with `body_cm`.
+- **Found:** some of Epic's hair swings (`Hair_S_BobLayered`). The path tracer begins afresh whenever anything moves, so the picture was all grain. `still` in `film.py` stops it.
+- **Found:** `cards.json` tells of things that the photographs have not (a hat held on, stern windows). `SEEN` in `jersey-paintings.py` says what is there.
+- **The paint** (`jersey-paintings.py`, `paint.ts`): it keeps a face when it is told that the skin is right already. Told nothing of varnish, it made everything golden. Epic has no hair of 1796 and our neckcloths are tubes, so those two things the paint is asked to change.
+
 ### T274: the photographs of mission 2's opening (2026-12-29, agent-ada069676b171a887 worktree)
 
 No painting, nothing in the game changed: pictures for the user to judge before any money is spent. How: `tools/scene/unreal/README.md`, "Mission 2's stills".
