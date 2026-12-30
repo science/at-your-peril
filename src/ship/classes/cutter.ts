@@ -37,6 +37,8 @@ const sails: SailSpec[] = [
  * close-hauled. Until a 16 ft boat of her own is built in the shipyard.
  */
 export const JOLLY_DRAG = 0.05;
+/** The sloop's second cutter, of 18 feet: two of the five feet from the jolly boat's length to the first cutter's (all-her-boats.md). ESTIMATE. */
+export const SECOND_CUTTER_DRAG = 0.03;
 
 /**
  * The launch (anchoring.md, Decided here 23) sails as this class with a heavier drag: a beamy, deep boat built to

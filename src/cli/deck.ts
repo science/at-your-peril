@@ -678,7 +678,7 @@ function boatsWhere(world: World): string {
     if (b.id === JOLLY && jollyAt(world)) continue;
     const v = boatVessel(world, b.id), o = boatOfficerOf(v);
     // The launch aboard is kept for laying out the anchors (anchoring.md, Decided here 23): not a boat to send to a prize.
-    if (!v) { (b.heavy ? kept : b.vessel ? fitted : unfitted).push(name); continue; }
+    if (!v) { (b.heavy ? kept : b.vessel && b.prizeCrews !== 0 ? fitted : unfitted).push(name); continue; }
     const by = o?.duty === "in-tow" ? world.ships.find((x) => x.id === o.towedBy) : undefined;
     const prize = (id?: string) => (id ? `the ${spokenName(world, id) ?? world.ships.find((x) => x.id === id)?.ship.name ?? "prize"}` : "her prize");
     const where = by === me ? "in tow astern of us"
