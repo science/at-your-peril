@@ -103,6 +103,8 @@ export interface Battery extends Omit<BatterySpec, "guns"> {
   /** Its furnace for heating shot, if it has one (furnace.ts). */
   furnace?: Furnace;
   opened?: number;
+  /** A field-piece's balls that missed, by how far beyond her (m; less than nothing, short), till they are told of (shut-in.ts). */
+  missed?: number[];
   /** Its balls that have gone into a hull. */
   hits?: number;
 }
@@ -154,7 +156,8 @@ export function fireBatteryGun(world: World, b: Battery, gunId: string, target: 
   // to; with no dice, for the true range (the tests' exact laying).
   const est = rng ? estimateFor(world, g, target, range, rng) : null;
   const judged = est ? Math.max(10, range * (1 + est.error)) : range;
-  const aim = AIM_ABOVE_WATER + standsUp(v.ship), wanted = elevationTo(kind, shot, judged, aim - m.z);
+  // Of a ship on the ground they see her bottom too, and lay on the middle of what they see.
+  const up = standsUp(v.ship), aim = AIM_ABOVE_WATER + up - Math.min(up, v.cls.hull.draught) / 2, wanted = elevationTo(kind, shot, judged, aim - m.z);
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, wanted));
   const spread = shotSpread(GARRISON_SKILL);
   const elevation = carriage + (rng ? wild * spread.elevation * rng.normal() : 0);
@@ -189,6 +192,7 @@ export function watchBatteryFalls(world: World, b: Battery, rng: Rng, seen = tru
   const mine = g.falls.filter((f) => f.by === b.id);
   if (!mine.length) return;
   g.falls = g.falls.filter((f) => f.by !== b.id);
+  if (b.field) (b.missed ??= []).push(...mine.filter((f) => f.kind !== "strike").map((f) => f.along));
   if (!seen) return; // in the dark nobody sees where it fell
   for (const f of mine) {
     const gun = b.guns.find((x) => x.id === f.gun), est = gun?.estimate;

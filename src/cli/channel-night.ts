@@ -3,16 +3,21 @@
  * are landed, as the older night is: the boats are at work until he gives it up, and how many they have brought is what the night was worth.
  */
 import type { ChannelNight } from "../exercise/service.ts";
-import { morningTide, shutIn } from "../orders/channel-sand.ts";
-import { soldiersOf, ferryLeft, onBeach } from "../orders/ferry.ts";
+import { onSand, shutIn } from "../orders/channel-sand.ts";
+import { soldiersOf } from "../orders/ferry.ts";
 import { pilotAway } from "../orders/channel.ts";
 import { ours } from "../orders/world.ts";
+import { harmOf } from "../present/shut-in-words.ts";
 import type { Session } from "./session.ts";
 
-/** Null while it is unfinished: not over, and the four not landed. Left with them landed it is over, for the officers take her out while there is water. */
-export function channelNight(s: Session, morning: { off: number | null } | null = null): ChannelNight | null {
-  const w = s.clock.world, landed = w.service?.ended === "landed", lies = !!shutIn(w) || !!ours(w).ship.aground;
-  if (!s.dayEnded && !landed) return null;
-  const brought = (soldiersOf(w)?.ferried?.aboard ?? 0) + (lies ? ferryLeft(w) - onBeach(w) : 0);
-  return { landed, brought, ...(landed && !lies && pilotAway(w) ? { pilotLeft: true as const } : {}), ...(lies ? { seen: true as const, ...((morning ?? morningTide(w)).off === null ? { fast: true as const } : {}) } : {}) };
+/**
+ * Null while it is unfinished: not over, and the four not landed, or the ship caught among the sands with the night yet to come (shut-in.ts). Left with them landed and the ship free it
+ * is over, for the officers take her out while there is water.
+ */
+export function channelNight(s: Session): ChannelNight | null {
+  const w = s.clock.world, landed = w.service?.ended === "landed", brought = soldiersOf(w)?.ferried?.aboard ?? 0;
+  if (w.channel?.night?.lost) return { landed, brought, lost: true };
+  if (!s.dayEnded && (!landed || !!shutIn(w) || (!!ours(w).ship.aground && !onSand(w)?.lifts))) return null;
+  const harm = harmOf(w);
+  return { landed, brought, ...(landed && pilotAway(w) ? { pilotLeft: true as const } : {}), ...(harm?.killed ? { killed: harm.killed } : {}), ...(harm?.wounded ? { wounded: harm.wounded } : {}) };
 }

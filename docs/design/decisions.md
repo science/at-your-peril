@@ -15,6 +15,13 @@ settled questions.
 ## 2026-12-29: the white rock is glimpsed by night, and nobody says so
 
 The user: "I think it would be interesting and game enhancing if the white rock is periodically showing faintly in the dark, and mostly invisible as it is now." So it shows by starlight when the cloud breaks, through the glass, and its bearing can be taken while it does. It is for the captain to find by looking: no officer and no help topic speaks of it (decided here, with the coordinating session). It is one mark and not two, so the rule that the marks are not steered by at night stands.
+## 2026-12-29: shut in over low water, she is fired into by a field gun
+
+- **The price of being shut in is the ship, and not the week.** The user, of the week-long alert along the coast that it used to give: "we literally show ourselves in one part of the coast and then attack another part during the week as way to gain advantage". To "the French bring one field gun down to the beach and fire on her, with no week-long alert along the coast": "Yes - she is hulled and maybe sunk unless she can get off the bottom and out to sea / out of range." And why it is a danger: "even a moderate, single field artillery piece could outrange our carronades and 6 pounders and put us permanently in the mud if we're caught here". It takes the place of the horseman at first light, the doubled guards and "played again if she cannot be got off".
+- **The night is played and no longer told** (decided here): the first lieutenant's morning work is done in the game, for the captain has a ship to get out under fire.
+- **The hours are the road's** (decided here): found about low water, a gun from Erquy four and a half miles by the lanes, and so its first shot between about two and a quarter to four. The reasons and the figures are in `the-pilots-channel.md`, "The field gun". They were not altered for what became of her.
+- **Lost if she fills, or if the bar shuts on her again in the morning** (decided here): it is an attempt, and the night is played again. Got out, her killed and wounded are the week's losses from its first morning.
+- **`--alarmed` stays,** for the week, Erquy's raid and the pickup played by themselves. Nothing in the career sets it.
 
 ## 2026-12-29: written orders give the facts, and not the reasons
 

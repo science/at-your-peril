@@ -8,7 +8,7 @@ import { pilotsCourse } from "../orders/channel-aims.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { inPoolTillDark } from "../orders/channel.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { countWords, numberWords, upperFirst } from "../core/words.ts";
+import { countWords, numberWords, theCount, upperFirst } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
@@ -188,7 +188,7 @@ export function arrivalAnswer(world: World): string {
 /** The count of the men brought off by loads, as each boatload is up the side (ferry.ts). */
 export function ferryWords(d: Record<string, unknown>): string {
   const load = Number(d.load), left = Number(d.left), upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), boat = String(d.name);
-  if (d.how === "gone") return `There's too little water by now for a boat to come in to that beach, sir, and where the tide has left it there's nothing but mud, to a man's waist. ${Number(d.aboard) ? `We have ${countWords(Number(d.aboard))} aboard` : "We have none of them"}, and the other ${countWords(Number(d.shore))} must be left.`;
+  if (d.how === "gone") return `There's too little water by now for a boat to come in to that beach, sir, and where the tide has left it there's nothing but mud, to a man's waist. ${Number(d.aboard) ? `We have ${countWords(Number(d.aboard))} aboard, and the other ${countWords(Number(d.shore))} must be left.` : `We have none of them aboard, and all ${theCount(Number(d.shore))} must be left.`}`;
   // The report of her officer, once in the night (the user, 2026-12-29).
   const by = upper(String(d.by ?? "Her officer")), mud = "there's too little water now to bring a boat in, and what the tide has left there is mud that takes a man to the waist. They'd be drowned in it before they came to her";
   if (d.how === "kept") return `${by} can't go in for them again, sir: ${mud}. I've kept the ${boat} alongside.${left ? ` There ${left === 1 ? "is one" : `are ${countWords(left)}`} on the beach yet, and we'll have to leave them.` : ""}`;

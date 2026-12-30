@@ -87,7 +87,7 @@ for the first thing that matters: a question, a danger, the ship near enough to 
 
 ### When the coast has been warned
 
-If your ship was seen lying on the sand by daylight on the landing night, every battery has been warned, and Erquy's with them. To try it by itself:
+This is a trial by itself, and not in your career: every battery has been warned beforehand, and Erquy's with them. To try it:
 `npm start raid -- --alarmed` (or `raid-night`). Nothing is taken off your chances behind your back. What they have made ready is there for you to see:
 
 - **The guard is doubled,** forty-four men where there were twenty-two, and the sentries are awake, so the party is likelier to be seen on the climb.

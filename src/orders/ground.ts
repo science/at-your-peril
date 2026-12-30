@@ -20,7 +20,7 @@ import { rocky, type Bottom } from "../coast/coast.ts";
 import { RHO_SEA } from "../core/units.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { pullSum } from "./pulls.ts";
-import { draughtOf } from "./lighten.ts";
+import { draughtOf, dugUnder } from "./lighten.ts";
 import { bankSide } from "./on-the-ground.ts";
 import { rulingsOf } from "./rulings.ts";
 import { onLandingErrand } from "./landing.ts";
@@ -93,7 +93,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   const ship = v.ship, cls = v.cls, stream = streamAt(world, prev);
   // The sailing step carried her with the stream, which it cannot do on the ground.
   if (ship.aground) { ship.x -= stream.east * STEP_S; ship.y -= stream.north * STEP_S; }
-  const g = keelOnGround(world, ship, v.lightened ? { lwl: cls.hull.lwl, beam: cls.hull.beam, draught: draughtOf(v) } : cls.hull);
+  const g = keelOnGround(world, ship, v.lightened ? { lwl: cls.hull.lwl, beam: cls.hull.beam, draught: draughtOf(v) - dugUnder(v) } : cls.hull);
   if (!g) {
     // Clear of the ground: told only once she has stayed clear a while (T89: "she floats" and "she's taken the
     // ground" told in the same second, driven up a slope or lifting on the last of the flood).

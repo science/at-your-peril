@@ -1444,7 +1444,7 @@ See docs/player/the-week.md`,
     body: `ROYALIST SOLDIERS IN THE RAIDS
 
 npm start the-week -- --royalists 100             0 to 120 of them brought off the beach
-npm start the-week -- --royalists 16 --alarmed    and the ship was seen on the sand by daylight
+npm start the-week -- --royalists 16 --alarmed    and every battery warned beforehand
 
 A trial of the rules, by name only: there is nothing of it in your career yet.
 
@@ -1770,7 +1770,7 @@ The night's work, in the order it is done:
 The pickup is the same work with the boat going in empty: there the friends may wait four nights,
 from the 6th to the 9th of December. If the surf is too high for her, come back tomorrow: two lights
 are shown them first, and she stands out when they have been seen.
-After a raid at Erquy, or on a coast that has been alarmed, a round of the militia walks the beach
+After a raid at Erquy, or on a coast that has been warned, a round of the militia walks the beach
 by night. Their light may be late, the boat may lie off till the men are gone, or she may be fired
 on and come back without them: then wait for their light again, or come back tomorrow. Nobody is
 hit. Have the boat in the water beforehand, and send her as soon as their light shows.

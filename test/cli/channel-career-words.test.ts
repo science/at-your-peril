@@ -14,7 +14,6 @@ import { newCareer, PELICAN_PEOPLE } from "../../src/exercise/career.ts";
 import { channelNightEnded } from "../../src/exercise/service.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { ours, type World } from "../../src/orders/world.ts";
-import { nightOnSandWords } from "../../src/present/sand-words.ts";
 import { nightOutWords } from "../../src/present/night-out-words.ts";
 import { describeOrder, sailsSet } from "../../src/present/view.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -69,12 +68,9 @@ describe("the pilot left behind", () => {
 });
 
 describe("the officers by their names", () => {
-  it("the first lieutenant of the career is given the course as the land goes out of sight, and has the guns lashed on the sand", () => {
+  it("the first lieutenant of the career is given the course as the land goes out of sight", () => {
     const w = overTheBar(); w.people = moved;
     expect(nightOutWords(w).join(" ")).toMatch(/You give Mr Lisle a course/);
-    const m = { over: 0, low: 0, down: 0, off: null, means: [] } as unknown as Parameters<typeof nightOnSandWords>[0];
-    const told = nightOnSandWords(m, { sand: true, aboard: false, men: { all: 120, aboard: 60, boats: 0 }, first: "Mr Lisle" }).join(" ");
-    expect(told).toMatch(/Mr Lisle has the topgallant masts struck/); expect(told).not.toMatch(/Ashby/);
   });
 });
 

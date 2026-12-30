@@ -1,4 +1,5 @@
 /** The pilot's channel played from the career (docs/design/the-night-joined.md, J2), for a career with that night: how it is begun, and what is written when it is over. */
+import { onTheLine } from "../../src/coast/pilots-bay.ts";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,9 +49,9 @@ describe("the night over", () => {
     const again = night(c.dir); execute(again.session, "call off the landing"); execute(again.session, "yes"); expect(again.session.dayEnded).toBe(true); expect(again.career!.quit()).toBe("written"); expect(c.load().missions["a-particular-service"]?.attempts).toBe(1);
     const said = openCareer(careerStore("hale", c.dir)).lines.join(" "); expect(said).toMatch(/hundred and twenty men/); expect(said).toMatch(/failed/); expect(said).toMatch(/Play it again/); expect(said).not.toMatch(/three nights|tomorrow/);
   });
-  it("a night that ended with her on the sand has warned the coast, and one on which she could not be got off is played again", () => {
-    const s = night(career().dir).session, w = s.clock.world; landed(s, 80); s.dayEnded = true; ours(w).ship.aground = { x: 0, y: 0 } as never;
-    expect(channelNight(s, { off: 1 })).toEqual({ landed: true, brought: 80, seen: true }); expect(channelNight(s, { off: null })).toEqual({ landed: true, brought: 80, seen: true, fast: true });
+  it("left with her shut in among the sands, the night is not over, and nothing is written of it yet", () => {
+    const s = night(career().dir).session, w = s.clock.world; landed(s, 80); Object.assign(ours(w).ship, onTheLine(0)); w.t = 12 * 3600;
+    expect(channelNight(s)).toBeNull();
   });
 });
 

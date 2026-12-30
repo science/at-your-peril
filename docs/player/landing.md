@@ -316,7 +316,7 @@ down enough for the boat, the first lieutenant tells you so.
 
 If their light has not been seen by its hour, he may ask to stand in closer: `take us closer to the land`.
 
-**If the coast has been stirred up.** After a raid at Erquy in the week, or if your ship was seen on the sand by daylight on the landing night, or with soldiers about Erquy as the week
+**If the coast has been stirred up.** After a raid at Erquy in the week, or with soldiers about Erquy as the week
 ends, a round of the militia walks the beach by night. The report on the last morning says so, and the first lieutenant says so again as the night begins. The work is the same, with three things more to look for:
 
 - **Their light may be late.** They show nothing while there are men on the beach. The first lieutenant will tell you that this may be all it is.
@@ -553,7 +553,7 @@ Their officer keeps the rest in the wood, and will not bring them down without a
 Her officer reports it, once in the night, and those still on the beach must be left. A boat must be in at the beach by about twenty past seven to load and be off again. The morning's tide is no second chance: by then they have dispersed.
 
 Two things more limit it in the pool. The bar shuts at about a quarter past seven, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
-once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and she will be seen. And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
+once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and [the French bring a gun down to her](#shut-in-over-low-water). And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
 work. Those who are left are left.
 
 **The order for lying outside** is `anchor outside the sands and send the boats in`. The master takes her down to the entry and anchors her where she will float at low water. The first lieutenant tells you once what you give up, and after that nobody asks you to weigh and go in.
@@ -618,5 +618,20 @@ pilot says which it is.
   from where she lies.
 
 **If the tide is lost,** on the sand or in the pool with the bar shut, the first lieutenant asks whether to see to her
-for the morning tide. A yes tells the night and ends the evening. The harder and the later she touched, the more it
-costs to get her off: her fresh water, both bowers carried over the sand, and digging.
+for the morning tide. Say yes, and it is all put in hand; the night goes on, and `next` runs it to whatever comes. The harder and the later
+she touched, the more it costs to get her off: her fresh water, both bowers carried over the sand, and digging.
+
+### Shut in over low water
+
+The French walk the sands at low water. If she is still inside when the tide has left her, one of their horsemen finds her about then, and goes to Erquy for a gun.
+From two to about half past three in the morning a field-piece comes down on to the beach. You hear the horses and see the lanterns, and the first lieutenant tells you where it lies and how far off.
+
+- **You can hardly answer it.** It is an eight-pounder, and does good work at nine hundred yards and some at sixteen hundred. Your carronades will not reach so far with any use, and she cannot turn until
+  she floats.
+- **It hits.** In the dark most of its shot go wide. As the light comes, after six, they do not. Each does what any shot does: men are killed and wounded, guns are dismounted, and there may be holes that
+  are above water only until the tide comes back.
+- **Get out of its reach.** From the pool she floats at about twenty past three, and there is water for her on the bar from about four until twenty-five to eight. The first lieutenant asks to weigh as soon as she would be in time for it. Before that, have her head
+  turned with the sweeps when the master offers it. The boats' lights mark the way out, as they do in the evening. From one of the banks she comes off later, about five.
+- **The people.** `Beat to quarters` when you are asked, or have the hatches kept and the pumps manned as in any action. The carpenter plugs what he can come at.
+
+She may be lost. If she fills, or if the morning tide goes with her still inside, she is taken, and that night is to be played again. If she gets out, her killed and wounded go with her into the week.

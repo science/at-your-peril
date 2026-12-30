@@ -85,7 +85,7 @@ export function musterWords(w: Week): string {
   return r.fit ? ` ${THEIR_OFFICER} has ${countWords(r.fit)} fit to land${ill}.${short}` : ` ${THEIR_OFFICER} has nobody left who is fit to land${ill}.${short}`;
 }
 
-/** The horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
+/** Of a warned coast (`--alarmed` only): the horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
 export function alarmWords(w: Week): string | undefined {
   if (!w.alarmed || w.day !== firstDay(w)) return undefined;
   const rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";

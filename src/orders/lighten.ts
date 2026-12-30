@@ -32,6 +32,8 @@ export interface Lightening {
   water?: { from: number; out: number; done?: boolean };
   /** `what`: the circumstance when they were ordered over, for the stores expended. */
   guns?: { going: string[]; over: string[]; next: number; told: number; what: string };
+  /** The sand dug from about her at low water, so deep (m), where she lay (shut-in.ts). */
+  dug?: { deep: number; x: number; y: number };
 }
 
 /** The water she carries (kg), by her company. */
@@ -55,6 +57,14 @@ export function lightenedKg(v: Vessel): number {
 /** Her draught now (m), lightened. */
 export function draughtOf(v: Vessel): number {
   return v.cls.hull.draught - riseOf(v.cls, lightenedKg(v));
+}
+
+/** She is out of the hole that was dug for her when she has gone so far (m). ESTIMATE. */
+const HOLE = 25;
+/** The water she has beyond what the ground gives her where she lies (m): the sand was dug from about her. */
+export function dugUnder(v: Vessel): number {
+  const d = v.lightened?.dug;
+  return d && Math.hypot(v.ship.x - d.x, v.ship.y - d.y) < HOLE ? d.deep : 0;
 }
 
 /** Start her water: false if it is started already. */

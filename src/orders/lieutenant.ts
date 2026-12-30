@@ -992,7 +992,8 @@ function batteryChecks(world: World): Seen[] {
     const guns = (me.cls.armament ?? []).filter((g) => GUN_KINDS[g.kind]?.carronade).length * 2 > (me.cls.armament ?? []).length ? "carronades" : "guns";
     // Said once for every battery on a height, not once for each (T90: three times in one second at Erquy).
     if (high && (b.alarm || gunsOf(me).target === b.id) && !out.some((s) => s.kind === "battery-height")) out.push(noticed("battery-height", { due: world.t, facts: { name: b.name, guns }, matter: "height", proposal: null }));
-    if (!high || b.works === "none") out.push(noticed("battery-low", { due: world.t, facts: { name: b.name, why: b.works === "none" ? "works" : "low" }, matter: b.id, proposal: null }));
+    // Of a field-piece he has said already what will bear on it (shut-in.ts).
+    if ((!high || b.works === "none") && !b.field) out.push(noticed("battery-low", { due: world.t, facts: { name: b.name, why: b.works === "none" ? "works" : "low" }, matter: b.id, proposal: null }));
   }
   return out;
 }

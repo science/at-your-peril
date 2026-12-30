@@ -3,12 +3,13 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { aimsInHand } from "../present/aims-in-hand.ts";
-import { morningTide, onSand, shutIn } from "../orders/channel-sand.ts";
+import { onSand } from "../orders/channel-sand.ts";
+import { readyForSand } from "../orders/shut-in.ts";
 import { boatWaterAnswer, royalistsBelowWords, shipOutsideWords } from "../present/boat-tide-words.ts";
 import { pickupOutWords } from "../present/pickup-out-words.ts";
 import { nightLostWords, nightOutWords } from "../present/night-out-words.ts";
 import { landingOutWords } from "../present/landing-out-words.ts";
-import { nightOnSandEnd, nightOnSandWords } from "../present/sand-words.ts";
+import { harmLine, lostWords, readyWords } from "../present/shut-in-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
 import { comingWords } from "../present/patrol-words.ts";
 import { lanternsNow } from "../orders/cliff-watch.ts";
@@ -469,6 +470,7 @@ function onEvent(s: Session, e: GameEvent): void {
     pause(s.clock);
     return;
   }
+  if (e.type === "ShutIn" && e.data?.what === "lost") { s.pending.push(...shipLost(s, e.data.how as "filled" | "daylight")); return; }
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
   if (e.type === "ConvoyEnded") {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
@@ -494,8 +496,8 @@ function onEvent(s: Session, e: GameEvent): void {
     s.dayEnded = true;
     pause(s.clock);
   }
-  // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever).
-  if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world)) s.pending.push(...nightOver(s));
+  // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever). In the pilot's channel shut-in.ts ends it.
+  if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world) && !s.clock.world.channel) s.pending.push(...nightOver(s));
   // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
   if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", workDone(s.clock.world));
   if (e.type === "RaidEnded") {
@@ -2385,7 +2387,7 @@ function nightOver(s: Session): string[] {
   s.dayEnded = true;
   if (s.clock.world.channel) s.clock.world.channel.over = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}. Quit to leave it.)`])]);
+  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}.${harmLine(s.clock.world)} Quit to leave it.)`])]);
 }
 
 /** The night's work done, outside the story: and in the pilot's channel, what is left of it. */
@@ -2398,15 +2400,20 @@ function workDone(world: World): string {
   return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
 }
 
-/** The tide lost in the pilot's channel, and the ship seen to (the-pilots-channel.md, PC8): the night told till she is off, and the evening over. */
+/** The tide lost in the pilot's channel, and the first lieutenant told to see to her (shut-in.ts): the captain plays the night on. */
 function nightOnSand(s: Session): string[] {
-  const world = s.clock.world, m = morningTide(world), landed = !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
-  const sand = !shutIn(world) || !!onSand(world) && !ours(world).crew.moored;
-  const sixty = soldiersOf(world), men = sixty?.ferried ? { all: sixty.count, aboard: sixty.ferried.aboard, boats: ferryLeft(world) - onBeach(world) } : undefined;
+  const world = s.clock.world, sand = !!onSand(world) && !ours(world).crew.moored;
+  return drain(s, [spoken("first-lieutenant", readyWords(readyForSand(world), sand)), "(The night goes on, and she is yours till the morning tide: next runs it on to whatever comes.)"]);
+}
+
+/** The ship lost upon the sands: filled by the field-piece's shot, or there yet at daylight. */
+function shipLost(s: Session, how: "filled" | "daylight"): string[] {
+  const world = s.clock.world, landed = !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
   closeInquiry(world);
   s.dayEnded = true;
+  world.channel!.over = true;
   pause(s.clock);
-  return drain(s, [spoken("first-lieutenant", "Aye aye, sir. I'll see to it."), "", ...ending(s, "The night on the sand", nightOnSandWords(m, { sand, aboard: !landed, ...(men ? { men } : {}), first: firstLieutenantOf(world) }).flatMap((x, i) => (i ? ["", x] : [x]))), "", nightOnSandEnd(m, { landed, ...(men ? { men } : {}) })]);
+  return ["", ...ending(s, "The Pelican is lost", [...lostWords(world, { how, landed }).flatMap((x) => [x, ""]), `(The night is over: ${landed ? "the passengers are ashore" : "the landing was not made"}${broughtOff(world)}, and the ship is lost upon the sands.${harmLine(world)} Quit to leave it.)`])];
 }
 
 /** Standing out to sea with the night's work not done (T187, 3): the first lieutenant says what is left. */

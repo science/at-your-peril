@@ -22,9 +22,16 @@ describe("the night over", () => {
   it("and the week goes by three choices, as every new week does (T260)", () => {
     expect(channelNightEnded(atNight(), { landed: true, brought: 88 }, 7).service!.week!.three).toEqual({});
   });
-  it("shut in till morning, the coast has been warned; and it costs him nobody's regard", () => {
-    const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, seen: true }, 7);
-    expect(c.service!.week!.alarmed).toBe(true); expect(regard(c)).toBe(regard(before)); expect(c.standing).toEqual(before.standing); expect(c.service!.stranded).toBeUndefined();
+  it("shut in and got out again, the coast is not warned: what she lost is what she has not got in the week (the user, 2026-12-29)", () => {
+    const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, killed: 3, wounded: 8 }, 7);
+    expect(c.service!.week!.alarmed).toBeUndefined(); expect(c.service!.week!.attention).toEqual(channelNightEnded(before, { landed: true, brought: 120 }, 7).service!.week!.attention);
+    expect(c.service!.week).toMatchObject({ killed: 3, wounded: 8 }); expect(regard(c)).toBe(regard(before)); expect(c.standing).toEqual(before.standing); expect(c.service!.stranded).toBeUndefined();
+  });
+  it("lost there, with the four landed or not, it is an attempt, and is played again from the same night", () => {
+    for (const landed of [true, false]) {
+      const c = channelNightEnded(atNight(), { landed, brought: 40, lost: true, killed: 5, wounded: 17 }, 7);
+      expect(c.missions[SERVICE]?.attempts).toBe(1); expect(servicePart(c)).toBe("landing"); expect(c.service!.week).toBeUndefined(); expect(c.service!.evening).toMatch(/Pelican/);
+    }
   });
   it("the four not landed, the service has failed: the men are lost, and it is an attempt, to be played again from the same night", () => {
     const c = channelNightEnded(atNight(), { landed: false, brought: 0 }, 7);

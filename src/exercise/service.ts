@@ -58,20 +58,28 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
   return out;
 }
 
-/** How the channel's night ended: the four landed, how many of the soldiers are aboard, whether the shore saw her by daylight, whether the morning's flood left her on the sand, and whether the pilot was left to pull to Jersey in the jolly boat. */
-export interface ChannelNight { landed: boolean; brought: number; seen?: boolean; fast?: boolean; pilotLeft?: boolean }
+/**
+ * How the channel's night ended: the four landed, how many of the soldiers are aboard, whether the pilot was left to pull to Jersey in the jolly boat; and of a ship shut in over
+ * low water, whether she was lost there, or else what the field-piece cost her people (shut-in.ts).
+ */
+export interface ChannelNight { landed: boolean; brought: number; pilotLeft?: boolean; lost?: boolean; killed?: number; wounded?: number }
 
 /**
- * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the coast warned if she
- * was seen. Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
+ * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the
+ * field-piece killed and wounded, if she was caught there. The coast is no more on its guard for it (the user, 2026-12-29: she is found in one part of it and strikes in another). Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
  * ground touched costs him nobody's opinion: it is only what comes of it that does (the user, 2026-12-28: "Failing the mission is what matters").
  */
 export function channelNightEnded(c: Career, night: ChannelNight, seed: number): Career {
   // A career kept while there were three nights may have these of an earlier one.
   const out = structuredClone(c), { brought: _aboard, warned: _seen, landingNight: _date, ...service } = out.service ?? {}, date = serviceDate({ ...out, service });
-  if (night.fast) return wrecked(c);
+  if (night.lost) {
+    const tried = recordAttempt({ ...out, service }, SERVICE);
+    tried.service = { ...tried.service, evening: "The Pelican was lost upon the sands of that bay on the morning of the 29th, and the service with her. (It is to be played again, from the afternoon of the 28th.)" };
+    return tried;
+  }
   if (night.landed) {
-    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
+    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought) }) };
+    out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
     // Left pulling after her in the jolly boat, he is in Jersey, and sits at no council that week (he was at breakfast the next morning).
     if (night.pilotLeft && service.pilot === "smuggler") { out.service.pilot = "master"; out.service.evening = "Master: We're without a pilot this week, sir, and without the jolly boat. Renouf should have her in Gorey by tonight, if the wind holds."; }
     return out;

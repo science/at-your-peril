@@ -48,6 +48,18 @@ Tests: `test/cli/one-errand.test.ts` (the user's lines), `test/orders/one-errand
 - **`src/orders/seats.ts`**: the passengers in a boat alongside and not sent (`embark`, a new intent; its Jev verb waits in `rerecord-queue.md`). They are aboard the ship in `shoreParties` until she shoves off, so nobody is counted twice. "Load the cutter" now only loads her: under T93 it sent her too.
 - **Hauled up** (`recall` of a boat in tow): at once at anchor or aground, never "heave to". A boat busy alongside keeps the one place, and the other waits for it.
 - **"Send the jolly boat ashore" with the four gone** is for the soldiers (`forSoldiers`, `goesAfterFour`), from her painter, the side, the tackles or her davits. She goes in after the cutter and lies off the beach till they come down.
+## Shut in over low water: the field gun (2026-12-29)
+
+The plan, with the hours, the figures and their reasons: `the-pilots-channel.md`, "The field gun". The user's words are in `decisions.md`.
+
+- **The night:** `src/orders/shut-in.ts` (`stepShutIn`, called in `world.ts` after the pilot's step) keeps it on `Channel.night`. It begins when the bar shuts on her or she is fast on a bank past the tide, and is dropped if she gets off again before the sands are bare. Its events are of type `ShutIn`; what is said of them is in `src/present/shut-in-words.ts`.
+- **The gun** is a battery of one (`src/orders/field-gun.ts`, `Battery.field`): placed when it is heard, where fewest of her guns bear. `drawHours` has dice of its own, so a night on which she gets out draws nothing. All that a battery does it does by the same code: `battery.ts` and `battery-commander.ts` ask `b.field` for its reach, its rate and its shooting in the dark.
+- **A ship on the ground under fire** (every level): `standsUp` (`src/ballistics/strike.ts`) is how far she stands above the water that has left her. Shot, her own guns and her leaks go by it, and gunners ashore lay on the middle of what shows.
+- **The morning's work is done and not told:** `readyForSand` starts the water; at low water the bowers are carried out and the sand is dug (`Lightening.dug`, `dugUnder`); with the flood about her he heaves of himself. `time-to-weigh` is asked again in the morning, a quarter of an hour before there is water on the bar (`morningWater`, `channel-sand.ts`).
+- **Why she must weigh** is said with the evening's first asking (`whyNow`; `timeToWeighWords` in `sand-words.ts`). It is asked now with the pilot aboard too, ten minutes later than if a boat had gone to light the bar.
+- **Its end:** `shipLost` and `nightOver` in `session.ts`; `channelNight` gives `lost`, `killed` and `wounded`, and `channelNightEnded` (`service.ts`) puts them into the week. `Week.alarmed` is set by `--alarmed` only.
+- **What becomes of her** (seeds 1, 2 and 3; the gun opened at 3:20, 2:27 and 3:06). Weighing for the first water and steering as told, she is out of reach by about ten minutes past four, hulled 4, 8 and 9 times, with 1, 7 and 2 killed and 2, 10 and 10 wounded. Doing nothing, she is hulled 54, 68 and 89 times by 7:36, has 5, 15 and 23 killed and 17, 59 and 66 wounded, and is lost each time by the tide and not by filling: an eight-pounder's holes are few below the water line, and the carpenter keeps up with them.
+- **Not done:** by night the deck page shows no flash from the beach, as it shows none from the batteries of a raid. By day the ball is seen in flight as theirs is.
 
 ## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
 
@@ -64,7 +76,7 @@ Tests: `test/cli/one-errand.test.ts` (the user's lines), `test/orders/one-errand
 The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay lies".
 - **The two esteems** (`src/exercise/esteem.ts`, `esteems`): d'Auvergne three parts by the soldiers and one by the raids, the Admiralty and Sir Edmund the other way about; a channel career only. `pickupEnded` passes them to `recordOutcome` as `standing`, which takes the place of the table's. `menCount` is gone. The two answers on the stair move nobody now. Sir Edmund's letter for a channel career is `channelBody` (`service-close.ts`).
 - **The dockyard's boat** is gone, scene and words. `withoutBoat` (`career.ts`) takes it out of an old save and its checkpoint on loading. The scene is one beat now, "The dockyard", with the beef in it. "The launch and two cutters" in the cutting-out nights are the sloop's own boats, and stay.
-- **The bay:** `coveOf(week)` (`week-bay.ts`) says where the week's cove is, in words too, and where she rides out a blow. A week has the pilot's bay if it has `royalists` (kept even when none came) or `alarmed`. Any new line that says where the cove is, or that she anchors in it, must ask `coveOf`. `PILOTS_ORIGIN` moved from the fixture bay's place to the same spot.
+- **The bay:** `coveOf(week)` (`week-bay.ts`) says where the week's cove is, in words too, and where she rides out a blow. A week has the pilot's bay if it has `royalists` (kept even when none came) or `alarmed` (`--alarmed` only). Any new line that says where the cove is, or that she anchors in it, must ask `coveOf`. `PILOTS_ORIGIN` moved from the fixture bay's place to the same spot.
 
 ## The questions of a captain in the pool (2026-12-29)
 

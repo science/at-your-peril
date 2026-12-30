@@ -27,7 +27,7 @@ A career saved while there were three nights is at the 28th, and nothing that an
 ## The steps
 
 - **J1. The level on its night:** the date, the hour at which she begins (an hour before the water), and the orders' words. Built for three nights, and since T263 for one.
-- **J2. What the night leaves behind.** The number brought off, whether the coast saw her by daylight, and the ground touched, from the level into `createWeek` (which takes `royalists` and `alarmed` already).
+- **J2. What the night leaves behind.** The number brought off, whether the coast saw her by daylight, and the ground touched, from the level into `createWeek` (which takes `royalists` and `alarmed` already). (Since 2026-12-29 no night warns the coast: shut in, she is fired into by a field-piece there and then, and her killed and wounded are what goes into the week. `the-pilots-channel.md`, "The field gun".)
 - **J3. The words before it.** The castle, the passengers and the council: the hundred and twenty men, the arms, the channel, the promise that nothing will be recorded, the one night. Renouf comes whatever is said. The scenes keep their pictures.
 - **J4. The pickup in the same bay** (being built as a level by its own name).
 - **J5. What it all counts for.** The result of the mission, and Sir Edmund's letter, which may not know of any of it.

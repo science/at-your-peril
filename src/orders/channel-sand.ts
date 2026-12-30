@@ -19,6 +19,7 @@ import { noticed, type FindingKind } from "./findings.ts";
 import { flatDries, GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
 import { friendsGone } from "./lanterns.ts";
+import { gunServed } from "./field-gun.ts";
 import { boatName } from "./boats.ts";
 import { whereSeen } from "./boat-officer.ts";
 import { sternLanterns } from "./stern-lanterns.ts";
@@ -85,16 +86,43 @@ export function shutIn(world: World): { opens: number } | null {
 /** The passengers' part of the night is over: landed and the boat back, or too late for it. */
 const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore") && !onErrand(world, "land")) || (friendsGone(world) && !onErrand(world, "land")) || world.t >= TOO_LATE;
 
+/** So much of the time for getting out he lets go by for a boat to be sent down to light the bar (s). ESTIMATE. */
+const LIGHT_AWAITED = 600;
+
 /**
  * It is time to weigh, if she is to be out over the bar on this tide: the first lieutenant asks, with the pilot away in the jolly boat, who would else have spoken of the bar.
  * Not with a boat of ours at the beach: that is the captain's own choice, and he has been told what it costs (ferry.ts). But if the boats are to meet her outside, it is asked,
  * for they are not what she waits for.
  */
 function timeToWeigh(world: World): Seen[] {
+  if (world.channel?.night?.sat) return morningWater(world);
   const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried, meet = !!f?.outside;
-  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!pilotAway(world) && !meet) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
+  // With no boat gone down to light the bar he waits so long for one to be sent, and then asks all the same.
+  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!pilotAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
   if (!meet && (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
-  return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
+  return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)), ...whyNow(world) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
+}
+
+/** Within so much of her line of keel (deg), the beach is ahead or astern of her. */
+const ALONG_KEEL = 45;
+/** Why she must not be shut in, told with the first asking and not again (the user, 2026-12-29): when the sand will be dry about her, and how the beach lies from her as she lies. */
+function whyNow(world: World): Record<string, string> {
+  const v = ours(world), low = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "low");
+  if (world.officers.memory["time-to-weigh|"] || !low) return {};
+  let t = world.t;
+  while (t < low.t && depthAt(world, v.ship, t) > 0) t += 300;
+  const rel = Math.abs(norm180(world.channel!.line - v.ship.heading));
+  return depthAt(world, v.ship, t) > 0 ? {} : { dry: String(Math.round(t)), beach: rel < ALONG_KEEL ? "off our bow" : rel > 180 - ALONG_KEEL ? "astern of us" : "where hardly a gun of ours would reach it" };
+}
+
+/** She is so long from the pool to the bar (s), the anchor up: he asks so much before there is water on it. ESTIMATE. */
+const TO_THE_BAR = 900;
+/** The night gone by on the sand, and the morning's water coming: he does not wait to be asked. */
+function morningWater(world: World): Seen[] {
+  const v = ours(world), bar = barWater(world);
+  if (!bar || v.ship.aground || !v.crew.moored || v.anchors?.some((a) => a.work) || world.t < bar.from - TO_THE_BAR || world.t >= bar.until || channelStage(world) === "offing") return [];
+  const gun: Record<string, string> = gunServed(world) ? { gun: "yes" } : {}, from: Record<string, string> = world.t < bar.from ? { from: String(Math.round(bar.from)) } : {};
+  return [noticed("time-to-weigh", { grace: 0, matter: "morning", facts: { until: String(Math.round(bar.until)), morning: "yes", ...from, ...gun }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
 
 /** Far enough to seaward to be clear of the sands by the pilot's line, and yet a bank is close: she is setting down on one, or has little under her. Nobody says then that she is clear. */
@@ -117,20 +145,23 @@ function boatsToCome(world: World): Seen[] {
   })];
 }
 
+/** Taking the ground again within so long (s) is the same matter to him. ESTIMATE. */
+const LETS_DOWN = 600;
+
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
   if (sand && (!sand.lifts || sand.at !== undefined) && !pilotAway(world)) {
     out.push(noticed("on-the-sand", {
-      // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28).
-      grace: PILOT_LOOKS, proposal: null, matter: `${sand.lifts ? "lifts" : "stays"}|${Math.round(ours(world).ship.aground!.since)}`,
-      facts: { ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
+      // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28); but not each time that the flood lifts her and lets her down again upon the same bank.
+      grace: PILOT_LOOKS, proposal: null, matter: `${sand.lifts ? "lifts" : "stays"}|${Math.floor(ours(world).ship.aground!.since / LETS_DOWN)}`,
+      facts: { ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(world.channel?.night && world.t > world.channel.night.low ? { morning: "yes" } : {}), ...(ours(world).crew.moored ? { moored: "yes" } : sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
     }));
   }
   const shut = shutIn(world);
   // Shut in with the four aboard yet (a captain playing from the page, 2026-12-28: nobody told him): it is told, and the landing goes on.
   if (shut && !sand && !landingDone(world)) out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "yet", facts: { yet: "yes", ...(world.t >= flatDries(world) ? { dry: "yes" } : {}) }, proposal: null }));
-  if (((sand && !sand.lifts) || shut) && landingDone(world)) {
+  if (((sand && !sand.lifts) || shut) && landingDone(world) && !world.channel!.night?.readied && !world.channel!.night?.sat) {
     out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
   }
   return out;

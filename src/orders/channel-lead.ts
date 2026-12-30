@@ -112,6 +112,9 @@ export function yardsOff(off: number): number {
   return y < 100 ? Math.max(10, Math.round(y / 10) * 10) : Math.round(y / 50) * 50;
 }
 
+/** Before the morning's water on the bar he has the boat sent down to it (s): her pull there, and the anchor weighed. ESTIMATE. */
+const FOR_THE_MORNING = 2700;
+
 /** The master's: the boat suggested at anchor, with the passengers gone in; and the lights called when they open. */
 export function guideChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
@@ -121,8 +124,10 @@ export function guideChecks(world: World): Seen[] {
   const wanted = soldiersOf(world)?.where === "ashore" && soldiersOf(world)!.ferried!.held !== "told" && world.t < (barWater(world)?.until ?? 0) - GETTING_OUT - BEFORE_OUT;
   // Told to go, she has only her soldiers to put aboard first, and is not asked for again (the second newcomer: asked four times after his yes).
   const told = ["lie", "lead"].includes(soldiersOf(world)?.ferried?.jolly?.then ?? "");
-  if (v.crew.moored) return !c.guide && !told && !wanted && gone && channelStage(world) === "pool" && barLeft(world)
-    ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, proposal: { kind: "guide", want: "lie" } })] : [];
+  // For the morning's water, after a night shut in, he asks again, though he was told no in the evening.
+  const morning = !!c.night?.sat && !!barWater(world) && barWater(world)!.from - world.t < FOR_THE_MORNING;
+  if (v.crew.moored) return !c.guide && !told && (!wanted || morning) && gone && channelStage(world) === "pool" && (barLeft(world) || morning)
+    ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, ...(morning ? { matter: "morning" } : {}), proposal: { kind: "guide", want: "lie" } })] : [];
   const l = channelStage(world) === "offing" ? null : lightsLie(world), steer = compassWords(outCourse(world)), helm = v.crew.helm.order;
   if (l && Math.abs(l.off) < ON_THE_LINE && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line - 180)) > ACROSS && Math.abs(norm180(helm.heading - c.line - 180)) < 60) return [noticed("lights-open", { grace: 0, matter: "opposite", proposal: null, facts: { how: "opposite", steer } })];
   return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward, steer, yards: String(yardsOff(l.off)) } })] : [];

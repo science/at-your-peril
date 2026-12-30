@@ -26,7 +26,7 @@ it yet. Their officer is M. de Kergoat, a Breton gentleman, who sits at your cou
 - **You may run out of people.** With too few of your own left on their feet to land a party and work the ship, there is no raid to be had, and the
   first lieutenant says so.
 
-Add `--alarmed` for the week after a night on which the ship lay on the sand until daylight, and was seen. Every battery then has a double guard all week.
+Add `--alarmed` for a week on a coast that was warned before it began. Every battery then has a double guard all week. Your career never begins one so: this is to be tried by itself.
 A raid is two fifths less likely to succeed, and has twice the killed and wounded. Your officers will still propose one, and one of them will speak against it.
 
 ## Three choices

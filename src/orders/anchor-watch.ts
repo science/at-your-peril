@@ -112,7 +112,9 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
   if (!g) return hauledChecks(v);
   // In the pilot's channel it goes across to the deep water, and is offered only where it can serve (channel-sand.ts).
   const sand = onSand(world);
-  if (sand && !(sand.lee && sand.lifts)) return [];
+  // Nor where he has her in hand for the morning already (shut-in.ts); touching again on the way out, that is another matter.
+  const night = world.channel?.night;
+  if (sand && (!(sand.lee && sand.lifts) || v.crew.moored || (night?.readied && g.since < night.low))) return [];
   // Pressed off with sail first, where the wind serves for it: an anchor takes the boat half an hour.
   if (windOnBank(world, v) === "off" && world.t < g.since + PRESSING_FIRST) return [];
   const tackle = tackleOf(v);
@@ -182,7 +184,8 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   const enemy = near && kn >= SLIP_LEE_KN && landUnderLee(world) ? undefined : near;
   if (enemy) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: enemy.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", ...(tackleOf(v).filter((a) => a.where === "down" && !a.lead && !a.work).length > 1 ? {} : { anchor: down.id }) } } }));
   const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
-  if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
+  // Not for a field-piece brought down to her among the sands: on the ground no spring will turn her, and afloat she is to be got away.
+  if (b && !b.field) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   // An enemy made out, herself at anchor within gun-shot, and no gun of ours bearing on her (Decided here 21).
   const guns = v.cls.armament ?? [];
   const foe = b || down.spring || !guns.length || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined

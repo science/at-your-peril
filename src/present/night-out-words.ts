@@ -9,6 +9,7 @@ import { soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { oneNight } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
 import { hour, woodBeaten } from "./sand-words.ts";
+import { gotAwayWords } from "./shut-in-words.ts";
 import { firstLieutenantOf } from "./speaker.ts";
 
 const capital = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
@@ -47,7 +48,7 @@ export function nightOutWords(world: World): string[] {
   const ashore = `The four ${four.met === false ? "are ashore" : "were met upon the beach"}, and by the time that it is light they should be ten miles inland, where you can be of no more use to them until the night on which they are to be fetched.`;
   const pilot = pilotAway(world) ? ["Renouf and the jolly boat's crew were still pulling after you when you made sail. He has been farther than this in an open boat, and in worse weather, and some time tomorrow it should bring them into Jersey with something to say to you."] : [];
   const log = "Mr Penhallow brings you the log to sign. He has written in his best hand that the Pelican stood off and on all night to annoy the enemy's coasting trade, and saw none of it; and he asks you, with a perfectly grave face, whether there is anything that you would wish to add.";
-  return [away, ...sand, soldiers, ashore, ...pilot, log];
+  return [away, ...sand, ...gotAwayWords(world), soldiers, ashore, ...pilot, log];
 }
 
 /**
@@ -60,6 +61,7 @@ export function nightLostWords(world: World): string[] {
   const all = theCount(men.count), lay = whileAground(world);
   return [
     `Mr Penhallow takes her out, and by ${hour(world.t + OUT_OF_SIGHT)} you can no longer make out the land astern. You go below and tell the count yourself that there is no other night for it, and that he and the others must go back with you to Jersey. He asks you only whether the men on the beach can have seen the ship.${lay ? ` She was ${lay.words}, and you tell him that they may have.` : ""}`,
+    ...gotAwayWords(world),
     woodBeaten(all),
   ];
 }

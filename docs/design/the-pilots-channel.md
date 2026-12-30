@@ -677,10 +677,14 @@ velocity is set at 430 m/s against the long gun's 538, for its short barrel (EST
 - **Where it stands:** at the head of the beach, above the high-water line, 450 to 580 m from the pool. Of the places along the cove, the officer takes the one on which fewest of her guns bear, and then the nearest to her line of keel. He does not shift it afterwards. It does not go out upon
   the sands, for the flood is over them again by half past three.
 - **What it sees:** by the game's one rule of sight. In that starlight a ship with no light can just be made out from the beach at half a mile, and not at a thousand yards. So by night she is lost to it a little way down the channel, and by day not till she is out of range.
-- **How it shoots:** as the garrisons do, and up to two and a half times as wide in the dark, mending as she is seen better (ESTIMATE). In the dark no shot is corrected from the last, for nobody sees it fall.
+- **How it shoots:** as the garrisons do, and up to two and a half times as wide in the dark, mending as she is seen better (ESTIMATE). In the dark no shot is corrected from the last, for nobody sees it fall. They lay on the middle of
+  what shows of her, and so on her bottom while she is dry.
 
 **What it does to her** is the game's real damage, and nothing new: men struck, holes, the carpenter and the pumps. Three things had to be put right for a ship on the ground. She stands above the water that has left her, with her bottom bare to the shot, and her own guns stand
 as high. A hole lets in no water till the tide has come up to it. And the first lieutenant's work for the morning tide, which was told, is now done in the game (her water started, both bowers carried out over the sand, the sand dug away), for the captain plays the night on.
+
+**What her officers do of themselves.** The master asks again for the jolly boat's light at the bar, three quarters of an hour before there is water on it, though he was told no in the evening. He offers to turn her head out. The first lieutenant asks
+to weigh a quarter of an hour before there is water on the bar, for it takes so long to come down to it. In the evening, with the question whether to weigh, he says once why she must: the dry sand, a broadside that will not turn, and one field-piece on the beach.
 
 **How it ends.**
 
