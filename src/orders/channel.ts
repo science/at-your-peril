@@ -82,6 +82,8 @@ export interface Channel {
   aimsWere?: string[];
   /** The night is over, stood out to sea from: there is nothing more to be done in it. */
   over?: true;
+  /** And the ship lost upon the sands with it. */
+  wrecked?: true;
   /** The master has asked whether to lie farther out, where she floats at low water: not again tonight. */
   driesAsked?: true;
   /** The boats have been ordered ready on the first lieutenant's word (boats-ready.ts): not offered again tonight, whatever is done with them. */

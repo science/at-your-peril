@@ -243,7 +243,7 @@ export function channelStep(world: World): LevelStep | null {
   }
   if (sand && !me.crew.moored && !onErrand(world, "land")) {
     const l = lastSeenLantern(world);
-    if (friendsGone(world)) return { aim: `The friends have gone up from the beach, and there is no landing them now. ${sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : "She is on the sand till the morning tide: get her off on it, and out."}` };
+    if (friendsGone(world)) return { aim: `The friends have gone up from the beach, and there is no landing them now. ${sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `${staysOn(world)}${inMorning(world) ? "." : ": get her off on it, and out."}`}` };
     // Their light showed for three hours and a half with her on the sand, and he spoke of it only when he was asked (a newcomer's play, 2026-12-28).
     if (l && l.answered === undefined && !world.service?.ended) return {
       aim: "Their light is showing. Answer it, and land the passengers from where she lies: the boats float where she does not.",

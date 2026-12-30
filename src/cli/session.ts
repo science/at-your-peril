@@ -2463,7 +2463,7 @@ function shipLost(s: Session, how: "filled" | "daylight"): string[] {
   const world = s.clock.world, landed = !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore");
   closeInquiry(world);
   s.dayEnded = true;
-  world.channel!.over = true;
+  world.channel!.over = world.channel!.wrecked = true;
   pause(s.clock);
   return ["", ...ending(s, "The Pelican is lost", [...lostWords(world, { how, landed }).flatMap((x) => [x, ""]), `(The night is over: ${landed ? "the passengers are ashore" : "the landing was not made"}${broughtOff(world)}, and the ship is lost upon the sands.${harmLine(world)} Quit to leave it.)`])];
 }
@@ -3122,6 +3122,7 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
     if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
     // The page's way out, a button on the night's last paper, goes with that paper; it is laid before him again with this (2026-12-30: put away, only the typed word was left).
     return ending(s, "The day is done", [spoken("first-lieutenant", world.convoy?.ended === "taken" || world.nightFleet?.ended?.why === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
+      : world.channel?.wrecked ? "The ship is lost, sir: there are no more orders to give. (quit to leave the level)"
       : "The day is done, sir: there is no more to be done today. (quit to leave the level)")]);
   }
   const words = text.toLowerCase().replace(/[.!?]+$/, "");

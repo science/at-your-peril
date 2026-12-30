@@ -8,7 +8,7 @@ import { setTowards } from "../orders/tide-set.ts";
 import { rocky, bottomAt, depthAt } from "../coast/coast.ts";
 import { courseWords, norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
-import { numberWords } from "../core/words.ts";
+import { aboutWords, numberWords } from "../core/words.ts";
 import {
   freeIn, BEND_S, CAT_S, HAWSE_HEIGHT, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
@@ -49,7 +49,8 @@ export function anchorWords(id: AnchorId): string {
 }
 
 const fathomWords = (m: number): string => `${numberWords(Math.round(m / FATHOM))} fathoms`;
-const minutesWords = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
+/** In hours once it is an hour and a half ("about 370 minutes", with the hands at the guns and the sweeps: 2026-12-30). */
+const minutesWords = (s: number): string => { if (s >= 5400) return aboutWords(s).replace(/^about /, ""); const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The anchor the order names, else the one the work is about: down (or slipped, to recover), else the first bower bent. */

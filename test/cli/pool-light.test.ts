@@ -6,6 +6,7 @@ import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { layOffEntry } from "../../src/orders/channel-entry.ts";
 import { lastSeenLantern } from "../../src/orders/lanterns.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
+import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { ours } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -51,5 +52,25 @@ describe("the friends gone with nobody landed, and she in the pool", () => {
     expect(step.remind).toMatch(/There's water on the bar till .*Shall we get her out\? \(.*steer north by west\)$/);
     expect(execute(s, "what now?").join("\n")).toMatch(/Shall we get her out\?/);
     expect(execute(s, "yes").join("\n")).not.toMatch(/The way out from here is by the channel/);
+  });
+});
+
+describe("the friends gone, and she on the sand for good", () => {
+  it("nobody says that the morning tide will have her off, when it is the morning tide that has not; nor would the pilot put anybody in", () => {
+    const { w, s } = inPool(), me = ours(w);
+    w.lanterns![0]!.until = w.t; me.lights = "darkened";
+    execute(s, "weigh anchor"); w.t = (16 - 8) * 3600 + 3600;
+    expect(pilotChecks(w).some((x) => x.facts.sand)).toBe(false);
+  });
+  it("the ship lost, it is not that the day is done", () => {
+    const { w, s } = inPool();
+    s.dayEnded = true; w.channel!.over = w.channel!.wrecked = true;
+    expect(execute(s, "next").join(" ")).toMatch(/The ship is lost, sir: there are no more orders to give/);
+  });
+  it("a cable that will be hours in coming home is told of in hours", () => {
+    const { w, s } = inPool(), me = ours(w);
+    for (const a of me.anchors!) if (a.where === "down") a.out = 700;
+    execute(s, "weigh anchor");
+    expect(execute(s, "no").join(" ")).toMatch(/a-weigh in about [a-z -]*hours?/);
   });
 });

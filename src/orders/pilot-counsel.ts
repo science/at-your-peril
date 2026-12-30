@@ -28,6 +28,7 @@ import { channelChecks, channelStage } from "./channel.ts";
 import { bringingUpOutside, meansToLieOut } from "./channel-lie-outside.ts";
 import { doubtMargin, doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
+import { friendsGone } from "./lanterns.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { pilotSet } from "./pilot-aboard.ts";
 import { masterTides } from "./pilotage.ts";
@@ -135,6 +136,7 @@ function turningAgainst(world: World): Seen | null {
 /** The top of the tide near, and people still to be put on the beach or taken off it. */
 function beachGrowing(world: World): Seen | null {
   const work = nightsWork(world), place = work && world.shorePlaces?.find((p) => p.id === work.place), tides = masterTides(world);
+  if (friendsGone(world)) return null; // nobody is there to be put in to: "I'd put them in before the most of it goes" was said at a quarter to five of the men gone at half past seven (2026-12-30)
   if (!work || !place || !tides || tides.high - world.t > TOP_WITHIN || tides.high > tides.low) return null;
   const at = reckonedOf(world);
   if (Math.hypot(place.x - at.x, place.y - at.y) > OFF_THE_BEACH) return null;
