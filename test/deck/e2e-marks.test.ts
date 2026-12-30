@@ -189,7 +189,7 @@ describe.skipIf(!RUN)("the way out by night, between two lights (PC7)", () => {
     Object.assign(me.ship, onTheLine(-900, 40), { heading: PILOTS_LINE + 180, u: 1, v: 0 });
     me.lights = "darkened";
     w.t = 10.4 * 3600;
-    w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2020) };
+    w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2020) }; w.channel!.rock = { asked: 0, with: [], burns: 0 };
     server = await startVizServer(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: false }), { port: 0, deckDir: PAGE, liveHz: 10 });
     browser = await deckBrowser();
     page = await deckPage(browser, errors);
@@ -201,8 +201,8 @@ describe.skipIf(!RUN)("the way out by night, between two lights (PC7)", () => {
   }, 60 * SLOW);
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
-  it("the jolly boat's light is ahead and the friends' astern, each by its name", async () => {
-    for (const [yaw, name, file] of [[0, "The jolly boat's light", "m6-ahead"], [180, "The friends' light on the white rock", "m7-astern"]] as const) {
+  it("the jolly boat's light is ahead and the one on the white rock astern, each by its name", async () => {
+    for (const [yaw, name, file] of [[0, "The jolly boat's light", "m6-ahead"], [180, "The light on the white rock", "m7-astern"]] as const) {
       await page.evaluate((y: number) => { const d = (window as unknown as { __deck: Deck }).__deck; d.look.yaw = y; }, yaw);
       await page.waitForFunction((n: string) => document.getElementById("labels")!.innerText.toLowerCase().includes(n.toLowerCase()), name, { timeout: 15 * SLOW });
       if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${file}.png`) }); }
