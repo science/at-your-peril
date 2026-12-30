@@ -17,6 +17,22 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
+### T282. The user's evening of 29 December in the pilot's channel: 116 of the 120 *Points 1 to 6 built 2026-12-29; 7 to 11 being built the same night.*
+
+Journal `2026-12-30T01-55-54-pilots-channel.jsonl`, seed 48143. The user: "I left only 4 soldiers on the beach, and if I hadn't had to fight with the master about sails and heading, I probably could have gotten them all."
+
+1. Sail ordered again, or "now", is set at once.
+2. The boats told to meet her outside while they are away, by two lanterns.
+3. The pilot stays aboard; a master's mate takes the lantern.
+4. The first lieutenant asks to heave to for the boats only when she is well clear and still has way on; no false sand ahead.
+5. A lantern on the white rock, asked for by the captain's own idea and never spoken of.
+6. The entry and the pool found by the captain.
+7. The jolly boat sent in to wait at the beach, or loaded, before the soldiers are down. She was refused from 16:54 to 17:28, which is about one trip: six men, and four were left.
+8. **A boat unloaded and sent in again with way on the ship** ("if I could slow to 2.5 knots while staying on course, is it possible to bring the cutter alongside, unload her, and send her back for more?"). By the log, at two knots from 18:53 the cutter would have been back at the flat's edge about 19:13, and at two and a half about 19:18, which is the last minute for her.
+9. The white rock seen faintly, now and then, in the glass by night.
+10. A field gun upon the ship that is caught in the pool by daylight.
+11. "I have the sails" understood.
+
 ### T277. Why the boats cannot fetch soldiers all night (the user, 2026-12-29) *Built 2026-12-29 (`the-pilots-channel.md`, "The water ends the ferrying").*
 
 The user: "We need a reason why the captain can't just take the ship out into deeper waters and keep ferrying the cutter and jolly boat into the beach to pull off more soldiers all night"; "a reasonably factual answer". And: "The patrol, and the commander of the royalist troops tells the captain this during the on-boarding: soldiers that can[not] be collected by midnight are ordered to disperse and hide. Then the reports come in from the cutter and jolly boat officers that "we can't pick up any more men, the water is too low, and the mud between the coast and the boats is waist deep and the men will drown trying to get to the boats. We'll have to leave them" (in period speech)".
