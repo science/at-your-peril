@@ -28,10 +28,10 @@ QUIET = "The right-hand third of the picture stays as dark and as quiet as it is
 
 def words(name, whom, card, given):
     many = len(whom) > 1; portrait = card is None
-    t = ["Give the first picture the finish of an oil painting, nearly real. Everything in it stays as it is: the camera and the framing, the place and its colours, what is out of focus, where the light comes from and its colour"
+    t = ["Give the first picture the finish of an oil painting, nearly real. Everything in it stays as it is" + (", but for Captain d'Auvergne's hair, of which more below" if "dauvergne" in whom else "") + ": the camera and the framing, the place and its colours, what is out of focus, where the light comes from and its colour"
          + (", " + ("each person's" if many else "the " + ("woman's" if whom == ["corlay"] else "man's")) + " face, age and look, how the head is held and which way the eyes are turned." if whom else ".")]
     if whom: t.append("The skin is right already: keep each line, pore, spot and shadow of beard where it is, with its colour, and paint it; do not smooth it, tidy it, redden it, or make anybody younger, handsomer or somebody else.")
-    t.append("The second picture shows only how the paint is to lie: soft visible brushwork, deep shadows. Take nothing else from it, neither its colours nor its room.")
+    t.append("The second picture shows only how the paint is to lie: soft visible brushwork, deep shadows. Take nothing else from it, neither its colours nor its room. There is no golden or brown varnish over the first picture and none is to be added: its whites stay white, and skin, linen and hair are as light and as cool in the painting as they are in it.")
     for k, w in enumerate(given): t.append(f"The {('third', 'fourth', 'fifth', 'sixth', 'seventh')[k]} picture is {WHO[w][0]} as already painted: in the first picture it is the same person, and is to have the same features, hair, clothes and colouring as there, but the light, the look and the turn of the head are the first picture's.")
     for w in whom: t.append(f"{WHO[w][0][0].upper() + WHO[w][0][1:]} is {WHO[w][1]}.")
     if portrait: t.append("He is before a plain black ground, and it stays black." if whom != ["corlay"] else "She is before a plain black ground, and it stays black.")

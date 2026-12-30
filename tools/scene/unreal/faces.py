@@ -1,7 +1,9 @@
 """The looks a face can wear in the talks, for the studio. A look is how far each muscle goes (MetaHuman's names, 0 to 1; both sides alike unless it ends
 in L or R), how the head is held (degrees: turn to his left, nod down, lean to his left), and where the camera stands (degrees round toward his left).
 They are held in: these are officers in front of an officer, and a photograph shows the half of what a man means to show."""
-import math, unreal
+import math, os, unreal
+
+import people
 
 FOLDER = "/Game/Looks"
 LOOKS = {
@@ -109,6 +111,7 @@ def sequence(path, mesh):
     f = unreal.AnimSequenceFactory()
     f.set_editor_property("target_skeleton", mesh.get_skeletal_mesh_asset().get_editor_property("skeleton"))
     seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(path.split("/")[-1], FOLDER, unreal.AnimSequence, f)
+    if os.environ.get("MAN") in SHORT: seq.set_editor_property("retarget_source_asset", mesh.get_skeletal_mesh_asset())      # it is made on his own bones, and is not to be stretched to them again
     c = seq.get_editor_property("controller")
     c.set_frame_rate(unreal.FrameRate(30, 1)); c.set_number_of_frames(unreal.FrameNumber(30))
     return seq, c
@@ -142,8 +145,15 @@ def hold(name, body, c):
         for axis, a in ((unreal.Vector(0, 0, 1), -turn), (unreal.Vector(1, 0, 0), -nod), (unreal.Vector(0, 1, 0), lean)):
             if a: q = q * unreal.MathLibrary.rotator_from_axis_and_angle(whole.rotation.unrotate_vector(axis), a * share).quaternion()
         c.add_bone_curve(bone); c.set_bone_track_keys(bone, [t.translation] * 31, [q] * 31, [t.scale3d] * 31)
+    # A joint that is not told where to be goes to where Epic's own skeleton has it. On a man whose height was changed (body_cm in people.py) those are not his shoulders, and their skin came through his coat.
+    if os.environ.get("MAN") in SHORT:
+        for bone in [str(body.get_bone_name(i)) for i in range(body.get_num_bones())]:
+            if bone.startswith("FACIAL") or bone in ("neck_01", "neck_02", "head", "root", "None"): continue
+            t = REST.setdefault(bone, (body.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_PARENT_BONE_SPACE), None))[0]
+            c.add_bone_curve(bone); c.set_bone_track_keys(bone, [t.translation] * 31, [t.rotation] * 31, [t.scale3d] * 31)
 
 
+SHORT = {k for k, v in people.PEOPLE.items() if v.get("body_cm")}
 REST = {}
 MADE = {}
 

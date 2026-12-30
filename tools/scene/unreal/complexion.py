@@ -6,6 +6,7 @@ import numpy as np
 PALE = {"Carrow": (.60, .42, .6, .65), "Ashby": (.35, .24, .9, 0), "Abbe": (.60, .42, .5, 0), "Renouf": (.55, .40, .5, 0), "Dauvergne": (.50, .36, .6, 0), "Bouillon": (.53, .385, .7, 0), "Penhallow": (.42, .29, .4, 0), "Count": (.46, .31, .45, 0),
         "Corlay": (.55, .41, .75, 0)}
 for new, old in {"PrinceOne": "Dauvergne", "PrinceTwo": "Dauvergne", "PrinceThree": "Dauvergne", "AbbeOne": "Abbe", "AbbeTwo": "Abbe"}.items(): PALE[new] = PALE[old]
+PALE["PrinceOne"] = PALE["PrinceTwo"] = PALE["PrinceThree"] = (.57, .415, .75, 0)      # he is to be pale, and his skin came out the colour of a farmer's
 
 
 # Whose lips are to be made less pink, and how much: Epic's young men came out as if they were painted.
