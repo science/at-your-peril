@@ -38,6 +38,7 @@ ROOMS["flagship-turning"] = {**ROOMS["flagship-standing"], "turn": 0.85, "sky": 
 # In a shot's `state`, lantern:x:y is the horn lantern on the deck there and candle:x:y a candle on the table, both in metres: they are lamps here too, for they are small, and near him.
 FLAMES = {"lantern": dict(up=1.128, roof=(.080, .055)), "candle": dict(up=.9015)}
 ROOMS["deck"] = dict(floor=100, probe=("sky", "sun", "lantern", "town"), fov=30, wide=16 / 9)
+SUNUP = (.35, .86, -.36)        # which way the low sun goes over her deck: SUN of ../blender/shots/deck.py
 ROOMS["supper"] = dict(probe=("candle", "lamp"), fov=30, wide=16 / 9)
 ROOMS["council"] = dict(probe=("sky",), fov=30, wide=16 / 9)
 ROOMS["castle"] = dict(probe=("sky", "sun", "fire"), beam=(-20, 17), opening=((-1.62, 5.05, .84), (-.62, 5.05, 2.20)), fov=30, wide=16 / 9)
@@ -55,7 +56,15 @@ world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 
 def here(p):      # from the room's measure to his own, where he stands at nought and looks along +y
     x, y, a = p[0] - room["him"][0], p[1] - room["him"][1], -room.get("turn", 0)
-    return V(x * math.cos(a) - y * math.sin(a), -(x * math.sin(a) + y * math.cos(a)), p[2] + room["drop"])
+    f, z, b = -(x * math.sin(a) + y * math.cos(a)), p[2] + room["drop"], math.radians(room.get("bend", 0))
+    if b: h = room["hip"]; f, z = f * math.cos(b) - (z - h) * math.sin(b), f * math.sin(b) + (z - h) * math.cos(b) + h      # he bends forward at the hips (`bend`): it is the room that is tilted about him, and he stands as he was cut
+    return V(x * math.cos(a) - y * math.sin(a), f, z)
+
+
+def look(eye, at):
+    """Turned to look from here to there, level with the room and not with him."""
+    b = math.radians(room.get("bend", 0)); M = unreal.MathLibrary
+    return M.make_rot_from_xz(at - eye, V(0, -math.sin(b), math.cos(b))) if b else M.find_look_at_rotation(eye, at)
 
 
 def lamp(kind, at, to, w, h, strength):
@@ -112,7 +121,8 @@ def black(name="M_black", grey=0):
 
 def probed(s):
     """The lights of a probed room about him where he sits in this shot; and for the sun, the wall with the hole in it that it comes in by."""
-    room["him"], room["turn"], room["drop"] = [c * 100 for c in s["him"][:2]], s.get("turn", 0), json.load(open(f"{os.environ['COATS']}/{who}-{s['pose']}.json"))["drop"] + s.get("drop", 0) - room.get("floor", 0)      # sat down, stooping, and on what
+    cut = json.load(open(f"{os.environ['COATS']}/{who}-{s['pose']}.json"))["drop"]; room["bend"], room["hip"] = s.get("bend", 0), 55 + cut
+    room["him"], room["turn"], room["drop"] = [c * 100 for c in s["him"][:2]], s.get("turn", 0), cut + s.get("drop", 0) - room.get("floor", 0)      # sat down, stooping, and on what
     cubes, lights, walls = {k: cube_of(f"{probe_name(s)}.{k}") for k in LIGHTS}, {k: [] for k in LIGHTS}, []
     for k, *at in (q.split(":") for q in s.get("state", "").split(",") if q.split(":")[0] in FLAMES):
         x, y = (100 * float(c) for c in at[:2]); f = FLAMES[k]; z = 100 * f["up"]
@@ -120,6 +130,7 @@ def probed(s):
         if "roof" in f:
             p = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cylinder"), here((x, y, z + 100 * f["roof"][1])), unreal.Rotator(0, 0, 0))
             p.set_actor_scale3d(V(2 * f["roof"][0], 2 * f["roof"][0], .01)); p.static_mesh_component.set_material(0, black()); walls.append((k, p))
+    if "sunup" in s.get("state", "").split(","): x, y, z = (c * 500 for c in SUNUP); at = [100 * c for c in s["him"][:2]] + [100 * s["face"]]; lights["sun"].append(lamp("sun", (at[0] - x, at[1] - y, at[2] - z), at, 0, 0, 4.0))
     if "beam" in room and "sun" in LIGHTS:
         a, h = (math.radians(x) for x in room["beam"]); (x0, y, z0), (x1, _, z1) = ([100 * c for c in p] for p in room["opening"]); m = black()
         x, z = (x0 + x1) / 2, (z0 + z1) / 2; lights["sun"].append(lamp("sun", (x + 500 * math.sin(a) * math.cos(h), y + 500 * math.cos(a) * math.cos(h), z + 500 * math.sin(h)), (x, y, z), 0, 0, 5.0))
@@ -224,7 +235,7 @@ class Sitting:
                         low = V(0, 0, film.LONG.get(who, film.RISE.get(who, 0)) - film.RISE.get(who, 0)); eye, at = eye - low, at - low
                     # The sheet stands square behind him from wherever he is taken.
                     self.behind(eye, at)
-                    self.cam.set_actor_location_and_rotation(eye, unreal.MathLibrary.find_look_at_rotation(eye, at), False, False)
+                    self.cam.set_actor_location_and_rotation(eye, look(eye, at), False, False)
                     self.shot.fov_angle = math.degrees(2 * math.atan(math.tan(math.radians(s["fov"] / 2)) * 16 / 9))
                 if pose != self.pose:
                     for a in self.clothes: actors.destroy_actor(a)

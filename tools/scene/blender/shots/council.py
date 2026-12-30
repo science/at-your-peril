@@ -1,7 +1,7 @@
 """
 The council over the bay of Saint-Brieuc (docs/design/the-jersey-scenes.md), by grey morning light: the cabin of supper.py with the chart unrolled on the table, held down by the book
 of sailing directions, the lead with its line, and the dividers. Her cabin has no stern windows (../room.py): the day comes down by the skylight, and by the door behind the captain.
-State `breakfast`: plates, cups and the coffee-pot stand on it. State `cover`: the chart is rolled up on the far side as high as a man's wrists.
+State `breakfast`: plates, cups and the coffee-pot stand on it. State `cover`: the chart is rolled up on the far side as high as a man's wrists. State `off`: the dividers are in somebody's hand.
 """
 import os
 
@@ -15,6 +15,7 @@ from kit import *  # noqa: F403
 from supper import T, X0, X1, Y0, Y1
 
 GROUPS = ["sky"]
+ROSE = os.path.expanduser("~/dev/at-your-peril/tools/scene/raw/jersey/chart/bay-rose.png")      # the sheet with the engraved rose (../../rose.ts)
 VIEWS = {"table": {"at": (0.0, -0.35, 1.45), "look": (0.12, 1.9, 1.02), "lens": 20, "size": (3840, 2160)}, "top": {"at": (0.0, 0.95, 1.78), "look": (0.0, 1.16, T), "lens": 26, "size": (2560, 1440)}}
 VIEWS.update(still_views("council"))
 
@@ -76,13 +77,13 @@ def breakfast():
 
 def build(state, view):
     s = set(state); supper.company(s); supper.table(False)
-    chart_sheet("chart", 1.12, 0.95, (0.0, 1.14, T + 0.002), 0.0, curl=0.02)
+    chart_sheet("chart", 1.12, 0.95, (0.0, 1.14, T + 0.002), 0.0, ROSE, curl=0.02)
     if "breakfast" in s: breakfast()
     if "cover" in s: roll((0.0, 1.50, 0.0), 1.18, 0.038)
     directions((-0.66, 1.02), 0.22); lead((0.56, 1.02))
     br = oldbrass(0.7)
-    for q in (-1, 1): curve("divider", [(0.13 + 0.004 * q, 1.30, T + 0.017), (0.13 + 0.030 * q - 0.05, 1.15, T + 0.010)], 0.0030, br, radii=[1.3, 0.35], res=4)
-    lathe("joint", [(0, 0), (0.0075, 0), (0.0075, 0.009), (0, 0.010)], at=(0.13, 1.302, T + 0.013), mat=br, seg=24)
+    for q in () if "off" in s else (-1, 1): curve("divider", [(0.13 + 0.004 * q, 1.30, T + 0.017), (0.13 + 0.030 * q - 0.05, 1.15, T + 0.010)], 0.0030, br, radii=[1.3, 0.35], res=4)
+    if "off" not in s: lathe("joint", [(0, 0), (0.0075, 0), (0.0075, 0.009), (0, 0.010)], at=(0.13, 1.302, T + 0.013), mat=br, seg=24)
     x0, x1, y0, y1 = room.SKY
     area("sky", ((x0 + x1) / 2, (y0 + y1) / 2 + 0.25, room.PLANKS + 1.1), ((x0 + x1) / 2, (y0 + y1) / 2 + 0.05, room.PLANKS), (2.2, 2.2), 60.0, "sky", 2.2)
     area("door", (-0.55, -0.45, 1.35), (0.0, 2.2, 0.98), (1.5, 1.0), 9.0, "sky")

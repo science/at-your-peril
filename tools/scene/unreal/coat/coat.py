@@ -68,6 +68,7 @@ BLUE, WHITE, LINEN, GILT = cloth("blue", (0.012, 0.018, 0.045)), cloth("white", 
 HORN, VELVET, STOCK, KERCHIEF, WOOL = cloth("horn", (0.03, 0.022, 0.016), 0.4), cloth("velvet", (0.035, 0.022, 0.014)), cloth("stock", (0.008, 0.008, 0.009), 0.6), cloth("kerchief", (0.30, 0.03, 0.02)), cloth("cloak", (0.05, 0.03, 0.02))
 BREECHES = WHITE if rank.split("-")[0] in ("lieutenant", "admiral", "captain") else cloth("breeches", (0.08, 0.066, 0.05))      # an officer's are white as his waistcoat; a landsman's of darker stuff
 NAMED = {"white": WHITE, "blue": BLUE, "velvet": VELVET, "horn": HORN, "gilt": GILT}
+CUT_HAT = cloth("felt", (0.012, 0.011, 0.010), 0.9)
 AT_NECK = KERCHIEF if CUT.get("kerchief") else STOCK if CUT.get("stock") else LINEN
 
 
@@ -82,7 +83,8 @@ def apply(o, kind, **kw):
 # --- the dummy: his body with the arms let down from the way Unreal stands him, and what is under the coat only
 vs, fs = read("Body")
 DOWN = math.radians(24)
-STANDS = pose == "standing"                                         # on his feet, his hands behind him: to be seen from behind
+STANDS = (pose or "").startswith("standing")                         # on his feet: `standing` has his hands behind him, to be seen from behind; standing-breath and the others have them before him
+BEFORE = STANDS and pose != "standing"                             # his arms are before him: his trunk is cut as if they hung, hands and all, and they are laid over it
 SEAT = 0 if STANDS else 55.0 - (J["thigh_l"].z - RISE + 1.5)               # how far he comes down when he sits: his hips to 55 cm from the deck
 # Where each arm goes when he sits at a table: which way the upper arm and the forearm point (outward, forward, up), and how far each finger's joints are
 # bent, in degrees from the way Unreal stands him. `lie`: the back of the hand up (0) or turned to its little finger's edge (90).
@@ -104,6 +106,39 @@ POSES = {
                  "l": dict(upper=(0.30, -0.28, -0.91), fore=(-0.78, -0.55, -0.30), lie=70, curl=(28, 32, 18), first=(20, 26, 14), thumb=(6, 12), on=97.0)},
     "giving": {"r": dict(upper=(0.12, 0.80, -0.58), fore=(-0.16, 0.98, -0.06), lie=30, curl=(30, 34, 18), first=(20, 28, 12), thumb=(10, 24)),
                "l": dict(upper=(0.34, 0.44, -0.83), fore=(-0.72, 0.69, -0.03), lie=6, curl=(8, 12, 8), first=(4, 8, 6), thumb=(0, 6))},
+    # At supper, and busy (T286). `free`: the hand is in the air, where the arm holds it, and is not let down on the table. Those who lean in are bent forward afterwards (`bend` in
+    # ../../shots.json), and the table is as much higher on them.
+    "eating": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(-0.50, 0.78, 0.36), lie=62, curl=(46, 52, 28), first=(34, 44, 20), thumb=(14, 26), free=True),
+               "l": dict(upper=(0.30, 0.52, -0.80), fore=(-0.42, 0.90, 0.0), lie=16, curl=(16, 22, 12), first=(10, 16, 9), thumb=(4, 10))},
+    "telling": {"r": dict(upper=(0.38, 0.30, -0.87), fore=(0.02, 0.74, 0.67), lie=112, curl=(10, 16, 10), first=(2, 8, 5), thumb=(-6, 2), free=True),
+                "l": dict(upper=(0.30, 0.52, -0.80), fore=(-0.46, 0.88, 0.0), lie=12, curl=(12, 16, 10), first=(6, 11, 7), thumb=(3, 8))},
+    "drinking": {"l": dict(upper=(0.30, 0.30, -0.91), fore=(-0.30, 0.80, 0.52), lie=78, curl=(40, 46, 26), first=(30, 38, 18), thumb=(14, 24), free=True),
+                 "r": dict(upper=(0.32, 0.54, -0.78), fore=(-0.50, 0.86, 0.0), lie=14, curl=(16, 20, 12), first=(10, 15, 9), thumb=(4, 10))},
+    "leaning": {"r": dict(upper=(0.26, 0.60, -0.76), fore=(-0.62, 0.78, 0.0), lie=10, curl=(14, 18, 11), first=(8, 13, 8), thumb=(4, 10), on=83.0),
+                "l": dict(upper=(0.28, 0.52, -0.80), fore=(-0.66, 0.75, 0.0), lie=16, curl=(16, 22, 12), first=(10, 16, 9), thumb=(4, 10), on=86.5)},
+    "breaking": {"r": dict(upper=(0.28, 0.44, -0.85), fore=(-0.50, 0.84, 0.20), lie=66, curl=(42, 48, 26), first=(34, 42, 20), thumb=(16, 26), free=True),
+                 "l": dict(upper=(0.28, 0.44, -0.85), fore=(-0.50, 0.84, 0.20), lie=66, curl=(42, 48, 26), first=(34, 42, 20), thumb=(16, 26), free=True)},
+    # Over the chart: the dividers in his right hand, their points on the paper, and his left laid flat on it.
+    "measuring": {"r": dict(upper=(0.24, 0.50, -0.83), fore=(-0.36, 0.93, 0.0), lie=44, curl=(40, 46, 24), first=(28, 36, 14), thumb=(14, 26), on=80.0),
+                  "l": dict(upper=(0.34, 0.50, -0.80), fore=(-0.24, 0.97, 0.0), lie=4, wrist=8, curl=(4, 7, 5), first=(1, 5, 3), thumb=(-4, 4), on=81.5)},
+    # On his feet and bent a long way over the table (`bend` 32, and lifted, for he was cut sitting; his legs are not made): he leans on his right hand, bent back at the wrist, and his left hangs behind the chair.
+    "stooping": {"r": dict(upper=(0.30, 0.72, -0.62), fore=(0.02, 0.93, -0.36), lie=0, wrist=52, curl=(4, 8, 5), first=(0, 5, 3), thumb=(-6, 2), up=(0, -0.53, 0.85), free=True),
+                 "l": dict(upper=(0.26, 0.06, -0.96), fore=(0.05, 0.50, -0.86), lie=60, curl=(34, 42, 24), first=(26, 34, 18), thumb=(8, 18), free=True)},
+    # At the gangway. Out of breath, his right hand laid on his breast; at his uncle's elbow, the other hand on his hilt; with something held close against his chest inside his coat; and showing them the way.
+    "standing-breath": {"r": dict(upper=(0.32, 0.30, -0.90), fore=(-0.66, 0.50, 0.56), lie=30, curl=(10, 14, 9), first=(6, 10, 6), thumb=(2, 6), free=True),
+                        "l": dict(upper=(0.16, 0.02, -0.99), fore=(0.02, 0.24, -0.97), lie=80, curl=(20, 26, 15), first=(14, 20, 10), thumb=(4, 10), free=True)},
+    "standing-sword": {"l": dict(upper=(0.34, -0.10, -0.93), fore=(-0.10, 0.62, -0.78), lie=20, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), free=True),
+                       "r": dict(upper=(0.34, 0.26, -0.90), fore=(0.30, 0.86, -0.08), lie=40, curl=(20, 26, 14), first=(12, 18, 10), thumb=(4, 12), free=True)},
+    "standing-holds": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(-0.70, 0.52, 0.50), lie=24, curl=(26, 32, 18), first=(20, 26, 14), thumb=(6, 14), free=True),
+                       "l": dict(upper=(0.30, 0.32, -0.90), fore=(-0.76, 0.60, 0.26), lie=24, curl=(26, 32, 18), first=(20, 26, 14), thumb=(6, 14), free=True)},
+    # By the hammocks, a hand on them till he has his breath, his hat held before him in the other.
+    "standing-rail": {"r": dict(upper=(0.62, 0.02, -0.78), fore=(0.62, 0.40, 0.10), lie=4, curl=(16, 24, 14), first=(10, 18, 10), thumb=(0, 8), free=True),
+                      "l": dict(upper=(0.30, 0.20, -0.93), fore=(-0.36, 0.88, -0.22), lie=100, curl=(38, 44, 24), first=(32, 38, 18), thumb=(12, 22), free=True)},
+    # Bent low behind a gun (`bend` 55, and let down as much as his knees would give; the gun hides his legs): his right hand laid on the breech, his left keeping the sword back.
+    "standing-lays": {"r": dict(upper=(0.12, 0.90, -0.42), fore=(-0.16, 0.98, 0.10), lie=0, wrist=50, curl=(10, 14, 9), first=(4, 9, 6), thumb=(-4, 4), up=(0, -0.80, 0.60), free=True),
+                      "l": dict(upper=(0.36, 0.10, -0.93), fore=(-0.10, 0.66, -0.74), lie=20, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), free=True)},
+    "standing-hail": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(0.20, 0.92, 0.10), lie=150, curl=(8, 12, 8), first=(2, 6, 4), thumb=(-6, 2), free=True),
+                      "l": dict(upper=(0.18, 0.02, -0.98), fore=(0.0, 0.26, -0.96), lie=80, curl=(20, 26, 15), first=(14, 20, 10), thumb=(4, 10), free=True)},
 }
 if CLOAK: POSES["standing"] = {k: dict(upper=(0.20, 0.10, -0.97), fore=(0.04, 0.22, -0.97), lie=80, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=80.0) for k in "rl"}      # under it his arms hang
 from mathutils import Quaternion
@@ -128,11 +163,12 @@ class Arm:
         knuckles = g("middle_01") - self.c
         back = (g("index_01") - g("pinky_01")).cross(knuckles) * self.s
         back = (whole @ back); back = (back - F * back.dot(F)).normalized()
-        want = Vector((0, 0, 1)); want = (want - F * want.dot(F)).normalized()
+        want = way(how["up"]) if "up" in how else Vector((0, 0, 1)); want = (want - F * want.dot(F)).normalized()
         want = Quaternion(F, self.s * -math.radians(how["lie"])) @ want
         t = math.atan2(back.cross(want).dot(F), back.dot(want))
         self.twist = Quaternion(f, t)
         self.flex = (knuckles.normalized()).rotation_difference(f)      # the hand laid out in the line of the arm
+        if how.get("wrist"): b_ = back_rest(g) * self.s; self.flex = Quaternion(f.cross(self.flex @ b_).normalized(), math.radians(how["wrist"])) @ self.flex      # and bent back from it
         self.fingers = []
         across = (g("index_01") - g("pinky_01")).normalized()
         for finger in ("index", "middle", "ring", "pinky", "thumb"):
@@ -194,9 +230,10 @@ for s, k in ((1, "l"), (-1, "r")) if pose else ():
     palm = [Vector(v) for v in vs if (Vector(v) - c).length < 24 and (Vector(v) - c).dot(f) > 0][::3]
     for _ in range(6):                                              # the forearm raised or lowered until his hand lies on the table and not in it
         arms[s] = Arm(k, how)
+        if how.get("free"): break
         low_ = min(arms[s].at(v).z for v in palm) - BOARD + (75.6 - how.get("on", 75.6))
         x, y, z = how["fore"]; how["fore"] = (x, y, z - low_ / (arms[s].lb + 9))
-low, hands = [], []
+low, hands, hangs = [], [], []
 for v in vs:
     v = Vector(v)
     s = 1 if v.x > 0 else -1
@@ -209,14 +246,17 @@ for v in vs:
         c = J["hand_" + ("l" if s > 0 else "r")]
         is_hand = bool(arms) and (v - b).dot((c - b).normalized()) > (c - b).length - 3
         core = a + (b - a).normalized() * along                     # the coats of the time sat close on the arm: his is drawn in towards its bone
+        if BEFORE:                                                  # where this would be if his arm hung
+            q = core + (v - core) * (1 - 0.20 * w); hangs.append(a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (q - a))
         hung = not arms or (STANDS and not is_hand)                 # with his arms behind him his trunk is made as if they hung, and his sleeves apart
         if hung: v = core + (v - core) * (1 - 0.20 * w)
         v = arms[s].at(v, w) if not hung else a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
     v.z -= 1.5 * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
     low.append(v); hands.append(is_hand)
+    if BEFORE: hangs = hangs[:len(low) - 1] + [hangs[-1] - Vector((0, 0, 1.5 * ease(9, 19, abs(hangs[-1].x)) * ease(138, 150, hangs[-1].z))) if w else v.copy()]
 fv, ff = read("Face")
 # The body ends in a ragged edge on the breast, where the head's own model takes over: the two are sewn, cut off under the jaw, and stopped.
-body = mesh("body", low + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
+body = mesh("body", (hangs if BEFORE else low) + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
 b = bmesh.new(); b.from_mesh(body.data)
 bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > 163], context="VERTS")
 bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.12)
@@ -228,7 +268,7 @@ skin = BVHTree.FromPolygons([Vector(v) for v in fv] + low, ff + [[i + len(fv) fo
 
 def sleeve(p):
     """How far down a sleeve this is, or None if it is not one (he sits), and how long that arm is to the wrist."""
-    for A in arms.values():
+    for A in () if BEFORE else arms.values():
         d = A.is_(p)
         if d is not None: return d, A.la + A.lb
     return None
@@ -288,8 +328,8 @@ HIGHER = 0.6 * RISE if MADE_FOOT else 0                            # a shorter m
 
 def coat_is(p):
     if MADE_FOOT and p.z < 111.5 + HIGHER and p.y < 1.5: return False
-    if p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
-    if STANDS and p.y > 13.5 and any((p - A.C).length < 24 and (p - A.C).dot((A.C - A.B).normalized()) > -2.5 for A in arms.values()): return False
+    if not BEFORE and p.y < J["spine_05"].y - 17 and any((p - A.C).dot((A.C - A.B).normalized()) > -2.5 and (p - A.C).length < 26 for A in arms.values()): return False
+    if STANDS and not BEFORE and p.y > 13.5 and any((p - A.C).length < 24 and (p - A.C).dot((A.C - A.B).normalized()) > -2.5 for A in arms.values()): return False
     if STANDS and p.z < 145 and abs(p.x) > 17.5 - 3.4 * ease(145, 141, p.z): return False      # his sleeves are made apart: so near his back they would be torn off it; and his sides (`side`, below)
     arm = sleeve(p)
     if arm and (arm[0] > 12 or abs(p.x) > 19): return arm[0] < arm[1] - 2.5
@@ -536,7 +576,7 @@ def cuff(A, k):
                 t = 2 * math.pi * j / 64; d = side * math.cos(t) + top * math.sin(t)
                 hit = tree.ray_cast(A.C + F * min(d0 + (d1 - d0) * h, -3.6) + d * 14, -d, 14)[0]
                 r = (hit - (A.C + F * min(d0 + (d1 - d0) * h, -3.6))).length if hit is not None else 4.6
-                r = min(r, 6.2)
+                r = min(r, 6.2) if not BEFORE else 4.7
                 if over:                                            # the hand may rise out of the arm's line: the frill goes over it, and not in at the back of it
                     on = over.ray_cast(c + d * 8, -d, 8)[0]
                     if on is not None: r = max(r, (on - c).length - off + 0.25)
@@ -564,7 +604,7 @@ for o, thick in ((coat, 0.4), (vest, 0.3), (shirt, 0.15)):
 # --- one object for each cloth, with its pattern laid in centimetres from the side it faces
 bpy.data.objects.remove(body)
 SKIN = cloth("hand", (0.5, 0.3, 0.22), 0.5)
-if arms and not (STANDS and os.environ.get("HANDS") != "1"):         # his hands, for his own body is put out of sight; behind his back they are left out, for no picture is to show one
+if arms and not (pose == "standing" and os.environ.get("HANDS") != "1"):         # his hands, for his own body is put out of sight; behind his back they are left out, for no picture is to show one
     keep = [f for f in fs if all(hands[i] for i in f)]
     used = sorted({i for f in keep for i in f}); at = {i: k for k, i in enumerate(used)}
     h = mesh("hands", [low[i] for i in used], [[at[i] for i in f] for f in keep], SKIN)
@@ -582,6 +622,24 @@ if pose == "writing":                                               # the pen: i
     strip("pen", rows, LINEN, 0.02, closed=True)
     for q, wide in ((1, 1.25), (-1, 0.75)):
         strip(f"feather{q}", [[point + lie * 23 * h + Vector((-1.6, 0.6, -0.5)) * h * h + aside * q * wide * u * (ease(0.36, 0.5, h) * (1 - ease(0.86, 1.0, h) * 0.8)) + lie * 1.1 * u + lie.cross(aside) * 0.25 * u * u for u in np.linspace(0, 1, 6)] for h in np.linspace(0.36, 0.985, 50)], LINEN, 0.02)
+if pose == "measuring":                                             # a pair of brass dividers, by the joint between his finger and thumb, and their points on the chart
+    A = arms[-1]; grip = (A.at(J["thumb_03_r"]) + A.at(J["index_03_r"])) / 2 + Vector((0, -0.8, 0.2)); top_ = grip + Vector((0.3, 0.6, 2.6))
+    for q in (-1, 1):
+        point = Vector((grip.x - 1.0 + 2.6 * q, grip.y - 3.4 - 0.6 * q, BOARD + 0.1))
+        strip(f"divider{q}", [[top_.lerp(point, h) + Vector((math.cos(a), math.sin(a), 0)) * (0.34 - 0.27 * h) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)] for h in np.linspace(0, 1, 24)], GILT, 0.02, closed=True)
+if pose in ("standing-sword", "standing-lays"):                                        # a plain sword at his left side, his hand on the hilt of it: black leather, a brass shell and pommel
+    A = arms[1]; palm_ = (A.at(J["thumb_03_l"]) + A.at(J["middle_03_l"])) / 2; lie = Vector((0.10, 0.62, -0.78)).normalized(); aside = lie.cross(Vector((1, 0, 0))).normalized(); over_ = lie.cross(aside)
+    def staff(n, a, b, wide, mat, flat=1.0): strip(n, [[palm_ + lie * (a + (b - a) * h) + (aside * math.cos(q) + over_ * math.sin(q) * flat) * wide(h) for q in np.linspace(0, 2 * math.pi, 16, endpoint=False)] for h in np.linspace(0, 1, 30)], mat, 0.05, closed=True)
+    staff("grip", -5.5, 5.0, lambda h: 1.25 + 0.25 * math.sin(math.pi * h), HORN); staff("scabbard", 5.4, 78, lambda h: 1.75 - 0.75 * h if h < 0.97 else 0.6, HORN, 0.5)
+    staff("pommel", -8.6, -5.4, lambda h: 0.2 + 1.7 * math.sin(math.pi * (0.06 + 0.86 * h)), GILT); staff("shell", 4.6, 5.6, lambda h: 0.6 + 4.4 * math.sin(math.pi * (0.10 + 0.80 * h)), GILT)
+    for a_, b_ in ((5.8, 12.0), (26.0, 29.0), (70.0, 78.4)): staff(f"mount{a_}", a_, b_, lambda h, a_=a_, b_=b_: 1.95 - 0.75 * (a_ - 5.4 + (b_ - a_) * h) / 72.6, GILT, 0.55)
+    strip("bow", [[palm_ + lie * (-6.6 + 11.8 * h) - Vector((0, 1, 0)) * 4.6 * math.sin(math.pi * h) + (over_ * math.cos(q) + Vector((0, 1, 0)) * math.sin(q)) * 0.38 for q in np.linspace(0, 2 * math.pi, 10, endpoint=False)] for h in np.linspace(0, 1, 26)], GILT, 0.05, closed=True)
+if pose == "standing-holds":                                        # the small leather bag that he will not put down
+    c = sum((A.C for A in arms.values()), Vector()) / 2 + Vector((0, 3.0, 1.0)); pw = lambda x: math.copysign(abs(x) ** 0.45, x)
+    strip("bag", [[c + Vector((13.0 * pw(math.cos(b_)) * pw(math.cos(a_)), 4.4 * pw(math.cos(b_)) * pw(math.sin(a_)), 9.5 * pw(math.sin(b_)))) + Vector((0, 0, 0.5 * noise.noise(Vector((a_, b_ * 2, 1))))) for a_ in np.linspace(0, 2 * math.pi, 48, endpoint=False)] for b_ in np.linspace(-1.56, 1.56, 24)], HORN, 0.1, closed=True)
+if pose == "standing-rail":                                         # his round hat, held by the brim, the crown away from him
+    A = arms[1]; palm_ = (A.at(J["thumb_03_l"]) + A.at(J["middle_03_l"])) / 2; out_ = Vector((-0.10, -0.80, 0.35)).normalized(); e1 = out_.cross(Vector((0, 0, 1))).normalized(); e2 = e1.cross(out_); c = palm_ + (Vector((-15.0, 0, -4.0)) - out_ * Vector((-15.0, 0, -4.0)).dot(out_))
+    strip("hat", [[c + (e1 * math.cos(q) * 0.94 + e2 * math.sin(q) * 1.06) * r * 0.92 + out_ * (h + (1.6 * math.cos(q) ** 2 if r > 12 else 0)) for q in np.linspace(0, 2 * math.pi, 64, endpoint=False)] for r, h in ((0.2, 11.2), (6.0, 11.4), (8.2, 11.0), (8.9, 9.8), (8.7, 5.0), (8.9, 1.0), (9.6, 0.2), (12.5, 0.0), (16.6, 0.3))], CUT_HAT, 0.35, closed=True)
 made = {}
 # --- where he sits, his knees in breeches of the waistcoat's cloth, and stockings: seen past the table's end, if the captain looks down
 def limb(n, line, mat):
@@ -666,7 +724,7 @@ if arms:
                 rows.append(row)
             strip(f"skirt{s}", rows, BLUE, 0.45)
             button(f"hip{s}", Vector((s * 5.5, 14.6, 95.5 + up)), Vector((s * 0.2, 1, 0)), 1.1)
-    for s in () if STANDS else (1, -1):
+    for s in () if STANDS or pose == "stooping" else (1, -1):
         limb(f"thigh{s}", [((s * 8, 4, 57 + up), 9.5, 8.5), ((s * 9.5, -14, 58 + up), 9.2, 8.0), ((s * 11, -30, 57 + up), 8.0, 7.2), ((s * 12, -43, 54.5 + up), 6.8, 6.6), ((s * 12, -48.5, 47 + up), 6.0, 6.0), ((s * 12, -48, 40 + up), 5.4, 5.6)], WHITE)
         limb(f"shin{s}", [((s * 12, -48.2, 42 + up), 5.0, 5.2), ((s * 12, -46, 32 + up), 5.4, 6.0), ((s * 12, -45, 20 + up), 4.4, 4.8), ((s * 12, -45, 6 + up), 3.4, 3.9)], LINEN)
 
@@ -767,7 +825,7 @@ if CLOAK:
         hood.append(line)
     hood = [[hood[i][j] for i in range(26)] for j in range(120)]
     strip("hood", hood, WOOL, 0.3, closed=True)
-for m in dict.fromkeys((BREECHES, BLUE, WHITE, LINEN, GILT, SKIN, HORN, VELVET, STOCK, KERCHIEF, WOOL)):
+for m in dict.fromkeys((BREECHES, BLUE, WHITE, LINEN, GILT, SKIN, HORN, CUT_HAT, VELVET, STOCK, KERCHIEF, WOOL)):
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o is not face and o.data.materials and o.data.materials[0] == m]
     if not parts: continue
     bpy.ops.object.select_all(action="DESELECT")
@@ -795,7 +853,7 @@ bpy.ops.export_scene.fbx(filepath=f"{WORK}/{made_for}-coat.fbx", use_selection=T
 
 if arms:                                                            # and his whole shape, to shade the table he sits at (../../blender/shots/flagship.py)
     save = {"lift": SEAT}
-    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock", "breeches", "horn") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
+    for part, objs in (("dark", [made[k] for k in ("blue", "cloak", "velvet", "stock", "breeches", "horn", "felt") if k in made]), ("light", [made[k] for k in ("white", "linen", "gilt") if k in made]), ("skin", [face] + [made[k] for k in ("hand",) if k in made])):
         v_, f_, n_ = [], [], 0
         for o in objs:
             v_ += [tuple(v.co) for v in o.data.vertices]

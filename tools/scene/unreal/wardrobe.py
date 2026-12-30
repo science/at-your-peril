@@ -13,6 +13,7 @@ CLOTHS = {"blue": ("kersey", (0.0040, 0.0060, 0.0150), 0.90, 0.40, (0.012, 0.016
           "hand": ("linen", (0.40, 0.205, 0.135), 0.55, 0, (0, 0, 0), 0, 3.0),
           "gilt": ("gilt", (0.86, 0.56, 0.20), 0.30, 0, (0, 0, 0), 1, 3.0),
           "horn": ("linen", (0.030, 0.021, 0.014), 0.38, 0, (0, 0, 0), 0, 3.0),
+          "felt": ("kersey", (0.0070, 0.0062, 0.0058), 0.90, 0.35, (0.020, 0.018, 0.017), 0, 5.0),           # a hat
           "velvet": ("kersey", (0.012, 0.007, 0.004), 0.95, 0.90, (0.045, 0.028, 0.018), 0, 4.0),
           "stock": ("linen", (0.006, 0.006, 0.007), 0.55, 0.20, (0.02, 0.02, 0.024), 0, 4.0),
           "kerchief": ("linen", (0.150, 0.016, 0.012), 0.80, 0.25, (0.12, 0.03, 0.025), 0, 5.0),
@@ -112,7 +113,7 @@ def wear(name):
     return meshes
 
 
-WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-down"], "AbbeTwo": ["specs-down"], "Renouf": ["ring"]}           # on the head itself (coat/worn.py), and turns with it
+WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-down"], "AbbeTwo": [], "Renouf": ["ring", "specs-up"]}           # on the head itself (coat/worn.py), and turns with it
 
 
 OF = {"cap": "linen", "hood": "cloak", "specs": "steel", "ring": "gold"}

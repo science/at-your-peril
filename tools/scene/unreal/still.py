@@ -19,12 +19,13 @@ ROOM["castle"] = dict(sky=(9.0, (.86, .93, 1)), sun=(6.0, (1, .92, .76)), fire=(
 ROOM["deck dawn"] = dict(sky=(1.6, (1, 1, 1)), sun=(0, (1, 1, 1)), town=(1, (1, .6, .3)))
 ROOM["deck night"] = dict(sky=(4.5, (.75, .85, 1)), lantern=(110, (1, .56, .24)), town=(2.2, (1, .6, .3)))
 ROOM["deck morning"] = dict(sky=(1.5, (.93, .97, 1)), sun=(1.6, (1, .93, .84)))
+ROOM["deck sunup"] = dict(sky=(1.1, (1, .97, .93)), sun=(1.5, (1, .76, .48)))
 ROOM["deck dusk"] = dict(sky=(1.0, (1, 1, 1)), lantern=(.9, (1, .58, .26)), town=(2.0, (1, .6, .3)))
 ROOM["supper"] = dict(candle=(8.5, (1, .60, .30)), lamp=(3.0, (1, .58, .28)))
 ROOM["council"] = dict(sky=(2.6, (1, .945, 1.0)))
 # In a room whose own light he is lit by, one number does for them all: what Unreal's picture is short of Blender's.
 LIT = float(os.environ.get("LIT", "1"))
-HIM = {"deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
+HIM = {"deck sunup": dict(sky=1.9, sun=1.4), "deck dusk": dict(sky=2.6, lantern=5.0, town=1), "supper": dict(candle=1.7, lamp=1.6), "council": dict(sky=1.55), "deck night": dict(sky=3.0, lantern=3.3, town=1), "castle": dict(sky=1.9, sun=1.4, fire=2.0), "inn": dict(sky=.17, sun=.35, fire=.35, candle=.40), "flagship": dict(sky=.10, sun=1, lamp=.15)}
 BEYOND = {"castle": dict(sky=(.85, (1, 1, 1)), sun=(.75, (1, .92, .8)))}
 
 # How bright the harbour is through the glass.
@@ -81,6 +82,7 @@ for n in names.split(","):
     # One mask for all three colours, and what is all but solid is solid: the denoiser gives it in steps, not the same in each, and seven times as bright as the wall the harbour drew them there in green.
     if s["room"] not in PANES: r["alpha"][:] = 1          # out of doors: the sky is in the picture already
     al = np.clip((o.run(np.repeat(r["alpha"][..., None], 3, -1)).mean(-1, keepdims=True) - .01) / .98, 0, 1); pic = pic + (1 - al) * beyond(s, h, w, n)
+    if "tint" in s: pic = pic * np.array(s["tint"], np.float32)      # the day a little warmer or colder than the skylight has it, on all that is in the picture
     if "flag" in s: x = np.clip((np.arange(w) / w - .50) / .38, 0, 1)[None, :, None]; pic *= 1 - (1 - s["flag"]) * x * x * (3 - 2 * x)      # a black flag set to the lamps, so that it is quiet where the words will lie
     men = [] if os.environ.get("EMPTY") else sorted(({**s, **m, "file": f"{n}.{m['man']}"} for m in s["men"]), key=lambda m: -math.dist(m["him"][:2], s["eye"][:2])) if "men" in s else [{**s, "file": n}] if s.get("man") else []
     for m in men:
@@ -88,6 +90,7 @@ for n in names.split(","):
         skin = lambda c: np.array(c, np.float32) ** (.38 if key in HIM else .7)      # his lamps are the room's, less coloured: skin is red enough of itself
         man = sum(flat(f"{folder}/man/{m['file']}.{g}.exr") * light[g][0] * v * m.get("gain", {}).get(g, 1) * skin(light[g][1]) for g, v in lit.items())
         if "low" in m: t0, t1, k = m["low"]; y = np.clip((np.arange(man.shape[0]) / man.shape[0] - t0) / (t1 - t0), 0, 1)[:, None, None]; man *= 1 - (1 - k) * y * y * (3 - 2 * y)      # and one before a lantern on the deck, or their legs are brighter than their faces
+        if "tint" in s: man = man * np.array(s["tint"], np.float32)
         man = complexion.put_right(man, m["man"], share=m.get("pale", 1.0))
         if man.shape[0] != h:      # the room was tried at less than its size
             man, a = small(man, h, w), small(a, h, w)

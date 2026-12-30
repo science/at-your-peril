@@ -846,5 +846,5 @@ def still_views(room):
         if s["room"] == room:
             out[n] = {"at": tuple(s["eye"]), "look": tuple(s["at"]), "lens": 36 / (2 * math.tan(math.radians(s["fov"] / 2)) * 16 / 9), "size": tuple(s.get("size", (2560, 1440))), **({"stop": s["stop"]} if "stop" in s else {})}
             for m in s.get("men", [s]):                             # all the light that comes to where his face is, every way round: he is lit by it in the studio (../unreal/sitting.py)
-                if "him" in m: out[probe_name(room, {**s, **m})] = {"at": (m["him"][0], m["him"][1], m.get("face", 1.25)), "pano": (-180, 180, -90, 90), "size": (512, 256), "probe": True}
+                if "him" in m: out[probe_name(room, {**s, **m})] = {"at": (m["him"][0], m["him"][1], m.get("face", 1.25)), "pano": (-180, 180, -90, 90), "size": (512, 256), "probe": True, "bend": (m.get("bend", 0), m.get("turn", s.get("turn", 0)))}
     return out

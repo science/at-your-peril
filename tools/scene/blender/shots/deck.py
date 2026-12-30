@@ -1,8 +1,8 @@
 """
 The quarterdeck and waist of the Pelican, from the game's own shape of her (../../shipshape.ts writes it; the drawing of the page): her planks, paint, iron and canvas are made here, for a
 photograph. X runs forward, Y to larboard, Z up, metres, from her own middle at the water; her deck is at 1.0. She lies in Gorey roads with the castle over the rail.
-States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `dusk` (the last yellow in the west), `dawn` (a pale line in the east, and she `sailing`); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
-castle there, as she has swung to her anchor; `casks`, `binnacle`; `bag:roll|sack|chest:x:y:turn`, a passenger's things on the planks; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
+States: `night` (a horn lantern on the planks and the town's few lights), `morning` (grey and bright), `sunup` (the sun low and warm over her starboard side, SUN), `dusk` (the last yellow in the west), `dawn` (a pale line in the east, and she `sailing`); `lantern:x:y`, the lantern on the planks there; `castle:x:y`, the
+castle there, as she has swung to her anchor; `casks`, `binnacle`; `bag:roll|sack|chest:x:y:turn`, a passenger's things on the planks; `open:x`, her larboard side taken away there; `offing`, nothing over the rail but the sea; and the men on her (../seated.py), whose feet are on her deck.
 """
 import os
 
@@ -14,6 +14,7 @@ import seated
 from kit import *  # noqa: F403
 
 GROUPS = ["sky", "sun", "lantern", "town"]
+SUN = (0.35, 0.86, -0.36)                      # which way its light goes at `sunup`; ../../unreal/sitting.py has the same for the men
 SHAPE = os.path.expanduser("~/dev/at-your-peril/tools/scene/raw/jersey/ship/pelican.obj")
 DECK = 1.0
 VIEWS = {
@@ -50,8 +51,8 @@ def side():
     return n.done(n.bsdf(col, 0.5, normal=n.bump(m, 0.2, 0.004)))
 
 
-def ship(aloft, planks=True):
-    """Her parts, one object to a material; the deck laid afresh in planks."""
+def ship(aloft, planks=True, open_at=None):
+    """Her parts, one object to a material; the deck laid afresh in planks. `open_at`: her larboard bulwark is taken away for a man's height each way of there, for a camera that looks in along a gun."""
     v, faces, lines, now, was = [], {}, {}, None, None
     for l in open(SHAPE):
         k = l[0]
@@ -75,6 +76,8 @@ def ship(aloft, planks=True):
         else: mat = stuff(name)
         q, at = np.unique(np.round(v[f.reshape(-1)], 4), axis=0, return_inverse=True); at = at.reshape(-1, 3)
         at = at[(at[:, 0] != at[:, 1]) & (at[:, 1] != at[:, 2]) & (at[:, 0] != at[:, 2])]
+        if open_at is not None: c = q[at].mean(1); at = at[~((abs(c[:, 0] - open_at) < 1.7) & (c[:, 1] > 3.98) & (c[:, 2] > 1.08) & ~((c[:, 2] < 1.88) & (abs(c[:, 0] - open_at) < 0.36) & (name in ("37373b", "3b2a1b"))))]
+        if not len(at): continue
         o = mesh("ship " + name, [tuple(map(float, p)) for p in q], [tuple(map(int, t)) for t in at], mat, True); bpy.context.view_layer.objects.active = o
         o.data.set_sharp_from_angle(angle=0.6)
     for name, ls in lines.items():
@@ -126,7 +129,8 @@ def world(kind):
     bg = t.nodes["Background"]; g = t.nodes.new("ShaderNodeTexCoord"); s = t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(g.outputs["Generated"], s.inputs[0]); r = t.nodes.new("ShaderNodeValToRGB"); t.links.new(s.outputs[2], r.inputs[0])
     cloud = t.nodes.new("ShaderNodeTexNoise"); m = t.nodes.new("ShaderNodeMapping"); m.inputs["Scale"].default_value = (1.6, 1.6, 6.0); t.links.new(g.outputs["Generated"], m.inputs[0]); t.links.new(m.outputs[0], cloud.inputs[0])
     cloud.inputs["Detail"].default_value, cloud.inputs["Scale"].default_value = 7, 1.4
-    stops = {"morning": [(0.0, (0.62, 0.66, 0.70)), (0.10, (0.74, 0.77, 0.80)), (0.45, (0.52, 0.57, 0.63)), (1, (0.40, 0.46, 0.54))],
+    stops = {"sunup": [(0.0, (0.88, 0.70, 0.52)), (0.10, (0.78, 0.70, 0.60)), (0.45, (0.42, 0.50, 0.60)), (1, (0.34, 0.41, 0.50))],
+             "morning": [(0.0, (0.62, 0.66, 0.70)), (0.10, (0.74, 0.77, 0.80)), (0.45, (0.52, 0.57, 0.63)), (1, (0.40, 0.46, 0.54))],
              "dawn": [(0.0, (0.34, 0.36, 0.39)), (0.05, (0.27, 0.31, 0.37)), (0.3, (0.17, 0.21, 0.27)), (1, (0.10, 0.13, 0.19))],
              "dusk": [(0.0, (0.30, 0.25, 0.20)), (0.06, (0.20, 0.20, 0.21)), (0.3, (0.075, 0.095, 0.135)), (1, (0.030, 0.042, 0.075))],
              "night": [(0.0, (0.0030, 0.0036, 0.0050)), (0.3, (0.0016, 0.0021, 0.0034)), (1, (0.0010, 0.0014, 0.0025))]}[kind]
@@ -242,7 +246,7 @@ def bag(kind, x, y, turn):
 
 def build(state, view):
     s = set(state); night, dusk = "night" in s, "dusk" in s
-    ship("sailing" in s); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("dawn" if "dawn" in s else "night" if night else "dusk" if dusk else "morning")
+    ship("sailing" in s, open_at=next((float(q[5:]) for q in state if q.startswith("open:")), None)); sea(); [CASTLE.__setitem__(slice(None), map(float, q.split(":")[1:])) for q in state if q.startswith("castle:")]; world("dawn" if "dawn" in s else "night" if night else "dusk" if dusk else "sunup" if "sunup" in s else "morning")
     if "offing" not in s: shore(night, dusk)
     lamps = [tuple(map(float, q.split(":")[1:])) for q in state if q.startswith("lantern:")]
     for q in lamps: lantern(q[:2])
@@ -252,5 +256,7 @@ def build(state, view):
     if "binnacle" in s: point("binnacle", (-8.45, 0.0, 1.78), 4.0, 0.03, "lantern")
     if s & {"morning"}:
         d = bpy.data.lights.new("sun", "SUN"); d.energy, d.angle = 1.2, 0.35; o = link(bpy.data.objects.new("sun", d)); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector((0.5, 0.7, -0.45)).to_track_quat("-Z", "Y"); o.lightgroup, o.visible_camera = "sun", False
+    if "sunup" in s:
+        d = bpy.data.lights.new("sun", "SUN"); d.energy, d.angle = 4.0, 0.02; o = link(bpy.data.objects.new("sun", d)); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector(SUN).to_track_quat("-Z", "Y"); o.lightgroup, o.visible_camera = "sun", False
     seated.seat(state, DECK)
     return {}

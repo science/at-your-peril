@@ -1,12 +1,12 @@
 {
- "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. No picture shows a hand (the user, 2026-12-24). The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts).",
+ "_": "The pictures of mission 2's opening (T219, docs/design/the-jersey-scenes.md): stand-in cards are drawn from this by cards.py until each is painted, and the host paints from it. Hands may be shown where they are doing something and are well made (the user, 2026-12-30; until then none was). Warm light is preferred everywhere but where the scene is about the cold. The right-hand third of every picture is quiet, for the words lie over it. The pictures named breakfast-... are the officers' council's (T227, docs/design/the-council.md, \"For the host\"), in the same way. Those named cutting-... are the night when the boats go in for a vessel (T227, src/exercise/cutting-words.ts). Those named battery-... are the night of a raid that is left to chance (T227, src/exercise/storming-words.ts).",
  "people": {
   "dauvergne": "Captain Philippe d'Auvergne, Prince de Bouillon, 42, a Jerseyman with the look of the old French court. A long pale fine-boned face, clean shaven; a narrow high-bridged nose, heavy eyelids, dark brows, a small exact mouth; his own hair, powdered and tied behind; a good listener's stillness. Nothing in him is to be taken for Mr Ashby. A post captain's undress coat of 1796, plain dark blue with blue lapels and gilt buttons, a gold epaulette on each shoulder, white waistcoat, white neckcloth. Civil, exact, tired about the eyes. He was a living man: an engraved portrait may be looked at for his likeness, and is not to be copied.",
   "count": "The Comte de Kerhallec, 68, a Breton landowner. White hair, his own, thin and tied; a big beaked nose and a high colour gone sallow with five years' poverty; heavy eyelids, humour in the mouth. A brown broadcloth coat cut for a stouter man, its velvet collar rubbed; a plain white neckcloth. No powder, no orders, nothing French to be seen on him.",
   "armand": "The Chevalier Armand de Kerhallec, 25, his nephew. The family nose in a lean brown face; black hair cropped short in front and tied behind, black eyes, badly shaved. Very upright. A dark green riding coat, darned at the elbow, buttoned to the throat; no sword.",
-  "abbe": "Monsieur Le Moal, about 35 and looking younger, a priest dressed as a small tradesman. Small and thin, dark and sallow as a Spaniard, black hair cropped short, badly shaved; a narrow face with a thin hooked nose and quick black eyes, like a hawk's; steel spectacles pushed up. A rusty black coat that hangs on him, and grey stockings. A worn leather bag is always by him.",
+  "abbe": "Monsieur Le Moal, about 35 and looking younger, a priest dressed as a small tradesman. Small and thin, dark and sallow as a Spaniard, black hair cropped short, badly shaved; a narrow face with a thin hooked nose and quick black eyes, like a hawk's; no spectacles: those are the pilot's. A rusty black coat that hangs on him, and grey stockings. A worn leather bag is always by him.",
   "corlay": "Mademoiselle Jeanne Corlay, 27, a shipowner's daughter of Saint-Brieuc. A square brown face with a straight look, wind-burnt, freckled; dark red-brown hair pinned up anyhow under a hood; no beauty, and hard to look away from. A fisherman's brown wool cloak, tarred at the hem, over a plain dark blue gown.",
-  "renouf": "Jean Renouf, 50, a smuggler of Gorey. Broad and slow, the widest man at any table; a broad brown weathered face, small light eyes half shut, grey stubble, his forehead bald and what hair he has grey and cropped; a gold ring in his left ear. A blue pilot jacket, a red neckerchief, a waistcoat with odd buttons.",
+  "renouf": "Jean Renouf, 50, a smuggler of Gorey. Broad and slow, the widest man at any table; a broad brown weathered face, small light eyes half shut, grey stubble, his forehead bald and what hair he has grey and cropped; small round steel spectacles pushed up on his forehead and forgotten there; a gold ring in his left ear. A blue pilot jacket, a red neckerchief, a waistcoat with odd buttons.",
   "penhallow": "Mr Josiah Penhallow, the master, near sixty: stout, though not fat, and cheerful. A round lined face as red as a brick from a life at sea, clean shaven, full cheeks and a big red nose; thick curling hair nearly white; pale eyes creased with weather and with laughing. A plain long dark blue coat, no lapels, no lace, a grey knitted waistcoat under it, a white neckcloth tied anyhow. Indoors without his round hat, and the band of it has left a mark on his forehead.",
   "ashby": "Mr Robert Ashby, first lieutenant: Epic's figure as built for the inn, the same long oval face, clean shaven, brown hair parted and tied; blue coat with white lapels, white stock. Out of doors with a boat cloak over it; at the breakfast table without it.",
   "lisle": "Mr Lisle, second lieutenant, 22: the man of the paintings mem-lisle-boat and mem-lisle-guns. Thin and fair, a narrow face with a long upper lip and a pointed chin, light eyebrows that hardly show, a fair skin burnt pink at the nose; straw-coloured hair, badly tied, coming down over one ear. A plain blue lieutenant's coat edged with white, the cuffs too short for him, no epaulette; a black stock tied in a hurry.",
@@ -14,9 +14,9 @@
  },
  "places": {
   "deck": "The quarterdeck of the brig-sloop Pelican at anchor in Gorey roads. Bulwarks inside dull red, pale planking, short black 32-pounder carronades on their slides, hammocks stowed in the nettings along the rail. Photograph the game's own model of her (moments.ts) for her shape. By night: the one light is a horn lantern standing on the deck, so that everything is lit from below, warm, and falls off to black by the height of a man's hat; a few lights of the town far off; no moon.",
-  "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, grey daylight from the stern windows.",
+  "cabin": "The captain's cabin of the Pelican, the room of the letter (the painting cabin-whole-none-lit). By night the deadlights are up over the stern windows, two candles and a hanging lamp; for the council, pale warm daylight from the stern windows.",
   "castle": "A room high in Mont Orgueil castle, Jersey: whitewashed rubble walls five feet thick, a deep window embrasure looking down on Gorey roads and the open sea to the east, a big stone hearth with a driftwood fire, a long oak table with a chart pinned flat on it, a camp desk with letters, a cot behind a screen. Late November, noon, thin white sunlight from the window at the left and the fire at the right.",
-  "breakfast": "The captain's cabin of the Pelican at eight on a December morning, the same room as the letter's (the painting cabin-morning-whole): low beams, a man cannot stand upright. A table made for two, five people round it on stools and sea-chests, knees touching. Cold grey daylight from the stern windows at the left, moving a little on the beams; one lamp still lit over the table, warm and weak. Bacon, a pewter coffee-pot, biscuit, and under all of it the chart of the bay. December 1796: the gilt buttons of a blue coat have an anchor on them and no crown.",
+  "breakfast": "The captain's cabin of the Pelican at eight on a December morning, the same room as the letter's (the painting cabin-morning-whole): low beams, a man cannot stand upright. A table made for two, five people round it on stools and sea-chests, knees touching. The low winter sun just come in at the stern windows at the left, soft and warm-white, moving a little on the beams; one lamp still lit over the table, warm and weak. The panelling is the colour of cream. Bacon, a pewter coffee-pot, biscuit, and under all of it the chart of the bay. December 1796: the gilt buttons of a blue coat have an anchor on them and no crown.",
   "nightdeck": "The quarterdeck of the brig-sloop Pelican hove to at night off the coast of Brittany, December 1796, every light in her put out. Black water, a sky a very little paler than the land, no moon. The low land is a long dark shape. Nothing in the picture is brighter than a candle except where it is said."
  },
  "pictures": {
@@ -87,7 +87,7 @@
    "who": [
     "ashby"
    ],
-   "seen": "Wide, across the deck to the gangway. The lantern stands on the planks. Four people have just come over the side and stand in a loose row: shoes, stockings and the hems of cloaks bright, faces hardly to be made out. Mr Ashby at the left with his hat on, dark against the town's few lights.",
+   "seen": "Wide, across the deck to the gangway. The lantern stands on the planks. Four people have just come over the side and stand in a loose row: shoes, stockings and the hems of cloaks bright, faces hardly to be made out. Mr Ashby at the left, dark, showing them the way with an open hand; the count with a hand on his breast to get his breath, the abbé with both arms about his bag, the Chevalier with his hand on the hilt of a sword.",
    "size": "3840x2160"
   },
   "gangway-count": {
@@ -96,7 +96,7 @@
    "who": [
     "count"
    ],
-   "seen": "Waist up, by the hammock netting, bareheaded, his white hair moved by the wind and lit from under; out of breath and very courteous.",
+   "seen": "Waist up, by the hammock netting, one hand on it and his hat in the other, leaning a little; bareheaded, his white hair moved by the wind and lit from under; out of breath and very courteous.",
    "size": "2048x1152"
   },
   "gangway-armand": {
@@ -105,7 +105,7 @@
    "who": [
     "armand"
    ],
-   "seen": "He stands behind a carronade, looking down along the barrel toward us, lit from below, the black gun big in the foreground.",
+   "seen": "He bends low behind a carronade, a hand on the breech, looking along the barrel toward us, lit from below, the black gun big in the foreground; the hilt of a sword at his side.",
    "size": "2048x1152"
   },
   "gangway-abbe": {
@@ -114,7 +114,7 @@
    "who": [
     "abbe"
    ],
-   "seen": "Waist up, half turned to somebody out of the picture, the bag held close against his chest inside his coat; the lantern catches his spectacles.",
+   "seen": "To the waist, nearly in profile, looking away to the right at something that we do not see; worry about the eyes, the lips pressed tight; the bag held close against his chest with both hands. No spectacles.",
    "size": "2048x1152"
   },
   "gangway-corlay": {
@@ -136,7 +136,7 @@
     "corlay",
     "ashby"
    ],
-   "seen": "Wide, from the captain's own chair at the head of the table. Ham, bread, a cheese, decanter, two candles; the four of them and Mr Ashby round it, faces gold, the corners of the cabin black. The deadlights are shipped behind them. All hands below the table's edge or behind the candles.",
+   "seen": "Wide, from some way off, as if the forward side of the cabin had been taken away, so that near heads and far ones are of one size. The four of them and Mr Ashby round the table, in the middle of an evening: the count tells Mr Ashby a story, Mademoiselle Corlay says to the Chevalier how a thing is done, the abbé eats and listens. What is eaten at sea, in deep things that do not slide: a tureen of lobscouse, salt beef, a tub of biscuit, a cheese in a bowl, a broad-footed decanter; two candles. Faces gold, the corners of the cabin black.",
    "size": "3840x2160"
   },
   "supper-count": {
@@ -163,7 +163,7 @@
    "who": [
     "abbe"
    ],
-   "seen": "Close, his spectacles down now with a candle in each glass; patient, looking a little beside us.",
+   "seen": "Close, by candlelight, without spectacles; patient, looking a little beside us.",
    "size": "2048x1152"
   },
   "supper-corlay": {
@@ -182,7 +182,7 @@
     "armand",
     "count"
    ],
-   "seen": "By day, grey and bright, the castle on its rock over the rail. The nephew is coming aft to us; the uncle ten feet behind him with his hat held on against the wind. Water casks on deck beyond.",
+   "seen": "Early, the sun low and warm along the deck, the castle on its rock over the rail. The nephew is coming aft to us and speaking already, one hand held out; the uncle ten feet behind him, holding his coat to at the breast. Water casks on deck beyond.",
    "size": "3840x2160"
   },
   "deck-armand": {
@@ -225,7 +225,7 @@
    "who": [
     "penhallow"
    ],
-   "seen": "Wide, by day. The table covered by the chart, a book of sailing directions lying open on it, dividers, a lead with its line. The master stands over it on the far side with the stern windows behind him.",
+   "seen": "Wide, by day. The table covered by the chart with its engraved compass rose, a book of sailing directions lying open on it, a lead with its line. The master sits at the far side of it, one hand on the chart and the dividers in the other, and has looked up: serious and concerned, with the slight squint of a man who is sunny by nature.",
    "size": "3840x2160"
   },
   "council-master": {
@@ -253,7 +253,7 @@
     "renouf",
     "penhallow"
    ],
-   "seen": "Both across the table from us, by day: Renouf bent over the chart in front, the master behind his shoulder, stiff, watching what is being done to it. No hands seen: the chart's rolled edge hides them.",
+   "seen": "Both across the table from us, by day, in warm light: Renouf at the chart with the dividers, his spectacles on his forehead; at the left and nearer to us than he would like, the master bent over the table on one hand, studying the chart past the pilot's shoulder. He does not trust the pilot with his ship, and means to miss nothing.",
    "size": "2048x1152"
   },
   "council-chart": {
@@ -274,14 +274,14 @@
    "title": "The officers at breakfast",
    "place": "breakfast",
    "who": [],
-   "seen": "The whole cabin from the door, wide and low. Four backs and shoulders round the small table, dark against the grey stern windows, elbows overlapping; no face turned to us, so that it is true of any company. Steam going up from the cups through the light. Close, companionable, a little absurd.",
+   "seen": "The whole cabin from the door, wide and low. Four backs and shoulders round the small table, dark against the bright stern windows, elbows overlapping; no face turned to us, so that it is true of any company. Steam going up from the cups through the light. Close, companionable, a little absurd.",
    "size": "3840x2160"
   },
   "breakfast-chart": {
    "title": "The bay under the breakfast",
    "place": "breakfast",
    "who": [],
-   "seen": "From above: the chart of the bay of Saint-Brieuc, Bréhat at the left and Saint-Cast at the right, with plates, a coffee-pot and an open pair of dividers standing on it, a ring of coffee north of Bréhat, crumbs in the bay. Grey daylight from the left. The coast is the game's own (chart-view.ts). Nobody is seen.",
+   "seen": "From above: the chart of the bay of Saint-Brieuc, Bréhat at the left and Saint-Cast at the right, with plates, a coffee-pot and an open pair of dividers standing on it, a ring of coffee north of Bréhat, crumbs in the bay. Warm low daylight from the left. The coast is the game's own (chart-view.ts). Nobody is seen.",
    "size": "3840x2160"
   },
   "breakfast-after": {
@@ -333,7 +333,7 @@
    "who": [
     "penhallow"
    ],
-   "seen": "Head and shoulders, seated a little back from the table with his chin down, the stern light raking across the creases of his face from the left. Stolid and patient, looking at us from under his brows, a man who has been asked for his opinion and has it ready.",
+   "seen": "Head and shoulders, across the table, leaning in, the low sun of the stern windows on his face from the left. Here alone he is jolly, and looks right at us: open-faced and guileless, with a wide warm smile.",
    "size": "2048x1152"
   },
   "breakfast-penhallow-dividers": {
@@ -342,7 +342,7 @@
    "who": [
     "penhallow"
    ],
-   "seen": "From a little above and to one side: his grey head bent over the chart, his face three-quarters in the window light, lips moving over a sum; the points of the dividers stand on the paper in front of him. Absorbed. His hands are below the picture.",
+   "seen": "From a little above and to one side: his grey head bent over the chart, his face three-quarters in the warm window light, lips moving over a sum; the points of the dividers stand on the paper in front of him. Absorbed. His hands are below the picture.",
    "size": "2048x1152"
   },
   "breakfast-penhallow-doubtful": {
@@ -405,7 +405,7 @@
    "who": [
     "renouf"
    ],
-   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the grey window behind his ear. Placid, chewing, eyes half shut; he is watching the captain and not the chart.",
+   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the pale window behind his ear. Placid, chewing, eyes half shut; he is watching the captain and not the chart.",
    "size": "2048x1152"
   },
   "breakfast-renouf-remembering": {
@@ -423,7 +423,7 @@
    "who": [
     "renouf"
    ],
-   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the grey window behind his ear. The small eyes have nearly disappeared and one cheek is creased: these gentlemen have said something that every child in Gorey knows.",
+   "seen": "Head and shoulders, square in the picture and filling it, arms folded out of sight under the table's edge, the lamp warm on his red-brown cheek and the pale window behind his ear. The small eyes have nearly disappeared and one cheek is creased: these gentlemen have said something that every child in Gorey knows.",
    "size": "2048x1152"
   },
   "breakfast-rennie-plain": {
@@ -432,7 +432,7 @@
    "who": [
     "rennie"
    ],
-   "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the grey light flat on his long face and two small windows shining in the spectacles on his forehead. Dry and exact, one sandy eyebrow raised, waiting for the sailors to finish.",
+   "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the pale morning light flat on his long face and two small windows shining in the spectacles on his forehead. Dry and exact, one sandy eyebrow raised, waiting for the sailors to finish.",
    "size": "2048x1152"
   },
   "breakfast-rennie-grave": {
@@ -441,7 +441,7 @@
    "who": [
     "rennie"
    ],
-   "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the grey light flat on his long face and two small windows shining in the spectacles on his forehead. Grave: his eyes on us and quite steady. He has been up all night, and he is giving a number.",
+   "seen": "Head and shoulders, very upright at the corner of the table nearest the door, as if to be able to leave, the pale morning light flat on his long face and two small windows shining in the spectacles on his forehead. Grave: his eyes on us and quite steady. He has been up all night, and he is giving a number.",
    "size": "2048x1152"
   },
   "cutting-cabin": {

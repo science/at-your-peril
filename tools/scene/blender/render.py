@@ -17,7 +17,7 @@ sys.path[:0] = [here, os.path.join(here, "shots")]
 sys.dont_write_bytecode = True
 
 import bpy  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import kit  # noqa: E402
 
@@ -34,6 +34,9 @@ def look_from(v):
         cam = kit.camera(v["at"], (v["at"][0], v["at"][1] + 1, v["at"][2]), 18)
         cam.data.type = "PANO"
         cam.data.panorama_type = "EQUIRECTANGULAR"
+        if (v.get("bend") or (0,))[0]:                                  # he bends forward, and what comes to him from above comes to the back of his head: Unreal turns such a picture level only (../unreal/sitting.py)
+            b, a = math.radians(v["bend"][0]), v["bend"][1]; bpy.context.view_layer.update()
+            cam.matrix_world = Matrix.Translation(v["at"]) @ (Matrix.Rotation(a, 3, "Z") @ Matrix.Rotation(b, 3, "X") @ Matrix.Rotation(-a, 3, "Z") @ cam.matrix_world.to_3x3()).to_4x4()
         lo0, lo1, la0, la1 = (math.radians(a) for a in v["pano"])
         cam.data.longitude_min, cam.data.longitude_max, cam.data.latitude_min, cam.data.latitude_max = lo0, lo1, la0, la1
     else:

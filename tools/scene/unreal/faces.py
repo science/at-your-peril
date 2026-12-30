@@ -89,6 +89,26 @@ LOOKS = {
     "placid": dict(head=(3, 3, 1), eyes=(0, 0), look=6, face=dict(eyeBlink=.24, eyeSquintInner=.16, eyeCheekRaise=.10, mouthPressU=.12, mouthPressD=.12)),
     "roof": dict(head=(20, -15, 3), eyes=(8, -14), look=0, face=dict(browRaiseIn=.20, browRaiseOuter=.24, eyeSquintInner=.12, mouthPressU=.08, mouthPressD=.08)),
     "slits": dict(head=(5, 1, -5), eyes=(0, 0), look=6, face=dict(eyeCheekRaise=.70, eyeSquintInner=.46, eyeBlink=.24, mouthCornerPullL=.52, mouthCornerPullR=.22, mouthDimpleL=.46, mouthPressU=.16, mouthPressD=.16, noseNasolabialDeepen=.22)),
+    # The supper, where nobody looks at us (T286). The count in the middle of a story, to Mr Ashby at his left; Mr Ashby, who likes it; Mademoiselle Corlay, who says to the nephew across the table how a thing is done; the
+    # nephew, who has an answer; and the abbe, who listens to her over his bowl.
+    "tells": dict(head=(40, 2, -4), eyes=(16, 0), look=14, face=dict(browRaiseOuter=.36, browRaiseIn=.22, eyeCheekRaise=.40, eyeSquintInner=.18, mouthCornerPullL=.42, mouthCornerPullR=.32, mouthDimpleL=.26, jawOpen=.15, mouthUpperLipRaise=.08, mouthLowerLipDepress=.16, noseNasolabialDeepen=.20)),
+    "hears": dict(head=(-38, 5, 5), eyes=(-14, 1), look=16, face=dict(browRaiseIn=.12, browRaiseOuter=.20, eyeCheekRaise=.40, eyeSquintInner=.18, mouthCornerPull=.32, mouthDimple=.26, mouthPressU=.14, mouthPressD=.14, noseNasolabialDeepen=.16)),
+    "puts": dict(head=(-12, 2, -3), eyes=(11, 0), look=12, face=dict(browDown=.12, browLateral=.10, browRaiseOuter=.14, eyeSquintInner=.18, jawOpen=.13, mouthLowerLipDepress=.18, mouthUpperLipRaise=.05)),
+    "heeds": dict(head=(-14, -4, 2), eyes=(-6, 1), look=-12, face=dict(browDown=.26, browLateral=.18, eyeSquintInner=.20, mouthPressU=.10, mouthPressD=.10, jawOpen=.03, jawClench=.2)),
+    "watches": dict(head=(-32, 8, 4), eyes=(-14, 2), look=10, face=dict(browRaiseIn=.24, browRaiseOuter=.14, eyeSquintInner=.16, eyeCheekRaise=.12, mouthPressU=.12, mouthPressD=.12, mouthCornerPull=.10)),
+    # The small man in black at the gangway, his face nearly in profile: what is he looking at? Worry about his eyes, his lips tight.
+    "sidelong": dict(head=(46, 2, 3), eyes=(18, 3), look=-4, face=dict(browRaiseIn=.34, browLateral=.34, browDown=.16, eyeSquintInner=.36, eyeLowerLidUp=.18, mouthLipsPurseU=.22, mouthLipsPurseD=.22, mouthLipsTightenU=.40, mouthLipsTightenD=.40, mouthPressU=.36, mouthPressD=.36, mouthCornerDepress=.12, jawChinRaiseD=.22)),
+    # Mr Penhallow with his hand on the chart, to the pilot across the table: concerned, with the squint of a man who is by nature sunny.
+    "concerned": dict(head=(-17, -3, 2), eyes=(-6, -1), look=10, face=dict(browDown=.22, browLateral=.26, browRaiseIn=.18, eyeSquintInner=.38, eyeCheekRaise=.30, eyeLowerLidUp=.12, mouthPressU=.24, mouthPressD=.24, mouthCornerPull=.10, jawChinRaiseD=.10)),
+    # He bends over the pilot's shoulder to see what is being done to his chart. His back does the bending, and his neck gives a little of it back.
+    "distrusts": dict(head=(14, -2, -4), eyes=(8, 22), look=8, face=dict(browDown=.34, browLateral=.24, eyeSquintInner=.36, eyeCheekRaise=.18, mouthPressU=.32, mouthPressD=.32, mouthLipsTightenU=.18, jawClench=.2, jawChinRaiseD=.14)),
+    # On the quarterdeck in the morning: he asks us, straight out, for the thing he most wants; and his uncle, coming after, has his eyes on him.
+    "asks": dict(head=(1, -3, -3), eyes=(0, 0), look=6, face=dict(browRaiseIn=.40, browRaiseOuter=.20, browLateral=.10, eyeWiden=.10, jawOpen=.13, mouthLowerLipDepress=.16, mouthUpperLipRaise=.06)),
+    "follows": dict(head=(-9, 5, 3), eyes=(-5, 1), look=4, face=dict(browRaiseIn=.32, browRaiseOuter=.10, eyeSquintInner=.12, eyeCheekRaise=.12, mouthPressU=.14, mouthPressD=.14, mouthCornerPull=.08)),
+    # The young man bent behind a gun, looking along it at us: his back bends, and his neck gives most of it back.
+    "aims": dict(head=(0, -34, 2), eyes=(0, -10), look=0, face=dict(browDown=.24, browLateral=.10, eyeSquintInner=.30, eyeCheekRaise=.10, mouthPressU=.16, mouthPressD=.16, jawClench=.25)),
+    # And at breakfast, where nothing is wrong at all: he looks right at us.
+    "guileless": dict(head=(2, -2, -3), eyes=(0, 0), look=6, face=dict(browRaiseIn=.34, browRaiseOuter=.42, eyeWiden=.12, eyeCheekRaise=.40, eyeSquintInner=.04, mouthCornerPull=.74, mouthDimple=.34, jawOpen=.09, mouthUpperLipRaise=.16, noseNasolabialDeepen=.30)),
 }
 ALONE = ("jawOpen", "jawLeft", "jawRight", "jawFwd", "mouthLeft", "mouthRight")
 
