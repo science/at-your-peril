@@ -11,7 +11,7 @@
  * - or to **lead**, two hundred yards ahead, sounding as she goes. She pulls at two and a half knots and no more.
  *
  * She comes back when she is called, or of herself once the ship is over the bar. The pilot stays aboard: a seaman needs none to pull down a channel that he has come up (the user, 2026-12-29).
- * She is a place and a light and no vessel: nothing can run into her. She is hailed clear instead. Figures marked ESTIMATE are decided here.
+ * She is a vessel, and is pulled where this sends her (boat-at-work.ts); `x` and `y` say where she has come to. A ship that would run her down she pulls clear of. Figures marked ESTIMATE are decided here.
  */
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
@@ -19,11 +19,12 @@ import { KNOT, YARD } from "../core/units.ts";
 import { ridesToAny, barLeft, barWater, boatsLight, channelStage, lightsOut, rockLit, OUT, outsideTheBar, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
-import { fromTheWater, GETTING_OUT, soldiersOf } from "./ferry.ts";
+import { awayAtWork, jollyAfloat, manAtSide, pullFor, pullHome } from "./boat-at-work.ts";
+import { fromTheWater, GETTING_OUT, MANNED_IN, soldiersOf } from "./ferry.ts";
 import { aimAbout } from "./kept.ts";
 import { onErrand } from "./landing.ts";
 import type { Seen } from "./officers.ts";
-import { DT, ours, type GameEvent, type World } from "./world.ts";
+import { ours, type GameEvent, type World } from "./world.ts";
 
 /** She lies just outside the bar (m along the line), so that the ship has a mark ahead of her all the way over it. */
 export const LIES_AT = -2020;
@@ -61,7 +62,7 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
   const jolly = soldiersOf(world)?.ferried?.jolly;
   if (jolly) { jolly.then = want; return { ok: true, minutes: pull(along), after: true }; }
   if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
-  const lowered = fromTheWater(world);
+  const lowered = fromTheWater(world, false);
   c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + lowered };
   // Sent with the bar about to shut, she was promised for a quarter of an hour after it, and nobody said so (a newcomer's play, 2026-12-30).
   const minutes = Math.round(lowered / 60) + pull(along), bar = barWater(world);
@@ -151,8 +152,9 @@ export function stepGuide(world: World): GameEvent[] {
   const g = world.channel?.guide;
   if (!g || g.stage === "alongside") return [];
   const me = ours(world).ship, tell = (what: string, significance: 1 | 2): GameEvent[] => [{ t: world.t, type: "JollyBoat", significance, data: { what } }];
+  const v = g.stage !== "lowering" ? awayAtWork(world, g, false) : world.t >= g.ready! - MANNED_IN ? manAtSide(world, false) : jollyAfloat(world);
+  g.x = (v?.ship ?? me).x; g.y = (v?.ship ?? me).y;
   if (g.stage === "lowering") {
-    g.x = me.x; g.y = me.y;
     if (world.t >= g.ready!) { g.stage = "going"; delete g.ready; }
     return [];
   }
@@ -160,17 +162,17 @@ export function stepGuide(world: World): GameEvent[] {
   // Over the bar with the ship past her, or nearly, her work is done.
   if (g.stage !== "coming" && along <= OUT) g.stage = "coming";
   if (g.stage === "coming") {
-    if (away() <= HOOKS_ON) {
-      if (me.u > HOOKS_AT) return g.waits ? [] : ((g.waits = true), tell("way-on", 2));
+    const home = pullHome(world, v!);
+    if (away() <= HOOKS_ON && !home && me.u > HOOKS_AT) return g.waits ? [] : ((g.waits = true), tell("way-on", 2));
+    if (home) {
       g.stage = "alongside"; delete g.waits;
       // Out over the bar there is no more use for it ("By the log we should be in the pool", he said there, 2026-12-28).
       if (outsideTheBar(world)) delete world.channel!.lost;
       return tell("back", 2);
     }
-    pullTo(g, me);
     return [];
   }
-  const ahead = Math.max(LIES_AT, along - LEADS_BY), goal = onTheLine(g.want === "lie" ? LIES_AT : ahead), there = pullTo(g, goal);
+  const ahead = Math.max(LIES_AT, along - LEADS_BY), to = g.want === "lie" ? LIES_AT : ahead, there = pullFor(world, v!, onTheLine(to, clearOfUs(world, g)), g.want === "lie" || ahead === LIES_AT || me.u < SLOW ? "keeps" : undefined) <= ON_STATION;
   if (g.stage === "going" && there) {
     g.stage = g.want === "lie" ? "lying" : "leading";
     return tell(g.stage, 2);
@@ -181,10 +183,15 @@ export function stepGuide(world: World): GameEvent[] {
   return [];
 }
 
-/** A step's pull towards a place; true when she is there. */
-function pullTo(g: Guide, to: { x: number; y: number }): boolean {
-  const d = Math.hypot(to.x - g.x, to.y - g.y), step = PULLS * DT;
-  if (d <= step) { g.x = to.x; g.y = to.y; return true; }
-  g.x += ((to.x - g.x) / d) * step; g.y += ((to.y - g.y) / d) * step;
-  return false;
+/** So near her place (m) she has come to it, and shows the light. */
+const ON_STATION = 4;
+/** The ship so nearly stopped (m/s) that she lies ahead of her on her oars. */
+const SLOW = 0.3;
+/** The ship so near (m along the line), and not so far to one side as this (m), she pulls out of her way, and lets her pass. ESTIMATES. */
+const RUN_DOWN_IN = 90, PASSES_BY = 16;
+/** How far to one side of the line (m) she is to lie for the ship to go by her: none while there is no need. */
+function clearOfUs(world: World, g: Guide): number {
+  const me = ours(world).ship, a = byTheLine(me), b = byTheLine(g), near = a.along - b.along;
+  if (Math.abs(me.u) < SLOW || near > RUN_DOWN_IN || near < -RUN_DOWN_IN / 2 || Math.abs(a.off) > 2 * PASSES_BY) return 0;
+  return a.off + PASSES_BY * (a.off > 0 ? -1 : 1);
 }

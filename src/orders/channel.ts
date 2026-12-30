@@ -657,7 +657,7 @@ export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind:
 export function weighedEarly(world: World): { boat: string; side: "east" | "west" } | null {
   const c = world.channel, stage = channelStage(world);
   if (!c || guideAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
-  const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat");
+  const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat" && v.officer.duty !== "at-work");
   if (!boat || ours(world).boatRope) return null;
   const across = Math.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;
   return Math.abs(across) < SETS_HER ? null : { boat: boatName(ours(world).cls, boat.id), side: across > 0 ? "east" : "west" };

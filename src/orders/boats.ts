@@ -17,6 +17,7 @@ import { rangeTo } from "../core/relative.ts";
 import { boatOfficerOf, clearRope, mayHaulUp, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { jollyDoing, nextFor, seatsWords } from "./boat-errand.ts";
 import { seatedIn } from "./seats.ts";
+import { jollyAfloat, pulledAtWork } from "./boat-at-work.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { keptForWater, soldiersOf } from "./ferry.ts";
 import { friendsKnown } from "./before-light.ts";
@@ -92,7 +93,7 @@ export function boatGoing(world: World, v: Vessel): { going: BoatGoing; oars: nu
   const spec = world.ships.flatMap((s) => s.cls.boats ?? []).find((b) => b.id === v.id);
   const crew = spec?.crew ?? v.cls.complement ?? 10, oars = Math.max(2, Math.floor((crew - 1) / 2) * 2);
   if (v.cls.sails.some((x) => isSet(v.ship.sails[x.id]!))) return { going: "sail", oars };
-  const pulled = !!boatOfficerOf(v)?.oars || toKnots(v.ship.u) > PULLED_KN;
+  const o = boatOfficerOf(v), pulled = o?.work ? pulledAtWork(o) : !!o?.oars || toKnots(v.ship.u) > PULLED_KN;
   return { going: pulled ? "oars" : "lying", oars };
 }
 
@@ -535,7 +536,7 @@ function ropeFor(world: World, id: string): BoatRope {
 }
 
 /** She is a vessel in the world, abreast the main mast under the lee, her masts not yet stepped. */
-function putInWater(world: World, id: string, rope: BoatRope): void {
+export function putInWater(world: World, id: string, rope: BoatRope): Vessel {
   const me = ours(world);
   const cls = VESSEL_CLASSES[me.boats.boats[id]!.vessel!]!;
   const at = bodyToWorld(me.ship, rope.x, rope.y);
@@ -547,17 +548,23 @@ function putInWater(world: World, id: string, rope: BoatRope): void {
   const spec = me.cls.boats?.find((b) => b.id === id), v = boatVessel(world, id)!;
   if (spec?.drag) (v.ship.dragging ??= []).push({ id: "small-boat", x: 0, y: 0, cdA: spec.drag, keel: true });
   if (spec?.drawn) { v.drawn = spec.drawn; v.shape = boatShapeId(cls.id, spec.drawn); }
+  return v;
 }
 
 /**
- * The jolly boat, home from work at which she was a place on the water and no vessel (ferry.ts, channel-lead.ts), left in the water: alongside if there is room there, else astern
+ * The jolly boat, home from her work (boat-at-work.ts), left in the water: alongside if there is room there, else astern
  * on her painter, to be hauled up when there is (`then`).
  */
 export function leftAfloat(world: World, id: string, then: "tow" | "alongside"): void {
-  const me = ours(world), rope = ropeFor(world, id);
-  if (boatVessel(world, id)) return;
+  const me = ours(world), here = jollyAfloat(world), rope = ropeFor(world, id);
+  if (here) {
+    // From where she lies at the side, if she does: she is not seen to leap to the other.
+    const side = boatOfficerOf(here)!.work!.side;
+    if (side) Object.assign(rope, { x: side.x, y: side.y });
+    here.officer = null;
+  } else if (boatVessel(world, id)) return;
+  else putInWater(world, id, rope);
   me.boats.boats[id]!.stage = "afloat";
-  putInWater(world, id, rope);
   if (then === "alongside" && !me.boatRope) { me.boatRope = rope; holdBoat(world); return; }
   veerAstern(world, id);
   if (then === "alongside") officerOf(world, id)!.send = { stay: true };

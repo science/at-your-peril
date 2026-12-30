@@ -13,6 +13,7 @@ import { isSet } from "../ship/ship.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 import { baseNameOf, knownOf, spokenName } from "./known.ts";
 import { objectTarget, shipSees, vesselTarget } from "./clarity.ts";
+import { besideHer } from "./boat-at-work.ts";
 import { reckoningOf, type Sighted } from "../crew/watch.ts";
 import { fixIn } from "../crew/estimate.ts";
 import { toldLately } from "../crew/station.ts";
@@ -73,7 +74,7 @@ export function vesselsInSight(world: World, from: Vessel): Sighted[] {
   const seen: Sighted[] = [];
   for (const o of world.objects) if (o.motion && o.motion.state !== "lashed" && shipSees(world, from, objectTarget(o))) seen.push({ id: o.id, x: o.x, y: o.y });
   for (const v of world.ships) {
-    if (v === from || from.boatRope?.vessel === v.id) continue;
+    if (v === from || besideHer(from, v)) continue;
     if (shipSees(world, from, vesselTarget(v))) seen.push({ id: v.id, x: v.ship.x, y: v.ship.y });
   }
   return seen;

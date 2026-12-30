@@ -48,7 +48,7 @@ function balancedAlone(v: Vessel): boolean {
 export function stoppedOnPurpose(world: World, v: Vessel): boolean {
   const canvas = v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(v.ship.sails[s.id]!));
   return !canvas || !!v.backing || TRIM_GROUPS.some((g) => v.ship.trim[g].mode === "aback")
-    || (v === world.ships[0] && world.ships.slice(1).some((x) => boatOfficerOf(x) !== null));
+    || (v === world.ships[0] && world.ships.slice(1).some((x) => (boatOfficerOf(x)?.duty ?? "at-work") !== "at-work"));
 }
 
 /** Each step, for every ship, before the crew works her. */

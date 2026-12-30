@@ -36,6 +36,7 @@ import { atQuarters, clearedForAction, clearingLeft } from "../orders/quarters.t
 import { gunsOf, type GunStage } from "../orders/guns.ts";
 import { gunTarget, targetName } from "../orders/firing.ts";
 import { boatsReport, boatsReportRoutine } from "../orders/boats.ts";
+import { besideHer } from "../orders/boat-at-work.ts";
 import { herBoatsReport } from "../orders/her-boat.ts";
 
 export interface CaptainView {
@@ -361,7 +362,7 @@ function sightedMarks(world: World): SightedMark[] {
     things.push({ id: b.id, name: b.name, describe, target: targetOf(world, b.id)!, x: b.x, y: b.y });
   }
   for (const v of world.ships.slice(1)) {
-    if (me.boatRope?.vessel === v.id) continue;
+    if (besideHer(me, v)) continue;
     const seen = trackedVessel(world, v.id)!;
     // A sail not known by name is "the strange sail" until she is made out (the-captains-view.md, model 4).
     const k = knownOf(me, v.id);

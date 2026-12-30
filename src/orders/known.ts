@@ -21,6 +21,7 @@
  */
 import { CLEAR, inSight, pickBy, type Superlative } from "./superlatives.ts";
 import { isOurBoat } from "./boats.ts";
+import { besideHer } from "./boat-at-work.ts";
 import { NAME_READ, nameReadable } from "./stern.ts";
 import { clarity, objectTarget, POSTS, seeing, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
@@ -412,7 +413,7 @@ function targets(world: World, v: Vessel): [Target, Known["kind"]][] {
     if (o.motion?.state === "lashed") continue;
     out.push([objectTarget(o), o.motion ? "vessel" : "mark"]);
   }
-  for (const s of world.ships) if (s !== v && v.boatRope?.vessel !== s.id) out.push([vesselTarget(s), "vessel"]);
+  for (const s of world.ships) if (s !== v && !besideHer(v, s)) out.push([vesselTarget(s), "vessel"]);
   return out;
 }
 

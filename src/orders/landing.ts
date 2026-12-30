@@ -811,7 +811,8 @@ export function watchService(world: World): Said[] {
 
 /** Whether the errand holds this boat on or near the beach, so the ship's grounding is not hers (ground.ts). */
 export function onLandingErrand(v: Vessel): boolean {
-  return boatOfficerOf(v)?.duty === "landing";
+  const duty = boatOfficerOf(v)?.duty;
+  return duty === "landing" || duty === "at-work"; // the jolly boat takes the sand too, and keeps to the channel by her work's own rule (ferry.ts)
 }
 
 /** First light the morning after a night's level began (game s): seven in the morning (ESTIMATE for late November). */

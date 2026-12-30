@@ -1301,7 +1301,7 @@ function meant(world: World, order: DeckIntent): DeckIntent {
   if (alone) return { kind: "take-off", boat: x.id, party: "soldiers", ...(alone === "again" ? { without: true as const } : {}) };
   if (!x || !forSoldiers(world, x.id)) return order;
   const ashore = (order.kind === "land" && !(order.party && partyFor(world, "land", order.party))) || (order.kind === "embark" && !order.out)
-    || (order.kind === "hoist" && order.way === "out" && !order.tow && x.id === JOLLY && !aboard(ours(world).boats.boats[JOLLY]));
+    || (order.kind === "hoist" && order.way === "out" && !order.tow && x.id === JOLLY && !aboard(ours(world).boats.boats[JOLLY]) && !jollyAt(world));
   return ashore ? { kind: "take-off", boat: x.id, party: "soldiers" } : order;
 }
 

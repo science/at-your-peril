@@ -57,6 +57,7 @@ import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
+import { commandAtWork, heldAtSide, JOLLY, type AtWork } from "./boat-at-work.ts";
 import { breakOff, MUFFLED, partyOf, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { boatOnCliffNight } from "./cliff-boat.ts";
@@ -82,7 +83,7 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
  * waiting for the ship's signal (the-convoy-and-the-summons.md, 5).
  */
 /** "in-tow": her last prize crew gone aboard a prize, the empty boat towed astern of her (UAT, 2026-12-11; a stand-in for towing.md). */
-export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering" | "landing" | "laying-out";
+export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering" | "landing" | "laying-out" | "at-work";
 
 export interface BoatOfficer extends Clearing {
   /** His kind of commander (orders/commander.ts). */
@@ -204,6 +205,8 @@ export interface BoatOfficer extends Clearing {
   say: Said[];
   /** Laying out one of the ship's anchors (laying-out.ts, duty "laying-out"; anchoring.md, Decided here 23). */
   layingOut?: LayingOut;
+  /** The jolly boat at the soldiers' errand or showing the light at the bar (boat-at-work.ts, duty "at-work"). */
+  work?: AtWork;
   /** Landing people on a beach or taking them off (landing.ts, duty "landing"). */
   landing?: Landing;
   /** What he has in his head of a night with a patrol about (patrol-boat.ts). */
@@ -352,8 +355,8 @@ const SHAKE_OUT_UNDER = 2;
  * over the ship's own speed (m/s), a line is hove to him: his bowman takes a turn with it, the sails come
  * down, and the boat is hauled in to her place (boats.ts).
  */
-const HEAVE = 25;
-const HEAVE_SPEED = 1.5;
+export const HEAVE = 25;
+export const HEAVE_SPEED = 1.5;
 /**
  * Within this of the ship (m) she is hailed by speaking trumpet instead of signalled to, and answers at once:
  * a cable, cautious for a trumpet in force 3 or 4 (recalling-the-boat.md, R4; the project's estimate).
@@ -820,7 +823,7 @@ export function holdInTow(world: World): Said[] {
     }
     if (o?.duty !== "in-tow") continue;
     if (o.towedBy === me.id) {
-      if (o.send && !me.boatRope && mayHaulUp(me)) { haulUp(world, boat, o); continue; }
+      if (o.send && !me.boatRope && !jollyInTheWay(world) && mayHaulUp(me)) { haulUp(world, boat, o); continue; }
       if (swamps(world, boat, o)) {
         me.boats.boats[boat.id]!.stage = "stove";
         removeVessel(world, boat.id);
@@ -1295,7 +1298,7 @@ export function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: H
 /** Whether a boat away from the ship is meant to be close to her just now: shoving off, recalled, or coming back. */
 export function meantClose(v: Vessel): boolean {
   const o = boatOfficerOf(v);
-  return !!o && (!o.clear || o.recalled !== undefined || o.duty === "returning");
+  return !!o && (!o.clear || o.recalled !== undefined || o.duty === "returning" || o.duty === "at-work");
 }
 
 /** Where she lies from the ship, for coming alongside: her body axes, the ship's lee side, and her place under it. */
@@ -1334,10 +1337,16 @@ export function clearRope(world: World, comer: string): boolean {
   return true;
 }
 
+/** The jolly boat lies under the lee, where a boat on the boat rope has her place: manned to go away, or her people coming up out of her (boat-at-work.ts). */
+function jollyInTheWay(world: World): boolean {
+  const v = boatVessel(world, JOLLY);
+  return heldAtSide(v) && Math.sign(boatOfficerOf(v)!.work!.side!.y) === lying(world).lee;
+}
+
 /** Whether the boat on the boat rope is one that cannot be moved: taking people in, or with people sitting in her, making sail to go, or still being hauled in. */
 export const ropeBusy = (world: World, comer: string): boolean => {
   const me = ours(world), rope = me.boatRope;
-  return !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel || me.boats.seats?.boat === rope.vessel);
+  return (comer !== JOLLY && jollyInTheWay(world)) || !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel || me.boats.seats?.boat === rope.vessel);
 };
 
 /** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */
@@ -1361,6 +1370,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (o.wrecked !== undefined) return []; // lost on the ground (NB15)
   const said = o.say.splice(0);
   const me = ours(world);
+  if (o.duty === "at-work") { commandAtWork(world, boat, o); return said; }
   // A night with a patrol lugger about (patrol-boat.ts): lying close out of her way, or looking for the ship where he left her.
   if (world.patrol && (o.duty === "landing" || o.duty === "returning") && !o.signalled && boatByNight(world, boat, o, said)) return said;
   // The night of the lanterns on the cliff path (cliff-boat.ts): lying close, or coming off with whoever is still in her.

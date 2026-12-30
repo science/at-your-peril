@@ -34,6 +34,8 @@ import { inIrons } from "../crew/under-way.ts";
 import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
+import { heldAtSide } from "../orders/boat-at-work.ts";
+import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { sideWords } from "./boat-now.ts";
 import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
@@ -460,7 +462,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   for (const v of world.ships) {
     if (v === me) continue;
     // Our boat on her boat rope (T122): marked where she lies and on which side, seen or not over the rail.
-    const rope = me.boatRope?.vessel === v.id ? me.boatRope : null;
+    const rope = me.boatRope?.vessel === v.id ? me.boatRope : heldAtSide(v) ? boatOfficerOf(v)!.work!.side! : null;
     const target = vesselTarget(v), s0 = seeing(world, me, "deck", target);
     const s = rope && s0.clarity <= 0 ? { ...s0, clarity: 1, air: Math.max(s0.air, 1), hidden: 0 } : s0;
     if (s.clarity <= 0) continue;

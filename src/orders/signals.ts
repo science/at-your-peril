@@ -390,7 +390,7 @@ export type RepeatOrder = { ok: true } | { ok: false; why: "not away" | "no sign
  */
 export function askRepeat(world: World): RepeatOrder {
   const me = world.ships[0]!;
-  const boat = world.ships.slice(1).find((v) => { const o = boatOfficerOf(v); return !!o && o.duty !== "making-sail" && o.duty !== "returning"; });
+  const boat = world.ships.slice(1).find((v) => { const o = boatOfficerOf(v); return !!o && o.duty !== "making-sail" && o.duty !== "returning" && o.duty !== "at-work"; });
   if (!boat) return { ok: false, why: "not away" };
   if (!hoistsOf(boat).some((h) => h.kind === "signal")) return { ok: false, why: "no signal" };
   if (hoistsOf(me).some((h) => h.kind === "interrogative" && h.down === undefined)) return { ok: false, why: "flying" };

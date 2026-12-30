@@ -1143,7 +1143,7 @@ function boatChecks(world: World): Seen[] {
   if (leaving) out.push(leaving);
   for (const boat of world.ships.slice(1)) {
     const bo = boatOfficerOf(boat);
-    if (!bo) continue;
+    if (!bo || bo.duty === "at-work") continue;
     const name = boatName(me.cls, boat.id);
     // Lying to because he told her to, or told to do another thing since, she is not waiting for the recall (T247).
     if (bo.duty === "lying-to" && bo.recalled === undefined && !bo.signalled && aimAbout(world, boat.id)?.want !== "told" && inSight(world, me, boat)) {

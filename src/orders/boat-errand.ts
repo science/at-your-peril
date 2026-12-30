@@ -11,6 +11,7 @@ import { numberWords } from "../core/words.ts";
 import { turnHoistIn } from "../crew/boats.ts";
 import { boatOfficerOf, holdInTowOnly, officerOf } from "./boat-officer.ts";
 import { boatVessel, leftAfloat } from "./boats.ts";
+import { jollyAfloat } from "./boat-at-work.ts";
 import { endFerry, ferryLeft, fourEmbark, JOLLY, sendJolly, soldiersGone, soldiersOf } from "./ferry.ts";
 import { dropAim } from "./kept.ts";
 import { partyOf } from "./landing.ts";
@@ -27,7 +28,7 @@ export type BoatWant = "man" | "bring" | "hoist" | "tow" | "load" | "ashore" | "
 /** What was left for it. `hoist`: she was to be hoisted in, `unhooked` or `back` in the water from the tackles for it. */
 export type GivenUp = "hoist" | "unhooked" | "back" | "tow" | "haul" | "ashore" | "soldiers" | "bar" | "prize" | "seats" | "out";
 
-/** The jolly boat away from the ship on the work at which she is no vessel of the world's: her trips for the soldiers, or the light at the bar. */
+/** The jolly boat at her work (boat-at-work.ts), from when she is manned for it till she is done with it: her trips for the soldiers, or the light at the bar. */
 export function jollyAt(world: World): "soldiers" | "bar" | null {
   const g = world.channel?.guide;
   return g && g.stage !== "alongside" ? "bar" : soldiersOf(world)?.ferried?.jolly ? "soldiers" : null;
@@ -53,6 +54,7 @@ export function restorer(world: World, id: string): () => void {
   return () => {
     // Put in the water again for it, being on her way down to the bar or the beach: she was no vessel of the world's, and is none.
     if (!hers && boatVessel(world, id)) { removeVessel(world, id); ours(world).boatRope = rope ?? null; }
+    else if (rope?.vessel === id) ours(world).boatRope = rope; // she lay on the boat rope, and was taken off it to be manned
     const b = ours(world).boats as unknown as Record<string, unknown>;
     for (const k of Object.keys(b)) if (!(k in was.boats)) delete b[k];
     Object.assign(b, was.boats);
@@ -98,12 +100,12 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
   if (want === "tow" && o?.duty === "in-tow" && o.send) { delete o.send; dropAim(world, id); out.push("haul"); }
   if (want === "nothing" && holdInTowOnly(world, id)) out.push("haul");
   if (want === "hoist" && b.next?.boat === id && !b.next.clear) { b.next = null; out.push("out"); }
-  // At work the jolly boat is no vessel: called off it, and what is wanted of her is done when she is home.
+  // The jolly boat at her work: called off it, and what is wanted of her is done when she is home.
   const at = id === JOLLY ? jollyAt(world) : null;
   if (at === "soldiers" && want === "bar") {
     // Not away for them yet, she goes down to the bar at once; away, she puts whom she has aboard first (channel-lead.ts).
     const j = soldiersOf(world)!.ferried!.jolly!;
-    if (j.stage === "lowering") { delete soldiersOf(world)!.ferried!.jolly; if (j.afloat) leftAfloat(world, id, "alongside"); }
+    if (j.stage === "lowering") { delete soldiersOf(world)!.ferried!.jolly; if (jollyAfloat(world)) leftAfloat(world, id, "alongside"); }
     if (!called) out.push("soldiers");
   } else if (at === "soldiers" && want === "ashore" && called && turnsBack(world)) {
     delete b.later; // on her way home with nobody in her, she turns round where she is
@@ -114,7 +116,7 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
   } else if (at && !(at === "soldiers" ? goesIn : want === "man" || want === "load")) {
     const f = soldiersOf(world)?.ferried, g = world.channel?.guide;
     // Not away from the side yet: she is as she was before it.
-    const here = at === "soldiers" ? f?.jolly?.stage === "lowering" && { afloat: !!f.jolly.afloat } : g?.stage === "lowering" && { afloat: g.ready! - world.t <= 120 };
+    const here = (at === "soldiers" ? f?.jolly?.stage === "lowering" : g?.stage === "lowering") && { afloat: !!jollyAfloat(world) };
     out.push(at);
     if (here) {
       if (at === "soldiers") delete f!.jolly; else g!.stage = "alongside";
@@ -151,7 +153,7 @@ export function stepLater(world: World): void {
   if (l.then !== "stowed") leftAfloat(world, l.boat, l.then);
 }
 
-/** What the jolly boat is about at the work at which she is no vessel (after "the jolly boat is"); null when she is at none. */
+/** What the jolly boat is about at her work (after "the jolly boat is"); null when she is at none. */
 export function jollyDoing(world: World): string | null {
   const g = world.channel?.guide;
   switch (g?.stage) {
@@ -165,7 +167,7 @@ export function jollyDoing(world: World): string | null {
   const p = soldiersOf(world), b = p?.ferried?.jolly;
   switch (b?.stage) {
     case undefined: return null;
-    case "lowering": return world.t >= b!.until! && !b!.early && fourEmbark(world) ? "alongside and manned, to go in for the soldiers when the cutter's away" : `being ${b!.afloat ? "manned" : "lowered and manned"}, to go in for the soldiers`;
+    case "lowering": return world.t >= b!.until! && !b!.early && fourEmbark(world) ? "alongside and manned, to go in for the soldiers when the cutter's away" : `being ${jollyAfloat(world) ? "manned" : "lowered and manned"}, to go in for the soldiers`;
     case "in": return p!.place ? "pulling in to the beach for the soldiers" : b!.waits ? "lying off the beach till the soldiers come down to it" : "pulling in, to lie off the beach till the soldiers come down to it";
     case "loading": return "at the beach, taking the soldiers in";
     case "out": return `coming off to us${b!.load ? `, with ${numberWords(b!.load)} of them in her` : ""}`;
