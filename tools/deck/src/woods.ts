@@ -2,6 +2,7 @@
  * The trees of a wild shore from the quarterdeck (docs/design/the-pilots-channel.md, "The land"; T255): the pure parts. The land sheet gives each tree's
  * place, height and kind (src/coast/pilots-woods.ts); here are its shape, its colour, and the ground it stands on as the page draws it.
  */
+import { onBeach } from "./land.ts";
 import { curvatureDrop } from "../../../src/core/horizon.ts";
 import { TREE_KINDS, type TreeKind } from "../../../src/coast/pilots-woods.ts";
 import type { LandPlace, LandSheet } from "../../../src/present/land.ts";
@@ -24,6 +25,7 @@ function ownOf(x: number, y: number): number {
 export function meshGround(sheet: LandSheet): (x: number, y: number) => number {
   const { cols, rows, cell, height } = sheet, at = (i: number, j: number) => height[Math.min(rows - 1, Math.max(0, j)) * cols + Math.min(cols - 1, Math.max(0, i))]! / 10;
   return (x, y) => {
+    const beach = onBeach(sheet, x, y); if (beach !== null) return beach;
     const fx = x / cell - 0.5, fy = y / cell - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
     return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
   };

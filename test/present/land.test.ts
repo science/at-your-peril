@@ -10,7 +10,9 @@ import { raidLevel } from "../../src/cli/raid-level.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { pilotsTrees, TREE_KINDS } from "../../src/coast/pilots-woods.ts";
 import { coastGrid } from "../../src/inspect/coast-grid.ts";
-import { tideHeight } from "../../src/coast/coast.ts";
+import { chartedDepth, tideHeight } from "../../src/coast/coast.ts";
+import { ground, groundNear } from "../../tools/deck/src/fine/ground.ts";
+import { meshGround } from "../../tools/deck/src/woods.ts";
 import { ours } from "../../src/orders/world.ts";
 import { frigateAtSea } from "../orders/support.ts";
 
@@ -41,6 +43,16 @@ describe("the land sent to the quarterdeck (CS11)", () => {
     expect(sheet.trees!.slice(28, 32)).toEqual([t.x - c.x0, t.y - c.y0, Math.round(t.tall * 10), TREE_KINDS.indexOf(t.kind)]);
     expect(JSON.stringify(sheet).length).toBeLessThan(500_000);
     expect(landOf(raidLevel(1))!.trees).toBeUndefined();
+  });
+
+  it("lays the beach at the cove where the game has it, to a hand's breadth, so that a boat at the sand is drawn afloat (T288)", () => {
+    const w = pilotsLevel(1), sheet = landOf(w)!, c = w.coast!, fine = ground(sheet), plain = meshGround(sheet), near = groundNear(sheet, { dx: c.x0, dy: c.y0, tide: 9 }, 1000, 25);
+    for (let x = -150; x <= 150; x += 25) for (let y = 60; y <= 330; y += 5) if (chartedDepth(w, { x, y }) > -11) for (const [view, h] of [["new", fine], ["older", plain]] as const) expect(Math.abs(h(x - c.x0, y - c.y0) + chartedDepth(w, { x, y })), `${view} ${x} ${y}`).toBeLessThan(0.12);
+    // The mesh that the new view makes of it has its points on the beach's own.
+    let r = near.next(); while (!r.done) r = near.next();
+    const m = r.value!; let seen = 0;
+    for (let k = 0; k < m.positions.length; k += 3) { const x = m.positions[k]! + c.x0, y = -m.positions[k + 2]! + c.y0; if (Math.abs(x) < 150 && y > 60 && y < 330 && chartedDepth(w, { x, y }) > -11) { seen++; expect(Math.abs(m.positions[k + 1]! + chartedDepth(w, { x, y }))).toBeLessThan(0.12); } }
+    expect(seen).toBeGreaterThan(50);
   });
 
   it("carries the rocks that may show, each in the sheet's own plane, and no place on the earth", () => {

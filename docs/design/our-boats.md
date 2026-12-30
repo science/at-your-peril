@@ -36,3 +36,32 @@ taken out of the world and became a point that slid along a straight line at a f
   water under her all the way.
 - An order given while she is being manned, or is half-way, has to leave her where she is and not make her vanish or leap.
 - The boat rope has one place on it. Two boats alongside must not lie in each other.
+
+## As built (2026-12-30)
+
+**The jolly boat is a vessel at all her work in the pilot's channel.** She is held at the ship's side while she is manned and while her soldiers climb out, pulled in and off, held at the sand, and kept on her station at the bar. The orders to her, and what our people say of her, are as they were.
+
+**Rowing before and after.** The figures are knots made good, and seconds, on a sea with no swell:
+
+- The cutter in a calm: 2.62 before, 2.99 after. Into 16 knots of wind: 1.04 before, 2.60 after. Into 25 knots: 0.37 before, 1.77 after.
+- The jolly boat in a calm: 2.07 before, 2.49 after. Into 16 knots: 0.79 before, 1.87 after. Into 25 knots: 0.15 before, 1.17 after.
+- Three hundred metres across a stream of one knot: the cutter 237 s before and 204 s after, the jolly boat 314 s and 252 s.
+- Turned end for end where she lies: 17 s before, 15 s after.
+
+**The night before and after,** played as it is told by the officers (`scripts/channel-as-told.ts`, seeds 1 to 3). From the pool: 48, 64 and 64 men brought off before, and 64, 64 and 64 after. From outside the bar: 22 each time, before and after.
+
+**Who is in a boat** is counted by one function, `inHer` (`src/orders/in-the-boat.ts`), a man at a time. Her weight under oars, how deep she floats and who is drawn in her all come from it.
+
+**What looked wrong in the pictures, and was mended:**
+
+- The land was sent to the page in blocks of fifty metres, each at its highest point. The edge of the water was therefore drawn twenty metres to seaward of where the game has it, and every boat at the beach lay on dry sand. The beach at the cove is now sent closer (`LandSheet.beach`, `src/present/land.ts`), and agrees with the game's depth to a hand's breadth.
+- The jolly boat was drawn as a cutter seen small, four feet five inches broad. By Steel's table a boat of sixteen feet was six feet broad (`smallerBoat`, `src/ship/shape.ts`).
+- The older view drew nobody in a boat. It draws her crew and those she carries now.
+- At the sand her oars are in, two of her men stand in the water at her bows and hold her, and whoever is getting in or out wades.
+
+**What differs from the plan, or is not done:**
+
+- The jolly boat of the cliff-path prototype is still a point.
+- Only the pilot's cove has the closer beach. The other coasts are sent in blocks of two hundred metres, and a boat at Erquy or at the old landing is still drawn some way up the sand.
+- The soldiers who wait on the beach are not drawn. Two at most are seen, wading to the boat.
+- A man climbing the ship's side out of a boat is not drawn. He is gone from the boat, and is counted aboard when the whole load is up.

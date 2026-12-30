@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { GunShape, ShipShape } from "../../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../../src/core/shapes.ts";
 import type { P3 } from "../geometry.ts";
-import { box, rod, type Kit, type Stuff } from "../fittings.ts";
+import { boatSize, box, rod, type Kit, type Stuff } from "../fittings.ts";
 import { HAMMOCKS, nettingAt } from "../rail.ts";
 import { mastAt, levelsOf, shroudsOf, sideAt } from "../rigging.ts";
 
@@ -293,7 +293,7 @@ export const hullMaker: HullMaker = {
 
   /** A ship's boat, clinker built: eight strakes a side, each lapping the one below, a raked transom, thwarts, gunwale, and her oars stowed along them. */
   boat(kit, length, bx, by, bz, on) {
-    const beam = Math.max(1.2, 0.29 * length), depth = Math.max(0.55, 0.12 * length), N = 28, K = 8, smooth = (t: number) => t * t * (3 - 2 * t);
+    const { beam, depth } = boatSize(length), N = 28, K = 8, smooth = (t: number) => t * t * (3 - 2 * t);
     /** A point of her side: `s` from stern to stem, `t` from the keel round the bilge to the gunwale. */
     const at = (s: number, t: number, out = 0): P3 => {
       const half = (beam / 2) * (s < 0.5 ? 0.66 + 0.34 * smooth(Math.min(1, s / 0.45)) : Math.sqrt(Math.max(0, 1 - ((s - 0.5) / 0.5) ** 2.6))), sharp = Math.max(0, (s - 0.45) / 0.55), a = (t * Math.PI) / 2, y = half * Math.sin(a) ** (0.80 + 0.75 * sharp) + 0.025;

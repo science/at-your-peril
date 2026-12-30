@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
+import { boatInPlace, FIRST_CUTTER } from "../../src/orders/boats.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { bodyToWorld, worldToBody } from "../../src/ship/outline.ts";
@@ -22,14 +24,18 @@ describe.skipIf(!RUN)("the jolly boat seen from the deck", () => {
   const errors: string[] = [], hour = Number(process.env.JOLLY_HOUR ?? 16.5);
   const stage = () => soldiersOf(w)!.ferried?.jolly?.stage;
   const runTo = (done: () => boolean) => { for (let i = 0; i < 3000 && !done(); i++) say(s, "wait 0.05"); expect(done()).toBe(true); };
-  /** Looks at her through the glass, and counts the oars drawn. */
-  const seen = async (name: string): Promise<number> => {
+  /** Looks at a boat, through the glass if she is far off, and counts the oars drawn. `near`: from sixty metres off, as nobody aboard could, to see how she lies. */
+  const seen = async (name: string, id = "jolly-boat", near = false): Promise<number> => {
+    const me = ours(w).ship, v = w.ships.find((x) => x.id === id)!.ship, was = { x: me.x, y: me.y };
+    if (near) { const a = ((me.heading - 90) * Math.PI) / 180; Object.assign(me, { x: v.x - 60 * Math.sin(a), y: v.y - 60 * Math.cos(a) }); }
     for (const told of s.observers) told(w, []);
-    const me = ours(w).ship, v = jolly(w)!.ship, side = worldToBody(me, v).y > 0 ? 1 : 0, eye = bodyToWorld(me, -7, side ? 2.6 : -2.6), bearing = (Math.atan2(v.x - eye.x, v.y - eye.y) * 180) / Math.PI, off = Math.hypot(v.x - eye.x, v.y - eye.y);
-    await page.evaluate(({ yaw, glass, down, side }) => { const d = (window as unknown as { __deck: Handle }).__deck; d.look.station = side; d.look.yaw = ((yaw % 360) + 540) % 360 - 180; d.look.pitch = down; d.look.glass = glass; d.look.names = false; }, { yaw: bearing - me.heading, glass: off > 45, down: Math.max(-40, (-Math.atan2(4.5, off) * 180) / Math.PI), side });
+    const side = worldToBody(me, v).y > 0 ? 1 : 0, eye = bodyToWorld(me, -7, side ? 2.6 : -2.6), bearing = (Math.atan2(v.x - eye.x, v.y - eye.y) * 180) / Math.PI, off = Math.hypot(v.x - eye.x, v.y - eye.y);
+    const yaw = bearing - me.heading;
+    await page.evaluate(({ yaw, glass, down, side }) => { const d = (window as unknown as { __deck: Handle }).__deck; d.look.station = side; d.look.yaw = ((yaw % 360) + 540) % 360 - 180; d.look.pitch = down; Object.assign(d.look, { eyePitch: down }); d.look.glass = glass; }, { yaw, glass: near || off > 45, down: Math.max(-40, (-Math.atan2(4.5, off) * 180) / Math.PI), side });
     await page.waitForTimeout(NEW ? 9000 : 1500);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, `${NEW ? "new" : "old"}-${name}.png`), await page.screenshot({ timeout: 90_000 })); }
-    return page.evaluate(() => (window as unknown as { __deck: Handle }).__deck.oars("jolly-boat"));
+    Object.assign(me, was);
+    return page.evaluate((boat) => (window as unknown as { __deck: Handle }).__deck.oars(boat), id);
   };
 
   beforeAll(async () => {
@@ -53,10 +59,19 @@ describe.skipIf(!RUN)("the jolly boat seen from the deck", () => {
     expect(await seen("2-pulling-in")).toBe(4);
   }, 90 * SLOW);
   it("is seen at the sand, and coming off", async () => {
-    runTo(() => stage() === "loading"); say(s, "wait 0.3"); await seen("3-at-the-sand");
-    runTo(() => stage() === "out"); say(s, "wait 0.2"); expect(await seen("4-backing-off")).toBe(4);
+    runTo(() => stage() === "loading"); say(s, "wait 0.5"); expect(await seen("3-at-the-sand")).toBe(0); if (SHOTS) await seen("3-at-the-sand-near", "jolly-boat", true);
+    runTo(() => stage() === "out"); say(s, "wait 0.2"); expect(await seen("4-backing-off", "jolly-boat", !!SHOTS)).toBe(4);
     runTo(() => Math.hypot(jolly(w)!.ship.x - ours(w).ship.x, jolly(w)!.ship.y - ours(w).ship.y) < 60);
     expect(await seen("5-coming-up")).toBe(4);
     expect(errors).toEqual([]);
   }, 120 * SLOW);
+  it("the cutter lands the four, and is held at the sand for it", async () => {
+    const l = () => boatOfficerOf(w.ships.find((v) => v.id === FIRST_CUTTER) ?? null)?.landing;
+    Object.assign(four(w), { where: "ship", met: undefined }); delete four(w).place;
+    say(s, "put the cutter in the water"); runTo(() => boatInPlace(w) === FIRST_CUTTER && !ours(w).boats.work);
+    say(s, "land the passengers at the cove"); runTo(() => l()?.stage === "pulling"); say(s, "wait 1.5");
+    expect(await seen("6-cutter-away", FIRST_CUTTER)).toBe(8);
+    runTo(() => l()?.stage === "beached"); say(s, "wait 2"); await seen("7-cutter-at-the-sand", FIRST_CUTTER, !!SHOTS);
+    expect(errors).toEqual([]);
+  }, 160 * SLOW);
 });

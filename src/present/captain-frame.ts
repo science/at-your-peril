@@ -38,6 +38,7 @@ import { heldAtSide } from "../orders/boat-at-work.ts";
 import type { Sides } from "../orders/oars.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { sideWords } from "./boat-now.ts";
+import { inHer } from "../orders/in-the-boat.ts";
 import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
 import { byEye } from "../core/distance.ts";
@@ -269,7 +270,7 @@ export interface SeenThing {
    * A boat: how she goes, under sail, under oars (pulled), or lying on her oars; and how many oars she pulls, by her crew
    * (T167, the user's UAT: "Jolly boat shows no sail apparently while at sea").
    */
-  boat?: { going: "sail" | "oars" | "lying"; oars: number; /** What each side does, where they are not both pulling (T288). */ sides?: Sides };
+  boat?: { going: "sail" | "oars" | "lying"; oars: number; /** What each side does, where they are not both pulling (T288). */ sides?: Sides; /** How many are in her beside her crew, and who; whether they are getting in or out; and that she is held at the sand for it (T288, in-the-boat.ts). */ aboard?: number; who?: "soldiers" | "passengers"; getting?: "in" | "out"; held?: true };
   /** The colours she shows, when made out (model 4). */
   colours?: Nation;
   /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */
@@ -480,7 +481,10 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     };
     const struck = struckLabel(world, v, me);
     if (struck) base.struck = struck;
-    if (v.cls.boat) base.boat = boatGoing(world, v);
+    if (v.cls.boat) {
+      const { count, who, getting } = inHer(world, v), o = boatOfficerOf(v);
+      base.boat = { ...boatGoing(world, v), ...(rig && who ? { aboard: count, who, ...(getting ? { getting } : {}) } : {}), ...(o?.work?.sand || o?.landing?.stage === "beached" ? { held: true as const } : {}) };
+    }
     // Her colours: as last read of a strange sail; of one known by name, when they can be read now.
     const flown = named ? (colours(v) !== null && canMakeOut(world, me, "deck", v, "colours") ? colours(v) : null) : (k?.made?.colours?.nation ?? null);
     if (flown) base.colours = flown;

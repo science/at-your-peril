@@ -445,3 +445,15 @@ export function scaledShape(shape: ShipShape, k: number, id: string): ShipShape 
     : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([key2, y]) => [key2, scale(y, key2)])) : x);
   return { ...(scale(shape) as ShipShape), id };
 }
+
+/**
+ * How a boat's breadth and depth go with her length: small boats were broad for it. Steel's table of 1805 (docs/references/ships-boats.md) gives the 25 ft cutter 6 ft 10 in by
+ * 2 ft 8 in, and the 16 ft one 6 ft by 2 ft 3 in: these powers of the length pass through both.
+ */
+export const BROAD_BY = 0.29, DEEP_BY = 0.38;
+
+/** A ship's boat drawn at `k` of a larger one's length (T288): a jolly boat is not a cutter seen small, but nearly as broad and as deep. */
+export function smallerBoat(shape: ShipShape, k: number, id: string): ShipShape {
+  const s = scaledShape(shape, k, id), broad = k ** BROAD_BY, deep = k ** DEEP_BY, h = shape.hull;
+  return { ...s, hull: { ...s.hull, beam: h.beam * broad, draught: h.draught * deep, deck: h.deck * deep, rail: h.rail * deep, outline: s.hull.outline.map(([x], i) => [x, h.outline[i]![1] * broad] as const) as typeof s.hull.outline } };
+}

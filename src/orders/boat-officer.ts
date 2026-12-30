@@ -38,6 +38,7 @@ import { boatWorkScale, stoveChance } from "../crew/boats.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
 import { sailsInHandToRead } from "../crew/sail-handling.ts";
+import { inHer } from "./in-the-boat.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import type { Env } from "../sailing/step.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
@@ -690,11 +691,6 @@ function upWind(world: World, boat: Vessel, at: Pt): boolean {
   return Math.abs(norm180(bearingTo(boat.ship, at) - world.wind.meanDir)) < OARS_UP_WIND;
 }
 
-/** The men in her beside her crew. */
-function aboardHer(o: BoatOfficer): number {
-  return carriesNow(o) ? (o.landing!.load ?? 4) : 0;
-}
-
 /**
  * Pulling for her side under oars, sails down: she is turned toward `at` (her side, or a point clear of a vessel in
  * the way) and driven by her oars, easing as `off`, her distance from the prize's side, closes (ticket T24).
@@ -716,7 +712,7 @@ export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: nu
   const near = Math.hypot(at.x - s.x, at.y - s.y) < 1.5, straight = near ? s.heading : bearingTo(s, at);
   const want = fixed && !near ? headingToMake(straight, has, setOf(s, streamAt(world, s))) : straight;
   keep(boat.crew, { kind: "course", heading: want }); // the coxswain's helm with the oars, and not on the course she last sailed
-  row(world, boat, want, near && off < 1.5 ? 0 : Math.min(oars, OARS_EASE * off + 0.3), o.landing ? aboardHer(o) : (o.work?.load ?? 0));
+  row(world, boat, want, near && off < 1.5 ? 0 : Math.min(oars, OARS_EASE * off + 0.3), inHer(world, boat).count);
 }
 
 /**

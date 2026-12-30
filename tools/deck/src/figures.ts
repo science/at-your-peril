@@ -4,6 +4,7 @@
  * captain's line of sight when his eye rests on one bearing.
  */
 import * as THREE from "three";
+import { boatmen, type InBoat, type Seated } from "./fine/boatmen.ts";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { asideOf, clearOfCaptain, crewPosts, crouches, crouchStep, stepsAside, walk, CROUCH, DWELL, type Post, type Role } from "./crew.ts";
@@ -33,8 +34,8 @@ function part(g: THREE.BufferGeometry, color: number, x: number, y: number, z: n
 /** The countrymen's undyed wool: white, grey and brown (fine/dress.ts). */
 const UNDYED = [0x9d9484, 0x6b645a, 0x5a4636, 0x463a30];
 
-/** One man: legs, body, arms, head and hat, facing local +x, his feet at the origin. */
-export function figure(role: Role, id: string): THREE.BufferGeometry {
+/** One man: legs, body, arms, head and hat, facing local +x, his feet at the origin. Seated in a boat his legs are down in her, and are not drawn. */
+export function figure(role: Role, id: string, seated = false): THREE.BufferGeometry {
   const h = hash(id);
   const skin = SKIN[h % SKIN.length]!;
   const officer = role === "officer" || role === "master" || role === "midshipman";
@@ -43,7 +44,7 @@ export function figure(role: Role, id: string): THREE.BufferGeometry {
   const legs = country ? 0x4a3f33 : officer || role === "marine" ? 0xe6e1d3 : TROUSERS[(h >>> 7) % TROUSERS.length]!;
   const tall = 0.94 + ((h >>> 11) % 13) / 100;
   const parts: THREE.BufferGeometry[] = [];
-  for (const z of [-0.1, 0.1]) parts.push(part(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 6), legs, 0, 0.43, z));
+  if (!seated) for (const z of [-0.1, 0.1]) parts.push(part(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 6), legs, 0, 0.43, z));
   // The body: an officer's coat skirted below the waist.
   parts.push(part(new THREE.CylinderGeometry(0.19, officer ? 0.24 : 0.17, officer ? 0.78 : 0.62, 8), coat, 0, officer ? 1.13 : 1.16, 0));
   for (const z of [-0.25, 0.25]) parts.push(part(new THREE.CylinderGeometry(0.055, 0.05, 0.6, 6), officer || country || role === "marine" ? coat : skin, 0, 1.17, z));
@@ -104,8 +105,13 @@ export interface Crew {
   /** How far down each man is, by his post's id (0 standing, 1 crouched; T142): for the tests. */
   crouched(): Record<string, number>;
   fade(air: number, toward: THREE.Color): void;
+  /** What an open boat's people are doing (the frame's `boat`), set before each update (T288). Absent or null: nobody is drawn in her. */
+  boat?: InBoat | null;
   dispose(): void;
 }
+
+/** A seated man is drawn as a standing one let down so far (m), without his legs. */
+const SITS = 0.54;
 
 /** A man of hers: his post, where he stands now, whether out of his place, and how far down (0 standing, 1 crouched). */
 export interface Man { post: Post; x: number; y: number; aside: boolean; fresh: boolean; low: number }
@@ -148,16 +154,17 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   const men = new Map<string, Man & { at: number }>();
   let batch: THREE.BatchedMesh | null = null;
   let key = "";
+  let seated: Seated[] | null = null;
   const ensure = (weather: 1 | -1, quarters: boolean, brought = 0) => {
-    const k = `${weather}:${quarters}:${brought}`;
+    const k = seated ? `boat:${seated.map((p) => p.id + (p.stands ?? "")).join()}` : `${weather}:${quarters}:${brought}`;
     if (k === key) return;
     key = k;
-    const posts = crewPosts(shape, weather, quarters, brought);
+    const posts: Post[] = seated ? seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(shape, weather, quarters, brought);
     // A new batch for the new posts; a man still at his post keeps where he stood.
     const was = new Map(men);
     men.clear();
     if (batch) { root.remove(batch); batch.dispose(); }
-    const shapes = posts.map((p) => figure(p.role, p.id));
+    const shapes = posts.map((p, i) => figure(p.role, p.id, !!seated && !seated[i]!.stands));
     const verts = shapes.reduce((n, g) => n + g.getAttribute("position").count, 0);
     batch = new THREE.BatchedMesh(Math.max(1, posts.length), Math.max(1, verts), 0, mat);
     batch.castShadow = !!o.shadows;
@@ -173,10 +180,20 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, "YXZ"), where = new THREE.Vector3(), size = new THREE.Vector3(1, 1, 1);
   return {
     root,
+    boat: null,
     update(s) {
+      seated = shape.hull.open && this.boat ? boatmen(shape, this.boat.going, this.boat.oars, s.time, this.boat.sides, this.boat) : null;
       ensure(s.weather, s.quarters, s.brought);
       let i = 0;
       for (const m of men.values()) {
+        const seat = seated?.[i];
+        if (seat) {
+          m.x = seat.x; m.y = seat.y;
+          euler.set(0, (-seat.facing * Math.PI) / 180, -seat.lean, "YXZ");
+          batch!.setMatrixAt(m.at, place.compose(where.set(seat.x, seat.z - (seat.stands ? 0 : SITS), seat.y), turn.setFromEuler(euler), size.set(1, 1, 1)));
+          i++;
+          continue;
+        }
         const { z, turned, moving } = stepMan(shape, m, s);
         const bob = moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
         euler.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");

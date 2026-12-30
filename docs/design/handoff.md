@@ -54,6 +54,9 @@ The plan and what was found: `our-boats.md`.
 - **At the side** she is held by `work.side`, on the side away from the boat rope. `besideHer` says of either boat that she lies at the ship's side.
 - **Under oars** (`src/orders/oars.ts`, `row`): each side's oars are a pull on the boat (`pulls.ts`), limited by what the men can do, and the hull, the wind and the stream do the rest. `pull` in `boat-officer.ts` says where and how fast. `boatGoing(...).sides` is what each side does, for the page (`tools/deck/src/oars.ts`).
 - **Found and mended:** the wind ahead was counted twice, so that the cutter made one knot into sixteen of wind; a boat turned at ten degrees a second while she was driven ahead, up the beach or into the ship; a cutter recalled from a landing was pulled with both her lugs set, which the old rowing hid; the jolly boat's edge of the water was looked for on the pilot's line, eighty metres to one side of the cove.
+- **Who is in her:** `inHer` (`src/orders/in-the-boat.ts`), a man at a time, soldiers or passengers. The frame's `boat` carries it (`aboard`, `who`, `getting`, `held`), and the page draws from that in both views (`boatmen` in `tools/deck/src/fine/boatmen.ts`, which `figures.ts` uses too). `sinksBy` is how much deeper she floats.
+- **The beach at the cove** is sent to the page closer than the blocks (`LandSheet.beach`): read a height by `onBeach`, `meshGround` or `ground`, never from `height` by itself. The other coasts' beaches are still in blocks of 200 m, and are drawn too far to seaward.
+- **Pictures of both boats' trips:** `DECK_SHOTS=<folder> ./scripts/test.sh deck test/deck/e2e-jolly.test.ts`, with `DECK_VIEW=new` for the new view and `JOLLY_HOUR=15.5` for daylight.
 - **Not done:** the jolly boat on the cliff-path prototype (`n.decoy`, `cliff.ts`) is still a point.
 
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)

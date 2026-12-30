@@ -15,7 +15,7 @@ import { BONES, Bones, pose, type Stance } from "./pose.ts";
 import { rebound } from "./binding.ts";
 import { Falls, fallLine } from "./fall.ts";
 import { held } from "./spokes.ts";
-import { boatmen, type Seated } from "./boatmen.ts";
+import { boatmen, type InBoat, type Seated } from "./boatmen.ts";
 import type { Sides } from "../oars.ts";
 
 interface Made { stride: number; bones: { name: string; parent: number; at: [number, number, number] }[]; faces: Record<string, [number, number, number, number]>; pieces: Record<string, [number, number, number, number][]> }
@@ -161,12 +161,12 @@ export class Folk implements Crew {
   }
 
   /** What a boat's people are doing (the frame's `boat`): set for an open boat before each update. */
-  boat: { going: "sail" | "oars" | "lying"; oars: number; sides?: Sides } | null = null;
+  boat: InBoat | null = null;
   private seated: Seated[] | null = null;
 
   private ensure(s: CrewState): void {
-    this.seated = this.shape.hull.open && this.boat ? boatmen(this.shape, this.boat.going, this.boat.oars, s.time, this.boat.sides) : null;
-    const k = this.seated ? `boat:${this.seated.length}` : `${s.weather}:${s.quarters}:${s.brought ?? 0}`; if (k === this.key) return; this.key = k;
+    this.seated = this.shape.hull.open && this.boat ? boatmen(this.shape, this.boat.going, this.boat.oars, s.time, this.boat.sides, this.boat) : null;
+    const k = this.seated ? `boat:${this.seated.map((p) => p.id).join()}` : `${s.weather}:${s.quarters}:${s.brought ?? 0}`; if (k === this.key) return; this.key = k;
     const posts: Post[] = this.seated ? this.seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(this.shape, s.weather, s.quarters, s.brought).map((p) => besideBoat(this.shape, p)), dressed = muster(posts), had = new Map(this.men.map((m) => [m.post.id, m]));
     this.men = posts.map((p, i) => { const w = had.get(p.id), a = (p.facing * Math.PI) / 180; return { ...dressed[i]!, post: p, row: i, x: w?.x ?? p.x, y: w?.y ?? p.y, aside: w?.aside ?? false, fresh: !w, low: w?.low ?? 0, way: w?.way ?? a, phase: w?.phase ?? dressed[i]!.seed, stride: w?.stride ?? 0, work: 0, ready: 0, look: 0, was: { x: w?.x ?? p.x, y: w?.y ?? p.y }, hands: null }; });
     this.data = new Float32Array(WIDE * 4 * Math.max(1, this.men.length)); this.u.uMen.value?.dispose();
@@ -188,7 +188,7 @@ export class Folk implements Crew {
   }
 
   update(s: CrewState): void {
-    if (this.plain) { if (!this.w.ready) { this.plain.update(s); return; } this.root.remove(this.plain.root); this.plain.dispose(); this.plain = null; }
+    if (this.plain) { if (!this.w.ready) { this.plain.boat = this.boat; this.plain.update(s); return; } this.root.remove(this.plain.root); this.plain.dispose(); this.plain = null; }
     this.ensure(s); for (const x of this.meshes.values()) x.mesh.geometry.instanceCount = 0;
     this.falls.begin();
     const up = new THREE.Vector3(0, 1, 0); if (this.root.parent) up.applyQuaternion(this.root.parent.quaternion.clone().invert());
@@ -198,13 +198,13 @@ export class Folk implements Crew {
       // A lookout whose mast is shot away is not up there.
       if (this.lost.length && !stands(this.shape, this.lost, [m.post.x, m.post.y, m.post.z])) continue;
       const seat = this.seated?.[m.row]; if (seat) { m.x = seat.x; m.y = seat.y; }
-      const { z, turned, moving, working } = seat ? { z: seat.z, turned: (seat.facing * Math.PI) / 180, moving: false, working: false } : stepMan(this.shape, m, s), gone = Math.hypot(m.x - m.was.x, m.y - m.was.y); m.was.x = m.x; m.was.y = m.y;
+      const { z, turned, moving, working } = seat ? { z: seat.z, turned: (seat.facing * Math.PI) / 180, moving: seat.stands === "walks", working: false } : stepMan(this.shape, m, s), gone = Math.hypot(m.x - m.was.x, m.y - m.was.y); m.was.x = m.x; m.was.y = m.y;
       // He turns as a man does, and not in an instant; his paces go with the ground he covers.
       const off = Math.atan2(Math.sin(turned - m.way), Math.cos(turned - m.way)); m.way += Math.sign(off) * Math.min(Math.abs(off), s.dt * 5.5);
       m.stride += ((moving ? 1 : 0) - m.stride) * Math.min(1, s.dt * 9); if (m.stride < 0.004) m.stride = 0; m.phase = (m.phase + gone / (1.4 * m.tall)) % 1; m.work += ((working ? 1 : 0) - m.work) * Math.min(1, s.dt * 3); m.ready += ((s.quarters && m.post.gun ? 1 : 0) - m.ready) * Math.min(1, s.dt * 2);
       const c = Math.cos(m.way), n = Math.sin(m.way), a = Math.sin(s.time * 0.11 + m.seed * 50) + Math.sin(s.time * 0.043 + m.seed * 90); // now and then he looks about him
       m.look += ((m.stride > 0.5 ? 0 : 0.65 * Math.sign(a) * Math.max(0, Math.abs(a) - 0.9) / 0.9) - m.look) * k * 0.5;
-      const stance: Stance = { kind: m.kind, t: s.time, seed: m.seed, up: new THREE.Vector3(up.x * c + up.z * n, up.y, -up.x * n + up.z * c), stride: m.stride, phase: m.phase, low: m.low, work: m.work, ready: m.ready, look: m.look, hands: seat ? onOar(m, seat) : m.kind === "wheel" ? this.onWheel(m) : null, curl: 0.32 + 0.25 * m.seed, ...(seat ? { sit: { height: 0.54, lean: seat.lean } } : {}) };
+      const stance: Stance = { kind: m.kind, t: s.time, seed: m.seed, up: new THREE.Vector3(up.x * c + up.z * n, up.y, -up.x * n + up.z * c), stride: m.stride, phase: m.phase, low: m.low, work: m.work, ready: m.ready, look: m.look, hands: seat ? onOar(m, seat) : m.kind === "wheel" ? this.onWheel(m) : null, curl: 0.32 + 0.25 * m.seed, ...(seat && !seat.stands ? { sit: { height: 0.54, lean: seat.lean } } : {}) };
       pose(this.w.bones!, stance, this.bone, 0);
       const free = !m.post.fixed && z <= this.shape.hull.deck + 3, off_ = free && this.drum !== null ? roundAbout(m, this.drum, 1.05) : m;
       const spot = free && s.onDeck ? roundAbout(off_, s.eye.x, ELBOW, s.eye.y) : off_;

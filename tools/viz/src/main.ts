@@ -562,7 +562,7 @@ function panels(frame: Frame): void {
       : b.duty === "making-sail" ? "alongside, making sail to go away"
       : b.hauling ? "has the ship's line, hauling alongside"
       : b.alongside ? "afloat, alongside on her boat rope"
-      : `away, ${b.duty === "returning" ? "returning" : b.duty === "lying-to" ? "lying to" : "leading"}`;
+      : `away, ${b.duty === "returning" ? "returning" : b.duty === "lying-to" ? "lying to" : b.duty === "at-work" ? "at her work" : b.duty === "landing" ? "at the shore" : "leading"}`;
     // Her officer's own mind, from her frame: the leg of his course, or how his coming alongside stands.
     const o = frame.ships.find((x) => x.id === b.id)?.officer;
     const mind = !o ? "" : o.duty === "leading" ? ` (leg ${Math.min(o.leg + 1, o.course.length)} of ${o.course.length}, ${o.plan})`

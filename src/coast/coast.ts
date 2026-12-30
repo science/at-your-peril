@@ -162,7 +162,7 @@ export function worldPoint(world: Coastal, p: Pt): Pt {
 }
 
 /** A world position in the coast's own plane. */
-function inCoast(world: Coastal, coast: Coast, pt: Pt): Pt {
+export function inCoast(world: Coastal, coast: Coast, pt: Pt): Pt {
   const a = world.origin, b = coast.origin;
   if (a.lat === b.lat && a.lon === b.lon) return pt;
   return fromLatLon(b, toLatLon(a, pt));
@@ -177,7 +177,7 @@ function cellAt(coast: Coast, p: Pt): number {
 }
 
 /** The grid's depth (m below datum) at a point in the coast's plane, before the dangers. */
-function gridDepth(coast: Coast, p: Pt): number {
+export function gridDepth(coast: Coast, p: Pt): number {
   const { cell, cols, rows, depth } = coast;
   const fx = clamp((p.x - coast.x0) / cell - 0.5, 0, cols - 1);
   const fy = clamp((p.y - coast.y0) / cell - 0.5, 0, rows - 1);

@@ -9,7 +9,7 @@
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { GunShape } from "../../../src/ship/shape.ts";
+import { BROAD_BY, DEEP_BY, type GunShape } from "../../../src/ship/shape.ts";
 
 export type Stuff = "darkWood" | "wood" | "paleWood" | "iron" | "ochre" | "canvas" | "brass" | "paint" | "rope" | "grating" | "glass" | "tar" | "ochreYellow" | "lamp";
 
@@ -184,12 +184,17 @@ export function hatch(kit: Kit, bx: number, by: number, bz: number, l: number, w
   kit.add("grating", top, bx, by, bz + 0.33);
 }
 
+/** A boat's breadth and depth (m) by her length: three tenths and an eighth of it for a cutter or a launch, and more for a smaller boat (shape.ts, `smallerBoat`). */
+export function boatSize(length: number): { beam: number; depth: number } {
+  return { beam: Math.max(0.29 * length, 2 * (length / 6.9) ** BROAD_BY), depth: Math.max(0.12 * length, 0.83 * (length / 6.9) ** DEEP_BY) };
+}
+
 /**
  * A ship's boat's hull, `length` m: pointed at the stem, a small transom aft, its sheer rising to the
  * ends; open, with thwarts. Built as a mesh of sections, its local x forward.
  */
 export function boatHull(kit: Kit, length: number, bx: number, by: number, bz: number, yaw = 0, outside: Stuff = "paint", inside: Stuff = "paleWood"): void {
-  const beam = Math.max(1.2, 0.29 * length), depth = Math.max(0.55, 0.12 * length);
+  const { beam, depth } = boatSize(length);
   const N = 16, M = 8;
   const at = (i: number, j: number): [number, number, number] => {
     const s = i / N; // 0 stern, 1 stem

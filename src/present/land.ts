@@ -10,7 +10,7 @@
  * show awash or breaking by the tide.
  */
 import { fromLatLon, toLatLon } from "../core/geo.ts";
-import { tideHeight, type Coast } from "../coast/coast.ts";
+import { gridDepth, inCoast, tideHeight, type Coast } from "../coast/coast.ts";
 import { pilotsTrees, TREE_KINDS } from "../coast/pilots-woods.ts";
 import { ours, type World } from "../orders/world.ts";
 
@@ -34,6 +34,33 @@ export interface LandSheet {
   rocks: { x: number; y: number; top: number }[];
   /** Wild land (coast.ts, `grows`): its trees, four figures to each: m east and north of the corner, how tall (dm), and its kind (`TREE_KINDS`). No fields are drawn on it. */
   trees?: number[];
+  /**
+   * The beach where our boats land, closer than the blocks have it (T288). A block stands at its highest point, which laid the drawn edge of the water twenty metres to seaward of
+   * the true one, and the boats on dry sand. It fills `cols` by `rows` of the squares between the middles of the blocks, from block (`i`, `j`), each cut into `parts`; its heights
+   * (dm above datum) are at the corners, row by row from the south, and run into the blocks' own at its edges.
+   */
+  beach?: Beach;
+}
+export interface Beach { i: number; j: number; cols: number; rows: number; parts: number; height: number[] }
+
+/** How far the finer beach reaches to each side of the place and inland of it, and to seaward (m); and over how much of that it runs into the blocks. */
+const BEACH_SIDE = 250, BEACH_OUT = 350, BEACH_BLENDS = 50;
+/** So close (m) are its corners: half a cell of the coast, so that the coast's own points are among them. */
+const BEACH_CELL = 12.5;
+
+/** The finer beach at a place in the coast's plane. */
+function beachAt(coast: Coast, sheet: LandSheet, place: { x: number; y: number }): Beach {
+  const { cell, cols: across } = sheet, parts = Math.round(cell / BEACH_CELL), at = (x: number) => Math.floor(x / cell - 0.5);
+  const i = at(place.x - BEACH_SIDE - coast.x0), j = at(place.y - BEACH_SIDE - coast.y0), cols = at(place.x + BEACH_SIDE - coast.x0) + 1 - i, rows = at(place.y + BEACH_OUT - coast.y0) + 1 - j;
+  const block = (a: number, b: number) => sheet.height[b * across + a]!, height: number[] = [];
+  for (let q = 0; q <= rows * parts; q++) for (let p = 0; p <= cols * parts; p++) {
+    const a = Math.min(cols - 1, Math.floor(p / parts)), b = Math.min(rows - 1, Math.floor(q / parts)), u = p / parts - a, v = q / parts - b;
+    const blocks = (block(i + a, j + b) * (1 - u) + block(i + a + 1, j + b) * u) * (1 - v) + (block(i + a, j + b + 1) * (1 - u) + block(i + a + 1, j + b + 1) * u) * v;
+    const own = -10 * gridDepth(coast, { x: coast.x0 + (i + 0.5) * cell + p * BEACH_CELL, y: coast.y0 + (j + 0.5) * cell + q * BEACH_CELL });
+    const edge = Math.min(p, cols * parts - p, q, rows * parts - q) * BEACH_CELL, k = Math.min(1, edge / BEACH_BLENDS);
+    height.push(Math.round(blocks + (own - blocks) * k));
+  }
+  return { i, j, cols, rows, parts, height };
 }
 
 /** The land placed for one frame: the sheet's south-west corner from her (m east, m north), and the tide above datum (m). */
@@ -59,6 +86,9 @@ export function landOf(world: World): LandSheet | null {
     .map((d) => ({ x: Math.round(d.x - coast.x0), y: Math.round(d.y - coast.y0), top: Math.round(-d.least * 10) / 10 }));
   const sheet: LandSheet = { v: LAND_VERSION, cell: coast.cell * k, cols, rows, height: least.map((d) => -d), rocks };
   if (coast.grows) sheet.trees = pilotsTrees(coast).flatMap((t) => [t.x - coast.x0, t.y - coast.y0, Math.round(t.tall * 10), TREE_KINDS.indexOf(t.kind)]);
+  // The blocks of 200 m that other coasts are sent in are too coarse to set a beach into.
+  const place = coast.grows ? world.shorePlaces?.[0] : undefined;
+  if (place) sheet.beach = beachAt(coast, sheet, inCoast(world, coast, place));
   SHEETS.set(coast, sheet);
   return sheet;
 }

@@ -3,6 +3,7 @@
  * bearing, too coarse for a cliff. Between those heights the new view makes ground of its own: the same heights, within twenty metres, and the
  * same shore, but the sea-faces steep and cut by gullies. It is decoration: no more is known by it than by the blocks. Pure.
  */
+import { onBeach } from "../land.ts";
 import { curvatureDrop } from "../../../../src/core/horizon.ts";
 import type { LandPlace, LandSheet } from "../../../../src/present/land.ts";
 
@@ -25,7 +26,7 @@ export function ground(sheet: LandSheet): (x: number, y: number) => number {
   const at = (i: number, j: number) => height[Math.min(rows - 1, Math.max(0, j)) * cols + Math.min(cols - 1, Math.max(0, i))]! / 10;
   return (x, y) => {
     const fx = x / cell - 0.5, fy = y / cell - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1), plain = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1), plain = onBeach(sheet, x, y) ?? (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
     if (plain <= SHORE) return plain;
     // Wild land is sent finer, its cliffs as they are: roughened a little and no more, for the marks stand upon it.
     if (sheet.trees) return Math.max(SHORE, plain - ((1 - gully(x / 110, y / 110)) * 2.2 + noise(x / 27, y / 27) * 1.2) * step(12, 26, plain));
@@ -42,7 +43,8 @@ export interface GroundMade { positions: Float32Array; normals: Float32Array; in
 
 /** The ground within `half` m of her, `net` m between points, a row at each step so that no picture waits for it; null where there is no land. */
 export function* groundNear(sheet: LandSheet, her: LandPlace, half: number, net: number): Generator<void, GroundMade | null> {
-  const cx = Math.round(-her.dx / sheet.cell) * sheet.cell, cy = Math.round(-her.dy / sheet.cell) * sheet.cell, n = Math.round((2 * half) / net) + 1;
+  // With a finer beach its points fall on the beach's corners that are the coast's own points (T288).
+  const by = sheet.beach ? net / 2 : 0, cx = Math.round(-her.dx / sheet.cell) * sheet.cell + by, cy = Math.round(-her.dy / sheet.cell) * sheet.cell + by, n = Math.round((2 * half) / net) + 1;
   const h = ground(sheet), y = new Float32Array(n * n), positions = new Float32Array(n * n * 3), normals = new Float32Array(n * n * 3);
   let land = false;
   for (let j = 0; j < n; j++) {

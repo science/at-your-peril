@@ -10,6 +10,7 @@
  * clear of the ship does (T39: she passes astern of a ship under way), so it is the ship that gives way to one that
  * cannot. The officer of the watch's cry at close quarters (world.ts) is the floor, and is as it was.
  */
+import { besideHer } from "./boat-at-work.ts";
 import { norm180 } from "../core/angles.ts";
 import { setHelmOrder } from "../crew/helmsman.ts";
 import { bearingTo, closestApproach } from "../core/relative.ts";
@@ -52,7 +53,7 @@ function inTheWay(world: World, me: Vessel, heading: number): Vessel | null {
   let best: { boat: Vessel; t: number } | null = null;
   for (const boat of world.ships.slice(1)) {
     const o = boatOfficerOf(boat);
-    if (!o || meantClose(boat) || o.duty === "in-tow" || o.duty === "making-sail" || me.boatRope?.vessel === boat.id) continue;
+    if (!o || meantClose(boat) || o.duty === "in-tow" || o.duty === "making-sail" || besideHer(me, boat)) continue;
     // The boat he keeps station on, or steers after, he means to be near: he heaves to astern of her (the boat ahead).
     if (me.crew.station?.vessel === boat.id || me.crew.herCourse?.vessel === boat.id) continue;
     // Abaft his beam she is past him, as `past` has it: bearing up for her there he left off at once, and began again (T186).

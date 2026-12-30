@@ -52,6 +52,7 @@ import { landAway, landBySight, type LandBySight } from "./ashore.ts";
 import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-fade.ts";
 import { buildCrew, type Crew } from "./figures.ts";
 import { Folk, Wardrobe } from "./fine/folk.ts";
+import { sinksBy } from "./fine/boatmen.ts";
 import { asideOf, dwellStep, roomAt } from "./crew.ts";
 import { mastAt } from "./rigging.ts";
 import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
@@ -963,7 +964,7 @@ function dryPlaces(eye: THREE.Vector3, ownShape: ShipShape): DryPlace[] {
 /** In the new view another ship lies in the sea along her whole length, and pitches to it a little, where a small thing takes the height under its middle. */
 function lieInSea(m: ShipModel, heading: number, at: readonly [number, number, number], y: number): void {
   const a = heading * RAD, L = m.shape.hull.lwl, w = [-0.42, -0.21, 0, 0.21, 0.42].map((k) => sea.heightAt(at[0] + Math.sin(a) * k * L, at[2] - Math.cos(a) * k * L)), mean = w.reduce((s, h) => s + h, 0) / 5;
-  m.root.position.y = L < 14 ? y + (m.shape.hull.open ? 0.16 : 0) : mean - 0.12; m.root.rotation.z = Math.atan((0.42 * (w[4]! - w[0]!) + 0.21 * (w[3]! - w[1]!)) / (0.441 * L)) * (L < 14 ? 0.8 : 0.45);
+  m.root.position.y = L < 14 ? y + (fine && m.shape.hull.open ? 0.16 : 0) : mean - 0.12; m.root.rotation.z = Math.atan((0.42 * (w[4]! - w[0]!) + 0.21 * (w[3]! - w[1]!)) / (0.441 * L)) * (L < 14 ? 0.8 : 0.45);
 }
 
 function drawThings(f: PovFrame, wall: number): void {
@@ -971,8 +972,10 @@ function drawThings(f: PovFrame, wall: number): void {
   for (const t of f.things) {
     here.add(t.id);
     const at = offsetToScene(t.dx, t.dy);
-    const y = at[1] + (Math.hypot(t.dx, t.dy) < 1400 ? sea.heightAt(at[0], at[2]) - at[1] : 0);
-    if (t.kind === "vessel" && shapeDrawn(t.shape)) { drawVessel(t, at[0], y, at[2], f, wall); if (fine && !t.alongside && Math.hypot(t.dx, t.dy) < 2500) lieInSea(vessels.get(t.id)!.model, t.heading, at, y); }
+    const shape = t.kind === "vessel" ? shapeDrawn(t.shape) : undefined;
+    // A boat rides the waves, deeper for those she carries, and tilts with their slope (T288).
+    const y = at[1] + (Math.hypot(t.dx, t.dy) < 1400 ? sea.heightAt(at[0], at[2]) - at[1] : 0) - (shape?.hull.open && t.boat?.aboard ? sinksBy(shape, t.boat.aboard) : 0);
+    if (shape) { drawVessel(t, at[0], y, at[2], f, wall); if ((fine || shape.hull.open) && !t.alongside && Math.hypot(t.dx, t.dy) < 2500) lieInSea(vessels.get(t.id)!.model, t.heading, at, y); }
     else drawMark(t, at[0], y, at[2], f);
   }
   for (const [id, v] of vessels) if (!here.has(id)) { scene.remove(v.model.root); v.model.dispose(); v.bow.dispose(); v.crew?.dispose(); vessels.delete(id); }
@@ -1038,7 +1041,9 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
   // A boat's oars, out while she is pulled or lies on them; her mast stepped only under sail (T167). Before update, which hides the mast.
   // On her boat rope alongside her oars are boated: she is held by the rope, not her oars.
-  if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside ? "sail" : t.boat.going, t.alongside ? 0 : t.boat.oars, wall, t.boat.sides));
+  // Nor has she them out at the sand, where her bowmen hold her and people wade beside her (T288).
+  const boated = !!t.alongside || !!t.boat?.held;
+  if (t.boat) oarsDrawn.set(t.id, model.oars(t.alongside ? "sail" : boated ? "lying" : t.boat.going, boated ? 0 : t.boat.oars, wall, t.boat.sides));
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: flagWind ?? f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
   model.holes(holes.of(t.id));
   if (fine) showHarm(t.id, model, f, t.heading, wall);
@@ -1052,7 +1057,8 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
     // Her weather side from the wind and her heading. Not her gun crews: the frame does not yet say
     // whether her guns are run out.
     const off = ((f.wind.from - t.heading + 540) % 360) - 180;
-    if (v.crew instanceof Folk) { if (t.boat) v.crew.boat = { going: t.alongside ? "sail" : t.boat.going, oars: t.boat.oars || 8, ...(t.boat.sides ? { sides: t.boat.sides } : {}) }; v.crew.away = Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1); blowOver(v.crew, f, t.heading); }
+    if (t.boat) v.crew.boat = { ...t.boat, going: boated ? "sail" : t.boat.going, oars: t.boat.oars || 8 };
+    if (v.crew instanceof Folk) { v.crew.away = Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1); blowOver(v.crew, f, t.heading); }
     v.crew.update({
       weather: off >= 0 ? 1 : -1, quarters: false, time: wall, dt: Math.max(0, Math.min(1, wall - lastWall)),
       eye: { x: 0, y: 0 }, gaze: 0, held: 0, onDeck: false,

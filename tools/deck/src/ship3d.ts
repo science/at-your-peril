@@ -16,7 +16,7 @@ import type { ShipShape, SailShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
 import { rags } from "./textures.ts";
 import { clipOutline, reefSail, smoothOutline, swingForeAft, swingSquare, type P3 } from "./geometry.ts";
-import { Kit, STUFF, binnacle, boatHull, box, capstan, gun, hatch, lantern, post, rod, wheel, type Stuff } from "./fittings.ts";
+import { Kit, STUFF, binnacle, boatHull, boatSize, box, capstan, gun, hatch, lantern, post, rod, wheel, type Stuff } from "./fittings.ts";
 import { levelsOf, mastAt, standingRigging, yardRigging, shroudsBy } from "./rigging.ts";
 import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "./textures.ts";
 import { buildFlags, type Flags } from "./flags.ts";
@@ -885,7 +885,7 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
 function buildBoat(shape: ShipShape, root: THREE.Group, addKit: HullKit["addKit"], maker?: HullMaker): void {
   const kit = new Kit();
   // Her hull's bottom below the water: the sections rise from her keel to the gunwale at the rail's height.
-  const depth = Math.max(0.55, 0.12 * shape.hull.lwl);
+  const { depth } = boatSize(shape.hull.lwl);
   if (maker) maker.boat(kit, shape.hull.lwl, 0, 0, shape.hull.rail - depth - 0.15 * depth, null);
   else boatHull(kit, shape.hull.lwl, 0, 0, shape.hull.rail - depth - 0.15 * depth, 0, "paint", "paleWood");
   addKit(kit, root);

@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { stationAt } from "../../tools/deck/src/stations.ts";
 import { CAPTAIN_ROOM } from "../../tools/deck/src/crew.ts";
 import { buildCrew, type CrewState } from "../../tools/deck/src/figures.ts";
@@ -81,5 +82,13 @@ describe("the people drawn (T17)", () => {
       expect(Math.hypot(where[p.id]!.x - eye.x, where[p.id]!.y - eye.y), p.id).toBeGreaterThanOrEqual(CAPTAIN_ROOM - 1e-6);
     }
     crew.dispose();
+  });
+});
+
+describe("the people in an open boat, in the plain view (T288)", () => {
+  it("draws nobody till she is told what they do, and then a man for each seat, those she carries with them", () => {
+    const boat = shapeOf(CUTTER), crew = buildCrew(boat); crew.update(STATE); expect(crew.posts()).toHaveLength(0);
+    crew.boat = { going: "oars", oars: 8 }; crew.update(STATE); expect(crew.posts()).toHaveLength(10);
+    crew.boat = { going: "oars", oars: 8, aboard: 6 }; crew.update(STATE); expect(crew.posts()).toHaveLength(16);
   });
 });

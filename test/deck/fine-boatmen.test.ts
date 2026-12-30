@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { boatmen } from "../../tools/deck/src/fine/boatmen.ts";
+import { boatmen, sinksBy } from "../../tools/deck/src/fine/boatmen.ts";
 import { oarPoses } from "../../tools/deck/src/oars.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
-import { shapeOf } from "../../src/ship/shape.ts";
+import { smallerBoat, shapeOf } from "../../src/ship/shape.ts";
 
 const cutter = shapeOf(SHIP_CLASSES.find((c) => c.id === "cutter")!);
 describe("the people in a boat", () => {
@@ -22,4 +22,33 @@ describe("the people in a boat", () => {
     }
   });
   it("rests his hands on his knees while she sails", () => { for (const m of boatmen(cutter, "sail", 8, 0)) if (m.id.startsWith("oar")) expect(m.hands).toBeNull(); });
+});
+
+describe("those a boat carries (T288)", () => {
+  const clear = (men: ReturnType<typeof boatmen>) => { for (const [i, a] of men.entries()) for (const b of men.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} and ${b.id}`).toBeGreaterThan(0.2); };
+  it("seats sixteen in the cutter beside her crew, inside her and nobody on another", () => {
+    const men = boatmen(cutter, "oars", 8, 0, undefined, { aboard: 16 });
+    expect(men.filter((m) => m.id.startsWith("guest"))).toHaveLength(16); clear(men);
+    for (const m of men) { expect(Math.abs(m.x)).toBeLessThan(cutter.hull.lwl / 2); expect(Math.abs(m.y)).toBeLessThan(cutter.hull.beam / 2); }
+  });
+  it("seats six in the jolly boat", () => {
+    const jolly = smallerBoat(cutter, 0.64, "jolly"), men = boatmen(jolly, "oars", 4, 0, undefined, { aboard: 6 });
+    expect(men.filter((m) => m.id.startsWith("guest"))).toHaveLength(6); for (const m of men) expect(Math.abs(m.x)).toBeLessThan(jolly.hull.lwl / 2);
+  });
+  it("puts her bowmen in the water at the sand, with whoever is getting in wading toward her", () => {
+    const men = boatmen(cutter, "lying", 8, 3, undefined, { aboard: 5, getting: "in", held: true });
+    expect(men.filter((m) => m.stands === "still")).toHaveLength(2); const wading = men.filter((m) => m.id.startsWith("wading")); expect(wading).toHaveLength(2);
+    for (const m of wading) { expect(m.x).toBeGreaterThan(cutter.hull.lwl / 2); expect(m.facing).toBe(180); expect(m.z).toBeLessThan(0); }
+  });
+  it("floats deeper for the men in her, by a hand's breadth or more, and keeps her gunwale out of the water", () => {
+    expect(sinksBy(cutter, 0)).toBe(0); expect(sinksBy(cutter, 16)).toBeGreaterThan(0.1); expect(sinksBy(cutter, 16)).toBeLessThan(0.2);
+  });
+});
+
+describe("a jolly boat's size (T288)", () => {
+  it("is by Steel's table: sixteen feet long, and six broad where the cutter of twenty-five is six feet ten", () => {
+    const jolly = smallerBoat(cutter, 16 / 25, "jolly");
+    expect(jolly.hull.lwl / cutter.hull.lwl).toBeCloseTo(0.64, 3); expect(jolly.hull.beam / cutter.hull.beam).toBeCloseTo(72 / 82, 1); expect(jolly.hull.rail / cutter.hull.rail).toBeCloseTo(27 / 32, 1);
+    expect(Math.max(...jolly.hull.outline.map(([, y]) => y))).toBeCloseTo(jolly.hull.beam / 2, 3);
+  });
 });
