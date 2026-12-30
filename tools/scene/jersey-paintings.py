@@ -22,8 +22,17 @@ WHO = {
 PLACE = {"castle": "The room is high in an old castle in Jersey, whitewashed stone, at noon on a day late in November: thin white sunlight from the window at the left, a driftwood fire at the right.",
          "deck": "The place is the quarterdeck of a small brig-sloop of 1796, her bulwarks a dull red inside.", "cabin": "The room is the captain's cabin of a small brig-sloop of 1796.", "breakfast": "The room is the captain's cabin of a small brig-sloop of 1796, at eight on a December morning, in cold grey daylight."}
 NIGHT = {"gangway": "It is night, and the one light is a horn lantern standing on the deck: everything is lit from below, warm, and falls away to black. It must not become an even glow.", "supper": "It is night: the only light is the candles."}
+# In the photograph a neckcloth is one smooth tube, and the first three portraits came out in knitted roll-necks.
+TIED = {"dauvergne": "exactly", "count": "with care", "abbe": "carelessly", "penhallow": "untidily", "ashby": "neatly"}
 NO = "Add nothing that is not in the first picture: no people, no furniture, no ships, no flags, no writing, no border, no signature. No hand is to be seen anywhere: where a sleeve goes into the dark or behind an edge, leave it so. No crown and no anchor on any epaulette, no star, no medal, no ribbon of an order."
 QUIET = "The right-hand third of the picture stays as dark and as quiet as it is."
+
+# Where a card says what the photograph has not (a hat held on, by a hand; windows her cabin has not got), the paint is told what is there.
+SEEN = {"deck-morning": "By day, grey and bright, a castle on its rock over the rail. The nephew stands nearest to us, bareheaded, his arms behind him; his uncle some way behind him, the same. Guns along the side, a boat on her chocks.",
+        "gangway-lantern": "Wide, across the deck to the gangway. A lantern stands low on the planks out of sight. Five people stand there bareheaded or hooded, their arms behind them: at the left edge Mr Ashby in profile, dark; then Monsieur Le Moal, small, with spectacles; the old count, nearest to the light; the Chevalier at his shoulder; and apart at the right Mademoiselle Corlay in her cloak and hood. Shoes, stockings and hems are bright, the faces are lit faintly from below.",
+        "council-table": "Wide, by day. The table covered by the chart, a book lying open on it, dividers, a lead with its line. The master stands over it on the far side, a panelled bulkhead behind him.",
+        "castle-window": "From inside a deep window in a thick whitewashed wall, looking down at the sea and a small brig at anchor. Nobody in the room.",
+        "breakfast-chart": CARDS["breakfast-chart"]["seen"].replace(" Nobody is seen.", "") + " The coast, the soundings and the lettering of the chart are exact: keep every line and figure of them where it is and as it is. Nobody is seen."}
 
 
 def words(name, whom, card, given):
@@ -32,13 +41,17 @@ def words(name, whom, card, given):
          + (", " + ("each person's" if many else "the " + ("woman's" if whom == ["corlay"] else "man's")) + " face, age and look, how the head is held and which way the eyes are turned." if whom else ".")]
     if whom: t.append("The skin is right already: keep each line, pore, spot and shadow of beard where it is, with its colour, and paint it; do not smooth it, tidy it, redden it, or make anybody younger, handsomer or somebody else.")
     t.append("The second picture shows only how the paint is to lie: soft visible brushwork, deep shadows. Take nothing else from it, neither its colours nor its room. There is no golden or brown varnish over the first picture and none is to be added: its whites stay white, and skin, linen and hair are as light and as cool in the painting as they are in it.")
-    for k, w in enumerate(given): t.append(f"The {('third', 'fourth', 'fifth', 'sixth', 'seventh')[k]} picture is {WHO[w][0]} as already painted: in the first picture it is the same person, and is to have the same features, hair, clothes and colouring as there, but the light, the look and the turn of the head are the first picture's.")
+    for k, w in enumerate(given): t.append(f"The {('third', 'fourth', 'fifth', 'sixth', 'seventh')[k]} picture is {WHO[w][0]} as already painted: in the first picture it is the same person, and is to have the same features, hair and colouring as there, but not the neckcloth, and the light, the look and the turn of the head are the first picture's.")
     for w in whom: t.append(f"{WHO[w][0][0].upper() + WHO[w][0][1:]} is {WHO[w][1]}.")
+    if {"abbe", "armand"} <= set(whom): t.append("Monsieur Le Moal and the Chevalier are two different men and must not grow alike: Monsieur Le Moal is the shortest and slightest there, with the hooked nose and the steel spectacles; the Chevalier is taller and bolder, with cropped hair and no spectacles.")
     if portrait: t.append("He is before a plain black ground, and it stays black." if whom != ["corlay"] else "She is before a plain black ground, and it stays black.")
     else:
         t.append(PLACE[card["place"]]); t += [v for k, v in NIGHT.items() if name.startswith(k)]
-        t.append("What is seen, for your understanding and not to be added to: " + card["seen"])
+        t.append("What is seen, for your understanding and not to be added to: " + SEEN.get(name.split(".")[0], card["seen"]))
+    cloths = [w for w in whom if w in TIED]
     better = ["cloth, which is too smooth: give it weight, creases, seams and a visible weave"] + [f"{WHO[w][0]}: {WHO[w][2]}" for w in whom if not WHO[w][2].startswith("nothing")]
+    if cloths: better.append("the neckcloth" + ("s" if len(cloths) > 1 else "") + ", in the photograph a smooth tube like a knitted collar: it is to be a long strip of thin white linen wound twice about the neck, its folds uneven and crossing, tied in front in a small flat knot: " + ", ".join(f"{WHO[w][0]}'s {TIED[w]}" for w in cloths))
+    if "renouf" in whom: better.append("Jean Renouf's neckerchief, in the photograph a smooth tube like a knitted collar: it is to be a faded red cotton neckerchief rolled loosely about the neck and knotted in front, with uneven folds")
     t.append("What may be bettered: " + "; ".join(better) + "." if whom else "What may be bettered is only what is too smooth and too even: give wood, stone, cloth, paper and water their own surface.")
     return " ".join(t + [NO] + ([] if portrait else [QUIET]))
 
