@@ -90,6 +90,15 @@
    "seen": "Wide, across the deck to the gangway. The lantern stands on the planks. Four people have just come over the side and stand in a loose row: shoes, stockings and the hems of cloaks bright, faces hardly to be made out. Mr Ashby at the left, dark, showing them the way with an open hand; the count with a hand on his breast to get his breath, the abbé with both arms about his bag, the Chevalier with his hand on the hilt of a sword.",
    "size": "3840x2160"
   },
+  "gangway-lantern-lisle": {
+   "title": "Lit from the shoes up, with Mr Lisle",
+   "place": "deck",
+   "who": [
+    "lisle"
+   ],
+   "seen": "Wide, across the deck to the gangway. The lantern stands on the planks. Four people have just come over the side and stand in a loose row: shoes, stockings and the hems of cloaks bright, faces hardly to be made out. Mr Lisle at the left, dark, showing them the way with an open hand; the count with a hand on his breast to get his breath, the abbé with both arms about his bag, the Chevalier with his hand on the hilt of a sword.",
+   "size": "3840x2160"
+  },
   "gangway-count": {
    "title": "The old gentleman",
    "place": "deck",
@@ -137,6 +146,19 @@
     "ashby"
    ],
    "seen": "Wide, from some way off, as if the forward side of the cabin had been taken away, so that near heads and far ones are of one size. The four of them and Mr Ashby round the table, in the middle of an evening: the count tells Mr Ashby a story, Mademoiselle Corlay says to the Chevalier how a thing is done, the abbé eats and listens. What is eaten at sea, in deep things that do not slide: a tureen of lobscouse, salt beef, a tub of biscuit, a cheese in a bowl, a broad-footed decanter; two candles. Faces gold, the corners of the cabin black.",
+   "size": "3840x2160"
+  },
+  "supper-table-lisle": {
+   "title": "A cold supper at eleven, with Mr Lisle",
+   "place": "cabin",
+   "who": [
+    "count",
+    "armand",
+    "abbe",
+    "corlay",
+    "lisle"
+   ],
+   "seen": "Wide, from some way off, as if the forward side of the cabin had been taken away, so that near heads and far ones are of one size. The four of them and Mr Lisle round the table, in the middle of an evening: the count tells Mr Lisle a story, Mademoiselle Corlay says to the Chevalier how a thing is done, the abbé eats and listens. What is eaten at sea, in deep things that do not slide: a tureen of lobscouse, salt beef, a tub of biscuit, a cheese in a bowl, a broad-footed decanter; two candles. Faces gold, the corners of the cabin black.",
    "size": "3840x2160"
   },
   "supper-count": {

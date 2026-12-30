@@ -1,5 +1,6 @@
 /** The scenes the lightbox plays (docs/design/the-lightbox.md): each read through by every way there is, and the engine they are played by. A new book needs no test of its own. */
 import { readdirSync } from "node:fs";
+import { followedBy } from "../../src/exercise/following.ts";
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "../../src/exercise/books/index.ts";
 import { newCareer } from "../../src/exercise/career.ts";
@@ -105,6 +106,13 @@ describe("the scenes of mission 2, with a man in Mr Ashby's place (the newcomer'
     const ashby = shown(newCareer("James Darrow", "parson"), BOOKS.passengers!, "tellsNone"), sayle = shown(without(), BOOKS.passengers!, "tellsNone");
     expect(ashby).toMatch(/ashby-evening/); expect(ashby).toMatch(/sailed with him for two years/);
     expect(sayle).toMatch(/Mr Sayle waits until/); expect(sayle).not.toMatch(/ashby-|Mr Ashby|two years/);
+  });
+  it("Mr Lisle, moved up, is seen in his own pictures at the gangway and at supper; and where a stranger has the place, nobody is seen in it (T286)", () => {
+    const c = newCareer("James Darrow", "parson"), all = (x: typeof c) => shown(x, BOOKS.passengers!, "goodnight") + shown(x, BOOKS.passengers!, "tellsNone");
+    const ashby = all(c), lisle = all(followedBy(c, "up")), sayle = all(followedBy(c, "over"));
+    expect(ashby).toMatch(/"gangway-lantern"/); expect(ashby).toMatch(/"supper-table"/); expect(ashby).not.toMatch(/-lisle"/);
+    expect(lisle).toMatch(/"gangway-lantern-lisle"/); expect(lisle).toMatch(/"supper-table-lisle"/); expect(lisle).not.toMatch(/"(gangway-lantern|supper-table)"/);
+    expect(sayle).not.toMatch(/"(gangway-lantern|supper-table)(-lisle)?"/); expect(sayle).toMatch(/"gangway-count"/); expect(sayle).toMatch(/"supper-count"/);
   });
   it("Sir Edmund does not tell a man to sit down who is in the chair", () => {
     const c = newCareer("James Darrow", "parson");

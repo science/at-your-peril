@@ -88,6 +88,8 @@ export interface Book {
   known?: Readonly<Record<string, readonly { is: string; when: Known }[]>>;
   /** Names found in the log: a fact of the first event of a kind, or the hour that it happened; or the man who holds a post. Else they are the book's own. */
   called?: Readonly<Record<string, { event: string; fact?: string } | { post: Role }>>;
+  /** Who is seen in the pictures, by the post he holds: they are painted with one man, and another who has the place is seen in his own versions of them. Where nobody has painted him, others that he is not in. */
+  cast?: { post: Role; painted: string; as: Readonly<Record<string, Readonly<Record<string, string>>>>; else: Readonly<Record<string, string>> };
   counts: Readonly<Record<string, Count>>;
   first: string; moments: Readonly<Record<string, Moment>>; acts: Readonly<Record<string, Act>>;
   /** Broken off from anywhere, when this is so: straight to that moment, with this said first. */
@@ -157,8 +159,16 @@ export function howCome(book: Book, c: Career): { facts: Record<string, string>;
   }));
   return { facts, names: { ...found, captain: c.name.split(" ").at(-1)!, ship: c.ship.name } };
 }
+/** The book with the pictures of whoever holds the post now. */
+function castFor(book: Book, c: Career): Book {
+  const { cast } = book, man = cast && c.people.find((p) => p.role === cast.post)?.short; if (!cast || man === cast.painted) return book;
+  const by = cast.as[man ?? ""] ?? cast.else, own = (s: string) => by[s] ?? s;
+  const recast = (x: unknown, key = ""): unknown => Array.isArray(x) ? x.map((y) => recast(y, key)) : typeof x === "string" ? (key === "shows" || key === "opens" ? own(x) : x)
+    : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, recast(y, k)])) : x;
+  return { ...(recast({ ...book, gallery: {} }) as Book), gallery: Object.fromEntries(Object.entries(book.gallery).map(([k, all]) => [k, [...new Set(all.map(own))]])), cast };
+}
 /** The scene begun as the career has come to it. */
-export const beginIn = (book: Book, c: Career): Play => { const { facts, names } = howCome(book, c); return begin(book, facts, names); };
+export const beginIn = (book: Book, c: Career): Play => { const { facts, names } = howCome(book, c); return begin(castFor(book, c), facts, names); };
 
 export const sayingsOf = (p: Play): Saying[] => (p.book.moments[p.at]!.says ?? []).filter((s) => holds(p, s.when)).map((s) => filled(p, s));
 

@@ -23,6 +23,7 @@ const ASHBY: When = { fact: "mate", is: "ashby" }, WAITS = "That evening {ashby}
 export const passengers: Book = {
   id: "passengers", title: "The passengers", place: "The {ship}, Gorey roads, November 1796", enter: "Go on deck", leave: "Go below",
   opens: "gangway-lantern", with: "kerhallec", names: { captain: "Darrow", ship: "Pelican", ashby: "Mr Ashby" }, called: { ashby: { post: "first-lieutenant" } },
+  cast: { post: "first-lieutenant", painted: "Mr Ashby", as: { "Mr Lisle": { "gangway-lantern": "gangway-lantern-lisle", "supper-table": "supper-table-lisle" } }, else: { "gangway-lantern": "gangway-count", "supper-table": "supper-count" } },
   gallery: { supper: ["supper-table", "supper-count"], morning: ["deck-morning", "deck-armand"], evening: ["ashby-evening", "deck-evening"] },
   facts: { night: ["first"], mate: ["ashby", "new"], landing: ["cove", "channel"] }, known: { landing: [{ is: "channel", when: { service: "channel", is: "true" } }], mate: [{ is: "new", when: { post: "first-lieutenant", not: "Mr Ashby" } }] }, trials: [{ words: "As they come aboard", facts: {} }, { words: "With another man in Mr Ashby's place", facts: { mate: "new" } }, { words: "Before the pilot's channel", facts: { mate: "new", landing: "channel" } }],
   counts: { asked: { from: 0 }, count: { from: 0 }, armand: { from: 0 }, abbe: { from: 0 }, corlay: { from: 0 }, over: { from: 0 }, trust: { from: 0 }, open: { from: 0 } },

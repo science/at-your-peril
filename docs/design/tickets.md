@@ -163,6 +163,12 @@ The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in q
 - **`council-both`:** "looks great except I think here the pilot should be wearing his glasses and not have them pushed up." He wears them on his nose where he reads the chart; elsewhere they stay on his forehead.
 - **The money:** $5 more, if it is needed: $35 in all.
 
+**E. The four done again, and three new (the user, 2026-12-30, afternoon; `look-again-2.html`: "anything not mentioned is fine")**
+- **In the game:** `supper-table`, `gangway-armand`, `breakfast-table`, and Mr Lisle's `supper-table-lisle` and `gangway-lantern-lisle`. He is seen in them when he has Mr Ashby's place (`cast` in `books/passengers.ts`, `castFor` in `lightbox.ts`). With a stranger in the place, the count alone is seen, for the stranger is not painted.
+- **`gangway-abbe`:** "his eyes went from angry/scowl to wide-eyed. I think "normal lids and brow/furrow/eye brows" would be ideal. Notably the photo is fine - so the openai renderer is fouling this image up - maybe needs some context about his desired expression?" To be painted from the photograph's face.
+- **`council-both`:** "gives the pilot double eyes. Your photograph doesn't put the glasses down over his eyes, so I think the openai renderer had trouble with this." The spectacles are to be laid over his own eyes, and not left to the paint.
+- **`castle-room`** is painted again by the supper's new words (`tools/scene/jersey-oil.py`).
+
 **The money:** $13.58 of $30 is spent. A and B with second tries should come to $5 or $6, and the rest of the cards about $4.
 
 **How Mr Lisle comes in:** the wide pictures are made with Mr Ashby. The second version, for a career in which he has sailed (T281), is made from each when it is approved, by changing the one man.

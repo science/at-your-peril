@@ -14,7 +14,7 @@ import { createWeek, weekDays } from "../../src/exercise/week.ts";
 interface Cards { people: Record<string, string>; places: Record<string, string>; pictures: Record<string, { title: string; place: string; who: string[]; seen: string; size: string }> }
 const cards = JSON.parse(readFileSync("tools/scene/cards.json", "utf8")) as Cards, there = new Set(readdirSync("tools/scene/public/stills"));
 
-const picturesOf = (b: Book) => [b.opens, ...Object.values(b.gallery).flat(), ...Object.keys(b.moments).flatMap((m) => paintingsAt(b, m))];
+const picturesOf = (b: Book) => [...Object.values(b.cast?.as ?? {}).flatMap((x) => Object.values(x)), ...Object.values(b.cast?.else ?? {}), b.opens, ...Object.values(b.gallery).flat(), ...Object.keys(b.moments).flatMap((m) => paintingsAt(b, m))];
 /** Every picture that the officers' council shows (T227), which is made each morning: over many weeks, with this man's plan taken or that one's. */
 function atBreakfast(): string[] {
   const out = new Set<string>();
