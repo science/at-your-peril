@@ -59,6 +59,30 @@ describe("the reckoning set right by the lead", () => {
   });
 });
 
+describe("whether the clock stops for it", () => {
+  /** Stood in as above with the clock to stop at what matters: what the clock stopped at, and what the master said by the lead. */
+  const stops = (w: World) => {
+    const s = createSession(w, { autoPause: "normal" }), at: string[] = [], said: string[] = [];
+    execute(s, "steer south");
+    for (let i = 0; i < 60; i++) {
+      said.push(...execute(s, "wait 1"));
+      if (s.clock.interrupt) at.push(s.clock.interrupt.type);
+      if ((ours(w).casts?.at(-1)?.fathoms ?? 99) <= 10) break;
+    }
+    return { at, said: said.join("\n") };
+  };
+  it("the soundings agreeing with him, or moving her a little, are told and nothing is stopped: there is nothing to decide", () => {
+    const w = pointsHidden(pickupLevel(7)), me = ours(w).ship;
+    w.reckoned!.x = me.x; w.reckoned!.y = me.y;
+    const { at, said } = stops(w);
+    expect(said).toMatch(/The soundings agree with my reckoning/); expect(at).not.toContain("ReckonedByLead");
+  });
+  it("found to be half a mile or more from where he had her, the clock stops: the course may be wrong", () => {
+    const { at, said } = stops(pointsHidden(pickupLevel(7)));
+    expect(said).toMatch(/The soundings put her/); expect(at).toContain("ReckonedByLead");
+  });
+});
+
 describe("the reckoning set right by the lead: no bottom where he has her ((c), the pickup at seed 3 played by 21)", () => {
   // At 19:47 he had her at the cove's drying line while she was 1.2 miles out in 36 m; every cast since 16:02 had
   // found no bottom at twenty fathoms. A cast of no bottom says "twenty fathoms at least, here".

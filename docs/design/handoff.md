@@ -30,6 +30,10 @@ it once after the rebase, because where both sides changed the same lines both v
 
 `measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
 
+## The clock and the lead (2026-12-29)
+
+`ReckonedByLead` has significance 2, which stops a "next" or a "wait", only when the soundings put her half a mile or more from where the master had her (`FAR_OUT`, `src/orders/dead-reckoning.ts`). Nearer, or when they agree with him, he says so and time runs on.
+
 ## "Give me ten minutes of peace, and wake me if anything happens" (2026-12-29)
 
 `leftAlone` (`src/command/left-alone.ts`), asked at the head of `runLine` (`session.ts`), so by both paths: with a time it is `wait N`, with none it is `next`, and "I'll be below" before it sends him down as the clock runs. A thing that is named ("when the light shows", "when we are off the cove") is left to the waits, which read it already.

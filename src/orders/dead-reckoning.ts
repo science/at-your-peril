@@ -253,6 +253,9 @@ function shiftHeld(world: World, dx: number, dy: number): void {
   if (h) { h.x += dx; h.y += dy; }
 }
 
+/** Found by the lead to be this far from where he had her (m), the captain is stopped for it: his course may be wrong. Nearer, he is told, and time runs on. ESTIMATE. */
+const FAR_OUT = NAUTICAL_MILE / 2;
+
 /** The master begins his reckoning where she is: called before the first step moves her. */
 export function beginReckoning(world: World): void {
   if (world.reckoned) return;
@@ -370,7 +373,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     if (off) {
       shiftReckoned(world, off.dx, off.dy);
       if (!off.nearest) r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
-      events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}), ...(off.cast?.fathoms != null ? { castFm: off.cast.fathoms, chartFm: off.cast.chart } : {}) } });
+      events.push({ t: world.t, type: "ReckonedByLead", significance: Math.hypot(off.dx, off.dy) >= FAR_OUT ? 2 : 1, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}), ...(off.cast?.fathoms != null ? { castFm: off.cast.fathoms, chartFm: off.cast.chart } : {}) } });
     }
   }
   const turn = (every: number) => Math.floor(world.t / every) !== Math.floor((world.t - dt) / every);

@@ -62,7 +62,7 @@ The worst first.
 ## Left, the most important first
 
 1. **The lines not understood:** all four mended on 2026-12-29. "Give me ten minutes of peace, and wake me if anything happens" is `wait 10` (`src/command/left-alone.ts`). The other three: whether there is any way to get the men off, what is to be done before there is enough water, and where the pilot would put his pool (`src/command/night-questions.ts`).
-2. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order.
+2. **The master moves her on the chart by the lead,** the clock stops, and "Your orders, sir?" is asked when there is nothing to order. *Mended 2026-12-29: it stops only when he finds her half a mile or more from where he had her (`FAR_OUT`, `dead-reckoning.ts`).*
 
 **Mended since, in the scenes:** at the castle you may ask what becomes of you if she takes the ground, in your own words or in those offered. At the council a plan of your own is settled by its name, and nobody says that you have heard what you have not. At Gorey the abbé asks for the men who were left on the beach.
 
