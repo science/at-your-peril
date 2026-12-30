@@ -5,6 +5,7 @@ import { createSession, execute, submit } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { layOffEntry } from "../../src/orders/channel-entry.ts";
 import { lastSeenLantern } from "../../src/orders/lanterns.ts";
+import { channelStep } from "../../src/orders/channel-aims.ts";
 import { ours } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -30,4 +31,25 @@ describe("in the pool, nothing ordered, and their light showing", () => {
       expect(w.t).toBeLessThan((18 - 8) * 3600);
     });
   }
+});
+
+describe("the friends gone with nobody landed, and she in the pool", () => {
+  /** The morning's tide: `opens` hours after the bar has water again, or before it. */
+  const morning = (after: number, gone: "moored" | "under way") => {
+    const { w, s } = inPool(), me = ours(w);
+    w.lanterns![0]!.until = w.t; // gone home
+    w.t = (28 - 8) * 3600 + after * 3600; me.lights = "darkened";
+    if (gone === "under way") { me.crew.moored = null as never; for (const a of me.anchors!) a.where = "bow" as never; }
+    return { w, s, step: channelStep(w)! };
+  };
+  it("with the bar about to open he does not say to lie in the pool, as he does in the middle of the night", () => {
+    expect(morning(-4, "moored").step.aim).toMatch(/no water left for a boat to come to the beach\. The bar is shut till .*: lie in the pool/);
+    expect(morning(-0.1, "moored").step.aim).toMatch(/no water left for a boat to come to the beach\. The bar is shut till .*: weigh, and stand north by west/);
+  });
+  it("with water on the bar he asks to get her out by the channel, and not to stand out to sea from where she cannot", () => {
+    const { step, s } = morning(0.5, "moored");
+    expect(step.remind).toMatch(/There's water on the bar till .*Shall we get her out\? \(.*steer north by west\)$/);
+    expect(execute(s, "what now?").join("\n")).toMatch(/Shall we get her out\?/);
+    expect(execute(s, "yes").join("\n")).not.toMatch(/The way out from here is by the channel/);
+  });
 });

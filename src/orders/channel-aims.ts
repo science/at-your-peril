@@ -255,7 +255,16 @@ export function channelStep(world: World): LevelStep | null {
   const lies = lyingOutside(world);
   if (lies) return lies;
   // Shut in with the four aboard, and no water left for a boat: there is no landing, nor any standing out to sea till the morning (T277).
-  if (shut && friendsGone(world) && !onErrand(world, "land")) return { aim: `There is no water left for a boat to come to the beach, and the bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
+  // The rest is as it is with them landed: with the gun firing and "shall we weigh?" at the prompt, he was told to lie in the pool (2026-12-30).
+  if (shut && friendsGone(world) && !onErrand(world, "land")) return { aim: `There is no water left for a boat to come to the beach. ${shutAim(world, shut.opens, out)}` };
+  // In the channel yet, with water on the bar: "Shall we stand out to sea?", and to a yes the master could only say that the way out was by the channel (2026-12-30).
+  if (friendsGone(world) && !onErrand(world, "land") && !sand && bar && stage !== "offing" && byTheLine(me.ship).along >= BAR_FROM) {
+    const orders = outOrders(world, sweeps);
+    return {
+      aim: `There is no water left for a boat to come to the beach. Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts at ${shuts}.`,
+      ...(orders.length && !(sailsSet(me) && standsOut(world)) ? { remind: `There's no water left for a boat to come to that beach, sir, and there's no other night for it. There's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
+    };
+  }
   // At anchor in the channel and not in the pool: the landing goes on from there, but the ground dries under her.
   const sits = me.crew.moored && stage === "line" && !outsideTheBar(world) && !landed ? sitsDownAt(world) : null;
   if (sits !== null) {
