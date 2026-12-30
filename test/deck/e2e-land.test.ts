@@ -50,6 +50,11 @@ describe.skipIf(!RUN)("the pilot's bay from the quarterdeck", () => {
   it("is drawn from the offing and the entry with no error", async () => {
     await stand({ x: 300, y: 4200 }, 178, false, 15.3); await shot("1-offing");
     await stand({ x: 300, y: 4200 }, "tree", true, 15.3); await shot("1b-offing-glass-tree");
+    await stand({ x: 300, y: 4200 }, "tree", false, 15.3); await shot("1c-offing-eye-tree");
+    // Where the user lay hove to and could not find it (2026-12-29), and to the westward, where she goes about.
+    await stand(onTheLine(-3783, -71), "tree", true, 15.6); await shot("1d-hove-to-glass-tree");
+    await stand(onTheLine(-3783, -71), "tree", false, 15.6); await shot("1e-hove-to-eye-tree");
+    await stand({ x: -1900, y: 3800 }, "tree", true, 15.6); await shot("1f-west-glass-tree");
     await stand(PILOTS_ENTRY, "mill", false, 16); await shot("2-entry");
     // No name on the shore till he has found the mark; then it is there.
     const names = () => page.evaluate(() => { (window as unknown as { __deck: Deck }).__deck.look.names = true; return new Promise<string>((ok) => setTimeout(() => ok(document.getElementById("labels")!.textContent ?? ""), 1500)); });
@@ -57,9 +62,10 @@ describe.skipIf(!RUN)("the pilot's bay from the quarterdeck", () => {
     execute(session, "take a bearing of the mill"); for (const told of session.observers) told(session.clock.world, []);
     await page.waitForFunction(() => { const t = document.getElementById("labels")!.textContent ?? ""; return /mill/i.test(t) && !/spire|rock/i.test(t); }, undefined, { timeout: 20 * SLOW });
     await stand(PILOTS_ENTRY, "tree", true, 16); await shot("2b-entry-glass-tree");
+    await stand(PILOTS_ENTRY, "tree", false, 16); await shot("2c-entry-eye-tree");
     expect(await page.evaluate(() => (window as unknown as { __deck: { woods(): number } }).__deck.woods())).toBeGreaterThan(1500);
     expect(errors).toEqual([]);
-  }, 240_000);
+  }, NEW ? 600_000 : 240_000);
 
   it("is drawn from the bar and the pool with no error", async () => {
     await stand(onTheLine(-1400), "mill", false, 16.3); await shot("3-bar");

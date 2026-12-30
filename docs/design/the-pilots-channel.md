@@ -59,7 +59,7 @@ longitude, as the cove is. In the game's plane, metres, x to the east and y to t
 - **The beach** beyond it, steep-to, with the high-water line a quarter of a mile from the pool.
 - **The chart** has the sands, and has no channel. A channel cut through sand by a stream moves with the winters. No surveyor's chart had it, and the pilots did.
 
-**The marks:** the ruined spire (1,620, 136), the lone tree (-2,312, 708), the white rock (119, -48), the mill (439, -1,657).
+**The marks:** the ruined spire (1,620, 136), the lone tree (-2,121, 898; moved to the edge of the west head on its own bearing, 2026-12-29), the white rock (119, -48), the mill (439, -1,657).
 
 **What the marks show her.** At the bar, 40 metres off the line opens the rock and the mill by about half a degree. That is nearly four degrees through the glass of
 eight powers. At the pool the same 40 metres opens them by nearly three degrees. So the line is hard to hold at first and easier as she goes in.
@@ -443,15 +443,19 @@ The user: "The land right now is barren and only shows our landmarks. It might b
 light comes from) so the approach is more complex. Don't add houses or smoke - this should be an abandoned line of coast."
 
 - **The ground** (`src/coast/pilots-bay.ts`, `VALLEYS`, `hill`): hills to seventy metres behind the cliff, and five valleys that run down to the shore. The first comes out at the
-  head of the cove. One, dry and bare, is where the line in lies: the white rock is at its foot and the mill at its head, and the two are seen up it. The spire and the lone tree stand on low bare hills.
+  head of the cove. One, dry and bare, is where the line in lies: the white rock is at its foot and the mill at its head, and the two are seen up it. The spire stands on a low bare hill, and the lone tree on the west head.
   Everything below thirteen metres is as it was, so no depth, tide or beach has changed.
 - **The woods** (`src/coast/pilots-woods.ts`): about ten thousand trees and bushes, in the same places in every game. Oak (russet or bare at the end of November) and holm oak fill the
   valleys and come down to the head of the beach, where the friends show their light. Thorn and gorse stand about on the hill, laid over by the west wind. No house, no smoke, and no field:
   the new view's hedged fields are not drawn on this coast. It is for the eye alone. No rule of the game reads a tree, nobody hides behind one, and a light is not hidden by one.
 - **What is kept clear, and tested** (`test/coast/pilots-woods.test.ts`): the upper half of every mark can be seen over the hills and the trees from where the pilot uses it. Nothing stands
-  between the friends' light and the sea. Beside the lone tree, seen from the entry and from where he begins, nothing stands higher than its foot. There are a hundred and more tall thorns elsewhere along the shore.
+  between the friends' light and the sea. Beside the lone tree nothing stands higher than its foot (more is kept clear since 2026-12-29: "The lone tree moved", below). There are a hundred and more tall thorns elsewhere along the shore.
 - **The marks' heights are changed to suit the ground:** each stands as high above it as such a thing does (a spire of 30 m, a tree of 16, a rock of 10, a mill of 20). Their places on the chart, and so every bearing and angle,
-  are as they were. Two of the mill's arms are broken off, and the lone tree has a long bare trunk with its leaf on the lee side.
+  are as they were (the tree's place was moved on 2026-12-29: the next point). Two of the mill's arms are broken off, and the lone tree has a long bare trunk with its leaf on the lee side.
+- **The lone tree moved** (the user, 2026-12-29: "I had a terrible time finding the lone tree this time ... it should be moved forward towards the water so it really stands distinctly alone"). It is
+  2,420 m from the entry and not 2,690, on the same bearing, SW, so the entry and the 84 degrees are what they were. It stands sixty metres from the edge of the cliff, on a bluff of its own (`HEAD` in
+  `pilots-bay.ts`: 47 m high, level on top and nearly 400 m broad), and the moor behind it lies in a hollow. Moved alone it would have had the hill behind its crown; now it has the sky behind it from its foot up. Within four degrees
+  of it no other tree is to be seen, from where he begins, where he goes about, where the user lay hove to, and the entry (`ALONE` in `pilots-woods.ts`). The thorns that may be taken for it are farther along the shore.
 - **A mark's name is not written over it till the captain has found it** (`foundMarks` in `tools/deck/src/landmarks3d.ts`; decided here): the glass held on it for two seconds, or its bearing asked for. Before this the page printed all four names on the
   shore, and pointed to them from the edge of the picture, so that there was nothing to look for however the land was drawn. The pilot has a page on how to tell them, "Renouf, of the marks". To go back, `foundMarks` returns the whole list.
 - **On the page:** the land sheet sends this coast in blocks of 50 m (others 200) with its trees, once. `tools/deck/src/woods.ts` and `woods3d.ts` draw them in both views; a tree within 700 m has a trunk and boughs, and one

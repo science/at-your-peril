@@ -21,7 +21,7 @@ const IN_WOOD = 16, ON_HILL = 56;
 /** Nothing grows below this (m above low water): the beach. */
 const ABOVE = 12.4;
 /** Kept bare: either side of the line that the rock and the mill are seen along, and round each mark (m). */
-const LINE_BARE = 60, BARE: Record<string, number> = { spire: 110, tree: 330, rock: 45, mill: 130 };
+const LINE_BARE = 60, BARE: Record<string, number> = { spire: 110, tree: 400, rock: 45, mill: 130 };
 /** The wood goes up a valley's side so far from its floor (m), thinning over the last of it. */
 const WOOD_TO = 210, THINS = 110;
 /** A wood is this near the sea and no nearer on open ground (m): the wind will not let it. At the cove, which lies sheltered, it comes to the beach. */
@@ -95,15 +95,20 @@ export function clearSight(c: Coast, from: { x: number; y: number }, to: { x: nu
 }
 
 /**
- * The lone tree stands against the sky: from where he begins, and from the entry, no other tree shows within this angle of it (degrees) higher than its
- * foot. The hill behind it is bare to the wind.
+ * The lone tree stands against the sky and by itself: from where he begins, where he goes about, where the user lay hove to and could not find it
+ * (2026-12-29), and the entry, within this angle of it (degrees) no other tree is to be seen at all, and no bush higher than its foot. The head is bare to
+ * the wind, and so is the moor behind it.
  */
-const ALONE = 2.6;
+const ALONE = 4.3, BUSH = 4.5;
+/** The page draws the ground up to this much lower than the game has it (m; tools/deck/src/fine/ground.ts), and more shows over it. */
+const ROUGH = 3.5;
+const LOOKS_FOR_IT = [LOOKS_FROM[0]!, LOOKS_FROM[1]!, onTheLine(-3783, -71), LOOKS_FROM[2]!];
 function behindTheLone(c: Coast, t: Tree): boolean {
   const lone = PILOTS_MARKS.find((m) => m.id === "tree")!, foot = heightOf(c, lone.x, lone.y);
-  return [LOOKS_FROM[0]!, LOOKS_FROM[2]!].some((p) => {
+  return LOOKS_FOR_IT.some((p) => {
     const way = (q: { x: number; y: number }) => (Math.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI, far = (q: { x: number; y: number }) => Math.hypot(q.x - p.x, q.y - p.y);
-    return Math.abs(way(t) - way(lone)) < ALONE && (heightOf(c, t.x, t.y) + t.tall - EYE) / far(t) > (foot + 1 - EYE) / far(lone);
+    const up = heightOf(c, t.x, t.y) + t.tall;
+    return Math.abs(way(t) - way(lone)) < ALONE && ((up - EYE) / far(t) > (foot + 1 - EYE) / far(lone) || (t.tall > BUSH && clearSight(c, p, { x: t.x, y: t.y, up: up + ROUGH })));
   });
 }
 

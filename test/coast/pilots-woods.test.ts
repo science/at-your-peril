@@ -39,6 +39,22 @@ describe("the woods about the pilot's bay", () => {
     expect(trees.filter((t) => Math.abs(way(t) - way(lone)) < 2 && high(t, heightOf(c, t.x, t.y) + t.tall) > high(lone, heightOf(c, lone.x, lone.y) + 2))).toEqual([]);
     expect(Math.min(...trees.filter((t) => t.tall > 2.2).map((t) => { const l = byTheLine(t); return l.along > 0 && l.along < 2300 ? Math.abs(l.off) : 999; }))).toBeGreaterThan(55);
   });
+  it("set the lone tree against the sky and by itself, from wherever a captain looks for it (the user, 2026-12-29)", () => {
+    const lone = PILOTS_MARKS.find((m) => m.id === "tree")!, foot = heightOf(c, lone.x, lone.y), faults: string[] = [];
+    // Where he begins, where he goes about, where the user lay hove to and could not find it, and the entry.
+    for (const [name, p] of Object.entries({ start: { x: 300, y: 4200 }, west: { x: -1900, y: 3800 }, hoveTo: onTheLine(-3783, -71), entry: onTheLine(-2100) })) {
+      const way = (q: { x: number; y: number }) => (Math.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI, far = (q: { x: number; y: number }) => Math.hypot(q.x - p.x, q.y - p.y), high = (up: number, m: number) => (Math.atan2(up - 11, m) * 180) / Math.PI;
+      /** How high the land stands on a bearing (degrees), what lies within forty metres of the tree left out. */
+      const land = (bearing: number) => { let top = -9; for (let m = 500; m < 5000; m += 25) { const x = p.x + m * Math.sin((bearing * Math.PI) / 180), y = p.y + m * Math.cos((bearing * Math.PI) / 180), up = heightOf(c, x, y); if (up > 10 && Math.hypot(x - lone.x, y - lone.y) > 40) top = Math.max(top, high(up, m)); } return top; };
+      const at = way(lone), d = far(lone), third = high(foot + (lone.top - foot) / 3, d);
+      for (const off of [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3]) if (land(at + off) > third) faults.push(`${name}: the hill at ${off} degrees hides the sky behind its trunk`);
+      for (const t of trees) {
+        const off = way(t) - at, top = high(heightOf(c, t.x, t.y) + t.tall, far(t));
+        if (t.tall < 5 ? Math.abs(off) < 1.5 && top > third : Math.abs(off) < 4 && top > Math.min(third, land(way(t)) - 0.02)) faults.push(`${name}: a ${t.kind} of ${t.tall} m at ${off.toFixed(1)} degrees`);
+      }
+    }
+    expect(faults.slice(0, 12)).toEqual([]);
+  });
   it("the marks stand as high above their ground as such things do", () => {
     const tall = Object.fromEntries(PILOTS_MARKS.map((m) => [m.id, m.top - heightOf(c, m.x, m.y)]));
     expect(tall.spire).toBeGreaterThan(24); expect(tall.spire).toBeLessThan(36);

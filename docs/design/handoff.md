@@ -24,6 +24,11 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 - **"Ready both boats"**, "clear away the boats", "get the boats ready" (`boatsEach`, `plain-service.ts`) are read in every level, and "secure both boats" with none in the water.
 - **Also no longer refused:** hoisting in a boat alongside while the hands are at another (`hoistWhenIn`), and towing one that waits to be hoisted out.
 - **Not mended:** one boat waits at most, so a third is refused, and he says who waits. "Belay that" stops the boat in hand and the one waiting together, though they were ordered apart (T113's rule).
+## The lone tree at the edge of the west head (2026-12-29)
+
+- **The pilot's lone tree is 2,420 m from the entry on its old bearing, SW** (it was 2,690), sixty metres from the edge of the cliff; the entry, the other marks and the 84 degrees are as they were. It stands on a bluff of its own, 47 m high, with a hollow in the moor behind it (`HEAD`, `hill` in `src/coast/pilots-bay.ts`): moved alone, its crown would have been level with the hill behind. No ground under 13 m has changed. The bluff is broad and level on purpose: the page draws this coast in blocks of 50 m, and a narrow one would be drawn too low.
+- **No other tree is to be seen within four degrees of it** from the four places in `LOOKS_FOR_IT` (`src/coast/pilots-woods.ts`), and no bush there shows higher than its foot. `ROUGH` allows for the new view's ground, drawn up to three metres lower than the game's, over which trees just behind the hill would show. A hundred tall thorns are still farther along the shore. The test is in `test/coast/pilots-woods.test.ts`; its pictures, `DECK_VIEW=new DECK_SHOTS=<folder> ./scripts/test.sh deck e2e-land` (`1b` to `1f`, `2b`, `2c`).
+
 ## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
 
 - **"Where is the bar?"** (`measure`, `bar-place`; `barPlaceWords`, `channel-words.ts`) and Renouf's note of the entry tell it by where the entry is. **"Draw the sandbar"**, "draw the pool" (`lay-off`, part `bar`; `layOffBar`, `channel-entry.ts`): a mark in pencil like the pool's, rubbed out like it. The test is `test/orders/channel-bar.test.ts`.

@@ -52,7 +52,7 @@ export interface Landmark extends Pt { id: string; name: string; /** What it is,
 const mark = (id: string, name: string, kind: Landmark["kind"], p: Pt, top: number): Landmark => ({ id, name, kind, x: Math.round(p.x), y: Math.round(p.y), top });
 export const PILOTS_MARKS: readonly Landmark[] = [
   mark("spire", "the ruined spire", "spire", fromEntry(ENTRY_BEARINGS.spire, 3200), 94),
-  mark("tree", "the lone tree", "tree", fromEntry(ENTRY_BEARINGS.tree, 2690), 58),
+  mark("tree", "the lone tree", "tree", fromEntry(ENTRY_BEARINGS.tree, 2420), 63),
   mark("rock", "the white rock", "rock", onTheLine(610), 24),
   mark("mill", "the mill", "mill", onTheLine(2250), 86),
 ];
@@ -112,8 +112,14 @@ export const VALLEYS: readonly (readonly (readonly [number, number, number, numb
   // The dry one that the marks are seen up: the white rock lies at the foot of it and the mill stands at the head.
   ([[470, 12.5, 130], [640, 15, 90], [960, 25, 80], [1360, 37, 80], [1750, 48, 80], [2150, 62, 70]] as const).map(([along, floor, wide]) => { const p = onTheLine(along); return [p.x, p.y, floor, wide] as const; }),
 ];
-/** The bare hills that two of the marks stand upon: how much higher than the land about them (m), and how broad. */
-const KNOLLS = { up: 9, broad: 170 };
+/** The bare hill that the spire stands upon: how much higher than the land about it (m), and how broad. */
+const KNOLL = { up: 9, broad: 170 };
+/**
+ * The west head, that the lone tree stands on: a bluff at the cliff's edge, level on the top (m above low water, and how broad), with a hollow of the moor
+ * behind it (where its middle is from the tree, how deep, and how broad; m). So the tree has the sky behind it from everywhere to seaward, and not the hill
+ * (the user, 2026-12-29: "moved forward towards the water so it really stands distinctly alone"). It is broad enough to be there in blocks of fifty metres.
+ */
+const HEAD = { top: 47, broad: 190, hollow: { x: -250, y: -750, deep: 9, broad: 650 } };
 
 /** How a place lies by a valley: how far from the edge of its floor (m, 0 on it) and the floor's height there. The nearest of them. */
 export function valleyAt(x: number, y: number): { off: number; floor: number } {
@@ -132,8 +138,10 @@ function hill(x: number, y: number, s: number): number {
   const plain = 13 + Math.min(9, back / 9) + 42 * (1 - Math.exp(-back / 850)), h = plain + roll * Math.min(13, back / 32);
   const v = valleyAt(x, y);
   // A valley's side: steep at the foot and easing toward the hill's own height.
-  const knoll = PILOTS_MARKS.reduce((n, m) => n + (m.kind === "spire" || m.kind === "tree" ? KNOLLS.up * Math.exp(-(((x - m.x) ** 2 + (y - m.y) ** 2) / KNOLLS.broad ** 2)) : 0), 0) * Math.min(1, back / 120);
-  return Math.max(13, Math.min(h, v.floor + 0.30 * v.off) + knoll);
+  const [spire, tree] = ["spire", "tree"].map((id) => PILOTS_MARKS.find((m) => m.id === id)!) as [Landmark, Landmark], from = (m: Pt, dx = 0, dy = 0) => Math.hypot(x - m.x - dx, y - m.y - dy);
+  const knoll = KNOLL.up * Math.exp(-((from(spire) / KNOLL.broad) ** 2)) * Math.min(1, back / 120), hollow = HEAD.hollow.deep * Math.exp(-((from(tree, HEAD.hollow.x, HEAD.hollow.y) / HEAD.hollow.broad) ** 2)) * Math.min(1, back / 120);
+  const moor = Math.max(13, Math.min(h - hollow, v.floor + 0.30 * v.off) + knoll);
+  return moor + Math.max(0, HEAD.top - moor) * Math.exp(-((from(tree) / HEAD.broad) ** 4)) * Math.min(1, back / 45);
 }
 
 function land(x: number, y: number): number {
