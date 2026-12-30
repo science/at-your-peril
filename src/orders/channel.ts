@@ -411,8 +411,9 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (!v.crew.moored && c.tooLate !== undefined && tooWideYet(world)) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
+  // And called off once already, near as she is: he asked to stand in, and the first lieutenant said in the same minute that she had not the light for it (2026-12-30).
   // Too late for the light, and more than a mile off, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
-  return world.t >= calledFrom(world, bar, to) && (far < NAUTICAL_MILE || world.t + timeTo(world, to) <= marksUntil(world));
+  return world.t >= calledFrom(world, bar, to) && ((far < NAUTICAL_MILE && c.tooLate === undefined) || world.t + timeTo(world, to) <= marksUntil(world));
 }
 
 /**

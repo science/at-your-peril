@@ -92,12 +92,13 @@ describe("the pilot in his channel", () => {
 
   it("nor does he call her in again from where he has put her about for them, with no light left to work up in (the page, 2026-12-30)", () => {
     const asks = (t: number, off: number, called: boolean) => {
-      const w = put(-2300, off, at(16, t)), me = ours(w); delete w.channel!.planning; layOffEntry(w); Object.assign(me.ship, { heading: PILOTS_LINE + 168, u: 1.2 }); me.crew.helm.order = { kind: "wind", twa: -68, full: true } as never;
+      const w = put(-2300, off, at(16, t)), me = ours(w); delete w.reckoned; delete w.channel!.planning; layOffEntry(w); Object.assign(me.ship, { heading: PILOTS_LINE + 168, u: 1.2 }); me.crew.helm.order = { kind: "wind", twa: -68, full: true } as never;
       if (called) w.channel!.tooLate = w.t - 180;
       return channelChecks(w).some((f) => f.kind === "bar-water" && f.matter === "open");
     };
     expect(asks(31, 330, true)).toBe(false); expect(asks(36, 330, true)).toBe(false);
     expect(asks(31, 330, false)).toBe(true); expect(asks(31, 60, true)).toBe(true);
+    expect(asks(40, 60, false)).toBe(true); expect(asks(40, 60, true)).toBe(false); // called off once, and a minute or two of the light left
   });
 
   it("does not say in one minute that she'll not win back to the line, and in the same how to steer for it (a newcomer's play, 2026-12-27)", () => {
