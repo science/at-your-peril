@@ -36,6 +36,10 @@ The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay l
 
 `measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
 
+## Told before it is sent on (2026-12-29)
+
+Between levels the open page was sent to the chart, a scene or a room, and only then were the words sent. A page that left at once never had them, and nor did any other: on a loaded machine `e2e-mission2-landing.test.ts` failed for it three times in four. `tellPages` (`src/cli/tell-pages.ts`) has the order: a page with nothing to read before it goes is told first.
+
 ## Bilged once (2026-12-29)
 
 A ship that lifted on the rock and came down again was bilged afresh each time, with a new hole, and the clock stopped at every one. `Vessel.bilged` (`src/orders/ground.ts`) keeps the first.

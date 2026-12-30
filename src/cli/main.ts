@@ -47,6 +47,7 @@ import type { CaptainMind } from "./captain-desk.ts";
 import { JevOfficerMind, TypeSafeOfficer, type OfficerMind } from "../command/officer-mind.ts";
 import { execute, promptFor, submit, tick, type Session } from "./session.ts";
 import { startVizServer, type VizServer } from "./viz-server.ts";
+import { tellPages } from "./tell-pages.ts";
 import type { Reading } from "../present/reading.ts";
 
 const TICK_MS = 200;
@@ -110,14 +111,17 @@ async function main(argv: string[]): Promise<void> {
   /** Lines to the terminal and the pages; `reply` when they answer the line just typed. Between levels they are a paper on the page (between.ts). `here`: more, for the terminal alone. `read`: to be read before he goes on to another page. `drawn`: more of what the paper is. `told`: how many of the lines a scene's page has told. */
   const print = (lines: string[], reply = false, aboard = !!level, { read, here = [], drawn, told = 0 }: { read?: Reading; here?: string[]; drawn?: Partial<Reading>; told?: number } = {}) => {
     if (!lines.length) return;
-    if (!aboard) viz?.place(placeNow(), read); // the pages go where he is, and what is told here is on the deck's in words
     if (process.stdout.isTTY) process.stdout.write("\r\x1b[K"); // clear the prompt line first
     for (const l of [...lines, ...here]) console.log(l);
     // What a scene's page has told already is a paper by itself, under the one that he comes to.
-    for (const part of [lines.slice(0, told), lines.slice(told)]) {
-      const paper = aboard || !part.length ? undefined : betweenPaper(part);
-      if (part.length) viz?.log(part, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
-    }
+    const say = () => {
+      for (const part of [lines.slice(0, told), lines.slice(told)]) {
+        const paper = aboard || !part.length ? undefined : betweenPaper(part);
+        if (part.length) viz?.log(part, reply, { typed, ...(paper ? { paper: { ...paper, ...drawn } } : {}) });
+      }
+    };
+    // The pages go where he is, and what is told here is on the deck's in words.
+    if (aboard) say(); else tellPages(viz, placeNow(), read, say);
     prompt(true);
   };
 
