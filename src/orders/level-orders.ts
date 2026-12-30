@@ -14,6 +14,7 @@ import { channelStep } from "./channel-aims.ts";
 import { cliffStep } from "./cliff-aims.ts";
 import { convoyStep } from "./convoy-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
+import { keepPassage } from "./stand-in-offer.ts";
 import { raidStep } from "./raid-aims.ts";
 import { falseLightsStep } from "./night-fleet-watch.ts";
 import { sortieStep } from "./sortie-aims.ts";
@@ -79,6 +80,8 @@ export interface LevelOrders {
   /** When the level began, and what the master made then of the way to the place. */
   began?: number;
   passage?: { seconds: number; far: number; foul: boolean };
+  /** The way to the place of the night's work as he makes it now, and when he worked it out (`passageNow`, stand-in-offer.ts). */
+  made?: { t: number; seconds: number };
 }
 
 /** What a level's orders ask now: the aim, and the next step the first lieutenant reminds the captain of, if any. */
@@ -292,6 +295,7 @@ export function makingFor(world: World): boolean {
 /** Each step: the aim of the moment kept, and the reminder given when it is due. */
 export function stepLevelOrders(world: World): GameEvent[] {
   const lo = world.levelOrders;
+  if (lo) keepPassage(world);
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
   lo.aim = step.aim;

@@ -40,6 +40,18 @@ export function passageTo(world: World, place: { x: number; y: number }): { seco
   return { seconds: run / (kn * KNOT) + (foul ? 2 * ABOUT : 0), far, foul };
 }
 
+/** He works the way in out afresh so often (s): it takes many times as long as all the rest of a step, and changes slowly. */
+const WORKED_OUT = 120;
+/** The way to the place of the night's work, kept from step to step (stepLevelOrders). Nothing else may keep it: asked for between steps it would be another figure in a replay. */
+export function keepPassage(world: World): void {
+  const lo = world.levelOrders, sv = world.service, place = sv && !sv.ended ? world.shorePlaces?.find((p) => p.id === sv.place) : undefined;
+  if (lo && place && !(lo.made && world.t - lo.made.t < WORKED_OUT)) lo.made = { t: world.t, seconds: passageTo(world, place).seconds };
+}
+/** How long she would be in getting there (s), as he last made it. */
+export function passageNow(world: World, place: { x: number; y: number }): number {
+  return world.levelOrders?.made?.seconds ?? passageTo(world, place).seconds;
+}
+
 /** At the start of the landing or the pickup, their light not yet due and no order given her: shall he make for the cove? */
 export function standInChecks(world: World): Seen[] {
   const lo = world.levelOrders, light = world.lanterns?.[0], me = ours(world);

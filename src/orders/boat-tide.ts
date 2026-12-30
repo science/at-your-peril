@@ -7,7 +7,7 @@ import { tideHeight } from "../coast/coast.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { PER_HEAD, PULL_RECKONED, type Service } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { passageTo } from "./stand-in-offer.ts";
+import { passageNow } from "./stand-in-offer.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import type { World } from "./world.ts";
 
@@ -49,7 +49,7 @@ export function onlyTooFar(world: World): boolean {
   if (!tideTooLate(world)) return false;
   const w = world.service!.water!, place = world.shorePlaces!.find((p) => p.id === world.service!.place)!, s = reckonedOf(world), far = Math.hypot(place.x - s.x, place.y - s.y);
   if (far <= SENT_FROM) return false;
-  return world.t + passageTo(world, place).seconds + HOISTED + roundTo(world, place, w.off) - (far - SENT_FROM) / PULL_RECKONED <= w.until;
+  return world.t + passageNow(world, place) + HOISTED + roundTo(world, place, w.off) - (far - SENT_FROM) / PULL_RECKONED <= w.until;
 }
 
 /** The last she can be sent from where the ship lies (game time, s); null where the tide is no matter. */

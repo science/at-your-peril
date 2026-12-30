@@ -12,7 +12,7 @@ import { boatAwayStep, closeItWords, dayStep, lateLight, lyingOff } from "./land
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
 import { KEPT_WAITING } from "./cove-rounds.ts";
 import { makingFor, type LevelStep } from "./level-orders.ts";
-import { LATE_BY, passageTo } from "./stand-in-offer.ts";
+import { LATE_BY, passageNow } from "./stand-in-offer.ts";
 import { onlyTooFar, tideTooLate } from "./boat-tide.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { ours, type World } from "./world.ts";
@@ -107,6 +107,6 @@ export function pickupStep(world: World): LevelStep | null {
   const due = eveningHour(lantern?.from ?? 12 * 3600), when = `${due.hour} ${due.part}`;
   if (lyingOff(world, cove)) return { aim: `Lie off the cove, darkened, until ${when}, and watch for their light.` };
   // As the master makes it, the wind being where it is, she'll not be there by then: he does not ask for what the master has just said is two hours off (2026-12-30).
-  if (lantern && world.t + passageTo(world, cove).seconds > lantern.from + LATE_BY) return { aim: `Close the cove, darkened: their light should show at ${when}.`, remind: `The cove bears ${where}, sir. We'll not be off it by ${due.hour}, when their light should show, with the wind as it is, and the sooner we begin the better.${closeItWords(world, cove)}` };
+  if (lantern && world.t + passageNow(world, cove) > lantern.from + LATE_BY) return { aim: `Close the cove, darkened: their light should show at ${when}.`, remind: `The cove bears ${where}, sir. We'll not be off it by ${due.hour}, when their light should show, with the wind as it is, and the sooner we begin the better.${closeItWords(world, cove)}` };
   return { aim: `Close the cove, darkened, by ${when}, when their light should show.`, remind: `The cove bears ${where}, sir. We should be off it, darkened, by ${due.hour}, when their light should show.${closeItWords(world, cove)}` };
 }

@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute } from "../../src/cli/session.ts";
+import { stepWorld } from "../../src/orders/world.ts";
 
 function landing() {
   const r = startLevel("landing", { seed: 6, autoPause: "off", station: null, save: null, replay: null });
@@ -29,8 +30,15 @@ describe("the landing's written orders at the terminal", () => {
   it("put the aim of the moment in the status", () => {
     const { session } = landing();
     execute(session, "wait 1");
-    expect(execute(session, "status").join("\n")).toMatch(/Aim: Close the cove, darkened, by half past five in the evening/);
+    // To windward on this seed, she cannot be there by the hour, and it is told as the light's hour and not as hers.
+    expect(execute(session, "status").join("\n")).toMatch(/Aim: Close the cove, darkened: the friends' light should show at half past five in the evening/);
   });
+});
+
+it("the way to the cove is worked out every two minutes, and not at every step: it made each step of the night thirty times as long (2026-12-30)", () => {
+  const w = landing().session.clock.world, at = new Set<number>();
+  for (let i = 0; i < 2 * 300; i++) { stepWorld(w); at.add(w.levelOrders!.made!.t); }
+  expect(at.size).toBe(3);
 });
 
 describe("the boat phrasings the user typed in the landing (T93)", () => {
