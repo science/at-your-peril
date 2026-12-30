@@ -19,7 +19,6 @@ import { masterTides } from "./pilotage.ts";
 import { nextDay } from "./raid-council.ts";
 import { surfNow } from "./surf-counsel.ts";
 import { marksSeen } from "./channel-sight.ts";
-import { rockInReach, rockSeen } from "./rock-glimpse.ts";
 import { ours, type World } from "./world.ts";
 
 export const WAIT_THINGS = ["bar", "afloat", "high-water", "low-water", "tide", "ebb", "flood", "moonset", "moonrise", "boats", "surf", "rock"] as const;
@@ -37,7 +36,7 @@ export type WaitLook =
   /** To be waited for: `at`, when it comes (game time), where that is known; `told`, when the officers look for it. */
   | { is: "coming"; at?: number; told?: number }
   /** Not to be had: why, and when it will be, if he can say. */
-  | { is: "not"; why: "none" | "late" | "day" | "wind" | "far" | "never" | "lying"; told?: number };
+  | { is: "not"; why: "none" | "late" | "day" | "wind" | "far" | "never" | "lying" | "dark"; told?: number };
 
 const moonUp = (world: World): boolean => (world.sky?.dark ? world.sky.moonUp : isUp("moon", momentOf(world), world.origin));
 
@@ -107,8 +106,8 @@ export function waitLook(world: World, what: WaitThing): WaitLook {
     case "moonset": case "moonrise": return moon(world, what);
     case "boats": return boatsOut(world) ? { is: "coming" } : jollyLies(world) ? { is: "not", why: "lying" } : { is: "not", why: "none" };
     case "surf": return surf(world);
-    // By a break in the cloud (rock-glimpse.ts): nobody can say when, only whether it is worth the looking.
-    case "rock": return !world.channel ? { is: "not", why: "none" } : marksSeen(world) || rockSeen(world) ? { is: "here" } : rockInReach(world) ? { is: "coming" } : { is: "not", why: "far" };
+    // After dark nobody undertakes it, though the light may be on it (rock-glimpse.ts): that is for the captain's own eye.
+    case "rock": return !world.channel ? { is: "not", why: "none" } : marksSeen(world) ? { is: "here" } : { is: "not", why: "dark" };
   }
 }
 
@@ -116,8 +115,6 @@ export function waitLook(world: World, what: WaitThing): WaitLook {
 export function waitCome(world: World, what: WaitThing, at?: number): boolean {
   if (at !== undefined) return world.t >= at;
   if (what === "boats") return !boatsOut(world);
-  // Run out of reach of it, there is no more to wait for (`thingCome` says which it was).
-  if (what === "rock") return waitLook(world, what).is !== "coming";
   if (what === "afloat") return !ours(world).ship.aground;
   if (what === "moonset" || what === "moonrise") return moonUp(world) === (what === "moonrise");
   return waitLook(world, what).is === "here";

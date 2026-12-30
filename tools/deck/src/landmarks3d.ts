@@ -12,8 +12,8 @@ import { offsetToScene } from "./geometry.ts";
 export interface LandmarkModel {
   root: THREE.Group;
   height: number;
-  /** Thinned by the air toward its colour; and what shines of a white thing by day goes with the daylight (0 to 1). `glimpse`: how plainly it shows by starlight (0 to 1). */
-  fade(air: number, toward: THREE.Color, day?: number, glimpse?: number): void;
+  /** Thinned by the air toward its colour; and what shines of a white thing by day goes with the daylight (0 to 1). `glimpse`: how plainly the light on its top shows by night (0 to 1); `trace`: how pale all of it is then (linear). */
+  fade(air: number, toward: THREE.Color, day?: number, glimpse?: number, trace?: number): void;
   dispose(): void;
 }
 
@@ -27,10 +27,12 @@ function ragged(r: number, own: number): THREE.BufferGeometry {
   return g;
 }
 
-/** The white rock by starlight at its plainest: a grey with next to no colour, as the eye sees none by it. Judged from the pictures of both views. */
-const STARLIT = new THREE.Color(0.045, 0.049, 0.054);
+/** The top of the white rock by starlight at its plainest: a grey with next to no colour, as the eye sees none by it. Judged from the pictures of both views. */
+const STARLIT = new THREE.Color(0.036, 0.039, 0.043);
+/** All of it in the glass at all times of the night: next to nothing, and told from the shore about it by one who knows where to look. The older view's; the new view's light leaves as much. */
+const TRACE = 0.0007;
 /**
- * What the starlight shows of the rock (2026-12-29): its top, mottled, going to nothing toward its foot, and no hard edge to it. Laid over the rock itself, in
+ * What the starlight shows of the rock (2026-12-29): the crown of it and no more, mottled, and no hard edge to it. Laid over the rock itself, in
  * its shape, and added to what is there. Of a plain colour, which the new view keeps to whatever its eye is opened to (`plain`, fine/view.ts).
  */
 function starlitTop(rock: THREE.Mesh, h: number): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
@@ -41,8 +43,8 @@ function starlitTop(rock: THREE.Mesh, h: number): THREE.Mesh<THREE.BufferGeometr
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vRock, vOut, vTo;
       float rk_(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       float mott(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rk_(i), rk_(i + vec2(1.0, 0.0)), f.x), mix(rk_(i + vec2(0.0, 1.0)), rk_(i + vec2(1.0, 1.0)), f.x), f.y); }`)
-      .replace("#include <opaque_fragment>", `{ vec2 q = vec2(vRock.x + 0.4 * vRock.z, vRock.y - 0.6 * vRock.z); float worn = 0.6 * mott(q * 0.28) + 0.4 * mott(q * 0.75 + 7.0), up = vRock.y / ${h.toFixed(2)} + 0.30 * (worn - 0.5);
-        outgoingLight *= smoothstep(0.42, 0.95, up) * (0.55 + 0.75 * worn) * smoothstep(-0.15, 0.40, dot(normalize(vOut), normalize(vTo))); }
+      .replace("#include <opaque_fragment>", `{ vec2 q = vec2(vRock.x + 0.4 * vRock.z, vRock.y - 0.6 * vRock.z); float worn = 0.6 * mott(q * 0.28) + 0.4 * mott(q * 0.75 + 7.0), up = vRock.y / ${h.toFixed(2)} + 0.20 * (worn - 0.5);
+        outgoingLight *= smoothstep(0.62, 0.95, up) * (0.55 + 0.75 * worn) * smoothstep(-0.15, 0.40, dot(normalize(vOut), normalize(vTo))); }
       #include <opaque_fragment>`);
   };
   const o = new THREE.Mesh(rock.geometry.clone(), m);
@@ -50,8 +52,8 @@ function starlitTop(rock: THREE.Mesh, h: number): THREE.Mesh<THREE.BufferGeometr
   return o;
 }
 /**
- * How plainly a mark shows by a glimpse in the dark (0 to 1), as he looks at it now: only the white rock ever does (src/orders/rock-glimpse.ts). Through the
- * glass the faint is drawn less faint than it is reckoned: half-way down the channel its bearing was to be had and nothing could be seen on the screen.
+ * How plainly the light on a mark shows in the dark (0 to 1), as he looks at it now: only the white rock has any (src/orders/rock-glimpse.ts). Through the
+ * glass the faint is drawn less faint than it is reckoned, or it could not be seen on the screen from the bar.
  */
 export const glimpseShown = (m: Pick<LandmarkSeen, "glimpse">, glass: boolean): number => (m.glimpse ? (glass ? m.glimpse.glass ** 0.6 : m.glimpse.eye) : 0);
 
@@ -106,8 +108,8 @@ export function buildLandmark(kind: LandmarkSeen["kind"], h: number): LandmarkMo
   let shine: ReturnType<typeof starlitTop> | null = null;
   return {
     root, height: h,
-    fade(air, toward, day = 1, glimpse = 0) {
-      for (const { m, base, glow } of mats) { m.color.copy(base).lerp(toward, 1 - Math.max(0, Math.min(1, air))); m.emissive.copy(glow).multiplyScalar(day); }
+    fade(air, toward, day = 1, glimpse = 0, trace = 0) {
+      for (const { m, base, glow } of mats) { m.color.copy(base).lerp(toward, 1 - Math.max(0, Math.min(1, air))); m.emissive.copy(glow).multiplyScalar(day); if (trace > 0) m.emissive.addScalar(trace * (1 - day)); }
       if (glimpse > 0 && !shine && kind === "rock") root.add(shine = starlitTop(root.children[0] as THREE.Mesh, h));
       if (shine) { shine.visible = glimpse > 0; shine.material.color.copy(STARLIT).multiplyScalar(glimpse); }
     },
@@ -152,6 +154,8 @@ export class LandmarksView {
   constructor(scene: THREE.Scene) { this.scene = scene; }
   /** How strongly the rock's starlight is to be drawn, for it to come to the same on the screen: the new view holds a plain colour down by night. */
   starlight = 1;
+  /** The rock is to be given its trace by night (the older view), or has it of the light already. */
+  traced = true;
 
   /** Each stood where this frame says, faded by the air; those not seen now taken away. */
   place(list: readonly LandmarkSeen[] | undefined, toward: THREE.Color, day = 1, ground: DrawnGround | null = null, glass = false): void {
@@ -167,7 +171,7 @@ export class LandmarksView {
       }
       const [x, y, z] = offsetToScene(m.dx, m.dy);
       v.root.position.set(x, y + foot, z);
-      v.fade(Math.sqrt(m.air), toward, day, this.starlight * glimpseShown(m, glass));
+      v.fade(Math.sqrt(m.air), toward, day, this.starlight * glimpseShown(m, glass), this.traced && glass && m.kind === "rock" ? TRACE : 0);
     }
     for (const [id, v] of this.models) if (!seen.has(id)) { this.scene.remove(v.root); v.dispose(); this.models.delete(id); }
   }

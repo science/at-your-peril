@@ -6,7 +6,6 @@
 import { compassWords, norm180 } from "../core/angles.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { ours, type World } from "../orders/world.ts";
-import { marksSeen } from "../orders/channel.ts";
 import { landmarksSeen } from "./landmarks.ts";
 
 const list = (xs: string[]): string => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
@@ -16,8 +15,6 @@ const AHEAD = 10;
 export function shoreSeenAnswer(world: World, side?: "larboard" | "starboard"): string {
   if (!world.coast) return "There's no land in sight, sir.";
   const heading = ours(world).ship.heading, seen = landmarksSeen(world);
-  // The white rock by a glimpse (rock-glimpse.ts): said only because he has asked what is there.
-  if (seen?.length && !marksSeen(world)) return `There's something pale on the shore, sir, just now. I'd take it for ${seen[0]!.name}. ${whereAnswer(world, "land")}`;
   if (world.sky?.dark || seen?.length === 0) return `It's too dark to make out anything upon the land, sir. ${whereAnswer(world, "land")}`;
   const there = (seen ?? []).filter((m) => { const r = norm180((Math.atan2(m.dx, m.dy) * 180) / Math.PI - heading), off = Math.min(Math.abs(r), 180 - Math.abs(r)); return !side || off <= AHEAD || (r > 0) === (side === "starboard"); });
   const land = whereAnswer(world, "land");

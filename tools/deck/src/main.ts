@@ -182,7 +182,7 @@ function drawCharted(f: PovFrame, dark: number): void {
   chartedFar = shore.nearest ? Math.hypot(shore.nearest.dx, shore.nearest.dy) : null;
 }
 /** The night's colours: the haze at the horizon, the sky overhead and the sea. */
-const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
+const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507), GLASS_SKY = new THREE.Color(0x141b26);
 /** A grade asked for in the address (`&quality=low`, `medium` or `full`), or none: then the view finds its own. */
 const asGrade = (s: string | null): Grade | null => (s === "low" ? "plain" : s !== null && s in GRADES ? (s as Grade) : null);
 const fine = NEW_VIEW ? startFine() : null;
@@ -631,7 +631,9 @@ function drawFrame(f: PovFrame, wall: number): void {
   fogColour.set(0xbac8d1).lerp(new THREE.Color(0xc7cbcc), fogginess).lerp(NIGHT_HAZE, dark);
   (scene.fog as THREE.FogExp2).color.copy(fogColour);
   (scene.fog as THREE.FogExp2).density = fogDensity(seen);
-  sea.colour(fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess).lerp(NIGHT_ZENITH, dark), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess).lerp(NIGHT_SEA, dark), fogginess);
+  // The mill was as black as the sky behind it: with the glass to his eye, which gathers light, a little more is seen of the sky over the pilot's marks (2026-12-29).
+  const over = !fine && look.glass && f.landShapes ? dark : 0;
+  sea.colour(over ? fogColour.clone().lerp(GLASS_SKY, over) : fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess).lerp(NIGHT_ZENITH, dark).lerp(GLASS_SKY, over), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess).lerp(NIGHT_SEA, dark), fogginess);
   const toSun = f.sky ? new THREE.Vector3(...skyVector(f.sky.sun.bearing, f.sky.sun.altitude)) : SUN;
   sea.sun(toSun, day);
   // The moon where the frame has her above the horizon; her phase drawn from the sun's place (night.ts, moonLit).
@@ -741,8 +743,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
   woodsView.place(landView.sent, f.land);
-  // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28), but the white rock while it shows (2026-12-29).
-  landmarksView.starlight = fine ? 3.2 : 1;
+  // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28). The light that falls on the rock is for his own eye (2026-12-29).
+  landmarksView.starlight = fine ? 3.2 : 1; landmarksView.traced = !fine;
   landmarksView.place(f.landShapes ?? f.landmarks, fogColour, day, landView.sent && f.land ? drawnGround(groundDrawn(landView.sent), f.land) : null, look.glass);
   if (f.landmarks && onDeck) lookForMarks(f, shape);
   landNear = onDeck ? landOutOfPicture(f, seen, day) : null;
@@ -1342,8 +1344,7 @@ function stepHold(f: PovFrame, now: number): void {
     const inMiddle = held ? held.inside.slice(0, HIDE_RAYS).map((i) => scene.get(held.id)![i]!) : [];
     const hidden = t && ownBlockers ? hiddenBehind(camera.position, inMiddle, ownBlockers) : null;
     if (hidden !== null) {
-      // The rock behind a mast by night is not told of: it would say that it shows.
-      if (toldHidden !== seen && !(f.landShapes && f.landmarks?.some((m) => m.id === seen))) { addWords([inTheWay(hidden, hiddenMarks.of(seen!, look.station)?.go)]); toldHidden = seen; }
+      if (toldHidden !== seen) { addWords([inTheWay(hidden, hiddenMarks.of(seen!, look.station)?.go)]); toldHidden = seen; }
     } else {
       toldHidden = null;
       middle = seen;
@@ -1886,8 +1887,7 @@ function pick(px: number, py: number): string | null {
       if (d < 36 && (!best || d < best.d)) best = { d, name: orderName(t) };
     }
   }
-  // By night a mark is there to be clicked on only in the glass, where it is seen.
-  for (const m of f.landShapes && !look.glass ? [] : f.landmarks ?? []) for (const g of landmarkGrid(m)) {
+  for (const m of f.landmarks ?? []) for (const g of landmarkGrid(m)) {
     const [x, y, z] = offsetToScene(g.dx, g.dy), p = projected(new THREE.Vector3(x, y + g.up, z), camera);
     const d = p.z > 1 ? Infinity : Math.hypot(((p.x + 1) / 2) * window.innerWidth - px, ((1 - p.y) / 2) * window.innerHeight - py);
     if (d < 24 && (!best || d < best.d)) best = { d, name: m.name };

@@ -2592,8 +2592,7 @@ function waitFor(s: Session, w: Extract<Intent, { kind: "wait-for" }>, again = f
   // On her way to the cove, where the light is to be seen, she goes on to it and waits there (a playtest, 2026-12-26: hove to two miles and a half off, she drifted out to five).
   const spec = v.order?.spec, to = w.what === "light" && !w.here && makingFor(world) && spec?.kind === "make-for" ? orderedPlace(world, spec.target) : null;
   // Hove to off the place already, she is the master's to keep there (keep-off.ts): an order to heave to would leave her to the stream.
-  // For a sight of the rock she goes on as she is: it may be that he looks for it on his way out through the sands.
-  if (thing !== "rock" && !to && m?.kind !== "heave-to" && !world.keepOff && !v.ship.aground && !ridesNow(v)) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
+  if (!to && m?.kind !== "heave-to" && !world.keepOff && !v.ship.aground && !ridesNow(v)) out.push(spoken("master", issueAndAcknowledge(world, [{ kind: "heave-to" }])));
   if (thing) return waitForThing(s, thing, look?.is === "coming" ? look : null, out);
   // The hour come round while a question stood: the wait is over, not a day longer.
   if (w.what === "hour") { s.waitUntil ??= world.t + secondsUntil(world.t, w.at!)!; if (again && world.t >= s.waitUntil - 1) return out; return [...out, ...callAt(s, w.at!)]; }
@@ -2612,8 +2611,7 @@ function waitForThing(s: Session, what: WaitThing, look: { at?: number; told?: n
   const world = s.clock.world, v = ours(world);
   if (look?.at !== undefined) s.waitUntil = look.at;
   const lies = v.ship.aground || ridesNow(v) ? "wait" : "lie here";
-  if (look && what === "rock") out.push(spoken("officer-of-the-watch", `Aye aye, sir. I'll keep a glass on the place, and tell you if it shows${thenWords(s)}.`));
-  else if (look) out.push(spoken("officer-of-the-watch", `Aye aye, sir: we'll ${lies} ${thingLooked(world, what, look.told)}${thenWords(s)}.`));
+  if (look) out.push(spoken("officer-of-the-watch", `Aye aye, sir: we'll ${lies} ${thingLooked(world, what, look.told)}${thenWords(s)}.`));
   const lines = compress(s, 86_400, false, true, () => waitCome(world, what, s.waitUntil));
   if (!waitCome(world, what, s.waitUntil)) return [...out, ...lines];
   delete s.waitingFor;

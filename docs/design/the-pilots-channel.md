@@ -627,17 +627,20 @@ To cross it, load, and be off it again, the cutter must be at its edge by about 
 
 The user, playing: "I think it would be interesting and game enhancing if the white rock is periodically showing faintly in the dark, and mostly invisible as it is now. So peering back with the telescope at the mill will show a very dim outline of the top of the rock."
 
-- **The cause.** It is about new moon, with cloud about. When a gap in the cloud comes over the land, the starlight falls on a rock whitened by the birds, with the surf at its foot (`src/orders/rock-glimpse.ts`). The gaps are worked from the game time and the night's own number (`Channel.clouds`), and nothing is drawn from the dice.
-- **What it gives.** While it shows, its bearing can be had as by day: the glass held on it, or "what does the white rock bear?". It lies on the line in, so he has one line to go out by. The mill is never made out, and the sextant has nothing to measure to.
-- **It is not "the marks seen".** `marksSeen` is as it was, and so is everything that the pilot, the master and the reckoning do by it.
-- **Nobody speaks of it unasked.** The help does not say it. "Tell me when you see the white rock" is a wait (`rock`, `waits.ts`): she is not hove to for it. Asked what is on the land while it shows, the officer says that there is something pale there.
+And when it was first built, with a bearing to be had of it: "There should be no bearing possible, just very faint visibility with periodic faint top illumination. There should be no bearing possible after dark for this or other landmarks. This visibility just means that the player can keep the rock and the mill lined up on the way out as a method for staying in the channel - it's tricky but it works and the fact that it's faint and mostly invisible with periodic illumination should add to the challenge."
 
-**Measured** over eight games of five hours of the dark, through the glass:
+- **What is seen.** In the glass a trace of the rock at all times, and every two to four minutes a faint light on its top. The mill stands above it, black on the sky. While the two are in one, she is on the line.
+- **The cause.** It is about new moon, with cloud about. When a gap in the cloud comes over the land, the starlight falls on the top of a rock whitened by the birds (`src/orders/rock-glimpse.ts`). The gaps are worked from the game time and the night's own number (`Channel.clouds`), and nothing is drawn from the dice.
+- **No bearing after dark** of the rock, the mill or any other of the marks: not by the glass held on it, by asking, by the sextant, nor by a departure given to the master. He is told that it is too dark for it. No name is written over them.
+- **It is for his own eye.** `marksSeen` is as it was, and so is everything that the pilot, the master and the reckoning do by it. Nobody says whether the two are in one, nobody undertakes to look out for the rock, and nobody speaks of it. The help does not say it.
 
-- **From the pool:** twelve times an hour, for 38 seconds at the middle one and 59 at most. The dark between is four minutes at the middle one, and seventeen at most.
-- **Half-way down the channel:** eight times an hour, for 32 seconds.
-- **From the bar:** less than once an hour, for 29 seconds.
-- **With the naked eye:** from the pool a trace at the best moments, about two minutes in the hour all told, and nothing from farther out.
+**Measured** over eight games of five hours of the dark, in the glass: a showing every three minutes at the middle one, two at the least and four at the most, for 35 seconds at the middle one, 18 at the least and 51 at the most. It is so from the pool, from half-way and from the bar; the light is about half as plain at the bar as in the pool. With the naked eye there is a trace of it from the pool at the best moments, and nothing from farther out.
+
+**How far the light stands from the mill** in the glass (dots of a picture 1400 broad), with the ship 30 m and 60 m off the line; to the right with her to the east of it, to the left to the west:
+
+- **From the pool:** 240 and 480.
+- **From half-way:** 80 and 160.
+- **From the bar:** 40 and 80. The rock itself is some 40 broad there, so at 30 m the mill stands over the edge of it.
 
 ## Both boats ready before the light (2026-12-29; as built)
 
