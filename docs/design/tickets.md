@@ -110,6 +110,20 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
+### T289. All her boats, in the pool and in a raid, by one rule (the user, 2026-12-30) *Being built.*
+
+The user: "How can we send 70 men on a raid with two boats, if we could only pull off 20 royalists in one (presumably with 8 sailors on the oars) and 6 in the other"; and then: "If I had four boats available for the pool then why wouldn't I have used all four boats for the pool? It seems like maybe this smaller sloop should only have two boats? Or historically would four have been right ... If there's a smaller launch, we should use it in the pool and it makes the mission easier."
+
+**How it stands.** The *Pelican* has a launch (22 ft), two cutters (21 and 18 ft) and a jolly boat (16 ft). In the pool the first lieutenant speaks of two. The launch goes if she is named, but not beside the cutter: there is one boat rope and one order kept for a boat to land (`landAfter`), so the cutter is left lying at the side. The second cutter is in no use at all. A raid counts seventy men in the four boats besides their crews (`tripCarries`); by the rule of the pool (`holdsOf`) they would hold about fifty.
+
+**What is known of a sloop's boats.** A model of an 18-gun brig of about 1810 has a pair of boats at her quarter davits (RMG, SLR0348); the *Epervier* had a launch in 1814; the *Atalante* a jolly boat at her stern in 1807. Quoted from May's book at second hand: sloops had two boats till 1777 and three after it. So three or four; two is too few.
+
+**Wanted.**
+1. All her sound boats used in the pool, together, the first lieutenant offering and counting them all.
+2. One rule for what a boat holds, in the pool and in a raid, from May's figures as they really are: `ships-boats.md` has 21 men for a 20 ft cutter, `ferry.ts` says 26.
+3. In a raid the twenty of ours are at the oars going in, and land; a few men stay with each boat. The council names the boats, and says why one trip.
+4. **Asked of the user, and not to be built till answered:** may the captain land all hundred and twenty in more trips than one, at the risk of it?
+
 ### T288. Our boats seen, and at work in the world (the user, 2026-12-30) *Being built.*
 
 The user, playing the pilot's channel: "we need to develop the system for seeing the jolly boat as an object in the world. The cutter and jolly boat should be rendered as full fledged 3d objects just like ships and we should see them interact with the world (wind, sea, shore). They should have oars/sweeps that can pull them into the wind or turn them quickly, when needed too."
