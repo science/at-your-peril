@@ -8,12 +8,14 @@ import { createSession, execute, submit, tick, type Session } from "../../src/cl
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
-import { channelChecks } from "../../src/orders/channel.ts";
+import { barWater, channelChecks } from "../../src/orders/channel.ts";
 import { marksStand } from "../../src/orders/marks.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
-import { onSand } from "../../src/orders/channel-sand.ts";
+import { anchorChecks } from "../../src/orders/anchor-watch.ts";
+import { pilotageChecks } from "../../src/orders/pilotage.ts";
+import { onSand, sandChecks } from "../../src/orders/channel-sand.ts";
 import { JOLLY, soldiersOf, tooLateFor } from "../../src/orders/ferry.ts";
-import { FIELD_PIECE } from "../../src/orders/field-gun.ts";
+import { FIELD_PIECE, placeGun } from "../../src/orders/field-gun.ts";
 import { landInSight, nearestLand } from "../../src/orders/land-watch.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
 import { harmLine } from "../../src/present/shut-in-words.ts";
@@ -295,4 +297,82 @@ it("a boat sent in as the anchor comes up is sent for one load, and is to follow
   execute(s, "let go the anchor"); runTo(s.clock, w.t + 900); if (w.officers.inquiry) execute(s, "no"); w.shoreParties!.find((p) => p.ferried)!.place = w.shorePlaces![0]!.id; execute(s, "weigh anchor"); if (w.officers.inquiry) execute(s, "no");
   const got = say(s, "send the cutter for the soldiers"); expect(got).toMatch(/one load, and she must follow us/); expect(got).not.toMatch(/to and fro/);
   expect(say(s, "send the cutter back in for one more load, and she's to meet us outside")).toMatch(/come out to us over the bar/);
+});
+
+describe("shut in over low water, one truth from the first lieutenant (T284, the sixth night)", () => {
+  /** Riding in the pool, the four landed, at an hour of the evening or the morning. */
+  const lying = (t: number) => {
+    const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), four = w.shoreParties!.find((p) => p.kind === "passengers")!;
+    Object.assign(four, { where: "ashore", place: "cove", met: true }); w.t = at(18); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+    execute(s, "let go the anchor"); runTo(s.clock, w.t + 200); w.t = t; w.officers.inquiry = null;
+    return { w, s };
+  };
+  const kinds = (w: World) => sandChecks(w).filter((f) => f.kind === "time-to-weigh");
+
+  it("with a few minutes of the bar's water left he does not ask to weigh for it, and says so", () => {
+    const { w, s } = lying(at(18, 20)), until = barWater(w)!.until;
+    w.t = until - 1200; expect(kinds(w)[0]?.proposal).not.toBeNull();
+    w.t = until - 300; expect(kinds(w)[0]).toMatchObject({ matter: "late", proposal: null });
+    soldiersOf(w)!.ferried!.held = "told" as never; // he has been told of the tide, and has sent no more
+    expect(say(s, "what now?")).toMatch(/she'd not be down to it by then: lie in the pool/);
+  });
+  it("in the morning, asked what to do as he asks to weigh, he says to weigh", () => {
+    const { w, s } = lying(at(20)), opens = barWater(w)!.from;
+    expect(say(s, "what now?")).toMatch(/lie in the pool, and go out on the morning tide/);
+    w.t = opens - 600; expect(say(s, "what now?")).toMatch(/by the time that she is down to it: weigh, and stand north by west/);
+  });
+  it.each(["what can we do about that gun?", "can we get out of range of that gun?", "get us out of range"])("with the field-piece firing into her: %s", (line) => {
+    const { w, s } = lying(at(20)), opens = barWater(w)!.from;
+    w.t = opens - 3000; placeGun(w, { found: 0, team: 0, opens: w.t } as never); w.officers.inquiry = null;
+    expect(say(s, line)).toMatch(/she may weigh, and find water on it when she is down to it. That field-piece will fire into her till she is out of its reach, and (?:none|\w+) of our guns/);
+  });
+  it("sitting on the sand he does not say that she will sit down", () => {
+    const { w, s } = lying(at(19, 35)); while (!ours(w).ship.aground && w.t < at(21)) runTo(s.clock, w.t + 60);
+    runTo(s.clock, w.t + 900); expect(sandChecks(w).find((f) => f.kind === "tide-lost")?.facts).toMatchObject({ sits: "yes" });
+  });
+});
+
+describe("going out in the morning, under the gun (T284, the sixth night)", () => {
+  const morning = () => {
+    const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), four = w.shoreParties!.find((p) => p.kind === "passengers")!;
+    Object.assign(four, { where: "ashore", place: "cove", met: true }); w.t = at(18); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+    execute(s, "let go the anchor"); runTo(s.clock, w.t + 200); w.t = at(27, 30); w.officers.inquiry = null; w.channel!.night = { low: at(23, 37), high: at(29, 45), sat: true } as never;
+    return { w, s };
+  };
+  it("the pilot does not ask to let go the anchor again", () => {
+    const { w } = morning(), me = ours(w);
+    me.crew.moored = undefined as never; me.anchors!.forEach((a) => { a.where = "bows" as never; delete a.work; }); me.ship.u = 0.6; w.channel!.lost = { open: 0, on: 0, run: 0, t: w.t } as never;
+    expect(channelChecks(w).filter((f) => f.kind === "pool-near")).toEqual([]);
+    delete w.channel!.night; expect(channelChecks(w).filter((f) => f.kind === "pool-near")).not.toEqual([]); // and it is the night gone by that makes the difference
+  });
+  it("the first lieutenant says that a long cable may be slipped", () => {
+    const weighs = (long: boolean) => { const { w, s } = morning(); if (long) ours(w).anchors!.find((a) => a.where === "down")!.out = 200; const got = say(s, "weigh anchor"); return w.officers.inquiry ? say(s, "no") : got; };
+    expect(weighs(false)).toMatch(/will be a-weigh in about \w+ minutes/); expect(weighs(false)).not.toMatch(/slip it/);
+    expect(weighs(true)).toMatch(/I'll slip it, and we leave the anchor\. \(slip the best bower\)/);
+  });
+});
+
+describe("what the pilot knows of his own channel (T284, the sixth night)", () => {
+  it("with him calling her courses by the marks, the master does not stop her for his own reckoning", () => {
+    const g = standsIn(-1000, 0, PILOTS_LINE, 7), asked = () => { ours(g.w).ship.u = 7 * KNOT; delete ours(g.w).pilotSeen; return pilotageChecks(g.w).some((f) => f.kind === "sound-in"); };
+    runTo(g.s.clock, g.w.t + 2); g.w.reckoned!.doubt!.base = 1800;
+    expect(asked()).toBe(false);
+    delete g.w.pilot; g.w.channel = undefined as never; expect(asked()).toBe(true); // it is his marks that make the difference
+  });
+  it("he says when she will sit down in the pool, and she does", () => {
+    const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); w.t = at(19); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+    execute(s, "let go the anchor"); runTo(s.clock, w.t + 400);
+    let f = pilotageChecks(w).find((x) => x.kind === "losing-water"); while (!f && w.t < at(21)) { runTo(s.clock, w.t + 120); f = pilotageChecks(w).find((x) => x.kind === "losing-water"); }
+    const said = w.t + Number(f!.facts!["seconds"]); while (!ours(w).ship.aground && w.t < at(22)) runTo(s.clock, w.t + 60);
+    expect(Math.abs(w.t - said)).toBeLessThan(900);
+  }, 60_000);
+});
+
+it("lifting and touching on the flood, she is not asked to weigh the anchor that is to haul her off", () => {
+  const w = laid(), me = ours(w);
+  w.t = at(16, 30); Object.assign(me.ship, onTheLine(0, 0), { u: 0, v: 0, r: 0 });
+  Object.assign(tackleOf(me).find((a) => a.id === "stream")!, { where: "down", lead: "stern", hauls: true, at: onTheLine(0, -170), out: 170, bitten: true }); delete me.clearSince;
+  const asked = () => anchorChecks(w).some((f) => f.kind === "stream-offered");
+  w.channel!.sand = { since: w.t - 600, last: w.t - 30, says: "lifts" }; expect(asked()).toBe(false);
+  w.channel!.sand.last = w.t - 400; expect(asked()).toBe(true);
 });

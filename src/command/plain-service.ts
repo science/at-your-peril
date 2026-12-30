@@ -330,6 +330,8 @@ const HOISTED_OUT: readonly Row[] = [
 
 /** In the pilot's channel: the marks, the bar, the pool, and the way out. */
 const CHANNEL: readonly Row[] = [
+  // Fired into by the field-piece, with the bar shut (T284): what may be done is what he is told of when he asks what is to be done.
+  [/^(?:what|is there anything|anything|how) (?:can|should|shall|do|could|that) ?(?:we|i)?(?: can)?(?: do)? (?:about|against|with) (?:that |their |field |french )*(?:gun|piece|cannon|field-piece|fieldpiece)$|^(?:can|how do|how can|could) we get (?:out|clear|away) (?:of|from) (?:(?:range|reach)(?: of)? ?)?(?:(?:that |their |field |french )*(?:gun|piece|cannon|field-piece|fieldpiece))?$|^(?:get|take|bring|move) (?:her|us|ship) out of (?:range|reach)(?: of .*(?:gun|piece|cannon))?$/, "what now"],
   [new RegExp(`^what (?:bearing|compass bearing)(?: (?:is|has|on|does))? ${LAND_MARK}(?: (?:on|at|have|bear|now|from (?:here|us)))*$`), (_, a) => `take a bearing of the ${a}`],
   [/^how long (?:(?:till|until|before|for) (?:we|she|us)(?: (?:are|is|get|reach|make|come|arrive|to reach|to get))?(?: (?:at|to))?|(?:will|would) it (?:take|be)(?: us| her)? (?:to|till|until|before)(?: (?:we|she))?(?: (?:reach|get|make|are|is|come|sail))?(?: (?:to|at))?|to (?:reach|get to|make)|is it to) entry$|^(?:when|how soon) (?:will|shall|do|can) (?:we|she) (?:be at|reach|get to|make|arrive at) entry$/, "how do we get to the entry"],
   [/^bring (?:her|us|ship) to(?: an)? anchor (?:in|in to) pool$|^(?:come|bring up) to anchor in pool$|^(?:anchor|moor) (?:her|us|ship) in pool$/, "anchor in the pool"],

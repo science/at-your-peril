@@ -24,6 +24,7 @@ const WAITS: Record<string, string[]> = {
   boats: ["wait until the boats are back", "wait for both boats", "wait till both boats are back", "wait for the boats to come back", "wait for the boats", "wait until both the boats are alongside"],
   surf: ["wait until the surf goes down", "wait for the sea to go down", "wait till the surf dies down", "wait until the waves are smaller", "wait until the sea is calmer", "wait until it is safe to land", "wait until the surf eases"],
   rock: ["tell me when you see the white rock", "call me when the white rock shows", "let me know when you can make out the white rock", "wait until we see the rock", "tell me when the white rock can be seen again"],
+  light: ["tell me when there's a light on the beach", "let me know when you see a light ashore", "call me when a light shows on the beach", "tell me as soon as there is a signal from the shore"],
   afloat: ["wait until she floats", "wait for the tide to lift us", "wait until we are afloat"],
 };
 

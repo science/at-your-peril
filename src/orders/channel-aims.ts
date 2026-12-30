@@ -1,5 +1,6 @@
 /** The aims of the evening in the pilot's channel (docs/design/the-pilots-channel.md, PC2): the way in, the landing's own while she lies in the pool, and the way out before the bar shuts. */
-import { onSand, sandCloseAboard, shutIn, type OnSand } from "./channel-sand.ts";
+import { onSand, sandCloseAboard, shutIn, TO_THE_BAR, tooLateToWeigh, type OnSand } from "./channel-sand.ts";
+import { fieldPiece, gunsBearing, gunServed } from "./field-gun.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
@@ -41,6 +42,17 @@ export function outOrders(world: World, sweeps: boolean): string[] {
   const me = ours(world), by = sweeps && !sweepsOut(me), helm = me.crew.helm.order, out = outCourse(world), weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh);
   return [...(sweeps && sailsSet(me) ? ["take in all sail"] : []), ...(by ? ["out sweeps"] : []), ...(me.crew.moored && !weighing ? ["weigh anchor"] : []),
     ...((!me.crew.moored && helm.kind === "course" && Math.abs(norm180(helm.heading - out)) < STEERS_SO) || me.afterWeigh?.some((x) => x.kind === "steer" && Math.abs(norm180(x.heading - out)) < STEERS_SO) ? [] : [`steer ${compassWords(out)}`])];
+}
+/**
+ * Shut in, and the morning's water to come. The first lieutenant asked to weigh, for there would be water by the time that she was down to it, and to "what now?" said in the same minute
+ * that she was to lie in the pool; and with the field-piece firing into her he had no other word than that (T284). What the gun may do and which guns of hers bear is told; what to do of it is the captain's.
+ */
+function shutAim(world: World, opens: number, out: string): string {
+  const me = ours(world), shut = `The bar is shut till ${aboutTimeWords(opens)}`, goes = world.t >= opens - TO_THE_BAR, gun = gunServed(world) ? fieldPiece(world)! : null, bear = gun ? gunsBearing(world, gun) : 0;
+  const fire = gun ? ` That field-piece will fire into her till she is out of its reach, and ${bear ? `${countWords(bear)} of our guns ${bear === 1 ? "bears" : "bear"} on it` : "none of our guns bears on it"} as she lies.` : "";
+  if (!me.crew.moored) return `${shut}, and there will be water by the time that she is down to it: stand ${out}, with the lead going.${fire}`;
+  if (goes) return `${shut}, and there will be water by the time that she is down to it: weigh, and stand ${out}.${fire}`;
+  return gun ? `${shut}. From about ${aboutTimeWords(opens - TO_THE_BAR)} she may weigh, and find water on it when she is down to it.${fire}` : `${shut}: lie in the pool, and go out on the morning tide.`;
 }
 /** Steering within this (deg) of a course, she steers it. */
 const STEERS_SO = 3;
@@ -220,7 +232,8 @@ export function channelStep(world: World): LevelStep | null {
       ...(Math.abs(norm180((me.crew.helm.order.kind === "course" ? me.crew.helm.order.heading : me.ship.heading) - outCourse(world))) < 12 ? {} : { remind: `There's water on the bar for her yet, sir, but not for long. Shall we hold on, and have her over it? (steer ${compassWords(outCourse(world))})` }),
     };
     const soon = !!bar && !!barLeft(world) && bar.until - world.t < 3600;
-    if (shut) return { aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
+    if (shut) return { aim: shutAim(world, shut.opens, out) };
+    if (tooLateToWeigh(world)) return { aim: `The bar shuts at ${shuts}, and she'd not be down to it by then: lie in the pool, and go out on the morning tide.` };
     const orders = outOrders(world, sweeps);
     return {
       aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts${soon ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,

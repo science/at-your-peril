@@ -9,6 +9,7 @@
  * ground within a kilometre behind it (a cliff behind a beach), seen by the one rule of sight (`clarity.ts`).
  */
 import { waypointName } from "./waypoints.ts";
+import { channelStage } from "./channel.ts";
 import { ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
 import { markInTheDark } from "./channel-sight.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
@@ -113,7 +114,8 @@ export function watchTheLand(world: World, dt: number): GameEvent[] {
   const seen = landInSight(world);
   if (!seen) return [];
   const again = w.lastSeen !== undefined;
-  const told = again && world.t - w.lastSeen! <= LOST_FOR;
+  // In the pilot's channel it is the beach that she has lain under all night: "the land, on the larboard quarter, close", as she weighed from it (T284).
+  const stage = channelStage(world), told = again && (world.t - w.lastSeen! <= LOST_FOR || stage === "pool" || stage === "line");
   Object.assign(w, { lastSeen: world.t, bearing: seen.nearest });
   if (told) return [];
   const heading = ours(world).ship.heading;

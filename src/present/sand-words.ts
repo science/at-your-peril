@@ -28,6 +28,7 @@ export function onSandWords(f: Facts): string {
 export function timeToWeighWords(f: Facts): string {
   const until = aboutTimeWords(Number(f.until));
   if (f.morning) return `${f.from ? `There'll be water on the bar from ${hour(Number(f.from))}, sir, and it will be that before we're down to it` : `There's water on the bar, sir, till ${hour(Number(f.until))}`}.${f.gun ? " I'd not give that gun another round at us." : ""} Shall we weigh?`;
+  if (f.late) return `There's water on the bar till ${until}, sir, and we'd not be down to it by then if we weighed this minute. She'll have to lie here for the morning tide.`;
   const why = f.dry ? ` If it shuts on us she'll be sitting on dry sand by ${hour(Number(f.dry))}, and she can't turn her broadside to anything. They've only to bring one field-piece down to that beach, ${f.beach}, and we could do nothing but sit and be fired into.` : "";
   return `It's time we were away, sir: there's water on the bar till ${until}, and none after it.${why} Shall we weigh?`;
 }

@@ -429,7 +429,7 @@ describe("the first lieutenant's reminder", () => {
   });
 
   it("with more than one thing to be done, does the first and says what comes after", () => {
-    const s = inPool(at(19), false), w = s.clock.world;
+    const s = inPool(at(18, 40), false), w = s.clock.world;
     w.wind.meanDir += 22; // west by north: too near the way out for her to lie it, so that the sweeps come first
     expect(say(s, "next")).toMatch(/Shall we get her out\?/);
     const said = say(s, "yes");
@@ -451,7 +451,7 @@ describe("the first lieutenant's reminder", () => {
   });
 
   it("is not told at every next: asked again, he asks whether to run on, and yes runs the clock", () => {
-    const s = inPool(at(19), false), w = s.clock.world, t = w.t;
+    const s = inPool(at(18, 40), false), w = s.clock.world, t = w.t;
     expect(say(s, "next")).toMatch(/Shall we get her out\?/);
     expect(say(s, "next")).toMatch(/Run on until something turns up/);
     s.clock.autoPause = "normal"; // with it off he runs the four hours out, a minute's work for the machine
@@ -460,8 +460,8 @@ describe("the first lieutenant's reminder", () => {
   });
 
   it("proposes nothing in this level that the parser does not read", () => {
-    const worlds: World[] = [start(), inPool().clock.world, inPool(at(19), false).clock.world];
-    const away = inPool(at(19), false).clock.world; tackleOf(ours(away)).forEach((a) => { if (a.where === "down") a.where = "aboard" as never; }); worlds.push(away);
+    const worlds: World[] = [start(), inPool().clock.world, inPool(at(18, 40), false).clock.world];
+    const away = inPool(at(18, 40), false).clock.world; tackleOf(ours(away)).forEach((a) => { if (a.where === "down") a.where = "aboard" as never; }); worlds.push(away);
     const dark = start(); Object.assign(ours(dark).ship, onTheLine(-900), { heading: PILOTS_LINE, u: 1.5 }); dark.t = at(17, 30); worlds.push(dark);
     const pool = start(); Object.assign(ours(pool).ship, onTheLine(110), { heading: PILOTS_LINE, u: 1 }); pool.t = at(16, 30); worlds.push(pool);
     const laid = session(); say(laid, "lay off the entry for me"); laid.clock.world.t = at(15, 40); worlds.push(laid.clock.world);

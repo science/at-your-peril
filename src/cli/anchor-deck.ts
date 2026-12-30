@@ -13,6 +13,7 @@ import {
   freeIn, BEND_S, CAT_S, HAWSE_HEIGHT, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, buoyCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
   anchorEndsSailing, comingUp, letGoHere, weighThen,
+  capstanMen,
 } from "../orders/anchors.ts";
 import { aimAbout, ANCHORS, dropAim, keepAim } from "../orders/kept.ts";
 import { turningToWeigh, turnThenWeigh } from "../orders/turn-first.ts";
@@ -222,9 +223,16 @@ function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const sprung = them.some((x) => x.spring);
   const weighed = them.filter((x) => weigh(world, v, x.id).ok);
   if (!weighed.length) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
-  const minutes = minutesWords(Math.max(...weighed.map((x) => freeIn(world, x))));
-  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${sprung ? "the spring cast off, " : ""}${weighed.map((x) => anchorWords(x.id)).join(" and ")} will be a-weigh in about ${minutes}, and catted ${minutesWords(CAT_S)} after.`;
+  // With the hands at the guns and the sweeps there are fewer at the bars, and the cable comes in the slower ("about six minutes", and it was seventeen: T284).
+  const part = Math.min(1, ...weighed.map((x) => (x.work?.kind === "heave" ? x.work.men / capstanMen(v) : 1))), secs = Math.max(...weighed.map((x) => freeIn(world, x))) / Math.max(0.1, part), minutes = minutesWords(secs);
+  // A cable's length of the stream cable to come in by hand: with the tide running out, or a gun firing, he may not have so long, and nobody told him of the other way (T284).
+  const slips = secs > LONG_WEIGHING ? ` If you can't wait for that, sir, I'll slip it, and we leave the anchor. (slip ${weighed.map((x) => anchorWords(x.id)).join(" and ")})` : "";
+  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${sprung ? "the spring cast off, " : ""}${weighed.map((x) => anchorWords(x.id)).join(" and ")} will be a-weigh in about ${minutes}, and catted ${minutesWords(CAT_S)} after.${part < SHORT_AT_BARS ? " I've not the hands for the bars that I'd like: the rest are at their other work." : ""}${slips}`;
 }
+/** With no more than this part of the capstan's men at it, he says so. */
+const SHORT_AT_BARS = 0.7;
+/** An anchor so long in coming (s), he says that it may be slipped. ESTIMATE. */
+const LONG_WEIGHING = 1200;
 
 /** What he says when his offer to turn her first is taken up, or not (T254, turn-first.ts), and the anchor weighed as it was answered. `then` words the orders that wait. */
 export function turnFirstAnswer(world: World, asked: Inquiry, yes: boolean, then: (specs: OrderSpec[]) => string, weighFirst: (specs: OrderSpec[]) => string[]): string[] {

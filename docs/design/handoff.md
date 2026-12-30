@@ -15,6 +15,18 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Mission 2 played by a newcomer, the channel's bad nights (2026-12-30, T284)
+
+`docs/review/mission-2-newcomer-2.md` says what was played, what was mended and what is open. What to know before changing this ground:
+
+- **The live path and the offline path part in `session.ts`.** `understand` (live) noted every line as the captain's word (`noteCaptain`), "next" with the rest, and an officer who waits for the captain to be silent never spoke. `LETS_TIME_BY` keeps the lines that only let time go by out of it. A replay of the same game, which goes by `execute`, showed nothing wrong: try a fault in both.
+- **`src/orders/pilots-word.ts`** keeps the course that the pilot last called. Whatever asks "what is the pilot's course?" asks it, and nobody works one out beside it.
+- **`channel-sand.ts`:** `verdict` (lifts, near, stays) with a hand's breadth to change his mind; `mayHeaveOff`; `tooLateToWeigh` and `AT_THE_BEST` (the last minutes of the bar's water); `TO_THE_BAR` is shared with `shutAim` in `channel-aims.ts`, so that the question and "what now?" agree in the morning.
+- **`goingIn` in `channel.ts`** is false once a night on the sand has gone by its low water: the morning's tide is to go out by.
+- **`POOL_NEAR` is 600 m** (it was 750): measured over fourteen evenings, doing as the pilot says and nothing else.
+- **`ParseContext.jollyOut`:** the jolly boat away is no vessel, and is not in `ours.boats`. Orders to "the boats" ask it.
+- Tests: `test/orders/channel-one-voice.test.ts`.
+
 ## Two boats readied in one order (2026-12-29)
 
 The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had the second refused, "The hands are at the tackles already, sir." Tests: `test/cli/two-boats-readied.test.ts`, `test/crew/boats.test.ts`.

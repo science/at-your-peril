@@ -94,11 +94,16 @@ function watchChecks(world: World, v: Vessel): Seen[] {
   return [noticed("riding-hard", { due: world.t, facts: { anchor: anchorName(hard.id), ...facts, ...(holding.length > 1 ? { both: "yes" } : {}) }, matter: hard.id, proposal })];
 }
 
+/** So long (s) off the pilot's sand, she is off it. ESTIMATE. */
+const OFF_FOR_GOOD = 240;
 /**
  * She floats, and the anchor laid out to haul her off is out yet: it holds her where she is, and nobody said so. Her sweeps pulled against it for forty minutes, till the bar
  * shut on her (played as told, 2026-12-28). Riding to a bower, or among the pilot's sands, he would slip it, for to weigh it hauls her to it; with nothing else down, weigh it.
  */
-function hauledChecks(v: Vessel): Seen[] {
+function hauledChecks(world: World, v: Vessel): Seen[] {
+  // Lifting and touching yet on the flood, she wants it still: "Ready to heave", and in the same minute "Shall I weigh it?" (T284).
+  const sand = world.channel?.sand;
+  if (sand && world.t - sand.last < OFF_FOR_GOOD) return [];
   // The hands heaving on it yet are doing her no good either: she lay two hours and a half to one that came home as fast as it was hove in (a newcomer's play, 2026-12-28).
   const tackle = tackleOf(v), a = tackle.find((x) => x.hauls && x.where === "down" && (!x.work || (x.work.kind === "heave" && !x.work.weigh && v.clearSince === undefined)));
   if (!a) return [];
@@ -109,7 +114,7 @@ function hauledChecks(v: Vessel): Seen[] {
 /** The first lieutenant, she fast aground: the stream anchor (else the kedge) carried out the way she came on. */
 function agroundChecks(world: World, v: Vessel): Seen[] {
   const g = v.ship.aground;
-  if (!g) return hauledChecks(v);
+  if (!g) return hauledChecks(world, v);
   // In the pilot's channel it goes across to the deep water, and is offered only where it can serve (channel-sand.ts).
   const sand = onSand(world);
   // Nor where he has her in hand for the morning already (shut-in.ts); touching again on the way out, that is another matter.

@@ -803,7 +803,9 @@ function byWind(world: World, steer: number): { by?: string } {
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
-  const c = world.channel, me = ours(world), stage = channelStage(world), s = marksAsSeen(world), out: Seen[] = [], goingIn = world.t < barTop(world);
+  const c = world.channel, me = ours(world), stage = channelStage(world), s = marksAsSeen(world), out: Seen[] = [], 
+    // The morning's water after a night shut in is to go out by: he asked to let go the anchor again, ten minutes after she had weighed under fire (T284).
+    goingIn = world.t < barTop(world) && !(c?.night && world.t > c.night.low);
   const under = !me.crew.moored && !me.ship.aground;
   if (s) { c.lost = { open: s.open, on: s.on, run: 0, t: world.t }; delete c.dark; }
   watchMarks(world, s, !!s && isOpen(s));

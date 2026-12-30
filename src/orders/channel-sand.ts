@@ -72,9 +72,11 @@ function verdict(world: World, over: number | null): SandVerdict["says"] {
 /** In the morning, with her bowers dug in and the hands heaving, she wants so much the less (m). */
 const hoveUpon = (world: World): number => { const n = world.channel!.night; return n && world.t > n.low && n.readied?.includes("bowers") ? BOWERS : 0; };
 
+/** From so long (s) before the low water it is the morning's tide that he speaks of: told as the tide turned, it was told again a minute after, as the morning's (T284). */
+const ABOUT_LOW = 1200;
 /** What he has to say of it, for telling once: of this grounding, and of this tide; and that she stays, when he had said otherwise, is a thing by itself (T284: the morning's tide failed her, and he had said "she stays" the evening before). */
 const sandMatter = (world: World, says: SandVerdict["says"], s: { since: number; was?: string }): string =>
-  `${says}|${Math.round(s.since)}${world.channel?.night && world.t > world.channel.night.low ? "|morning" : ""}${says === "stays" && s.was ? "|after" : ""}`;
+  `${says}|${Math.round(s.since)}${world.channel?.night && world.t > world.channel.night.low - ABOUT_LOW ? "|morning" : ""}${says === "stays" && s.was ? "|after" : ""}`;
 
 /** Kept as he finds it, once she has done running up the sand. */
 function keepVerdict(world: World, sand: OnSand | null): void {
@@ -153,9 +155,17 @@ function timeToWeigh(world: World): Seen[] {
   // With no boat gone down to light the bar he waits so long for one to be sent, and then asks all the same.
   if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!guideAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
   if (!meet && (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
+  if (tooLateToWeigh(world)) return [noticed("time-to-weigh", { grace: 0, matter: "late", facts: { until: String(Math.round(bar.until)), late: "yes" }, proposal: null })];
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)), ...whyNow(world) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
 
+/** The anchor weighed and the ship down to the bar, at the best (s): with less than this left of its water she'll not be over it (T284: "It's time we were away. Shall we weigh?", with a minute left). ESTIMATE: five minutes at the capstan and fourteen cables at six knots, less the dozen minutes that the foot he keeps in hand is worth (a newcomer's play, 2026-12-30: she went over it some minutes after his hour). */
+const AT_THE_BEST = 420;
+/** At anchor in the pool with too little of the bar's water left to get down to it. */
+export function tooLateToWeigh(world: World): boolean {
+  const bar = barWater(world);
+  return !!bar && !!ours(world).crew.moored && channelStage(world) === "pool" && world.t >= bar.from && world.t < bar.until && bar.until - world.t < AT_THE_BEST && !ours(world).anchors?.some((a) => a.work);
+}
 /** Within so much of her line of keel (deg), the beach is ahead or astern of her. */
 const ALONG_KEEL = 45;
 /** Why she must not be shut in, told with the first asking and not again (the user, 2026-12-29): when the sand will be dry about her, and how the beach lies from her as she lies. */
@@ -169,7 +179,7 @@ function whyNow(world: World): Record<string, string> {
 }
 
 /** She is so long from the pool to the bar (s), the anchor up: he asks so much before there is water on it. ESTIMATE. */
-const TO_THE_BAR = 900;
+export const TO_THE_BAR = 900;
 /** The night gone by on the sand, and the morning's water coming: he does not wait to be asked. */
 function morningWater(world: World): Seen[] {
   const v = ours(world), bar = barWater(world);
@@ -218,7 +228,7 @@ export function sandChecks(world: World): Seen[] {
   // While she may be hove off, or the hands are at it, it is not given up.
   const heaving = !!sand && (mayHeaveOff(world) || (!shut && (ours(world).anchors ?? []).some((a) => a.where === "down" && a.work?.kind === "heave")));
   if (((sand && !sand.lifts) || shut) && !heaving && landingDone(world) && !world.channel!.night?.readied && !world.channel!.night?.sat) {
-    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : sand && !shut ? { sits: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
+    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : sand ? { sits: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
   }
   return out;
 }

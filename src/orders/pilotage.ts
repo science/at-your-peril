@@ -22,7 +22,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { PULL_PLAIN } from "./landing.ts";
 import { placeTarget } from "./level-orders.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
-import { chartBottom, chartDangers, chartSays, chartSaysAtLeast, coastPoint, DEFAULT_EPOCH, rocky, tideAtLeast, tideHeight, tideTurns, type Bottom } from "../coast/coast.ts";
+import { depthAt, chartBottom, chartDangers, chartSays, chartSaysAtLeast, coastPoint, DEFAULT_EPOCH, rocky, tideAtLeast, tideHeight, tideTurns, type Bottom } from "../coast/coast.ts";
 import { streamAt } from "../coast/streams.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -458,9 +458,11 @@ function losingWater(world: World, v: Vessel): Seen | null {
   // Lifting and touching on the pilot's sand: what the tide will do for her there is told already (channel-sand.ts).
   if (v === ours(world) && world.channel?.sand && world.t - world.channel.sand.last < 600) return null;
   const at = { x: v.ship.x, y: v.ship.y }, draught = draughtOf(v);
-  if (believedDepth(world, v, at).depth < draught) return null; // on the ground already, or as good as
+  // In his own pool the pilot has the ground as it is, and not as the chart has it: "in about thirty minutes", and she sat down in eleven (T284).
+  const stage = v === ours(world) ? channelStage(world) : null, water = (t: number) => (stage && stage !== "offing" ? depthAt(world, at, t) : believedDepth(world, v, at, t).depth);
+  if (water(world.t) < draught) return null; // on the ground already, or as good as
   for (let s = TIDE_STEP; s <= TIDE_AHEAD; s += TIDE_STEP) {
-    if (believedDepth(world, v, at, world.t + s).depth < draught) {
+    if (water(world.t + s) < draught) {
       // One matter where she lies, however she swings about her anchor: said once, and again only when the ground
       // is nearer in time by a step of LOSING_SOONER (T89: said four to six times in a quarter of an hour).
       return noticed("losing-water", { grace: 0, facts: { seconds: String(s) }, matter: "here", level: LOSING_SOONER.filter((x) => s <= x).length, proposal: null });
@@ -937,6 +939,8 @@ function soundIn(world: World, v: Vessel): Seen | null {
   const kn = Math.hypot(v.ship.u, v.ship.v) / KNOT, held = v.sailOrder?.spec;
   // Once he has asked, a lull that takes her under it does not take the question back: he would ask of every gust.
   const o = world.officers, open = o.inquiry?.kind === "sound-in";
+  // The Jersey pilot has the marks before him and is calling her courses by them: that he himself would not swear to her within a mile is nothing to stop her for (T284).
+  if (v === ours(world) && pilotAnswers(world)) return null;
   if ((kn <= LEAD_KN && !open) || (held?.kind === "keep-speed" && held.kn < LEAD_KN) || !standingInUnsure(world)) return null;
   const doubt = doubtOf(world);
   if (!o.memory[IN_MATTER]) o.unsure = { doubt, level: 0 };
