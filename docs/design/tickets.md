@@ -144,7 +144,7 @@ The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in q
 11. **`mem-master`:** he points into empty air and looks elsewhere. Either he looks and points aft past us, with his face seen, or better he calls up to topmen in sails that are out of the picture, above and behind us: "he is calling up to the topmen, which is the right subject for him".
 12. **The charts:** every painted chart gets its real figures back (`chart-back.py`). The compass rose is to be "ornate and period looking". And an easter egg in `breakfast-chart`: Renouf's somewhat chubby hand, its index finger "pointing to exactly where the pool is". The place is worked out from the game's own chart and the finger measured against it. Nothing in the game's words speaks of it.
 
-**B. Photographed again first (Unreal and Blender: the card, and up to 25 GB)**
+**B. Photographed again first (Unreal and Blender: the card, and up to 25 GB)** *Done 2026-12-30, with `gangway-count`, `gangway-armand` and `deck-morning` besides, $1.47, waiting on the user's judgement of `.claude/day-2026-12-30/pictures/look-again.html`.*
 1. **`supper-table`: "this doesn't work as an image."** The chevalier and Mademoiselle Corlay are far too large beside the others: the camera is too near and too wide. It goes back, through the bulkhead if it must ("I think you can take liberties with camera position"), with a longer lens, till heads at the near and far sides are nearly of a size. They look at each other and talk, "not jolly but each should be posed in life". Mr Ashby is at the table. The food is what is eaten at sea, in deep dishes and bowls that will not slide, with fiddles on the table if it is right for the time.
 2. **`gangway-lantern`:** the light and the people are good; their arms are not all behind their backs. The chevalier wears a sword.
 3. **`council-table`:** the master is seated, his hands on the chart and the table, perhaps holding the dividers. "He should be serious and concerned, with just slight squint ... that admits he is always sunny in disposition".
@@ -153,7 +153,7 @@ The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in q
 6. **`breakfast-penhallow-plain`:** here alone he is jolly, looking right at us: "open faced and guileless".
 7. `breakfast-renouf-remembering` is excellent as it is, but for the spectacles.
 
-**C. Then the rest of the mission's cards,** by the same three rules, and all that is approved into the game (`the-jersey-scenes.md`, step 7). *First half done 2026-12-30, $2.85: the twenty-two cards with a good photograph painted, waiting on the user's judgement of `.claude/day-2026-12-30/pictures/look-rest.html`. `gangway-count` and `gangway-armand` want a new photograph (`NOTES-rest.md` there says what).*
+**C. Then the rest of the mission's cards,** by the same three rules, and all that is approved into the game (`the-jersey-scenes.md`, step 7). *First half done 2026-12-30, $2.85: the twenty-two cards with a good photograph painted, waiting on the user's judgement of `.claude/day-2026-12-30/pictures/look-rest.html`. `gangway-count` and `gangway-armand` were photographed again and painted in part B.*
 
 **The money:** $13.58 of $30 is spent. A and B with second tries should come to $5 or $6, and the rest of the cards about $4.
 

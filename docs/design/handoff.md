@@ -21,6 +21,17 @@ it once after the rebase, because where both sides changed the same lines both v
 - **A look is a showing:** `seenOff` in `src/exercise/week-feint.ts` is the one place that says so. At the council `lookDraws` (`council-plans.ts`) silences "it wakes them" and gives the proposer his reason (`look-draws`, `council-words.ts`). Tests: `test/exercise/week-feint.test.ts`.
 - **Erquy sitting up, played:** `RaidLevelOptions.sitting` and `RaidGround.sitting`, the place of the last raid by its name; `guardAdded` (it was `doubled`) and `awaited` in `src/orders/raid-warned.ts`. `week.alarmed` goes before it, and the two are never together. The evening's report says that they had been sitting up. Tests: `test/orders/raid-warned.test.ts`. Figures: `batteries.md`.
 - **There is no option for it by itself** (as `--alarmed` is for a warned coast): it comes from the career's week alone.
+## Nine pictures photographed again, with their hands (2026-12-30, T286 part B)
+
+For the user to judge: `.claude/day-2026-12-30/pictures/look-again.html` in the main checkout, with `NOTES-photographs.md` beside it. Nothing of it is in `public/` or in the game.
+
+- **Hands can be done.** `POSES` in `tools/scene/unreal/coat/coat.py` bends the figure's own arms and fingers, the photograph has the true hand in the true light, and the paint finishes it. What the hand holds is told to the paint in words (a glass, a spoon, a hat by its brim). A hand that the photograph hides can be asked for too, where the sleeve shows plainly where it ends.
+- **A man leans** by `bend` in `shots.json`: the head and the clothes fit an upright figure only, so it is the camera and the light that are tilted, and he is laid into the level room.
+- **A group at a table** is taken from far off with a long lens (`supper-table`: 5 m, 21 degrees), with nothing between: heads near and far are then of a size.
+- **`part.py`** paints one part of a painting again and lays it back through soft ellipses, for five cents. A whole picture painted again changes everybody in it.
+- **`jersey-again.py`** has the words. What it told the paint about a chart in a room does not hold: `chart-back.py` puts the figures back.
+- **For the next photographs:** a figure's feet may end in the air when he bends (hide them, or tell the paint). A gun at night photographs black; the paint gives it its gleam.
+
 ## The cards of mission 2 that had a photograph, painted (2026-12-30, T286 part C, first half)
 
 For the user to judge: `.claude/day-2026-12-30/pictures/look-rest.html` in the main checkout, with `NOTES-rest.md` beside it. Nothing of it is in `public/` or in the game.
@@ -30,7 +41,7 @@ For the user to judge: `.claude/day-2026-12-30/pictures/look-rest.html` in the m
 - **The paint makes a ship's side bare and her rig wrong** unless the spars, the sails and the number of ports are told one by one. It paints the flag of 1801 every time, and again in every later try: `mend.py council-sails-flag` lays the mended one back.
 - **It gives Renouf an earring in whichever ear is seen.** The ring is in his left ear only.
 - **A chart:** from straight above, with a sheet drawn large (`pilotsheet.ts`, the pilot's bay with four pencil crosses; the first try had the bearings and a ring, which gave the captain's puzzle away), it keeps the drawing. In a room it does not: `chart-lay.py` lays the real sheet on by places read off the painting.
-- **Not painted:** `gangway-count` and `gangway-armand`, whose photographs are no good.
+- **Not painted here:** `gangway-count` and `gangway-armand`, whose photographs were no good; done in part B, above.
 
 ## The first paintings mended by the paint alone (2026-12-30, T286 part A)
 

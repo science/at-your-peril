@@ -14,8 +14,12 @@ LIES["dauvergne-chart"] = ["0,885 165,832 290,788 330,790 340,835 205,892 0,978"
                            "170,620 262,650 258,676 222,672 188,712 160,712", "1062,600 1112,580 1118,668 1094,664 1086,634 1062,640"]      # and the two curled corners, where the sheet stands up and the paint's own lines are right
 # Where the chart itself is, when it lies in sun and in shadow and cannot be told by its colour.
 SHEET = {"dauvergne-chart": "180,630 215,652 265,660 500,652 800,637 1000,630 1060,612 1096,590 1108,680 1163,870 1220,1070 0,1070 0,900 66,870 158,712"}
+SHEET["council-both"] = "212,938 580,934 815,942 1000,934 1200,930 1290,914 1374,1069 32,1069"
+LIES["council-both"] = ["60,960 120,890 215,890 222,960 205,985 165,1002 60,1002", "590,860 720,870 770,900 782,962 771,1012 755,1012 744,985 734,1010 722,1010 722,994 690,1014 655,1014 610,962", "1040,980 1066,900 1100,860 1190,870 1192,990 1160,1026 1090,1026"]
+SHEET["council-table"] = "364,696 520,704 700,702 900,702 1100,692 1216,686 1294,836 1398,1010 1408,1030 1392,1047 1300,1055 1150,1062 1000,1069 110,1069 78,1060 172,952 300,790"
+LIES["council-table"] = ["505,690 660,690 660,752 646,762 634,762 626,744 616,760 604,760 598,752 566,762 520,722", "836,690 960,690 960,770 850,772 838,748", "0,780 345,815 345,942 180,950 0,975"]
 # Where the compass rose is, in the photograph and in the paint (an ellipse, as above): its black is broader than any figure's, and its paper is looked for further off.
-ROSE = {"breakfast-chart": "1510 948 92 88 0"}
+ROSE = {"breakfast-chart": "1510 948 92 88 0", "council-table": "1297 1006 66 36 0"}
 assert not os.path.exists(out), out + " is there already"
 
 
