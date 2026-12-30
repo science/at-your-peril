@@ -17,7 +17,7 @@ in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-orde
 
 ## Underway (handed out 2026-12-19, during the UAT)
 
-### T282. The user's evening of 29 December in the pilot's channel: 116 of the 120 *Points 1 to 6 built 2026-12-29; 7 to 11 being built the same night.*
+### T282. The user's evening of 29 December in the pilot's channel: 116 of the 120 *Built 2026-12-29, all eleven; waiting on the user's play of the whole mission.*
 
 Journal `2026-12-30T01-55-54-pilots-channel.jsonl`, seed 48143. The user: "I left only 4 soldiers on the beach, and if I hadn't had to fight with the master about sails and heading, I probably could have gotten them all."
 
