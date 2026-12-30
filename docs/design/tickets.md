@@ -72,7 +72,7 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - **On the roadmap, not now:** asking for it costs the captain some of his officers' regard, and he is told so before it is drawn.
 - **"Hoist out both boats"** does what a yes to the first lieutenant's own offer does.
 
-### T285. The night of 29 December on the host: start here (the user, 2026-12-29)
+### T285. The night of 29 December on the host: start here (the user, 2026-12-29) *Done in the night of 2026-12-29: the pictures wait for the user to judge, and mission 2 is ready to play.*
 
 The user: "I want to re-run the rendering tonight of the characters we agreed to change. And then build some painted images for reference/review". And: "budgets for costs can increase upward by $10 for the night's work".
 
@@ -99,7 +99,7 @@ The user: "I want to re-run the rendering tonight of the characters we agreed to
 
 **As left on dev-1:** see `.claude/night-2026-12-29/lead/NOTES.md`, written last of all.
 
-### T284. Mission 2 played whole by a newcomer, with the channel's night in it (2026-12-29) *Begun on dev-1 and paused; to be gone on with on the host.*
+### T284. Mission 2 played whole by a newcomer, with the channel's night in it (2026-12-29) *Done 2026-12-30: played whole and in its bad nights, twice over; `docs/review/mission-2-newcomer-2.md`.*
 
 The user is to play mission 2 from the inn to Jersey and back, and should not be the one to find a dead end. An agent plays it first, from the web pages alone, knowing nothing of the code.
 
@@ -110,7 +110,7 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
-### T283. The changed faces built, and a first set of paintings for the user to judge (the user, 2026-12-29) *For the host, with dev-1 shut down.*
+### T283. The changed faces built, and a first set of paintings for the user to judge (the user, 2026-12-29) *Done 2026-12-30: 35 paintings, $3.95; `look.html` waits for the user, and nothing more is painted till then.*
 
 **Built in the night of 2026-12-29 (handoff log, "T283"); waiting on the user's judgement of `.claude/night-2026-12-29/pictures/look.html`.** Taken without an answer from the user: `PrinceThree` for d'Auvergne and `AbbeTwo` for the abbé, with `PrinceOne` and `AbbeOne` built and painted as the second choices. The 21 pictures were taken again and the first set painted, for review only. **Asked of the user:** which d'Auvergne and which abbé; whether the others may be painted; whether every painted chart gets its own figures back; whether the master's old painting is replaced; Mr Lisle's looks, for `cards.json` has him straw-haired and narrow and `mission-3-sketch.md` with light brown hair and a wide mouth; and Mr Sayle's looks, for which those of `mission-3-sketch.md` are proposed (30, tall and stooping, a smooth careful oval face, fair, a little stout, the best linen aboard, slow to laugh).
 
