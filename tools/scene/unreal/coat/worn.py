@@ -18,9 +18,10 @@ for l in open(f"{WORK}/{name}-Face.obj"):
     elif a[0] == "f": fs.append([int(i) - 1 for i in a[1:]])
 M = [Vector((x, -y, z)) for x, y, z in json.load(open(f"{WORK}/{name}-marks.json"))]
 head = BVHTree.FromPolygons(vs, fs)
-eyes = [sum((M[i] for i in q), Vector()) / 4 for q in ((51, 52, 53, 44), (35, 36, 37, 20))]
+tip = min(M, key=lambda p: p.y); near = [[p for p in M if (p - tip - Vector((s * 3.5, 4.1, 4.5))).length < 1.35] for s in (1, -1)]      # found by where they are from the tip of the nose: Epic numbers them afresh for each face
+eyes = [sum(q, Vector()) / len(q) for q in near]
 eyes = sorted(eyes, key=lambda p: -p.x)                             # his left first
-mid = (eyes[0] + eyes[1]) / 2; mid.x = 0; top = max(v.z for v in vs); print("AYP eyes", [tuple(round(c, 1) for c in e) for e in eyes], "top", round(top, 1), "tip of the nose", tuple(round(c, 1) for c in M[64]))
+mid = (eyes[0] + eyes[1]) / 2; mid.x = 0; top = max(v.z for v in vs); print("AYP eyes", [tuple(round(c, 1) for c in e) for e in eyes], "top", round(top, 1), "tip of the nose", tuple(round(c, 1) for c in tip))
 
 
 def mat(n, rgb, rough, metal=0):

@@ -26,6 +26,7 @@ OWN = {"Count": dict(blue=(0.030, 0.0165, 0.0085), white=(0.33, 0.27, 0.18)),   
        "Corlay": dict(blue=(0.0055, 0.0080, 0.0170), white=(0.030, 0.024, 0.022), cloak=(0.030, 0.0185, 0.0105)),
        "Renouf": dict(blue=(0.0065, 0.0110, 0.0230), white=(0.30, 0.27, 0.21)),
        "Penhallow": dict(white=(0.30, 0.245, 0.155))}
+for new, old in {"AbbeOne": "Abbe", "AbbeTwo": "Abbe"}.items(): OWN[new] = OWN[old]          # the faces made on 2026-12-29 wear what the man they are to be wore
 HANDS = {"Carrow": (0.50, 0.285, 0.205)}                              # years ashore and in a cabin: paler than a man's who stands a watch
 if os.environ.get("MAN") in HANDS: CLOTHS["hand"] = (CLOTHS["hand"][0], HANDS[os.environ["MAN"]], *CLOTHS["hand"][2:])
 
@@ -111,7 +112,7 @@ def wear(name):
     return meshes
 
 
-WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "Renouf": ["ring"]}           # on the head itself (coat/worn.py), and turns with it
+WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-up"], "AbbeTwo": ["specs-up"], "Renouf": ["ring"]}           # on the head itself (coat/worn.py), and turns with it
 
 
 OF = {"cap": "linen", "hood": "cloak", "specs": "steel", "ring": "gold"}

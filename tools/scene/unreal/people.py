@@ -1,6 +1,6 @@
 """The game's people as MetaHumans, each made from Epic's own ready-made faces, mixed so that he is none of them. Clean shaven and their hair tied, as
 officers' was in 1796. MAN=<name> says which; build() makes him afresh and saves him (which takes his rig away: rig.py), and needs no sign-in."""
-import os, unreal
+import json, math, os, unreal
 
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
 GROOMS = "/MetaHumanCharacter/Optional/Grooms/Bindings/"
@@ -26,10 +26,14 @@ PEOPLE = {
                      colour={"Melanin": 0.80, "Redness": 0.0, "Whiteness": 0.35, "Roughness": 0.60}, filmed={"Melanin": 0.92, "Redness": 0.0, "Whiteness": 0.42, "MelaninVariationFine": 0.60}, browed={"Melanin": 1.0, "Whiteness": 0.0, "MelaninVariationFine": 0.10, "MelaninVariationRough": 0.05, "RootFade": 0.0, "OpacityNear": 2.0, "OpacityFar": 2.0, "RIntensity": 0.06, "TRTIntensity": 0.02, "Desat": 0.4}, weather=0.45, red={"nose": 0.30, "cheeks": 0.42, "ears": 0.30, "chin": 0.10, "forehead": 0.15, "under_eye": 0.20, "lips": -0.3}),
     # The user refused both of those (2026-12-29): "They resemble Ashby too much. I think the nose. Try to make him more of an aristocratic frenchman." Ashby is Orlando and Lorenzo, and so were they. In
     # these three there is nothing of either: fine bones, a narrow high-bridged nose, heavy eyelids, a small mouth, and his hair powdered. Not yet seen. The one that is chosen becomes "Dauvergne".
-    **{"Prince" + n: dict(mix=mix, body="Victor", skin="Victor", texture=8, tone=(0.24, 0.38), hair="Hair_S_LowPonytail", brows="Eyebrows_M_Natural", eyes="Bruce", iris=(.50, .45, .40),
-                          colour={"Melanin": 0.35, "Redness": 0.0, "Whiteness": 0.85, "Roughness": 0.75}, filmed={"Melanin": 0.80, "Redness": 0.0, "Whiteness": 0.85, "MelaninVariationFine": 0.15}, browed={"Melanin": 0.95, "Whiteness": 0.10}, weather=0.15,
+    # One is lean and high-nosed, two soft and heavy-lidded with a full lower face, three older and dry. The nose is what tells them from Ashby: thin, and arched high up, where his is broad and straight.
+    **{"Prince" + n: dict(mix=mix, moves=moves, body="Victor", skin="Walter", texture=texture, tone=(0.24, 0.36), hair="Hair_S_LowPonytail", brows=brows, eyes="Bruce", iris=(.50, .45, .40),
+                          colour={"Melanin": 0.35, "Redness": 0.0, "Whiteness": 0.85, "Roughness": 0.75}, filmed={"Melanin": 0.80, "Redness": 0.0, "Whiteness": 0.85, "MelaninVariationFine": 0.15}, browed={"Melanin": 1.0, "Whiteness": 0.0}, weather=0.15,
                           red={"nose": 0.15, "cheeks": 0.30, "ears": 0.20, "chin": 0.0, "forehead": 0.05, "under_eye": 0.25, "lips": -0.4})
-       for n, mix in {"One": {"Victor": 0.46, "Vivian": 0.24, "Walter": 0.30}, "Two": {"Victor": 0.34, "Mateo": 0.20, "Walter": 0.46}, "Three": {"Walter": 0.44, "Vivian": 0.38, "Victor": 0.18}}.items()},
+       for n, brows, texture, mix, moves in (
+           ("One", "Eyebrows_M_Dense", 100, {"Walter": 0.50, "Vivian": 0.32, "Victor": 0.38, "Bo": -0.20}, {"tip": (0, .15, -.75), "bridge": (0, .90, .15), "brow": (0, -.10, .15), "under": (0, -.05, -.50), "wing": (-.40, .05, -.20), "lid": (0, 0, -.26), "lid_in": (0, 0, -.14), "lid_out": (0, 0, -.36), "brow_mid": (0, 0, .40), "corner": (-.25, 0, -.15), "chin": (0, 0, -.45), "throat": (0, 0, -.35), "jowl": (-.15, 0, -.30)}),
+           ("Two", "Eyebrows_M_Natural", 12, {"Walter": 0.52, "Vivian": 0.26, "Jorge": 0.22}, {"tip": (0, .40, -.65), "bridge": (0, 1.0, .10), "brow": (0, -.10, .20), "under": (0, .10, -.40), "wing": (-.35, .10, -.10), "lid": (0, .05, -.32), "lid_in": (0, .05, -.20), "lid_out": (0, .05, -.42), "brow_mid": (0, 0, .40), "corner": (-.40, 0, 0), "chin": (0, -.15, -.10), "throat": (0, .30, -.40), "jowl": (.10, .10, -.15)}),
+           ("Three", "Eyebrows_M_Dense", 24, {"Walter": 0.86, "Vivian": 0.40, "Bo": -0.26}, {"tip": (0, .35, -.85), "bridge": (0, 1.10, -.10), "under": (0, .05, -.45), "wing": (-.40, .10, -.05), "lid": (0, 0, -.26), "lid_in": (0, 0, -.16), "lid_out": (0, 0, -.34), "brow_mid": (0, 0, .30), "corner": (-.25, 0, -.10), "chin": (0, .05, -.35), "hollow": (-.35, -.35, 0)}))},
     # The Comte de Kerhallec, 68, and the Chevalier his nephew, 25: Lorenzo's nose is the family's, and both have it, and the same dark eyes.
     "Count": dict(mix={"Lorenzo": 0.62, "Walter": 0.50, "Etta": -0.12}, body="Walter", skin="Walter", texture=20, tone=(0.34, 0.60), hair="Hair_S_RecedeMessy", brows="Eyebrows_M_Unruly", eyes="Kelvin", iris=(.45, .38, .32),
                   colour={"Melanin": 0.05, "Redness": 0.0, "Whiteness": 0.90, "Roughness": 0.50}, browed={"Melanin": 0.40, "Whiteness": 0.50}, weather=0.6, red={"nose": 0.45, "cheeks": 0.45, "ears": 0.25, "chin": 0.10, "forehead": 0.10, "under_eye": 0.20, "lips": 0.0},
@@ -40,22 +44,25 @@ PEOPLE = {
     # Monsieur Le Moal, about 35, a priest dressed as a small tradesman (the user, 2026-12-29: thin, small, dark and sallow as a Spaniard, callow, like a hawk). His face as first made, a peasant's
     # broad one, is Renouf's now. Mateo's bones and Victor's nose; nothing of Jorge or Bruce, whom Renouf has, and little of Lorenzo, whom the count and his nephew have. Two to choose between, and not yet
     # seen: MAN=AbbeOne and MAN=AbbeTwo, and then the one that is chosen becomes "Abbe".
-    "AbbeOne": dict(mix={"Mateo": 0.46, "Victor": 0.38, "Walter": 0.16}, body="Mateo", skin="Mateo", texture=20, tone=(0.42, 0.62), hair="Hair_S_Casual", brows="Eyebrows_M_Dense", eyes="Kelvin", iris=(.40, .33, .26), beard="Beard_S_Stubble", moustache="Mustache_S_Stubble",
-                 colour={"Melanin": 1.0, "Redness": 0.0, "Roughness": 0.55}, browed={"Melanin": 1.0}, weather=0.15, red={"nose": 0.15, "cheeks": 0.05, "ears": 0.20, "chin": 0.0, "forehead": 0.0, "under_eye": 0.30, "lips": -0.7}),
-    "AbbeTwo": dict(mix={"Victor": 0.52, "Mateo": 0.24, "Lorenzo": 0.24}, body="Mateo", skin="Victor", texture=20, tone=(0.40, 0.60), hair="Hair_S_Casual", brows="Eyebrows_M_Dense", eyes="Kelvin", iris=(.40, .33, .26), beard="Beard_S_Stubble", moustache="Mustache_S_Stubble",
-                 colour={"Melanin": 1.0, "Redness": 0.0, "Roughness": 0.55}, browed={"Melanin": 1.0}, weather=0.15, red={"nose": 0.15, "cheeks": 0.05, "ears": 0.20, "chin": 0.0, "forehead": 0.0, "under_eye": 0.30, "lips": -0.7}),
+    **{"Abbe" + n: dict(mix=mix, moves=moves, body="Mateo", body_cm={"Height": 163}, skin="Mateo", texture=texture, tone=(0.44, 0.74), hair=hair, brows="Eyebrows_M_Dense", eyes="Kelvin", iris=(.40, .33, .26), beard="Beard_S_Stubble", moustache="Mustache_M_Stubble",
+                        colour={"Melanin": 1.0, "Redness": 0.0, "Roughness": 0.55}, browed={"Melanin": 1.0}, weather=0.15, red={"nose": 0.15, "cheeks": 0.05, "ears": 0.20, "chin": 0.0, "forehead": 0.0, "under_eye": 0.30, "lips": -0.7})
+       for n, hair, texture, mix, moves in (
+           ("One", "Hair_S_BobLayered", 60, {"Mateo": 0.95, "Walter": 0.30, "Bo": -0.25}, {"tip": (0, .55, -.40), "bridge": (0, .75, .15), "under": (0, .20, -.25), "wing": (-.35, .10, 0), "angle": (-.45, 0, .20), "jaw": (-.45, 0, .10), "jowl": (-.35, -.05, .10), "hollow": (-.40, -.30, 0), "chin": (0, -.35, .20), "corner": (-.20, 0, 0), "lid_out": (0, 0, -.10)}),
+           ("Two", "Hair_S_BobLayered", 108, {"Mateo": 0.86, "Vivian": 0.14, "Victor": 0.12, "Etta": 0.12, "Jorge": -0.24}, {"tip": (0, .45, -.55), "bridge": (0, .95, .00), "under": (0, .15, -.35), "wing": (-.40, .10, 0), "angle": (-.55, 0, .25), "jaw": (-.55, 0, .15), "jowl": (-.45, -.05, .10), "hollow": (-.50, -.40, 0), "chin": (0, -.45, .30), "corner": (-.25, 0, 0)}))},
     # Mademoiselle Corlay, 27: a square brown face with a straight look, wind-burnt, freckled; no beauty. Her hair is drawn back to the nape, and a linen cap goes over it (coat/worn.py).
     "Corlay": dict(mix={"Jelena": 0.34, "Grace": 0.20, "Mikel": 0.26, "Orlando": 0.20}, body="Jelena", skin="Jelena", tone=(0.40, 0.55), hair="Hair_S_LowPonytail", brows="Eyebrows_M_Natural", eyes="Bruce", iris=(.75, .70, .60), freckles=(0.55, 0.45, 0.55, 0.45),
                    colour={"Melanin": 0.92, "Redness": 0.10, "Roughness": 0.60}, browed={"Melanin": 1.0, "Redness": 0.05, "OpacityNear": 1.0, "RootFade": 0, "MelaninVariationFine": 0.10}, weather=0.6, red={"nose": 0.35, "cheeks": 0.50, "ears": 0.20, "chin": 0.10, "forehead": 0.15, "under_eye": 0.05, "lips": -0.2},
                    marks={46: (-.45, 0, -.05), 68: (.45, 0, -.05), 45: (-.10, 0, 0), 67: (.10, 0, 0), 64: (0, -.05, -.05)}),
     # Jean Renouf of Gorey, 50, a smuggler: the face first made for the abbe, which the user chose for him (2026-12-29), without the spectacles and with more weather in it.
-    "Renouf": dict(mix={"Jorge": 0.40, "Bruce": 0.25, "Walter": 0.35}, body="Jorge", skin="Jorge", texture=48, tone=(0.44, 0.56), hair="Hair_S_HairLoss", brows="Eyebrows_M_Messy", eyes="Orlando", iris=(.75, .75, .75), beard="Beard_S_Stubble", moustache="Mustache_S_Stubble",
+    "Renouf": dict(mix={"Jorge": 0.40, "Bruce": 0.25, "Walter": 0.35}, body="Jorge", body_cm={"Height": 175}, skin="Jorge", texture=48, tone=(0.44, 0.56), hair="Hair_S_HairLoss", brows="Eyebrows_M_Messy", eyes="Orlando", iris=(.75, .75, .75), beard="Beard_S_Stubble", moustache="Mustache_M_Stubble",
                    colour={"Melanin": 0.85, "Redness": 0.0, "Whiteness": 0.60, "Roughness": 0.60}, browed={"Melanin": 0.85, "Whiteness": 0.40}, weather=0.75, red={"nose": 0.45, "cheeks": 0.48, "ears": 0.35, "chin": 0.15, "forehead": 0.22, "under_eye": 0.15, "lips": -0.3}),
     # Mr Josiah Penhallow, the master, near sixty. The user, 2026-12-29: "a bit chubbier and jolly", on the way to Santa Claus, with "no beard and not that fat but jollier and reddish complexion from being in the
     # sea for his life". So Jorge's cheeks in Walter's face, no hair on his chin, and the red all the way up. Not yet seen. His coat is to be cut again for his new body.
-    "Penhallow": dict(mix={"Walter": 0.46, "Jorge": 0.34, "Bruce": 0.20}, body="Bruce", skin="Walter", texture=52, tone=(0.48, 0.58), hair="Hair_S_BobLayered", brows="Eyebrows_M_Unruly", eyes="Walter",
-                      colour={"Melanin": 0.75, "Redness": 0.0, "Whiteness": 0.92, "Roughness": 0.60}, browed={"Melanin": 0.80, "Whiteness": 0.70}, weather=1.0, red={"nose": 0.72, "cheeks": 0.80, "ears": 0.50, "chin": 0.30, "forehead": 0.35, "under_eye": 0.15, "lips": 0.0}),
+    "Penhallow": dict(mix={"Walter": 0.54, "Bo": 0.25, "Bruce": 0.21}, moves={"corner": (.45, 0, .90), "cheek": (.40, .70, .35), "lash": (0, .05, .18), "wing": (.60, .20, 0), "tip": (0, .55, .15), "brow_in": (0, 0, .30), "brow_mid": (0, 0, .25), "brow_out": (0, 0, -.20), "hollow": (.35, .35, 0)}, body="Jorge", body_cm={"Height": 172, "Waist": 104}, skin="Walter", texture=40, tone=(0.48, 0.58), hair="Hair_S_BobLayered", brows="Eyebrows_M_Unruly", eyes="Walter",
+                      colour={"Melanin": 0.55, "Redness": 0.0, "Whiteness": 0.97, "Roughness": 0.60}, browed={"Melanin": 0.80, "Whiteness": 0.70}, weather=1.0, red={"nose": 0.72, "cheeks": 0.80, "ears": 0.50, "chin": 0.30, "forehead": 0.35, "under_eye": 0.15, "lips": 0.0}),
 }
+if os.environ.get("TRIALS"):       # {"AbbeTwo_a": {"of": "AbbeTwo", "hair": ...}}: the same man with some things otherwise, to choose among on a quick sheet (sheet.py)
+    for name, other in json.load(open(os.environ["TRIALS"])).items(): PEOPLE[name] = {**PEOPLE[other.pop("of")], **other}
 WHO = os.environ.get("MAN", "Ashby")
 HIM = PEOPLE[WHO]
 FOLDER, HAIR, RED = f"/Game/{WHO}/", HIM["colour"], HIM["red"]
@@ -75,6 +82,34 @@ def coefficients(name):
     if not people.try_add_object_to_edit(face): raise RuntimeError("cannot read " + name)
     try: return list(people.get_face_model_coefficients(face))
     finally: people.remove_object_to_edit(face)
+
+
+# Points of a face by name, in centimetres from the tip of the nose: to his left (told for one side, and taken for both), forward, up. Epic numbers them afresh for each face, so they are found by where they are.
+FEATURES = {"tip": (0, 0, 0), "bridge": (0, -1.8, 3.4), "brow": (0, -2.6, 6.3), "under": (0, -1.7, -1.4), "wing": (2.0, -2.6, -.1), "chin": (0, -2.9, -8.0), "throat": (0, -8.5, -10.6), "corner": (3.65, -3.7, -2.1), "jowl": (4.5, -6.25, -7.4),
+            "jaw": (7.1, -11.5, -5.0), "angle": (8.0, -13.4, -1.9), "hollow": (6.0, -6.8, -3.6), "cheek": (6.1, -5.5, 1.1), "bone": (7.8, -9.1, 3.3), "lid": (3.5, -3.9, 5.0), "lid_in": (2.75, -3.9, 5.1), "lid_out": (4.35, -4.0, 4.95), "lash": (3.5, -4.1, 3.7), "brow_in": (1.4, -2.6, 6.4), "brow_mid": (4.2, -3.3, 6.5), "brow_out": (6.2, -5.6, 5.7), "temple": (8.75, -14.6, 9.8)}
+
+
+def moved(man, moves):
+    """The points these names mean on this face, and how far each goes: outward is outward on both sides."""
+    marks = people.get_face_landmarks(man); tip = max(marks, key=lambda p: p.y); wide = 1.0; out = {}
+    for name, (dx, dy, dz) in moves.items():
+        x, y, z = FEATURES[name]
+        for side in (1, -1) if x else (0,):
+            at = (tip.x + side * x, tip.y + y, tip.z + z)
+            far, k = min((math.dist(at, (p.x, p.y, p.z)), k) for k, p in enumerate(marks))
+            if far > 1.6 or k in out: unreal.log_warning("AYP no point for %s on this face (the nearest is %.1f cm off)" % (name, far)); continue
+            out[k] = (side * dx, dy, dz)
+    return out
+
+
+def measured(man, wants):
+    """His body to these measures, in centimetres, by Epic's own names for them (a part of the name will do): what he is not told of follows along."""
+    all_ = list(people.get_body_constraints(man)); unreal.log("AYP body: " + "; ".join("%s %.0f (%.0f to %.0f)" % (c.name, c.target_measurement, c.min_measurement, c.max_measurement) for c in all_))
+    for c in all_:
+        for name, cm in wants.items():
+            if str(c.name).lower() == name.lower(): c.is_active, c.target_measurement = True, cm
+    people.set_body_constraints(man, all_); people.commit_body_state(man)
+    unreal.log("AYP body now: " + "; ".join("%s %.0f" % (c.name, c.target_measurement) for c in people.get_body_constraints(man) if c.is_active))
 
 
 def key_of(man, slot, item):
@@ -112,7 +147,10 @@ def build_one(name, how, parts):
         people.set_face_model_coefficients(man, [sum(s * parts[n][i] for n, s in mix.items()) for i in range(len(next(iter(parts.values()))))])
         if how.get("marks"):                    # points of his face moved, in centimetres: to his left, forward, up (sheet.py with LANDMARKS=1 says where each is)
             people.translate_face_landmarks(man, list(how["marks"]), [unreal.Vector(*d) for d in how["marks"].values()])
+        if how.get("moves"):                    # the same by the names of FEATURES
+            by = moved(man, how["moves"]); people.translate_face_landmarks(man, list(by), [unreal.Vector(*d) for d in by.values()])
         people.commit_face_state(man)
+        if how.get("body_cm"): measured(man, how["body_cm"])       # after his face, for his head goes with his height
         skin, his = man.get_editor_property("skin_settings"), unreal.load_asset(PRESETS + how["skin"]).get_editor_property("skin_settings").skin
         own = skin.skin
         own.face_texture_index, own.roughness = how.get("texture", his.face_texture_index), 1.06      # texture: one of Epic's skins by its number (sheet.py with SKINS), if it is nobody's
