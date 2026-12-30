@@ -94,12 +94,15 @@ describe("the way in worked out on the chart", () => {
     expect(plan(s)).toBeUndefined();
   });
 
-  it("the master calls the pool by its name when he believes her there", () => {
+  it("the master does not call the pool when he believes her there, going in; standing out he does", () => {
     const s = session(), w = s.clock.world;
     say(s, "lay off the pool for me");
-    const at = (y: number) => { Object.assign(w.reckoned!, onTheLine(y)); Object.assign(ours(w).ship, { heading: PILOTS_LINE }); w.reckoned!.log.kn = 4; return stepWaypoints(w); };
+    let out = 0;
+    const at = (y: number) => { Object.assign(w.reckoned!, onTheLine(y)); Object.assign(ours(w).ship, { heading: PILOTS_LINE + out }); w.reckoned!.log.kn = 4; return stepWaypoints(w); };
     at(-300);
     const said = [...at(-8), ...at(5)];
-    expect(said.find((e) => e.type === "WaypointPassed")?.data).toMatchObject({ name: "the pool" });
+    expect(said.find((e) => e.type === "WaypointPassed")).toBeUndefined();
+    out = 180; at(1500); at(300);
+    expect([...at(8), ...at(-5)].find((e) => e.type === "WaypointPassed")?.data).toMatchObject({ name: "the pool" });
   });
 });

@@ -314,8 +314,8 @@ describe("brought to the entry by the master before there is water on the bar", 
   it("he stands her off as the pilot has it, and does not hand her over steering for the bar; the first lieutenant and he say nothing against it", () => {
     const w = put(-2500, 60, at(15, 17), 190), s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
     execute(s, "make for the entry"); let said = "";
-    for (let i = 0; i < 6 && !/We're at the entry/.test(said); i++) said += `${execute(s, "wait 2").join("\n")}\n`;
-    expect(said).toMatch(/We're at the entry.*no water on the bar.*quarter to four.*full and by on the larboard tack/); expect(said).not.toMatch(/I'll steer south/);
+    for (let i = 0; i < 6 && !/We should be near the entry/.test(said); i++) said += `${execute(s, "wait 2").join("\n")}\n`;
+    expect(said).toMatch(/We should be near the entry.*no water on the bar.*quarter to four.*full and by on the larboard tack/); expect(said).not.toMatch(/I'll steer south/);
     said = ""; for (let i = 0; i < 4; i++) said += `${execute(s, "wait 1").join("\n")}\n`;
     expect(ours(w).crew.helm.order.kind).toBe("wind"); expect(said).not.toMatch(/stand back the way we came|Stand off to windward|The line in is|stand on, and you'll/);
     expect(channelStep(w)!.aim).toMatch(/Stand on .*pilot will say when|Stand off the entry till there is water/);
@@ -323,7 +323,7 @@ describe("brought to the entry by the master before there is water on the bar", 
   it("with the water there by the time she is, he steers her in, and says no more of south when she steers south", () => {
     const w = put(-2500, 60, at(15, 39), 190), s: Session = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
     execute(s, "make for the entry"); let said = "";
-    for (let i = 0; i < 6 && !/We're at the entry/.test(said); i++) said += `${execute(s, "wait 2").join("\n")}\n`;
+    for (let i = 0; i < 6 && !/We should be near the entry/.test(said); i++) said += `${execute(s, "wait 2").join("\n")}\n`;
     expect(said).toMatch(/I'll steer/); expect(said).not.toMatch(/full and by/);
   });
 });

@@ -111,10 +111,12 @@ describe("the marks coming in one", () => {
 describe("coming up to the pool with sail on her", () => {
   it("the pilot's words have their orders, that make buttons: read and waited on, she ran through the pool on to the beach", () => {
     const read = (order: string) => !interpretOffline(order, contextFor(start())).unresolved;
-    expect(ordersPut(pilotWords("pool-near", { m: "740" }), read).answers).toEqual(["take in all sail"]);
-    expect(ordersPut(pilotWords("pool-near", { there: "yes", way: "yes" }), read).answers).toEqual(["take in all sail", "let go the anchor"]); // two buttons: in one order the anchor goes first, with her way on
-    expect(ordersPut(pilotWords("pool-near", { there: "yes", told: "yes" }), read).answers).toEqual(["let go the anchor"]);
-    expect(pilotWords("pool-near", { there: "yes" })).toMatch(/Shall we let go the anchor\?$/);
+    expect(ordersPut(pilotWords("pool-near", { near: "yes", way: "yes", want: "64" }), read).answers).toEqual(["take in all sail"]);
+    expect(ordersPut(pilotWords("pool-near", { stopped: "yes", want: "64" }), read).answers).toEqual(["let go the anchor", "set the topsails"]);
+    // By the log, with the marks gone with the light: two buttons, for in one order the anchor goes first, with her way on.
+    expect(ordersPut(pilotWords("pool-near", { there: "yes", log: "yes", way: "yes" }), read).answers).toEqual(["take in all sail", "let go the anchor"]);
+    expect(ordersPut(pilotWords("pool-near", { there: "yes", log: "yes", told: "yes" }), read).answers).toEqual(["let go the anchor"]);
+    expect(pilotWords("pool-near", { there: "yes", log: "yes" })).toMatch(/Shall we let go the anchor\?$/);
   });
 });
 

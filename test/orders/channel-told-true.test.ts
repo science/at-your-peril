@@ -148,7 +148,7 @@ describe("the aim is so", () => {
 
 describe("what is in hand is not asked for again", () => {
   it("the anchor let go in the pool, he does not ask for it", () => {
-    const s = there({ along: -40, t: at(16, 0), men: false, anchored: false }), w = s.clock.world, me = ours(w);
+    const s = there({ along: 90, t: at(16, 0), men: false, anchored: false }), w = s.clock.world, me = ours(w); // through the middle
     delete w.service!.ended; Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ship" }); delete w.shoreParties!.find((p) => p.kind === "passengers")!.place; me.ship.u = 1;
     expect(channelStep(w)!.remind).toMatch(/let go the anchor/);
     say(s, "let go the anchor"); expect(channelStep(w)!.remind ?? "").not.toMatch(/let go the anchor/);
@@ -201,10 +201,10 @@ describe("the tide going, and the pilot in the jolly boat", () => {
 });
 
 describe("the master", () => {
-  it("calls the entry once as she drifts by it, and not at every turn of her head; and again when she has been away from it and come back", () => {
+  it("calls a mark once as she drifts by it, and not at every turn of her head; and again when she has been away from it and come back", () => {
     const w = start(), me = ours(w); delete w.channel!.planning; w.t = at(15, 25); w.officers.enabled = false;
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); say(s, "lay off the entry for me");
-    const e = w.levelOrders!.places!.find((p) => p.pencilled)!;
+    const e = w.levelOrders!.places!.find((p) => p.pencilled)!; e.id = "a mark of the captain's"; // the entry itself he does not call (2026-12-29)
     // Made to go to and fro past it: the way she makes is by her heading, his reckoning being where she is.
     const past = (m: number, heading: number) => { delete w.reckoned; Object.assign(me.ship, { x: e.x, y: e.y + m, heading, u: 1.5, v: 0 }); w.reckoned = { x: me.ship.x, y: me.ship.y, log: { t: w.t, kn: 3, leeway: 0 }, fix: null } as never; return stepWaypoints(w).length; };
     let calls = 0;

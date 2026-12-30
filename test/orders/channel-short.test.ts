@@ -30,8 +30,8 @@ const down = (s: Session) => tackleOf(ours(s.clock.world)).some((a) => a.where =
 
 describe("the pilot, as she comes on to the bar", () => {
   const said = (w: World) => [...pilotChecks(w)].find((f) => f.kind === "on-the-bar");
-  it("says that it is the bar, how far on the pool is, and the angle now against the angle wanted", () => {
-    expect(said(put(-1600))!.facts).toEqual({ m: "1600", now: "33", want: "64" });
+  it("says that it is the bar, that the pool is beyond it, and the angle wanted: the reading is the captain's", () => {
+    expect(said(put(-1600))!.facts).toEqual({ m: "1600", want: "64" });
   });
   it("and nothing before it, past it, after dark, or going out", () => {
     for (const w of [put(-1850), put(-900), put(-1600, at(17, 30)), put(-1600, at(19, 30))]) expect(said(w)).toBeUndefined();

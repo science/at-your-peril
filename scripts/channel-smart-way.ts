@@ -8,6 +8,7 @@ import { writeFileSync } from "node:fs";
 import { pilotsLevel } from "../src/cli/pilots-level.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { ours } from "../src/orders/world.ts";
+import { marksAsSeen } from "../src/orders/channel-sight.ts";
 import { channelStage } from "../src/orders/channel.ts";
 import { soldiersOf } from "../src/orders/ferry.ts";
 for (const seed of process.argv[3]!.split(",").map(Number)) {
@@ -19,8 +20,10 @@ for (const seed of process.argv[3]!.split(",").map(Number)) {
   say("lay off the entry for me"); say("take us in");
   for (let i = 0, t0 = w.t; i < 260 && !s.dayEnded && w.t - t0 < 12 * 3600; i++) {
     const last = spoken().at(-1) ?? "", his = spoken().filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "", steer = his === last ? /[Ss]teer ([a-z -]+?)(?: now| till|,|\.)/.exec(his) : null;
-    if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say("take in all sail");
-    if (/in the pool, Captain/.test(his) && !ours(w).crew.moored) { turn("let go the anchor"); continue; }
+    if (/[Gg]et the sail off her|[Hh]ave the sail off her now/.test(his)) say("take in all sail");
+    if (/lost her way/.test(his) && !ours(w).crew.moored && marksAsSeen(w)!.spire < 60) { say("set the topsails"); turn("next 10"); continue; }
+    if (/nearing the pool/.test(his)) say("tell me when the spire and the mill are 64 degrees apart");
+    if ((/Mark! .* 64 degrees apart/.test(said) || /in the pool, Captain|through the middle of the pool/.test(his) || (/lost her way/.test(his) && marksAsSeen(w)!.spire >= 60)) && !ours(w).crew.moored) { turn("let go the anchor"); continue; }
     // The plan: the last load fetched while she goes out.
     if (way !== "pool" && !sent && /kept her alongside/.test(said) && channelStage(w) === "pool") {
       sent = true; say(both ? "send both boats back for one more load and meet them outside the bar" : "send the cutter for one more load and meet her outside the bar"); say("weigh anchor"); turn("steer north by west"); continue;

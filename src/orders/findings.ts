@@ -319,9 +319,11 @@ export const FINDINGS = {
   "tide-against": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   // In his own channel (channel.ts): the marks open, each time they have been closed and open again; the bar before its water, and as it goes.
   "off-the-line": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
+  // Somewhere near the entry by his eye: how it is found, and never that she is there (the user, 2026-12-29). Once.
+  "near-entry": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true, presses: true },
   // She crosses on to the line and will run past it: the course to keep on it, told in time to turn her (the user's game, 2026-12-28).
   "coming-in-one": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: 45, helm: true },
-  "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true },
+  "pool-near": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, helm: true, stops: true },
   // Coming on to the bar: that it is the bar, and how far on the pool is; and the anchor ordered down short of it (the user's game, 2026-12-27).
   "on-the-bar": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, presses: true },
   "short-of-pool": { role: "pilot", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },

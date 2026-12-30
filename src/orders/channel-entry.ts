@@ -8,7 +8,7 @@ import { crossBearings } from "./departure.ts";
 import { chartToTrue, ruleBearing } from "./chart.ts";
 import type { DepartureBy } from "./directive.ts";
 import { orderedPlace } from "./level-orders.ts";
-import { angleBetween, byTheLine, ENTRY_BEARINGS, onTheLine, PILOTS_POOL } from "../coast/pilots-bay.ts";
+import { angleBetween, byTheLine, ENTRY_BEARINGS, onTheLine, PILOTS_ENTRY, PILOTS_POOL } from "../coast/pilots-bay.ts";
 import { bearingTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -55,6 +55,8 @@ export function eraseMarked(world: World, id: string): boolean {
   return true;
 }
 
+/** The angle that finds the entry, the spire from the tree (deg), with the rock and the mill in one. */
+export const ENTRY_ANGLE = Math.round(angleBetween("spire", "tree", PILOTS_ENTRY));
 /** The angle the pilot gives for the pool, the spire from the mill (deg). */
 export const POOL_ANGLE = Math.round(angleBetween("spire", "mill", PILOTS_POOL));
 /** So far to the side of the line (m), and with the angle out by so much (deg), it is not the pool. ESTIMATES: its breadth, there. */

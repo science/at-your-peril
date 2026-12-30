@@ -1656,8 +1656,8 @@ spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by 
   is there water on the bar?    when, and how far; "where is the bar?"; "when must we weigh?"
   lie off                       too early for the water: full and by, off the land. Do not heave to
 
-Finding a place: sail with one mark held on its bearing until the angle to the other comes right.
-Or lay it off on the chart: a line from each mark, the other way about, and it is where they cross.
+Finding a place: the pilot says only that it is near. Sail with one mark held on its bearing until
+the angle to the other comes right, or lay it off on the chart where the lines from the two cross.
   ask the master for help       he says how the entry is laid off, and then the line and the pool
   lay off the entry for me      he does it ("draw the line", "draw the pool", "draw the sandbar")
 The Station pointer at the chart finds where two marks are so many degrees apart.

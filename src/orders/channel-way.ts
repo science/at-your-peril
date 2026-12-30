@@ -2,9 +2,9 @@
  * The way in by the pilot's channel, asked of the master ("what would you advise?") or left to him ("take us in"): the entry first, and from there the line by the marks.
  * A newcomer who asked on the way to it was told to keep the offing until dark, and "take us in" was answered of the landing by boat (2026-12-27, `docs/review/pilots-channel-newcomer.md`).
  */
-import { barLeft, barWater, channelStage, marksSeen, standsOut, tooEarly } from "./channel.ts";
+import { barLeft, barWater, channelStage, marksSeen, nearPool, standsOut, tooEarly } from "./channel.ts";
 import { setToLeeward } from "./channel-set.ts";
-import { ENTRY, ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
+import { ENTRY, ENTRY_ANGLE, ENTRY_NOWHERE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { headingFor } from "./tide-set.ts";
@@ -43,7 +43,8 @@ export function wayIn(world: World): { go: "entry" } | { words: string } | null 
   const c = world.channel, v = ours(world);
   if (!c || v.crew.moored || v.ship.aground || world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
   const stage = channelStage(world);
-  if (stage === "pool") return { words: "We're in the pool, sir. (let go the anchor)" };
+  if (nearPool(world)) return { words: `We should be near the pool, sir. It's for the sextant to say when: ${POOL_ANGLE} degrees from the spire to the mill, with the rock and the mill in one, and let go there. (let go the anchor)` };
+  if (stage === "pool") return { words: "We should be in the pool, sir, by the log. (let go the anchor)" };
   if (!marksSeen(world)) return null;
   const by = `the rock and the mill in one, or the rock just open to the left of it. (steer ${compassWords(v.ship.u >= 1 ? headingFor(world, c.line) : c.line)}; how do the marks stand?)`;
   if (stage === "line") return { words: `The way in is by the line, sir: ${by}` };
@@ -58,7 +59,7 @@ export function wayIn(world: World): { go: "entry" } | { words: string } | null 
   if (early?.off) return { words: `There's no water on the bar yet, sir, nor will be till ${aboutTimeWords(early.from)}. I'd stand on as we go, off the land, till the pilot says it's time to turn back.` };
   if (early) return { words: noWater(world, early.from) };
   if (Math.hypot(to.x - at.x, to.y - at.y) > AT_IT) return { go: "entry" };
-  if (left) return { words: `We're at the entry, sir, and there's water on the bar for ${left} yet. I'd stand in now: ${by}` };
+  if (left) return { words: `We should be near the entry, sir, by my reckoning, which is no better than a cable or two. The sextant will find it: ${ENTRY_ANGLE} degrees from the spire to the tree, and the rock and the mill in one. There's water on the bar for ${left} yet, and I'd stand in by ${by}` };
   if (bar && world.t < bar.from) return { words: noWater(world, bar.from) };
   return null;
 }

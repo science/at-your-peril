@@ -106,8 +106,8 @@ describe("the light gone, and she outside yet", () => {
     const s = dark({ heading: PILOTS_LINE });
     say(s, "lay off the entry for me"); say(s, "set the topsails"); say(s, "make for the entry");
     let said = "";
-    for (let i = 0; i < 40 && !/We're at the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
-    expect(said).toMatch(/We're at the entry[^\n]*the marks are gone with the light[^\n]*compass/);
+    for (let i = 0; i < 40 && !/We should be near the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(/We should be near the entry[^\n]*the marks are gone with the light[^\n]*compass/);
     expect(said).not.toMatch(/through the glass/);
   }, 60_000);
 

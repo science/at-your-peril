@@ -153,13 +153,13 @@ describe("the entry and the pool, told once and by the better reckoning", () => 
     expect(reckonedAt(w, -2400)).toEqual([]);
     v.order = null;
     expect([...reckonedAt(w, -2120), ...reckonedAt(w, -2090)]).toEqual([]);
-    // Come up to by a course of the captain's, it is called as it was.
+    // Nor come up to by a course of the captain's: it is his to find (the user, 2026-12-29).
     const own = sailing();
-    expect([...reckonedAt(own, -2400), ...reckonedAt(own, -2120), ...reckonedAt(own, -2090)]).toHaveLength(1);
+    expect([...reckonedAt(own, -2400), ...reckonedAt(own, -2120), ...reckonedAt(own, -2090)]).toEqual([]);
   });
-  it("unsure of her place by half a mile, he does not call the pool while the pilot has the marks to tell it by", () => {
+  it("he does not call the pool, however sure he is of her place", () => {
     const passed = (doubt: number) => { const w = sailing(); layOffPool(w); Object.assign(w.reckoned!.doubt!, { base: doubt, run: 0, t: w.t }); return [...reckonedAt(w, -300), ...reckonedAt(w, -8), ...reckonedAt(w, 5)].length; };
-    expect(passed(100)).toBe(1);
+    expect(passed(100)).toBe(0);
     expect(passed(900)).toBe(0);
   });
 });

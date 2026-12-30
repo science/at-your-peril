@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29: the entry and the pool are the captain's to find
+
+- **Nobody names either of them when she comes to it** (the user: "It's too easy if he just names the entrance arrival (or the master does)"; and of the pool, "this again is too easy"). The pilot says once that she is near, as near as an eye can judge it, and how the place is known: 84 degrees from the spire to the tree at the entry, 64 from the spire to the mill in the pool, and at both the white rock and the mill in one.
+- **What is left of the officers' help there is for safety** (decided here): the pilot's word when the marks open, when the anchor is ordered down short of the pool, when she has run through the middle with the beach close ahead, or has lost her way with no anchor down. In the dark there is no angle to be read, and they go by the log as before.
+
 ## 2026-12-29: written orders give the facts, and not the reasons
 
 The user, of d'Auvergne's order for the pilot's channel: "explains way too much in advance"; "the basic facts go in the orders - implications are maybe sketched but the task is left to the captain". So an order says what is to be done, where, when and by what signal. The reasons come from the officers, the pilot and the people met, during the mission. The signals stay exact in the order, because it is the only paper that he has them on.

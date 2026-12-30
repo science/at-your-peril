@@ -128,7 +128,7 @@ describe("the pilot in his channel", () => {
       const w = put(-3300, -40, at(16, 4)); ours(w).ship.u = 1.5; const s = session(w);
       let said = say(s, "steer 180");
       for (let i = 0; i < 24 && !/Shall we make/.test(said); i++) said += `\n${say(s, "wait 0.5")}`;
-      expect(said).toMatch(/standing down into the channel, sir, at (four|five|six) knots/);
+      expect(said).toMatch(/standing in for the sands, sir, at (four|five|six) knots/);
       expect(say(s, "yes")).toMatch(/three knots/i);
       const after = say(s, "wait 8");
       expect(ours(s.clock.world).ship.u / KNOT).toBeLessThan(3.8);
@@ -159,8 +159,8 @@ describe("made for the entry", () => {
     const s = session(w), me = () => ours(s.clock.world);
     say(s, "lay off the entry for me");
     let said = say(s, "make for the entry");
-    for (let i = 0; i < 45 && !/We're at the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
-    expect(said).toMatch(/We're at the entry by my reckoning, sir.*I'll steer south( by west)?, to go south by east with this set.*marks/);
+    for (let i = 0; i < 45 && !/We should be near the entry/.test(said); i++) said += `\n${say(s, "wait 1")}`;
+    expect(said).toMatch(/We should be near the entry by my reckoning, sir.*I'll steer south( by west)?, to go south by east with this set.*marks/);
     expect(said).not.toMatch(/short of the entry/);
     // Within a cable of it, and his reckoning's error (23 to 291 metres when measured over eight nights).
     expect(Math.hypot(me().ship.x - PILOTS_ENTRY.x, me().ship.y - PILOTS_ENTRY.y)).toBeLessThan(500);

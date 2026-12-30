@@ -111,8 +111,8 @@ describe.skipIf(!RUN)("the pilot's channel, played from the page alone", () => {
     let furled = false;
     while (line().along < -90 && hour() < 17.5 && !me().crew.moored) {
       const said = await make(PILOTS_LINE + Math.max(-25, Math.min(25, line().off * 0.4)), 0.34);
-      if (!furled && /have the sail off her now/.test(said)) { furled = true; await shot("bar"); await say("take in all sail"); }
-      if (s.clock.world.officers.inquiry?.kind === "pool-near") await answer("yes"); else await answer("no");
+      if (!furled && /[Hh]ave the sail off her|nearing the pool/.test(said)) { furled = true; await shot("bar"); await say("take in all sail"); }
+      await answer("no");
     }
     if (!me().crew.moored) await say("let go the anchor");
     await say("wait 5"); await shot("pool");

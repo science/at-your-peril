@@ -58,7 +58,7 @@ const inside = keptGame(() => createSession(pilotsLevel(1), { scenario: "pilots-
   while (line(s).along < -90 && hour(s) < 17.5) {
     if (line(s).along > -1700) widest = Math.max(widest, Math.abs(line(s).off));
     // The pilot's word: the sail off her short of the pool, and the anchor let go with little way on.
-    if (!furled && /have the sail off her now/.test(e.said())) { furled = true; say(s, "take in all sail"); }
+    if (!furled && /[Hh]ave the sail off her now/.test(e.said())) { furled = true; say(s, "take in all sail"); }
     e.make(PILOTS_LINE + Math.max(-25, Math.min(25, line(s).off * 0.4)), 0.34);
   }
   const at = hour(s), said = e.said() + say(s, "let go the anchor") + say(s, "wait 5");

@@ -11,6 +11,7 @@ import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
 import { lyingFast } from "./anchor-watch.ts";
 import { channelStage, marksSeen } from "./channel.ts";
+import { ENTRY, POOL } from "./channel-entry.ts";
 import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
@@ -116,7 +117,9 @@ export function stepWaypoints(world: World): GameEvent[] {
     p.called = true;
     // So unsure of where she is, he leaves it to the pilot, who has her place by the marks: "the pool's abeam, and I'd not swear to it within a mile" (the same play).
     if (w.pencilled && doubtOf(world) >= UNSURE_AT_MARK && marksSeen(world) && channelStage(world) !== "offing") continue;
-    out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? (standingOut(way, w.through) ? { out: true } : { on: norm360(w.through) }) : {}) } });
+    // Going in, the entry and the pool are the captain's to find, by the sextant and the marks (the user, 2026-12-29).
+    if (world.channel && (w.id === ENTRY || w.id === POOL) && !standingOut(way, world.channel.line)) continue;
+    out.push({ t: world.t, type: "WaypointPassed", significance: 3, data: { name: waypointName(w), off: Math.abs(right), hand: right > 0 ? "starboard" : "larboard", ...(world.coast ? { doubt: doubtOf(world) } : {}), ...(w.through !== undefined ? { out: true } : {}) } });
   }
   return out;
 }

@@ -527,9 +527,11 @@ He can tell you no more than that: neither where she is now, nor which side of t
 lieutenant say what is to be done. "Yes" does what he proposed, and "next" again runs on. While the four are to be sent in, or the soldiers to be fetched, "next" does
 not run on: he asks again until he has a yes or a no. A "no" ends it, but he tells you once more when there is time for one trip and no other.
 
+**Finding the entry.** Nobody tells you that you have come to it. Within four cables or so the pilot says that it is near by his eye, and no closer. Set the sextant to 84 degrees for the spire and the tree. When they meet in it, look at the rock and the mill: if those are in one as well, you are at the entry. If they are not, you are to one side of it. The master, making for the entry by your order, says that you should be near it by his reckoning, which may be out by a cable or two.
+
 **How far in.** As she comes over the bar the pilot says so, and how far on the pool is. The spire's angle from the mill tells you: about 33 degrees on the
 bar, and 64 in the pool. The lead gives little more water in the pool than on the bar, so do not go by the lead alone. Order the anchor down short of the pool and he asks first: that ground dries.
-A cable short of the middle he says how the angle stands, and that 64 is the place to let go: take the angle yourself, and choose your moment. When it is within two degrees of that he asks whether to let go, and if she runs on through the middle he speaks up again.
+Within three cables of the pool the pilot says that you are nearing it, and that is all he says. Nobody tells you when you are in it. Raise the sextant (Alt+X), set it to 64 for the spire and the mill, keep the rock and the mill in one, and let go when they meet. Or say "tell me when the spire and the mill are 64 degrees apart" and the master sings out at it. The pilot speaks again only if she runs on through the middle, with the beach close ahead, or if she loses her way before the anchor is let go.
 
 **The soldiers.** Landing the four is the lesser part. A hundred and twenty royalists wait to be brought off, and it is for their sake that the ship is in the pool and not in the offing.
 Their friends watch for you from sunset. They show their light a minute or so after you anchor in the pool, so an early passage in gives your boats more time at the beach. Land the four first; the soldiers come down when they have been met. Have both boats in the water before the light shows.

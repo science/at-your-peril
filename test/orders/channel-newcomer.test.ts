@@ -22,6 +22,7 @@ import { doubtOf } from "../../src/orders/dead-reckoning.ts";
 import { issueOrders } from "../../src/orders/orders.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { marksAsSeen } from "../../src/orders/channel-sight.ts";
 import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
@@ -311,29 +312,10 @@ describe("the bar before its water, and the pool come to", () => {
       expect(put(t + (-2400 - along) / 2.6, -2400, 2.6).found("bar-water", "early"), `called at ${t}, ${along}`).toBeUndefined();
     }
   });
-  it("in the pool, he says so: to get the sail off her with way on, and else whether to let go", () => {
-    expect(put(at(16, 40), -400, 2.5).found("pool-near", "there")).toBeUndefined();
-    const fast = put(at(16, 40), -60, 2.5).found("pool-near", "there"); expect(fast!.proposal).toBeNull();
-    expect(pilotWords("pool-near", fast!.facts)).toMatch(/in the pool.*sail off her.*let go/is);
-    const slow = put(at(16, 40), -60, 0.8, { bare: true }).found("pool-near", "there"); expect(slow).toMatchObject({ proposal: { kind: "anchor", deck: { what: "let-go" } } });
-    expect(pilotWords("pool-near", slow!.facts)).toMatch(/in the pool.*Shall we let go/is);
-    const other = put(at(16, 40), -60, 0.8, { bare: true });
-    other.w.officers.inquiry = { kind: "lights-showing", role: "first-lieutenant", nature: "objective", facts: {}, proposal: { kind: "lights", show: "darkened" }, at: other.w.t, matter: "asked", offered: true } as never;
-    const over = other.found("pool-near", "there"); expect(over!.proposal).toBeNull(); // another's question open: a word, which is said over it
-    expect(pilotWords("pool-near", over!.facts)).toMatch(/in the pool.*let go/is);
-  });
-  // Let go thirty metres east of the line at the foot of the pool, she was on the east bank in four minutes (the newcomer's seed 5; 2026-12-28).
-  it("at the foot of the pool and to the east of the line he does not have her let go till she has room to swing", () => {
-    const at_ = (along: number, east: number, u = 0.8) => put(at(16, 40), along, u, { bare: true, east }).found("pool-near", "there");
-    expect(at_(-150, 30)).toBeUndefined();
-    expect(at_(-60, 30)).toBeDefined(); expect(at_(-150, 0, 0.2)).toBeDefined(); expect(at_(-150, -30, 0.2)).toBeDefined();
-    expect(at_(-150, 30, 0.2), "her way all but off, she will come to no better place").toBeDefined();
-  });
-  it("at the master's three knots he has nothing to say of her way", () => {
-    expect(put(at(16, 30), -600, 1.6).found("pool-near", "in")).toBeUndefined();
-    expect(put(at(16, 30), -600, 2.5).found("pool-near", "in")).toBeDefined();
-    // The less way she has, the nearer: told at four cables with three knots and a half on, she died at the foot of the pool and swung on to the bank (played as told, 2026-12-28).
-    expect(put(at(16, 30), -700, 1.9).found("pool-near", "in")).toBeUndefined(); expect(put(at(16, 30), -500, 1.9).found("pool-near", "in")).toBeDefined();
+  it("nearing the pool with too much way on her, he would have the sail off her now, and says so the sooner the faster she goes", () => {
+    expect(put(at(16, 40), -720, 2.8).found("pool-near", "near")).toBeDefined(); expect(put(at(16, 40), -720, 1.6).found("pool-near", "near")).toBeUndefined();
+    const fast = put(at(16, 40), -500, 2.5).found("pool-near", "near"); expect(pilotWords("pool-near", fast!.facts)).toMatch(/sail off her.*\(take in all sail\)/is);
+    expect(pilotWords("pool-near", put(at(16, 40), -500, 1.6).found("pool-near", "near")!.facts)).not.toMatch(/sail off her/);
   });
 });
 
@@ -481,7 +463,7 @@ describe("the first lieutenant's reminder", () => {
     const worlds: World[] = [start(), inPool().clock.world, inPool(at(19), false).clock.world];
     const away = inPool(at(19), false).clock.world; tackleOf(ours(away)).forEach((a) => { if (a.where === "down") a.where = "aboard" as never; }); worlds.push(away);
     const dark = start(); Object.assign(ours(dark).ship, onTheLine(-900), { heading: PILOTS_LINE, u: 1.5 }); dark.t = at(17, 30); worlds.push(dark);
-    const pool = start(); Object.assign(ours(pool).ship, onTheLine(0), { heading: PILOTS_LINE, u: 1 }); pool.t = at(16, 30); worlds.push(pool);
+    const pool = start(); Object.assign(ours(pool).ship, onTheLine(110), { heading: PILOTS_LINE, u: 1 }); pool.t = at(16, 30); worlds.push(pool);
     const laid = session(); say(laid, "lay off the entry for me"); laid.clock.world.t = at(15, 40); worlds.push(laid.clock.world);
     for (const w of worlds) {
       const words = /\(([^()]*)\)$/.exec(channelStep(w)!.remind!)![1]!;
@@ -500,8 +482,11 @@ describe("the pilot obeyed", () => {
       const told = say(s, order).split("\n").filter((l) => l.startsWith("[")), last = told.at(-1) ?? "", his = told.filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "";
       const steer = his === last ? /[Ss]teer ([a-z -]+?)(?: now| till|,|\.)/.exec(his) : null;
       order = "next";
-      if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say(s, "take in all sail");
-      if (/in the pool, Captain|Shall we let go the anchor\?/.test(his)) order = "let go the anchor";
+      if (/[Gg]et the sail off her|[Hh]ave the sail off her now/.test(his)) say(s, "take in all sail");
+      // The reading is his own: he sets the sextant, and lets go when the marks meet in it.
+      if (/nearing the pool/.test(his)) say(s, "tell me when the spire and the mill are 64 degrees apart");
+      if (/Mark! .* 64 degrees apart/.test(told.join("\n")) || /\(let go the anchor\)$|Shall we let go the anchor\?/.test(his)) order = "let go the anchor";
+      else if (/lost her way/.test(his)) order = marksAsSeen(w)!.spire >= 60 ? "let go the anchor" : "set the topsails";
       else if (/Shall we stand in for the entry/.test(last)) order = "yes";
       else if (/Put her about and stand out/.test(his)) order = "full and by on the larboard tack";
       else if (steer) order = `steer ${steer[1]}`;

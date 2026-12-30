@@ -3,13 +3,13 @@ import { onSand, sandCloseAboard, shutIn, type OnSand } from "./channel-sand.ts"
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, OUT, barLeft, barWater, beforeItsTime, channelStage, comesUpToPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, OUT, barLeft, barWater, beforeItsTime, channelStage, isThroughPool, nearPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
 import { BOTH_IN, lyingOutside, meansToLieOut, ONE_TRIP, sitsDownAt } from "./channel-lie-outside.ts";
 import { sweepsOut } from "./sweeps.ts";
 import { windOnBank } from "./on-the-ground.ts";
-import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
+import { ENTRY_ANGLE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
@@ -254,8 +254,9 @@ export function channelStep(world: World): LevelStep | null {
   if (me.crew.moored || world.t >= (world.lanterns?.[0]?.from ?? Infinity)) return withTide(world, landingStep(world));
   // Going down already (played as told, 2026-12-28).
   if (stage === "pool" && (me.anchors ?? []).some((a) => a.where === "down")) return { aim: "The anchor is down in the pool: let her bring up to it." };
-  if (comesUpToPool(world)) return { aim: `She is coming up to the pool. Let go the anchor when the spire is ${POOL_ANGLE} degrees from the mill, and turn her head out before the friends' light.` };
-  if (stage === "pool" && (marksSeen(world) || knownInPool(world))) return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She's in the pool, sir. Shall we let go the anchor? (let go the anchor)" };
+  // Nobody tells him that she is in it (the user, 2026-12-29): only that there is no more time to look, when there is none.
+  if (nearPool(world)) return { aim: `Find the pool: the spire is ${POOL_ANGLE} degrees from the mill there, with the rock and the mill in one. Let go the anchor at that place, and turn her head out before the friends' light.`, ...(isThroughPool(world) ? { remind: "She's through the middle of the pool, sir. Shall we let go the anchor? (let go the anchor)" } : {}) };
+  if (stage === "pool" && knownInPool(world)) return { aim: "Anchor in the pool, and turn her head out, before the friends' light.", remind: "She should be in the pool, sir, by the log. Shall we let go the anchor? (let go the anchor)" };
   const dark = darkStep(world);
   if (stage !== "offing" && dark) return dark;
   const marks: LevelStep = { aim: `Keep the white rock and the mill in one, ${compassWords(c.line)}, or the rock just open to the left of it, till she is in the pool, with the spire ${POOL_ANGLE} degrees from the mill.` };
@@ -293,7 +294,8 @@ export function channelStep(world: World): LevelStep | null {
     ...(early.off || standingOff(world, off) ? {} : { remind: `There isn't the water on the bar for her before ${aboutTimeWords(early.from)}, sir. Shall we stand off till then? (${off})` }),
   };
   if (gainsRoom(world) && !entryOrdered(me)) return { aim: `Stand on till she is well to windward of the line, and then stand in for the entry again: the pilot will say when. The light serves till about a quarter to five.` };
-  if (!early && pilotConsIn(world)) return marks;
+  // Nobody tells him that he has come to it (the user, 2026-12-29): how it is found, and what is to be done from there.
+  if (!early && pilotConsIn(world)) return { ...marks, aim: `Find the entry: the spire and the tree are ${ENTRY_ANGLE} degrees apart there, and the rock and the mill in one. ${marks.aim}` };
   // Ordered to it at twenty past four, two miles to windward: she beat on for it an hour, half of it in the dark, and nobody said that it was too late (played on the page, 2026-12-29).
   const making = entryOrdered(me);
   if (making && !tooFarForLight(world, true)) return { aim: `She is standing in for the entry, where ${bearings}: the marks will come in one as she comes up to it${bar && bar.from > world.t ? `, and there is water on the bar from ${aboutTimeWords(bar.from)}` : ""}.` };

@@ -81,16 +81,17 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
       if (f.toward === "east") return `They're opening, Captain: ${out}. The west is the side to be on, but that's far enough. A little more to the east: steer ${steer} till they're near one.`;
       return `They're opening, Captain: ${out}. That's the bank she'd not come off, with the wind on to it. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
     }
+    case "near-entry": return `We're not far off the entry now, Captain, by my eye, and I can't put it nearer than that. Set the sextant to ${f.deg} degrees, and bring the spire to the tree in it. When they meet, look at the rock and the mill: if those are in one as well, that's the place. (Alt+X for the sextant)`;
     case "coming-in-one": return `They're coming in one, Captain: steer ${compassWords(Number(f.steer))} now, and hold them so.`;
     case "pool-near":
-      // Short of the middle the reading and the moment are the captain's (T270).
-      if (f.up) return `We're coming up to the pool, Captain: the spire's ${f.now} degrees from the mill.${f.way ? " She has too much way on her yet: get the sail off her. (take in all sail)" : ""} When you have it at ${f.want}, that's the place to let go. (let go the anchor)`;
+      // The reading and the moment are the captain's (T270), and nobody names the place (the user, 2026-12-29).
+      if (f.near) return `We're nearing the pool, Captain, by my eye, and I can't put it closer. The sextant will show it: ${f.want} degrees from the spire to the mill, with the white rock and the mill in one. That's the place to let go.${f.way ? " Have the sail off her now: let go with this way on her and the cable'll part. (take in all sail)" : ""} (Alt+X for the sextant)`;
       if (f.past) return `We're through the middle of the pool, Captain, and she has way on her yet: the spire's ${f.now} degrees from the mill, and it shoals fast from here. Let go now, or she'll be on the beach. (let go the anchor)`;
-      if (f.short) return `She's all but lost her way, Captain, and she'll not come up to the ${f.want}: the spire's ${f.now} degrees from the mill. It's the foot of the pool, with water for her yet. ${f.told ? "Let go the anchor here. (let go the anchor)" : "Shall we let go the anchor?"}`;
+      if (f.stopped) return `She's lost her way, Captain, and the wind will have her on the bank if she lies so. Look to the sextant. If the spire's between ${Number(f.want) - 4} degrees and ${Number(f.want) + 4} from the mill, let go here. If it's less, get sail on her and stand on, for it dries under us. (let go the anchor; or set the topsails)`;
+      // In the dark, by the log.
       if (f.there && f.log) return `By the log we should be in the pool, Captain. ${f.way ? "Get the sail off her (take in all sail), and let go (let go the anchor)." : f.told ? "Let go the anchor now. (let go the anchor)" : "Shall we let go the anchor?"}`;
-      if (f.there) return f.way ? "We're in the pool, Captain, and there's little enough of it. Get the sail off her (take in all sail) and let go (let go the anchor), or she'll run through on to the beach." : `We're in the pool, Captain. ${f.told ? "Let go the anchor now, before she's through it. (let go the anchor)" : "Shall we let go the anchor?"}`;
-      return `${f.log ? "By the log the" : "The"} pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach. (take in all sail)`;
-    case "on-the-bar": return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet: the spire's ${f.now} degrees from the mill, and it's ${f.want} you want.`;
+      return `By the log the pool's ${rangeWords(Number(f.m) / 1852)} on, Captain. I'd have the sail off her now: let go with this way on her and the cable'll part, or she'll run through on to the beach. (take in all sail)`;
+    case "on-the-bar": return `You're coming over the bar, Captain, and it's the least water you'll have. The pool's ${rangeWords(Number(f.m) / 1852)} on yet, where the spire's ${f.want} degrees from the mill.`;
     case "short-of-pool": return `${f.bar ? "This is the bar, Captain, and not the pool" : "We're short of the pool, Captain"}: it dries here, and she'd sit down when the tide goes. The pool's ${rangeWords(Number(f.m) / 1852)} on. The spire's ${f.now} degrees from the mill, and it's ${f.want} you want. Will you let go the anchor all the same? (yes; or no, to stand on)`;
     case "on-the-sand": return onSandWords(f);
     case "bar-water":

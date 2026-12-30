@@ -7,6 +7,7 @@ import { writeFileSync } from "node:fs";
 import { pilotsLevel } from "../src/cli/pilots-level.ts";
 import { createSession, execute } from "../src/cli/session.ts";
 import { ours } from "../src/orders/world.ts";
+import { marksAsSeen } from "../src/orders/channel-sight.ts";
 import { channelStage } from "../src/orders/channel.ts";
 /** Does what the officers put to him: yes to a question; the order in brackets; and in the channel the course the pilot gives. */
 function obey(s: ReturnType<typeof createSession>, say: (l: string) => string): void {
@@ -15,8 +16,10 @@ function obey(s: ReturnType<typeof createSession>, say: (l: string) => string): 
   const turn = (l: string) => { said = say(l); };
   for (let i = 0; i < 260 && !s.dayEnded && w.t - t0 < 12 * 3600; i++) {
     const last = spoken().at(-1) ?? "", his = spoken().filter((l) => /Pilot\)?:/.test(l)).at(-1) ?? "", steer = his === last ? /[Ss]teer ([a-z -]+?)(?: now| till|,|\.)/.exec(his) : null;
-    if (/[Gg]et the sail off her|have the sail off her now/.test(his)) say("take in all sail");
-    if (/in the pool, Captain|through the middle of the pool/.test(his) && !ours(w).crew.moored) { turn("let go the anchor"); continue; }
+    if (/[Gg]et the sail off her|[Hh]ave the sail off her now/.test(his)) say("take in all sail");
+    if (/lost her way/.test(his) && !ours(w).crew.moored && marksAsSeen(w)!.spire < 60) { say("set the topsails"); turn("next 10"); continue; }
+    if (/nearing the pool/.test(his)) say("tell me when the spire and the mill are 64 degrees apart");
+    if ((/Mark! .* 64 degrees apart/.test(said) || /in the pool, Captain|through the middle of the pool/.test(his) || (/lost her way/.test(his) && marksAsSeen(w)!.spire >= 60)) && !ours(w).crew.moored) { turn("let go the anchor"); continue; }
     if (w.officers.inquiry) { turn("yes"); if (!s.dayEnded && !w.officers.inquiry) turn("next 10"); continue; }
     if (steer) { say(`steer ${steer[1]}`); turn("next 10"); continue; }
     const now = say("what do I do now?"), order = [...now.matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!).filter((x) => !/^orders|1st Lieut|Master/.test(x))[0]?.split("; ")[0]!.trim();

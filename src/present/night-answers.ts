@@ -8,7 +8,7 @@
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { aboutWords, countWords, numberWords, theCount } from "../core/words.ts";
-import { barLeft, barWater, channelStage, comesUpToPool, knownInPool, marksSeen, marksUntil, outsideTheBar, pilotAway, standsOut, tooEarly, toTheBar } from "../orders/channel.ts";
+import { barLeft, barWater, channelStage, nearPool, knownInPool, marksSeen, marksUntil, outsideTheBar, pilotAway, standsOut, tooEarly, toTheBar } from "../orders/channel.ts";
 import { ENTRY, entryUnlaid, POOL, POOL_ANGLE, poolWrong } from "../orders/channel-entry.ts";
 import { bringingUpOutside, meansToLieOut } from "../orders/channel-lie-outside.ts";
 import { setToLeeward, tooFarForLight } from "../orders/channel-set.ts";
@@ -148,7 +148,7 @@ export function poolMarksAnswer(world: World): string {
   if (!c) return "I know of no pool here, sir.";
   const moored = !!ours(world).crew.moored, away = pilotAway(world), said = (words: string) => (away ? words : `Pilot: ${words}`), sir = away ? "sir" : "Captain";
   if (moored && channelStage(world) === "pool") return said(`She's lying in it, ${sir}.`);
-  if (comesUpToPool(world) || knownInPool(world)) return poolWords(world);
+  if (nearPool(world) || knownInPool(world)) return poolWords(world);
   const at = orderedPlace(world, POOL), wrong = at && poolWrong(at);
   const marked = !at ? " I've nothing but the marks to give you. Rule the one, lay the angle upon it, and where they meet is the pool. (how do I find the pool?)" : wrong ? " By those marks it isn't where you have it on your chart. (how do I find the pool?)" : " You have it so upon your chart now, and I'd put it nowhere else.";
   return said(`On the line in, ${sir}, ${compassWords(c.line)}, with the white rock and the mill in one, and at the place upon it where the ruined spire stands ${numberWords(POOL_ANGLE)} degrees from the mill. It's on no chart: yours has sand there.${marked}${marksSeen(world) ? "" : " But there's no light to see any of them by now."}`);
