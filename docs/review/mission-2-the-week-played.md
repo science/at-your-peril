@@ -51,7 +51,7 @@ What was missing:
 3. **A raid above the cove costs nothing in the end.** Mr Lisle warns that it will bring soldiers onto the cliff where your friends must wait. Four days later the master reported that nobody had been seen there and that the boats had gone fishing as usual (question 2).
 4. **Two officers undo each other off Erquy by day.** The first lieutenant says heave to and hoist out the cutter. The pilot says that she is setting down on the land, and to fill and stand off. This went round three times in five minutes. The master also turned back twice for want of "a sight of the strand", at two in the afternoon in clear weather.
 5. **In play 4 the ship ran on** after sending the boat in, as told above, and the boat was three hours late. One officer could have said "heave to" at once.
-6. **The same report on the last morning** in all seven weeks, word for word: the boat out of Erquy, and nobody on the cliffs.
+6. **The same report on the last morning** in all seven weeks, word for word: the boat out of Erquy, and nobody on the cliffs. *Mended: it goes by the week he has had (`fishingWords`, `week-day.ts`).*
 7. **Smaller.** With nobody brought off the beach, the first morning says "All well aboard, sir" and not a word of the hundred and twenty. An idle week draws no remark from anybody until Jersey (mended 29 December: on the last choice Mr Ashby says that nobody on the shore is the worse for us, and M. de Kergoat asks again for his men). The drawn chart marks Bréhat as too far when it can be raided tomorrow. The master's "the lead gives less water than the chart" stays in the list of matters all through the pickup.
 
 ## Where it drags, and where it is good

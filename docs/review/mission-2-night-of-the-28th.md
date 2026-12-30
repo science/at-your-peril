@@ -58,12 +58,12 @@ Small things:
 5. **At anchor in the pool, her head never came round** to north by west as ordered, and nobody said that it could not, or why.
 6. **Two officers against each other on the way out:** at 18:27 the master wants the sweeps first, or she will be on the sand; at 18:28 the first lieutenant wants the topsails set now.
 7. **The jolly boat** was settled at Gorey as the second boat. Nobody offers to hoist her out before the light shows. *Mended 2026-12-29: the first lieutenant offers both boats, once.*
-8. **The chart** says "Click where the lines cross, and name it the entry", and not that the Waypoint tool must be taken first.
+8. **The chart** says "Click where the lines cross, and name it the entry", and not that the Waypoint tool must be taken first. *Checked 2026-12-29: a click where two lines cross marks the place under the rule and Move too, so the words are right.*
 9. **At the anchorage:** ordered to anchor and then to "make for the anchorage", he gives up the anchoring (*mended 2026-12-29*). "The cove" means two places in the week.
-10. **An open question is dropped without a word** when time runs on. My "yes" to "Shall I let go the anchor, sir?" was then not understood.
+10. **An open question is dropped without a word** when time runs on. My "yes" to "Shall I let go the anchor, sir?" was then not understood. *Mended: a yes within five minutes of the lapse is taken for the answer (`takeUpAgain`, `heard.ts`).*
 11. **Small and wrong:** "Clew up the courses!" with only topsails set; "nobody left on the beach" beside 22 left; "they've gone home", said of soldiers in a wood; the lead giving "less water than the chart: seventeen and a half where the chart gives fifteen, twenty with the tide"; bare numbers after "Your career" in the words; the last lines of the F1 card hidden on a screen 900 pixels high.
 
-**Not understood offline, and not taught.** Jev was not asked, so he may read them: "can we anchor outside the sands?", "how many men can we bring off from here?", "how long is a trip from here?", "how long will it take us to get out?", "can the cutter catch us up under way?", "one boat more", "anchor when we are in the pool", "is her head round yet?", "stand in to the cove" (when the officers' words are "make for the cove"). "When must we weigh?" is answered with the water on the bar.
+**Not understood offline, and not taught.** *All mended 2026-12-29 (`test/orders/channel-weigh-by.test.ts`).* Jev was not asked, so he may read them: "can we anchor outside the sands?", "how many men can we bring off from here?", "how long is a trip from here?", "how long will it take us to get out?", "can the cutter catch us up under way?", "one boat more", "anchor when we are in the pool", "is her head round yet?", "stand in to the cove" (when the officers' words are "make for the cove"). "When must we weigh?" is answered with the water on the bar.
 
 ## Did anything point to the best plan?
 
