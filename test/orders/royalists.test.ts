@@ -96,8 +96,8 @@ describe("a course to be given", () => {
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.where = "ship";
     const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" });
     say(s, "out sweeps"); say(s, "steer north by east");
-    let last = ""; for (let i = 0; i < 12 && !/lights are opposite/.test(last); i++) last = say(s, "next 10");
-    expect(last).toMatch(/lights are opposite, sir.*steer north by west/s);
-    expect(last.split("\n").filter((l) => /^\[/.test(l)).at(-1)).toMatch(/lights are opposite/);
+    let last = ""; for (let i = 0; i < 12 && !/light bears as it should/.test(last); i++) last = say(s, "next 10");
+    expect(last).toMatch(/light bears as it should, sir.*steer north by west/s);
+    expect(last.split("\n").filter((l) => /^\[/.test(l)).at(-1)).toMatch(/light bears as it should/);
   }, 60_000);
 });
