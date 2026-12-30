@@ -3,6 +3,10 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29: written orders give the facts, and not the reasons
+
+The user, of d'Auvergne's order for the pilot's channel: "explains way too much in advance"; "the basic facts go in the orders - implications are maybe sketched but the task is left to the captain". So an order says what is to be done, where, when and by what signal. The reasons come from the officers, the pilot and the people met, during the mission. The signals stay exact in the order, because it is the only paper that he has them on.
+
 ## 2026-12-29 (T278 as built: Erquy warned, and the rounds at the cove)
 
 - **The losses on a warned coast are twice by what the party does, and not by a factor** (decided here, to the user's figure): it falls back at once from a guard it knew to be doubled, and turns back if it is seen on the climb with too many waiting. The soldiers lie under arms in the village, and no longer at the near end of it. The strand by day is still a bad choice, but the party is not lost there. This takes the place of "chosen once and not tuned".

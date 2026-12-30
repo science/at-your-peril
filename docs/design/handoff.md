@@ -36,6 +36,10 @@ The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay l
 
 `measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
 
+## D'Auvergne's order cut to its facts (2026-12-29)
+
+The written order of the pilot's channel (`pilotsOrders`, `src/cli/pilots-level.ts`) gives the night, the people, the signal, the bar and the log, in four short parts, on the pattern of Cornwallis's order to the *Atalante*. What it used to explain is told by whoever knows it: the hour that the water leaves the beach by the master, on the page after the order; the midnight dispersal and the three battalions at daybreak by M. de Kergoat as he comes aboard (`ferryWords`, `service-answers.ts`); the one load from outside by the first lieutenant. The castle scene lost the same sentences. Test: `test/cli/pilots-orders.test.ts`.
+
 ## Told before it is sent on (2026-12-29)
 
 Between levels the open page was sent to the chart, a scene or a room, and only then were the words sent. A page that left at once never had them, and nor did any other: on a loaded machine `e2e-mission2-landing.test.ts` failed for it three times in four. `tellPages` (`src/cli/tell-pages.ts`) has the order: a page with nothing to read before it goes is told first.

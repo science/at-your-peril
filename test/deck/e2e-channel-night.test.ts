@@ -16,7 +16,7 @@ describe.skipIf(!RUN)("the channel's night on the pages alone", () => {
     // In his cabin: d'Auvergne's order over the chart, how he stands on the back of it, the chart, and then the deck.
     const brief = (words: string) => g.page.click(`#brief button:text-is("${words}")`, { timeout: 240_000 });
     await g.pressOn((o) => o.path.startsWith("/deck/") && !o.on && !o.choices.length);
-    await g.page.waitForFunction(() => /Whereas four persons/.test(document.querySelector("#brief")?.textContent ?? ""), undefined, { timeout: 240_000 });
+    await g.page.waitForFunction(() => /there, in the night of the 28th instant/.test(document.querySelector("#brief")?.textContent ?? ""), undefined, { timeout: 240_000 });
     await g.shot("the-order");
     await brief("Turn over"); expect(await g.page.evaluate(() => document.querySelector("#brief")!.textContent)).not.toMatch(/three nights|tomorrow/);
     await g.shot("how-he-stands");

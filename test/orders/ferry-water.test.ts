@@ -93,9 +93,9 @@ describe("the commander, as he comes aboard", () => {
     expect(words).toMatch(/Kergoat.*midnight.*disperse and hide.*French walk the sands at low water/s);
     expect(ferryWords({ load: 16, left: 88, aboard: 32, name: "cutter", how: "again" })).not.toMatch(/midnight/);
   });
-  it("so the written order has it, and no nine o'clock", () => {
+  it("the master has the hour that the water leaves the beach, on the page he begins at, and nobody says nine o'clock", () => {
     const o = start().levelOrders!, all = [...o.lines, ...o.notes!.map((n) => n.text)].join("\n");
-    expect(all).toMatch(/midnight.*disperse and hide/); expect(all).toMatch(/After half past seven in the evening the ebb/); expect(all).not.toMatch(/\bnine\b/);
+    expect(all).toMatch(/By half past seven in the evening the ebb/); expect(all).not.toMatch(/\bnine\b/);
   });
 });
 
