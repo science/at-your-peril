@@ -27,7 +27,7 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - By the game's tide a boat has no water on the bar from about 20:35. Work out the hour for the beach from the same tide, say it in the plan, and measure again how many come off: as told, by the boats sent back as she goes out, and with both from the first. Nothing is tuned.
 - Kept: a ship that never went in brings off one boatload; the last load met outside is hinted at by nobody.
 
-### T278. The week for raiding: the feint, no gale, and what a warned coast costs (the user, 2026-12-29) *Being built.*
+### T278. The week for raiding: the feint, no gale, and what a warned coast costs (the user, 2026-12-29) *Built 2026-12-29; waiting on the user's play. The raid at Erquy that the captain plays himself is no harder as a second raid: asked in `uat-2026-12-28.md`.*
 
 - **The feint.** The user: "the best strategy, which can come up in war council, is conduct a surprise raid, then show the ship in on another location but don't raid it, then conduct a second raid in a different location. This scatters the defenses and confuses the defenders. Without that middle showing of the ship, the second raid should be harder." One officer puts it forward in council as his plan, beside the others' different plans.
 - **A second raid with no showing between:** half as hard as a warned coast: about one fifth less likely to succeed, and half as many killed and wounded again.
