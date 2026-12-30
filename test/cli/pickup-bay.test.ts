@@ -116,6 +116,16 @@ describe("the tide shut", () => {
   });
 });
 
+describe("the hour of their light, and the wind (played on the page, 2026-12-30)", () => {
+  it("the first lieutenant asks to be off the cove by the hour when the master can have her there, and does not when he cannot", () => {
+    const at = (from: number, kn: number) => { const w = pickupBayLevel(1, 6, { wind: { from, kn } }, {}, 64), s = createSession(w, { scenario: "pickup-bay", seed: 1, autoPause: "off" }); stepWorld(w); return execute(s, "what now?").join("\n"); };
+    const fair = at(0, 14), foul = at(150, 6);
+    expect(fair).toMatch(/We should be off it, darkened, by half past seven, when their light should show/);
+    expect(foul).toMatch(/We'll not be off it by half past seven, when their light should show, with the wind as it is, and the sooner we begin the better\. \(darken ship; then make for the cove\)/);
+    expect(foul).not.toMatch(/We should be off it/);
+  });
+});
+
 describe("asked of the channel", () => {
   it("the master will not have the ship taken in, and says why", () => {
     const p = outside(6, 1);

@@ -22,6 +22,8 @@ import { ours, type World } from "./world.ts";
 const DROPPED = 1200;
 /** Nearer his place than this (m), she is there, and he offers to keep her there: three cables. */
 const THERE = 3 * CABLE;
+/** Off the place so long after the hour (s) is near enough to it. ESTIMATE. */
+export const LATE_BY = 900;
 /** Each time she is put about she loses this (s, ESTIMATE); on a beat of so few miles he counts on two. */
 const ABOUT = 300;
 
