@@ -29,4 +29,13 @@ describe("a boat's oars (T167)", () => {
     expect(xs[0]).toBeCloseTo(6.9 / 4, 6);
     expect(xs.at(-1)).toBeCloseTo(-6.9 / 4, 6);
   });
+
+  it("one side backing while the other pulls, the blades of each go through the water the way that side drives (T288)", () => {
+    const sides = { port: "pull", starboard: "back" } as const, at = (t: number, side: 1 | -1) => oarPoses(8, 6.9, "oars", t, sides).find((o) => o.side === side)!;
+    // Going aft through the water to larboard, and forward through it to starboard: each blade is in it for its own half of the swing.
+    expect(at(0, -1).dip).toBeGreaterThan(0.9); expect(at(0, 1).dip).toBeLessThan(-0.9);
+    expect(at(STROKE_S / 2, -1).dip).toBeLessThan(-0.9); expect(at(STROKE_S / 2, 1).dip).toBeGreaterThan(0.9);
+    const held = oarPoses(8, 6.9, "oars", 0.7, { port: "hold", starboard: "pull" }).filter((o) => o.side === -1);
+    expect(held.every((o) => o.swing === 0 && o.dip > 0)).toBe(true);
+  });
 });

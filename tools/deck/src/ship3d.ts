@@ -26,7 +26,7 @@ import type { SailMaker } from "./fine/sails.ts";
 import type { HullMaker } from "./fine/hull.ts";
 import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 import { blocks, screens } from "./blocked.ts";
-import { oarPoses, splashOf } from "./oars.ts";
+import { oarPoses, splashOf, type Sides } from "./oars.ts";
 
 /** How each sail stands, as the page knows it. */
 export interface SailLook {
@@ -79,7 +79,7 @@ export interface ShipModel {
    * A boat's oars (T167, oars.ts): out and sweeping while she is pulled, out and still lying on her oars, in while she
    * sails; her mast is stepped only while she sails. Returns how many oars are drawn.
    */
-  oars(going: "sail" | "oars" | "lying", count: number, time: number): number;
+  oars(going: "sail" | "oars" | "lying", count: number, time: number, sides?: Sides): number;
   /** Shot holes in her side (holes.ts): each drawn outside and in, where it struck. */
   holes(list: readonly { x: number; side: 1 | -1; z: number; scar?: true }[]): void;
   /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
@@ -392,9 +392,9 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     g.add(new THREE.Mesh(loom, oarMat), new THREE.Mesh(blade, oarMat), broken);
     return g;
   };
-  const drawOars = (going: "sail" | "oars" | "lying", count: number, time: number): number => {
+  const drawOars = (going: "sail" | "oars" | "lying", count: number, time: number, sides?: Sides): number => {
     stepped = going === "sail";
-    const poses = oarPoses(count, h.lwl, going, time);
+    const poses = oarPoses(count, h.lwl, going, time, sides);
     if (!poses.length) { if (oarGroup) oarGroup.visible = false; return 0; }
     if (!oarGroup || oarGroup.children.length !== poses.length) {
       if (oarGroup) { root.remove(oarGroup); oarGroup.traverse((x) => { if (x instanceof THREE.Mesh) x.geometry.dispose(); }); }

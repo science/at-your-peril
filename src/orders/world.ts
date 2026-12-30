@@ -35,6 +35,7 @@ import { giveWay } from "./give-way.ts";
 import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { clearPulls } from "./pulls.ts";
+import type { Sides } from "./oars.ts";
 import { stepGround } from "./ground.ts";
 import { draughtOf, stepLightening, type Lightening } from "./lighten.ts";
 import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
@@ -392,6 +393,8 @@ export interface Vessel {
   lights?: "shown" | "darkened";
   ship: ShipState;
   crew: CrewState;
+  /** What each side of a boat's oars did at the last step she was pulled, and when (oars.ts). */
+  strokes?: Sides & { at: number };
   /** How many orders she has been given (orders.ts, `issueOrder`): our officers reckon again on ours alone. */
   ordered?: number;
   /** A yaw to fire in hand (T97; yaw.ts): the master brings her back once her guns have fired. */

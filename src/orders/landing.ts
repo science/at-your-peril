@@ -219,6 +219,8 @@ function seawardOf(place: ShorePlace, boat: Pt): number {
 
 /** Her draught as she floats now (m). */
 const draughtOf = (boat: Vessel, o: BoatOfficer) => boat.cls.hull.draught + (partyIn(o) ? LADEN : 0);
+/** She has people in her for the beach, or from it. */
+export const carriesNow = (o: BoatOfficer): boolean => partyIn(o);
 const partyIn = (o: BoatOfficer) => !!o.landing && ((o.landing.how === "land") !== !!o.landing.done || (o.landing.how === "land" && !!o.landing.load));
 
 /**

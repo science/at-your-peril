@@ -35,6 +35,7 @@ import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
 import { heldAtSide } from "../orders/boat-at-work.ts";
+import type { Sides } from "../orders/oars.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
 import { sideWords } from "./boat-now.ts";
 import { soldiersOf } from "../orders/ferry.ts";
@@ -268,7 +269,7 @@ export interface SeenThing {
    * A boat: how she goes, under sail, under oars (pulled), or lying on her oars; and how many oars she pulls, by her crew
    * (T167, the user's UAT: "Jolly boat shows no sail apparently while at sea").
    */
-  boat?: { going: "sail" | "oars" | "lying"; oars: number };
+  boat?: { going: "sail" | "oars" | "lying"; oars: number; /** What each side does, where they are not both pulling (T288). */ sides?: Sides };
   /** The colours she shows, when made out (model 4). */
   colours?: Nation;
   /** A vessel whose rig is made out: her heel, her yards and which sails are set (by sail id); her flags. */

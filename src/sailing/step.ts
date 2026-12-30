@@ -77,7 +77,7 @@ const SEA_YAW_AMP_PERIODS = 4; // the sea's yaw amplitude changes over a few wav
 const STERN_RESISTANCE = 2;
 const STERN_KNEE = knots(1); // m/s
 const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee of the sails abaft it
-const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
+export const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
 
 /**
  * The rudder's lift, as an angle's worth (rad): the angle itself up to 35 degrees, falling away past 35 as it

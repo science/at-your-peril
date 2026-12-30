@@ -350,7 +350,7 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
   const f = p.ferried!, b = f.jolly!, me = ours(world).ship, due = b.until !== undefined && world.t >= b.until;
   // In the water for the last of it, while her people get into her.
   const v = b.stage !== "lowering" ? awayAtWork(world, b, true) : world.t >= b.until! - MANNED_IN ? manAtSide(world, true) : jollyAfloat(world);
-  if (v) { b.x = v.ship.x; b.y = v.ship.y; }
+  if (v) { b.x = v.ship.x; b.y = v.ship.y; const w = boatOfficerOf(v)?.work; if (w && b.load) w.load = b.load; else if (w) delete w.load; }
   if (b.stage === "lowering") { if (!v) { b.x = me.x; b.y = me.y; } if (v && due && (p.place || b.early || !fourEmbark(world))) { b.stage = "in"; delete b.until; } return []; }
   if (b.stage === "in") {
     if (b.then) { b.stage = "out"; return []; } // called back before she was in

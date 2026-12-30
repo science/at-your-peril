@@ -341,7 +341,7 @@ export const RAW_CREW: CrewSkill = { seamanship: 0.6, master: 0.5, training: 0.1
  * drift on a ship riding at anchor.
  */
 export interface Pull {
-  from: "tow" | "cable" | "spring" | "hawser" | "sea" | "sweeps";
+  from: "tow" | "cable" | "spring" | "hawser" | "sea" | "sweeps" | "oars";
   fx: number;
   fy: number;
   x: number;

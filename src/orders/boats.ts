@@ -18,6 +18,7 @@ import { boatOfficerOf, clearRope, mayHaulUp, officerOf, possess, signalledWords
 import { jollyDoing, nextFor, seatsWords } from "./boat-errand.ts";
 import { seatedIn } from "./seats.ts";
 import { jollyAfloat, pulledAtWork } from "./boat-at-work.ts";
+import { oarsOf, strokesOf, type Sides } from "./oars.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { keptForWater, soldiersOf } from "./ferry.ts";
 import { friendsKnown } from "./before-light.ts";
@@ -89,12 +90,12 @@ const PULLED_KN = 0.5;
 
 /** How a boat goes (T167): under sail with any sail set; pulled under oars; or lying on her oars. Her oars: her crew less her coxswain, in pairs. */
 export type BoatGoing = "sail" | "oars" | "lying";
-export function boatGoing(world: World, v: Vessel): { going: BoatGoing; oars: number } {
-  const spec = world.ships.flatMap((s) => s.cls.boats ?? []).find((b) => b.id === v.id);
-  const crew = spec?.crew ?? v.cls.complement ?? 10, oars = Math.max(2, Math.floor((crew - 1) / 2) * 2);
+export function boatGoing(world: World, v: Vessel): { going: BoatGoing; oars: number; sides?: Sides } {
+  const oars = oarsOf(world, v), sides = strokesOf(world, v);
   if (v.cls.sails.some((x) => isSet(v.ship.sails[x.id]!))) return { going: "sail", oars };
   const o = boatOfficerOf(v), pulled = o?.work ? pulledAtWork(o) : !!o?.oars || toKnots(v.ship.u) > PULLED_KN;
-  return { going: pulled ? "oars" : "lying", oars };
+  // One side backing, or holding water, while the other pulls: said only when they differ, or when both back her.
+  return { going: pulled ? "oars" : "lying", oars, ...(pulled && sides && (sides.port !== "pull" || sides.starboard !== "pull") ? { sides } : {}) };
 }
 
 export function boatVessel(world: World, id: string = FIRST_CUTTER): Vessel | null {
@@ -815,6 +816,7 @@ function boatIs(world: World, id: string, busy: boolean): string | null {
   if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out${b.readied ? `, her crew mustered at the side, ${boatOfficerName(me.cls, id)} to command` : ""}`;
   if (b.stage !== "afloat") return null;
   const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
+  if (duty === "at-work") return null; // the jolly boat at her work: `jollyDoing` says it (boat-errand.ts)
   // Hauled up from tow to be sent (T36): along the side, then manned.
   if (me.boatRope?.vessel === id && me.boatRope.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
   if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;

@@ -68,7 +68,7 @@ describe("the jolly boat sent for, with soldiers in her", () => {
     say(s, "send both boats for the soldiers");
     expect(say(s, "wait 16")).toMatch(/lie at the bar.*Shall I send her\?/s);
     expect(say(s, "yes")).toMatch(/as soon as she has put her soldiers aboard/);
-    const said = say(s, "wait 4");
+    const said = say(s, "wait 8");
     expect(said).toMatch(/Six of them up the side/);
     expect(said).not.toMatch(/Shall I send her\?/);
   }, 60_000);
@@ -193,7 +193,7 @@ describe("the jolly boat, in the water already", () => {
     say(s, "hoist out the jolly boat"); say(s, "wait 12");
     expect(s.clock.world.ships.some((v) => v.id === JOLLY)).toBe(true);
     say(s, "send the jolly boat for the soldiers"); say(s, "wait 1");
-    expect(s.clock.world.ships.some((v) => v.id === JOLLY)).toBe(false);
+    expect(s.clock.world.ships.filter((v) => v.id === JOLLY).map((v) => boatOfficerOf(v)?.duty)).toEqual(["at-work"]);
     expect(say(s, "where is the jolly boat?")).toMatch(/jolly boat/);
   }, 60_000);
 
@@ -201,7 +201,7 @@ describe("the jolly boat, in the water already", () => {
     const s = there({ anchored: true, t: at(18, 0) });
     say(s, "hoist out the jolly boat"); say(s, "wait 12");
     say(s, "send the jolly boat to the bar with a lantern"); say(s, "wait 1");
-    expect(s.clock.world.ships.some((v) => v.id === JOLLY)).toBe(false);
+    expect(s.clock.world.ships.filter((v) => v.id === JOLLY).map((v) => boatOfficerOf(v)?.duty)).toEqual(["at-work"]);
   }, 60_000);
 });
 

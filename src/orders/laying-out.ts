@@ -46,8 +46,6 @@ export function stepLayingOut(world: World, boat: Vessel, o: BoatOfficer): Said[
   const off = Math.hypot(l.to.x - s.x, l.to.y - s.y);
   if (off <= ARRIVE) { letGoHere(world, boat, o); return []; }
   pull(world, boat, o, l.to, off);
-  // Laden, she goes no faster than the anchor and its cable let her (LAY_OUT).
-  if (s.u > l.pace) s.u = l.pace;
   return [];
 }
 

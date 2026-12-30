@@ -107,6 +107,6 @@ describe("the jolly boat, in the water already", () => {
     soldiersOf(w)!.place = "cove";
     say(s, line);
     expect(ready(w) - w.t).toBe(120);
-    expect(boatVessel(w, "jolly-boat")).toBeFalsy();
+    expect(boatOfficerOf(boatVessel(w, "jolly-boat"))?.duty).toBe("at-work"); // off her painter, and hauled up to be manned
   }, 120_000);
 });

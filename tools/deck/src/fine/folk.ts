@@ -16,6 +16,7 @@ import { rebound } from "./binding.ts";
 import { Falls, fallLine } from "./fall.ts";
 import { held } from "./spokes.ts";
 import { boatmen, type Seated } from "./boatmen.ts";
+import type { Sides } from "../oars.ts";
 
 interface Made { stride: number; bones: { name: string; parent: number; at: [number, number, number] }[]; faces: Record<string, [number, number, number, number]>; pieces: Record<string, [number, number, number, number][]> }
 /** Texels to a man: three to a bone, one to each stuff, his face, and his beard and hair. */
@@ -160,11 +161,11 @@ export class Folk implements Crew {
   }
 
   /** What a boat's people are doing (the frame's `boat`): set for an open boat before each update. */
-  boat: { going: "sail" | "oars" | "lying"; oars: number } | null = null;
+  boat: { going: "sail" | "oars" | "lying"; oars: number; sides?: Sides } | null = null;
   private seated: Seated[] | null = null;
 
   private ensure(s: CrewState): void {
-    this.seated = this.shape.hull.open && this.boat ? boatmen(this.shape, this.boat.going, this.boat.oars, s.time) : null;
+    this.seated = this.shape.hull.open && this.boat ? boatmen(this.shape, this.boat.going, this.boat.oars, s.time, this.boat.sides) : null;
     const k = this.seated ? `boat:${this.seated.length}` : `${s.weather}:${s.quarters}:${s.brought ?? 0}`; if (k === this.key) return; this.key = k;
     const posts: Post[] = this.seated ? this.seated.map((p) => ({ id: p.id, role: p.role, x: p.x, y: p.y, z: p.z, facing: p.facing, fixed: true })) : crewPosts(this.shape, s.weather, s.quarters, s.brought).map((p) => besideBoat(this.shape, p)), dressed = muster(posts), had = new Map(this.men.map((m) => [m.post.id, m]));
     this.men = posts.map((p, i) => { const w = had.get(p.id), a = (p.facing * Math.PI) / 180; return { ...dressed[i]!, post: p, row: i, x: w?.x ?? p.x, y: w?.y ?? p.y, aside: w?.aside ?? false, fresh: !w, low: w?.low ?? 0, way: w?.way ?? a, phase: w?.phase ?? dressed[i]!.seed, stride: w?.stride ?? 0, work: 0, ready: 0, look: 0, was: { x: w?.x ?? p.x, y: w?.y ?? p.y }, hands: null }; });

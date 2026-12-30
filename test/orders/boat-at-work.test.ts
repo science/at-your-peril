@@ -89,6 +89,15 @@ describe("the jolly boat sent for the soldiers", () => {
   }, 60_000);
 });
 
+describe("asked where the boats are", () => {
+  it("our people name her once, by what she is about, and say nothing of a boat standing on a course", () => {
+    const { s, w } = inPool(at(17, 0)); menDown(w);
+    say(s, "send the jolly boat for the soldiers"); say(s, "wait 6");
+    const said = say(s, "where are the boats?");
+    expect(said).toMatch(/jolly boat's pulling in to the beach/); expect(said).not.toMatch(/standing on her course/); expect(said.match(/jolly boat/g)).toHaveLength(1);
+  }, 60_000);
+});
+
 describe("the jolly boat with the light at the bar", () => {
   it("lies there on her oars, and the light is where she is", () => {
     const { s, w } = inPool(at(18, 10));

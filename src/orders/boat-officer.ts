@@ -37,6 +37,7 @@ import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { boatWorkScale, stoveChance } from "../crew/boats.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
+import { sailsInHandToRead } from "../crew/sail-handling.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import type { Env } from "../sailing/step.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
@@ -58,7 +59,8 @@ import { struckState } from "./struck-known.ts";
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
 import { commandAtWork, heldAtSide, JOLLY, type AtWork } from "./boat-at-work.ts";
-import { breakOff, MUFFLED, partyOf, stepLanding, type Landing } from "./landing.ts";
+import { longPull, row, setOf } from "./oars.ts";
+import { breakOff, carriesNow, MUFFLED, partyOf, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { boatOnCliffNight } from "./cliff-boat.ts";
 import { dropAim, keepAim } from "./kept.ts";
@@ -227,14 +229,12 @@ const PRIZE_GAP = 4;
  * Under oars (ticket T24; the playtest found boats circling a prize to windward for an hour): her side within
  * OARS_FROM and too near the wind to fetch under sail (OARS_UP_WIND of its eye), he lowers his sails and pulls;
  * beyond OARS_LEAVE he makes sail again. Off the wind he sails, as before. A boat's lugs lie some five points (56 deg)
- * from the wind: within 50 deg of it she cannot fetch at all. A boat of eight oars or more pulls
- * OARS_KN[0], a smaller one OARS_KN[1], losing up to OARS_HEAD_WIND of it pulling into a fresh breeze (16 kn) dead
- * ahead. She turns at OARS_TURN a second and gathers way with a time constant of OARS_TAU, and eases off to
- * come alongside at OARS_EASE metres a second for every metre off. ESTIMATES: a cutter pulled 3 to 4 knots for a
- * short distance; a jolly boat less.
+ * from the wind: within 50 deg of it she cannot fetch at all. How she is
+ * pulled and turned is in oars.ts. She eases off to come alongside at OARS_EASE metres a second for every metre off (ESTIMATE). OARS_TURN and OARS_TAU are for
+ * two oars helping her out of irons, under sail.
  */
 const OARS_FROM = 4 * CABLE, OARS_LEAVE = 5 * CABLE, OARS_UP_WIND = 50;
-const OARS_KN = [3, 2.5] as const, OARS_HEAD_WIND = 0.4, OARS_TURN = 10, OARS_TAU = 5, OARS_EASE = 0.05;
+const OARS_TURN = 10, OARS_TAU = 5, OARS_EASE = 0.05;
 
 export type PossessAnswer = { ok: true; how: "away" | "signal" | "from-tow" } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" | "on her way" | "no men" | "returning" | "hoisted" };
 
@@ -690,6 +690,11 @@ function upWind(world: World, boat: Vessel, at: Pt): boolean {
   return Math.abs(norm180(bearingTo(boat.ship, at) - world.wind.meanDir)) < OARS_UP_WIND;
 }
 
+/** The men in her beside her crew. */
+function aboardHer(o: BoatOfficer): number {
+  return carriesNow(o) ? (o.landing!.load ?? 4) : 0;
+}
+
 /**
  * Pulling for her side under oars, sails down: she is turned toward `at` (her side, or a point clear of a vessel in
  * the way) and driven by her oars, easing as `off`, her distance from the prize's side, closes (ticket T24).
@@ -701,20 +706,17 @@ export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: nu
     boat.crew.route = null;
     boat.crew.manoeuvre = null;
     setSail(world, boat, "bare poles");
-  }
-  const oars = ((ours(world).cls.boats?.find((b) => b.id === boat.id)?.crew ?? 10) >= 8 ? OARS_KN[0] : OARS_KN[1]) * (o.muffled ? MUFFLED : 1);
+  } else if (Object.values(sailsInHandToRead(boat.crew.sails, s, boat.cls)).some((x) => x.stage === "set")) setSail(world, boat, "bare poles"); // called back off a landing she had made sail, and was pulled with it set
+  // Laden with an anchor and its cable she goes no faster than they let her (laying-out.ts).
+  const oars = Math.min(o.layingOut?.pace ?? Infinity, longPull(world, boat) * (o.muffled ? MUFFLED : 1));
   // For a mark that stands still (the shore, a ship at her anchor) he keeps it on against what is behind it, and lays her
-  // head up into the stream (T224); a ship adrift goes with the water as his boat does. Going round ground, where to be set off her line is to be
+  // head up into the stream (T224) and the wind; a ship adrift goes with the water as his boat does. Going round ground, where to be set off her line is to be
   // on the rocks, he lays off by the way she has and not the best she could make (T242, P7: laden, she had half of it, and a cross tide set her down on them).
-  const has = o.round?.points.length ? Math.min(oars * KNOT, Math.max(s.u, (oars * KNOT) / 2)) : oars * KNOT;
-  const straight = bearingTo(s, at), want = fixed ? headingToMake(straight, has, streamAt(world, s)) : straight, dh = norm180(want - s.heading);
-  s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
-  const ahead = Math.max(0, Math.cos(((world.wind.meanDir - s.heading) * Math.PI) / 180)) * Math.min(1, toKnots(world.wind.meanSpeed) / 16);
-  const target = Math.min(oars * (1 - OARS_HEAD_WIND * ahead) * KNOT, OARS_EASE * off + 0.3) * Math.max(0.2, Math.cos((dh * Math.PI) / 180));
-  s.u += (target - s.u) * (1 - Math.exp(-DT / OARS_TAU));
-  s.v *= Math.exp(-DT / OARS_HOLD);
-  s.r = 0;
-  s.rudder = s.rudderCmd = 0;
+  const has = o.round?.points.length ? Math.min(oars, Math.max(s.u, oars / 2)) : oars;
+  const near = Math.hypot(at.x - s.x, at.y - s.y) < 1.5, straight = near ? s.heading : bearingTo(s, at);
+  const want = fixed && !near ? headingToMake(straight, has, setOf(s, streamAt(world, s))) : straight;
+  keep(boat.crew, { kind: "course", heading: want }); // the coxswain's helm with the oars, and not on the course she last sailed
+  row(world, boat, want, near && off < 1.5 ? 0 : Math.min(oars, OARS_EASE * off + 0.3), o.landing ? aboardHer(o) : (o.work?.load ?? 0));
 }
 
 /**

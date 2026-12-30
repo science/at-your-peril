@@ -6,7 +6,7 @@
 import { halfBreadthAt } from "../../../../src/core/shapes.ts";
 import type { ShipShape } from "../../../../src/ship/shape.ts";
 import type { Role } from "../crew.ts";
-import { oarPoses } from "../oars.ts";
+import { oarPoses, type Sides } from "../oars.ts";
 
 type P3 = readonly [number, number, number];
 export interface Seated { id: string; role: Role; x: number; y: number; /** Where his feet are. */ z: number; facing: number; /** How far he leans forward (rad). */ lean: number; /** Where his left hand and his right are, or null: on his knees. */ hands: [P3, P3] | null }
@@ -17,8 +17,8 @@ const GRIP = [0.36, 0.58] as const, FLOOR = 0.79;
 /** How far an oar slopes down to the water for each metre along it. */
 export const slope = (rail: number, lwl: number, dip: number) => Math.min(0.95, (rail + 0.05 - 0.2 * Math.min(0, dip)) / (0.62 * lwl * (1 - INBOARD)));
 
-export function boatmen(shape: ShipShape, going: "sail" | "oars" | "lying", oars: number, t: number): Seated[] {
-  const h = shape.hull, L = h.lwl, z = h.rail - FLOOR, out: Seated[] = [], poses = oarPoses(oars, L, going === "sail" ? "lying" : going, t);
+export function boatmen(shape: ShipShape, going: "sail" | "oars" | "lying", oars: number, t: number, sides?: Sides): Seated[] {
+  const h = shape.hull, L = h.lwl, z = h.rail - FLOOR, out: Seated[] = [], poses = oarPoses(oars, L, going === "sail" ? "lying" : going, t, sides);
   poses.forEach((p, i) => {
     const half = halfBreadthAt(h.outline, p.x), a = (p.swing * Math.PI) / 180, drop = slope(h.rail, L, p.dip), n = Math.hypot(1, drop);
     const on = (d: number): P3 => [p.x + (Math.sin(a) * d) / n, p.side * (half - (Math.cos(a) * d) / n), h.rail + (drop * d) / n];

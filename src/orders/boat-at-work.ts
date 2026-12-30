@@ -9,6 +9,7 @@
  * the sand she is held by her people with her bow to it (`sand`).
  */
 import { norm180 } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
 import type { Pt } from "../core/shapes.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -17,6 +18,7 @@ import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { ABOUT, boatOfficerOf, HEAVE, HEAVE_SPEED, hooksOnAt, pull, pullOff, ridingToAnchor, SIDE_CLEAR, waterBetween, type BoatOfficer } from "./boat-officer.ts";
 import { ALONGSIDE_GAP, boatVessel, HAUL_IN, putInWater } from "./boats.ts";
 import { roundVessels } from "./clear-way.ts";
+import { row } from "./oars.ts";
 import { DT, ours, removeVessel, type Vessel, type World } from "./world.ts";
 
 export const JOLLY = "jolly-boat";
@@ -32,11 +34,15 @@ export interface AtWork {
   off?: number;
   /** Keeping her place there against the stream, and not going past it; or only taking the way off her as she comes to it, for the sand. */
   how?: "keeps" | "eases";
+  /** She has come to the place she keeps. */
+  on?: true;
   /** Shoved off the sand here, she is backed till she has room to be turned. */
   backs?: Pt;
   /** Coming home to the ship's side; and up with her, the side she has chosen (1 starboard), which she keeps to while the ship yaws at her anchor. */
   home?: true;
   hand?: 1 | -1;
+  /** The men in her beside her crew. */
+  load?: number;
   /** Lying on her oars just now: nothing to pull for. */
   easy?: true;
 }
@@ -51,8 +57,8 @@ const ROUND_STERN = 40;
 const STANDS_BY = 50;
 /** She has come to a place within this (m), and is off it again at twice as much. */
 export const THERE = 6;
-/** A stream of less than this (m/s) sets her off her place so slowly that she lies on her oars, and pulls back to it now and then. */
-const SLACK = 0.1;
+/** Set at less than this (m/s) she lies on her oars, and pulls back to her place now and then. A boat not pulled is blown at so much of the wind's speed. ESTIMATES. */
+const SLACK = 0.1, BLOWN = 0.04;
 /** Backed off the sand so far (m) before she is turned, a boat's length and a half; and so fast (m/s). ESTIMATES. */
 const BACKS_OFF = 11, BACKS_AT = 0.8;
 /** Her head is brought round to the sand by hand so fast (deg/s). */
@@ -162,7 +168,7 @@ export function commandAtWork(world: World, v: Vessel, o: BoatOfficer): void {
     o.clear = true;
   }
   if (w.backs) {
-    if (Math.hypot(v.ship.x - w.backs.x, v.ship.y - w.backs.y) < BACKS_OFF) { backWater(v); return; }
+    if (Math.hypot(v.ship.x - w.backs.x, v.ship.y - w.backs.y) < BACKS_OFF) { backWater(world, v); return; }
     delete w.backs;
   }
   if (w.home) { comeHome(world, v, o, w); return; }
@@ -172,8 +178,8 @@ export function commandAtWork(world: World, v: Vessel, o: BoatOfficer): void {
 }
 
 /** Shoved off, and all her oars backed: she goes astern with her head as it is. */
-function backWater(v: Vessel): void {
-  v.ship.u += (-BACKS_AT - v.ship.u) * (1 - Math.exp(-DT / 3)); v.ship.v *= Math.exp(-DT / 3); v.ship.r = 0;
+function backWater(world: World, v: Vessel): void {
+  row(world, v, v.ship.heading, -BACKS_AT, boatOfficerOf(v)?.work?.load);
 }
 
 /** On her oars: the way she has dies off her. */
@@ -182,12 +188,15 @@ function layOnOars(v: Vessel, w: AtWork): void {
   v.ship.u *= Math.exp(-DT / 3); v.ship.v *= Math.exp(-DT / 3); v.ship.r = 0;
 }
 
-/** At her place: her head up the stream, and just so much pulled as keeps her there. */
+/** At her place: her head up what sets her off it, stream and wind, and a stroke ahead or astern as it is wanted. She pulls back to it when she is twice as far off as she lets herself lie. */
 function keepPlace(world: World, v: Vessel, o: BoatOfficer, w: AtWork): void {
-  const c = streamAt(world, v.ship), runs = Math.hypot(c.east, c.north), to = w.aim!;
-  if (runs < SLACK) { if (w.off! <= THERE) layOnOars(v, w); else pull(world, v, o, to, w.off!, true); return; }
-  const up = { x: -c.east / runs, y: -c.north / runs }, behind = (to.x - v.ship.x) * up.x + (to.y - v.ship.y) * up.y;
-  pullAt(world, v, o, { x: to.x + up.x * AHEAD_OF_HER, y: to.y + up.y * AHEAD_OF_HER }, runs + CLOSES * behind);
+  const c = streamAt(world, v.ship), at = w.aim!, off = w.off!;
+  if (off <= THERE / 2) w.on = true; else if (off > THERE * 1.5) delete w.on;
+  if (!w.on) { pull(world, v, o, at, off, true); return; }
+  const a = ((world.wind.meanDir + 180) * Math.PI) / 180, blows = world.wind.meanSpeed * BLOWN, set = { x: c.east + blows * Math.sin(a), y: c.north + blows * Math.cos(a) }, runs = Math.hypot(set.x, set.y);
+  if (runs < SLACK) { layOnOars(v, w); return; }
+  const up = { x: -set.x / runs, y: -set.y / runs }, behind = (at.x - v.ship.x) * up.x + (at.y - v.ship.y) * up.y;
+  row(world, v, bearingTo(v.ship, { x: at.x + up.x * AHEAD_OF_HER, y: at.y + up.y * AHEAD_OF_HER }), Math.max(-BACKS_AT, -(c.east * up.x + c.north * up.y) + 2 * CLOSES * behind), w.load);
 }
 
 /** Pulls toward a point at so many metres a second through the water, or as near it as her people can. `pull` takes the speed from how far there is to go. */
