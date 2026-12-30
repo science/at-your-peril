@@ -18,12 +18,13 @@ WHO = {
     "renouf": ("Jean Renouf", "a smuggler and pilot of Jersey, 50, broad, weathered and brown, with small eyes, a short grey stubble all over lip, chin and cheek alike, no moustache, and a small gold ring in his ear. A blue seaman's jacket and a red neckerchief", "nothing of his hair: it stays as it is, thin and grizzled"),
     "penhallow": ("Mr Penhallow", "the master of the sloop, near sixty, stout but not fat, and cheerful: a round face, full cheeks, a big nose, red from a life at sea, with small lines of laughter about the eyes; clean shaven, no moustache and no beard. A plain long dark blue coat with no lapels and no lace, a grey knitted waistcoat, a white neckcloth tied anyhow", "his hair, which is nearly white, thick and curling: it is drawn back off his forehead and face, with no fringe hanging, and curls over his collar and about his ears; and his good humour, which is to be kept: the raised cheeks, the creases at the corners of the eyes, the beginning of a smile"),
     "ashby": ("Mr Ashby", "a lieutenant of 1796, about thirty, with a long face and light eyes. A dark blue coat with white lapels, no epaulette, a white waistcoat, a high white neckcloth", "his hair, which is dark brown and not red, tied behind with a narrow black ribbon"),
+    "lisle": ("Mr Lisle", "a lieutenant of 1796, 22, thin and very fair, with a narrow face, a long upper lip and a pointed chin, light eyebrows that hardly show, no beard yet, and a fair skin burnt pink across the nose: a young man, and plainly one. A dark blue coat with white lapels, no epaulette, a white waistcoat, a white neckcloth", "his hair, which is the colour of straw, badly tied behind with a narrow black ribbon, some of it come down over one ear"),
 }
 PLACE = {"castle": "The room is high in an old castle in Jersey, whitewashed stone, at noon on a day late in November: thin white sunlight from the window at the left, a driftwood fire at the right.",
          "deck": "The place is the quarterdeck of a small brig-sloop of 1796, her bulwarks a dull red inside.", "cabin": "The room is the captain's cabin of a small brig-sloop of 1796.", "breakfast": "The room is the captain's cabin of a small brig-sloop of 1796, at eight on a December morning, in cold grey daylight."}
 NIGHT = {"gangway": "It is night, and the one light is a horn lantern standing on the deck: everything is lit from below, warm, and falls away to black. It must not become an even glow.", "supper": "It is night: the only light is the candles."}
 # In the photograph a neckcloth is one smooth tube, and the first three portraits came out in knitted roll-necks.
-TIED = {"dauvergne": "exactly", "armand": "high and tight", "count": "with care", "abbe": "carelessly", "penhallow": "untidily", "ashby": "neatly"}
+TIED = {"dauvergne": "exactly", "armand": "high and tight", "count": "with care", "abbe": "carelessly", "penhallow": "untidily", "ashby": "neatly", "lisle": "in a hurry"}
 NO = "Add nothing that is not in the first picture: no people, no furniture, no ships, no flags, no writing, no border, no signature. No hand is to be seen anywhere: where a sleeve goes into the dark or behind an edge, leave it so. No crown and no anchor on any epaulette, no star, no medal, no ribbon of an order."
 QUIET = "The right-hand third of the picture stays as dark and as quiet as it is."
 
@@ -48,11 +49,13 @@ def words(name, whom, card, given):
     if portrait: t.append("He is before a plain black ground, and it stays black." if whom != ["corlay"] else "She is before a plain black ground, and it stays black.")
     else:
         t.append(PLACE[card["place"]]); t += [v for k, v in NIGHT.items() if name.startswith(k)]
-        t.append("What is seen, for your understanding and not to be added to: " + SEEN.get(name.split(".")[0], card["seen"]))
+        t.append("What is seen, for your understanding and not to be added to: " + (SEEN.get(name.split(".")[0].removesuffix("-lisle"), card["seen"]).replace("Mr Ashby", "Mr Lisle") if "lisle" in whom else SEEN.get(name.split(".")[0], card["seen"])))
     cloths = [w for w in whom if w in TIED]
     better = ["cloth, which is too smooth: give it weight, creases, seams and a visible weave"] + [f"{WHO[w][0]}: {WHO[w][2]}" for w in whom if not WHO[w][2].startswith("nothing")]
     if cloths: better.append("the neckcloth" + ("s" if len(cloths) > 1 else "") + ", in the photograph a smooth tube like a knitted collar: it is to be a long strip of thin white linen wound twice about the neck, its folds uneven and crossing, tied in front in a small flat knot: " + ", ".join(f"{WHO[w][0]}'s {TIED[w]}" for w in cloths))
     if "renouf" in whom: better.append("Jean Renouf's neckerchief, in the photograph a smooth tube like a knitted collar: it is to be a faded red cotton neckerchief rolled loosely about the neck and knotted in front, with uneven folds")
+    if "penhallow" in whom and not portrait: better.append("Mr Penhallow's coat, whose shoulders in the photograph are puffed up like pillows: they are a stout old man's own round, sloping shoulders in an old coat that has taken his shape, and the coat hangs from them; and his skin, which the photograph has too orange: it is the plain red of wind and salt over fair skin, most in the nose and cheeks")
+    if "renouf" in whom and not portrait: better.append("Jean Renouf's jacket, whose shoulders in the photograph are puffed up like pillows: they are a thickset man's own sloping shoulders in a worn seaman's jacket of thick plain dark blue wool, felted and rubbed, with no stitching to be seen on it, which hangs from them")
     t.append("What may be bettered: " + "; ".join(better) + "." if whom else "What may be bettered is only what is too smooth and too even: give wood, stone, cloth, paper and water their own surface.")
     return " ".join(t + [NO] + ([] if portrait else [QUIET]))
 
@@ -61,8 +64,9 @@ if __name__ == "__main__":
     job, portraits = {"out": RAW + "painted", "quality": "high", "pictures": {}}, dict(p.split("=") for p in os.environ.get("PORTRAITS", "").split(",") if p)
     sizes = {}
     for a in sys.argv[2:]:
-        name, photo = a.split("="); card = name.split(".")[0]
+        name, photo = a.split("="); card = name.split(".")[0]; young = card.endswith("-lisle") and not card.startswith("face-"); card = card.removesuffix("-lisle") if young else card      # Mr Lisle in Mr Ashby's place
         whom = [card[5:].split("-")[0]] if card.startswith("face-") else CARDS[card]["who"]; whom = {"gangway-lantern": ["ashby", "count", "armand", "abbe", "corlay"]}.get(card, whom)
+        if young: whom = ["lisle" if w == "ashby" else w for w in whom]
         given = [] if card.startswith("face-") else [w for w in whom if os.path.exists(f"{AT}/{RAW}painted/{portraits.get(w, 'face-' + w)}.png") or w in portraits][:5]
         sizes[name] = "1536x1536" if card.startswith("face-") else CARDS[card]["size"]
         style = "public/mix/inn-wide-first.webp"
