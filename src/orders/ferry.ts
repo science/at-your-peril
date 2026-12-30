@@ -240,7 +240,7 @@ function byChannel(world: World, from: Pt, to: Pt): Pt {
   return b > a && a < INSIDE_BAR ? onTheLine(a + BOAT_AHEAD) : to;
 }
 
-/** The jolly boat put to it. False if she is away with the pilot, or at it already. */
+/** The jolly boat put to it. False if she is away with her light, or at it already. */
 export function sendJolly(world: World, early = false): "sent" | "at it" | "pilot" {
   const f = soldiersOf(world)!.ferried!, me = ours(world).ship;
   if ((world.channel?.guide?.stage ?? "alongside") !== "alongside") return "pilot";

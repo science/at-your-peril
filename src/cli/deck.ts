@@ -2180,7 +2180,7 @@ function goesAhead(world: World, party: ShoreParty, id: string): string | null {
   const knows = aheadWords(world, carrier);
   const lies = "she'll lie off the beach, and take the first of them", lay = !!boatVessel(world, JOLLY);
   switch (sendJolly(world, true)) {
-    case "pilot": return "The jolly boat's away at the bar, sir. (recall the jolly boat)";
+    case "pilot": return "The jolly boat's away with her light, sir. (recall the jolly boat)";
     case "at it": return `The jolly boat's ${jollyDoing(world)}, sir, as you ordered.`;
     case "sent": return `The jolly boat for the soldiers, aye aye, sir: ${lay ? "she'll be manned and away in two minutes" : "we'll lower her, and she'll be manned and away in four minutes"}. ${knows}: ${lies}.`;
   }
