@@ -1,38 +1,40 @@
-# Mission 2 played by a newcomer, with the channel's night in it (begun 29 December 2026)
+# Mission 2 played by a newcomer, with the channel's night in it (29 and 30 December 2026)
 
-**Unfinished: stopped at the first scene, when dev-1 was shut down for the night.** What follows is for the agent who goes on with it. When the play is done, write the report here on the model of `mission-2-newcomer.md`, in place of this.
+T284. **In hand: the good run is done; the mends and the other bad nights are not.** One career, on the pages alone, offline, no graphics card.
 
 ## What was played
 
-One career, on the pages alone, seed 11, offline, no graphics card. It was begun as the user will begin it: the list of levels, then "Your career".
+- **Ashore,** from the inn to the council: every page. Mr Ashby stayed, the beef was surveyed, d'Auvergne was asked everything.
+- **The channel's night, once badly without meaning to** (seed 11): aground four times, both light anchors cut away, on the sand till morning, twenty-one soldiers off, the field gun, and out over the bar at six in the morning.
+- **The same night again, well** (seed 12): a first approach given up as the pilot advised, in the pool at sixteen minutes to five, the four landed, sixty-six soldiers off, and out over the bar at a quarter past seven with about a minute to spare.
+- **The week** from that second night: the council; Bréhat (guns spiked); shown off Saint-Cast; Saint-Quay (blown up).
+- **The pickup,** on the first night, unseen. Then Gorey, Mont Orgueil, the stair, Sir Edmund's letter and "There is no more of the career yet."
 
-- **The inn (the Fountain, 21 October), played to its end.** Mr Ashby was asked what he wanted, promised that Sir Edmund should have his name, told that he could command a ship, and left free to choose. He stayed with the ship.
-- **The summons,** and the first card aboard the flagship, as far as the first choice before Sir Edmund (wait, speak, or take the chair). Nothing was chosen there.
+There was always a way on.
 
-**Nothing after that has been played:** the rest of Sir Edmund's cabin, the letters, the dockyard, Jersey, the passengers, the council, the channel's night, the week, the pickup, Jersey again and the last letters. None of the channel's night played badly has been begun.
+## Found, and not yet mended (worst first)
 
-## What was found and mended
+False, or two people at odds:
 
-Nothing was found wrong in the inn or the summons, and nothing was mended. No code was changed. So little was played that this says nothing about the rest of the mission.
+1. **Fast on the sand near the top of the tide,** the pilot says in one minute that she'll lift at half past five, and that she's on for the night "whatever you do"; Mr Ashby says fifteen minutes. In the morning the same, and five minutes later she floats (`channel-sand.ts`).
+2. **"Do as the pilot says"** is answered by the master with south by east, when the pilot has just called south-southeast. She went aground on it.
+3. **"What do you advise?"** with the entry marked, or laid off by the master himself, still explains how to lay off the entry (`entry-words.ts`).
+4. **Fast till the morning,** Mr Ashby keeps a boat back because "there'd be no getting the ship out before the morning tide".
+5. **"The field-piece never touched her,"** after it had cut the main braces, the forestay and the mainstay (`shut-in-words.ts`).
+6. **The abbé at Gorey** says that nobody can tell what became of the men left behind. M. de Kergoat had told it on 2 December.
+7. **"The boats are bringing off the royalists,"** with the cutter lying idle alongside and nobody saying so.
+8. **The pilot calls for south by west,** and the master says that she'll not lie it. The pilot says that the marks are open while the master says that they are in one.
+9. **"The land, right astern, close,"** by night, with the beach ahead of her and in sight all day.
+10. **"The stream anchor is in use,"** when it has been cut away.
+11. Aground, the status says "close-hauled on the starboard tack", and for eight hours the page repeats that every quarter of an hour and "No water, sir!" every half hour.
+12. "The first lieutenant will see to her", said by the first lieutenant. "The boatswain" with a capital in mid-sentence and without one at the beginning. "Heave to and wait for her" is done twice. "Quit now to leave it", in the words of the pickup's end. A question to d'Auvergne already answered is offered again.
 
-Not a fault: with no graphics card the inn's pictures take some seconds to change from one to the next, and "Go on" is away while they do.
+Not understood offline, in plain words: "what bearing is the spire?"; "give them one light in answer"; "bring her to anchor in the pool"; "keep her as close to the wind as she'll go"; "tack the ship and steer for the entry"; "which way does the tide run?"; "which side is the deeper water?"; "how long to reach the entry?"; "how long would it take to weigh?"; "slip the kedge"; "send her once more"; "how many men did we lose?"; "stop the clock"; and an answer with more after it ("yes, give him the men", "no, a little further yet").
 
-## How to go on
+## Not played yet
 
-Everything is in `/home/steve/dev/at-your-peril/.claude/night-2026-12-29/newcomer/`, which the host shares:
+The jolly boat refused and called for after all; the cutter unloaded and sent in again while standing out; arriving early with advice passed over; boats recalled and sent again. The raid at Erquy on deck. The new view of the deck (no graphics card).
 
-- `a/saves/newcomer.career.json`: the career as it stands, at the summons. The game keeps it between scenes only, so the cabin begins again from its card.
-- `fresh/saves/newcomer.career.json`: the same career before the inn, never played. Copy it into a new folder's `saves/` for each further game.
-- `a/transcript.txt`: every step and what the page showed; `a/terminal.txt`: what the terminal printed; `a/shots/`: pictures.
-- `driver.mts`: starts the game and one Chromium page on it, and takes commands on a second port. It draws the page seldom, to spare the processor, and at full speed for a picture.
-- `start`, `g`, `pn`: the commands for it.
+## To go on
 
-To go on, from any folder:
-
-1. `start a 5310 5410 newcomer 11` (the folder, the game's port, the control port, the save, the seed; a sixth word names another worktree). A second game at the same time wants its own folder and two other ports.
-2. `pn 5410 "Your career" "Go on" "Go aft"` presses each in turn, and waits until there is something more to press. A choice may be named by its number, as `pn 5410 "1("`.
-3. The inn's room is slow without a card: `g 5410 goto "/scene/index.html?talk&career&quick"` hurries it.
-4. At sea: `g 5410 say "an order"` types it in the page and prints what was said since; `g 5410 look` and `g 5410 shot <name>` show how things stand. `say` has not been tried yet.
-5. `g 5410 end` closes the browser and the game.
-
-Before the night in the channel: `coord staging` to see whether the landing of `agent-a69eadc34c53006a6` (a boat unloaded and sent in again with the ship under way) has reached `main`; then `coord sync` and `npm run build`. The pages were last built in this worktree at `b48746936`. The design of the channel and its officers' source have not been read, so that the player knows no more than a player would.
+`.claude/night-2026-12-29/newcomer/`: `start b 5310 5410 newcomer 12`, then `tochannel`, `conn`, `s`, `g`, `pn` (each says what it does at its head). `b/saves-week-day1`, `b/saves-day` and `b/saves-end` are the good run's career along the way; `a/saves-before-night` is before the channel; `a/saves-after-grounded-night` after the bad night.
