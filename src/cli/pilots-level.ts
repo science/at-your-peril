@@ -10,7 +10,7 @@
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
-import { createWorld, ours, type World } from "../orders/world.ts";
+import { createWorld, seedFor, ours, type World } from "../orders/world.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { tackleOf } from "../orders/anchors.ts";
@@ -80,7 +80,7 @@ export function pilotsLevel(seed = 1): World {
   world.coast = { ...world.coast!, pencilled: { ...world.coast!, chart: undefined } };
   world.officers = createOfficers(world);
   world.pilot!.charted = true;
-  world.channel = { line: PILOTS_LINE, marks: PILOTS_MARKS, bar: PILOTS_BAR, planning: true };
+  world.channel = { line: PILOTS_LINE, marks: PILOTS_MARKS, bar: PILOTS_BAR, clouds: seedFor(world.rng, "clouds"), planning: true };
   // They have no use for a light after there is no water to bring a boat to them.
   world.lanterns[0]!.until = flatDries(world, undefined, LIGHT_FROM);
   world.levelOrders = pilotsOrders(world);

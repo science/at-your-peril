@@ -18,6 +18,7 @@ import { numberWords } from "../core/words.ts";
 import { draughtOf } from "./lighten.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { crossBearings, fixByMarks } from "./departure.ts";
+import { rockSeen } from "./rock-glimpse.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
@@ -51,10 +52,12 @@ const between = (world: World, a: Landmark, b: Landmark) => Math.abs(norm180(tru
 export const markOf = (world: World, id: string): Landmark | null => world.channel?.marks.find((m) => m.id === id) ?? null;
 
 const unseen = (m: Landmark) => `I can't make out ${m.name} in this light, sir.`;
+/** It can be made out just now: by day as all of them are, and in the dark the white rock while it shows (rock-glimpse.ts). */
+const madeOut = (world: World, m: Landmark): boolean => marksSeen(world) || (m.kind === "rock" && rockSeen(world));
 
 /** "What does the spire bear?": the bearing, ruled on the chart, and her place if it crosses another. */
 export function takeBearing(world: World, m: Landmark): string {
-  if (!marksSeen(world)) return unseen(m);
+  if (!madeOut(world, m)) return unseen(m);
   const bearing = Math.round(trueBearing(world, m)) % 360, s = sights(world), at = reckonedOf(world);
   s.bearings[m.id] = { t: world.t, bearing, at: { x: at.x, y: at.y } };
   ruleBearing(world, m, bearing);
@@ -76,7 +79,7 @@ export function takeBearing(world: World, m: Landmark): string {
 /** "What is the angle between the spire and the tree?": by the sextant. */
 export function measureAngle(world: World, a: Landmark, b: Landmark): string {
   if (a.id === b.id) return "It wants two marks to measure between, sir.";
-  if (!marksSeen(world)) return unseen(a);
+  if (!marksSeen(world)) return unseen(madeOut(world, a) ? b : a);
   const deg = between(world, a, b), key = [a.id, b.id].sort().join(), was = sights(world).angles[key];
   if (deg > WIDEST) return `They're too wide apart for the sextant, sir: it measures ${degrees(WIDEST)}, and no more.`;
   sights(world).angles[key] = { t: world.t, deg };
@@ -87,7 +90,7 @@ export function measureAngle(world: World, a: Landmark, b: Landmark): string {
 /** "Tell me when the spire and the tree are 84 degrees apart." */
 export function waitForAngle(world: World, a: Landmark, b: Landmark, deg: number): string {
   if (a.id === b.id) return "It wants two marks to measure between, sir.";
-  if (!marksSeen(world)) return unseen(a);
+  if (!marksSeen(world)) return unseen(madeOut(world, a) ? b : a);
   if (deg > WIDEST) return `The sextant measures ${degrees(WIDEST)}, sir, and no more.`;
   const now = between(world, a, b);
   sights(world).wait = { a: a.id, b: b.id, deg, was: now };
@@ -98,7 +101,7 @@ export function waitForAngle(world: World, a: Landmark, b: Landmark, deg: number
 const ON_IT = 0.5;
 /** "Tell me when the spire bears southeast half south", which is how the entry is laid down. */
 export function waitForBearing(world: World, m: Landmark, deg: number): string {
-  if (!marksSeen(world)) return unseen(m);
+  if (!marksSeen(world)) return madeOut(world, m) ? `I've only a glimpse of ${m.name} now and again, sir. I couldn't answer for seeing it when it comes to that.` : unseen(m);
   const off = norm180(trueBearing(world, m) - deg);
   if (Math.abs(off) < ON_IT) return `${cap(m.name)} bears ${halfPointWords(deg)} now, sir.`;
   sights(world).wait = { a: m.id, deg, was: off };

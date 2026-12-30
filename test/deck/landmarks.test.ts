@@ -1,7 +1,7 @@
 /** The pilot's marks drawn, and the sextant's two halves (docs/design/the-pilots-channel.md, PC5): what can be tested without a browser. */
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { buildLandmark, foundMarks, landmarkGrid } from "../../tools/deck/src/landmarks3d.ts";
+import { buildLandmark, foundMarks, glimpseShown, landmarkGrid, LandmarksView } from "../../tools/deck/src/landmarks3d.ts";
 import { angleSet, SEXTANT_MOST, sextantWords, turnArm } from "../../tools/deck/src/sextant.ts";
 
 describe("a mark on the land", () => {
@@ -22,6 +22,19 @@ describe("a mark on the land", () => {
     expect(glow(1)).toBeGreaterThan(0.1);
     expect(glow(0.5)).toBeCloseTo(glow(1) / 2, 5);
     expect(glow(0)).toBe(0);
+  });
+  it("the white rock glimpsed by night is a little paler than the dark through the glass, hardly at all to the eye, and nothing when it does not show (2026-12-29)", () => {
+    const m = { id: "rock", name: "the white rock", kind: "rock", dx: 0, dy: 600, foot: 2, top: 16, air: 0.9 } as const, scene = new THREE.Scene(), view = new LandmarksView(scene);
+    const pale = (glimpse: { glass: number; eye: number } | undefined, glass: boolean) => {
+      view.place([{ ...m, ...(glimpse ? { glimpse } : {}) }], new THREE.Color(0), 0, null, glass); let most = 0;
+      scene.traverse((o) => { if (o instanceof THREE.Mesh && o.visible) { const m = o.material as THREE.MeshLambertMaterial | THREE.MeshBasicMaterial, e = m instanceof THREE.MeshBasicMaterial ? m.color : m.emissive; most = Math.max(most, e.r, e.g, e.b); } });
+      return most;
+    };
+    const g = { glass: 0.6, eye: 0.1 };
+    expect(pale(undefined, true)).toBe(0); expect(pale(g, true)).toBeGreaterThan(3 * pale(g, false)); expect(pale(g, true)).toBeLessThan(0.2);
+    expect(pale(undefined, true)).toBe(0);
+    expect(glimpseShown({ glimpse: g }, true)).toBeCloseTo(0.736, 2);
+    expect([glimpseShown({ glimpse: g }, false), glimpseShown({}, true)]).toEqual([0.1, 0]);
   });
   it("has its name written over it only when the captain has found it: the glass held on it, or a bearing asked for (T255)", () => {
     const m = { name: "the lone tree", kind: "tree", dx: 0, dy: 1, foot: 1, top: 2, air: 1 } as const;

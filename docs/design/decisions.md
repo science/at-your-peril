@@ -12,6 +12,9 @@ settled questions.
 
 - **Nobody names either of them when she comes to it** (the user: "It's too easy if he just names the entrance arrival (or the master does)"; and of the pool, "this again is too easy"). The pilot says once that she is near, as near as an eye can judge it, and how the place is known: 84 degrees from the spire to the tree at the entry, 64 from the spire to the mill in the pool, and at both the white rock and the mill in one.
 - **What is left of the officers' help there is for safety** (decided here): the pilot's word when the marks open, when the anchor is ordered down short of the pool, when she has run through the middle with the beach close ahead, or has lost her way with no anchor down. In the dark there is no angle to be read, and they go by the log as before.
+## 2026-12-29: the white rock is glimpsed by night, and nobody says so
+
+The user: "I think it would be interesting and game enhancing if the white rock is periodically showing faintly in the dark, and mostly invisible as it is now." So it shows by starlight when the cloud breaks, through the glass, and its bearing can be taken while it does. It is for the captain to find by looking: no officer and no help topic speaks of it (decided here, with the coordinating session). It is one mark and not two, so the rule that the marks are not steered by at night stands.
 
 ## 2026-12-29: written orders give the facts, and not the reasons
 

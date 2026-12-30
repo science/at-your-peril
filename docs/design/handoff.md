@@ -28,6 +28,15 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 
 - **The pilot's lone tree is 2,420 m from the entry on its old bearing, SW** (it was 2,690), sixty metres from the edge of the cliff; the entry, the other marks and the 84 degrees are as they were. It stands on a bluff of its own, 47 m high, with a hollow in the moor behind it (`HEAD`, `hill` in `src/coast/pilots-bay.ts`): moved alone, its crown would have been level with the hill behind. No ground under 13 m has changed. The bluff is broad and level on purpose: the page draws this coast in blocks of 50 m, and a narrow one would be drawn too low.
 - **No other tree is to be seen within four degrees of it** from the four places in `LOOKS_FOR_IT` (`src/coast/pilots-woods.ts`), and no bush there shows higher than its foot. `ROUGH` allows for the new view's ground, drawn up to three metres lower than the game's, over which trees just behind the hill would show. A hundred tall thorns are still farther along the shore. The test is in `test/coast/pilots-woods.test.ts`; its pictures, `DECK_VIEW=new DECK_SHOTS=<folder> ./scripts/test.sh deck e2e-land` (`1b` to `1f`, `2b`, `2c`).
+## The white rock glimpsed by night (2026-12-29)
+
+`the-pilots-channel.md`, "The white rock glimpsed by night", has the rule, its cause and how often it shows.
+
+- **The rule** is `rockGlimpse` (how plainly, through the glass and to the eye), `rockSeen` (its bearing can be had) and `rockInReach` (worth waiting for) in `src/orders/rock-glimpse.ts`. It is a pure function of the time, the place and `Channel.clouds`, which the level makes by `seedFor` without a draw. The figures are at the top of the file. Read by `marks.ts` (`madeOut`), `waits.ts` (the wait `rock`), `landmarks.ts` and `shore-seen.ts`, and by nothing that steers.
+- **The captain's frame:** in the dark `landmarks` holds the rock alone while it can be made out, with `taken` only for a bearing taken since this gap opened: a name left over it from the day would tell him that it shows. `landShapes` has `glimpse` on the rock, which is what the page draws by.
+- **The page:** `starlitTop` in `landmarks3d.ts`, one mesh laid over the rock, for both views. It is a `MeshBasicMaterial`, so the new view keeps it to its own eye (`plain`, `fine/view.ts`). A mast in the way of it is not told of by night, and it can be clicked on only in the glass.
+- **Tests:** `test/orders/rock-glimpse.test.ts`, `test/cli/waits.test.ts`, `test/deck/landmarks.test.ts`, and in the browser `test/deck/e2e-rock.test.ts` (`DECK_VIEW=new` for the new view).
+- **Not done:** Jev has not been taught the wait by name. Its `wait_for` is read by our own words, so a line it gives that verb with "white rock" in it is understood.
 
 ## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
 

@@ -47,6 +47,8 @@ export interface Channel {
   line: number;
   marks: readonly Landmark[];
   bar: { dries: number; along: number };
+  /** This night's clouds, by a number: when the gaps in them come over the land (rock-glimpse.ts). */
+  clouds?: number;
   /** What the captain has measured of the marks (marks.ts). */
   sights?: Sights;
   /** He has asked whether to let go the anchor short of the pool: not asked again. */

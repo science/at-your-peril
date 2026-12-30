@@ -22,6 +22,7 @@ const THINGS: readonly (readonly [WaitThing, RegExp])[] = [
   ["ebb", /^(?:the )?ebb(?: tide)?(?: (?:makes|to make|starts|to start|begins|to begin|sets in|to set in|runs|to run|has (?:made|begun|started)))?$|^(?:the )?tide (?:ebbs|to ebb|falls|to fall|goes out|to go out|is (?:ebbing|falling|going out)|(?:starts|begins) (?:to (?:ebb|fall|go out)|ebbing|falling|going out))$/],
   ["flood", /^(?:the )?flood(?: tide)?(?: (?:makes|to make|starts|to start|begins|to begin|sets in|to set in|runs|to run|has (?:made|begun|started)))?$|^(?:the )?tide (?:floods|to flood|makes|to make|rises|to rise|comes in|is (?:flooding|making|rising|coming in)|(?:starts|begins) (?:to (?:flood|make|rise|come in)|flooding|making|rising|coming in))$/],
   ["tide", /^(?:the )?tide (?:turns|to turn|has turned|is turning|changes|to change)$|^(?:the )?turn of (?:the )?tide$|^(?:the )?slack(?: water| tide)?$|^slack water$/],
+  ["rock", /^(?:you|we|i|he|they|the lookout) (?:can |could )?(?:see|sight|spot|make out|(?:catch|get|have) (?:a )?(?:sight|glimpse) of) (?:the )?(?:white )?rock(?: again)?$|^(?:the )?(?:white )?rock (?:shows?(?: itself)?|appears|comes (?:out|in sight|into sight)|is (?:seen|visible|in sight|showing)|can be (?:seen|made out))(?: again)?$/],
   ["moonset", /^(?:the )?moon (?:sets|to set|has set|is set|(?:goes|to go|is|has gone) (?:down|in|away)|is gone|goes)$|^(?:the )?moon's (?:down|set|gone)$|^moonset$|^there(?:'s| is) no moon$/],
   ["moonrise", /^(?:the )?moon (?:rises|to rise|has risen|is risen|(?:comes|to come|is) (?:up|out))$|^(?:the )?moon's (?:up|out|risen)$|^moonrise$|^there(?:'s| is) (?:a|some) moon$/],
   ["boats", /^(?:(?:both|all|both of|all of|the 2)(?: of)? )?(?:the |our )?boats(?: to)?(?: (?:both|all))?(?: (?:come|get|be|return|are|have come|have returned|have got))?(?: (?:both|all))?(?: (?:back|home|in|alongside|aboard|off))?(?: again)?$|^(?:both|all) (?:of them )?(?:are |come |to come |get |to be )(?:back|in|alongside|aboard|home)$/],
@@ -36,6 +37,7 @@ export function readThing(said: string): WaitThing | null {
 
 /** The same, from words in any order (Jev's `wait_for`). */
 export function thingIn(said: string): WaitThing | null {
+  if (/\bwhite rock\b/.test(said) && !/\b(?:lights?|lantern)\b/.test(said)) return "rock";
   if (/\bbar\b/.test(said)) return "bar";
   if (/\b(?:float|floats|afloat|lifts?)\b/.test(said)) return "afloat";
   if (/\bmoon(?:set|rise)?\b/.test(said)) return /\b(?:rises?|risen|up|out|moonrise)\b/.test(said) ? "moonrise" : "moonset";

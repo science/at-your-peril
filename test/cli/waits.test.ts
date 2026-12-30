@@ -11,6 +11,7 @@ import { secondsUntil } from "../../src/core/clock.ts";
 import { barWater } from "../../src/orders/channel.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
+import { rockSeen } from "../../src/orders/rock-glimpse.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
 
@@ -114,4 +115,39 @@ describe("in the pool", () => {
     const said = p.say("wait until the tide turns");
     expect(said).toMatch(/we'll wait till the tide turns/); expect(said).not.toMatch(/Heave to/); expect(said).toMatch(/The tide has turned, sir/);
   }, 60_000);
+});
+
+describe("the white rock in the dark", () => {
+  /** In the pool, or as far from it down the line, at seven in the evening, when it does not show. */
+  const dark = (along: number) => {
+    const p = atHour(19, 0);
+    Object.assign(p.v.ship, onTheLine(along), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+    for (const x of Object.values(p.v.ship.sails)) x.stage = "furled";
+    p.v.lights = "darkened"; delete p.w.channel!.planning; while (rockSeen(p.w)) p.w.t++;
+    return p;
+  };
+  it("time runs on till it shows, he is told of it, and may have its bearing", () => {
+    const p = dark(0);
+    p.say("let go the anchor");
+    let said = p.say("tell me when you see the white rock"); for (let i = 0; i < 6 && !rockSeen(p.w); i++) said += `\n${p.say(p.w.officers.inquiry ? "no" : "tell me when you see the white rock")}`;
+    expect(said).toMatch(/I'll keep a glass on the place/); expect(said).toMatch(/There's the white rock, sir, very faint/);
+    expect(said).not.toMatch(/Heave to/);
+    expect(p.say("what does the white rock bear?")).toMatch(/white rock bears south/);
+    const t = p.w.t; expect(p.say("tell me when you see the white rock")).toMatch(/There's the white rock/); expect(p.w.t).toBe(t);
+  }, 60_000);
+  it("she is not hove to for it on her way out: her orders stand", () => {
+    const p = dark(-300), order = JSON.stringify(p.v.crew.helm.order);
+    expect(p.say("tell me when you see the white rock")).not.toMatch(/Heave to/);
+    expect(p.v.crew.manoeuvre?.kind).not.toBe("heave-to"); expect(JSON.stringify(p.v.crew.helm.order)).toBe(order);
+  }, 60_000);
+  it("too far off, he says so, and nothing is run on", () => {
+    const p = dark(-1700), t = p.w.t;
+    expect(p.say("tell me when you see the white rock")).toMatch(/too far off to make it out in the dark/); expect(p.w.t).toBe(t);
+  });
+  it("nobody speaks of it unasked", () => {
+    const p = dark(0); p.say("let go the anchor");
+    let said = ""; for (let i = 0; i < 20; i++) said += `\n${p.say(p.w.officers.inquiry ? "no" : "wait 1")}`;
+    expect(said).not.toMatch(/white rock/i);
+  }, 60_000);
+  it("where there is none", () => expect(play(cove(), "landing").say("tell me when you see the white rock")).toMatch(/no white rock here/));
 });

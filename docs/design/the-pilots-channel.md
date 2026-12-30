@@ -623,6 +623,22 @@ To cross it, load, and be off it again, the cutter must be at its edge by about 
 
 **Not settled:** the four themselves may still be landed over the mud, if their light is answered in time and the boat comes to the beach after the water has gone. That was so before.
 
+## The white rock glimpsed by night (2026-12-29; as built)
+
+The user, playing: "I think it would be interesting and game enhancing if the white rock is periodically showing faintly in the dark, and mostly invisible as it is now. So peering back with the telescope at the mill will show a very dim outline of the top of the rock."
+
+- **The cause.** It is about new moon, with cloud about. When a gap in the cloud comes over the land, the starlight falls on a rock whitened by the birds, with the surf at its foot (`src/orders/rock-glimpse.ts`). The gaps are worked from the game time and the night's own number (`Channel.clouds`), and nothing is drawn from the dice.
+- **What it gives.** While it shows, its bearing can be had as by day: the glass held on it, or "what does the white rock bear?". It lies on the line in, so he has one line to go out by. The mill is never made out, and the sextant has nothing to measure to.
+- **It is not "the marks seen".** `marksSeen` is as it was, and so is everything that the pilot, the master and the reckoning do by it.
+- **Nobody speaks of it unasked.** The help does not say it. "Tell me when you see the white rock" is a wait (`rock`, `waits.ts`): she is not hove to for it. Asked what is on the land while it shows, the officer says that there is something pale there.
+
+**Measured** over eight games of five hours of the dark, through the glass:
+
+- **From the pool:** twelve times an hour, for 38 seconds at the middle one and 59 at most. The dark between is four minutes at the middle one, and seventeen at most.
+- **Half-way down the channel:** eight times an hour, for 32 seconds.
+- **From the bar:** less than once an hour, for 29 seconds.
+- **With the naked eye:** from the pool a trace at the best moments, about two minutes in the hour all told, and nothing from farther out.
+
 ## Both boats ready before the light (2026-12-29; as built)
 
 Found in agents' plays: a captain at anchor in the pool with half an hour before their light could be seen was never told that both boats could be got ready. The first lieutenant now offers it once (`boats-ready`;

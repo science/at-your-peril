@@ -11,7 +11,8 @@ import { moonAnswer } from "../orders/master-asks.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
 import { mayComeAgain, whyNotAnotherNight } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
-import type { WaitLook, WaitThing } from "../orders/waits.ts";
+import { marksSeen } from "../orders/channel-sight.ts";
+import { waitLook, type WaitLook, type WaitThing } from "../orders/waits.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { barWords } from "./channel-words.ts";
 import { spoken } from "./speaker.ts";
@@ -30,6 +31,10 @@ function noMarksBy(world: World, t: number): boolean {
 
 /** Tomorrow, where the night may still be left for it. */
 const tomorrow = (world: World): string => (world.service && whyNotAnotherNight(world) === null && mayComeAgain(world) ? " (come back tomorrow)" : "");
+
+const ROCK_FAR = "It's too far off to make it out in the dark, sir. We should have to be nearer the shore.";
+/** The white rock: by day it is there to be seen; in the dark it shows, and not for long. */
+const rockWords = (world: World): string => (waitLook(world, "rock").is !== "here" ? ROCK_FAR : marksSeen(world) ? "The white rock's in sight now, sir. (what does the white rock bear?)" : "There's the white rock, sir, very faint, through the glass. It won't last. (what does the white rock bear?)");
 
 /** It is so already. */
 export function thingHere(world: World, what: WaitThing): string {
@@ -61,6 +66,7 @@ export function thingNot(world: World, what: WaitThing, look: Extract<WaitLook, 
     case "moonset": case "moonrise":
       if (look.why === "none") return spoken("master", "There's no moon to wait for, sir: it's the dark of the moon.");
       return spoken("master", `${what === "moonset" ? "She'll be up till after daybreak" : "Not before daybreak"}, sir. ${moonAnswer(world)}`);
+    case "rock": return spoken("officer-of-the-watch", look.why === "far" ? ROCK_FAR : "There's no white rock here that I know of, sir.");
     case "boats":
       return look.why === "lying" ? spoken("first-lieutenant", "The jolly boat's to stay down the channel with her light, sir, and won't come back to us till we're out by her. (recall the jolly boat)")
         : spoken("first-lieutenant", "We've no boat away, sir.");
@@ -113,6 +119,7 @@ export function thingCome(world: World, what: WaitThing): string {
     case "moonrise": return spoken("officer-of-the-watch", "The moon's up, sir.");
     case "boats": return spoken("first-lieutenant", Object.values(ours(world).boats.boats).some((b) => b?.stage === "stove") ? "We've no boat away now, sir." : "The boats are all back with us, sir.");
     case "surf": return spoken("first-lieutenant", SURF_EASED);
+    case "rock": return spoken("officer-of-the-watch", rockWords(world));
   }
 }
 

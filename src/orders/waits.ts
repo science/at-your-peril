@@ -18,9 +18,11 @@ import { floatsAt } from "./master-asks.ts";
 import { masterTides } from "./pilotage.ts";
 import { nextDay } from "./raid-council.ts";
 import { surfNow } from "./surf-counsel.ts";
+import { marksSeen } from "./channel-sight.ts";
+import { rockInReach, rockSeen } from "./rock-glimpse.ts";
 import { ours, type World } from "./world.ts";
 
-export const WAIT_THINGS = ["bar", "afloat", "high-water", "low-water", "tide", "ebb", "flood", "moonset", "moonrise", "boats", "surf"] as const;
+export const WAIT_THINGS = ["bar", "afloat", "high-water", "low-water", "tide", "ebb", "flood", "moonset", "moonrise", "boats", "surf", "rock"] as const;
 export type WaitThing = (typeof WAIT_THINGS)[number];
 export const isThing = (what: string): what is WaitThing => (WAIT_THINGS as readonly string[]).includes(what);
 
@@ -105,6 +107,8 @@ export function waitLook(world: World, what: WaitThing): WaitLook {
     case "moonset": case "moonrise": return moon(world, what);
     case "boats": return boatsOut(world) ? { is: "coming" } : jollyLies(world) ? { is: "not", why: "lying" } : { is: "not", why: "none" };
     case "surf": return surf(world);
+    // By a break in the cloud (rock-glimpse.ts): nobody can say when, only whether it is worth the looking.
+    case "rock": return !world.channel ? { is: "not", why: "none" } : marksSeen(world) || rockSeen(world) ? { is: "here" } : rockInReach(world) ? { is: "coming" } : { is: "not", why: "far" };
   }
 }
 
@@ -112,6 +116,8 @@ export function waitLook(world: World, what: WaitThing): WaitLook {
 export function waitCome(world: World, what: WaitThing, at?: number): boolean {
   if (at !== undefined) return world.t >= at;
   if (what === "boats") return !boatsOut(world);
+  // Run out of reach of it, there is no more to wait for (`thingCome` says which it was).
+  if (what === "rock") return waitLook(world, what).is !== "coming";
   if (what === "afloat") return !ours(world).ship.aground;
   if (what === "moonset" || what === "moonrise") return moonUp(world) === (what === "moonrise");
   return waitLook(world, what).is === "here";

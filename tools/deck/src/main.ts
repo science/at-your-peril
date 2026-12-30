@@ -741,8 +741,9 @@ function drawFrame(f: PovFrame, wall: number): void {
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z));
   landView.place(f.land);
   woodsView.place(landView.sent, f.land);
-  // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28).
-  landmarksView.place(f.landShapes ?? f.landmarks, fogColour, day, landView.sent && f.land ? drawnGround(groundDrawn(landView.sent), f.land) : null);
+  // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28), but the white rock while it shows (2026-12-29).
+  landmarksView.starlight = fine ? 3.2 : 1;
+  landmarksView.place(f.landShapes ?? f.landmarks, fogColour, day, landView.sent && f.land ? drawnGround(groundDrawn(landView.sent), f.land) : null, look.glass);
   if (f.landmarks && onDeck) lookForMarks(f, shape);
   landNear = onDeck ? landOutOfPicture(f, seen, day) : null;
   const dry = dryPlaces(eye, shape);
@@ -1341,7 +1342,8 @@ function stepHold(f: PovFrame, now: number): void {
     const inMiddle = held ? held.inside.slice(0, HIDE_RAYS).map((i) => scene.get(held.id)![i]!) : [];
     const hidden = t && ownBlockers ? hiddenBehind(camera.position, inMiddle, ownBlockers) : null;
     if (hidden !== null) {
-      if (toldHidden !== seen) { addWords([inTheWay(hidden, hiddenMarks.of(seen!, look.station)?.go)]); toldHidden = seen; }
+      // The rock behind a mast by night is not told of: it would say that it shows.
+      if (toldHidden !== seen && !(f.landShapes && f.landmarks?.some((m) => m.id === seen))) { addWords([inTheWay(hidden, hiddenMarks.of(seen!, look.station)?.go)]); toldHidden = seen; }
     } else {
       toldHidden = null;
       middle = seen;
@@ -1884,7 +1886,8 @@ function pick(px: number, py: number): string | null {
       if (d < 36 && (!best || d < best.d)) best = { d, name: orderName(t) };
     }
   }
-  for (const m of f.landmarks ?? []) for (const g of landmarkGrid(m)) {
+  // By night a mark is there to be clicked on only in the glass, where it is seen.
+  for (const m of f.landShapes && !look.glass ? [] : f.landmarks ?? []) for (const g of landmarkGrid(m)) {
     const [x, y, z] = offsetToScene(g.dx, g.dy), p = projected(new THREE.Vector3(x, y + g.up, z), camera);
     const d = p.z > 1 ? Infinity : Math.hypot(((p.x + 1) / 2) * window.innerWidth - px, ((1 - p.y) / 2) * window.innerHeight - py);
     if (d < 24 && (!best || d < best.d)) best = { d, name: m.name };

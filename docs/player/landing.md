@@ -505,6 +505,7 @@ time to beat up to the entry against the wind and the tide, so do not wait for t
 or six knots she is on the sand before you have seen the marks open and brought her back.
 
 **Have the master watch a mark.** "Tell me when the spire bears southeast half south" has him watch it through the glass, and sing out when it comes to that.
+By night little is to be seen of the land without the glass.
 
 "Ask the master for help" has him tell you all this. "Lay off the entry for me" has him do it, and so with "the line", "the pool", or "the channel" for all three. With no chart before you, "mark
 the entry where the tree bears southwest and the spire bears 141" serves as well.
