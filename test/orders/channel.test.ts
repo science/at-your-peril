@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { ENTRY_BEARINGS, byTheLine, onTheLine, PILOTS_ENTRY, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { barWater, channelStage, paceChecks, turnChecks } from "../../src/orders/channel.ts";
+import { layOffEntry } from "../../src/orders/channel-entry.ts";
+import { channelChecks, barWater, channelStage, paceChecks, turnChecks } from "../../src/orders/channel.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
 import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
 import { levelStep } from "../../src/orders/level-orders.ts";
@@ -87,6 +88,16 @@ describe("the pilot in his channel", () => {
     expect([...pilotChecks(w)].find((f) => f.kind === "off-the-line")!.matter).toBe("right:late:169");
     const near = put(-1900, 60, at(16, 16)); ours(near).ship.u = 1.5;
     expect([...pilotChecks(near)].find((f) => f.kind === "off-the-line")!.facts.late).toBeUndefined();
+  });
+
+  it("nor does he call her in again from where he has put her about for them, with no light left to work up in (the page, 2026-12-30)", () => {
+    const asks = (t: number, off: number, called: boolean) => {
+      const w = put(-2300, off, at(16, t)), me = ours(w); delete w.channel!.planning; layOffEntry(w); Object.assign(me.ship, { heading: PILOTS_LINE + 168, u: 1.2 }); me.crew.helm.order = { kind: "wind", twa: -68, full: true } as never;
+      if (called) w.channel!.tooLate = w.t - 180;
+      return channelChecks(w).some((f) => f.kind === "bar-water" && f.matter === "open");
+    };
+    expect(asks(31, 330, true)).toBe(false); expect(asks(36, 330, true)).toBe(false);
+    expect(asks(31, 330, false)).toBe(true); expect(asks(31, 60, true)).toBe(true);
   });
 
   it("does not say in one minute that she'll not win back to the line, and in the same how to steer for it (a newcomer's play, 2026-12-27)", () => {

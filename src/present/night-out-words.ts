@@ -53,12 +53,17 @@ export function nightOutWords(world: World): string[] {
 
 /**
  * The one night lost, with the four still aboard (the user, 2026-12-28: a later night "means destruction of the 120 man military unit and failure of the mission"): what
- * became of the men who were waiting, told as the captain comes to hear of it. Nothing where the ship lies fast, whose own page tells of her.
+ * became of the men who were waiting, told as the captain comes to hear of it. With her fast on the sand he leaves her to the first lieutenant (2026-12-30: the page had one line on it); a ship that is lost there has a page of her own (sand-words.ts).
  */
 export function nightLostWords(world: World): string[] {
   const men = soldiersOf(world), four = world.shoreParties?.find((p) => p.kind === "passengers");
-  if (!oneNight(world) || !men || !world.service?.ended || four?.where !== "ship" || ours(world).ship.aground) return [];
-  const all = theCount(men.count), lay = whileAground(world);
+  if (!oneNight(world) || !men || !world.service?.ended || four?.where !== "ship") return [];
+  const all = theCount(men.count);
+  if (ours(world).ship.aground) return [
+    `You leave it to ${firstLieutenantOf(world)} to get her off with the flood, who has every man on deck that can find a rope to haul upon. You go below and tell the count yourself that there is no other night for it, and that he and the others must go back with you to Jersey, and he asks you whether he may come on deck and help them to haul.`,
+    woodBeaten(all),
+  ];
+  const lay = whileAground(world);
   return [
     `Mr Penhallow takes her out, and by ${hour(world.t + OUT_OF_SIGHT)} you can no longer make out the land astern. You go below and tell the count yourself that there is no other night for it, and that he and the others must go back with you to Jersey. He asks you only whether the men on the beach can have seen the ship.${lay ? ` She was ${lay.words}, and you tell him that they may have.` : ""}`,
     ...gotAwayWords(world),

@@ -1883,7 +1883,7 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
     if (answer !== "yes" && answer !== "no") return null;
     if (answer === "yes") return twoLightsFirst(s);
     world.service!.unsignalled = true;
-    s.pending.push(spoken("master", STAND_OUT));
+    s.pending.push(spoken("master", outWords(world)));
     endTheDayNow(s, leaveForTonight(world));
     return drain(s);
   }
@@ -1893,7 +1893,7 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   // At the pickup his question has the two lights in it, and yes to it is yes to them: she goes when they have been seen (2026-12-29).
   if (asked.kind === "surf-counsel" && owedWord(world) && world.service?.how === "take-off") return twoLightsFirst(s);
   if (offerToSignal(world)) { pause(s.clock); return drain(s, [spoken("first-lieutenant", inquiryWords(world.officers.inquiry!, world))]); }
-  s.pending.push(spoken("master", STAND_OUT));
+  s.pending.push(spoken("master", outWords(world)));
   endTheDayNow(s, leaveForTonight(world));
   return drain(s);
 }
@@ -1903,7 +1903,7 @@ function twoLightsFirst(s: Session): string[] {
   const world = s.clock.world, told = tellTomorrow(world);
   if (told === "wait") return drain(s, [spoken("first-lieutenant", "Aye aye, sir: we'll wait for it, and I'll show them the two myself.")]);
   if (told !== "told") return drain(s, [spoken("signal-midshipman", `Two lights toward the shore, sir. ${told.shown && told.unseen ? unseenWords(told.unseen) : ""}`.trim())]);
-  s.pending.push(spoken("signal-midshipman", "Two lights toward the shore, aye aye, sir. Theirs has gone in."), spoken("master", STAND_OUT));
+  s.pending.push(spoken("signal-midshipman", "Two lights toward the shore, aye aye, sir. Theirs has gone in."), spoken("master", outWords(world)));
   endTheDayNow(s, leaveForTonight(world));
   return drain(s);
 }
@@ -2429,6 +2429,9 @@ function nightAground(world: World): boolean {
 }
 const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonight but get her off: I'll have every anchor and every hand at it with the flood.";
 
+/** What the master says as the night is left: he stands her out to sea, or, with her fast on the ground, sees to getting her off. */
+const outWords = (world: World): string => ours(world).ship.aground ? FAST_ASHORE : STAND_OUT;
+
 /** How many of the men on the beach were brought off, where the level has any (ferry.ts). */
 function broughtOff(world: World): string {
   const p = soldiersOf(world), n = p?.ferried!.aboard ?? 0;
@@ -2444,7 +2447,7 @@ function nightOver(s: Session): string[] {
   s.dayEnded = true;
   if (s.clock.world.channel) s.clock.world.channel.over = true;
   pause(s.clock);
-  return drain(s, [spoken("master", nightAground(s.clock.world) ? FAST_ASHORE : STAND_OUT), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}.${harmLine(s.clock.world)} Quit to leave it.)`])]);
+  return drain(s, [spoken("master", outWords(s.clock.world)), "", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), ...(nightAground(s.clock.world) ? [] : nightOutWords(s.clock.world)).flatMap((x) => [x, ""]), `(The night is over: ${how}${broughtOff(s.clock.world)}${nightAground(s.clock.world) ? ", and she lies fast ashore" : ""}${left}.${harmLine(s.clock.world)} Quit to leave it.)`])]);
 }
 
 /** The night's work done, outside the story: and in the pilot's channel, what is left of it. */

@@ -74,6 +74,15 @@ describe("the friends gone with nobody landed, and she in the pool", () => {
     execute(s, "call off the landing"); execute(s, "yes");
     expect(s.dayEnded).toBe(true); expect(channelStep(w)!.aim).toBe("The night is over.");
   });
+  it("given up with her fast on the sand, nobody says that he will stand her out to sea, and what became of the men on the beach is told", () => {
+    const { w, s } = inPool(); ours(w).crew.moored = null as never; for (const a of ours(w).anchors!) a.where = "bow" as never;
+    ours(w).ship.aground = { since: w.t, bottom: "sand", lacking: 1, borne: 0.5 } as never;
+    expect(execute(s, "call off the landing").join("\n")).toMatch(/fast on the sand, sir: she must be got off it.*\(what now\?\)/); expect(s.dayEnded).toBeFalsy(); // among the sands yet
+    Object.assign(ours(w).ship, onTheLine(-2100, 300)); // and at the mouth of them
+    const said = execute(s, "call off the landing").concat(execute(s, "yes")).join("\n"); expect(s.dayEnded).toBe(true);
+    expect(said).toMatch(/every anchor and every hand at it with the flood/); expect(said).not.toMatch(/stand her out to sea, and have her out of sight/);
+    expect(said).toMatch(/leave it to Mr Ashby to get her off/); expect(said).toMatch(/hundred and twenty/); expect(said).toMatch(/daybreak/);
+  });
   it("with water on the bar he asks to get her out by the channel, and not to stand out to sea from where she cannot", () => {
     const { step, s } = morning(0.5, "moored");
     expect(step.remind).toMatch(/There's water on the bar till .*Shall we get her out\? \(.*steer north by west\)$/);

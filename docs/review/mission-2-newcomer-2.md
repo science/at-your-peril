@@ -99,6 +99,11 @@ From the pages alone, offline, on the changes of the 29th.
 15. **"At anchor" and "aground"** are said once, and not each quarter of an hour of a night.
 16. **The speech about the militia** came word for word on each night of the pickup. It is shorter after the first.
 
+17. **The landing was made slow by one of these mends,** and mended again before it reached `main`: the way to the cove was reckoned at every step.
+18. **Called off by the marks, and called in again from the same place:** with the light going, the pilot asked four times in a quarter of an hour to stand in for the entry, and had her put about each time. He does not ask now from where he has said that she cannot win back to the line.
+19. **The landing called off with her fast on the sand:** "I'll stand her out to sea", and a last page of one line. The master sees to getting her off, and the page tells what became of the men.
+20. **After a week out of sight of the land,** a boat out of Erquy said that they had all seen her.
+
 ## Seen, and left
 
 - At the pickup in a westerly wind the master stands in close, and within a minute or two the pilot would have her off the shoal. They come to terms each time, and she is not harmed.

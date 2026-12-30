@@ -406,6 +406,9 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (v.crew.moored) return world.t < marksUntil(world) - WEIGHING && !tackleOf(v).some((a) => a.work) && world.t >= calledFrom(world, bar, to) - WEIGHING;
   if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
   if (gainsRoom(world)) return false;
+  // From where he has said himself that she will not win back to the line he does not call her in, though there is no light left to work up in: he asked for it, and
+  // had her put about again for the marks, four times in a quarter of an hour (the page, 2026-12-30).
+  if (!v.crew.moored && c.tooLate !== undefined && tooWideYet(world)) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
   // Too late for the light, and more than a mile off, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
@@ -684,9 +687,10 @@ const doesNotServe = (world: World, s: MarksSeen): boolean => {
 };
 
 /** How she comes back to the line: the course by the whole point (deg), as near the wind as she lies if that is less, and how far across the line that is; and whether, outside the bar, the marks are too wide open for it. */
-function backToLine(world: World, s: MarksSeen): { steer: number; across: number; late: boolean } {
+function backToLine(world: World, s: MarksSeen, asked = false): { steer: number; across: number; late: boolean } {
   const c = world.channel!, v = ours(world), side = Math.sign(s.open), from = world.wind.meanDir + world.wind.veer, least = v.crew.weatherliness.closeHauledTwa, base = holds(world);
-  const helm = steered(world), fails = doesNotServe(world, s), now = helm !== null ? (norm180(helm - base) * side) / POINT : 0;
+  // `asked`: if she were turned in now, whatever she is steering.
+  const helm = steered(world), fails = !asked && doesNotServe(world, s), now = helm !== null ? (norm180(helm - base) * side) / POINT : 0;
   const by = (points: number) => {
     let k = points;
     while (k > 1 && Math.abs(norm180(from - (base + side * k * POINT))) < least) k--;
@@ -701,6 +705,12 @@ function backToLine(world: World, s: MarksSeen): { steer: number; across: number
   // As little across it as will do; else more, with the wind free for it, before he calls it too late (evening 71, 2026-12-28).
   const fewest = Math.abs(s.open) < A_LITTLE ? ACROSS[0]! : ACROSS[1]!, tries = ACROSS.filter((k) => k >= fewest && (!fails || k > now + 0.5));
   return (tries.length ? tries : [ACROSS[ACROSS.length - 1]!]).map(by).find((b) => !b.late) ?? by(fewest);
+}
+
+/** The marks are still wider open than she could bring together before the bar, if she were turned in for them now. */
+function tooWideYet(world: World): boolean {
+  const s = marksAsSeen(world);
+  return !!s && backToLine(world, s, true).late;
 }
 
 /** The course that holds the marks in one, by the whole point: what she came in on, and a point more for each time it has let them open. */

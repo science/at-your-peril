@@ -210,6 +210,7 @@ export function lieOutsideWords(world: World, r: LiesOut, told: boolean): { mast
 
 /** The landing left for the night from inside the bar: she is to be got out first, and by what orders. */
 export function outFirstWords(world: World): string {
+  if (ours(world).ship.aground) return "She's fast on the sand, sir: she must be got off it, and out over the bar, before we can give it up and go. (what now?)";
   return `We must get her out over the bar first, sir.${toDo(outOrders(world, sweepsServe(world))) || " (what now?)"}`;
 }
 
