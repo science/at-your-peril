@@ -311,8 +311,8 @@ ${more("first-command.md")}`,
                               With the night's one task waiting for your yes or no, you are asked
                               for it each time; after a no, not again till things have changed
   next 30                     run on for 30 game minutes at most
-  wait 10                     run on 10 game minutes (default 10), without stopping when the
-                              order is done
+  wait 10                     run on 10 game minutes (default 10), and past the order's end; or
+                              "give me ten minutes' peace". "Wake me if anything happens": next
   call me at eight            run on to that hour (wait until 20:00 too), stopping only for
                               trouble, a question or your night orders; not for reminders or
                               the wind's reports

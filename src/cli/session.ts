@@ -175,6 +175,7 @@ import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
 import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine } from "../orders/to-the-line.ts";
+import { leftAlone } from "../command/left-alone.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { boatsOut, isThing, waitCome, waitLook, type WaitThing } from "../orders/waits.ts";
 import { holdsAnswer, tripAnswer, tripsAnswer } from "../present/boat-answers.ts";
@@ -937,6 +938,11 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
 
 function runLine(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
+  // Asked to leave him alone, or to call him if there is anything: time runs on till there is (left-alone.ts).
+  const peace = given === undefined && answered === undefined ? leftAlone(line) : null;
+  // The clock is to run in any case: he goes below as it does.
+  if (peace?.below && onDeck(s.clock.world)) goTo(s.clock.world, "below");
+  if (peace) return [spoken("officer-of-the-watch", "Aye aye, sir. You'll be called if there's need."), ...execute(s, peace.say)];
   const text = line.trim().replace(/\s+/g, " ");
   const lower = text.toLowerCase();
   const world = s.clock.world;

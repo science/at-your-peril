@@ -30,6 +30,8 @@ lets you move through that time quickly, and stops when something needs you.
 - `next 30` runs on for 30 game minutes at most, stopping early in the same way.
 - `wait 10` runs on 10 game minutes (10 if no number is given). It does not stop when the order
   is done, so it is the way to watch her hold a course. Anything that needs you still stops it.
+- `give me ten minutes of peace, and wake me if anything happens` is `wait 10`, and `wake me if anything happens` alone is `next`. The officer of the watch says that you will be
+  called if there is need. Say `I'll be below` before it and you go down to your cabin first.
 - `call me at eight` (or `wait until 20:00`) runs on to that hour, as a captain leaves word with
   the officer of the watch and goes below. The first lieutenant's reminders and the wind's
   reports do not stop it. Trouble, an officer's question and anything in your night orders still
