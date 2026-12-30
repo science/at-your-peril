@@ -707,11 +707,9 @@ He says so each time one changes hands:
   what would you advise?      what would serve, as the master sees it: the question he would
                               have put to you, asked now ("Shall I box her off, sir?"), and
                               yes does it. Aground, or with a level's aim in hand, the next
-                              step: "We might stand in, heave to outside the reach of their
-                              guns, and hoist out the cutter. (make for the cove)" A yes to
-                              that gives the order. Also
-                              "I'd welcome your advice on our situation", "what would serve",
-                              "which do we fight first?"
+                              step, as "We might stand in (make for the cove)", and yes does
+                              that. Also "I'd welcome your advice on our situation", "what
+                              would serve", "which do we fight first?"
 
 status shows the same in a line beginning "Con:".
 More: docs/player/officers.md

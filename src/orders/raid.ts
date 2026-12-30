@@ -123,6 +123,8 @@ export function guardStrength(sit: RaidSituation, ready: boolean): number {
 /** All who go. */
 export const partySize = (plan: Pick<RaidPlan, "men" | "marines" | "royalists">): number => plan.men + plan.marines + (plan.royalists ?? 0);
 
+/** Near enough to a landing place to send the party from (m): a boat's pull of under an hour (ESTIMATE). */
+export const PULL_MOST = 3 * 1852;
 /**
  * The most royalists who go in (the user, 2026-12-28: "Getting 50 men off the beach would basically max out the raid success"): with twenty of ours, as
  * many as the boats carry.

@@ -66,6 +66,7 @@ export function councilAnswer(world: World, text: string): string[] {
     if (r.waiting) {
       // A boat on her way into the water (hoisted out, not yet afloat), or none at all.
       const coming = ours(world).boatRope?.vessel;
+      if (r.out) return [spoken("first-lieutenant", `Aye aye, sir. I'll have the ${boatName(ours(world).cls, r.out)} out, and they'll go down into her as soon as she's alongside.`)];
       return [spoken("first-lieutenant", coming
         ? `Aye aye, sir. They'll go down into the ${boatName(ours(world).cls, coming)} as soon as she's in the water.`
         : "Aye aye, sir. They'll go down into the boat as soon as a boat is alongside: there's none on the boat rope now.")];

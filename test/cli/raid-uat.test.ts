@@ -154,7 +154,7 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     w.officers.enabled = false;
     const s = createSession(w, { autoPause: "off" });
     execute(s, "storm the battery");
-    expect(execute(s, "carry on").join("\n")).toMatch(/as soon as a boat is alongside/);
+    expect(execute(s, "carry on").join("\n")).toMatch(/have the cutter out, and they'll go down into her as soon as she's alongside/);
     expect(w.council).toBeUndefined();
     expect(w.raidDue).toBeDefined();
     hoistOut(w);

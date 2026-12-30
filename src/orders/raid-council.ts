@@ -10,6 +10,7 @@
 import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
+import { hoistOut } from "./boats.ts";
 import { placeFor, placeOf } from "./landing.ts";
 import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, tripCarries } from "./raid-ashore.ts";
 import { flawsIn, MOST_ROYALISTS, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
@@ -145,7 +146,7 @@ export function openCouncil(world: World, opts: { battery?: string; work?: RaidW
   const b = batteryFor(world, opts.battery);
   if (!b) return { ok: false, why: "no battery" };
   if ((world.raid && world.raid.stage !== "over") || world.raidDue) return { ok: false, why: "raid on" };
-  const places = placesFor(world, b), named = opts.place ? placeFor(world, opts.place)?.id : undefined;
+  const places = placesFor(world, b), named = opts.place ? placeFor(world, opts.place)?.id : world.raidLevel?.toward; // where he has had her taken, if he names none now
   const place = named && places.includes(named) ? named : places[0];
   if (!place) return { ok: false, why: "no ground" };
   const boat = raidBoat(world);
@@ -224,7 +225,7 @@ export function councilFlaws(world: World): { who: string; flaw: FlawId }[] {
 }
 
 /** "Carry on": the party sent now, or at the hour chosen; the council closed. */
-export function carryOn(world: World): { ok: true; waiting?: true } {
+export function carryOn(world: World): { ok: true; waiting?: true; /** The boat now being hoisted out for them. */ out?: string } {
   const plan = world.council!.plan;
   delete world.council;
   if (plan.at !== undefined && plan.at > world.t) {
@@ -232,7 +233,12 @@ export function carryOn(world: World): { ok: true; waiting?: true } {
     return { ok: true };
   }
   // No boat alongside (the T90 UAT): they go down into one as soon as one is, rather than the council sitting on.
-  if (!beginRaid(world, plan)) { world.raidDue = { plan, at: world.t }; return { ok: true, waiting: true }; }
+  // And one is got out for them, if none is coming (the raid played on the page, 2026-12-30: told that there was none on the boat rope, she lay four hours at anchor with nobody saying more).
+  if (!beginRaid(world, plan)) {
+    world.raidDue = { plan, at: world.t };
+    const me = ours(world), boat = plan.boats[0]!;
+    return { ok: true, waiting: true, ...(!me.boatRope && !me.boats.work && hoistOut(world, boat).ok ? { out: boat } : {}) };
+  }
   return { ok: true };
 }
 

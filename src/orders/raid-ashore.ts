@@ -37,7 +37,8 @@ import { lightNow, momentOf } from "./clarity.ts";
 import { gunsOf } from "./guns.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { atQuarters } from "./quarters.ts";
-import { assaultChance, assaultHeardChance, discoveryChance, guardStrength, MOST_ROYALISTS, noiseChance, partySize, RAID, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
+import { assaultChance, assaultHeardChance, discoveryChance, guardStrength, MOST_ROYALISTS, noiseChance, partySize, RAID, PULL_MOST, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
 import { sideBearing } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -300,7 +301,13 @@ export interface RaidLevel {
   battery: string; ended?: "back" | "lost" | "burnt" | "left";
   /** Since when she has been standing out of the bay with nobody sent: the captain is told of it (raid-aims.ts), and has `LEFT_AFTER` to think better of it. */
   out?: number;
+  /** The landing place that the captain has had her taken toward, and since when she has been within a boat's pull of it and still standing in. */
+  toward?: string; near?: number;
+  /** She has been so long about it that the boats might go from there: he says so (raid-aims.ts). */
+  long?: true;
 }
+/** She has beaten so long (s) within that pull of it: the boats may go from here (played on the page, 2026-12-30: five hours to windward in a light breeze, the day gone, and nobody said it). ESTIMATE. */
+const LONG_IN = 40 * 60;
 /** Farther than this from the battery with no party out, she is standing out of the bay (m), and farther than this she has left it. */
 const OUT_M = 5 * 1852, LEFT_M = 6 * 1852;
 /**
@@ -328,6 +335,13 @@ export function watchRaidLevel(world: World): GameEvent[] {
   const l = world.raidLevel;
   if (!l || l.ended) return [];
   const me = ours(world), b = world.batteries?.find((x) => x.id === l.battery), r = world.raid;
+  const making = me.order?.spec.kind === "make-for" && me.order.status === "active" && !world.keepOff ? world.shorePlaces?.find((p) => p.id === (me.order!.spec as { target: string }).target) : undefined;
+  if (making) {
+    if (l.toward !== making.id) { l.toward = making.id; delete l.near; delete l.long; }
+    const at = reckonedOf(world);
+    if (Math.hypot(making.x - at.x, making.y - at.y) <= PULL_MOST) l.near ??= world.t;
+    if (!l.long && l.near !== undefined && world.t - l.near >= LONG_IN) l.long = true;
+  } else { delete l.near; delete l.long; }
   const far = b && nobodySent(world) && !(me.order?.spec.kind === "make-for" && me.order.status === "active") ? Math.hypot(me.ship.x - b.x, me.ship.y - b.y) : 0;
   if (far > OUT_M) l.out ??= world.t; else delete l.out;
   const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? (r.lostAll ? "lost" : "back") : far > LEFT_M && world.t - l.out! >= LEFT_AFTER ? "left" : null;

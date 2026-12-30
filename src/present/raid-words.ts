@@ -11,6 +11,7 @@ import { doubled } from "../orders/raid-warned.ts";
 import { loadsOf, marchFor, raidResult, tripCarries } from "../orders/raid-ashore.ts";
 import { PER_HEAD, PULL_RECKONED } from "../orders/landing.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { NEAR_ENOUGH, pullWords, shortName } from "../orders/raid-aims.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { ours, type World } from "../orders/world.ts";
 import { spoken, type Speaker } from "./speaker.ts";
@@ -99,6 +100,13 @@ function placeAdvice(world: World, plan: RaidPlan): string[] {
   return [spoken("first-lieutenant", `${plan.place === best ? `I'd land them at ${at.name}.` : `We'll land at ${not.name}, as you say. I'd sooner it were ${at.name}.`} ${why}${guns}`)];
 }
 
+/** Too far off for the boats: how long they would pull, and that he would stand in first (played on the page, 2026-12-30: the council sat four miles and a half off, and nobody spoke of it). */
+function longPull(world: World, plan: RaidPlan): string[] {
+  const place = placeOf(world, plan.place), at = reckonedOf(world), far = place ? Math.hypot(place.x - at.x, place.y - at.y) : 0;
+  if (far <= NEAR_ENOUGH) return [];
+  return [spoken("first-lieutenant", `It's a pull of ${pullWords(far)} from here, sir, and as long back again. I'd stand in nearer before I sent them. (belay; then make for the ${shortName(place!)})`)];
+}
+
 /** The first lieutenant on those he would leave aboard, when he sends one boatload of more: the boats full with fifty, or what a second trip would cost. */
 function leftAboard(world: World, plan: RaidPlan): string[] {
   const go = plan.royalists ?? 0, rest = (world.raidGround?.royalists ?? 0) - go, most = royalistsToGo(world), boat = plan.boats[0]!;
@@ -123,7 +131,7 @@ export function councilLines(world: World): string[] {
   const items = councilItems(world).map((item, i) => `  ${i + 1}. ${ITEM_NAMES[item]}: ${optionWords(world, item, valueOf(plan, item), plan)}`);
   const head = `To take ${b?.name ?? "the battery"} from the land side, sir: ${LEADERS[plan.leader]}, as it stands.`;
   const flaws = councilFlaws(world).map((f) => spoken(FLAW_SPEAKER[f.who] ?? "first-lieutenant", flawWords(world, f.flaw, plan)));
-  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...placeAdvice(world, plan), ...leftAboard(world, plan), ...warnedWords(world, plan), ...flaws];
+  return [spoken("first-lieutenant", [head, ...items, "  Give me a number to change it, sir, \"carry on\" to send them, or \"belay\" to give it up."].join("\n")), ...placeAdvice(world, plan), ...longPull(world, plan), ...leftAboard(world, plan), ...warnedWords(world, plan), ...flaws];
 }
 
 /** The options of the item asked, numbered. */

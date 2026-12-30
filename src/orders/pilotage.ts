@@ -544,6 +544,8 @@ const boatOut = (v: Vessel): "send" | "wait" | null => {
   const stages = Object.values(v.boats.boats).map((b) => b?.stage);
   return stages.includes("hoisting out") ? "send" : stages.includes("afloat") ? "wait" : null;
 };
+/** She has her way again so long (s) after a tack in the lightest breeze she will tack in. ESTIMATE. */
+const GATHERS_WAY = 240;
 /** Less than this before she is on it (s, ESTIMATE), there is not the time to round to and let the anchor bite: he fills. */
 const TIME_TO_ANCHOR = 300;
 
@@ -556,9 +558,16 @@ function settingDown(world: World, v: Vessel): Seen | null {
   // Lying hove to (her way off, not still heaving to), or with under a knot through the water: her motion is her drift.
   const hoveTo = v.crew.manoeuvre?.kind === "heave-to" && v.crew.manoeuvre.phase === "hove to";
   // Going about, she loses her way for a minute and has it again: that is no drift, and to fill and stand off then would turn her back (a newcomer's play, 2026-12-27).
-  if (v.crew.manoeuvre && !v.crew.manoeuvre.done && (v.crew.manoeuvre.kind === "tack" || v.crew.manoeuvre.kind === "wear")) return null;
-  if (v.crew.moored || v.comingTo || v.crew.underWay) return null;
+  const round = v.crew.manoeuvre?.kind === "tack" || v.crew.manoeuvre?.kind === "wear", turning = round && !v.crew.manoeuvre!.done;
+  if (turning || hoveTo || Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) delete v.slow;
+  if (turning || v.crew.moored || v.comingTo || v.crew.underWay) return null;
   if (!hoveTo && Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
+  // Nor in the minutes after it, while she gathers her way again: beating in to Erquy in a light breeze the pilot would have had her filled and stood off at every third tack (2026-12-30).
+  if (round && !hoveTo) {
+    const was = v.slow;
+    v.slow = { since: was?.since ?? world.t, u: v.ship.u };
+    if (world.t - v.slow.since < GATHERS_WAY && (!was || v.ship.u > was.u)) return null;
+  }
   const g = groundVelocity(v.ship, streamAt(world, v.ship));
   const drift = Math.hypot(g.east, g.north);
   if (drift < DRIFT_LEAST) return null;

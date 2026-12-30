@@ -526,6 +526,8 @@ export interface Vessel {
    * the land, `byLand`, or by his reckoning), the room (m, null with no shoal in his look), and whether it is the land.
    */
   leeRoom?: { t: number; x: number; y: number; room: number | null; working: boolean; byLand?: true; land?: true }[];
+  /** Under a knot of way after a tack: since when, and what she had at the master's last look, for she may be only gathering it again (pilotage.ts, `settingDown`). */
+  slow?: { since: number; u: number };
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
   /** What our deck has found of each enemy's shot and aim, by her id (enemy-fire.ts, T106); ours only. */
