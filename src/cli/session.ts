@@ -82,7 +82,7 @@ import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, stepForNext, tellStep } from "../orders/level-orders.ts";
-import { channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
+import { marksSeen, channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
 import { ordersText } from "../present/written-orders.ts";
@@ -127,6 +127,7 @@ import { specOf } from "../orders/findings.ts";
 import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, closeInquiry, questionOrders, REPLY_KINDS, sails, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
+import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
 import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -885,6 +886,8 @@ function adviceIn(s: Session, raw: readonly string[]): void {
 function saidApart(s: Session, line: string): string[] | null {
   const world = s.clock.world, q = world.officers.inquiry;
   if (s.askedBelay || s.askedHoistIn || s.confirming || world.council || s.dayEnded) return null;
+  const his = asPilotSays(s, line);
+  if (his) return his.word.now === "order" ? [his.word.order, ...(his.rest ? [his.rest] : [])] : his.rest ? [line.slice(0, line.length - his.rest.length).replace(/[\s,.;!]+(?:and|then|but)?\s*$/i, ""), his.rest] : null;
   if (NOW_ALONE.test(line) && (sailWaits(world) || q?.kind === "line-first")) return null; // said of the sail that waits (runLine), and of no advice
   // "Is there still daylight enough for it? If so, in we go": the question is answered, and the order given if there is.
   const so = q ? null : ifLight(line);
@@ -904,6 +907,25 @@ function saidApart(s: Session, line: string): string[] | null {
   if (laid && new Set(put.map((x) => x.answers[0])).size === 1) return [put[0]!.answers[0]!, ...(laid.rest ? [laid.rest] : [])];
   const reads = (l: string) => placed(s, l);
   return askedApart(line, reads) ?? (reads(line) ? null : courseThen(line, reads));
+}
+/**
+ * "Do as the pilot says" (T284): the course he called by the marks, though he puts no order in brackets; and "do that" said of it, with nothing advised since. Null for any other line, or
+ * when what he said last was advice with its order in it.
+ */
+function asPilotSays(s: Session, line: string): { word: PilotsWord; rest: string } | null {
+  const world = s.clock.world, does = world.channel && world.pilot ? doesThatAnd(line) : null, called = world.pilot?.called, a = s.advised, q = world.officers.inquiry;
+  if (!does || (does.who !== "pilot" && does.who !== "any") || (q && (does.who === "any" || q.role === "pilot"))) return null;
+  const since = called && world.t - called.t <= ADVICE_HOLDS && called.t >= (a?.t ?? -Infinity);
+  if (a && world.t - a.t <= ADVICE_HOLDS && !since && (does.who === "any" || a.who === "pilot")) return null;
+  if (does.who === "any" && !since) return null;
+  const word = pilotsWord(world);
+  return word.now === "none" && does.who === "any" ? null : { word, rest: does.rest };
+}
+/** He has no course from the pilot to put her on: said, and none of his own put in its place. */
+function pilotSaidWords(world: World, w: Exclude<PilotsWord, { now: "order" }>): string {
+  if (w.now === "steered") return `She's steered so already, sir, as he called for: ${w.order.replace(/^steer /, "")}.`;
+  if (w.now === "none") return "He has called for no course yet, sir.";
+  return `The last he called for was ${w.order.replace(/^steer /, "")}, sir, at ${aboutTimeWords(w.at)}, and she's not where she was then. I'd not put her on it now without his word.${marksSeen(world) ? " (how do the marks stand?)" : ""}`;
 }
 /** Advice given this long ago (s) is what "do that" means yet. */
 const ADVICE_HOLDS = 300;
@@ -964,6 +986,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
 
   try {
     if (!cmd) return [];
+    const his = given === undefined && answered === undefined ? asPilotSays(s, text) : null;
+    if (his && his.word.now !== "order") { note(s, { kind: "question" }); return [spoken("master", pilotSaidWords(world, his.word))]; }
     // "Now": the sail he has ordered, which the master would put off till she is up to the line (to-the-line.ts), or asks to.
     if (NOW_ALONE.test(text)) {
       if (world.officers.inquiry?.kind === "line-first") return runLine(s, "no", undefined, escalate);

@@ -108,26 +108,17 @@ export function darkStep(world: World): LevelStep | null {
 }
 
 /** The order that has her stand off the entry: full and by on the tack that takes her off the land, so that she holds her place to windward and comes back with the wind free; else the course out. */
-function standOff(world: World): string {
+export function standOff(world: World): string {
   const { closeHauledTwa } = ours(world).crew.weatherliness, wind = world.wind.meanDir, out = norm360(world.channel!.line + 180);
   const off = (h: number) => Math.abs(norm180(h - out)), tack = off(wind - closeHauledTwa) < off(wind + closeHauledTwa) ? "starboard" : "larboard";
   return off(tack === "starboard" ? wind - closeHauledTwa : wind + closeHauledTwa) < 60 ? `full and by on the ${tack} tack` : `steer ${compassWords(out)}`;
 }
 
 /** The order he would put to the captain is in hand: she is on that tack full and by, or steering that course. */
-function standingOff(world: World, order: string): boolean {
+export function standingOff(world: World, order: string): boolean {
   const { spec, status } = ours(world).order ?? {}, h = ours(world).crew.helm.order, side = /on the (starboard|larboard) tack/.exec(order)?.[1];
   if (!side) return h.kind === "course" && order === `steer ${compassWords(h.heading)}`;
   return (spec?.kind === "full-and-by" && status === "active" && spec.tack === side) || (h.kind === "wind" && !!h.full && (h.twa > 0 ? "starboard" : "larboard") === side);
-}
-
-/** The course that the pilot would have her steer by the marks, as he last called it, and that is not steered; null when there is none, and when it is too late for one. */
-export function pilotsCourse(world: World): number | null {
-  if (!marksSeen(world) || mustGoRound(world) || knownInPool(world)) return null;
-  // As near the wind as she will lie, on her way to it: she can be steered no nearer.
-  const nearest = (steer: number): boolean => { const h = ours(world).crew.helm.order, wind = world.wind.meanDir + world.wind.veer; return h.kind === "wind" && !!h.full && Math.abs(norm180(wind - steer)) < Math.abs(h.twa) + 3 && norm180(wind - steer) * h.twa > 0; };
-  const f = world.pilot?.seen?.found.find((x) => (x.kind === "off-the-line" && !x.facts.late || x.kind === "coming-in-one") && x.facts.steer !== undefined), helm = ours(world).crew.helm.order;
-  return !f || (helm.kind === "course" && Math.abs(norm180(helm.heading - Number(f.facts.steer))) < 3) || nearest(Number(f.facts.steer)) ? null : Number(f.facts.steer);
 }
 
 export function channelStep(world: World): LevelStep | null {

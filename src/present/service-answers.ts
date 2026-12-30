@@ -4,9 +4,9 @@
  */
 import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
-import { pilotsCourse } from "../orders/channel-aims.ts";
+import { pilotsWord } from "../orders/pilots-word.ts";
 import { aboutTimeWords, eveningHour } from "../core/clock.ts";
-import { inPoolTillDark } from "../orders/channel.ts";
+import { inPoolTillDark, marksSeen } from "../orders/channel.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { countWords, numberWords, theCount, upperFirst } from "../core/words.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
@@ -42,8 +42,8 @@ export function taskAnswer(world: World, told = false): string | null {
   const plain = plainStep(world);
   if (plain) return plain;
   // In the channel, the pilot's course before anything: it will not wait (a captain on the page, 2026-12-28).
-  const his = pilotsCourse(world);
-  if (his !== null && !ours(world).ship.aground) return `Renouf would have her steer ${compassWords(his)}, sir, to bring the marks in one. (steer ${compassWords(his)})`;
+  const his = pilotsWord(world);
+  if (his.now === "order" && his.heading !== undefined && marksSeen(world) && !ours(world).ship.aground) return `Renouf would have her ${his.by ? `kept ${his.order}` : his.order}, sir, to bring the marks in one. (${his.order})`;
   const step = levelStep(world), aims = world.aims;
   const ashore = !!world.channel && !!step && !!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore"); // the landing done, it is no longer said that they are to land them
   const whole = aims?.length && !(told && step) && !ashore ? `We're to ${aims.map(low).join(", and to ")}, sir.` : "";

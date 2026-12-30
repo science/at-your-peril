@@ -25,6 +25,7 @@ import type { Current } from "../sea/effects.ts";
 import { eyeOf, seeingFrom } from "./clarity.ts";
 import type { Seen } from "./officers.ts";
 import { ours, seedFor, type World } from "./world.ts";
+import type { Called } from "./pilots-word.ts";
 
 /** The pilot aboard: what he has pencilled, and what his memory of the streams is out by. */
 export interface PilotAboard {
@@ -35,6 +36,8 @@ export interface PilotAboard {
   out: { rate: number; turn: number };
   /** What he would say, at his last look (pilot-counsel.ts). */
   seen?: { at: number; found: Seen[] };
+  /** The last course he called by the marks (pilots-word.ts). */
+  called?: Called;
 }
 
 /** His memory of a stream: its rate to this share, its turn to this many seconds. ESTIMATES. */

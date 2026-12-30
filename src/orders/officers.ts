@@ -98,6 +98,7 @@ import { seatsChecks } from "./seats.ts";
 import { closesAgain } from "./dodge.ts";
 import { offing, pilotageChecks, standingInUnsure } from "./pilotage.ts";
 import { pilotChecks } from "./pilot-counsel.ts";
+import { noteCall } from "./pilots-word.ts";
 import { enemyFireChecks } from "./enemy-fire.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
@@ -425,6 +426,7 @@ function raised(o: Officers, f: Finding, t: number): string {
 /** What he says of it, asking nothing. A word for the helm (`FindingSpec.helm`) stops a fast run. */
 function remarked(world: World, f: Finding, t: number): GameEvent {
   raised(world.officers, f, t);
+  noteCall(world, f);
   if (f.kind === "rake-coming" && f.facts.either) { // one answer for the two of them: he asks of neither again in this fight
     askedOnce(world, f);
     askedOnce(world, { kind: f.kind, matter: f.facts.eitherId });

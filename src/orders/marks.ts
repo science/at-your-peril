@@ -19,6 +19,7 @@ import { draughtOf } from "./lighten.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { crossBearings, fixByMarks, tooDarkFor } from "./departure.ts";
 import type { GameEvent } from "./types.ts";
+import { pilotsWord } from "./pilots-word.ts";
 import { ours, type World } from "./world.ts";
 
 /** What the captain has measured, and what he waits for: the angle between two marks, or with one alone (`b` left out) its bearing. */
@@ -124,6 +125,10 @@ export function marksStand(world: World): string {
   const side = Math.cos((trueBearing(world, far) * Math.PI) / 180) < 0 ? (right ? "west" : "east") : right ? "east" : "west";
   // The pilot has just had her turn along the line: the master does not send her on across it (a play from the page, 2026-12-28).
   if (world.officers.findings.some((f) => f.kind === "coming-in-one")) return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir, and closing: she's coming to the line.`;
+  // Steered as he called for, till they are near one: the master has nothing else for her (T284).
+  const his = pilotsWord(world);
+  if (his.now === "steered" && world.pilot?.called?.go === (right ? "right" : "left")) return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir, and she's steered as the pilot called for, to bring them in one.${sandNear(world, side === "east" ? "west" : "east")}`;
+  if (his.now === "order" && his.about) return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: too wide, by the pilot, for her to win back to the line before the sand. (${his.order})`;
   if (side === "east" && onWestSide(world)) return `${cap(near.name)} is open to the left of ${far.name} ${by}, sir: she's a little to the west of the line, and that's the side to be on.${sandNear(world, "west")}`;
   return `${cap(near.name)} is open to the ${right ? "right" : "left"} of ${far.name} ${by}, sir: she wants to go to the ${side}.${sandNear(world, side === "east" ? "west" : "east")}`;
 }

@@ -7,6 +7,7 @@ import { setToLeeward } from "./channel-set.ts";
 import { ENTRY, ENTRY_ANGLE, ENTRY_NOWHERE, entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
+import { pilotsWord } from "./pilots-word.ts";
 import { headingFor } from "./tide-set.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -47,6 +48,9 @@ export function wayIn(world: World): { go: "entry" } | { words: string } | null 
   if (stage === "pool") return { words: "We should be in the pool, sir, by the log. (let go the anchor)" };
   if (!marksSeen(world)) return null;
   const by = `the rock and the mill in one, or the rock just open to the left of it. (steer ${compassWords(v.ship.u >= 1 ? headingFor(world, c.line) : c.line)}; how do the marks stand?)`;
+  // The pilot's course for her stands, and the master has no other (T284).
+  const his = pilotsWord(world);
+  if (his.now === "order") return { words: his.about ? `The pilot would have her put about, sir, and I'd do it now: she'll not win back to the line before the sand. (${his.order})` : `I'd do as the pilot has called for, sir, till the marks are in one. (${his.order})` };
   if (stage === "line") return { words: `The way in is by the line, sir: ${by}` };
   if (entryUnlaid(world)) return { words: ENTRY_NOWHERE };
   // Lying there she is set past it (channel-set.ts): he says what he would ask of his own accord.

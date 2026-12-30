@@ -74,15 +74,17 @@ export function pilotWords(kind: FindingKind, f: Facts, proposal?: OrderSpec | n
     // The nearer mark is the one to follow (the-pilots-channel.md): he says what he sees, and which way that sends her.
     case "off-the-line": {
       if (f.dark) return `I've lost the marks, Captain. The pool was ${rangeWords(Number(f.m) / 1852)} on when I had them last, and ${f.go ? `the rock was out to the ${f.go} of the mill` : "they were in one"}. Go on by the compass: steer ${compassWords(Number(f.steer))}. I can't tell you more than that. Keep the lead going: the deeper water is the channel.`;
-      const out = `the rock's out to the ${f.go} of the mill`, steer = compassWords(Number(f.steer)), sand = f.near ? `, and the sand's close to the ${f.toward === "east" ? "west" : "east"} of you` : "";
+      const out = `the rock's out to the ${f.go} of the mill`, steer = f.by ? `her full and by on the ${f.by} tack` : compassWords(Number(f.steer)), have = f.by ? "keep" : "steer", sand = f.near ? `, and the sand's close to the ${f.toward === "east" ? "west" : "east"} of you` : "";
       if (f.late) return `They're open, Captain: ${out}, and they're too wide open for her to win back to the line before the sand. Put her about and stand out, and come at it again from the ${f.toward}ward.`;
+      // As near as she will lie to where he wants her (T284: he called for a course that the master said she'd not lie).
+      if (f.by && f.away) return `They're open yet, Captain: ${out}${sand}. More to the ${f.toward}, as near as she'll lie: ${have} ${steer} till they're ${f.toward === "east" ? "near one" : "in one"}, and then come to the line.`;
       if (f.away) return `${compassWords(Number(f.away)).replace(/^./, (x) => x.toUpperCase())} won't bring them together, Captain: ${out} yet${sand}. Steer ${steer} till they're ${f.toward === "east" ? "near one" : "in one"}, and then come to the line.`;
-      if (f.near) return `They're open yet, Captain: ${out}${sand}. More to the ${f.toward}, and now: steer ${steer} till they're ${f.toward === "east" ? "near one" : "in one"}.`;
-      if (f.toward === "east") return `They're opening, Captain: ${out}. The west is the side to be on, but that's far enough. A little more to the east: steer ${steer} till they're near one.`;
-      return `They're opening, Captain: ${out}. That's the bank she'd not come off, with the wind on to it. Follow the rock: more to the ${f.toward}. Steer ${steer} till they're in one.`;
+      if (f.near) return `They're open yet, Captain: ${out}${sand}. More to the ${f.toward}, and now: ${have} ${steer} till they're ${f.toward === "east" ? "near one" : "in one"}.`;
+      if (f.toward === "east") return `They're opening, Captain: ${out}. The west is the side to be on, but that's far enough. A little more to the east: ${have} ${steer} till they're near one.`;
+      return `They're opening, Captain: ${out}. That's the bank she'd not come off, with the wind on to it. Follow the rock: more to the ${f.toward}. ${upper(have)} ${steer} till they're in one.`;
     }
     case "near-entry": return `We're not far off the entry now, Captain, by my eye, and I can't put it nearer than that. Set the sextant to ${f.deg} degrees, and bring the spire to the tree in it. When they meet, look at the rock and the mill: if those are in one as well, that's the place. (Alt+X for the sextant)`;
-    case "coming-in-one": return `They're coming in one, Captain: steer ${compassWords(Number(f.steer))} now, and hold them so.`;
+    case "coming-in-one": return `They're coming in one, Captain: ${f.by ? `keep her full and by on the ${f.by} tack` : `steer ${compassWords(Number(f.steer))}`} now, and hold them so.`;
     case "pool-near":
       // The reading and the moment are the captain's (T270), and nobody names the place (the user, 2026-12-29).
       if (f.near) return `We're nearing the pool, Captain, by my eye, and I can't put it closer. The sextant will show it: ${f.want} degrees from the spire to the mill, with the white rock and the mill in one. That's the place to let go.${f.way ? " Have the sail off her now: let go with this way on her and the cable'll part. (take in all sail)" : ""} (Alt+X for the sextant)`;
