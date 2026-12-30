@@ -44,7 +44,7 @@ PEOPLE = {
     # Monsieur Le Moal, about 35, a priest dressed as a small tradesman (the user, 2026-12-29: thin, small, dark and sallow as a Spaniard, callow, like a hawk). His face as first made, a peasant's
     # broad one, is Renouf's now. Mateo's bones and Victor's nose; nothing of Jorge or Bruce, whom Renouf has, and little of Lorenzo, whom the count and his nephew have. Two to choose between, and not yet
     # seen: MAN=AbbeOne and MAN=AbbeTwo, and then the one that is chosen becomes "Abbe".
-    **{"Abbe" + n: dict(mix=mix, moves=moves, body="Mateo", body_cm={"Height": 163}, skin="Mateo", texture=texture, tone=(0.44, 0.74), hair=hair, brows="Eyebrows_M_Dense", eyes="Kelvin", iris=(.40, .33, .26), beard="Beard_S_Stubble", moustache="Mustache_M_Stubble",
+    **{"Abbe" + n: dict(mix=mix, moves=moves, body="Mateo", body_cm={"Height": 163}, shaved="lip", skin="Mateo", texture=texture, tone=(0.44, 0.74), hair=hair, brows="Eyebrows_M_Dense", eyes="Kelvin", iris=(.40, .33, .26), beard="Beard_S_Stubble", moustache="Mustache_M_Stubble",
                         colour={"Melanin": 1.0, "Redness": 0.0, "Roughness": 0.55}, browed={"Melanin": 1.0}, weather=0.15, red={"nose": 0.15, "cheeks": 0.05, "ears": 0.20, "chin": 0.0, "forehead": 0.0, "under_eye": 0.30, "lips": -0.7})
        for n, hair, texture, mix, moves in (
            ("One", "Hair_S_BobLayered", 60, {"Mateo": 0.95, "Walter": 0.30, "Bo": -0.25}, {"tip": (0, .55, -.40), "bridge": (0, .75, .15), "under": (0, .20, -.25), "wing": (-.35, .10, 0), "angle": (-.45, 0, .20), "jaw": (-.45, 0, .10), "jowl": (-.35, -.05, .10), "hollow": (-.40, -.30, 0), "chin": (0, -.35, .20), "corner": (-.20, 0, 0), "lid_out": (0, 0, -.10)}),

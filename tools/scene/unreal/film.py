@@ -7,6 +7,8 @@ Five things are off or wrong unless put right here, and each spoiled a set of pi
 And hair that is free to swing never quite stops: the path traced picture then begins afresh at every frame, and is all grain (Simulation)."""
 import os, unreal
 
+import people
+
 V = unreal.Vector
 SET = {"r.PathTracing.MaxPathIntensity": 40, "r.PathTracing.Denoiser": 0, "r.PathTracing.ProgressDisplay": 0, "r.PathTracing.EnableEmissive": 0, "r.HairStrands.RayTracingProceduralSplits": 1, "r.HairStrands.AutoLOD.Bias": 1,
        "r.Streaming.PoolSize": int(os.environ.get("POOL", "2000")), "r.Streaming.FullyLoadUsedTextures": 1}
@@ -59,6 +61,7 @@ def spawn(actors, who, hair, brows):
     grooms = lambda: list(man.get_components_by_class(unreal.GroomComponent))
     for i in range(len(grooms())): grooms()[i].set_editor_property("use_cards", False)      # each asked for anew: see faces.wear
     for i in range(len(grooms())): still(grooms()[i])
+    if people.PEOPLE.get(who, {}).get("shaved") == "lip": [g.set_visibility(False, False) for g in grooms() if g.get_name() == "Mustache"]      # Epic's stubble of the lip is a moustache in the film figure
     for g in grooms():
         if g.get_name() not in ("Hair", "Eyebrows", "Beard", "Mustache"): continue
         for i in range(g.get_num_materials()):
