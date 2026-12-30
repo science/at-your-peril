@@ -8,7 +8,11 @@ import type { ParseContext } from "./context.ts";
 export const MEET_OUTSIDE = "meet us outside";
 
 const THE = "(?:both of |both |all |our |the |those |these |2 )*";
-const BOATS = `(?:${THE}(?:boats?|cutter|jolly boat)|both|them|they|she|her)`;
+const ONE = `${THE}(?:boats?|cutter|jolly boat)`;
+const BOATS = `(?:${ONE}(?: (?:and|&) ${ONE})?|both|them|they|she|her)`;
+/** The boats told, by whatever means he names: the first lieutenant says how it can be done (the user, 2026-12-29: "signal the cutter and jolly boat to meet us in open water"). */
+const TELL = "(?:(?:make|show) (?:a |the )?(?:signal|light) (?:to|for|toward)|signal(?: to)?|hail|call to|ask|have|tell|order|get|let)";
+const TOLD = `(?:(?:and |then )*${TELL} ${BOATS} (?:know )?(?:that )?)?`;
 const PLACE = "(?:the )?(?:(?:pilot's |pilots )?(?:bar|sands?|sandbanks?|banks|channel|entry|entrance|shoals|pool)|bay)";
 const WATER = "(?:the )?(?:(?:deeper|deep|open) (?:water|sea)|offing|sea)";
 const OUT = `(?:out(?: there)? )?(?:outside(?: of)?(?: ${PLACE})?|(?:beyond|clear of|past|off|over) ${PLACE}|(?:in|at|into) ${WATER})`;
@@ -17,9 +21,9 @@ const WE = "(?:(?:we'll|we will|we shall|i'll|i will|i shall|we can|ship will|th
 const MAY = "(?:(?:can|will|shall|should|are to|is to|must|may|to) )*";
 const JOIN = `(?:(?:meet|join|rejoin|find|follow|come (?:out )?to) ${US} (?:${OUT}|out)|come out (?:after|to) ${US}|catch us up|catch up with us)`;
 const MEETINGS: readonly RegExp[] = [
-  new RegExp(`\\b${WE}(?:meet|collect|pick up|take up|recover|wait for)(?: up)?(?: with)? ${BOATS} ${OUT}`),
-  new RegExp(`\\b${WE}pick ${BOATS} up ${OUT}`),
-  new RegExp(`\\b(?:and |then )*(?:have|tell|order|get|let) ${BOATS} (?:to )?${JOIN}`),
+  new RegExp(`\\b${TOLD}${WE}(?:meet|collect|pick up|take up|recover|wait for)(?: up)?(?: with)? ${BOATS} ${OUT}`),
+  new RegExp(`\\b${TOLD}${WE}pick ${BOATS} up ${OUT}`),
+  new RegExp(`\\b(?:and |then )*${TELL} ${BOATS} (?:to )?${JOIN}`),
   new RegExp(`\\b(?:and |then )*(?:${BOATS}(?:'ll)? ${MAY}|and ${MAY})?${JOIN}`),
 ];
 
@@ -34,7 +38,7 @@ const SENDS = new RegExp(`^(?:(?:we'll |and )*(?:send|sending|have|get|let|tell|
 const EACH = new RegExp(`^${LOAD}(?: (?:for|from|by))? (?:each|both|both boats|both of them|the boats|them|each boat)$`);
 const NOT_HERE = /^(?:(?:and|but|tell (?:them|both|both boats|the boats)|they're|they are) )*(?:not|don't|never)(?: to)?(?: (?:come|be|meet us|look for us))?(?: back)?(?: (?:here|in here|to the pool|in the pool))$/;
 /** Which boats, as the order for them is read: named one by one, or both. */
-const whom = (said: string): string => (/jolly/.test(said) ? "send the jolly boat for soldiers" : /cutter|\bboat\b|\bher\b|\bshe\b/.test(said) ? "send the cutter for soldiers" : "send both boats for soldiers");
+const whom = (said: string): string => (/jolly.* cutter|cutter.* jolly/.test(said) ? "send both boats for soldiers" : /jolly/.test(said) ? "send the jolly boat for soldiers" : /cutter|\bboat\b|\bher\b|\bshe\b/.test(said) ? "send the cutter for soldiers" : "send both boats for soldiers");
 
 /** The orders in the line, with the meeting first; null where no meeting is spoken of. */
 export function meetApart(text: string, ctx: ParseContext): string[] | null {

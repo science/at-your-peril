@@ -174,7 +174,7 @@ import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from ".
 import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { heldSails } from "../orders/sails-kept.ts";
-import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine } from "../orders/to-the-line.ts";
+import { orderedOverTheQuestion, pullToTheLine, takesTheHelm, waitsOnTheLine, overTheLine, sailNow, sailWaits } from "../orders/to-the-line.ts";
 import { leftAlone } from "../command/left-alone.ts";
 import { readWait, waitMinutes } from "../command/service-words.ts";
 import { boatsOut, isThing, waitCome, waitLook, type WaitThing } from "../orders/waits.ts";
@@ -883,6 +883,7 @@ function adviceIn(s: Session, raw: readonly string[]): void {
 function saidApart(s: Session, line: string): string[] | null {
   const world = s.clock.world, q = world.officers.inquiry;
   if (s.askedBelay || s.askedHoistIn || s.confirming || world.council || s.dayEnded) return null;
+  if (NOW_ALONE.test(line) && (sailWaits(world) || q?.kind === "line-first")) return null; // said of the sail that waits (runLine), and of no advice
   // "Is there still daylight enough for it? If so, in we go": the question is answered, and the order given if there is.
   const so = q ? null : ifLight(line);
   if (so && placed(s, so.ask) && placed(s, so.order)) return lightEnough(world) ? [so.ask, so.order] : [so.ask];
@@ -936,6 +937,15 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
   return l.asked ? out : inSeaWords(s, out, l);
 }
 
+/** An order with "now" in it; and "now" by itself, or the like, said of what an officer has put off. */
+const AT_ONCE = "(?:right |just )?(?:now|at once|immediately|instantly|right away|straight ?away|directly|this (?:minute|instant|moment|second))";
+const NOW_IN = new RegExp(`\\b${AT_ONCE}[.!]*$`, "i");
+const NOW_ALONE = new RegExp(`^(?:(?:no|yes|mr \\w+|penhallow|master)[,.!]? )*(?:(?:i (?:said|mean|meant|want (?:it|them)|want the sails?)|(?:do|set|make) (?:it|them|that|so|the sails?|sail)|give me (?:the )?sails?) )?${AT_ONCE}[.!]*$|^(?:don't|do not|no need to|never) (?:you )?wait\\b[^,;]*$`, "i");
+const SAIL_NOW = {
+  now: "Aye aye, sir: I'm setting the sail now. She'll fall off to leeward before she gathers way.",
+  anchor: "Aye aye, sir: I'll set the sail as soon as the anchor's up, then, and not wait for the line.",
+};
+
 function runLine(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
   // Asked to leave him alone, or to call him if there is anything: time runs on till there is (left-alone.ts).
@@ -952,6 +962,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
 
   try {
     if (!cmd) return [];
+    // "Now": the sail he has ordered, which the master would put off till she is up to the line (to-the-line.ts), or asks to.
+    if (NOW_ALONE.test(text)) {
+      if (world.officers.inquiry?.kind === "line-first") return runLine(s, "no", undefined, escalate);
+      if (sailWaits(world)) { resume(s.clock); return drain(s, [spoken("master", SAIL_NOW[sailNow(world)])]); }
+    }
     // A question about "next" is answered by the very next line, or dropped.
     const asked = s.askedNext;
     s.askedNext = false;
@@ -1391,9 +1406,10 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const anchorThere: AnchorDeck | null = berth ? { kind: "anchor", what: "come-to", ...(berth.depth !== undefined ? { fathoms: berth.depth / FATHOM } : {}), ...(berth.anchor ? { anchor: berth.anchor } : {}) } : there?.anchor ?? null;
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // Being pulled up to the pilot's line, the way out and more sail are for when she is there (to-the-line.ts).
+    if (overTheLine(world, specs, NOW_IN.test(text))) { resume(s.clock); return [...deckSaid, ...drain(s, [spoken("master", SAIL_NOW[sailNow(world, specs)])])]; }
     if (waitsOnTheLine(world, specs)) {
       resume(s.clock);
-      return [...deckSaid, ...drain(s, [spoken("master", "Aye aye, sir: as soon as she's up to the line.")])];
+      return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir: as soon as she's up to the line.${specs.some((x) => x.kind !== "steer") ? " (now, to have it set at once)" : ""}`)])];
     }
     if (takesTheHelm(world, specs)) deckSaid.push(spoken("master", "The sail's to wait till she's up to the line, then, sir."));
     // The master may question it first (a tack she will not stay through): the question waits on the captain.

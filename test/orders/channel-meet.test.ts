@@ -12,10 +12,12 @@ import { boatVessel } from "../../src/orders/boats.ts";
 import { boatOfficerOf, wayRound } from "../../src/orders/boat-officer.ts";
 import { channelStep } from "../../src/orders/channel-aims.ts";
 import { outsideTheBar } from "../../src/orders/channel.ts";
+import { sternLanterns } from "../../src/orders/stern-lanterns.ts";
 import { sandChecks } from "../../src/orders/channel-sand.ts";
 import { ferryLeft, soldiersOf } from "../../src/orders/ferry.ts";
 import type { Directive } from "../../src/orders/directive.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { inquiryWords } from "../../src/present/text.ts";
 import { keptGame, keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
@@ -40,6 +42,9 @@ function inPool(t: number, autoPause: "off" | "normal" = "off"): Session {
 /** The first load up the side, and the cutter kept alongside for the tide. */
 const held = keptGame(() => inPool(at(18, 2)), (s) => { say(s, "bring off the soldiers"); return until(s, (w) => soldiersOf(w)!.ferried!.held === "told", 60); });
 
+/** Both boats gone in again for a load, the light going. */
+const away = keptGame(() => inPool(at(18, 2)), (s) => { say(s, "send both boats for the soldiers"); say(s, "wait 6"); return ""; });
+
 describe("told in plain words", () => {
   const kinds = (line: string) => { const r = interpretOffline(line, contextFor(held().s.clock.world)).reply, out: string[] = []; if (r.kind !== "directive") return r.kind; for (let d: Directive | undefined = r.directive; d; d = d.then) out.push(d.intent.kind === "anchor" ? d.intent.what : d.intent.kind); return out; };
   for (const line of ["have the boats meet us outside", "meet the boats outside the bar", "we'll pick them up outside the sands", "tell the boats to join us in deeper water", "the boats can meet us out past the bar", "tell the cutter to follow us out", "tell the boats to come out to us"]) {
@@ -59,6 +64,11 @@ describe("told in plain words", () => {
     const early = createSession(start(), { scenario: "pilots-channel", seed: 1, autoPause: "off" });
     expect(say(early, "have the boats meet us outside")).toContain("There's nobody on the beach for the boats to fetch, sir.");
   });
+  // The user's own words with both boats away, 2026-12-29: "We've no signal to the cutter for that, sir."
+  for (const line of ["Signal the cutter and jolly boat to meet us in open water", "hail the cutter to meet us in open water", "signal both boats to meet us outside the bar", "signal to the boats to join us at sea",
+    "make a signal to the cutter to come out to us over the bar", "ask the boats to find us in open water", "the cutter and the jolly boat are to meet us outside", "tell the jolly boat and the cutter that we'll meet them outside", "let the boats know we'll meet them in open water"]) {
+    it(`${line}: with the boats away`, () => { const { s } = away(), r = interpretOffline(line, contextFor(s.clock.world)).reply; expect(r.kind === "directive" && [r.directive.intent.kind, r.directive.then]).toEqual(["meet-outside", undefined]); });
+  }
   it("and other lines about the boats and the bar are read as they were", () => {
     expect(kinds("send both boats for the soldiers")).toEqual(["take-off", "take-off"]);
     expect(kinds("recall the cutter")).not.toContain("meet-outside");
@@ -89,6 +99,29 @@ describe("the boats told to come out to her", () => {
     expect(weighs()).toBe(true);
     expect(channelStep(w)!.remind).toMatch(/weigh anchor/);
   });
+  it("away when it is ordered, they are told by two lanterns over the stern, which are for them to find her by", () => {
+    const { s } = away(), w = s.clock.world;
+    const told = say(s, "Signal the cutter and jolly boat to meet us in open water");
+    expect(told).toMatch(/two lanterns over the stern/); expect(told).toMatch(/hooded to seaward/); expect(told).toMatch(/find us by/);
+    expect(told).not.toMatch(/don't know of it|no signal/);
+    expect(soldiersOf(w)!.ferried!.outside).toBe(true);
+    expect(sternLanterns(w)).toBe(true);
+    expect(say(s, "darken ship")).toMatch(/but for the two lanterns/);
+  });
+  it("alongside, their officers are told, and the lanterns are for when they are away in the dark", () => {
+    const { s } = held(), w = s.clock.world, told = say(s, "have the boats meet us outside");
+    expect(told).toMatch(/tell/i); expect(told).toMatch(/two lanterns over the stern/);
+    expect(sternLanterns(w)).toBe(false);
+    say(s, "send the cutter for the soldiers"); say(s, "wait 2");
+    expect(sternLanterns(w)).toBe(true);
+  });
+  it("by daylight they are told as they come alongside, or by the lanterns after dark", () => {
+    const s = inPool(at(16, 18)), w = s.clock.world;
+    say(s, "send both boats for the soldiers"); say(s, "wait 9");
+    const told = say(s, "have the boats meet us outside");
+    expect(told).toMatch(/as (?:they come|each comes) alongside/); expect(told).toMatch(/after dark/i);
+    expect(sternLanterns(w)).toBe(false);
+  });
   it("in the pool yet when they come back, she sends them in again without asking", () => {
     const { s } = held(), w = s.clock.world, n = aboard(w);
     say(s, "send the cutter for one more load and meet her outside");
@@ -112,6 +145,16 @@ const asksToHeaveTo = (w: World) => { stepWorld(w); return w.officers.findings.f
 describe("going out with a boat still in", () => {
   it("nobody asks to heave to for her in the channel, where there is no room for it", () => {
     for (const along of [-300, -900, -1500, -1900]) expect(asksToHeaveTo(goingOut(along).clock.world), String(along)).toEqual([]);
+  }, 60_000);
+  it("outside it, told to meet her there, they have her two lanterns to steer by", () => {
+    const s = goingOut(-2300), w = s.clock.world, asked = () => { stepWorld(w); return sandChecks(w).find((x) => x.kind === "boats-to-come")!; };
+    expect(asked().facts).not.toHaveProperty("lanterns");
+    soldiersOf(w)!.ferried!.outside = true;
+    const f = asked().facts!;
+    expect(f.lanterns).toBe("yes");
+    const words = (facts: Record<string, string>) => inquiryWords({ kind: "boats-to-come", facts, proposal: null }, w);
+    expect(words({ ...f, unseen: "yes" })).toMatch(/two lanterns to steer by/);
+    expect(words({ ...f, unseen: "yes" })).not.toMatch(/miss us/);
   }, 60_000);
   it("and outside it the first lieutenant does", () => {
     const s = goingOut(-2300), w = s.clock.world;

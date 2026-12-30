@@ -3,6 +3,11 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29: an officer's caution gives way to the order given again
+
+- **What the master puts off for safety is done at once when the captain orders it again, or says "now"** (the user, whose sail was put off twice after one yes: "railroading the level too much in terms of what a captain can order and what mistakes he can make"). He may ask once. His yes is not held against him. From where the user's ship lay the sail was safe: she was on the line, and would have been over the bar in thirteen minutes. Built for the sail that waits for the pilot's line (`sailNow`, `to-the-line.ts`); it is the rule for every such wait.
+- **The boats can be told of the meeting outside while they are away** (the user: "Signal the cutter and jolly boat to meet us in open water ... we'll show two lanterns at the stern"). In the dark two lanterns over the stern, hooded to seaward, are the word for it and what they find her by; the first lieutenant had settled that with their officers. By daylight they are told alongside. No other ship is about to see them, and the lights change nothing else (decided here).
+
 ## 2026-12-29: the entry and the pool are the captain's to find
 
 - **Nobody names either of them when she comes to it** (the user: "It's too easy if he just names the entrance arrival (or the master does)"; and of the pool, "this again is too easy"). The pilot says once that she is near, as near as an eye can judge it, and how the place is known: 84 degrees from the spire to the tree at the entry, 64 from the spire to the mill in the pool, and at both the white rock and the mill in one.

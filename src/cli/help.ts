@@ -1497,7 +1497,8 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     time, at your word. By half past seven the boats have no water
                                     to come to the beach. "Anchor outside the sands" lies out of the
                                     channel, with water for one trip: "send both boats"
-  have the boats meet us outside    (the pilot's channel) they come out to the ship over the bar
+  have the boats meet us outside    (the pilot's channel) they come out to the ship over the bar;
+                                    in the dark, two lanterns over the stern tell them so
 Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",
 "where are they?", "call off the landing" (the pilot's channel has no other night).
 The party and the place may be left out when there is only one. Ordered while she is being hoisted
@@ -1680,7 +1681,7 @@ By night the marks are not seen. At anchor in the pool, or with little way on:
                                 she keeps two hundred yards ahead, at two knots and a half
   how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
                                 line; both to one side of you, go to that side
-"Turn her head out" by the sweeps, weigh, "pull her up to the line": then topsails (or sweeps only).
+"Turn her head out" by the sweeps, weigh, "pull her up to the line", then topsails ("now": at once).
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.
 If the master offers the nearest course that she can lie, say yes. Go in at three or four knots.

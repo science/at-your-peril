@@ -21,6 +21,7 @@ import { errandBoat, onErrand } from "./landing.ts";
 import { friendsGone } from "./lanterns.ts";
 import { boatName } from "./boats.ts";
 import { whereSeen } from "./boat-officer.ts";
+import { sternLanterns } from "./stern-lanterns.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
@@ -112,7 +113,7 @@ function boatsToCome(world: World): Seen[] {
   const seen = boat && whereSeen(world, boat);
   return [noticed("boats-to-come", {
     grace: 0, matter: "clear", proposal: { kind: "heave-to" },
-    facts: { boats: out.join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(pilotAway(world) ? { pilot: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}) },
+    facts: { boats: out.join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(pilotAway(world) ? { pilot: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}), ...(sternLanterns(world) ? { lanterns: "yes" } : {}) },
   })];
 }
 

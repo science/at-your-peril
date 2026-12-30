@@ -9,11 +9,15 @@ import { onTheLine } from "../coast/pilots-bay.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { OUT, outsideTheBar, pilotAway } from "./channel.ts";
 import { shutIn } from "./channel-sand.ts";
+import { boatName } from "./boats.ts";
+import { boatsAway } from "./stern-lanterns.ts";
+import { lightNow } from "./clarity.ts";
+import { lightsShow } from "../weather/light.ts";
 import { soldiersGone, soldiersOf } from "./ferry.ts";
 import { placeOf } from "./landing.ts";
 import { ours, type World } from "./world.ts";
 
-export type Meets = { ok: true; /** From the beach to where she will lie (nautical miles). */ nm: number; /** They are away already, and do not know of it. */ away: boolean; /** The jolly boat is at that work, and none has the light at the bar. */ dark: boolean }
+export type Meets = { ok: true; /** From the beach to where she will lie (nautical miles). */ nm: number; /** The boats away already, who are to be told of it, and those alongside. */ away: string[]; near: string[]; /** It is dark, and a lantern shows. */ night: boolean; /** The jolly boat is at that work, and none has the light at the bar. */ dark: boolean }
   | { ok: false; why: "no bar" | "nobody" | "gone" | "outside" } | { ok: false; why: "shut"; opens: number };
 
 export function meetOutside(world: World): Meets {
@@ -27,5 +31,6 @@ export function meetOutside(world: World): Meets {
   f.outside = true;
   delete f.held;
   const jolly = f.jolly && !f.jolly.then;
-  return { ok: true, nm: Math.hypot(at.x - to.x, at.y - to.y) / NAUTICAL_MILE, away: !!jolly || (!!f.boat && ours(world).boatRope?.vessel !== f.boat), dark: !!jolly && !pilotAway(world) };
+  const away = boatsAway(world), near = [...(ours(world).boatRope ? [boatName(ours(world).cls, ours(world).boatRope!.vessel)] : []), ...(pilotAway(world) ? [] : ["jolly boat"])].filter((n) => !away.includes(n));
+  return { ok: true, nm: Math.hypot(at.x - to.x, at.y - to.y) / NAUTICAL_MILE, away, near, night: lightsShow(lightNow(world)), dark: !!jolly && !pilotAway(world) };
 }

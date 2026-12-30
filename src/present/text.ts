@@ -1887,7 +1887,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "sails-drawing":
       return end("The sails are doing the work now, sir.");
     case "tide-lost": return tideLostWords(f);
-    case "boats-to-come": return `We're clear of the sands, sir, and ${f.boats} ${f.both ? "are" : "is"} still to come out to us${f.pilot ? `, with the pilot in ${f.both ? "the jolly boat" : "her"}` : ""}.${f.unseen ? ` We can't see ${f.both ? "the cutter" : "her"}, and she may miss us in the dark if we run on.` : ""} Shall we heave to for ${f.both ? "them" : "her"}?`;
+    case "boats-to-come": return `We're clear of the sands, sir, and ${f.boats} ${f.both ? "are" : "is"} still to come out to us${f.pilot ? `, with the pilot in ${f.both ? "the jolly boat" : "her"}` : ""}.${f.unseen ? ` We can't see ${f.both ? "the cutter" : "her"}, ${f.lanterns ? "but there are our two lanterns to steer by" : "and she may miss us in the dark if we run on"}.` : ""} Shall we heave to for ${f.both ? "them" : "her"}?`;
     case "time-to-weigh": return `It's time we were away, sir: there's water on the bar till ${aboutTimeWords(Number(f.until))}, and none after it. Shall we weigh?`;
     case "jolly-offered":
       return end("We'll have no marks to go out by, sir, in the dark. The pilot would go in the jolly boat with a pole and a dark lantern, and lie at the bar; and the friends have a lantern to leave on the white rock. With the one light ahead and the other astern, we'd have the line.");

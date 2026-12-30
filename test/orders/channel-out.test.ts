@@ -155,6 +155,40 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
   }, 60_000);
 
+  // The user's own evening, 2026-12-29: "make all the sail she will bear", yes to the question, and then twice more, and "now": put off each time.
+  it("sail ordered again while it waits is the captain's word against his: it is set now, whatever comes of it", () => {
+    const s = aweigh(50), me = () => ours(s.clock.world);
+    say(s, "make all the sail she will bear"); say(s, "yes"); say(s, "wait 1");
+    const said = say(s, "make all the sail she will bear");
+    expect(said).toMatch(/setting (?:it|the sail) now/i); expect(said).not.toMatch(/as soon as she's up/);
+    expect(aimAbout(s.clock.world, LINE)).toBeFalsy();
+    expect(me().sailOrder?.spec).toMatchObject({ kind: "carry-sail" });
+    expect(me().crew.helm.order).toMatchObject({ kind: "course", heading: 348.75 });
+    expect(s.clock.world.officers.inquiry).toBeNull();
+    say(s, "wait 2"); expect(sailsSet(me())).toBe(true);
+  }, 60_000);
+  it("and so are \"now\", and an order with now in it", () => {
+    for (const line of ["now", "do it now", "at once", "set the topsails now", "make sail immediately", "don't wait for the line"]) {
+      const s = aweigh(50); say(s, "set the topsails"); say(s, "yes"); say(s, "wait 1");
+      expect(say(s, line), line).toMatch(/setting (?:it|the sail) now/i);
+      expect(ours(s.clock.world).sailOrder?.spec, line).toMatchObject({ kind: "make-sail" });
+    }
+    const asked = aweigh(50); say(asked, "set the topsails"); say(asked, "now");
+    expect(ours(asked.clock.world).sailOrder?.spec).toMatchObject({ kind: "make-sail", preset: "topsails" });
+  }, 120_000);
+  it("the sail first ordered while she is pulled up waits, and he says how to have it now", () => {
+    const s = aweigh(50); say(s, "pull her up to the line");
+    expect(say(s, "set the topsails")).toMatch(/as soon as she's up to the line\. \(set the topsails again, to have (?:it|them) now\)|as soon as she's up to the line.*now/);
+  }, 60_000);
+  it("the anchor not yet up, it is set the moment it is", () => {
+    const s = turned(50), me = () => ours(s.clock.world); say(s, "weigh anchor");
+    for (let i = 0; i < 90 && !me().anchors!.some((a) => a.work?.kind === "heave" && a.work.upAndDown); i++) for (let k = 0; k < 20; k++) stepWorld(s.clock.world);
+    say(s, "set the topsails"); say(s, "yes");
+    expect(say(s, "set the topsails")).toMatch(/as soon as the anchor's up/);
+    expect(until(s, () => sailsSet(me()), 12)).not.toMatch(/up to the line/);
+    expect(byTheLine(me().ship).off).toBeGreaterThan(20);
+  }, 60_000);
+
   it("another course ordered ends it, and he says the sail is not set", () => {
     const s = aweigh(50);
     say(s, "set the topsails"); say(s, "yes"); say(s, "wait 1");

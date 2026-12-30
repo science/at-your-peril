@@ -160,9 +160,18 @@ export function meetOutQuestion(world: World): string {
   return `They can, sir: there's water on the bar for the boats after it has shut on the ship. But there'll be none for them to come to the beach by after ${tillWords(dry)}, and they must have their men in them and be off it before that. It's a long pull for them in the dark, with the boats full. (have the boats meet us outside)`;
 }
 
+/** How the boats are told of it: those alongside by word of mouth, those away by two lanterns, which they find her by after (the user, 2026-12-29). */
+function toldOf(r: Meets & { ok: true }): string {
+  const both = (n: string[]) => `the ${n.join(" and the ")}`, own = r.away.length > 1 ? "their officers" : "her officer", they = r.away.length > 1 ? "they" : "she";
+  const near = r.near.length ? `I'll tell ${both(r.near)}${r.away.length ? "" : `, and ${r.near.length > 1 ? "they'll" : "she'll"} come out to us over the bar`}.` : "";
+  if (!r.away.length) return `${near} ${r.night ? "While they're away" : "After dark"} I'll have two lanterns over the stern, hooded to seaward, for them to find us by.`.trim();
+  if (r.night) return `${near} I'll show ${both(r.away)} two lanterns over the stern, hooded to seaward: I settled it with ${own} that two lights would mean we're going out, and ${they}'d come after us over the bar. They'll stay up for ${r.away.length > 1 ? "them" : "her"} to find us by.`.trim();
+  return `${near} I'll tell ${both(r.away)} as ${r.away.length > 1 ? "they come" : "she comes"} alongside. After dark I'll show two lanterns over the stern as well, hooded to seaward: ${own} will take it that we're going out, and find us by them.`.trim();
+}
+
 /** "Have the boats meet us outside" (channel-meet.ts): done, and what there is against it. */
 export function meetOutsideWords(world: World, r: Meets): string {
-  if (r.ok) return `${r.away ? "Aye aye, sir. They don't know of it, but they'll see that we're gone when they come off, and pull out after us over the bar." : "Aye aye, sir. They'll come out to us over the bar, and not look for us in the pool."} It's a pull of ${rangeWords(r.nm)} in the dark with the boats full, and we'll have no news of them till they're alongside.${r.dark ? ` ${NO_LIGHT.replace("But she", "And the jolly boat")}` : ""}`;
+  if (r.ok) return `Aye aye, sir. ${toldOf(r)} It's a pull of ${rangeWords(r.nm)} in the dark with the boats full, and we'll have no news of them till they're alongside.${r.dark ? ` ${NO_LIGHT.replace("But she", "And the jolly boat")}` : ""}`;
   switch (r.why) {
     case "no bar": return "There's no bar here to meet them outside of, sir.";
     case "nobody": return "There's nobody on the beach for the boats to fetch, sir.";

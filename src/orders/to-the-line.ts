@@ -11,6 +11,8 @@
  *   `LINE`, seen done here (`lineAim`): on the line with way on her he gives the orders. The captain may take the helm meanwhile (`takesTheHelm`): bound out
  *   still, the sail waits for the line as before. A course that is not the way out, or the sweeps laid in, ends it, and he says so.
  * - **Any other answer** sets the sail as ordered.
+ * - **Ordered again** while it waits, or "now" (`sailNow`): the captain has heard what the master thinks and will have it now. It is set, and the pulling given up. The
+ *   user, 2026-12-29, put off twice after his yes: it is not for the master to hold him to it, "in terms of what a captain can order and what mistakes he can make".
  * - **Ordered** in his own words, "pull her up to the line" (`whyNotPulled`; carried out in cli/deck.ts): with his question open it is a yes to it; else she is
  *   pulled up to it all the same, no sail waiting, and goes on out under the sweeps till the captain orders some.
  */
@@ -128,6 +130,21 @@ export function waitsOnTheLine(world: World, specs: OrderSpec[]): boolean {
   if (!aim || !goesWith(world, specs) || (aim.heading === undefined && specs.some((x) => x.kind === "steer"))) return false;
   aim.then = joined(aim.then ?? [], specs);
   return true;
+}
+
+/** Sail waits for her to be up to the line. */
+export const sailWaits = (world: World): boolean => !!aimAbout(world, LINE)?.then?.some(setsSail);
+/** An order for sail given over his waiting for the line, with "now" in it or not for the first time. */
+export const overTheLine = (world: World, specs: OrderSpec[], now: boolean): boolean => !!aimAbout(world, LINE) && specs.some(setsSail) && goesWith(world, specs) && (now || sailWaits(world));
+
+/** What waits for the line is done now, at the captain's word: she is pulled up no farther. "anchor" if she is not off the ground yet, and it is done as she is. */
+export function sailNow(world: World, more: OrderSpec[] = []): "now" | "anchor" {
+  const v = ours(world), aim = aimAbout(world, LINE), then = joined(aim?.then ?? [], more);
+  const orders: OrderSpec[] = aim?.heading === undefined || then.some((x) => x.kind === "steer" || x.kind === "under-way") ? then : [...then, { kind: "steer", heading: outOf(world) }];
+  dropAim(world, LINE);
+  if (v.crew.moored) { v.afterWeigh = joined(v.afterWeigh ?? [], orders); return "anchor"; }
+  issueOrders(world, orders, v);
+  return "now";
 }
 
 /** Orders for the way out or for more sail, that go with the sail he has been asked for. */

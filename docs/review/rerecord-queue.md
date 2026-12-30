@@ -28,6 +28,8 @@ The heading and three questions, below, and the three prototypes, whose verbs wa
 **Which way she is heading (2026-12-29, `mission-2-rehearsal.md`, 13): built, and read by the lexicon.** Intent `{ kind: "ask", about: "heading" }`. Jev: one verb `ask_heading`: "Ask which way our own ship is heading or pointing, what course she is steering, or whether her
 head has come round to where it was ordered: 'what's our heading?', 'which way is she pointing?'." In `decide.ts` it is `ok({ kind: "ask", about: "heading" })`, with the other `ask_` verbs in its three tables. Its lines for Jev stand in the fixture already (group `ask-heading`), and are skipped as unrecorded until the run.
 
+**The boats told to meet us outside (2026-12-29): more wordings of a verb Jev has.** `boats_meet_outside`: also "signal the cutter and jolly boat to meet us in open water", "hail the cutter to meet us at sea", "let the boats know we'll meet them outside".
+
 **Three questions of the same night (2026-12-29), wordings of verbs that Jev has.** The lexicon reads them; say them in the verbs' descriptions, and read `of` from the words with `readPlainAsk` (`plain-questions.ts`). `ask_hidden`: also what becomes of us if we are still here at daybreak (`of: "day"`). `ask_hour`: also whether there is
 light enough yet for what is to be done (`of: "light"`). `ask_sight`: also what is that on the land, on either side (`of: "land"`, `side`).
 

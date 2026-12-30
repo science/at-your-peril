@@ -49,6 +49,7 @@ import { NOT_TONIGHT, offerToSignal, toldTomorrow } from "../orders/night-signal
 import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
 import { meetOutside } from "../orders/channel-meet.ts";
+import { sternLanterns } from "../orders/stern-lanterns.ts";
 import { readyBoats } from "../orders/boats-ready.ts";
 import { endFerry, ferryLeft, flatDries, goesWithFour, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
@@ -1853,7 +1854,7 @@ function boatSignalWords(world: World, name: string, given: PrizeStep[], hailed:
 /** Darken ship or show lights (night-and-boats.md, model 4): the first lieutenant sees every light out, or lit. */
 function lightsAnswer(world: World, on: boolean): string {
   const me = ours(world);
-  if (showsLights(me) === on) return on ? "Our lights are showing, sir." : "The ship is darkened, sir.";
+  if (showsLights(me) === on) return on ? "Our lights are showing, sir." : `The ship is darkened, sir${sternLanterns(world) ? ", but for the two lanterns over the stern that the boats are to find us by" : ""}.`;
   me.lights = on ? "shown" : "darkened";
   if (on && world.patrol) answerInLights(world); // to her challenge, a light like any other
   return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
