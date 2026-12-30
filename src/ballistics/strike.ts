@@ -53,6 +53,8 @@ export interface Body {
   y: number;
   heading: number;
   heel: number;
+  /** How far her waterline stands above the sea (m): the tide has left her on the ground (`standsUp`). Absent afloat. */
+  up?: number;
   hull: Box;
   /** Her waterline plan (outline.ts), in her frame, counter-clockwise: the hull's true shape for where a shot strikes. */
   plan: [number, number][];
@@ -117,6 +119,12 @@ export type Strike =
  */
 export const OVER_RAIL = 0.8;
 
+/**
+ * How far her waterline stands above the sea (m): 0 afloat, and on the ground what the tide has fallen from under her. Touching at one end only she is trimmed by it, and half of
+ * that is her middle's.
+ */
+export const standsUp = (ship: Pick<ShipState, "aground">): number => (ship.aground ? ship.aground.lacking * (ship.aground.at === "midships" ? 1 : 0.5) : 0);
+
 /** Her boxes as she lies now. */
 export function bodyOf(cls: ShipClass, ship: ShipState): Body {
   const { lwl, beam, draught } = cls.hull, freeboard = FREEBOARD * lwl;
@@ -132,7 +140,7 @@ export function bodyOf(cls: ShipClass, ship: ShipState): Body {
   const masts: Body["masts"] = mastSections(cls).filter((s) => !ship.sectionsLost[s.id] && s.z1 > s.z0)
     .map((s) => ({ id: s.mast, section: s.id, u: mastStation(cls, s.mast), w: 0, angle: 0, ha: s.diameter / 2, hn: s.diameter / 2, z0: s.z0, z1: s.z1 }));
   return {
-    x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel,
+    x: ship.x, y: ship.y, heading: ship.heading, heel: ship.heel, ...(ship.aground ? { up: standsUp(ship) } : {}),
     hull: { u: 0, w: 0, angle: 0, ha: lwl / 2, hn: beam / 2, z0: -draught, z1: freeboard },
     plan: hullOutline(lwl, beam),
     sails, masts, rigging: riggingOf(cls, ship),
@@ -207,8 +215,8 @@ export function effectiveCrossing(mark: { x: number; y: number }, origin: { x: n
 function toLocal(b: Body, p: P3): P3 {
   const h = b.heading * RAD, dx = p.x - b.x, dy = p.y - b.y;
   const u = dx * Math.sin(h) + dy * Math.cos(h), w0 = dx * Math.cos(h) - dy * Math.sin(h);
-  const phi = b.heel * RAD;
-  return { x: u, y: w0 * Math.cos(phi) - p.z * Math.sin(phi), z: w0 * Math.sin(phi) + p.z * Math.cos(phi) };
+  const phi = b.heel * RAD, z = p.z - (b.up ?? 0);
+  return { x: u, y: w0 * Math.cos(phi) - z * Math.sin(phi), z: w0 * Math.sin(phi) + z * Math.cos(phi) };
 }
 
 /** A point of her frame (x along her, y across) in a box's frame: along its length, across it. */

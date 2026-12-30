@@ -17,6 +17,7 @@
  */
 import { numberWords } from "../core/words.ts";
 import { Rng } from "../core/rng.ts";
+import { standsUp } from "../ballistics/strike.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
@@ -126,15 +127,17 @@ export function stepWater(world: World, v: Vessel, dt: number): GameEvent[] {
   const r = v.rulings;
   if (!r?.holes?.length) return [];
   let tph = 0;
+  // On the ground the sea has fallen from about her, and a hole lies so much the less under it, or in the air.
+  const up = standsUp(v.ship);
   for (const h of r.holes) {
     if (h.plugged === undefined && !h.unreachable && world.t >= h.at + CARPENTER_S + PLUG_S - 1e-9) h.plugged = world.t;
-    tph += inflowTph(h.d, holeDepth(h, v.ship.heel, v.cls.hull.beam)) * (h.plugged !== undefined ? PLUGGED : h.fothered !== undefined ? FOTHERED : 1);
+    tph += inflowTph(h.d, holeDepth(h, v.ship.heel, v.cls.hull.beam) - up) * (h.plugged !== undefined ? PLUGGED : h.fothered !== undefined ? FOTHERED : 1);
   }
   // The pumps take it out again, as far as a dry well.
   tph -= pumpingTph(v.cls, menAtPumps(v));
   v.ship.water = Math.max(0, (v.ship.water ?? 0) + (tph * 1000 / 3600) * dt);
   // Fast on the ground she sinks no further: the water in her stands no higher than the sea outside.
-  if (v.ship.aground) v.ship.water = Math.min(v.ship.water, Math.max(0, v.cls.hull.draught / 0.3048 - DRY_FEET) * tonsPerFoot(v.cls) * 1000);
+  if (v.ship.aground) v.ship.water = Math.min(v.ship.water, Math.max(0, (v.cls.hull.draught - up) / 0.3048 - DRY_FEET) * tonsPerFoot(v.cls) * 1000);
   // The well, sounded every SOUND_S from the first hole.
   const due = (r.sounded?.t ?? r.holes[0]!.at) + SOUND_S;
   if (world.t + 1e-9 < due) return [];

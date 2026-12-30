@@ -44,7 +44,7 @@ import { rollAt } from "../sailing/roll.ts";
 import { pitchAt } from "../sailing/pitch.ts";
 import { chaseBears, chaseHindered, chasePortAt, pitchRaised, type ChasePort } from "./chasers.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
-import { CANVAS } from "../ballistics/strike.ts";
+import { CANVAS, standsUp } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { ensureGuns, gunPace, gunSkill, gunsOf, raised, runOut, unmanned, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
@@ -587,7 +587,9 @@ function aimedAt(world: World, id: string, aim: Aim, shot: ShotKind): number {
   // A battery: the crest of its parapet, or its platform where it has none (batteries.md, model 3).
   const b = world.batteries?.find((x) => x.id === id);
   if (b) return b.platform - tideHeight(world, world.t, b) + (b.works === "earthwork" ? 2 : 1);
-  return world.objects.some((o) => o.id === id && o.kind === "cask") ? (CANVAS.foot + CANVAS.top) / 2 : aimHeight(aim, shot);
+  if (world.objects.some((o) => o.id === id && o.kind === "cask")) return (CANVAS.foot + CANVAS.top) / 2;
+  const her = world.ships.find((x) => x.id === id);
+  return aimHeight(aim, shot) + (her ? standsUp(her.ship) : 0);
 }
 
 /** Fire one gun at the moment `window`, `lag` seconds early or late: lay it, record the shot, and let it recoil. */
@@ -597,7 +599,7 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   const range = rangeTo(port, target);
   // A chase gun points along her: its sill is its deck's, the heel cants it sideways, and the pitch raises it (chasers.md).
   const chase = s.chase;
-  const height = (chase ? g.sill : portSillAt(g, v.ship.heel, v.cls.hull.beam)) + AXIS_ABOVE_SILL;
+  const height = (chase ? g.sill : portSillAt(g, v.ship.heel, v.cls.hull.beam)) + AXIS_ABOVE_SILL + standsUp(v.ship);
   const est = estimateFor(world, v, s, target.id, range, skill);
   est.t = world.t;
   const judged = Math.max(10, range * (1 + est.error));
