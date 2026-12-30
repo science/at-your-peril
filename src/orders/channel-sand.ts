@@ -16,7 +16,7 @@ import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { BAR_FROM, barWater, channelStage, OUT, ridesToAny, sailsSet, WELL_OUT, guideAway } from "./channel.ts";
 import { noticed, type FindingKind } from "./findings.ts";
-import { flatDries, GETTING_OUT, soldiersOf } from "./ferry.ts";
+import { flatDries, GETTING_OUT, soldiersOf, tooLateForFour } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
 import { aimAbout } from "./kept.ts";
 import { tableSpeed } from "./objectives.ts";
@@ -24,7 +24,7 @@ import { pilotSet } from "./pilot-aboard.ts";
 import { KNOT } from "../core/units.ts";
 import { friendsGone } from "./lanterns.ts";
 import { gunServed } from "./field-gun.ts";
-import { boatName } from "./boats.ts";
+import { boatName, shoreBoat } from "./boats.ts";
 import { whereSeen } from "./boat-officer.ts";
 import { sternLanterns } from "./stern-lanterns.ts";
 import { draughtOf, riseOf, waterAboard } from "./lighten.ts";
@@ -247,6 +247,9 @@ function boatsToCome(world: World): Seen[] {
 /** Taking the ground again within so long (s) is the same matter to him. ESTIMATE. */
 const LETS_DOWN = 600;
 
+/** A boat sent in with the four now would find too little water on the flat, and bring them back. */
+const fourTooLate = (world: World): boolean => { const four = world.shoreParties?.find((p) => p.kind === "passengers"); return !!four && tooLateForFour(world, shoreBoat(world), four.count); };
+
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
@@ -260,7 +263,7 @@ export function sandChecks(world: World): Seen[] {
   }
   const shut = shutIn(world);
   // Shut in with the four aboard yet (a captain playing from the page, 2026-12-28: nobody told him): it is told, and the landing goes on.
-  if (shut && !sand && !landingDone(world)) out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "yet", facts: { yet: "yes", ...(world.t >= flatDries(world) ? { dry: "yes" } : {}) }, proposal: null }));
+  if (shut && !sand && !landingDone(world)) out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "yet", facts: { yet: "yes", ...(world.t >= flatDries(world) ? { dry: "yes" } : fourTooLate(world) ? { late: "yes" } : {}) }, proposal: null }));
   // While she may be hove off, or the hands are at it, it is not given up.
   const heaving = !!sand && (mayHeaveOff(world) || (!shut && (ours(world).anchors ?? []).some((a) => a.where === "down" && a.work?.kind === "heave")));
   if (((sand && !sand.lifts) || shut) && !heaving && landingDone(world) && !world.channel!.night?.readied && !world.channel!.night?.sat) {

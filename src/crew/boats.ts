@@ -120,6 +120,8 @@ export interface BoatsState {
   seats?: { boat: string; party: string; done: number; at: number; going: 1 | 0 | -1 };
   /** The same ordered of a boat not yet alongside: they go down into her as soon as she is. */
   seatAfter?: { boat: string; party: string };
+  /** The boat last sent in with her crew alone, before the four might go (before-light.ts): "send her in again" is the same again, till the passengers are ordered into her. */
+  alone?: string;
   /** When each boat was last given an order (game time), for a belay of the last. */
   ordered?: Record<string, number>;
   /** The first lieutenant has offered to have the passengers down into her before their light shows. */

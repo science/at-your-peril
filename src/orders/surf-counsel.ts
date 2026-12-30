@@ -165,7 +165,8 @@ export function lightsChecks(world: World): Seen[] {
 export function answerChecks(world: World): Seen[] {
   const l = lastSeenLantern(world), sv = world.service, boat = errandBoat(world);
   if (!l || !boat || !sv || sv.ended || sv.how === "take-off" || l.answered !== undefined || l.met !== undefined || friendsGone(world)) return [];
-  if (boatOfficerOf(boat)?.duty !== "landing" || world.patrol || world.cliff) return [];
+  // Gone in ahead with her crew alone, she lies off till she has met them herself (before-light.ts).
+  if (boatOfficerOf(boat)?.duty !== "landing" || world.patrol || world.cliff || (world.channel && boatOfficerOf(boat)?.landing?.how === "take-off")) return [];
   return [noticed("light-unanswered", { due: world.t, facts: { name: boatName(ours(world).cls, boat.id) }, matter: "their light unanswered", proposal: { kind: "answer-light" } })];
 }
 

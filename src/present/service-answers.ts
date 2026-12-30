@@ -12,6 +12,9 @@ import { countWords, numberWords, theCount, upperFirst } from "../core/words.ts"
 import { bearingWords } from "../orders/bearing-words.ts";
 import { boatName, boatOfficerName, shoreBoat } from "../orders/boats.ts";
 import { boatOfficerOf } from "../orders/boat-officer.ts";
+import { friendsKnown } from "../orders/before-light.ts";
+import { seatedIn } from "../orders/seats.ts";
+import { seatedWords } from "./boat-now.ts";
 import { momentOf } from "../orders/clarity.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { mayComeAgain, oneNight } from "../orders/surf-counsel.ts";
@@ -100,13 +103,25 @@ function partyInHand(world: World): ShoreParty | undefined {
 }
 
 
+/** Where the soldiers are, and how many are off: "sixteen aboard", "in the wood yet". */
+export function soldiersAnswer(world: World): string {
+  const men = soldiersOf(world), f = men?.ferried;
+  if (!men || !f) return partyAnswer(world);
+  if (men.where === "ship") return allOff(men);
+  const all = `all ${countWords(men.count).replace(/^an? /, "")} of them`, have = f.aboard ? countWords(f.aboard) : "none", left = ferryLeft(world);
+  if (!men.place) return f.downAt !== undefined ? `They're on their way down to the beach, sir, ${all}.` : `They're in the wood yet, sir, ${all}. They come down to the beach when the passengers have been put ashore.`;
+  if (inTheWood(world) && !left) return `Of ${men.name} we have ${have} aboard, sir, and the rest are in the wood: they won't come down without a ship in the pool.`;
+  if (soldiersGone(world) && !left) return `Of ${men.name} we have ${have} aboard, sir, and the rest must be left: there's no water now for a boat to come to them.`;
+  return `There are ${countWords(left)} of ${men.name} to come yet, sir, with ${have} aboard.`;
+}
+const allOff = (men: ShoreParty): string => `${upperFirst(countWords(men.count))} of ${men.name}, sir, and all of them aboard.`;
+
 /** Our people for the shore. */
 export function partyAnswer(world: World): string {
-  const men = soldiersOf(world);
-  if (men && (men.place || men.where === "ship")) return men.where === "ship" ? `${upperFirst(countWords(men.count))} of ${men.name}, sir, and all of them aboard.`
-    : inTheWood(world) && !ferryLeft(world) ? `The passengers are ashore, sir. Of ${men.name} we have ${countWords(men.ferried!.aboard)} aboard, and the rest are in the wood: they won't come down without a ship in the pool.`
-    : soldiersGone(world) && !ferryLeft(world) ? `The passengers are ashore, sir. Of ${men.name} we have ${men.ferried!.aboard ? countWords(men.ferried!.aboard) : "none"} aboard, and the rest must be left: there's no water now for a boat to come to them.`
-    : `The passengers are ashore, sir, and there are ${countWords(ferryLeft(world))} of ${men.name} to come yet, with ${men.ferried!.aboard ? countWords(men.ferried!.aboard) : "none"} aboard.`;
+  const men = soldiersOf(world), four = world.shoreParties?.find((x) => x.kind === "passengers");
+  // The passengers not gone in yet, it is of them that he is asked, though a boat may be taking in the men already (before-light.ts).
+  if (men?.where === "ship") return allOff(men);
+  if (men?.place && (!four || four.where === "ashore")) return `The passengers are ashore, sir. ${soldiersAnswer(world).replace(", sir", "")}`;
   const p = partyInHand(world), sv = world.service, me = ours(world);
   if (!p) return "We've nobody aboard for the shore, sir.";
   const who = p.names?.length ? `${p.names.slice(0, -1).join(", ")} and ${p.names.at(-1)}` : `${numberWords(p.count)} of them`;
@@ -118,6 +133,8 @@ export function partyAnswer(world: World): string {
     return how === "land" ? `They're away in the ${boatName(me.cls, id)} with ${boatOfficerName(me.cls, id)}, sir.${back} We'll know how they've fared when she's alongside. (next)`
       : `${boatOfficerName(me.cls, id)} is away in the ${boatName(me.cls, id)} to fetch them, sir.${back} (next)`;
   }
+  const sits = seatedIn(world);
+  if (sits?.party.id === p.id) return `They're ${!sits.going ? "in" : sits.going > 0 ? "going down into" : "coming up out of"} the ${boatName(me.cls, sits.boat)}, sir. ${seatedWords(world, sits)}`;
   const place = world.shorePlaces?.find((s) => s.id === (p.place ?? sv?.place));
   const id = shoreBoat(world), boat = boatName(me.cls, id), officer = boatOfficerName(me.cls, id);
   if (p.where === "ashore") {
@@ -131,7 +148,8 @@ export function partyAnswer(world: World): string {
   const pull = place ? `, about ${about(Math.hypot(place.x - at.x, place.y - at.y) / PULL_RECKONED)}' pull from here` : "";
   const order = place ? ` (land ${p.name} at ${place.name})` : "";
   const gold = p.kind === "passengers" ? " and their gold" : "";
-  return `They're aboard yet, sir, and ready to go: ${who}${gold ? `,${gold}` : ""}. ${officer} will take them in, in the ${boat}${pull}. They want only your word.${order}`;
+  const lead = `They're aboard yet, sir, and ready to go: ${who}${gold ? `,${gold}` : ""}. ${officer} will take them in, in the ${boat}${pull}`;
+  return world.channel && !friendsKnown(world) ? `${lead}, as soon as their friends' light shows.` : `${lead}. They want only your word.${order}`;
 }
 
 /** How long (s) until it is dark by the sky, or null within a day. */

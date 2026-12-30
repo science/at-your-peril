@@ -7,6 +7,7 @@
  * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
  * place is reported as unresolved rather than guessed.
  */
+import { crewsAlone } from "./crews-alone.ts";
 import { boatsJoined, possessedVessel, wholeSignalToVessel, readFirstQuestion } from "./deck-lexicon.ts";
 import { findMark, parseMark } from "./slots.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
@@ -218,7 +219,7 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (guideWhole(text, ctx) ?? meetApart(text, ctx) ?? onceAfloat(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (guideWhole(text, ctx) ?? meetApart(text, ctx) ?? onceAfloat(text, ctx) ?? aloneIn(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));
@@ -226,6 +227,12 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if (reply) return { ...base, reply, unresolved: false, tier: "lexicon" };
   const verbs = lexical.length === 1 && lexical[0]!.status === "partial" ? lexical[0]!.verbs : undefined;
   return { ...base, ...(verbs ? { verbs } : {}), reply: { kind: "no-order", message: NOT_UNDERSTOOD }, unresolved: true, tier: null };
+}
+
+/** The boats sent with their crews alone (crews-alone.ts), where the line is not an order that the lexicon reads whole as it stands. */
+function aloneIn(text: string, ctx: ParseContext): string[] | null {
+  const lines = crewsAlone(text, ctx);
+  return lines && parseClause(text, ctx).status !== "exact" ? lines : null;
 }
 
 /**

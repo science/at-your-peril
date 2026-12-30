@@ -207,6 +207,11 @@ const loads = (world: World, boatId: string): number => holdsOf(ours(world).cls,
 export const onFlat = (world: World, at: Pt): boolean => !!world.channel && byTheLine(at).along >= PILOTS_FLAT.along - EDGE;
 /** With the four in her: whether she can be in, put them out and be off again with water under her (the user, 2026-12-30: she turns back with them as she does for a load of men). */
 export const flatServesFour = (world: World, boatId: string, count: number): boolean => world.t + (2 * PILOTS_FLAT.wide) / PULL_RECKONED + count * PER_HEAD.passengers + SHOVES_OFF <= flatDries(world, boatId);
+/** Ordered in with them now, those who are not in her yet having so long still to get down (s): whether she would find too little water when she came to the flat, and turn back. */
+export function tooLateForFour(world: World, boatId: string, count: number, getting = 0): boolean {
+  const party = soldiersOf(world);
+  return !!world.channel && !!party && world.t + getting + inThere(world, party, ours(world).ship) + PILOTS_FLAT.wide / PULL_RECKONED + count * PER_HEAD.passengers + SHOVES_OFF > flatDries(world, boatId);
+}
 /** At the edge of it: whether she can be in, take her men and be off it again with water under her. */
 export const flatServes = (world: World, party: ShoreParty, boatId: string): boolean => !dispersed(world, party.ferried!) && world.t + PILOTS_FLAT.wide / PULL_RECKONED + loads(world, boatId) <= flatDries(world, boatId);
 /**

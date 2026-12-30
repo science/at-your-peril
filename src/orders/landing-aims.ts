@@ -10,6 +10,9 @@ import { tackleOf } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
+import { barLeft, channelStage } from "./channel.ts";
+import { soldiersOf, tooLateForFour } from "./ferry.ts";
+import { seatedIn } from "./seats.ts";
 import { counselUnanswered, mayComeAgain, oneNight } from "./surf-counsel.ts";
 import { answerReminder, friendsGone, lastSeenLantern } from "./lanterns.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -102,6 +105,23 @@ export function dayStep(world: World): LevelStep | null {
   };
 }
 
+/** In the pilot's channel, their friends known to be there and the four aboard yet: by where the boat is, and where they are. Null where she lies ready for them, or is to be hoisted out. */
+function channelStep(world: World, id: string, boat: string): LevelStep | null {
+  const b = ours(world).boats, f = soldiersOf(world)?.ferried, sits = seatedIn(world), four = world.shoreParties?.find((p) => p.kind === "passengers");
+  if (!world.channel || !f || !four) return null;
+  const away = f.boat === id || f.emptied !== undefined || onErrand(world, "take-off") || boatOfficerOf(boatVessel(world, id))?.duty === "returning";
+  if (tooLateForFour(world, id, four.count, sits?.left ?? 0)) return {
+    aim: "There isn't the water left on that beach to land the passengers, and there is no other night for it.",
+    ...(away || f.jolly || !(channelStage(world) === "offing" || barLeft(world)) ? {} : { remind: "There isn't the water left on that beach to land the passengers, sir, and there's no other night for it. Shall we stand out to sea? (stand out to sea)" }),
+  };
+  if (b.landAfter?.how === "land") return { aim: `Wait for the ${boat}: the passengers go in with her as soon as she's ready.` };
+  const aim = `Send the passengers in to the cove in the ${boat}.`, asked = world.officers.inquiry?.kind === "four-next";
+  if (b.seatAfter || (sits && sits.going)) return { aim };
+  if (sits) return { aim, remind: `The passengers are in the ${boat}, sir: are they to go in? (land the passengers at the cove)`, task: true };
+  if (away) return { aim: `Send the passengers in to the cove with the ${boat}'s next trip.`, ...(asked ? {} : { remind: `The passengers are aboard yet, sir: are they to go in with the ${boat} on her next trip? (land the passengers at the cove)` }) };
+  return asked ? { aim } : null;
+}
+
 export function landingStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
@@ -147,6 +167,8 @@ export function landingStep(world: World): LevelStep | null {
     if (work?.kind === "hoist-out" && work.boat === id) return work.held
       ? { aim: `Heave to, so that the ${boat} can be lowered, and land the passengers at the cove.`, remind: `The ${boat}'s swayed out, sir, and there's too much way on the ship to lower her. Shall we heave to? (heave to)` }
       : { aim: `Wait for the ${boat} to be hoisted out, and land the passengers at the cove.` };
+    const there = channelStep(world, id, boat);
+    if (there) return there;
     if (!boatVessel(world, id)) return { aim: `Hoist out the ${boat} and land the passengers at the cove.`, remind: `Their light's answered, sir: shall we hoist out the ${boat} and send the passengers in? (hoist out the ${boat})`, task: true };
     return { aim: `Send the passengers in to the cove in the ${boat}.`, remind: `The ${boat}'s in the water, sir: shall ${officer} take the passengers in? (land the passengers at the cove)`, task: true };
   }

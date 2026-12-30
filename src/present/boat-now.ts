@@ -10,6 +10,7 @@ import { jollyDoing, nextFor } from "../orders/boat-errand.ts";
 import { boatOfficerOf, mayHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
 import { JOLLY } from "../orders/ferry.ts";
+import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn, type Seated } from "../orders/seats.ts";
 import { ours, type World } from "../orders/world.ts";
 import { minutesWords } from "./view.ts";
@@ -19,7 +20,7 @@ const some = (s: Seated) => `The ${numberWords(s.party.count)}`;
 /** Who are in her or getting in, and when she shoves off: "The four are getting down into her: two are in, and she'll shove off in about six minutes." */
 export function seatedWords(world: World, s: Seated): string {
   const inHer = s.in ? `${numberWords(s.in).replace(/^./, (c) => c.toUpperCase())} ${s.in === 1 ? "is" : "are"} in her, and` : "They've only begun, and";
-  if (!s.going) return `${some(s)} are sitting in her, ready to go.`;
+  if (!s.going) return `${some(s)} are sitting in her, ready to go${!s.sent && world.channel && s.party.kind === "passengers" && !friendsKnown(world) ? " as soon as their friends' light shows" : ""}.`;
   if (s.going < 0) return `${some(s)} are coming up out of her: ${minutesWords(s.left)} yet.`;
   return `${some(s)} are getting down into her${s.party.kind === "passengers" ? " with their boxes" : ""}. ${inHer} ${s.sent ? `she'll shove off in ${minutesWords(s.left)}` : `the rest will be ${minutesWords(s.left)}`}.`;
 }
@@ -54,7 +55,7 @@ export function boatNow(world: World, id: string): string | null {
     if (o?.duty === "making-sail" || o?.landing) return `The ${name}'s alongside to ${side}, sir, and going away now.`;
     const f = world.shoreParties?.find((p) => p.ferried)?.ferried;
     if (f?.emptied !== undefined && (f.load ?? 0) > 0) return `The ${name}'s alongside to ${side}, sir, and the soldiers in her are climbing the side${next}.`;
-    return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}.`;
+    return `The ${name}'s alongside to ${side}, sir, and manned${next || ", with no orders"}. There's nobody in her but her crew.`;
   }
   if (o?.duty === "in-tow") {
     if (o.towedBy !== me.id) return null;

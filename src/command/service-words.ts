@@ -167,6 +167,8 @@ export function readServiceAsk(line: string, ctx: ParseContext): Intent | null {
   // Off no cove these are asked of a vessel or a boat: "what's the signal?", "when will she come off?".
   if (ctx.raid && !ctx.service && ROYALISTS_ASKED.test(said)) return { kind: "ask", about: "party", of: "royalists" };
   if (!ctx.service) return any(TASK, said) ? { kind: "ask", about: "task" } : null;
+  // The men in the wood and the passengers are two parties, and are asked after apart.
+  if (ctx.soldiers && (/^how many have we(?: got)?(?: (?:now|so far|already|up to now|by now))*$/.test(said) || PARTY_ASKED[0]!.test(said) || ROYALISTS_ASKED.test(said))) return { kind: "ask", about: "party", of: "soldiers" };
   if (any(PARTY_ASKED, said)) return { kind: "ask", about: "party" };
   if (any(ARRIVAL, said)) return { kind: "ask", about: "arrival" };
   if (any(LIGHT_ASKED, said) || any(LIGHT_LOOK, said)) return { kind: "ask", about: "light" };

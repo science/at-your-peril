@@ -68,7 +68,7 @@ export function walkSaid(words: string): "deck" | "below" | null {
 }
 
 /** Where one thing said ends and a question begins: after a stop, or a question joined on to another by "and". */
-const NEXT_SAID = /(?<=[.?!;:])\s+|\s*,?\s+and\s+(?=(?:how|what|where|when|which|who|why|are|is|can|will|do|does|have|has|could|should)\b)|\s*,\s+(?=(?:have|are|did|can|will) (?:we|they|you)\b)/i;
+const NEXT_SAID = /(?<=[.?!;:])\s+|\s*,?\s+and\s+(?=(?:how|what|where|when|which|who|why|are|is|can|will|do|does|have|has|could|should)\b)(?!(?:what (?:are they|is she) (?:doing|about|up to)|who(?: is|'s) in (?:her|it|them|each)|how are they)\b)|\s*,\s+(?=(?:have|are|did|can|will) (?:we|they|you)\b)/i;
 /**
  * A line with a question in it and another thing beside, each to be read by itself: "What now, pilot? Have we missed the tide?" had "One thing at a time, sir",
  * or one of the two and no word of the other. Null where a piece is not to be made out, or there is only one that is no remark.

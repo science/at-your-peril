@@ -9,6 +9,7 @@
  */
 import { aboard } from "../crew/boats.ts";
 import { boatVessel, hoistOut, hoistOutInTurn, hoistOutNext, shoreBoat, type HoistAnswer } from "./boats.ts";
+import { jollyAt } from "./boat-errand.ts";
 import { barLeft, channelStage } from "./channel.ts";
 import { ferryLeft, JOLLY } from "./ferry.ts";
 import { noticed } from "./findings.ts";
@@ -29,7 +30,8 @@ export function boatsReadyChecks(world: World): Seen[] {
   // Work for them both: the passengers to land, and the soldiers after them.
   if (!world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") || !ferryLeft(world)) return [];
   const cutter = shoreBoat(world), out = !!boatVessel(world, cutter);
-  if (b.work || b.next || !aboard(b.boats[JOLLY]) || !(aboard(b.boats[cutter]) || (out && me.boatRope?.vessel === cutter)) || onErrand(world, "land")) return [];
+  // At work already, she is no vessel, and not at the davits (boat-errand.ts).
+  if (b.work || b.next || jollyAt(world) || !aboard(b.boats[JOLLY]) || !(aboard(b.boats[cutter]) || (out && me.boatRope?.vessel === cutter)) || onErrand(world, "land")) return [];
   // The anchor and the cable first: nobody at the capstan, and no word of her dragging.
   if (me.anchors?.some((a) => a.work || a.toldDrag)) return [];
   return [noticed("boats-ready", { grace: QUIET, matter: "the boats", facts: out ? { out: "yes" } : {}, proposal: { kind: "boats-ready" } })];

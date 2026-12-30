@@ -222,13 +222,14 @@ const BOAT_AFTER: Record<BoatBelayed, string | undefined> = {
 
 /** A boat's errand stopped (boat-errand.ts, `giveUp`): how she lies then. She is not hoisted in for it, nor sent. */
 function errandStopped(world: World, id: string): string {
-  const v = ours(world), the = `the ${boatName(v.cls, id)}`, up = giveUp(world, id, "nothing"), sits = seatedIn(world, id);
+  const v = ours(world), the = `the ${boatName(v.cls, id)}`, sat = seatedIn(world, id), up = giveUp(world, id, "nothing"), sits = seatedIn(world, id);
   if (v.boats.later?.boat === id) return "She'll come back alongside.";
   if (up.includes("back")) return "She's clear of the water, sir: we'll put her back into it, and she'll lie alongside, manned.";
   if (officerOf(world, id)?.duty === "in-tow") return "She'll tow astern as she is.";
   if (boatVessel(world, id) && v.boatRope?.vessel !== id) return "She goes on with what she's at.";
   if (v.boats.work?.boat === id && v.boats.work.kind === "hoist-out") return "She'll go on into the water, and lie alongside, manned.";
   if (!boatVessel(world, id)) return "She'll stay aboard.";
+  if (sat && sits && sat.going > 0 && sits.going < 0) return "She'll lie alongside, manned, and those who are in her will come up again.";
   return sits && sits.going >= 0 ? `She'll lie alongside, manned. (get the passengers out of ${the})` : "She'll lie alongside, manned.";
 }
 

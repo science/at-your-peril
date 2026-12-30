@@ -286,12 +286,25 @@ const RECALLED: readonly Row[] = [
   [new RegExp(`^${BOAT} back$|^turn ${BOAT} (?:round|around|back)$`), (_, a, b) => `recall the ${boatNamed(a || b!)}`],
 ];
 /** The boat asked after. */
+const HER = "(?:it|her|our cutter|our boat|cutter|boat|our jolly boat|jolly boat)", BOATS_ALL = "(?:(?:both|all|our|2|both of) )*boats", STILL = "(?:(?: (?:both|all|still|just|only|not|yet))*)";
+/** Who is in a boat, why she lies there, and what the two of them are about, as it may be asked in a breath (the boats played by a newcomer, 2026-12-30). */
+const BOATS_NEWS: readonly Row[] = [
+  [new RegExp(`^(?:where is ${HER} and )?(?:who(?: is|'s)|how many(?: people| men)?(?: are)?|who have we)(?: now)? (?:in|aboard|sitting in) (${HER})(?: (?:now|yet|at moment))*$`), (_, b) => `who is in the ${/jolly/.test(b!) ? "jolly boat" : "cutter"}`],
+  [new RegExp(`^(?:where is|what is) (${HER})(?: doing)? and (?:who(?: is|'s)|what is) (?:in|aboard|doing|she doing|it doing)(?: (?:her|it))?$`), (_, b) => `who is in the ${/jolly/.test(b!) ? "jolly boat" : "cutter"}`],
+  [new RegExp(`^(?:is|are)(?: there)? (?:any|anyone|anybody|someone|somebody|people|men)(?: (?:one|body|people|men|passengers))? (?:in|aboard|sitting in) (${HER})(?: (?:now|yet))*$|^is (she|it|${HER}) (?:empty|full|loaded)(?: (?:now|yet))*$`), (_, a, b) => `who is in the ${/jolly/.test(a || b!) ? "jolly boat" : "cutter"}`],
+  [new RegExp(`^(?:who(?: is|'s)|how many(?: people| men)?(?: are)?) in (?:${BOATS_ALL}|them|each(?: boat)?|each of them)(?: now)?$|^(?:what|where|how|who)(?: is| are|'re|'s)(?: in)? ${BOATS_ALL}(?: (?:doing|about|up to|at|waiting for|getting on|now|to do))*(?: and (?:what are they (?:doing|about|up to|waiting for)|who is in (?:them|each)|how are they(?: getting on)?))?$`), "where are the boats"],
+  [new RegExp(`^why (?:are|aren't|have|haven't|don't|do|has|hasn't) (?:${BOATS_ALL}|they both|both of them)${STILL} (?:gone|here|there|waiting|sitting|lying|alongside|left|moving|going|away|go|shoved off|idle|off)(?: .*)?$|^(?:are|have) ${BOATS_ALL}${STILL} (?:ready|manned|away|back|loaded|alongside|gone|empty|here|left|out|afloat|in water|on beach|there|shoved off)(?: (?:yet|now|to go|both))*$`), "where are the boats"],
+  [/^why (?:are|aren't|have|haven't) they(?: (?:not|still|just|only|both))* (?:gone|here|there|waiting|sitting|lying|left|moving|coming|away|off)(?: .*)?$|^have they (?:found|met|seen|made contact with|spoken to|got hold of)(?: (?:anyone|anybody|our friends|friends|soldiers|royalists|them))?(?: (?:yet|there|ashore|on beach))*$/, "where are the boats"],
+  [/^has (?:she|he|it|cutter|boat|mr lisle|lisle) (?:found|met|seen|made contact with|spoken to)(?: (?:anyone|anybody|our friends|friends|soldiers|royalists|them))?(?: (?:yet|there|ashore|on beach))*$/, "who is in the cutter"],
+  [/^why (?:is|isn't|has|hasn't|does|doesn't)(?: (?:she|he|it))(?: (?:not|still|just|only))* (?:gone|here|there|waiting|sitting|lying|alongside|left|moving|going|away|go|shoved off|idle|off)(?: .*)?$|^what is (?:she|he|it) (?:waiting for|doing(?: (?:there|alongside))?)$/, "why is the cutter still here"],
+];
 const HER_NEWS: readonly Row[] = [
   [/^where(?: is|'s| has| did) (?:our )?(?:boat|cutter|she|it|he|mr lisle|lisle)(?: (?:gone|got to|go|now))*$|^(?:is|are) (?:she|it|he|boat|cutter|lisle|mr lisle) (?:back|safe|coming|coming back|all right|in sight|on beach)(?: (?:yet|now|aboard))*$|^(?:how|what) is (?:boat|cutter|she|it|he) doing$|^how is (?:boat|cutter)$|^(?:any|is there any) sign of (?:boat|cutter|her|it)$|^(?:can|do) (?:you|we) see (?:boat|cutter|her|it)$|^how far(?: off)? is (?:boat|cutter|she)$|^how long (?:until|till|before) (?:boat|cutter|she) (?:is|gets|comes) back$|^when will (?:she|he|it|cutter) be back$|^have we lost (?:boat|cutter|her)$|^what (?:has )?happened to (?:boat|cutter|her)$/, "where is the boat now"],
   [/^where are (?:they|people|our people|4|friends|our friends|agents)(?: now)?$|^what (?:has )?happened(?: on beach| ashore| to them)?$|^what is (?:happening|going on)(?: (?:on beach|ashore))?$|^(?:where did|what did) they (?:go|do)$|^how (?:is|goes) it(?: going)?$|^are (?:they|passengers) (?:back|safe|alive|hidden|still there|on beach|at cove|down|coming|all right|landed)(?: (?:yet|now))?$|^(?:have|did) they (?:make it|made it|get(?: there)?|got there|landed(?: passengers)?|reached shore)(?: yet)?$|^has (?:boat|cutter|she|he|mr lisle|lisle) (?:landed|got there|got in|reached (?:beach|shore|cove))(?: (?:them|passengers))?(?: yet)?$|^(?:any|is there any) (?:sign|news|word) of (?:them|passengers)$|^(?:can|do) (?:you|we) see them$|^why are they so long$|^what(?:'s| is) taking (?:them )?so long$|^have we lost them$|^have they been (?:caught|taken|seen)$/, "where are the passengers"],
 ];
 
 const LANDED: readonly Row[] = [
+  [new RegExp(`^(?:put|get|have|load|sit|seat) ${PEOPLE}(?: (?:back|down))* (?:in|in to|aboard) (?:our )?${BOAT}(?: (?:again|(?:when|as soon as|once) (?:she|it) (?:is|comes|gets|has come)(?: (?:back|alongside|here|in))+|(?:when|as soon as|once) she's (?:back|alongside)))*$`), (_, b) => `put the passengers into the ${boatNamed(b!)}`],
   [new RegExp(`^(?:take|row|bring|get|drop|let|put|set|send|pull|see) ${PEOPLE}(?: (?:go|land|down|off|away|over|out|all|${TO_SHORE}|(?:at|on|to|in) (?:beach|cove|shore)))+${NOW}$`), "land the passengers"],
   [/^send (?:them all|all of them|others|everybody)$|^(?:drop|land|let) off (?:them|passengers)$|^(?:land|drop) (?:them|passengers) (?:here|there|quietly)$|^land all of them$/, "land the passengers"],
   [/^(?:load|board|embark) (?:them|passengers|people|everyone)(?: up)?$/, "load the passengers"],
@@ -404,7 +417,7 @@ const FOR_WHAT = /,? (?:and )?(?:be )?ready (?:to|for) (?:go(?:ing)? out|leave|l
 const LEAD_IN = /^(?:let's|let us|i want to|i want you to|i'd like to|you may|you can|go ahead and|we'll|we will|now) /;
 /** The coming back is in the errand: with "land them and come back" read as two orders, she was called back before she had landed them. */
 const AND_BACK = / and (?:then )?(?:(?:come|get|row) (?:back|home)|return|(?:bring|fetch|get) (?:it|her|them|boat|cutter) (?:back|home))(?: again| to (?:ship|us))?$/;
-const TAIL = / (?:now|at once|right now|right away|straight away|immediately|this minute|if you can|then)$/;
+const TAIL = / (?:now|at once|right now|right away|straight away|immediately|this minute|if you can|then|instead|anyway|all the same)$/;
 
 /** The lines a clause may be meant for that the lexicon has not read, the likeliest first: each is read in its turn, till one is an order. */
 export function plainAfter(text: string, ctx: ParseContext): string[] {
@@ -426,7 +439,9 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
       // With no boat away "bring them back" is no recall; the words that can mean nothing else are.
       tables.push(afloat ? RECALLED : RECALLED.slice(0, -2));
       if (ctx.service === "land") tables.push(LANDED);
-      tables.push(SENT, HER_NEWS, COAST);
+      tables.push(SENT);
+      if (afloat || ctx.jollyOut) tables.push(BOATS_NEWS);
+      tables.push(HER_NEWS, COAST);
     }
     // Men at a raid are recalled, and people waiting on a beach are fetched; put ashore from a boat that is still away, they come back with her.
     tables.push([[RETRIEVED, ctx.raid || !ctx.service || (ctx.service === "land" && ctx.ours?.boats.length) ? "recall the party" : "take off the shore party"]]);
@@ -450,6 +465,7 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
 const TOGETHER: readonly (readonly [RegExp, string])[] = [
   [/^(?:recall|call back|call in|bring back) (?:both |all |our )*boats$|^(?:call|bring|get|order|signal) (?:both |all |our )*boats (?:back|home|off|in|aboard|alongside)$/, "recall"],
   [/^(?:haul|bring|pull|get) up (?:both |all |our )*boats(?: alongside)?$|^(?:haul|bring|pull|get) (?:both |all |our )*boats (?:up|up alongside)$|^haul (?:both |all |our )*boats in$/, "haul up"],
+  [/^(?:have|keep|tell|let|order) (?:both |all |our )*boats (?:to )?(?:(?:wait|lie|stay|stand by|come and lie) )?(?:here|alongside)$/, "recall"],
   [/^(?:hoist|get|take) in (?:both |all |our )*boats$|^hoist (?:both |all |our )*boats (?:in|up|aboard)$|^(?:stow|secure) (?:both |all |our )*boats$/, "hoist in"],
   [/^(?:hoist|get|put|swing) out (?:both |all |our )*boats$|^(?:hoist|get|put|swing) (?:both |all |our )*boats (?:out|over|in to water|in water)$|^(?:lower|launch) (?:both |all |our )*boats$/, "hoist out"],
   // "Ready the cutter and jolly boat" in one word for the two (the user's UAT, 2026-12-29), in any level.

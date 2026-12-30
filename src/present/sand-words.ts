@@ -47,7 +47,7 @@ export function runForBarWords(r: RunForBar): string {
 
 /** The first lieutenant, the tide being lost. */
 export function tideLostWords(f: Facts): string {
-  if (f.yet) return `The bar's shut, sir, and she'll not get out before the morning tide. ${f.dry ? "The water has left that beach too: if the four are to be landed it must be over the mud, and there's no bringing any of the soldiers off." : "If the four are to be landed they must go at once, for the water's leaving that beach, and there'll be no water to bring any of the soldiers off."}`;
+  if (f.yet) return `The bar's shut, sir, and she'll not get out before the morning tide. ${f.dry ? "The water has left that beach too: there's no landing the four now, nor bringing any of the soldiers off." : f.late ? "The water's leaving that beach too, and a boat sent now would be turned back by the mud: there's no landing the four, nor bringing any of the soldiers off." : "If the four are to be landed they must go at once, for the water's leaving that beach, and there'll be no water to bring any of the soldiers off."}`;
   return f.sand ? "We've lost this tide, sir. At low water I can get both bowers carried out over the sand on men's shoulders, and we'll heave her off with the morning tide. Shall I see to it?"
     : f.sits ? "She's on the sand, sir, and there's not the rise left in this tide to lift her. Shall I make her ready to sit down here, and we'll take her out on the morning tide?"
     : "The bar's shut, sir, and she'll sit down here when the water leaves her. Shall I make her ready for it, and we'll take her out on the morning tide?";

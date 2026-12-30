@@ -907,7 +907,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "NoSuchBerth": return `There's no berth in ${numberWords(Number(d.asked))} fathoms near us that I'd trust, sir: I'll bring her to an anchor here.`;
     case "BoatLoaded": {
       const all = `${d.passengers ? "the" : "all"} ${numberWords(Number(d.count))}`;
-      return d.out ? `${all.replace(/^./, (c) => c.toUpperCase())} are up out of the ${d.name} again, sir.` : `The ${d.name} has ${all} in her, sir, with their boxes.${d.waits ? "" : ` She'll shove off at your word. (send the ${d.name} ashore)`}`;
+      return d.out ? `${all.replace(/^./, (c) => c.toUpperCase())} are up out of the ${d.name} again, sir.` : `The ${d.name} has ${all} in her, sir, with their boxes.${d.light ? " She'll shove off as soon as their friends' light shows." : d.waits ? "" : ` She'll shove off at your word. (send the ${d.name} ashore)`}`;
     }
     case "PartyAway": return d.again ? `The ${d.name}'s away again, sir, with the ${numberWords(Number(d.count))} in her.` : `The ${d.name}'s away, sir, with the ${numberWords(Number(d.count))} in her. The old gentleman desires me to thank you for his passage. The young woman felt the oars all along, to see that they were muffled, before she'd sit down.`;
     case "SurfFair": return SURF_FAIR;

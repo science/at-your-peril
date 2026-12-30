@@ -1936,7 +1936,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (ctx.soldiers) { const alone = readCrewAlone(said); if (alone) return alone; }
   // "Take them in" with a party for the shore aboard is the boat's; else the sails' (T218).
   // So "send the boat", "send the passengers", with nowhere else for a boat to go.
-  const downInto = ctx.service === "take-off" ? null : INTO_BOAT.exec(said);
+  // "Send the passengers in the cutter" is to send them in, in her; it is "into" her that they get down.
+  const downInto = ctx.service === "take-off" || (/^send .* in (?!to )/.test(said) && !/\binto\b/.test(said)) ? null : INTO_BOAT.exec(said);
   if (downInto && (ctx.service || /passenger|guest|party|friend/.test(downInto[1]!))) return { kind: "embark", boat: BOAT_WORDS[downInto[2]!] ?? "first-cutter", ...PARTY_SAID(downInto[1]!) };
   if (ctx.service && SERVICE_BOAT.test(said)) return { kind: ctx.service, boat: BOAT_WORDS[SERVICE_BOAT.exec(said)![1] ?? ""] ?? "first-cutter" };
   // The people ashore to be taken off (T218): "send the boat to get them", "fetch the passengers", "go and get them", "bring them aboard".

@@ -290,10 +290,10 @@ describe("what nobody said, and what was said too often", () => {
     // The bar shuts at a quarter past seven, and at about half past the water leaves the beach (T277).
     const w = anchored(at(19, 20)), lost = () => sandChecks(w).filter((x) => x.kind === "tide-lost"), words = () => tideLostWords(lost()[0]!.facts as Record<string, string>);
     expect(lost()).toMatchObject([{ proposal: null, facts: { yet: "yes" } }]);
-    expect(words()).toMatch(/bar's shut.*four.*go at once/); expect(words()).toMatch(/no water to bring any of the soldiers off/); expect(words()).not.toMatch(/bring men off|stand out/);
-    // Their light answered, it is still theirs to be landed after that, but over the mud.
+    expect(words()).toMatch(/bar's shut.*turned back by the mud.*no landing the four, nor bringing any of the soldiers off/); expect(words()).not.toMatch(/bring men off|stand out/);
+    // A boat with the four turns back at the mud (the user, 2026-12-30): he does not ask for what cannot be done.
     w.lanterns![0]!.answered = at(19, 21); w.t = at(20, 10);
-    expect(lost()).toMatchObject([{ proposal: null, facts: { yet: "yes", dry: "yes" } }]); expect(words()).toMatch(/water has left that beach/); expect(words()).not.toMatch(/time to land them/);
+    expect(lost()).toMatchObject([{ proposal: null, facts: { yet: "yes", dry: "yes" } }]); expect(words()).toMatch(/water has left that beach too: there's no landing the four now/); expect(words()).not.toMatch(/time to land them/);
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
     expect(lost()).toMatchObject([{ proposal: { kind: "morning-tide" } }]);
   });

@@ -13,6 +13,7 @@ import { barLeft, channelStage } from "./channel.ts";
 import { soldiersOf } from "./ferry.ts";
 import { noticed } from "./findings.ts";
 import { onErrand, partyOf, PER_HEAD, type ShoreParty } from "./landing.ts";
+import { friendsKnown } from "./before-light.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type World } from "./world.ts";
@@ -83,7 +84,7 @@ export function stepSeats(world: World): Said[] {
   if (!s.going) return [];
   const sec = secondsIn(world), party = partyOf(world, s.party)!;
   const data = { boat: s.boat, name: boatName(ours(world).cls, s.boat), count: party.count, passengers: party.kind === "passengers" };
-  if (s.going > 0 && sec >= whole(party)) { b.seats = { ...s, done: whole(party), at: world.t, going: 0 }; return [{ type: "BoatLoaded", significance: 2, data: { ...data, ...(b.landAfter?.boat === s.boat ? { waits: true } : {}) } }]; }
+  if (s.going > 0 && sec >= whole(party)) { b.seats = { ...s, done: whole(party), at: world.t, going: 0 }; return [{ type: "BoatLoaded", significance: 2, data: { ...data, ...(b.landAfter?.boat === s.boat ? { waits: true } : {}), ...(world.channel && party.kind === "passengers" && !friendsKnown(world) ? { light: true } : {}) } }]; }
   if (s.going < 0 && sec <= 0) { delete b.seats; return [{ type: "BoatLoaded", significance: 1, data: { ...data, out: true } }]; }
   return [];
 }

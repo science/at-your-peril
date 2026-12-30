@@ -61,7 +61,7 @@ import { caughtByDayAnswer, lightEnough, lightLeftAnswer } from "../present/by-d
 import { shoreSeenAnswer } from "../present/shore-seen.ts";
 import { headingAnswer } from "../present/heading-answer.ts";
 import { tooEarlyAnswer, wayOffAnswer } from "../present/night-answers.ts";
-import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, taskAnswer } from "../present/service-answers.ts";
+import { arrivalAnswer, hiddenAnswer, howCloseAnswer, lightAnswer, partyAnswer, soldiersAnswer, taskAnswer } from "../present/service-answers.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
 import { anchorToWait, turnFirstAnswer } from "./anchor-deck.ts";
@@ -1387,7 +1387,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
       if (compiled.ask === "party" && compiled.of === "way-off") return [...deckSaid, spoken("first-lieutenant", wayOffAnswer(world))];
-      if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : partyAnswer)(world))];
+      if (compiled.ask === "party") return [...deckSaid, spoken("first-lieutenant", (compiled.of === "trips" ? tripsAnswer : compiled.of === "trip" ? tripAnswer : compiled.of === "holds" ? holdsAnswer : compiled.of === "royalists" ? royalistsAnswer : compiled.of === "soldiers" ? soldiersAnswer : partyAnswer)(world))];
       if (compiled.ask === "hidden" && compiled.of === "day") return [...deckSaid, spoken("first-lieutenant", caughtByDayAnswer(world))];
       if (compiled.ask === "hidden") return [...deckSaid, spoken("first-lieutenant", hiddenAnswer(world))];
       if (compiled.ask === "arrival") return [...deckSaid, spoken("master", arrivalAnswer(world))];
@@ -1725,6 +1725,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
  */
 function belayLine(s: Session, ask: BelayAsk): string[] {
   const world = s.clock.world, was = conOf(world);
+  // The last order is waiting in his question of it, "Is she to go all the same?": to belay it is a no.
+  if ((ask.what === "last" || ask.what === "any") && world.officers.inquiry?.kind === "early-for-men") return answerOfficer(s, "no");
   const r = carryOutBelay(world, ask, s.beforeLastOrder);
   // What is in hand after a belay was not put there by an order: "belay that" again asks, or stops the one thing left.
   if (!("asked" in r)) s.beforeLastOrder = belayMarks(world);
@@ -1791,7 +1793,7 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
   },
   "early-for-men": {
     say: ["send her in", "keep her here"],
-    yes: /^(?:yes )?(?:(?:send|let) (?:her|it|the (?:boat|jolly boat))(?: go)?(?: in)?(?: now| all the same| anyway)?|(?:go |let her )?(?:in |go )?(?:all the same|anyway|and wait)|(?:she'?s|she is) to (?:go|wait)(?: .*)?)$/,
+    yes: /^(?:yes )?(?:(?:send|let) (?:her|it|them(?: both)?|both(?: of them)?|the (?:boats?|cutter|jolly boat))(?: go)?(?: in)?(?: now| all the same| anyway)?|(?:go |let her )?(?:in |go )?(?:all the same|anyway|and wait)|(?:she'?s|she is) to (?:go|wait)(?: .*)?)$/,
     no: /^(?:no )?(?:keep her(?: here)?|(?:we'?ll |let'?s )?wait(?: .*)?|not yet)$/,
     when: () => true,
   },

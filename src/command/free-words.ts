@@ -106,6 +106,7 @@ const ANYWHERE: readonly Row[] = [
 /** Men on the beach to be brought off: what is said of the boats that are to fetch them. */
 const MEN = "(?:men|soldiers|royalists|them|those|people|friends|more|rest|load|trip|lot|run)", LOAD = "(?:1|another|a last|last|a final|1 last)(?: more)? (?:load|trip|run|lot|boatload)";
 const FETCHED: readonly Row[] = [
+  [/^(?:keep|carry on|go on|keep on) (?:fetching|bringing|getting|taking)(?: off)? (?:them|men|soldiers|royalists)(?: (?:off|aboard|all))*$/, "send both boats for the soldiers"],
   [/^(?:send|have|get|let|tell|order) (?:both|2|both of) (?:(?:the |our )?boats |of them )?(?:(?:in|ashore|ahead|off|to|and|go|beach|shore|cove) )*(?:wait|lie|ahead)(?: .*)?$/, "send both boats for the soldiers"],
   [/^how many (?:of them |men |soldiers )?(?:have|are) (?:we|there|you|they)(?: (?:got|have|brought|off|aboard|on board|so far|now|by now|up to now))+$/, "how many have we got"],
   [/^(?:fetch|get|bring|collect|go for) (?:rest|others|remainder|more|last of them|rest of them|them all)(?: (?:off|aboard|back|away))*$/, "send the cutter for soldiers"],

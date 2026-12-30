@@ -27,7 +27,10 @@ export function settles(act: DeckIntent, asked: OrderSpec): boolean {
     case "tow": return act.kind === "tow" && act.what === "take" && act.vessel === asked.vessel;
     case "anchor": return act.kind === "anchor" && (act.what === asked.deck.what || SERVES[act.what] === asked.deck.what);
     case "deep-sea-lead": return act.kind === "lead" && act.what === "deep";
-    case "guide": return act.kind === "guide";
+    case "guide": return act.kind === "guide" || (act.kind === "take-off" && act.boat === "jolly-boat");
+    // The boats before the light: the boat he asked of sent all the same; and the four ordered in, or to stay.
+    case "send-early": return (act.kind === "take-off" || act.kind === "land") && act.boat === asked.order.boat;
+    case "four-in": return act.kind === "land";
     case "morning-tide": return false;
     case "embark": return act.kind === "embark" || act.kind === "land";
     case "boats-ready": return act.kind === "hoist" && act.way === "out" && act.boat === "jolly-boat";
@@ -53,7 +56,7 @@ export function settles(act: DeckIntent, asked: OrderSpec): boolean {
     case "handle-sail": case "beat-to": case "sail-course": case "round": case "make-for": case "chase": case "bring-to": case "lay-aboard":
     case "keep-station": case "keep-speed": case "match-course": case "under-way": case "keep-on":
     // Ended by a rule of its own (officers.ts, `hook-on-with-way`), or by nothing but an answer.
-    case "hook-on": case "sound-in": case "leave-the-day": case "risk-boat": case "wait-for-light": case "send-early": case "four-in": case "call-for-light": case "tell-tomorrow": case "yaw-beyond":
+    case "hook-on": case "sound-in": case "leave-the-day": case "risk-boat": case "wait-for-light": case "call-for-light": case "tell-tomorrow": case "yaw-beyond":
       return false;
   }
 }

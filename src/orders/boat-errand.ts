@@ -88,8 +88,8 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
     if (b.landAfter?.boat === id) { b.landAfter = null; out.push("ashore"); }
     if (b.seatAfter?.boat === id) { delete b.seatAfter; out.push("seats"); }
     if (holdLanding(world, id)) out.push("ashore");
-    // Those in her come up again, unless she is only to lie there.
-    if (want !== "bring" && want !== "nothing" && leaveSeats(world, id)) out.push("seats");
+    // Those in her come up again, unless she is only to lie there; and those going down into her, when that is what is belayed.
+    if ((want === "nothing" ? (seatedIn(world, id)?.going ?? 0) > 0 : want !== "bring") && leaveSeats(world, id)) out.push("seats");
   }
   const called = b.later?.boat === id && b.later.then !== "ashore"; // called home from her work already, for something else
   const men = soldiersOf(world)?.ferried;
@@ -105,6 +105,8 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
     const j = soldiersOf(world)!.ferried!.jolly!;
     if (j.stage === "lowering") { delete soldiersOf(world)!.ferried!.jolly; if (j.afloat) leftAfloat(world, id, "alongside"); }
     if (!called) out.push("soldiers");
+  } else if (at === "soldiers" && want === "ashore" && called && turnsBack(world)) {
+    delete b.later; // on her way home with nobody in her, she turns round where she is
   } else if (at && goesIn && called) {
     // Called home, and now wanted for this: "man her" is to lie alongside, and "send her in" that she goes on.
     if (want !== "ashore") b.later = { boat: id, then: "alongside", at: world.t };
@@ -123,6 +125,15 @@ export function giveUp(world: World, id: string, want: BoatWant): GivenUp[] {
     }
   } else if (id !== JOLLY && !goesIn && endFerry(world, id)) out.push("soldiers");
   return out;
+}
+
+/** The jolly boat, called home and not there yet with nobody in her, goes in again. False if she has people to put aboard, or is at the ship. */
+function turnsBack(world: World): boolean {
+  const j = soldiersOf(world)?.ferried?.jolly;
+  if (!j || j.then !== "home" || (j.stage !== "in" && j.stage !== "out") || j.load) return false;
+  delete j.then; delete j.flat; delete j.over; delete j.waits;
+  j.stage = "in"; j.early = true;
+  return true;
 }
 
 /** After each step: the jolly boat home from the work she was called off, does what was wanted of her next. */

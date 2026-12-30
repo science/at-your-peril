@@ -57,7 +57,7 @@ import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
-import { breakOff, MUFFLED, stepLanding, type Landing } from "./landing.ts";
+import { breakOff, MUFFLED, partyOf, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { boatOnCliffNight } from "./cliff-boat.ts";
 import { dropAim, keepAim } from "./kept.ts";
@@ -1366,7 +1366,13 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // The night of the lanterns on the cliff path (cliff-boat.ts): lying close, or coming off with whoever is still in her.
   if (world.cliff && o.duty === "landing" && !o.signalled && boatOnCliffNight(world, boat, o)) return said;
   // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.
-  if (o.duty === "landing") { said.push(...stepLanding(world, boat, o)); return said; }
+  if (o.duty === "landing") {
+    // Off the sand he has eyes for the ship: called back past a hail, the flag flew for him till he had landed them and nobody said a word of it (played by a newcomer, 2026-12-30).
+    const party = o.landing && partyOf(world, o.landing.party);
+    if (!world.patrol && !world.cliff && (party?.kind === "passengers" || party?.ferried) && ["clearing", "pulling", "lying-off"].includes(o.landing!.stage)) readRecall(world, boat, o);
+    if (boat.officer === o && o.landing) said.push(...stepLanding(world, boat, o));
+    return said;
+  }
   // Laying out an anchor (Decided here 23): her errand alone, swamped or not (laying-out.ts).
   if (o.duty === "laying-out") { said.push(...stepLayingOut(world, boat, o)); return said; }
   // Touched and held, a little short of water (NB20; 4b: the raid's cutter sat on drying rock two hours, 8 cm short
@@ -1467,20 +1473,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // The recall. He sees a hoist at the ship's masthead some seconds after it flies, if she is near enough for
   // her flags to be noticed by eye; then he puts his glass on it, and obeys it once he can read it from where he is.
   if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by" || o.duty === "weathering" || (o.duty === "returning" && o.signalled)) {
-    const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall" && (h.boat ?? boat.id) === boat.id);
-    if (!recall) delete o.recall;
-    else if (o.recall?.serial !== recall.serial) {
-      const dice = rngOf(world, boat);
-      if (inSight(world, me, boat) || seesLantern(world, boat, recall)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
-    } else if (world.t >= o.recall.lookAt && (legible(world, me, boat, GLASS).ok || seesLantern(world, boat, recall))) obeyRecall(world, boat, o, recall);
-    // A gun fired with it (T147, 6): heard, he looks to the ship and takes it as the recall, unread or not, so long as he
-    // can see her (the ship, if not her flags; T247); some seconds to turn his glass on her (GUN_HEEDED).
-    const reading = boat.officer === o && (o.duty !== "returning" || !!o.signalled); // not obeyed just now
-    if (reading && recall?.gun !== undefined && (inSight(world, me, boat) || boatSeesUs(world, boat))) {
-      const r = (o.recall ??= { serial: recall.serial, lookAt: Infinity });
-      r.gunAt ??= recall.gun + Math.round(rngOf(world, boat).range(GUN_HEEDED[0], GUN_HEEDED[1]));
-      if (world.t >= r.gunAt) obeyRecall(world, boat, o, recall);
-    }
+    readRecall(world, boat, o);
   }
   // "Repeat": the ship's interrogative, seen and read as the recall is. He makes his signal again.
   if (o.duty === "leading" || o.duty === "lying-to") {
@@ -1508,6 +1501,25 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   said.push(...meetTheSea(world, boat, o, env));
   outOfIrons(world, boat, o, env);
   return said;
+}
+
+/** He looks for our recall, and puts his glass on it (above); or hears the gun fired with it. */
+function readRecall(world: World, boat: Vessel, o: BoatOfficer): void {
+  const me = ours(world);
+  const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall" && (h.boat ?? boat.id) === boat.id);
+  if (!recall) delete o.recall;
+  else if (o.recall?.serial !== recall.serial) {
+    const dice = rngOf(world, boat);
+    if (inSight(world, me, boat) || seesLantern(world, boat, recall)) o.recall = { serial: recall.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+  } else if (world.t >= o.recall.lookAt && (legible(world, me, boat, GLASS).ok || seesLantern(world, boat, recall))) obeyRecall(world, boat, o, recall);
+  // A gun fired with it (T147, 6): heard, he looks to the ship and takes it as the recall, unread or not, so long as he
+  // can see her (the ship, if not her flags; T247); some seconds to turn his glass on her (GUN_HEEDED).
+  const reading = boat.officer === o && (o.duty !== "returning" || !!o.signalled); // not obeyed just now
+  if (reading && recall?.gun !== undefined && (inSight(world, me, boat) || boatSeesUs(world, boat))) {
+    const r = (o.recall ??= { serial: recall.serial, lookAt: Infinity });
+    r.gunAt ??= recall.gun + Math.round(rngOf(world, boat).range(GUN_HEEDED[0], GUN_HEEDED[1]));
+    if (world.t >= r.gunAt) obeyRecall(world, boat, o, recall);
+  }
 }
 
 /**

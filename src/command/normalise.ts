@@ -29,7 +29,7 @@ const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
 const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");
 
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
-const OPENERS = /^(very well|now then|right then|well then|right(?! (?:a (?:bit|little|touch)|\d+ (?:points?|degrees?))\b)|(?:ok|okay|alright|oh)(?= \S))\b/;
+const OPENERS = /^(very well|now then|right then|well then|right(?! (?:a (?:bit|little|touch)|\d+ (?:points?|degrees?))\b)|(?:ok|okay|alright|oh|actually|on second thoughts?|no wait|i(?:'ve| have) changed my mind)(?= \S))\b/;
 
 /** "No, heave to", "yes, make for the cove": a refusal or a yes said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
 const REFUSED = /^\s*(?:no|nay|yes|aye|not yet)\s*(?:,\s*(?:sir|mr\.? [a-z]+)\s*)?[,;:.!]\s*(?:and\s+)?(?=[a-z])/i;
@@ -70,6 +70,7 @@ export function normalise(line: string): Normalised {
     // The chasse-marée as players spell it (the user's UAT, 2026-12-21: "the chassee-marie"); not "chase the Marie-Jeanne".
     .replace(/\bchass?e{1,2} mar(?:ie|ee|e|y)\b(?! jeanne)/g, "chasse maree")
     // "Fire both broadsides" (T147's offline words): a broadside each side, two orders joined by "and".
+    .replace(/\bthem both\b/g, "both of them")
     .replace(/^fire (?:both (?:broadsides|sides)|(?:a |the )?broadsides? (?:on|to|from) both sides)$/, "fire the larboard broadside and fire the starboard broadside")
     // "Send both boats for the soldiers" (the pilot's channel): two orders likewise.
     .replace(/^send (?:in )?(?:both|the|both the|both of the|our) boats(?: in| ashore)? (?:for|to (?:fetch|bring off|take off)) (?:the )?(soldiers|royalists)(?= *[.!?]*$)/, "send the cutter for the $1 and send the jolly boat for the $1")
