@@ -145,7 +145,7 @@ const LED: Record<string, string> = { "first-lieutenant": "the first lieutenant"
 /** The leader's report on his return, as the Gazette printed such things. */
 export function raidReportWords(d: Record<string, unknown>): string {
   const lost = Number(d.lost), name = String(d.name ?? "the battery"), after = afterRoyalists(d);
-  const loss = after?.loss ?? (lost ? `with the loss of ${countWords(lost)} killed and wounded` : "without loss");
+  const loss = after?.loss ?? (lost ? `with the loss of ${lost === 1 ? "one man" : `${countWords(lost)} killed and wounded`}` : "without loss");
   const led = d.led ? `${capital(LED[String(d.leader)] ?? "the officer who led them")} ${d.led === "killed" ? "is killed" : "is not come off"}, sir. M. de Kergoat gives this account of it. ` : "";
   return `${led}${reportWords(d, loss, name)}${after?.said ?? ""}`;
 }
@@ -156,7 +156,8 @@ function afterRoyalists(d: Record<string, unknown>): { loss: string; said: strin
   const own = d.own as Fell | undefined, theirs = d.royalists as Fell | undefined;
   if (!own || !theirs) return null;
   const a = own.killed + own.wounded, b = theirs.killed + theirs.wounded, dead = own.killed + theirs.killed, taken = own.taken + theirs.taken;
-  const loss = !a && !b ? "without loss" : `with ${a ? countWords(a) : "none"} of ours${b ? `${a ? "" : ","} and ${countWords(b)} of the royalists` : ""} killed and wounded${b ? "" : ", and none of the royalists"}`;
+  const fate = [dead ? "killed" : "", own.wounded + theirs.wounded ? "wounded" : ""].filter(Boolean).join(" and ");
+  const loss = !a && !b ? "without loss" : `with ${a ? countWords(a) : "none"} of ours${b ? `${a ? "" : ","} and ${countWords(b)} of the royalists` : ""} ${fate}${b ? "" : ", and none of the royalists"}`;
   const left = taken ? ` ${capital(countWords(taken))} of the party are left on that shore${theirs.taken ? ", and the French shoot such men as M. de Kergoat's when they take them in arms" : ""}.` : "";
   const buried = !dead ? "" : d.dead === "left" ? ` We had to leave ${dead === 1 ? "our dead man" : "our dead"} where ${dead === 1 ? "he" : "they"} fell.` : ` We've brought ${dead === 1 ? "our dead man" : "our dead"} off with us, to be buried at sea.`;
   const his = d.led ? "" : b || theirs.taken ? " M. de Kergoat is calling his people's names over in the waist." : d.taken ? " M. de Kergoat says that he has waited three years to walk into a battery of theirs, and is obliged to you." : "";

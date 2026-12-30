@@ -82,7 +82,7 @@ import { beatAnswer } from "../present/beat-words.ts";
 import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
-import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, stepForNext, tellStep } from "../orders/level-orders.ts";
+import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, stepForNext, tellStep, toldStep } from "../orders/level-orders.ts";
 import { marksSeen, channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
@@ -1318,6 +1318,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       // The master has nothing to advise: the plain next step of our orders, from the first lieutenant, where there is one (T262).
       if (compiled.ask === "advice") {
         const his = hisAdvice(s), task = his === null ? taskAnswer(world) : null;
+        if (task !== null) toldStep(world, task);
         return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", his ?? AS_SHE_IS)];
       }
       if (compiled.ask === "first") return [...deckSaid, spoken("master", firstAnswer(world))];
@@ -1374,6 +1375,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (compiled.ask === "task") {
         const told = s.aimsTold !== undefined && world.t - s.aimsTold < AIMS_KEPT, task = taskAnswer(world, told);
         if (!told) s.aimsTold = world.t;
+        if (task !== null) toldStep(world, task);
         return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken("master", advice(s))];
       }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];

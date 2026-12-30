@@ -175,9 +175,9 @@ function inSand(w: ReturnType<typeof anchorageLevel>): ReturnType<typeof anchora
 }
 
 describe("what would you advise? With an aim in hand, and aground (fault 2)", () => {
-  it("the raid by day: stand off and wait for dark", () => {
+  it("the raid by day: the first lieutenant's next step, and not to wait for the dark on the day that he chose (played on the page, 2026-12-30)", () => {
     const s = createSession(raidLevel(1), { autoPause: "off" });
-    expect(say(s, "what would you advise?")).toBe("Master: Stand off out of their reach and wait for dark, sir.");
+    expect(say(s, "what would you advise?")).toMatch(/^First lieutenant: We're to take the battery[\s\S]*\(hoist french colours; then make for the cove\)/);
   });
 
   it("the anchorage: bring her to in about nine fathoms on the sand, as its written orders have it (T93)", () => {

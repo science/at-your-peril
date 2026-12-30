@@ -133,7 +133,7 @@ function aimAdvice(world: World): string | null {
   const raid = world.raidLevel;
   if (raid && !raid.ended && !world.council && !world.raid) {
     if (world.raidDue) return `Stand off out of their reach until the party goes, sir: about ${aboutTimeWords(world.raidDue.at)}.`;
-    return nextDark(world) === world.t ? "It's dark enough now, sir: we can send the party in." : "Stand off out of their reach and wait for dark, sir.";
+    return null; // the first lieutenant's next step, by day as by night: the master would have waited for dark on the day that was chosen, or sent the party from four miles off
   }
   if (world.aims?.some((a) => /\ban anchor\b/i.test(a)) && !v.crew.moored) {
     const place = world.levelOrders?.id === "anchorage" ? world.levelOrders.places?.[0] : undefined;

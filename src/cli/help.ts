@@ -664,7 +664,9 @@ He says so each time one changes hands:
   what would you advise?      what would serve, as the master sees it: the question he would
                               have put to you, asked now ("Shall I box her off, sir?"), and
                               yes does it. Aground, or with a level's aim in hand, the next
-                              step: "Stand off out of their reach and wait for dark, sir." Also
+                              step: "We might stand in, heave to outside the reach of their
+                              guns, and hoist out the cutter. (make for the cove)" A yes to
+                              that gives the order. Also
                               "I'd welcome your advice on our situation", "what would serve",
                               "which do we fight first?"
 

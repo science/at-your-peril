@@ -176,6 +176,7 @@ export function standInPoint(world: World, place: Pt, d: number): Pt {
 
 /** The aim of the moment, for the status line and the pages, by how things stand now and not at the last step: the clock stops on the step that changes it. Null in a level without written orders. */
 export function levelAim(world: World): string | null {
+  if (world.raidLevel?.ended) return null; // the party back and the letter written: what was asked last is not asked still
   return levelStep(world)?.aim ?? world.levelOrders?.aim ?? null;
 }
 
@@ -246,6 +247,12 @@ export function tellStep(world: World): string | null {
 }
 
 const propose = (world: World, step: LevelStep): void => { world.levelOrders!.proposed = { words: step.remind!, ...(step.yes ? { yes: step.yes } : {}), t: world.t, key: keyOf(step) }; };
+
+/** The step told in answer to "what now?": a yes to it gives the order, as a yes to the reminder does. `words`: what he was told. */
+export function toldStep(world: World, words: string): void {
+  const step = levelStep(world);
+  if (world.levelOrders && step?.remind?.endsWith(")") && words.includes(step.remind) && !world.officers.inquiry) propose(world, step);
+}
 
 /** A reminder is answered yes or no within this long (s). */
 const ANSWERED_IN = 300;

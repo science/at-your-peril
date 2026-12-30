@@ -165,7 +165,8 @@ usual time, and yes does it: stalled, "Shall I box her off onto the larboard tac
 under way, sir?". Aground, he says how he means to get her off: "She's fast on the sand, sir: we'll
 lay out the kedge and heave her off on the flood, at about two o'clock in the morning." With the work
 already his, he says what he is about. With a level's aim in hand he names the next step toward it: in
-the raid by day, "Stand off out of their reach and wait for dark, sir"; in the anchorage, "Bring her to
+the raid the first lieutenant names it, "We might stand in, heave to outside the reach of their guns, and
+hoist out the cutter", and yes gives the order; in the anchorage, "Bring her to
 in about nine fathoms on the sand, sir: the anchorage bears south, about a mile and a half." On the
 landing and the pickup, until their light is answered, he advises on the plan: by day, keep the offing
 until dark, as they would see her topsails from the heights; after dark, "I'd stand in for the cove

@@ -386,6 +386,10 @@ const RAID_ASHORE_ASKED: readonly Row[] = [
   [new RegExp(`^wait (?:for|until|till) (?:they are back|they come back|${PARTY}(?: to come back)?|boats)$`), "wait for the boat"],
 ];
 const RAID_BEGUN: readonly Row[] = [
+  // How she is to get there, and what he is advised (the raid played on the page, 2026-12-30): the first lieutenant's next step.
+  [/^how (?:do|can|should|shall|will|are) (?:i|we|she|you) (?:going to |to )?(?:get|go|sail|come|stand|approach|begin|start)(?: (?:her|us))?(?: (?:to|there|in|into|near|closer|ashore|this|raid|it|cape|cove|strand|battery|under|below|town))*$/, "what now"],
+  [/^what (?:do|would|did) you (?:propose|suggest|think|recommend|say)(?: (?:we do|i do|to do|now|next|first|of it))*$|^what(?:'s| is) (?:plan|your plan|1st step|first step|proposal|your proposal)$|^what (?:should|shall|must|do) (?:i|we) (?:do )?(?:1st|first)(?: do)?$/, "what now"],
+  [/^(?:take|bring|get|carry|put|sail)(?: (?:me|us|her|ship))? (?:in )?(?:to|into|near|towards?|toward|for|off) (cove|strand)(?: (?:under|below) (?:cape|town))?$/, (_, where) => `make for the ${where}`],
   [new RegExp(`^(${TAKEN}|${BROKEN}) (?:gun|battery) (?:on|at) (.+)$`), (_, verb, where) => (forWork(verb!) === "destroy" ? `land the party to destroy the battery on ${where}` : `storm the battery on ${where}`)],
   [new RegExp(`^${TAKEN} (?:them|point|those guns)${HOW}$|^(?:attack|storm|raid) at (?:night|dawn|once)$|^send (?:in )?${RAIDERS} to attack$|^get ${RAIDERS} ready(?: to land)?$|^(?:load|embark|arm) ${RAIDERS}(?: in to boats?)?$|^where (?:can|do|should|could) we land(?: (?:men|marines|party|them))?$|^how (?:can|do|should) we (?:land|attack)$`), "storm the battery"],
   [/^land (?:at|on|behind|below|near|by) (.+)$/, (_, where) => `land the party at the ${where} to take the battery`],

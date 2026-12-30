@@ -368,6 +368,8 @@ export function menLeft(world: World, id: string): number {
 /** Who commands the boat away, in the officers' words. */
 export const boatOfficerName = (cls: ShipClass, id: string): string => cls.boats?.find((x) => x.id === id)?.officer ?? LISLE;
 
+/** Heaving to by order, or hove to: he is not told to do it. */
+const heaving = (me: Vessel): boolean => me.crew.manoeuvre?.kind === "heave-to" || (me.order?.status === "active" && me.order.spec.kind === "heave-to");
 const LISLE = "Mr Lisle";
 /** Her officers as a career has them now: named so, and the first cutter given to the second lieutenant; with none aboard, to a midshipman. Before anything else is done in the level. */
 export function officersAre(world: World, people: NonNullable<World["people"]>): void {
@@ -649,7 +651,7 @@ export function stepBoatWork(world: World): GameEvent[] {
         unship(world, e.boat);
         return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause, ...lastOfThem(world) } };
       // Ready to hook on, and waiting on the ship's way: the captain may want to take it off her.
-      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)), ...(me.boats.sendTo?.boat === e.boat || me.boats.towOut === e.boat ? {} : { choice: true }), ...(tackleOf(me).some((a) => a.where === "down" && !a.lead) ? { fast: true } : {}) } };
+      case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)), ...(me.boats.sendTo?.boat === e.boat || me.boats.towOut === e.boat || heaving(me) ? {} : { choice: true }), ...(tackleOf(me).some((a) => a.where === "down" && !a.lead) ? { fast: true } : {}) } };
     }
   });
   // Her crew mustered at the side (T113 part 5) are in her once she is manned, and stand down when she is stowed or stove.
