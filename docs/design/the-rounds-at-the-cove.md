@@ -30,4 +30,23 @@ From the command line: `npm start pickup -- --alarmed`; `--attention 0.6` for so
 
 ## Measured
 
-FIGURES
+`npx tsx scripts/cove-rounds.ts --wind 200,7`: a captain who asks "what do I do now?" and does what he is told, in a fair wind off the land, a night after a night until the four are fetched. Of the coasts, a raid and an alarm differ only in words, and are one case.
+
+The old cove (`pickup`), 40 pickups a case; in a hundred:
+
+- **A quiet coast:** the four fetched 100, on the first night 83 (the others were put off for the surf). The light ten minutes late or more in 3. The boat never kept off, and never fired on.
+- **After a raid at Erquy, or on an alarmed coast:** fetched 98, on the first night 83. The light late in 15. The boat lay off for a round in 23, one went by her on the sand in 3, she was fired on in 8, and was sent a second time in 3. Twenty minutes longer on the average.
+- **With soldiers quartered there:** fetched 100, on the first night 83. The light late in 28. The boat lay off in 33, one went by her in 5, fired on in 8, sent a second time in 5. Fifty minutes longer.
+
+The one not fetched is no fault of the rounds: the ship took the ground two hours before the light. The master, asked to stand off a shoal, filled and stood toward another, and she is ashore on that night (night of the 7th, seed 307) on a quiet coast too. With 40 of each the figures are good to some 7 in a hundred, and no better.
+
+The pilot's bay (`pickup-bay`), 24 pickups a case; all were fetched on each of the coasts, 75 in a hundred on the first night:
+
+- **A quiet coast:** none late, none kept off, none fired on.
+- **After a raid at Erquy, or on an alarmed coast:** the light late in 29. The boat lay off in 13, one went by her in 21, fired on in 13, sent a second time in 13. Half an hour longer.
+- **With soldiers quartered there:** the light late in 21. The boat lay off in 25, one went by her in 13, fired on in 21, sent a second time in 17. Forty minutes longer. With 24 of each the figures are good to some 10 in a hundred.
+
+## Found, and not mended
+
+- **The master stands off one shoal toward another** in the old cove (`pickup`, night 7, seed 307, wind 200 at 7 knots): "Shall I fill and stand off?", yes, and seven minutes later she is on the sand. It is not of the rounds.
+- **"She's bilged on the rock"** is then said again each few seconds as she lifts and touches, and stops the clock every time.
