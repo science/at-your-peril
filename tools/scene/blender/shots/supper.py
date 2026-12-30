@@ -125,15 +125,15 @@ def company(state):
     """The room and what is in it whoever sits there."""
     room.after_bulkhead(state); room.lockers(); room.partitions(); room.overhead(state); room.deck(); room.shell(); room.stove(state)
     for q in (x.split(":") for x in state if x.startswith("chair:")): inn.chair((float(q[1]), float(q[2])), float(q[3]))
+    if "far" in state:                                                  # taken from beyond the forward bulkhead, through where it would stand, with a long lens: at the length of her cabin whoever is nearest looms
+        for o in [o for o in bpy.data.objects if o.name.startswith("shell") and o.location.y < -1.2 and o.dimensions.y < 0.1]: o.visible_camera = False
 
 
 def build(state, view):
-    s = set(state); company(s); table(); food()
+    s = set(state); company(s); table(); food(); soft = next((float(q[5:]) for q in state if q.startswith("soft:")), 0.0075)      # how large the flames are as lights, in metres: a painter's candle, whose shadows melt
     for q in (x.split(":") for x in state if x.startswith("candle:")):
-        things, top = P.candlestick(burnt=0.075); at = (float(q[1]), float(q[2])); group(things, (*at, T + 0.003), (0, 0, R.random() * 6), "candle"); P.flame_light((*at, T + 0.003 + top + 0.008), 1.0); print("RENDERED candle's flame at", T + 0.011 + top)
+        things, top = P.candlestick(burnt=0.075); at = (float(q[1]), float(q[2])); group(things, (*at, T + 0.003), (0, 0, R.random() * 6), "candle"); point("flame", (*at, T + 0.003 + top + 0.008), float(q[3]) if len(q) > 3 else 1.0, soft, "candle"); print("RENDERED candle's flame at", T + 0.011 + top)
         if not view.startswith("probe"): wax_flame((*at, T + 0.003 + top))
-    parts, panes, fl = room.lantern("hanging"); at = next(((float(q[1]), float(q[2]), cabin.LANTERN[2]) for q in (x.split(":") for x in state) if q[0] == "hung"), cabin.LANTERN); group(parts + panes, at, (0, 0, 0.3), "hang"); curve("lanyard", [at, (at[0], at[1], at[2] + 0.10)], 0.0022, plain((0.10, 0.07, 0.04), 0.9)); point("flame-hanging", (at[0], at[1], at[2] + fl), 1.0, 0.0075, "lamp")
+    parts, panes, fl = room.lantern("hanging"); at = next(((float(q[1]), float(q[2]), cabin.LANTERN[2]) for q in (x.split(":") for x in state) if q[0] == "hung"), cabin.LANTERN); group(parts + panes, at, (0, 0, 0.3), "hang"); curve("lanyard", [at, (at[0], at[1], at[2] + 0.10)], 0.0022, plain((0.10, 0.07, 0.04), 0.9)); point("flame-hanging", (at[0], at[1], at[2] + fl), 1.0, soft, "lamp")
     seated.seat(state)
-    if "far" in s:                                                  # taken from beyond the forward bulkhead, through where it would stand, with a long lens: at the length of her cabin whoever is nearest looms
-        for o in [o for o in bpy.data.objects if o.name.startswith("shell") and o.location.y < -1.2 and o.dimensions.y < 0.1]: o.visible_camera = False
     return {}

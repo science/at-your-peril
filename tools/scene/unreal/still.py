@@ -77,6 +77,7 @@ def beyond(s, h, w, n=""):
 o = dev["Oidn"]()
 for n in names.split(","):
     s = SHOTS[n]; r = exr(f"{folder}/room/{n}.exr"); h, w = r["alpha"].shape; key = f"{s['room']} {s.get('state', '').split(',')[0]}"; key = key if key in ROOM else s["room"]; light = ROOM[key]; lit = HIM.get(key) or dict.fromkeys(light, LIT)
+    light = {g: (k * s.get("lights", {}).get(g, 1), c) for g, (k, c) in light.items()}      # `lights`: this one light stronger or weaker in this picture
     alb, nor = o.run(np.clip(r["albedo"], 0, 1)), o.run(r["normal"])
     pic = sum(np.maximum(o.run(r["groups"][g], alb, nor, True), 0) * k * np.array(c, np.float32) for g, (k, c) in light.items() if g in r["groups"])
     # One mask for all three colours, and what is all but solid is solid: the denoiser gives it in steps, not the same in each, and seven times as bright as the wall the harbour drew them there in green.

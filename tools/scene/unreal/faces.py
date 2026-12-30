@@ -106,6 +106,8 @@ LOOKS = {
     "asks": dict(head=(1, -3, -3), eyes=(0, 0), look=6, face=dict(browRaiseIn=.40, browRaiseOuter=.20, browLateral=.10, eyeWiden=.10, jawOpen=.13, mouthLowerLipDepress=.16, mouthUpperLipRaise=.06)),
     "follows": dict(head=(-9, 5, 3), eyes=(-5, 1), look=4, face=dict(browRaiseIn=.32, browRaiseOuter=.10, eyeSquintInner=.12, eyeCheekRaise=.12, mouthPressU=.14, mouthPressD=.14, mouthCornerPull=.08)),
     # The young man bent behind a gun, looking along it at us: his back bends, and his neck gives most of it back.
+    # On one knee behind it (T286): his right eye along the top of the barrel, and the left one, which is off the line, shut.
+    "sights": dict(head=(0, -34, -4), eyes=(0, -10), look=0, face=dict(eyeBlinkL=.92, eyeSquintInnerL=.40, eyeCheekRaiseL=.34, browDownL=.22, eyeSquintInnerR=.12, browRaiseOuterR=.12, mouthPressU=.16, mouthPressD=.16, mouthCornerPullL=.10)),
     "aims": dict(head=(0, -34, 2), eyes=(0, -10), look=0, face=dict(browDown=.24, browLateral=.10, eyeSquintInner=.30, eyeCheekRaise=.10, mouthPressU=.16, mouthPressD=.16, jawClench=.25)),
     # And at breakfast, where nothing is wrong at all: he looks right at us.
     "guileless": dict(head=(2, -2, -3), eyes=(0, 0), look=6, face=dict(browRaiseIn=.34, browRaiseOuter=.42, eyeWiden=.12, eyeCheekRaise=.40, eyeSquintInner=.04, mouthCornerPull=.74, mouthDimple=.34, jawOpen=.09, mouthUpperLipRaise=.16, noseNasolabialDeepen=.30)),

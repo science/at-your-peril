@@ -137,9 +137,23 @@ POSES = {
     # Bent low behind a gun (`bend` 55, and let down as much as his knees would give; the gun hides his legs): his right hand laid on the breech, his left keeping the sword back.
     "standing-lays": {"r": dict(upper=(0.12, 0.90, -0.42), fore=(-0.16, 0.98, 0.10), lie=0, wrist=50, curl=(10, 14, 9), first=(4, 9, 6), thumb=(-4, 4), up=(0, -0.80, 0.60), free=True),
                       "l": dict(upper=(0.36, 0.10, -0.93), fore=(-0.10, 0.66, -0.74), lie=20, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), free=True)},
+    # On one knee behind a carronade, his right knee on the deck and his left leg bent, his eye over the top of the barrel (T286): his right hand is laid on the breech, on the far side of it, and his left
+    # presses the hilt down, so that the scabbard stands out behind him. `room`: these ways are the room's, for he is leaned forward afterwards by KNEEL.
+    "standing-kneels": {"r": dict(upper=(0.14, 0.77, -0.62), fore=(-0.27, 0.83, 0.48), lie=30, wrist=20, curl=(16, 22, 14), first=(10, 16, 9), thumb=(2, 10), room=True, free=True),
+                        "l": dict(upper=(0.42, -0.70, -0.48), fore=(-0.16, -0.22, -0.96), lie=60, curl=(46, 54, 28), first=(38, 46, 20), thumb=(10, 20), room=True, free=True)},
     "standing-hail": {"r": dict(upper=(0.30, 0.34, -0.89), fore=(0.20, 0.92, 0.10), lie=150, curl=(8, 12, 8), first=(2, 6, 4), thumb=(-6, 2), free=True),
                       "l": dict(upper=(0.18, 0.02, -0.98), fore=(0.0, 0.26, -0.96), lie=80, curl=(20, 26, 15), first=(14, 20, 10), thumb=(4, 10), free=True)},
 }
+# He kneels: how far he leans forward, about a line 55 cm from the deck, and how far he is let down; `bend` and `drop` of his shot must say the same.
+KNEEL = dict(bend=45, drop=38)
+def leaned(v):
+    """A way in the room (outward, forward, up), as it is on him before he is leaned."""
+    b = math.radians(KNEEL["bend"]); return (v[0], v[1] * math.cos(b) - v[2] * math.sin(b), v[1] * math.sin(b) + v[2] * math.cos(b))
+def in_room(x, y, z):
+    """A place by the deck (he looks along -y), as it is on him before he is leaned and let down."""
+    b = math.radians(KNEEL["bend"]); z += KNEEL["drop"] - 55; return (x, y * math.cos(b) + z * math.sin(b), -y * math.sin(b) + z * math.cos(b) + 55 + RISE)
+for q in POSES["standing-kneels"].values(): q["upper"], q["fore"] = leaned(q["upper"]), leaned(q["fore"])
+KNEELS = pose == "standing-kneels"
 if CLOAK: POSES["standing"] = {k: dict(upper=(0.20, 0.10, -0.97), fore=(0.04, 0.22, -0.97), lie=80, curl=(20, 24, 14), first=(14, 20, 10), thumb=(4, 10), on=80.0) for k in "rl"}      # under it his arms hang
 from mathutils import Quaternion
 
@@ -627,8 +641,8 @@ if pose == "measuring":                                             # a pair of 
     for q in (-1, 1):
         point = Vector((grip.x - 1.0 + 2.6 * q, grip.y - 3.4 - 0.6 * q, BOARD + 0.1))
         strip(f"divider{q}", [[top_.lerp(point, h) + Vector((math.cos(a), math.sin(a), 0)) * (0.34 - 0.27 * h) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)] for h in np.linspace(0, 1, 24)], GILT, 0.02, closed=True)
-if pose in ("standing-sword", "standing-lays"):                                        # a plain sword at his left side, his hand on the hilt of it: black leather, a brass shell and pommel
-    A = arms[1]; palm_ = (A.at(J["thumb_03_l"]) + A.at(J["middle_03_l"])) / 2; lie = Vector((0.10, 0.62, -0.78)).normalized(); aside = lie.cross(Vector((1, 0, 0))).normalized(); over_ = lie.cross(aside)
+if pose in ("standing-sword", "standing-lays", "standing-kneels"):                                        # a plain sword at his left side, his hand on the hilt of it: black leather, a brass shell and pommel
+    A = arms[1]; palm_ = (A.at(J["thumb_03_l"]) + A.at(J["middle_03_l"])) / 2; lie = Vector((0.10, 0.62, -0.78)).normalized() if not KNEELS else (lambda q: Vector((q[0], -q[1], q[2])).normalized())(leaned((0.50, -0.84, -0.20))); aside = lie.cross(Vector((1, 0, 0))).normalized(); over_ = lie.cross(aside)
     def staff(n, a, b, wide, mat, flat=1.0): strip(n, [[palm_ + lie * (a + (b - a) * h) + (aside * math.cos(q) + over_ * math.sin(q) * flat) * wide(h) for q in np.linspace(0, 2 * math.pi, 16, endpoint=False)] for h in np.linspace(0, 1, 30)], mat, 0.05, closed=True)
     staff("grip", -5.5, 5.0, lambda h: 1.25 + 0.25 * math.sin(math.pi * h), HORN); staff("scabbard", 5.4, 78, lambda h: 1.75 - 0.75 * h if h < 0.97 else 0.6, HORN, 0.5)
     staff("pommel", -8.6, -5.4, lambda h: 0.2 + 1.7 * math.sin(math.pi * (0.06 + 0.86 * h)), GILT); staff("shell", 4.6, 5.6, lambda h: 0.6 + 4.4 * math.sin(math.pi * (0.10 + 0.80 * h)), GILT)
@@ -696,7 +710,11 @@ if arms:
                 axis = a.lerp(b_, max(0, min(1, (p - a).dot(b_ - a) / (b_ - a).length_squared))); n = (hit - axis).normalized(); high = (p - hit).dot(n)
                 if high > -0.9: v.co = p - n * (high + 0.9) * w * ease(a.z - 15, a.z - 8, p.z) * ease(4.5, 2.5, high)      # not below the arm, nor what stands well before it
             coat.data.update()
-        for s in (1, -1):                                           # his shoes, square in the toe
+        K = in_room
+        if KNEELS:                                                  # his left shoe flat on the planks, and the right one on its toes behind him
+            limb("shoe1", [(K(16, -55, 3.6), 1.0, 1.0), (K(16, -56, 3.8), 3.3, 3.8), (K(16, -62, 4.0), 3.9, 4.6), (K(16.6, -70, 3.2), 4.5, 3.2), (K(17.2, -78, 2.4), 4.4, 2.3), (K(17.5, -81.5, 2.0), 1.6, 1.0), (K(17.5, -81.9, 1.9), 0.02, 0.02)], HORN)
+            limb("shoe-1", [(K(-11, 4.5, 17.5), 1.0, 1.0), (K(-11, 4.5, 16.5), 3.3, 3.8), (K(-11, 2.0, 11), 3.9, 4.4), (K(-11, -0.5, 6), 4.5, 3.2), (K(-11, -4, 3.0), 4.4, 2.3), (K(-11, -9, 2.0), 2.4, 1.4), (K(-11, -9.6, 1.9), 0.02, 0.02)], HORN)
+        for s in () if KNEELS else (1, -1):                         # his shoes, square in the toe
             limb(f"shoe{s}", [((s * 12, 9.0, 3.6 + up), 1.0, 1.0), ((s * 12, 8.0, 3.8 + up), 3.3, 3.8), ((s * 12, 2, 4.0 + up), 3.9, 4.6), ((s * 12.6, -6, 3.2 + up), 4.5, 3.2), ((s * 13.2, -14, 2.4 + up), 4.4, 2.3), ((s * 13.5, -17.5, 2.0 + up), 1.6, 1.0), ((s * 13.5, -17.9, 1.9 + up), 0.02, 0.02)], HORN)
         if CUT.get("gown"):                                         # her skirts, gathered at the waist, to the ankle
             rows = []
@@ -709,9 +727,11 @@ if arms:
             strip("petticoat", rows, BLUE, 0.4, closed=True)
         for s in () if CUT.get("gown") else (1, -1):
             if s > 0: limb("hips", [((0, 0.6 - 0.1 * up, 102 + up), 13.0, 9.0 + 0.1 * up), ((0, 0.6 - 0.1 * up, 98 + up), 14.6, 9.6 + 0.1 * up), ((0, 0.8 - 0.06 * up, 90 + up), 15.6, 9.8 + 0.06 * up), ((0, 1, 82 + up), 14.5, 9.2), ((0, 1, 77 + up), 11.0, 7.0)], None)      # and his breeches are one garment above the fork
-            limb(f"thigh{s}", [((s * 7.3, 1, 92 + up), 6.8, 8.2), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], None)
+            if KNEELS: limb(f"thigh{s}", [((s * 7.3, 1, 92 + up), 6.8, 8.2), (K(10.5, -38, 44), 8.8, 9.0), (K(13.5, -54, 48), 7.6, 7.8), (K(16, -67, 50), 6.4, 6.6), (K(16, -70, 46), 5.6, 5.6)] if s > 0 else [((s * 7.3, 1, 92 + up), 6.8, 8.2), (K(-9.5, -33, 31), 8.8, 9.0), (K(-10.5, -42, 17), 7.4, 7.6), (K(-11, -47, 8.5), 6.2, 6.6), (K(-11, -43, 7.0), 5.6, 5.8)], None)
+            else: limb(f"thigh{s}", [((s * 7.3, 1, 92 + up), 6.8, 8.2), ((s * 9.5, 0, 74 + up), 8.6, 9.2), ((s * 10, -1, 58 + up), 7.0, 7.4), ((s * 10.5, -1, 48 + up), 6.0, 6.4)], None)
             if s < 0: sewn([bpy.data.objects[q] for q in ("hips", "thigh1", "thigh-1")], 40)
-            limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], BREECHES)      # worsted, of the breeches' colour: linen burned in the light of a lantern on the deck
+            if KNEELS: limb(f"shin{s}", [(K(16, -69, 47), 5.6, 6.0), (K(16, -66.5, 35), 5.6, 6.6), (K(16, -64, 20), 4.2, 4.8), (K(16, -62, 5), 3.6, 4.2)] if s > 0 else [(K(-11, -46, 7.5), 5.6, 6.0), (K(-11, -34, 8.5), 5.6, 6.4), (K(-11, -18, 9.0), 4.4, 4.8), (K(-11, 0, 11.5), 3.6, 4.2)], BREECHES)
+            else: limb(f"shin{s}", [((s * 10.5, -1, 50 + up), 5.6, 6.0), ((s * 11, 1, 36 + up), 5.6, 6.6), ((s * 11.5, 2, 20 + up), 4.2, 4.8), ((s * 12, 2, 4 + up), 3.6, 4.2)], BREECHES)      # worsted, of the breeches' colour: linen burned in the light of a lantern on the deck
             # The skirts, from the waist to the knee, hanging in their pleats from the two buttons at his back, and open between them.
             rows = []
             for i in range(28):

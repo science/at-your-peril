@@ -124,9 +124,10 @@ def probed(s):
     cut = json.load(open(f"{os.environ['COATS']}/{who}-{s['pose']}.json"))["drop"]; room["bend"], room["hip"] = s.get("bend", 0), 55 + cut
     room["him"], room["turn"], room["drop"] = [c * 100 for c in s["him"][:2]], s.get("turn", 0), cut + s.get("drop", 0) - room.get("floor", 0)      # sat down, stooping, and on what
     cubes, lights, walls = {k: cube_of(f"{probe_name(s)}.{k}") for k in LIGHTS}, {k: [] for k in LIGHTS}, []
+    soft = next((float(q[5:]) for q in s.get("state", "").split(",") if q.startswith("soft:")), .0075)
     for k, *at in (q.split(":") for q in s.get("state", "").split(",") if q.split(":")[0] in FLAMES):
         x, y = (100 * float(c) for c in at[:2]); f = FLAMES[k]; z = 100 * f["up"]
-        lights[k].append(lamp("point", (x, y, z), None, .75, 0, 1 / (4 * math.pi)))          # one watt in the room; its strength is still.py's to say
+        lights[k].append(lamp("point", (x, y, z), None, 100 * soft, 0, (float(at[2]) if len(at) > 2 else 1) / (4 * math.pi)))          # one watt in the room, or as many as the state says; its strength is still.py's to say
         if "roof" in f:
             p = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cylinder"), here((x, y, z + 100 * f["roof"][1])), unreal.Rotator(0, 0, 0))
             p.set_actor_scale3d(V(2 * f["roof"][0], 2 * f["roof"][0], .01)); p.static_mesh_component.set_material(0, black()); walls.append((k, p))

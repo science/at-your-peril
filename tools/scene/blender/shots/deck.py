@@ -77,6 +77,7 @@ def ship(aloft, planks=True, open_at=None):
         q, at = np.unique(np.round(v[f.reshape(-1)], 4), axis=0, return_inverse=True); at = at.reshape(-1, 3)
         at = at[(at[:, 0] != at[:, 1]) & (at[:, 1] != at[:, 2]) & (at[:, 0] != at[:, 2])]
         if open_at is not None: c = q[at].mean(1); at = at[~((abs(c[:, 0] - open_at) < 1.7) & (c[:, 1] > 3.98) & (c[:, 2] > 1.08) & ~((c[:, 2] < 1.88) & (abs(c[:, 0] - open_at) < 0.36) & (name in ("37373b", "3b2a1b"))))]
+        if name == "6e5c40": at = without_hoops(q, at)
         if not len(at): continue
         o = mesh("ship " + name, [tuple(map(float, p)) for p in q], [tuple(map(int, t)) for t in at], mat, True); bpy.context.view_layer.objects.active = o
         o.data.set_sharp_from_angle(angle=0.6)
@@ -87,6 +88,18 @@ def ship(aloft, planks=True, open_at=None):
             if np.linalg.norm(v[a] - v[b]) < 0.02: continue
             s = c.splines.new("POLY"); s.points.add(1); s.points[0].co, s.points[1].co = (*map(float, v[a]), 1), (*map(float, v[b]), 1)
         c.materials.append(m); link(bpy.data.objects.new(name, c))
+
+
+def without_hoops(q, at):
+    """The drawing's gun tackles stand up beside each gun like a hoop, as no rope does (the user, 2026-12-30): every piece of rope inboard that is over 40 cm high is left out."""
+    to = list(range(len(q)))
+    def root(i):
+        while to[i] != i: to[i] = to[to[i]]; i = to[i]
+        return i
+    for a, b, c in at.tolist(): to[root(a)] = root(b); to[root(b)] = root(c)
+    r = np.array([root(i) for i in range(len(q))]); low, high, wide = np.full(len(q), 99.0), np.full(len(q), -99.0), np.zeros(len(q))
+    np.minimum.at(low, r, q[:, 2]); np.maximum.at(high, r, q[:, 2]); np.maximum.at(wide, r, abs(q[:, 1])); hoop = (high - low > 0.4) & (low < 1.6) & (high < 2.3) & (wide < 4.4)
+    return at[~hoop[r[at[:, 0]]]]
 
 
 @once
