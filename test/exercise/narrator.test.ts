@@ -27,3 +27,11 @@ describe("the narrator", () => {
     expect(found).toEqual([]);
   });
 });
+
+// The raiding week's speeches (docs/review/copy-the-week.md, 2026-12-30): four officers had one trick between them, of saying what they did not say before they said it.
+describe("the officers in the raiding week", () => {
+  it("say a thing outright, and not first what they do not say", () => {
+    const trick = /I (?:don't say|can't tell you)[^."]*\. I (?:say|can tell you)\b[^."]*/g;
+    expect(["council-words", "storming-words", "cutting-words", "week-day", "week-between"].flatMap((n) => [...text[`${SCENES}/${n}.ts`]!.matchAll(trick)].map((m) => `${n}: ${m[0]}`))).toEqual([]);
+  });
+});

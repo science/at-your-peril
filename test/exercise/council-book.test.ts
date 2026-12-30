@@ -174,7 +174,7 @@ describe("each man, from one end of a breakfast to the other (a player's diary, 
 describe("men lost", () => {
   it("are spoken of at the table before anything else that was done, with no joke after it, once", () => {
     const w = createWeek(1); raidPlayed(w, { kind: "raid", district: "saint-quay", battery: "saint-quay" }, { ended: "back", state: "destroyed", killed: 3, wounded: 0, missing: 0 });
-    const told = () => frameOf(begin(held(w).book)).lines.map((l) => l.words).join(" "); expect(told()).toMatch(/[Tt]hree men/); expect(told()).not.toMatch(/butter knife|two boats|hen-houses/);
+    const told = () => frameOf(begin(held(w).book)).lines.map((l) => l.words).join(" "); expect(told()).toMatch(/[Tt]hree men/); expect(told()).not.toMatch(/one battery the fewer|two boats|doubling the guard/);
     const k = held(w); councilClosed(w, k, say(begin(k.book), sayingsOf(begin(k.book)).findIndex((s) => s.act === "leave") + 1)); reportDay(w, { kind: "offing" }); expect(told()).not.toMatch(/[Tt]hree men/);
   });
   it("and otherwise two weeks do not begin their second breakfast alike", () => {

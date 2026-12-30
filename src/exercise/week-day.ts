@@ -228,8 +228,8 @@ export const rousedForRaid = (week: Week, d: DistrictId) => Math.max(0, (week.at
 /** What they made of it afterwards: beaten off by people who had sat up for them, or carried because the guard had been marched away to where she was shown (week-feint.ts). */
 function feintTold(week: Week, d: DistrictId, outcome: Outcome): string {
   const raid = sitUpFor(week, d), gone = drawnTo(week, d), name = (x: DistrictId) => districtOf(x).name;
-  if (raid && outcome === "beaten-off") return ` They had been sitting up for us every night since we were ${raid.choice.district === d ? "last there" : `at ${name(raid.choice.district)}`}.`;
-  return gone && outcome === "destroyed" ? ` Half the guard had been marched off to look for us at ${name(gone)}, and were not back.` : "";
+  if (raid && outcome === "beaten-off") return ` I think that they had been sitting up for us every night since we were ${raid.choice.district === d ? "last there" : `at ${name(raid.choice.district)}`}.`;
+  return gone && outcome === "destroyed" ? ` Half the guard had been marched off to look for us at ${name(gone)}, by what the prisoners say, and were not back.` : "";
 }
 
 /** A raid left to the officers carries the battery this often at the ordinary watch, and this much less when roused (ESTIMATES). */
@@ -287,7 +287,7 @@ function ownDead(week: Week, l: LostMen, beaten: boolean, party: number): { word
 }
 
 /** A day out of sight of the land, as it is reported: in a week of three choices the next way each time. */
-const QUIET = ["A quiet day in the offing, sir, and nobody on shore has seen us.", "We kept out of sight of the land, sir, and nobody came to look for us.", "Another quiet one, sir. There was nothing of the land to be seen, and I don't think that anybody there has missed us."];
+const QUIET = ["A quiet day in the offing, sir, well out of sight of the land.", "We kept out of sight of the land, sir, and nobody came to look for us.", "Another quiet one, sir. There was nothing of the land to be seen, and I don't think that anybody there has missed us."];
 /** Those who mend on a day out of sight of the land, by the day's dice, and are taken off the surgeon's list: one man in two. Theirs are drawn after ours, so that no other die is moved. */
 export function mend(week: Week, rng: Rng = diceOf(week)): { mended: number; theirs: number } {
   let mended = 0, theirs = 0;

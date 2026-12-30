@@ -85,7 +85,7 @@ function warnedWords(world: World, plan: RaidPlan): string[] {
   if (g?.sitting && b) return [spoken("first-lieutenant", `${sittingWords(world, g.sitting.since, b)} ${notFoughtOut(plan)}`)];
   if (!g || !w || !b) return [];
   const at = placeOf(world, w.picket.place)?.name ?? "the beach", other = Object.keys(g.climbS).find((id) => id !== w.picket.place), dark = planSituation(world, plan).dark;
-  const guard = `They've been warned, sir. There's a double guard at ${b.name}, ${countWords(b.gunners - b.down + guardAdded(world, b))} men, and their sentries are awake. The soldiers of the village lie under arms, and will be up with us ${aboutWords(marchFor(g, plan.place))} after the first shot.`;
+  const guard = `They've been warned, sir. I'd reckon on a double guard at ${b.name}, ${countWords(b.gunners - b.down + guardAdded(world, b))} men, and their sentries awake. The soldiers of the village will be lying under arms, and be up with us ${aboutWords(marchFor(g, plan.place))} after the first shot.`;
   const picket = plan.place !== w.picket.place ? `There's a picket of ${countWords(w.picket.men)} on ${at}, and nobody that we know of where we're to land.`
     : `There's a picket of ${countWords(w.picket.men)} on ${at} itself. ${dark ? "They may not see the boats in the dark, but I shouldn't count upon it" : "They'll see the boats before we touch the sand"}, and then every man of them will be waiting for us at the top.${other ? ` I'd land them at ${placeOf(world, other)!.name}.` : ""}`;
   return [spoken("first-lieutenant", `${guard} ${picket} We're likelier to be thrown off than we were, and it will cost us more men. ${notFoughtOut(plan)}`)];
@@ -93,7 +93,7 @@ function warnedWords(world: World, plan: RaidPlan): string[] {
 /** What he, or whoever leads them, means to do where they are waited for. */
 const notFoughtOut = ({ leader }: RaidPlan): string => { const own = leader === "first-lieutenant"; return `${own ? "I shan't" : "I've told him not to"} stand and fight it out under that bank: if they're too many for us ${own ? "I'll bring them" : "he's to bring them"} straight down again.`; };
 /** They are sitting up for her since another raid, and she has been seen nowhere else to draw them off: how many he would look for, and what it means. */
-const sittingWords = (world: World, since: string, b: Battery): string => `They'll be sitting up for us here, sir, as they are at every battery since we were ${since === "Erquy" ? "here last" : `at ${since}`}. They've had soldiers in to help the gunners by now, and I'd reckon on ${countWords(b.gunners - b.down + guardAdded(world, b))} men at ${b.name}, and their sentries awake. We're likelier to be thrown off for it, and it will cost us more men.`;
+const sittingWords = (world: World, since: string, b: Battery): string => `They'll be sitting up for us here, sir, as they are at every battery since we were ${since === "Erquy" ? "here last" : `at ${since}`}. They'll have had soldiers in to help the gunners by now, and I'd reckon on ${countWords(b.gunners - b.down + guardAdded(world, b))} men at ${b.name}, and their sentries awake. We're likelier to be thrown off for it, and it will cost us more men.`;
 
 /** Why he would land them where he would, by what the captain has seen or been told: the climb, the village, and the gun that bears on the boats. On a coast that was warned the picket is his reason (`warnedWords`). */
 function placeAdvice(world: World, plan: RaidPlan): string[] {

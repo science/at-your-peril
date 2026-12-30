@@ -58,7 +58,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   };
   act("who-1", [line(`"Thank you, sir," says ${one}. "The launch and two cutters, then, and ${PARTY} men, and I'll tell them off by name, so that each of them knows which rope is his."`)], by("who", 1), ...odds(byWho(n, 1)));
   act("who-2", [line(n.leaders[1] === "master's-mate" ? `The master's mate is sent for, and told, and goes away again to look for his pistols. "The launch and two cutters, sir," says ${one}, "and ${PARTY} men. I'll pick them for him."`
-    : `${two} thanks you, and thanks ${one}, who has not given him anything. "You'll have the launch and two cutters," says ${one} to him, "and ${PARTY} men, and I should like them back."`)], by("who", 2), ...odds(byWho(n, 2)));
+    : `${two} thanks you, and thanks ${one} too. "You'll have the launch and two cutters," says ${one} to him, "and ${PARTY} men, and I should like them back."`)], by("who", 2), ...odds(byWho(n, 2)));
   act("not-tonight", [line(`"Aye aye, sir," says ${one}, and goes up to have the boats secured.`)], by("stay", 1));
   moments.stayed = { shows: "cutting-cabin", lines: [line(`"She'll keep, sir," says ${master}, "or she won't."`)] };
 
@@ -74,7 +74,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     says: [{ act: "at-evening", words: "As soon as it's dark. Be alongside of her by eight." }, { act: "at-middle", words: "In the middle watch. One o'clock." }, { act: "at-morning", words: "At five, before the day." }], next: [{ to: "pull" }],
   };
   const water = (h: Hour): string => ({
-    ebb: `"Then you'll have the ebb to bring her out, sir," says ${master}, and marks it on the slate.`, flood: `"Then they'll be towing her out against the flood, sir," says ${master}, "and she's heavier than she looks."`,
+    ebb: `"Then you'll have the ebb to bring her out, sir," says ${master}, and marks it on the slate.`, flood: `"Then they'll be towing her out against the flood, sir," says ${master}, "and that's slow work."`,
     slack: `"There'll be no tide then to help them or to hinder them, sir," says ${master}, and marks it on the slate.`, aground: `"At that hour you'll find her on the sand, sir," says ${master}. "I say it now, so that nobody need say it afterwards."`,
   })[n.water[h]];
   (["evening", "middle", "morning"] as const).forEach((h, i) => act(`at-${h}`, [line(water(h))], by("hour", i + 1), ...odds(byHour(n, h))));
@@ -99,14 +99,14 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     lines: [
       ...([1, 2] as const).map((k) => line(`Nobody gets up to go. "And if she's awake, sir?" says ${one}. "She'll have her nettings up, and somebody to count ${k === 1 ? "us" : "them"}. I'd wish ${k === 1 ? "to have it from you beforehand, and not to be guessing at it from the boat" : `${two} to have it from you beforehand, and not to be guessing at it from the boat`}."`, undefined, is("who", k))),
       ...(n.leaders[1] === "second-lieutenant" ? [line(again ? `"Go on, sir," says ${two}, as before.` : `"Go on, sir," says ${two}. "Half of them will be looking for their breeches."`)] : []),
-      line(again ? `"You know what I think of that already, sir," says ${master}.` : `"A man has only to be shot at once in a boat to find out how little there is of it," says ${master}.`),
+      line(again ? `"You know what I think of that already, sir," says ${master}.` : `"A boat's a poor place to be shot at in, sir," says ${master}.`),
       ...(own ? [line(`"I must say, sir, in front of him," says ${one}, "that if you leave it to ${two}'s judgement he'll go on."`, undefined, is("who", 2))] : []),
     ],
     says: [{ act: "awake-on", words: "Board her, whatever they do." }, { act: "awake-off", words: `Come off at the first musket. I'll not give men for a ${n.kind === "privateer" ? "lugger" : "gun-boat"}.` }, { act: "awake-judge", words: "Whoever is there will see better than I can. Let him judge of it." }],
     next: guarded ? [{ to: "guarded" }] : [{ to: "away" }],
   };
   act("awake-on", [line(`"Whatever they do, sir," says ${one}, and writes it down.`)], by("awake", 1));
-  act("awake-off", [line(`"At the first musket, sir," says ${one}. "The men won't care for it. They'll care for it more on Sunday."`)], by("awake", 2));
+  act("awake-off", [line(`"At the first musket, sir," says ${one}. "The men won't like it, but I'd sooner have them all back."`)], by("awake", 2));
   act("awake-judge", [...led((name, k) => (n.leaders[k - 1] === "master's-mate" ? `"I'll tell him so, sir," says ${one}, a little doubtfully.` : n.leaders[k - 1] === "second-lieutenant" ? `"Thank you, sir," says ${name}, so quickly that everybody at the table knows how it will be used.` : `"Thank you, sir," says ${name}. "I'll try to have some."`))], by("awake", 3));
   if (guarded) moments.guarded = {
     shows: "cutting-chart",
@@ -121,7 +121,7 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     shows: "cutting-away",
     lines: [
       ...(["evening", "middle", "morning"] as const).flatMap((h, i) => (["near", "far"] as const).map((p) => line(`It is ${leaves(h, p)}, and the ship is hove to ${p === "near" ? "a mile" : "three miles"} from the land without a light in her. ${cap(PARTY)} men go down into three boats, all in blue, with no white to be seen on any of them and the oars wrapped in canvas where they work. The word for tonight is Gorey, and the answer is Castle.`, undefined, all(is("hour", i + 1), is("pull", p === "near" ? 1 : 2))))),
-      ...(marines && !again ? [line(marines === 1 ? `The one marine who is left of Sir Edmund's twelve is among them in a borrowed jacket, for a red coat is seen farther than it is heard.` : `Sir Edmund's marines${marines < MARINES_LENT ? `, ${numberWords(marines)} of them now,` : ""} are among them in borrowed jackets, for a red coat is seen farther than it is heard, and the ${company.lent?.corporal ? "corporal" : "sergeant"} has buttoned his to the neck to make the best of it.`)] : []),
+      ...(marines && !again ? [line(marines === 1 ? `The one marine who is left of Sir Edmund's twelve is among them in a borrowed jacket, so that no red coat shall be seen.` : `Sir Edmund's marines${marines < MARINES_LENT ? `, ${numberWords(marines)} of them now,` : ""} are among them in borrowed jackets, so that no red coat shall be seen, and the ${company.lent?.corporal ? "corporal" : "sergeant"} has buttoned his to the neck to make the best of it.`)] : []),
       ...led((name) => `${cap(name)} is the last to go, and comes aft to you first, with an axe for the cable under his arm.`),
     ],
     says: ([1, 2] as const).flatMap((k): Saying[] => { const to = names[k - 1] === "the master's mate" ? "" : `, ${names[k - 1]}`; return [{ act: "luck", words: `Good luck to you${to}.`, when: is("who", k) }, { act: "back", words: `Bring them all back${to}.`, when: is("who", k) }]; }),
@@ -133,11 +133,11 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
   const late = (["evening", "middle", "morning"] as const).map((h, i): [string, When] => [HOUR_AT[h], is("hour", i + 1)]);
   const SIGNS: Readonly<Record<Sign, (p: NightPlan["pull"]) => Line[]>> = {
     light: (p) => [line(p === "near" ? `For a quarter of an hour you see nothing. Then a light comes out from behind the land at ${where} and goes along low down on the water, at about the pace of a boat pulling easily, between the shore and the place where your own boats ought to be.` : `For the better part of an hour you see nothing. Then a light shows low down under the land at ${where}, goes out, and shows again farther to the left.`),
-      line(`"That's a guard boat, sir," says ${master}, "or it's a man going out to his nets. I can't tell you whether he has seen them. I can tell you that he hasn't called out."`, undefined, p === "near" ? undefined : is("pull", 1)), ...(p === "far" ? [line(`"It may be a guard boat, sir," says ${master}, "or somebody's lantern going home along the shore. From here I'd not swear that it was on the water."`)] : [])],
+      line(`"That's a guard boat, sir," says ${master}, "or it's a man going out to his nets. I can't tell whether he has seen them, but he hasn't called out."`, undefined, p === "near" ? undefined : is("pull", 1)), ...(p === "far" ? [line(`"It may be a guard boat, sir," says ${master}, "or somebody's lantern going home along the shore. From here I'd not swear that it was on the water."`)] : [])],
     dog: () => [line(`The boats have been gone for a quarter of an hour when a dog begins to bark on the shore at ${where}. He goes on with it, as a dog does who is looking at something, and presently a window is lit in one of the houses above him.`),
       line(`"He may be barking at them, sir," says ${master}, "or at us, or at a cat. I don't mind him so much as I mind the window."`)],
     nothing: (p) => [...late.map(([h, when]) => line(p === "near" ? `By ${h} they should be alongside of her. You look at your watch by the light of the binnacle, and it is ten minutes past that, and there has been no shot, and no light, and no sail.` : `By ${h} they should be alongside of her. It is twenty minutes past that by your watch, and from three miles off the land is only a thicker piece of the dark, with nothing to be seen in it at all.`, undefined, when)),
-      line(p === "near" ? `"They're longer about it than I'd like, sir," says ${master}, "but the tide may have set them down; and if there were anything amiss, I think we'd have heard it."` : `"If they'd kept together, sir, they'd have been there," says ${master}. "I don't say that they haven't."`)],
+      line(p === "near" ? `"They're longer about it than I'd like, sir," says ${master}, "but the tide may have set them down; and if there were anything amiss, I think we'd have heard it."` : `"If they'd kept together, sir, they'd have been there," says ${master}. "They may have lost one another in the dark."`)],
   };
   const WORD: Readonly<Record<Sign, string>> = { light: "cutting-light", dog: "cutting-shore", nothing: "cutting-dark" };
   // What came of it, by the same table as cutting-out.ts.

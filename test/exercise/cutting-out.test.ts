@@ -100,7 +100,7 @@ describe("the scene of it", () => {
   });
   it("says nothing twice that was a joke the first time, and does not fire on a battery that is gone", () => {
     const n = night(3, { battery: false }), one = through(cuttingOut(n, company(), "Thursday 1 December").book, actsOf({ ...PLAN, then: "guns" })).told, two = through(cuttingOut(n, company(), "Friday 2 December", { again: true }).book, actsOf({ ...PLAN, then: "guns" })).told;
-    expect(one).toMatch(/what is left of the battery/); expect(one).not.toMatch(/under the battery|give the battery/); for (const w of [/no buttons/, /sausage/, /breeches/, /prison in Paris/, /shot at once/]) { expect(one).toMatch(w); expect(two).not.toMatch(w); }
+    expect(one).toMatch(/what is left of the battery/); expect(one).not.toMatch(/under the battery|give the battery/); for (const w of [/no buttons/, /sausage/, /breeches/, /prison in Paris/, /poor place to be shot at/]) { expect(one).toMatch(w); expect(two).not.toMatch(w); }
   });
   it("is led by whoever is on his legs", () => {
     expect(leadersOf(company()).map((l) => l.post)).toEqual(["first-lieutenant", "second-lieutenant"]);
