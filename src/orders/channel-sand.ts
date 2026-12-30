@@ -36,7 +36,12 @@ export interface OnSand {
   /** Tonight's tide has yet to rise as much as she wants, and when it will have (game time, s): not known till she has done running up the sand. */
   lifts: boolean;
   at?: number;
+  /** She lacks as much as the top of the tide will give her, within the pilot's reckoning: she may lift then, or not. */
+  near?: true;
 }
+
+/** What the pilot has made of the sand she is on (`Channel.sand`), which everybody goes by: since when she has been on it, but for a lift or two; when she was last seen on it; and what he said before, if it has come out otherwise. */
+export interface SandVerdict { since: number; last: number; says: "lifts" | "near" | "stays"; was?: "lifts" | "near" }
 
 /** How far ahead a tide is looked for (s): a tide and a little. */
 const A_TIDE = 13 * 3600;
@@ -49,6 +54,35 @@ const STOPPED = 0.1, SPARE = 0.1;
 /** The friends go home, and with them the last cause to wait before seeing to the ship (s after 08:00): ten o'clock. ESTIMATE. */
 const TOO_LATE = 14 * 3600;
 
+/** What he once said is taken back only for so much (m): twice what he allows himself. */
+const MIND_CHANGED = 2 * SPARE;
+/**
+ * Whether tonight's tide will lift her, by how much more it will rise than she wants (m; null, it has done making). She works in the sand as she lies, and what she wants near the top of the tide
+ * is now a hand's breadth less than it will give her and now a hand's breadth more: he said in one minute that she'd lift, and that she was there for the night (T284). So he has three things
+ * to say, the middle one that it will be a near thing, and he does not go from one to another for a hand's breadth.
+ */
+function verdict(world: World, over: number | null): SandVerdict["says"] {
+  const was = world.channel!.sand, same = was && world.t - was.last < LETS_DOWN ? was.says : undefined;
+  if (over === null) return "stays";
+  if (same === "stays") return over >= MIND_CHANGED ? "lifts" : "stays";
+  if (same === "near") return over >= MIND_CHANGED ? "lifts" : over < -MIND_CHANGED ? "stays" : "near";
+  if (same === "lifts") return over < -SPARE ? "stays" : "lifts";
+  return over >= SPARE ? "lifts" : over >= 0 ? "near" : "stays";
+}
+/** In the morning, with her bowers dug in and the hands heaving, she wants so much the less (m). */
+const hoveUpon = (world: World): number => { const n = world.channel!.night; return n && world.t > n.low && n.readied?.includes("bowers") ? BOWERS : 0; };
+
+/** Kept as he finds it, once she has done running up the sand. */
+function keepVerdict(world: World, sand: OnSand | null): void {
+  const c = world.channel;
+  if (!c || !sand) return;
+  const says = !sand.lifts ? "stays" as const : sand.near ? "near" as const : "lifts" as const, was = c.sand && world.t - c.sand.last < LETS_DOWN ? c.sand : undefined;
+  // Only what he has told: she is still working up the sand as he looks at it.
+  const told = (x: "lifts" | "near") => !!world.officers.memory[`on-the-sand|${x}|${Math.round(was!.since)}`];
+  const changed = was && was.says !== says && was.says !== "stays" && told(was.says) ? was.says : was?.was;
+  c.sand = { since: was?.since ?? world.t, last: world.t, says, ...(changed && says === "stays" ? { was: changed } : {}) };
+}
+
 /** How she lies on the sand of the channel; null when she is afloat, or there is no channel. */
 export function onSand(world: World): OnSand | null {
   const c = world.channel, v = ours(world), a = v.ship.aground;
@@ -58,7 +92,9 @@ export function onSand(world: World): OnSand | null {
   const high = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "high"), low = tideTurns(world, world.t, A_TIDE).find((x) => x.kind === "low");
   const now = tideHeight(world, world.t, v.ship);
   // The tide is making if its top comes before its bottom.
-  if (!high || (low && low.t < high.t) || high.height - now < a.lacking) return { side, clear, lee, lifts: false };
+  const making = !!high && !(low && low.t < high.t), says = verdict(world, making ? high.height - now - a.lacking + hoveUpon(world) : null);
+  if (!high || says === "stays") return { side, clear, lee, lifts: false };
+  if (says === "near") return { side, clear, lee, lifts: true, near: true, at: high.t };
   if (Math.hypot(v.ship.u, v.ship.v) > STOPPED) return { side, clear, lee, lifts: true };
   let t = world.t;
   while (t < high.t && tideHeight(world, t, v.ship) - now < a.lacking + SPARE) t += 60;
@@ -151,11 +187,12 @@ const LETS_DOWN = 600;
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
-  if (sand && (!sand.lifts || sand.at !== undefined)) {
+  if (sand && (!sand.lifts || sand.at !== undefined) && Math.hypot(ours(world).ship.u, ours(world).ship.v) <= STOPPED) {
+    keepVerdict(world, sand);
     out.push(noticed("on-the-sand", {
       // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28); but not each time that the flood lifts her and lets her down again upon the same bank.
-      grace: PILOT_LOOKS, proposal: null, matter: `${sand.lifts ? "lifts" : "stays"}|${Math.floor(ours(world).ship.aground!.since / LETS_DOWN)}`,
-      facts: { ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(world.channel?.night && world.t > world.channel.night.low ? { morning: "yes" } : {}), ...(ours(world).crew.moored ? { moored: "yes" } : sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
+      grace: PILOT_LOOKS, proposal: null, matter: `${sand.near ? "near" : sand.lifts ? "lifts" : "stays"}|${Math.round(world.channel!.sand!.since)}`,
+      facts: { ...(sand.near ? { near: "yes" } : {}), ...(!sand.lifts && world.channel!.sand!.was ? { was: world.channel!.sand!.was } : {}), ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(world.channel?.night && world.t > world.channel.night.low ? { morning: "yes" } : {}), ...(ours(world).crew.moored ? { moored: "yes" } : sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
     }));
   }
   const shut = shutIn(world);

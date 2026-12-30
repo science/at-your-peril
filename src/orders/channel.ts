@@ -28,6 +28,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
 import type { ShutNight } from "./shut-in.ts";
+import type { SandVerdict } from "./channel-sand.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
@@ -91,6 +92,8 @@ export interface Channel {
   shown?: true;
   /** The line in has been ruled by the master (channel-entry.ts); a captain at the page rules it for himself, and the page knows it. */
   lineRuled?: true;
+  /** What the pilot has made of the sand she is on (channel-sand.ts). */
+  sand?: SandVerdict;
   /** Shut in over low water: the night of it (shut-in.ts). */
   night?: ShutNight;
   /** The jolly boat, once she has been sent (channel-lead.ts). */

@@ -5,11 +5,18 @@
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
-import { onTheLine } from "../../src/coast/pilots-bay.ts";
+import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { channelChecks } from "../../src/orders/channel.ts";
 import { marksStand } from "../../src/orders/marks.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
+import { onSand } from "../../src/orders/channel-sand.ts";
+import { JOLLY, soldiersOf, tooLateFor } from "../../src/orders/ferry.ts";
+import { FIELD_PIECE } from "../../src/orders/field-gun.ts";
+import { landInSight, nearestLand } from "../../src/orders/land-watch.ts";
+import { levelStep } from "../../src/orders/level-orders.ts";
+import { harmLine } from "../../src/present/shut-in-words.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { runTo } from "../../src/time/controller.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -98,4 +105,96 @@ describe("the pilot's course, and what she will lie", () => {
     }
     throw new Error("he never spoke");
   }, 60_000);
+});
+
+describe("fast on the sand near the top of the tide", () => {
+  /** Run on to a bank with no sail set, and left there: what is said of it till an hour after the top of the tide. */
+  const left = (minute: number, side: "east" | "west", t = at(16, minute)) => {
+    const w = laid(), me = ours(w), by = side === "east" ? 1 : -1;
+    Object.assign(me.ship, onTheLine(-700, by * (side === "east" ? 55 : 62)), { heading: PILOTS_LINE - by * (side === "east" ? 15 : 50), u: 1, v: 0, r: 0 });
+    me.crew.helm.order = { kind: "course", heading: 140 }; me.lights = "darkened"; w.t = t;
+    for (const sail of Object.values(me.ship.sails)) sail.stage = "furled";
+    const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), said: string[] = [], asked: string[] = [];
+    for (let k = 0; k < 75; k++) {
+      runTo(s.clock, w.t + 60); said.push(...tick(s, 0));
+      if (w.officers.inquiry) execute(s, "no");
+      if (k % 12 === 5 && me.ship.aground) asked.push(`${say(s, "what do I do now?")} ${say(s, "when will she float?")} ${say(s, "what do you advise?")}`);
+    }
+    return { pilot: said.filter((l) => /Pilot\)?: .*(?:lift|not come off|near thing|here till)/.test(l)), asked, floated: said.findIndex((l) => /She floats/.test(l)) };
+  };
+
+  it("the pilot says one thing of it, and nobody says another", () => {
+    for (const [minute, side] of [[40, "east"], [55, "east"], [68, "east"], [72, "east"], [50, "west"], [70, "west"], [85, "west"]] as const) {
+      const g = left(minute, side), where = `${side}, ${minute}`;
+      expect(g.pilot.length, `${where}\n${g.pilot.join("\n")}`).toBeLessThanOrEqual(2);
+      // Told that it is a near thing, he says when it has gone by: and never that she'll lift and that she will not.
+      if (g.pilot.length === 2) { expect(g.pilot[0], where).toMatch(/near thing/); expect(g.pilot[1], where).toMatch(/She hasn't lifted, Captain, and she'll not do it now/); }
+      else expect(g.pilot.join(), where).not.toMatch(/hasn't lifted/);
+      const no = /not come off|here till the morning\. She'll take/.test(g.pilot[0]!), first = g.asked[0]!;
+      if (no) expect(first, where).not.toMatch(/should lift|may lift|we'll lay out the kedge|must lighten/); else expect(first, where).not.toMatch(/won't lift|Not on this tide|must lighten/);
+    }
+  }, 120_000);
+});
+
+describe("what is said is so", () => {
+  const fresh = (w = laid()) => ({ w, me: ours(w), s: createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }) });
+  const furled = (w: World) => { for (const x of Object.values(ours(w).ship.sails)) x.stage = "furled"; };
+  /** On the dry sand beside the channel, in the middle of the night. */
+  const dry = (t: number) => { const g = fresh(); g.w.t = t; Object.assign(g.me.ship, onTheLine(-700, 70), { heading: 140, u: 0, v: 0, r: 0 }); furled(g.w); runTo(g.s.clock, g.w.t + 1); expect(g.me.ship.aground).toBeTruthy(); return g; };
+
+  it("at the chart, with all of it laid off, he advises on what comes next and does not teach it again", () => {
+    const w = pilotsLevel(1), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    expect(say(s, "what do you advise?")).toMatch(/lay off the entry for me/);
+    say(s, "lay off the entry for me"); say(s, "lay off the pool for me");
+    const said = say(s, "what do you advise?");
+    expect(said).not.toMatch(/lay off|Protractor|Station pointer|rule/i); expect(said).toMatch(/make for the entry/);
+  });
+
+  it("told to see to her a few minutes before the top of the tide, he does, and asks no more", () => {
+    const w = laid(), me = ours(w);
+    Object.assign(me.ship, onTheLine(-700, 55), { heading: PILOTS_LINE - 15, u: 1, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: 140 }; me.lights = "darkened"; w.t = at(17, 12); furled(w); w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore";
+    const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); let asked = 0;
+    for (let k = 0; k < 40; k++) { runTo(s.clock, w.t + 60); tick(s, 0); const q = w.officers.inquiry?.kind; if (q === "tide-lost") asked++; if (q) execute(s, q === "tide-lost" ? "yes" : "no"); }
+    expect(asked).toBe(1); expect(w.channel!.night?.readied).toBeTruthy();
+    expect(say(s, "what do you advise?")).toMatch(/has it in hand/);
+  });
+
+  it("aground she has no point of sailing, and the leadsman says once that there is no water", () => {
+    const g = dry(at(22)), said: string[] = []; say(g.s, "keep the lead going");
+    for (let k = 0; k < 90; k++) { runTo(g.s.clock, g.w.t + 60); said.push(...tick(g.s, 0)); if (g.w.officers.inquiry) execute(g.s, "no"); }
+    expect(said.filter((l) => /No water/.test(l)).length).toBeLessThanOrEqual(1); expect(said.join("\n")).not.toMatch(/to spare under the keel/);
+    expect(said.join("\n") + say(g.s, "status")).not.toMatch(/close-hauled|tack\b|sailing large|before the wind/); expect(say(g.s, "status")).toMatch(/\| aground \|/);
+  });
+
+  it("no boat is kept back for a ship that is on the sand till morning", () => {
+    const g = dry(at(18, 45)); g.w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore";
+    expect(onSand(g.w)?.lifts).toBe(false); expect(tooLateFor(g.w, soldiersOf(g.w)!, JOLLY)).toBe(false);
+  });
+
+  it("a sand that the tide has left is not the land", () => {
+    const g = fresh(); g.w.t = at(22); Object.assign(g.me.ship, onTheLine(-1200, 0));
+    const land = landInSight(g.w); if (land) expect(Math.abs(norm180(land.nearest - PILOTS_LINE))).toBeLessThan(90);
+    const near = nearestLand(g.w, g.me.ship)!; expect(Math.abs(norm180(near.deg - PILOTS_LINE))).toBeLessThan(90);
+  });
+
+  it("the boat that is at the ferrying is named, and the one that lies idle", () => {
+    const g = fresh(); g.w.t = at(17, 45); Object.assign(g.me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); furled(g.w); say(g.s, "let go the anchor"); runTo(g.s.clock, g.w.t + 180);
+    Object.assign(g.w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
+    const f = soldiersOf(g.w)!; f.place = "cove"; f.where = "ashore"; Object.assign(f.ferried!, { jolly: { stage: "in", x: g.me.ship.x, y: g.me.ship.y } });
+    expect(levelStep(g.w)!.aim).toMatch(/^The cutter lies idle, and could be sent for the soldiers too\. The jolly boat is bringing off/);
+    f.ferried!.boat = "first-cutter"; expect(levelStep(g.w)!.aim).toMatch(/^The boats are bringing off/);
+  });
+
+  it("an anchor cut away is not in use", () => {
+    const g = fresh(); tackleOf(g.me); const a = g.me.anchors!.find((x) => x.id === "stream")!; a.bent = true; a.where = "slipped"; a.buoy = { x: g.me.ship.x, y: g.me.ship.y };
+    expect(say(g.s, "carry out the stream anchor astern")).toMatch(/on the ground where we left it, sir/);
+    a.where = "lost"; delete a.buoy; expect(say(g.s, "carry out the stream anchor astern")).toMatch(/The stream anchor is gone, sir/);
+  });
+
+  it("a gun that has cut her rigging has touched her", () => {
+    const g = fresh(); g.w.batteries = [{ id: FIELD_PIECE.id, opened: at(27), hits: 0 } as never];
+    expect(harmLine(g.w)).toMatch(/never touched her/);
+    (g.me.rulings ??= {} as never).told = [{ t: at(28), items: [{ what: "stay", mast: "fore" }] }] as never;
+    expect(harmLine(g.w)).toBe(" The field-piece never put a ball into her, though it cut her rigging.");
+  });
 });

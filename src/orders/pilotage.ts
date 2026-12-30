@@ -455,6 +455,8 @@ function littleUnder(world: World, v: Vessel): Seen | null {
 /** Lying slow or at anchor, the tide will leave her short where she lies within the hour. */
 function losingWater(world: World, v: Vessel): Seen | null {
   if (Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
+  // Lifting and touching on the pilot's sand: what the tide will do for her there is told already (channel-sand.ts).
+  if (v === ours(world) && world.channel?.sand && world.t - world.channel.sand.last < 600) return null;
   const at = { x: v.ship.x, y: v.ship.y }, draught = draughtOf(v);
   if (believedDepth(world, v, at).depth < draught) return null; // on the ground already, or as good as
   for (let s = TIDE_STEP; s <= TIDE_AHEAD; s += TIDE_STEP) {

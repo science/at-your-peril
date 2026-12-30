@@ -500,7 +500,7 @@ function onEvent(s: Session, e: GameEvent): void {
   // Daybreak with the work not done and the ship fast ashore: the night ends there (T218; it ran on for ever). In the pilot's channel shut-in.ts ends it.
   if (e.type === "ServiceEnded" && ["not-landed", "boat-out", "left-ashore"].includes(String(e.data?.how)) && nightAground(s.clock.world) && !s.clock.world.channel) s.pending.push(...nightOver(s));
   // The night's work done (T226, the user: "the mission should be completed basically?"): said, with what is left to do.
-  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", workDone(s.clock.world));
+  if (e.type === "ServiceEnded" && ["landed", "taken-off"].includes(String(e.data?.how))) s.pending.push("", workDone(s.clock.world, s.inCareer));
   if (e.type === "RaidEnded") {
     // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
     const w = s.clock.world;
@@ -2426,13 +2426,14 @@ function nightOver(s: Session): string[] {
 }
 
 /** The night's work done, outside the story: and in the pilot's channel, what is left of it. */
-function workDone(world: World): string {
+function workDone(world: World, inCareer = false): string {
+  const leave = inCareer ? "" : ", or quit now to leave it";
   const within = (channelStage(world) ?? "offing") !== "offing", left = ferryLeft(world), men = soldiersOf(world)?.name ?? "";
-  if (within) return `(The passengers are landed, and it counts. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${countWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
+  if (within) return `(The passengers are landed. ${left ? `${men.replace(/^./, (x) => x.toUpperCase())} are coming down to the beach, ${countWords(left)} of them to be brought off; and she` : "She"} has still to be got out.)`;
   const shore = onBeach(world), time = tripsFor(world)?.boats.some((b) => b.trips), royalists = men.replace(/^the /, "");
-  if (left && !shore) return `(The passengers are landed, and it counts. ${countWords(left).replace(/^./, (x) => x.toUpperCase())} of the ${royalists} are coming off in the boats. When they are aboard, stand out to sea before daylight; or quit now to leave it.)`;
-  if (left) return `(The passengers are landed, and it counts. T${theCount(shore).slice(1)} ${royalists} are upon the beach yet${time ? ", and the boats may bring some of them off from here while there is water" : ", and the water will have left it before a boat sent from here could come to them"}. Stand out to sea before daylight, or quit now to leave it.)`;
-  return "(The night's work is done, and it counts. Stand out to sea before daylight, or quit now to leave it.)";
+  if (left && !shore) return `(The passengers are landed. ${countWords(left).replace(/^./, (x) => x.toUpperCase())} of the ${royalists} are coming off in the boats. When they are aboard, stand out to sea before daylight${leave.replace(",", ";")}.)`;
+  if (left) return `(The passengers are landed. T${theCount(shore).slice(1)} ${royalists} are upon the beach yet${time ? ", and the boats may bring some of them off from here while there is water" : ", and the water will have left it before a boat sent from here could come to them"}. Stand out to sea before daylight${leave}.)`;
+  return `(The night's work is done. Stand out to sea before daylight${leave}.)`;
 }
 
 /** The tide lost in the pilot's channel, and the first lieutenant told to see to her (shut-in.ts): the captain plays the night on. */

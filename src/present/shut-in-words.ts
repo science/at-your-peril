@@ -57,23 +57,27 @@ export function gunOpensWords(world: World): string {
   return `A flash on the beach, sir, ${compassWords(bearing)} of us! They've opened on us with the field-piece.`;
 }
 
-/** What the gun did to her: "She was hulled seven times, and has three killed and nine wounded." Null if it never fired, or never touched her. */
-export function harmOf(world: World): { hits: number; killed: number; wounded: number } | null {
+/** What the gun did to her: "She was hulled seven times, and has three killed and nine wounded." Null if it never fired. `aloft`, what the officers have told him of since it opened: her rigging cut, or her sails. */
+export function harmOf(world: World): { hits: number; killed: number; wounded: number; aloft?: "rigging" | "sails" } | null {
   const b = fieldPiece(world), { killed, wounded } = casualtiesOf(ours(world));
-  return b?.opened === undefined ? null : { hits: b.hits ?? 0, killed, wounded };
+  if (b?.opened === undefined) return null;
+  const told = (ours(world).rulings?.told ?? []).filter((x) => x.t >= b.opened!).flatMap((x) => x.items.map((i) => i.what));
+  const aloft = told.some((w) => w === "braces" || w === "stay" || w === "mast") ? "rigging" as const : told.includes("sail") ? "sails" as const : undefined;
+  return { hits: b.hits ?? 0, killed, wounded, ...(aloft ? { aloft } : {}) };
 }
 const times = (n: number): string => (n === 1 ? "once" : n === 2 ? "twice" : `${countWords(n)} times`);
 const lossWords = (h: { killed: number; wounded: number }): string => (!h.killed && !h.wounded ? "nobody is hurt" : `${h.killed ? `${countWords(h.killed)} ${h.killed === 1 ? "man is" : "men are"} killed` : "nobody is killed"} and ${h.wounded ? `${countWords(h.wounded)} wounded` : "none wounded"}`);
 /** For the line that closes the night. */
 export function harmLine(world: World): string {
   const h = harmOf(world);
-  return !h ? "" : !h.hits ? " The field-piece never touched her." : ` She was hulled ${times(h.hits)}, and ${lossWords(h)}.`;
+  return !h ? "" : !h.hits ? h.aloft ? ` The field-piece never put a ball into her, though it cut her ${h.aloft}${h.killed || h.wounded ? `, and ${lossWords(h)}` : ""}.` : " The field-piece never touched her." : ` She was hulled ${times(h.hits)}, and ${lossWords(h)}.`;
 }
 
 /** She got away from it: told when the land is out of sight. */
 export function gotAwayWords(world: World): string[] {
   const h = harmOf(world), first = firstLieutenantOf(world);
   if (!h) return [];
+  if (!h.hits && h.aloft) return [`The gun on the beach was fired at you from ${hour(fieldPiece(world)!.opened!)}, and never put a ball into her hull, for which ${first} gives the credit to the dark. It has cut her ${h.aloft === "sails" ? "sails, and the sailmaker and his mate are sitting under the holes with their needles" : "rigging, and the boatswain's mates are aloft splicing it"}.${h.killed || h.wounded ? ` ${upper(lossWords(h))}.` : ""}`];
   if (!h.hits) return [`The gun on the beach was fired at you from ${hour(fieldPiece(world)!.opened!)}, and never touched her, for which ${first} gives the credit to the dark.`];
   const holes = `The carpenter has been round her with a lantern, and has found ${h.hits === 1 ? "one place" : `${countWords(h.hits)} places`} where the field-piece on the beach put a ball into her.`;
   if (!h.killed && !h.wounded) return [`${holes} Nobody was in the way of ${h.hits === 1 ? "it" : "any of them"}, which the surgeon has come on deck to tell you himself.`];

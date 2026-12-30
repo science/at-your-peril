@@ -14,7 +14,8 @@ import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
 import { hisLine, LINE, lineFirst } from "./to-the-line.ts";
-import { ferryLeft, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
+import { boatName } from "./boats.ts";
+import { ferryLeft, JOLLY, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
 import { backWithFour, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -73,14 +74,26 @@ function fromOutside(world: World): LevelStep | null {
   });
 }
 
+/** Which boats are at the ferrying, and which lies idle that might be. "The boats are" was said with the cutter empty alongside (T284). */
+function atTheWork(world: World): string {
+  const f = soldiersOf(world)!.ferried!, cls = ours(world).cls;
+  if (f.boat && f.jolly) return "The boats are";
+  const at = f.boat ?? JOLLY, idle = tripsFor(world)?.boats.find((b) => b.id !== at && (b.trips ?? 1) > 0);
+  return idle ? `The ${idle.name} lies idle, and could be sent for the soldiers too. The ${boatName(cls, at)} is` : `The ${boatName(cls, at)} is`;
+}
+
 /** The aim with what is left of the tide after it, which everything in the pool is done against (PC6). */
 function withTide(world: World, step: LevelStep | null): LevelStep | null {
   const left = barLeft(world);
   return step && left && !meansToLieOut(world) ? { ...step, same: step.same ?? step.aim, aim: `${step.aim} There is water on the bar for ${left} yet.` } : step;
 }
 
+/** The night's low water gone by: it is the morning tide that is making, or done. */
+const inMorning = (world: World): boolean => { const n = world.channel?.night; return !!n && world.t > n.low; };
+/** She is on the sand, and this tide will not lift her. */
+const staysOn = (world: World): string => inMorning(world) ? "She is on the sand, and this tide will not lift her" : "She is on the sand till the morning tide";
 /** She is on the sand and the tide will lift her: in how long, once it can be told. */
-const lifting = (world: World, sand: OnSand): string => sand.at === undefined ? "She is on the sand, with the tide making" : `She is on the sand, and should lift in about ${aboutWords(sand.at - world.t).replace(/^about /, "")}`;
+const lifting = (world: World, sand: OnSand): string => sand.near ? `She is on the sand, and may lift at the top of the tide, at about ${aboutTimeWords(sand.at!)}, or not ${inMorning(world) ? "at all" : "till the morning"}` : sand.at === undefined ? "She is on the sand, with the tide making" : `She is on the sand, and should lift in about ${aboutWords(sand.at - world.t).replace(/^about /, "")}`;
 
 /** On her way in, or outside yet, with the marks gone with the light; null while they are seen, and in the pool. */
 export function darkStep(world: World): LevelStep | null {
@@ -158,11 +171,11 @@ export function channelStep(world: World): LevelStep | null {
       aim: `She is on the sand till the morning tide. Bring off ${men.name} meanwhile, ${countWords(left)} of them: the boats float where she does not.`,
       remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are on the beach, sir, ${countWords(left)} of them, and the boats can go in from where she lies, sand or no sand. Shall we send for them? (send both boats for the soldiers)`, task: true,
     };
-    if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `She is on the sand till the morning tide${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}. The first lieutenant will see to her for it at your word.` };
+    if (sand) return { aim: sand.lifts ? `${lifting(world, sand)}: get her off, and out before the bar shuts.` : `${staysOn(world)}${windOnBank(world, me) === "off" ? ", unless the master can press her off with sail" : ""}.${inMorning(world) ? "" : world.channel?.night?.readied ? " The first lieutenant has it in hand to heave her off then." : " The first lieutenant will see to her for it at your word."}` };
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
     if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut && !leaves) {
-      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
+      if (f!.boat || f!.jolly) return withTide(world, { aim: `${atTheWork(world)} bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
       // One trip more and no other: another matter than when there was time for several, and he is told of it once, whatever he said to that.
       const trips = Math.max(0, ...(tripsFor(world)?.boats.map((b) => b.trips ?? Infinity) ?? [])), last = trips === 1, aim = `Bring off ${men.name} from the beach, ${countWords(left)} of them, ${last ? "as many as one trip will hold" : "in as many trips as the tide allows"}.`;
       return withTide(world, {

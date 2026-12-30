@@ -14,7 +14,8 @@ import { momentOf } from "./clarity.ts";
 import { armingWords, castLead, FATHOM, feetAndInches } from "./lead.ts";
 import { draughtOf } from "./lighten.ts";
 import { bankSide, inFeet, waterAbout } from "./on-the-ground.ts";
-import type { Vessel, World } from "./world.ts";
+import { onSand } from "./channel-sand.ts";
+import { ours, type Vessel, type World } from "./world.ts";
 
 /** How far ahead he looks for the tide to float her (s): a tide and a little more. */
 const FLOAT_WITHIN = 13 * 3600;
@@ -71,7 +72,11 @@ export function agroundAnswer(world: World, v: Vessel): string {
 /** "When will she float?" */
 export function floatAnswer(world: World, v: Vessel): string {
   if (!v.ship.aground) return "She's afloat, sir.";
-  const t = floatsAt(world, v);
+  const sand = v === ours(world) ? onSand(world) : null, t = sand ? sand.at ?? null : floatsAt(world, v);
+  // On the pilot's sand, as the pilot has it (T284).
+  if (sand?.near) return `She may lift at the top of the tide, sir, at about ${aboutTimeWords(sand.at!)}, and I'd not promise it: she wants about as much water as it has yet to give her.`;
+  if (sand && !sand.lifts) return "Not on this tide, sir: there's not the rise left in it to lift her.";
+  if (sand && t === null) return "On this tide, sir. I'll give you the hour when she has done running up the sand.";
   if (t === null) return "Not on this tide, sir: the flood won't give her the water she wants. She must be lightened, or hove off.";
   return `On the flood, sir: about ${aboutTimeWords(t)}, by my tables.`;
 }

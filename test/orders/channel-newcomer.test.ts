@@ -396,7 +396,7 @@ describe("the first lieutenant's reminder", () => {
     expect(channelStep(w)!.aim).toMatch(/Heave to.*cutter/); expect(channelStep(w)!.remind).toMatch(/swayed out.*Shall we heave to\? \(heave to\)/);
     say(s, "heave to");
     let said = ""; for (let i = 0; i < 60 && !w.service!.ended; i++) said += say(s, w.officers.inquiry ? "yes" : "wait 5");
-    expect(said).toMatch(/passengers are landed, and it counts\. (?:The [a-z-]+ royalists are upon the beach yet, and the water will have left it|[A-Z][a-z-]+ of the royalists are coming off in the boats)/s);
+    expect(said).toMatch(/passengers are landed\. (?:The [a-z-]+ royalists are upon the beach yet, and the water will have left it|[A-Z][a-z-]+ of the royalists are coming off in the boats)/s);
     expect(said).not.toMatch(/night's work is done/);
   }, 120_000);
 

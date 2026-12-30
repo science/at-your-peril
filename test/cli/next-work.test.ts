@@ -32,7 +32,7 @@ describe("next, with an end to wait for (T226)", () => {
 
   it("the passengers landed and the boat back: the captain is told the night's work is done, and how to leave it", () => {
     const p = game();
-    expect(landed(p)).toMatch(/\(The night's work is done, and it counts\. Stand out to sea before daylight, or quit now to leave it\.\)/);
+    expect(landed(p)).toMatch(/\(The night's work is done\. Stand out to sea before daylight, or quit now to leave it\.\)/);
     expect(p.say("next")).toMatch(/First lieutenant: The night's work is done, sir, and there's nothing here to wait for\. Shall we stand out to sea\? \(stand out to sea; or quit\)/);
   });
 

@@ -17,7 +17,7 @@ import { paragraphs } from "./intro.ts";
 import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
 import { AS_HE_ASKED, broughtOff } from "./esteem.ts";
-import { FEW, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
+import { FEW, heardOfLeft, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS, districtOf } from "./week-bay.ts";
@@ -149,7 +149,9 @@ function farewells(c: Career): string[] {
       : w.killed || w.officers.length
       ? `The abbé asks how many men were lost, and when he is told ${numberWords(w.killed || w.officers.length)}${gone ? ` of yours and ${numberWords(gone)} of ${THEIR_OFFICER}'s` : ""} he writes it in the back of his breviary, and says that he will say a mass for ${(w.killed || w.officers.length) + gone === 1 ? "him" : "them"}${named}.`
       : `The abbé thanks God, and then you, that nobody was lost${left ? " who came away in her" : ""}.`);
-    if (left) out.push(`Of the ${countWords(left)} who were left on the beach nobody can tell him anything, and he leaves a page for them.`);
+    // What the captain has been told of them in the week he can tell the abbé (T284).
+    if (left && heardOfLeft(c.service!.week!)) out.push(`He asks for the ${countWords(left).replace(/^a /, "")} who ${left === 1 ? "was" : "were"} left on the beach, and you tell him what you had from the fishing boat. He leaves a page for ${left === 1 ? "him" : "them"}.`);
+    else if (left) out.push(`Of the ${countWords(left)} who were left on the beach nobody can tell him anything, and he leaves a page for them.`);
   }
   if (acquaintance(c, "corlay")) {
     out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`

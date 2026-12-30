@@ -25,6 +25,8 @@ import { tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../orders/lead.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
 import { floatsAt, groundWords } from "../orders/master-asks.ts";
+import { onSand } from "../orders/channel-sand.ts";
+import { firstLieutenantOf } from "./speaker.ts";
 import { nextDark } from "../orders/raid-council.ts";
 import { knownOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
@@ -34,17 +36,24 @@ import { ours, type Vessel, type World } from "../orders/world.ts";
 /** The ground he looks for to anchor in: this depth below datum (fathoms), not rock, within this reach (m), at this step. */
 const BERTH_FM = { from: 5, to: 6 }, BERTH_REACH = 4000, BERTH_STEP = 100;
 
+/** The morning tide is to come yet. */
+const tidesLeft = (world: World): boolean => { const n = world.channel?.night; return !n || world.t <= n.low; };
 /** Aground: how he means to get her off. Null afloat. */
 function groundAdvice(world: World): string | null {
   const v = ours(world), a = v.ship.aground;
   if (!a) return null;
   const on = `She's fast on the ${groundWords(a.bottom)}, sir`;
-  const t = floatsAt(world, v);
+  // On the pilot's sand he goes by what the pilot has made of the tide, and by nothing of his own (T284).
+  const sand = onSand(world), t = sand ? sand.at ?? null : floatsAt(world, v);
+  if (sand && !sand.lifts) return `${on}, and there's not the rise left in this tide to lift her.${tidesLeft(world) ? ` We'll have her off with the morning's: ${firstLieutenantOf(world)} ${world.channel?.night?.readied ? "has it in hand" : "will see to her for it"}.` : ""}`;
+  if (sand?.near) return `${on}, and it'll be a near thing: she may lift at the top of the tide, at about ${aboutTimeWords(sand.at!)}, and I'd not promise it.`;
+  if (sand && !sand.lee && t !== null) return `${on}: she'll lift at about ${aboutTimeWords(t)}, and the wind will take her clear of it.`;
+  if (sand && t === null) return `${on}, with the tide making. I'll tell you when she'll lift once she has done running up it.`;
   if (t === null) return `${on}, and the flood won't lift her: we must lighten her and lay out the kedge.`;
   // Within the quarter that the hour is said to, it was the hour that it is now ("at about three", at three).
   const soon = Math.round((t - world.t) / 60);
-  const laid = tackleOf(v).some((x) => x.where === "down" || x.where === "laying-out");
-  return `${on}: ${laid ? "with the kedge laid out, we'll" : "we'll lay out the kedge and"} heave her off on the flood, ${soon <= 12 ? `in ${soon <= 1 ? "a minute" : `${numberWords(soon)} minutes`} or so` : `at about ${aboutTimeWords(t)}`}.`;
+  const out = tackleOf(v).filter((x) => x.where === "down" || x.where === "laying-out"), laid = out.length > 0;
+  return `${on}: ${laid ? `with ${out.length > 1 ? "the anchors" : out[0]!.id === "kedge" ? "the kedge" : "the anchor"} laid out, we'll` : "we'll lay out the kedge and"} heave her off on the flood, ${soon <= 12 ? `in ${soon <= 1 ? "a minute" : `${numberWords(soon)} minutes`} or so` : `at about ${aboutTimeWords(t)}`}.`;
 }
 
 /** The nearest anchoring ground of five or six fathoms, not rock, within reach: its bottom, or null. */

@@ -157,7 +157,7 @@ export function perceive(world: World): CaptainView {
     wind: { dirName: compassName(world.watch.windDir), force, forceName: beaufortName(force), relative: describeRelative(norm180(world.watch.windDir - ship.heading)) },
     // Riding to an anchor at her hawse (T90): she is at anchor, whatever the wind's angle on her bow. In a calm no sail
     // draws, whatever the angle (sweeps.md).
-    pointOfSail: crew.moored ? AT_ANCHOR : world.wind.meanSpeed < BECALMED ? BECALMED_WORDS
+    pointOfSail: ship.aground ? AGROUND : crew.moored ? AT_ANCHOR : world.wind.meanSpeed < BECALMED ? BECALMED_WORDS
       : crew.manoeuvre?.kind === "heave-to" && crew.manoeuvre.phase === HOVE_TO ? `${HOVE_TO} on the ${twa >= 0 ? "starboard" : "larboard"} tack` : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
     ...sweepsSaid(world),
@@ -421,6 +421,8 @@ function sweepsSaid(world: World): { sweeps?: string; sweepsKn?: number } {
 
 /** Her point of sail riding to an anchor at her hawse. */
 export const AT_ANCHOR = "at anchor";
+/** And fast on the ground: no wind is on any bow that matters (T284: "no way on her, close-hauled on the larboard tack", all night on the sand). */
+export const AGROUND = "aground";
 /** Her point of sail with no wind to fill a sail. */
 export const BECALMED_WORDS = "becalmed";
 

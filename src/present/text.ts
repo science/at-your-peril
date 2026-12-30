@@ -50,7 +50,7 @@ import { raidReportWords, raidTripWords } from "./raid-words.ts";
 import { runDone } from "./keep-on-words.ts";
 import { readyWords, rowedDone } from "./sweeps-words.ts";
 import { fallingOffWords, sandOr, headTurnedWords, helmDownWords, letGoWords, roundedUpWords, sailAtAnchorWords } from "./coming-to-words.ts";
-import { AT_ANCHOR, cablesWords, countWords, courseOrdered, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
+import { AGROUND, AT_ANCHOR, cablesWords, countWords, courseOrdered, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
@@ -1270,7 +1270,7 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   const speed = v.speedKn === 0 ? "no way on her" : v.speedKn < 0 ? `making sternway, ${knots}` : knots;
   // The bell is named only in the minute it is struck, at the half hour (the-convoy-orders.md, 3).
   const struck = Math.floor(v.t / 60) % 30 === 0;
-  let s = `${struck ? shipsTime(v.t) : clockTime(v.t)}: ${v.pointOfSail === AT_ANCHOR ? AT_ANCHOR : `${speed}${trend}, ${v.pointOfSail}`}.`;
+  let s = `${struck ? shipsTime(v.t) : clockTime(v.t)}: ${v.pointOfSail === AT_ANCHOR || v.pointOfSail === AGROUND ? v.pointOfSail : `${speed}${trend}, ${v.pointOfSail}`}.`;
   if (v.mark) s += ` The mark bears ${v.mark.bearingName}, ${v.mark.distanceNm} miles.`;
   const doing = besides(v);
   if (doing) s += ` (${doing})`;
@@ -2461,7 +2461,9 @@ const times = (n: number): string => n === 1 ? "once" : n === 2 ? "twice" : `${n
 /** The most way a boat will hook on at (boat-officer.ts, `hooksOnAt`): "three", "two and a half". */
 const mostWay = (f: Record<string, unknown>): string => (Number(f.most ?? 2) === 2.5 ? "two and a half" : numberWords(Number(f.most ?? 2)));
 
-function landingWords(d: Record<string, unknown>): string {
+/** "The boatswain" has his capital where a sentence begins, and not in the middle of one (T284). */
+const landingWords = (d: Record<string, unknown>): string => landingTold(d).replace(/([a-z,;:] )(The|A)(?= (?:boatswain|master's mate|midshipman)\b)/g, (_m, before: string, art: string) => before + art.toLowerCase());
+function landingTold(d: Record<string, unknown>): string {
   const boat = `The ${d.name}'s back, sir.`, who = cap(String(d.officer ?? "Her officer")), party = String(d.party), n = Number(d.count);
   const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;
   if (d.cut) return cliffReport(d);

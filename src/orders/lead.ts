@@ -61,8 +61,6 @@ export interface Leadsmen {
 
 /** With no way on her, he calls again after this long (s) though the water is the same (T91, fault 21). */
 const STILL_CALL_S = 300;
-/** And aground, where the tide is all that changes it, only so long after (s): "No water, sir!" was called every five minutes through a night on the sand (2026-12-28). */
-const AGROUND_CALL_S = 1800;
 /** With way on her in pilot water, a cast that is the last called over again, to the quarter fathom, is not called for so long (s). ESTIMATE. */
 const SAME_CALL_S = 120;
 /** No bottom again, the leadsman calls it no oftener than this (s). */
@@ -180,7 +178,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   const fathoms = read > LINE_FATHOMS ? null : Math.max(0, Math.round(read * 4) / 4);
   const data: Record<string, unknown> = { fathoms, x: at.x, y: at.y };
   const under = fathoms === null ? null : feetUnder(fathoms, draughtOf(v));
-  if (under !== null) data.under = under;
+  if (under !== null && fathoms !== 0) data.under = under; // with no water at all there is nothing to say of what is under her
   let newBottom = false;
   if (fathoms !== null) {
     const bottom = bottomAt(world, at);
@@ -196,7 +194,10 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   // A change is a whole fathom from the depth last called, not a new whole number: hove to in eight fathoms the lead
   // swung between "the dip eight" and "a quarter less eight", and each crossing of the line was called (the raid by night).
   const last = lead.called;
-  const same = !!last && withinAFathom(last.fathoms, fathoms) && !newBottom && world.t - last.t < (v.ship.aground ? AGROUND_CALL_S : STILL_CALL_S);
+  // Aground the tide is all that changes it, and he does not call the same thing again for the time that has gone: "No water, sir!" was
+  // called every half hour through a night on the sand (T284). Water where there was none is a change.
+  const dried = !!last && (last.fathoms === 0) !== (fathoms === 0);
+  const same = !!last && withinAFathom(last.fathoms, fathoms) && !newBottom && (v.ship.aground ? !dried : world.t - last.t < STILL_CALL_S);
   // No bottom again he calls only after half an hour: once bottom is found and lost, he calls it afresh (the landing at
   // the chart, found in play; every five minutes was still a dozen calls an hour, ce's play of 2026-12-18).
   const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < NO_BOTTOM_AGAIN_S;

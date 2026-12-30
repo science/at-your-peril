@@ -354,6 +354,11 @@ describe("the log and the abbé, by the whole week (found by playing it, docs/re
     expect(said).toContain("Of the twenty-eight who were left on the beach nobody can tell him anything"); expect(said).toContain("that nobody was lost who came away in her");
     const all = atPickup([]); all.service!.week!.royalists = royalistsOf(120); expect(text(SCENES["service-close"]!(pickupEnded(all, "taken-off")))).not.toMatch(/left on the beach nobody/);
   });
+  it("and is told what the fishing boat had of them, if the captain has been told it (T284)", () => {
+    const at = atPickup([]), w = at.service!.week!; w.royalists = royalistsOf(92); w.day = 9; w.weather = Array.from({ length: 9 }, () => ({ ...w.weather[0]!, force: 3 }));
+    const said = text(SCENES["service-close"]!(pickupEnded(at, "taken-off")));
+    expect(said).toContain("He asks for the twenty-eight who were left on the beach, and you tell him what you had from the fishing boat. He leaves a page for them."); expect(said).not.toContain("nobody can tell him anything");
+  });
   it("has nothing in it of the soldiers' dead, whom the abbé counts with ours", () => {
     const said = text(SCENES["service-close"]!(bloody(22)));
     expect(said).toContain("The abbé asks how many men were lost, and when he is told five of yours and four of M. de Kergoat's he writes it in the back of his breviary, and says that he will say a mass for them.");

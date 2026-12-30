@@ -60,7 +60,8 @@ export function readyForSand(world: World): Means[] {
 function nightOf(world: World): ShutNight | null {
   const c = world.channel!;
   if (c.night) return c.night;
-  const turns = tideTurns(world, world.t, 26 * 3600), low = turns[0]?.kind === "low" ? turns[0] : null, high = turns.find((x) => x.kind === "high");
+  // Fast on the sand with the tide's last few minutes to run, the night is still the one after it: told then to see to her he did nothing, and asked again every minute (T284).
+  const turns = tideTurns(world, world.t, 26 * 3600), low = turns.find((x) => x.kind === "low"), high = turns.find((x) => x.kind === "high" && !!low && x.t > low.t);
   return low && high ? (c.night = { low: low.t, high: high.t }) : null;
 }
 

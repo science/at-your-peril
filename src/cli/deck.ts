@@ -2108,7 +2108,7 @@ function embarkAnswer(world: World, named: string, words?: string, out?: true): 
   const goes = b.landAfter?.boat === id ? "She'll shove off as soon as their light shows." : "She'll shove off as soon as you send her in.";
   if (boatInPlace(world) === id && !o && !b.work) {
     takeSeats(world, id, party.id);
-    return `${upper(count)} down into the ${name}, aye aye, sir, with their boxes: ${long}. ${officer} will sit them down in her, and ${goes.replace("She", "she")}`;
+    return `${upper(count)} down into the ${name}, aye aye, sir, with their boxes: ${long}. ${upper(officer)} will sit them down in her, and ${goes.replace("She", "she")}`;
   }
   const keep = (how: string) => { b.seatAfter = { boat: id, party: party.id }; return `${upper(count)} into the ${name}, aye aye, sir, ${how}: they'll be ${long} getting down into her. ${goes}`; };
   if (b.work?.boat === id && b.work.kind === "hoist-out") return keep("as soon as she's in the water");

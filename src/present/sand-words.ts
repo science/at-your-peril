@@ -10,6 +10,11 @@ export const hour = (t: number): string => aboutTimeWords(t).replace(/ in the (?
 
 /** The pilot, she being on the sand: what the tide will do for her. He does not say that anything will serve which will not. */
 export function onSandWords(f: Facts): string {
+  const top = f.at ? hour(Number(f.at)) : "";
+  // As much water wanted as the tide has yet to give: he says that he can't tell, and not one thing and then the other.
+  if (f.near) return `It'll be a near thing, Captain. She wants about as much water as the tide has yet to give her: she may lift at the top of it, at about ${top}, and if she doesn't then, she's here ${f.morning ? "for good" : "till the morning"}.${f.moored ? "" : f.lee ? ` An anchor out to the ${f.toward}ward would help her, with the hands heaving on it at the top of the tide.` : " Have your helm ready."}`;
+  if (!f.at && f.was && !f.morning) return `${f.was === "near" ? "She hasn't lifted, Captain, and she'll not do it now" : "I was out in it, Captain. She's gone too high up the sand, and this tide won't lift her"}: she's here till the morning. She'll take no harm in it: it's soft.`;
+  if (!f.at && f.was) return `${f.was === "near" ? "She hasn't lifted, Captain, and she'll not do it now" : "I was out in it, Captain. She's gone too high up the sand, and this tide won't lift her either"}. And there's no other tide for her, with the whole of that shore awake.`;
   if (!f.at && f.morning) return "She'll not come off this tide either, Captain, whatever you do: there's not the rise left to lift her. And there's no other tide for her, with the whole of that shore awake.";
   if (!f.at) return "She's on for the night, Captain. There's not the rise left to lift her, and she'll not come off this tide whatever you do. She'll take no harm in it: it's soft.";
   const lifts = `The tide's making, Captain, and she'll lift at about ${hour(Number(f.at))}.`;

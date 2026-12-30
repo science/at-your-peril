@@ -54,7 +54,9 @@ const FLOAT_TOLD = 10;
  * every few minutes, and each was told.)
  */
 const BUMPING = 900, FLOAT_TOLD_MOST = 180;
-const floatTold = (v: Vessel): number => Math.min(FLOAT_TOLD_MOST, FLOAT_TOLD * 2 ** (v.bumped?.times ?? 0));
+/** Our ship on the pilot's sand, and he has said that this tide won't take her off it: lifted for a moment she is not afloat, or two of them say two things in a minute (T284). */
+const STAYS_TOLD = 120;
+const floatTold = (world: World, v: Vessel): number => Math.max(v === world.ships[0] && world.channel?.sand?.says === "stays" ? STAYS_TOLD : 0, Math.min(FLOAT_TOLD_MOST, FLOAT_TOLD * 2 ** (v.bumped?.times ?? 0)));
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
 /**
@@ -102,7 +104,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
       if (!v.layAground || world.t - from > v.layAground.to - v.layAground.from) v.layAground = { from, to: world.t };
       delete ship.aground; v.clearSince = world.t; byTheStream(ship, stream, -1);
     }
-    if (v.clearSince === undefined || world.t - v.clearSince < floatTold(v)) return [];
+    if (v.clearSince === undefined || world.t - v.clearSince < floatTold(world, v)) return [];
     delete v.clearSince;
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
   }

@@ -41,7 +41,7 @@ const TALLEST = 120;
 
 /** On one ray from `from`: where the land begins, and its highest ground behind (m above the water now), or null. */
 function landOnRay(world: World, from: { x: number; y: number }, deg: number, reach = RAY_REACH): { edge: number; top: { x: number; y: number; height: number } } | null {
-  const sx = Math.sin((deg * Math.PI) / 180), sy = Math.cos((deg * Math.PI) / 180), tide = tideHeight(world, world.t, from);
+  const sx = Math.sin((deg * Math.PI) / 180), sy = Math.cos((deg * Math.PI) / 180), tide = tideHeight(world, world.t, from), highest = 2 * (world.coast?.tide?.z0 ?? 0);
   for (let m = RAY_STEP; m <= reach; m += RAY_STEP) {
     const at = { x: from.x + sx * m, y: from.y + sy * m };
     // Deep water is passed over by the least depth about it (coast.ts, chartedAtLeast): most of a ray is.
@@ -51,6 +51,8 @@ function landOnRay(world: World, from: { x: number; y: number }, deg: number, re
       const p = { x: from.x + sx * k, y: from.y + sy * k }, h = -depthAt(world, p);
       if (h > top.height) top = { ...p, height: h };
     }
+    // A sand that the tide has left, with nothing behind it that stands above high water, is no land (T284: "the land, right astern, close", of a bank to seaward, with the beach ahead).
+    if (top.height + tide <= highest) continue;
     return { edge: m, top };
   }
   return null;

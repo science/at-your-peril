@@ -58,10 +58,12 @@ export function taskAnswer(world: World, told = false): string | null {
 }
 
 /** The status line's aim, said: "Lie off the cove, darkened, ..." as "We're to lie off the cove, darkened, ..., sir." */
-function asDuty(aim: string): string {
+function asDuty(told: string): string {
+  // Said by himself, he is not "the first lieutenant" (T284).
+  const aim = told.replace(/\bThe first lieutenant will\b/g, "I'll").replace(/\bThe first lieutenant has\b/g, "I have");
   const done = /^Done: (.+?)\.(?: (.+))?$/.exec(aim);
   if (done) return `${cap(done[1]!)}, sir.${done[2] ? ` We're to ${low(done[2]).replace(/\.$/, "")}.` : ""}`;
-  if (/^(?:No|There|They|The|It|She)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
+  if (/^(?:No|There|They|The|It|She|I)\b/.test(aim)) return aim.replace(/\.$/, ", sir.").replace(/^(.*?)\. (.*), sir\.$/, "$1, sir. $2.");
   return `We're to ${low(aim).replace(/\.$/, "")}, sir.`;
 }
 

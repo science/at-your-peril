@@ -363,7 +363,7 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
       const b = bendAndLayOut(world, v, id, where);
       const rope = id === "stream" || id === "kedge" ? "hawser" : "cable";
       if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${boat} will carry ${anchorWords(id)} out a cable's length ${way}.`;
-      return kedgeRefused(id, b.why);
+      return kedgeRefused(world, id, b.why);
     }
     // It only waits for the launch: kept, and done when she is free (seeing-done.ts), without being ordered again.
     case "boat away": case "boat astern": case "boats busy":
@@ -371,16 +371,20 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
       return `${LIEUTENANT}${r.why === "boat away" ? `The launch is away, sir: I'll have ${anchorWords(id)} carried out as soon as she's back.`
         : r.why === "boat astern" ? `The launch is in tow astern, sir: I'll have her hauled up, and ${anchorWords(id)} carried out in her.`
           : `The hands are at the other boats, sir: the launch goes in after them, and I'll have ${anchorWords(id)} carried out in her.`}`;
-    default: return kedgeRefused(id, r.why);
+    default: return kedgeRefused(world, id, r.why);
   }
 }
 
-function kedgeRefused(id: AnchorId, why: string): string {
+function kedgeRefused(world: World, id: AnchorId, why: string): string {
+  const a = ours(world).anchors?.find((x) => x.id === id);
   switch (why) {
     case "too much sea": return `${LIEUTENANT}Not in this sea, sir: the launch cannot carry ${anchorWords(id)} out in it.`;
     case "no boat": return `${LIEUTENANT}We've no launch to carry it out, sir.`;
     case "too far": return `${LIEUTENANT}Its hawser will not reach so far, sir.`;
-    case "not ready": return `${LIEUTENANT}${capital(anchorWords(id))} is in use, sir.`;
+    // Cut away or slipped it is in no use at all (T284).
+    case "not ready": return a?.where === "lost" ? `${LIEUTENANT}${capital(anchorWords(id))} is gone, sir.`
+      : a?.where === "slipped" ? `${LIEUTENANT}${capital(anchorWords(id))} is on the ground where we left it, sir${a.buoy ? ", with its buoy watching: it must be got back first. (recover the anchor)" : ", with nothing to find it by"}.`
+      : `${LIEUTENANT}${capital(anchorWords(id))} is in use, sir.`;
     default: return `${LIEUTENANT}She has no such anchor, sir.`;
   }
 }

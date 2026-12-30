@@ -18,6 +18,7 @@ import { norm180 } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { followsUs } from "./leaving-boat.ts";
 import { friendsGone } from "./lanterns.ts";
+import { onSand } from "./channel-sand.ts";
 import { LADEN, onErrand, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, SHOVES_OFF, type Landing, type ShoreParty } from "./landing.ts";
 import { DT, ours, removeVessel, type World } from "./world.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
@@ -173,9 +174,10 @@ export function backUnderWay(world: World, party: ShoreParty, boatId: string): n
   return world.t + 2 * there + Math.min(on, room) / PULL_RECKONED;
 }
 
-/** Whether a boat sent now would be back too late for the ship to go out over the bar on this tide; false where there is no bar, or it has shut already. */
+/** Whether a boat sent now would be back too late for the ship to go out over the bar on this tide; false where there is no bar, or it has shut already, or she is fast on the sand and will not go out on this tide in any case (T284: a boat was kept back for it). */
 export function tooLateFor(world: World, party: ShoreParty, boatId: string): boolean {
-  const bar = barWater(world);
+  const bar = barWater(world), sand = onSand(world);
+  if (sand && !sand.lifts) return false;
   return !!bar && !outsideTheBar(world) && world.t >= bar.from && world.t < bar.until && world.t + tripTakes(world, party, boatId) + GETTING_OUT > bar.until;
 }
 

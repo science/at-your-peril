@@ -6,7 +6,8 @@ import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { marksAsSeen } from "../orders/channel-sight.ts";
 import { barLeft, barWater, channelStage, nearPool, knownInPool, marksUntil, outsideTheBar, guideAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
-import { entryUnlaid, POOL_ANGLE } from "../orders/channel-entry.ts";
+import { entryUnlaid, POOL, POOL_ANGLE } from "../orders/channel-entry.ts";
+import { orderedPlace } from "../orders/level-orders.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { barWithin, planHelp } from "./entry-words.ts";
@@ -225,7 +226,7 @@ function adviceIn(world: World): string | null {
 /** "What would you advise?", going out: which way she wants to go and how she is to be got there. Null where he has nothing of the channel to say. */
 export function channelAdvice(world: World): string | null {
   const c = world.channel, v = ours(world);
-  if (c && !v.ship.aground && channelStage(world) === "offing" && (entryUnlaid(world) || c.planning) && marksSeen(world) && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return planHelp(world);
+  if (c && !v.ship.aground && channelStage(world) === "offing" && (entryUnlaid(world) || (c.planning && !orderedPlace(world, POOL))) && marksSeen(world) && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return planHelp(world);
   const inward = adviceIn(world);
   if (inward) return inward;
   // The light gone before she was in the pool: of the channel still, and not of the cove, which is over the sands from here (the second newcomer: sent in to it).

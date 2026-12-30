@@ -288,7 +288,7 @@ async function main(argv: string[]): Promise<void> {
       print(replayCommands(session, replay), false, true);
       execute(session, "pause");
       print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."], false, true);
-    } else print([...execute(session, "status"), "", "Type help for the orders, quit to go back to the levels. The clock starts with your first order (or resume)."], false, true);
+    } else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : ", quit to go back to the levels"}. The clock starts with your first order (or resume).`], false, true);
     if (args.dev) print(execute(session, "dev on"), false, true);
     level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS), career: started.career ?? null };
     return true;
