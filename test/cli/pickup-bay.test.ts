@@ -135,6 +135,16 @@ describe("two lights shown from too far off to be seen", () => {
   });
 });
 
+describe("the night over, and its last paper put away", () => {
+  it("whatever he orders then, the way out is laid before him again", () => {
+    const p = outside(6, 5.5);
+    Object.assign(p.w.lanterns![0]!, { answered: p.w.t, answer: 2 });
+    p.say("come back tomorrow"); expect(p.s.dayEnded).toBe(true);
+    p.say("next");
+    expect(p.s.readings.at(-1)).toMatchObject({ title: "The day is done", buttons: [{ words: "Leave the level", line: "quit" }] });
+  });
+});
+
 describe("asked of the channel", () => {
   it("the master will not have the ship taken in, and says why", () => {
     const p = outside(6, 1);

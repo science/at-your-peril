@@ -3120,8 +3120,9 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
   // No board: the first command's day over (T79). Reports may still be read; nothing else is done.
   if (!world.board) {
     if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
-    return [spoken("first-lieutenant", world.convoy?.ended === "taken" || world.nightFleet?.ended?.why === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
-      : "The day is done, sir: there is no more to be done today. (quit to leave the level)")];
+    // The page's way out, a button on the night's last paper, goes with that paper; it is laid before him again with this (2026-12-30: put away, only the typed word was left).
+    return ending(s, "The day is done", [spoken("first-lieutenant", world.convoy?.ended === "taken" || world.nightFleet?.ended?.why === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
+      : "The day is done, sir: there is no more to be done today. (quit to leave the level)")]);
   }
   const words = text.toLowerCase().replace(/[.!?]+$/, "");
   if (TOMORROW_WORDS.includes(words)) return newDay(s);
