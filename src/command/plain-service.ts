@@ -158,6 +158,10 @@ const SOUND = "(?:check|measure|test|try|sound|take|get|find|give me|tell me|sho
 const LAND_MARK = "((?:[a-z]+ )*(?:spire|tree|rock|tower|mill))";
 /** A third newcomer's words for orders that there are (docs/review/mission-2-newcomer-2.md, T284). */
 const ANYWHERE: readonly Row[] = [
+  // Sail and a course for when she is free: they are kept till then by whoever has the weighing (moor.ts).
+  [/^(?:when|as soon as|once) (?:(?:the |our )?anchor|she)(?:'s| is)? (?:up|aweigh|a-weigh|a weigh|clear of ground|off ground) (.+)$/, (_, rest) => rest!],
+  [/^(.+) (?:when|as soon as|once) (?:(?:the |our )?anchor|she)(?:'s| is)? (?:up|aweigh|a-weigh|a weigh|clear of ground|off ground)$/, (_, rest) => rest!],
+  [/^(?:(?:hoist|get|put|lower|swing) out )?(?:(?:only|just) (?:the )?cutter|(?:the )?cutter (?:only|alone))(?: leave (?:the )?jolly boat (?:where she is|at (?:the )?davits|aboard|be|here))?$/, "hoist out the cutter"],
   [/^(?:keep|sail|hold|steer|lay|put|bring|take)(?: (?:her|ship|us))? as (?:close|near)(?: to| up to)? (?:wind )?as (?:she'll|she will|she can|she|you|we|you can|we can|possible)(?: (?:go|lie|lay|can|sail|point|dare))?$|^(?:keep|sail|hold|steer|lay|put|bring|take)(?: (?:her|ship|us))? as (?:close|near) to wind as (?:she'll|she will|she can|you can|we can|possible|you dare)(?: (?:go|lie|lay|sail|point))?$/, "full and by"],
   [/^sail full and by$/, "full and by"],
   [/^tack (?:ship|sloop)$/, "tack"],
@@ -327,6 +331,7 @@ const CHANNEL: readonly Row[] = [
   [new RegExp(`^what (?:bearing|compass bearing)(?: (?:is|has|on|does))? ${LAND_MARK}(?: (?:on|at|have|bear|now|from (?:here|us)))*$`), (_, a) => `take a bearing of the ${a}`],
   [/^how long (?:(?:till|until|before|for) (?:we|she|us)(?: (?:are|is|get|reach|make|come|arrive|to reach|to get))?(?: (?:at|to))?|(?:will|would) it (?:take|be)(?: us| her)? (?:to|till|until|before)(?: (?:we|she))?(?: (?:reach|get|make|are|is|come|sail))?(?: (?:to|at))?|to (?:reach|get to|make)|is it to) entry$|^(?:when|how soon) (?:will|shall|do|can) (?:we|she) (?:be at|reach|get to|make|arrive at) entry$/, "how do we get to the entry"],
   [/^bring (?:her|us|ship) to(?: an)? anchor (?:in|in to) pool$|^(?:come|bring up) to anchor in pool$|^(?:anchor|moor) (?:her|us|ship) in pool$/, "anchor in the pool"],
+  [/^send (?:them|(?:both |the |our )*boats|both(?: of them)?) (?:back )?(?:in|ashore|back)(?: again| once again| 1 more time| for more| for another load)+$/, "send both boats for the soldiers"],
   [new RegExp(`^send ${BOAT}(?: (?:back|in|again|over|ashore|out))+ for soldiers$`), (_, b) => `send the ${boatNamed(b!)} for the soldiers`],
   [/^(?:stand|steer|go|sail|come|head|run)(?: (?:her|on))? in(?: now)?,? (?:keeping|with|and keep|holding) .*(?:rock|mill|marks).*(?:rock|mill|in line|in 1|together|marks).*$/, "take her in"],
   [/^(?:are|is) (?:we|i|she|am i) (?:on marks|lined up|in line|left of line|right of line|off line|on line|east of line|west of line)$|^am i on line$|^how far off line are we$|^which side of (?:line|marks) are we$|^(?:what|where) are marks$|^which marks$|^(?:can|do) (?:you|we) see marks$|^(?:show|tell|call)(?: me)? marks$|^what marks (?:do|should) (?:i|we) (?:steer by|follow|use)$|^have you got marks$|^point out marks$|^are (?:2 )?lights in line$|^do you have marks$|^(?:find|look for) marks$/, "are we on the line"],

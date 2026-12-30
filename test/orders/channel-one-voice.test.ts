@@ -270,3 +270,14 @@ it("a captain who types nothing but next is reminded as he runs on: letting the 
   while (w.t < at(18, 10)) said.push(...await submit(s, "next 15"));
   expect(said.join("\n")).toMatch(/A light on the shore/); expect(said.join("\n")).toMatch(/Their light's showing, sir, and the boats can go in from where she lies/);
 });
+
+describe("what a captain says to two boats, and to a no", () => {
+  const riding = keptWorld(() => { const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); w.t = at(18); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); execute(s, "let go the anchor"); runTo(s.clock, w.t + 200); return w; });
+  it.each<[string, RegExp]>([["only the cutter, leave the jolly boat where she is", /Hoist out the cutter, aye aye/], ["set the topsails when the anchor's up", /Shall I weigh first/], ["send them in again", /royalists|soldiers/]])("%s", (line, is) =>
+    expect(say(createSession(riding(), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), line)).toMatch(is));
+  it("\"no, keep her here\" of the jolly boat is a no, and no order to the ship", () => {
+    const w = riding(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    w.officers.inquiry = { kind: "jolly-offered", role: "master", at: w.t, facts: {}, proposal: { kind: "guide", want: "lie" } } as never;
+    const got = say(s, "no, keep her here"); expect(got).toMatch(/We'll not send the jolly boat/); expect(got).not.toMatch(/weigh|[Hh]eave/); expect(w.officers.inquiry).toBeFalsy();
+  });
+});

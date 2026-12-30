@@ -1419,7 +1419,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
       // Asked of an anchor let go short of the pool, with none down: "Shall I let go another anchor?" was asked (T284).
       if (f.now !== undefined && f.want !== undefined && d.what === "let-go") return ["Will you let go the anchor all the same?", "Will you let go the anchor all the same?"];
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
-        : d.what === "weigh" ? `Shall I weigh ${f.anchor ?? "it"}?`
+        : d.what === "weigh" ? "Shall I weigh the anchor?"
         : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
         : d.what === "come-to" && f.fathoms && f.ground !== "land" && f.ground !== "shoal" ? "Shall I let go the anchor?" : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "buoy" ? "Shall I buoy the cable, so we can slip it if she drags?" : d.what === "slip" ? (f.buoyed ? "The cable's buoyed: shall I slip it?" : "Shall I slip the cable and buoy it?") : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.toward !== undefined ? `${f.way}, across the channel?` : `${d.ahead ? "ahead" : "astern"}, the way she came on?`}` : "Shall I see to the anchors?";
@@ -1986,6 +1986,7 @@ export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { 
   // The offer of a boat to a vessel struck to us carries our colours, flying already, only to carry the boat (lieutenant.ts):
   // asked again in short, it is the boat (the deck worker's replay, 2026-12-18: "Shall I hoist our own colours first?").
   if (q.kind === "prize-waiting") return q.facts.away ? `Shall I signal the ${q.facts.boat} to her?` : `Shall I send the ${q.facts.boat ?? "boat"}?`;
+  if (q.kind === "line-first") return "Shall I pull her up to the line first?";
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";

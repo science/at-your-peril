@@ -50,9 +50,13 @@ export function yesAndMore(line: string): string[] | null {
   return m && /^\s*yes\b/i.test(line) && !NOT_APART.test(rest) && !/\b(?:later|yet|soon|after|before|first|when|till|until|but|think|suppose)\b/i.test(rest) ? ["yes", rest] : null;
 }
 
+const NO_AGAIN = /^(?:(?:just |we'll |i'd rather |let's )?(?:keep|leave|hold|let) (?:her|him|it|them|that|the \w+(?: \w+)?) (?:be|here|aboard|back|alone|for now|alongside|where (?:she|he|it|they)(?: is| are|'s|'re)?(?: for now)?)|(?:not )?(?:yet|now|later|tonight)|not (?:yet|now|just yet|for now|tonight)|leave (?:it|that|her|them))[\s.!]*$/i;
+
 /** "No, a little further yet", "no, keep them below": the no is done, and the rest is read by itself. Null for any other line. */
 export function noAndMore(line: string): string[] | null {
   const m = /^\s*no(?:\s*,?\s+(?:sir|mr\.? \w+|thank you|thanks))?\s*[,.;:!]+\s*(?:and\s+|but\s+)?(?=\S)/i.exec(line), rest = m ? line.slice(m[0].length) : "";
+  // "No, keep her here", of a boat he won't send: that is the no over again, and the master was asked to heave the ship to (T284).
+  if (NO_AGAIN.test(rest)) return ["no"];
   return rest && !/^(?:no|yes|aye|wait|sorry)\b/i.test(rest) ? ["no", rest] : null;
 }
 
