@@ -154,4 +154,17 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     expect(events.filter((e) => e.type === "Bilged")).toHaveLength(1);
     expect(w.ships[0]!.ship.aground?.bilged).toBeDefined();
   });
+
+  it("lifting and coming down on the rock again, she is bilged already: no new hole, and nothing told twice (the pickup, night 7, seed 307)", () => {
+    const w = createWorld({
+      cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: 90, speedKn: 0,
+      wind: { from: 0, kn: 3 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: tideAt(testCoast(), -3),
+    });
+    const me = w.ships[0]!, events: ReturnType<typeof sail> = [];
+    for (let i = 0; i < 4; i++) {
+      Object.assign(me.ship, { x: ROCK_CELL.x, y: ROCK_CELL.y }); events.push(...sail(w, 20));
+      Object.assign(me.ship, { x: 600, y: 900 }); events.push(...sail(w, 1));
+    }
+    expect(events.filter((e) => e.type === "Bilged")).toHaveLength(1);
+  });
 });

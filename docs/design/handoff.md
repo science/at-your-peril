@@ -30,6 +30,10 @@ it once after the rebase, because where both sides changed the same lines both v
 
 `measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
 
+## Bilged once (2026-12-29)
+
+A ship that lifted on the rock and came down again was bilged afresh each time, with a new hole, and the clock stopped at every one. `Vessel.bilged` (`src/orders/ground.ts`) keeps the first.
+
 ## The clock and the lead (2026-12-29)
 
 `ReckonedByLead` has significance 2, which stops a "next" or a "wait", only when the soundings put her half a mile or more from where the master had her (`FAR_OUT`, `src/orders/dead-reckoning.ts`). Nearer, or when they agree with him, he says so and time runs on.

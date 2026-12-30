@@ -120,8 +120,8 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     }
     if (rocky(g.bottom) && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
   }
-  // Rewritten each step: what stays with her (when she took the ground, and when she bilged) is carried over.
-  const bilged = ship.aground?.bilged;
+  // Rewritten each step: what stays with her (when she took the ground, and when she bilged) is carried over; her bottom stove in, she has bilged though she lifts and comes down again.
+  const bilged = ship.aground?.bilged ?? v.bilged;
   ship.aground = { since: ship.aground?.since ?? world.t, at: g.at, lacking: g.lacking, borne, bottom: g.bottom, ...(bilged !== undefined ? { bilged } : {}) };
 
   // The friction takes the way off her, by her mass and the water she carries with her.
@@ -140,7 +140,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
 
   // Held on rock with the tide leaving her, the rock takes her weight through her bottom: she bilges.
   if (rocky(g.bottom) && borne > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined && !easedByHand(v, g.lacking)) {
-    ship.aground.bilged = world.t;
+    ship.aground.bilged = v.bilged = world.t;
     hole(world, v, BILGE_HOLE, "bilged");
     events.push({ t: world.t, type: "Bilged", significance: 3, data: {} });
   }
