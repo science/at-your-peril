@@ -13,9 +13,9 @@ import { keptWorld } from "../support/kept.ts";
 
 const start = keptWorld(() => pilotsLevel(1));
 /** Outside, under topsails and moving, the four landed, and the jolly boat coming off with six men. */
-function outside() {
+function outside(along = -2400) {
   const w = start(), me = ours(w);
-  Object.assign(me.ship, onTheLine(-2520, 0), { heading: PILOTS_LINE + 180, u: 1.5, v: 0, r: 0 }); w.t = (21 - 8) * 3600 + 50 * 60; delete w.reckoned; delete w.channel!.planning; me.lights = "darkened";
+  Object.assign(me.ship, onTheLine(along, 0), { heading: PILOTS_LINE + 180, u: 1.5, v: 0, r: 0 }); w.t = (21 - 8) * 3600 + 50 * 60; delete w.reckoned; delete w.channel!.planning; me.lights = "darkened";
   Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); Object.assign(soldiersOf(w)!, { place: "cove" });
   soldiersOf(w)!.ferried!.jolly = { stage: "out", ...onTheLine(-1000), load: 6 };
   const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
@@ -25,7 +25,7 @@ function outside() {
 const setting = (w: ReturnType<typeof outside>["w"]) => { w.officers.findings = [{ ...ofKind("setting-down"), since: w.t, dueAt: w.t, grace: 0, facts: { seconds: "200", ground: "shoal" }, proposal: { kind: "under-way", heading: 315, standOff: true } } as never]; };
 
 it("nobody says that she is clear of the sands with one close aboard", () => {
-  const { w } = outside(), asks = () => sandChecks(w).some((f) => f.kind === "boats-to-come");
+  const { w } = outside(-2520), asks = () => sandChecks(w).some((f) => f.kind === "boats-to-come");
   expect(asks()).toBe(true); expect(channelStep(w)!.aim).toMatch(/clear of the sands/);
   setting(w); expect(asks()).toBe(false); expect(channelStep(w)!.aim).not.toMatch(/clear of the sands/); expect(channelStep(w)!.remind).toMatch(/sand close aboard/);
 });
