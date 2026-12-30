@@ -54,6 +54,9 @@ need to ask.
 **In the night of 2026-12-29 (T283)** the four changed faces were built (d'Auvergne, the abbé, Renouf, the master), every picture with one of them was taken again (`raw/jersey/stills/g1`), and a first set was painted for the user to judge
 (`raw/jersey/painted`; the page is `.claude/night-2026-12-29/pictures/look.html`). The job for the paint is written by `tools/scene/jersey-paintings.py`. The rest wait for the user's word.
 
+**On 2026-12-30 (T286, part A)** what the user asked of those paintings by the paint alone was done, for the user to judge (`.claude/day-2026-12-30/pictures/look.html`): `jersey-paintings.py <job> change <names>` writes the job for a painting in which one thing is changed;
+`mend.py` lays a part of one try into another; `chart-fit.py`, `chart-back.py` and `rose.ts` give a painted chart its real figures and the engraved rose. The sheet to photograph from now on is `raw/jersey/chart/bay-rose.png` of the main checkout.
+
 **The method is the approved one and no other** (`the-stills.md`, "How a still is made"): the room rendered, the man taken in Unreal by the path tracer with each light apart, laid in and developed, then painted by `paint.ts`. The user
 of it: "this is the way". No free filter, and never a hand in the picture.
 

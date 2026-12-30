@@ -21,6 +21,15 @@ it once after the rebase, because where both sides changed the same lines both v
 - **A look is a showing:** `seenOff` in `src/exercise/week-feint.ts` is the one place that says so. At the council `lookDraws` (`council-plans.ts`) silences "it wakes them" and gives the proposer his reason (`look-draws`, `council-words.ts`). Tests: `test/exercise/week-feint.test.ts`.
 - **Erquy sitting up, played:** `RaidLevelOptions.sitting` and `RaidGround.sitting`, the place of the last raid by its name; `guardAdded` (it was `doubled`) and `awaited` in `src/orders/raid-warned.ts`. `week.alarmed` goes before it, and the two are never together. The evening's report says that they had been sitting up. Tests: `test/orders/raid-warned.test.ts`. Figures: `batteries.md`.
 - **There is no option for it by itself** (as `--alarmed` is for a warned coast): it comes from the career's week alone.
+## The first paintings mended by the paint alone (2026-12-30, T286 part A)
+
+For the user to judge: `.claude/day-2026-12-30/pictures/look.html` in the main checkout, with `NOTES-paint.md` beside it. Nothing of it is in `public/` or in the game.
+
+- **One thing changed in an approved painting:** `CHANGES` in `tools/scene/jersey-paintings.py` holds the words of every try, with why a try was replaced. The painting itself is the first picture given. The paint does what is asked, but a small face elsewhere in a wide picture drifts: look at each, and lay the old one back with `mend.py`.
+- **Asked for a grave face it scowls,** and asked for weathered skin it cracks it like a glaze. Say what the face is not, as well as what it is.
+- **It paints the union flag of 1801,** with the red diagonals. `mend.py` takes them out.
+- **The chart:** `chart-fit.py` fits the game's sheet to a photograph of it and says where the pilot's pool lies, so that a finger can be measured against it. `chart-back.py` now takes `OVER=` (a hand that is in the painting alone) and `INK=` (the sheet laid by the fit, where sun has drowned the photograph's own ink). A new photograph needs its first guess in `START` (six points told by eye; five were too few or were read wrongly) and its outlines in `LIES`.
+- **The rose** (`rose.ts`) is on the sheets that are photographed, and not on the chart in the game's page.
 
 ## Mission 2: the raid on deck, the pickup with militia, and the nights that fail (2026-12-30)
 

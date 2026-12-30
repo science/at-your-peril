@@ -121,7 +121,7 @@ The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in q
 
 **Chosen, and to go into the game as they are:** d'Auvergne is `PrinceThree` and the abbé `AbbeTwo`. `dauvergne-chart.b`, `council-renouf.b` (but for the spectacles), `supper-count`, `gangway-corlay.b`. Mr Lisle's face is right. The count's friendly, engaged look at supper is the model for the others' looks there.
 
-**A. By the paint alone (no Unreal; the card and the memory are not needed)**
+**A. By the paint alone (no Unreal; the card and the memory are not needed)** *Done 2026-12-30, $1.94, waiting on the user's judgement of `.claude/day-2026-12-30/pictures/look.html`.*
 1. **Renouf's spectacles,** the old abbé's small round steel ones, pushed up on his forehead: portrait, `council-renouf`, and every picture of him still to be painted. "They make him a little silly/studious which seems fun for a smuggler"; "faintly comical". His expression does not change at all. The abbé then wears none, so that they are Renouf's own mark (decided here).
 2. **The master's skin more weathered:** "his forehead, nose, and chin/area around mouth could be a little bit harsher". No more red on the cheeks. Features, plumpness and hair as they are.
 3. **`castle-room`:** from the second try. "The room is too empty": a painting on the wall, a seascape; bookshelves in place of the dark cupboard at the right; a rug on the floor.

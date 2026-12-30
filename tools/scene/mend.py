@@ -1,0 +1,45 @@
+"""Small mends to paintings that cost nothing: a part of one try laid into another, where the paint did what was asked and touched something else as well.   T286
+  ~/.local/opt/blender-4.5.9/4.5/python/bin/python3.11 mend.py <the main checkout's tools/scene/raw/jersey/painted> <which>
+Which: castle-room (.b's face in .c), deck-morning (both men as they were, over .b's guns without the hoops), deck-evening (the flag of .c as it was before 1801),
+breakfast-chart (.b's hand with .c's thumb, moved so that the finger's end is on the pool; writes the hand's mask too, for OVER= of chart-back.py). Each writes a new name and paints over nothing."""
+import importlib.util, os, sys
+import numpy as np
+import OpenImageIO as oiio
+
+spec = importlib.util.spec_from_file_location("fit", os.path.dirname(os.path.abspath(__file__)) + "/chart-fit.py"); fit = importlib.util.module_from_spec(spec); spec.loader.exec_module(fit)
+D, WHICH = sys.argv[1] + "/", sys.argv[2]; read = lambda n: fit.read(D + n + ".png"); H, W = 2160, 3840; Y, X = np.mgrid[0:H, 0:W].astype(float)
+soft = lambda m, r: fit.box(fit.box(m.astype(float), r), r)[..., None]
+
+
+def write(n, p):
+    assert not os.path.exists(D + n + ".png"), n + " is there already"
+    b = oiio.ImageBuf(oiio.ImageSpec(p.shape[1], p.shape[0], p.shape[2], oiio.UINT8)); b.set_pixels(oiio.ROI(), np.ascontiguousarray(np.clip(p, 0, 1), np.float32)); b.write(D + n + ".png"); print(n)
+
+
+def inside(c):
+    m = np.zeros((H, W), bool)
+    for (x0, y0), (x1, y1) in zip(c, c[1:] + c[:1]):
+        if y0 != y1: m ^= ((y0 > Y) != (y1 > Y)) & (X < (x1 - x0) * (Y - y0) / (y1 - y0) + x0)
+    return m
+
+
+def lay(under, over, m): return under * (1 - m) + over * m
+
+
+if WHICH == "castle-room": write("castle-room.c.face", lay(read("castle-room.c"), read("castle-room.b"), soft(((X - 2062) / 62) ** 2 + ((Y - 768) / 88) ** 2 < 1, 10)))
+if WHICH == "deck-morning": write("deck-morning.b.faces", lay(read("deck-morning"), read("deck-morning.b"), soft(Y > 1095, 14)))
+if WHICH == "deck-evening":      # the paint gave the flag the red saltire of 1801: the red within the diagonals becomes their own white, and the upright cross and the blue stay
+    p = read("deck-evening.c"); x0, y0, x1, y1 = 1793, 709, 1880, 760; q = p[y0:y1, x0:x1]; x, y = X[y0:y1, x0:x1], Y[y0:y1, x0:x1]; r, g, b = q[..., 0], q[..., 1], q[..., 2]
+    upright = ((x >= 1840) & (x <= 1851)) | ((y >= 730) & (y <= 740)); near = (y > 713) & (y < 754) & (x > 1802); step = lambda v, a, w: np.clip((v - a) / w, 0, 1)
+    red = (np.maximum(step(r - g, .165, .05), step(r - b, .03, .04) * step(r, .34, .06) * step(-r, -.74, .05) * near) * ~upright)[..., None]; p[y0:y1, x0:x1] = lay(q, np.array([.80, .68, .54]), red); write("deck-evening.c.flag", p)
+if WHICH == "breakfast-chart":
+    THUMB = [(2210, 1674), (2404, 1669), (2478, 1665), (2542, 1676), (2642, 1685), (2738, 1700), (2794, 1740), (2834, 1732), (2874, 1764), (2930, 1780), (2930, 1840), (2170, 1840)]
+    HAND = [(98, 330), (101, 312), (116, 303), (150, 294), (215, 288), (290, 268), (355, 262), (352, 245), (362, 221), (390, 203), (420, 176), (455, 157), (500, 143), (540, 128), (575, 122), (620, 132), (680, 156), (739, 194), (785, 201), (806, 191), (830, 179), (909, 179), (974, 181), (1039, 173), (1170, 169),
+            (1300, 151), (1740, 90), (1740, 562), (1300, 549), (1170, 532), (1052, 510), (1000, 500), (909, 481), (837, 477), (799, 472), (769, 449), (754, 431), (678, 442), (627, 459), (541, 465), (425, 459), (354, 449), (330, 425), (321, 404), (327, 384), (316, 379), (320, 367), (273, 366), (197, 369), (146, 368), (116, 358), (101, 340)]
+    p = lay(read("breakfast-chart.b"), read("breakfast-chart.c"), soft(inside(THUMB), 7)); hand = inside([(2100 + a, 1300 + b) for a, b in HAND]).astype(float)
+    # The finger's end was at 2198, 1628, and the pool is at 2242, 1611 (chart-fit.py): the hand and the paper close about it move by this much, and the sleeve less and less.
+    dx, dy = 37, -17; m = hand
+    for axis in (0, 1):
+        for _ in range(45): e = np.pad(m, [(1, 1) if i == axis else (0, 0) for i in (0, 1)]); n = m.shape[axis]; m = np.maximum(m, np.maximum(np.take(e, range(n), axis), np.take(e, range(2, n + 2), axis)))
+    t = np.clip((3050 - X) / 430, 0, 1); w = np.clip(fit.box(fit.box(m, 30), 20), 0, 1) * t * t * (3 - 2 * t); x, y = X - dx * w, Y - dy * w; moved = fit.between(hand, x, y)
+    write("breakfast-chart.c.hand", fit.between(p, x, y)); write("breakfast-chart.c.mask", np.repeat(moved[..., None], 3, 2)); on = np.where(moved > .5); end = on[1].min(); print("the finger's end: %d, %d" % (end, on[0][on[1] < end + 4].mean()))

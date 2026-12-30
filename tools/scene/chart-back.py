@@ -1,6 +1,6 @@
 """Lays the photograph's own ink (coast, soundings, lettering) back over a painted chart, where the paint has made figures of its own: the paint's ink is taken out of its paper, and the photograph's put in.
 The paper, the light, and everything lying on the chart stay the paint's. For a picture seen from above whose painting keeps the photograph's drawing to a pixel or two. It costs nothing, and paints over nothing: the third name is new.
-  ~/.local/opt/blender-4.5.9/4.5/python/bin/python3.11 chart-back.py <photograph.png> <painting.png> <out.png> [mask.png]
+  ~/.local/opt/blender-4.5.9/4.5/python/bin/python3.11 chart-back.py <photograph.png> <painting.png> <out.png> [mask.png]        OVER=<mask.png>: what lies over the chart in the painting alone, white (a hand).   INK=<ink.png>: the sheet as chart-fit.py lays it, used in the place of the photograph's own ink
 What lies on the chart is told in LIES by the photograph's own name, for a machine cannot tell pewter from paper."""
 import os, sys
 import numpy as np
@@ -10,6 +10,12 @@ photo, paint, out = sys.argv[1:4]
 LIES = {"breakfast-chart": ["o 505 416 129 104 -14", "o 420 871 156 146 -20", "o 1286 331 124 101 14", "838,205 950,205 952,250 968,330 970,424 838,424 838,380 795,370 745,328 750,306 800,316 838,336", "945,236 1026,216 1026,236 950,258",
                             "1006,222 1028,222 1028,290 1004,290", "960,310 1028,272 1028,292 962,330", "648,250 746,250 746,280 778,282 778,312 746,332 742,364 655,364", "1052,213 1146,213 1146,243 1170,243 1170,280 1142,290 1140,327 1058,327",
                             "1442,628 1470,602 1540,600 1568,628 1568,700 1550,727 1480,729 1446,712", "o 1147 491 50 44 0 9", "1008,388 1034,388 1030,556 1010,556 1012,440 960,558 942,556", "0,606 366,540 402,735 330,745 285,790 262,850 228,884 0,962"]}
+LIES["dauvergne-chart"] = ["0,885 165,832 290,788 330,790 340,835 205,892 0,978", "848,778 868,784 870,830 842,924 826,922 846,836 780,924 766,918", "768,924 796,881 840,863 858,821 889,846 872,881 835,924 829,914 846,877 815,887",
+                           "170,620 262,650 258,676 222,672 188,712 160,712", "1062,600 1112,580 1118,668 1094,664 1086,634 1062,640"]      # and the two curled corners, where the sheet stands up and the paint's own lines are right
+# Where the chart itself is, when it lies in sun and in shadow and cannot be told by its colour.
+SHEET = {"dauvergne-chart": "180,630 215,652 265,660 500,652 800,637 1000,630 1060,612 1096,590 1108,680 1163,870 1220,1070 0,1070 0,900 66,870 158,712"}
+# Where the compass rose is, in the photograph and in the paint (an ellipse, as above): its black is broader than any figure's, and its paper is looked for further off.
+ROSE = {"breakfast-chart": "1510 948 92 88 0"}
 assert not os.path.exists(out), out + " is there already"
 
 
@@ -46,23 +52,43 @@ def soft(p, r):
 def paper(p, r=12): return soft(most(most(p, r), r, np.minimum), 2)      # the sheet with no ink on it: thin dark things closed over
 
 
-b = read(paint); h, w = b.shape[:2]; a = read(photo, w, h); pa, pb = paper(a), paper(b); r, g, bl = pa[..., 0], pa[..., 1], pa[..., 2]
+def ellipse(told):
+    cx, cy, rx, ry, tilt, *ring = [float(v) for v in told.split()]; t = np.radians(tilt); u, v = (x - cx) * np.cos(t) + (y - cy) * np.sin(t), (y - cy) * np.cos(t) - (x - cx) * np.sin(t)
+    inside = (u / rx) ** 2 + (v / ry) ** 2 < 1
+    return inside & ((u / (rx - ring[0])) ** 2 + (v / (ry - ring[0])) ** 2 > 1) if ring else inside
+
+
+def corners(told):
+    c = [tuple(float(v) for v in q.split(",")) for q in told.split()]; inside = np.zeros((h, w), bool)
+    for (x0, y0), (x1, y1) in zip(c, c[1:] + c[:1]):
+        if y0 != y1: inside ^= ((y0 > y) != (y1 > y)) & (x < (x1 - x0) * (y - y0) / (y1 - y0) + x0)
+    return inside
+
+
+b = read(paint); h, w = b.shape[:2]; a = read(photo, w, h); y, x = np.mgrid[0:h, 0:w].astype(np.float32) * (1900 / w); of = os.path.basename(photo).split(".")[0]; pa, pb = paper(a), paper(b)
+over = read(os.environ["OVER"], w, h)[..., 0] if os.environ.get("OVER") else None
+
+
+def far(p, r=34):
+    """The paper under broad black: looked for further off, and then brought down to what the bare places between are, for the brightest point within reach is brighter than the paper."""
+    q = paper(p, r); bare = (p.mean(-1) > .86 * q.mean(-1)).astype(np.float32)[..., None]; return q * soft(p * bare + 1e-4 * q, 24) / soft(q * bare + 1e-4 * q, 24)
+
+
+if over is not None: near = soft(most(over, 110), 30)[..., None]; pb = pb * (1 - near) + paper(b, 4) * near      # close by a hand its shadow is no ink
+if of in ROSE: near = soft(ellipse(ROSE[of]).astype(np.float32), 4)[..., None]; pa, pb = pa * (1 - near) + far(a) * near, pb * (1 - near) + far(b) * near
+r, g, bl = pa[..., 0], pa[..., 1], pa[..., 2]
 sheet = ((r > .40) & (g > .40) & (bl < .93 * g) & (abs(r - g) < .045) & (bl > .60 * g)).astype(np.float32)      # the photograph's chart is a pale yellow, and nothing else in it is
 sheet = most(most(sheet, 40), 40 + 14, np.minimum); sheet = most(sheet, 14)      # what is thickly written over is sheet too
-y, x = np.mgrid[0:h, 0:w].astype(np.float32) * (1900 / w)
-for thing in LIES.get(os.path.basename(photo)[:-4], []):
-    if thing[0] == "o":
-        cx, cy, rx, ry, tilt, *ring = [float(v) for v in thing[2:].split()]; t = np.radians(tilt); u, v = (x - cx) * np.cos(t) + (y - cy) * np.sin(t), (y - cy) * np.cos(t) - (x - cx) * np.sin(t)
-        inside = (u / rx) ** 2 + (v / ry) ** 2 < 1
-        if ring: inside &= (u / (rx - ring[0])) ** 2 + (v / (ry - ring[0])) ** 2 > 1
-    else:
-        c = [tuple(float(v) for v in q.split(",")) for q in thing.split()]; inside = np.zeros((h, w), bool)
-        for (x0, y0), (x1, y1) in zip(c, c[1:] + c[:1]):
-            if y0 != y1: inside ^= ((y0 > y) != (y1 > y)) & (x < (x1 - x0) * (y - y0) / (y1 - y0) + x0)
+if of in SHEET: sheet = corners(SHEET[of]).astype(np.float32)
+for thing in LIES.get(of, []):
+    inside = ellipse(thing[2:]) if thing[0] == "o" else corners(thing)
     sheet[inside] = 0
+if over is not None: sheet *= 1 - over
 m = soft(sheet, 2)[..., None]
 if len(sys.argv) > 4: write(sys.argv[4], m)
 ink = np.clip(a.mean(-1) / np.maximum(pa.mean(-1), .05), 0, 1)[..., None]                     # 1 is bare paper
+if os.environ.get("INK"): ink = .15 + .85 * read(os.environ["INK"], w, h).mean(-1)[..., None]; pb = paper(b, 5)      # the paint's bars of shadow are narrow: its paper is looked for close by, and its ink only near the true ink, so that shadow and brushwork stay
 old = soft(most(np.clip((1 - b.mean(-1) / np.maximum(pb.mean(-1), .05) - .08) / .10, 0, 1), 2), 1)[..., None]      # where the paint has ink of its own
+if os.environ.get("INK"): old = old * soft(most((ink[..., 0] < .8).astype(np.float32), 7), 2)[..., None]
 new = (b * (1 - old) + pb * old) * (np.array([.13, .11, .10]) * (1 - ink) + ink)
 write(out, b * (1 - m) + new * m); print("the chart laid back over %d in a hundred of the picture" % round(100 * float(m.mean())))
