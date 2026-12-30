@@ -62,6 +62,8 @@ softness. A flame or the sun is too small and sharp for that and is a lamp. Unre
 face, because Epic numbers the landmarks of each face differently, and `marks`, which goes by number, then moves the wrong point. `body_cm` sets measures of the body (`Height`, `Waist`). `TRIALS=file.json` lays variants of one person on a
 quick sheet (`sheet.py`) without writing them into the file. A hair groom cannot be scaled or thinned: what the hair of 1796 wants, the paint must do.
 
+**A picture once more with another man in it (T283):** a new name in `shots.json` with the one man changed; copy the others' layers in `<run>/man` to the new name; then `shoot.py <run> probe,room,him <name>`, `MAN=<him> shoot.py <run> man <name>` and `shoot.py <run> still <name>`.
+
 **To have the stills painted (T283):** `../jersey-paintings.py` writes the job for `paint.ts` out of each card's `seen` and its own table of what each person is and what the paint may put right. Paint the portraits first and look at them.
 
 The project for film is `projects/Portrait` (`AYP_PROJECT`), a copy of the first with ray tracing and path tracing switched on. Never render the rooms on the card while Unreal is open: it has

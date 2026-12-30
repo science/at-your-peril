@@ -1595,6 +1595,9 @@ For the user to judge; nothing of it is in `public/` or in the game. The page to
 - **Found:** some of Epic's hair swings (`Hair_S_BobLayered`). The path tracer begins afresh whenever anything moves, so the picture was all grain. `still` in `film.py` stops it.
 - **Found:** `cards.json` tells of things that the photographs have not (a hat held on, stern windows). `SEEN` in `jersey-paintings.py` says what is there.
 - **The paint** (`jersey-paintings.py`, `paint.ts`): it keeps a face when it is told that the skin is right already. Told nothing of varnish, it made everything golden. Epic has no hair of 1796 and our neckcloths are tubes, so those two things the paint is asked to change.
+- **One thing wrong in a painting that is otherwise right** (a sack that had become a pottery jar) is mended from the painting and not from the photograph: `paint.ts` with the painting itself as its one picture, and the words "change one thing only" (as `memories-mended.json`). The rest stayed as it was.
+- **A painted chart has made-up figures.** `tools/scene/chart-back.py` takes the paint's ink out of the paper and puts the photograph's in, for nothing. What lies on the chart is told to it by its outline (`LIES`), for each photograph.
+- **Mr Lisle** is in `people.py`, by the looks in `cards.json` and the two memories already in the game. `gangway-lantern-lisle` and `supper-table-lisle` in `shots.json` have him in Mr Ashby's place: only he is photographed again, and everybody else's layers are copied from the picture with Mr Ashby.
 
 ### T274: the photographs of mission 2's opening (2026-12-29, agent-ada069676b171a887 worktree)
 

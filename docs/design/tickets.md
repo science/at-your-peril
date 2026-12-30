@@ -112,6 +112,8 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 
 ### T283. The changed faces built, and a first set of paintings for the user to judge (the user, 2026-12-29) *For the host, with dev-1 shut down.*
 
+**Built in the night of 2026-12-29 (handoff log, "T283"); waiting on the user's judgement of `.claude/night-2026-12-29/pictures/look.html`.** Taken without an answer from the user: `PrinceThree` for d'Auvergne and `AbbeTwo` for the abbé, with `PrinceOne` and `AbbeOne` built and painted as the second choices. The 21 pictures were taken again and the first set painted, for review only. **Asked of the user:** which d'Auvergne and which abbé; whether the others may be painted; whether every painted chart gets its own figures back; whether the master's old painting is replaced; Mr Lisle's looks, for `cards.json` has him straw-haired and narrow and `mission-3-sketch.md` with light brown hair and a wide mouth; and Mr Sayle's looks, for which those of `mission-3-sketch.md` are proposed (30, tall and stooping, a smooth careful oval face, fair, a little stout, the best linen aboard, slow to laugh).
+
 It carries out T281, whose rulings on each face stand, and opens the painting that T274 held back. The way of working is in `tools/scene/unreal/README.md` and `the-jersey-scenes.md` ("For the host: paint them"); last night's notes and scripts are in `.claude/night-2026-12-28/pictures/`. **The method is the approved one and no other:** the room rendered, the figure path traced in Unreal, laid in and developed, then finished by `paint.ts`. No free filter, and no hand in any picture.
 
 **A. The faces (about an hour and a half)**
