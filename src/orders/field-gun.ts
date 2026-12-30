@@ -35,6 +35,8 @@ export interface FieldGun {
   told: number;
   /** How near the first misses came: told of so many. */
   misses?: number;
+  /** The captain has had her turned with the sweeps, that her guns may bear on it (field-broadside.ts). */
+  broadside?: true;
   /** She is out of its reach, and he has said so. */
   clear?: true;
 }

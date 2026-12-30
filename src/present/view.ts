@@ -492,7 +492,7 @@ export function declinedWords(spec: OrderSpec): string {
   if (spec.kind === "repair" && spec.what === "rigging") return "The boatswain will have no more hands: his mates go on knotting and splicing as they are.";
   if (spec.kind === "repair" && spec.what === "sails") return "The sailmaker will have no more hands: he and his mates go on with the sails as they are.";
   if (spec.kind === "morning-tide") return "We'll leave her as she lies, and nothing got ready for the ground.";
-  const what = spec.kind === "sweeps" && spec.turn !== undefined ? `get the sweeps out, and turn her head to ${courseName(spec.turn)}` : spec.kind === "sweeps" && spec.work === "out" ? "get the sweeps out" : spec.kind === "make-sail" && spec.preset === "bare poles" ? "take in all sail" : spec.kind === "make-sail" ? `set ${spec.preset}` : spec.kind === "pumps" && !spec.stop ? "send men to the pumps" : describeOrder(spec);
+  const what = spec.kind === "sweeps" && spec.guns ? "turn her broadside to that gun" : spec.kind === "sweeps" && spec.turn !== undefined ? `get the sweeps out, and turn her head to ${courseName(spec.turn)}` : spec.kind === "sweeps" && spec.work === "out" ? "get the sweeps out" : spec.kind === "make-sail" && spec.preset === "bare poles" ? "take in all sail" : spec.kind === "make-sail" ? `set ${spec.preset}` : spec.kind === "pumps" && !spec.stop ? "send men to the pumps" : describeOrder(spec);
   return `We'll not ${what}.`;
 }
 
@@ -567,7 +567,8 @@ export function describeOrder(spec: OrderSpec): string {
     case "cease-fire": return "cease firing";
     case "bend": return spec.storm !== undefined ? (spec.storm ? "bend the storm canvas" : "bend the ordinary canvas again") : spec.up ? "get the spare topsails up into the tops" : `bend ${spec.name ?? "new sails"} from the sail room`;
     case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";
-    case "sweeps": if (spec.turn !== undefined) return `out sweeps, and turn her head to ${courseName(spec.turn)}`;
+    case "sweeps": if (spec.guns) return `turn her head to ${courseName(spec.turn!)} with the sweeps, for the guns to bear`;
+      if (spec.turn !== undefined) return `out sweeps, and turn her head to ${courseName(spec.turn)}`;
       return { out: "out sweeps", half: "man half the sweeps", in: "lay in the sweeps", relieve: "relieve the men at the sweeps", ready: "make the sweeps ready", stop: "hold water, and stop her" }[spec.work];
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
     case "colours": {

@@ -7,10 +7,11 @@ import { channelNight } from "../../src/cli/channel-night.ts";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
-import { drawHours, fieldPiece, FIELD_PIECE } from "../../src/orders/field-gun.ts";
+import { drawHours, fieldPiece, FIELD_PIECE, gunsBearing } from "../../src/orders/field-gun.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { ours } from "../../src/orders/world.ts";
 import { harmOf } from "../../src/present/shut-in-words.ts";
+import { sweepsState } from "../../src/orders/sweeps.ts";
 import { timeToWeighWords } from "../../src/present/sand-words.ts";
 import { keptGame } from "../support/kept.ts";
 
@@ -160,4 +161,45 @@ describe("why she must weigh", () => {
   it("but not where the sand will not dry about her", () => {
     expect(timeToWeighWords({ until: String(at(19, 16)) })).toMatch(/bar till .*Shall we weigh\?/); expect(timeToWeighWords({ until: String(at(19, 16)) })).not.toMatch(/field-piece/);
   });
+});
+
+/** Afloat again in the pool on the morning's flood, at quarters, the bar shut yet for half an hour and more, and the field-piece about to open: her head held out by the sweeps, or let swing to her anchor. */
+function underTheGun(held: boolean, from = at(27, 23)): Session {
+  const s = inThePool(2, from - 180), w = s.clock.world;
+  w.channel!.night = { low: at(23, 37), high: at(29, 46), sat: true, readied: [], dug: true, hove: true, gun: { found: at(23, 30), horseman: at(23, 50), team: from, opens: from + 30, told: 2 } };
+  execute(s, "beat to quarters"); execute(s, "veer to twenty fathoms"); execute(s, "wait 1");
+  if (held) execute(s, "turn her head out");
+  return s;
+}
+const offers = (said: string): number => said.match(/Ashby.*broadside.*Shall I/g)?.length ?? 0;
+
+describe("her broadside turned to the field-piece (the user, 2026-12-30)", () => {
+  it("held stern-on to it, the first lieutenant proposes it once, after the first shots; told no, he does not again", () => {
+    const s = underTheGun(true), w = s.clock.world, said = playOn(s, at(27, 40), () => false, () => undefined);
+    expect(gunsBearing(w, fieldPiece(w)!)).toBe(0);
+    expect(said.indexOf("A flash on the beach")).toBeGreaterThan(0); expect(said.search(/Ashby.*broadside.*Shall I/)).toBeGreaterThan(said.indexOf("A flash on the beach"));
+    expect(offers(said)).toBe(1);
+  }, 60_000);
+
+  it("yes: the sweeps turn her till the larboard guns bear, and the men at them go back to their guns; and she is hulled the less for it", () => {
+    const fought = (yes: boolean) => {
+      const s = underTheGun(true), w = s.clock.world; let fires = false;
+      const said = playOn(s, at(28, 25), (k) => (yes && k === "broadside-offered") || k === "run-out", (all) => { if (yes && !fires && /bear on that field-piece\. The sweeps are coming in/.test(all)) { fires = true; return "fire on the field-piece as they bear"; } return undefined; });
+      return { w, said, hits: fieldPiece(w)!.hits ?? 0 };
+    };
+    const turned = fought(true), lay = fought(false), me = ours(turned.w);
+    expect(turned.said).toMatch(/Ashby.*round, sir, and nine of our guns/); expect(gunsBearing(turned.w, fieldPiece(turned.w)!)).toBe(9);
+    expect(sweepsState(turned.w, me)).toBe("in"); expect(me.parties?.find((p) => p.id === "sweeps")?.from ?? {}).toEqual({});
+    // Nor does the master ask at once to have her head turned out again.
+    expect(offers(turned.said)).toBe(1);
+    expect(turned.said.slice(turned.said.search(/Ashby.*broadside.*Shall I/), turned.said.indexOf("There'll be water on the bar"))).not.toMatch(/Penhallow.*wrong way for going out/);
+    expect(turned.hits).toBeLessThan(lay.hits); expect(fieldPiece(turned.w)!.down).toBeGreaterThan(0);
+  }, 120_000);
+
+  it("riding to her anchor she is swinging to it by herself, and he says nothing; nor of a ship aground", () => {
+    const s = underTheGun(false), w = s.clock.world, said = playOn(s, at(27, 40), () => false, () => undefined);
+    expect(gunsBearing(w, fieldPiece(w)!)).toBe(9); expect(offers(said)).toBe(0);
+    const g = underTheGun(false, at(26, 30)); const fast = playOn(g, at(26, 50), () => false, () => undefined);
+    expect(ours(g.clock.world).ship.aground).toBeTruthy(); expect(fast).toMatch(/A flash on the beach/); expect(offers(fast)).toBe(0);
+  }, 120_000);
 });

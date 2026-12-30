@@ -46,6 +46,7 @@ export function shutInWords(d: Data): string | null {
       return `Lanterns at the head of the beach, sir, ${compassWords(Number(d.bearing))} of us, and horses: I can hear the chains. It's a field-piece, and they're taking the team out, ${yardsAbout(Number(d.yards))} off. ${ours}`;
     }
     case "day": return "We're on the sand yet, sir, and it's light enough for the whole of that shore to see us. There's a horseman stopped on the beach to look... He's off again, at a gallop, by the road to Saint-Brieuc. They'll have the news of us in every battery in the bay by noon.";
+    case "round": return `She's round, sir, and ${countWords(Number(d.bears))} of our guns ${Number(d.bears) === 1 ? "bears" : "bear"} on that field-piece. The sweeps are coming in, and the men are going back to their guns. (fire on the field-piece as they bear)`;
     case "miss": return d.over ? "That went over us, sir." : "That pitched short of us, sir.";
     case "clear": return "We're out of reach of that gun, sir.";
     default: return null;

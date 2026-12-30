@@ -104,6 +104,8 @@ export interface SweepsAt {
   pace?: number;
   /** They hold her where she is, backing water till the way is off her and then lying on their oars, her head kept to the helm's course: till a course, a distance or a speed is ordered of them. */
   lying?: true;
+  /** Got out to turn her to this heading that her guns may bear, and to be laid in when she is round (field-broadside.ts). */
+  forGuns?: number;
   /** Turned this way round (1 to starboard) whichever is shorter, for the room there is on that side (`turnSide`); till her head is within a right angle of it. */
   side?: 1 | -1;
   /** A distance ordered of them (`runToStop`): she is near enough its end that they back water, and should stop with so far run (m). */

@@ -16,6 +16,7 @@ import { heaveTo, tackleOf, type AnchorState } from "./anchors.ts";
 import { barWater } from "./channel.ts";
 import { soldiersOf } from "./ferry.ts";
 import { startWater } from "./lighten.ts";
+import { stepBroadside } from "./field-broadside.ts";
 import { momentOf } from "./clarity.ts";
 import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { wellFeet } from "./water.ts";
@@ -120,7 +121,7 @@ export function stepShutIn(world: World): GameEvent[] {
     tackleOf(v).filter((a) => a.hauls && a.where === "down").forEach((a, i) => { heaveTo(world, v, a.id, 10); if (i && a.work?.kind === "heave") a.work.standTold = true; });
     tell("heaves", 1);
   }
-  out.push(...stepGun(world, n));
+  out.push(...stepGun(world, n), ...stepBroadside(world));
   // Her end.
   if (wellFeet(v) >= FILLED && fieldPiece(world)) n.lost = "filled";
   // Only just on the sand, and with water on the bar yet, she may be hove off and got out: she was given up for lost at seven whatever she lacked (the user, 2026-12-30).

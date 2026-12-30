@@ -25,6 +25,7 @@ By interview:
 - **At the council the pilot marks the four landmarks with crosses, and no line and no ring** (decided here, from the rule of 2026-12-29 that the entry and the pool are the captain's to find). He used to draw the channel and ring the pool, in his words and on the card `council-chart`.
 - **The mill by night is left as it is** ("Leave it").
 - **The rest of mission 2's paintings, about forty, may be painted** by the same rules without asking again ("Yes, paint them all"), and are all shown on one page.
+- **The first lieutenant proposes to turn her broadside to the field gun, once, after its first shots** ("He suggests it"). Decided here, from the measure in `the-pilots-channel.md`, "Her broadside turned to it": he proposes it when her head is held some other way by the sweeps, and the sweeps are laid in as soon as she is round, for they are manned by the after guns' crews. Just afloat and free to swing, she comes broadside to the gun by herself in under ten minutes, and turning her gained nothing: there he says nothing for a quarter of an hour. Nor does he aground, nor in the ten minutes before it is time to weigh.
 
 ## 2026-12-30: the first paintings judged
 

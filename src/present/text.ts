@@ -1308,6 +1308,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
   "anchor-to-wait": "an anchorage to wait in", "buoy-offered": "buoying the cable",
   "on-the-sand": "what the tide will do for her", "press-off": "the sail on her, aground", "tide-lost": "lying on the sand till the morning tide", "time-to-weigh": "weighing in time for the bar", "boats-to-come": "lying to for the boats",
+  "broadside-offered": "her broadside turned to that gun",
   "surf-counsel": "the surf on the beach", "no-light": "no light seen from the shore", "early-for-men": "nobody seen on the beach", "four-next": "the passengers", "no-word-ashore": "our friends on the beach", "light-unanswered": "their light not answered", "lights-showing": "our lights showing", "stand-in-offered": "making for the place in your orders", "seats-offered": "the passengers into the boat", "boats-ready": "getting the boats ready", "call-offered": "waiting for their light", "sail-for-stream": "more sail against the stream", "wrong-ship": "the ship your orders named", "guns-idle": "the guns idle under fire", "leave-the-night": "leaving the landing for another night", "friends-gone": "our friends gone home for the night", "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "draw-shot": "another shot in the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "men-from-guns": "men for the pumps from the guns", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor, or an enemy at anchor the broadside does not bear on", "riding-sail": "sail or helm ordered at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "leave-the-day": "the rest of the day left to the officers", "make-for-port": "making for the rendezvous, both escorts struck", "rake-coming": "being raked", "rake-officer": "an officer to the guns she will rake", "beyond-good-work": "firing beyond our guns' good work", "yaw-beyond": "yawing to fire beyond the guns' best work", "heel-against": "the heel against the guns", "fighting-sail": "the courses set as she closes an enemy",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
@@ -1388,7 +1389,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return f.mark ? ["Shall we?", "Shall we go about?"] : q("Shall we go about");
-    case "sweeps": if (p.turn !== undefined) return q(`Shall I get the sweeps out, and turn her head to ${compassWords(p.turn)}`);
+    case "sweeps": if (p.guns) return q(`Shall I turn her head to ${compassWords(p.turn!)}`);
+      if (p.turn !== undefined) return q(`Shall I get the sweeps out, and turn her head to ${compassWords(p.turn)}`);
       return p.work === "in" ? ["Shall I lay in the sweeps?", "Shall I lay in the sweeps?"]
       : p.work === "relieve" ? ["Shall I relieve them with fresh hands?", "Shall I relieve them?"]
       : role === "first-lieutenant" ? ["Shall we sweep down on her? It will cost the after guns' crews.", "Shall we sweep down on her?"]
@@ -1747,6 +1749,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return ridingSailWords(f, world.officers.inquiry?.orders ?? []);
     case "spring-offered":
       return end(f.vessel ? `${cap(f.name ?? "she")} lies at anchor within gun-shot, sir, and our broadside won't bear on her.` : `${cap(f.name ?? "the battery")} bears on us, sir.`);
+    case "broadside-offered":
+      return `${f.bears === "0" ? "Not a gun of ours will bear on that field-piece" : `Only ${countWords(Number(f.bears))} of our guns will bear on that field-piece`} as she lies, sir, and they've the range of her now. The sweeps would bring her ${f.side} broadside round to it${f.out ? ", and then I'd have them in, and the men back at their guns" : ". It takes the after guns' crews, but I'd have them back at their guns, and the sweeps in, as soon as she's round"}. Shall I turn her head to ${compassWords(Number(f.heading))}, sir?`;
     case "battery-height":
       return `Their height gives them the advantage of us, sir: our ${f.guns === "carronades" ? "carronades won't reach them up there" : "guns can't be laid up there"}, and what does reach will bury itself in the earth.`;
     case "battery-low":

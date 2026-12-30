@@ -29,6 +29,7 @@ import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
 import type { ShutNight } from "./shut-in.ts";
 import type { SandVerdict } from "./channel-sand.ts";
+import { heldForGuns } from "./field-broadside.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind, type FindingKind } from "./findings.ts";
 import type { Seen } from "./officers.ts";
@@ -310,6 +311,7 @@ export function turnChecks(world: World): Seen[] {
   if ((v.anchors ?? []).some((a) => a.work?.kind === "heave" || a.work?.kind === "slip")) return [];
   // By the bank at the side of the pool, with the tide making: he waits till there is water for her stern to go round in (the whole mission played, 2026-12-28: aground aft).
   if (tideHeight(world, world.t + 300, v.ship) > tideHeight(world, world.t, v.ship) && !roomToTurn(world)) return [];
+  if (heldForGuns(world)) return [];
   const out = norm360(c.line + 180), manned = sweepsOut(v);
   if (Math.abs(norm180(v.ship.heading - out)) <= TO_TURN || headOrderedOut(world)) return [];
   return [noticed("turn-her-out", {

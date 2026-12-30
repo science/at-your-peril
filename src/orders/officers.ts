@@ -78,6 +78,7 @@ import { guideChecks } from "./channel-lead.ts";
 import { outsideChecks } from "./channel-lie-outside.ts";
 import { setChecks, standOffOrders } from "./channel-set.ts";
 import { questionLine } from "./to-the-line.ts";
+import { broadsideChecks } from "./field-broadside.ts";
 import { byTheSands, noRoomToLieTo, paceChecks, turnChecks } from "./channel.ts";
 import { letGoChecks, upInTheWind } from "./round-up.ts";
 import { questionRowing } from "./sweeps-moves.ts";
@@ -529,7 +530,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast || upInTheWind(ours(world)) ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...(upInTheWind(ours(world)) ? [] : ironsChecks(world)), ...boatChecks(world), ...surfChecks(world), ...goneChecks(world), ...answerChecks(world), ...lightsChecks(world),
-    ...(mooring(world) ? [] : turnChecks(world)), ...letGoChecks(world), ...sailAtAnchorChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...boatsReadyChecks(world), ...seatsChecks(world), ...fourNextChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast || upInTheWind(ours(world)) ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
+    ...(mooring(world) ? [] : turnChecks(world)), ...broadsideChecks(world), ...letGoChecks(world), ...sailAtAnchorChecks(world), ...paceChecks(world), ...waypointChecks(world), ...courseAgainChecks(world), ...guideChecks(world), ...boatsReadyChecks(world), ...seatsChecks(world), ...fourNextChecks(world), ...sandChecks(world), ...outsideChecks(world), ...setChecks(world), ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...castChecks(world), ...(stopped || boatsOut || fast || upInTheWind(ours(world)) ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...standInChecks(world), ...callChecks(world), ...pilotageChecks(world), ...pilotChecks(world), ...enemyFireChecks(world), ...wrongShipChecks(world), ...idleGunsChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;

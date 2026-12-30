@@ -709,6 +709,19 @@ to weigh a quarter of an hour before there is water on the bar, for it takes so 
 - **The coast is warned if she is on the sand when the day breaks** (the user, 2026-12-30: "Yes, the coast is warned"), which is at about five minutes to seven, and she gets away all the same. See "On the sand at daybreak", below. The gun by itself, or lying in the pool afloat, sets no alarm. `--alarmed` stays as an option of the levels played by themselves.
 - **Left while she is shut in,** the night is unfinished and is not written.
 
+### Her broadside turned to it (the user, 2026-12-30)
+
+Asked whether the first lieutenant should propose something when the field-piece fires at her, such as turning her broadside to it with the sweeps, the user chose "He suggests it": once, after the first shots. `src/orders/field-broadside.ts`.
+
+Measured before it was written, in the pool, from her floating at about twenty past three to twenty-five past four, her guns fired as they bore:
+
+- **Free to swing, she needs no turning.** The gun is put where none of hers bears as she lies on the sand. Afloat, she swings to the wind, and in seven to ten minutes nine guns bear, in each of six seeds. The sweeps would have her there two minutes sooner. With a yes she was hulled 5, 7 and 4 times by five minutes to four, and with a no 4, 6 and 4. So he waits a quarter of an hour (`SWINGS`) for her to do it.
+- **Her head held out by the sweeps, not a gun bears for as long as she is held.** Here he proposes it. Seeds 1 to 4: with a no, hulled 5, 5, 14 and 11 times, and with a yes 1, 6, 6 and 4, the field-piece silenced in three of the four.
+- **The sweeps must come in again.** At quarters they take the crews of the six aftermost pairs of guns. Turned and held so by them, she had nine guns bearing and three to fire, and was hulled about as often as if she had not been turned. So a yes lays them in when she is round and has steadied (`SweepsAt.forGuns`); laid in while she still swung, she ran on till no gun bore.
+- **A spring on the cable** would hold her with every crew at the guns, but takes twenty minutes to rig with a boat, which is all the time there is. He does not offer it.
+
+After a yes the master does not ask to have her head turned out again until it is time to weigh. The order to fire is the captain's, and the words when she is round name it. Told no to weighing, with her head still held out, she is to lie there longer, and he may propose it then.
+
 ### On the sand at daybreak (2026-12-30)
 
 - **Why no night warned the coast.** The field gun took the alarm out with the horseman at first light (2026-12-29). But no such night could have ended well either: day breaks at 6:55, and a ship on the sand at seven was lost there and then, whatever she lacked, though there is water on the bar till 7:36.

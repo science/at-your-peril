@@ -639,8 +639,10 @@ she touched, the more it costs to get her off: her fresh water, both bowers carr
 The French walk the sands at low water. If she is still inside when the tide has left her, one of their horsemen finds her about then, and goes to Erquy for a gun.
 From two to about half past three in the morning a field-piece comes down on to the beach. You hear the horses and see the lanterns, and the first lieutenant tells you where it lies and how far off.
 
-- **You can hardly answer it.** It is an eight-pounder, and does good work at nine hundred yards and some at sixteen hundred. Your carronades will not reach so far with any use, and she cannot turn until
-  she floats.
+- **On the sand you can hardly answer it.** The French put it where your guns do not bear, and she cannot turn until she floats.
+- **Afloat you can.** In the pool it is about five hundred yards off, which your carronades will reach. Left to swing to her anchor, she comes round in under ten minutes till one broadside bears on it: `fire on the field-piece
+  as they bear`. If you have had her head turned out with the sweeps, no gun will bear. The first lieutenant then proposes, once, to turn her broadside to it. The men at the sweeps are the after guns' crews, so he has the
+  sweeps laid in as soon as she is round, and gives you the word when the guns bear.
 - **It hits.** In the dark most of its shot go wide. As the light comes, after six, they do not. Each does what any shot does: men are killed and wounded, guns are dismounted, and there may be holes that
   are above water only until the tide comes back.
 - **Get out of its reach.** From the pool she floats at about twenty past three, and there is water for her on the bar from about four until twenty-five to eight. The first lieutenant asks to weigh as soon as she would be in time for it. Before that, have her head

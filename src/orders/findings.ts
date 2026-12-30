@@ -112,6 +112,8 @@ export const FINDINGS = {
   // knocked about. Remarks, with no order proposed.
   "battery-height": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause", reask: ONCE },
   "battery-low": { role: "master", nature: "opportunity", about: "quarters", closedBy: "cause", reask: ONCE },
+  // The field-piece brought down to her in the pilot's pool (field-broadside.ts): the first lieutenant would turn her broadside to it. Once.
+  "broadside-offered": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true, presses: true },
   "coming-up-hard": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   // The first lieutenant's offer when the captain orders fire with no gun run out (every-order-understood.md, O1).
   "run-out": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },

@@ -234,7 +234,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     }
     // Got out to turn her where she lies: the course goes with them, an order of its own to the helm (the-pilots-channel.md, PC6).
     const turn: OrderSpec | null = spec.turn === undefined ? null : { kind: "steer", heading: spec.turn };
-    if (turn && turnsAtAnchor(v, turn)) issueOrder(world, turn, v);
+    if (turn && turnsAtAnchor(v, turn)) { issueOrder(world, turn, v); if (spec.guns && v.sweeps) v.sweeps.forGuns = spec.turn!; }
     order.status = "completed";
     return order;
   }

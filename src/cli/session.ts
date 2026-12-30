@@ -3001,7 +3001,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "sweeps": {
       // As the order on deck is answered, with what it costs the guns at quarters (the agent's UAT, 2026-12-19).
       const said = ours(world).sweeps?.said;
-      const turning = spec.turn !== undefined && sweepsOut(ours(world)) ? `I'll bring her head round to ${courseWords(spec.turn)}, and hold it there.` : "";
+      const turning = spec.turn !== undefined && sweepsOut(ours(world)) ? spec.guns ? `I'll bring her head round to ${courseWords(spec.turn)}, and lay them in when she's there.` : `I'll bring her head round to ${courseWords(spec.turn)}, and hold it there.` : "";
       return said ? [said.master, turning, said.lieutenant ?? ""].filter(Boolean).join(" ") : "Aye aye, sir.";
     }
     case "repair": { const last = ours(world).repairs?.last; return last ? repairWords(last, spec) : "Aye aye, sir."; }

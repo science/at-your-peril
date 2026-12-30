@@ -144,7 +144,8 @@ export type OrderSpec =
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
   /** The sweeps out, half, in, or fresh men to them (sweeps.md): an officer's proposal, carried out at once. "ready": made ready to go out; "stop": water backed till the way is off her (T271). */
   /** `turn`: got out at an anchor to bring her head round to this and hold it there (deg true; the-pilots-channel.md, PC6). */
-  | { kind: "sweeps"; work: SweepsWork; turn?: number }
+  /** `guns`: with it, that her broadside may bear on the field-piece: laid in again as soon as she is round, for their men are wanted at the guns (field-broadside.ts). */
+  | { kind: "sweeps"; work: SweepsWork; turn?: number; guns?: true }
   /** A repair by a party of men (repairs.ts): the leak fothered, a mast section fished. */
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" | "idlers" }
   /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */
