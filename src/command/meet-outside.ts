@@ -24,7 +24,7 @@ const MEETINGS: readonly RegExp[] = [
   new RegExp(`\\b${TOLD}${WE}(?:meet|collect|pick up|take up|recover|wait for)(?: up)?(?: with)? ${BOATS} ${OUT}`),
   new RegExp(`\\b${TOLD}${WE}pick ${BOATS} up ${OUT}`),
   new RegExp(`\\b(?:and |then )*${TELL} ${BOATS} (?:to )?${JOIN}`),
-  new RegExp(`\\b(?:and |then )*(?:${BOATS}(?:'ll)? ${MAY}|and ${MAY})?${JOIN}`),
+  new RegExp(`\\b(?:and |then )*(?:${BOATS}(?:'ll|'s|'re|'s got|has|have)? ${MAY}|and ${MAY})?${JOIN}`),
 ];
 
 /** The rest of the line, order by order: the anchor, the ship going out, and the boats sent in again. */

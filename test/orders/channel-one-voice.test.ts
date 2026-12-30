@@ -273,11 +273,26 @@ it("a captain who types nothing but next is reminded as he runs on: letting the 
 
 describe("what a captain says to two boats, and to a no", () => {
   const riding = keptWorld(() => { const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); w.t = at(18); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); execute(s, "let go the anchor"); runTo(s.clock, w.t + 200); return w; });
-  it.each<[string, RegExp]>([["only the cutter, leave the jolly boat where she is", /Hoist out the cutter, aye aye/], ["set the topsails when the anchor's up", /Shall I weigh first/], ["send them in again", /royalists|soldiers/]])("%s", (line, is) =>
+  it.each<[string, RegExp]>([["only the cutter, leave the jolly boat where she is", /Hoist out the cutter, aye aye/], ["set the topsails when the anchor's up", /Shall I weigh first/], ["send them in again", /Land the passengers|royalists/]])("%s", (line, is) =>
     expect(say(createSession(riding(), { scenario: "pilots-channel", seed: 1, autoPause: "off" }), line)).toMatch(is));
   it("\"no, keep her here\" of the jolly boat is a no, and no order to the ship", () => {
     const w = riding(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
     w.officers.inquiry = { kind: "jolly-offered", role: "master", at: w.t, facts: {}, proposal: { kind: "guide", want: "lie" } } as never;
     const got = say(s, "no, keep her here"); expect(got).toMatch(/We'll not send the jolly boat/); expect(got).not.toMatch(/weigh|[Hh]eave/); expect(w.officers.inquiry).toBeFalsy();
   });
+});
+
+it("the boats recalled are both recalled", () => {
+  const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+  w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.t = at(17, 30); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+  execute(s, "let go the anchor"); runTo(s.clock, w.t + 200); execute(s, "send both boats for the soldiers"); runTo(s.clock, w.t + 480); tick(s, 0);
+  const got = say(s, "recall the boats"); expect(got).toMatch(/[Rr]ecall the cutter/); expect(got).toMatch(/The jolly boat will come off/);
+});
+
+it("a boat sent in as the anchor comes up is sent for one load, and is to follow", () => {
+  const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+  w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.t = at(17, 50); Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 });
+  execute(s, "let go the anchor"); runTo(s.clock, w.t + 900); if (w.officers.inquiry) execute(s, "no"); w.shoreParties!.find((p) => p.ferried)!.place = w.shorePlaces![0]!.id; execute(s, "weigh anchor"); if (w.officers.inquiry) execute(s, "no");
+  const got = say(s, "send the cutter for the soldiers"); expect(got).toMatch(/one load, and she must follow us/); expect(got).not.toMatch(/to and fro/);
+  expect(say(s, "send the cutter back in for one more load, and she's to meet us outside")).toMatch(/come out to us over the bar/);
 });

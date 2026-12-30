@@ -19,6 +19,7 @@ import { rangeWords } from "../core/distance.ts";
 import type { OfKind } from "./kinds.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
 import { standsOffFor, standsOffSand } from "../orders/channel-way.ts";
+import { guideAway } from "../orders/channel.ts";
 import { mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
@@ -75,6 +76,8 @@ export interface ParseContext {
   watch?: { names: Record<string, string>; her?: string };
   /** Our own boats away, and the prizes we have taken: an order addressed to one of them is answered as such (addressee.ts). */
   ours?: { boats: string[]; prizes: string[] };
+  /** The jolly boat is away for the soldiers (ferry.ts), or down the channel with her light: no vessel by herself, and not among `ours`. */
+  jollyOut?: true;
   /** Vessels struck to us with no prize crew of ours yet (T174, item 3): a signal to one is the signal midshipman's to answer. */
   struck?: string[];
   /** Our guns held for the captain's word (T130, 3): a bare "fire" is the word, a broadside now. Else it is asked which. */
@@ -214,6 +217,7 @@ export function contextFor(world: World): ParseContext {
   const boats = world.ships.filter((v) => v !== me && isOurBoat(world, v.id)).map((v) => v.id);
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
+  if (soldiersOf(world)?.ferried?.jolly || guideAway(world)) ctx.jollyOut = true;
   const struck = world.convoy?.vessels.filter((x) => x.state === "struck").map((x) => x.id) ?? [];
   if (struck.length) ctx.struck = struck;
   if (me.guns?.fire === "held") ctx.heldForWord = true;

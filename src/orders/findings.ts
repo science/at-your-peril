@@ -351,7 +351,7 @@ export const FINDINGS = {
   // A move ordered with no sail on her and the sweeps in, near the ground (sweeps-moves.ts, T273).
   "row-her": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
   "line-first": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
-  "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause" },
+  "turn-her-out": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: { after: 1800, factor: 2, cap: 7200 } }, // told no, he asked again five minutes after (T284)
   // The master's, heading down into the channel with too much way on her (the user, 2026-12-26): once. The clock stops: the bar is five minutes off.
   "channel-pace": { role: "master", nature: "strain", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true, presses: true },
   // Clear of what he turned her from with the captain's yes: back to what the captain had ordered? (course-again.ts)

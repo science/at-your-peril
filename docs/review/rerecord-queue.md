@@ -47,6 +47,7 @@ also whether there is any way yet to get the men off (`of: "way-off"`). `measure
 
 **A third newcomer's words (2026-12-30, `mission-2-newcomer-2.md`): more wordings of verbs that Jev has.** The lexicon reads them (`plain-service.ts`, `plain-questions.ts`). `full_and_by`: "keep her as close to the wind as she'll go". The marks' bearing: "what bearing is the
 spire?". The light shown: "give them one light in answer". `slip_cable`: "slip the kedge". The way to a place: "how long to reach the entry?". The anchor asked after, with `of: "weigh"` from the words (`readPlainAsk`): "how long would it take to weigh?".
+Added in the bad nights, the same day: "send them in again" and "send both boats in again" (both boats for the soldiers); "only the cutter, leave the jolly boat where she is" (`hoist_out`); "set the topsails when the anchor's up" (sail and weigh); "heave in the cable" (to a short stay); "when will the bar be shut?"; "send the cutter back in for one more load, and she's to meet us outside" (`meet-outside.ts`).
 
 **The patrol lugger (2026-12-26), a prototype level, not in the career.** New wordings of `show-light` read by the lexicon, to be taught to Jev only if the lugger joins mission 2: "show three lights", "warn the boat", "tell the boat to lie close" (three: danger, lie close), "show one light to the boat" (one). No new intent.
 

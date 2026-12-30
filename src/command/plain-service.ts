@@ -123,6 +123,8 @@ export function plainFirst(text: string, ctx: ParseContext): string | typeof NOT
   }
   if (!ctx.service) return null;
   if (LEFT_BE.test(said)) return NOT_READ;
+  // Both boats, in the pilot's channel, and no landing place called "again".
+  if (ctx.marks.some((m) => m.place && m.id === "entry") && /^send (?:them|(?:both |our )*boats|both(?: of them)?) (?:back )?(?:in|ashore|back)(?: again| once again| 1 more time| for more| for another load)+$/.test(said)) return "send both boats for the soldiers";
   if (AND_BACK.test(said) && /^(?:land|send|take|put|row|fetch|get|bring|pick)\b/.test(said)) return said.replace(AND_BACK, "");
   const afloat = ctx.ours?.boats ?? [], out = afloat.length > 0, channel = ctx.marks.some((m) => m.place && m.id === "entry");
   // The boat still aboard is taken in to the shore; in the water, she is taken in to the ship.
@@ -331,7 +333,6 @@ const CHANNEL: readonly Row[] = [
   [new RegExp(`^what (?:bearing|compass bearing)(?: (?:is|has|on|does))? ${LAND_MARK}(?: (?:on|at|have|bear|now|from (?:here|us)))*$`), (_, a) => `take a bearing of the ${a}`],
   [/^how long (?:(?:till|until|before|for) (?:we|she|us)(?: (?:are|is|get|reach|make|come|arrive|to reach|to get))?(?: (?:at|to))?|(?:will|would) it (?:take|be)(?: us| her)? (?:to|till|until|before)(?: (?:we|she))?(?: (?:reach|get|make|are|is|come|sail))?(?: (?:to|at))?|to (?:reach|get to|make)|is it to) entry$|^(?:when|how soon) (?:will|shall|do|can) (?:we|she) (?:be at|reach|get to|make|arrive at) entry$/, "how do we get to the entry"],
   [/^bring (?:her|us|ship) to(?: an)? anchor (?:in|in to) pool$|^(?:come|bring up) to anchor in pool$|^(?:anchor|moor) (?:her|us|ship) in pool$/, "anchor in the pool"],
-  [/^send (?:them|(?:both |the |our )*boats|both(?: of them)?) (?:back )?(?:in|ashore|back)(?: again| once again| 1 more time| for more| for another load)+$/, "send both boats for the soldiers"],
   [new RegExp(`^send ${BOAT}(?: (?:back|in|again|over|ashore|out))+ for soldiers$`), (_, b) => `send the ${boatNamed(b!)} for the soldiers`],
   [/^(?:stand|steer|go|sail|come|head|run)(?: (?:her|on))? in(?: now)?,? (?:keeping|with|and keep|holding) .*(?:rock|mill|marks).*(?:rock|mill|in line|in 1|together|marks).*$/, "take her in"],
   [/^(?:are|is) (?:we|i|she|am i) (?:on marks|lined up|in line|left of line|right of line|off line|on line|east of line|west of line)$|^am i on line$|^how far off line are we$|^which side of (?:line|marks) are we$|^(?:what|where) are marks$|^which marks$|^(?:can|do) (?:you|we) see marks$|^(?:show|tell|call)(?: me)? marks$|^what marks (?:do|should) (?:i|we) (?:steer by|follow|use)$|^have you got marks$|^point out marks$|^are (?:2 )?lights in line$|^do you have marks$|^(?:find|look for) marks$/, "are we on the line"],
@@ -458,7 +459,8 @@ export function boatsEach(clause: string, ctx: ParseContext): string[] | null {
   if (ctx.service === "take-off" && BOATS_FOR.test(said)) return PULLING.map((id) => `send the ${name(id)} for them`);
   const verb = TOGETHER.find(([re]) => re.test(said))?.[1];
   if (!verb) return null;
-  const afloat = PULLING.filter((id) => ctx.ours?.boats.includes(id));
+  // Recalled together, the jolly boat with them: the cutter was called back alone, and the other went on for the soldiers (T284).
+  const afloat = PULLING.filter((id) => ctx.ours?.boats.includes(id) || (id === "jolly-boat" && ctx.jollyOut));
   // Readied, and with none of them in the water stood down again: the two of them.
   if (verb === "clear away") return PULLING.map((id) => `clear away the ${name(id)}`);
   if (!afloat.length && /^(?:stow|secure) /.test(said)) return PULLING.map((id) => `secure the ${name(id)}`);
