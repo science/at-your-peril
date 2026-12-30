@@ -112,7 +112,7 @@ def wear(name):
     return meshes
 
 
-WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-up"], "AbbeTwo": ["specs-up"], "Renouf": ["ring"]}           # on the head itself (coat/worn.py), and turns with it
+WORN = {"Corlay": ["cap"], "Abbe": ["specs-up"], "AbbeOne": ["specs-down"], "AbbeTwo": ["specs-down"], "Renouf": ["ring"]}           # on the head itself (coat/worn.py), and turns with it
 
 
 OF = {"cap": "linen", "hood": "cloak", "specs": "steel", "ring": "gold"}

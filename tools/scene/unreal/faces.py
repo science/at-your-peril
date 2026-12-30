@@ -66,9 +66,11 @@ LOOKS = {
     # His head back and his eyes half shut, taking the value of the place.
     "heavy": dict(head=(-8, -9, 3), eyes=(4, 7), look=-10, face=dict(eyeBlink=.30, eyeSquintInner=.24, eyeCheekRaise=.14, browRaiseOuter=.10, mouthPressU=.16, mouthPressD=.16, mouthCornerPullR=.12, jawChinRaiseD=.10)),
     # Tells us honestly what he does not know.
-    "honest": dict(head=(4, 9, 3), eyes=(0, -9), look=10, face=dict(browRaiseIn=.34, browRaiseOuter=.24, browLateral=.10, eyeSquintInner=.18, mouthPressU=.14, mouthPressD=.14, mouthCornerDepress=.12, jawOpen=.02)),
+    "honest": dict(head=(4, 9, 3), eyes=(0, -9), look=10, face=dict(browRaiseIn=.34, browRaiseOuter=.24, eyeCheekRaise=.46, eyeSquintInner=.18, mouthCornerPull=.42, mouthDimple=.24, mouthPressU=.10, mouthPressD=.10, noseNasolabialDeepen=.18, jawOpen=.02)),
+    # The master's face when nothing is wrong, and that is most days (the user, 2026-12-29: "jollier").
+    "kindly": dict(head=(5, 3, -3), eyes=(0, 0), look=16, face=dict(browRaiseIn=.10, browRaiseOuter=.18, eyeCheekRaise=.46, eyeSquintInner=.20, mouthCornerPull=.42, mouthDimple=.26, mouthPressU=.10, mouthPressD=.10, noseNasolabialDeepen=.25)),
     # Stiff, watching what is being done to his chart.
-    "stiff": dict(head=(10, 10, 0), eyes=(8, 14), look=8, face=dict(browDown=.26, browLateral=.20, eyeSquintInner=.22, mouthPressU=.36, mouthPressD=.36, mouthCornerDepress=.16, jawClench=.4)),
+    "stiff": dict(head=(10, 10, 0), eyes=(8, 14), look=8, face=dict(browDown=.26, browLateral=.20, eyeSquintInner=.22, mouthPressU=.36, mouthPressD=.36, eyeCheekRaise=.20, jawClench=.2)),
     # He has heard it all, and leaves it to us.
     "leaves": dict(head=(4, 2, -3), eyes=(0, 0), look=8, face=dict(browRaiseIn=.32, browLateral=.10, eyeSquintInner=.16, eyeBlink=.06, mouthPressU=.16, mouthPressD=.16, mouthCornerPull=.08, jawChinRaiseD=.08)),
     # Puzzled, loyal, and a little amused.
@@ -77,10 +79,10 @@ LOOKS = {
     "counting": dict(head=(3, 15, 0), eyes=(3, 18), look=6, face=dict(browDown=.20, browLateral=.24, eyeSquintInner=.24, mouthPressU=.18, mouthPressD=.18, mouthLipsTightenU=.14)),
     "troubled": dict(head=(-25, 4, -2), eyes=(-13, 2), look=0, face=dict(browRaiseIn=.34, browLateral=.32, browDown=.12, eyeSquintInner=.24, mouthPressU=.24, mouthPressD=.24, mouthCornerDepress=.14)),
     # Mr Penhallow, from under his brows; at his sum, his head bent; pensive and not afraid; and at the sky.
-    "stolid": dict(head=(1, 12, 0), eyes=(0, -12), look=6, face=dict(browRaiseOuter=.18, browLateral=.10, eyeSquintInner=.16, mouthPressU=.16, mouthPressD=.16)),
-    "sums": dict(head=(8, 27, 2), eyes=(3, 18), look=0, face=dict(browDown=.16, browLateral=.22, eyeSquintInner=.28, jawOpen=.05, mouthLipsTightenU=.12)),
-    "doubtful": dict(head=(5, 7, -8), eyes=(-3, -5), look=6, face=dict(eyeSquintInnerL=.50, eyeCheekRaiseL=.32, eyeBlinkL=.16, browDownL=.30, browRaiseOuterR=.32, eyeSquintInnerR=.16, mouthCornerDepressR=.42, mouthPressU=.20, mouthPressD=.20)),
-    "weather": dict(head=(-46, -5, 0), eyes=(-10, -4), look=0, face=dict(browDown=.20, browLateral=.18, eyeSquintInner=.42, eyeCheekRaise=.20, mouthPressU=.24, mouthPressD=.24, mouthCornerDepress=.10)),
+    "stolid": dict(head=(1, 12, 0), eyes=(0, -12), look=6, face=dict(browRaiseOuter=.18, eyeCheekRaise=.32, eyeSquintInner=.20, mouthCornerPull=.24, mouthDimple=.22, mouthPressU=.16, mouthPressD=.16, noseNasolabialDeepen=.18)),
+    "sums": dict(head=(8, 27, 2), eyes=(3, 18), look=0, face=dict(browDown=.16, browLateral=.22, eyeSquintInner=.28, eyeCheekRaise=.30, mouthCornerPull=.10, jawOpen=.05, mouthLipsTightenU=.12)),
+    "doubtful": dict(head=(5, 7, -8), eyes=(-3, -5), look=6, face=dict(eyeSquintInnerL=.50, eyeCheekRaiseL=.32, eyeBlinkL=.16, browDownL=.30, browRaiseOuterR=.32, eyeSquintInnerR=.16, eyeCheekRaiseR=.24, mouthCornerPullL=.22, mouthDimpleL=.24, mouthCornerDepressR=.16, mouthPressU=.20, mouthPressD=.20)),
+    "weather": dict(head=(-46, -5, 0), eyes=(-10, -4), look=0, face=dict(browDown=.20, browLateral=.18, eyeSquintInner=.42, eyeCheekRaise=.40, mouthPressU=.24, mouthPressD=.24, mouthCornerPull=.14)),
     # Renouf, placid; seeing a harbour in the beams overhead; and his small eyes gone in a smile.
     "placid": dict(head=(3, 3, 1), eyes=(0, 0), look=6, face=dict(eyeBlink=.24, eyeSquintInner=.16, eyeCheekRaise=.10, mouthPressU=.12, mouthPressD=.12)),
     "roof": dict(head=(20, -15, 3), eyes=(8, -14), look=0, face=dict(browRaiseIn=.20, browRaiseOuter=.24, eyeSquintInner=.12, mouthPressU=.08, mouthPressD=.08)),
