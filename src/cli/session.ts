@@ -495,6 +495,7 @@ function onEvent(s: Session, e: GameEvent): void {
     // The landing left for another night (T178 part 2): nothing more happens tonight.
     const last = !!e.data.last, taking = s.clock.world.service?.how === "take-off";
     s.pending.push("", ...ending(s, "The night is over", [...lastOfNight(s.clock.world), last ? `(The night is over, and the landing is given up${oneNight(s.clock.world) ? ": the service has failed" : ""}. Quit to leave it.)` : `(The night is over: ${taking ? "the passengers are left" : "the landing is left"} for tomorrow. Quit to leave it.)`]));
+    if (s.clock.world.channel) s.clock.world.channel.over = true; // or the page still asked him to bring her to the entry
     s.dayEnded = true;
     pause(s.clock);
   }

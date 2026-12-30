@@ -252,7 +252,10 @@ const propose = (world: World, step: LevelStep): void => { world.levelOrders!.pr
 /** The step told in answer to "what now?": a yes to it gives the order, as a yes to the reminder does, and an officer's question that was open before it is put again after. `words`: what he was told. */
 export function toldStep(world: World, words: string): void {
   const step = levelStep(world);
-  if (world.levelOrders && step?.remind?.endsWith(")") && words.includes(step.remind)) propose(world, step);
+  if (!world.levelOrders || !step) return;
+  if (step.remind?.endsWith(")") && words.includes(step.remind)) return propose(world, step);
+  // The order that he puts after the aim itself ("she'd have to have sail on her. (set the topsails)"), there being nothing to remind of.
+  if (!step.remind && /\((?!orders: )[^()]+\)$/.test(words)) propose(world, { ...step, remind: words });
 }
 
 /** A reminder is answered yes or no within this long (s). */

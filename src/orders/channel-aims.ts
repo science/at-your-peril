@@ -146,6 +146,27 @@ export function standingOff(world: World, order: string): boolean {
   return (spec?.kind === "full-and-by" && status === "active" && spec.tack === side) || (h.kind === "wind" && !!h.full && (h.twa > 0 ? "starboard" : "larboard") === side);
 }
 
+/** Under way in the channel with water on the bar: pulled up to the line, and the topsails set there. Null when the sweeps alone are to take her out. */
+function sailOut(world: World, sweeps: ReturnType<typeof sweepsServe>, out: string, shuts: string): LevelStep | null {
+  if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
+  // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails there and then. They are for the line, as the master has it; and they must be
+  // spoken of now, for in the dark nobody can say where she lies once she has left the pool, and under the sweeps alone the ebb has her on the sand (measured, T277).
+  if (aimAbout(world, LINE)) return {
+    aim: `The master is pulling her up to the line. Have the topsails set when she is there: then ${out}, before the bar shuts at ${shuts}.`,
+    remind: "The master's pulling her up to the line, sir, and she'll want her topsails there: she's slow under the sweeps, and the tide won't wait. Shall he set them as soon as she's up to it? (set the topsails)",
+  };
+  // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
+  if (sailServes(world, sweeps) && (hisLine(world) || lineFirst(world))) return {
+    aim: `Have the master pull her up to the line under the sweeps, and the topsails set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+    remind: `There's no room for her to pay off in where she lies, sir: the master would have her pulled up to the line with the sweeps, and the topsails set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her up to the line; set the topsails)`,
+  };
+  if (sailServes(world, sweeps)) return {
+    aim: `Set the topsails, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
+    remind: `She's slow under the sweeps, sir, and she'll lie the channel under her topsails: there's water on the bar till ${shuts}, and none after it. Shall I set them?${toDo(["set the topsails", ...outOrders(world, sweeps)])}`,
+  };
+  return null;
+}
+
 export function channelStep(world: World): LevelStep | null {
   const c = world.channel;
   if (!c) return null;
@@ -210,22 +231,8 @@ export function channelStep(world: World): LevelStep | null {
       aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: let go the anchor in the pool, and go out on the morning tide.`,
       remind: `There's no water on the bar now, sir, till ${aboutTimeWords(shut.opens)}, and the water's leaving us here. Shall we let go the anchor, and lie for the morning tide? (let go the anchor)`,
     };
-    if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
-    // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails there and then. They are for the line, as the master has it; and they must be
-    // spoken of now, for in the dark nobody can say where she lies once she has left the pool, and under the sweeps alone the ebb has her on the sand (measured, T277).
-    if (aimAbout(world, LINE)) return {
-      aim: `The master is pulling her up to the line. Have the topsails set when she is there: then ${out}, before the bar shuts at ${shuts}.`,
-      remind: "The master's pulling her up to the line, sir, and she'll want her topsails there: she's slow under the sweeps, and the tide won't wait. Shall he set them as soon as she's up to it? (set the topsails)",
-    };
-    // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
-    if (sailServes(world, sweeps) && (hisLine(world) || lineFirst(world))) return {
-      aim: `Have the master pull her up to the line under the sweeps, and the topsails set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
-      remind: `There's no room for her to pay off in where she lies, sir: the master would have her pulled up to the line with the sweeps, and the topsails set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her up to the line; set the topsails)`,
-    };
-    if (sailServes(world, sweeps)) return {
-      aim: `Set the topsails, and take her out by the channel, ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
-      remind: `She's slow under the sweeps, sir, and she'll lie the channel under her topsails: there's water on the bar till ${shuts}, and none after it. Shall I set them?${toDo(["set the topsails", ...outOrders(world, sweeps)])}`,
-    };
+    const sail = sailOut(world, sweeps, out, shuts);
+    if (sail) return sail;
     // The hour gone by with her coming down to it: there is water enough yet, and none to turn back in (channel-sand.ts, `clearsYet`).
     if (!shut && bar && bar.from > world.t) return {
       aim: `She is going out over the bar on the last of the water: hold on ${out}, and touch nothing, till she is over it.`,
@@ -259,6 +266,9 @@ export function channelStep(world: World): LevelStep | null {
   if (shut && friendsGone(world) && !onErrand(world, "land")) return { aim: `There is no water left for a boat to come to the beach. ${shutAim(world, shut.opens, out)}` };
   // In the channel yet, with water on the bar: "Shall we stand out to sea?", and to a yes the master could only say that the way out was by the channel (2026-12-30).
   if (friendsGone(world) && !onErrand(world, "land") && !sand && bar && stage !== "offing" && byTheLine(me.ship).along >= BAR_FROM) {
+    // The counsel for her sails is the same, whoever has been landed: told to set the topsails where she lay, to leeward of the line, she was on the bank in a minute.
+    const sail = me.crew.moored ? null : sailOut(world, sweeps, out, shuts);
+    if (sail) return sail;
     const orders = outOrders(world, sweeps);
     return {
       aim: `There is no water left for a boat to come to the beach. Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts at ${shuts}.`,

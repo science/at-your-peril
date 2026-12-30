@@ -47,6 +47,19 @@ describe("the friends gone with nobody landed, and she in the pool", () => {
     expect(morning(-4, "moored").step.aim).toMatch(/no water left for a boat to come to the beach\. The bar is shut till .*: lie in the pool/);
     expect(morning(-0.1, "moored").step.aim).toMatch(/no water left for a boat to come to the beach\. The bar is shut till .*: weigh, and stand north by west/);
   });
+  it("under way in the pool, she is to be pulled up to the line before any sail is set, as she would be with them landed", () => {
+    const { w, step } = morning(0.5, "under way"), me = ours(w);
+    delete (me.crew as { moored?: unknown }).moored;
+    execute(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), "out sweeps");
+    const now = channelStep(w)!;
+    expect(step.aim).toMatch(/Take her out by the channel|no water left/);
+    expect(`${now.aim} ${now.remind ?? ""}`).not.toMatch(/stand out to sea/i);
+  });
+  it("the landing given up, the aim is no longer the entry", () => {
+    const w = start(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    execute(s, "call off the landing"); execute(s, "yes");
+    expect(s.dayEnded).toBe(true); expect(channelStep(w)!.aim).toBe("The night is over.");
+  });
   it("with water on the bar he asks to get her out by the channel, and not to stand out to sea from where she cannot", () => {
     const { step, s } = morning(0.5, "moored");
     expect(step.remind).toMatch(/There's water on the bar till .*Shall we get her out\? \(.*steer north by west\)$/);
