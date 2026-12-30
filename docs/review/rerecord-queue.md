@@ -93,6 +93,9 @@ The lexicon reads "anchor outside the sands", "lie outside and send the boats in
 description wants "or outside the sands, leaving the work to the boats"; "outside" is read from the words (`anchorValues`). Jev lines to add: "I'd rather not risk her on the bar, let her lie to seaward of the sands", "find us a berth clear of the banks and let the boats see to it",
 "bring up outside the bar, the cutter can do the rest".
 
+**"Ask the soldiers to put a lantern on the white rock" (2026-12-29), the pilot's channel.** Intent `{ kind: "rock-light"; mill?: true }`: the captain's own idea, spoken of by nobody in the game, so its words are any captain's.
+A verb `rock_light` ("have a lantern or light set on the white rock ashore, for the ship to steer by"), with `mill` for one asked for at the mill. Fixture group `rock-light`.
+
 **"Have the boats meet us outside" (2026-12-28), the pilot's channel.** Intent `{ kind: "meet-outside" }`, no slots: the boats fetching the soldiers are to come out to the ship over the bar, and not to the pool. The lexicon takes the whole plan apart (`meetApart`, `src/command/meet-outside.ts`; fixture
 group `meet-outside`): "send both boats for one more load and meet them outside the bar", "weigh and go out while the boats fetch another load". New verb `boats_meet_outside`: "Have the boats that are at the beach come out to the ship outside the channel, the ship having gone out without them: 'have the boats meet us
 outside', 'they can follow us out'". Jev lines to add: "we'll be waiting for them clear of the banks", "let them find us in the offing when they've loaded".

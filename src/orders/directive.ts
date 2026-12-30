@@ -238,6 +238,7 @@ export type DeckIntent =
   | { kind: "turn-away" }
   /** The boats at work ashore are to meet the ship outside the pilot's bar, and not where they left her (channel-meet.ts). */
   | { kind: "meet-outside" }
+  | { kind: "rock-light"; mill?: true }
   /**
    * The French fleet's night signals counterfeited (the-false-lights.md; the prototype level alone): a call and so many guns, or the signal
    * whose meaning is on the slate (`means`); guns added to one just made; a cask put over with a lantern; or a question,
@@ -333,7 +334,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, embark: true, "night-signal": true, "draw-off": true, "turn-away": true, "meet-outside": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, embark: true, "night-signal": true, "draw-off": true, "turn-away": true, "meet-outside": true, "rock-light": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

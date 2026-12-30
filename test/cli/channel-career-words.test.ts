@@ -21,10 +21,10 @@ import { keptWorld } from "../support/kept.ts";
 const start = keptWorld(() => pilotsLevel(1));
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
-/** Over the bar in the dark with topsails set, the four ashore and the pilot pulling after her in the jolly boat. */
+/** Over the bar in the dark with topsails set, the four ashore and the jolly boat pulling after her. */
 function overTheBar(u = 2): World {
   const w = start(), me = ours(w);
-  Object.assign(me.ship, onTheLine(-2300), { heading: PILOTS_LINE + 180, u, v: 0 });
+  Object.assign(me.ship, onTheLine(-2520), { heading: PILOTS_LINE + 180, u, v: 0 });
   w.t = (19 - 8) * 3600; me.lights = "darkened";
   w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.service!.ended = "landed";
   w.channel!.guide = { stage: "coming", want: "lie", ...onTheLine(-2000) };
@@ -36,7 +36,7 @@ const session = (w: World) => createSession(w, { scenario: "pilots-channel", see
 const moved = PELICAN_PEOPLE.filter((p) => p.role !== "first-lieutenant" && p.role !== "second-lieutenant").map(({ role, name, short }) => ({ role, name, short }))
   .concat({ role: "first-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle" }, { role: "second-lieutenant", name: "Mr William Sayle", short: "Mr Sayle" });
 
-describe("the pilot pulling after her", () => {
+describe("the jolly boat pulling after her", () => {
   it("next has him heave to for the boat, and does not say that there is nothing to wait for", () => {
     const s = session(overTheBar()), said = say(s, "next");
     expect(said).toMatch(/Shall we heave to for her\?/);
@@ -52,16 +52,9 @@ describe("the pilot pulling after her", () => {
   }, 60_000);
 });
 
-describe("the pilot left behind", () => {
-  it("is not at the council in the week, and the morning says where he is", () => {
+describe("the jolly boat left behind", () => {
+  it("the pilot was not in her: he is at the council in the week", () => {
     const w = overTheBar(), s = session(w); s.dayEnded = true;
-    const night = channelNight(s)!; expect(night.pilotLeft).toBe(true);
-    const c = channelNightEnded({ ...newCareer("Thomas Hale"), service: { channel: true, pilot: "smuggler" } }, night, 6);
-    expect(companyOf(c, c.service!.week!).sitters.map((x) => x.name)).not.toContain("Renouf");
-    expect(c.service!.evening).toMatch(/Renouf/);
-  });
-  it("picked up, he is", () => {
-    const w = overTheBar(), s = session(w); s.dayEnded = true; w.channel!.guide!.stage = "alongside";
     const c = channelNightEnded({ ...newCareer("Thomas Hale"), service: { channel: true, pilot: "smuggler" } }, channelNight(s)!, 6);
     expect(companyOf(c, c.service!.week!).sitters.map((x) => x.name)).toContain("Renouf"); expect(c.service!.evening).toBeUndefined();
   });

@@ -13,6 +13,7 @@ import { channelStep } from "../../src/orders/channel-aims.ts";
 import { sailsSet } from "../../src/orders/channel.ts";
 import { aimAbout } from "../../src/orders/kept.ts";
 import { LINE } from "../../src/orders/to-the-line.ts";
+import { shoalOn } from "../../src/orders/round-up.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -258,5 +259,15 @@ describe("\"pull her up to the line\": his own words, given as an order (docs/re
   it.each(["pull her up to the line", "pull her to the line", "pull us up to the line first", "bring her up to the line", "sweep her up to the line", "get her to the line with the sweeps", "pull her up on to the pilot's line", "take her up to the line under the sweeps"])("%s", (line) => {
     const r = interpretOffline(line, contextFor(start())).reply;
     expect(r).toMatchObject({ kind: "directive", directive: { intent: { kind: "sweeps", work: "out", to: "line" } } });
+  });
+});
+
+describe("clear of the bar", () => {
+  // 19:03 in the user's game, 2026-12-29: hove to in seven fathoms and deepening, "there's the sand ten yards ahead".
+  it("the pilot takes no sand to be ahead where the water deepens", () => {
+    const w = start(), me = ours(w); w.t = at(19, 4);
+    for (const off of [-300, -125, 0, 200]) { Object.assign(me.ship, onTheLine(-2170, off), { heading: 324, u: 3.1, v: 0 }); expect(shoalOn(w, me, 600), String(off)).toBeNull(); }
+    // And beside the channel it is sand yet.
+    Object.assign(me.ship, onTheLine(-900, 0), { heading: PILOTS_LINE + 90, u: 1 }); expect(shoalOn(w, me, 300)).not.toBeNull();
   });
 });

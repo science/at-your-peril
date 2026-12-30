@@ -7,8 +7,8 @@
 import { mayMeanUp } from "../orders/round-up.ts";
 import { tideLostWords, timeToWeighWords } from "./sand-words.ts";
 import { gunOpensWords, shutInWords } from "./shut-in-words.ts";
-import { pilotAway, channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
-import { yardsSaid, jollyWords, setWords } from "./channel-words.ts";
+import { channelStage, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { yardsSaid, jollyWords, lightsOn, setWords } from "./channel-words.ts";
 import { patrolWords } from "./patrol-words.ts";
 import { sortieWords } from "./sortie-words.ts";
 import { besides } from "./lying-to.ts";
@@ -1585,7 +1585,7 @@ const STAYING_AGAINST: Record<string, string> = { way: ", with so little way on 
 export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: OrderSpec | null }, world: World): string {
   const f = q.facts, pos = f.pointOfSail as PointOfSail, proposed = f.proposed ?? "";
   // With a pilot aboard his matters are said by him, in his own way (T219).
-  if (world.pilot && !pilotAway(world) && PILOTS_MATTERS.has(q.kind)) return pilotWords(q.kind, f, q.proposal);
+  if (world.pilot && PILOTS_MATTERS.has(q.kind)) return pilotWords(q.kind, f, q.proposal);
   const [ask] = asks(q.proposal, f, roleOf(q.kind));
   const end = (said: string) => (ask ? `${said} ${ask}` : said);
   switch (q.kind) {
@@ -1900,13 +1900,13 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "sails-drawing":
       return end("The sails are doing the work now, sir.");
     case "tide-lost": return tideLostWords(f);
-    case "boats-to-come": return `We're clear of the sands, sir, and ${f.boats} ${f.both ? "are" : "is"} still to come out to us${f.pilot ? `, with the pilot in ${f.both ? "the jolly boat" : "her"}` : ""}.${f.unseen ? ` We can't see ${f.both ? "the cutter" : "her"}, ${f.lanterns ? "but there are our two lanterns to steer by" : "and she may miss us in the dark if we run on"}.` : ""} Shall we heave to for ${f.both ? "them" : "her"}?`;
+    case "boats-to-come": return `We should be well clear of the sands by now, sir, and ${f.boats} ${f.both ? "are" : "is"} still to come out to us.${f.unseen ? ` We can't see ${f.both ? "the cutter" : "her"}, ${f.lanterns ? "but there are our two lanterns to steer by" : "and she may miss us in the dark if we run on"}.` : ""} Shall we heave to for ${f.both ? "them" : "her"}?`;
     case "time-to-weigh": return timeToWeighWords(f);
     case "jolly-offered":
-      return end("We'll have no marks to go out by, sir, in the dark. The pilot would go in the jolly boat with a pole and a dark lantern, and lie at the bar; and the friends have a lantern to leave on the white rock. With the one light ahead and the other astern, we'd have the line.");
+      return end("We'll have no marks to go out by, sir, in the dark. One of my mates would go down in the jolly boat with a pole and a dark lantern, and lie at the bar in the middle of the channel. With her light held on the one bearing, we'd have something of a line.");
     case "lights-open":
-      if (f.how === "opposite") return `The two lights are opposite, sir: she's on the line again. (steer ${f.steer})`;
-      return `The lights are opening, sir: they both lie to ${f.hand}, and I judge us ${yardsSaid(Number(f.yards))} off the line. She wants to go to the ${f.toward}. (steer ${f.steer})`;
+      if (f.how === "opposite") return `${lightsOn(f)}, sir: she's on the line again. (steer ${f.steer})`;
+      return `${f.by === "both" ? `The lights are opening, sir: they both lie to ${f.hand}` : `${f.by === "boat" ? "The jolly boat's light" : "The light on the white rock"} is drawing out to ${f.hand}, sir`}, and I judge us ${yardsSaid(Number(f.yards))} off the line. She wants to go to the ${f.toward}. (steer ${f.steer})`;
     case "channel-pace":
       if (f.out) return end("She's standing out again, sir, and I have her eased yet, as you wanted her for the channel. There's water on the bar, and at this pace it will cost us some of the light.");
       if (f.haste) return end(`We're standing in for the sands at ${numberWords(Number(f.now))} knots, sir, and I can't ask you to ease her: any slower, and the light would be gone before the pool. We must watch the marks the closer for it.`);

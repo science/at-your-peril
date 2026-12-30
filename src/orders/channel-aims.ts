@@ -3,7 +3,7 @@ import { onSand, sandCloseAboard, shutIn, type OnSand } from "./channel-sand.ts"
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { compassWords, halfPointWords, norm180, norm360 } from "../core/angles.ts";
 import { ENTRY_BEARINGS, byTheLine } from "../coast/pilots-bay.ts";
-import { BAR_FROM, OUT, barLeft, barWater, beforeItsTime, channelStage, isThroughPool, nearPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, pilotAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
+import { BAR_FROM, OUT, WELL_OUT, barLeft, barWater, beforeItsTime, channelStage, isThroughPool, nearPool, entryOrdered, gainsRoom, headOrderedOut, knownInPool, lightsOut, marksSeen, mustGoRound, outsideTheBar, guideAway, pilotConsIn, sailsSet, sweepsServe, tooEarly, weighsNow } from "./channel.ts";
 import { anchorOutside } from "./channel-outside.ts";
 import { setToLeeward, setWhileLying, tooFarForLight } from "./channel-set.ts";
 import { BOTH_IN, lyingOutside, meansToLieOut, ONE_TRIP, sitsDownAt } from "./channel-lie-outside.ts";
@@ -120,7 +120,7 @@ function standingOff(world: World, order: string): boolean {
 
 /** The course that the pilot would have her steer by the marks, as he last called it, and that is not steered; null when there is none, and when it is too late for one. */
 export function pilotsCourse(world: World): number | null {
-  if (!marksSeen(world) || pilotAway(world) || mustGoRound(world) || knownInPool(world)) return null;
+  if (!marksSeen(world) || mustGoRound(world) || knownInPool(world)) return null;
   // As near the wind as she will lie, on her way to it: she can be steered no nearer.
   const nearest = (steer: number): boolean => { const h = ours(world).crew.helm.order, wind = world.wind.meanDir + world.wind.veer; return h.kind === "wind" && !!h.full && Math.abs(norm180(wind - steer)) < Math.abs(h.twa) + 3 && norm180(wind - steer) * h.twa > 0; };
   const f = world.pilot?.seen?.found.find((x) => (x.kind === "off-the-line" && !x.facts.late || x.kind === "coming-in-one") && x.facts.steer !== undefined), helm = ours(world).crew.helm.order;
@@ -139,14 +139,15 @@ export function channelStep(world: World): LevelStep | null {
   if (landed) {
     // Abreast of a bank to seaward of the bar: "we're clear of the sands", said with four feet under her (played on the page, 2026-12-29).
     if (byTheLine(me.ship).along <= OUT && !sand && !me.crew.moored && sandCloseAboard(world)) return { aim: "The sand is close aboard: stand off it into deep water, before anything else.", remind: "There's sand close aboard, sir: she must be got off it before anything else. (stand off the sand)" };
-    if (byTheLine(me.ship).along <= OUT && pilotAway(world)) return me.crew.manoeuvre?.kind === "heave-to" ? { aim: "She is over the bar: lie to for the jolly boat, which is pulling after her with the pilot." }
-      : { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir, with the pilot in her. Shall we heave to for her? (heave to)" };
+    if (byTheLine(me.ship).along <= OUT && guideAway(world)) return byTheLine(me.ship).along > WELL_OUT && me.crew.manoeuvre?.kind !== "heave-to" ? { aim: `She is over the bar. Hold on ${out} till she is well clear of the sands, and lie to there for the jolly boat.` }
+      : me.crew.manoeuvre?.kind === "heave-to" ? { aim: "She is over the bar: lie to for the jolly boat, which is pulling after her." }
+      : { aim: "She is over the bar: take the way off her, and pick up the jolly boat.", remind: "The jolly boat's pulling after us, sir. Shall we heave to for her? (heave to)" };
     // Outside the sands with some of them to be had yet (the user's safe way, 2026-12-28).
     const men = soldiersOf(world), f = men?.ferried, left = ferryLeft(world), time = tripsFor(world)?.boats.filter((b) => b.trips) ?? [];
     const lies = channelStage(world) === "offing" || (outsideTheBar(world) && !!me.crew.moored);
     // Out by the channel with a boat in yet for them: she is not to sail away from it.
     const atIt = men?.where === "ashore" && left > 0 && !!(f!.boat || f!.jolly || onErrand(world, "take-off"));
-    if (atIt && lies && !sand && !me.crew.moored && me.crew.manoeuvre?.kind !== "heave-to" && !me.stopping && me.ship.u >= 0.5) return byTheLine(me.ship).along > OUT ? { aim: `She is over the bar. Hold on ${out} till she is clear of the sands, and lie to there for the boats.` }
+    if (atIt && lies && !sand && !me.crew.moored && me.crew.manoeuvre?.kind !== "heave-to" && !me.stopping && me.ship.u >= 0.5) return byTheLine(me.ship).along > WELL_OUT ? { aim: `She is over the bar. Hold on ${out} till she is clear of the sands, and lie to there for the boats.` }
       : { aim: "She is over the bar, and clear of the sands: take the way off her, and lie to for the boats.", remind: "We're clear of the sands, sir, and the boats are coming out after us. Shall we heave to for them? (heave to)" };
     if (lies && !sand && men?.where === "ashore" && left && soldiersGone(world)) return { aim: `The boats are out yet with the last of ${men.name}. Wait for them, and then stand out to sea.` };
     if (lies && !sand && men?.where === "ashore" && left && (f!.boat || f!.jolly)) return { aim: `The boats are bringing off a load of ${men.name}. There will be no water for another after it: then stand out to sea.` };
@@ -167,13 +168,13 @@ export function channelStep(world: World): LevelStep | null {
     // Once the captain has been told of the tide, nobody urges the boats on him: one that is at it brings what she has, and then the ship is to go.
     const weighing = me.anchors?.some((a) => a.work?.kind === "heave" && a.work.weigh), leaves = atIt && (f!.outside || weighing);
     if (men?.where === "ashore" && left && (!f!.held || f!.held === "go" && (f!.boat || f!.jolly)) && me.crew.moored && !shut && !leaves) {
-      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${pilotAway(world) ? "" : ", and have the jolly boat back in time for the pilot"}` : `Have her head turned to ${out} meanwhile${pilotAway(world) ? "" : ", and the jolly boat back in time for the pilot"}`}.` });
+      if (f!.boat || f!.jolly) return withTide(world, { aim: `The boats are bringing off ${men.name}, ${countWords(left)} to come. ${turning ? `Keep the sweeps to her head meanwhile${guideAway(world) ? "" : ", and have the jolly boat back in time to go down to the bar with a light"}` : `Have her head turned to ${out} meanwhile${guideAway(world) ? "" : ", and the jolly boat back in time to go down to the bar with a light"}`}.` });
       // One trip more and no other: another matter than when there was time for several, and he is told of it once, whatever he said to that.
       const trips = Math.max(0, ...(tripsFor(world)?.boats.map((b) => b.trips ?? Infinity) ?? [])), last = trips === 1, aim = `Bring off ${men.name} from the beach, ${countWords(left)} of them, ${last ? "as many as one trip will hold" : "in as many trips as the tide allows"}.`;
       return withTide(world, {
         aim, task: true, ...(last ? { atOnce: true as const } : {}),
         remind: `${men.name.replace(/^./, (x) => x.toUpperCase())} are to be brought off, sir, ${countWords(left)} of them, and ${last ? "there's time for one trip more, and no other, before the bar shuts" : "every trip is twenty minutes"}. Shall we send the boats? (bring off the soldiers; send the jolly boat for the soldiers)`,
-        ...(pilotAway(world) ? {} : { yes: "send both boats for the soldiers" }),
+        ...(guideAway(world) ? {} : { yes: "send both boats for the soldiers" }),
       });
     }
     // Over the bar already, though not yet in the clear.

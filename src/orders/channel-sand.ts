@@ -14,7 +14,7 @@
 import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
-import { BAR_FROM, barWater, channelStage, OUT, pilotAway } from "./channel.ts";
+import { BAR_FROM, barWater, channelStage, OUT, WELL_OUT, guideAway } from "./channel.ts";
 import { noticed, type FindingKind } from "./findings.ts";
 import { flatDries, GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
@@ -90,7 +90,7 @@ const landingDone = (world: World): boolean => (!!world.shoreParties?.some((p) =
 const LIGHT_AWAITED = 600;
 
 /**
- * It is time to weigh, if she is to be out over the bar on this tide: the first lieutenant asks, with the pilot away in the jolly boat, who would else have spoken of the bar.
+ * It is time to weigh, if she is to be out over the bar on this tide: the first lieutenant asks, with the jolly boat gone down to the bar with her light, for then the captain means to go.
  * Not with a boat of ours at the beach: that is the captain's own choice, and he has been told what it costs (ferry.ts). But if the boats are to meet her outside, it is asked,
  * for they are not what she waits for.
  */
@@ -98,7 +98,7 @@ function timeToWeigh(world: World): Seen[] {
   if (world.channel?.night?.sat) return morningWater(world);
   const v = ours(world), bar = barWater(world), f = soldiersOf(world)?.ferried, meet = !!f?.outside;
   // With no boat gone down to light the bar he waits so long for one to be sent, and then asks all the same.
-  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!pilotAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
+  if (!bar || !v.crew.moored || channelStage(world) !== "pool" || (!guideAway(world) && !meet && bar.until - world.t > GETTING_OUT - LIGHT_AWAITED) || !landingDone(world) || v.anchors?.some((a) => a.work)) return [];
   if (!meet && (f?.boat || f?.jolly || f?.emptied !== undefined || onErrand(world, "take-off")) || world.t < bar.from || world.t >= bar.until || bar.until - world.t > GETTING_OUT) return [];
   return [noticed("time-to-weigh", { grace: 0, facts: { until: String(Math.round(bar.until)), ...whyNow(world) }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } })];
 }
@@ -135,13 +135,13 @@ export const sandCloseAboard = (world: World): boolean => world.officers.finding
  */
 function boatsToCome(world: World): Seen[] {
   const v = ours(world), m = v.crew.manoeuvre?.kind, jolly = soldiersOf(world)?.ferried?.jolly;
-  if (!world.channel || v.crew.moored || v.ship.aground || byTheLine(v.ship).along > OUT || sandCloseAboard(world) || v.ship.u < HAS_WAY || m === "heave-to" || v.stopping || !landingDone(world)) return [];
-  const boat = errandBoat(world), out = [...(boat ? [`the ${boatName(v.cls, boat.id)}`] : []), ...(pilotAway(world) || jolly && jolly.stage !== "emptying" && jolly.stage !== "lowering" ? ["the jolly boat"] : [])];
+  if (!world.channel || v.crew.moored || v.ship.aground || byTheLine(v.ship).along > WELL_OUT || sandCloseAboard(world) || v.ship.u < HAS_WAY || m === "heave-to" || v.stopping || !landingDone(world)) return [];
+  const boat = errandBoat(world), out = [...(boat ? [`the ${boatName(v.cls, boat.id)}`] : []), ...(guideAway(world) || jolly && jolly.stage !== "emptying" && jolly.stage !== "lowering" ? ["the jolly boat"] : [])];
   if (!out.length) return [];
   const seen = boat && whereSeen(world, boat);
   return [noticed("boats-to-come", {
     grace: 0, matter: "clear", proposal: { kind: "heave-to" },
-    facts: { boats: out.join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(pilotAway(world) ? { pilot: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}), ...(sternLanterns(world) ? { lanterns: "yes" } : {}) },
+    facts: { boats: out.join(" and "), ...(out.length > 1 ? { both: "yes" } : {}), ...(seen?.where === "unseen" ? { unseen: "yes" } : {}), ...(sternLanterns(world) ? { lanterns: "yes" } : {}) },
   })];
 }
 
@@ -151,7 +151,7 @@ const LETS_DOWN = 600;
 /** What the pilot says of the sand she is on, and the first lieutenant's question when the tide is lost. */
 export function sandChecks(world: World): Seen[] {
   const sand = onSand(world), out: Seen[] = [...timeToWeigh(world), ...boatsToCome(world)];
-  if (sand && (!sand.lifts || sand.at !== undefined) && !pilotAway(world)) {
+  if (sand && (!sand.lifts || sand.at !== undefined)) {
     out.push(noticed("on-the-sand", {
       // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28); but not each time that the flood lifts her and lets her down again upon the same bank.
       grace: PILOT_LOOKS, proposal: null, matter: `${sand.lifts ? "lifts" : "stays"}|${Math.floor(ours(world).ship.aground!.since / LETS_DOWN)}`,

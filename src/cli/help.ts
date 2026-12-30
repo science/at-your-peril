@@ -1677,11 +1677,11 @@ the nearer goes out to the right, go right: the line's own course only runs besi
 
 By night the marks are not seen. At anchor in the pool, or with little way on:
   send the jolly boat to the bar with a lantern
-                                the pilot goes in her, and lies there as a mark to steer for
+                                one of the master's mates lies there in her, as a mark to steer for
   have the jolly boat lead us out
                                 she keeps two hundred yards ahead, at two knots and a half
-  how do the lights stand?      hers and the friends' astern: opposite each other, you are on the
-                                line; both to one side of you, go to that side
+  how do the lights stand?      on the line hers bears north by west; if it lies to one side of
+                                that, go to that side
 "Turn her head out" by the sweeps, weigh, "pull her up to the line", then topsails ("now": at once).
 
 A tide across the line carries her off it. Point her up into the tide until the marks stay in one.

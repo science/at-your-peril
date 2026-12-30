@@ -5,12 +5,13 @@ import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { marksAsSeen } from "../orders/channel-sight.ts";
-import { barLeft, barWater, channelStage, nearPool, knownInPool, marksUntil, outsideTheBar, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { barLeft, barWater, channelStage, nearPool, knownInPool, marksUntil, outsideTheBar, guideAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { entryUnlaid, POOL_ANGLE } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
 import { barWithin, planHelp } from "./entry-words.ts";
-import { lightsLie, ON_THE_LINE, outCourse, yardsOff, type GuideAnswer } from "../orders/channel-lead.ts";
+import type { RockAnswer } from "../orders/rock-light.ts";
+import { lightsLie, outCourse, yardsOff, type GuideAnswer, type LightsLie } from "../orders/channel-lead.ts";
 import { tooFarForBoats, type LiesOut } from "../orders/channel-lie-outside.ts";
 import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
@@ -27,17 +28,17 @@ import { orderedDistanceWords } from "../orders/bearing-words.ts";
 import { rateWords, setTowards } from "../orders/tide-set.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 
-/** Whoever answers for the channel: the pilot, or with him away in the jolly boat, the master. */
-const asked = (world: World, pilot: string, master: string): string => pilotAway(world) ? master : `Pilot: ${pilot}`;
+/** The pilot answers for the channel. */
+const asked = (words: string): string => `Pilot: ${words}`;
 
 /** "Is there water on the bar?" */
 export function barWords(world: World): string {
   const bar = barWater(world), left = barLeft(world), far = barFar(world);
   if (!world.channel) return "There's no bar here that I know of, sir.";
-  if (!bar) return asked(world, "Not on this tide, Captain.", "Not on this tide, sir.");
-  if (left) return asked(world, `There's water on the bar for her now, Captain, and there will be for ${left} yet.${lightToo(world, true)}${far}`, `There's water on the bar for her now, sir, and there will be for ${left} yet.${lightToo(world, false)}${far}`);
+  if (!bar) return asked("Not on this tide, Captain.");
+  if (left) return asked(`There's water on the bar for her now, Captain, and there will be for ${left} yet.${lightToo(world)}${far}`);
   const from = aboutTimeWords(bar.from), until = tillWords(bar.until);
-  return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`);
+  return asked(`Not yet, Captain. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`);
 }
 
 /**
@@ -47,7 +48,7 @@ export function barWords(world: World): string {
 export function barPlaceWords(world: World): string {
   const c = world.channel;
   if (!c) return "There's no bar here that I know of, sir.";
-  const pilot = !pilotAway(world), sir = pilot ? "Captain" : "sir", at = byTheLine(reckonedOf(world)).along, say = (words: string) => asked(world, words, words);
+  const sir = "Captain", at = byTheLine(reckonedOf(world)).along, say = (words: string) => asked(words);
   if (at > c.bar.along - CABLE) {
     const off = Math.abs(at - c.bar.along);
     return say(off < CABLE ? `We're upon it now, ${sir}.` : `The bar's ${orderedDistanceWords(off / NAUTICAL_MILE)} from us, ${compassWords(norm360(c.line + 180))}, on the line of the rock and the mill. ${waterThere(world)}`);
@@ -57,9 +58,9 @@ export function barPlaceWords(world: World): string {
 
 /** "When must we weigh?", "how long can we stay here?": the hour, by what it takes to get her out, and when the bar shuts. Outside the bar there is nothing to be got out of, and the water on it is told. */
 export function weighByWords(world: World): string {
-  const bar = barWater(world), sir = pilotAway(world) ? "sir" : "Captain";
+  const bar = barWater(world), sir = "Captain";
   if (!world.channel || !bar || outsideTheBar(world)) return barWords(world);
-  const say = (words: string) => asked(world, words, words), until = tillWords(bar.until), by = bar.until - GETTING_OUT;
+  const say = (words: string) => asked(words), until = tillWords(bar.until), by = bar.until - GETTING_OUT;
   if (world.t < bar.from) return say(`The bar's shut on us, ${sir}, till about ${aboutTimeWords(bar.from).replace(/^about /, "")}. We must be under way to go out with the first of it.`);
   const takes = `It takes about ${minutesOf(GETTING_OUT)} to weigh her and work her out, ${sir}, and the bar shuts at ${until}.`;
   return say(world.t < by ? `${takes} We should weigh by ${tillWords(by)}, and sooner is safer.` : `${takes} We should be weighing now.`);
@@ -80,9 +81,9 @@ function waterThere(world: World): string {
 }
 
 /** Short of the bar, how long the marks will be seen, which is as much to a ship going in as the water is. */
-function lightToo(world: World, pilot: boolean): string {
+function lightToo(world: World): string {
   if (channelStage(world) !== "offing" || world.service?.ended) return "";
-  if (!marksSeen(world)) return pilot ? " But there's no light for the marks, and I would not take her in without them." : " But there's no light for the marks, and I would not take her in without them, sir.";
+  if (!marksSeen(world)) return " But there's no light for the marks, and I would not take her in without them.";
   const s = marksUntil(world) - world.t;
   return s < 2 * 3600 ? ` There's light enough for the marks for about ${numberWords(Math.max(5, Math.round(s / 300) * 5))} minutes.` : "";
 }
@@ -105,20 +106,19 @@ export function poolWords(world: World): string {
   if (!c) return "I know of no pool here, sir.";
   if (nearPool(world)) {
     const words = (sir: string) => `It's close by, ${sir}, and I can't put it nearer than that by eye. The sextant will: ${POOL_ANGLE} degrees from the spire to the mill, with the rock and the mill in one.`;
-    return asked(world, words("Captain"), words("sir"));
+    return asked(words("Captain"));
   }
   if (ours(world).crew.moored && channelStage(world) === "pool") return "We're lying in the pool now, sir.";
   if (channelStage(world) === "pool" && knownInPool(world)) return "By the log we should be in the pool now, sir. (let go the anchor)";
   // By the spire's angle, or by his reckoning with the light gone.
   const on = marksAsSeen(world)?.on ?? byTheLine(reckonedOf(world)).along, cables = Math.max(1, Math.round(-on / CABLE)), far = `${numberWords(cables)} cable${cables === 1 ? "" : "s"}`;
-  return asked(world, `The pool's ${far} up from us, Captain, and your chart shows it as sand. There's no course to it but the line: ${compassWords(c.line)}, with the rock and the mill in one. (how do the marks stand?)`,
-    `The pool's ${far} up from us, sir, ${compassWords(c.line)} by the line, and the chart shows it as sand.`);
+  return asked(`The pool's ${far} up from us, Captain, and your chart shows it as sand. There's no course to it but the line: ${compassWords(c.line)}, with the rock and the mill in one. (how do the marks stand?)`);
 }
 
 /** "Where is the jolly boat?" */
 export const jollyWhere = (world: World): string => jollyOut(world) ?? "The jolly boat's aboard, sir.";
 
-/** Where she is, away with the pilot or for the soldiers: a place on the water then, and no vessel of the world's; null when she is not away so. */
+/** Where she is, away with her light or for the soldiers: a place on the water then, and no vessel of the world's; null when she is not away so. */
 export function jollyOut(world: World): string | null {
   const g = world.channel?.guide;
   switch (g?.stage) {
@@ -145,7 +145,7 @@ function jollyFetching(world: World): string | null {
 }
 
 /** The jolly boat ordered in when she is away from the ship: where she is, and the order that has her back. Null when she is aboard. */
-export const jollyAway = (world: World): string | null => pilotAway(world) || jollyFetching(world) ? `${jollyWhere(world)} (recall the jolly boat)` : null;
+export const jollyAway = (world: World): string | null => guideAway(world) || jollyFetching(world) ? `${jollyWhere(world)} (recall the jolly boat)` : null;
 
 /** What it costs to have the jolly boat at the beach when the ship goes out in the dark. */
 export const NO_LIGHT = "But she can't be in two places: with her at the beach there's no light at the bar for us to go out by.";
@@ -181,7 +181,7 @@ export function meetOutsideWords(world: World, r: Meets): string {
   }
 }
 
-/** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The pilot gone ahead in the jolly boat is left by nobody: he leads. */
+/** Who would be left by going now: a boat of ours away, or the men on the beach that the tide still serves for. Null when it is nobody. The jolly boat gone ahead with her light is left by nobody: she leads. */
 export function leftBehind(world: World): string | null {
   if (soldiersOf(world)?.ferried?.outside) return null; // they are to come out after her, by his order
   const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
@@ -234,14 +234,14 @@ export function channelAdvice(world: World): string | null {
   if (!c || v.ship.aground || (channelStage(world) ?? "offing") === "offing" || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ashore")) return null;
   if (v.crew.moored) return levelStep(world)?.remind ?? null;
   const out = c.line + 180, l = lightsLie(world), under = sweepsServe(world) && sailsSet(v);
-  const off = l && Math.abs(l.off) >= ON_THE_LINE ? l : null, up = off && Math.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
+  const off = l && Math.abs(l.off) >= l.near ? l : null, up = off && Math.sin(((world.wind.meanDir - out) * Math.PI) / 180) * (off.toward === "west" ? -1 : 1) > 0;
   const steer = compassWords(outCourse(world));
   if (off && under && up) return `She wants to go to the ${off.toward}, sir, and she'll lie no higher under sail. I'd have the sail off her, and bring her up to it with the sweeps. (take in all sail; out sweeps; steer ${steer})`;
   if (aimAbout(world, LINE)) return `I'm pulling her up to the line now, sir, under the sweeps. I'd have no sail on her till she's there.`;
   if (sailServes(world) && (hisLine(world) || lineFirst(world))) return `I'd have her up to the line under the sweeps first, sir, and set the topsails there: she's no way on her, and where she lies she'd fall off on to the sand as they filled. (pull her up to the line; set the topsails)`;
   if (sailServes(world)) return `I'd set the topsails, sir: she'll lie the channel under them, and make twice what she does under the sweeps. (set the topsails; steer ${steer})`;
-  if (off) return `She wants to go to the ${off.toward}, sir. I'd steer ${steer} till the lights come opposite.`;
-  return `I'd steer ${steer}, sir${l ? ", and keep the two lights opposite" : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;
+  if (off) return `She wants to go to the ${off.toward}, sir. I'd steer ${steer} ${off.by === "both" ? "till the lights come opposite" : `till ${off.by === "boat" ? "her light bears" : "the light on the rock bears"} ${lightBears(world, off.by)}`}.`;
+  return `I'd steer ${steer}, sir${l ? `, and keep ${l.by === "both" ? "the two lights opposite" : `${l.by === "boat" ? "her light" : "the light on the rock"} bearing ${lightBears(world, l.by)}`}` : ""}${under ? ". She'd be safer under the sweeps: with sail on her she'll lie no higher than this if she's set to leeward" : ""}.`;
 }
 
 
@@ -256,11 +256,12 @@ export function setWords(f: Record<string, string>): string {
 /** An event of hers, told. */
 export function jollyWords(what: string): string {
   switch (what) {
-    case "lying": return "The jolly boat's light, sir, right down the channel: she's lying at the bar. And there's a light on the white rock, astern of us. (how do the lights stand?)";
-    case "leading": return "The jolly boat's in her place, sir, two hundred yards ahead, and showing us her light. And there's a light on the white rock, astern of us. (how do the lights stand?)";
+    case "lying": return "The jolly boat's light, sir, right down the channel: she's lying at the bar. (how do the lights stand?)";
+    case "leading": return "The jolly boat's in her place, sir, two hundred yards ahead, and showing us her light. (how do the lights stand?)";
+    case "rock": return "There's a light on the white rock, sir, low down and steady: they've set the lantern there. (how do the lights stand?)";
     case "close": return "We're coming up on the jolly boat, sir: she can't pull so fast as this. Have some way off her.";
     case "way-on": return "The jolly boat can't take our line, sir, with this way on us. Shall we heave to for her? (heave to)";
-    default: return "The jolly boat's alongside, sir, and the pilot's come aboard.";
+    default: return "The jolly boat's alongside, sir, and her light's out.";
   }
 }
 
@@ -274,8 +275,8 @@ export function guideWords(want: "lie" | "lead", r: GuideAnswer): string {
       case "at it": return want === "lie" ? "She's at it now, sir, or on her way there." : "She's leading us now, sir, or getting to her place.";
     }
   }
-  const takes = `${numberWords(r.minutes)} minute${r.minutes === 1 ? "" : "s"}`, go = "The jolly boat, aye aye, sir, with the pilot in her, a pole and a dark lantern.";
-  if (r.after) return `The jolly boat, aye aye, sir, as soon as she has put her soldiers aboard. The pilot will go down into her then with a pole and a dark lantern, and she'll want about ${takes} more to ${want === "lie" ? "get down to the bar" : "be in her place ahead of us"}.`;
+  const takes = `${numberWords(r.minutes)} minute${r.minutes === 1 ? "" : "s"}`, go = "The jolly boat, aye aye, sir, with one of my mates in her, a pole and a dark lantern.";
+  if (r.after) return `The jolly boat, aye aye, sir, as soon as she has put her soldiers aboard. One of my mates will go down into her then with a pole and a dark lantern, and she'll want about ${takes} more to ${want === "lie" ? "get down to the bar" : "be in her place ahead of us"}.`;
   return want === "lie" ? `${go} She'll want about ${takes} to get down to the bar, sounding as she goes, and she'll show her light to us and to nobody else.`
     : `${go} She'll be in her place in about ${takes}, and keep two hundred yards ahead of us. She pulls two knots and a half, sir, and no better: we mustn't go faster.`;
 }
@@ -283,9 +284,29 @@ export function guideWords(want: "lie" | "lead", r: GuideAnswer): string {
 /** Yards, as he says them: "fifty yards", "a hundred and fifty yards". */
 export const yardsSaid = (y: number): string => `${y < 100 ? numberWords(y) : `${y < 200 ? "a" : numberWords(Math.floor(y / 100))} hundred${y % 100 ? ` and ${numberWords(y % 100)}` : ""}`} yards`;
 
+/** "Ask the soldiers to put a lantern on the white rock" (rock-light.ts): it is the captain's own thought, and the first lieutenant has it done. */
+export function rockWords(r: RockAnswer, mill = false): string {
+  if (mill && r !== "none") return "There's a road by the mill, sir, and it's half an hour's walk from the beach: a light there would be seen by others before it was seen by us.";
+  if (typeof r === "object") return `Aye aye, sir. ${r.goes === "boat" ? "I'll put a dark lantern into the next boat that goes in" : "I'll put a dark lantern into the first boat that goes in"}, and M. de Kergoat shall write them a line to go with it. Two of the men can carry it round by the sand, and set it in the lee of the rock, dark to the land. They'll want a quarter of an hour for it from when the boat's at the beach.${r.goes === "boat" ? "" : " (send the jolly boat for the soldiers)"}`;
+  switch (r) {
+    case "none": return "There's no such rock here that I know of, sir.";
+    case "nobody": return "There's nobody ashore now to set it for us, sir.";
+    case "no-water": return "There's no water left for a boat to take it in to them, sir.";
+    case "asked": return "It's in hand, sir. They'll show it when they've carried it round.";
+    case "burning": return "It's burning now, sir. (how do the lights stand?)";
+  }
+}
+
+/** On the line, by whichever lights there are. */
+export const lightsOn = (f: { by?: string }): string => (f.by === "boat" ? "The jolly boat's light bears as it should" : f.by === "rock" ? "The light on the white rock bears as it should" : "The two lights are opposite");
+/** What one light bears from the line: the way out to the boat's, and the way in to the rock's. */
+const lightBears = (world: World, by: "boat" | "rock" | "both"): string => compassWords(norm360(world.channel!.line + (by === "rock" ? 0 : 180)));
+
 /** "How do the lights stand?" */
-export function lightsWords(l: { off: number; hand: string; toward: string }): string {
-  return Math.abs(l.off) < ON_THE_LINE ? "The two lights are opposite each other, sir: she's on the line."
-    : `They both lie to ${l.hand}, sir: I judge us ${yardsSaid(yardsOff(l.off))} off the line. She wants to go to the ${l.toward}.`;
+export function lightsWords(world: World, l: LightsLie): string {
+  const on = Math.abs(l.off) < l.near, off = `I judge us ${yardsSaid(yardsOff(l.off))} off the line. She wants to go to the ${l.toward}.`;
+  if (l.by === "both") return on ? "The two lights are opposite each other, sir: she's on the line." : `They both lie to ${l.hand}, sir: ${off}`;
+  const it = l.by === "boat" ? "The jolly boat's light" : "The light on the white rock", bears = lightBears(world, l.by);
+  return on ? `${it} bears ${bears}, sir: she's on the line, as near as the compass can tell it.` : `${it} should bear ${bears}, sir, and lies to ${l.hand} of that: ${off}`;
 }
 

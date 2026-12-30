@@ -85,7 +85,7 @@ eight powers. At the pool the same 40 metres opens them by nearly three degrees.
 2. **The captain does the finding.** The pilot gives the bearings, the marks and the angles. He does not con the ship in. If she is being set off the line he says so
    once she is near the edge, and not before.
 3. **The chart is on deck,** on the binnacle, while the pilot is aboard in this level.
-4. **He goes in the jolly boat** on the way out, for he knows the channel. The captain and the master have the ship without him.
+4. **He stays aboard** (the user, 2026-12-29: "I can see no reason for the pilot to go with either the jolly boat or the cutter"). One of the master's mates takes the lantern down to the bar. (He went in the jolly boat himself till then.)
 5. **The jolly boat lies in the channel, or leads.** To lie as a mark is the better use. To be followed at 200 yards is for when the line is lost.
    At 100 yards and two knots there would be about 90 seconds to act in.
 6. **The way out may also be made by compass** with the friends' light astern, faster, with nobody feeling the way.
@@ -692,6 +692,14 @@ to weigh a quarter of an hour before there is water on the bar, for it takes so 
 - **She is lost** when nine feet of water are in her (three quarters of her depth of hold; ESTIMATE), or when the bar shuts on her again in the morning, for by then it is broad day and a battalion is on the beach. The night is an attempt, and is played again, as a ship left fast on the sand was before.
 - **Nothing is left of the week's alarm.** No night in the career sets `Week.alarmed`. `--alarmed` stays as an option of the levels played by themselves.
 - **Left while she is shut in,** the night is unfinished and is not written.
+
+## The pilot aboard, one light, and a light on the rock (2026-12-29; as built)
+
+- **The pilot stays aboard all night.** A master's mate has the jolly boat. He answers whatever he is asked on the way out, and he is at the council in the week whether or not she was left behind.
+- **The jolly boat's light is one light,** and is steered by its bearing. A bearing is known to three quarters of a degree (ESTIMATE), so at a cable she is on the line to a few yards, and at a mile to twenty-five (`lightsLie`, `channel-lead.ts`).
+- **A light on the white rock** (`src/orders/rock-light.ts`; the user: "basically an easter egg (has to be invented by the captain)"). Asked for in any words, a dark lantern goes in the next boat to the beach, and two of the soldiers carry it round. It shows a quarter of an hour after the boat is there, and burns till morning. With the jolly boat's it makes a pair, and the line is seen at a glance. **No officer, help topic or guide page speaks of it;** a test holds that.
+- **The first lieutenant asks to heave to for the boats** two cables past where she is out (`WELL_OUT`), says "we should be well clear of the sands by now", and does not ask a captain who has stopped her.
+- **The sand ten yards ahead that was not there:** outside the bar the pilot took the channel's side for a wall. He now knows the sand's own height (`pilotKnows`).
 
 ## Not verified
 

@@ -11,7 +11,7 @@ import { bearingTo } from "../core/relative.ts";
 import { halfPointWords, norm180 } from "../core/angles.ts";
 import type { Landmark } from "../coast/pilots-bay.ts";
 import { ruleBearing } from "./chart.ts";
-import { channelStage, marksSeen, onWestSide, opened, pilotAway, sandClose } from "./channel.ts";
+import { channelStage, marksSeen, onWestSide, opened, sandClose } from "./channel.ts";
 import { depthAt } from "../coast/coast.ts";
 import { YARD } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
@@ -112,7 +112,7 @@ export function waitForBearing(world: World, m: Landmark, deg: number): string {
 const leading = (world: World): [Landmark, Landmark] => [markOf(world, "rock")!, markOf(world, "mill")!];
 
 /** The sand is on the side she has gone to: how near, nobody aboard can see, but the marks so far open are near it. Empty with him away, or room enough. */
-const sandNear = (world: World, side: "east" | "west"): string => channelStage(world) === "offing" || pilotAway(world) || !sandClose(world) ? "" : ` The sand's that way, to the ${side}, and not far.`;
+const sandNear = (world: World, side: "east" | "west"): string => channelStage(world) === "offing" || !sandClose(world) ? "" : ` The sand's that way, to the ${side}, and not far.`;
 
 /** "How do the marks stand?" */
 export function marksStand(world: World): string {

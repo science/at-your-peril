@@ -21,9 +21,9 @@ import { orderedPlace } from "./level-orders.ts";
 import { ENTRY, ENTRY_ANGLE, entryUnlaid } from "./channel-entry.ts";
 import { isSet } from "../ship/ship.ts";
 import { onDeck } from "./cabin.ts";
-import { momentOf } from "./clarity.ts";
+import { lightNow, momentOf } from "./clarity.ts";
 import { crossesBy, MARKS_LUX, marksAsSeen, marksSeen, showsAs, steered, steeredFor, steeredSinceOpen, watched, watchMarks, type MarksSeen, type Watched } from "./channel-sight.ts";
-import { luxAt } from "../weather/light.ts";
+import { lightsShow, luxAt } from "../weather/light.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { draughtOf } from "./lighten.ts";
 import type { Sights } from "./marks.ts";
@@ -94,9 +94,11 @@ export interface Channel {
   night?: ShutNight;
   /** The jolly boat, once she has been sent (channel-lead.ts). */
   guide?: Guide;
+  /** A lantern for the white rock (rock-light.ts): asked for when, the boats that have it with them, and from when it burns; told when it was first seen. */
+  rock?: { asked: number; with: string[]; burns?: number; seen?: true };
 }
 
-/** The jolly boat with the pilot and a dark lantern: what she is about, where she is (m), when she is lowered (game time), and a hail made and not yet answered. */
+/** The jolly boat with one of the master's mates and a dark lantern: what she is about, where she is (m), when she is lowered (game time), and a hail made and not yet answered. */
 export interface Guide {
   stage: "alongside" | "lowering" | "going" | "lying" | "leading" | "coming";
   want: "lie" | "lead";
@@ -110,6 +112,11 @@ export type ChannelStage = "offing" | "line" | "pool";
 
 /** This far to seaward of the pool (m) she is out, and clear of the sands. */
 export const OUT = -2100;
+/**
+ * And this far (m) nobody aboard doubts it: two cables more, run by the log since the last of the shoal water. Nothing is put to the captain of lying to for his boats before it: he was
+ * asked at the very place that the rule has for being out, which nobody could know from the deck (the user, 2026-12-29: "too precisely ... only if the captain doesn't do it, and we are well clear").
+ */
+export const WELL_OUT = OUT - 2 * CABLE;
 /** She is on the line's ground from here to seaward of the bar to the head of the pool (m along it), so far to either side (m). */
 const MOUTH = -1950, POOL_FROM = -170, HEAD = 300, WIDE = 150;
 /** Standing for it, from this far out (m). */
@@ -200,10 +207,14 @@ export function byTheSands(world: World): boolean {
   return along >= MOUTH - 500 && along <= HEAD && Math.abs(off) <= 600;
 }
 
-/** The pilot is in the jolly boat, and not to be asked. */
-export const pilotAway = (world: World): boolean => (world.channel?.guide?.stage ?? "alongside") !== "alongside";
-/** The jolly boat shows her light, and the friends theirs. */
-export const lightsOut = (world: World): boolean => { const g = world.channel?.guide; return g?.stage === "lying" || g?.stage === "leading"; };
+/** The jolly boat is away to show her light, at the bar or ahead of the ship: she has that errand, and is to be had for no other. The pilot stays aboard (the user, 2026-12-29). */
+export const guideAway = (world: World): boolean => (world.channel?.guide?.stage ?? "alongside") !== "alongside";
+/** The jolly boat shows her light, at the bar or ahead of us. */
+export const boatsLight = (world: World): boolean => { const g = world.channel?.guide; return g?.stage === "lying" || g?.stage === "leading"; };
+/** A lantern set on the white rock at the captain's asking (rock-light.ts), burning since then (game time). */
+export const rockLit = (world: World): boolean => { const r = world.channel?.rock; return r?.burns !== undefined && world.t >= r.burns && lightsShow(lightNow(world)); };
+/** There is a light to go out by. */
+export const lightsOut = (world: World): boolean => boatsLight(world) || rockLit(world);
 
 /** The chart is on deck: with the pilot aboard in his channel it is kept by the binnacle, and the captain need not go below to it (the user, 2026-12-26). */
 export const chartOnDeck = (world: World): boolean => !!world.channel && !!world.pilot && onDeck(world);
@@ -611,7 +622,7 @@ function toThePool(s: MarksSeen): Record<string, string> {
  */
 export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind: "anchor" }>): boolean {
   const c = world.channel, o = world.officers;
-  if (!c || c.shortAsked || !o.enabled || pilotAway(world) || (order.what !== "let-go" && order.what !== "come-to" && order.what !== "moor")) return false;
+  if (!c || c.shortAsked || !o.enabled || (order.what !== "let-go" && order.what !== "come-to" && order.what !== "moor")) return false;
   if (channelStage(world) !== "line" || !marksSeen(world) || world.t >= barTop(world) || ours(world).ship.aground || ours(world).crew.moored) return false;
   // Brought to by the helm with the way she has, she comes to rest in the pool (round-up.ts, T273).
   if (order.what !== "let-go" && comesUp(world, ours(world)) && byTheLine(comesToRest(world, ours(world))).along >= POOL_FROM) return false;
@@ -627,7 +638,7 @@ export function asksShortOfPool(world: World, order: Extract<DeckIntent, { kind:
  */
 export function weighedEarly(world: World): { boat: string; side: "east" | "west" } | null {
   const c = world.channel, stage = channelStage(world);
-  if (!c || pilotAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
+  if (!c || guideAway(world) || !world.officers.enabled || (stage !== "line" && stage !== "pool") || sweepsOut(ours(world))) return null;
   const boat = world.ships.slice(1).find((v) => v.officer?.kind === "boat");
   if (!boat || ours(world).boatRope) return null;
   const across = Math.sin(((world.wind.meanDir + world.wind.veer - c.line) * Math.PI) / 180) * world.wind.meanSpeed;

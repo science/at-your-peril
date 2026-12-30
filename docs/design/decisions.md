@@ -3,6 +3,13 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29: the pilot stays aboard, and a light on the rock is the captain's own idea
+
+- **The pilot goes in no boat** (the user). A master's mate has the lantern at the bar.
+- **The friends no longer leave a light on the white rock of themselves.** The captain may think to ask for one, and nobody tells him that he can (the user: "has to be invented by the captain"). It is left out of the player guide on purpose.
+- **One light is steered by its bearing, and leaves some yards in doubt** (decided here): that is what the second light is worth.
+- **The question of lying to for the boats waits till nobody could doubt that she is clear** (the user: "too precisely ... god view"): two cables past the last of the shoal water, and not to a captain who has stopped her.
+
 ## 2026-12-29: an officer's caution gives way to the order given again
 
 - **What the master puts off for safety is done at once when the captain orders it again, or says "now"** (the user, whose sail was put off twice after one yes: "railroading the level too much in terms of what a captain can order and what mistakes he can make"). He may ask once. His yes is not held against him. From where the user's ship lay the sail was safe: she was on the line, and would have been over the bar in thirteen minutes. Built for the sail that waits for the pilot's line (`sailNow`, `to-the-line.ts`); it is the rule for every such wait.

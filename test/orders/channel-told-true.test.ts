@@ -41,7 +41,7 @@ function there(o: { along?: number; t?: number; men?: boolean; anchored?: boolea
   return s;
 }
 const effectiveArea = (v: Vessel) => v.cls.sails.reduce((a, x) => a + effectiveSailArea(x, v.ship.sails[x.id]!), 0);
-const pilotGone = (w: World, stage: "lying" | "leading" = "lying", along = -1500): void => { w.channel!.guide = { stage, want: stage === "lying" ? "lie" : "lead", ...onTheLine(along, 0) }; };
+const boatGone = (w: World, stage: "lying" | "leading" = "lying", along = -1500): void => { w.channel!.guide = { stage, want: stage === "lying" ? "lie" : "lead", ...onTheLine(along, 0) }; };
 const ferrying = (w: World, stage: "lowering" | "in" | "loading" | "out" | "emptying", load?: number): void => { soldiersOf(w)!.ferried!.jolly = { stage, ...onTheLine(300, 0), ...(load ? { load } : {}) }; };
 
 describe("the jolly boat", () => {
@@ -54,9 +54,9 @@ describe("the jolly boat", () => {
     delete soldiersOf(w)!.ferried!.jolly; expect(where()).toMatch(/aboard/);
   });
 
-  it("is not on the booms when she lies at the bar with the pilot, or is at the beach", () => {
+  it("is not on the booms when she lies at the bar with her light, or is at the beach", () => {
     const s = there(), w = s.clock.world;
-    pilotGone(w);
+    boatGone(w);
     expect(say(s, "hoist in the jolly boat")).toMatch(/A light to the jolly boat.*come back to us, and she'll be hoisted in/);
     delete w.channel!.guide; ferrying(w, "loading", 6);
     expect(say(s, "hoist in the jolly boat")).toMatch(/come off with whom she has.*hoisted in when they're out of her/);
@@ -72,8 +72,8 @@ describe("nobody is left without a word", () => {
     expect(say(two, "weigh anchor")).toMatch(/Ashby.*a hundred and twenty of the .*on the beach yet/s);
   });
 
-  it("with the pilot gone ahead in the jolly boat and nobody else away, there is nothing to say", () => {
-    const s = there({ men: false }); pilotGone(s.clock.world);
+  it("with the jolly boat gone ahead with her light and nobody else away, there is nothing to say", () => {
+    const s = there({ men: false }); boatGone(s.clock.world);
     expect(say(s, "weigh anchor")).not.toMatch(/not back yet|on the beach/);
   });
 
@@ -95,10 +95,10 @@ describe("nobody is left without a word", () => {
     }
   });
 
-  it("and over the bar, with the pilot in the jolly boat still, he is asked first", () => {
-    const s = there({ along: OUT - 100, men: false, anchored: false, t: at(19, 5) }); pilotGone(s.clock.world, "leading", OUT);
+  it("and over the bar, with the jolly boat still to be picked up, he is asked first", () => {
+    const s = there({ along: OUT - 100, men: false, anchored: false, t: at(19, 5) }); boatGone(s.clock.world, "leading", OUT);
     const said = say(s, "stand out to sea");
-    expect(said).not.toMatch(/night is over/); expect(said).toMatch(/pilot.*jolly boat.*Shall we leave/s);
+    expect(said).not.toMatch(/night is over/); expect(said).toMatch(/jolly boat's pulling after us yet.*Shall we leave/s);
     expect(say(s, "stand out to sea")).toMatch(/night is over/);
   });
 });
@@ -107,7 +107,7 @@ describe("the night over, told", () => {
   const out = (men: number, o: { pilot?: boolean } = {}) => {
     const s = there({ along: OUT - 100, anchored: false, t: at(18, 35) }), w = s.clock.world, p = soldiersOf(w)!;
     p.ferried!.aboard = men; if (men === p.count) { p.where = "ship"; delete p.place; }
-    if (o.pilot) { pilotGone(w, "leading", OUT); say(s, "stand out to sea"); }
+    if (o.pilot) { boatGone(w, "leading", OUT); say(s, "stand out to sea"); }
     return say(s, "stand out to sea");
   };
   it("the men who came off, by their number, the four, and the log to be signed", () => {
@@ -116,16 +116,16 @@ describe("the night over, told", () => {
     expect(out(119)).toMatch(/the name of the one who is still ashore/);
     expect(out(0)).toMatch(/The hundred and twenty waited on the beach.*tell him so to his face/s);
   });
-  it("and the pilot, if he was left to pull after her", () => {
-    expect(out(120)).not.toMatch(/Renouf/); expect(out(60, { pilot: true })).toMatch(/Renouf and the jolly boat's crew were still pulling/);
+  it("and the jolly boat, if she was left to pull after her", () => {
+    expect(out(120)).not.toMatch(/jolly boat/); expect(out(60, { pilot: true })).toMatch(/The jolly boat was still pulling after you/);
   });
 });
 
 describe("the aim is so", () => {
-  it("does not want the jolly boat back for a pilot who is away in her", () => {
+  it("does not want the jolly boat back for the bar when she is there", () => {
     const s = there(), w = s.clock.world; soldiersOf(w)!.ferried!.boat = "first-cutter";
-    expect(aim(s)).toMatch(/the jolly boat back in time for the pilot/);
-    pilotGone(w); expect(aim(s)).not.toMatch(/back in time for the pilot/);
+    expect(aim(s)).toMatch(/the jolly boat back in time to go down to the bar/);
+    boatGone(w); expect(aim(s)).not.toMatch(/back in time to go down/);
   });
 
   it("gives the bar's shutting by the minutes left, when there is less than an hour", () => {
@@ -159,15 +159,15 @@ describe("what is in hand is not asked for again", () => {
     expect(say(s, "steer north by west")).toMatch(/as soon as the anchor's up/); expect(channelStep(s.clock.world)!.remind).toBeUndefined();
   });
   it("hove to for the jolly boat, he does not ask it again", () => {
-    const s = there({ along: OUT - 100, men: false, anchored: false, t: at(18, 48) }), w = s.clock.world; pilotGone(w, "leading", OUT);
+    const s = there({ along: OUT - 450, men: false, anchored: false, t: at(18, 48) }), w = s.clock.world; boatGone(w, "leading", OUT);
     expect(channelStep(w)!.remind).toMatch(/Shall we heave to/); say(s, "heave to"); expect(channelStep(w)!.remind).toBeUndefined(); expect(aim(s)).toMatch(/jolly boat/);
   });
 });
 
-describe("the tide going, and the pilot in the jolly boat", () => {
+describe("the tide going, and the jolly boat at the bar", () => {
   /** Under her topsails on the way out, so far along the line. */
   const going = (along: number, t: number) => {
-    const s = there({ along, t, men: false, anchored: false }), w = s.clock.world, me = ours(w); pilotGone(w, "lying");
+    const s = there({ along, t, men: false, anchored: false }), w = s.clock.world, me = ours(w); boatGone(w, "lying");
     me.ship.u = 2; for (const id of ["fore-topsail", "main-topsail"]) if (me.ship.sails[id]) me.ship.sails[id]!.stage = "set";
     return s;
   };
@@ -175,12 +175,12 @@ describe("the tide going, and the pilot in the jolly boat", () => {
   // Nobody said a word from half past six, and the bar was shut on her (played as told, 2026-12-28).
   it("the first lieutenant asks to weigh while there is time to get her out, and not before, nor with a boat at the beach", () => {
     const asks = (s: Session) => sandChecks(s.clock.world).filter((f) => f.kind === "time-to-weigh");
-    const s = there({ t: at(18, 38) }), w = s.clock.world, f = soldiersOf(w)!.ferried!; f.held = "told"; pilotGone(w);
+    const s = there({ t: at(18, 38) }), w = s.clock.world, f = soldiersOf(w)!.ferried!; f.held = "told"; boatGone(w);
     w.t = at(18, 10); expect(asks(s)).toEqual([]);
     w.t = at(18, 40); expect(asks(s)[0]).toMatchObject({ proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } });
     f.boat = "first-cutter"; expect(asks(s)).toEqual([]); delete f.boat;
     say(s, "weigh anchor"); expect(asks(s)).toEqual([]);
-    const played = there({ t: at(18, 30) }); soldiersOf(played.clock.world)!.ferried!.held = "told"; pilotGone(played.clock.world);
+    const played = there({ t: at(18, 30) }); soldiersOf(played.clock.world)!.ferried!.held = "told"; boatGone(played.clock.world);
     expect(say(played, "wait 15")).toMatch(/Ashby.*water on the bar till a quarter past seven.*Shall we weigh/s);
   });
   // "Shall I make her ready for the ground?", he asked, with her under topsails and the bar two cables ahead: yes, and she lay there till morning (seed 1).
@@ -196,7 +196,7 @@ describe("the tide going, and the pilot in the jolly boat", () => {
   it("come back aboard outside the bar, he does not take her to be in the pool", () => {
     const s = there({ along: OUT - 150, men: false, anchored: false, t: at(19, 25) }), w = s.clock.world;
     w.channel!.lost = { open: 0, on: -20, run: 0, t: at(18, 8) }; w.channel!.guide = { stage: "coming", want: "lie", ...onTheLine(OUT - 150, 5) };
-    expect(say(s, "wait 2")).toMatch(/pilot's come aboard/); expect(w.channel!.lost).toBeUndefined(); expect(knownInPool(w)).toBe(false);
+    expect(say(s, "wait 2")).toMatch(/jolly boat's alongside/); expect(w.channel!.lost).toBeUndefined(); expect(knownInPool(w)).toBe(false);
   });
 });
 
@@ -239,7 +239,7 @@ describe("the course out, between the two lights", () => {
   const out = PILOTS_LINE + 180;
   const lying = (off: number, helm = out): number => {
     const w = there({ along: -300, t: at(18, 25), men: false }).clock.world, me = ours(w);
-    Object.assign(me.ship, onTheLine(-300, off)); me.crew.helm.order = { kind: "course", heading: helm }; pilotGone(w); w.t = at(18, 25);
+    Object.assign(me.ship, onTheLine(-300, off)); me.crew.helm.order = { kind: "course", heading: helm }; boatGone(w); w.t = at(18, 25);
     expect(lightsLie(w)).not.toBeNull();
     return Math.round(norm180(outCourse(w) - out));
   };
@@ -324,8 +324,8 @@ describe("the whole mission played, 2026-12-28", () => {
     expect(channelStep(x)!.remind ?? "").not.toMatch(/steer north by west/); expect(step().remind ?? "").not.toMatch(/\(\)/);
   });
   it("the night over, the aim is not to pick up the jolly boat", () => {
-    const s = there({ along: OUT - 300, anchored: false, men: false }), w = s.clock.world;
-    pilotGone(w); expect(aim(s)).toMatch(/pick up the jolly boat/);
+    const s = there({ along: OUT - 450, anchored: false, men: false }), w = s.clock.world;
+    boatGone(w); expect(aim(s)).toMatch(/pick up the jolly boat/);
     say(s, "stand out to sea"); say(s, "stand out to sea"); expect(aim(s)).toBe("The night is over.");
   });
   it("darkened in the pool before sunset, their light is looked for as soon as the sun is down, and not at half past five", () => {

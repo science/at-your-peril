@@ -24,7 +24,7 @@ import { waterEdge } from "../coast/beach.ts";
 import { tideHeight, worldPoint } from "../coast/coast.ts";
 import type { PilotNote } from "../coast/pilot-notes.ts";
 import type { Current } from "../sea/effects.ts";
-import { channelChecks, channelStage, pilotAway } from "./channel.ts";
+import { channelChecks, channelStage } from "./channel.ts";
 import { bringingUpOutside, meansToLieOut } from "./channel-lie-outside.ts";
 import { doubtMargin, doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { noticed } from "./findings.ts";
@@ -148,7 +148,7 @@ function beachGrowing(world: World): Seen | null {
 /** All he would say now, our ship afloat on his coast. */
 export function pilotChecks(world: World): Seen[] {
   const p = world.pilot;
-  if (!p || !world.coast || ours(world).ship.aground || pilotAway(world)) return [];
+  if (!p || !world.coast || ours(world).ship.aground) return [];
   if (p.seen && world.t - p.seen.at < LOOK) return p.seen.found;
   // Shoal water on the bow, or the land under her lee, is said by itself: not the same ground twice over.
   const danger = ours(world).pilotSeen?.seen.some((f) => f.kind === "shoal-water" || f.kind === "setting-down");

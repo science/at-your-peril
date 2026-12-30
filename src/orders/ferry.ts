@@ -349,7 +349,7 @@ function ebbedAway(world: World, p: ShoreParty): Said[] {
   return [{ ...told({ how: "gone", shore, aboard: f.aboard }), significance: waits ? 2 : 1 }];
 }
 
-/** The pilot goes down into her, and she is away to the bar. */
+/** She takes in a dark lantern and is away to the bar. */
 const toPilot = (world: World, want: "lie" | "lead"): void => { const me = ours(world).ship; world.channel!.guide = { stage: "going", want, x: me.x, y: me.y }; };
 const allAboard = (p: ShoreParty): void => { p.where = "ship"; delete p.place; delete p.ferried!.boat; };
 

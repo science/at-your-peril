@@ -553,7 +553,7 @@ Their officer keeps the rest in the wood, and will not bring them down without a
 Her officer reports it, once in the night, and those still on the beach must be left. A boat must be in at the beach by about twenty past seven to load and be off again. The morning's tide is no second chance: by then they have dispersed.
 
 Two things more limit it in the pool. The bar shuts at about a quarter past seven, and it takes forty minutes to weigh and get the ship out over it. When a boat sent in again would be back too late for that, he keeps her alongside and tells you. "Bring off the soldiers" sends her
-once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and [the French bring a gun down to her](#shut-in-over-low-water). And the pilot wants the jolly boat, to lie at the bar with his lantern: order her there, and she puts what soldiers she has aboard and then takes him down. "Recall the cutter", or "hoist in the cutter", ends the
+once more all the same, and that is your risk to take. When she is back he asks you again, and says so if another trip would keep the ship there till morning. Shut in, she lies on the sand till the morning, and [the French bring a gun down to her](#shut-in-over-low-water). And the jolly boat is wanted at the bar, to lie there with a lantern: order her there, and she puts what soldiers she has aboard and then goes down. "Recall the cutter", or "hoist in the cutter", ends the
 work. Those who are left are left.
 
 **The order for lying outside** is `anchor outside the sands and send the boats in`. The master takes her down to the entry and anchors her where she will float at low water. The first lieutenant tells you once what you give up, and after that nobody asks you to weigh and go in.
@@ -587,16 +587,15 @@ it, afloat, and runs in and loads when they come. The cutter, with the four in h
 first lieutenant asks once whether she is to go all the same. A boat that waits can be recalled.
 
 **Going out in the dark.** Once the light goes the marks are shapes on the land: they lose their names, and no bearing can be taken of them. The master suggests the jolly
-boat: the pilot goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
-the bar. The friends leave a second light on the white rock, astern of you. When the two lights are opposite
-each other, you are on the line. When both lie to one side of you, go to that side. "How do the lights
-stand?" says how they are, and the master calls it when they open, with the course to steer, and again when she is back on the line. The clock stops for it if you are running on fast: give the course at once. She takes about half an hour to pull
+boat: one of his mates goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
+the bar. On the line her light bears north by west. When it lies to one side of that, go to that side. The compass leaves
+some yards in doubt, and more of them the farther off she is. "How do the lights
+stand?" says how it bears, and the master calls it when it draws out, with the course to steer, and again when she is back on the line. The clock stops for it if you are running on fast: give the course at once. She takes about half an hour to pull
 down to the bar. While there is time for her at the beach the master does not ask for her; he does when it is time that she went.
 
 She can lead instead: "have the jolly boat lead us out". She keeps two hundred yards ahead, but she pulls at
-only two and a half knots, and you must not run over her. Either way the pilot is in her, and there is
-nobody aboard to ask but the master. Once you are over the bar, take the way off and she comes alongside. If you run on with a boat still to come out, the first lieutenant asks once whether to heave to for her. "Next" waits for her, once you are hove to. If you stand out to sea without her, the pilot
-finds his own way to Jersey, and you have no pilot for the week.
+only two and a half knots, and you must not run over her. The pilot stays aboard with you either way. Once you are over the bar, take the way off and she comes alongside. If you run on with a boat still to come out, the first lieutenant asks once, when you are well clear of the sands, whether to heave to for her. "Next" waits for her, once you are hove to. If you stand out to sea without her, her crew
+pull for Jersey.
 
 With her head turned to north by west, and the sweeps still out to hold it there, weigh, set the topsails, and
 go out under sail. With no way on her she falls off to the east as the sails fill, and the sand is close there.

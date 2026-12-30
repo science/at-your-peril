@@ -82,7 +82,7 @@ import { eraseMarked } from "../orders/channel-entry.ts";
 import { eraseWaypoint, waypointOf } from "../orders/waypoints.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, levelStep, makingFor, noteCaptain, orderedPlace, proposedOrders, refuseProposed, stepForNext, tellStep } from "../orders/level-orders.ts";
-import { channelStage, tooEarly, pilotAway, chartOnDeck } from "../orders/channel.ts";
+import { channelStage, tooEarly, guideAway, chartOnDeck } from "../orders/channel.ts";
 import { answeredOutside, goesIn } from "../orders/channel-lie-outside.ts";
 import { ENTRY } from "../orders/channel-entry.ts";
 import { ordersText } from "../present/written-orders.ts";
@@ -1309,8 +1309,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "tide" && (compiled.of === "high" || compiled.of === "low" || compiled.of === "turn")) return [...deckSaid, spoken("master", tideInAnswer(world, compiled.of))];
       if (compiled.ask === "tide" && world.service?.water) return [...deckSaid, spoken("master", `${tideAnswer(world)} ${boatWaterAnswer(world)}`)];
       if (compiled.ask === "party" && compiled.of === "royalists" && world.service?.water) return [...deckSaid, spoken("first-lieutenant", royalistsBelowWords(world))];
-      if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot && !pilotAway(world) ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
-      if (compiled.ask === "pilot") return [...deckSaid, pilotAway(world) ? spoken("master", "The pilot's in the jolly boat, sir, and out of hail.") : world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
+      if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world)), ...(world.pilot ? [spoken("pilot", pilotTideWords(pilotNow(world)!))] : [])];
+      if (compiled.ask === "pilot") return [...deckSaid, world.pilot ? spoken("pilot", pilotNowWords(pilotNow(world)!)) : spoken("master", NO_PILOT)];
       if (compiled.ask === "sweeps") return [...deckSaid, spoken("master", sweepsAnswer(world))];
       if (compiled.ask === "beat") return [...deckSaid, spoken("master", beatAnswer(world, compiled.of ?? ""))];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
@@ -1364,9 +1364,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     // From inside the bar there is the channel to go out by first, and that is the captain's to order (channel-words.ts).
     const byChannel = specs[0]!.kind === "steer" && specs[0]!.seaward ? standOutAnswer(world) : null;
     if (byChannel) { const left = leftBehind(world); return [...deckSaid, spoken("master", byChannel), ...(left ? [spoken("first-lieutenant", left)] : [])]; }
-    if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && pilotAway(world) && !s.boatLeft) {
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && guideAway(world) && !s.boatLeft) {
       s.boatLeft = true;
-      return [...deckSaid, spoken("first-lieutenant", "The pilot's in the jolly boat yet, sir, and pulling after us. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
+      return [...deckSaid, spoken("first-lieutenant", "The jolly boat's pulling after us yet, sir, with five men in her. Shall we leave them? (heave to picks them up; stand out to sea leaves them, and ends the night)")];
     }
     const jolly = soldiersOf(world)?.ferried?.jolly;
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && world.service?.ended && jolly && !s.boatLeft) {
@@ -1996,11 +1996,11 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
       const step = tellStep(world);
       if (step) { s.askedNext = false; return [spoken("first-lieutenant", step)]; }
     }
-    // Over the bar with the pilot pulling after her in the jolly boat: the way is to be taken off her first, and then he is waited for (docs/review/mission-2-whole.md: "nothing
+    // Over the bar with the jolly boat pulling after her: the way is to be taken off her first, and then she is waited for (docs/review/mission-2-whole.md: "nothing
     // here to wait for", and the captain's yes to that left them to find their own way to Jersey).
-    if (nightDone(world) && !inChannel && pilotAway(world)) {
+    if (nightDone(world) && !inChannel && guideAway(world)) {
       s.askedNext = false;
-      if (ours(world).ship.u <= PICKS_UP) return compress(s, NEXT_LIMIT, true, undefined, () => !pilotAway(world));
+      if (ours(world).ship.u <= PICKS_UP) return compress(s, NEXT_LIMIT, true, undefined, () => !guideAway(world));
       const step = tellStep(world) ?? levelStep(world)?.remind;
       if (step) return [spoken("first-lieutenant", step)];
     }
@@ -2451,7 +2451,7 @@ function cutterOut(world: World): string[] {
  * where she is reckoned, near at hand and further on, and of those as good the nearest to her head. The pilot's to say, with one aboard.
  */
 function deepWaterAnswer(world: World): string {
-  const his = !!world.pilot && !pilotAway(world), who = his ? "pilot" as const : "master" as const, sir = his ? "Captain" : "sir", head = ours(world).ship.heading;
+  const his = !!world.pilot, who = his ? "pilot" as const : "master" as const, sir = his ? "Captain" : "sir", head = ours(world).ship.heading;
   if (!world.coast) return spoken("master", "There's deep water all round us, sir.");
   const all = Array.from({ length: 16 }, (_, i) => ({ h: i * 22.5, water: waterAlong(world, i * 22.5) })), most = Math.max(...all.map((x) => x.water));
   const good = all.filter((x) => x.water >= 0.95 * most).sort((a, b) => Math.abs(norm180(a.h - head)) - Math.abs(norm180(b.h - head)));

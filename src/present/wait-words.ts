@@ -3,7 +3,7 @@
  * whose business it is. By docs/references/period-language.md. Invented.
  */
 import { aboutTimeWords } from "../core/clock.ts";
-import { barLeft, barWater, channelStage, marksUntil, pilotAway } from "../orders/channel.ts";
+import { barLeft, barWater, channelStage, marksUntil } from "../orders/channel.ts";
 import { boatName } from "../orders/boats.ts";
 import { momentOf } from "../orders/clarity.ts";
 import { errandBoat } from "../orders/landing.ts";
@@ -56,9 +56,9 @@ export function thingNot(world: World, what: WaitThing, look: Extract<WaitLook, 
   switch (what) {
     case "bar": {
       if (look.why === "none") return spoken("master", "There's no bar here that I know of, sir.");
-      const his = !pilotAway(world), sir = his ? "Captain" : "sir", dark = look.told !== undefined && noMarksBy(world, look.told);
+      const sir = "Captain", dark = look.told !== undefined && noMarksBy(world, look.told);
       const shut = at ? `Not on this tide, ${sir}. The bar's shut till about ${at}${dark ? ", and there'll be no light for the marks at that hour" : ""}.` : `Not on this tide, ${sir}.`;
-      return spoken(his ? "pilot" : "master", `${shut}${tomorrow(world)}`);
+      return spoken("pilot", `${shut}${tomorrow(world)}`);
     }
     case "afloat": return spoken("master", "She'll not lift on this tide, sir, for all our waiting. She must be lightened, or hove off. (lighten her; or lay out an anchor)");
     case "high-water": case "low-water": case "tide": case "ebb": case "flood":
@@ -106,8 +106,8 @@ function boatsNamed(world: World): string {
 export function thingCome(world: World, what: WaitThing): string {
   switch (what) {
     case "bar": {
-      const left = barLeft(world), his = !pilotAway(world), sir = his ? "Captain" : "sir";
-      return spoken(his ? "pilot" : "master", `There's water on the bar now, ${sir}${left ? `, and there will be for ${left}` : ""}.${barWater(world) && noMarksBy(world, world.t) ? " But there's no light for the marks." : ""}`);
+      const left = barLeft(world), sir = "Captain";
+      return spoken("pilot", `There's water on the bar now, ${sir}${left ? `, and there will be for ${left}` : ""}.${barWater(world) && noMarksBy(world, world.t) ? " But there's no light for the marks." : ""}`);
     }
     case "afloat": return spoken("master", "She's afloat, sir.");
     case "high-water": return spoken("master", "It's high water, sir: the tide has done making.");

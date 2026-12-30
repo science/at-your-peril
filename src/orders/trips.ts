@@ -3,7 +3,7 @@
  * she is there and back, and how many trips there is time for before the ship must be got out over the bar. By the figures the boats themselves go by
  * (ferry.ts), and from where the ship is known to lie: by the master's reckoning, or by the pilot's marks when she is in his channel.
  */
-import { channelStage, barWater, outsideTheBar, pilotAway } from "./channel.ts";
+import { channelStage, barWater, outsideTheBar, guideAway } from "./channel.ts";
 import { boatName, shoreBoat } from "./boats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { ferryLeft, flatDries, GETTING_OUT, holdsOf, JOLLY, loadWithFour, soldiersGone, soldiersOf, tripsTillGone, tripTakes } from "./ferry.ts";
@@ -39,7 +39,7 @@ export function tripsFor(world: World, from: Pt = knownAt(world)): Trips | null 
   if (!p || !left || soldiersGone(world)) return null;
   const bar = barWater(world), inside = !outsideTheBar(world), shut = inside && !!bar && world.t < bar.from, by = inside && bar && !shut ? bar.until - GETTING_OUT : undefined;
   const tide = (takes: number) => (by === undefined ? Infinity : Math.max(0, Math.floor((by - world.t) / takes))), till = flatDries(world);
-  const boats = [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i && sound(world, id) && !(id === JOLLY && pilotAway(world)));
+  const boats = [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i && sound(world, id) && !(id === JOLLY && guideAway(world)));
   return {
     left, ...(by !== undefined ? { by } : {}), ...(by === undefined && Number.isFinite(till) ? { gone: till } : {}), ...(shut ? { shut: true as const } : {}),
     boats: boats.map((id) => {

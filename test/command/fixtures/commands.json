@@ -7950,6 +7950,37 @@
       "model": []
     },
     {
+      "id": "rock-light",
+      "section": "deck",
+      "status": "active",
+      "canonical": "have a lantern put on the white rock",
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        }
+      ],
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rock-light"
+        }
+      },
+      "lexicon": [
+        "ask the soldiers to put a lantern on the white rock",
+        "have the friends set a light on the rock",
+        "put a lantern on the white rock for us",
+        "send a lantern ashore to be put on the white rock",
+        "tell M. de Kergoat to have a light left on the rock",
+        "can the soldiers hang a lantern on the rock?",
+        "get them to light the white rock"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "meet-outside",
       "section": "deck",
       "status": "active",

@@ -41,7 +41,7 @@ export type WaitLook =
 
 const moonUp = (world: World): boolean => (world.sky?.dark ? world.sky.moonUp : isUp("moon", momentOf(world), world.origin));
 
-/** The jolly boat away with the pilot, to lie at the bar or lead: she does not come back to us. */
+/** The jolly boat away with her light, to lie at the bar or lead: she does not come back to us. */
 const jollyLies = (world: World): boolean => ["lowering", "going", "lying", "leading"].includes(world.channel?.guide?.stage ?? "");
 /** A boat of ours still to come back: on an errand to the shore or about to go on one, kept going to and fro (ferry.ts), or coming from the bar. */
 export function boatsOut(world: World): boolean {

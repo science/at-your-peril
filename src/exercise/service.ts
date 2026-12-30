@@ -59,10 +59,10 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
 }
 
 /**
- * How the channel's night ended: the four landed, how many of the soldiers are aboard, whether the pilot was left to pull to Jersey in the jolly boat; and of a ship shut in over
+ * How the channel's night ended: the four landed, how many of the soldiers are aboard; and of a ship shut in over
  * low water, whether she was lost there, or else what the field-piece cost her people (shut-in.ts).
  */
-export interface ChannelNight { landed: boolean; brought: number; pilotLeft?: boolean; lost?: boolean; killed?: number; wounded?: number }
+export interface ChannelNight { landed: boolean; brought: number; lost?: boolean; killed?: number; wounded?: number }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the
@@ -80,8 +80,6 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
   if (night.landed) {
     out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought) }) };
     out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
-    // Left pulling after her in the jolly boat, he is in Jersey, and sits at no council that week (he was at breakfast the next morning).
-    if (night.pilotLeft && service.pilot === "smuggler") { out.service.pilot = "master"; out.service.evening = "Master: We're without a pilot this week, sir, and without the jolly boat. Renouf should have her in Gorey by tonight, if the wind holds."; }
     return out;
   }
   const tried = recordAttempt({ ...out, service }, SERVICE);

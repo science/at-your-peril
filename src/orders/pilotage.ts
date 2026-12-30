@@ -33,7 +33,7 @@ export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed, PILOTS_MATTERS } from "./findings.ts";
 import { landInSight } from "./land-watch.ts";
-import { boundForEntry, channelStage, knownGround, offAndOn, pilotAnswers, pilotAway, standsOutOver, tooEarly, waterSoon } from "./channel.ts";
+import { boundForEntry, channelStage, knownGround, offAndOn, pilotAnswers, standsOutOver, tooEarly, waterSoon } from "./channel.ts";
 import { BEND_S, plannedScope, swingFoul, tackleOf, type AnchorState } from "./anchors.ts";
 import { canServe } from "./battery.ts";
 import type { Seen } from "./officers.ts";
@@ -966,7 +966,7 @@ export function pilotageChecks(world: World): Seen[] {
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
   const seen = [shoalWater(world, v), shoalingFast(world, v), littleUnder(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v), soundIn(world, v)].filter((s): s is Seen => s !== null && !knownGround(world, s.kind))
-    .map((s) => (world.pilot && !pilotAway(world) && PILOTS_MATTERS.has(s.kind) ? { ...s, role: "pilot" as const } : s));
+    .map((s) => (world.pilot && PILOTS_MATTERS.has(s.kind) ? { ...s, role: "pilot" as const } : s));
   v.pilotSeen = { at: world.t, seen };
   return seen;
 }

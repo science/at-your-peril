@@ -95,6 +95,10 @@ The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay l
 
 `measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
 
+## The pilot aboard, and a light on the white rock (2026-12-29)
+
+`guideAway` in `channel.ts` (was `pilotAway`) now speaks of the boat only. `lightsLie` says by which lights she is judged (`by`), with what is in doubt (`near`) and what is called (`open`). The rock's lantern: `src/orders/rock-light.ts`, read by `src/command/rock-words.ts`, state `channel.rock`; the order waits for the re-record. The guide says nothing of it: keep it so. `WELL_OUT` is where the first lieutenant asks to heave to. The false "sand ten yards ahead" was `pilotKnows` beyond the bar.
+
 ## The boats told outside, and sail ordered again (2026-12-29)
 
 The user's evening in the pool. "Signal the cutter and jolly boat to meet us in open water" was answered "We've no signal to the cutter for that": `meet-outside.ts` now takes any way of telling them (`TELL`) and both boats named together, and `addressee.ts` lets the order pass when a boat is addressed. `src/orders/stern-lanterns.ts`: `boatsAway`, and `sternLanterns`, true in the dark while a boat that is to meet her is away (worked out, not kept); said by `meetOutsideWords`, by "darken ship", and by the first lieutenant when he asks to heave to for them. Sail that waits for the line (`to-the-line.ts`): `overTheLine`, `sailNow`; "now" by itself is read at the head of `runLine` (`NOW_ALONE`). Not yet the same everywhere: the orders that wait for her head to be turned before she weighs (`waitsOnTurn`) still wait.

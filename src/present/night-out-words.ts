@@ -4,7 +4,7 @@
  */
 import { aboutTimeWords } from "../core/clock.ts";
 import { countWords, theCount } from "../core/words.ts";
-import { pilotAway } from "../orders/channel.ts";
+import { guideAway } from "../orders/channel.ts";
 import { soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { oneNight } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -46,9 +46,9 @@ export function nightOutWords(world: World): string[] {
     : n ? `${below(`${capital(countWords(n))} of ${all}`)} M. de Kergoat has been round them with a lantern and a list, and has given you the ${left === 1 ? "name of the one who is" : `names of ${theCount(left)} who are`} still ashore. He does not ask you what can be done for them, for the wood ${day ? "was" : "is"} to be beaten at daybreak, and he knows how far it is to the next one.`
     : `${some ? `${capital(countWords(some))} of ${all} came down to the beach, and` : capital(all)} waited${some ? "" : " on the beach"} for your boats until ${soldiersGone(world) ? "the tide had left the beach" : "you were gone"}${some ? ". The rest had not left the wood" : ""}, and ${day ? "had only what was left of the night" : "they have only until daybreak"} to find some other place to hide in. Captain d'Auvergne has arms in your hold for a company of men that he has not got, and as there is to be no letter about it you will have to tell him so to his face.`;
   const ashore = `The four ${four.met === false ? "are ashore" : "were met upon the beach"}, and by the time that it is light they should be ten miles inland, where you can be of no more use to them until the night on which they are to be fetched.`;
-  const pilot = pilotAway(world) ? ["Renouf and the jolly boat's crew were still pulling after you when you made sail. He has been farther than this in an open boat, and in worse weather, and some time tomorrow it should bring them into Jersey with something to say to you."] : [];
+  const boat = guideAway(world) ? ["The jolly boat was still pulling after you when you made sail, with one of the master's mates and four hands in her. It is twelve leagues to Jersey in an open boat, and she comes into Gorey the next afternoon with every man at his oar. The mate reports her to Mr Ashby, and does not look at you."] : [];
   const log = "Mr Penhallow brings you the log to sign. He has written in his best hand that the Pelican stood off and on all night to annoy the enemy's coasting trade, and saw none of it; and he asks you, with a perfectly grave face, whether there is anything that you would wish to add.";
-  return [away, ...sand, ...gotAwayWords(world), soldiers, ashore, ...pilot, log];
+  return [away, ...sand, ...gotAwayWords(world), soldiers, ashore, ...boat, log];
 }
 
 /**

@@ -8,7 +8,7 @@ import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { channelLights, guideChecks } from "../../src/orders/channel-lead.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
-import { pilotChecks } from "../../src/orders/pilot-counsel.ts";
+import { inquiryWords } from "../../src/present/text.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -32,39 +32,40 @@ const guide = (s: Session) => s.clock.world.channel!.guide!;
 const until = (s: Session, done: () => boolean, minutes: number) => { let said = ""; for (let i = 0; i < minutes && !done(); i++) said += `\n${say(s, "wait 1")}`; return said; };
 
 describe("the jolly boat sent to lie at the bar", () => {
-  it("goes with the pilot in her, down the line, and shows her light when she is there", () => {
+  it("goes with one of the master's mates in her, down the line, and shows her light when she is there", () => {
     const s = session(outward(-40, 0, 0));
     say(s, "let go the anchor");
     expect(channelLights(s.clock.world)).toEqual([]);
-    expect(say(s, "send the jolly boat to the bar with a lantern")).toMatch(/jolly boat, aye aye, sir.*pilot.*dark lantern.*minutes/s);
+    expect(say(s, "send the jolly boat to the bar with a lantern")).toMatch(/jolly boat, aye aye, sir.*one of my mates.*dark lantern.*minutes/s);
     const said = until(s, () => guide(s).stage === "lying", 45);
     expect(guide(s).stage).toBe("lying");
     expect(said).toMatch(/jolly boat's light/);
     const p = byTheLine(guide(s));
     expect(Math.abs(p.off)).toBeLessThan(5);
     expect(p.along).toBeLessThan(-1900);
-    expect(channelLights(s.clock.world).map((l) => l.id)).toEqual(["jolly-boat", "astern"]);
+    expect(channelLights(s.clock.world).map((l) => l.id)).toEqual(["jolly-boat"]);
   }, 60_000);
 
-  it("while she is away the pilot says nothing, for he is in her", () => {
+  // The user, 2026-12-29: "I can see no reason for the pilot to go with either the jolly boat or the cutter".
+  it("while she is away the pilot is aboard, and answers", () => {
     const s = session(outward(-1000, 60));
     s.clock.world.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) };
-    expect(pilotChecks(s.clock.world)).toEqual([]);
-    expect(say(s, "what does the pilot say?")).toMatch(/pilot's in the jolly boat/i);
+    expect(say(s, "what does the pilot say?")).not.toMatch(/jolly boat/);
+    expect(say(s, "is there water on the bar?")).toMatch(/Pilot\)?: There's water on the bar/);
   });
 
-  it("her light and the friends' are in the captain's sight, by name, and on the god view", () => {
-    const w = outward(-900);
+  it("her light and the one on the rock are in the captain's sight, by name, and on the god view", () => {
+    const w = outward(-900); w.channel!.rock = { asked: 0, with: [], burns: 0 };
     w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) };
     const seen = captainFrame(w).lights!.map((l) => l.name);
     expect(seen).toContain("the jolly boat's light");
-    expect(seen).toContain("the friends' light on the white rock");
+    expect(seen).toContain("the light on the white rock");
     expect(snapshot(w).lanterns!.map((l) => l.id)).toEqual(expect.arrayContaining(["jolly-boat", "astern"]));
   });
 });
 
 describe("the line between the two lights", () => {
-  const by = (off: number) => { const w = outward(-900, off); ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 }; w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) }; return w; };
+  const by = (off: number) => { const w = outward(-900, off); ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 }; w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) }; w.channel!.rock = { asked: 0, with: [], burns: 0 }; return w; };
   it("how do the lights stand? opposite each other on the line, and both to one side of us off it", () => {
     expect(say(session(by(0)), "how do the lights stand?")).toMatch(/opposite each other/);
     expect(say(session(by(50)), "how do the lights stand?")).toMatch(/both lie to larboard, sir: I judge us fifty yards off the line\. She wants to go to the west/);
@@ -113,7 +114,6 @@ describe("the jolly boat brought home", () => {
     s.clock.world.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) };
     const said = say(s, "take in all sail") + until(s, () => guide(s).stage === "alongside", 15);
     expect(said).toMatch(/jolly boat's alongside/i);
-    expect(pilotChecks(s.clock.world)).toBeDefined();
     expect(channelLights(s.clock.world)).toEqual([]);
   }, 60_000);
   it("is called back by the captain's word", () => {
@@ -138,5 +138,30 @@ describe("the master's suggestion", () => {
   it("in another level there is no channel to send her down", () => {
     const w = start(); delete w.channel;
     expect(say(session(w), "send the jolly boat to the bar with a lantern")).toMatch(/no channel/);
+  });
+});
+
+describe("one light, by the compass", () => {
+  const by = (off: number, lights: { boat?: boolean; rock?: boolean }, along = -900) => { const w = outward(along, off); ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 };
+    if (lights.boat) w.channel!.guide = { stage: "lying", want: "lie", ...onTheLine(-2000) }; if (lights.rock) w.channel!.rock = { asked: 0, with: [], burns: 0 }; return w; };
+  const asked = (w: World) => say(session(w), "how do the lights stand?"), opens = (w: World) => guideChecks(w).some((f) => f.kind === "lights-open");
+  it("the boat's bears north by west from the line, and lies to one side of that off it", () => {
+    expect(asked(by(0, { boat: true }))).toMatch(/jolly boat's light bears north by west, sir: she's on the line/);
+    expect(asked(by(60, { boat: true }))).toMatch(/jolly boat's light should bear north by west, sir, and lies to larboard of that.*go to the west/);
+  });
+  it("the rock's bears south by east", () => {
+    expect(asked(by(0, { rock: true }))).toMatch(/light on the white rock bears south by east, sir: she's on the line/);
+    expect(asked(by(-70, { rock: true }))).toMatch(/light on the white rock should bear south by east.*starboard.*go to the east/);
+  });
+  it("leaves some yards in doubt, and more the farther off it is; the two together leave none", () => {
+    const off = 33;
+    expect(opens(by(off, { boat: true, rock: true }))).toBe(true);
+    expect(opens(by(off, { boat: true }, -300))).toBe(false); // seventeen cables from her light
+    expect(opens(by(off, { rock: true }, -300))).toBe(true); // half a mile from the rock
+    expect(opens(by(off, { rock: true }, -1700))).toBe(false);
+  });
+  it("on her way back to it, the master says when it bears right again", () => {
+    const w = by(5, { rock: true }); ours(w).crew.helm.order = { kind: "course", heading: PILOTS_LINE + 180 - 17 };
+    expect(inquiryWords(guideChecks(w).find((f) => f.kind === "lights-open")!, w)).toMatch(/light on the white rock bears as it should, sir: she's on the line again/);
   });
 });

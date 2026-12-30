@@ -24,6 +24,7 @@ import { herVessel, type ParseContext } from "./context.ts";
 import { findOffPlace, findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { MEET_OUTSIDE } from "./meet-outside.ts";
+import { readRockLight } from "./rock-words.ts";
 import { moorFound, readMoor } from "./coming-to-words.ts";
 import { canonicalSails } from "../ship/groups.ts";
 
@@ -1895,6 +1896,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const laid = readLayOff(said, ctx);
   if (laid) return laid;
   if (TURN_AWAY.test(said)) return { kind: "turn-away" };
+  const rock = readRockLight(said, ctx);
+  if (rock) return rock;
   if (said === MEET_OUTSIDE) return { kind: "meet-outside" };
   const lighter = readLighten(said);
   if (lighter) return lighter;

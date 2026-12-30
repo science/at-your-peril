@@ -1,19 +1,22 @@
 /**
  * The jolly boat in the pilot's channel (docs/design/the-pilots-channel.md, PC7; the user, 2026-12-26: "put out the jolly boat with a
- * hooded bullseye lantern pointing towards the ship"). By night the marks on the land cannot be seen. The pilot goes in her, with a
+ * hooded bullseye lantern pointing towards the ship"). By night the marks on the land cannot be seen. One of the master's mates goes in her, with a
  * pole to sound by and a dark lantern, which shows on one side only, and that side to the ship:
  *
- * - to **lie at the bar** as a mark. The friends have left a lantern on the white rock, astern. She is on the line when the two are
- *   opposite each other; off it, both lie to one side of her, and that is the side to go to.
+ * - to **lie at the bar** as a mark. The ship keeps her on the one bearing by the compass.
+ * A lantern may be had on the white rock too, astern, if the captain thinks to ask for one (rock-light.ts; the user, 2026-12-29: "has to be invented by the captain"). With the two,
+ * the ship is on the line when they are opposite each other; off it, both lie to one side of her, and that is the side to go to. That is seen at a glance, where one light by the
+ * compass leaves some yards in doubt, and the more the farther off it is.
+ *
  * - or to **lead**, two hundred yards ahead, sounding as she goes. She pulls at two and a half knots and no more.
  *
- * She comes back when she is called, or of herself once the ship is over the bar. The pilot being in her, he says nothing aboard.
+ * She comes back when she is called, or of herself once the ship is over the bar. The pilot stays aboard: a seaman needs none to pull down a channel that he has come up (the user, 2026-12-29).
  * She is a place and a light and no vessel: nothing can run into her. She is hailed clear instead. Figures marked ESTIMATE are decided here.
  */
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { KNOT, YARD } from "../core/units.ts";
-import { barLeft, barWater, channelStage, lightsOut, OUT, outsideTheBar, type Guide } from "./channel.ts";
+import { barLeft, barWater, boatsLight, channelStage, lightsOut, rockLit, OUT, outsideTheBar, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
 import { fromTheWater, GETTING_OUT, soldiersOf } from "./ferry.ts";
@@ -53,7 +56,7 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
     if (g.stage !== "lowering") g.stage = "going";
     return { ok: true, minutes: pull(byTheLine(g).along) };
   }
-  // Going to and fro for the soldiers (ferry.ts): she puts what she has aboard first, and the pilot goes down into her.
+  // Going to and fro for the soldiers (ferry.ts): she puts what she has aboard first, and takes the lantern then.
   const jolly = soldiersOf(world)?.ferried?.jolly;
   if (jolly) { jolly.then = want; return { ok: true, minutes: pull(along), after: true }; }
   if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
@@ -70,24 +73,28 @@ export function recallGuide(world: World): boolean {
   return true;
 }
 
-/** The lights of the way out: hers while she lies or leads, and the friends' on the white rock astern while hers shows. */
+/** The lights of the way out: hers while she lies or leads, and the one on the white rock astern, if there is one. */
 export function channelLights(world: World): { id: string; name: string; x: number; y: number; height: number; range: number }[] {
   const g = world.channel?.guide;
-  if (!g || !lightsOut(world)) return [];
   return [
-    { id: "jolly-boat", name: "the jolly boat's light", x: g.x, y: g.y, height: BOAT_HIGH, range: LANTERN_RANGE },
-    { id: "astern", name: "the friends' light on the white rock", ...onTheLine(ASTERN_AT), height: ASTERN_HIGH, range: LANTERN_RANGE },
+    ...(g && boatsLight(world) ? [{ id: "jolly-boat", name: "the jolly boat's light", x: g.x, y: g.y, height: BOAT_HIGH, range: LANTERN_RANGE }] : []),
+    ...(rockLit(world) ? [{ id: "astern", name: "the light on the white rock", ...onTheLine(ASTERN_AT), height: ASTERN_HIGH, range: LANTERN_RANGE }] : []),
   ];
 }
 
-/** Which side of the ship the two lights lie, as she points; and which way she must go to have them opposite. Null with the lights not shown. */
-export function lightsLie(world: World): { off: number; hand: "larboard" | "starboard"; toward: "west" | "east" } | null {
+/** How the ship lies by the lights: how far off the line (m), the side they show on and the side to go to; by which of them; and what nobody could tell from being on it, and what he speaks of (m). */
+export interface LightsLie { off: number; hand: "larboard" | "starboard"; toward: "west" | "east"; by: "both" | "boat" | "rock"; near: number; open: number }
+
+/** Null with no light shown. */
+export function lightsLie(world: World): LightsLie | null {
   if (!lightsOut(world)) return null;
-  const me = ours(world).ship, off = byTheLine(me).off, west = off > 0;
+  const me = ours(world).ship, { off, along } = byTheLine(me), west = off > 0, boat = boatsLight(world), rock = rockLit(world), by = boat && rock ? "both" : boat ? "boat" : "rock";
   // The line lies square off the way in: to the west of her, W by S.
-  const square = world.channel!.line + (west ? 90 : -90);
-  return { off, hand: norm180(square - me.heading) < 0 ? "larboard" : "starboard", toward: west ? "west" : "east" };
+  const square = world.channel!.line + (west ? 90 : -90), far = by === "both" ? 0 : Math.abs(along - (boat ? byTheLine(world.channel!.guide!).along : ASTERN_AT));
+  return { off, hand: norm180(square - me.heading) < 0 ? "larboard" : "starboard", toward: west ? "west" : "east", by, near: Math.max(ON_THE_LINE, far * DOUBT), open: Math.max(OPEN, 2 * far * DOUBT) };
 }
+/** One light by the compass is known to three quarters of a degree: so much to a side for each metre off. ESTIMATE. */
+const DOUBT = Math.tan((0.75 * Math.PI) / 180);
 
 /** So near the line (m), nobody could say that the lights are not opposite. ESTIMATE: a degree or so, half-way between them. */
 export const ON_THE_LINE = 15;
@@ -101,7 +108,7 @@ export function outCourse(world: World): number {
   if (!l) return norm360(out);
   const across = l.toward === "west" ? -1 : 1, windward = Math.sin(((wind.meanDir - out) * Math.PI) / 180) * across < 0;
   const back = helm.kind === "course" && norm180(helm.heading - out) * across > ACROSS;
-  return norm360(out + (Math.abs(l.off) < (windward && !back ? OPEN : ON_THE_LINE) ? 0 : across * 16.875));
+  return norm360(out + (Math.abs(l.off) < (windward && !back ? l.open : l.near) ? 0 : across * 16.875));
 }
 /** The course ordered is so far (deg) across the line: she was sent over to it, and is to be called back when she has come there. */
 const ACROSS = 10;
@@ -126,11 +133,11 @@ export function guideChecks(world: World): Seen[] {
   const told = ["lie", "lead"].includes(soldiersOf(world)?.ferried?.jolly?.then ?? "");
   // For the morning's water, after a night shut in, he asks again, though he was told no in the evening.
   const morning = !!c.night?.sat && !!barWater(world) && barWater(world)!.from - world.t < FOR_THE_MORNING;
-  if (v.crew.moored) return !c.guide && !told && (!wanted || morning) && gone && channelStage(world) === "pool" && (barLeft(world) || morning)
+  if (v.crew.moored) return !c.guide && !c.rock && !told && (!wanted || morning) && gone && channelStage(world) === "pool" && (barLeft(world) || morning)
     ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, ...(morning ? { matter: "morning" } : {}), proposal: { kind: "guide", want: "lie" } })] : [];
   const l = channelStage(world) === "offing" ? null : lightsLie(world), steer = compassWords(outCourse(world)), helm = v.crew.helm.order;
-  if (l && Math.abs(l.off) < ON_THE_LINE && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line - 180)) > ACROSS && Math.abs(norm180(helm.heading - c.line - 180)) < 60) return [noticed("lights-open", { grace: 0, matter: "opposite", proposal: null, facts: { how: "opposite", steer } })];
-  return l && Math.abs(l.off) >= OPEN ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { hand: l.hand, toward: l.toward, steer, yards: String(yardsOff(l.off)) } })] : [];
+  if (l && Math.abs(l.off) < l.near && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line - 180)) > ACROSS && Math.abs(norm180(helm.heading - c.line - 180)) < 60) return [noticed("lights-open", { grace: 0, matter: "opposite", proposal: null, facts: { how: "opposite", by: l.by, steer } })];
+  return l && Math.abs(l.off) >= l.open ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { by: l.by, hand: l.hand, toward: l.toward, steer, yards: String(yardsOff(l.off)) } })] : [];
 }
 
 /** One step of the jolly boat. */
@@ -150,7 +157,7 @@ export function stepGuide(world: World): GameEvent[] {
     if (away() <= HOOKS_ON) {
       if (me.u > HOOKS_AT) return g.waits ? [] : ((g.waits = true), tell("way-on", 2));
       g.stage = "alongside"; delete g.waits;
-      // He kept no log of her while he was away; and out over the bar there is no more use for it ("By the log we should be in the pool", he said there, 2026-12-28).
+      // Out over the bar there is no more use for it ("By the log we should be in the pool", he said there, 2026-12-28).
       if (outsideTheBar(world)) delete world.channel!.lost;
       return tell("back", 2);
     }

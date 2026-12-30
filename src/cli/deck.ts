@@ -11,7 +11,7 @@ import { hailAnswer, nightSignalAnswer } from "./night-signal-answers.ts";
 import { answerHail, answerInLights, LIE_CLOSE, warnBoat } from "../orders/patrol-boat.ts";
 import { lightsLie, recallGuide, sendGuide } from "../orders/channel-lead.ts";
 import { poolMarksAnswer } from "../present/night-answers.ts";
-import { lieOutsideWords, barPlaceWords, barWords, lieOutQuestion, meetOutQuestion, weighByWords, guideWords, meetOutsideWords, NO_LIGHT, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
+import { lieOutsideWords, barPlaceWords, barWords, lieOutQuestion, meetOutQuestion, weighByWords, guideWords, meetOutsideWords, rockWords, NO_LIGHT, jollyWhere, lightsWords, poolWords } from "../present/channel-words.ts";
 import { hailBack, lightToShore, NOISY, pullTo, sendDecoy } from "../orders/cliff-boat.ts";
 import { sideOfLanterns } from "../orders/cliff-watch.ts";
 import { callDown, sendAloft } from "../orders/aloft.ts";
@@ -51,6 +51,7 @@ import { giveUp, jollyAt, jollyDoing, boatMark, restorer, seatsWords, type BoatW
 import { leaveSeats, seatedIn, takeSeats } from "../orders/seats.ts";
 import { backWords, boatNow, seatedWords } from "../present/boat-now.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
+import { askRockLight } from "../orders/rock-light.ts";
 import { meetOutside } from "../orders/channel-meet.ts";
 import { sternLanterns } from "../orders/stern-lanterns.ts";
 import { readyBoats } from "../orders/boats-ready.ts";
@@ -119,7 +120,7 @@ import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
 import { asksToTurn } from "../orders/turn-first.ts";
 import { asksFartherOut, lieOutside } from "../orders/channel-lie-outside.ts";
-import { outsideTheBar, asksShortOfPool, channelStage, marksSeen, pilotAway } from "../orders/channel.ts";
+import { outsideTheBar, asksShortOfPool, channelStage, marksSeen, guideAway } from "../orders/channel.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { gunsOverboard, riseOf, startWater, waterAboard } from "../orders/lighten.ts";
 import { markOf, marksStand, measureAngle, takeBearing, waitForAngle, waitForBearing } from "../orders/marks.ts";
@@ -668,7 +669,7 @@ function boatsWhere(world: World): string {
   for (const b of me.cls.boats ?? []) {
     const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];
     if (st?.stage === "stove") { stove.push(name); continue; }
-    // At the bar with the pilot, or at the beach for the soldiers, she is no vessel (channel-lead.ts): "aboard" was said of her as she lay there (played on the page, 2026-12-29).
+    // At the bar with her light, or at the beach for the soldiers, she is no vessel (channel-lead.ts): "aboard" was said of her as she lay there (played on the page, 2026-12-29).
     if (b.id === JOLLY && jollyAt(world)) continue;
     const v = boatVessel(world, b.id), o = boatOfficerOf(v);
     // The launch aboard is kept for laying out the anchors (anchoring.md, Decided here 23): not a boat to send to a prize.
@@ -1430,6 +1431,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [order.to !== undefined ? lightToBoat(world, order.to) : showLightAnswer(world, order.count)];
   if (order.kind === "turn-away") return [world.officers.findings.some((f) => f.kind === "rake-coming") ? "I've no turn to clear us of it, sir. Give me a course, and I'll turn her." : "There's nobody raking us just now, sir. Give me a course, and I'll turn her."]; // raked, it is the answer to his offer (session.ts)
+  if (order.kind === "rock-light") return [rockWords(order.mill ? (world.channel ? "asked" : "none") : askRockLight(world), order.mill)];
   if (order.kind === "meet-outside") return [meetOutsideWords(world, meetOutside(world))];
   if (order.kind === "draw-off") return [drawOffAnswer(world, order.side, order.ready)];
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];
@@ -2129,7 +2131,7 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   const early = !party.place && !!world.channel && !(outside && goesWithFour(world, party));
   if (early && !tooShoal()) { const ahead = goesAhead(world, party, boatId); if (ahead) return ahead; }
   if (!party.place && boatId === JOLLY && goesWithFour(world, party)) switch (sendJolly(world)) {
-    case "pilot": return "The jolly boat's away at the bar, sir. (recall the jolly boat)";
+    case "pilot": return "The jolly boat's away with her light, sir. (recall the jolly boat)";
     case "at it": return "The jolly boat's to go in with the cutter, sir, as you ordered.";
     case "sent": return `The jolly boat to go in with the cutter, aye aye, sir. She'll bring back ${numberWords(holdsOf(me.cls, JOLLY))} of them, and the cutter ${numberWords(holdsOf(me.cls, shoreBoat(world)))}, when the four are out of her.`;
   }
@@ -2138,7 +2140,7 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   const meets = !!f.outside && !outside, more = !!f.held && !meets && tooLateFor(world, party, boatId), one = (id: string) => `${headCount(Math.min(holdsOf(me.cls, id), left))} of them, and I'll ask you again when she's back`;
   if (f.held) f.held = "go"; // told of the tide, he sends one boat more
   if (boatId === JOLLY) switch (sendJolly(world)) {
-    case "pilot": return "The jolly boat's away with the pilot in her, sir. (recall the jolly boat)";
+    case "pilot": return "The jolly boat's away with her light, sir. (recall the jolly boat)";
     case "at it": return `The jolly boat's at it, sir: ${headCount(left)} to come yet.`;
     case "sent": return meets ? `The jolly boat for ${numberWords(Math.min(left, holdsOf(me.cls, JOLLY)))} more, aye aye, sir. ${NO_LIGHT}` : once ? `The jolly boat for ${numberWords(Math.min(left, holdsOf(me.cls, JOLLY)))} more, aye aye, sir.` : more ? `One trip more for the jolly boat, aye aye, sir, for ${one(JOLLY)}.` : `The jolly boat for ${party.name}, aye aye, sir, ${numberWords(holdsOf(me.cls, JOLLY))} at a time beside her crew: ${headCount(left)} to come yet.${outside ? "" : " We'll want her back for the pilot before we go out."}`;
   }
@@ -2322,9 +2324,9 @@ function measureAnswer(world: World, o: Extract<DeckIntent, { kind: "measure" }>
   if (o.what === "pool-marks") return poolMarksAnswer(world);
   if (o.what === "jolly-boat") return boatNow(world, JOLLY)!;
   const lights = o.what === "line" ? lightsLie(world) : null;
-  if (lights) return lightsWords(lights);
+  if (lights) return lightsWords(world, lights);
   // The boat gone to be one of them, and not there yet.
-  if (o.what === "line" && !marksSeen(world) && pilotAway(world)) return `The jolly boat isn't showing her light yet, sir. ${jollyWhere(world)}`;
+  if (o.what === "line" && !marksSeen(world) && guideAway(world)) return `The jolly boat isn't showing her light yet, sir. ${jollyWhere(world)}`;
   if (o.what === "line") return world.channel ? marksStand(world) : "I've no marks here to bring in line, sir.";
   const a = o.of ? markOf(world, o.of) : null, b = o.and ? markOf(world, o.and) : null;
   if (o.what === "bearing") return a ? takeBearing(world, a) : whereAnswer(world, o.of ?? "land");

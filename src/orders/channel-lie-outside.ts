@@ -12,7 +12,7 @@ import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { anchorWhenThere, comeTo } from "./anchors.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { BAR_FROM, barWater, channelStage, marksSeen, marksUntil, outsideTheBar, pilotAway } from "./channel.ts";
+import { BAR_FROM, barWater, channelStage, marksSeen, marksUntil, outsideTheBar } from "./channel.ts";
 import { ENTRY, entryUnlaid, layOffEntry } from "./channel-entry.ts";
 import type { DeckIntent } from "./directive.ts";
 import { noticed, ofKind } from "./findings.ts";
@@ -186,7 +186,7 @@ export function lieOutside(world: World): LiesOut {
 /** She lies outside by his own order, and might be taken in yet: the first lieutenant asks, once, whether he means to do it from there. */
 export function outsideChecks(world: World): Seen[] {
   const c = world.channel, v = ours(world);
-  if (!c || c.outside || !v.crew.moored || v.comingTo || !outsideTheBar(world) || landed(world) || pilotAway(world)) return [];
+  if (!c || c.outside || !v.crew.moored || v.comingTo || !outsideTheBar(world) || landed(world)) return [];
   const bar = barWater(world), light = marksUntil(world);
   if (!bar || !marksSeen(world) || bar.from > light || world.t > Math.min(light, bar.until) - TO_GO_IN) return [];
   return [noticed("lie-outside", { grace: 0, matter: "outside", facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "come-to", outside: true } } })];

@@ -147,7 +147,7 @@ describe("going out with a boat still in", () => {
     for (const along of [-300, -900, -1500, -1900]) expect(asksToHeaveTo(goingOut(along).clock.world), String(along)).toEqual([]);
   }, 60_000);
   it("outside it, told to meet her there, they have her two lanterns to steer by", () => {
-    const s = goingOut(-2300), w = s.clock.world, asked = () => { stepWorld(w); return sandChecks(w).find((x) => x.kind === "boats-to-come")!; };
+    const s = goingOut(-2520), w = s.clock.world, asked = () => { stepWorld(w); return sandChecks(w).find((x) => x.kind === "boats-to-come")!; };
     expect(asked().facts).not.toHaveProperty("lanterns");
     soldiersOf(w)!.ferried!.outside = true;
     const f = asked().facts!;
@@ -157,7 +157,7 @@ describe("going out with a boat still in", () => {
     expect(words({ ...f, unseen: "yes" })).not.toMatch(/miss us/);
   }, 60_000);
   it("and outside it the first lieutenant does", () => {
-    const s = goingOut(-2300), w = s.clock.world;
+    const s = goingOut(-2520), w = s.clock.world;
     expect(asksToHeaveTo(w).length).toBeGreaterThan(0);
     expect(channelStep(w)!.remind).toMatch(/heave to/);
   }, 60_000);
@@ -165,7 +165,7 @@ describe("going out with a boat still in", () => {
 
 /** In the pool with the first load aboard, the jolly boat gone down to the bar with her light, and the clock stopping for whatever is to be answered. */
 const lit = keptGame(() => inPool(at(18, 2), "normal"), (s) => { say(s, "send the jolly boat to the bar with a lantern"); say(s, "bring off the soldiers"); return until(s, (w) => soldiersOf(w)!.ferried!.held === "told", 60); });
-/** Running out under her topsails with the jolly boat left behind her at the bar, the pilot in her. */
+/** Running out under her topsails with the jolly boat left behind her at the bar, one of the mates in her. */
 function pastTheBar(along: number): Session {
   const { s } = lit(), w = s.clock.world, me = ours(w), out = PILOTS_LINE + 180;
   until(s, () => w.channel!.guide?.stage === "lying", 45);
@@ -192,16 +192,17 @@ describe("a boat coming out to a ship that lies outside the sands", () => {
 // She ran on ten minutes past the bar at seed 3, for it was said only to a captain who asked; the cutter missed her in the dark, and the night was worth half as many men (2026-12-28).
 describe("clear of the sands with a boat of ours still to come", () => {
   it("the first lieutenant says so of himself, the clock stopping for it, and a yes has her lie to", () => {
-    const s = pastTheBar(-2060), w = s.clock.world, said = say(s, "next 20");
-    expect(said).toMatch(/clear of the sands, sir, and the jolly boat.*pilot.*Shall we heave to for her\?/s);
-    expect(byTheLine(ours(w).ship).along).toBeGreaterThan(-2500);
+    const s = pastTheBar(-2060), w = s.clock.world; say(s, "in sweeps"); let said = ""; for (let i = 0; i < 6 && w.officers.inquiry?.kind !== "boats-to-come"; i++) said += say(s, "next 20");
+    expect(said).toMatch(/well clear of the sands by now, sir, and the jolly boat.*Shall we heave to for her\?/s);
+    expect(byTheLine(ours(w).ship).along).toBeLessThan(-2470); expect(byTheLine(ours(w).ship).along).toBeGreaterThan(-2700);
     say(s, "yes"); expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");
   }, 120_000);
   it("he says it once, and not among the sands, nor with every boat in", () => {
     const asks = (w: World) => sandChecks(w).filter((f) => f.kind === "boats-to-come").length;
     const s = pastTheBar(-1900), w = s.clock.world; expect(asks(w)).toBe(0);
-    Object.assign(ours(w).ship, onTheLine(-2200, 0)); expect(asks(w)).toBe(1);
-    const said = say(s, "wait 1") + say(s, "no") + say(s, "wait 8"); expect(said.match(/clear of the sands, sir, and/g)).toHaveLength(1);
+    Object.assign(ours(w).ship, onTheLine(-2200, 0)); expect(asks(w)).toBe(0); // out, and nobody can be sure of it from the deck
+    Object.assign(ours(w).ship, onTheLine(-2480, 0)); expect(asks(w)).toBe(1);
+    const said = say(s, "wait 1") + say(s, "no") + say(s, "wait 8"); expect(said.match(/clear of the sands by now, sir, and/g)).toHaveLength(1);
     w.channel!.guide!.stage = "alongside"; delete soldiersOf(w)!.ferried!.jolly; for (const v of w.ships.slice(1)) if (v.officer?.kind === "boat") delete v.officer;
     expect(asks(w)).toBe(0);
   }, 120_000);
