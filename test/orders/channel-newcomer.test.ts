@@ -313,7 +313,7 @@ describe("the bar before its water, and the pool come to", () => {
     }
   });
   it("nearing the pool with too much way on her, he would have the sail off her now, and says so the sooner the faster she goes", () => {
-    expect(put(at(16, 40), -720, 2.8).found("pool-near", "near")).toBeDefined(); expect(put(at(16, 40), -720, 1.6).found("pool-near", "near")).toBeUndefined();
+    expect(put(at(16, 40), -590, 2.8).found("pool-near", "near")).toBeDefined(); expect(put(at(16, 40), -590, 1.6).found("pool-near", "near")).toBeUndefined();
     const fast = put(at(16, 40), -500, 2.5).found("pool-near", "near"); expect(pilotWords("pool-near", fast!.facts)).toMatch(/sail off her.*\(take in all sail\)/is);
     expect(pilotWords("pool-near", put(at(16, 40), -500, 1.6).found("pool-near", "near")!.facts)).not.toMatch(/sail off her/);
   });

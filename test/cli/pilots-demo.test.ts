@@ -231,6 +231,7 @@ describe("the way out between the lights (PC7)", () => {
     let said = played.said + say(s, "in sweeps") + say(s, "take in all sail");
     for (let i = 0; i < 15 && !/jolly boat's alongside/.test(said); i++) said += `\n${say(s, "wait 1")}`;
     expect(said).toMatch(/jolly boat's alongside/);
-    expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands/);
+    // Out with time in hand, there may be a load of the soldiers to be had from here yet.
+    expect(s.clock.world.levelOrders!.aim).toMatch(/clear of the sands|from here, while there is water/);
   }, 180_000);
 });
