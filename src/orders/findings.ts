@@ -262,6 +262,7 @@ export const FINDINGS = {
   // The first lieutenant's (T225; night-signal.ts): the night to be left, and the friends on the beach with no word of it.
   "no-word-ashore": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", stops: true, presses: true },
   "early-for-men": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
+  "four-next": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, forget: Infinity, stops: true },
   "no-light": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (T218; surf-counsel.ts): dark, on a coast where she is not to be seen, and her lights showing.
   "light-unanswered": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },

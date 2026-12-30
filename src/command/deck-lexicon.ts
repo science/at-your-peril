@@ -1198,6 +1198,27 @@ const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:bea
 /** "Get the passengers into the cutter", "have them get into the boat": down into her, and not away yet. */
 const INTO_BOAT = new RegExp(`^(?:tell|order|get|have|bring|help|send) (${LANDING_PARTIES}|people|4) (?:to )?(?:get |go |climb )?(?:down )?(?:in|into|in to|aboard) (${Object.keys(BOAT_WORDS).join("|")}|boats?)(?: (?:now|early|at once))?$`);
 
+/** The four as "the French": the passengers, and nobody of the enemy's (the user, 2026-12-30: "Unload the french shore party"). */
+const theFrench = (said: string, ctx: ParseContext): string => (ctx.service ? said.replace(/\b(?:our )?french (?:(?:shore |landing )?party|passengers|guests|visitors|people|gentlemen)\b/g, "passengers") : said);
+
+/** With her crew alone, the people for the shore left in the ship (before-light.ts): what stands after the rest of the order. */
+const FOUR_SAID = "(?:(?:our )?(?:passengers|guests|visitors|gentlemen|count(?: and .+)?|4)|(?:shore |landing )?party|friends)";
+const CREW_ALONE = new RegExp(`(?:,? (?:and |but )?(?:without|leaving|leave|not|but not|not with|minus) (?:loading |taking |embarking )?${FOUR_SAID}(?: (?:aboard|behind|here|on board|in ship|in her))*|,? (?:with )?(?:only |just )?(?:her |our |own |a |crew |an |and |with |of )*(?:crew|sailors|seamen|oarsmen|rowers|hands|men)(?:(?: and| with)?(?: an?| her)? officer)?(?: (?:only|alone|and nobody else|and no one else|and no passengers))|,? with (?:only|just|nobody but|no one but) (?:her |own |our |a )*(?:crew|sailors|seamen|oarsmen|rowers|hands|men)(?: and (?:an? |her )?officer)?)$`);
+const KEEP_FOUR = new RegExp(`^(?:keep|leave|hold|have) ${FOUR_SAID} (?:stay )?(?:aboard|on board|in ship|here|on deck)(?: (?:for now|for present|yet|till later|a while))?$|^(?:(?:don't|do not) (?:load|embark|send|put)|no) ${FOUR_SAID}(?: (?:in|into|in to|down into|yet|now|in her|(?:in|into) (?:boat|cutter)))*$`);
+const ALL_BOATS = Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).join("|");
+const MAN_ALONE = new RegExp(`^(?:load|man|ready|prepare|fill|get ready|get|put|have|hoist out|lower|launch)(?: up)? (${ALL_BOATS}|boat)(?: (?:in|in to|into|water|ready|out|over|side|manned|loaded))*$`);
+const SEND_ALONE = new RegExp(`^(?:send|have|get|order|let|take) (?:in )?(${ALL_BOATS}|boat|her)(?: (?:in|ashore|to|go|off|away|now|ahead|early|beach|shore|cove|and|wait|for|soldiers|men|royalists|them|there))*$`);
+
+/** "Send the cutter in without the passengers", "load her with her crew only", "keep the passengers aboard". */
+function readCrewAlone(said: string): DeckIntent | null {
+  if (KEEP_FOUR.test(said)) return { kind: "embark", boat: "first-cutter", crew: true };
+  const m = CREW_ALONE.exec(said);
+  if (!m) return null;
+  const rest = said.slice(0, m.index).trim(), man = MAN_ALONE.exec(rest), send = SEND_ALONE.exec(rest);
+  if (man) return { kind: "embark", boat: BOAT_WORDS[man[1]!] ?? "first-cutter", crew: true };
+  return send ? { kind: "take-off", boat: BOAT_WORDS[send[1]!] ?? "first-cutter", party: "soldiers", without: true } : null;
+}
+
 function readLanding(said: string, service?: "land" | "take-off"): DeckIntent | null {
   let boat = "first-cutter";
   // "Send in the four", as the orders count them.
@@ -1849,7 +1870,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   // "What sail is she carrying?" is hers only with a vessel in hand (T82: it was answered of our cutter, the last sighted); else our own.
   const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES, false);
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
-  const words = wordsOf(text), said = plainBoat(words.join(" "), ctx);
+  const words = wordsOf(text), said = theFrench(plainBoat(words.join(" "), ctx), ctx);
   const home = readMakePort(said, ctx) ?? readGlassAloft(said);
   if (home) return home;
   if (ANOTHER_NIGHT.some((f) => f.test(said))) return { kind: "another-night" };
@@ -1912,6 +1933,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (anchor) return anchor;
   const raid = readRaid(said);
   if (raid) return raid;
+  if (ctx.soldiers) { const alone = readCrewAlone(said); if (alone) return alone; }
   // "Take them in" with a party for the shore aboard is the boat's; else the sails' (T218).
   // So "send the boat", "send the passengers", with nowhere else for a boat to go.
   const downInto = ctx.service === "take-off" ? null : INTO_BOAT.exec(said);

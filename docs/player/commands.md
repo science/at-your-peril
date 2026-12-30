@@ -1556,6 +1556,8 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     to windward with ground near
   put the passengers in the cutter  (or load the cutter) down into her early, to sit in her till she
                                     is sent. "get the passengers out of the cutter" undoes it
+  man the cutter with her crew only (the pilot's channel; or keep the passengers aboard). "Send the
+                                    cutter in without the passengers": for the soldiers, crew alone
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) to and fro till all are aboard, or till

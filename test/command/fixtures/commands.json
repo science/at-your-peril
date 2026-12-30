@@ -6437,6 +6437,77 @@
       "soldiers": true
     },
     {
+      "id": "boat-crew-alone",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man the cutter with her crew only",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "embark",
+          "boat": "first-cutter",
+          "crew": true
+        }
+      },
+      "lexicon": [
+        "man the cutter with her crew only",
+        "load the cutter without the passengers",
+        "keep the passengers aboard",
+        "load the cutter with sailors and an officer only"
+      ],
+      "jev": [],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
+      "id": "send-boat-crew-alone",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the cutter in without the passengers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-off",
+          "boat": "first-cutter",
+          "party": "soldiers",
+          "without": true
+        }
+      },
+      "lexicon": [
+        "send the cutter in without the passengers",
+        "send the cutter ashore with only her crew",
+        "send the cutter ashore without the french shore party"
+      ],
+      "jev": [],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
+      "id": "unload-french-party",
+      "section": "deck",
+      "status": "active",
+      "canonical": "unload the french shore party",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "embark",
+          "boat": "first-cutter",
+          "party": "passengers",
+          "out": true
+        }
+      },
+      "lexicon": [
+        "unload the french shore party",
+        "unload the french shore party from the cutter"
+      ],
+      "jev": [],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
       "id": "take-off-party",
       "section": "deck",
       "status": "active",

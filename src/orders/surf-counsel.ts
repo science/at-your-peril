@@ -21,7 +21,9 @@ import { friendsHome } from "./patrol-watch.ts";
 import { channelStage } from "./channel.ts";
 import { tideTooLate } from "./boat-tide.ts";
 import { toldTomorrow } from "./night-signal.ts";
-import { JOLLY, soldiersOf } from "./ferry.ts";
+import { soldiersOf } from "./ferry.ts";
+import { friendsKnown, hasFour } from "./before-light.ts";
+import { shoreBoat } from "./boats.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** How near the beach its surf is seen by daylight, and heard in the dark (m). ESTIMATES. */
@@ -201,13 +203,15 @@ export function offerToWaitForLight(world: World, order: LandOrder | TakeOffOrde
   return true;
 }
 
-/** The jolly boat sent for the soldiers with nobody seen on the shore yet: he asks once whether she is to go all the same. */
+/** A boat sent for the soldiers with nobody seen on the shore yet: he asks once whether she is to go all the same; and with the four in her, whether to have them up and send her without them. */
 export function asksBeforeLight(world: World, order: DeckIntent): boolean {
   const sv = world.service, o = world.officers, men = soldiersOf(world);
-  if (order.kind !== "take-off" || order.boat !== JOLLY || !sv || sv.earlyAsked || !o.enabled || !men?.ferried || men.place || partyFor(world, "take-off", order.party)?.id !== men.id) return false;
-  if (!world.lanterns?.length || lastSeenLantern(world) || world.lanterns.some((l) => l.answered !== undefined) || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship")) return false;
+  if (order.kind !== "take-off" || order.without || !sv || !o.enabled || !men?.ferried || men.place || partyFor(world, "take-off", order.party)?.id !== men.id) return false;
+  if (!world.lanterns?.length || friendsKnown(world) || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship")) return false;
+  const boat = order.boat === "first-cutter" ? shoreBoat(world) : order.boat, four = !!world.channel && hasFour(world, boat);
+  if (sv.earlyAsked && !four) return false;
   sv.earlyAsked = true;
-  o.inquiry = { ...ofKind("early-for-men"), facts: {}, proposal: { kind: "send-early", order }, at: world.t, matter: "the soldiers", offered: true };
+  o.inquiry = { ...ofKind("early-for-men"), facts: four ? { four: "yes", name: boatName(ours(world).cls, boat) } : {}, proposal: { kind: "send-early", order }, at: world.t, matter: "the soldiers", offered: true };
   return true;
 }
 

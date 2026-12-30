@@ -103,9 +103,9 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "disguise": return ["wave", "below", "hail-french", "slack", "up", "end"].includes(i.how);
     case "rally": return (i.how === "hatches" || i.how === "cheer" || i.how === "colours" || i.how === "officer") && (i.how !== "officer" || typeof i.to === "string");
     case "departure": return i.by === null || departureValid(i.by, mark);
-    case "embark": return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.out === undefined || i.out === true);
+    case "embark": return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.out === undefined || i.out === true) && (i.crew === undefined || i.crew === true);
     case "land": case "take-off":
-      return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string");
+      return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string") && (i.kind === "land" || i.without === undefined || i.without === true);
     case "gun": return i.to === "leeward" || i.to === "windward";
     case "yaw": return i.target === undefined || mark(i.target);
     case "wreck": return i.how === "save" || i.how === "cut";

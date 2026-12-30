@@ -110,6 +110,15 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
+### T287. The boats before the light (the user, 2026-12-30) *Built 2026-12-30.*
+
+From the morning's interview. As built: `the-pilots-channel.md`, "The boats before the light".
+
+- "I think the four should refuse to go until the light is shown: we can't risk the gold and the comte if our friends are not at the shore to meet us. They will agree to get into the cutter early but the game should not allow the cutter to leave the boat until the signal is received from shore. The comte might take control".
+- On the order given again he still refuses. "it should be possible to load the cutter and jolly boat with sailors and an officer only via commands that exclude the french shore party from being automatically loaded on board. Perhaps the simplest is for the the 1st officer to ask if the french party should be loaded, when the cutter is put in the water (but it should be possible to order the boat loaded without them and to order them removed from the boat)."
+- "send the cutter and the jolly boat to shore before the signal. Then instead of a signal, the 1st LT can report that the cutter's crew has made contact with the group from shore, and are now loading soldiers into the boat(s). This would speed up the operation, and the shore party is returned to shore on the second round".
+- A boat with the four that finds mud: "She turns back".
+
 ### T286. The first paintings judged: what stands and what is done again (the user, 2026-12-30) *Being done.*
 
 The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in quotes are the user's. Decisions made here for want of an answer are marked so, and the user has been told of them.

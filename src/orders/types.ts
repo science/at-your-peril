@@ -172,6 +172,8 @@ export type OrderSpec =
   | { kind: "boats-ready" }
   /** The passengers down into the boat before their light shows (seats.ts): the first lieutenant's offer. */
   | { kind: "embark"; boat: string; party: string }
+  /** The four to go in with the cutter now that a boat of ours has met their friends (before-light.ts). */
+  | { kind: "four-in"; boat: string }
   /** The captain called when the friends' light shows (call-offer.ts): the first lieutenant's offer, with nothing else in hand; carried out as "wait for the light". */
   | { kind: "call-for-light" }
   /** Every light in the ship out (T218, surf-counsel.ts): the first lieutenant's offer, carried out as "darken ship". */

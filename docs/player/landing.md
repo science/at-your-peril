@@ -22,7 +22,8 @@ alongside, on the boat rope, for the party to go down into her.
   When passengers have to get down into her he says when she will shove off, and he tells you when she is away with them.
 - `put the passengers in the cutter` (or `load the passengers`, `load the cutter`, `embark the passengers`): they go down into her now and are not sent yet. They are three minutes each getting down, and
   you may do it before the light on the shore is seen: they sit in her, and she shoves off as soon as you send her in. If you send her while they are still getting in, she goes when the last is
-  down. `get the passengers out of the cutter` has them up again, and they are got out before she is hoisted in or veered astern. In the pilot's channel, with the cutter manned alongside, the first lieutenant offers it once.
+  down. `get the passengers out of the cutter` has them up again, and they are got out before she is hoisted in or veered astern. In the pilot's channel, with the cutter manned alongside, the first lieutenant asks once whether they are to go down into her.
+- `man the cutter with her crew only` (or `load the cutter without the passengers`, `keep the passengers aboard`), in the pilot's channel: nobody is let down into her but her own people, and any who are in her come up again.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each. "The party", "the landing
@@ -583,8 +584,11 @@ The aim, in `status`, says how long there is water on the bar yet. "Is there wat
 for hours, but the marks can be made out only till dusk, and he will not take her in without them.
 
 **Boats may be sent in ahead to wait.** "Send the jolly boat for the soldiers", or "send her ashore to wait for the soldiers", may be ordered before they are down on the beach. She lies off
-it, afloat, and runs in and loads when they come. The cutter, with the four in her, waits on the sand after they are out and takes in the first of the soldiers. If nobody has shown a light yet, the
+it, afloat, and runs in and loads when they come. `send the cutter in without the passengers` is the same for the cutter, with her crew alone; if the four are in her they are had up out of her first. The cutter, with the four in her, waits on the sand after they are out and takes in the first of the soldiers. If nobody has shown a light yet, the
 first lieutenant asks once whether she is to go all the same. A boat that waits can be recalled.
+
+**The four will not go in to an empty shore.** The count will sit in the boat with his people for as long as you like, but until their friends are known to be on the beach she does not leave the side with them, however often you order it. The order is kept, and she goes as soon as they are.
+Late in the evening, with the water leaving the flat before the beach, a boat that would not have time to put the four out and get off again turns back with them, and her officer says so.
 
 **Unloading her as you stand out.** The ship need not stop for a boat coming off full. Going easily, three knots at most in a slight sea, she takes the cutter alongside, has her people up out of her, and can
 send her in again: "make two and a half knots", and then "send her back for more". The first lieutenant says when she would be up with you again; she must follow you out, over the bar if

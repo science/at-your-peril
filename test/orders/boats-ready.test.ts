@@ -68,6 +68,8 @@ describe("the boats got ready before the light", () => {
   it("the cutter in the water already, he offers the jolly boat alone, and the cutter keeps her place", () => {
     const { s, w } = inPool();
     say(s, "hoist out the cutter"); until(s, () => boatInPlace(w) === "first-cutter" && !ours(w).boats.work, 8);
+    // Whether the four are to go down into her comes first, as soon as she lies manned (T287); then the other boat.
+    until(s, () => w.officers.inquiry?.kind === "seats-offered", 8); say(s, "no");
     const said = until(s, () => asks(w), 15);
     expect(said).toMatch(/jolly boat.*Shall I lower her now/);
     expect(say(s, "yes")).toMatch(/jolly boat.*astern/);

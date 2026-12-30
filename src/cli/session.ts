@@ -1643,6 +1643,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (specs.length === 1 && specs[0]!.kind === "answer-light") return drain(s, carryOutDeck(world, { kind: "show-light", count: 1 }));
   // Yes to having the passengers down into her before the light (seats.ts).
   if (specs.length === 1 && specs[0]!.kind === "embark") { ours(world).boats.seatsAsked = true; return drain(s, carryOutDeck(world, { kind: "embark", boat: specs[0]!.boat, party: specs[0]!.party })); }
+  // Yes to the four going in with the cutter, their friends being met (before-light.ts).
+  if (specs.length === 1 && specs[0]!.kind === "four-in") return drain(s, carryOutDeck(world, { kind: "land", boat: specs[0]!.boat, party: "passengers" }));
   // Yes to having both boats ready before the light (boats-ready.ts).
   if (specs.length === 1 && specs[0]!.kind === "boats-ready") return drain(s, readyBoatsAnswer(world).map((l) => spoken("first-lieutenant", l)));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
@@ -1872,7 +1874,7 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   // Called when their light shows (call-offer.ts): it is "wait for the light", said for him.
   if (asked?.kind === "call-offered" && answer === "yes") return waitFor(s, { kind: "wait-for", what: "light" });
   // A boat for the soldiers before anybody has shown (2026-12-29): yes sends her in to wait for them.
-  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir. She'll stay as she is till they show.")]);
+  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? carryOutDeck(world, { ...asked.proposal.order, ...(asked.facts.four ? { without: true as const } : {}) } as typeof asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir. She'll stay as she is till they show.")]);
   // The light not seen (T187, 2): not to wait carries out the order he gave; to wait keeps it till the light shows (T247).
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;
@@ -2920,7 +2922,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": case "answer-light": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "send-early": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "send-early": case "four-in": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

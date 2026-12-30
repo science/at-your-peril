@@ -174,7 +174,7 @@ export function contextFor(world: World): ParseContext {
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
-  if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place ? "take-off" : world.service.how ?? "land";
+  if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") ? "take-off" : world.service.how ?? "land";
   if (soldiersOf(world) && ferryLeft(world) > 0) ctx.soldiers = true;
   const guide = world.channel?.guide;
   if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;

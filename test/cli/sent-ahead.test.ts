@@ -19,9 +19,10 @@ describe("the jolly boat sent in ahead of the soldiers", () => {
   it.each(["execute", "submit"])("goes in with the four still aboard, lies off afloat, and loads when they are down, with no other order (%s)", async (way) => {
     const { s, w } = start();
     const said = await give(s, way, "send the jolly boat for the soldiers");
-    expect(said).toMatch(/for the soldiers, aye aye, sir.*They'll not come down till the four are ashore: she'll lie off the beach, and take the first of them/);
+    expect(said).toMatch(/for the soldiers, aye aye, sir.*They're in the wood yet: she'll lie off the beach, and take the first of them/);
     expect(said).not.toMatch(/won't/);
     until(s, () => !!jolly(w)?.waits, 15);
+    soldiers(w).ferried!.parley = w.t + 3600; // the friends not down at the water yet
     expect(await give(s, way, "where is the jolly boat?")).toMatch(/lying off the beach.*till the soldiers come down to it/);
     expect(await give(s, way, "status")).toMatch(/jolly boat[^;]*lying off the beach till the soldiers come down/);
     // Afloat, and out with the ebb.
@@ -29,9 +30,10 @@ describe("the jolly boat sent in ahead of the soldiers", () => {
     say(s, "wait 5");
     expect(jolly(w)!.waits).toBe(true); expect(depthAt(w, jolly(w)!)).toBeGreaterThan(0.4);
     expect(Math.hypot(jolly(w)!.x - first.x, jolly(w)!.y - first.y)).toBeGreaterThan(0);
-    say(s, "send the cutter ashore");
-    until(s, () => jolly(w)?.stage === "loading", 50);
-    expect(four(w).where).toBe("ashore");
+    // They are met by our people as soon as they come down (T287), the four aboard or not.
+    soldiers(w).ferried!.parley = w.t;
+    until(s, () => jolly(w)?.stage === "loading", 10);
+    expect(four(w).where).toBe("ship");
     until(s, () => soldiers(w).ferried!.aboard >= 6, 25);
   }, 120_000);
 

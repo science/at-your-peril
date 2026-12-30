@@ -18,8 +18,8 @@ import { boatOfficerOf, clearRope, mayHaulUp, officerOf, possess, signalledWords
 import { jollyDoing, nextFor, seatsWords } from "./boat-errand.ts";
 import { seatedIn } from "./seats.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
-import { keptForWater } from "./ferry.ts";
-import { lastSeenLantern } from "./lanterns.ts";
+import { keptForWater, soldiersOf } from "./ferry.ts";
+import { friendsKnown } from "./before-light.ts";
 import { offerSurfCounsel } from "./surf-counsel.ts";
 import { drawInOrder, drawMarines, drawParty, gunsLeftWords, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
@@ -593,7 +593,7 @@ function asked(world: World): GameEvent {
 }
 
 /** Whether the landing ordered waits yet for the light on the shore, by the captain's word (T247). */
-const waitsForLight = (world: World): boolean => { const l = ours(world).boats.landAfter; return !!l?.light && !lastSeenLantern(world); };
+const waitsForLight = (world: World): boolean => { const l = ours(world).boats.landAfter; return !!l?.light && !friendsKnown(world); };
 
 /**
  * A boat hauled up alongside to take a party (T218): as soon as she is in her place, her officer goes with them, as from the
@@ -604,6 +604,8 @@ export function landWhenAlongside(world: World): GameEvent[] {
   if (!land || waitsForLight(world) || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
   if (world.landingsDue?.some((d) => d.boat === land.boat && d.landing.recalled)) return []; // called back, her officer reports first
   if (me.boats.seats?.boat === land.boat && !me.boats.seats.going && me.boats.seats.at === world.t) return []; // he is reporting now
+  // The men who came off in her are getting out of her, or the four are: she goes when they are.
+  if (soldiersOf(world)?.ferried?.emptied !== undefined || (land.how === "take-off" && me.boats.seats?.boat === land.boat)) return [];
   me.boats.landAfter = null;
   const sitting = seatedIn(world, land.boat)?.left === 0;
   const kept = land.how === "take-off" ? keptForWater(world, land.boat) : null;

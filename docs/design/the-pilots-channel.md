@@ -656,6 +656,19 @@ lie ready?" The master's question of her head comes first.
 
 **Measured** (`scripts/channel-as-told.ts`, seeds 1 and 2): 70 and 70 men brought off, where it was 54 and 70, and no grounding in either. At seed 1 the cutter is back three minutes sooner with her second load (18:14, and not 18:17), which leaves time for a third.
 
+## The boats before the light (T287; the user, 2026-12-30; as built)
+
+`src/orders/before-light.ts`, `test/cli/before-the-light.test.ts`.
+
+- **The four will not leave the ship's side till their friends are known to be there** (`friendsKnown`: the light seen or answered, or a boat of ours has met them). The user: "we can't risk the gold and the comte if our friends are not at the shore to meet us." They sit down in the boat early if they are asked to. The count
+  answers the order himself, and again if it is given again; an order repeated does not move him, for he is a passenger and not an officer. The order is kept (`landAfter`, with `light`).
+- **A boat may be manned and sent with her crew alone** (`embark` with `crew`, `take-off` with `without`). The four in her are had up first. The first lieutenant asks once, whenever the cutter lies manned in the pool, whether they are to go down into her; it was only in the last hour before.
+- **A boat of ours lying off the beach meets the friends when they come down** (`meetFriends`): two minutes' parley (ESTIMATE), the event `BoatMet`, and the soldiers come to her. By daylight he has them in the glass; in the dark she shows her lantern. Their light begins at sunset and is first made out from the ship some forty minutes after, so this is what a boat sent early wins.
+- **Then he asks whether the four go in** with the cutter's next trip (`four-next`). She waits on the sand after them for a load.
+- **Mud:** a boat with the four that could not put them out and be off again before the water leaves the flat turns back with them (`flatServesFour`; the user: "She turns back").
+- **Measured** (one evening, both boats sent at 15:48 with their crews alone, every question answered yes): the friends met at 16:11, all hundred and twenty aboard at 18:12, an hour before the bar shuts. By the officers' advice the same evening brings off some sixty-four. Nothing was tuned.
+- **No officer speaks of sending the boats early, and neither the help nor the guide says what it wins:** it is the captain's to find ("another resource for an extraordinary performance").
+
 ## The field gun (the user, 2026-12-29)
 
 A ship shut in over low water used to be seen by a horseman, and the forts of the bay were on their guard for the whole week. The user found that weak ("we literally show ourselves in one part of the coast and then attack

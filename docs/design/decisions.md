@@ -17,6 +17,13 @@ By interview:
 - **A captain who has lost the night of the 28th and skips passes over that night alone** (the user). It counts as an ordinary good one, and he still plays the week and the pickup. The offer says so. *Decided here:* an ordinary good night is sixty-four soldiers brought off, the middle one of three evenings played as the officers advise; the older landing, for a career that has it, is skipped in the same way; and to skip a lost pickup still passes the whole mission as par, and now says so.
 - **To look into a harbour by day counts as showing the ship** (the user: "the people ashore see her either way"). Every look in the week is by day; one by night would not count.
 - **The second of two raids is harder at Erquy too, when he plays it himself** (the user). *Decided here:* by causes and no factor, half of what was made ready on a warned coast: half as many men again, and awake. It comes to a quarter less likely by the cove (a tenth with fifty royalists) and a fifth to a quarter more killed and wounded, where a raid left to chance is a fifth less likely and costs half as many again. It was measured and left as it fell out.
+## 2026-12-30: the boats before the light, and the rest of the morning's interview
+
+- **The four do not leave the ship's side till their friends are known to be on the beach,** and the count says so himself. He is no officer of the captain's, so the rule that an officer's caution gives way to the order given again (2026-12-29) does not hold for him.
+- **A boat may go in with her crew alone as early as the captain likes,** and meets the friends when they come down: the soldiers are loaded without waiting for the light to be seen from the ship. Nobody tells the captain of it.
+- **A boat with the four that finds the water going turns back with them.**
+- **The mill by night is left as it is** ("Leave it").
+- **The rest of mission 2's paintings, about forty, may be painted** by the same rules without asking again ("Yes, paint them all"), and are all shown on one page.
 
 ## 2026-12-30: the first paintings judged
 

@@ -4,12 +4,13 @@
  * (PER_HEAD), and as long to come up again; they sit in her till she is sent, and then she shoves off at once, or when the last is in. Till she shoves off they are the
  * ship's people (`where` is "ship"): they are in one boat's seats and in no other's, and are counted once.
  *
- * The first lieutenant offers it once, when the cutter lies manned with nothing to do but wait for the light.
+ * The first lieutenant asks it once, when the cutter lies manned with nothing to do but wait for the light, however long that is (the user, 2026-12-30).
  */
 import type { Said } from "./boat-officer.ts";
 import { boatOfficerOf, ropeBusy } from "./boat-officer.ts";
 import { boatInPlace, boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
 import { barLeft, channelStage } from "./channel.ts";
+import { soldiersOf } from "./ferry.ts";
 import { noticed } from "./findings.ts";
 import { onErrand, partyOf, PER_HEAD, type ShoreParty } from "./landing.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -71,7 +72,7 @@ export function holdLanding(world: World, boat: string): boolean {
 /** After each step: whoever waits for the boat goes down into her as soon as she lies in her place; and it is told when they are all in her, or all out. */
 export function stepSeats(world: World): Said[] {
   const b = ours(world).boats, after = b.seatAfter;
-  const lies = (id: string) => boatInPlace(world) === id && !boatOfficerOf(boatVessel(world, id)) && !b.work;
+  const lies = (id: string) => boatInPlace(world) === id && !boatOfficerOf(boatVessel(world, id)) && !b.work && soldiersOf(world)?.ferried?.emptied === undefined;
   if (after) {
     if (partyOf(world, after.party)?.where !== "ship") delete b.seatAfter;
     else if (!b.seats && lies(after.boat)) takeSeats(world, after.boat, after.party);
@@ -87,8 +88,6 @@ export function stepSeats(world: World): Said[] {
   return [];
 }
 
-/** So long before their light is looked for (s) it is worth having them down in the boat, and not longer. ESTIMATE. */
-const SEATS_FROM = 3600;
 /** The boat alongside so long (s), he speaks of it. ESTIMATE. */
 const SEATS_QUIET = 60;
 
@@ -96,7 +95,7 @@ const SEATS_QUIET = 60;
 export function seatsChecks(world: World): Seen[] {
   const c = world.channel, me = ours(world), b = me.boats, light = world.lanterns?.[0], sv = world.service, boat = shoreBoat(world);
   if (!c || !sv || sv.ended || sv.how === "take-off" || b.seatsAsked || !me.crew.moored || me.quarters || channelStage(world) !== "pool" || !barLeft(world)) return [];
-  if (!light || light.watch?.reported !== undefined || light.answered !== undefined || lastSeenLantern(world) || light.from - world.t > SEATS_FROM) return [];
+  if (!light || light.watch?.reported !== undefined || light.answered !== undefined || lastSeenLantern(world)) return [];
   const party = world.shoreParties?.find((p) => p.kind === "passengers" && p.where === "ship");
   if (!party || b.work || b.next || b.seats || b.seatAfter || boatInPlace(world) !== boat || boatOfficerOf(boatVessel(world, boat)) || ropeBusy(world, "") || onErrand(world, "land")) return [];
   return [noticed("seats-offered", { grace: SEATS_QUIET, matter: "the passengers into the boat", facts: { name: boatName(me.cls, boat), officer: boatOfficerName(me.cls, boat), count: String(party.count) }, proposal: { kind: "embark", boat, party: party.id } })];

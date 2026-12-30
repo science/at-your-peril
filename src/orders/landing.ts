@@ -14,7 +14,7 @@
  */
 import { secondsIn } from "./seats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
-import { ferryBack, flatServes, loadFor, onFlat, waitingWithFriends, type Ferried } from "./ferry.ts";
+import { ferryBack, flatServes, flatServesFour, loadFor, onFlat, waitingWithFriends, type Ferried } from "./ferry.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
 import { roundTold, type MetRound } from "./cove-rounds.ts";
 import { cliffEnds } from "./cliff-watch.ts";
@@ -348,8 +348,12 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         l.flat = flatServes(world, party, boat.id) ? "over" : "turned";
         if (l.flat === "turned") { l.stage = "standing-out"; break; }
       }
+      if (l.how === "land" && party.kind === "passengers" && !l.flat && onFlat(world, s)) {
+        l.flat = flatServesFour(world, boat.id, party.count) ? "over" : "turned";
+        if (l.flat === "turned") { l.stage = "standing-out"; break; }
+      }
       // In ahead of the men she is to fetch, she lies off the beach for them, and does not take the ground (the user's play, 2026-12-29).
-if (l.how === "take-off" && party.ferried && party.place !== l.place) {
+      if (l.how === "take-off" && party.ferried && party.place !== l.place) {
         const holds = holdOff(world, boat, o, party, place, seaward);
         if (Math.hypot(s.x - holds.x, s.y - holds.y) < 3 * ARRIVED || projection(s, place, seaward) <= projection(holds, place, seaward)) { l.early = true; l.stage = "lying-off"; delete l.via; break; }
       }
@@ -679,7 +683,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
     data: {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
-      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.recalled && !l.done ? { recalled: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(l.round ? roundTold(l.round) : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.how === "land" && l.flat === "turned" ? { mud: true } : {}), ...(l.recalled && !l.done ? { recalled: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(l.round ? roundTold(l.round) : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
       ...(l.how === "land" && l.load ? { soldiers: l.load } : {}), ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(party?.kind === "passengers" && party.id === world.service?.party ? { passengers: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
@@ -714,6 +718,8 @@ export interface Service {
   lightAsked?: true;
   /** He has asked whether a boat is to go in for the soldiers before anybody has shown there. */
   earlyAsked?: true;
+  /** The four have refused to go in before their friends are known to be there (before-light.ts). */
+  refused?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
   /** Two lights to be shown as soon as the friends' own is seen (T225); the plan of the night told; and the friends left on the beach all night with no word. */

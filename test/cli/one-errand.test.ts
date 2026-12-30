@@ -33,7 +33,7 @@ describe("the user's game: the cutter sent, and then the jolly boat", () => {
     const heard = until(s, () => four(w).where !== "ship" && !!soldiers(w).ferried?.jolly && soldiers(w).ferried!.jolly!.stage !== "lowering", 25);
     expect(heard.match(/The cutter's away, sir, with the four in her/g)).toHaveLength(1);
     expect(heard).not.toMatch(/hoist|stowed/i);
-    expect(await give(s, way, "where is the jolly boat?")).toMatch(/for the soldiers|soldiers come down/);
+    expect(await give(s, way, "where is the jolly boat?")).toMatch(/for the soldiers|soldiers come down|taking the soldiers in/);
   }, 120_000);
 
   it.each(WAYS)("hoisted in first, and then sent ashore: put back in the water, and sent for the soldiers, in one line (%s)", async (way) => {

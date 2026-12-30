@@ -17,6 +17,7 @@ import { bearingTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { followsUs } from "./leaving-boat.ts";
+import { hasFour, meetFriends } from "./before-light.ts";
 import { friendsGone } from "./lanterns.ts";
 import { onSand } from "./channel-sand.ts";
 import { LADEN, onErrand, PER_HEAD, placeOf, PULL_RECKONED, sendToLand, SHOVES_OFF, type Landing, type ShoreParty } from "./landing.ts";
@@ -48,6 +49,9 @@ export interface Ferried {
    * rest in the wood (the user, 2026-12-28: "only one boatload"; they come down "as soon as the ship makes it into the pool"). Absent, they have all come down, or none yet.
    */
   most?: number;
+  /** A boat of ours lying off the beach is in talk with the friends till then; and when she had met them, with the four not landed yet (before-light.ts). */
+  parley?: number;
+  contact?: number;
   /** She has lain inside, and they have seen her: all of them come down. */
   seen?: true;
   /** The captain has been told that there is no water left to bring a boat to them, and that they must be left. */
@@ -201,6 +205,8 @@ export function flatDries(world: World, boatId: string = shoreBoat(world), from 
 const loads = (world: World, boatId: string): number => holdsOf(ours(world).cls, boatId) * PER_HEAD.armed + SHOVES_OFF + PILOTS_FLAT.wide / PULL_RECKONED;
 /** A boat comes to the edge of the flat, or is upon it. */
 export const onFlat = (world: World, at: Pt): boolean => !!world.channel && byTheLine(at).along >= PILOTS_FLAT.along - EDGE;
+/** With the four in her: whether she can be in, put them out and be off again with water under her (the user, 2026-12-30: she turns back with them as she does for a load of men). */
+export const flatServesFour = (world: World, boatId: string, count: number): boolean => world.t + (2 * PILOTS_FLAT.wide) / PULL_RECKONED + count * PER_HEAD.passengers + SHOVES_OFF <= flatDries(world, boatId);
 /** At the edge of it: whether she can be in, take her men and be off it again with water under her. */
 export const flatServes = (world: World, party: ShoreParty, boatId: string): boolean => !dispersed(world, party.ferried!) && world.t + PILOTS_FLAT.wide / PULL_RECKONED + loads(world, boatId) <= flatDries(world, boatId);
 /**
@@ -408,7 +414,7 @@ export function endFerry(world: World, boatId: string): boolean {
 /** A boat back alongside with a load of them (landing.ts, `watchLandings`): they begin to climb the side, and the count is given when they are up. */
 export function ferryBack(world: World, l: Landing): void {
   const f = soldiersOf(world)!.ferried!, me = ours(world);
-  if (f.boat && me.boats.landAfter?.boat === f.boat) me.boats.landAfter = null; // ordered in again meanwhile: when these are out of her
+  if (f.boat && me.boats.landAfter?.boat === f.boat && me.boats.landAfter.how === "take-off") me.boats.landAfter = null; // ordered in again meanwhile: when these are out of her
   f.load = l.load ?? 0;
   f.emptied = world.t + f.load * PER_HEAD.armed * emptiesSlower(world);
 }
@@ -423,6 +429,7 @@ export function stepFerry(world: World): Said[] {
     f.downAt ??= world.t + (pass.met === false ? UNMET_LATE : 0);
     if (world.t >= f.downAt) { p.place = pass.place; delete f.downAt; }
   }
+  const met = meetFriends(world); if (met.length) { comeDown(world, p); return met; }
   comeDown(world, p);
   const gone = ebbedAway(world, p); if (gone.length) return gone;
   const jolly = f.jolly ? stepJolly(world, p) : [];
@@ -436,6 +443,7 @@ export function stepFerry(world: World): Said[] {
   if (wood) { delete f.boat; return [told({ ...data, wood, ...ebbs(world, p, id ?? shoreBoat(world)), how: "wood" })]; }
   if (left === 0 && !soldiersGone(world)) { allAboard(p); return [told({ ...data, how: "all" })]; }
   const works = !!f.boat && !!id && f.boat === id && !boatOfficerOf(boatVessel(world, id)), late = id && (works || tooShoalFor(world, p, id)) ? heldFor(world, p, id) : null;
+  if (works && id && hasFour(world, id)) { f.stays = id; return [told({ ...data, how: "four" })]; } // the four go in with her this time (before-light.ts)
   if (!works || !id) return [told({ ...data, ...late, how: late?.mud ? "mud" : "stopped" })];
   if (late || onBeach(world) === 0) { delete f.boat; return [told({ ...data, ...late, how: late?.mud ? "mud" : late?.first ? "late" : "stopped" })]; }
   return [told({ ...data, how: sendToLand(world, "take-off", id, p.id, p.place!).ok ? "again" : "stopped", ...backAsWeGo(world, p, id) })];

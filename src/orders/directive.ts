@@ -252,7 +252,7 @@ export type DeckIntent =
    */
   | { kind: "land"; boat: string; party?: string; place?: string }
   /** People for the shore down into a boat alongside, and not sent yet (seats.ts); `out`, had up out of her again. */
-  | { kind: "embark"; boat: string; party?: string; out?: true }
+  | { kind: "embark"; boat: string; party?: string; out?: true; /** Manned with her own crew, and nobody for the shore let down into her. */ crew?: true }
   /**
    * Take a battery from the land side (batteries.md, model 8): the council opened on the battery named (as said;
    * left out, the nearest), the guns to be spiked unless "destroy" was said.
@@ -282,7 +282,7 @@ export type DeckIntent =
   | { kind: "another-night" }
   /** An officer sent aloft with a glass, or called down (T133, aloft.ts). */
   | { kind: "glass-aloft"; down?: true }
-  | { kind: "take-off"; boat: string; party?: string; place?: string }
+  | { kind: "take-off"; boat: string; party?: string; place?: string; /** With her crew alone: the four stay in the ship, or are had up out of her first (before-light.ts). */ without?: true }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
    * prizes, the steps they know by heart. A `keep-from` vessel "us" is our own ship.

@@ -30,6 +30,16 @@ For the user to judge: `.claude/day-2026-12-30/pictures/look.html` in the main c
 - **It paints the union flag of 1801,** with the red diagonals. `mend.py` takes them out.
 - **The chart:** `chart-fit.py` fits the game's sheet to a photograph of it and says where the pilot's pool lies, so that a finger can be measured against it. `chart-back.py` now takes `OVER=` (a hand that is in the painting alone) and `INK=` (the sheet laid by the fit, where sun has drowned the photograph's own ink). A new photograph needs its first guess in `START` (six points told by eye; five were too few or were read wrongly) and its outlines in `LIES`.
 - **The rose** (`rose.ts`) is on the sheets that are photographed, and not on the chart in the game's page.
+## The boats before the light (T287, 2026-12-30)
+
+`the-pilots-channel.md` has the rules. What to know before changing this ground:
+
+- **`src/orders/before-light.ts`** holds the refusal (`fourRefuse`), the meeting (`meetFriends`, called from `stepFerry`), and the question after it (`fourNextChecks`).
+- **`friendsKnown` is the one test of whether anybody is there for the four.** Do not ask `lastSeenLantern` alone. A meeting sets `lantern.answered`, so whatever waits on the light goes on by itself.
+- **`landAfter` for the four outlives the ferry:** `ferryBack` drops only one of how "take-off", and `landWhenAlongside` waits while men are getting out of the boat.
+- **`ParseContext.service` is "land" while the four are aboard,** though soldiers are on the beach.
+- **A line that opens "The count ..." and has his words in it gets no officer's name before it** (`PASSENGER_SPEAKS`, `speaker.ts`).
+- **`watchForHer` sets the friends' hour at every step** until they are down, so a test cannot hold them back by `lantern.from`; hold them by `ferried.parley`.
 
 ## Mission 2: the raid on deck, the pickup with militia, and the nights that fail (2026-12-30)
 
