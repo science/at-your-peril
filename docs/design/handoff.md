@@ -29,7 +29,7 @@ For the user to judge: `.claude/day-2026-12-30/pictures/look-rest.html` in the m
 - **"Warm" alone turns a room orange** and the skin with it. Name the colours of the wall and say that skin is natural in colour (`LAMP`). "Weathered" scratches a face; "or older" keeps an age.
 - **The paint makes a ship's side bare and her rig wrong** unless the spars, the sails and the number of ports are told one by one. It paints the flag of 1801 every time, and again in every later try: `mend.py council-sails-flag` lays the mended one back.
 - **It gives Renouf an earring in whichever ear is seen.** The ring is in his left ear only.
-- **A chart:** from straight above, with a sheet drawn large (`pilotsheet.ts`, the pilot's bay with his pencil), it keeps the drawing. In a room it does not: `chart-lay.py` lays the real sheet on by places read off the painting.
+- **A chart:** from straight above, with a sheet drawn large (`pilotsheet.ts`, the pilot's bay with four pencil crosses; the first try had the bearings and a ring, which gave the captain's puzzle away), it keeps the drawing. In a room it does not: `chart-lay.py` lays the real sheet on by places read off the painting.
 - **Not painted:** `gangway-count` and `gangway-armand`, whose photographs are no good.
 
 ## The first paintings mended by the paint alone (2026-12-30, T286 part A)

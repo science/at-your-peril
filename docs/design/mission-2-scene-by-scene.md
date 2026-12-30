@@ -241,7 +241,7 @@ His regard is read at the end: whether he asks for the captain again, and what S
 - `council-master`: "an honest man telling us what he does not know."
 - `council-renouf`: "his head back and his eyes half shut, taking the cabin's value."
 - `council-both`: "Renouf bent over the chart in front, the master behind his shoulder, stiff."
-- `council-chart`: "the cape, the cove under it, soundings, small crosses for rocks". Needed. **Rewritten 28 December** for the pilot's bay, with his marks and his lines.
+- `council-chart`: "the cape, the cove under it, soundings, small crosses for rocks". Needed. **Rewritten 28 December** for the pilot's bay, and again 30 December: his four marks in pencil and no line or ring, for the captain lays off the entry himself.
 - `council-sails` (wide): "the Pelican under topsails and jib standing away from us, the castle on its rock behind her."
 
 **Faults.**
@@ -383,7 +383,7 @@ The full words of each card are in `tools/scene/cards.json`, and on the storyboa
 
 Two cards are touched by it:
 
-- `council-chart` described the older cove. It now describes the pilot's bay, with his marks and his lines (28 December).
+- `council-chart` described the older cove. It now describes the pilot's bay, with his four marks and nothing drawn from them (30 December).
 - `ashby-evening` and the four `breakfast-ashby-` cards are not left out, but are seen in one ending of the inn out of five.
 
 One scene is written and can no longer be reached: the gold lost in the surf (`src/exercise/gold-lost.ts`). It needs a rough night at the older landing, and the career does not give one now. It has no pictures.
