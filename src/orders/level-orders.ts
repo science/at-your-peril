@@ -215,9 +215,10 @@ export function stepForNext(world: World): string | null {
   const said = tellStep(world);
   if (said) return said;
   // The night's one task is asked for till he has an answer: the second "next" ran two hours past the light they had answered, with the four aboard.
-  // With another officer's question open there is one before him already.
-  const step = levelStep(world), words = step?.remind ?? "";
-  if (!step?.task || !words.endsWith(")") || world.officers.inquiry || refused(world, step)) return null;
+  // With another officer's question asked since, there is one before him already; one left open from before it stands behind the night's work (2026-12-30:
+  // the master's, whether to turn her head, stood from four o'clock, and "next" ran by the friends' light until there was no water left to land anybody).
+  const step = levelStep(world), words = step?.remind ?? "", open = world.officers.inquiry;
+  if (!step?.task || !words.endsWith(")") || (open && open.at > (world.levelOrders!.remindedAt ?? -Infinity)) || refused(world, step)) return null;
   noteCaptain(world);
   propose(world, step);
   return `I must have ${words.includes("?") ? "a yes or a no" : "an answer"} to this, sir. ${words.replace(/, sir(?=[,:.])/, "")}`;

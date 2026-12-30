@@ -265,7 +265,8 @@ export function channelStep(world: World): LevelStep | null {
   }
   // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
   const light = world.lanterns?.[0];
-  if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light && light.answered === undefined) {
+  // Theirs seen already, it is to be answered, darkened or not: with nothing to remind him of, it showed for two hours and a half and "next" ran the night's work by (2026-12-30).
+  if (me.crew.moored && stage === "pool" && me.lights !== "darkened" && light && light.answered === undefined && !lastSeenLantern(world)) {
     return withTide(world, { aim: `Darken ship${turning ? "" : `, have her head turned to ${out}`}, and watch for the friends' light: they show it when they see her at anchor.` });
   }
   // Darkened there, they show it as soon as the sun is down and they see her: not at the hour agreed for a ship that lies off (the whole mission played, 2026-12-28).
