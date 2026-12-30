@@ -14,12 +14,13 @@ import { KEPT_WAITING } from "./cove-rounds.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { LATE_BY, passageTo } from "./stand-in-offer.ts";
 import { tideTooLate } from "./boat-tide.ts";
+import { LANTERN_RANGE } from "./clarity.ts";
 import { ours, type World } from "./world.ts";
 
 /** Lying off to show them two lights: the hour of theirs, where to look for it if it is late, and closer in if ours was not made out. */
 function toShowTwo(world: World, cove: { id: string; x: number; y: number; name: string }): LevelStep {
   const aim = "Watch for their light, and show them two, for tomorrow night. Then stand out.", l = world.lanterns![0]!;
-  if (world.service!.twoUnseen) return { aim: "Close them, and show them two lights, for tomorrow night. Then stand out.", remind: "Their light's still showing, sir: they've not made out our two. We might close them, and I'll show them again; or we must go without a word to them. (take us closer to the land; or come back tomorrow)" };
+  if (world.service!.twoUnseen) return { aim: "Close them, and show them two lights, for tomorrow night. Then stand out.", remind: `${world.service!.twoUnseen.off > LANTERN_RANGE ? "They can't have made out our two, sir, from so far off." : "Their light's still showing, sir: they've not made out our two."} We might close them, and I'll show them again; or we must go without a word to them. (take us closer to the land; or come back tomorrow)` };
   const late = lastSeenLantern(world) ? null : lateLight(world, l.from);
   return late ? { aim, remind: `No light yet from the shore, sir. The cove bears ${bearingWords(world, reckonedOf(world), cove)}: ${late}`, late: true } : { aim };
 }

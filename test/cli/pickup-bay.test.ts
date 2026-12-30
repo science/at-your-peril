@@ -126,6 +126,15 @@ describe("the hour of their light, and the wind (played on the page, 2026-12-30)
   });
 });
 
+describe("two lights shown from too far off to be seen", () => {
+  it("nobody says that theirs is still showing, which cannot be seen from there", () => {
+    const p = outside(6, 5.5), said = (off: number) => { p.w.service!.twoUnseen = { t: p.w.t, off }; return pickupStep(p.w)!.remind; };
+    p.w.service!.tellTomorrow = true;
+    expect(said(20_000)).toMatch(/^They can't have made out our two, sir, from so far off\. We might close them/);
+    expect(said(3000)).toMatch(/^Their light's still showing, sir/);
+  });
+});
+
 describe("asked of the channel", () => {
   it("the master will not have the ship taken in, and says why", () => {
     const p = outside(6, 1);
