@@ -3,7 +3,7 @@
  * 2026-12-17): the hold in the middle of the glass, and the lines on her label.
  */
 import { describe, expect, it } from "vitest";
-import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, holdTimes, SHOW_S, studyAlpha, studyLines, StudyShown } from "../../tools/deck/src/study.ts";
+import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, holdTimes, MARK_S, MarkInGlass, SHOW_S, studyAlpha, studyLines, StudyShown } from "../../tools/deck/src/study.ts";
 import { GLASS_CLEAR } from "../../tools/deck/src/edges.ts";
 
 const W = 1400, H = 860;
@@ -31,6 +31,20 @@ describe("what is in the middle of the glass", () => {
     expect(centred([far, near], W, H)?.id).toBe("far");
     const over = { id: "near", pts: [at(0.15 * r, 0)], range: 300 };
     expect(centred([far, over], W, H)?.id).toBe("near");
+  });
+});
+
+describe("a mark in the middle of the glass (the user, 2026-12-30: a bearing is asked for by a key, not taken of itself)", () => {
+  const feed = (g: MarkInGlass, seconds: number, id: string | null) => { let last: string | null = null; for (let t = 0; t < seconds - 1e-9; t += 0.05) last = g.update(0.05, id); return last; };
+  it("is offered once it has rested there a moment, and not as the glass is swept across it", () => {
+    const g = new MarkInGlass(); expect(feed(g, MARK_S / 2, "spire")).toBe(null); expect(feed(g, 2, null)).toBe(null);
+    expect(feed(g, MARK_S + 0.1, "spire")).toBe("spire");
+  });
+  it("stays offered as she sways it out of the middle, till it is gone longer than the grace", () => {
+    const g = new MarkInGlass(); feed(g, 1, "spire"); expect(feed(g, GRACE_S - 0.1, null)).toBe("spire"); expect(feed(g, 0.3, null)).toBe(null);
+  });
+  it("gives way to another at its own moment", () => {
+    const g = new MarkInGlass(); feed(g, 1, "rock"); expect(feed(g, 0.05, "mill")).toBe(null); expect(feed(g, MARK_S + 0.1, "mill")).toBe("mill");
   });
 });
 

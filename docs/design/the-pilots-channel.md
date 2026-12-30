@@ -107,7 +107,7 @@ Each is built test-first, and landed when green.
 - **PC3. Marks seen and measured.** "What does the spire bear?", "what is the angle between the spire and the tree?", "how do the marks stand?", "tell me when they are 84 degrees apart". Each is
   refused when the mark cannot be made out. A bearing taken is ruled on the chart, and two of them crossed give a place.
 - **PC4. Calls to the master.** "More to the west", "a little more east", "steady so": small changes of course under the captain's eye, answered shortly.
-- **PC5. On the page.** The marks drawn in plain shapes. The glass held on one for two seconds takes its bearing. The sextant's split view. The chart on deck.
+- **PC5. On the page.** The marks drawn in plain shapes. The glass put on one offers its bearing, and Alt+M measures it. The sextant's split view. The chart on deck.
 - **PC6. Turning and riding.** The master's advice on the sweeps, the stream anchor and the short cable. The tide told as the time he has left.
 - **PC7. The jolly boat and the dark lantern.** Sent out to lie as a mark, or to lead. The two lights, and the call when they are out of line.
 - **PC8. What goes wrong.** Touching on the flood and on the ebb. The tide lost. The night on the sand, as a scene.
@@ -154,7 +154,7 @@ What play changed:
   and no pilot would try the place in a haze.
 - **The spire is 60 metres above the sea at its top and the rock 27,** higher than first set (48 and 24), so that they are told apart through the glass from the entry.
 - **A mast hides a mark** as it hides a ship. From the starboard side the mainmast stands before the spire on the line in; from the larboard side it is clear.
-- **The glass takes a bearing quietly,** shown on the mark. When two cross, the master says so, since his reckoning moves. Bearings less than 30 degrees apart give no place.
+- **The glass takes a bearing quietly,** shown on the mark, and since 2026-12-30 only when he asks for it (Alt+M, offered in the glass; the user: taken of itself, it "causes the master to talk a lot"). When two cross, the master says so, since his reckoning moves. Bearings less than 30 degrees apart give no place.
 - **The sextant is the page's alone.** It draws the scene twice for each picture while it is up. Its power is four, against the glass's eight. ESTIMATE.
 - **The default view is the one to play it in.** In the new view (`?view=new`) the sextant's two halves are drawn, but the rock and the mill are faint against the dusk. The glass held on a mark is not proved there: the browser
   test ran out of time, drawing without a graphics card.

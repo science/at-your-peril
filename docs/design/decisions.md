@@ -11,6 +11,15 @@ The user, having chosen an answer by a click meant to hurry the talk: "the dialo
 - **What is told unrolls upwards above it,** and what was said before stays, dimmer, to be read by going up. The button "What was said before" is gone.
 - **Decided here:** an answer takes no press of the mouse in the first third of a second after it comes up, as that press was meant for something else. The keys are taken at once. The inn and the letter have this too, and the inn's answers stand at the foot.
 
+## 2026-12-30: a bearing by the glass is asked for
+
+The user: "instead of auto-measuring a bearing with the telescope ... there will be a popup that says 'press alt-m to measure a bearing' ... The auto-measure causes the master to talk a lot which pollutes the dialog box."
+
+- **A mark in the middle of the glass is offered,** by words under it, and measured by Alt+M and no other way. It is offered after four tenths of a second, so that a glass swept along the shore offers nothing.
+- **What follows is as it was:** the bearing on the mark, the line on the chart, and the master only when two cross.
+- **A mark has no name till it is measured,** as before.
+- **Decided here:** a ship held in the glass is studied of itself still. That tells nothing in the words, and shows on her label.
+
 ## 2026-12-30: why the pilot will have her in the pool
 
 The user: "Renouf says if we stop short of the pool we'll be grounded, which is wrong ... The pool let's us turn the boat at anchor more easily, and I think that's the key."

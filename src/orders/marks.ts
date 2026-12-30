@@ -38,7 +38,7 @@ const IN_ONE = 0.3;
 /** Two readings of one angle must differ by this to say which way it goes (deg). */
 const MOVED = 0.5;
 
-/** How the master says that two bearings met: the deck page tells it, where a bearing alone is shown on the mark. */
+/** How the master says that two bearings met: the deck page tells it, where a bearing alone, measured by the glass, is shown on the mark. */
 export const CROSSES = "It crosses with";
 
 const sights = (world: World): Sights => (world.channel!.sights ??= { bearings: {}, angles: {} });

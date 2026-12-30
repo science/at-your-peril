@@ -1,5 +1,5 @@
 /**
- * The pilot's marks on the captain's page, in the browser (docs/design/the-pilots-channel.md, PC5): the glass held on one takes its
+ * The pilot's marks on the captain's page, in the browser (docs/design/the-pilots-channel.md, PC5): the glass put on one offers its
  * bearing, the sextant brings two together, and the chart is held up on deck. Slow; skipped unless DECK_E2E=1 (./scripts/test.sh deck).
  */
 import { mkdirSync } from "node:fs";
@@ -135,6 +135,9 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     expect(errors).toEqual([]);
   }, 240 * SLOW); // drawn in software, with other suites beside it, over a minute
 
+  /** Whether the glass offers to take a bearing: the words under its middle. */
+  const offered = (is: boolean) => page.waitForFunction((b: boolean) => { const e = document.getElementById("glass-ask")!; return e.hidden !== b && (!b || /Alt\+M.*bearing/.test(e.textContent!)); }, is, { timeout: 40 * SLOW });
+
   it("shows the rock and the mill in one from the line", async () => {
     await lookTo(PILOTS_LINE);
     await page.waitForTimeout(500);
@@ -142,16 +145,23 @@ describe.skipIf(!RUN)("the pilot's marks from the quarterdeck", () => {
     // No name is on the shore till the glass has been held upon a mark (T255).
     expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).not.toMatch(/white rock|mill/i);
     await page.keyboard.press("Tab");
+    await offered(true); await shot("m2a-a-bearing-offered");
+    // Offered, and not taken: nothing is ruled, nothing said, till he asks for it (the user, 2026-12-30).
+    await page.waitForTimeout(3000);
+    expect(session.history.filter((h) => /^study/.test(h.line))).toEqual([]); expect(await page.evaluate(() => document.getElementById("labels")!.innerText)).not.toMatch(/white rock|mill/i);
+    await page.keyboard.press("Alt+KeyM");
     await page.waitForFunction(() => /white rock|mill/i.test(document.getElementById("labels")!.innerText), undefined, { timeout: 40 * SLOW });
+    expect(session.history.filter((h) => /^study/.test(h.line))).toHaveLength(1);
     await shot("m2-the-line-in-the-glass");
   }, 60 * SLOW);
 
-  it("takes the spire's bearing when the glass is held on it, once he has crossed the deck to where no mast hides it", async () => {
+  it("takes the spire's bearing by Alt+M with it in the glass, once he has crossed the deck to where no mast hides it", async () => {
     const taken = () => chartOf(session.clock.world).marks.some((m) => m.kind === "bearing" && m.name === "ruined spire");
     await lookTo(140.6);
     await page.waitForFunction(() => /is in the way/.test((window as unknown as { __deck: Deck }).__deck.words().join("\n")), undefined, { timeout: 20 * SLOW });
-    expect(taken()).toBe(false);
+    await offered(false); await page.keyboard.press("Alt+KeyM"); await page.waitForTimeout(500); expect(taken()).toBe(false);
     await page.evaluate(() => { (window as unknown as { __deck: Deck }).__deck.look.station = 0; });
+    await offered(true); await page.keyboard.press("Alt+KeyM");
     await page.waitForFunction(() => /ruined spire\s*SE ½ S, 141°/i.test(document.getElementById("labels")!.innerText), undefined, { timeout: 20 * SLOW });
     await shot("m3-the-spire-taken");
     expect(taken()).toBe(true);

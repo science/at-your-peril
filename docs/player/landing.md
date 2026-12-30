@@ -428,8 +428,8 @@ and no other.
 - **Finding the marks.** Nothing is written over a mark till you have found it. Look along the shore for it
   by what the pilot says ("Renouf, of the marks", in the orders). There are woods on that shore now, and other trees that are not
   the lone tree. If you cannot find one, ask "what does the spire bear?": you are told, and its name shows from then on.
-- **The glass.** Raise it with Tab and hold it on a mark for two seconds. Its name appears over it with the
-  bearing, and its line is ruled on the chart. If a mast hides the mark, cross the deck: you are told which key takes you to where it can be seen.
+- **The glass.** Raise it with Tab and put it on a mark. "Alt+M to measure its bearing" comes up in the glass; press it, and its name appears over it with the
+  bearing, and its line is ruled on the chart. Nothing is measured till you ask. If a mast hides the mark, cross the deck: you are told which key takes you to where it can be seen.
   Two bearings must differ by at least 30 degrees to give a place, so the spire and the tree serve, and
   the spire and the rock do not.
 - **A mark behind your own sails.** On the way in the rock and the mill are often behind the foot of a sail from where you stand. A mark

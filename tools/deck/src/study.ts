@@ -72,6 +72,25 @@ export function centred(things: readonly { id: string; pts: readonly { x: number
   return best;
 }
 
+/** A mark rests in the middle of the glass this long (real s) before its bearing is offered, so that a glass swept along the shore offers nothing. */
+export const MARK_S = 0.4;
+
+/**
+ * A mark on the land in the middle of the glass: it is offered that its bearing may be measured, and measured only when he asks (Alt+M). It was taken of itself after two seconds, and the master
+ * spoke whenever it crossed another (the user, 2026-12-30: "pollutes the dialog box").
+ */
+export class MarkInGlass {
+  private id: string | null = null;
+  private held = 0;
+  private away = 0;
+  /** Fed each frame with the mark in the middle, if any: the one offered now, or null. */
+  update(dt: number, middle: string | null): string | null {
+    if (middle !== null) { this.away = 0; if (middle !== this.id) { this.id = middle; this.held = 0; } this.held += dt; } else if (this.id !== null && (this.away += dt) > GRACE_S) this.id = null;
+    return this.offered;
+  }
+  get offered(): string | null { return this.id !== null && this.held >= MARK_S ? this.id : null; }
+}
+
 /**
  * The hold on one vessel: fed each frame with the real seconds since the last, whether the glass is up, which
  * vessel is in its middle, whether the left button holds it steady, and whether her entry in the frame carries a

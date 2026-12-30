@@ -26,7 +26,7 @@ import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./
 import { daylight, lightLabels, sailGlow, shortOfLand, skyVector, smallAtNight, sunStrength } from "./night.ts";
 import { bandQuads, bandStrength, chartedOpacity, chartedReach, chartedSegments, chartedWords, lineSharpness } from "./charted.ts";
 import { CHARTED_ORDER, ChartedShore } from "./charted3d.ts";
-import { centred, GlassHold, studyAlpha, studyLines, StudyShown } from "./study.ts";
+import { centred, GlassHold, MarkInGlass, studyAlpha, studyLines, StudyShown } from "./study.ts";
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
@@ -278,6 +278,8 @@ let steadyAt = 0;
  * first shown, or shown again by a hold: its lines and the study's plot fade by it.
  */
 const glassHold = new GlassHold();
+/** One of the pilot's marks in the middle of the glass: its bearing is offered, and measured by Alt+M. */
+const markInGlass = new MarkInGlass();
 let holdAt = 0;
 /** The parts of our own ship that stand in the glass's way (blocked.ts, T117), gathered when she is built. */
 let ownBlockers: Blockers | null = null;
@@ -1329,7 +1331,7 @@ function stepHold(f: PovFrame, now: number): void {
       scene.set(t.id, on);
       seenOf.push({ id: t.id, range: Math.hypot(t.dx, t.dy), pts });
     }
-    // The pilot's marks too: held, a mark's bearing is taken.
+    // The pilot's marks too: in the middle, a mark's bearing is offered.
     for (const m of f.landmarks ?? []) {
       const on = landmarkGrid(m).map((g) => { const [x, y, z] = offsetToScene(g.dx, g.dy); return new THREE.Vector3(x, y + g.up, z); });
       const pts = on.map((v) => projected(v.clone(), camera)).filter((q) => q.z <= 1).map((q) => ({ x: ((q.x + 1) / 2) * window.innerWidth, y: ((1 - q.y) / 2) * window.innerHeight }));
@@ -1351,12 +1353,21 @@ function stepHold(f: PovFrame, now: number): void {
     }
   } else toldHidden = null;
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
-  const studied = middle !== null && (!!f.things.find((t) => t.id === middle)?.study || !!f.landmarks?.some((m) => m.id === middle));
+  const mark = middle !== null && !!f.landmarks?.some((m) => m.id === middle);
+  $("glass-ask").hidden = markInGlass.update(dt, mark ? middle : null) === null || !look.glass || sextant.up || !onDeck;
+  if (mark) middle = null;
+  const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
   const her = middle === null ? undefined : f.things.find((t) => t.id === middle);
   const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied, her ? Math.hypot(her.dx, her.dy) : undefined);
   // A hold completed shows what was made out of her afresh, even the same study with the clock stopped.
   if (line) studyShown.asked(line.split(" ")[1]!, now);
   if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
+}
+
+/** Alt+M: the bearing of the mark in the glass, asked of the game; or, where there are such marks and none is in it, what to do. */
+function measureBearing(): void {
+  const id = $("glass-ask").hidden ? null : markInGlass.offered;
+  if (id !== null) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line: `study ${id}` })); } else if (feed.latest()?.landmarks?.length) addWords([look.glass ? "(No mark in the middle of the glass to measure.)" : "(The glass first: Tab, and a mark in the middle of it.)"]);
 }
 
 /** The rays to the parts of her in the middle of the glass that T117's rule looks along, nearest its centre first. */
@@ -1820,6 +1831,7 @@ function wireInput(): void {
     }
     // The sextant raised or lowered, and the chart held up on deck, where the pilot's channel has them (the-pilots-channel.md, PC5).
     if (e.altKey && e.code === "KeyX") { e.preventDefault(); if (sextant.up) lowerSextant(true); else raiseSextant(); return; }
+    if (e.altKey && e.code === "KeyM") { e.preventDefault(); measureBearing(); return; }
     if (e.altKey && e.code === "KeyC") { e.preventDefault(); holdChart(!chartUp); return; }
     if (e.key === "Escape" && !$("brief").hidden) { e.preventDefault(); showBrief(null); return; }
     if (e.key === "Escape" && chartUp) { e.preventDefault(); holdChart(false); return; }

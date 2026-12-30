@@ -1666,7 +1666,7 @@ the angle to the other comes right, or lay it off on the chart where the lines f
   lay off the entry for me      he does it ("draw the line", "draw the pool", "draw the sandbar")
 The Station pointer at the chart finds where two marks are so many degrees apart.
 
-On the deck page: hold the glass (Tab) on a mark for two seconds. Its bearing is taken, and it is
+On the deck page: put the glass (Tab) on a mark, and Alt+M measures its bearing. The mark is
 named from then on, with the key that shows it if our sails hide it. Alt+X raises the sextant: its
 left half looks ahead, its right half as many degrees to the right as its arm stands at. Turn the
 arm by the wheel (Shift: tenths) till they meet, or say "set the sextant to 84". Alt+C: the chart.
