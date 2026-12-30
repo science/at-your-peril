@@ -175,7 +175,7 @@ export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order
   const close = crew.weatherliness.closeHauledTwa;
   const now = norm180(env.wind.dir - ship.heading);
   const want = norm180(env.wind.dir - desiredHeading(order, env, ship.heading));
-  if (Math.sign(now) === Math.sign(want) || Math.abs(want) < close - 1 || Math.abs(now) + Math.abs(want) > 180) return null;
+  if (Math.sign(now) === Math.sign(want) || Math.abs(want) < close - 1 || Math.abs(now) + Math.abs(want) > 180 + EITHER_WAY) return null;
   // Sailing large, or bound to: wear her, and come to on the course's wind rather than close-hauled.
   const m = Math.abs(now) >= LARGE || Math.abs(want) >= LARGE ? startWear(ship, env, close, crew.boat) : goAbout(ship, crew.helm, cls, env, close, crew.boat);
   if (m.kind === "wear") m.targetTwa = Math.sign(want) * Math.min(COME_TO_MOST, Math.max(close, Math.abs(want)));
@@ -183,6 +183,11 @@ export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order
   crew.then = order;
   return m;
 }
+/**
+ * As near the opposite course as this (degrees), the turn is as long one way as the other, and a yaw at the wheel decided it: put about to stand back
+ * the way she came, she luffed, was taken aback and fell into irons (the pickup played on the page, 2026-12-30). He wears her. ESTIMATE.
+ */
+const EITHER_WAY = 4;
 /** The wind this far aft (degrees off her head) or more, she is sailing large: wearing is the shorter turn. */
 const LARGE = 90;
 /** A wear comes to once the wind is forward of this (manoeuvres.ts, "gybe"): further off, the order's helm finishes it. */

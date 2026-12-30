@@ -6,7 +6,7 @@ import { createShip } from "../../src/ship/ship.ts";
 import { stepShip } from "../../src/sailing/step.ts";
 import { createWind, currentWind, stepWind } from "../../src/weather/wind.ts";
 import { probableWaveHeight } from "../../src/weather/beaufort.ts";
-import { beatTo, createCrew, makeSail, orderManoeuvre, stepCrew, type CrewState } from "../../src/crew/master.ts";
+import { beatTo, createCrew, makeSail, orderHelmRound, orderManoeuvre, stepCrew, type CrewState } from "../../src/crew/master.ts";
 import type { CrewEvent } from "../../src/crew/events.ts";
 import type { ShipState } from "../../src/ship/types.ts";
 import { CLOSE_HAULED, DT } from "./support.ts";
@@ -59,5 +59,15 @@ describe("the sailing master", () => {
     expect(events.at(-1)).toEqual({ type: "ManoeuvreCompleted", kind: "tack" });
     expect(crew.manoeuvre).toBeNull();
     expect(crew.helm.order).toEqual({ kind: "wind", twa: -CLOSE_HAULED });
+  });
+});
+
+describe("the opposite course, as long one way round as the other (played on the page, 2026-12-30)", () => {
+  it("he wears her for it, and does not leave it to a yaw at the wheel to take her up through the wind", () => {
+    for (const off of [-3, -1, 0, 1, 3]) {
+      const ship = createShip(APOLLO, { name: "Test", preset: "topsails", heading: 62, speed: knots(4) }), crew = createCrew({ closeHauledTwa: CLOSE_HAULED, madeGoodTwa: MADE_GOOD }, { kind: "course", heading: 62 });
+      const env = { wind: { dir: 0, speed: knots(10) }, waveHeight: 0.5, current: { east: 0, north: 0 } };
+      expect(orderHelmRound(crew, ship, env, { kind: "course", heading: 242 + off })?.kind, `${off}`).toBe("wear");
+    }
   });
 });
