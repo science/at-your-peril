@@ -2,14 +2,14 @@
  * Has a staged still (shots.json, unreal/still.py) finished by OpenAI's image model, as the inn was (docs/design/the-stills.md).
  *   npx tsx tools/scene/paint.ts <job.json> <name,name | all>
  * The job: { "out": folder, "quality": "high", "size": "2048x1152", "pictures": { name: { "prompt": words, "from": [the still first, then what it is to be like] } } }
- * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all, by the ledger in
+ * IT COSTS MONEY (about 7 cents a picture): the user, 2026-12-24, "now you can use the model regularly". It stops at LIMIT in all ($20, and $10 more by the user on 2026-12-29), by the ledger in
  * raw/stills/spent.jsonl; ask before raising that. Git ignores raw/, so the ledger is in the main checkout alone: run from there, and nowhere else will it paint (T215). The key is read from this folder's credentials/env.production, where the user put it, and is never printed or kept.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const LIMIT = 20;
+export const LIMIT = 30;
 /** More than any one picture should cost ($): kept back for each being painted, and what one costs that does not say. */
 export const WORST = 0.6;
 interface Usage { input_tokens_details?: { image_tokens?: number; text_tokens?: number }; output_tokens?: number }
@@ -34,7 +34,7 @@ interface Desk { ledger?: string; send?: (url: string, init: RequestInit) => Pro
 
 /** Paints what the arguments ask for, and answers with the exit code. */
 export async function paint(argv: readonly string[], { ledger = LEDGER, send = fetch, say = console.log }: Desk = {}): Promise<number> {
-  // With no ledger the limit would be counted from nothing, and another $20 allowed (T215).
+  // With no ledger the limit would be counted from nothing, and the whole of it allowed again (T215).
   if (!existsSync(ledger)) { say(`no ledger of what is spent (${ledger}): nothing painted, nothing spent. Run it from the main checkout, where the ledger is kept`); return 4; }
   const key = readFileSync(KEYS, "utf8").match(/^(?:export )?OPENAI_API(?:_KEY)?=["']?([^"'\s]+)/m)?.[1];
   if (!key) { say("no OpenAI key in the file: nothing painted, nothing spent"); return 3; }

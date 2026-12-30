@@ -9,7 +9,7 @@ describe("the money for pictures", () => {
   });
   it("counts an answer that does not say as the worst it could be", () => { expect(cost(undefined)).toBe(WORST); });
   it("stops while there is still room for the dearest picture, and holds what is being painted now against it", () => {
-    expect(LIMIT).toBe(20);
+    expect(LIMIT).toBe(30);
     expect(mayPaint([], 0)).toBe(true);
     expect(mayPaint([LIMIT - WORST], 0)).toBe(true);
     expect(mayPaint([LIMIT - WORST + 0.01], 0)).toBe(false);

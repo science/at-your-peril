@@ -72,7 +72,69 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - **On the roadmap, not now:** asking for it costs the captain some of his officers' regard, and he is told so before it is drawn.
 - **"Hoist out both boats"** does what a yes to the first lieutenant's own offer does.
 
-### T281. The faces, judged for the first time (the user, 2026-12-29) *The recipes are ready; the rest waits for a session on the host, with dev-1 shut down.*
+### T285. The night of 29 December on the host: start here (the user, 2026-12-29)
+
+The user: "I want to re-run the rendering tonight of the characters we agreed to change. And then build some painted images for reference/review". And: "budgets for costs can increase upward by $10 for the night's work".
+
+**1. The user, on dev-1 and then on the host**
+- Close the Claude session on dev-1 when it says that all is put away. One session is never open on both machines, and git is never run in this repository from both at once.
+- Shut dev-1 down: `sudo poweroff` inside it. Unreal needs the memory.
+- On the host: `~/dev/at-your-peril/.claude/night-2026-12-29/start-on-host.sh`. It checks that dev-1 is stopped, and opens the same session again with this ticket. A new session started in `.claude/worktrees/safe-way` can do it as well: all that it needs is named here.
+
+**2. The session, first thing on the host**
+- `hostname` (not dev-1), `free -g`, `nproc`, `df -h ~ /tmp`. `coord status`, `coord staging` (if it speaks of a runner on dev-1, read what it says and delete nothing), `git status`; `coord sync` in safe-way.
+- `./scripts/test.sh typecheck` and one small `check`.
+- This is the user's own machine. Nothing outside `~/dev/at-your-peril`, `~/.local/opt/unreal` and the session's scratch folder is touched: no system settings, no packages, nothing killed that the session did not start, no `rm -f` and no wildcard deletes. One core is left free. Ports 5173 to 5190 are the user's. No Epic build about 03:15, when the backup runs. The user has not said when they want the machine back: as last night, Unreal and Blender are closed by 8:30.
+- `/tmp` is each machine's own. What was worth keeping from dev-1 is in `.claude/night-2026-12-29/` in the main checkout.
+
+**3. The work, in this order**
+1. **T283, the pictures.** The first claim on the machine. One helper.
+2. **T284, the newcomer's play of mission 2.** One helper beside it, but not while a figure is being built (25 GB) and never two browsers with Unreal open.
+3. Whatever T285's last lines, "As left on dev-1", say is still to land.
+4. When all of it is on `main`: `scenes-16` brought up to date (EnterWorktree by its path, `coord sync`, `npm run build`), tried once on a port outside 5173 to 5190, and left alone after that. The user is then told that mission 2 is ready to play whole, by a save made with `npx tsx src/cli/career.ts service --save <new name> --channel-night`.
+
+**Money:** pictures $30 in all (`LIMIT` in `paint.ts`), $9.63 of it spent. The user's $10 more is read as being for the pictures. Jev stays at $10 in all, about 48 cents spent; nothing tonight needs it. No other paid service.
+
+**In the morning tell the user,** in this order: the page to look at and which faces to look at first; what was painted and what it cost; whether mission 2 is ready to play; the questions.
+
+**As left on dev-1:** see `.claude/night-2026-12-29/lead/NOTES.md`, written last of all.
+
+### T284. Mission 2 played whole by a newcomer, with the channel's night in it (2026-12-29) *Begun on dev-1 and paused; to be gone on with on the host.*
+
+The user is to play mission 2 from the inn to Jersey and back, and should not be the one to find a dead end. An agent plays it first, from the web pages alone, knowing nothing of the code.
+
+- **Where it stands:** `docs/review/mission-2-newcomer-2.md` on the helper's branch (worktree `agent-a3ff855b58e3e24ea`, one commit, not landed), and the driver scripts and saves in `.claude/night-2026-12-29/newcomer/`.
+- **Played so far:** the inn, and the summons to the first choice in Sir Edmund's cabin. No fault found, no code changed.
+- **What to play:** the rest of the mission, sensibly, to its last page. Then the channel's night badly: early; an officer's advice passed over; the boats sent in early; no to the jolly boat and then a call for her; the cutter unloaded while standing out; shut in by the tide.
+- **Not faults,** for the user has ruled so: nobody names the entry or the pool; no bearing of a landmark after dark; the compass strip stays; no officer proposes sending the boats in early or meeting them outside; no hint of any kind about a light on the white rock; no score shown; grounding is never in the log; one night only for the soldiers.
+- **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
+- **Done when** the review is written and landed, and it says plainly what was not played.
+
+### T283. The changed faces built, and a first set of paintings for the user to judge (the user, 2026-12-29) *For the host, with dev-1 shut down.*
+
+It carries out T281, whose rulings on each face stand, and opens the painting that T274 held back. The way of working is in `tools/scene/unreal/README.md` and `the-jersey-scenes.md` ("For the host: paint them"); last night's notes and scripts are in `.claude/night-2026-12-28/pictures/`. **The method is the approved one and no other:** the room rendered, the figure path traced in Unreal, laid in and developed, then finished by `paint.ts`. No free filter, and no hand in any picture.
+
+**A. The faces (about an hour and a half)**
+1. The quick sheet, no money: `sheet.py` with `CAST=PrinceOne,PrinceTwo,PrinceThree,AbbeOne,AbbeTwo,Renouf,Penhallow BUILD=1`, and Ashby, Count and Armand beside them. Mend the mixes till nobody is like anybody else, Ashby's nose above all.
+2. Show the user the sheet, in one line with the file's path, and ask which d'Auvergne and which abbé. **Do not wait for the answer.** With none, go on with the one of each that best fits their words, build the next best as well, and say in the morning which was taken and why.
+3. Each built for film: `born.py`, then `cine.py` (some 3 and 5 minutes each, 25 GB free, no tests beside it). Then the clothes, cut again for the new bodies: d'Auvergne (lap and standing), the abbé, Renouf, the master.
+4. The photographs with one of them in it, taken again: the castle; the gangway, the group and the abbé alone; the supper, the table and the abbé alone; the council; the breakfast's pictures of Renouf and the master. Two to four minutes each. Put them side by side: each person is the same person in all of them, and the abbé is the smallest of the four passengers.
+
+**B. The first paintings (about 25, some $2 to $4 with a few done again)**
+1. A portrait of each: every d'Auvergne and abbé that was built, Renouf, the master, the count, the chevalier, Mademoiselle Corlay. Look at them before going on: the paint must not redden, smooth, tidy or change a face.
+2. Then the scenes, each given its people's portraits beside its photograph so that face and hand stay the same: `castle-room`, `dauvergne-plain`, `dauvergne-chart`, `castle-window`, `gangway-lantern`, `gangway-corlay`, `supper-table`, `supper-count`, `deck-morning`, `deck-evening`, `council-table`, `council-master`, `council-renouf`, `breakfast-chart`.
+3. The job is a file like `tools/scene/paintings.json`, with its own `out` (`raw/jersey/painted`) and new names for a second try, so that nothing is painted over. Its words are made from each card's `seen` and its people's looks in `cards.json`. Run `npx tsx tools/scene/paint.ts <job> <names>` from the **main checkout** only: the ledger is there. Three at first, then look, then the others.
+4. **For review only.** None goes into `public/` or into the game, and the other forty or so are not painted, till the user has judged these.
+
+**C. If there is time**
+- Mr Lisle, from the looks in `cards.json`, for the pictures that have him in Mr Ashby's place (`gangway-lantern`, `supper-table`). Mr Sayle has no looks written: propose some to the user, and do not make him.
+- The master's old painting (`mem-master`) once more with his new face.
+
+**The money is enough.** All sixty-seven cards would cost about $7 at last week's prices (7½ cents a picture, about 13 for a wide one), and $20.37 is left.
+
+**Done when** there is one page, `.claude/night-2026-12-29/pictures/look.html`, faces first, each painting beside its photograph, with what was spent, what was not made and what is weak; the scripts and `shots.json` are landed from a coord worktree; the raw pictures are in `tools/scene/raw/jersey`; and Unreal and Blender are closed.
+
+### T281. The faces, judged for the first time (the user, 2026-12-29) *The recipes are ready; to be carried out by T283.*
 
 - **D'Auvergne: neither.** "They resemble Ashby too much. I think the nose. Try to make him more of an aristocratic frenchman." So neither the first nor "Bouillon".
 - **The count, the chevalier and Mademoiselle Corlay stand.**

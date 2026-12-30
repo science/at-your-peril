@@ -3,6 +3,10 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29: ten dollars more for the night's pictures, and a first set painted for review
+
+The user: "I want to re-run the rendering tonight of the characters we agreed to change. And then build some painted images for reference/review", and "budgets for costs can increase upward by $10 for the night's work". So `LIMIT` in `paint.ts` is $30 in all. The paintings are for judging and do not go into the game yet (T283).
+
 ## 2026-12-29: after dark the landmarks are lined up by eye, and no bearing is had of any
 
 - The user: "There should be no bearing possible after dark for this or other landmarks. This visibility just means that the player can keep the rock and the mill lined up on the way out as a method for staying in the channel - it's tricky but it works and the fact that it's faint and mostly invisible with periodic illumination should add to the challenge."
