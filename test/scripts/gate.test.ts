@@ -35,9 +35,9 @@ describe("the gate for heavy jobs", () => {
       jobs.push(job);
       return job;
     };
-    /** A job that says it has started and holds what it was given until it is let go. */
+    /** A job that says it has started and holds what it was given until it is let go, or till the test's folder is gone: one that the kill missed looped for ever, and thirty-three did (2026-12-30). */
     const hold = (name: string, args: string[], more: Record<string, string> = {}) =>
-      run(args, `echo "workers=$AYP_GATE_WORKERS"; touch started.${name}; while [ ! -e go.${name} ]; do sleep 0.02; done`, more);
+      run(args, `echo "workers=$AYP_GATE_WORKERS"; touch started.${name}; while [ -e started.${name} ] && [ ! -e go.${name} ]; do sleep 0.02; done`, more);
     const started = (name: string) => existsSync(join(dir, `started.${name}`));
     const letGo = (name: string) => writeFileSync(join(dir, `go.${name}`), "");
     /** What `scripts/gate.sh status` prints for this gate. */
@@ -156,7 +156,7 @@ describe("the gate for heavy jobs", () => {
   it("goes on counting what a job's workers hold after its main process is killed, and names them", async () => {
     const g = gate(1024, 4);
     // The job starts a worker and waits for it; the main process is then killed, and the worker lives on.
-    const a = g.run(["--mb", "1024", "--cores", "1", "--label", "a job with a worker"], "(touch started.worker; while [ ! -e go.worker ]; do sleep 0.02; done) & wait");
+    const a = g.run(["--mb", "1024", "--cores", "1", "--label", "a job with a worker"], "(touch started.worker; while [ -e started.worker ] && [ ! -e go.worker ]; do sleep 0.02; done) & wait");
     await until(() => g.started("worker"));
     a.child.kill("SIGKILL");
     await a.exited;
