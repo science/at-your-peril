@@ -48,7 +48,7 @@ describe("the passengers", () => {
 describe("the chart", () => {
   it("is of the channel: the marks, the hours of the one night, and the two ways of doing it", () => {
     const t = told("council", channel.council!);
-    for (const of of [/two lines close together/, /white rock under the mill/, /a quarter to four until a quarter past seven/, /not out again by a quarter past seven/, /cargoes into that bay for twenty years/, /been between those sands/, /lie outside, in good water/, /muskets in the hold/]) expect(t).toMatch(of);
+    for (const of of [/four small crosses/, /white rock under the mill/, /a quarter to four until a quarter past seven/, /not out again by a quarter past seven/, /cargoes into that bay for twenty years/, /been between those sands/, /lie outside, in good water/, /muskets in the hold/]) expect(t).toMatch(of);
     expect(t).toMatch(/there is no other night to try it in/); expect(t).not.toMatch(/thirtieth|One in the morning|floats up to the dry sand|Be off by seven/);
     const p = begin(BOOKS.council!, { pilot: "aboard", ...channel.council }); expect(frameOf(p).goals.map((g) => g.id)).toEqual(["agreed"]);
   });

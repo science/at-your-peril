@@ -22,6 +22,7 @@ By interview:
 - **The four do not leave the ship's side till their friends are known to be on the beach,** and the count says so himself. He is no officer of the captain's, so the rule that an officer's caution gives way to the order given again (2026-12-29) does not hold for him.
 - **A boat may go in with her crew alone as early as the captain likes,** and meets the friends when they come down: the soldiers are loaded without waiting for the light to be seen from the ship. Nobody tells the captain of it.
 - **A boat with the four that finds the water going turns back with them.**
+- **At the council the pilot marks the four landmarks with crosses, and no line and no ring** (decided here, from the rule of 2026-12-29 that the entry and the pool are the captain's to find). He used to draw the channel and ring the pool, in his words and on the card `council-chart`.
 - **The mill by night is left as it is** ("Leave it").
 - **The rest of mission 2's paintings, about forty, may be painted** by the same rules without asking again ("Yes, paint them all"), and are all shown on one page.
 
