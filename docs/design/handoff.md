@@ -45,6 +45,16 @@ times in a hundred and not 2.1 (the test allows 3).
 - **A bearing by the glass is asked for:** `MarkInGlass` (`tools/deck/src/study.ts`) says which of the pilot's marks is offered, `#glass-ask` shows it, and Alt+M sends `study <id>` as the hold did. `GlassHold` has the ships alone.
 - **`sentAlone` (`deck.ts`):** a boat ordered in bare before the light, with none of the four in her (`seatedIn`, `seatAfter`), goes with her crew alone, though an order to land them is kept. "Remove the passengers from the cutter" is `DISEMBARK`: unread, Jev proposed to land them, and the next order was taken for a yes to it.
 - **The pilot's reason** for the pool is in `pilotWords` (`short-of-pool`, `pool-near`), the aim in `channel-aims.ts`.
+## Our boats in the world (2026-12-30, T288)
+
+The plan and what was found: `our-boats.md`.
+
+- **The jolly boat at her work is a vessel** (`src/orders/boat-at-work.ts`): `BoatOfficer.duty` "at-work", and `BoatOfficer.work` for how she lies. What she is about is still kept by `Shuttle` (`ferry.ts`) and `Guide` (`channel-lead.ts`), whose `x` and `y` now only say where the vessel is. They call `manAtSide`, `pullFor`, `pullHome` and `holdAtSand`. A test or a level may still write a `Shuttle` or a `Guide` by hand: `awayAtWork` puts her in the water where it says.
+- **`boatVessel(world, "jolly-boat")` is no longer null while she is at work.** To ask whether she lies idle at the ship, ask `jollyAt` (`boat-errand.ts`) too. Done with her work, she goes up to her davits at once (`homeFromWork`), as she did before.
+- **At the side** she is held by `work.side`, on the side away from the boat rope. `besideHer` says of either boat that she lies at the ship's side.
+- **Under oars** (`src/orders/oars.ts`, `row`): each side's oars are a pull on the boat (`pulls.ts`), limited by what the men can do, and the hull, the wind and the stream do the rest. `pull` in `boat-officer.ts` says where and how fast. `boatGoing(...).sides` is what each side does, for the page (`tools/deck/src/oars.ts`).
+- **Found and mended:** the wind ahead was counted twice, so that the cutter made one knot into sixteen of wind; a boat turned at ten degrees a second while she was driven ahead, up the beach or into the ship; a cutter recalled from a landing was pulled with both her lugs set, which the old rowing hid; the jolly boat's edge of the water was looked for on the pilot's line, eighty metres to one side of the cove.
+- **Not done:** the jolly boat on the cliff-path prototype (`n.decoy`, `cliff.ts`) is still a point.
 
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)
 

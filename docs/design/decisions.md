@@ -48,6 +48,14 @@ The user: "Renouf says if we stop short of the pool we'll be grounded, which is 
 - **He does not say when they would be taken, or that they would be shot** (the user, playing: "he can't know when they will be captured or shot, and shouldn't say it that way"). The Republicans have been hunting them along that shore; if the ship is not there he supposes that many would be caught or give themselves up, and hopes at best that they scatter, which loses the King the company all the same. The clerk who copied the general's order is gone, and no officer says any more that the wood is to be beaten at daybreak.
 - **What happens is as it was:** missed, the wood is beaten on the morning of the 29th, and he hears of it afterwards.
 - **Why there is one night:** it was settled with them three weeks ago, and he has no means of settling it again.
+## 2026-12-30: our boats are objects in the world, and are pulled by their oars (T288)
+
+The user, playing the pilot's channel: "we need to develop the system for seeing the jolly boat as an object in the world. The cutter and jolly boat should be rendered as full fledged 3d objects just like ships and we should see them interact with the world (wind, sea, shore). They should have oars/sweeps that can pull them into the wind or turn them quickly, when needed too."
+
+- **The jolly boat is a vessel at all her work in the pilot's channel,** and never a point on the water.
+- **Each side's oars push or back,** and her speed and her turning come of it. No table of speeds against the wind is kept.
+- **Decided here, all of them ESTIMATES** (`src/orders/oars.ts`): a long pull is three knots for eight oars and two and a half for four, by `ships-boats.md`. For more than that takes, an oar gives fifty watts of useful work, and eighty newtons at most. Backing gives six tenths of that. No period source with a measured figure was found.
+- **What followed was not fitted to anything.** Played as told (`scripts/channel-as-told.ts`, seeds 1 to 3) the ship in the pool brought off 48, 64 and 64 men before, and 64 each time after, because the cutter is a couple of minutes quicker on each trip. From outside the bar it was 22 each time, and is.
 
 ## 2026-12-30: fired into on the beach is a shame, and the ship lost there ends the career
 
