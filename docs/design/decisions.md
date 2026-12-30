@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: a boat with only her crew in her goes in at the plain word
+
+The user, playing: "I seem to be fighting Ashby to send the cutter manned to shore without the passengers. He won't allow it, and that's not what you and I agreed to for the rules, I think?" It was not. The rule (T287) is that the four wait for the light; a boat with her crew alone may go when the captain likes.
+
+- **"Send the cutter to shore", with none of the four in her, sends her with her crew alone** till their friends are known to be there, and the first lieutenant says that the four stay aboard. When the friends are known to be there, it lands the four, as before.
+- **With the four in her, or told in so many words to land them,** the count refuses as before, however often it is ordered.
+- **"Remove the passengers from the cutter" is understood.** It was offered back as "land the party?", and the captain's next order was taken for a yes.
+
 ## 2026-12-30: the answers in a scene stand in a box that does not move
 
 The user, having chosen an answer by a click meant to hurry the talk: "the dialog response area should be a fixed region and the text / dialog above it should unroll upwards, into a scrollbox type system ... it just needs to be fixed for that interaction, so it doesn't jump up/down while clicking."

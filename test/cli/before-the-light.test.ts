@@ -50,11 +50,38 @@ describe("a boat with her crew alone", () => {
     expect(four(w).where).toBe("ship");
   }, 120_000);
 
-  it.each(["unload the french shore party", "get the french party out of the cutter", "unload the passengers"])("the four are had up out of her: %s", (line) => {
+  // The user, playing (2026-12-30): with nobody in her but her crew, the count refused for the four, who were not in her, three times over.
+  it.each(["send the cutter to shore", "send the cutter to the shore", "send her in", "send the boat to the beach"])("goes in at the plain word too, with none of the four in her: %s", (line) => {
+    const { s, w } = start(), said = say(s, line);
+    expect(said).toMatch(/The cutter for the soldiers, aye aye, sir.*The four stay aboard/s); expect(said).not.toMatch(/count/);
+    until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 5);
+    expect(four(w).where).toBe("ship");
+  }, 120_000);
+  it("goes at the plain word after the four have been ordered in and would not go; and they go in with her next trip", () => {
+    const { s, w } = start();
+    expect(say(s, "land the passengers")).toMatch(/^The count /);
+    expect(say(s, "send the cutter to shore")).toMatch(/for the soldiers.*The four stay aboard/s);
+    until(s, () => boatOfficerOf(cutter(w))?.landing?.how === "take-off", 5);
+    until(s, () => soldiers(w).ferried!.contact !== undefined, 60);
+    say(s, "yes"); until(s, () => four(w).where === "ashore", 60);
+    expect(four(w).met).toBe(true);
+  }, 240_000);
+  it("does not go at the plain word with the four in her, or going down into her: that is for them", () => {
+    const { s, w } = start(); say(s, "put the passengers in the cutter"); say(s, "wait 1");
+    expect(say(s, "send the cutter to shore")).toMatch(/^The count /);
+    expect(say(s, "remove the passengers from the cutter")).toMatch(/up out of the cutter, aye aye, sir/); until(s, () => !seatedIn(w), 10);
+    expect(say(s, "send the cutter to shore")).toMatch(/for the soldiers.*The four stay aboard/s);
+  }, 120_000);
+
+  it.each(["remove the passengers from the cutter", "take the french party off the cutter", "take the passengers off the boat", "clear the passengers out of the cutter", "remove the passengers", "unload the french shore party", "get the french party out of the cutter", "unload the passengers"])("the four are had up out of her: %s", (line) => {
     const { s, w } = start();
     say(s, "put the passengers in the cutter"); say(s, "wait 7");
     expect(say(s, line)).toMatch(/four up out of the cutter, aye aye, sir/);
     until(s, () => !seatedIn(w), 10);
+  }, 120_000);
+
+  it.each(["remove the passengers from the cutter", "take the passengers off the cutter"])("and with none of them in her, he says so: %s", (line) => {
+    const { s } = start(); expect(say(s, line)).toMatch(/nobody but her crew in the cutter/);
   }, 120_000);
 
   it.each(["load the cutter with her crew only", "man the cutter without the passengers", "keep the passengers aboard"])("is manned, and nobody else goes down into her: %s", (line) => {

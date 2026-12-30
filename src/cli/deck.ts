@@ -1281,11 +1281,15 @@ function forSoldiers(world: World, id: string): boolean {
   return !four || four.where !== "ship" || (other !== undefined && other !== id);
 }
 
-/** Ordered in bare before the four may go: the jolly boat, which is not the boat that lands them; or a boat sent without them already, and nothing said of them since (played by a newcomer, 2026-12-30). */
+/**
+ * Ordered in bare before the four may go: the jolly boat, which is not the boat that lands them; or a boat with none of them in her or going down into her, who goes with her crew alone. The count was let
+ * refuse for a boat that had only her crew in her, three times over (the user, 2026-12-30).
+ */
 function sentAlone(world: World, order: DeckIntent, id: string): "jolly" | "again" | null {
   const men = soldiersOf(world), b = ours(world).boats;
-  if (order.kind !== "land" || order.party || !world.channel || !men?.ferried || men.where !== "ashore" || hasFour(world, id)) return null;
-  return id === JOLLY && shoreBoat(world) !== JOLLY ? "jolly" : b.alone === id && !friendsKnown(world) ? "again" : null;
+  if (order.kind !== "land" || order.party || !world.channel || !men?.ferried || men.where !== "ashore" || seatedIn(world)?.boat === id || b.seatAfter?.boat === id) return null;
+  if (id === JOLLY && shoreBoat(world) !== JOLLY) return hasFour(world, id) ? null : "jolly";
+  return friendsKnown(world) ? null : "again";
 }
 
 /** The order as it is meant of a boat with one errand at a time: "man", "load" and "send ashore", with the passengers gone, are for the soldiers; and a boat in the water is secured by hoisting her in. */
@@ -2251,7 +2255,8 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
     return `${go}.${up ? ` We'll have the ${name_} up out of her first: ${minutesWords(Math.max(60, seatedIn(world, boatId)?.left ?? 60))}.` : ` The ${name_} stay aboard.`}`;
   }
   const r = sendToLand(world, "take-off", boatId, party.id, place.id);
-  if (r.ok) { f.boat = boatId; return `${go}.${followsUs(world) ? ` She'd be back with us at about ${aboutTimeWords(backUnderWay(world, party, boatId))} as we go now.` : ""}`; }
+  const four = without ? world.shoreParties?.find((p) => p.kind === "passengers" && p.where === "ship") : undefined;
+  if (r.ok) { f.boat = boatId; return `${go}.${four ? ` The ${numberWords(four.count)} stay aboard.` : ""}${followsUs(world) ? ` She'd be back with us at about ${aboutTimeWords(backUnderWay(world, party, boatId))} as we go now.` : ""}`; }
   const later = () => { f.boat = boatId; me.boats.landAfter = { boat: boatId, how: "take-off", party: party.id, place: place.id }; };
   if (r.why === "not afloat" && aboard(me.boats.boats[boatId])) {
     // With the hands at another boat, in her turn.

@@ -1166,7 +1166,7 @@ const LOAD_PARTY = new RegExp(`^(?:load|put|set|get|take|embark) (${LANDING_PART
 const LOAD_BOAT = new RegExp(`^load (?:up )?(${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 /** The passengers down into a boat alongside, and not sent yet (seats.ts): with no boat named, the one that is there. And out of her again. */
 const EMBARK_PARTY = new RegExp(`^(?:load|embark|board) (${LANDING_PARTIES})(?: (?:now|at once|early))*$`);
-const DISEMBARK = new RegExp(`^(?:get|take|bring|have|order|call|put) (${LANDING_PARTIES}) (?:back )?(?:up )?(?:out|out of|back out of|up out of|up from) ?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)?(?: again)?$|^(?:unload|empty) (${Object.keys(BOAT_WORDS).join("|")}|boat)$|^(?:unload|disembark) (${LANDING_PARTIES})(?: from (${Object.keys(BOAT_WORDS).join("|")}|boat))?$`);
+const DISEMBARK = new RegExp(`^(?:get|take|bring|have|order|call|put|clear) (${LANDING_PARTIES}) (?:back )?(?:up )?(?:out|out of|back out of|up out of|up from) ?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)?(?: again)?$|^(?:unload|empty) (${Object.keys(BOAT_WORDS).join("|")}|boat)$|^(?:unload|disembark|remove) (${LANDING_PARTIES})(?: from (${Object.keys(BOAT_WORDS).join("|")}|boat))?$|^(?:get|take|have) (${LANDING_PARTIES}) (?:back )?(?:off|from) (${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 const PARTY_SAID = (said: string): { party?: string } => (/^(?:them|count\b.*|gentlemen|everyone|people|men|guests|4)$/.test(said) ? {} : { party: said.replace(/^our /, "") });
 const LAND = [
   new RegExp(`^land (${LANDING_PARTIES})(?: (?:at|on|in) (.+))?$`),
@@ -1228,7 +1228,7 @@ function readLanding(said: string, service?: "land" | "take-off"): DeckIntent | 
   const load = LOAD_BOAT.exec(said);
   if (load) return { kind: "embark", boat: BOAT_WORDS[load[1]!] ?? "first-cutter" };
   const down = DISEMBARK.exec(said);
-  if (down) return { kind: "embark", boat: BOAT_WORDS[(down[2] ?? down[3] ?? down[5])!] ?? "first-cutter", ...PARTY_SAID(down[1] ?? down[4] ?? "them"), out: true };
+  if (down) return { kind: "embark", boat: BOAT_WORDS[(down[2] ?? down[3] ?? down[5] ?? down[7])!] ?? "first-cutter", ...PARTY_SAID(down[1] ?? down[4] ?? down[6] ?? "them"), out: true };
   // Who commands her goes by the boat (`boatOfficerName`), and the answer names him.
   said = said.replace(/,? (?:with |and )?(?:mr|mister|lieutenant) \S+ (?:to command|to go in her|in command|commanding)(?: her)?$/, "");
   const inBoat = LANDING_IN.exec(said);

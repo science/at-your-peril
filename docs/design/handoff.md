@@ -37,6 +37,7 @@ times in a hundred and not 2.1 (the test allows 3).
 - **`unhurried`** (`tools/scene/src/unhurried.ts`): a button takes no press of the mouse for 350 ms after it is made. A key or a program's click has `detail` 0 and is taken at once. A browser test that presses an answer by the mouse waits 400 ms.
 - **Tests:** `test/deck/e2e-talk-box.test.ts`, two scenes played through by clicks close above the box.
 - **A bearing by the glass is asked for:** `MarkInGlass` (`tools/deck/src/study.ts`) says which of the pilot's marks is offered, `#glass-ask` shows it, and Alt+M sends `study <id>` as the hold did. `GlassHold` has the ships alone.
+- **`sentAlone` (`deck.ts`):** a boat ordered in bare before the light, with none of the four in her (`seatedIn`, `seatAfter`), goes with her crew alone, though an order to land them is kept. "Remove the passengers from the cutter" is `DISEMBARK`: unread, Jev proposed to land them, and the next order was taken for a yes to it.
 - **The pilot's reason** for the pool is in `pilotWords` (`short-of-pool`, `pool-near`), the aim in `channel-aims.ts`.
 
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)

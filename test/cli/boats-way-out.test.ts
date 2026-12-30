@@ -61,7 +61,7 @@ it("the first count of the soldiers is three sentences at the most, and has his 
   for (const d of [{ how: "again" }, { how: "stopped" }, { how: "four" }]) {
     const said = ferryWords({ load: 16, left: 104, aboard: 16, name: "cutter", officer: true, ...d });
     expect(said.split(/(?<=[^rM]\.) /).filter((x) => !/^M$/.test(x)).length, said).toBeLessThanOrEqual(3);
-    expect(said).toMatch(/Kergoat.*midnight.*disperse and hide.*daybreak/);
+    expect(said).toMatch(/Kergoat.*midnight.*disperse and hide.*low water/);
   }
 });
 

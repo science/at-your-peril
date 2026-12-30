@@ -43,7 +43,8 @@ It was planned for the 29th of November 1796, with the wind westerly, nine knots
    she is on the line. If both lie to starboard, steer to starboard.
 
 **What presses him is the tide.** The *Pelican* draws 3.3 metres. The bar at the channel's mouth dries 5.3 metres at low water. There is water
-enough on it for her from about a quarter past four until about a quarter to eight, and for nobody after that until the next morning's tide.
+enough on it for her, on the night of the 28th, from about a quarter to four until about a quarter past seven, and for nobody after that until the next morning's
+tide. (Till 2026-12-30 this page gave the hours of the 29th, which are 35 minutes later. There is one night now, the 28th.)
 
 ## The ground
 
@@ -665,6 +666,7 @@ lie ready?" The master's question of her head comes first.
 - **The four will not leave the ship's side till their friends are known to be there** (`friendsKnown`: the light seen or answered, or a boat of ours has met them). The user: "we can't risk the gold and the comte if our friends are not at the shore to meet us." They sit down in the boat early if they are asked to. The count
   answers the order himself, and again if it is given again; an order repeated does not move him, for he is a passenger and not an officer. The order is kept (`landAfter`, with `light`).
 - **A boat may be manned and sent with her crew alone** (`embark` with `crew`, `take-off` with `without`). The four in her are had up first. The first lieutenant asks once, whenever the cutter lies manned in the pool, whether they are to go down into her; it was only in the last hour before.
+- **The plain word sends her so too** (the user, 2026-12-30: "I seem to be fighting Ashby to send the cutter manned to shore without the passengers"): till their friends are known to be there, "send the cutter to shore" with none of the four in her or going down into her is for her crew alone, and he says that the four stay aboard (`sentAlone`, `deck.ts`). Told in so many words to land the passengers, the count refuses as before.
 - **A boat of ours lying off the beach meets the friends when they come down** (`meetFriends`): two minutes' parley (ESTIMATE), the event `BoatMet`, and the soldiers come to her. By daylight he has them in the glass; in the dark she shows her lantern. Their light begins at sunset and is first made out from the ship some forty minutes after, so this is what a boat sent early wins.
 - **Then he asks whether the four go in** with the cutter's next trip (`four-next`). She waits on the sand after them for a load.
 - **Mud:** a boat with the four that could not put them out and be off again before the water leaves the flat turns back with them (`flatServesFour`; the user: "She turns back").

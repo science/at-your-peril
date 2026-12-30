@@ -47,7 +47,7 @@ describe("answered", () => {
     expect(said).toMatch(/Day breaks about [a-z' ]+ in the morning, sir, and she'd lie in plain sight of the shore\./); expect(said).toMatch(/bar shuts at .*till the morning tide\. I'd have her out before it/);
   });
   it("the bar shut on her, when it opens", () => expect(say(put(0, at(20, 30), PILOTS_LINE + 90, true), "what happens to us if we're here in the morning?")).toMatch(/We needn't be, sir, if all goes well with her: there's water on the bar again about [a-z ']+ in the morning\. Day breaks about/));
-  it("outside the sands: out to sea before then", () => { const said = say(put(-5000, at(18)), "what if we're still here at dawn?"); expect(said).toMatch(/no landing them by day|wood is to be beaten/); expect(said).toMatch(/well out to sea before then/); });
+  it("outside the sands: out to sea before then", () => { const said = say(put(-5000, at(18)), "what if we're still here at dawn?"); expect(said).toMatch(/no landing them by day|can't lie in that wood for another day/); expect(said).toMatch(/well out to sea before then/); });
 
   it("what is on the land: the marks on that side, named, and where they lie left to him; one that he has taken given with its bearing", () => {
     const s = put(-3000, at(15, 30), 150); const said = say(s, "What's that on the land, to the right?");

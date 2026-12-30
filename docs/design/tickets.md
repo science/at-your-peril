@@ -110,6 +110,18 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
+### T288. Our boats seen, and at work in the world (the user, 2026-12-30) *Being built.*
+
+The user, playing the pilot's channel: "we need to develop the system for seeing the jolly boat as an object in the world. The cutter and jolly boat should be rendered as full fledged 3d objects just like ships and we should see them interact with the world (wind, sea, shore). They should have oars/sweeps that can pull them into the wind or turn them quickly, when needed too."
+
+**How it stands.** The cutter is a `Vessel`, sailed or pulled by her officer, and drawn with her oars (T167). The jolly boat is one only while she lies alongside or in tow: sent for the soldiers (`Shuttle`, `ferry.ts`), to the bar with her light (`world.channel.guide`, `channel-lead.ts`) or to make a noise (`cliff.ts`) she is taken out of the world (`removeVessel`) and is a point that goes in a straight line at a set speed. Nothing is drawn of her, and neither wind nor stream moves her.
+
+**Wanted.**
+1. The jolly boat a vessel on every errand, as the cutter is, in both views of the deck and the god view: pulling, lying on her oars, at the sand, loading, laden, alongside, in tow.
+2. Boats under oars that pull to windward and across a stream at what men can do, and turn short by backing one side; each side's oars drawn at what that side does.
+3. Both boats seen at the water's edge: aground by the bow or held off, men getting in and out, lower in the water when laden, moved by the sea.
+4. What she carries and how long she takes come from this, and are not fitted to the figures of before. Those are measured, before and after, and the user is told of the difference.
+
 ### T287. The boats before the light (the user, 2026-12-30) *Built 2026-12-30.*
 
 From the morning's interview. As built: `the-pilots-channel.md`, "The boats before the light".

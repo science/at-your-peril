@@ -42,6 +42,7 @@ loading a boat is not sending her. In `hoist_in`'s: hauling a boat up alongside 
 `recall_boat`, each boat in turn: "get everybody back", "call everyone back". `ask_boat` has a new field, `who: true`, for "who is in the cutter?" alone: the lexicon sets it, and Jev need not.
 
 **A boat with her crew alone (T287, 2026-12-30, the user's interview), built, and read by the lexicon.** Two fields on intents that wait here or that Jev has. `embark` with `crew: true`: "man the cutter with her crew only", "load the cutter without the passengers", "keep the passengers aboard". `take_off_party` with
+`embark` with `out: true` also (2026-12-30): "remove the passengers from the cutter", "take the passengers off the cutter", "clear them out of the boat"; Jev read the first as `land_party`.
 `without: true` and the soldiers as the party: "send the cutter ashore without the passengers", "send the cutter in with only her crew". Read both fields from the words (`readCrewAlone`, `deck-lexicon.ts`). And "the french shore party", "the french passengers" are the passengers, wherever a party is named: "unload the french shore party" is `embark` with `out`.
 
 **A boat sent in ahead to wait (2026-12-29, the same play): more wordings of a verb Jev has.** `take_off_party`: also a boat sent ashore to wait for men who are not down on the beach yet: "send the jolly boat ashore to wait for the soldiers", "have her wait at the beach", "send both boats in to wait". Fixture group `send-boat-to-wait`.
