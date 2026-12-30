@@ -37,6 +37,7 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  */
 export function landingEnded(c: Career, ended: ServiceEnd, seed: number, stranded: Stranded | null = null, night: { goldLost?: boolean; unsignalled?: boolean; nephewKilled?: boolean } = {}): Career {
   const date = c.service?.landingNight ?? 28;
+  if (stranded?.bilged) return shipLost(c, "night");
   if (night.unsignalled && date !== 30 && (ended === "refused" || ended === "not-landed") && !(stranded && !stranded.floats)) return leftWaiting(nightNotUsed(c, date, false), date);
   if (night.nephewKilled) { c = structuredClone(c); c.service = { ...c.service, nephewKilled: true }; happened(c, { when: SERVICE, kind: "nephew-killed", facts: {} }); }
   if (ended === "capsized") return nightNotUsed(c, date, true);
@@ -74,9 +75,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
   // A career kept while there were three nights may have these of an earlier one.
   const out = structuredClone(c), { brought: _aboard, warned: _seen, landingNight: _date, ...service } = out.service ?? {}, date = serviceDate({ ...out, service });
   if (night.lost) {
-    // The career as it stood is kept, for the captain who would go back to it, as with the sloop given up in the first command.
-    const { checkpoint: _old, ...before } = { ...out, service }, tried = recordAttempt({ ...out, service }, SERVICE), ship = `the ${c.ship.name}`;
-    return { ...tried, checkpoint: before, ended: `dismissed the service for the loss of ${ship}`, service: { ...tried.service, evening: courtMartialWords(ship) } };
+    return shipLost({ ...out, service }, "channel");
   }
   if (night.landed) {
     out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
@@ -104,8 +103,29 @@ function firedOn(c: Career, night: ChannelNight): Career {
   return treated(c, { kind: "defeat", cause: "the gun on that beach, which was fired into the ship while she lay there", by: FIRED_ON.people });
 }
 
-/** The ship lost: what becomes of him. He cannot say what she was doing there, and the court can find only what is before it. */
-const courtMartialWords = (ship: string): string => `The French keep you at Dinan until February, and send you home in the cartel. The court martial for the loss of ${ship} sits in the Hamoaze, in the great cabin of the guardship, and asks you what she was doing among the sands of a French bay by night, where no order that has been laid before it had sent her. You tell it that you are not able to say. The court is cleared for a quarter of an hour, and when you are brought in again your sword is lying upon the table with its point towards you.`;
+/** Where a ship of mission 2 may be lost: on the pilot's sands, on a rock by night with the four or for them, in a raid by day or night, or in the blow. */
+type LostAt = "channel" | "night" | "raid" | "blow";
+
+/**
+ * The ship lost: his career is over (the user, 2026-12-30: "if the ship is lost the career is over", and of a gale, "career ending"). The career as it stood is kept, for the captain who would go back to it,
+ * as with the sloop given up in the first command. A ship only stuck fast is not lost (`wrecked`).
+ */
+function shipLost(c: Career, at: LostAt): Career {
+  const { checkpoint: _old, ...before } = structuredClone(c), tried = recordAttempt(c, SERVICE), ship = `the ${c.ship.name}`;
+  return { ...tried, checkpoint: before, ended: `dismissed the service for the loss of ${ship}`, service: { ...tried.service, evening: `${at === "channel" ? "" : `${wreckWords(ship, at)} `}${courtMartialWords(ship, at)}` } };
+}
+
+/** How she was lost. The pilot's sands tell it themselves before he leaves them (present/shut-in-words.ts). */
+const wreckWords = (ship: string, at: LostAt): string => `${at === "blow" ? `${upper(ship)} drives ashore in the worst of the blow, and her bottom is stove in on the rocks.` : `Her bottom is stove in, and the flood comes up inside ${ship} as fast as it does outside her.`} You bring her people off in the boats, and land them where there are soldiers waiting on the beach to receive them.`;
+
+/** What becomes of him. Of the nights he cannot say what she was doing there, and the court can find only what is before it. */
+const courtMartialWords = (ship: string, at: LostAt): string => {
+  const asks = at === "raid" ? "asks you why she lay so near the rocks while your people were on shore. You answer it as well as you can."
+    : at === "blow" ? "asks you why you had brought her to an anchor where she had the rocks under her lee. You answer it as well as you can."
+    : `asks you what she was doing ${at === "channel" ? "among the sands" : "upon the rocks"} of a French bay by night, where no order that has been laid before it had sent her. You tell it that you are not able to say.`;
+  return `The French keep you at Dinan until February, and send you home in the cartel. The court martial for the loss of ${ship} sits in the Hamoaze, in the great cabin of the guardship, and ${asks} The court is cleared for a quarter of an hour, and when you are brought in again your sword is lying upon the table with its point towards you.`;
+};
+const upper = (s: string): string => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 
 /** So many soldiers come off on an ordinary good night in the channel: the middle one of three evenings played as the officers advise (48, 64 and 64; `scripts/channel-as-told.ts`, 2026-12-29). */
 export const ORDINARY_NIGHT = 64;
@@ -161,6 +181,8 @@ export interface Stranded {
   rock: boolean;
   floats: boolean;
   seen: boolean;
+  /** Her bottom is stove in on a rock: she is lost. */
+  bilged?: boolean;
 }
 
 /** Captain d'Auvergne's opinion of a captain who left his friends on an open beach till daylight, and sent them no word (the user, 2026-12-25; the figure an ESTIMATE). */
@@ -190,7 +212,7 @@ function hazarded(c: Career, s: Stranded, night: "landing" | "pickup"): void {
   c.service = { ...c.service, stranded: { ...c.service?.stranded, [night]: on } };
 }
 
-/** Not floated by the flood, or bilged: the night is an attempt, and is played again. */
+/** Not floated by the flood, though her bottom is whole: the night is an attempt, and is played again. */
 function wrecked(c: Career): Career {
   const out = recordAttempt(c, SERVICE);
   out.service = { ...out.service, ...(servicePart(c) === "pickup" ? { pickupLost: true as const } : {}), evening: "Master: She's fast, sir, and the flood won't lift her: she must be lightened and hove off, and the coast is roused. (The night is to be played again.)" };
@@ -225,16 +247,14 @@ export function anchorageOptionsFor(c: Career): { blow: { from: number }; strang
 }
 
 /**
- * The anchorage played (J4): its end put into the week and the day ended, the evening's report kept. Wrecked, the
- * day is not over for the week: the career offers it again, with the evening's words of what happened.
+ * The anchorage played (J4): its end put into the week and the day ended, the evening's report kept. Wrecked, she
+ * is lost, and his career with her.
  */
 export function anchorageEnded(c: Career, r: AnchoragePlayed): Career {
   const sv = c.service;
   if (!sv?.week || sv.pending?.choice.kind !== "anchorage") return c;
   const { pending: _done, ...rest } = sv;
-  if (r.outcome === "wrecked") {
-    return { ...structuredClone(c), service: { ...rest, evening: "Master: She drove ashore in the cove in the worst of the blow, sir, and bilged. (The day is to be played again.)" } };
-  }
+  if (r.outcome === "wrecked") return shipLost(c, "blow");
   const week = structuredClone(sv.week);
   const { words } = anchoragePlayed(week, r), out: Career = { ...structuredClone(c), service: { ...rest, week, evening: words } };
   counselJudged(out, week);
@@ -242,9 +262,10 @@ export function anchorageEnded(c: Career, r: AnchoragePlayed): Career {
 }
 
 /** The raid played (J3): its result put into the week, the day ended, and the evening's report kept to be shown. */
-export function raidEnded(c: Career, r: RaidPlayed | null): Career {
+export function raidEnded(c: Career, r: RaidPlayed | null, stranded: Stranded | null = null): Career {
   const sv = c.service;
   if (!sv?.week || sv.pending?.choice.kind !== "raid") return c;
+  if (stranded?.bilged) return shipLost(c, "raid");
   const week = structuredClone(sv.week), before = week.killed;
   const { words } = raidPlayed(week, sv.pending.choice, r, sv.pending.night);
   const { pending: _done, ...rest } = sv;
@@ -354,6 +375,7 @@ function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
  * the Gazette, J7), a second or a prize as well is better, none is empty. By the pilot's channel, the soldiers count too (esteem.ts). Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
 export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | null = null): Career {
+  if (stranded?.bilged) return shipLost(c, "night");
   if (ended !== "taken-off") {
     if (stranded && !stranded.floats) return wrecked(c);
     return pickupNotMade(c, c.service?.pickupNight ?? 6);

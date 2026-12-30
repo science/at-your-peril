@@ -213,7 +213,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
       if (!ended) return;
       written = true;
       const c = store.load();
-      if (c) store.save(broughtBack(raidEnded(c, raidPlayedOf(w, ended)), w));
+      if (c) store.save(broughtBack(raidEnded(c, raidPlayedOf(w, ended), strandedAt(w)), w));
       return;
     }
     // The anchorage from the week (J4): its day ends at midnight, by the convoy's clock.

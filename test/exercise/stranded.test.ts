@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { acquaintance, newCareer, type Career } from "../../src/exercise/career.ts";
-import { landingEnded, pickupEnded, type Stranded } from "../../src/exercise/service.ts";
+import { landingEnded, pickupEnded, raidEnded, type Stranded } from "../../src/exercise/service.ts";
 import { createWeek } from "../../src/exercise/week.ts";
 
 const DAUVERGNE = { id: "dauvergne", name: "Captain Philippe d'Auvergne, Prince de Bouillon", short: "Captain d'Auvergne", who: "at Jersey", regard: 0 };
@@ -45,6 +45,20 @@ describe("stranded at the landing's end", () => {
     expect(c.service?.part ?? "landing").toBe("landing");
     expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1, honest: true });
     expect(c.service!.evening).toMatch(/played again/);
+  });
+});
+
+describe("her bottom stove in on a rock (the user, 2026-12-30)", () => {
+  const bilged = { rock: true, floats: false, seen: true, bilged: true };
+  it("she is lost, and his career with her, at the pickup, at the landing, and in a raid that he took in hand", () => {
+    const week = createWeek(3), at = (service: Career["service"]): Career => ({ ...atLanding(), service: service! });
+    const pickup = at({ part: "pickup", landed: "landed", week }), raid = at({ part: "week", landed: "landed", week, pending: { choice: { kind: "raid", district: "erquy", battery: "erquy" }, night: true } });
+    for (const [before, c] of [[pickup, pickupEnded(pickup, "taken-off", bilged)], [raid, raidEnded(raid, null, bilged)], [atLanding(), landingEnded(atLanding(), "landed", 3, bilged)]] as const) {
+      expect(c.ended).toMatch(/dismissed the service for the loss of the/); expect(c.service!.evening).toMatch(/bottom.*court martial.*sword/s); expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1 });
+      expect(c.checkpoint!.service).toEqual(before.service); expect(c.checkpoint!.ended).toBeUndefined();
+    }
+    expect(raidEnded(raid, null, bilged).service!.evening).toMatch(/so near the rocks/); expect(pickupEnded(pickup, "taken-off", bilged).service!.evening).toMatch(/not able to say/);
+    expect(raidEnded(raid, null, null).ended).toBeUndefined(); expect(pickupEnded(pickup, "taken-off", { ...bilged, bilged: false }).ended).toBeUndefined();
   });
 });
 

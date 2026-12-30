@@ -95,12 +95,12 @@ describe("the anchorage from the week (J4)", () => {
     expect(c.service!.evening).toMatch(/^First lieutenant: We rode out the blow at anchor in the cove, sir, but she dragged/);
   });
 
-  it("wrecked, the day is still to be played: it is offered again, as a raid quit unfinished is", async () => {
+  it("wrecked, the ship is lost and his career is over; the day is kept as it began, to be gone back to (the user, 2026-12-30)", async () => {
     const { anchorageEnded, dayInHand } = await import("../../src/exercise/service.ts");
     const before = dayInHand(await blowDay(), { kind: "anchorage" }, false);
     const c = anchorageEnded(before, { outcome: "wrecked", killed: 4, cablesLost: 2 });
-    expect(c.service!.week!.day).toBe(1);
-    expect(c.service!.pending).toBeUndefined();
-    expect(c.service!.evening).toMatch(/She drove ashore/);
+    expect(c.ended).toMatch(/dismissed the service.*Pelican/); expect(c.service!.evening).toMatch(/ashore.*court martial.*under her lee.*sword/s);
+    expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1, honest: true });
+    expect(c.checkpoint!.service!.week!.day).toBe(1); expect(c.checkpoint!.service!.pending).toMatchObject({ choice: { kind: "anchorage" } });
   });
 });

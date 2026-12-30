@@ -85,8 +85,8 @@ you have lost, only the landing is skipped. It counts as an ordinary good night,
 you still play the week and the pickup, which decide how the mission is judged. When it is the pickup that you have lost, the skip ends
 the mission: the whole of it counts as par, whatever you did in the week.
 
-If you lose the ship herself in the pilot's channel, your career is over: a court martial dismisses you. You may still go back to the
-night of the 28th and play it again, or skip it as above.
+If you lose the ship herself in it, your career is over: a court martial dismisses you. She is lost if she is caught in the pilot's channel in the morning, or if
+a rock staves her bottom in, on any night or day of it. You may still go back and play that night or day again, or skip as above.
 
 ## Scenes between missions
 
@@ -188,6 +188,7 @@ The mission is played in parts, in order:
    if that is after first light the shore sees her; on rock she is holed as well, and the week's first
    day goes to the carpenter. Either way Captain d'Auvergne thinks the less of it, and his letter
    says so. If the flood will not float her, the night is played again.
+   If a rock has staved her bottom in, she is lost, and your career with her (you may play the night again).
 4. **Back at Jersey**: the ship anchors in Gorey roads and the passengers go ashore. You are told what became
    of the gold they carried, which turns on how the coast was stirred up in your week. Each says
    goodbye in their own way, by how they stand with you and by what the week did. The count

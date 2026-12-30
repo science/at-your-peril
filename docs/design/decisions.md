@@ -9,7 +9,9 @@ The user: "Yes - afloat in the pool at daybreak should warn the coast - the gun 
 
 - **Inside the bar when day breaks, on the sand or afloat, the coast is warned.**
 - **Fired into, and got away,** he is thought the less of by his people, his officers, d'Auvergne and Sir Edmund. It is the exception to the rule that ground touched costs him nobody's opinion.
-- **The ship lost in the pilot's channel ends the career.**
+- **The ship lost ends the career, wherever she is lost in mission 2:** in the pilot's channel in the morning, or with her bottom stove in on a rock at the landing, in a raid, or at the pickup ("those would be career ending too"). One only stuck fast on the sand is not lost, and that night is played again.
+- **Every career that ends offers the level again** ("the consequence of career end can just be 'end career or retry level' so it's not a big deal"). It is the same page for all of them (`career-flow.ts`, `ended`).
+- **The first command's sloop, taken after a fight, does not end the career.** The user calls that lenient, and has not asked for it to be changed.
 - **Decided here:** the shame is for the gun having opened on her, hit or not. A ship fired into by night and out before day has warned nobody: that is the ruling of 2026-12-29, which this one speaks of daybreak and leaves standing. The weights are those of the gold lost, and one step with the crew and officers. He is dismissed by a court martial, to which he cannot say what she was doing there. He may go back to the night of the 28th or pass over it, as the ended career of the first command may be gone back to.
 
 ## 2026-12-30: the coast is warned by a ship on the sand at daybreak, and nobody brought off is no failure

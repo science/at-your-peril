@@ -54,7 +54,7 @@ For the user to judge: `.claude/day-2026-12-30/pictures/look.html` in the main c
 - **The rose** (`rose.ts`) is on the sheets that are photographed, and not on the chart in the game's page.
 ## Fired into, seen, or lost in the pilot's pool (2026-12-30)
 
-`channelNightEnded` (`src/exercise/service.ts`): `seen` with `afloat` warns the coast (`Week.alarmed`, `Week.afloat`); `shelled` costs him with everybody who knows (`firedOn`, `Week.shelled`; told by `openingWords`, `GUN_HEARD_OF` and Sir Edmund's letter); `lost` ends the career (`Career.ended`), with the career as it stood kept as its `checkpoint`, so that the
+`channelNightEnded` (`src/exercise/service.ts`): `seen` with `afloat` warns the coast (`Week.alarmed`, `Week.afloat`); `shelled` costs him with everybody who knows (`firedOn`, `Week.shelled`; told by `openingWords`, `GUN_HEARD_OF` and Sir Edmund's letter); `lost` ends the career (`shipLost`, `Career.ended`), and so does her bottom stove in on a rock anywhere in the mission (`Stranded.bilged`, from `strandedAt`), with the career as it stood kept as its `checkpoint`, so that the
 ended career's page offers that night again or the skip of it alone (`career-flow.ts`). Day is looked for in `stepShutIn`, inside the bar. Tests: `channel-night.test.ts`, `shut-in.test.ts`, `channel-from-career.test.ts`.
 
 ## One order to both boats (2026-12-30)

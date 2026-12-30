@@ -264,10 +264,10 @@ function proceed(f: CareerFlow): FlowResult {
   }
   if (c.ended) {
     f.stage = { kind: "ended" };
-    // The ship lost on the channel's night (the user, 2026-12-30): how it came to that, each time that he opens it.
-    const night = c.checkpoint?.path[0] === SERVICE, told = night && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
+    // The ship lost in mission 2 (the user, 2026-12-30): how it came to that, each time that he opens it.
+    const from = c.checkpoint as Career | undefined, night = from?.path[0] === SERVICE, part = night ? servicePart(from!) : null, told = night && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
     return { lines: [...told, "", ...wrap(`Your career has ended: you were ${c.ended}.`),
-      ...choices("What now?", [night ? "Play the night again, from the afternoon of the 28th." : "Play the day again, from where it began.", skipOffer((c.checkpoint as Career | undefined) ?? c, night ? SERVICE : "first-command"), "Begin a new career.", "Go back to the levels."])] };
+      ...choices("What now?", [!night ? "Play the day again, from where it began." : part === "landing" ? "Play the night again, from the afternoon of the 28th." : `Play that ${part === "pickup" || from!.service?.pending?.night ? "night" : "day"} again, from where it began.`, skipOffer(from ?? c, night ? SERVICE : "first-command"), "Begin a new career.", "Go back to the levels."])] };
   }
   const head = c.path[0];
   if (!head) { f.stage = { kind: "done" }; return { lines: ["", "There is no more of the career yet."], then: MENU }; }
@@ -314,6 +314,7 @@ const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 /** What a skip passes over, in plain words: the first command whole; of mission 2 its landing alone, when it was that which was lost, or else what is left of it (the user, 2026-12-30). */
 function skipOffer(c: Career, mission: MissionId): string {
   if (mission !== SERVICE) return "Skip it: it will count as par (the par letter, and nothing better).";
+  if (servicePart(c) === "week") return "Skip the rest of it, and end the mission: the whole of it will count as par, whatever you have done in the week, and nothing better.";
   if (servicePart(c) === "pickup") return "Skip the pickup, and end the mission: the whole of it will count as par, whatever you did in the week, and nothing better.";
   return `Skip ${c.service?.channel ? "that night" : "the landing"}, and no more of the mission: it will count as an ordinary good ${c.service?.channel ? "night" : "one"}, and the week and the pickup are still yours to play.`;
 }
@@ -461,7 +462,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       // Played again from the career as it stood when the day began (the user's reload, decided 8); its attempts kept.
       const from: Career = { ...structuredClone(c.checkpoint ?? newCareer(c.name, c.background)), missions: structuredClone(c.missions) };
       const mission = isMission(from.path[0] ?? "first-command") ? (from.path[0] as MissionId) : "first-command";
-      if (k === 0) { keep(f, from); return again(f, mission); }
+      if (k === 0) { keep(f, from); return mission === SERVICE && servicePart(from) !== "landing" ? service(f) : again(f, mission); }
       if (k === 1) return skip(f, from, mission);
       if (k === 2) { f.career = null; f.stage = { kind: "background" }; return { lines: backgroundLines() }; }
       f.stage = { kind: "done" };

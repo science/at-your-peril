@@ -247,7 +247,7 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     }
     if (!g.written && g.service && raid && w.raidLevel?.ended) {
       const c = store.load();
-      if (c) store.save(broughtBack(raidEnded(c, raidPlayedOf(w, w.raidLevel.ended)), w));
+      if (c) store.save(broughtBack(raidEnded(c, raidPlayedOf(w, w.raidLevel.ended), strandedAt(w)), w));
       g.written = true;
       out.push("", `(The raid is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }

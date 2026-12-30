@@ -22,7 +22,7 @@ describe("how she lies at the night's end", () => {
 
   it("wanting more water than the tide will give, or bilged: it does not", () => {
     expect(strandedAt(aground(30, "sand"))).toMatchObject({ rock: false, floats: false });
-    expect(strandedAt(aground(0.3, "rock", 1))).toMatchObject({ floats: false });
+    expect(strandedAt(aground(0.3, "rock", 1))).toMatchObject({ floats: false, bilged: true });
   });
 
   it("is seen when the water to float her comes only after first light", () => {

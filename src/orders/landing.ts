@@ -824,11 +824,12 @@ const FLOOD_LOOK = 13 * 3600, FLOOD_STEP = 300;
  * whether the tide's rise floats her within a tide (she wants `lacking` metres more; bilged, never), and whether that
  * comes only after first light, when the shore sees her.
  */
-export function strandedAt(world: World): { rock: boolean; floats: boolean; seen: boolean } | null {
-  const s = ours(world).ship, a = s.aground;
+export function strandedAt(world: World): { rock: boolean; floats: boolean; seen: boolean; bilged?: true } | null {
+  const v = ours(world), s = v.ship, a = s.aground;
+  // Her bottom stove in, she is lost, though the flood may lift her for a while.
+  if (v.bilged !== undefined || a?.bilged !== undefined) return { rock: true, floats: false, seen: true, bilged: true };
   if (!a) return null;
   const rock = rocky(a.bottom), now = tideHeight(world, world.t, s);
-  if (a.bilged !== undefined) return { rock, floats: false, seen: true };
   for (let t = world.t; t <= world.t + FLOOD_LOOK; t += FLOOD_STEP) {
     if (tideHeight(world, t, s) - now >= a.lacking) return { rock, floats: true, seen: t > FIRST_LIGHT };
   }

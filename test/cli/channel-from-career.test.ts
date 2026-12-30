@@ -12,7 +12,7 @@ import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours } from "../../src/orders/world.ts";
-import { landingEnded, ORDINARY_NIGHT, pickupEnded, weekDone } from "../../src/exercise/service.ts";
+import { landingEnded, ORDINARY_NIGHT, pickupEnded, raidEnded, weekDone } from "../../src/exercise/service.ts";
 import { newCareer, type Career, type Service } from "../../src/exercise/career.ts";
 
 function career(service: Partial<Service> = {}): { dir: string; load: () => Career } {
@@ -65,6 +65,21 @@ describe("the night over", () => {
       expect(said).toMatch(/court martial.*sword.*Your career has ended: you were dismissed the service.*Play the night again, from the afternoon of the 28th.*Skip that night.*Begin a new career/); expect(said).not.toMatch(/Play the day|par letter/);
       const on = flowLine(f.flow, choice); expect(c.load().ended).toBeUndefined(); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1);
       if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 64 } } });
+    }
+  });
+  it("her bottom stove in on that shore, she is lost, whether or not he plays the night out", () => {
+    const c = career(), r = night(c.dir), v = ours(r.session.clock.world); landed(r.session, 54); expect(channelNight(r.session)).toMatchObject({ landed: true });
+    v.bilged = 1; expect(channelNight(r.session)).toMatchObject({ lost: true }); r.career!.quit(); expect(c.load().ended).toMatch(/dismissed/);
+  });
+  it("a career ended at the pickup or in the week goes back to that night or day, and the skip there ends the mission", () => {
+    const start = structuredClone(career().load()), w = landingEnded({ ...start, service: { ...start.service!, channel: undefined } } as Career, "landed", 3), store = careerStore("hale", mkdtempSync(join(tmpdir(), "ayp-")));
+    const bilged = { rock: true, floats: false, seen: true, bilged: true }, raid: Career = { ...w, service: { ...w.service!, pending: { choice: { kind: "raid", district: "erquy", battery: "erquy" }, night: true } } }, pickup: Career = { ...w, service: { ...w.service!, part: "pickup" } };
+    for (const [c, again] of [[raidEnded(raid, null, bilged), "raid-night"], [pickupEnded(pickup, "taken-off", bilged), "pickup"]] as const) for (const choice of ["1", "2"]) {
+      store.save(c); const f = openCareer(store), said = f.lines.join(" ").replace(/\s+/g, " ");
+      expect(said).toMatch(/Your career has ended.*Play that (day|night) again, from where it began.*the whole of it will count as par/); expect(said).not.toMatch(/28th|Skip the landing/);
+      let on = flowLine(f.flow, choice); if (choice === "1" && again === "raid-night") on = flowLine(f.flow, "1");
+      if (choice === "1") expect(on.then).toMatchObject({ level: again }); else expect(store.load()!.missions["a-particular-service"]).toMatchObject({ skipped: true });
+      expect(store.load()!.ended).toBeUndefined();
     }
   });
   it("lost once and then played again and the four landed, the career goes on to the week, and after it to the pickup", () => {
