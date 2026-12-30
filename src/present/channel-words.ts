@@ -17,7 +17,7 @@ import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts
 import { aimAbout } from "../orders/kept.ts";
 import { hisLine, LINE, lineFirst } from "../orders/to-the-line.ts";
 import { boatName } from "../orders/boats.ts";
-import { GETTING_OUT, onBeach, soldiersOf } from "../orders/ferry.ts";
+import { flatDries, GETTING_OUT, onBeach, soldiersOf } from "../orders/ferry.ts";
 import { rangeWords } from "../core/distance.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { levelStep } from "../orders/level-orders.ts";
@@ -70,7 +70,7 @@ const minutesOf = (s: number): string => `${numberWords(Math.round(s / 60))} min
 export function lieOutQuestion(world: World): string {
   if (!world.channel) return "I know of no sands here for her to lie outside of, sir.";
   if (!outsideTheBar(world)) return "We're inside the sands now, sir: she'd have to go out over the bar first.";
-  return "We can, sir, and the ship would be in no danger. But the boats would have a long pull of it: they could land the four, and bring off one load of the soldiers. The rest would be left on the beach. (anchor outside the sands)";
+  return "We can, sir, and the ship would be in no danger. But the boats would have a long pull of it: they could land the four, and bring a load of the soldiers back with them, and there would be water at the beach for that trip and no other. The rest would be left. (anchor outside the sands)";
 }
 
 /** When there is water on the bar for her, in a sentence. */
@@ -153,7 +153,10 @@ export const NO_LIGHT = "But she can't be in two places: with her at the beach t
 export function meetOutQuestion(world: World): string {
   if (!world.channel) return "There's no bar here to meet them outside of, sir.";
   if (outsideTheBar(world)) return "We're outside the bar now, sir, and they'll come to us here.";
-  return "They can, sir: there's water on the bar for the boats long after it has shut on the ship. It's a long pull for them in the dark, with the boats full. (have the boats meet us outside)";
+  // The bar serves a boat for an hour after the ship; it is the beach that has no water for her (ferry.ts, `flatDries`; T277).
+  const dry = flatDries(world);
+  if (dry <= world.t) return "They could come out to us over the bar, sir, but there's no water left for them to come to the beach by, and nobody to be had from it.";
+  return `They can, sir: there's water on the bar for the boats after it has shut on the ship. But there'll be none for them to come to the beach by after ${tillWords(dry)}, and they must have their men in them and be off it before that. It's a long pull for them in the dark, with the boats full. (have the boats meet us outside)`;
 }
 
 /** "Have the boats meet us outside" (channel-meet.ts): done, and what there is against it. */

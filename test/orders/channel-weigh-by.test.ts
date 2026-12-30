@@ -22,9 +22,10 @@ const both = async (s: () => Session, line: string) => [execute(s(), line).join(
 describe("in the pool", () => {
   it.each(["can the boats meet us outside?", "can the cutter catch us up under way?", "could they follow us out over the bar?"])("%s is a question, and nothing is ordered", async (line) => {
     const s = session(inPool());
-    for (const said of [execute(s, line).join("\n"), (await submit(s, line)).join("\n")]) expect(said).toMatch(/They can, sir.*\(have the boats meet us outside\)/s);
+    for (const said of [execute(s, line).join("\n"), (await submit(s, line)).join("\n")]) expect(said).toMatch(/They can, sir.*none for them to come to the beach by after .*half past seven.*\(have the boats meet us outside\)/s);
     expect(soldiersOf(s.clock.world)!.ferried!.outside).toBeFalsy();
   });
+  it("the water gone from the beach, there is nobody for them to bring", () => { const w = inPool(); w.t = 11.75 * 3600; expect(execute(session(w), "can the boats meet us outside?").join("\n")).toMatch(/no water left for them to come to the beach/); });
   it.each(["one boat more", "one more boatload", "one more boatload and then we go"])("%s sends the cutter", async (line) => {
     for (const said of await both(() => session(inPool()), line)) expect(said).toBe(execute(session(inPool()), "send the cutter for soldiers").join("\n"));
   });
@@ -41,6 +42,6 @@ it.each([["anchor when we are in the pool", "anchor in the pool"], ["let go when
 it("outside, it is the water on the bar that he is told of", async () => { for (const said of await both(() => session(), "when must we be out?")) expect(said).toMatch(/quarter to four.*quarter past seven/s); });
 it.each(["can we anchor outside the sands?", "could we lie outside the sands?", "may we anchor outside the sands?"])("%s is a question, and nothing is done", async (line) => {
   const s = session(), order = ours(s.clock.world).crew.helm.order;
-  for (const said of [execute(s, line).join("\n"), (await submit(s, line)).join("\n")]) expect(said).toMatch(/We can, sir.*one load of the soldiers.*\(anchor outside the sands\)/s);
+  for (const said of [execute(s, line).join("\n"), (await submit(s, line)).join("\n")]) expect(said).toMatch(/We can, sir.*load of the soldiers back with them.*that trip and no other.*\(anchor outside the sands\)/s);
   expect(ours(s.clock.world).crew.helm.order).toEqual(order); expect(ours(s.clock.world).comingTo).toBeFalsy();
 });
