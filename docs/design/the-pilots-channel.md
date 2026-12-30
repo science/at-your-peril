@@ -653,6 +653,42 @@ lie ready?" The master's question of her head comes first.
 
 **Measured** (`scripts/channel-as-told.ts`, seeds 1 and 2): 70 and 70 men brought off, where it was 54 and 70, and no grounding in either. At seed 1 the cutter is back three minutes sooner with her second load (18:14, and not 18:17), which leaves time for a third.
 
+## The field gun (the user, 2026-12-29)
+
+A ship shut in over low water used to be seen by a horseman, and the forts of the bay were on their guard for the whole week. The user found that weak ("we literally show ourselves in one part of the coast and then attack
+another part during the week as way to gain advantage"). To "the French bring one field gun down to the beach and fire on her, with no week-long alert along the coast" they answered: "Yes - she is hulled and maybe sunk unless
+she can get off the bottom and out to sea / out of range." And before it: "even a moderate, single field artillery piece could outrange our carronades and 6 pounders and put us permanently in the mud if we're caught here".
+
+**The tide of that night,** measured in the level (in the pool): the bar shuts at about 19:16, she takes the ground at about 19:53, the sand is dry about her from about 21:35 to 01:42, low water is at 23:37, she floats at about 03:19,
+and there is water on the bar from 03:56 to 07:36. The first grey is a little after six.
+
+**The hours of the French.** Every figure is an ESTIMATE, set from the distances and not from what becomes of her. Drawn from dice of the gun's own, seeded from the world's `Rng` without drawing on it, and only when the sand is dry about her inside
+the bar. A night on which she gets out draws nothing, and plays as before.
+
+- **Found:** between 27 minutes before low water and 13 after it (23:10 to 23:50), for that is when the sands are walked.
+- **A horseman looks at her and goes for a gun:** 15 to 25 minutes later.
+- **The gun comes:** 2 hours 45 to 3 hours 35 after that. The nearest guns are at Erquy, over three miles off in a line and four and a half by the lanes: 35 to 45 minutes' riding in the dark, 30 to 45 to turn out the gunners and harness a team,
+  90 to 110 on the road at two and a half to three miles an hour, and ten or fifteen to get down the beach and unlimber.
+- **So it opens between about 02:10 and 03:50,** and mostly near three. She is on the ground, or has just floated. The bar opens at four, and it is a mile from the pool.
+
+**The gun.** A French 8-pounder of Gribeauval's: a ball of 8.63 English pounds, effective to 800 m (875 yards) and 1,500 m (1,640 yards) at the most, two rounds a minute by a trained crew that is not aiming ([Wikipedia, Canon de 8 Gribeauval](https://en.wikipedia.org/wiki/Canon_de_8_Gribeauval)). Its muzzle
+velocity is set at 430 m/s against the long gun's 538, for its short barrel (ESTIMATE). It fires a round a minute by day, for each is laid, and one in three minutes in the dark (ESTIMATE).
+
+- **Where it stands:** at the head of the beach, above the high-water line, 450 to 580 m from the pool. Of the places along the cove, the officer takes the one on which fewest of her guns bear, and then the nearest to her line of keel. He does not shift it afterwards. It does not go out upon
+  the sands, for the flood is over them again by half past three.
+- **What it sees:** by the game's one rule of sight. In that starlight a ship with no light can just be made out from the beach at half a mile, and not at a thousand yards. So by night she is lost to it a little way down the channel, and by day not till she is out of range.
+- **How it shoots:** as the garrisons do, and up to two and a half times as wide in the dark, mending as she is seen better (ESTIMATE). In the dark no shot is corrected from the last, for nobody sees it fall.
+
+**What it does to her** is the game's real damage, and nothing new: men struck, holes, the carpenter and the pumps. Three things had to be put right for a ship on the ground. She stands above the water that has left her, with her bottom bare to the shot, and her own guns stand
+as high. A hole lets in no water till the tide has come up to it. And the first lieutenant's work for the morning tide, which was told, is now done in the game (her water started, both bowers carried out over the sand, the sand dug away), for the captain plays the night on.
+
+**How it ends.**
+
+- **She gets out:** the night ends as it does now, by standing out to sea, and says how often she was hulled and how many were killed and wounded. They are the week's losses from its first morning.
+- **She is lost** when nine feet of water are in her (three quarters of her depth of hold; ESTIMATE), or when the bar shuts on her again in the morning, for by then it is broad day and a battalion is on the beach. The night is an attempt, and is played again, as a ship left fast on the sand was before.
+- **Nothing is left of the week's alarm.** No night in the career sets `Week.alarmed`. `--alarmed` stays as an option of the levels played by themselves.
+- **Left while she is shut in,** the night is unfinished and is not written.
+
 ## Not verified
 
 - **What the royalists wore.** Nothing read so far describes the north Breton royalists' dress in 1796. They are drawn as countrymen in undyed wool, with wide hats and gaiters (`COUNTRYMEN`, `tools/deck/src/fine/dress.ts`), ESTIMATE.
