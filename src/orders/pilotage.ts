@@ -732,6 +732,8 @@ export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: num
 const LEE_NOTE = 30, LEE_WINDOW = 600;
 /** Losing less than this over the window (m) is holding her own: a tenth of a knot. */
 const LEE_LOSING = 0.1 * KNOT * LEE_WINDOW;
+/** At least so much of the room lost is by going to leeward, or it is only the board that she is on. ESTIMATE. */
+const LEE_BY_DRIFT = 0.5;
 /** How far under her lee he looks for the shore (m): two miles. */
 const LEE_LOOK = 2 * NAUTICAL_MILE;
 /** He speaks of it once she would be on the ground within this (s) at the rate she is losing: an hour. */
@@ -889,6 +891,9 @@ function leeShore(world: World, v: Vessel): Seen | null {
   const windward = (last.x - first.x) * Math.sin(up) + (last.y - first.y) * Math.cos(up);
   const lost = first.room - last.room;
   if (windward >= 0 || lost < LEE_LOSING) return null;
+  // Her room gone by her own board toward the land, and not by drift: she has gone to leeward by little of it, and goes about when he likes
+  // ("clawing off is the only course", said by the master four minutes before he tacked her, standing in to the cove by order: 2026-12-30).
+  if (-windward < lost * LEE_BY_DRIFT) return null;
   const losing = lost / (last.t - first.t), seconds = last.room / losing;
   if (seconds > LEE_AHEAD) return null;
   const want = anchorRoom(world, v, losing, !!last.byLand);

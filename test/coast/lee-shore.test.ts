@@ -207,3 +207,17 @@ describe("a lee shore out of sight of the land (T100; the coordinator: the offic
   });
 });
 
+describe("standing in on a board of her own (played on the page, 2026-12-30: said four minutes before he tacked her)", () => {
+  /** Ten minutes of his notes in which her room under her lee goes from 1,500 m to 600, `drift` metres of it by going to leeward and the rest by standing on. */
+  const closing = async (drift: number) => {
+    const { pilotageChecks } = await import("../../src/orders/pilotage.ts"), w = offTheShore({ y: 900 }), me = w.ships[0]!;
+    w.t += 600;
+    me.leeRoom = Array.from({ length: 21 }, (_, i) => ({ t: w.t - 600 + i * 30, x: -3500 + 40 * i, y: 900 + (drift * (20 - i)) / 20, room: 1500 - 45 * i, working: true }));
+    delete me.pilotSeen;
+    return pilotageChecks(w).some((s) => s.kind === "lee-shore");
+  };
+  it("he does not say that she is losing ground when it is her own board that closes the land", async () => {
+    expect(await closing(800)).toBe(true);
+    expect(await closing(100)).toBe(false);
+  });
+});
