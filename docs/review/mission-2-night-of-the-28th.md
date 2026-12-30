@@ -56,7 +56,7 @@ Small things:
 3. **The week is still the old week.** Seven mornings came up in play, with three council matters among them, and one of the days was a whole level at anchor. The shape says three choices, and the other days in a few lines (T260).
 4. **The night of the two groundings never says why the 120 were lost.** The last page does not speak of the sand. The log says that she "stood off and on all night", which may be meant (question 2 of the play sheet).
 5. **At anchor in the pool, her head never came round** to north by west as ordered, and nobody said that it could not, or why.
-6. **Two officers against each other on the way out:** at 18:27 the master wants the sweeps first, or she will be on the sand; at 18:28 the first lieutenant wants the topsails set now.
+6. **Two officers against each other on the way out:** at 18:27 the master wants the sweeps first, or she will be on the sand; at 18:28 the first lieutenant wants the topsails set now. *Mended 2026-12-29 (T277): while the master has the line in hand, by order or by a question still open, his is the only counsel (`hisLine`, `to-the-line.ts`).*
 7. **The jolly boat** was settled at Gorey as the second boat. Nobody offers to hoist her out before the light shows. *Mended 2026-12-29: the first lieutenant offers both boats, once.*
 8. **The chart** says "Click where the lines cross, and name it the entry", and not that the Waypoint tool must be taken first. *Checked 2026-12-29: a click where two lines cross marks the place under the rule and Move too, so the words are right.*
 9. **At the anchorage:** ordered to anchor and then to "make for the anchorage", he gives up the anchoring (*mended 2026-12-29*). "The cove" means two places in the week.

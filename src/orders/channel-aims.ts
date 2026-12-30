@@ -186,8 +186,12 @@ export function channelStep(world: World): LevelStep | null {
     }
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
     if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
-    // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails, before she was there (T277).
-    if (aimAbout(world, LINE)) return { aim: `The master is pulling her up to the line: the topsails may be set there, and then ${out}, before the bar shuts at ${shuts}.` };
+    // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails there and then. They are for the line, as the master has it; and they must be
+    // spoken of now, for in the dark nobody can say where she lies once she has left the pool, and under the sweeps alone the ebb has her on the sand (measured, T277).
+    if (aimAbout(world, LINE)) return {
+      aim: `The master is pulling her up to the line. Have the topsails set when she is there: then ${out}, before the bar shuts at ${shuts}.`,
+      remind: "The master's pulling her up to the line, sir, and she'll want her topsails there: she's slow under the sweeps, and the tide won't wait. Shall he set them as soon as she's up to it? (set the topsails)",
+    };
     // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
     if (sailServes(world, sweeps) && (hisLine(world) || lineFirst(world))) return {
       aim: `Have the master pull her up to the line under the sweeps, and the topsails set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
