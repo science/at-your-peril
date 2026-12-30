@@ -5,7 +5,9 @@
  * asks which. A thing may be named outright ("belay the sail", "belay grappling", "avast heaving"),
  * or "the last order", or "everything". The answer to his question is the name, "the last" or "all".
  */
+import { conOf } from "../orders/con.ts";
 import { boatNow } from "../present/boat-now.ts";
+import { whoHasTheShip } from "../present/con.ts";
 import { belayables, belayMarks, belayThing, boatsInHand, type Belayable, type BelayKey } from "../orders/belay.ts";
 import { boatInPlace, boatName } from "../orders/boats.ts";
 import { comingUp } from "../orders/anchors.ts";
@@ -73,6 +75,24 @@ export function readBelay(line: string): BelayAsk | null {
   const ask = named(rest);
   if (verb === "stop" && ask && (ask.what === "any" || ask.what === "last")) return null;
   return ask;
+}
+
+/** "I have the sails", "I'll take the helm", "I have the sails and the course" (the user's play, 2026-12-29): the captain takes them out of the master's hands. Null for any other line. */
+export function takesOver(line: string): ("helm" | "sails")[] | null {
+  const m = /^(?:mr \w+ |master )?(?:i|i'll|i will|i shall|i'm) (?:have|take|take over|taking|will have|got) ((?:(?:the|her|ship|con|conn|helm|course|steering|sails?|trim|and|now|back|again|myself|sir|from you|then) ?)+)(?:mr \w+|master)?$/.exec(wordsOf(line).join(" "));
+  if (!m) return null;
+  const said = m[1]!, ship = /\b(?:ship|con|conn)\b/.test(said);
+  if (!ship && !/helm|course|steering|sail|trim/.test(said)) return null;
+  if (/\bship\b/.test(said) && / take (?!over)/.test(` ${wordsOf(line).join(" ")}`)) return null; // "I'll take the ship" may be a prize
+  return [...(ship || /helm|course|steering/.test(said) ? ["helm" as const] : []), ...(ship || /sail|trim/.test(said) ? ["sails" as const] : [])];
+}
+
+/** The master gives up what he holds of them, and says who has what; what the captain has already stands as he ordered it. */
+export function takeOver(world: World, what: readonly ("helm" | "sails")[]): string {
+  const con = conOf(world), his = what.filter((x) => con[x] === "master");
+  if (his.includes("helm")) belayThing(world, "course");
+  if (his.includes("sails")) belayThing(world, "sail");
+  return whoHasTheShip(world);
 }
 
 /** The answer to "Belay which, sir?": one of those named, "the last" (or "that"), or "all". Null if it is no answer. */

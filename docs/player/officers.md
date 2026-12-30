@@ -94,7 +94,7 @@ begins with the post alone.
     she is on), crossing the finish with a mark still to round, standing on
     past the point where she could fetch the mark on the other tack, and losing her station
     when she should be hove to by the mark boat;
-  - too much way on the ship for a boat you recall: over two knots she will not come alongside,
+  - too much way on the ship for a boat you recall: over three knots, or less in a sea, she will not come alongside,
     and he offers to heave to; while she stands by for it, he asks again after three minutes (see
     [The ship's boats](boats.md)).
 - **The pilot,** if there is one aboard (mission 2 of the career, asked for at Jersey): shoal water ahead, the ship setting
@@ -191,6 +191,9 @@ be a better way, and it is left to you to find.
 - He gives one back: "The helm is yours, sir; I keep the sails." "The sails are yours, sir." "You
   have the ship, sir." When your order ended a piece of his work he joins the two: "I leave off
   steering the hoy's course: the helm is yours, sir; I keep the sails."
+
+**You take them back by saying so.** "I have the helm", "I have the sails", "I have the sails and the course", "I have the ship". She is left steady as she goes, or with the sails as they
+are, until you order otherwise. What you hold already stays as you ordered it, and he tells you who has what.
 
 **When the game stops for it.**
 

@@ -78,12 +78,13 @@ describe("R2: the first lieutenant offers the recall when she has waited three m
 describe("R3: the master asks again while she stands by for our way", () => {
   it("no to his offer at the recall, and while she stands by he asks again three minutes later", () => {
     const s = createSession(cutterLyingBy(0, 600));
-    say(s, "set topsails");
+    say(s, "set all plain sail");
     say(s, "steer east");
     expect(say(s, "wait 10")).toMatch(/Shall I make her recall\?/); // R2, and no to it here
     say(s, "no");
     say(s, "wait 5");
-    expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2);
+    expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2.25);
+    s.clock.world.sea.waveHeight = 2.5; // the sea up: she hooks on at two knots and no more
     const offer = say(s, "recall the cutter");
     expect(offer).toMatch(/will not come alongside with more than two\. Shall we heave to, sir\?/);
     say(s, "no");
@@ -117,6 +118,7 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
   const atAKnot = () => {
     const s = underWay();
     expect(say(s, "make one knot")).toMatch(/^Master: Make one knot, aye aye, sir\./);
+    ours(s.clock.world).crew.speed = null; // the sails as they are, and no speed being kept: with one kept nobody asks (test/orders/hooks-on.test.ts)
     return s;
   };
 
@@ -143,12 +145,14 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
 
   it("the master asked at the recall and was told no: the first lieutenant waits three minutes", () => {
     const s = underWay();
+    say(s, "set all plain sail");
     say(s, "wait 6");
-    expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2);
+    expect(toKnots(ours(s.clock.world).ship.u)).toBeGreaterThan(2.25);
+    s.clock.world.sea.waveHeight = 2.5; // the sea up: she hooks on at two knots and no more
     expect(say(s, "recall the cutter")).toMatch(/Master: .*Shall we heave to, sir\?/);
     say(s, "no");
     expect(until(s, again, 2)).not.toMatch(again);
-    expect(until(s, again, 3)).toMatch(again); // the master, three minutes after she began to stand off
+    expect(until(s, again, 5)).toMatch(again); // the master, three minutes after she began to stand off
   });
 
   it("nothing asked while she lies to by our signal (T45): we hove her to so as to pass ahead of her", () => {

@@ -54,7 +54,7 @@ describe("the master's reminder", () => {
   });
 
   it("off, says how far, and what keeps her from coming alongside", () => {
-    expect(reminded(-1249, 0)).toMatch(/The cutter's still coming back to us, sir, and is (six|seven|eight) cables off: we have [a-z -]+ knots of way on, and she'll not come alongside with more than two\. Shall we heave to/);
+    expect(reminded(-1249, 0)).toMatch(/The cutter's still coming back to us, sir, and is (six|seven|eight) cables off: we have [a-z -]+ knots of way on, and she'll not come alongside with more than (?:three|two and a half|two)\. Shall we heave to/);
   });
 
   it("off, and no nearer these ten minutes, says that she is not gaining on us", () => {
@@ -63,7 +63,7 @@ describe("the master's reminder", () => {
 
   it("out of sight by night, says no more than that we cannot see her", () => {
     const words = reminded(-9000, 0, { hour: 23 });
-    expect(words).toMatch(/The cutter's not back, sir, and we can't see her: we have [a-z -]+ knots of way on, and she'll not come alongside with more than two\. Shall we heave to/);
+    expect(words).toMatch(/The cutter's not back, sir, and we can't see her: we have [a-z -]+ knots of way on, and she'll not come alongside with more than (?:three|two and a half|two)\. Shall we heave to/);
     expect(words).not.toMatch(/off|lee/);
   });
 });

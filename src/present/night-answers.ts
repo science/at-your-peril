@@ -122,7 +122,7 @@ function shipIn(world: World): string {
 function stillThere(world: World, beach: number): string {
   const p = soldiersOf(world)!, f = p.ferried!, me = ours(world), t = tripsFor(world), out = outsideTheBar(world), bar = barWater(world);
   const boats = t?.boats ?? [], able = boats.filter((b) => b.trips === undefined || b.trips > 0);
-  if (!out && !me.crew.moored && !me.ship.aground && !me.anchors?.some((a) => a.where === "down")) return `${there(beach)}, sir. But I can't put a boat in the water for them with way on the ship, and there's no lying to in the channel: she'd have to come to an anchor again first.`;
+  if (!out && !me.boatRope && !me.crew.moored && !me.ship.aground && !me.anchors?.some((a) => a.where === "down")) return `${there(beach)}, sir. But I can't put a boat in the water for them with way on the ship, and there's no lying to in the channel: she'd have to come to an anchor again first.`;
   if (!boats.length) return `${there(beach)}, sir, and we've no boat here to send for them.${guideAway(world) ? " (recall the jolly boat)" : ""}`;
   if (able.length) {
     const order = able.length > 1 ? "send both boats for the soldiers" : `send the ${able[0]!.id === "jolly-boat" ? "jolly boat" : able[0]!.name} for the soldiers`;

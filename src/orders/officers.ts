@@ -31,7 +31,7 @@ import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
 import { couldLie, stoppedOnPurpose } from "./fuller.ts";
-import { boatOfficerOf, HAIL, ridingToAnchor, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
+import { ABOUT, boatOfficerOf, HAIL, hooksOnAt, ridingToAnchor, TOO_MUCH_WAY, whereSeen } from "./boat-officer.ts";
 import { comingBackNow, NO_NEARER } from "./seeing-done.ts";
 import { aimAbout, ANCHORS } from "./kept.ts";
 import { judgedSpeech, type Due } from "./judged.ts";
@@ -1028,7 +1028,7 @@ export function offerQuartersToFire(world: World, then?: { how: "as-they-bear" |
 /** The ship's way no longer keeps a boat from coming alongside: she is heaving to or hove to, the way is off her, or the boat has our line. */
 function wayNoMatter(world: World): boolean {
   const me = ours(world);
-  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= TOO_MUCH_WAY || !!me.boatRope;
+  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= hooksOnAt(world) + ABOUT || !!me.boatRope;
 }
 
 /** A boat is being hoisted in and the hands have not yet hooked on. */
@@ -1052,11 +1052,11 @@ export function wayAtRecall(world: World, boat: string, name: string, haul?: "ha
   if (me.crew.manoeuvre?.kind === "heave-to" || noRoomToLieTo(world)) return null;
   if (me.crew.station?.conned && me.crew.station.target.id === boat) return "heave-to";
   const way = Math.abs(toKnots(me.ship.u));
-  if (!o.enabled || way <= TOO_MUCH_WAY || o.silenced.includes("way-on-for-boat")) return null;
+  if (!o.enabled || way <= (haul ? TOO_MUCH_WAY : hooksOnAt(world) + ABOUT) || o.silenced.includes("way-on-for-boat")) return null;
   // Asked now, the first lieutenant's own question about heaving to for her waits its re-ask time (R8).
   o.memory[`boat-coming-back|coming ${boat}`] = { kind: "boat-coming-back", nature: "objective", raises: 1, at: world.t, level: 0, goneSince: null };
   o.inquiry = {
-    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, ...(haul ? { haul: "yes" } : {}) }, proposal: { kind: "heave-to" },
+    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, most: String(hooksOnAt(world)), ...(haul ? { haul: "yes" } : {}) }, proposal: { kind: "heave-to" },
     at: world.t, matter: `recall ${boat}`, offered: true,
   };
   return "asked";
@@ -1125,6 +1125,15 @@ function runsDownTo(me: Vessel, boat: Vessel): boolean {
   return me.crew.station?.vessel === boat.id && Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) > UP_WITH_HER;
 }
 
+/**
+ * At a speed he keeps by the captain's order, and slow enough for a boat to hook on as she goes (boat-officer.ts, `hooksOnAt`), nobody asks him to stop for her while she gains on us: he
+ * holds his course and his speed (the user, 2026-12-29).
+ */
+function takesHerInPassing(world: World, boat: Vessel): boolean {
+  const me = ours(world);
+  return !!me.crew.speed && Math.abs(toKnots(me.ship.u)) <= hooksOnAt(world) + ABOUT && comingBackNow(world, boat.id).state !== "stuck";
+}
+
 function boatChecks(world: World): Seen[] {
   const me = ours(world), out: Seen[] = [], leaving = leavingBoat(world);
   if (leaving) out.push(leaving);
@@ -1150,7 +1159,7 @@ function boatChecks(world: World): Seen[] {
     if (looksForHer(world, boat)) continue;
     // Nor among the pilot's sands: she comes out after us, and is waited for outside.
     if (noRoomToLieTo(world)) continue;
-    if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {
+    if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me) && !takesHerInPassing(world, boat)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     } else {
       const stuck = noNearer(world, boat.id);
@@ -1158,7 +1167,7 @@ function boatChecks(world: World): Seen[] {
     }
     if (bo.duty === "returning" && bo.standingOff && !bo.signalled && bo.standingSince !== undefined && !wayNoMatter(world)) {
       const way = Math.abs(toKnots(me.ship.u));
-      out.push(noticed("way-on-for-boat", { matter: `standing ${boat.id}`, due: bo.standingSince + BOAT_WAITING, facts: { way: way.toFixed(2), name, standing: "yes", ...whereFacts(world, boat) }, proposal: { kind: "heave-to" } }));
+      out.push(noticed("way-on-for-boat", { matter: `standing ${boat.id}`, due: bo.standingSince + BOAT_WAITING, facts: { way: way.toFixed(2), name, most: String(hooksOnAt(world)), standing: "yes", ...whereFacts(world, boat) }, proposal: { kind: "heave-to" } }));
     }
   }
   return out;

@@ -33,8 +33,11 @@ const CLEAR_FIRST = 300;
 /** Opening her from there at less than this (m/s) is no running away. */
 const OPENING = KNOT;
 
+/** A boat within this of us (m) has come up with us. */
+const UP_WITH_US = 2 * CABLE;
+
 /** Where the ship lay when her boat went in. */
-export interface BoatLeft { boat: string; x: number; y: number }
+export interface BoatLeft { boat: string; x: number; y: number; /** Sent from the ship as she stood out of the pilot's channel: she was to follow us, and he said so. */ follows?: true }
 
 /**
  * Standing in by the captain's order for the place the boat was sent to, or for any once she is long overdue, and nobody sees her: it is what the first lieutenant asked
@@ -46,11 +49,17 @@ export function looksForHer(world: World, boat: Vessel): boolean {
   return (making?.kind === "make-for" && making.target === place) || (o?.due !== undefined && world.t >= (o.overdueAt ?? o.due) + LONG_OVERDUE);
 }
 
+/** Standing out of the pilot's channel with way on: a boat sent in from the ship now must come out after her. */
+export const followsUs = (world: World): boolean => { const me = ours(world); return !!world.channel && !me.crew.moored && !me.ship.aground && me.crew.manoeuvre?.kind !== "heave-to" && toKnots(me.ship.u) > 1; };
+
 /** Whether she runs from the boat she has sent in, and what he would do. */
 export function leavingBoat(world: World): Seen | null {
   const o = world.officers, boat = errandBoat(world), me = ours(world), s = me.ship;
   if (!boat) { delete o.boatLeft; return null; }
-  if (o.boatLeft?.boat !== boat.id) o.boatLeft = { boat: boat.id, x: s.x, y: s.y };
+  if (o.boatLeft?.boat !== boat.id) o.boatLeft = { boat: boat.id, x: s.x, y: s.y, ...(followsUs(world) ? { follows: true as const } : {}) };
+  if (o.boatLeft.follows) return null;
+  // Coming back, and close to us already: it is our way that keeps her off, and that is told (boat-officer.ts, comeAlongside).
+  if (boatOfficerOf(boat)?.duty === "returning" && Math.hypot(boat.ship.x - s.x, boat.ship.y - s.y) <= UP_WITH_US) return null;
   if (me.crew.moored || s.aground || me.quarters || Math.abs(toKnots(s.u)) <= TOO_MUCH_WAY || me.crew.manoeuvre?.kind === "heave-to") return null;
   if (makingFor(world) || world.keepOff || world.service?.ended || world.raidLevel?.ended || noRoomToLieTo(world)) return null;
   if (me.crew.underWay && me.order?.spec.kind === "under-way" && me.order.spec.standOff) return null;

@@ -173,7 +173,7 @@ describe("nobody asks what would undo an order in hand, or what has just been se
     g.say("steer north");
     g.say("set plain sail");
     g.until(() => false, 9);
-    expect(g.say("recall the cutter")).toMatch(/will not come alongside with more than two\. Shall we heave to, sir\?/);
+    expect(g.say("recall the cutter")).toMatch(/will not come alongside with more than (?:three|two and a half|two)\. Shall we heave to, sir\?/);
     g.until(() => officerOf(g.w)?.standingOff === true, 5);
     g.say("wait 1");
     expect(officerOf(g.w)?.standingOff).toBe(true);

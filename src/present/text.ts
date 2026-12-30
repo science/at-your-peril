@@ -1067,8 +1067,13 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatHookingOn": return d.refused ? `${ROLE_NAMES["first-lieutenant"]}: The ${d.name}'s alongside, sir, but it's blowing too hard to hoist her in: I'd not answer for her.`
       : `${ROLE_NAMES["first-lieutenant"]}: We're hooking on to the ${d.name}, sir, to hoist her in as you ordered.`;
     case "BoatStandingOff": {
+      if (d.pulls) return `The ${d.name}'s pulling after us with her people in her, sir, and can't come up with us at this. At a knot and a half she could, and be emptied as we go. (make one and a half knots)`;
+      // The captain has ordered a speed that she can be taken at, and the way is still coming off.
+      if (d.coming && !d.riding) return `The ${d.name}'s coming off, sir, and will hook on to us as soon as we're down to ${mostWay(d)} knots.`;
+      if (d.sands && d.most !== undefined) return `The ${d.name}'s coming off, sir${d.where === "off" ? `, ${rangeWords(Number(d.nm))} from us` : ""}, and she can't hook on to us with this way on. At ${mostWay(d)} knots she could, as we go; or she'll follow us out, and we can take her people in there. (make ${mostWay(d)} knots)`;
       if (d.sands) return `The ${d.name}'s coming off, sir${d.where === "off" ? `, ${rangeWords(Number(d.nm))} from us` : ""}. There's no room to lie to for her among these sands: she'll have to follow us out, and we can take her people in there.`;
-      const kept = `she'll not come alongside ${d.riding ? "against this tide till it slackens" : "while we have this way on"}.`;
+      const slower = d.riding || d.most === undefined ? "" : ` At ${mostWay(d)} knots she could hook on as we go. (make ${mostWay(d)} knots)`;
+      const kept = `she'll not come alongside ${d.riding ? "against this tide till it slackens" : "while we have this way on"}.${slower}`;
       return d.where === "unseen" ? `We can't see the ${d.name}, sir, but ${kept}`
         : d.where === "off" ? `The ${d.name}'s coming back, sir, and is ${rangeWords(Number(d.nm))} off: ${kept}`
         : `The ${d.name}'s standing by ${d.where === "near" ? "close to us" : "under our lee"}, sir: ${kept}`;
@@ -1863,7 +1868,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
     case "way-on-for-boat":
       if (f.standing === "yes") {
-        const boat = `The ${f.name ?? "boat"}'s`, way = `we have ${knotsWords(Number(f.way))} of way on`, not = "and she'll not come alongside with more than two";
+        const boat = `The ${f.name ?? "boat"}'s`, way = `we have ${knotsWords(Number(f.way))} of way on`, not = `and she'll not come alongside with more than ${mostWay(f)}`;
         if (f.where === "unseen") return end(`${boat} not back, sir, and we can't see her: ${way}, ${not}.`);
         if (f.where === "off" && f.minutes) return end(`${boat} ${rangeWords(Number(f.nm))} off, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes: ${way}.`);
         if (f.where === "off") return end(`${boat} still coming back to us, sir, and is ${rangeWords(Number(f.nm))} off: ${way}, ${not}.`);
@@ -1873,7 +1878,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.lower === "yes" && f.now === "yes") return `We've ${knotsWords(Number(f.way))} of way on, sir: lowered now, the ${f.name ?? "boat"} may be stove against the side as she takes the water. Shall I heave to, wait, or lower her now?`;
       if (f.lower === "yes") return `We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} can't be lowered till it's off the ship. Shall I heave to, or wait?`;
       if (f.haul === "yes") return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} can't be hauled up alongside and manned with more than two.`);
-      return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
+      return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than ${mostWay(f)}.`);
     case "boat-coming-back":
       return end(`The ${f.name ?? "boat"}'s coming back to us, sir, and we're not hove to. Hove to on the ${f.tack} tack she'll come to our ${f.lee} side, and I'll have the boat rope ready there.`);
     case "leaving-boat":
@@ -2453,6 +2458,9 @@ function madeOutWords(d: Record<string, unknown>): string {
 
 const times = (n: number): string => n === 1 ? "once" : n === 2 ? "twice" : `${numberWords(n)} times`;
 /** A boat officer's report of a landing or a taking off, as the first lieutenant passes it on deck (night-and-boats.md, 7). */
+/** The most way a boat will hook on at (boat-officer.ts, `hooksOnAt`): "three", "two and a half". */
+const mostWay = (f: Record<string, unknown>): string => (Number(f.most ?? 2) === 2.5 ? "two and a half" : numberWords(Number(f.most ?? 2)));
+
 function landingWords(d: Record<string, unknown>): string {
   const boat = `The ${d.name}'s back, sir.`, who = cap(String(d.officer ?? "Her officer")), party = String(d.party), n = Number(d.count);
   const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;

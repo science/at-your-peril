@@ -411,11 +411,16 @@ If the master has just asked you the same at the recall (below) and you said no,
 lieutenant waits three minutes before he asks. Once she is standing by under your lee he leaves
 it to the master.
 
-**Lie to for her.** With more than two knots of way on your ship she will not come alongside.
+**With way on.** In a slight sea a boat hooks on to a ship that is going easily, up to three knots. She ranges up from your lee quarter, is thrown a rope from forward and rides to it.
+Her people come up out of her half as slowly again as from a ship at rest, and she can be sent off again without your stopping: "make two and a half knots", and keep your course.
+As the sea gets up she will have less: two knots and a half in a moderate sea, and two when it is rough. A boat with no sail, the jolly boat, pulls at little more than two knots
+loaded, and will not catch a ship that runs from her at more than a knot and a half. If you are going too fast for a boat, you are told once at what speed she could be taken.
+
+**Lie to for her.** With more way on your ship than that she will not come alongside.
 The master tells you so when you give the order, and what he does depends on who has the ship:
 
-- **You have the ship, with more than two knots on.** After the recall is acknowledged he says:
-  "We've four knots of way on, sir: the cutter will not come alongside with more than two. Shall
+- **You have the ship, with more way on than she will take.** After the recall is acknowledged he says:
+  "We've four knots of way on, sir: the cutter will not come alongside with more than three. Shall
   we heave to, sir?" Answer `yes` and he heaves to. Answer `no`, or give another order, and the
   recall flies all the same. If the ship heaves to or slows by other means, he drops the
   question.
@@ -423,13 +428,13 @@ The master tells you so when you give the order, and what he does depends on who
   without being asked: "I'll heave to for her here, sir. I leave off keeping station on the
   cutter: you have the ship, sir." A ship that went on keeping station on a boat coming back to
   her would be led about by the boat.
-- **Hove to already, or with two knots or less.** He says nothing.
+- **Hove to already, or slow enough for her.** He says nothing.
 
 If you keep your way on regardless, she stands by about fifty metres out on your lee quarter,
 and you are told: "The cutter's standing by under our lee, sir: she'll not come alongside
-while we have this way on." She comes in when your way has fallen to a knot and a half. Three
+while we have this way on. At three knots she could hook on as we go." She comes in when your way has fallen to that. Three
 minutes after she began to stand by the master asks again: "The cutter's still standing by under
-our lee, sir: we have three knots of way on. Shall we heave to, sir?" A `no` puts it off for
+our lee, sir: we have four knots of way on. Shall we heave to, sir?" A `no` puts it off for
 three minutes, then six, then twelve. Those words are for a boat that has come up under your lee. If she is
 still on her way he tells you how far off she is, and whether she gains on you: "The cutter's seven cables off,
 sir, and has got no nearer these ten minutes: we have five knots of way on." If she cannot be seen he says so.

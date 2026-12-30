@@ -37,6 +37,19 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 - **The page:** `starlitTop` in `landmarks3d.ts`, one mesh laid over the rock, for both views. It is a `MeshBasicMaterial`, so the new view keeps it to its own eye (`plain`, `fine/view.ts`). A mast in the way of it is not told of by night, and it can be clicked on only in the glass.
 - **Tests:** `test/orders/rock-glimpse.test.ts`, `test/cli/waits.test.ts`, `test/deck/landmarks.test.ts`, and in the browser `test/deck/e2e-rock.test.ts` (`DECK_VIEW=new` for the new view).
 - **Not done:** Jev has not been taught the wait by name. Its `wait_for` is read by our own words, so a line it gives that verb with "white rock" in it is understood.
+## A boat brought alongside with way on the ship (2026-12-29)
+
+The user, standing out of the pilot's channel with the cutter coming off full: "if I could slow to 2.5 knots while staying on course, is it possible to bring the cutter alongside, unload her, and send her back for more?"
+
+- **Before:** at 1.5 and 2 knots she hooked on; at 2.5 and 3 she stood off 50 to 100 m all the way out and was never emptied. The limit, two knots, was not the only cause: her gate, where she begins to run in, is laid for a ship lying to,
+  and from a ship going 2.5 knots he overshot it on every try.
+- **Now** `hooksOnAt(world)` in `src/orders/boat-officer.ts` is the most way a boat hooks on at: 3 knots at 0.6 m of sea, falling by half knots to 2 at 1.25 m (ESTIMATES; no source found). With more than 1.5 knots on the ship he does not run in from the gate, but
+  ranges up from her lee quarter 18 m out from her side till a line can be hove (`RANGES_UP_AT`, `RANGES_OUT`). Emptying takes half as long again (`emptiesSlower`). Veering astern, hauling up from astern, hoisting and lying to for her keep the old two knots (`TOO_MUCH_WAY`).
+- **The jolly boat** pulls at 2.2 knots and cannot catch a ship at 2.5: she comes up at a knot and a half, is carried along while she is emptied, and goes in from there. The first lieutenant says so once in the night (`cannotComeUp` in `src/orders/ferry.ts`).
+- **Nobody asks to stop** while a speed is being kept that she can take and she gains on us (`takesHerInPassing` in `officers.ts`), nor for a boat sent in from the ship as she stood out (`BoatLeft.follows`). Sent in again, he says when she would be up with us (`backUnderWay`) and that she must follow us out.
+- **Tested** by `test/orders/hooks-on.test.ts`, at 1.5, 2, 2.5 and 3 knots, the hulls never touching.
+- **"I have the sails", "I have the sails and the course", "I have the ship"** take them out of the master's hands (`takesOver`, `takeOver` in `src/cli/belay.ts`), read beside "belay" and not by the parser, so nothing waits for a re-record.
+
 ## Boats sent in ahead to wait for the soldiers (2026-12-29)
 
 The user, told that the soldiers would not come down yet: "To which I want to know 'who cares?' The order is to go to shore and wait for the soldiers and bring them back when they come to shore and load in." The rule: an order that is only
@@ -47,7 +60,7 @@ early is carried out as far as it can be, and waits there; an officer refuses on
 - **Before the light is seen** the first lieutenant asks once, `early-for-men` (`asksBeforeLight` in `src/orders/surf-counsel.ts`; `service.earlyAsked`), and yes sends her.
 - **Read** by the lexicon: "send the jolly boat ashore to wait for the soldiers", "have her wait at the beach", "send both boats in to wait" (`WAITS_AT_BEACH`; `ParseContext.soldiers`). Queued for the re-record as wordings of `take_off_party`.
 - **Found and mended:** a boat called back by hail with the four in her lost her errand, and the four stayed "in a boat" for good: they could be landed by nobody (`breakOff`). They are brought back, sit in her alongside, and go again at once when she is sent.
-- **Measured** (`scripts/channel-as-told.ts`, seeds 1 to 3): as told, 48, 64 and 64 of the 120 brought off, as before; with the four put into the cutter early, the jolly boat sent ahead and the cutter told to wait, 88 at each. The officers do not propose it.
+- **Measured** (`scripts/channel-as-told.ts`, seeds 1 to 3): as told, 48, 64 and 64 of the 120 brought off, as before; with the four put into the cutter early, the jolly boat sent ahead and the cutter told to wait, 88 at each. The officers do not propose it. The user's own evening (seed 48143, 116 aboard at about eight), the same orders replayed: all 120 aboard by 19:24.
 
 ## One errand for a boat, and the passengers down into her early (2026-12-29)
 

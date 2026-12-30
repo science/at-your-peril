@@ -429,7 +429,25 @@ const OVERSHOT = 10;
 /** How long before he says again that she cannot come alongside (s). */
 const STANDING_AGAIN = 1800;
 export const TOO_MUCH_WAY = 2;
-const WAY_OFF = 1.5;
+/**
+ * The most way on the ship (kn) that a boat will hook on to her at. In a slight sea he comes up under the lee of a ship going easily, takes a rope from well forward and rides to it;
+ * as the sea gets up the boat sheers and surges on the rope, and he will have no more than TOO_MUCH_WAY. ESTIMATES (the user's play, 2026-12-29: "if I could slow to 2.5 knots while staying on course").
+ */
+const EASY_WAY = 3, SLIGHT_SEA = 0.6, SEA_UP = 1.25;
+/** A speed is kept to within about so much (kn): she is not sheered off from for a gust. */
+export const ABOUT = 0.25;
+export function hooksOnAt(world: World): number {
+  const up = (world.sea.waveHeight - SLIGHT_SEA) / (SEA_UP - SLIGHT_SEA);
+  return EASY_WAY - Math.ceil(2 * Math.max(0, Math.min(1, up))) / 2;
+}
+/**
+ * To a ship going faster than this (kn) through the water he does not run in from the gate, which is laid for a ship lying to: he ranges up from her lee quarter on her own course, so far
+ * out from her side (m, more than the box he keeps clear of and less than a line is hove), and is thrown the rope from forward. ESTIMATES.
+ */
+const RANGES_UP_AT = 1.5, RANGES_OUT = 18;
+/** Under more way than this (kn) she is emptied slower, and by so much: those who come up out of her must wait for the boat to come in to the side again. ESTIMATES. */
+const RIDES_AT = 1, EMPTIES_SLOWER = 1.5;
+export const emptiesSlower = (world: World): number => (!ridingToAnchor(ours(world)) && toKnots(Math.abs(ours(world).ship.u)) > RIDES_AT ? EMPTIES_SLOWER : 1);
 /** Standing by: this far out on the lee quarter (m). */
 const STAND_BY = 50;
 
@@ -1297,7 +1315,7 @@ function inReachOfALine(world: World, boat: Vessel): boolean {
   const out = b.y * lee, clear = out - beam - boat.cls.hull.beam / 2;
   const mine = groundVelocity(boat.ship, streamAt(world, boat.ship)), hers = groundVelocity(me.ship, streamAt(world, me.ship));
   const over = Math.hypot(mine.east - hers.east, mine.north - hers.north);
-  return clear > 0 && clear <= HEAVE && Math.abs(b.x) <= half && over < HEAVE_SPEED && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY;
+  return clear > 0 && clear <= HEAVE && Math.abs(b.x) <= half && over < HEAVE_SPEED && toKnots(Math.abs(me.ship.u)) <= hooksOnAt(world) + ABOUT;
 }
 
 /**
@@ -2084,7 +2102,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const way = toKnots(Math.abs(T.u)), busy = ropeBusy(world, boat.id);
   // Another boat in his place, and she not to be moved yet: he stands by, and nothing is said of the ship's way.
   if (busy) { o.standingOff = true; delete o.standingSince; }
-  else if ((!o.standingOff || o.standingSince === undefined) && way > TOO_MUCH_WAY) {
+  else if ((!o.standingOff || o.standingSince === undefined) && way > hooksOnAt(world) + ABOUT) {
     o.standingOff = true;
     o.standingSince = world.t;
     // Said as she lies: under our lee only when she is there (playtest 2026-12-11, twelve cables off; the corpus of A7). On the
@@ -2095,12 +2113,14 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     const again = o.standingSaid !== undefined && world.t - o.standingSaid < STANDING_AGAIN;
     const told = !again && !(world.patrol && at.where === "unseen");
     if (told) o.standingSaid = world.t;
-    if (told && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...at, ...(riding ? { riding: true } : {}), ...(noRoomToLieTo(world) ? { sands: true } : {}) } });
-  } else if (o.standingOff && !busy && way < WAY_OFF) o.standingOff = false;
+    if (told && !wayAsked(world, boat.id)) said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, most: hooksOnAt(world), ...(me.crew.speed && me.crew.speed.kn <= hooksOnAt(world) ? { coming: true } : {}), ...at, ...(riding ? { riding: true } : {}), ...(noRoomToLieTo(world) ? { sands: true } : {}) } });
+  } else if (o.standingOff && !busy && way <= hooksOnAt(world) + ABOUT / 2) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is
   const off = Math.hypot(b.x - place.x, b.y - place.y);
-  if (!o.runIn) o.runIn = Math.hypot(b.x - gate.x, b.y - gate.y) < GATE_REACHED;
+  const ranges = !o.standingOff && !ridingToAnchor(me) && !T.aground && me.crew.manoeuvre?.kind !== "heave-to" && toKnots(T.u) > RANGES_UP_AT;
+  if (ranges) { o.runIn = false; delete o.missed; }
+  else if (!o.runIn) o.runIn = Math.hypot(b.x - gate.x, b.y - gate.y) < GATE_REACHED;
   // He has missed it, and goes round to the gate again: past his place, inside the line of her side, or driven off.
   else if ((b.x - place.x) * track.x + (b.y - place.y) * track.y > OVERSHOT || out < beam - 1 || off > RUN_IN + 30) { o.runIn = false; o.missed = true; }
   if (o.standingOff) o.runIn = false;
@@ -2110,6 +2130,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const keepOut = Math.min(KEEP_OUT, lee * gate.y - 10);
   let aim = o.standingOff ? { x: -half, y: lee * STAND_BY }
     : o.runIn ? place
+    : ranges && out >= 0 ? { x: 0, y: lee * (beam + RANGES_OUT) }
     : out < 0 && b.x > -(half + ROUND_STERN) ? { x: -(half + ROUND_STERN + 15), y: -lee * 15 }
     : out < keepOut && Math.hypot(b.x, b.y) < KEEP_OUT_WITHIN ? { x: b.x + Math.sign(gate.x) * BEAR_AWAY, y: lee * (Math.max(out, 0) + BEAR_AWAY) }
     : gate;
@@ -2128,13 +2149,13 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   const dx = boat.ship.x - to.x, dy = boat.ship.y - to.y, r = Math.hypot(dx, dy);
   const closing = r > 0 ? -(dx * ve + dy * vn) / r : 0;
 
-  if (o.runIn && toPlace < HEAVE && out > beam + 1 && over < HEAVE_SPEED) {
+  if ((o.runIn || ranges) && toPlace < HEAVE && out > beam + 1 && over < HEAVE_SPEED) {
     takeLine(world, boat, o.wayIn);
     return said;
   }
 
   // Running in, or standing by, he steers for where the mark will be when he reaches it: the ship is drifting.
-  if (o.runIn || o.standingOff) {
+  if (o.runIn || o.standingOff || ranges) {
     const lead = Math.min(LEAD_MOST, r / Math.max(closing, LEAD_SLOWEST));
     to = { x: to.x + hers.east * lead, y: to.y + hers.north * lead };
   }
@@ -2169,7 +2190,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   // Slowing as he closes: the sheets fly whenever he has more way than the distance still to go allows. A boat
   // with her sheets flying loses her way slowly, so he begins before the gate. Standing by, the distance is to
   // his station; else to his place, by the gate if he has not made it.
-  const left = o.runIn || o.standingOff ? r : Math.hypot(b.x - gate.x, b.y - gate.y) + RUN_IN;
-  sheets(boat, !avoid && (o.runIn || o.standingOff ? closing : over) > wayFor(left));
+  const left = o.runIn || o.standingOff || ranges ? r : Math.hypot(b.x - gate.x, b.y - gate.y) + RUN_IN;
+  sheets(boat, !avoid && (o.runIn || o.standingOff || ranges ? closing : over) > wayFor(left));
   return said;
 }

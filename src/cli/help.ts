@@ -641,7 +641,7 @@ stands as you gave it. The master has one when you gave him an aim and left the 
                                 starboard, tack, wear, heave to
   A sail comes back to you      a sail set or reefed by name while he keeps the rest: "The fore
                                 course is yours, sir; I keep the rest." Taken in, it lowers his plan
-  The sails come back to you    heave to
+  The sails come back to you    heave to. And at your word: "I have the helm" (the sails, the ship)
 
 He says so each time one changes hands:
   - "I have the sails, sir." "I have the helm, sir." "I have the ship now, sir.", and with the
@@ -697,7 +697,7 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
                               weft at the main (by night a lantern). It undoes what she was told
                               before (follow, heave to). She comes to your lee side, and is hauled
-                              in. With over two knots on, the master offers to heave to
+                              in. With over three knots on, the master offers to heave to
   what's the status of the cutter?   (where is the cutter?, status) what she is about, how long
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
@@ -714,7 +714,7 @@ How it goes:
   - One boat in the tackles at a time, a second after her. Guns abreast one alongside hold fire.
   - At quarters her crew (marines, prime seamen, hands to spare) go with her; prizes keep theirs.
   - She comes to your lee side. Recalled with the ship not hove to nor at anchor, the first
-    lieutenant names the side and offers to heave to. Over two knots on, she waits for the way.
+    lieutenant offers to heave to. In a slight sea she hooks on to us at up to 3 knots; rough, 2.
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.

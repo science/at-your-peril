@@ -30,7 +30,7 @@ describe("a boat coming back to her at anchor in a stream", () => {
     run(w, 900);
     expect(awayBoat(w).ok).toBe(true);
     run(w, 600);
-    w.current = { east: 2.5 * KNOT, north: 0 };
+    w.current = { east: 3.5 * KNOT, north: 0 };
     run(w, 600);
     expect(recallBoat(w)).toEqual({ ok: true });
     const told = run(w, 3600, (es) => es.some((e) => e.type === "BoatStandingOff")).filter((e) => e.type === "BoatStandingOff");

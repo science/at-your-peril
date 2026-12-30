@@ -53,9 +53,10 @@ import { backWords, boatNow, seatedWords } from "../present/boat-now.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
 import { askRockLight } from "../orders/rock-light.ts";
 import { meetOutside } from "../orders/channel-meet.ts";
+import { followsUs } from "../orders/leaving-boat.ts";
 import { sternLanterns } from "../orders/stern-lanterns.ts";
 import { readyBoats } from "../orders/boats-ready.ts";
-import { endFerry, ferryLeft, flatDries, fourEmbark, goesWithFour, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "../orders/ferry.ts";
+import { endFerry, backUnderWay, ferryLeft, flatDries, fourEmbark, goesWithFour, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { courseWords, norm360, POINT } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -2137,7 +2138,7 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   }
   if (!party.place && !early) return `They won't come down to the beach till the passengers are ashore, sir.${outsideTheBar(world) && channelStage(world) && onErrand(world, "land") ? " The cutter will bring back what she holds of them." : ""}`;
   if (tooShoal()) return `She'd not be there in time, sir. ${flatDries(world, boatId) < world.t ? "The water has left" : `By ${aboutTimeWords(flatDries(world, boatId))} the water will have left`} that beach, and there'd be nothing between her and the men but mud, to the waist.`;
-  const meets = !!f.outside && !outside, more = !!f.held && !meets && tooLateFor(world, party, boatId), one = (id: string) => `${headCount(Math.min(holdsOf(me.cls, id), left))} of them, and I'll ask you again when she's back`;
+  const meets = !!f.outside && !outside, more = !!f.held && !meets && !followsUs(world) && tooLateFor(world, party, boatId), one = (id: string) => `${headCount(Math.min(holdsOf(me.cls, id), left))} of them, and I'll ask you again when she's back`;
   if (f.held) f.held = "go"; // told of the tide, he sends one boat more
   if (boatId === JOLLY) switch (sendJolly(world)) {
     case "pilot": return "The jolly boat's away with her light, sir. (recall the jolly boat)";
@@ -2148,7 +2149,7 @@ function ferryAnswer(world: World, party: ShoreParty, place: ShorePlace, boatId:
   const go = early ? `The ${name} for the soldiers, aye aye, sir. ${aheadWords(world)}: ${officer} will lie off the beach, and take the first of them` : meets ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them` : f.most !== undefined && outside ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them. There are ${headCount(left)} come down, and the rest are staying in the wood without a ship in the pool` : once ? `Aye aye, sir. ${upper(officer)} will go in the ${name} for ${headCount(Math.min(left, holdsOf(me.cls, boatId)))} of them: there's time for no more before the water leaves that beach` : more ? `One boat more, aye aye, sir. ${upper(officer)} will go in the ${name} for ${one(boatId)}` : `Bring off ${party.name}, aye aye, sir. ${upper(officer)} will go to and fro in the ${name}, ${numberWords(holdsOf(me.cls, boatId))} at a time, till we have them all: ${headCount(left)} to come`;
   if (f.emptied !== undefined) { f.boat = boatId; return `${go}.`; }
   const r = sendToLand(world, "take-off", boatId, party.id, place.id);
-  if (r.ok) { f.boat = boatId; return `${go}.`; }
+  if (r.ok) { f.boat = boatId; return `${go}.${followsUs(world) ? ` She'd be back with us at about ${aboutTimeWords(backUnderWay(world, party, boatId))} as we go now, and must follow us out for it.` : ""}`; }
   const later = () => { f.boat = boatId; me.boats.landAfter = { boat: boatId, how: "take-off", party: party.id, place: place.id }; };
   if (r.why === "not afloat" && aboard(me.boats.boats[boatId])) {
     // With the hands at another boat, in her turn.

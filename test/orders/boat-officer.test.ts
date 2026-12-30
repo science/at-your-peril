@@ -403,7 +403,7 @@ describe("recall the cutter", () => {
     const told = of(events, "BoatStandingOff");
     expect(told).toHaveLength(1);
     expect(told[0]!.significance).toBe(2);
-    expect(eventText(told[0]!, w)).toBe("First lieutenant: The cutter's coming back, sir, and is two cables off: she'll not come alongside while we have this way on.");
+    expect(eventText(told[0]!, w)).toBe("First lieutenant: The cutter's coming back, sir, and is a cable off: she'll not come alongside while we have this way on. At three knots she could hook on as we go. (make three knots)");
     issueOrder(w, { kind: "heave-to" });
     sail(w, 1800, (t) => t.includes("BoatAlongside"));
     expect(boatAlongside(w)).toBe(FIRST_CUTTER);

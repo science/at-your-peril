@@ -257,11 +257,11 @@ describe("the boats (the-boat-ahead.md)", () => {
       ours(s.clock.world).ship.u = 4 * 0.5144;
     };
 
-    it("recalled with more than two knots of way on the ship, the master says she will not come alongside and offers to heave to; yes heaves to", () => {
+    it("recalled with more way on the ship than she will take, the master says she will not come alongside and offers to heave to; yes heaves to", () => {
       const s = cutterAway(), world = s.clock.world;
       underWay(s);
       const said = say(s, "recall the cutter");
-      expect(said).toMatch(new RegExp(`^${RECALL}\nMaster: We've \\w+( and a \\w+)? knots of way on, sir: the cutter will not come alongside with more than two\\. Shall we heave to, sir\\?$`));
+      expect(said).toMatch(new RegExp(`^${RECALL}\nMaster: We've \\w+( and a \\w+)? knots of way on, sir: the cutter will not come alongside with more than (?:three|two and a half|two)\\. Shall we heave to, sir\\?$`));
       expect(world.officers.inquiry).toMatchObject({ kind: "way-on-for-boat", role: "master", proposal: { kind: "heave-to" } });
       expect(say(s, "yes")).toMatch(/^Master: Heave to, aye aye, sir\./);
       expect(ours(world).crew.manoeuvre?.kind).toBe("heave-to");

@@ -102,7 +102,7 @@ import { raidOpen, runsOn, runsPast, withinPull } from "../orders/run-on.ts";
 import { ferryLeft, onBeach, soldiersOf } from "../orders/ferry.ts";
 import { tripsFor } from "../orders/trips.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
-import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
+import { carryOutBelay, readBelay, readBelayAnswer, takeOver, takesOver, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
 import { boatAsked, boatsAnswer, herBoatOfferLines } from "./deck.ts";
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
@@ -1897,6 +1897,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (cmd === "study" && rest.length > 0) return true;
   if (cmd === "directions" && (alone || (rest.length === 1 && /^\d+$/.test(rest[0]!)))) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
+  if (takesOver([cmd, ...rest].join(" "))) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone && !BEGUN_ORDER.test(arg.toLowerCase()))) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
   // Working up's day (the board): "that will do for today" is the game's. With a convoy to leave it is the order to make
@@ -2025,6 +2026,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "wait") return compress(s, (rest.length === 0 ? 10 : waitMinutes(rest.join(" "))!) * 60, false);
   const ask = readBelay([cmd, ...rest].join(" "));
   if (ask) return belayLine(s, ask);
+  const mine = takesOver([cmd, ...rest].join(" "));
+  if (mine) return [spoken("master", takeOver(s.clock.world, mine))];
   if (cmd === "dev") { s.dev = rest[0] !== "off"; return [`Dev mode ${s.dev ? "on" : "off"}.`]; }
   return s.dev ? devCommand(s, cmd, rest, arg) : null;
 }

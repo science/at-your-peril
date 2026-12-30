@@ -586,6 +586,10 @@ for hours, but the marks can be made out only till dusk, and he will not take he
 it, afloat, and runs in and loads when they come. The cutter, with the four in her, waits on the sand after they are out and takes in the first of the soldiers. If nobody has shown a light yet, the
 first lieutenant asks once whether she is to go all the same. A boat that waits can be recalled.
 
+**Unloading her as you stand out.** The ship need not stop for a boat coming off full. Going easily, three knots at most in a slight sea, she takes the cutter alongside, has her people up out of her, and can
+send her in again: "make two and a half knots", and then "send her back for more". The first lieutenant says when she would be up with you again; she must follow you out, over the bar if
+need be. The jolly boat has no sail, and comes up with you only at a knot and a half or less. Watch your depth: the slower you go, the more the tide sets you, and there must be water at the beach for another trip.
+
 **Going out in the dark.** Once the light goes the marks are shapes on the land: they lose their names, and no bearing can be taken of them. Through the glass the white rock is a very faint shape below the mill, and its top catches a little light when the cloud breaks. Keep the two in one by eye, and you are in the channel. It is not easy. The master suggests the jolly
 boat: one of his mates goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
 the bar. On the line her light bears north by west. When it lies to one side of that, go to that side. The compass leaves
