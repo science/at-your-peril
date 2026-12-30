@@ -5,7 +5,8 @@
  * asks which. A thing may be named outright ("belay the sail", "belay grappling", "avast heaving"),
  * or "the last order", or "everything". The answer to his question is the name, "the last" or "all".
  */
-import { belayables, belayMarks, belayThing, type Belayable, type BelayKey } from "../orders/belay.ts";
+import { boatNow } from "../present/boat-now.ts";
+import { belayables, belayMarks, belayThing, boatsInHand, type Belayable, type BelayKey } from "../orders/belay.ts";
 import { boatInPlace, boatName } from "../orders/boats.ts";
 import { comingUp } from "../orders/anchors.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -14,7 +15,7 @@ import { ours, type World } from "../orders/world.ts";
  * What a belay asks for: whatever is in hand ("belay", "belay that"), the last order, all, one thing; or "which", a line
  * that begins "belay" and names nothing known (T113): the officer asks which, and nothing is stopped.
  */
-export type BelayAsk = { what: "any" | "last" | "all" | "which" | BelayKey };
+export type BelayAsk = { what: "any" | "last" | "all" | "which" | BelayKey; /** The boat named: "belay the jolly boat". */ boat?: string };
 
 /** How a belay may begin. */
 const VERBS = ["belay", "avast", "cancel", "stop", "as you were"];
@@ -32,10 +33,12 @@ const WORDS: Record<BelayKey, ReadonlySet<string>> = {
   firing: new Set(["firing", "fire", "guns", "gunnery", "broadside"]),
   // T113: "belay readying the cutter", "belay hoisting out the cutter", "avast lowering the boat".
   boat: new Set(["boat", "boats", "cutter", "cutters", "first", "second", "launch", "jolly", "barge", "pinnace", "hoisting", "hoist", "out", "readying", "ready",
-    "lowering", "lower", "swaying", "sway", "clearing", "away", "getting", "her", "in", "water"]),
+    "lowering", "lower", "hauling", "haul", "up", "sending", "ashore", "towing", "alongside", "swaying", "sway", "clearing", "away", "getting", "her", "in", "water"]),
   // T245: "belay weighing", "stop weighing the anchor", "avast heaving in".
   anchor: new Set(["anchor", "anchors", "weighing", "weigh", "capstan", "cable", "heaving", "heave", "in", "at", "best", "small", "bower", "sheet"]),
 };
+/** The boats by the word that tells them apart. */
+const BOATS: [string, string][] = [["jolly", "jolly-boat"], ["second", "second-cutter"], ["cutter", "first-cutter"], ["cutters", "first-cutter"], ["launch", "launch"], ["barge", "barge"], ["pinnace", "pinnace"]];
 /** Checked in this order: "avast heaving" is the grapnels, "belay heaving to" the course. */
 const ORDER: BelayKey[] = ["run", "grapnels", "sail", "firing", "sequence", "course", "boat", "anchor"];
 
@@ -51,7 +54,10 @@ function named(words: string[]): BelayAsk | null {
   if (rest.every((w) => ALL.has(w))) return { what: "all" };
   // "heaving to" is the ship's; "heaving" alone, the grapnels'.
   if (rest.join(" ").includes("heaving to")) return rest.every((w) => WORDS.course.has(w)) ? { what: "course" } : null;
-  for (const key of ORDER) if (rest.every((w) => WORDS[key].has(w)) && rest.some((w) => w !== "to" && w !== "what" && w !== "was" && w !== "is")) return { what: key };
+  for (const key of ORDER) if (rest.every((w) => WORDS[key].has(w)) && rest.some((w) => w !== "to" && w !== "what" && w !== "was" && w !== "is")) {
+    const boat = key === "boat" ? BOATS.find(([w]) => rest.includes(w))?.[1] : undefined;
+    return { what: key, ...(boat ? { boat } : {}) };
+  }
   return null;
 }
 
@@ -109,9 +115,9 @@ function notInHand(world: World, key: BelayKey): string {
 const AFTER: Partial<Record<BelayKey, string>> = { run: "She goes on as she is.", course: "Steady as she goes.", sail: "The sails stay as they are." };
 
 /** A boat of ours lying alongside on her boat rope, in the water and not being worked: the one he offers to hoist in. */
-function alongside(world: World): string | null {
+function alongside(world: World, named?: string): string | null {
   const id = boatInPlace(world);
-  return id && ours(world).boats.boats[id]?.stage === "afloat" && !ours(world).boats.work ? id : null;
+  return id && (!named || named === id) && ours(world).boats.boats[id]?.stage === "afloat" && !ours(world).boats.work ? id : null;
 }
 
 export type BelayOutcome =
@@ -133,11 +139,17 @@ const whichOf = (inHand: Belayable[]) => (inHand.length === 1
  * it, belayMarks). Bare with one thing in hand, that one. Otherwise, with several in hand, he asks which.
  */
 export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<BelayKey, unknown>): BelayOutcome {
-  const inHand = belayables(world);
+  const inHand = belayables(world), boatAsked = ask.what === "boat" && ask.boat ? boatsInHand(world, ask.boat).find((b) => b.boats.includes(ask.boat!)) : undefined;
+  if (boatAsked && !inHand.some((b) => b.key === "boat")) inHand.push({ key: "boat", label: boatAsked.label, at: boatAsked.at });
   // "Avast heaving" is said at the capstan as of the grapnels: whichever is in hand (T245).
   if (ask.what === "grapnels" && !inHand.some((b) => b.key === "grapnels") && inHand.some((b) => b.key === "anchor")) ask = { what: "anchor" };
+  // The boat he names, and no other: nothing to stop with her, it is said how she lies.
+  if (ask.what === "boat" && ask.boat && !boatAsked && ours(world).boats.boats[ask.boat]) {
+    const lies = alongside(world, ask.boat);
+    return { refused: lies ? notInHand(world, "boat") : boatNow(world, ask.boat) ?? notInHand(world, "boat"), ...(lies ? { offerHoistIn: lies } : {}) };
+  }
   if (ask.what !== "any" && ask.what !== "last" && ask.what !== "all" && ask.what !== "which" && !inHand.some((b) => b.key === ask.what)) {
-    const boat = ask.what === "boat" ? alongside(world) : null;
+    const boat = ask.what === "boat" ? alongside(world, ask.boat) : null;
     return { refused: notInHand(world, ask.what), ...(boat ? { offerHoistIn: boat } : {}) };
   }
   if (inHand.length === 0) return { refused: "There's nothing in hand to belay, sir." };
@@ -148,7 +160,8 @@ export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<
   const stop = ask.what === "all" ? inHand
     : ask.what === "any" || ask.what === "last" ? (last.length ? last : [inHand[0]!])
     : inHand.filter((b) => b.key === ask.what);
-  const said = stop.map((b) => ({ b, r: belayThing(world, b.key) }));
+  if (boatAsked) stop[0] = { ...stop[0]!, label: boatAsked.label };
+  const said = stop.map((b) => ({ b, r: belayThing(world, b.key, ask.boat) }));
   // Belaying the course takes what was to follow with it: it is not named as well.
   const told = stop.filter((b) => !(b.key === "sequence" && stop.some((x) => x.key === "course" || x.key === "run")));
   const boat = said.find((x) => x.b.key === "boat")?.r;

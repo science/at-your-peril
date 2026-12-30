@@ -104,6 +104,8 @@ const TOW_BOAT_FRAMES = ["tow *", "tow * astern", "veer * astern", "take * in to
 const towSaid = (said: string) => said.replace(/ (?:behind us|astern of us|behind)$/, " astern").replace(/\b(tow|veer) it\b/, "$1 her");
 /** Grappling one of our own boats (recalling-the-boat.md, R7): understood, so that the first lieutenant can say she comes to us. */
 const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels into *"];
+/** One of our boats hauled up to the ship's side: she is to lie there, manned, and is hoisted in only when that is said (the user's play, 2026-12-29). */
+const HAUL_UP_FRAMES = [...["bring", "haul", "pull", "draw", "heave", "warp", "get"].flatMap((v) => [`${v} up *`, `${v} * up`, `${v} up * alongside`, `${v} * up alongside`, `${v} * alongside`]), "haul in *", "haul * in", "pull in *", "pull * in", "bring in *", "bring * in"];
 /** Sending a boat away under her own officer, and calling her back. */
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *", "cast * off"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside",
@@ -112,9 +114,8 @@ const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back",
   ...["hail", "tell", "signal", "order", "ask", "call"].flatMap((v) => ["come aboard", "come alongside", "come back", "come back aboard", "come in", "return"].map((w) => `${v} * to ${w}`)),
   // Getting her back from tow astern of a prize (the user, 2026-12-11).
   "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside",
-  "haul * alongside", "haul in *",
   // Hauled up from tow astern of us (T36).
-  "haul * up alongside", "haul up *", "haul * up", "haul up * alongside", "bring * up alongside"];
+  ...HAUL_UP_FRAMES];
 // The captain's own signals to a boat away (the-boat-ahead.md, G4).
 const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer signal", "answer that signal", "answer cutter", "answer cutter's signal", "answer cutters signal",
   "make answering pendant", "hoist answering pendant", "answering pendant", "make the reply", "make reply", "make our reply", "give the reply", "reply to her"];
@@ -1161,6 +1162,10 @@ const LANDING_IN = new RegExp(` (?:in|into|by) (${Object.keys(BOAT_WORDS).join("
 /** "Load the landing party in the cutter", "load the cutter" (T93, the user's UAT): the party into a boat named is landing them. */
 const LOAD_PARTY = new RegExp(`^(?:load|put|set|get|take|embark) (${LANDING_PARTIES})$`);
 const LOAD_BOAT = new RegExp(`^load (?:up )?(${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
+/** The passengers down into a boat alongside, and not sent yet (seats.ts): with no boat named, the one that is there. And out of her again. */
+const EMBARK_PARTY = new RegExp(`^(?:load|embark|board) (${LANDING_PARTIES})(?: (?:now|at once|early))*$`);
+const DISEMBARK = new RegExp(`^(?:get|take|bring|have|order|call|put) (${LANDING_PARTIES}) (?:back )?(?:up )?(?:out|out of|back out of|up out of|up from) ?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)?(?: again)?$|^(?:unload|empty) (${Object.keys(BOAT_WORDS).join("|")}|boat)$|^(?:unload|disembark) (${LANDING_PARTIES})(?: from (${Object.keys(BOAT_WORDS).join("|")}|boat))?$`);
+const PARTY_SAID = (said: string): { party?: string } => (/^(?:them|count\b.*|gentlemen|everyone|people|men|guests|4)$/.test(said) ? {} : { party: said.replace(/^our /, "") });
 const LAND = [
   new RegExp(`^land (${LANDING_PARTIES})(?: (?:at|on|in) (.+))?$`),
   new RegExp(`^(?:put|set) (${LANDING_PARTIES}) (?:ashore|on shore|on beach)(?: (?:at|on|in) (.+))?$`),
@@ -1186,20 +1191,28 @@ const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join(
 const FETCH_SOLDIERS = new RegExp(`^send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|take off|bring) )?(soldiers|royalists)(?: (?:off|aboard|on board|now|from beach|from (?:the )?cove))*$`);
 const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?(?: again)?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
 
-function readLanding(said: string): DeckIntent | null {
+/** "Get the passengers into the cutter", "have them get into the boat": down into her, and not away yet. */
+const INTO_BOAT = new RegExp(`^(?:tell|order|get|have|bring|help|send) (${LANDING_PARTIES}|people|4) (?:to )?(?:get |go |climb )?(?:down )?(?:in|into|in to|aboard) (${Object.keys(BOAT_WORDS).join("|")}|boats?)(?: (?:now|early|at once))?$`);
+
+function readLanding(said: string, service?: "land" | "take-off"): DeckIntent | null {
   let boat = "first-cutter";
   // "Send in the four", as the orders count them.
-  said = said.replace(/^((?:land|send|send in|put|set|take|row|pull|get) )(?:our )?4(?= (?:in|ashore|on shore|on beach|at|to|into)\b|$)/, "$1passengers");
+  said = said.replace(/^((?:land|send|send in|put|set|take|row|pull|get|load|embark|board|have|bring|unload|disembark) )(?:our )?4(?= (?:in|ashore|on shore|on beach|at|to|into|out|up|down|back|from|now|aboard)\b|$)/, "$1passengers");
   const sent = LANDING_BOAT.exec(said);
   if (sent) { boat = BOAT_WORDS[sent[1]!] ?? "first-cutter"; said = said.slice(sent[0].length); }
   const load = LOAD_BOAT.exec(said);
-  if (load) return { kind: "land", boat: BOAT_WORDS[load[1]!] ?? "first-cutter" };
+  if (load) return { kind: "embark", boat: BOAT_WORDS[load[1]!] ?? "first-cutter" };
+  const down = DISEMBARK.exec(said);
+  if (down) return { kind: "embark", boat: BOAT_WORDS[(down[2] ?? down[3] ?? down[5])!] ?? "first-cutter", ...PARTY_SAID(down[1] ?? down[4] ?? "them"), out: true };
   // Who commands her goes by the boat (`boatOfficerName`), and the answer names him.
   said = said.replace(/,? (?:with |and )?(?:mr|mister|lieutenant) \S+ (?:to command|to go in her|in command|commanding)(?: her)?$/, "");
   const inBoat = LANDING_IN.exec(said);
   if (inBoat) { boat = BOAT_WORDS[inBoat[1]!] ?? "first-cutter"; said = said.slice(0, inBoat.index); }
   const loaded = inBoat ? LOAD_PARTY.exec(said) : null;
-  if (loaded) return { kind: "land", boat, ...(/^(?:them|count\b.*|gentlemen|everyone)$/.test(loaded[1]!) ? {} : { party: loaded[1]!.replace(/^our /, "") }) };
+  if (loaded && service === "take-off") return { kind: "take-off", boat, ...PARTY_SAID(loaded[1]!) };
+  if (loaded) return { kind: "embark", boat, ...PARTY_SAID(loaded[1]!) };
+  const embark = EMBARK_PARTY.exec(said);
+  if (embark && (service === "land" || (!service && !said.startsWith("embark")))) return { kind: "embark", boat, ...PARTY_SAID(embark[1]!) };
   for (const [kind, frames] of [["land", LAND], ["take-off", TAKE_OFF]] as const) {
     for (const f of frames) {
       const m = f.exec(said);
@@ -1895,6 +1908,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (raid) return raid;
   // "Take them in" with a party for the shore aboard is the boat's; else the sails' (T218).
   // So "send the boat", "send the passengers", with nowhere else for a boat to go.
+  const downInto = ctx.service === "take-off" ? null : INTO_BOAT.exec(said);
+  if (downInto && (ctx.service || /passenger|guest|party|friend/.test(downInto[1]!))) return { kind: "embark", boat: BOAT_WORDS[downInto[2]!] ?? "first-cutter", ...PARTY_SAID(downInto[1]!) };
   if (ctx.service && SERVICE_BOAT.test(said)) return { kind: ctx.service, boat: BOAT_WORDS[SERVICE_BOAT.exec(said)![1] ?? ""] ?? "first-cutter" };
   // The people ashore to be taken off (T218): "send the boat to get them", "fetch the passengers", "go and get them", "bring them aboard".
   if (ctx.service === "take-off" && FETCH_THEM.test(said)) return { kind: "take-off", boat: BOAT_WORDS[FETCH_THEM.exec(said)![1] ?? ""] ?? "first-cutter" };
@@ -1903,7 +1918,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (men) return { kind: "take-off", boat: BOAT_WORDS[men[1] ?? ""] ?? "first-cutter", party: men[2]! };
   // "Answer" with the light in sight, and at the capstan "heave".
   if (ctx.service && /^(?:answer|reply|signal|show (?:a |one |our )?(?:single )?(?:light|lantern)|answer (?:their|them|their signal|friends))$/.test(said)) return { kind: "show-light", count: 1 };
-  const landed = readLanding(said);
+  const landed = readLanding(said, ctx.service);
   if (landed) return landed;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };

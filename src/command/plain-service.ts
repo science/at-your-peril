@@ -243,8 +243,11 @@ const COAST: readonly Row[] = [
 
 /** The boat, when she is not at the ship or is wanted back. */
 const BOAT_AWAY: readonly Row[] = [
-  [new RegExp(`^(?:hoist|haul|pull|get|bring|take|raise)(?: (?:up|in))? ${BOAT}(?: (?:up|in|aboard|out of water|back in|on board))*$|^stow ${BOAT}$|^put ${BOAT} (?:away|back)$`), (all, a, b, c) => (/^(?:get|bring|take) (?:first |jolly )?\S+$/.test(all!) || /^bring .* in$/.test(all!) ? null : `hoist in the ${boatNamed(a || b || c!)}`)],
-  [/^(?:hoist|haul|pull|get|bring|take) (?:her|it|them)(?: back)? (?:up|in|aboard|on board)$/, (all) => (/^(?:bring|take|get|pull|haul) (?:her|them) in$|^(?:get|bring|take) them /.test(all!) ? null : "hoist in the cutter")],
+  // Hauled up to the ship's side is not hoisted in (the user's play, 2026-12-29: "hauling the jolly boat up was not in order to haul it in, but to load it, and then send it ashore").
+  [new RegExp(`^(?:haul|pull|bring|draw|heave|warp|get) (?:up|in) ${BOAT}(?: (?:up|in|alongside))*$|^(?:haul|pull|bring|draw|heave|warp|get) ${BOAT} (?:(?:up|in) alongside|up|in)$`), (all, a, b) => (/^get .* in$/.test(all!) ? null : `haul up the ${boatNamed(a || b!)}`)],
+  [new RegExp(`^(?:hoist|get|bring|take|raise)(?: (?:up|in))? ${BOAT}(?: (?:up|in|aboard|out of water|back in|on board))*$|^stow ${BOAT}$|^put ${BOAT} (?:away|back)$`), (all, a, b, c) => (/^(?:get|bring|take) (?:first |jolly )?\S+$/.test(all!) ? null : `hoist in the ${boatNamed(a || b || c!)}`)],
+  [/^(?:haul|pull|get|bring) (?:her|it)(?: back)? (?:up|(?:up )?alongside)$/, "haul up the cutter"],
+  [/^(?:hoist|get|bring|take) (?:her|it|them)(?: back)? (?:up|in|aboard|on board)$/, (all) => (/^(?:bring|take|get) (?:her|them) in$|^(?:get|bring|take) them /.test(all!) ? null : "hoist in the cutter")],
 ];
 const RECALLED: readonly Row[] = [
   [new RegExp(`^(?:call|bring|get|order|fetch|signal|recall|hail|pull|whistle)(?: back| in)? ${BOAT}(?: (?:round|closer|in|${RETURNS}))*${NOW}$`), (all, b) => (/^(?:signal|hail|get|bring|fetch|pull) \S+(?: boat| cutter)?$/.test(all!) ? null : `recall the ${boatNamed(b!)}`)],
@@ -262,7 +265,8 @@ const HER_NEWS: readonly Row[] = [
 
 const LANDED: readonly Row[] = [
   [new RegExp(`^(?:take|row|bring|get|drop|let|put|set|send|pull|see) ${PEOPLE}(?: (?:go|land|down|off|away|over|out|all|${TO_SHORE}|(?:at|on|to|in) (?:beach|cove|shore)))+${NOW}$`), "land the passengers"],
-  [/^send (?:them all|all of them|others|everybody)$|^(?:load|board|embark) (?:them|passengers|people|everyone)(?: up)?$|^(?:drop|land|let) off (?:them|passengers)$|^(?:land|drop) (?:them|passengers) (?:here|there|quietly)$|^land all of them$/, "land the passengers"],
+  [/^send (?:them all|all of them|others|everybody)$|^(?:drop|land|let) off (?:them|passengers)$|^(?:land|drop) (?:them|passengers) (?:here|there|quietly)$|^land all of them$/, "land the passengers"],
+  [/^(?:load|board|embark) (?:them|passengers|people|everyone)(?: up)?$/, "load the passengers"],
   [new RegExp(`^(?:land|send|put) ${PEOPLE} in (?:a |our )?${BOAT}$`), (_, b) => `land the passengers in the ${boatNamed(b!)}`],
   [/^land(?: (?:now|here|boat|cutter|a boat|at (?:beach|cove)|on beach))?$|^(?:start|begin|proceed with|carry on with|go on with|do|get on with|make) (?:a )?landing$|^start landing(?: (?:them|passengers))?$|^(?:row|go|pull) (?:in to|to|for|ashore|in|on)+ ?(?:beach|shore|cove)?$|^(?:passengers|everyone|everybody) (?:away|ashore|in boat|in to boat)$|^(?:get )?(?:in|in to) boat$|^board boat$/, (all) => (/^go (?:to|for|in|on)\b/.test(all!) ? null : "land the passengers")],
 ];
@@ -403,7 +407,8 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
 /** Boats by the pair: the orders given to "the boats" or "both boats", to be given each. */
 const TOGETHER: readonly (readonly [RegExp, string])[] = [
   [/^(?:recall|call back|call in|bring back) (?:both |all |our )*boats$|^(?:call|bring|get|order|signal) (?:both |all |our )*boats (?:back|home|off|in|aboard|alongside)$/, "recall"],
-  [/^(?:hoist|haul|get|take) in (?:both |all |our )*boats$|^(?:hoist|haul) (?:both |all |our )*boats (?:in|up|aboard)$|^(?:stow|secure) (?:both |all |our )*boats$/, "hoist in"],
+  [/^(?:haul|bring|pull|get) up (?:both |all |our )*boats(?: alongside)?$|^(?:haul|bring|pull|get) (?:both |all |our )*boats (?:up|up alongside)$|^haul (?:both |all |our )*boats in$/, "haul up"],
+  [/^(?:hoist|get|take) in (?:both |all |our )*boats$|^hoist (?:both |all |our )*boats (?:in|up|aboard)$|^(?:stow|secure) (?:both |all |our )*boats$/, "hoist in"],
   [/^(?:hoist|get|put|swing) out (?:both |all |our )*boats$|^(?:hoist|get|put|swing) (?:both |all |our )*boats (?:out|over|in to water|in water)$|^(?:lower|launch) (?:both |all |our )*boats$/, "hoist out"],
   // "Ready the cutter and jolly boat" in one word for the two (the user's UAT, 2026-12-29), in any level.
   [/^(?:ready|prepare|clear away|make ready|get ready) (?:both |all |our )*boats$|^(?:clear|get|make|have) (?:both |all |our )*boats (?:made |got )?(?:ready|away|cleared away|cleared)$/, "clear away"],

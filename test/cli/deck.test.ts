@@ -172,22 +172,22 @@ describe("the boats (the-boat-ahead.md)", () => {
     const s = lyingTo();
     expect(say(s, "hoist out the cutter")).toBe("First lieutenant: Hoist out the cutter, aye aye, sir. She'll be in the water and manned in eight minutes.");
     expect(say(s, "status")).toMatch(/Hoisting out the cutter: clearing away, eight minutes more\./);
-    expect(say(s, "Hoist out the cutter.")).toBe("First lieutenant: The hands are at the tackles already, sir.");
+    expect(say(s, "Hoist out the cutter.")).toMatch(/^First lieutenant: We're putting her into the water, sir: the cutter will lie alongside, manned, in \w+ minutes\.$/);
     expect(say(s, "wait 9")).toMatch(/The cutter's in the water, sir, manned and lying alongside under our lee\./);
     expect(say(s, "status")).toMatch(/The cutter lies alongside under our lee, manned\./);
-    expect(say(s, "hoist out the cutter")).toBe("First lieutenant: The cutter's in the water already, sir.");
+    expect(say(s, "hoist out the cutter")).toBe("First lieutenant: The cutter's in the water already, sir, alongside and manned.");
   });
 
   it("sends the cutter away and recalls her: she casts off, stands away, comes back and catches her boat rope", () => {
     const s = lyingTo();
     expect(say(s, "away the cutter")).toBe("First lieutenant: The cutter's on the booms, sir.");
-    expect(say(s, "recall the cutter")).toBe("First lieutenant: The cutter's not away, sir.");
+    expect(say(s, "recall the cutter")).toBe("First lieutenant: The cutter's aboard, sir. (hoist out the cutter)");
     expect(say(s, "repeat")).toBe("Signal midshipman: There's no boat away to ask, sir.");
     expect(say(s, "answer it")).toBe("Signal midshipman: There's no signal flying to answer, sir.");
     say(s, "hoist out the cutter");
     expect(say(s, "away the cutter")).toBe("First lieutenant: The hands are at the tackles, sir.");
     say(s, "wait 9");
-    expect(say(s, "recall the cutter")).toBe("First lieutenant: The cutter's alongside, sir.");
+    expect(say(s, "recall the cutter")).toBe("First lieutenant: The cutter's alongside, sir, and manned.");
     expect(say(s, "Away the cutter, lead us.")).toBe("First lieutenant: Away the cutter, aye aye, sir. She'll make sail and stand away on her course.");
     expect(say(s, "status")).toMatch(/The cutter lies alongside under our lee, making sail\./);
     expect(say(s, "away the cutter")).toBe("First lieutenant: The cutter's making sail now, sir.");

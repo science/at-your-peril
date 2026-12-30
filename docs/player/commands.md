@@ -726,8 +726,7 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). From the
                               booms six stages, eight minutes in a light breeze; from davits (the
-                              sloop's boats) lowered and manned, three. Then "The cutter's in the
-                              water, sir, manned and lying alongside under our lee", on her rope
+                              sloop's boats) lowered and manned, three. Then she lies alongside
   hoist in the cutter         (or in cutter), when she lies alongside: four and a quarter minutes
                               (to davits, two and a half). Coming back, she is hoisted in when here
   clear away the cutter       (or ready the cutter; ready both boats) her crew mustered and armed,
@@ -737,13 +736,13 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               signalling each turn (help signals), then lies to
   tow the cutter behind us    (or veer the cutter astern): lowered with the way off, veered astern
                               empty, clear of shot; sent, hauled up, manned and away in two minutes;
-                              recalled (haul her up alongside), she lies there. Two knots or less;
+                              brought up (haul her up), she lies alongside manned. Two knots or less;
                               force 5+, may swamp. Two: cutter and jolly boat, one astern of other
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
                               weft at the main (by night a lantern). It undoes what she was told
                               before (follow, heave to). She comes to your lee side, and is hauled
                               in. With over two knots on, the master offers to heave to
-  status                      names the stage and the minutes left, or what the cutter is about
+  what's the status of the cutter?   (where is the cutter?, status) what she is about, and how long yet
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
   - Under a knot and a half of way, in force 4 or less: no danger (drifting sideways is not way).
@@ -754,6 +753,7 @@ Heave to first: the danger is the boat alongside with a tackle on her, lowered o
     the first lieutenant: "Shall I wait until the way is off her?" Yes or silence: then. No: now.
 
 How it goes:
+  - A boat does the last thing ordered of her: what was ordered before is given up, and he says so.
   - The work takes 1.3 times as long in force 4, 1.7 in 5, 2.5 in 6; refused in 7. Drill helps.
   - One boat in the tackles at a time, a second after her. Guns abreast one alongside hold fire.
   - At quarters her crew (marines, prime seamen, hands to spare) go with her; prizes keep theirs.
@@ -1547,12 +1547,13 @@ LANDING PEOPLE ON A BEACH
 
 Hoist out a boat first. She must be alongside to take the party in.
   land the passengers at the cove   (or put the party ashore, take the passengers ashore,
-                                    send the cutter to land them, load the cutter, load the
-                                    landing party in the cutter): her officer pulls in with
+                                    send the cutter to land them): her officer pulls in with
                                     muffled oars by the cove's own line in from the sea, lands
                                     them, and comes back to the ship by clear water, round any
                                     headland or shoal between them, under oars if the ship lies
                                     to windward with ground near
+  put the passengers in the cutter  (or load the cutter) down into her early, to sit in her till she
+                                    is sent. "get the passengers out of the cutter" undoes it
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
   bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro

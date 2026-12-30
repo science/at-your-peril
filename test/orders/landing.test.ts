@@ -343,7 +343,7 @@ describe("the orders on deck", () => {
   it("\"land the passengers at the cove\": the first lieutenant sends the cutter", () => {
     const w = offTheCove();
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", party: "passengers", place: "cove" }))
-      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past eight in the evening."]);
+      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. The four are going down into her with their boxes: she'll shove off at about a quarter past seven in the evening. Mr Lisle will take them in with muffled oars, and looks to be back by half past eight in the evening."]);
     expect(officerOf(w)?.landing).toMatchObject({ how: "land", party: "passengers", place: "cove" });
   });
 

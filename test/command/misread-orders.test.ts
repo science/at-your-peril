@@ -150,7 +150,7 @@ describe("not read, and an order there is for them", () => {
       "send the jolly boat in": ["send the small boat in"],
       "hoist out the cutter": ["get the boat out", "put her in the water", "lower away", "launch the boats"],
       "away the cutter": ["get the boat away", "boat away"],
-      "land the passengers": ["land", "land now", "take them to the beach", "drop them off", "let them go", "send them all ashore", "start the landing", "load the passengers"],
+      "land the passengers": ["land", "land now", "take them to the beach", "drop them off", "let them go", "send them all ashore", "start the landing"],
       "leave it for tonight": ["call off the landing", "give up for tonight", "abort"],
       "darken ship": ["kill the lights", "cover the lights", "go dark", "put that light out"],
       "show lights": ["turn the lights back on"],

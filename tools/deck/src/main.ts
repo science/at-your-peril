@@ -1212,7 +1212,7 @@ function drawLabels(f: PovFrame): void {
     for (const t of f.things) {
       // The range as the deck judges it, never the true one; none when she is hull down.
       // Our boat alongside (T122): which side of us she lies, plain at a glance, not a range.
-      const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}` : t.range === null ? "hull down" : rangeWords(t.range);
+      const at = offsetToScene(t.dx, t.dy), range = t.alongside ? `alongside to ${t.alongside}${t.doing ? `, ${t.doing}` : ""}` : t.range === null ? "hull down" : rangeWords(t.range);
       const top = markHeight(t);
       // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
       const did = f.night?.did[t.id], inLine = !!f.night?.inLine.includes(t.id);

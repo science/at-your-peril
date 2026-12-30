@@ -41,7 +41,7 @@ export type Course =
   | { kind: "toward"; side: "east" | "west"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot", "beat", "sweeps", "heading"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "boat", "which", "sail", "depth", "anchor", "tide", "bearing", "aground", "float", "moon", "bottom", "draught", "speed", "gun-range", "guns-bear", "guns-ready", "people", "quarters", "struck", "first", "surf", "task", "light", "party", "hidden", "arrival", "how-close", "hour", "weather", "snubbing", "pilot", "beat", "sweeps", "heading"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -250,6 +250,8 @@ export type DeckIntent =
    * the place as they were said (matched to the level's on deck; left out, the only one there is).
    */
   | { kind: "land"; boat: string; party?: string; place?: string }
+  /** People for the shore down into a boat alongside, and not sent yet (seats.ts); `out`, had up out of her again. */
+  | { kind: "embark"; boat: string; party?: string; out?: true }
   /**
    * Take a battery from the land side (batteries.md, model 8): the council opened on the battery named (as said;
    * left out, the nearest), the guns to be spiked unless "destroy" was said.
@@ -331,7 +333,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, "night-signal": true, "draw-off": true, "turn-away": true, "meet-outside": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
+  "show-light": true, embark: true, "night-signal": true, "draw-off": true, "turn-away": true, "meet-outside": true, measure: true, guide: true, lighten: true, "lay-off": true, waypoint: true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true, disguise: true,
   "make-port": true, "another-night": true,
   "glass-aloft": true, "wet-sails": true,
 };

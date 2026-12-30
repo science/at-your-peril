@@ -6203,7 +6203,7 @@
       "expect": {
         "kind": "directive",
         "intent": {
-          "kind": "land",
+          "kind": "embark",
           "boat": "first-cutter",
           "party": "landing party"
         }
@@ -6225,7 +6225,7 @@
       "expect": {
         "kind": "directive",
         "intent": {
-          "kind": "land",
+          "kind": "embark",
           "boat": "first-cutter"
         }
       },
@@ -6235,6 +6235,110 @@
         "load the boat"
       ],
       "jev": [],
+      "model": []
+    },
+    {
+      "id": "embark-passengers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put the passengers in the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "embark",
+          "boat": "first-cutter",
+          "party": "passengers"
+        }
+      },
+      "lexicon": [
+        "put the passengers in the cutter",
+        "get the passengers into the cutter",
+        "load the passengers into the cutter",
+        "load the four into the cutter",
+        "have the passengers get into the cutter"
+      ],
+      "jev": [
+        "sit our guests down in the cutter now, to save time later"
+      ],
+      "model": []
+    },
+    {
+      "id": "disembark-passengers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "get the passengers out of the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "embark",
+          "boat": "first-cutter",
+          "party": "passengers",
+          "out": true
+        }
+      },
+      "lexicon": [
+        "get the passengers out of the cutter",
+        "take the passengers out of the cutter",
+        "bring the passengers up out of the cutter"
+      ],
+      "jev": [
+        "fetch our guests back up from the cutter"
+      ],
+      "model": []
+    },
+    {
+      "id": "haul-up-jolly",
+      "section": "deck",
+      "status": "active",
+      "canonical": "haul up the jolly boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boat",
+          "what": "recall",
+          "boat": "jolly-boat"
+        }
+      },
+      "lexicon": [
+        "bring up the jolly boat",
+        "bring the jolly boat up",
+        "haul up the jolly boat",
+        "haul the jolly boat up alongside",
+        "pull the jolly boat in",
+        "get the jolly boat alongside",
+        "draw up the jolly boat"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-boat",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what's the status of the cutter?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "boat",
+          "of": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "what's the status of the cutter?",
+        "how is the cutter getting on?",
+        "why is the cutter still here?",
+        "is the cutter in sight?",
+        "has the cutter gone yet?",
+        "when will the cutter shove off?",
+        "who is in the cutter?",
+        "are the passengers in the cutter yet?",
+        "why hasn't the cutter left?"
+      ],
+      "jev": [
+        "what's holding the cutter up?",
+        "the cutter seems to be taking her time. What is she at?"
+      ],
       "model": []
     },
     {

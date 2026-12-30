@@ -66,7 +66,7 @@ describe("the landing, the demo script", () => {
     say(s, "hoist out the cutter", log);
     waitFor(s, /The cutter's in the water, sir/, log, 20, 2);
     expect(say(s, "Mr Lisle, land the passengers at the cove", log).join("\n"))
-      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. Mr Lisle will take them in with muffled oars, and looks to be back by [a-z' ]+ in the evening\./);
+      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. The four are going down into her with their boxes: she'll shove off at about [a-z' ]+\. Mr Lisle will take them in with muffled oars, and looks to be back by [a-z' ]+ in the evening\./);
     // 8. She comes back: her officer's report, and the level's end.
     waitFor(s, /Mr Lisle reports the passengers landed, all four/, log, 40);
     waitFor(s, /The passengers are ashore, sir, and the boat is back: landed unseen\./, log, 5);

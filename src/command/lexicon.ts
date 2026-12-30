@@ -98,6 +98,24 @@ const HEADING_ASKED = [
 const OURS_ONLY = /\b(?:we|our|the ship|the ship's)\b|^(?:heading|course)\b/;
 const headingAsked = (said: string, ctx: ParseContext): boolean => (!!ctx.service || OURS_ONLY.test(said) || !(ctx.quarry ?? ctx.named ?? (ctx.watch ? ctx.watch.her : ctx.vessels?.[0]))) && said !== "course" && said !== "head" && said !== "our head" && said !== "her head" && HEADING_ASKED.some((f) => f.test(said));
 
+/** "What's the status of the cutter?", "how is the jolly boat getting on?", "why is the cutter still here?": one of our boats asked after, by its name. */
+const A_BOAT = "(?:our |the |that )?(first cutter|second cutter|cutter|launch|barge|pinnace|jolly boat|jolly)(?:'s crew)?";
+const BOAT_ASKED = [
+  new RegExp(`^(?:what is|what's|give me|tell me|report)?(?: the)? ?(?:status|state|news|situation) (?:of|with|on|from) ${A_BOAT}$`), new RegExp(`^${A_BOAT} (?:status|report)$`),
+  new RegExp(`^how (?:is|'s|are) ${A_BOAT} (?:getting on|getting along|coming on|coming along|doing|faring|progressing)(?: (?:now|there))?$|^how(?:'s| is| does) ${A_BOAT} (?:do|go|going)$`),
+  new RegExp(`^what(?:'s| is| are)? ${A_BOAT} (?:doing|about|up to|waiting for|at|to do|for)(?: (?:now|there|alongside|here))*$`), new RegExp(`^what (?:has )?(?:happened to|become of|became of|keeps|is keeping|is holding(?: up)?) ${A_BOAT}(?: up)?$`),
+  new RegExp(`^why (?:is|'s|has|does|hasn't|isn't|doesn't) ${A_BOAT} (?:still|not|yet|just|only|gone|go|shoved|shove|left|away|sitting|lying|here|there|alongside|waiting|been|is|off)(?: .*)?$`),
+  new RegExp(`^(?:is|has|will) ${A_BOAT} (?:away|gone|left|off|shoved off|in sight|ready|manned|alongside|loaded|still here|still alongside|still there|on her way|sent|be off|go|stowed|aboard|afloat|hoisted (?:in|out|up)|coming(?: (?:back|in|off))?|back)(?: (?:yet|now|soon|already|still|to go))*$`),
+  new RegExp(`^(?:when|how long|how soon)(?: .*?)? (?:will |does |till |until |before )?${A_BOAT} (?:will )?(?:be (?:off|away|ready|gone)|go(?:es)?|leaves?|shoves? off|is (?:away|off|ready|gone))$`),
+  new RegExp(`^(?:are|have) (?:they|passengers|the passengers|4|the 4|the four|our guests)(?: all)?(?: got)? (?:in|in to|into|down in|aboard) ${A_BOAT}(?: (?:yet|now|already))*$`),
+  new RegExp(`^who is in ${A_BOAT}$|^how many (?:are|have we)(?: (?:in|got in|aboard)) ${A_BOAT}(?: (?:now|yet))?$`),
+];
+const BOATS_ASKED: Record<string, string> = { "first cutter": "first-cutter", cutter: "first-cutter", "second cutter": "second-cutter", launch: "launch", barge: "barge", pinnace: "pinnace", "jolly boat": "jolly-boat", jolly: "jolly-boat" };
+function boatAskedAfter(said: string): string | null {
+  for (const f of BOAT_ASKED) { const m = f.exec(said), named = m?.slice(1).find((x) => x && BOATS_ASKED[x]); if (named) return BOATS_ASKED[named]!; }
+  return null;
+}
+
 const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;
 
 /** Words that add nothing to an order once its verb is known. */
@@ -1201,6 +1219,9 @@ function parseWords(text: string, ctx: ParseContext): ClauseParse {
   // The orders on deck first: one that reads the clause whole is the order, as when they were read ahead of the parser.
   const deck = readDeck(text, ctx);
   if (deck) return { status: "exact", intent: deck };
+  // What a boat of ours is doing (the user's play, 2026-12-29: "what's the status of the cutter?" was not understood), before "away" or "left" in it is read as an order.
+  const boat = boatAskedAfter(text);
+  if (boat) return { status: "exact", intent: { kind: "ask", about: "boat", of: boat } };
   const on = readKeepOn(text) ?? readMoveOn(text) ?? readMoveTo(text);
   if (on) return { status: "exact", intent: on };
   const successes = new Map<string, Intent>();

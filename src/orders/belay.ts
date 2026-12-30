@@ -16,7 +16,8 @@
  * - the firing: the guns firing as they bear, or a broadside ordered and not yet fired.
  * - the boat (T113): one being hoisted out or cleared away, and one waiting her turn. What becomes of her goes by the
  *   stage the hands have reached (crew/boats.ts, belayBoatWork). Once she is manned and lying alongside it is no
- *   longer a hoisting: the first lieutenant offers to hoist her in.
+ *   longer a hoisting: the first lieutenant offers to hoist her in. And whatever else she was last ordered: hoisting in, veering
+ *   astern, hauling up, sending in (boat-errand.ts); she lies as she is, manned.
  * - coming to an anchor, until it is let go: one thing with the heaving to that is for it. She lies as she is.
  * - the anchor (T245): its cable coming in at the capstan. The hands stop, and she rides to what is out; the orders that
  *   waited for it go with it. Off the bottom it is past belaying.
@@ -30,7 +31,11 @@ import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
-import { boatName, boatParty, forgetErrand } from "./boats.ts";
+import { boatName, boatParty, boatVessel, forgetErrand } from "./boats.ts";
+import { giveUp, jollyAt } from "./boat-errand.ts";
+import { officerOf } from "./boat-officer.ts";
+import { JOLLY, soldiersOf } from "./ferry.ts";
+import { seatedIn } from "./seats.ts";
 import { partyOf } from "./landing.ts";
 import { releaseParty } from "./parties.ts";
 import { ceaseFiring } from "./firing.ts";
@@ -119,8 +124,8 @@ export function belayables(world: World): Belayable[] {
   if (g?.phase === "throwing" && !g.fore && !g.aft) out.push({ key: "grapnels", label: "the grapnels", at: g.at ?? 0 });
   const guns = v.guns;
   if (guns?.fire || guns?.broadside) out.push({ key: "firing", label: "the firing", at: 0 });
-  const boat = boatInHand(world);
-  if (boat) out.push(boat);
+  const boat = boatsInHand(world).sort((p, q) => q.at - p.at)[0];
+  if (boat) out.push({ key: "boat", label: boat.label, at: boat.at });
   const coming = tackleOf(v).filter((a) => a.where === "down" && !a.lead && a.work?.kind === "heave");
   if (coming.length) {
     const weighing = coming.some((a) => a.work?.kind === "heave" && a.work.weigh);
@@ -151,25 +156,50 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
   for (const b of belayables(world)) {
     marks.set(b.key, {
       run: v.keepOn, course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
-      firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next ?? v.boats.landAfter,
+      firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: JSON.stringify(boatsInHand(world).map((b) => [b.boats, b.what, b.at])),
       anchor: turningToWeigh(world) ?? tackleOf(v).find((a) => a.where === "down" && a.work?.kind === "heave")?.work ?? aimAbout(world, ANCHORS) ?? v.comingTo,
     }[b.key]);
   }
   return marks;
 }
 
-/** The boat being hoisted out or cleared away, with one waiting her turn; or the one waiting alone (T113). */
-function boatInHand(world: World): Belayable | null {
-  const v = ours(world), w = v.boats.work, next = v.boats.next, name = (id: string) => `the ${boatName(v.cls, id)}`;
+/** A boat with something to be done with her that a belay stops: hoisting out (with one waiting her turn), or whatever she was last ordered (boat-errand.ts). */
+interface BoatInHand { boats: string[]; label: string; at: number; what: "tackles" | "errand" }
+
+/** Every boat with something in hand: at the tackles first, then each by what she was last ordered. */
+export function boatsInHand(world: World, named?: string): BoatInHand[] {
+  const v = ours(world), b = v.boats, w = b.work, next = b.next, name = (id: string) => `the ${boatName(v.cls, id)}`, out: BoatInHand[] = [];
   const working = w && (w.kind === "hoist-out" || w.kind === "clear-away") ? w : null;
-  if (!working && !next) {
-    // A landing that waits for the light on the shore (T247).
-    const land = v.boats.landAfter;
-    return land?.light ? { key: "boat", label: `${land.how === "land" ? "landing" : "taking off"} ${partyOf(world, land.party)?.name ?? "the party"} when their light shows`, at: land.at ?? 0 } : null;
+  if ((working && b.hoistWhenIn !== working.boat) || next) {
+    const doing = working && (working.kind === "hoist-out" ? "hoisting out" : "clearing away"), then = next && (next.clear ? "clearing away" : "hoisting out");
+    const label = [doing && `${doing} ${name(working!.boat)}`, then && `${then === doing ? "" : `${then} `}${name(next!.boat)}`].filter(Boolean).join(" and ");
+    out.push({ boats: [working?.boat, next?.boat].filter((x): x is string => !!x), label, at: Math.max(working?.at ?? 0, next?.at ?? 0), what: "tackles" });
   }
-  const doing = working && (working.kind === "hoist-out" ? "hoisting out" : "clearing away"), then = next && (next.clear ? "clearing away" : "hoisting out");
-  const label = [doing && `${doing} ${name(working!.boat)}`, then && `${then === doing ? "" : `${then} `}${name(next!.boat)}`].filter(Boolean).join(" and ");
-  return { key: "boat", label, at: Math.max(working?.at ?? 0, next?.at ?? 0) };
+  for (const id of Object.keys(b.boats)) {
+    if (out[0]?.boats.includes(id)) continue;
+    const label = errandLabel(world, id, named === id);
+    if (label) out.push({ boats: [id], label, at: b.ordered?.[id] ?? 0, what: "errand" });
+  }
+  return out;
+}
+
+/** What is to be done with a boat, as the thing to belay; null for one with nothing to stop. The jolly boat away at her work is called off it only by her name. */
+function errandLabel(world: World, id: string, named: boolean): string | null {
+  const v = ours(world), b = v.boats, the = `the ${boatName(v.cls, id)}`, rope = v.boatRope, o = officerOf(world, id), l = b.landAfter?.boat === id ? b.landAfter : null;
+  const party = (x: string) => partyOf(world, x)?.name ?? "the party";
+  if ((b.work?.kind === "hoist-in" && b.work.boat === id) || b.hoistWhenIn === id) return `hoisting in ${the}`;
+  if (b.towWhenIn === id) return `veering ${the} astern`;
+  if (l) return `${l.how === "land" ? "landing" : "taking off"} ${party(l.party)}${l.light ? " when their light shows" : ""}`;
+  const s = seatedIn(world, id);
+  if (s?.sent) return `landing ${s.party.name}`;
+  if (s && s.going) return `getting ${s.party.name} ${s.going > 0 ? "down into" : "up out of"} ${the}`;
+  if (b.seatAfter?.boat === id) return `getting ${party(b.seatAfter.party)} down into ${the}`;
+  if (b.later?.boat === id) return b.later.then === "ashore" ? `sending ${the} for the soldiers` : b.later.then === "tow" ? `veering ${the} astern` : b.later.then === "stowed" ? `hoisting in ${the}` : null;
+  const at = id === JOLLY ? jollyAt(world) : null, j = soldiersOf(world)?.ferried?.jolly, g = world.channel?.guide;
+  if (at === "soldiers" && (j!.then === "lie" || j!.then === "lead")) return `sending ${the} to the bar`;
+  if (at && (at === "soldiers" ? j!.stage === "lowering" || (named && !j!.then) : g!.stage === "lowering" || (named && g!.stage !== "coming"))) return at === "soldiers" ? `sending ${the} for the soldiers` : `sending ${the} to the bar`;
+  if ((o?.duty === "in-tow" && o.towedBy === v.id && o.send) || (rope?.vessel === id && rope.to && (rope.via || o?.hauled))) return `hauling up ${the}`;
+  return null;
 }
 
 /** What the first lieutenant says follows a boat belayed, by what became of her. */
@@ -184,8 +214,20 @@ const BOAT_AFTER: Record<BoatBelayed, string | undefined> = {
   "struck off": undefined,
 };
 
+/** A boat's errand stopped (boat-errand.ts, `giveUp`): how she lies then. She is not hoisted in for it, nor sent. */
+function errandStopped(world: World, id: string): string {
+  const v = ours(world), the = `the ${boatName(v.cls, id)}`, up = giveUp(world, id, "nothing"), sits = seatedIn(world, id);
+  if (v.boats.later?.boat === id) return "She'll come back alongside.";
+  if (up.includes("back")) return "She's clear of the water, sir: we'll put her back into it, and she'll lie alongside, manned.";
+  if (officerOf(world, id)?.duty === "in-tow") return "She'll tow astern as she is.";
+  if (boatVessel(world, id) && v.boatRope?.vessel !== id) return "She goes on with what she's at.";
+  if (v.boats.work?.boat === id && v.boats.work.kind === "hoist-out") return "She'll go on into the water, and lie alongside, manned.";
+  if (!boatVessel(world, id)) return "She'll stay aboard.";
+  return sits && sits.going >= 0 ? `She'll lie alongside, manned. (get the passengers out of ${the})` : "She'll lie alongside, manned.";
+}
+
 /** Stop one thing, and leave the rest as they are. A thing not in hand is left alone. */
-export function belayThing(world: World, key: BelayKey): Belayed {
+export function belayThing(world: World, key: BelayKey, of?: string): Belayed {
   const v = ours(world);
   switch (key) {
     case "course": {
@@ -199,11 +241,11 @@ export function belayThing(world: World, key: BelayKey): Belayed {
       v.queue = null;
       return {};
     case "boat": {
+      const all = boatsInHand(world, of).sort((p, q) => q.at - p.at), one = (of && all.find((x) => x.boats.includes(of))) || all[0];
+      if (!one) return {};
+      if (one.what === "errand") return { after: errandStopped(world, one.boats[0]!) };
       const r = belayBoatWork(v.boats);
-      if (!r) {
-        if (v.boats.landAfter?.light) v.boats.landAfter = null;
-        return {};
-      }
+      if (!r) return {};
       // What she was hoisted out for goes with her: a prize to possess, a party to land, a tow astern.
       for (const id of [r.boat, r.next]) if (id) forgetErrand(v, id);
       // Griped down again, her crew mustered at the side stand down (T113 part 5).

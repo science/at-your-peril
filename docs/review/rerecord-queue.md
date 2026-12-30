@@ -23,12 +23,19 @@ missing go into the next pre-UAT run. Run it again cheaply whenever orders land.
 
 ## Queued
 
-The heading and three questions, below, and the three prototypes, whose verbs wait until the user joins them to a mission.
+The heading, the passengers into a boat, the boat asked after and three questions, below, and the three prototypes, whose verbs wait until the user joins them to a mission.
 
 **Which way she is heading (2026-12-29, `mission-2-rehearsal.md`, 13): built, and read by the lexicon.** Intent `{ kind: "ask", about: "heading" }`. Jev: one verb `ask_heading`: "Ask which way our own ship is heading or pointing, what course she is steering, or whether her
 head has come round to where it was ordered: 'what's our heading?', 'which way is she pointing?'." In `decide.ts` it is `ok({ kind: "ask", about: "heading" })`, with the other `ask_` verbs in its three tables. Its lines for Jev stand in the fixture already (group `ask-heading`), and are skipped as unrecorded until the run.
 
 **The boats told to meet us outside (2026-12-29): more wordings of a verb Jev has.** `boats_meet_outside`: also "signal the cutter and jolly boat to meet us in open water", "hail the cutter to meet us at sea", "let the boats know we'll meet them outside".
+
+**The passengers down into a boat before she is sent (2026-12-29, the user's play), built, and read by the lexicon.** Intent `{ kind: "embark"; boat; party?; out?: true }`: down into a boat lying alongside, to sit in her till she goes, or up out of her again. Jev: one verb `embark`: "Put the
+passengers, or the party for the shore, down into one of our boats lying alongside, without sending her away yet: 'put the passengers in the cutter', 'load the cutter'; or get them out of her again (`out`)." Its slots are the boat and the party, as `land` has them. Say in `land`'s description that
+loading a boat is not sending her. In `hoist_in`'s: hauling a boat up alongside is not hoisting her in ("bring up the jolly boat" is `recall_boat`). Fixture groups `embark-passengers`, `disembark-passengers`, `load-boat`, `load-party-in-boat`, `haul-up-jolly`.
+
+**What one of our boats is doing (2026-12-29, the same play), built, and read by the lexicon.** Intent `{ kind: "ask", about: "boat", of: <boat> }`. Jev: one verb `ask_boat`, with the boat as its slot: "Ask what one of our own boats is doing, how she is getting on, why she has not gone yet, who is in her or when she
+will be away: 'what's the status of the cutter?', 'why is the cutter still here?'." Fixture group `ask-boat`.
 
 **Three questions of the same night (2026-12-29), wordings of verbs that Jev has.** The lexicon reads them; say them in the verbs' descriptions, and read `of` from the words with `readPlainAsk` (`plain-questions.ts`). `ask_hidden`: also what becomes of us if we are still here at daybreak (`of: "day"`). `ask_hour`: also whether there is
 light enough yet for what is to be done (`of: "light"`). `ask_sight`: also what is that on the land, on either side (`of: "land"`, `side`).

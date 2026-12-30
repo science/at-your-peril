@@ -37,6 +37,17 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 - **The page:** `starlitTop` in `landmarks3d.ts`, one mesh laid over the rock, for both views. It is a `MeshBasicMaterial`, so the new view keeps it to its own eye (`plain`, `fine/view.ts`). A mast in the way of it is not told of by night, and it can be clicked on only in the glass.
 - **Tests:** `test/orders/rock-glimpse.test.ts`, `test/cli/waits.test.ts`, `test/deck/landmarks.test.ts`, and in the browser `test/deck/e2e-rock.test.ts` (`DECK_VIEW=new` for the new view).
 - **Not done:** Jev has not been taught the wait by name. Its `wait_for` is read by our own words, so a line it gives that verb with "white rock" in it is understood.
+## One errand for a boat, and the passengers down into her early (2026-12-29)
+
+The user's play of the pilot's channel: "bring up the jolly boat" was read as hoisting in; ordered ashore after it, she was manned, sent and hoisted in "as you ordered"; the cutter was "away already" while the four were still getting into her. The rule: a boat does the last thing ordered of her.
+Tests: `test/cli/one-errand.test.ts` (the user's lines), `test/orders/one-errand.test.ts` (every pair of orders in every state of the boat), with their set-up in `test/support/pool.ts`.
+
+- **`src/orders/boat-errand.ts`** knows every place where a boat's orders are kept. `giveUp(world, id, want)` leaves whatever does not serve the new order and says what it was; `restorer` puts it all back for an order refused. Every order about a boat goes through `deckAnswer` in `src/cli/deck.ts`, which does
+  both. **A new thing to be done with a boat must be added to `giveUp`, `kept` and `nextFor` there**, and to `errands` in the pair test. `BoatsState.later` is what the jolly boat does when she is home from work at which she is no vessel of the world's.
+- **`src/present/boat-now.ts`**: what a boat is doing now, for "where is", "status of", "is she in sight" and "why is she still here". `boatsReport`, the page's label (`doing` in the captain's frame) and `status` read the same facts.
+- **`src/orders/seats.ts`**: the passengers in a boat alongside and not sent (`embark`, a new intent; its Jev verb waits in `rerecord-queue.md`). They are aboard the ship in `shoreParties` until she shoves off, so nobody is counted twice. "Load the cutter" now only loads her: under T93 it sent her too.
+- **Hauled up** (`recall` of a boat in tow): at once at anchor or aground, never "heave to". A boat busy alongside keeps the one place, and the other waits for it.
+- **"Send the jolly boat ashore" with the four gone** is for the soldiers (`forSoldiers`, `goesAfterFour`), from her painter, the side, the tackles or her davits. She goes in after the cutter and lies off the beach till they come down.
 
 ## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
 

@@ -57,9 +57,9 @@ describe("the jolly boat", () => {
   it("is not on the booms when she lies at the bar with the pilot, or is at the beach", () => {
     const s = there(), w = s.clock.world;
     pilotGone(w);
-    expect(say(s, "hoist in the jolly boat")).toMatch(/lying at the bar.*\(recall the jolly boat\)/);
+    expect(say(s, "hoist in the jolly boat")).toMatch(/A light to the jolly boat.*come back to us, and she'll be hoisted in/);
     delete w.channel!.guide; ferrying(w, "loading", 6);
-    expect(say(s, "hoist in the jolly boat")).toMatch(/at the beach.*\(recall the jolly boat\)/);
+    expect(say(s, "hoist in the jolly boat")).toMatch(/come off with whom she has.*hoisted in when they're out of her/);
     expect(say(s, "recall the jolly boat")).not.toMatch(/don't understand|booms/);
   });
 });

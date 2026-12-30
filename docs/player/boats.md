@@ -137,9 +137,22 @@ The first lieutenant stops the hands where they are, and says what becomes of he
 - **A boat waiting her turn** (ordered hoisted out, or cleared away, while the hands were at another) is struck off with
   the one in hand.
 
-Once she is manned and lying alongside she is no longer being hoisted out: belaying her then gets the same question
+Once she is manned and lying alongside with nothing more ordered of her, there is nothing to stop: belaying her then gets the same question
 about hoisting her in. Whatever she was hoisted out for (a prize to take possession of, a party to land, a tow
 astern) is given up with her.
+
+## One errand at a time
+
+A boat does the last thing you ordered her to do, and nothing left over from an order before it. A new order takes the place of whatever was to be done with her: hoisting in, veering astern, hauling up,
+going in to a beach or down to the bar. The first lieutenant says what she will do now, and in half a sentence what is given up for it: "The jolly boat for the soldiers, aye aye, sir. ... She'll not be hoisted in."
+If she is already swinging in the tackles she is put back into the water first.
+
+- `bring up the jolly boat` (or `haul up`, `pull in`, `draw up`, `get her alongside`) hauls her up to the ship's side and mans her. It never hoists her in. At anchor it is done at once; under way the way must be off
+  the ship. There is one place at the side, so a boat lying there with nothing to do is veered astern for her, and one with people getting into her keeps it until she is away.
+- `hoist in`, `get her in`, `bring her aboard` and `secure her` take her out of the water.
+- `belay the jolly boat` stops whatever she was last ordered. She stays as she is, manned, alongside or on her painter. A boat away for the soldiers or at the bar is called back.
+- `what's the status of the cutter?`, `how is the cutter getting on?`, `where is the cutter?` or `why is the cutter still here?` asks what she is doing now: who are getting into her, how many are in her, when she
+  shoves off, and what she is to do next. `status` says the same.
 
 ## Towed astern
 

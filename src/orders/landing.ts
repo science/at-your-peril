@@ -12,6 +12,7 @@
  * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
  * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
  */
+import { secondsIn } from "./seats.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { ferryBack, flatServes, loadFor, onFlat, waitingWithFriends, type Ferried } from "./ferry.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
@@ -264,15 +265,15 @@ const clockTo = (t: number, to: number): number => Math.ceil((t + START_HOUR * 3
  * missed: "back by nine", of a boat that was back at twenty-two minutes past eight (the rehearsal of mission 2, 2026-12-29; measured, his reckoning is within a few minutes
  * from the pool, and never short, from half a mile to three). None when she waits off the beach for the party: when she comes back is theirs.
  */
-export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship): number | undefined {
+export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship, seated = 0): number | undefined {
   if (wait || party.ferried) return undefined; // going to and fro, she has no time to be back by
-  return clockTo(world.t + tripReckoned(how, party, place, from), NAMED_TO);
+  return clockTo(world.t + tripReckoned(how, party, place, from) - seated, NAMED_TO);
 }
 
 /** When the ship begins to miss her (NB15): half an hour over the trip for the beach, at the next half hour of the clock; for a short pull, as from the pilot's pool, half as much again and the quarter hour. */
-export function missedAt(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship): number | undefined {
+export function missedAt(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean, from: Pt = ours(world).ship, seated = 0): number | undefined {
   if (wait || party.ferried) return undefined;
-  const trip = tripReckoned(how, party, place, from), short = trip < SHORT_TRIP;
+  const trip = tripReckoned(how, party, place, from) - seated, short = trip < SHORT_TRIP;
   return clockTo(world.t + trip + (short ? trip / 2 : DUE_ALLOWED), short ? DUE_TO / 2 : DUE_TO);
 }
 
@@ -287,13 +288,17 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   if (!party) return { ok: false, why: "no party" };
   if (how === "land" && party.where !== "ship") return { ok: false, why: "party ashore" };
   if (how === "take-off" && party.where !== "ashore") return { ok: false, why: "party not ashore" };
-  const due = dueBack(world, how, party, place, !!opts.wait);
+  // Those who sit in her already have not to get in again (seats.ts).
+  const seated = me.boats.seats?.boat === boatId && me.boats.seats.party === partyId ? secondsIn(world) : 0;
+  delete me.boats.seats;
+  delete me.boats.seatAfter;
+  const due = dueBack(world, how, party, place, !!opts.wait, undefined, seated);
   boat.officer = {
     kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
-    oars: true, muffled: true, ...(due !== undefined ? { due, overdueAt: missedAt(world, how, party, place, !!opts.wait) } : {}), leftAt: offPlace(world, place.id),
+    oars: true, muffled: true, ...(due !== undefined ? { due, overdueAt: missedAt(world, how, party, place, !!opts.wait, undefined, seated) } : {}), leftAt: offPlace(world, place.id),
     landing: {
       how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing",
-      ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}), ...(how === "land" && opts.wait ? { wait: true as const } : {}),
+      ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] - seated } : {}), ...(how === "land" && opts.wait ? { wait: true as const } : {}),
     },
   };
   return { ok: true, ...(due !== undefined ? { due } : {}) };
@@ -312,7 +317,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       Object.assign(party, { where: "boat", boat: boat.id });
       delete party.place;
       if (party.id === world.service?.party && party.kind === "passengers") {
-        said.push({ type: "PartyAway", significance: 1, data: world.service.boarded ? { again: true } : {} });
+        said.push({ type: "PartyAway", significance: 1, data: { name: boatName(me.cls, boat.id), count: party.count, ...(world.service.boarded ? { again: true } : {}) } });
         world.service.boarded = true;
       }
       me.boatRope = null;

@@ -165,10 +165,16 @@ describe("the boat", () => {
     l.watch = { group: 0, seen: 3, lit: false, told: true, reported: 3, bearing: 180, at: world(s).t };
     expect(say(s, line)).toMatch(/one light|a light/i);
   });
-  it.each(["get the count and the others into the boat", "Mr Lisle, take them in", "take them in", "get them into the boat"])("%s", (line) => {
+  it.each(["Mr Lisle, take them in", "take them in"])("%s", (line) => {
     const s = off(1400);
     world(s).lanterns![0]!.answered = world(s).t;
     expect(say(s, line)).toMatch(/Land the passengers at the cove, aye aye, sir/);
+  });
+  // Down into her is not yet away in her (the user, 2026-12-29; seats.ts).
+  it.each(["get the count and the others into the boat", "get them into the boat", "load the cutter"])("%s", (line) => {
+    const s = off(1400);
+    say(s, "heave to"); say(s, "hoist out the cutter");
+    expect(say(s, line)).toMatch(/The four into the cutter, aye aye, sir.*She'll shove off as soon as/);
   });
   it("the light not seen: he asks again each time the passengers are ordered in, till he is told to send them", () => {
     const s = off(1400);
@@ -188,7 +194,7 @@ describe("the boat", () => {
     world(s).lanterns![0]!.answered = world(s).t;
     say(s, "heave to"); say(s, "hoist out the cutter and tow her astern");
     for (let i = 0; i < 20; i++) say(s, "wait 1");
-    expect(say(s, "load the cutter")).toMatch(/haul the cutter up alongside.*Land the passengers|Land the passengers.*haul/s);
+    expect(say(s, "land the passengers in the cutter")).toMatch(/haul the cutter up alongside.*Land the passengers|Land the passengers.*haul/s);
     for (let i = 0; i < 25 && world(s).shoreParties![0]!.where === "ship"; i++) say(s, "wait 1");
     expect(world(s).shoreParties![0]!.where).toBe("boat");
   }, 60_000);

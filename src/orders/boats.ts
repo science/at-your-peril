@@ -14,7 +14,9 @@
  */
 import { eraseOf } from "./chart.ts";
 import { rangeTo } from "../core/relative.ts";
-import { boatOfficerOf, clearRope, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
+import { boatOfficerOf, clearRope, mayHaulUp, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
+import { jollyDoing, nextFor, seatsWords } from "./boat-errand.ts";
+import { seatedIn } from "./seats.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { keptForWater } from "./ferry.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -22,6 +24,7 @@ import { offerSurfCounsel } from "./surf-counsel.ts";
 import { drawInOrder, drawMarines, drawParty, gunsLeftWords, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
+import { numberWords } from "../core/words.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -301,8 +304,9 @@ export function secureCleared(world: World, id: string = FIRST_CUTTER): SecureAn
   return r;
 }
 
-/** What a boat was to be hoisted out for goes with her: a prize to possess, a party to land, a tow astern. */
+/** What a boat was to be hoisted out for goes with her: a prize to possess, a party to land or to get down into her, a tow astern. */
 export function forgetErrand(v: Vessel, id: string): void {
+  if (v.boats.seatAfter?.boat === id) delete v.boats.seatAfter;
   if (v.boats.sendTo?.boat === id) v.boats.sendTo = null;
   if (v.boats.landAfter?.boat === id) v.boats.landAfter = null;
   if (v.boats.towOut === id) v.boats.towOut = null;
@@ -466,6 +470,7 @@ export function hoistWhenIn(world: World, id: string = FIRST_CUTTER, then: "hois
 export function hoistWaiting(world: World): Omit<GameEvent, "t">[] {
   const me = ours(world), tow = me.boats.towWhenIn, id = me.boats.hoistWhenIn ?? tow;
   if (!id || me.boats.work) return [];
+  if (me.boats.seats?.boat === id) return []; // when they are up out of her (seats.ts)
   const lies = boatInPlace(world) === id && !boatOfficerOf(boatVessel(world, id));
   if (!lies) {
     if (!comingBack(world, id) && boatInPlace(world) !== id) { delete me.boats.hoistWhenIn; delete me.boats.towWhenIn; }
@@ -520,12 +525,17 @@ export function boatInPlace(world: World): string | null {
   return rope && !rope.to ? rope.vessel : null;
 }
 
-/** She takes the water under the lee, abreast the main mast, on her boat rope, her masts not yet stepped. */
-function launch(world: World, id: string): void {
+/** The boat rope at her place under the lee, abreast the main mast. */
+function ropeFor(world: World, id: string): BoatRope {
+  const me = ours(world), cls = VESSEL_CLASSES[me.boats.boats[id]!.vessel!]!;
+  const lee = norm180(world.wind.meanDir - me.ship.heading) > 0 ? -1 : 1; // the wind on the starboard side: the lee is larboard
+  return { vessel: id, x: 0, y: lee * (me.cls.hull.beam / 2 + cls.hull.beam / 2 + ALONGSIDE_GAP) };
+}
+
+/** She is a vessel in the world, abreast the main mast under the lee, her masts not yet stepped. */
+function putInWater(world: World, id: string, rope: BoatRope): void {
   const me = ours(world);
   const cls = VESSEL_CLASSES[me.boats.boats[id]!.vessel!]!;
-  const lee = norm180(world.wind.meanDir - me.ship.heading) > 0 ? -1 : 1; // the wind on the starboard side: the lee is larboard
-  const rope: BoatRope = { vessel: id, x: 0, y: lee * (me.cls.hull.beam / 2 + cls.hull.beam / 2 + ALONGSIDE_GAP) };
   const at = bodyToWorld(me.ship, rope.x, rope.y);
   addVessel(world, {
     id, cls, name: boatName(me.cls, id), preset: "bare poles", heading: me.ship.heading, speedKn: toKnots(me.ship.u),
@@ -535,6 +545,26 @@ function launch(world: World, id: string): void {
   const spec = me.cls.boats?.find((b) => b.id === id), v = boatVessel(world, id)!;
   if (spec?.drag) (v.ship.dragging ??= []).push({ id: "small-boat", x: 0, y: 0, cdA: spec.drag, keel: true });
   if (spec?.drawn) { v.drawn = spec.drawn; v.shape = boatShapeId(cls.id, spec.drawn); }
+}
+
+/**
+ * The jolly boat, home from work at which she was a place on the water and no vessel (ferry.ts, channel-lead.ts), left in the water: alongside if there is room there, else astern
+ * on her painter, to be hauled up when there is (`then`).
+ */
+export function leftAfloat(world: World, id: string, then: "tow" | "alongside"): void {
+  const me = ours(world), rope = ropeFor(world, id);
+  if (boatVessel(world, id)) return;
+  me.boats.boats[id]!.stage = "afloat";
+  putInWater(world, id, rope);
+  if (then === "alongside" && !me.boatRope) { me.boatRope = rope; holdBoat(world); return; }
+  veerAstern(world, id);
+  if (then === "alongside") officerOf(world, id)!.send = { stay: true };
+}
+
+/** She takes the water from the tackles, on her boat rope. */
+function launch(world: World, id: string): void {
+  const me = ours(world), rope = ropeFor(world, id);
+  putInWater(world, id, rope);
   // To tow, with another lying there: she drops astern on her painter, and the other keeps her place (boats-ready.ts).
   if (me.boats.towOut === id && me.boatRope && me.boatRope.vessel !== id) { veerAstern(world, id); return; }
   // The boat lying there is veered astern for her; with people going down into that one, it is she who drops astern.
@@ -560,8 +590,8 @@ function asked(world: World): GameEvent {
   return { t: world.t, type: "Inquiry", significance: 2, data: { kind: q.kind, role: q.role, nature: q.nature, facts: q.facts, proposal: q.proposal } };
 }
 
-/** Whether the landing ordered waits yet for the light on the shore, by the captain's word (T247). */
-const waitsForLight = (world: World): boolean => !!ours(world).boats.landAfter?.light && !lastSeenLantern(world);
+/** Whether the landing ordered waits yet for the light on the shore, by the captain's word (T247); or for the soldiers to come down to the beach. */
+const waitsForLight = (world: World): boolean => { const l = ours(world).boats.landAfter; return (!!l?.light && !lastSeenLantern(world)) || (!!l?.down && !partyOf(world, l.party)?.place); };
 
 /**
  * A boat hauled up alongside to take a party (T218): as soon as she is in her place, her officer goes with them, as from the
@@ -710,14 +740,22 @@ const inOthersTowWords = (name: string, by: string | undefined) => `The ${name} 
  */
 export function boatsReportRoutine(world: World, report: string | null): boolean {
   if (!report) return false;
-  const me = ours(world);
+  const me = ours(world), of = (words: string) => report === words;
   return Object.keys(me.boats.boats).some((id) => {
     const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
-    return !!by && by !== me && report === inOthersTowWords(boatName(me.cls, id), by.ship.name);
+    return !!by && by !== me && of(inOthersTowWords(boatName(me.cls, id), by.ship.name));
   });
 }
 
 export function boatsReport(world: World, minutes: (seconds: number) => string): string | null {
+  const me = ours(world), work = workLine(world, minutes), jolly = jollyDoing(world);
+  const lines = Object.keys(me.boats.boats).map((id) => (work && me.boats.work?.boat === id ? null : boatLine(world, id, !!work)));
+  const all = [work, ...lines, jolly ? `The ${boatName(me.cls, "jolly-boat")} is ${jolly}${nextFor(world, "jolly-boat")}` : null].filter((l): l is string => !!l);
+  return all.length ? [...new Set(all)].map((l, i) => (i ? l.replace(/^The /, "the ") : l)).join("; ") : null;
+}
+
+/** The hands at the tackles: which boat, at what, and how long yet; and what she is for. */
+function workLine(world: World, minutes: (seconds: number) => string): string | null {
   const me = ours(world), work = boatWorkInHand(me.boats);
   if (work) {
     const left = minutes(Math.max(1, Math.round(work.left / 60)) * 60);
@@ -732,61 +770,74 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
     const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;
     const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : "";
+    const after = work.kind === "hoist-out" ? nextFor(world, work.boat) : "";
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
-      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more${then}`;
+      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more${after}${then}`;
     }
-    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}${towing}: ${stage}, ${left} more${then}`;
-  }
-  for (const [id, b] of Object.entries(me.boats.boats)) {
-    const name = boatName(me.cls, id);
-    if (b.stage === "stove") return `The ${name} is stove`;
-    const ready = Object.entries(me.boats.boats).filter(([, x]) => x.stage === "cleared away");
-    if (b.stage === "cleared away" && ready.length > 1) {
-      const names = ready.map(([x]) => `the ${boatName(me.cls, x)}`).join(" and ");
-      return `${names.replace(/^t/, "T")} are cleared away, ready to hoist out${ready.every(([, x]) => x.readied) ? ", their crews mustered at the side" : ""}`;
-    }
-    if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out${b.readied ? `, her crew mustered at the side, ${boatOfficerName(me.cls, id)} to command` : ""}`;
-    if (b.stage !== "afloat") continue;
-    const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
-    // Hauled up from tow to be sent (T36): along the side, then manned.
-    if (me.boatRope?.vessel === id && me.boatRope.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
-    if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;
-    if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
-    // The party going down into her for the beach (T218): she is not away yet, whatever the first lieutenant has ordered.
-    if (me.boatRope?.vessel === id && bo?.landing?.how === "land") return `The ${name} lies alongside under our lee, ${partyOf(world, bo.landing.party)?.name ?? "the party"} going down into her`;
-    if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
-    // In a heavy sea (T44): what her officer chose, and his signal of distress.
-    const distress = bo?.distress !== undefined ? ", flying a signal of distress" : "";
-    // Lost, as the ship was told; away on a landing, as far as the ship knows, and overdue once missed (NB15).
-    if (bo?.wreckTold !== undefined) return `The ${name} is lost on the rocks`;
-    const errand = landingErrand(world, id);
-    if (errand) return `The ${name} is away ${errand}${bo?.overdueTold !== undefined ? `, and overdue: ${boatOfficerName(me.cls, id)} looked to be back by ${aboutTimeWords(bo.due!)}` : ""}`;
-    if (duty === "returning") return bo?.signalled ? `The ${name} is ${signalledWords(world, bo)}${distress}` : `The ${name} is returning${distress}`;
-    if (duty === "weathering" && !bo!.signalled) return `The ${name} is ${weatherWords(world, bo!)}${distress}`;
-    if (duty === "in-tow") {
-      const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
-      if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up when the way is off the ship`;
-      return by === me ? `The ${name} is in tow astern of us` : inOthersTowWords(name, by?.ship.name);
-    }
-    // What we signalled or hailed her to do (T38), and our signal to her if it flies unanswered.
-    const told = boatOfficerOf(boatVessel(world, id));
-    const flying = (me.hoists ?? []).some((h) => h.kind === "prize" && h.boat === id && h.down === undefined && !told?.answered?.includes(h.serial)) ? "; our signal to her is flying" : "";
-    if (told?.signalled) return `The ${name} is ${signalledWords(world, told)}${flying}`;
-    if (flying) return `The ${name} is away${flying}`;
-    if (duty === "possessing" && boatOfficerOf(boatVessel(world, id))!.oars) {
-      const prize = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))!.prize);
-      return `The ${name} is pulling for the ${prize?.ship.name ?? "prize"}`;
-    }
-    if (duty === "lying-by") {
-      // Said as it is (ticket T24): her prize may have sailed off under her standing orders.
-      const o = boatOfficerOf(boatVessel(world, id))!, prize = world.ships.find((v) => v.id === o.prize), boat = boatVessel(world, id)!;
-      if (!prize) return `The ${name} is away, lying to`;
-      const r = Math.hypot(prize.ship.x - boat.ship.x, prize.ship.y - boat.ship.y);
-      return r <= LYING_BY ? `The ${name} is lying by the ${prize.ship.name}` : `The ${name} is lying to, ${rangeWords(byEye(r / NAUTICAL_MILE))} from the ${prize.ship.name}`;
-    }
-    const recall = (me.hoists ?? []).some((h) => h.kind === "recall" && h.down === undefined) ? "; the recall is flying" : "";
-    return `${duty === "lying-to" ? `The ${name} is away, lying to` : `The ${name} is away, standing on her course`}${recall}`;
+    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}${towing}: ${stage}, ${left} more${after}${then}`;
   }
   return null;
+}
+
+/** A boat of ours in the water, stove, or standing ready aboard; null for one that is stowed. With the hands at another (`busy`), nothing of those aboard. */
+function boatLine(world: World, id: string, busy: boolean): string | null {
+  const is = boatIs(world, id, busy);
+  return is && is + nextFor(world, id);
+}
+
+/** How many of a party going down into her are there already: ", two of them in her"; "" for none. */
+const inHer = (world: World, id: string): string => { const s = seatedIn(world, id); return s && s.party.kind === "passengers" && s.in > 0 && s.in < s.party.count ? `, ${numberWords(s.in)} of them in her` : ""; };
+
+function boatIs(world: World, id: string, busy: boolean): string | null {
+  const me = ours(world), b = me.boats.boats[id]!, name = boatName(me.cls, id);
+  if (b.stage === "stove") return `The ${name} is stove`;
+  if (busy && b.stage !== "afloat") return null;
+  const ready = Object.entries(me.boats.boats).filter(([, x]) => x.stage === "cleared away");
+  if (b.stage === "cleared away" && ready.length > 1) {
+    const names = ready.map(([x]) => `the ${boatName(me.cls, x)}`).join(" and ");
+    return `${names.replace(/^t/, "T")} are cleared away, ready to hoist out${ready.every(([, x]) => x.readied) ? ", their crews mustered at the side" : ""}`;
+  }
+  if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out${b.readied ? `, her crew mustered at the side, ${boatOfficerName(me.cls, id)} to command` : ""}`;
+  if (b.stage !== "afloat") return null;
+  const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
+  // Hauled up from tow to be sent (T36): along the side, then manned.
+  if (me.boatRope?.vessel === id && me.boatRope.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
+  if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;
+  if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
+  // The party going down into her for the beach (T218): she is not away yet, whatever the first lieutenant has ordered.
+  if (me.boatRope?.vessel === id && bo?.landing?.how === "land") return `The ${name} lies alongside under our lee, ${partyOf(world, bo.landing.party)?.name ?? "the party"} going down into her${inHer(world, id)}`;
+  if (me.boats.seats?.boat === id) return `The ${name} lies alongside under our lee, ${seatsWords(world, id)}`;
+  if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
+  // In a heavy sea (T44): what her officer chose, and his signal of distress.
+  const distress = bo?.distress !== undefined ? ", flying a signal of distress" : "";
+  // Lost, as the ship was told; away on a landing, as far as the ship knows, and overdue once missed (NB15).
+  if (bo?.wreckTold !== undefined) return `The ${name} is lost on the rocks`;
+  const errand = landingErrand(world, id);
+  if (errand) return `The ${name} is away ${errand}${bo?.overdueTold !== undefined ? `, and overdue: ${boatOfficerName(me.cls, id)} looked to be back by ${aboutTimeWords(bo.due!)}` : ""}`;
+  if (duty === "returning") return bo?.signalled ? `The ${name} is ${signalledWords(world, bo)}${distress}` : `The ${name} is returning${distress}`;
+  if (duty === "weathering" && !bo!.signalled) return `The ${name} is ${weatherWords(world, bo!)}${distress}`;
+  if (duty === "in-tow") {
+    const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
+    if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up ${mayHaulUp(me) ? me.boatRope ? `when the ${boatName(me.cls, me.boatRope.vessel)}'s away from the side` : "now" : "when the way is off the ship"}`;
+    return by === me ? `The ${name} is in tow astern of us` : inOthersTowWords(name, by?.ship.name);
+  }
+  // What we signalled or hailed her to do (T38), and our signal to her if it flies unanswered.
+  const told = boatOfficerOf(boatVessel(world, id));
+  const flying = (me.hoists ?? []).some((h) => h.kind === "prize" && h.boat === id && h.down === undefined && !told?.answered?.includes(h.serial)) ? "; our signal to her is flying" : "";
+  if (told?.signalled) return `The ${name} is ${signalledWords(world, told)}${flying}`;
+  if (flying) return `The ${name} is away${flying}`;
+  if (duty === "possessing" && boatOfficerOf(boatVessel(world, id))!.oars) {
+    const prize = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))!.prize);
+    return `The ${name} is pulling for the ${prize?.ship.name ?? "prize"}`;
+  }
+  if (duty === "lying-by") {
+    // Said as it is (ticket T24): her prize may have sailed off under her standing orders.
+    const o = boatOfficerOf(boatVessel(world, id))!, prize = world.ships.find((v) => v.id === o.prize), boat = boatVessel(world, id)!;
+    if (!prize) return `The ${name} is away, lying to`;
+    const r = Math.hypot(prize.ship.x - boat.ship.x, prize.ship.y - boat.ship.y);
+    return r <= LYING_BY ? `The ${name} is lying by the ${prize.ship.name}` : `The ${name} is lying to, ${rangeWords(byEye(r / NAUTICAL_MILE))} from the ${prize.ship.name}`;
+  }
+  const recall = (me.hoists ?? []).some((h) => h.kind === "recall" && h.down === undefined) ? "; the recall is flying" : "";
+  return `${duty === "lying-to" ? `The ${name} is away, lying to` : `The ${name} is away, standing on her course`}${recall}`;
 }

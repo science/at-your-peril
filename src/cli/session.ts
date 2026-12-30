@@ -103,7 +103,7 @@ import { tripsFor } from "../orders/trips.ts";
 import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
-import { boatsAnswer, herBoatOfferLines } from "./deck.ts";
+import { boatAsked, boatsAnswer, herBoatOfferLines } from "./deck.ts";
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -144,7 +144,7 @@ import { seaDescription } from "../weather/sea-state.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
 import { hookOnWhen } from "../crew/boats.ts";
-import { boatName, heldForWay, noBoatLeft, shoreBoat } from "../orders/boats.ts";
+import { boatName, FIRST_CUTTER, heldForWay, noBoatLeft, shoreBoat } from "../orders/boats.ts";
 import { followsRun, keepOnAnswer } from "../present/keep-on-words.ts";
 import { heaveToWarning, roundUpAnswer } from "../present/coming-to-words.ts";
 import { rowThen } from "../orders/sweeps-moves.ts";
@@ -1294,6 +1294,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
       // The work in hand (T61): every party, its men, where they came from and the time left; the job asked about first.
       if (compiled.ask === "work") return [...deckSaid, spoken("first-lieutenant", workAnswer(world, ours(world), compiled.job))];
+      if (compiled.ask === "boat") return [...deckSaid, ...boatAsked(world, compiled.of ?? FIRST_CUTTER)];
       if (compiled.ask === "boats") return [...deckSaid, ...boatsAnswer(world)];
       if (compiled.ask === "which") return [...deckSaid, whichAnswer(world)];
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
@@ -1592,6 +1593,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (specs.length === 1 && specs[0]!.kind === "morning-tide") return nightOnSand(s);
   if (specs.length === 1 && specs[0]!.kind === "guide") return drain(s, carryOutDeck(world, { kind: "guide", want: specs[0]!.want }));
   if (specs.length === 1 && specs[0]!.kind === "answer-light") return drain(s, carryOutDeck(world, { kind: "show-light", count: 1 }));
+  // Yes to having the passengers down into her before the light (seats.ts).
+  if (specs.length === 1 && specs[0]!.kind === "embark") { ours(world).boats.seatsAsked = true; return drain(s, carryOutDeck(world, { kind: "embark", boat: specs[0]!.boat, party: specs[0]!.party })); }
   // Yes to having both boats ready before the light (boats-ready.ts).
   if (specs.length === 1 && specs[0]!.kind === "boats-ready") return drain(s, readyBoatsAnswer(world).map((l) => spoken("first-lieutenant", l)));
   if (specs.length === 1 && specs[0]!.kind === "darken") return drain(s, carryOutDeck(world, { kind: "lights", on: false }));
@@ -2848,7 +2851,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": case "answer-light": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "boats-ready": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

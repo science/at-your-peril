@@ -34,6 +34,7 @@ import { inIrons } from "../crew/under-way.ts";
 import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { boatGoing } from "../orders/boats.ts";
+import { sideWords } from "./boat-now.ts";
 import { soldiersOf } from "../orders/ferry.ts";
 import { HER_BOAT_OARS, herBoatsSeen } from "../orders/her-boat.ts";
 import { byEye } from "../core/distance.ts";
@@ -259,6 +260,8 @@ export interface SeenThing {
    * it; it is not a thing to be made out. She is in the frame however little of her shows over the rail.
    */
   alongside?: "larboard" | "starboard";
+  /** Who are in her or getting in, as she lies there: "the four getting in" (seats.ts). */
+  doing?: string;
   /**
    * A boat: how she goes, under sail, under oars (pulled), or lying on her oars; and how many oars she pulls, by her crew
    * (T167, the user's UAT: "Jolly boat shows no sail apparently while at sea").
@@ -491,7 +494,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       const fired = herFireShort(world, v);
       if (fired && me === ours(world)) base.study.fired = fired;
     }
-    if (rope) base.alongside = rope.y > 0 ? "starboard" : "larboard";
+    if (rope) { base.alongside = rope.y > 0 ? "starboard" : "larboard"; const doing = sideWords(world, v.id); if (doing) base.doing = doing; }
     things.push(base);
   }
   // A struck vessel's own boat coming across (T168): seen as a small thing on the water is, under oars.

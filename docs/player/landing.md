@@ -14,11 +14,15 @@ Hoist out a boat first (`hoist out the cutter`, [The ship's boats](boats.md)). S
 alongside, on the boat rope, for the party to go down into her.
 
 - `land the passengers at the cove` (or `put the party ashore`, `take the passengers ashore`, `send
-  the cutter to land the passengers`, `load the cutter`, `load the landing party in the cutter`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
+  the cutter to land the passengers`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
   aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past nine in
   the evening." The time he names is the pull there and back at muffled oars, with the party got into her and
   handled on the beach, to the next quarter hour. The first lieutenant allows him longer for the surf before he
   misses him: half an hour or more. A boat told to wait for the party names none.
+  When passengers have to get down into her he says when she will shove off, and he tells you when she is away with them.
+- `put the passengers in the cutter` (or `load the passengers`, `load the cutter`, `embark the passengers`): they go down into her now and are not sent yet. They are three minutes each getting down, and
+  you may do it before the light on the shore is seen: they sit in her, and she shoves off as soon as you send her in. If you send her while they are still getting in, she goes when the last is
+  down. `get the passengers out of the cutter` has them up again, and they are got out before she is hoisted in or veered astern. In the pilot's channel, with the cutter manned alongside, the first lieutenant offers it once.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each. "The party", "the landing

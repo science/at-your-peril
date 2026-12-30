@@ -184,7 +184,8 @@ describe("the jolly boat put to it as well", () => {
     expect(ferryLeft(w)).toBe(114);
     expect(w.channel!.guide).toMatchObject({ want: "lie" });
     expect(soldiersOf(w)!.ferried!.jolly).toBeUndefined();
-    expect(say(s, "send the jolly boat for the soldiers")).toMatch(/pilot in her/);
+    // She has one errand, the last one ordered: called off the bar for it, she comes back first (boat-errand.ts).
+    expect(say(s, "send the jolly boat for the soldiers")).toMatch(/come back to us, and she'll go in for the soldiers/);
   }, 120_000);
 });
 

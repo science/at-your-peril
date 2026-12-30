@@ -60,7 +60,7 @@ import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { boatOnCliffNight } from "./cliff-boat.ts";
-import { keepAim } from "./kept.ts";
+import { dropAim, keepAim } from "./kept.ts";
 import { boatSeesUs } from "./seeing-done.ts";
 import { wayAsked } from "./officers.ts";
 import { stepLayingOut, type LayingOut } from "./laying-out.ts";
@@ -282,7 +282,7 @@ export const BOAT_KEEP_MILES = 1;
 
 export type AwayAnswer = { ok: true; fromTow?: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
-export type RecallAnswer = { ok: true; hailed?: true; lantern?: true; veered?: string; hauled?: "now" | "way-off" } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
+export type RecallAnswer = { ok: true; hailed?: true; lantern?: true; veered?: string; hauled?: "now" | "way-off" | "rope"; room?: string } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -773,7 +773,7 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
     const near = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= VEER_RANGE && Math.hypot(a.east - b.east, a.north - b.north) <= VEER_SPEED;
     if (!near || (o && o.duty !== "lying-to")) return { ok: false, why: "away" };
   }
-  if (onRope) me.boatRope = null;
+  if (me.boatRope?.vessel === id) me.boatRope = null; // hauled up as far as she was, too
   if (me.boats.landAfter?.boat === id) me.boats.landAfter = null; // she was coming up to take a party in (T218)
   const officer: BoatOfficer = o ?? { kind: "boat", duty: "in-tow", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
   boat.officer = officer;
@@ -802,7 +802,7 @@ export function holdInTow(world: World): Said[] {
     }
     if (o?.duty !== "in-tow") continue;
     if (o.towedBy === me.id) {
-      if (o.send && !me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) { haulUp(world, boat, o); continue; }
+      if (o.send && !me.boatRope && mayHaulUp(me)) { haulUp(world, boat, o); continue; }
       if (swamps(world, boat, o)) {
         me.boats.boats[boat.id]!.stage = "stove";
         removeVessel(world, boat.id);
@@ -1079,13 +1079,25 @@ export function swampBoat(world: World, boat: Vessel): Said[] {
 export const MAN_FROM_TOW = 30;
 
 /**
+ * Little enough way on the ship for a boat to be hauled up from astern. At anchor, or aground, what goes by her is the tide, and it will not come off her for any order: a boat is hauled
+ * up through it (the user's play, 2026-12-29: "when the way is off the ship", of a ship at anchor).
+ */
+export const mayHaulUp = (me: Vessel): boolean => ridingToAnchor(me) || !!me.ship.aground || toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY;
+
+/** Room for her at the boat rope at the captain's word: nobody there, or a boat with nothing to wait there for, who is veered astern for her (clearRope). */
+export function placeFor(world: World, id: string): boolean {
+  const { boatRope, boats } = ours(world), lies = boatRope?.vessel;
+  return !lies || lies === id || (!ropeBusy(world, id) && ![boats.landAfter?.boat, boats.seatAfter?.boat, boats.hoistWhenIn, boats.towWhenIn].includes(lies));
+}
+
+/**
  * Sent from tow (T36): to take a prize or to sail a course. She is hauled up alongside on her boat rope (now, or
  * when the way is off the ship), manned, and then makes sail and casts off as from her boat rope.
  */
 function sendFromTow(world: World, boat: Vessel, o: BoatOfficer, send: { prize?: string; course?: Pt[] }): void {
   o.send = send;
   const me = ours(world);
-  if (!me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) haulUp(world, boat, o);
+  if (mayHaulUp(me) && placeFor(world, boat.id)) haulUp(world, boat, o);
 }
 
 /** The painter is led forward along the lee side and she is hauled up to her place; she will be manned there. */
@@ -1116,6 +1128,15 @@ export function fromTowSeconds(world: World, boat: Vessel): number {
 export function waitingToHaulUp(world: World, id: string): boolean {
   const o = officerOf(world, id);
   return o?.duty === "in-tow" && o.towedBy === ours(world).id && !!o.send;
+}
+
+/** The hauling up of a boat in tow astern stopped (belayed): she lies on her painter as she did, dropped astern again if she was on her way up the side. False if she was not being hauled up. */
+export function holdInTowOnly(world: World, id: string): boolean {
+  const me = ours(world), o = officerOf(world, id), rope = me.boatRope;
+  if (o?.duty === "in-tow" && o.towedBy === me.id && o.send) { delete o.send; dropAim(world, id); return true; }
+  if (rope?.vessel !== id || !rope.to || (!rope.via && !o?.hauled)) return false;
+  boatVessel(world, id)!.officer = null;
+  return veerAstern(world, id).ok;
 }
 
 /** Whether a boat of ours lies under our lee: within hail of us, and to leeward. */
@@ -1168,9 +1189,10 @@ function recall(world: World, id: string): RecallAnswer {
   if (o.duty === "returning" && !o.signalled && !signalsTo(world, id).length) return { ok: false, why: "returning" };
   if (o.duty === "in-tow" && o.towedBy === ours(world).id) {
     // In tow astern of us (T36): hauled up alongside on her boat rope, now or when the way is off the ship.
-    if (!ours(world).boatRope && toKnots(Math.abs(ours(world).ship.u)) <= TOO_MUCH_WAY) { takeLine(world, boat); return { ok: true, hauled: "now" }; }
+    const me = ours(world), lies = me.boatRope?.vessel;
+    if (mayHaulUp(me) && placeFor(world, id)) { takeLine(world, boat); return { ok: true, hauled: "now", ...(lies ? { room: lies } : {}) }; }
     o.send = { stay: true };
-    return { ok: true, hauled: "way-off" };
+    return { ok: true, hauled: mayHaulUp(me) ? "rope" : "way-off" };
   }
   if (o.duty === "in-tow") {
     // Laid within hail of her prize with the way off both, the prize crew veer her down to us on her painter
@@ -1293,10 +1315,10 @@ export function clearRope(world: World, comer: string): boolean {
   return true;
 }
 
-/** Whether the boat on the boat rope is one that cannot be moved: taking people in, making sail to go, or still being hauled in. */
+/** Whether the boat on the boat rope is one that cannot be moved: taking people in, or with people sitting in her, making sail to go, or still being hauled in. */
 export const ropeBusy = (world: World, comer: string): boolean => {
   const me = ours(world), rope = me.boatRope;
-  return !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel);
+  return !!rope && rope.vessel !== comer && (!!rope.to || !!boatOfficerOf(boatVessel(world, rope.vessel)) || me.boats.work?.boat === rope.vessel || me.boats.seats?.boat === rope.vessel);
 };
 
 /** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */

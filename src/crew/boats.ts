@@ -99,7 +99,7 @@ export interface BoatsState {
    * Hoisted out to land people or take them off (night-and-boats.md, NB16; T89 item 5): when manned she is sent on the
    * errand (orders/boats.ts). The party and the place by their ids. `light`: not till the light on the shore has been seen, as was ordered at `at`.
    */
-  landAfter?: { boat: string; how: "land" | "take-off"; party: string; place: string; light?: true; at?: number } | null;
+  landAfter?: { boat: string; how: "land" | "take-off"; party: string; place: string; light?: true; /** Not till the soldiers are down on the beach. */ down?: true; at?: number } | null;
   /** Boats just veered astern, each to let another in to the boat rope, to be told of (boat-officer.ts, clearRope). */
   veered?: { boat: string; room: string }[];
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
@@ -113,6 +113,19 @@ export interface BoatsState {
   hoistWhenIn?: string;
   /** The same, to be veered astern on her painter when she comes (T247). */
   towWhenIn?: string;
+  /**
+   * People for the shore put down into a boat that lies alongside, before she is sent (orders/seats.ts): the boat and the party, the seconds of their getting in
+   * that were done at `at`, and whether they are going down into her (1), coming up out of her (-1) or sit in her (0). They are the ship's till she shoves off.
+   */
+  seats?: { boat: string; party: string; done: number; at: number; going: 1 | 0 | -1 };
+  /** The same ordered of a boat not yet alongside: they go down into her as soon as she is. */
+  seatAfter?: { boat: string; party: string };
+  /** When each boat was last given an order (game time), for a belay of the last. */
+  ordered?: Record<string, number>;
+  /** The first lieutenant has offered to have the passengers down into her before their light shows. */
+  seatsAsked?: true;
+  /** What the jolly boat is to do when she is home from the work she was at, or when the boat with the passengers is away (orders/boat-errand.ts). */
+  later?: { boat: string; then: "tow" | "alongside" | "stowed" | "ashore"; at: number };
 }
 
 interface StageSpec {
@@ -421,6 +434,24 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
   boats.work = null;
   events.push({ type: w.kind === "hoist-out" ? "BoatManned" : cleared ? "BoatClearedAway" : "BoatStowed", boat: w.boat });
   return events;
+}
+
+/**
+ * A boat being hoisted in is wanted for something else (the user's play, 2026-12-29: ordered ashore, and hoisted in "as you ordered"). Hooking on, she is unhooked and lies
+ * alongside as she did. Swung clear of the water, she is put back into it, by the hoisting out's stages from where she is, and manned. Null if she is not being hoisted in.
+ */
+export function turnHoistIn(boats: BoatsState, id: string): "alongside" | "back" | null {
+  const w = boats.work;
+  if (w?.kind !== "hoist-in" || w.boat !== id) return null;
+  const boat = boats.boats[id]!, davits = boat.stowage !== "booms";
+  if (w.step === 0) { boats.work = null; boat.stage = "afloat"; return "alongside"; }
+  const stage = stagesOf("hoist-in", boat.stowage)[w.step]!, left = 1 - Math.min(1, w.done / stage.seconds);
+  // As far down again as she has been run up, or out as far as she has been swayed in.
+  const [step, done] = davits ? [0, stage.stage === "hoist up" ? DAVIT_CLEAR + left * (LOWER_FROM_DAVITS[0]!.seconds - DAVIT_CLEAR) : 0] as const
+    : stage.stage === "sway up" ? [4, left * HOIST_OUT[4]!.seconds] as const : stage.stage === "sway in" ? [3, left * HOIST_OUT[3]!.seconds] as const : [2, Math.max(0, left - 0.5) * 2 * HOIST_OUT[2]!.seconds] as const;
+  boat.stage = "hoisting out";
+  boats.work = { boat: id, kind: "hoist-out", step, done, scale: w.scale, announced: true, hookOn: "way-off", ...(w.at !== undefined ? { at: w.at } : {}) };
+  return "back";
 }
 
 /**
