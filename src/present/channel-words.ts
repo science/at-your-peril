@@ -176,6 +176,7 @@ export function meetOutsideWords(world: World, r: Meets): string {
   switch (r.why) {
     case "no bar": return "There's no bar here to meet them outside of, sir.";
     case "nobody": return "There's nobody on the beach for the boats to fetch, sir.";
+    case "in the wood": return "The soldiers aren't down on the beach yet, sir: till they are, there's nobody for the boats to bring out to us.";
     case "gone": return "There's no water left for a boat to come to them, sir: they must be left.";
     case "outside": return "We're outside the bar now, sir, and they'll come to us here.";
     case "shut": return `The bar's shut on her till ${aboutTimeWords(r.opens)}, sir: the boats could get out over it, and we can't.`;

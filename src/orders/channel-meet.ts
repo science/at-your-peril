@@ -18,11 +18,12 @@ import { placeOf } from "./landing.ts";
 import { ours, type World } from "./world.ts";
 
 export type Meets = { ok: true; /** From the beach to where she will lie (nautical miles). */ nm: number; /** The boats away already, who are to be told of it, and those alongside. */ away: string[]; near: string[]; /** It is dark, and a lantern shows. */ night: boolean; /** The jolly boat is at that work, and none has the light at the bar. */ dark: boolean }
-  | { ok: false; why: "no bar" | "nobody" | "gone" | "outside" } | { ok: false; why: "shut"; opens: number };
+  | { ok: false; why: "no bar" | "nobody" | "in the wood" | "gone" | "outside" } | { ok: false; why: "shut"; opens: number };
 
 export function meetOutside(world: World): Meets {
   const p = soldiersOf(world), f = p?.ferried;
   if (!world.channel) return { ok: false, why: "no bar" };
+  if (f && p.where === "ashore" && !p.place && !soldiersGone(world)) return { ok: false, why: "in the wood" };
   if (!f || p.where !== "ashore" || !p.place) return { ok: false, why: "nobody" };
   if (outsideTheBar(world)) return { ok: false, why: "outside" };
   const shut = shutIn(world), at = placeOf(world, p.place)!, to = onTheLine(OUT);

@@ -73,6 +73,14 @@ sent early are one question (`send-early` with `also`). Test: `both-boats-belaye
 - **A line that opens "The count ..." and has his words in it gets no officer's name before it** (`PASSENGER_SPEAKS`, `speaker.ts`).
 - **`watchForHer` sets the friends' hour at every step** until they are down, so a test cannot hold them back by `lantern.from`; hold them by `ferried.parley`.
 
+**The boats played by a newcomer (2026-12-30; `test/cli/boats-newcomer.test.ts`, `test/command/crews-alone.test.ts`):**
+
+- **`crewsAlone` (`src/command/crews-alone.ts`) reads the whole line** before it is split into clauses, and gives one plain order for each boat: crews alone, to meet the friends, to wait, or which boat does what. A new wording belongs in its word sets, not in a row of its own.
+- **`boats.alone` names a boat last sent without the four,** so that "send her in again" is not taken as an order to land them. Never set for the jolly boat, whose bare order is for the soldiers (`sentAlone`, `deck.ts`).
+- **`readRecall` (`boat-officer.ts`) is read by a landing boat on her way in too.** Beyond a cable she used to pull on, and nobody said so. The jolly boat on the soldiers' errand is no vessel: `turnsBack` (`boat-errand.ts`) turns her round where she is.
+- **`tooLateForFour` (`ferry.ts`) is the one test of whether the mud would turn them back:** the reminder, the order's answer and the lost tide's words all ask it.
+- **Belaying the seating brings the four up again;** belaying anything else leaves them sitting.
+
 ## Mission 2: the raid on deck, the pickup with militia, and the nights that fail (2026-12-30)
 
 The second part of `docs/review/mission-2-newcomer-2.md`. What to know before changing this ground:

@@ -5,12 +5,12 @@
 import { describe, expect, it } from "vitest";
 import { submit, type Session } from "../../src/cli/session.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
-import { boatInPlace } from "../../src/orders/boats.ts";
+import { boatInPlace, boatVessel } from "../../src/orders/boats.ts";
 import { seatedIn } from "../../src/orders/seats.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { keptWorld } from "../support/kept.ts";
-import { at, bothOut, cutter, four, lightAnswered, say, sessionOf, soldiers, until } from "../support/pool.ts";
+import { at, bothOut, cutter, four, inPool, lightAnswered, say, sessionOf, soldiers, until } from "../support/pool.ts";
 
 const kept = keptWorld(() => bothOut(at(15, 45)).w);
 const seated = keptWorld(() => { const w = kept(), s = sessionOf(w); say(s, "put the passengers in the cutter"); until(s, () => seatedIn(w)?.left === 0, 15); return w; });
@@ -194,3 +194,25 @@ describe("the seats taken back", () => {
     expect(say(from(seated).s, "where are the boats and what are they doing?").split("\n")).toHaveLength(1);
   }, 120_000);
 });
+
+describe("before a boat is in the water", () => {
+  const lowering = () => { const { s, w } = inPool(at(15, 45)); say(s, "send the cutter to look for our friends"); return { s, w }; };
+  it.each(["send the jolly boat too", "send the jolly boat in as well"])("the other boat after the first: %s", (line) => {
+    const { s, w } = lowering();
+    expect(say(s, line)).toMatch(/Is she to go all the same/); expect(ours(w).boats.landAfter?.boat).toBe("first-cutter");
+    expect(say(s, "yes")).toMatch(/jolly boat/); expect(ours(w).boats.landAfter?.boat).toBe("first-cutter");
+    say(s, "wait 14"); expect(soldiers(w).ferried?.jolly).toBeTruthy(); expect(boatVessel(w, "first-cutter")).toBeTruthy();
+  }, 120_000);
+  it.each(["where are the boats?", "where is the cutter?"])("being lowered, she is not said to be aboard: %s", (line) => {
+    const said = say(lowering().s, line);
+    expect(said).toMatch(/lowering the cutter/); expect(said).not.toMatch(/cutter and the jolly boat are aboard/);
+  });
+  it("nobody yet to be met outside: the men are in the wood, and it is said so", () => {
+    expect(say(lowering().s, "have the boats meet us outside the sands")).toMatch(/soldiers aren't down on the beach yet/);
+  });
+});
+
+it.each(["why isn't she back?", "why is she not back yet?", "should she be back by now?"])("asked of a boat away: %s", (line) => {
+  const { s } = from(kept); say(s, "send the cutter in without the passengers"); say(s, "wait 5");
+  expect(say(s, line)).toMatch(/The cutter's/);
+}, 120_000);

@@ -669,7 +669,7 @@ export function boatsAnswer(world: World): string[] {
 function boatsWhere(world: World): string {
   const me = ours(world), away: string[] = [], fitted: string[] = [], kept: string[] = [], unfitted: string[] = [], stove: string[] = [];
   // Two boats at the one beach, or going to it: each as she would be told of by herself, and not one of them by her errand only ("away to take off the royalists": 2026-12-30).
-  const two = world.channel && world.service && [shoreBoat(world), JOLLY].filter((id) => boatVessel(world, id) || jollyAt(world)).length ? [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i).map((id) => boatNow(world, id)) : null;
+  const two = world.channel && world.service && [shoreBoat(world), JOLLY].filter((id) => boatVessel(world, id) || jollyAt(world) || me.boats.work?.boat === id).length ? [shoreBoat(world), JOLLY].filter((id, i, all) => all.indexOf(id) === i).map((id) => boatNow(world, id)) : null;
   if (two?.every((x) => x)) return two.map((x, i) => (i ? x!.replace(", sir", "") : x!)).join(" ");
   for (const b of me.cls.boats ?? []) {
     const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];

@@ -62,7 +62,7 @@ describe("told in plain words", () => {
   });
   it("is understood before there is anybody to fetch, and answered so", () => {
     const early = createSession(start(), { scenario: "pilots-channel", seed: 1, autoPause: "off" });
-    expect(say(early, "have the boats meet us outside")).toContain("There's nobody on the beach for the boats to fetch, sir.");
+    expect(say(early, "have the boats meet us outside")).toContain("The soldiers aren't down on the beach yet, sir: till they are, there's nobody for the boats to bring out to us.");
   });
   // The user's own words with both boats away, 2026-12-29: "We've no signal to the cutter for that, sir."
   for (const line of ["Signal the cutter and jolly boat to meet us in open water", "hail the cutter to meet us in open water", "signal both boats to meet us outside the bar", "signal to the boats to join us at sea",

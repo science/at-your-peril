@@ -26,6 +26,6 @@ describe("what he asks", () => {
 
   for (const [what, lines] of Object.entries(ASKED)) it.each(lines)(`%s: ${what}`, (line) => { const [about, of] = what.split(" "); expect(read(line)).toEqual({ kind: "ask", about, of }); });
 
-  it.each([["when is high water?", { about: "tide" }], ["when do they show the light?", { about: "light" }], ["when is the light?", { about: "light" }], ["when will it be dark?", { about: "hidden" }], ["how many are left?", { about: "party" }],
+  it.each([["when is high water?", { about: "tide" }], ["when do they show the light?", { about: "light" }], ["when is the light?", { about: "light" }], ["when will it be dark?", { about: "hidden" }], ["how many are left?", { about: "party", of: "soldiers" }],
     ["will the weather hold?", { about: "weather" }], ["what time is it?", { about: "hour" }]])("%s is read as before", (line, want) => expect(read(line)).toEqual({ kind: "ask", ...want }));
 });
