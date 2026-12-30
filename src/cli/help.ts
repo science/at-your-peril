@@ -692,13 +692,13 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               signalling each turn (help signals), then lies to
   tow the cutter behind us    (or veer the cutter astern): lowered with the way off, veered astern
                               empty, clear of shot; sent, hauled up, manned and away in two minutes;
-                              brought up (haul her up), she lies alongside manned. Two knots or less;
+                              brought up (haul her up), lies there manned. Two knots or less;
                               force 5+, may swamp. Two: cutter and jolly boat, one astern of other
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
                               weft at the main (by night a lantern). It undoes what she was told
                               before (follow, heave to). She comes to your lee side, and is hauled
                               in. With over two knots on, the master offers to heave to
-  what's the status of the cutter?   (where is the cutter?, status) what she is about, and how long yet
+  what's the status of the cutter?   (where is the cutter?, status) what she is about, how long
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
   - Under a knot and a half of way, in force 4 or less: no danger (drifting sideways is not way).

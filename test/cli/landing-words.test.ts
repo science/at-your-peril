@@ -20,8 +20,11 @@ const off = (night: 28 | 29 = 29): Session => {
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
 describe("the landing's orders in plain words", () => {
-  it.each(["send the passengers in", "send them in", "send in the passengers", "put the passengers in the boat", "send the passengers in by the cutter", "send the passengers in by the boat"])("%s", (line) => {
+  it.each(["send the passengers in", "send them in", "send in the passengers", "send the passengers in by the cutter", "send the passengers in by the boat"])("%s", (line) => {
     expect(say(off(), line)).toMatch(/Land the passengers at the cove, aye aye, sir/);
+  });
+  it("put the passengers in the boat: down into her, and not sent yet (seats.ts)", () => {
+    expect(say(off(), "put the passengers in the boat")).toMatch(/The four into the cutter, aye aye, sir/);
   });
   it.each(["lower a boat", "lower the boat", "get the cutter in the water", "get the boat in the water", "call away the cutter", "call away the boat", "man the boat"])("%s", (line) => {
     expect(say(off(), line)).toMatch(/Hoist out the cutter, aye aye, sir/);
