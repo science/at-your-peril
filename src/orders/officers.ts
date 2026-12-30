@@ -1208,8 +1208,14 @@ export function noNearer(world: World, id: string): Seen | null {
   const way = Math.abs(toKnots(me.ship.u)) > TOO_MUCH_WAY, name = boatName(me.cls, id), fast = ridingToAnchor(me) || standingOffDanger(me), by = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= UP_WITH_HER;
   const proposal: OrderSpec | null = fast || ((unseen || by) && !way) ? null : way ? { kind: "heave-to" }
     : { kind: "keep-station", target: id, name: `the ${name}`, mode: "station", at: { astern: CABLE } };
-  const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: proposal === null ? "" : way ? "heave-to" : "close", ...(unseen ? { unseen: "yes" } : {}) };
+  const facts: Record<string, string> = { name, minutes: String(Math.round((world.t - now.since) / 60)), remedy: proposal === null ? "" : way ? "heave-to" : "close", ...(unseen ? { unseen: "yes" } : {}), ...(!unseen && fast ? { fast: againstHer(world, boat) ? "tide" : world.channel ? "sands" : "yes" } : {}) };
   return noticed("boat-no-nearer", { matter: `no nearer ${id}`, due: now.since + NO_NEARER, facts, proposal });
+}
+
+/** The stream where a boat is sets her away from us, half a knot of it or more: she must pull against it till it slackens. */
+function againstHer(world: World, boat: Vessel): boolean {
+  const c = streamAt(world, boat.ship), me = ours(world).ship, dx = me.x - boat.ship.x, dy = me.y - boat.ship.y;
+  return toKnots((dx * c.east + dy * c.north) / (Math.hypot(dx, dy) || 1)) <= -0.5;
 }
 
 /** A matter put to the captain now, at his order, whatever its clock (T247): the question stands as if it had come due. */

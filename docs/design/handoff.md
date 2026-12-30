@@ -80,6 +80,12 @@ sent early are one question (`send-early` with `also`). Test: `both-boats-belaye
 - **`readRecall` (`boat-officer.ts`) is read by a landing boat on her way in too.** Beyond a cable she used to pull on, and nobody said so. The jolly boat on the soldiers' errand is no vessel: `turnsBack` (`boat-errand.ts`) turns her round where she is.
 - **`tooLateForFour` (`ferry.ts`) is the one test of whether the mud would turn them back:** the reminder, the order's answer and the lost tide's words all ask it.
 - **Belaying the seating brings the four up again;** belaying anything else leaves them sitting.
+- **The night lost is `friendsGone`,** and `waterGone` (`ferry.ts`) sets it (`Lantern.dry`) at the hour the water leaves, with the four aboard and no boat away with them. It used to be reached only with the light never answered, so an answered night never ended.
+- **`outByLine` keeps its point ahead of the boat.** Held at the bar's outer edge, the point came abeam of her, and she pulled to and fro across the bar for an hour. It looked like a foul tide.
+- **`jollyHome` (`ferry.ts`)** brings the jolly boat back when the other boat has taken the last of the men. Before, she was out for ever, and `nightDone` waits for her.
+- **`ask` about a boat with `who`** names the people first (`whoInHer`, `boat-now.ts`), then where she is.
+- **`ParseContext.boatsIn`:** a boat in the water at our side is not away, so "call off the landing" gives the landing up and is no recall of her.
+- **To play the way out,** get the sweeps out and her head turned before weighing: weighed against the pilot's warning with a boat away, she drives on to the sand (twice in two plays).
 
 ## Mission 2: the raid on deck, the pickup with militia, and the nights that fail (2026-12-30)
 

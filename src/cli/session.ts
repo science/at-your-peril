@@ -1302,7 +1302,9 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       const rest = compileDirective(world, others), before = inquiryWords(world.officers.inquiry, world);
       if ("specs" in rest && joinToQuestion(world, rest.specs)) {
         pause(s.clock);
-        return [...deckSaid.map((l) => l.replace(before, inquiryWords(world.officers.inquiry!, world))), ...drain(s)];
+        const asks = inquiryWords(world.officers.inquiry!, world), said = deckSaid.map((l) => l.replace(before, asks));
+        // Given by itself, over the question: what it now is, for the course was joined to it and nothing said at all (2026-12-30).
+        return [...(said.length ? said : [spoken("master", asks)]), ...drain(s)];
       }
     }
     let directive = others ?? reply.directive;
@@ -1341,7 +1343,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
       // The work in hand (T61): every party, its men, where they came from and the time left; the job asked about first.
       if (compiled.ask === "work") return [...deckSaid, spoken("first-lieutenant", workAnswer(world, ours(world), compiled.job))];
-      if (compiled.ask === "boat") return [...deckSaid, ...boatAsked(world, compiled.of ?? FIRST_CUTTER)];
+      if (compiled.ask === "boat") return [...deckSaid, ...boatAsked(world, compiled.of ?? FIRST_CUTTER, compiled.who)];
       if (compiled.ask === "boats") return [...deckSaid, ...boatsAnswer(world)];
       if (compiled.ask === "which") return [...deckSaid, whichAnswer(world)];
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
@@ -1435,7 +1437,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
     if (specs[0]!.kind === "steer" && specs[0]!.seaward && (nightDone(world) || (s.boatLeft && world.service?.ended))) return [...deckSaid, ...nightOver(s)];
     // The friends gone from the beach, and no other night for it: standing out is leaving it, whether or not the first lieutenant's question of it is open yet. He went on advising
     // it, and the master would not have it: the night could not be ended (a newcomer's play, 2026-12-28).
-    if (specs[0]!.kind === "steer" && specs[0]!.seaward && oneNight(world) && !world.service!.ended && friendsGone(world) && !errandBoat(world) && !ours(world).ship.aground) {
+    if (specs[0]!.kind === "steer" && specs[0]!.seaward && oneNight(world) && !world.service!.ended && friendsGone(world) && !boatsOut(world) && !ours(world).ship.aground) {
       closeInquiry(world);
       s.pending.push(spoken("master", STAND_OUT));
       endTheDayNow(s, leaveForTonight(world));
@@ -2490,6 +2492,7 @@ function shipLost(s: Session, how: "filled" | "daylight"): string[] {
 function leftUndone(world: World): string[] {
   const boat = errandBoat(world), sv = world.service;
   if (boat) return [spoken("first-lieutenant", `The ${boatName(ours(world).cls, boat.id)}'s not back to us, sir.`)];
+  if (soldiersOf(world)?.ferried?.jolly) return [spoken("first-lieutenant", "The jolly boat's not back to us, sir.")];
   if (!sv || sv.ended) return [];
   if (sv.how === "take-off") return [spoken("first-lieutenant", "We've not got them off yet, sir.")];
   return [spoken("first-lieutenant", `We've ${world.shoreParties?.find((p) => p.id === sv.party)?.name ?? "them"} aboard still, sir. (${oneNight(world) ? "call off the landing gives it up: there is no other night" : "come back tomorrow leaves it for tonight"})`)];

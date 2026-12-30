@@ -60,6 +60,9 @@ export interface Ferried {
   held?: "told" | "go";
   /** The captain means to take the ship out while they are at it, and has told the boats to meet her outside the bar (channel-meet.ts): the ship's tide is no matter to them. */
   outside?: true;
+  /** He has said that the four are aboard yet, the boats told to meet us outside; and how many were on the beach when everybody was called back. */
+  toldFour?: true;
+  toldLeft?: number;
   /** He has said at what speed the jolly boat could come up with the ship under way. */
   slowSaid?: true;
   /** The jolly boat put to it too. */
@@ -363,6 +366,26 @@ function stepJolly(world: World, p: ShoreParty): Said[] {
   return [told({ ...data, how: "again", ...backAsWeGo(world, p, JOLLY) })];
 }
 
+/** All of them aboard, the last by the other boat, while she was away for them yet: she turns round and comes home. She was left out for ever, and with her out the night could not be ended (2026-12-30). */
+function jollyHome(world: World, p: ShoreParty): Said[] {
+  const f = p.ferried!, b = f.jolly!;
+  if (b.stage === "in" || b.stage === "loading") { b.stage = "out"; delete b.load; delete b.until; delete b.waits; }
+  if (b.stage === "out") return stepJolly(world, p);
+  delete f.jolly;
+  if (b.then && b.then !== "home") toPilot(world, b.then);
+  return b.stage === "emptying" ? [told({ load: 0, left: 0, aboard: f.aboard, name: "jolly boat", how: "home" })] : [];
+}
+
+/**
+ * The water gone from the beach with the four aboard and no boat away with them: the night is lost, whether their light was answered or not (the-night-joined.md, "The night lost"). It was so
+ * only of a light never answered: answered, or the friends met early, she lay there till morning with the four "wanting only his word" (2026-12-30).
+ */
+function waterGone(world: World): void {
+  const l = world.lanterns?.[0], four = world.shoreParties?.find((x) => x.kind === "passengers");
+  if (!world.channel || !l || l.dry || l.until === undefined || world.t < l.until || world.service?.how === "take-off" || world.service?.ended) return;
+  if (four?.where === "ship" && !onErrand(world, "land")) l.dry = true;
+}
+
 /** The last of the water gone from before the beach with no boat of ours there to find it: the captain is told once who is left, in passing if she is under way. */
 function ebbedAway(world: World, p: ShoreParty): Said[] {
   const f = p.ferried!, v = ours(world);
@@ -426,6 +449,9 @@ export function ferryBack(world: World, l: Landing): void {
 
 /** One step of it. */
 export function stepFerry(world: World): Said[] {
+  waterGone(world);
+  const done = soldiersOf(world);
+  if (done?.where === "ship" && done.ferried?.jolly) return jollyHome(world, done);
   const p = soldiersOf(world);
   if (!p || p.where !== "ashore") return [];
   watchForHer(world);

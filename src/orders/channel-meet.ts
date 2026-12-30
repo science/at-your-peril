@@ -17,7 +17,7 @@ import { soldiersGone, soldiersOf } from "./ferry.ts";
 import { placeOf } from "./landing.ts";
 import { ours, type World } from "./world.ts";
 
-export type Meets = { ok: true; /** From the beach to where she will lie (nautical miles). */ nm: number; /** The boats away already, who are to be told of it, and those alongside. */ away: string[]; near: string[]; /** It is dark, and a lantern shows. */ night: boolean; /** The jolly boat is at that work, and none has the light at the bar. */ dark: boolean }
+export type Meets = { ok: true; /** From the beach to where she will lie (nautical miles). */ nm: number; /** The boats away already, who are to be told of it, and those alongside. */ away: string[]; near: string[]; /** It is dark, and a lantern shows. */ night: boolean; /** The four are aboard yet, and it was not said before. */ four?: true; /** The jolly boat is at that work, and none has the light at the bar. */ dark: boolean }
   | { ok: false; why: "no bar" | "nobody" | "in the wood" | "gone" | "outside" } | { ok: false; why: "shut"; opens: number };
 
 export function meetOutside(world: World): Meets {
@@ -30,8 +30,10 @@ export function meetOutside(world: World): Meets {
   if (shut) return { ok: false, why: "shut", opens: shut.opens };
   if (soldiersGone(world)) return { ok: false, why: "gone" };
   f.outside = true;
+  const four = !f.toldFour && !!world.shoreParties?.some((x) => x.kind === "passengers" && x.where === "ship");
+  if (four) f.toldFour = true;
   delete f.held;
   const jolly = f.jolly && !f.jolly.then;
   const away = boatsAway(world), near = [...(ours(world).boatRope ? [boatName(ours(world).cls, ours(world).boatRope!.vessel)] : []), ...(guideAway(world) ? [] : ["jolly boat"])].filter((n) => !away.includes(n));
-  return { ok: true, nm: Math.hypot(at.x - to.x, at.y - to.y) / NAUTICAL_MILE, away, near, night: lightsShow(lightNow(world)), dark: !!jolly && !guideAway(world) };
+  return { ok: true, ...(four ? { four: true as const } : {}), nm: Math.hypot(at.x - to.x, at.y - to.y) / NAUTICAL_MILE, away, near, night: lightsShow(lightNow(world)), dark: !!jolly && !guideAway(world) };
 }

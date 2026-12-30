@@ -434,8 +434,10 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
       if (afloat) tables.push(BOAT_AWAY);
       else tables.push(HOISTED_OUT);
       if (ctx.service === "take-off") tables.push(FETCHED);
-      if (afloat) tables.push(PUT_OFF.map(([re]) => [re, "recall the cutter"] as const));
-      if (ctx.service === "land" && !afloat) tables.push(PUT_OFF);
+      // A boat away is called back by it; one that lies in the water at our side is not (2026-12-30: "call off the landing", as he had told the captain to say it, was answered that the cutter was alongside).
+      const away = afloat && !(ctx.service === "land" && ctx.boatsIn);
+      if (away) tables.push(PUT_OFF.map(([re]) => [re, "recall the cutter"] as const));
+      else if (ctx.service === "land") tables.push(PUT_OFF);
       // With no boat away "bring them back" is no recall; the words that can mean nothing else are.
       tables.push(afloat ? RECALLED : RECALLED.slice(0, -2));
       if (ctx.service === "land") tables.push(LANDED);
@@ -464,6 +466,8 @@ export function plainAfter(text: string, ctx: ParseContext): string[] {
 /** Boats by the pair: the orders given to "the boats" or "both boats", to be given each. */
 const TOGETHER: readonly (readonly [RegExp, string])[] = [
   [/^(?:recall|call back|call in|bring back) (?:both |all |our )*boats$|^(?:call|bring|get|order|signal) (?:both |all |our )*boats (?:back|home|off|in|aboard|alongside)$/, "recall"],
+  // Those in the boats, and nobody on the beach (the lead, 2026-12-30).
+  [/^(?:get|bring|call|order|have|want) (?:everybody|everyone|all hands|all our people)(?: (?:in|on board|aboard|to ship))* (?:back|home)(?: (?:in|on board|aboard|to ship|here|now|at once))*$/, "recall"],
   [/^(?:haul|bring|pull|get) up (?:both |all |our )*boats(?: alongside)?$|^(?:haul|bring|pull|get) (?:both |all |our )*boats (?:up|up alongside)$|^haul (?:both |all |our )*boats in$/, "haul up"],
   [/^(?:have|keep|tell|let|order) (?:both |all |our )*boats (?:to )?(?:(?:wait|lie|stay|stand by|come and lie) )?(?:here|alongside)$/, "recall"],
   [/^(?:hoist|get|take) in (?:both |all |our )*boats$|^hoist (?:both |all |our )*boats (?:in|up|aboard)$|^(?:stow|secure) (?:both |all |our )*boats$/, "hoist in"],

@@ -172,7 +172,7 @@ function toldOf(r: Meets & { ok: true }): string {
 
 /** "Have the boats meet us outside" (channel-meet.ts): done, and what there is against it. */
 export function meetOutsideWords(world: World, r: Meets): string {
-  if (r.ok) return `Aye aye, sir. ${toldOf(r)} It's a pull of ${rangeWords(r.nm)} in the dark with the boats full, and we'll have no news of them till they're alongside.${r.dark ? ` ${NO_LIGHT.replace("But she", "And the jolly boat")}` : ""}`;
+  if (r.ok) return `Aye aye, sir. ${toldOf(r)} It's a pull of ${rangeWords(r.nm)} in the dark with the boats full, and we'll have no news of them till they're alongside.${r.dark ? ` ${NO_LIGHT.replace("But she", "And the jolly boat")}` : ""}${r.four ? " We've the four aboard yet, sir." : ""}`;
   switch (r.why) {
     case "no bar": return "There's no bar here to meet them outside of, sir.";
     case "nobody": return "There's nobody on the beach for the boats to fetch, sir.";
@@ -187,7 +187,7 @@ export function meetOutsideWords(world: World, r: Meets): string {
 export function leftBehind(world: World): string | null {
   if (soldiersOf(world)?.ferried?.outside) return null; // they are to come out after her, by his order
   const p = soldiersOf(world), b = p?.ferried?.jolly, boat = errandBoat(world), away = [...(boat ? [boatName(ours(world).cls, boat.id)] : []), ...(b ? ["jolly boat"] : [])];
-  const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" && !tripsFor(world)?.boats.every((t) => t.trips === 0) ? onBeach(world) : 0; // none could be off in time: he has been told that
+  const men = p?.where === "ashore" && p.place && p.ferried!.held !== "told" && p.ferried!.toldLeft !== onBeach(world) && !tripsFor(world)?.boats.every((t) => t.trips === 0) ? onBeach(world) : 0; // none could be off in time: he has been told that
   if (!away.length && !men) return null;
   const boats = away.length ? `The ${away.join(" and the ")}${away.length > 1 ? " are" : "'s"} not back yet, sir` : "", there = men ? `there are ${countWords(men)} of the soldiers on the beach yet` : "";
   return boats && there ? `${boats}, and ${there}.` : boats ? `${boats}.` : `There are ${there.slice("there are ".length)}, sir.`;

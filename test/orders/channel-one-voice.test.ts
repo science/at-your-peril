@@ -135,7 +135,7 @@ describe("fast on the sand near the top of the tide", () => {
       const no = /not come off|here till the morning\. She'll take/.test(g.pilot[0]!), first = g.asked[0]!;
       if (no) expect(first, where).not.toMatch(/should lift|may lift|we'll lay out the kedge|must lighten/); else expect(first, where).not.toMatch(/won't lift|Not on this tide|must lighten/);
     }
-  }, 120_000);
+  }); // a minute and a half on a loaded machine: the suite's own five minutes, and no less
 });
 
 describe("what is said is so", () => {

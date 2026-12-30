@@ -9,7 +9,7 @@ import { aboard, boatWorkInHand } from "../crew/boats.ts";
 import { jollyDoing, nextFor } from "../orders/boat-errand.ts";
 import { boatOfficerOf, mayHaulUp, whereSeen } from "../orders/boat-officer.ts";
 import { boatName, boatOfficerName, boatVessel, landingErrand } from "../orders/boats.ts";
-import { JOLLY } from "../orders/ferry.ts";
+import { JOLLY, soldiersOf } from "../orders/ferry.ts";
 import { friendsKnown } from "../orders/before-light.ts";
 import { seatedIn, type Seated } from "../orders/seats.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -66,6 +66,23 @@ export function boatNow(world: World, id: string): string | null {
   const seen = whereSeen(world, v).where !== "unseen", stage = o?.landing?.stage;
   const doing = !seen ? null : stage === "clearing" || stage === "pulling" ? "pulling in for the beach" : stage === "lying-off" ? (o?.landing?.early ? "lying off the beach till the soldiers come down to it" : "lying off the beach on her oars") : stage === "beached" || stage === "hauling" || stage === "shoving-off" ? "on the sand" : "coming back to us";
   return doing ? `The ${name}'s ${doing}, sir. She went ${errand}.${backWords(world, id)}${next ? ` She's${next.slice(1)}.` : ""}` : `The ${name}'s away ${errand}, sir, and we can't see her from here.${backWords(world, id)}${next ? ` She's${next.slice(1)}.` : ""}`;
+}
+
+/**
+ * Who is in a boat that is away: those he sent in her, and "as far as I know" from when she is at the beach, where nobody aboard can see who goes over her side. Null where what she is doing
+ * says it already (alongside, aboard, or in sight with men in her).
+ */
+export function whoInHer(world: World, id: string): string | null {
+  const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((x) => x.boat === id)?.landing, b = id === JOLLY ? soldiersOf(world)?.ferried?.jolly : undefined;
+  if (!l) return b?.stage === "in" ? "Nobody but her crew, sir." : null;
+  if (ours(world).boatRope?.vessel === id) return null;
+  const her = `${boatOfficerName(ours(world).cls, id)} and her crew`, Her = her.charAt(0).toUpperCase() + her.slice(1), out = l.stage === "clearing" || l.stage === "pulling" || l.stage === "lying-off";
+  if (l.how === "take-off") {
+    const men = world.shoreParties?.find((p) => p.id === l.party)?.name ?? "them";
+    return out && !l.load ? `Nobody but ${her}, sir.` : l.recalled && !l.load ? `${Her}, sir, and nobody else that I know of.` : `${Her}, sir, and as many of ${men} as she'll hold, as far as I know.`;
+  }
+  const p = world.shoreParties?.find((x) => x.id === l.party), who = p?.kind === "passengers" ? `the ${numberWords(p.count)}` : p?.name ?? "the party", Who = who.charAt(0).toUpperCase() + who.slice(1);
+  return out && !l.done ? `${Who}, sir, with ${her}.` : `${Who} went in her, sir, with ${her}. They're ashore by now, as far as I know.`;
 }
 
 /** What is said of a boat alongside on the page's label and in the frame: "the four getting in, two of them in her"; undefined for one lying there with nobody in her but her crew. */

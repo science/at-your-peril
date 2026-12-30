@@ -50,14 +50,14 @@ import { friendsGone, shoreAwaitsAnswer, showLight, unseenWords } from "../order
 import { giveUp, jollyAt, jollyDoing, boatMark, restorer, seatsWords, type BoatWant, type GivenUp } from "../orders/boat-errand.ts";
 import { leaveSeats, seatedIn, takeSeats } from "../orders/seats.ts";
 import { fourRefuse, friendsKnown, hasFour } from "../orders/before-light.ts";
-import { backWords, boatNow, seatedWords } from "../present/boat-now.ts";
+import { backWords, boatNow, seatedWords, whoInHer } from "../present/boat-now.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN, type ShoreParty } from "../orders/landing.ts";
 import { askRockLight } from "../orders/rock-light.ts";
 import { meetOutside } from "../orders/channel-meet.ts";
 import { followsUs } from "../orders/leaving-boat.ts";
 import { sternLanterns } from "../orders/stern-lanterns.ts";
 import { readyBoats } from "../orders/boats-ready.ts";
-import { endFerry, backUnderWay, ferryLeft, tooLateForFour, flatDries, fourEmbark, goesWithFour, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor, tooShoalFor } from "../orders/ferry.ts";
+import { endFerry, backUnderWay, ferryLeft, tooLateForFour, flatDries, fourEmbark, goesWithFour, holdsOf, inTheWood, JOLLY, sendJolly, soldiersGone, soldiersOf, tooLateFor, tooShoalFor, onBeach } from "../orders/ferry.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { courseWords, norm360, POINT } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -233,8 +233,8 @@ function makeOf(world: World, id: string): string {
 }
 
 /** "What's the status of the cutter?" (boat-now.ts): what she is about; away on other work, how she bears; and a boat aboard or not to be told of, where they all are. */
-export function boatAsked(world: World, id: string): string[] {
-  const now = boatNow(world, id);
+export function boatAsked(world: World, id: string, who = false): string[] {
+  const where = boatNow(world, id), people = who && where ? whoInHer(world, id) : null, now = people ? `${people} ${where!.replace(", sir", "")}` : where;
   return now ? [spoken("first-lieutenant", now)] : boatVessel(world, id) ? [spoken("master", makeOf(world, id))] : boatsAnswer(world);
 }
 
@@ -1342,6 +1342,15 @@ function fourElsewhere(world: World, order: Extract<DeckIntent, { kind: "embark"
  * cannot be carried out changes nothing.
  */
 function deckAnswer(world: World, said: DeckIntent): string[] {
+  const out = boatOrdered(world, said), f = soldiersOf(world)?.ferried;
+  // The last of them called back, with men on the beach yet: how many, once.
+  if (said.kind !== "boat" || said.what !== "recall" || !f || f.boat || (f.jolly && !f.jolly.then) || f.left || soldiersGone(world)) return out;
+  const men = onBeach(world);
+  if (!men || f.toldLeft === men || !soldiersOf(world)!.place) return out;
+  f.toldLeft = men;
+  return [`${out[0]} There ${men === 1 ? "is one" : `are ${countWords(men)}`} of the soldiers on the beach yet.`, ...out.slice(1)];
+}
+function boatOrdered(world: World, said: DeckIntent): string[] {
   const order = meant(world, said), x = boatWanted(world, order);
   if (!x) return deckOrder(world, order);
   const { id, want } = x, me = ours(world);
@@ -1364,7 +1373,9 @@ function deckAnswer(world: World, said: DeckIntent): string[] {
   if (want === "bar" && !soldiersOf(world)?.ferried?.jolly?.load) answer[0] = answer[0]!.replace("as soon as she has put her soldiers aboard", "as soon as she's back");
   const there = want === "man" || want === "bring" ? !!boatVessel(world, id) || me.boats.work?.kind === "hoist-out" : want === "tow" && officerOf(world, id)?.duty === "in-tow";
   if (boatMark(world, id) === before && !there) { restore(); return answer; }
-  return [`${answer[0] ?? ""}${givenUpWords(up)}`, ...answer.slice(1)];
+  // On her way back with a load of them, it is the next trip that she is not to make.
+  const gives = givenUpWords(up).replace("She'll not go in for the soldiers.", officerOf(world, id)?.duty === "returning" || soldiersOf(world)?.ferried?.aboard ? "She'll not go in again for the soldiers." : "$&");
+  return [`${answer[0] ?? ""}${gives}`, ...answer.slice(1)];
 }
 
 function deckOrder(world: World, order: DeckIntent): string[] {
@@ -1480,7 +1491,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "lighten") return [lightenAnswer(world, order)];
   if (order.kind === "guide") { const sent = sendGuide(world, order.want); return [`${order.boat && sent.ok ? "The jolly boat will do it better, sir: she draws less, and we want the cutter for other work. " : ""}${guideWords(order.want, sent)}`]; }
   if (order.kind === "measure") return [measureAnswer(world, order)];
-  if (order.kind === "land" && landingToMake(world) && friendsGone(world)) return [`First lieutenant: ${oneNight(world) ? "There's no water left for a boat to come to that beach, sir, and they've gone up from it" : "It's past nine, sir, and their friends have gone home"}: there's nobody to land them to.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`];
+  if (order.kind === "land" && landingToMake(world) && friendsGone(world)) return [`First lieutenant: ${oneNight(world) ? "There's no water left for a boat to come to that beach, sir" : "It's past nine, sir, and their friends have gone home: there's nobody to land them to"}.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];
   if (order.kind === "land" || order.kind === "take-off") {
     // The surf too rough for her, and his question not answered (T178 part 2): he asks before the boat is called away.

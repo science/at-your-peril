@@ -8,7 +8,7 @@ import { guideAway } from "../orders/channel.ts";
 import { soldiersGone, soldiersOf } from "../orders/ferry.ts";
 import { oneNight } from "../orders/surf-counsel.ts";
 import { ours, type World } from "../orders/world.ts";
-import { hour, woodBeaten } from "./sand-words.ts";
+import { hour, restBeaten, woodBeaten } from "./sand-words.ts";
 import { gotAwayWords, seenThereWords } from "./shut-in-words.ts";
 import { firstLieutenantOf } from "./speaker.ts";
 
@@ -58,15 +58,16 @@ export function nightOutWords(world: World): string[] {
 export function nightLostWords(world: World): string[] {
   const men = soldiersOf(world), four = world.shoreParties?.find((p) => p.kind === "passengers");
   if (!oneNight(world) || !men || !world.service?.ended || four?.where !== "ship") return [];
-  const all = theCount(men.count);
+  // Some of them brought off, though the four were never landed: those are aboard, and it is told of the rest alone.
+  const all = theCount(men.count), n = men.ferried!.aboard, left = men.count - n, wood = !n ? [woodBeaten(all)] : left ? [restBeaten(theCount(left))] : [];
   if (ours(world).ship.aground) return [
     `You leave it to ${firstLieutenantOf(world)} to get her off with the flood, who has every man on deck that can find a rope to haul upon. You go below and tell the count yourself that there is no other night for it, and that he and the others must go back with you to Jersey, and he asks you whether he may come on deck and help them to haul.`,
-    woodBeaten(all),
+    ...wood,
   ];
   const lay = whileAground(world);
   return [
-    `Mr Penhallow takes her out, and by ${hour(world.t + OUT_OF_SIGHT)} you can no longer make out the land astern. You go below and tell the count yourself that there is no other night for it, and that he and the others must go back with you to Jersey. He asks you only whether the men on the beach can have seen the ship.${lay ? ` She was ${lay.words}, and you tell him that they may have.` : ""}`,
+    `Mr Penhallow takes her out, and by ${hour(world.t + OUT_OF_SIGHT)} you can no longer make out the land astern. You go below and tell the count yourself that there is no other night for it, and that he and the others must go back with you to Jersey. ${n ? `He asks you how many of M. de Kergoat's men are aboard, and you tell him that ${left ? `there are ${countWords(n)} of them` : "they are all aboard"}.` : "He asks you only whether the men on the beach can have seen the ship."}${lay && !n ? ` She was ${lay.words}, and you tell him that they may have.` : ""}`,
     ...gotAwayWords(world),
-    woodBeaten(all),
+    ...wood,
   ];
 }

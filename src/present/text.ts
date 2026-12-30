@@ -1806,7 +1806,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "leave-the-night":
       return end(f.last === "only" ? "There's no other night, sir. That wood's to be beaten at daybreak, and there are a hundred and twenty men there who are looking for us." : "This is the last of the three nights, sir: they'll not come down again.");
     case "friends-gone":
-      return end(f.last === "only" ? `The water's gone from before that beach, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}. No boat can come to them now, and there's no other night for it.` : `It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
+      return end(f.last === "only" ? `The water's gone from before that beach, sir, and ${f.aboard ? "we've the passengers aboard yet" : f.seen ? "we never answered their light" : "we've not had their light"}. No boat can come to them now, and there's no other night for it.` : `It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
     case "leave-the-day":
       return end(`The wind's down to a moderate breeze, sir, and she has held ${f.at === "anchor" ? "at her anchors" : "her own"} this hour past.`);
     case "make-for-port": {
@@ -1898,7 +1898,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return `We're running away from our own boat, sir: ${knotsWords(Number(f.kn))} to the ${f.toward}, and the ${f.name} left us ${rangeWords(byEye(Number(f.nm)))} back. They'll look for us where they left us. ${f.place ? `Shall we stand back, and lie off ${f.place} for her?` : "Shall we heave to for her?"}`;
     case "boat-no-nearer":
       if (f.unseen === "yes") return `The ${f.name} should be coming back to us, sir, and we can't see her.${f.remedy === "heave-to" ? " Shall we heave to for her?" : ""}`;
-      return `The ${f.name}'s trying to come back to us, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes.${f.remedy === "heave-to" ? " Shall we heave to for her?" : f.remedy === "close" ? " Shall we run down to her?" : ""}`;
+      return `The ${f.name}'s trying to come back to us, sir, and has got no nearer these ${countWords(Number(f.minutes))} minutes.${f.remedy === "heave-to" ? " Shall we heave to for her?" : f.remedy === "close" ? " Shall we run down to her?" : f.fast === "tide" ? " The tide's against her: she must pull till it slackens, and we'll keep a line ready for her." : f.fast === "sands" ? " There's no room to weigh and go to her among these sands: we'll keep a line ready for her." : f.fast ? " We could weigh, and run down to her. (weigh anchor)" : ""}`;
     case "boat-waiting":
       // Waiting at the end of her course; or the captain ordered her hoisted in, or laid aboard or grappled (R7).
       if (f.why === "not-alongside") return end(`The ${f.name ?? "boat"}'s not alongside, sir.`);

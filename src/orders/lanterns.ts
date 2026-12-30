@@ -29,6 +29,8 @@ export interface Lantern {
   flashes: number;
   /** Unanswered, its people go home at this hour (s; the user, 2026-12-26: "if the land party doesn't get a signal back by 9pm they leave for the night"). */
   until?: number;
+  /** Answered or met early, and all the same the water went from the beach with the passengers aboard yet: there is no landing them now (ferry.ts, `waterGone`). */
+  dry?: true;
   /** Our one light was shown them before the level began: they wait for the boat, and show theirs to bring her in. */
   expecting?: true;
   /** When it saw our answer (game time), and the lights it counted in it; until then it goes on flashing. */
@@ -72,7 +74,7 @@ function groupAt(l: Lantern, t: number): { group: number; into: number } | null 
 }
 
 /** Whether its people had no answer from us by their hour, and have gone home for the night. */
-export const goneHome = (l: Lantern, t: number): boolean => l.until !== undefined && t >= l.until && l.answered === undefined && l.met === undefined;
+export const goneHome = (l: Lantern, t: number): boolean => !!l.dry || (l.until !== undefined && t >= l.until && l.answered === undefined && l.met === undefined);
 
 /** Whether the friends of the landing in hand have gone home so. */
 export const friendsGone = (world: World): boolean => (world.lanterns ?? []).some((l) => goneHome(l, world.t));

@@ -1221,7 +1221,7 @@ function parseWords(text: string, ctx: ParseContext): ClauseParse {
   if (deck) return { status: "exact", intent: deck };
   // What a boat of ours is doing (the user's play, 2026-12-29: "what's the status of the cutter?" was not understood), before "away" or "left" in it is read as an order.
   const boat = boatAskedAfter(text);
-  if (boat) return { status: "exact", intent: { kind: "ask", about: "boat", of: boat } };
+  if (boat) return { status: "exact", intent: { kind: "ask", about: "boat", of: boat, ...(/^who is in /.test(text) ? { who: true as const } : {}) } };
   const on = readKeepOn(text) ?? readMoveOn(text) ?? readMoveTo(text);
   if (on) return { status: "exact", intent: on };
   const successes = new Map<string, Intent>();

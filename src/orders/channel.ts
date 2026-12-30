@@ -552,8 +552,9 @@ export const BOAT_AHEAD = 100;
  */
 export function outByLine(world: World, from: { x: number; y: number }, to: { x: number; y: number }): { x: number; y: number } | null {
   if (!world.channel) return null;
-  const a = byTheLine(from).along;
-  return a > BAR_FROM && byTheLine(to).along < BAR_FROM ? onTheLine(Math.max(BAR_FROM - 1, a - BOAT_AHEAD)) : null;
+  // Always ahead of her: held at the bar's outer edge it came abeam of her there, and she pulled to and fro after it for an hour (2026-12-30).
+  const a = byTheLine(from).along, b = byTheLine(to).along;
+  return a > BAR_FROM && b < BAR_FROM ? onTheLine(Math.max(b, a - BOAT_AHEAD)) : null;
 }
 
 /**

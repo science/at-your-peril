@@ -151,7 +151,7 @@ export function surfChecks(world: World): Seen[] {
 /** Nine o'clock, no light shown them, and the friends gone home: the first lieutenant says so, once, and asks whether to leave it till tomorrow. */
 export function goneChecks(world: World): Seen[] {
   if (!landingToMake(world) || !friendsGone(world) || whyNotAnotherNight(world) !== null) return [];
-  const facts = { gone: "yes", ...(lastSeenLantern(world) ? { seen: "yes" } : {}), ...lastNight(world) };
+  const facts = { gone: "yes", ...(world.lanterns?.some((l) => l.dry) ? { aboard: "yes" } : lastSeenLantern(world) ? { seen: "yes" } : {}), ...lastNight(world) };
   return [noticed("friends-gone", { due: world.t, facts, matter: "our friends gone home", proposal: { kind: "another-night" } })];
 }
 

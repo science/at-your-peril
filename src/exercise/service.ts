@@ -84,7 +84,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return night.shelled ? firedOn(out, night) : out;
   }
   const tried = recordAttempt({ ...out, service }, SERVICE);
-  tried.service = { ...tried.service, evening: "The night of the 28th was lost, and with it the hundred and twenty men who were waiting upon that beach: the service has failed. (It is to be played again, from the afternoon of the 28th.)" };
+  tried.service = { ...tried.service, evening: `The night of the 28th was lost, ${!night.brought ? "and with it the hundred and twenty men who were waiting upon that beach" : "with the four never put ashore, for all the men who were brought off that beach"}: the service has failed. (It is to be played again, from the afternoon of the 28th.)` };
   return tried;
 }
 

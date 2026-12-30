@@ -98,5 +98,5 @@ export function lostWords(world: World, o: { how: "filled" | "daylight"; landed:
     : `By ${at} it is broad day, ${bar && bar.from > world.t ? "the water has gone from the bar" : "the tide has turned with her still fast upon the bank"}, and she must sit down upon the sand for a second time where everybody can see her. A battalion has come down from the road, and is drawn up along the head of the beach${fires ? ", on either side of a gun which is fired into her once in every minute" : ""}. When the ebb has gone out they will have only to walk to her.`;
   const boats = n ? `You send ${theCount(n)} soldiers to the boats before anybody else, because the French shoot such men when they take them, and as many of your wounded with them as there is room for.` : "You send the wounded away in the boats, with as many of the hands as there is room for.";
   const end = `${boats} ${first} throws the signal book overboard with a shot in the cover, and comes back to you, and when the last boat is away you have the colours hauled down, to save the lives of those who are left.`;
-  return [saw, ...(!o.landed && men && o.how === "daylight" ? [woodHeard(theCount(men.count))] : []), end];
+  return [saw, ...(!o.landed && men && o.how === "daylight" && men.count > n ? [woodHeard(n ? `${theCount(men.count - n)} whom you had to leave` : theCount(men.count))] : []), end];
 }

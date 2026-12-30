@@ -187,8 +187,8 @@ export const FINDINGS = {
   // again when she has run a good deal further.
   "leaving-boat": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE, stops: true, presses: true },
   // The first lieutenant's (T247): she is coming back to us and has got no nearer for some minutes; he offers to heave to for her, or run down to her.
-  // Said at longer and longer times: a boat lying dry behind the sands was told of thirty-three times in one night (2026-12-28).
-  "boat-no-nearer": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: { after: 180, factor: 2, cap: 3600 } },
+  // Said once: a boat lying dry behind the sands was told of thirty-three times in one night (2026-12-28), and at longer and longer times it was still the same words (2026-12-30).
+  "boat-no-nearer": { role: "first-lieutenant", nature: "objective", about: "boats", closedBy: "cause", reask: ONCE },
   // The master's (under-way.md, U3 and U5), the captain conning her: she lies stalled under orders that
   // mean her to sail, and he offers to get her under way; or, the sails the captain's, she gripes up and
   // carries her helm hard a-weather, and he asks to brail up the spanker.

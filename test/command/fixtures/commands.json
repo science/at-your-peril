@@ -6334,7 +6334,6 @@
         "is the cutter in sight?",
         "has the cutter gone yet?",
         "when will the cutter shove off?",
-        "who is in the cutter?",
         "are the passengers in the cutter yet?",
         "why hasn't the cutter left?"
       ],
@@ -6342,6 +6341,26 @@
         "what's holding the cutter up?",
         "the cutter seems to be taking her time. What is she at?"
       ],
+      "model": []
+    },
+    {
+      "id": "ask-boat-who",
+      "section": "questions",
+      "status": "active",
+      "canonical": "who is in the cutter?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "boat",
+          "of": "first-cutter",
+          "who": true
+        }
+      },
+      "lexicon": [
+        "who is in the cutter?"
+      ],
+      "jev": [],
       "model": []
     },
     {
