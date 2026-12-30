@@ -72,8 +72,12 @@ const ON_LAND = /^what(?:'s| is| are| do| can) (?:(?:that|this|it|those|we|you|i
 
 const any = (fs: readonly RegExp[], said: string) => fs.some((f) => f.test(said));
 
+/** "How long would it take to weigh?", "how long to get the anchor up?" (T284). */
+const WEIGH = /^how (?:long|soon|quickly)(?: (?:will|would|does|can|could|is))?(?: (?:it|we|you|she))?(?: (?:take|need|be))?(?: (?:us|you|her))?(?: (?:to|for))? (?:weigh(?:ing)?|(?:get|getting|have|heave|bring|raise|raising)(?: up)? the anchor)(?: anchor| the anchor)?(?: (?:up|off the bottom|now|from here))*$/;
+
 /** The question, or null when it is none of these. */
 export function readPlainAsk(said: string): Intent | null {
+  if (WEIGH.test(said)) return { kind: "ask", about: "anchor", of: "weigh" };
   if (any(TRIPS, said)) return { kind: "ask", about: "party", of: "trips" };
   if (any(TAKES, said)) return { kind: "ask", about: "party", of: "trip" };
   if (any(CARRIES, said)) return { kind: "ask", about: "party", of: "holds" };

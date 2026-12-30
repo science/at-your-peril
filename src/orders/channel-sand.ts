@@ -72,13 +72,17 @@ function verdict(world: World, over: number | null): SandVerdict["says"] {
 /** In the morning, with her bowers dug in and the hands heaving, she wants so much the less (m). */
 const hoveUpon = (world: World): number => { const n = world.channel!.night; return n && world.t > n.low && n.readied?.includes("bowers") ? BOWERS : 0; };
 
+/** What he has to say of it, for telling once: of this grounding, and of this tide; and that she stays, when he had said otherwise, is a thing by itself (T284: the morning's tide failed her, and he had said "she stays" the evening before). */
+const sandMatter = (world: World, says: SandVerdict["says"], s: { since: number; was?: string }): string =>
+  `${says}|${Math.round(s.since)}${world.channel?.night && world.t > world.channel.night.low ? "|morning" : ""}${says === "stays" && s.was ? "|after" : ""}`;
+
 /** Kept as he finds it, once she has done running up the sand. */
 function keepVerdict(world: World, sand: OnSand | null): void {
   const c = world.channel;
   if (!c || !sand) return;
   const says = !sand.lifts ? "stays" as const : sand.near ? "near" as const : "lifts" as const, was = c.sand && world.t - c.sand.last < LETS_DOWN ? c.sand : undefined;
   // Only what he has told: she is still working up the sand as he looks at it.
-  const told = (x: "lifts" | "near") => !!world.officers.memory[`on-the-sand|${x}|${Math.round(was!.since)}`];
+  const told = (x: "lifts" | "near") => !!world.officers.memory[`on-the-sand|${sandMatter(world, x, was!)}`];
   const changed = was && was.says !== says && was.says !== "stays" && told(was.says) ? was.says : was?.was;
   c.sand = { since: was?.since ?? world.t, last: world.t, says, ...(changed && says === "stays" ? { was: changed } : {}) };
 }
@@ -191,7 +195,7 @@ export function sandChecks(world: World): Seen[] {
     keepVerdict(world, sand);
     out.push(noticed("on-the-sand", {
       // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28); but not each time that the flood lifts her and lets her down again upon the same bank.
-      grace: PILOT_LOOKS, proposal: null, matter: `${sand.near ? "near" : sand.lifts ? "lifts" : "stays"}|${Math.round(world.channel!.sand!.since)}`,
+      grace: PILOT_LOOKS, proposal: null, matter: sandMatter(world, world.channel!.sand!.says, world.channel!.sand!),
       facts: { ...(sand.near ? { near: "yes" } : {}), ...(!sand.lifts && world.channel!.sand!.was ? { was: world.channel!.sand!.was } : {}), ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(world.channel?.night && world.t > world.channel.night.low ? { morning: "yes" } : {}), ...(ours(world).crew.moored ? { moored: "yes" } : sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
     }));
   }

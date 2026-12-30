@@ -50,6 +50,12 @@ export function yesAndMore(line: string): string[] | null {
   return m && /^\s*yes\b/i.test(line) && !NOT_APART.test(rest) && !/\b(?:later|yet|soon|after|before|first|when|till|until|but|think|suppose)\b/i.test(rest) ? ["yes", rest] : null;
 }
 
+/** "No, a little further yet", "no, keep them below": the no is done, and the rest is read by itself. Null for any other line. */
+export function noAndMore(line: string): string[] | null {
+  const m = /^\s*no(?:\s*,?\s+(?:sir|mr\.? \w+|thank you|thanks))?\s*[,.;:!]+\s*(?:and\s+|but\s+)?(?=\S)/i.exec(line), rest = m ? line.slice(m[0].length) : "";
+  return rest && !/^(?:no|yes|aye|wait|sorry)\b/i.test(rest) ? ["no", rest] : null;
+}
+
 const WALK = /^(?:right |well |now |then |i think )*(?:i'm |i am |i'll |i will |i shall |we'll |let's |let us |let me |i want to |i'd like to |take me )?(?:go(?:ing)?|come|coming|get|head(?:ing)?|step(?:ping)?|be|run|walk|up we go)? ?(?:back |straight )*(up on deck|on deck|up to the deck|to the deck|up top|down below|below|down to (?:my|the) cabin|to my cabin)(?: (?:now|again|then|myself|with me|with you|together|we go|for a (?:look|while|moment)))*(?: (?:i want|i'd like|and|to|so|where)\b.*)?$/;
 /** "Let's go up on deck, I want to see it for myself": where he is going; null when it is no walk of his. */
 export function walkSaid(words: string): "deck" | "below" | null {

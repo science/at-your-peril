@@ -1185,7 +1185,7 @@ ${more("towing.md")}`,
                               broadside to bear on the battery, and he holds it so
   carry out the kedge         (or lay out the stream anchor, kedge her off): the launch rows it out
                               a cable ahead, astern, to windward or "to the west"; then heave in
-  how is she riding?          (or where is the anchor? is it up yet? how do I stop her jerking?)
+  how is she riding?          (is the anchor up yet? how long to weigh? how do I stop her jerking?)
 
 At anchor she swings to the wind and the tide. A long scope and good ground (sand, mud) hold best;
 rock worst. An anchor let go holds nothing till she has drifted back and drawn its cable taut. Left
@@ -2200,7 +2200,8 @@ What you may hear back:
   I don't understand, sir.    no tier could place it. Try the forms in help, or other words.
 You may speak in whole sentences, and give two orders in one breath: "South, and keep them lined
 up"; "yes, and send the little boat after her" does both. After an officer's advice, "do that then"
-or "do as the pilot says" gives the order he put in brackets.
+or "do as the pilot says" gives the order he put in brackets, or the course the pilot last called.
+"Yes, give him the men" is a yes, and "no, a little further yet" a no.
 Negatives are never carried out unasked, and questions ("how's the wind?") are answered.
 A slip of the pen is put right when the line makes no sense as typed and does with one word of
 five letters or more mended by a letter ("lay the hoy alonside"). The readback names the order

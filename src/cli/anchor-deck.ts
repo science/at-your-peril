@@ -206,6 +206,13 @@ function heaveInAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   return `${LIEUTENANT}Man the capstan, aye aye, sir: heaving in to ${o.scope === "short" ? "a short stay" : fathomWords(to)}.`;
 }
 
+/** "How long would it take to weigh?": the anchors she rides to, and nothing done (T284). */
+export function weighTakesAnswer(v: Vessel, world: World): string {
+  const down = tackleOf(v).filter((x) => x.where === "down" && !x.lead);
+  if (!down.length) return notAnchored(world, v).replace(/^[^:]+: /, "");
+  return `About ${minutesWords(Math.max(...down.map((x) => freeIn(world, x))))}, sir, from the word to ${down.length > 1 ? "the anchors being" : `${anchorWords(down[0]!.id)} being`} off the bottom, and ${minutesWords(CAT_S)} more to cat it. She'll move as soon as it's off the bottom. (weigh anchor)`;
+}
+
 function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   // "Weigh anchor" with none named weighs every anchor she rides to (T90), as getting under way does (weighThen).
   const all = o.anchor ? [] : tackleOf(v).filter((x) => x.where === "down" && !x.lead);

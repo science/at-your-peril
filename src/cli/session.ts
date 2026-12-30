@@ -41,6 +41,7 @@ import { questionCannotWait } from "../orders/stops.ts";
 import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
+import { weighTakesAnswer } from "./anchor-deck.ts";
 import { leadAskedAt, ridingAnswer, snubbingAnswer } from "../orders/anchor-watch.ts";
 import { anchorWhenThere, weighThen, weighingNow, tackleOf } from "../orders/anchors.ts";
 import { anchorName, FATHOM } from "../ship/ground-tackle.ts";
@@ -128,7 +129,7 @@ import { adviseCaptain, answerQuestion, askOfRake, matterOf, offerLeaveStruck, c
 import { settles } from "../orders/settles.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { pilotsWord, type PilotsWord } from "../orders/pilots-word.ts";
-import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
+import { afterYes, askedApart, ifLight, courseThen, doesThat, doesThatAnd, noAndMore, walkSaid, yesAndMore, yesThen } from "../command/captain-said.ts";
 import { interpretReply, isSpeakFreely, replyOffline, saidOver } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
 import { eventRecord, startRecord, stateRecord, STATE_EVERY, type JournalRecord } from "./journal-record.ts";
@@ -856,7 +857,7 @@ function slipsPutRight(s: Session, line: string): string {
 function goOnAfterQuestion(s: Session, typed: string): void {
   if (!s.clock.paused) return;
   if (s.askedBelay || s.clarified !== undefined || s.askedHowFar || s.askedNext) { s.held = true; return; }
-  if (typed.trim().toLowerCase().split(/\s+/)[0] === "pause" || s.clock.world.officers.inquiry || s.dayEnded || s.quit) return;
+  if (CLOCK(typed).trim().toLowerCase().split(/\s+/)[0] === "pause" || s.clock.world.officers.inquiry || s.dayEnded || s.quit) return;
   resume(s.clock);
 }
 
@@ -898,7 +899,9 @@ function saidApart(s: Session, line: string): string[] | null {
     if (replyOffline(line) || (q && (choiceAnswer(q, line) || saidOver(asked, line)))) return null;
     if (doesThat(line)) return ["yes"];
     const rest = afterYes(line, asked, (l) => placed(s, l));
-    return rest === null ? yesThen(line) ?? (proposed ? yesAndMore(line) : null) : rest ? ["yes", rest] : ["yes"];
+    // With Jev to read it, an answer to a question goes to him whole; without him the yes or the no is taken, and the rest read by itself (T284: "yes, give him the men").
+    const alone = proposed || !s.providers?.jev;
+    return rest === null ? yesThen(line) ?? (alone ? yesAndMore(line) ?? noAndMore(line) : null) : rest ? ["yes", rest] : ["yes"];
   }
   const a = s.advised, does = a && world.t - a.t <= ADVICE_HOLDS ? doesThatAnd(line) : null;
   if (does && (does.who === "any" || does.who === a!.who)) return [a!.order, ...(does.rest ? [does.rest] : [])];
@@ -970,8 +973,11 @@ const SAIL_NOW = {
   anchor: "Aye aye, sir: I'll set the sail as soon as the anchor's up, then, and not wait for the line.",
 };
 
-function runLine(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
-  const line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
+/** "Stop the clock", "start the clock": the game's own controls, in the words that are first thought of (T284). */
+const CLOCK = (typed: string): string => { const m = /^\s*(?:(stop|pause|hold|freeze)|(start|resume|restart|run|unpause)) (?:the )?(?:clock|time|game)\s*[.!]*\s*$/i.exec(typed); return m ? (m[1] ? "pause" : "resume") : typed; };
+
+function runLine(s: Session, said: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
+  const typed = CLOCK(said), line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
   // Asked to leave him alone, or to call him if there is anything: time runs on till there is (left-alone.ts).
   const peace = given === undefined && answered === undefined ? leftAlone(line) : null;
   // The clock is to run in any case: he goes below as it does.
@@ -1287,7 +1293,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         return [...deckSaid.map((l) => l.replace(before, inquiryWords(world.officers.inquiry!, world))), ...drain(s)];
       }
     }
-    const directive = others ?? reply.directive;
+    let directive = others ?? reply.directive;
+    // "Heave to and wait for her": the wait lies to of itself, and she was hove to twice over (T284). With no boat to wait for, she is hove to.
+    if (directive.intent.kind === "heave-to" && directive.then?.intent.kind === "wait-for") directive = directive.then.intent.what === "boat" && !errandBoat(world) && !boatsOut(world) ? { intent: directive.intent } : directive.then;
     // "Wait for the light" (T218): she lies to, and time runs on to it.
     if (directive.intent.kind === "wait-for") {
       note(s, { kind: "order" });
@@ -1326,6 +1334,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
       if (compiled.ask === "depth" && compiled.of === "deep") return [...deckSaid, deepWaterAnswer(world)];
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
+      if (compiled.ask === "anchor" && compiled.of === "weigh") return [...deckSaid, spoken("first-lieutenant", weighTakesAnswer(ours(world), world))];
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "snubbing") return [...deckSaid, spoken("master", snubbingAnswer(world, ours(world)))];
       if (compiled.ask === "tide" && compiled.of === "early") { const a = tooEarlyAnswer(world); return [...deckSaid, spoken(a.who, a.words)]; }

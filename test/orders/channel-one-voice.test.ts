@@ -198,3 +198,41 @@ describe("what is said is so", () => {
     expect(harmLine(g.w)).toBe(" The field-piece never put a ball into her, though it cut her rigging.");
   });
 });
+
+describe("a newcomer's words for orders that there are", () => {
+  const outside = () => { const w = laid(); Object.assign(ours(w).ship, onTheLine(-2600, 100), { heading: 180, u: 1.5 }); w.t = at(15, 30); return w; };
+  const pool = keptWorld(() => {
+    const w = laid(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }); w.t = at(18);
+    Object.assign(ours(w).ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); execute(s, "let go the anchor"); runTo(s.clock, w.t + 200); return w;
+  });
+  const said = (w: World, line: string) => say(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), line);
+  it.each<[string, RegExp]>([
+    ["what bearing is the spire?", /The ruined spire bears /], ["keep her as close to the wind as she'll go", /Full and by/], ["tack the ship and steer for the entry", /Ready about, sir\. Aye aye\. Then make for the entry/],
+    ["bring her to anchor in the pool", /The pool's/], ["which way does the tide run?", /The tide sets to the eastward/], ["which side is the deeper water?", /by the chart, from where I put us/],
+    ["how long to reach the entry?", /about twenty minutes/], ["how many men did we lose?", /We've lost no men/], ["stop the clock", /^Paused\.$/], ["should we tack?", /She'll stay/], ["what light have we left?", /It will be dark in/],
+    ["get the boats ready for hoisting out", /Clear away the cutter/], ["stand in now, keeping the white rock in line with the mill", /Make for the entry/], ["heave to and wait for her", /Heave to, aye aye, sir\.$/],
+  ])("outside, by day: %s", (line, is) => expect(said(outside(), line)).toMatch(is));
+  it.each<[string, RegExp]>([
+    ["what bearing is the spire?", /too dark to take a bearing/], ["give them one light in answer", /One light toward the shore/], ["how long would it take to weigh?", /^Mr Robert Ashby, first lieutenant: About six minutes, sir/],
+    ["heave short on the anchor", /heaving in to a short stay/], ["turn her head to the north by west, ready to go out", /bring her head round to north by west/], ["turn her round with the sweeps till she heads south by east", /round to south by east/],
+    ["send the cutter back for as many soldiers as she'll hold", /of the soldiers/], ["slip the best bower", /Slip the cable/], ["row astern with the sweeps", /The sweeps are in/],
+  ])("in the pool, in the dark: %s", (line, is) => expect(said(pool(), line)).toMatch(is));
+  it("a yes or a no with more after it is a yes or a no", () => {
+    for (const [line, is] of [["yes, give him the men", "yes"], ["no, a little further yet", "no"], ["no, keep them below out of the shot", "no"]] as const) {
+      const w = pool(), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+      w.officers.inquiry = { kind: "boats-to-come", role: "first-lieutenant", at: w.t, facts: { boats: "the cutter" }, proposal: { kind: "heave-to" } } as never;
+      const got = say(s, line); expect(w.officers.inquiry, `${line}\n${got}`).toBeFalsy(); expect(is === "no" ? /Very good|Aye/.test(got) : !/^Officer of the watch: I don't/.test(got), got).toBe(true);
+    }
+  });
+});
+
+it("the morning's tide failing her is told, though he had said the evening before that she stayed", () => {
+  const w = laid(), me = ours(w);
+  Object.assign(me.ship, onTheLine(-700, 55), { heading: 140, u: 0, v: 0, r: 0 }); me.lights = "darkened"; for (const x of Object.values(me.ship.sails)) x.stage = "furled";
+  w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; w.t = at(17, 32);
+  const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), said: string[] = [];
+  const run = (minutes: number) => { for (let k = 0; k < minutes && !s.dayEnded; k++) { runTo(s.clock, w.t + 60); said.push(...tick(s, 0)); if (w.officers.inquiry) execute(s, "no"); } };
+  run(8); w.t = at(22, 50); run(65); w.t = at(27, 40); run(150);
+  const pilot = said.filter((l) => /Pilot\)?: /.test(l)).join("\n");
+  expect(pilot).toMatch(/not come off this tide[^]*she'll lift at about[^]*(?:I was out in it|She hasn't lifted)/);
+}, 120_000);
