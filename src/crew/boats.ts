@@ -104,8 +104,11 @@ export interface BoatsState {
   veered?: { boat: string; room: string }[];
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
-  /** A boat to be hoisted out when the work in hand is done (T58: "tow the cutter and jolly boat behind us"); `tow` to be towed astern. */
-  next?: { boat: string; tow?: true; at?: number } | null;
+  /**
+   * The boat whose turn comes when the work in hand is done, one at most: to be hoisted out (T58: "tow the cutter and jolly boat behind us"; `tow`, to be
+   * towed astern), or with `clear` only cleared away ("ready the cutter and jolly boat", the user's UAT, 2026-12-29).
+   */
+  next?: { boat: string; tow?: true; clear?: true; at?: number } | null;
   /** A boat coming back, to be hoisted in as soon as she lies alongside (orders/boats.ts, hoistWaiting). */
   hoistWhenIn?: string;
   /** The same, to be veered astern on her painter when she comes (T247). */
@@ -249,6 +252,14 @@ export function stoveChance(windKn: number, wayKn: number): number {
   return 1 - (1 - seaStove(windKn)) * (1 - wayStove(wayKn));
 }
 
+/** Where hoisting her out starts, `cleared` seconds of her clearing away done: from the booms after the clearing away, at davits that much into the lowering. */
+function outFrom(boat: BoatState, cleared: number): { step: number; done: number } {
+  const davits = boat.stowage !== "booms", done = davits ? Math.min(cleared, DAVIT_CLEAR) : cleared;
+  return done >= stagesOf("hoist-out", boat.stowage)[0]!.seconds - 1e-6 ? { step: 1, done: 0 } : { step: 0, done };
+}
+/** The clearing away done for a boat not in hand (s): all of it, or none. */
+const clearedOf = (boat: BoatState): number => (boat.stage === "cleared away" ? stagesOf("clear-away", boat.stowage)[0]!.seconds : 0);
+
 function begin(boats: BoatsState, id: string, kind: BoatWorkKind, windKn: number, crew: CrewSkill): BoatAnswer {
   const boat = boats.boats[id];
   if (!boat) return { ok: false, why: "no such boat" };
@@ -263,11 +274,8 @@ function begin(boats: BoatsState, id: string, kind: BoatWorkKind, windKn: number
   if (kind === "hoist-in" && boat.stage !== "afloat") return { ok: false, why: "not afloat" };
   if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
   const scale = scaleFor(crew, windKn), stages = stagesOf(kind, boat.stowage);
-  // Where the work starts: cleared away, from the booms after the clearing away, at davits that much into the lowering.
-  const davits = boat.stowage !== "booms";
-  const cleared = clearing ?? (boat.stage === "cleared away" ? (davits ? DAVIT_CLEAR : HOIST_OUT[0]!.seconds) : 0);
-  let step = 0, done = kind === "hoist-out" ? (davits ? Math.min(cleared, DAVIT_CLEAR) : cleared) : 0;
-  if (done >= stages[0]!.seconds - 1e-6) { step = 1; done = 0; }
+  const { step, done } = kind === "hoist-out" ? outFrom(boat, clearing ?? clearedOf(boat)) : { step: 0, done: 0 };
+  if (boats.next?.boat === id) boats.next = null; // her turn has come
   if (kind !== "clear-away") boat.stage = kind === "hoist-out" ? "hoisting out" : "hoisting in";
   boats.work = { boat: id, kind, step, done, scale, announced: false };
   return { ok: true, seconds: secondsLeft(boat, stages, step, done) * scale };
@@ -282,14 +290,17 @@ export function startClearAway(boats: BoatsState, id: string, windKn: number, cr
   return begin(boats, id, "clear-away", windKn, crew);
 }
 
-export type SecureAnswer = { ok: true } | { ok: false; why: "no such boat" | "not cleared away" };
+/** `waited`: she was only waiting her turn, and is struck off. */
+export type SecureAnswer = { ok: true; waited?: true } | { ok: false; why: "no such boat" | "not cleared away" };
 
-/** "Secure the cutter" (T37): a boat cleared away, or being cleared away, is stowed again as she was. */
+/** "Secure the cutter" (T37): a boat cleared away, or being cleared away, is stowed again as she was; one waiting her turn at the tackles has it no longer. */
 export function secureBoat(boats: BoatsState, id: string): SecureAnswer {
   const boat = boats.boats[id];
   if (!boat) return { ok: false, why: "no such boat" };
   const clearing = boats.work?.kind === "clear-away" && boats.work.boat === id;
-  if (!clearing && boat.stage !== "cleared away") return { ok: false, why: "not cleared away" };
+  const waited = boats.next?.boat === id;
+  if (waited) boats.next = null;
+  if (!clearing && boat.stage !== "cleared away") return waited ? { ok: true, waited } : { ok: false, why: "not cleared away" };
   if (clearing) boats.work = null;
   boat.stage = "stowed";
   delete boat.readied;
@@ -303,21 +314,37 @@ export function startHoistOut(boats: BoatsState, id: string, windKn: number, cre
 
 /**
  * "Hoist out the jolly boat" while the hands are at another boat (T58): she is hoisted out when that work is done, one
- * boat at a time; and the boat being hoisted in herself, out again once she is secured (the agent's UAT, 2026-12-19). The seconds are to her in the water and manned, the work in hand's included. One boat waits at most.
+ * boat at a time; and the boat being hoisted in herself, out again once she is secured (the agent's UAT, 2026-12-19). The seconds are to her in the water and manned, the work in hand's included. One boat waits at most;
+ * waiting to be cleared away, or to be hoisted out and not towed, she may be given the greater order.
  */
 export function queueHoistOut(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW, tow = false): BoatAnswer {
+  const nx = boats.next, more = nx?.boat === id && (nx.clear || (tow && !nx.tow));
+  return queue(boats, id, tow ? { boat: id, tow: true } : { boat: id }, !!more, windKn, crew);
+}
+
+/**
+ * "Ready the cutter and jolly boat" (the user's UAT, 2026-12-29): the second is cleared away when the hands have done with the first. As queueHoistOut;
+ * the seconds are to her cleared away.
+ */
+export function queueClearAway(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW): BoatAnswer {
+  if (boats.boats[id]?.stage === "cleared away") return { ok: false, why: "cleared away" };
+  return queue(boats, id, { boat: id, clear: true }, false, windKn, crew);
+}
+
+/** The boat put to wait her turn, if she can; `more`, in place of the lesser order that she waits for already. */
+function queue(boats: BoatsState, id: string, next: NonNullable<BoatsState["next"]>, more: boolean, windKn: number, crew: CrewSkill): BoatAnswer {
   const boat = boats.boats[id], w = boats.work;
   if (!boat) return { ok: false, why: "no such boat" };
   if (!boat.vessel) return { ok: false, why: "not in use" };
   if (boat.stage === "stove") return { ok: false, why: "stove" };
   // Being hoisted in (a hoisting out belayed and swayed back, say), she waits her own turn: out again once secured.
   const again = w?.boat === id && w.kind === "hoist-in";
-  if (!w || (w.boat === id && !again) || boats.next) return { ok: false, why: "in hand" };
+  if (!w || (w.boat === id && !again) || (boats.next && !more)) return { ok: false, why: "in hand" };
   if (!again && !aboard(boat)) return { ok: false, why: "not stowed" };
   if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
-  const scale = scaleFor(crew, windKn);
-  const own = secondsLeft(boat, stagesOf("hoist-out", boat.stowage), 0, 0) * scale;
-  boats.next = tow ? { boat: id, tow: true } : { boat: id };
+  const from = next.clear ? { step: 0, done: 0 } : outFrom(boat, clearedOf(boat));
+  const own = secondsLeft(boat, stagesOf(next.clear ? "clear-away" : "hoist-out", boat.stowage), from.step, from.done) * scaleFor(crew, windKn);
+  boats.next = next;
   return { ok: true, seconds: boatWorkInHand(boats)!.left + own };
 }
 

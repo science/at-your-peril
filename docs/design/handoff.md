@@ -15,6 +15,15 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## Two boats readied in one order (2026-12-29)
+
+The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had the second refused, "The hands are at the tackles already, sir." Tests: `test/cli/two-boats-readied.test.ts`, `test/crew/boats.test.ts`.
+
+- **The one waiting place** (`BoatsState.next`, `src/crew/boats.ts`) says what it is for: `clear`, only cleared away; else hoisted out, and `tow`. `queueClearAway` beside `queueHoistOut`; a boat waiting for the lesser order may be given the greater. `startNext` (`src/orders/boats.ts`) gives her her turn, also when the boat in hand was secured and no work is left. Her crew are told off then, and `BoatMustering` says what they cost the guns.
+- **An order that wants a boat in the water** and does not mind when uses `hoistOutInTurn`: now, or in her turn, whatever she waited for. The landing, the ferry, a prize, the launch for an anchor and the first lieutenant's offer of both boats use it. Before, "land the passengers" with the cutter being cleared away was told that she must be hoisted out first.
+- **"Ready both boats"**, "clear away the boats", "get the boats ready" (`boatsEach`, `plain-service.ts`) are read in every level, and "secure both boats" with none in the water.
+- **Also no longer refused:** hoisting in a boat alongside while the hands are at another (`hoistWhenIn`), and towing one that waits to be hoisted out.
+- **Not mended:** one boat waits at most, so a third is refused, and he says who waits. "Belay that" stops the boat in hand and the one waiting together, though they were ordered apart (T113's rule).
 ## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
 
 - **"Where is the bar?"** (`measure`, `bar-place`; `barPlaceWords`, `channel-words.ts`) and Renouf's note of the entry tell it by where the entry is. **"Draw the sandbar"**, "draw the pool" (`lay-off`, part `bar`; `layOffBar`, `channel-entry.ts`): a mark in pencil like the pool's, rubbed out like it. The test is `test/orders/channel-bar.test.ts`.

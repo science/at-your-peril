@@ -105,8 +105,16 @@ away has her crew mustered as she is manned, armed if she goes to a prize. A pri
 prize stays there, five fewer men in the ship for the rest of the day; so do the five the ship puts
 aboard a prize herself.
 
-The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the
-exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing
+The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile: a second waits her turn.
+`ready the cutter and jolly boat` (or `ready both boats`, `clear away the boats`) clears away the cutter and then
+the jolly boat, and the first lieutenant says when she will be ready and who commands her. Her crew are told off as her
+turn comes. `status` names her: "Clearing away the cutter, three minutes more; the jolly boat after her". Hoist out
+either of them meanwhile and she goes on from where she has got to: the one in hand at once, the one waiting in her turn.
+`secure the jolly boat` while she waits leaves her as she is. One boat waits at a time: while she
+does, a third is refused, and he says who waits. A boat lying alongside and ordered hoisted in while the hands are at
+another comes in when they have done.
+
+In the exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing
 away: a cutter cleared away beforehand is your own foresight, and is hoisted out the sooner. You may
 say `begin boat` with her cleared away.
 
@@ -126,7 +134,8 @@ The first lieutenant stops the hands where they are, and says what becomes of he
 - **In the water, being manned:** the manning stops and she lies alongside. "She's in the water, sir: shall I hoist her
   in?" Yes, and she is hoisted in; no, and she lies there.
 - **A boat being cleared away** (the order `clear away the cutter`) is griped down again, and her crew stand down.
-- **A boat waiting her turn** (ordered while the hands were at another) is struck off with the one in hand.
+- **A boat waiting her turn** (ordered hoisted out, or cleared away, while the hands were at another) is struck off with
+  the one in hand.
 
 Once she is manned and lying alongside she is no longer being hoisted out: belaying her then gets the same question
 about hoisting her in. Whatever she was hoisted out for (a prize to take possession of, a party to land, a tow

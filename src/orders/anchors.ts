@@ -25,7 +25,7 @@ import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
 import { boatOfficerOf, ropeBusy, seaRisk } from "./boat-officer.ts";
-import { boatVessel, hoistOut, hoistOutNext } from "./boats.ts";
+import { boatVessel, hoistOutInTurn } from "./boats.ts";
 import { boatWorkInHand, tooMuchSeaToHoist } from "../crew/boats.ts";
 import { setAllowed } from "./tide-set.ts";
 import { startLayingOut } from "./laying-out.ts";
@@ -1502,9 +1502,10 @@ export function launchNow(world: World, v: Vessel): "free" | LaunchWhy | "too mu
   const afloat = boatVessel(world, id), o = boatOfficerOf(afloat);
   if (afloat) return o?.duty === "in-tow" && o.towedBy === v.id ? "boat astern" : o || v.boatRope?.vessel !== id ? "boat away" : "free";
   const w = v.boats.work, next = v.boats.next;
-  if ((w?.boat === id && w.kind === "hoist-out") || next?.boat === id) return "free";
+  if ((w?.boat === id && w.kind === "hoist-out") || (next?.boat === id && !next.clear)) return "free";
   if (tooMuchSeaToHoist(toKnots(world.wind.meanSpeed))) return "too much sea";
-  return ropeBusy(world, id) || next ? "boats busy" : "free";
+  // Being cleared away, or waiting for it, she is hoisted out from there, whichever boat waits after her.
+  return ropeBusy(world, id) || (next && next.boat !== id && w?.boat !== id) ? "boats busy" : "free";
 }
 
 /** The launch made ready to take the anchor: hoisted out (or next), or alongside already; else why not. */
@@ -1512,9 +1513,9 @@ function launchReady(world: World, v: Vessel, boat: string): { ok: true; seconds
   const now = launchNow(world, v), w = v.boats.work;
   if (now !== "free") return { ok: false, why: now ?? "no boat" };
   if (boatVessel(world, boat)) return { ok: true, seconds: 0 };
-  if ((w?.boat === boat && w.kind === "hoist-out") || v.boats.next?.boat === boat) return { ok: true, seconds: boatWorkInHand(v.boats)?.left ?? 0 };
-  const r = w && !(w.kind === "clear-away" && w.boat === boat) ? hoistOutNext(world, boat, false, true) : hoistOut(world, boat, true);
-  return r.ok ? { ok: true, seconds: r.seconds ?? 0 } : { ok: false, why: "boats busy" };
+  if ((w?.boat === boat && w.kind === "hoist-out") || (v.boats.next?.boat === boat && !v.boats.next.clear)) return { ok: true, seconds: boatWorkInHand(v.boats)?.left ?? 0 };
+  const r = hoistOutInTurn(world, boat, true);
+  return r.ok ? { ok: true, seconds: r.seconds } : { ok: false, why: "boats busy" };
 }
 
 /** Clearing the ship's side, before the launch pulls out (s; ESTIMATE). */

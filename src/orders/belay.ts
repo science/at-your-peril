@@ -30,7 +30,7 @@ import { mooring } from "./moor.ts";
 import { turningToWeigh } from "./turn-first.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
-import { boatName, boatParty } from "./boats.ts";
+import { boatName, boatParty, forgetErrand } from "./boats.ts";
 import { partyOf } from "./landing.ts";
 import { releaseParty } from "./parties.ts";
 import { ceaseFiring } from "./firing.ts";
@@ -167,8 +167,8 @@ function boatInHand(world: World): Belayable | null {
     const land = v.boats.landAfter;
     return land?.light ? { key: "boat", label: `${land.how === "land" ? "landing" : "taking off"} ${partyOf(world, land.party)?.name ?? "the party"} when their light shows`, at: land.at ?? 0 } : null;
   }
-  const doing = working ? `${working.kind === "hoist-out" ? "hoisting out" : "clearing away"} ${name(working.boat)}` : "hoisting out";
-  const label = next ? `${doing}${working ? " and" : ""} ${name(next.boat)}` : doing;
+  const doing = working && (working.kind === "hoist-out" ? "hoisting out" : "clearing away"), then = next && (next.clear ? "clearing away" : "hoisting out");
+  const label = [doing && `${doing} ${name(working!.boat)}`, then && `${then === doing ? "" : `${then} `}${name(next!.boat)}`].filter(Boolean).join(" and ");
   return { key: "boat", label, at: Math.max(working?.at ?? 0, next?.at ?? 0) };
 }
 
@@ -205,14 +205,10 @@ export function belayThing(world: World, key: BelayKey): Belayed {
         return {};
       }
       // What she was hoisted out for goes with her: a prize to possess, a party to land, a tow astern.
-      for (const id of [r.boat, r.next]) {
-        if (v.boats.sendTo?.boat === id) v.boats.sendTo = null;
-        if (v.boats.landAfter?.boat === id) v.boats.landAfter = null;
-        if (v.boats.towOut === id) v.boats.towOut = null;
-      }
+      for (const id of [r.boat, r.next]) if (id) forgetErrand(v, id);
       // Griped down again, her crew mustered at the side stand down (T113 part 5).
       if (r.how === "griped down") releaseParty(v, boatParty(r.boat));
-      const after = BOAT_AFTER[r.how];
+      const after = r.how === "griped down" && r.next ? `The ${boatName(v.cls, r.boat)} will be griped down again, and the ${boatName(v.cls, r.next)} left as she is.` : BOAT_AFTER[r.how];
       return { ...(after ? { after } : {}), ...(r.how === "in the water" ? { offerHoistIn: r.boat } : {}) };
     }
     case "sail": {

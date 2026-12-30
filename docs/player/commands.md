@@ -730,8 +730,8 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               water, sir, manned and lying alongside under our lee", on her rope
   hoist in the cutter         (or in cutter), when she lies alongside: four and a quarter minutes
                               (to davits, two and a half). Coming back, she is hoisted in when here
-  clear away the cutter       (or ready the cutter) cleared away, her crew mustered and armed, her
-                              officer named: three minutes; out from the hook on, manned quickly.
+  clear away the cutter       (or ready the cutter; ready both boats) her crew mustered and armed,
+                              her officer named: three minutes; out from the hook on, manned soon.
                               secure: stood down. belay: hands stop; afloat, "shall I hoist her in?"
   away the cutter             (or send her away). Her midshipman sails a course you are not told,
                               signalling each turn (help signals), then lies to
@@ -755,7 +755,7 @@ Heave to first: the danger is the boat alongside with a tackle on her, lowered o
 
 How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in 5, 2.5 in 6; refused in 7. Drill helps.
-  - One boat in the tackles at a time. Guns abreast a boat alongside hold their fire.
+  - One boat in the tackles at a time, a second after her. Guns abreast one alongside hold fire.
   - At quarters her crew (marines, prime seamen, hands to spare) go with her; prizes keep theirs.
   - She comes to your lee side. Recalled with the ship not hove to nor at anchor, the first
     lieutenant names the side and offers to heave to. Over two knots on, she waits for the way.

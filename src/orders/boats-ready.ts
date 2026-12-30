@@ -8,7 +8,7 @@
  * jolly boat does either. He speaks of the boats and of nothing else: what the captain may do with the time they win him is the captain's to find.
  */
 import { aboard } from "../crew/boats.ts";
-import { boatVessel, hoistOut, hoistOutNext, shoreBoat, type HoistAnswer } from "./boats.ts";
+import { boatVessel, hoistOut, hoistOutInTurn, hoistOutNext, shoreBoat, type HoistAnswer } from "./boats.ts";
 import { barLeft, channelStage } from "./channel.ts";
 import { ferryLeft, JOLLY } from "./ferry.ts";
 import { noticed } from "./findings.ts";
@@ -39,10 +39,11 @@ export function boatsReadyChecks(world: World): Seen[] {
 export function readyBoats(world: World): HoistAnswer & { both?: true } {
   const me = ours(world), cutter = shoreBoat(world);
   world.channel!.boatsAsked = true;
-  const jolly = hoistOut(world, JOLLY, true);
+  // Asked for while the hands were clearing one of them away: each in the turn she has.
+  const now = hoistOut(world, JOLLY, true), jolly = !now.ok && now.why === "in hand" ? hoistOutNext(world, JOLLY, true, true) : now;
   if (!jolly.ok) return jolly;
-  me.boats.towOut = JOLLY;
+  if (now.ok) me.boats.towOut = JOLLY;
   if (boatVessel(world, cutter)) return jolly;
-  const next = hoistOutNext(world, cutter);
-  return next.ok ? { ...next, both: true } : jolly;
+  const next = hoistOutInTurn(world, cutter);
+  return next.ok ? { ok: true, seconds: Math.max(next.seconds, jolly.seconds), both: true } : jolly;
 }

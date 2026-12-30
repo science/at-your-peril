@@ -19,14 +19,14 @@ import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { keptForWater } from "./ferry.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { offerSurfCounsel } from "./surf-counsel.ts";
-import { drawInOrder, drawMarines, drawParty, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
+import { drawInOrder, drawMarines, drawParty, gunsLeftWords, moveMen, partyOf as workParty, releaseParty, type Filled } from "./parties.ts";
 import { hoistsOf } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { aboard, boatWorkInHand, hookOnWhen, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, hookOnWhen, queueClearAway, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
@@ -182,6 +182,20 @@ export function hoistOutNext(world: World, id: string, tow = false, makeRoom = f
 }
 
 /**
+ * Hoisted out now if the hands are free of the other boats, else in her turn (`waits`): for an order that wants her in the water and does not mind when.
+ * One waiting already, to be cleared away or hoisted out or towed, waits to be hoisted out for this.
+ */
+export function hoistOutInTurn(world: World, id: string, makeRoom = false): HoistAnswer & { waits?: true } {
+  const r = hoistOut(world, id, makeRoom), b = ours(world).boats, was = b.next;
+  if (r.ok || r.why !== "in hand") return r;
+  if (was?.boat === id) b.next = null;
+  const q = hoistOutNext(world, id, false, makeRoom);
+  if (q.ok) return { ...q, waits: true };
+  b.next = was;
+  return q;
+}
+
+/**
  * A boat of ours is bound for this vessel (T124, the user's UAT: the first lieutenant offered a boat for a prize the
  * captain had just signalled the cutter to take). One rule, read by every offer of a boat: laid aboard by the ship; a
  * boat hoisted out (or waiting her turn) to be sent to her, or to go on to her after another; a boat's officer with her
@@ -273,11 +287,25 @@ export function clearAway(world: World, id: string = FIRST_CUTTER): BoatAnswer &
   return r.ok ? { ...r, mustered: musterBoatCrew(world, id) } : r;
 }
 
-/** "Secure the cutter" (T37): a boat cleared away stowed again, and her crew back to their stations. */
+/** The same, when the hands have done with the boat they are at (the user's UAT, 2026-12-29): her crew are mustered as her turn comes (stepBoatWork). */
+export function clearAwayNext(world: World, id: string): BoatAnswer {
+  const me = ours(world), r = queueClearAway(me.boats, id, windKn(world), me.ship.crew);
+  if (r.ok && me.boats.next) me.boats.next.at = world.t;
+  return r;
+}
+
+/** "Secure the cutter" (T37): a boat cleared away stowed again, and her crew back to their stations; one waiting her turn, left as she is. */
 export function secureCleared(world: World, id: string = FIRST_CUTTER): SecureAnswer {
   const r = secureBoat(ours(world).boats, id);
-  if (r.ok) releaseParty(ours(world), boatParty(id));
+  if (r.ok) { releaseParty(ours(world), boatParty(id)); forgetErrand(ours(world), id); }
   return r;
+}
+
+/** What a boat was to be hoisted out for goes with her: a prize to possess, a party to land, a tow astern. */
+export function forgetErrand(v: Vessel, id: string): void {
+  if (v.boats.sendTo?.boat === id) v.boats.sendTo = null;
+  if (v.boats.landAfter?.boat === id) v.boats.landAfter = null;
+  if (v.boats.towOut === id) v.boats.towOut = null;
 }
 
 /**
@@ -404,7 +432,7 @@ const LYING_BY = 1.5 * CABLE;
 /** "Hoist in the cutter": only when she lies alongside on her boat rope. */
 export function hoistIn(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
-  if (me.boats.boats[id]?.stage === "afloat" && !me.boats.work && boatInPlace(world) !== id) return { ok: false, why: "not alongside" };
+  if (me.boats.boats[id]?.stage === "afloat" && boatInPlace(world) !== id) return { ok: false, why: "not alongside" };
   if (boatVessel(world, id)?.officer) return { ok: false, why: "making sail" }; // on her boat rope still, but going away
   return startHoistIn(me.boats, id, windKn(world), me.ship.crew);
 }
@@ -563,7 +591,7 @@ export function landWhenAlongside(world: World): GameEvent[] {
 /** One step of the evolution in hand, and what it does to the world. */
 export function stepBoatWork(world: World): GameEvent[] {
   const me = ours(world), work = me.boats.work;
-  if (!work) return [];
+  if (!work) return startNext(world); // the hands were called off the boat they were at
   const kind: BoatWorkKind = work.kind, t = world.t;
   const raw = stepBoats(me.boats, { windKn: windKn(world), wayKn: toKnots(me.ship.u), crew: me.ship.crew }, DT, world.rng);
   // Hoisted out to take possession of a struck vessel (the-convoy-and-the-summons.md, 5): manned, she goes to her.
@@ -633,15 +661,21 @@ export function stepBoatWork(world: World): GameEvent[] {
       };
     }
   }
-  // The boat waiting her turn (T58): hoisted out as soon as the hands are free, or the first lieutenant says why not.
-  const next = me.boats.next;
-  if (next && !me.boats.work) {
-    me.boats.next = null;
-    const r = next.tow ? hoistOutToTow(world, next.boat) : hoistOut(world, next.boat);
-    if (r.ok && next.at !== undefined) me.boats.work!.at = next.at; // ordered when she was put in the queue
-    if (!r.ok) out.push({ t, type: "BoatNotHoisted", significance: 2, data: { boat: next.boat, name: boatName(me.cls, next.boat), kind: "hoist-out", why: r.why } });
-  }
-  return out;
+  return [...out, ...startNext(world)];
+}
+
+/** The boat waiting her turn (T58): hoisted out, or cleared away, as soon as the hands are free, or the first lieutenant says why not. */
+function startNext(world: World): GameEvent[] {
+  const me = ours(world), next = me.boats.next, t = world.t;
+  if (!next || me.boats.work) return [];
+  me.boats.next = null;
+  const data = { boat: next.boat, name: boatName(me.cls, next.boat) };
+  const r: HoistAnswer & { mustered?: Mustered } = next.clear ? clearAway(world, next.boat) : next.tow ? hoistOutToTow(world, next.boat) : hoistOut(world, next.boat);
+  if (!r.ok) return [{ t, type: "BoatNotHoisted", significance: 2, data: { ...data, kind: next.clear ? "clear-away" : "hoist-out", why: r.why } }];
+  if (next.at !== undefined) me.boats.work!.at = next.at; // ordered when she was put in the queue
+  // Her crew told off now, and not when he answered: what they cost the guns is said now.
+  const m = r.mustered;
+  return m?.guns ? [{ t, type: "BoatMustering", significance: 2, data: { ...data, guns: m.guns, left: gunsLeftWords({ men: m.guns, silenced: m.silenced, filled: m.filled }) } }] : [];
 }
 
 const STAGE_WORDS: Record<string, string> = {
@@ -690,13 +724,14 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     const name = boatName(me.cls, work.boat);
     // Held swayed out for the way to come off the ship (the play of seed 27205): not "two minutes more" for an hour.
     if (me.boats.work?.held && work.kind === "hoist-out") return `The ${name} swayed out ready, waiting for ${tackleOf(me).some((a) => a.where === "down" && !a.lead) ? "the stream to ease" : "the way to come off the ship"}`;
-    if (work.kind === "clear-away") return `Clearing away the ${name}, ${left} more`;
+    // The boat waiting her turn (T58), and what for where it is not what the hands are at now.
+    const nx = me.boats.next, clearing = work.kind === "clear-away";
+    const then = !nx ? "" : nx.boat === work.boat ? (nx.clear ? "; then to be cleared away again" : `; then out again${nx.tow ? ", to tow astern" : ""}`)
+      : `; the ${boatName(me.cls, nx.boat)}${!!nx.clear === clearing ? "" : nx.clear ? " to be cleared away" : " to be hoisted out"} after her${nx.tow ? ", to tow astern" : ""}`;
+    if (clearing) return `Clearing away the ${name}, ${left} more${then}`;
     // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
     const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;
     const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : "";
-    // The boat waiting her turn (T58).
-    const nx = me.boats.next, then = !nx ? "" : nx.boat === work.boat ? `; then out again${nx.tow ? ", to tow astern" : ""}`
-      : `; the ${boatName(me.cls, nx.boat)} after her${nx.tow ? ", to tow astern" : ""}`;
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
       return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more${then}`;
@@ -706,6 +741,11 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);
     if (b.stage === "stove") return `The ${name} is stove`;
+    const ready = Object.entries(me.boats.boats).filter(([, x]) => x.stage === "cleared away");
+    if (b.stage === "cleared away" && ready.length > 1) {
+      const names = ready.map(([x]) => `the ${boatName(me.cls, x)}`).join(" and ");
+      return `${names.replace(/^t/, "T")} are cleared away, ready to hoist out${ready.every(([, x]) => x.readied) ? ", their crews mustered at the side" : ""}`;
+    }
     if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out${b.readied ? `, her crew mustered at the side, ${boatOfficerName(me.cls, id)} to command` : ""}`;
     if (b.stage !== "afloat") continue;
     const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
