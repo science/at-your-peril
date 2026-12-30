@@ -6,6 +6,7 @@ settled questions.
 ## 2026-12-29: after dark the landmarks are lined up by eye, and no bearing is had of any
 
 - The user: "There should be no bearing possible after dark for this or other landmarks. This visibility just means that the player can keep the rock and the mill lined up on the way out as a method for staying in the channel - it's tricky but it works and the fact that it's faint and mostly invisible with periodic illumination should add to the challenge."
+- **The compass strip at the top of the page stays, by night too** (the user, asked whether its degrees should go in the dark, since a glass centred on the rock reads one): it "reflects the captain's basic/general seamanship expertise. I think it should always be visible. We are just forcing the captain to figure things out on his own, or use the jolly boat to guide him out."
 - A lantern is a light and no landmark: the jolly boat's, and one that the captain has had put on the rock, are still steered by (decided here).
 
 ## 2026-12-29: the pilot stays aboard, and a light on the rock is the captain's own idea
