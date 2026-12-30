@@ -112,6 +112,6 @@ From the pages alone, offline, on the changes of the 29th.
 
 ## Questions for the user
 
-1. **Nobody brought off, and the four landed,** goes on to the week as a success with a sad page. Is that what you want, or has the service failed there too?
+1. **Nobody brought off, and the four landed,** goes on to the week as a success with a sad page. Is that what you want, or has the service failed there too? *Settled 30 December: it goes on, and d'Auvergne is cold.*
 2. **The skip** is offered as soon as the 28th is lost once. Skipped, the whole mission is passed over, the week and the pickup with it. Should it pass over the night only?
-3. **No night in the career leaves the coast warned now.** Is the rule of the doubled losses to be met with at all?
+3. **No night in the career leaves the coast warned now.** Is the rule of the doubled losses to be met with at all? *Settled 30 December: yes, by a ship on the sand when day breaks.*

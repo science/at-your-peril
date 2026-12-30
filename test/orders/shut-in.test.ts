@@ -8,6 +8,7 @@ import { pilotsLevel } from "../../src/cli/pilots-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { drawHours, fieldPiece, FIELD_PIECE } from "../../src/orders/field-gun.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
 import { ours } from "../../src/orders/world.ts";
 import { harmOf } from "../../src/present/shut-in-words.ts";
 import { timeToWeighWords } from "../../src/present/sand-words.ts";
@@ -15,12 +16,12 @@ import { keptGame } from "../support/kept.ts";
 
 const at = (h: number, m = 0) => (h - 8) * 3600 + m * 60;
 
-/** At anchor in the pool on the pilot's line, darkened, the four landed. */
-function inThePool(seed: number, t: number): Session {
+/** At anchor in the pool on the pilot's line, or at a place by the line with her head to the wind, darkened, the four landed. */
+function inThePool(seed: number, t: number, [along, off]: readonly [number, number] = [0, 0]): Session {
   const w = pilotsLevel(seed), me = ours(w);
   const s = createSession(w, { scenario: "pilots-channel", seed, autoPause: "normal" });
   execute(s, "lay off the entry for me"); delete w.channel!.planning;
-  Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); w.t = t; delete w.reckoned; me.lights = "darkened";
+  Object.assign(me.ship, onTheLine(along, off), { heading: along ? 259 : PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); w.t = t; delete w.reckoned; me.lights = "darkened";
   for (const x of Object.values(me.ship.sails)) x.stage = "furled";
   Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
   execute(s, "let go the anchor");
@@ -99,6 +100,47 @@ describe("shut in over low water", () => {
     expect(said).toMatch(/lay on the sand from eight o'clock/); expect(said).toMatch(/She was hulled \w+ times?/); expect(said).not.toMatch(/log .*(gun|sand|hulled)/);
     expect(channelNight(s)).toMatchObject({ landed: true, ...(harm.killed ? { killed: harm.killed } : {}), ...(harm.wounded ? { wounded: harm.wounded } : {}) });
   }, 240_000);
+});
+
+/** Riding to her anchor just inside the bar on the morning's ebb, the night on the sand behind her, she swings her stern on to the bank ten minutes before day; and is seen to, or left there. */
+function byTheBar(heaves: boolean): { s: Session; said: string } {
+  const s = inThePool(1, at(30, 45), [-1400, -5]), w = s.clock.world, me = ours(w); let said = "", sail = false, weighs = false;
+  w.channel!.night = { low: at(23, 37), high: at(29, 46), sat: true, readied: [], dug: true, hove: true };
+  const say = (o: string) => { const x = execute(s, o).join("\n"); said += `\n> ${o}\n${x}`; return x; };
+  say("veer to forty fathoms");
+  for (let i = 0; i < 20 && !me.ship.aground; i++) say("wait 1");
+  expect(me.ship.aground).toBeTruthy(); expect(w.t).toBeLessThan(at(30, 54));
+  while (!w.channel!.seen && w.t < at(30, 56)) say("wait 1");
+  if (heaves) say("heave in"); // too late to be off by seven, when she was once given up for lost
+  for (let i = 0; i < 60 && !s.dayEnded && w.t < at(31, 45); i++) {
+    // As soon as she floats, and with the sweeps when the master asks for them; sail is set when she is over the bar.
+    if (heaves && !me.ship.aground && me.crew.moored && !weighs) { weighs = true; say("weigh anchor"); }
+    if (heaves && w.officers.inquiry) say("yes");
+    if (!me.crew.moored && !sail && byTheLine(me.ship).along < -1600) { sail = true; say("set topsails"); }
+    if (byTheLine(me.ship).along < -2200) say("stand out to sea");
+    if (!s.dayEnded) say("wait 1");
+  }
+  return { s, said };
+}
+
+describe("on the sand when day breaks (the user, 2026-12-30)", () => {
+  it("hove off, and out over the bar before the water leaves it, she has been seen there, and the coast is warned", () => {
+    const { s, said } = byTheBar(true), w = s.clock.world;
+    expect(w.channel!.night!.lost).toBeUndefined(); expect(s.dayEnded).toBe(true); expect(w.t).toBeLessThan(at(31, 45));
+    expect(said.match(/Ashby.*We're on the sand yet, sir.*horseman.*Saint-Brieuc.*battery/g)).toHaveLength(1);
+    expect(said).toMatch(/horseman.*by the road to Saint-Brieuc.*double guard/s);
+    expect(channelNight(s)).toMatchObject({ landed: true, seen: true });
+    // Outside in the daylight, with men on the beach yet, the pilot does not call her in again; and nobody speaks of a daylight still to come.
+    expect(said).not.toMatch(/stand in for the entry|make for the entry|undefined/i); expect(said).not.toMatch(/by daylight|by the time that it is light/);
+  }, 120_000);
+  it("left there, she is lost as before", () => {
+    const { s } = byTheBar(false); expect(s.clock.world.channel!.night!.lost).toBe("daylight"); expect(channelNight(s)).toMatchObject({ lost: true });
+  }, 120_000);
+  it("but afloat when it breaks, and fired into or not, she warns nobody: the gun was the price of that", () => {
+    const s = inThePool(1, at(30, 50)), w = s.clock.world; w.channel!.night = { low: at(23, 37), high: at(29, 46), sat: true };
+    const said = playOn(s, at(31), () => false); expect(ours(w).ship.aground).toBeFalsy(); expect(said).toMatch(/Day's breaking/); expect(said).not.toMatch(/on the sand yet/);
+    expect(w.channel!.seen).toBeUndefined();
+  }, 60_000);
 });
 
 describe("out in time", () => {

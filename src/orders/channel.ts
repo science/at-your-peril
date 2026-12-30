@@ -98,6 +98,8 @@ export interface Channel {
   sand?: SandVerdict;
   /** Shut in over low water: the night of it (shut-in.ts). */
   night?: ShutNight;
+  /** She was on the sand when the day broke, and the whole of that shore saw her: the coast is warned (shut-in.ts). */
+  seen?: true;
   /** The jolly boat, once she has been sent (channel-lead.ts). */
   guide?: Guide;
   /** A lantern for the white rock (rock-light.ts): asked for when, the boats that have it with them, and from when it burns; told when it was first seen. */
@@ -399,6 +401,8 @@ export function timeTo(world: World, to: { x: number; y: number }, hand = 0): nu
  */
 function standsInNow(world: World, bar: { from: number; until: number }): boolean {
   const v = ours(world), c = world.channel!, to = orderedPlace(world, ENTRY), at = reckonedOf(world);
+  // Got out in the morning after a night on the sand, she is not to go in again, though the marks can be seen and there are men on the beach: he asked for it, and a yes put her back on the bank (2026-12-30).
+  if (c.night?.sat) return false;
   // Standing in by the marks already, or being put about, or the order given and waiting its turn: there is nothing to ask.
   if (pilotConsIn(world) || (v.crew.manoeuvre && !v.crew.manoeuvre.done && v.crew.manoeuvre.kind !== "heave-to")) return false;
   if (v.queue?.specs.some((x) => x.kind === "make-for" && x.target === ENTRY)) return false;

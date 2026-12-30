@@ -692,9 +692,18 @@ to weigh a quarter of an hour before there is water on the bar, for it takes so 
 **How it ends.**
 
 - **She gets out:** the night ends as it does now, by standing out to sea, and says how often she was hulled and how many were killed and wounded. They are the week's losses from its first morning.
-- **She is lost** when nine feet of water are in her (three quarters of her depth of hold; ESTIMATE), or when the bar shuts on her again in the morning, for by then it is broad day and a battalion is on the beach. The night is an attempt, and is played again, as a ship left fast on the sand was before.
-- **Nothing is left of the week's alarm.** No night in the career sets `Week.alarmed`. `--alarmed` stays as an option of the levels played by themselves.
+- **She is lost** when nine feet of water are in her (three quarters of her depth of hold; ESTIMATE), or when the bar shuts on her again in the morning, for by then it is broad day and a battalion is on the beach. From seven she is lost too if she lies on the sand lacking more than half a metre, for nothing will bring her off. The night is an attempt, and is played again, as a ship left fast on the sand was before.
+- **The coast is warned if she is on the sand when the day breaks** (the user, 2026-12-30: "Yes, the coast is warned"), which is at about five minutes to seven, and she gets away all the same. See "On the sand at daybreak", below. The gun by itself, or lying in the pool afloat, sets no alarm. `--alarmed` stays as an option of the levels played by themselves.
 - **Left while she is shut in,** the night is unfinished and is not written.
+
+### On the sand at daybreak (2026-12-30)
+
+- **Why no night warned the coast.** The field gun took the alarm out with the horseman at first light (2026-12-29). But no such night could have ended well either: day breaks at 6:55, and a ship on the sand at seven was lost there and then, whatever she lacked, though there is water on the bar till 7:36.
+- **What was changed.** She is lost at seven only if she lacks more than half a metre (`HEAVES`), or at 7:36 when the bar shuts. What she was at daybreak is kept in `Channel.seen`, and makes the week `alarmed`.
+- **It will be rare.** The top of the morning tide is at 5:46, an hour and more before day. A ship still on the sand from the night will be lost. Those who can get away are the ones who touch or swing on to the bank on the ebb, and heave off at once. Played so: on the sand at 6:53, hove off at 7:01, over the bar at 7:18.
+- **How it is told.** The first lieutenant says it as it happens, the last page of the night says what will come of it, and M. de Kergoat, or the first lieutenant if nobody was brought off, says it on the first morning of the week. The ship's log says nothing of it.
+- **In the daylight nobody calls her in again.** Outside the bar at half past seven, with men still on the beach, the pilot asked whether to stand in for the entry, and a yes put her back on the bank. He does not ask after a night on the sand.
+- *A question for the user:* a ship afloat in the pool when day breaks, under the gun, and out before 7:36, warns nobody. The whole of that shore has seen her too.
 
 ## Two ways out in the dark, and what each costs (the user, 2026-12-29)
 

@@ -60,13 +60,13 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
 
 /**
  * How the channel's night ended: the four landed, how many of the soldiers are aboard; and of a ship shut in over
- * low water, whether she was lost there, or else what the field-piece cost her people (shut-in.ts).
+ * low water, whether she was lost there, or else whether the day found her on the sand and what the field-piece cost her people (shut-in.ts).
  */
-export interface ChannelNight { landed: boolean; brought: number; lost?: boolean; killed?: number; wounded?: number }
+export interface ChannelNight { landed: boolean; brought: number; seen?: boolean; lost?: boolean; killed?: number; wounded?: number }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the
- * field-piece killed and wounded, if she was caught there. The coast is no more on its guard for it (the user, 2026-12-29: she is found in one part of it and strikes in another). Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
+ * field-piece killed and wounded, if she was caught there. The coast is no more on its guard for the gun (the user, 2026-12-29: she is found in one part of it and strikes in another), but it is warned if she was on the sand when day broke (2026-12-30). Nobody brought off, the week begins all the same (2026-12-30). Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
  * ground touched costs him nobody's opinion: it is only what comes of it that does (the user, 2026-12-28: "Failing the mission is what matters").
  */
 export function channelNightEnded(c: Career, night: ChannelNight, seed: number): Career {
@@ -78,7 +78,7 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
     return tried;
   }
   if (night.landed) {
-    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought) }) };
+    out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
     out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
     return out;
   }

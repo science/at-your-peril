@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: the coast is warned by a ship on the sand at daybreak, and nobody brought off is no failure
+
+The user, both by interview:
+
+- **On the sand of the pilot's channel when the day breaks, and got away: the coast is warned** ("Yes, the coast is warned"), for a sloop seen on the sand at dawn is news along the whole of it. The raids of the week are two fifths less likely to succeed and cost twice the men. It changes the decision of 2026-12-29 for that case alone: the field gun by itself still sets no alarm.
+- **The four landed and no soldiers brought off** does not end the mission. The career goes on to the week, and d'Auvergne is cold to the captain.
+- **Decided here:** day is when the watch says that it breaks. A ship just touching the sand is not given up for lost at seven, as she was, for then no such night could end well: she has till the water leaves the bar, if she lacks no more than half a metre. Afloat at daybreak she warns nobody, until the user says otherwise.
+
 ## 2026-12-30: the first paintings judged
 
 The user, having seen the first thirty-five (T286 has every word of it):

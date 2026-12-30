@@ -85,12 +85,12 @@ export function musterWords(w: Week): string {
   return r.fit ? ` ${THEIR_OFFICER} has ${countWords(r.fit)} fit to land${ill}.${short}` : ` ${THEIR_OFFICER} has nobody left who is fit to land${ill}.${short}`;
 }
 
-/** Of a warned coast (`--alarmed` only): the horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
+/** Of a warned coast (`Week.alarmed`): the horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
 export function alarmWords(w: Week): string | undefined {
   if (!w.alarmed || w.day !== firstDay(w)) return undefined;
   const rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";
-  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. They will be thrown back oftener than they would have been, and I shall have more of them to bury, and I ask only that you will choose the place with some care.`
-    : `First lieutenant: That horseman who looked at us while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
+  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us at daybreak, while we lay on the sand, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. They will be thrown back oftener than they would have been, and I shall have more of them to bury, and I ask only that you will choose the place with some care.`
+    : `First lieutenant: That horseman who looked at us at daybreak, while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
 }
 
 /** Who fell on the last night, ours and theirs, if anybody did and it is known what was done with them (`dead`): so many, and in words, the officer who led them named among ours. */

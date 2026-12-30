@@ -45,6 +45,13 @@ describe("the night over", () => {
     expect(r.career!.quit()).toBe("written"); expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 54 } } }); expect(c.load().service!.week!.alarmed).toBeUndefined();
     expect(openCareer(careerStore("hale", c.dir)).lines.join(" ")).toMatch(/M\. de Kergoat|royalists/);
   });
+  it("on the sand at daybreak and away, or with nobody brought off, the career goes on to the week, and is told so (the user, 2026-12-30)", () => {
+    const seen = career(), a = night(seen.dir); landed(a.session, 54); a.session.clock.world.channel!.seen = true; execute(a.session, "wait 1"); execute(a.session, "stand out to sea"); expect(a.career!.quit()).toBe("written");
+    expect(seen.load().service!.week!.alarmed).toBe(true); expect(openCareer(careerStore("hale", seen.dir)).lines.join(" ")).toMatch(/double guard in every battery/);
+    const none = career(), b = night(none.dir); landed(b.session, 0); execute(b.session, "wait 1"); const said = execute(b.session, "stand out to sea").join(" "); expect(said).toMatch(/none of the royalists brought off/); expect(said).not.toMatch(/failed/);
+    expect(b.career!.quit()).toBe("written"); expect(none.load().service).toMatchObject({ part: "week", week: { royalists: { came: 0 } } });
+    const week = openCareer(careerStore("hale", none.dir)).lines.join(" "); expect(week).toMatch(/still there/); expect(week).not.toMatch(/failed|Play it again|skip/i);
+  });
   it("quit before the four are landed, the career waits at it; given up, the service has failed, and may be played again or skipped", () => {
     const c = career(), r = night(c.dir); expect(r.career!.quit()).toBe("not-counted"); expect(c.load().missions["a-particular-service"]?.attempts ?? 0).toBe(0);
     const again = night(c.dir); execute(again.session, "call off the landing"); execute(again.session, "yes"); expect(again.session.dayEnded).toBe(true); expect(again.career!.quit()).toBe("written"); expect(c.load().missions["a-particular-service"]?.attempts).toBe(1);

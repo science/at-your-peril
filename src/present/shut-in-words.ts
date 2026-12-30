@@ -45,6 +45,7 @@ export function shutInWords(d: Data): string | null {
       const bears = Number(d.bears), ours = !bears ? "Not a gun of ours will bear on it as she lies." : `${upper(countWords(bears))} of our guns ${bears === 1 ? "bears" : "bear"} on it as she lies.`;
       return `Lanterns at the head of the beach, sir, ${compassWords(Number(d.bearing))} of us, and horses: I can hear the chains. It's a field-piece, and they're taking the team out, ${yardsAbout(Number(d.yards))} off. ${ours}`;
     }
+    case "day": return "We're on the sand yet, sir, and it's light enough for the whole of that shore to see us. There's a horseman stopped on the beach to look... He's off again, at a gallop, by the road to Saint-Brieuc. They'll have the news of us in every battery in the bay by noon.";
     case "miss": return d.over ? "That went over us, sir." : "That pitched short of us, sir.";
     case "clear": return "We're out of reach of that gun, sir.";
     default: return null;
@@ -84,6 +85,9 @@ export function gotAwayWords(world: World): string[] {
   const dead = h.killed ? `${upper(theCount(h.killed))} ${h.killed === 1 ? "man who was killed is" : "men who were killed are"} being sewn up in ${h.killed === 1 ? "his hammock" : "their hammocks"}, and at noon you must read the service over ${h.killed === 1 ? "him" : "them"}.` : "";
   return [`${holes} The surgeon has ${h.wounded ? `${numberWords(h.wounded)} wounded below, and you go down to see ${h.wounded === 1 ? "him" : "them"} before you will look at the damage` : "no wounded to show you"}. ${dead}`.trim()];
 }
+
+/** She was on the sand yet when it was day (`Channel.seen`), and what will come of it: told when the land is out of sight. */
+export const seenThereWords = (world: World): string[] => (!world.channel?.seen ? [] : ["It was day before she was off the sand, and a horseman had been to look at her and had gone away by the road to Saint-Brieuc. By noon there will be a double guard in every battery from Bréhat to Saint-Cast, and whoever lands against one of them this week will find it awake."]);
 
 /** The ship lost upon the sands. */
 export function lostWords(world: World, o: { how: "filled" | "daylight"; landed: boolean }): string[] {

@@ -5,6 +5,9 @@ import { channelNightEnded, pickupEnded, servicePart } from "../../src/exercise/
 import { carrowLetter } from "../../src/exercise/service-close.ts";
 import { SCENES } from "../../src/exercise/interlude.ts";
 import { dauvergneAs } from "../../src/exercise/jersey.ts";
+import { companyOf } from "../../src/exercise/council-facts.ts";
+import { openingWords } from "../../src/exercise/royalists.ts";
+import { morningReport } from "../../src/exercise/week-day.ts";
 
 const SERVICE = "a-particular-service" as const;
 const atNight = (night?: 28 | 29 | 30): Career => {
@@ -26,6 +29,17 @@ describe("the night over", () => {
     const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, killed: 3, wounded: 8 }, 7);
     expect(c.service!.week!.alarmed).toBeUndefined(); expect(c.service!.week!.attention).toEqual(channelNightEnded(before, { landed: true, brought: 120 }, 7).service!.week!.attention);
     expect(c.service!.week).toMatchObject({ killed: 3, wounded: 8 }); expect(regard(c)).toBe(regard(before)); expect(c.standing).toEqual(before.standing); expect(c.service!.stranded).toBeUndefined();
+  });
+  it("on the sand when day broke, and got away: every battery has been warned, all the week (the user, 2026-12-30)", () => {
+    const w = channelNightEnded(atNight(), { landed: true, brought: 120, seen: true, wounded: 2 }, 7).service!.week!;
+    expect(w).toMatchObject({ alarmed: true, wounded: 2, royalists: { came: 120 } }); expect(w.attention.brehat).toBeGreaterThan(channelNightEnded(atNight(), { landed: true, brought: 120 }, 7).service!.week!.attention.brehat);
+    expect(morningReport(w).join("\n")).toMatch(/M\. de Kergoat: .*at daybreak, while we lay on the sand/); expect(openingWords(w)).toMatch(/lay on the sand there until it was light/);
+    expect(channelNightEnded(atNight(), { landed: false, brought: 0, seen: true }, 7).service!.week).toBeUndefined();
+  });
+  it("the four landed and nobody brought off, the week begins as for anybody, and it is no attempt to be played again (the user, 2026-12-30)", () => {
+    const c = channelNightEnded(atNight(), { landed: true, brought: 0 }, 7), w = c.service!.week!;
+    expect(servicePart(c)).toBe("week"); expect(c.missions[SERVICE]?.attempts ?? 0).toBe(0); expect(w.royalists).toMatchObject({ came: 0, fit: 0, left: 120 });
+    expect(openingWords(w)).toMatch(/hundred and twenty soldiers.*still there/); expect(morningReport(w).join(" ")).toMatch(/cable tier.*it's empty/); expect(companyOf(c, w).sitters.map((x) => x.seat)).not.toContain("royalist");
   });
   it("lost there, with the four landed or not, it is an attempt, and is played again from the same night", () => {
     for (const landed of [true, false]) {
@@ -87,6 +101,16 @@ describe("what the mission is judged by", () => {
     const letter = (c: Career) => carrowLetter(c).lines.join(" ");
     expect(letter(home(0, ["brehat", "roselier"]))).toMatch(/writes nothing else about you, good or bad.*I am very well pleased with you/); expect(letter(home(0, ["brehat", "roselier"]))).not.toMatch(/warmest|glad of you again|does not ask for you/);
     expect(letter(home(120))).toMatch(/his warmest thanks.*You have satisfied him.*I had looked for something from the week as well/); expect(letter(home(120, ["brehat", "roselier"]))).toMatch(/warmest thanks.*the best letter/);
+  });
+  it("with nobody brought off he is cold, whatever was blown up: he had asked for the men as well as the four", () => {
+    for (const down of [[], ["brehat"], ["brehat", "roselier"]]) {
+      const c = home(0, down), beats = SCENES["service-close"](c).beats, castle = beats.find((b) => b.title === "Mont Orgueil")!, said = castle.lines.join(" ").replace(/\s+/g, " ");
+      expect(said).toMatch(/a part of what I asked of you/); expect(said).not.toMatch(/That is what I asked of you|that was the errand|to thank/);
+      expect(castle.choices!.map((x) => (x.reply ?? []).join(" ")).join(" ")).not.toMatch(/I had meant to/);
+      expect(beats.at(-1)!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/nobody else came up the hill/);
+      expect(carrowLetter(c).lines.join(" ")).not.toMatch(/thanks|asks for you again/);
+    }
+    expect(SCENES["service-close"](home(60, ["brehat"])).beats.find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/That is what I asked of you/);
   });
   it("what is said on the stair moves nobody: he has made up his mind about it", () => {
     for (const n of [0, 30, 120]) for (const x of SCENES["service-close"](home(n)).beats.at(-1)!.choices!) expect(x.effects).toEqual([]);

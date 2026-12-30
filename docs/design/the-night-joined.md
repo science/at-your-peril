@@ -27,7 +27,7 @@ A career saved while there were three nights is at the 28th, and nothing that an
 ## The steps
 
 - **J1. The level on its night:** the date, the hour at which she begins (an hour before the water), and the orders' words. Built for three nights, and since T263 for one.
-- **J2. What the night leaves behind.** The number brought off, whether the coast saw her by daylight, and the ground touched, from the level into `createWeek` (which takes `royalists` and `alarmed` already). (Since 2026-12-29 no night warns the coast: shut in, she is fired into by a field-piece there and then, and her killed and wounded are what goes into the week. `the-pilots-channel.md`, "The field gun".)
+- **J2. What the night leaves behind.** The number brought off, whether the coast saw her by daylight, and the ground touched, from the level into `createWeek` (which takes `royalists` and `alarmed` already). (Shut in, she is fired into by a field-piece there and then, and her killed and wounded go into the week. The coast is warned only if she was on the sand when day broke: `the-pilots-channel.md`, "On the sand at daybreak".)
 - **J3. The words before it.** The castle, the passengers and the council: the hundred and twenty men, the arms, the channel, the promise that nothing will be recorded, the one night. Renouf comes whatever is said. The scenes keep their pictures.
 - **J4. The pickup in the same bay** (being built as a level by its own name).
 - **J5. What it all counts for.** The result of the mission, and Sir Edmund's letter, which may not know of any of it.
@@ -61,6 +61,8 @@ The four landed and fetched again are the duty itself. Without them there is not
 - Twenty: unchanged; unchanged with a battery; one up with the best week.
 - Fifty: one up; two with a battery; two with the best week.
 - A hundred: two up; three with a battery; four with the best week.
+
+**Nobody brought off, and the four landed,** is no failure: the career goes on to the week, and d'Auvergne is cold (the user, 2026-12-30). Whatever was blown up he calls it "a part of what I asked of you", he does not say that he meant to ask for the Pelican again, and on the stair he speaks of the bread that he had had baked. No officer of theirs sits at the council, and the raids are made with fifty of our own.
 
 **The Admiralty's and Sir Edmund Carrow's** is three parts the raids and one part the soldiers. It decides the mission's result, which moves Sir Edmund by two steps, by one, or by none, and it decides the captain's name as a seaman, by three steps at the most.
 

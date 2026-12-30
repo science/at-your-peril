@@ -5,15 +5,19 @@
  * - **The first lieutenant's work,** if he is told to see to it (`readyForSand`): her water started, the bowers carried out over the sand at low water and hove on with the flood, and
  *   the sand dug from about her, whichever of them she wants (channel-sand.ts, `morningTide`).
  * - **The French:** found, looked at by a horseman, and the field-piece brought (field-gun.ts). What is told is what is seen from her deck.
- * - **Her end:** filled by her leaks, or on the sand yet at daylight with the morning's water gone from the bar.
+ * - **The day:** on the sand when it breaks, she is seen by the whole of that shore, and the coast is warned of her (`Channel.seen`; the user, 2026-12-30). Afloat then she warns nobody.
+ * - **Her end:** filled by her leaks; or in the daylight, when the morning's water has gone from the bar, or has fallen so far about her on the sand that nothing will bring her off.
  */
 import { depthAt, tideTurns } from "../coast/coast.ts";
 import { rangeTo } from "../core/relative.ts";
 import { fieldPiece, drawHours, gunPlace, gunsBearing, gunServed, placeGun, FIELD_PIECE, type FieldGun } from "./field-gun.ts";
 import { morningTide, onSand, shutIn, type Means } from "./channel-sand.ts";
 import { heaveTo, tackleOf, type AnchorState } from "./anchors.ts";
+import { barWater } from "./channel.ts";
 import { soldiersOf } from "./ferry.ts";
 import { startWater } from "./lighten.ts";
+import { momentOf } from "./clarity.ts";
+import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { wellFeet } from "./water.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
@@ -37,6 +41,8 @@ export interface ShutNight {
 const BARE = 40 * 60;
 /** Broad day on the 29th of November (game time, s): seven o'clock. */
 const DAY = 23 * 3600;
+/** The night is over at midnight, for the light that comes next: the evening's is not the day that she is seen by. And how often it is looked for (s). */
+const MIDNIGHT = 16 * 3600, LOOKS = 30;
 /** So much water in her (ft), three quarters of her depth of hold, and she is lost. ESTIMATE. */
 export const FILLED = 9;
 /** The bowers are carried so far out over the sand (m); they heave when she lacks no more than this (m). And the sand dug from about her, how deep (m). ESTIMATES. */
@@ -79,10 +85,22 @@ function atLowWater(world: World, n: ShutNight): void {
   }
 }
 
+/** Day breaks as the almanac has it, which is when the watch says so (sky-watch.ts). */
+function dayBreaking(world: World): boolean {
+  if (world.t < MIDNIGHT || world.t % LOOKS !== 0) return false;
+  const day = (back: number) => luxAt(world.origin, momentOf(world) - back * 1000) >= DAYLIGHT_LUX;
+  return day(0) && !day(LOOKS);
+}
+
 /** One step of it. Nothing is drawn from the world's dice. */
 export function stepShutIn(world: World): GameEvent[] {
   const c = world.channel!, v = ours(world), t = world.t, out: GameEvent[] = [];
   if (c.over || c.night?.lost) return out;
+  // Lifted for a moment, and not yet called afloat, she is on it still. So high on it that she will be lost there, he says nothing of what the batteries will hear.
+  if (dayBreaking(world) && (v.ship.aground || v.clearSince !== undefined)) {
+    c.seen = true;
+    if ((v.ship.aground?.lacking ?? 0) <= HEAVES) out.push({ t, type: "ShutIn", significance: 2, data: { what: "day" } });
+  }
   if (!c.night && (t % 30 !== 0 || !caught(world) || !nightOf(world))) return out;
   const n = c.night!, tell = (what: string, significance: 1 | 2, data: Record<string, unknown> = {}) => out.push({ t, type: "ShutIn", significance, data: { what, ...data } });
   if (!n.sat) {
@@ -105,7 +123,8 @@ export function stepShutIn(world: World): GameEvent[] {
   out.push(...stepGun(world, n));
   // Her end.
   if (wellFeet(v) >= FILLED && fieldPiece(world)) n.lost = "filled";
-  else if (t >= DAY && t > n.high && t % 30 === 0 && (v.ship.aground || shutIn(world))) n.lost = "daylight";
+  // Only just on the sand, and with water on the bar yet, she may be hove off and got out: she was given up for lost at seven whatever she lacked (the user, 2026-12-30).
+  else if (t >= DAY && t > n.high && t % 30 === 0 && (shutIn(world) || (v.ship.aground && (v.ship.aground.lacking > HEAVES || (barWater(world)?.from ?? 0) > t)))) n.lost = "daylight";
   if (n.lost) tell("lost", 2, { how: n.lost, aground: !!v.ship.aground });
   return out;
 }

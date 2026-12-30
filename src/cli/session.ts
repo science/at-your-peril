@@ -7,7 +7,7 @@ import { onSand } from "../orders/channel-sand.ts";
 import { readyForSand } from "../orders/shut-in.ts";
 import { boatWaterAnswer, royalistsBelowWords, shipOutsideWords } from "../present/boat-tide-words.ts";
 import { pickupOutWords } from "../present/pickup-out-words.ts";
-import { nightLostWords, nightOutWords } from "../present/night-out-words.ts";
+import { DAYBREAK, nightLostWords, nightOutWords } from "../present/night-out-words.ts";
 import { landingOutWords } from "../present/landing-out-words.ts";
 import { harmLine, lostWords, readyWords } from "../present/shut-in-words.ts";
 import { luggerComing } from "../orders/patrol-watch.ts";
@@ -2429,8 +2429,11 @@ function nightAground(world: World): boolean {
 }
 const FAST_ASHORE = "She's fast, sir, and there's nothing more to be done tonight but get her off: I'll have every anchor and every hand at it with the flood.";
 
+/** The day has broken already on the night's work in the pilot's channel. */
+const OUT_BY_DAY = "Aye aye, sir. I'll stand her out to sea, and the sooner that coast is out of sight of us the better.";
+
 /** What the master says as the night is left: he stands her out to sea, or, with her fast on the ground, sees to getting her off. */
-const outWords = (world: World): string => ours(world).ship.aground ? FAST_ASHORE : STAND_OUT;
+const outWords = (world: World): string => ours(world).ship.aground ? FAST_ASHORE : world.channel && world.t >= DAYBREAK ? OUT_BY_DAY : STAND_OUT;
 
 /** How many of the men on the beach were brought off, where the level has any (ferry.ts). */
 function broughtOff(world: World): string {

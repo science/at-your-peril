@@ -170,6 +170,10 @@ function dauvergneHears(c: Career): string {
   const done = w.destroyed.length ? `${list(w.destroyed)} ${w.destroyed.length > 1 ? "are" : "is"} done for` : "";
   // No battery is down: it is for the soldiers that he has to thank him, and he does that on the stair (inPrivate).
   const came = broughtOff(c); if (!done && came !== undefined && came >= MANY) return `"My friends are back, ${surname}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. There is something else for which I have to thank you, and I had rather not do it in this room."`;
+  // Nobody was brought off: he has the half of what he asked for, and is cold about it (the user, 2026-12-30). What the other half was he says on the stair.
+  if (came === 0) return done ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. That is a part of what I asked of you."`
+    : c.service?.week && drewThemOff(c.service.week) ? `"My friends are back, ${surname}, and they tell me that they had the road to themselves. That is a part of what I asked of you. There are as many batteries on that coast as there were a week ago, and I had hoped for fewer."`
+    : `"My friends are back, and that is a part of what I asked of you. I had hoped the coast would have more to think of than it has."`;
   // Without the soldiers it is not so much as he had hoped for, whatever was blown up (the user, 2026-12-29: they are what wins his esteem).
   return w.outcome === "distinguished" && (came ?? MANY) >= MANY ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
     : w.outcome === "empty" ? (c.service?.week && !c.service.goldLost && drewThemOff(c.service.week)
@@ -276,7 +280,7 @@ export function serviceClose(c: Career): SceneScript {
             reply: paragraphs(`He nods. "I shall hear the rest from my friends, I expect. They talk."`),
             effects: [] },
           { label: `Ask him to ask for the ${ship} again, when there is another service.`,
-            reply: paragraphs(d >= 1 ? `"I had meant to," he says. "I shall write to Sir Edmund today."` : `He looks at you a moment. "Sir Edmund chooses his ships, ${c.name.split(" ").at(-1)}. I shall tell him what you did, and he may choose."`),
+            reply: paragraphs(d >= 1 && broughtOff(c) !== 0 ? `"I had meant to," he says. "I shall write to Sir Edmund today."` : `He looks at you a moment. "Sir Edmund chooses his ships, ${c.name.split(" ").at(-1)}. I shall tell him what you did, and he may choose."`),
             effects: [{ regard: "dauvergne", by: d >= 1 ? 1 : -1 }] },
         ] },
       ...(alone ? [alone] : []),
