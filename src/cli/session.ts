@@ -1257,7 +1257,8 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
           deckSaid.push(...turned);
           continue;
         }
-        const open = world.officers.inquiry, said = carryOutDeck(world, a);
+        const open = world.officers.inquiry, both = open?.facts.both, said = carryOutDeck(world, a);
+        if (open && !both && open.facts.both) deckSaid.pop(); // asked of the one boat, and now of the two: one question (asksBeforeLight)
         // The order does what an officer has just asked about: it is his answer (T193). Refused, the question stands.
         if (open && !open.orders && world.officers.inquiry === open && settles(a, open.proposal) && said.some((l) => DONE.test(l))) closeInquiry(world);
         deckSaid.push(...said);
@@ -1874,7 +1875,8 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   // Called when their light shows (call-offer.ts): it is "wait for the light", said for him.
   if (asked?.kind === "call-offered" && answer === "yes") return waitFor(s, { kind: "wait-for", what: "light" });
   // A boat for the soldiers before anybody has shown (2026-12-29): yes sends her in to wait for them.
-  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? carryOutDeck(world, { ...asked.proposal.order, ...(asked.facts.four ? { without: true as const } : {}) } as typeof asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir. She'll stay as she is till they show.")]);
+  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? [asked.proposal.order, ...(asked.proposal.also ? [asked.proposal.also] : [])].flatMap((x) => carryOutDeck(world, { ...x, ...(asked.facts.four ? { without: true as const } : {}) } as typeof x))
+    : [spoken("first-lieutenant", `Aye aye, sir. ${asked.facts.both ? "They'll stay as they are" : "She'll stay as she is"} till they show.`)]);
   // The light not seen (T187, 2): not to wait carries out the order he gave; to wait keeps it till the light shows (T247).
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;

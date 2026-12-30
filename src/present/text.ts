@@ -1440,7 +1440,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "answer-light": { const ask = "Shall I show them one light?"; return [ask, ask]; }
     case "darken": { const ask = "Shall I darken ship?"; return [ask, ask]; }
     case "tell-tomorrow": { const ask = f.seen ? "Shall I show them two lights first, for tomorrow night?" : "Shall we lie here till it shows, and answer it with two lights, for tomorrow night?"; return [ask, ask]; }
-    case "send-early": return f.four ? ["Shall I have them up out of her, and send her in without them?", "Shall I send her in without them?"] : ["Is she to go all the same?", "Is she to go in, and wait for them?"];
+    case "send-early": return f.both ? (f.four ? [`Shall I have them up out of her, and send both boats in without them?`, "Shall I send them both in without them?"] : ["Are they to go all the same?", "Are they to go in, and wait for them?"]) : f.four ? ["Shall I have them up out of her, and send her in without them?", "Shall I send her in without them?"] : ["Is she to go all the same?", "Is she to go in, and wait for them?"];
     case "four-in": return f.here ? [`Shall the four go in the ${f.name} now?`, `Shall the four go in the ${f.name} now?`] : [`Shall the four go in with the ${f.name} on her next trip?`, `Shall the four go in with the ${f.name} on her next trip?`];
     case "wait-for-light": { const ask = "Shall we wait for it?"; return [ask, ask]; }
     case "embark": return ["Shall we have them down into her now, and save the time when they show their light?", "Shall we have the passengers down into the boat now?"];

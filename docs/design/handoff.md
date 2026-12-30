@@ -41,6 +41,11 @@ For the user to judge: `.claude/day-2026-12-30/pictures/look.html` in the main c
 - **It paints the union flag of 1801,** with the red diagonals. `mend.py` takes them out.
 - **The chart:** `chart-fit.py` fits the game's sheet to a photograph of it and says where the pilot's pool lies, so that a finger can be measured against it. `chart-back.py` now takes `OVER=` (a hand that is in the painting alone) and `INK=` (the sheet laid by the fit, where sun has drowned the photograph's own ink). A new photograph needs its first guess in `START` (six points told by eye; five were too few or were read wrongly) and its outlines in `LIES`.
 - **The rose** (`rose.ts`) is on the sheets that are photographed, and not on the chart in the game's page.
+## One order to both boats (2026-12-30)
+
+`boatsGiven` (`src/orders/belay.ts`) says which boats the captain's last order put something in hand for: `belay that` stops all of those, `belay the boats` every boat. A boat belayed is no longer down as the one that fetches the soldiers (`ferried.boat`), which had made the next order for her answered "The cutter's at it". Both boats
+sent early are one question (`send-early` with `also`). Test: `both-boats-belayed.test.ts`.
+
 ## The boats before the light (T287, 2026-12-30)
 
 `the-pilots-channel.md` has the rules. What to know before changing this ground:

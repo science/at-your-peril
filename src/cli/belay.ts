@@ -8,7 +8,7 @@
 import { conOf } from "../orders/con.ts";
 import { boatNow } from "../present/boat-now.ts";
 import { whoHasTheShip } from "../present/con.ts";
-import { belayables, belayMarks, belayThing, boatsInHand, type Belayable, type BelayKey } from "../orders/belay.ts";
+import { belayables, belayMarks, belayThing, boatsGiven, boatsInHand, type BoatInHand, type Belayable, type Belayed, type BelayKey } from "../orders/belay.ts";
 import { boatInPlace, boatName } from "../orders/boats.ts";
 import { comingUp } from "../orders/anchors.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -17,7 +17,7 @@ import { ours, type World } from "../orders/world.ts";
  * What a belay asks for: whatever is in hand ("belay", "belay that"), the last order, all, one thing; or "which", a line
  * that begins "belay" and names nothing known (T113): the officer asks which, and nothing is stopped.
  */
-export type BelayAsk = { what: "any" | "last" | "all" | "which" | BelayKey; /** The boat named: "belay the jolly boat". */ boat?: string };
+export type BelayAsk = { what: "any" | "last" | "all" | "which" | BelayKey; /** The boat named: "belay the jolly boat". */ boat?: string; /** "The boats", "both boats": every one of them. */ boats?: true };
 
 /** How a belay may begin. */
 const VERBS = ["belay", "avast", "cancel", "stop", "as you were"];
@@ -35,7 +35,7 @@ const WORDS: Record<BelayKey, ReadonlySet<string>> = {
   firing: new Set(["firing", "fire", "guns", "gunnery", "broadside"]),
   // T113: "belay readying the cutter", "belay hoisting out the cutter", "avast lowering the boat".
   boat: new Set(["boat", "boats", "cutter", "cutters", "first", "second", "launch", "jolly", "barge", "pinnace", "hoisting", "hoist", "out", "readying", "ready",
-    "lowering", "lower", "hauling", "haul", "up", "sending", "ashore", "towing", "alongside", "swaying", "sway", "clearing", "away", "getting", "her", "in", "water"]),
+    "lowering", "lower", "hauling", "haul", "up", "sending", "ashore", "towing", "alongside", "swaying", "sway", "clearing", "away", "getting", "her", "in", "water", "both"]),
   // T245: "belay weighing", "stop weighing the anchor", "avast heaving in".
   anchor: new Set(["anchor", "anchors", "weighing", "weigh", "capstan", "cable", "heaving", "heave", "in", "at", "best", "small", "bower", "sheet"]),
 };
@@ -58,7 +58,7 @@ function named(words: string[]): BelayAsk | null {
   if (rest.join(" ").includes("heaving to")) return rest.every((w) => WORDS.course.has(w)) ? { what: "course" } : null;
   for (const key of ORDER) if (rest.every((w) => WORDS[key].has(w)) && rest.some((w) => w !== "to" && w !== "what" && w !== "was" && w !== "is")) {
     const boat = key === "boat" ? BOATS.find(([w]) => rest.includes(w))?.[1] : undefined;
-    return { what: key, ...(boat ? { boat } : {}) };
+    return { what: key, ...(boat ? { boat } : {}), ...(key === "boat" && !boat && rest.includes("boats") ? { boats: true as const } : {}) };
   }
   return null;
 }
@@ -181,7 +181,10 @@ export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<
     : ask.what === "any" || ask.what === "last" ? (last.length ? last : [inHand[0]!])
     : inHand.filter((b) => b.key === ask.what);
   if (boatAsked) stop[0] = { ...stop[0]!, label: boatAsked.label };
-  const said = stop.map((b) => ({ b, r: belayThing(world, b.key, ask.boat) }));
+  // Two boats by one order, or "the boats", or everything: each of them is stopped, and told by her name.
+  const several = !ask.boat && stop.some((b) => b.key === "boat") ? (ask.what === "all" || ask.boats ? boatsInHand(world) : last.length ? boatsGiven(world, before) : []) : [];
+  if (several.length > 0) { const i = stop.findIndex((b) => b.key === "boat"); stop[i] = { ...stop[i]!, label: andList(several.map((b) => b.label)) }; }
+  const said = stop.map((b) => ({ b, r: b.key === "boat" && several.length > 0 ? stopBoats(world, several) : belayThing(world, b.key, ask.boat) }));
   // Belaying the course takes what was to follow with it: it is not named as well.
   const told = stop.filter((b) => !(b.key === "sequence" && stop.some((x) => x.key === "course" || x.key === "run")));
   const boat = said.find((x) => x.b.key === "boat")?.r;
@@ -190,6 +193,15 @@ export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<
     done: `Belay ${andList(told.map((b) => b.label))}, aye aye, sir.${after ? ` ${after}` : ""}`, stopped: stop.map((b) => b.key),
     ...(boat?.offerHoistIn ? { offerHoistIn: boat.offerHoistIn } : {}),
   };
+}
+
+/** Several boats stopped, and how each lies: "The cutter will stay aboard. The jolly boat will tow astern as she is." */
+function stopBoats(world: World, several: readonly BoatInHand[]): Belayed {
+  if (several.length === 1) return belayThing(world, "boat", several[0]!.boats[0]);
+  const each = several.map((b) => ({ b, r: belayThing(world, "boat", b.boats[0]) })), name = (id: string) => `The ${boatName(ours(world).cls, id)}`;
+  const offer = each.find((x) => x.r.offerHoistIn)?.r.offerHoistIn, said = each.map((x) => x.r.after).filter((x): x is string => !!x);
+  if (said.length === each.length && new Set(said).size === 1 && /^She'll [^:?(]*\.$/.test(said[0]!) && !/\bher\b|\bshe\b/.test(said[0]!)) return { after: said[0]!.replace(/^She'll/, "They'll both"), ...(offer ? { offerHoistIn: offer } : {}) };
+  return { after: each.flatMap((x) => (x.r.after ? [x.r.after.replace(/^She('ll|'s)? /, (_m, short?: string) => `${name(x.b.boats[0]!)} ${short === "'ll" ? "will " : short === "'s" ? "is " : ""}`)] : [])).join(" "), ...(offer ? { offerHoistIn: offer } : {}) };
 }
 
 /** The boat he offered to hoist in, by name: for the session's question (T113). */

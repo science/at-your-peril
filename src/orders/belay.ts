@@ -164,7 +164,7 @@ export function belayMarks(world: World): Map<BelayKey, unknown> {
 }
 
 /** A boat with something to be done with her that a belay stops: hoisting out (with one waiting her turn), or whatever she was last ordered (boat-errand.ts). */
-interface BoatInHand { boats: string[]; label: string; at: number; what: "tackles" | "errand" }
+export interface BoatInHand { boats: string[]; label: string; at: number; what: "tackles" | "errand" }
 
 /** Every boat with something in hand: at the tackles first, then each by what she was last ordered. */
 export function boatsInHand(world: World, named?: string): BoatInHand[] {
@@ -200,6 +200,12 @@ function errandLabel(world: World, id: string, named: boolean): string | null {
   if (at && (at === "soldiers" ? j!.stage === "lowering" || (named && !j!.then) : g!.stage === "lowering" || (named && g!.stage !== "coming"))) return at === "soldiers" ? `sending ${the} for the soldiers` : `sending ${the} to the bar`;
   if ((o?.duty === "in-tow" && o.towedBy === v.id && o.send) || (rope?.vessel === id && rope.to && (rope.via || o?.hauled))) return `hauling up ${the}`;
   return null;
+}
+
+/** Every boat with something in hand, or those alone that the captain's last order put in hand (`before`, the marks before it). */
+export function boatsGiven(world: World, before?: ReadonlyMap<BelayKey, unknown>): BoatInHand[] {
+  const was = new Set((JSON.parse(String(before?.get("boat") ?? "[]")) as unknown[]).map((x) => JSON.stringify(x)));
+  return boatsInHand(world).filter((b) => !was.has(JSON.stringify([b.boats, b.what, b.at])));
 }
 
 /** What the first lieutenant says follows a boat belayed, by what became of her. */
@@ -243,8 +249,11 @@ export function belayThing(world: World, key: BelayKey, of?: string): Belayed {
     case "boat": {
       const all = boatsInHand(world, of).sort((p, q) => q.at - p.at), one = (of && all.find((x) => x.boats.includes(of))) || all[0];
       if (!one) return {};
-      if (one.what === "errand") return { after: errandStopped(world, one.boats[0]!) };
+      // The soldiers are no longer hers to fetch, unless she is away for them or has them in her.
+      const men = soldiersOf(world)?.ferried, done = () => { if (men?.boat && one.boats.includes(men.boat) && !officerOf(world, men.boat) && men.emptied === undefined) delete men.boat; };
+      if (one.what === "errand") { const after = errandStopped(world, one.boats[0]!); done(); return { after }; }
       const r = belayBoatWork(v.boats);
+      done();
       if (!r) return {};
       // What she was hoisted out for goes with her: a prize to possess, a party to land, a tow astern.
       for (const id of [r.boat, r.next]) if (id) forgetErrand(v, id);
