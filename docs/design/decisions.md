@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: the first paintings judged
+
+The user, having seen the first thirty-five (T286 has every word of it):
+
+- **D'Auvergne is the older, tired one and the abbé the younger, raw one.** The paint's finish is right, and the others may be painted.
+- **Warm light is preferred** wherever the scene allows it.
+- **People are painted in the middle of life:** at a table they talk and look at each other, and men do not all stand with their arms behind them. **Hands may be tried again,** which ends the rule of 2026-12-24 against them; one that comes out badly is hidden as before.
+- **The spectacles on the forehead are Renouf's,** and the abbé wears none (the second half decided here).
+- **The carronades' small wheels stay as modelled:** they carry the inner end of the slide as it is trained, and do not run back with the gun.
+- **Decided here, for truth to the time and place:** one union flag of before 1801 over the castle and not Jersey's saltire, which is uncertain for 1796; cormorants in line over the water and not pelicans, which do not live there.
+
 ## 2026-12-29: ten dollars more for the night's pictures, and a first set painted for review
 
 The user: "I want to re-run the rendering tonight of the characters we agreed to change. And then build some painted images for reference/review", and "budgets for costs can increase upward by $10 for the night's work". So `LIMIT` in `paint.ts` is $30 in all. The paintings are for judging and do not go into the game yet (T283).

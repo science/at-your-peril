@@ -110,7 +110,47 @@ The user is to play mission 2 from the inn to Jersey and back, and should not be
 - **Mend** what is plainly wrong, test-first, and land it. Matters of design are written down as questions. `--offline`: no paid calls.
 - **Done when** the review is written and landed, and it says plainly what was not played.
 
-### T283. The changed faces built, and a first set of paintings for the user to judge (the user, 2026-12-29) *Done 2026-12-30: 35 paintings, $3.95; `look.html` waits for the user, and nothing more is painted till then.*
+### T286. The first paintings judged: what stands and what is done again (the user, 2026-12-30) *Being done.*
+
+The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in quotes are the user's. Decisions made here for want of an answer are marked so, and the user has been told of them.
+
+**Three rules for every picture from now on**
+- **Warm light is preferred:** "Warm light is always going to look better." Of two tries, the warmer one. Cold light only where the scene is about it.
+- **People are caught in the middle of life, and not sitting for a portrait:** in the group pictures they look at each other, talk, work, reach. "That's going to become too much of a trope if that's all men ever do with their arms" (of arms held behind the back).
+- **Hands may be tried again.** The rule against them (2026-12-24) came from Blender's bad ones. "It seems worth trying". A hand is looked at closely before it is kept: five fingers, the right thumb, a grip that holds. One that fails is hidden as before.
+
+**Chosen, and to go into the game as they are:** d'Auvergne is `PrinceThree` and the abbé `AbbeTwo`. `dauvergne-chart.b`, `council-renouf.b` (but for the spectacles), `supper-count`, `gangway-corlay.b`. Mr Lisle's face is right. The count's friendly, engaged look at supper is the model for the others' looks there.
+
+**A. By the paint alone (no Unreal; the card and the memory are not needed)**
+1. **Renouf's spectacles,** the old abbé's small round steel ones, pushed up on his forehead: portrait, `council-renouf`, and every picture of him still to be painted. "They make him a little silly/studious which seems fun for a smuggler"; "faintly comical". His expression does not change at all. The abbé then wears none, so that they are Renouf's own mark (decided here).
+2. **The master's skin more weathered:** "his forehead, nose, and chin/area around mouth could be a little bit harsher". No more red on the cheeks. Features, plumpness and hair as they are.
+3. **`castle-room`:** from the second try. "The room is too empty": a painting on the wall, a seascape; bookshelves in place of the dark cupboard at the right; a rug on the floor.
+4. **`deck-evening`:** from the second try, the warm sky. A flag flying from the castle, a few gulls near the shore in the distance, and a line of seabirds low over the water. "We don't want it too busy, so use your design/compositional judgment to try to turn that photograph into a composed painting from the era." Decided here: the union flag as it was before 1801, one only and small, because Jersey's red saltire is uncertain for 1796; cormorants in place of pelicans, for no pelican lives in the Channel, and cormorants fly in just that way, in a line close to the water.
+5. **`dauvergne-plain`,** the first sight of the man who gives the orders: "somewhat more tense: possibly just a slight bit of compression in his mouth, and tense/ever-so-slight squinting / compression around his eyes - just a suggestion of gravity and authority, as well as stress and seriousness".
+6. **`castle-window`:** brighter and whiter than the room. "Use your judgment to keep or modify." Decided here: the view stays bright, for one looks straight out at the day, and the plaster round it takes the warmth of the room.
+7. **`deck-morning`:** the thin ropes at the guns that stand up in the shape of an n are taken out; the stout breeching stays. **The carronades' wheels stay as they are** (the user, told that the slide turns on a pivot at the port and its small wheels let the inner end swing: "that's a remarkable historical detail that is good to retain").
+8. **The portraits' grounds** are no longer black: the count before the sea and rigging; the chevalier at sea, with the castle and other rigging and sails behind him; Mademoiselle Corlay before the sea and rigging, with a gull. The faces of the two men are not touched ("excellent", "great").
+9. **Mademoiselle Corlay's face:** "a more intelligent, focused expression - probably from the eyes and cheeks (her pursed mouth probably works as is)"; her eyes a little less wide, and looking straight at us.
+10. **`council-master`:** he "should hold more seriousness for the situation. Otherwise fine."
+11. **`mem-master`:** he points into empty air and looks elsewhere. Either he looks and points aft past us, with his face seen, or better he calls up to topmen in sails that are out of the picture, above and behind us: "he is calling up to the topmen, which is the right subject for him".
+12. **The charts:** every painted chart gets its real figures back (`chart-back.py`). The compass rose is to be "ornate and period looking". And an easter egg in `breakfast-chart`: Renouf's somewhat chubby hand, its index finger "pointing to exactly where the pool is". The place is worked out from the game's own chart and the finger measured against it. Nothing in the game's words speaks of it.
+
+**B. Photographed again first (Unreal and Blender: the card, and up to 25 GB)**
+1. **`supper-table`: "this doesn't work as an image."** The chevalier and Mademoiselle Corlay are far too large beside the others: the camera is too near and too wide. It goes back, through the bulkhead if it must ("I think you can take liberties with camera position"), with a longer lens, till heads at the near and far sides are nearly of a size. They look at each other and talk, "not jolly but each should be posed in life". Mr Ashby is at the table. The food is what is eaten at sea, in deep dishes and bowls that will not slide, with fiddles on the table if it is right for the time.
+2. **`gangway-lantern`:** the light and the people are good; their arms are not all behind their backs. The chevalier wears a sword.
+3. **`council-table`:** the master is seated, his hands on the chart and the table, perhaps holding the dividers. "He should be serious and concerned, with just slight squint ... that admits he is always sunny in disposition".
+4. **`council-both`:** the master does not stand behind the pilot like a servant. He is pulled forward and to the left of the picture, bent over, a hand on the table, studying the chart over the pilot's shoulder: "he doesn't trust the pilot with **his** ship and he also wants to be sure he knows everything the pilot can tell him."
+5. **`gangway-abbe`:** in profile, looking to the right: "it makes him look a little more sneaky or obscure/mysterious - what's he looking at?" More pursed and serious: worry about the eyes, tight lips.
+6. **`breakfast-penhallow-plain`:** here alone he is jolly, looking right at us: "open faced and guileless".
+7. `breakfast-renouf-remembering` is excellent as it is, but for the spectacles.
+
+**C. Then the rest of the mission's cards,** by the same three rules, and all that is approved into the game (`the-jersey-scenes.md`, step 7).
+
+**The money:** $13.58 of $30 is spent. A and B with second tries should come to $5 or $6, and the rest of the cards about $4.
+
+**How Mr Lisle comes in:** the wide pictures are made with Mr Ashby. The second version, for a career in which he has sailed (T281), is made from each when it is approved, by changing the one man.
+
+### T283. The changed faces built, and a first set of paintings for the user to judge (the user, 2026-12-29) *Done 2026-12-30: 35 paintings, $3.95; judged by the user the same morning: T286.*
 
 **Built in the night of 2026-12-29 (handoff log, "T283"); waiting on the user's judgement of `.claude/night-2026-12-29/pictures/look.html`.** Taken without an answer from the user: `PrinceThree` for d'Auvergne and `AbbeTwo` for the abbé, with `PrinceOne` and `AbbeOne` built and painted as the second choices. The 21 pictures were taken again and the first set painted, for review only. **Asked of the user:** which d'Auvergne and which abbé; whether the others may be painted; whether every painted chart gets its own figures back; whether the master's old painting is replaced; Mr Lisle's looks, for `cards.json` has him straw-haired and narrow and `mission-3-sketch.md` with light brown hair and a wide mouth; and Mr Sayle's looks, for which those of `mission-3-sketch.md` are proposed (30, tall and stooping, a smooth careful oval face, fair, a little stout, the best linen aboard, slow to laugh).
 
