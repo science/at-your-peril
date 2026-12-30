@@ -1488,9 +1488,7 @@ Hoist out a boat first. She must be alongside to take the party in.
   land the passengers at the cove   (or put the party ashore, take the passengers ashore,
                                     send the cutter to land them): her officer pulls in with
                                     muffled oars by the cove's own line in from the sea, lands
-                                    them, and comes back to the ship by clear water, round any
-                                    headland or shoal between them, under oars if the ship lies
-                                    to windward with ground near
+                                    them, and comes back by clear water, round any shoal
   put the passengers in the cutter  (or load the cutter) down into her early, to sit in her till she
                                     is sent. "get the passengers out of the cutter" undoes it
   man the cutter with her crew only (the pilot's channel; or keep the passengers aboard). "Send the
