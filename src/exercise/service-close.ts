@@ -116,7 +116,7 @@ function errandTold(c: Career): string[] {
   const opening = `While the boat is coming ${who.name} tells you what ${who.he} would not speak of with the French coast still in sight. The gold lay in a barn near the cove till they could find a road for it`;
   return [
     why ? `${opening}, and the men at Lamballe were paid before the week was out. "There is a guard kept on the bridge there, Captain, and they look into every cart," ${who.he} says. "They were marched off along the coast${why}, and we took the gold over under a load of seaweed, and nobody looked into it but an old man who wanted to buy the seaweed."`
-      : `${opening}, and most of it is in France still, under a hearthstone. "The soldiers had nothing else to do this week than to look into carts, Captain," ${who.he} says. "We have paid a few of the men at Lamballe, a little at a time, and the others have another promise to put with the last one."`,
+      : `${opening}, and most of it is in France still, under a hearthstone. "The soldiers had nothing else to do this week than to look into carts, Captain," ${who.he} says. "We have paid a few of the men at Lamballe, a little at a time, and the others must wait for theirs."`,
     ...(near ? [`The last day was the worst of it, ${who.he} says, for there were soldiers quartered at Erquy, who had been through every barn between the town and the cove, and the ${c.service?.nephewKilled ? "three" : "four"} of them lay in a wet ditch from noon until it was dark enough to go down to the beach.`] : []),
   ];
 }
@@ -128,7 +128,7 @@ function farewells(c: Career): string[] {
   if (acquaintance(c, "kerhallec")) {
     const berth = sv.berth === "cabin" ? " He had your cabin on the way over, while you slept in a cot outside the door of it, and he says that he will not forget it."
       : sv.berth === "cable-tier" ? " His good coat smells still of the cable tier, where you berthed him." : "";
-    out.push(count >= 1 ? `The count takes your hand at the gangway and holds it. "You have brought an old man home twice, sir: once to France, and once out of it."${berth}`
+    out.push(count >= 1 ? `The count takes your hand at the gangway and holds it. "I did not think to see this island again, sir," he says, "and I thank you for it."${berth}`
       : count < 0 ? `The count makes you a correct bow, and thanks you for his passage.${berth}`
       : `The count thanks you for his passage, and asks you to thank the boat's crew for him.${berth}`);
   }
@@ -156,7 +156,7 @@ function farewells(c: Career): string[] {
   if (acquaintance(c, "corlay")) {
     out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`
       : corlay >= 1 ? `Mademoiselle Corlay asks after the men who pulled the boat that took her off, by name where she knows them, and says it was well handled.`
-      : `Mademoiselle Corlay says that the boat was well handled, and that she has been in some that were not.`);
+      : `Mademoiselle Corlay says that the boat was well handled.`);
   }
   if (acquaintance(c, "renouf")) out.push(owedRenouf(c) ? `Renouf is waiting at the cabin door before the anchor is down, for the twenty guineas that you promised him in this road. You count them out to him, and he says that you may have him again whenever you like.`
     : dealt(c, "pays") ? `Renouf wants a glass, and to know whether the ${ship} will want him again. He says nothing about the twenty guineas that you gave him, and is going up to the castle for the King's forty.`
@@ -203,9 +203,9 @@ function inPrivate(c: Career): Beat | null {
   const asked = "There were a hundred and twenty of them";
   const words = !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
     : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat. He tells me that you took ${many} off that beach, and that they went afterwards where he had asked for them to be sent."`
-    : r.came >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. You took ${many} men off that beach who would have been shot against a wall at Saint-Brieuc if you had been in more of a hurry to be gone. There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`
+    : r.came >= AS_HE_ASKED ? `"${asked}, ${surname}, and I'd have thanked you for fifty. You took ${many} men off that beach in one tide, with the Republicans hunting for them, and a captain in more of a hurry to be gone would have had half of them. There are three gentlemen in London to whom I tell such things, across a table and never upon paper, and they will have your name from me before the month is out."`
     : r.came >= MANY ? `"${asked}, ${surname}, and you have brought off ${many}. I know that beach, and I know what it is in December. I did not think to see so many, and I am obliged to you for every one."`
-    : r.came >= FEW ? `"${asked}, ${surname}, and you brought off ${many}. I know that beach, and I know what it is in December, and I don't reproach you with it. But I had hoped for more, and I'd sooner you heard that from me than from somebody else."`
+    : r.came >= FEW ? `"${asked}, ${surname}, and you brought off ${many}. I know that beach, and I know what it is in December, and I don't reproach you with it. But I had hoped for more."`
     : `"${asked}, ${surname}, and you brought off ${many}. I stood at the window for some time this morning in case there should be others. You'll have had your reasons, and I haven't asked you for them. I have now to write to a good many people who have sons."`;
   // Among the guns only where they got in to them: beaten off twice at Bréhat, they never came to the wall (2026-12-30).
   const tookOne = Object.values(c.service!.week!.targets).includes("destroyed") || c.service!.week!.log.some((l) => l.choice.kind === "raid" && (l.outcome === "destroyed" || l.outcome === "spiked"));
@@ -244,7 +244,7 @@ function falseLog(c: Career): string[] {
 }
 
 /** He has heard of the field-piece, and is ashamed for them both (the user, 2026-12-30). */
-const GUN_HEARD_OF = `"There is one thing more," he says. "The French brought a gun down to that beach in the night, and you were there yet for it to be fired at. I have it already from Saint-Malo, where they are telling it in the wine shops, and I am told that they tell it very well. I had hoped that they would have nothing to tell."`;
+const GUN_HEARD_OF = `"There is one thing more," he says. "The French brought a gun down to that beach in the night, and you were there yet for it to be fired at. I have it already from Saint-Malo, where they are telling it in the wine shops. I had hoped that they would have nothing to tell."`;
 
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {

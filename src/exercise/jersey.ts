@@ -36,7 +36,7 @@ export function jersey(c: Career): SceneScript {
     beats: [
       { title: "Gorey", lines: paragraphs(
           ...yard,
-          `The ${ship} comes to an anchor in Gorey roads, under the castle, on the 24th of November, which is the day that she was ordered for. None of the vessels lying there belongs to the Navy, but you may guess whom they sail for: two Dutch hoys with a gun apiece, a lugger with her name painted out, and a fishing boat which goes out as it grows dark, and which nobody hails.`,
+          `The ${ship} comes to an anchor in Gorey roads, under the castle, on the 24th of November, which is the day that she was ordered for. None of the vessels lying there belongs to the Navy, and you take them to be the castle's: two Dutch hoys with a gun apiece, a lugger with her name painted out, and a fishing boat which goes out as it grows dark, and which nobody hails.`,
           `A boy brings off a note before the cable is bitted. Captain d'Auvergne will be glad to see the commander of the ${ship} at the castle, and to see him alone.`) },
       { title: "Mont Orgueil", lines: [], book: "castle" },
     ],

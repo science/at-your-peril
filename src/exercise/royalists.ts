@@ -89,8 +89,8 @@ export function musterWords(w: Week): string {
 /** Of a warned coast (`Week.alarmed`): the horseman who found her there by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
 export function alarmWords(w: Week): string | undefined {
   if (!w.alarmed || w.day !== firstDay(w)) return undefined;
-  const lay = w.afloat ? "in the pool" : "on the sand", rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";
-  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us at daybreak, while we lay ${lay}, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. They will be thrown back oftener than they would have been, and I shall have more of them to bury, and I ask only that you will choose the place with some care.`
+  const lay = w.afloat ? "in the pool" : "on the sand", rest = "He will have been at Saint-Brieuc within the hour, and we must look for a double guard in every battery from Bréhat to Saint-Cast.";
+  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us at daybreak, while we lay ${lay}, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. But they are the likelier now to be thrown back, and I shall lose more of them by it, and I ask you to choose the place with some care.`
     : `First lieutenant: That horseman who looked at us at daybreak, while we lay ${lay}, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
 }
 

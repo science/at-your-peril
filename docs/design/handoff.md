@@ -15,6 +15,18 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The copy of the raiding week revised (2026-12-30)
+
+The user: "AI writing concerns through a fair bit of the copy, but it's not terrible." `council-words.ts` (most of it), `storming-words.ts`, `cutting-words.ts`, and a few lines of `week-day.ts`, `week-between.ts` and
+`raid-words.ts`. What was wrong, and the changes that matter most, before and after: `docs/review/copy-the-week.md`. The voices to keep to when a line is added: Renouf may be witty; Mr Ashby counts and reports; Mr Lisle asks to be
+sent; the master speaks of wind, water and ground; Mr Rennie does not joke about the wounded; M. de Kergoat is formal and in earnest. Nobody says as a fact what the French are doing out of his sight. Every list has as many ways as it had,
+so no draw moved. `test/exercise/narrator.test.ts` holds one trick out ("I don't say that... I say that...").
+## The copy of mission 2's scenes revised (2026-12-30)
+
+- **What:** the speech and narration of the castle, the passengers, the chart, the pilot's channel, the soldiers and the close at Gorey, so that people answer and stop, are told apart, and do not know what they cannot. Before and after, for the user to judge: `docs/review/copy-mission-2-scenes.md`. No fact, signal, act or `meant` text is changed.
+- **Found:** the lines said just before the captain may use his own words are part of the request that Jev's answers are recorded by (`aboutOf`, `src/exercise/own-words.ts`). A word changed in one of them needs a paid re-record of `test/fixtures/own-words/jev.json`, so those lines were left. `test/command/own-words.test.ts` fails if one is touched.
+- D'Auvergne's words on the soldiers stand twice, in `books/castle.ts` (`asksMen`) and in the notes of the written order (`src/cli/pilots-level.ts`): change both together.
+
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)
 
 - **The skip** (`src/cli/career-flow.ts`): `skipOffer` words it by the part of the mission that was lost, and `skipLanding` writes the landing alone by `landingSkipped` (`src/exercise/service.ts`). It uses the same ends as a night that was played (`channelNightEnded`, `landingEnded`), so the week cannot tell the difference. The week's seed is drawn from the career's seed and the attempts. Tests: `test/cli/channel-from-career.test.ts`.

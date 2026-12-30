@@ -88,13 +88,13 @@ export function gotAwayWords(world: World): string[] {
 }
 
 /** She was on the sand yet when it was day, or inside the bar (`Channel.seen`), and what will come of it: told when the land is out of sight. */
-export const seenThereWords = (world: World): string[] => (!world.channel?.seen ? [] : [`It was day before she was ${world.channel.seen === "afloat" ? "out over the bar" : "off the sand"}, and a horseman had been to look at her and had gone away by the road to Saint-Brieuc. By noon there will be a double guard in every battery from Bréhat to Saint-Cast, and whoever lands against one of them this week will find it awake.`]);
+export const seenThereWords = (world: World): string[] => (!world.channel?.seen ? [] : [`It was day before she was ${world.channel.seen === "afloat" ? "out over the bar" : "off the sand"}, and a horseman had been to look at her and had gone away by the road to Saint-Brieuc. You must look for a double guard in every battery from Bréhat to Saint-Cast before the day is out, and for all of this week.`]);
 
 /** The ship lost upon the sands. */
 export function lostWords(world: World, o: { how: "filled" | "daylight"; landed: boolean }): string[] {
   const first = upper(firstLieutenantOf(world)), men = soldiersOf(world), n = men?.ferried?.aboard ?? 0, b = fieldPiece(world), fires = !!b && gunServed(world) && b.opened !== undefined && rangeTo(b, ours(world).ship) <= b.field!.reach, bar = barWater(world), at = aboutTimeWords(world.t);
   const saw = o.how === "filled"
-    ? `At ${at} the carpenter comes aft to tell you that she has nine feet of water in her, and that the pumps will not bring it down again if they are kept going until noon. She lies as heavy upon the sand as a stone, and ${first} does not think that any tide will lift her.`
+    ? `At ${at} the carpenter comes aft to tell you that she has nine feet of water in her, and that the pumps will not bring it down again if they are kept going until noon. She does not stir upon the sand, and ${first} does not think that any tide will lift her.`
     : `By ${at} it is broad day, ${bar && bar.from > world.t ? "the water has gone from the bar" : "the tide has turned with her still fast upon the bank"}, and she must sit down upon the sand for a second time where everybody can see her. A battalion has come down from the road, and is drawn up along the head of the beach${fires ? ", on either side of a gun which is fired into her once in every minute" : ""}. When the ebb has gone out they will have only to walk to her.`;
   const boats = n ? `You send ${theCount(n)} soldiers to the boats before anybody else, because the French shoot such men when they take them, and as many of your wounded with them as there is room for.` : "You send the wounded away in the boats, with as many of the hands as there is room for.";
   const end = `${boats} ${first} throws the signal book overboard with a shot in the cover, and comes back to you, and when the last boat is away you have the colours hauled down, to save the lives of those who are left.`;
