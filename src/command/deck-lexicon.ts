@@ -25,6 +25,7 @@ import { findOffPlace, findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { MEET_OUTSIDE } from "./meet-outside.ts";
 import { readRockLight } from "./rock-words.ts";
+import { readGuideWords } from "./guide-words.ts";
 import { moorFound, readMoor } from "./coming-to-words.ts";
 import { canonicalSails } from "../ship/groups.ts";
 
@@ -1901,7 +1902,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (said === MEET_OUTSIDE) return { kind: "meet-outside" };
   const lighter = readLighten(said);
   if (lighter) return lighter;
-  const guided = readGuide(said);
+  const guided = readGuide(said) ?? readGuideWords(said, ctx);
   if (guided) return guided;
   const drawn = readDrawOff(said);
   if (drawn) return drawn;

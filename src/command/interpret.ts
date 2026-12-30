@@ -19,6 +19,7 @@ import type { ModelInterpreter } from "./model.ts";
 import { freeWords } from "./free-words.ts";
 import { normalise as plainWords } from "./normalise.ts";
 import { boatsEach } from "./plain-service.ts";
+import { guideWhole } from "./guide-words.ts";
 import { meetApart } from "./meet-outside.ts";
 import { tagsRead } from "./tags.ts";
 import { kindRead, pickRead } from "./kinds.ts";
@@ -210,7 +211,7 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
   if ("ask" in kind) return { text: n.text, clauses: [n.text], reply: { kind: "clarify", question: kind.ask, complete: kind.complete, ways: kind.ways }, unresolved: false, tier: "lexicon" };
   const text = kind.text;
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (meetApart(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : (guideWhole(text, ctx) ?? meetApart(text, ctx) ?? splitClauses(text)).flatMap((c) => anchorOff(c, ctx) ?? boatsEach(c, ctx) ?? ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? sailForCourse(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));

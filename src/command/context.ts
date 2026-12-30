@@ -39,6 +39,8 @@ export interface ParseContext {
   service?: "land" | "take-off";
   /** Soldiers to be brought off by our boats (ferry.ts), down on the beach yet or not: a boat may be sent in to wait for them. */
   soldiers?: true;
+  /** The master has offered the jolly boat to go out by in the dark, and she has not been sent (channel-lead.ts): "send her after all". */
+  guideRefused?: true;
   /** A battery to be taken from the land side: the party not yet sent, or away (raid-ashore.ts). "Send the men in" is theirs, and "fall back" their recall. */
   raid?: "ahead" | "ashore";
   /** A night when lights shown to the boat have meanings of their own (the cliff path, the patrol lugger): one calls her off. */
@@ -171,6 +173,8 @@ export function contextFor(world: World): ParseContext {
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place ? "take-off" : world.service.how ?? "land";
   if (soldiersOf(world) && ferryLeft(world) > 0) ctx.soldiers = true;
+  const guide = world.channel?.guide;
+  if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;
   if (world.service?.water) ctx.boatChannel = true;
   if (underSweeps(ours(world))) ctx.rowed = true;
   if (world.raidDue || (world.raid && world.raid.stage !== "over")) ctx.raid = "ashore";

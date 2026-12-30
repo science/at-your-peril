@@ -593,7 +593,9 @@ some yards in doubt, and more of them the farther off she is. "How do the lights
 stand?" says how it bears, and the master calls it when it draws out, with the course to steer, and again when she is back on the line. The clock stops for it if you are running on fast: give the course at once. She takes about half an hour to pull
 down to the bar. While there is time for her at the beach the master does not ask for her; he does when it is time that she went.
 
-She can lead instead: "have the jolly boat lead us out". She keeps two hundred yards ahead, but she pulls at
+You can call for her whenever you like, whether or not you said no when the master offered: at anchor, or on the way out with no more than two knots on the ship. Say it in your own words ("send the jolly boat after all").
+
+She can lead instead: "have the jolly boat lead us out", or "send the jolly boat ahead to sound the channel". She keeps two hundred yards ahead, but she pulls at
 only two and a half knots, and you must not run over her. The pilot stays aboard with you either way. Once you are over the bar, take the way off and she comes alongside. If you run on with a boat still to come out, the first lieutenant asks once, when you are well clear of the sands, whether to heave to for her. "Next" waits for her, once you are hove to. If you stand out to sea without her, her crew
 pull for Jersey.
 

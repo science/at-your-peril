@@ -2,6 +2,7 @@
  * The values of the orders taught to Jev at the re-record of 2026-12-28 (docs/review/rerecord-queue.md), read from the words once he has named the order. The
  * lexicon's own reading of the whole line comes first, as for the rest (deck-lexicon.ts); what the words do not say is asked, and never guessed.
  */
+import { GOES_AHEAD } from "./guide-words.ts";
 import type { DeckIntent, Intent } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import type { ParseContext } from "./context.ts";
@@ -81,7 +82,7 @@ export function waypointValues(clause: string, ctx: ParseContext): Intent | Aske
 export function guideValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("guide", clause, ctx);
   if (lexed) return lexed;
-  return { kind: "guide", want: /\b(?:lead|leads|guide|guides|follow|in front|ahead of us|show us|light us)\b/.test(clause) ? "lead" : "lie" };
+  return { kind: "guide", want: GOES_AHEAD.test(clause) && !/\bbar\b/.test(clause) ? "lead" : "lie" };
 }
 
 /** What goes over the side. Neither can be undone: a count not said is left out, and with neither named, or both, the first lieutenant says what may go. */

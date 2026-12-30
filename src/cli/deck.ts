@@ -1437,7 +1437,7 @@ function deckOrder(world: World, order: DeckIntent): string[] {
   if (order.kind === "lay-off") return [layOffAnswer(world, order)];
   if (order.kind === "waypoint") return [waypointAnswer(world, order)];
   if (order.kind === "lighten") return [lightenAnswer(world, order)];
-  if (order.kind === "guide") return [guideWords(order.want, sendGuide(world, order.want))];
+  if (order.kind === "guide") { const sent = sendGuide(world, order.want); return [`${order.boat && sent.ok ? "The jolly boat will do it better, sir: she draws less, and we want the cutter for other work. " : ""}${guideWords(order.want, sent)}`]; }
   if (order.kind === "measure") return [measureAnswer(world, order)];
   if (order.kind === "land" && landingToMake(world) && friendsGone(world)) return [`First lieutenant: ${oneNight(world) ? "There's no water left for a boat to come to that beach, sir, and they've gone up from it" : "It's past nine, sir, and their friends have gone home"}: there's nobody to land them to.${mayComeAgain(world) ? " (come back tomorrow)" : ""}`];
   if (order.kind === "land" && toldTomorrow(world)) return ["First lieutenant: We've told them tomorrow, sir, and they've gone up from the beach: there's nobody to land them to. (come back tomorrow)"];

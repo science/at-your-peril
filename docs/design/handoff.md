@@ -95,6 +95,10 @@ The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay l
 
 `measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
 
+## The jolly boat called for in any words (2026-12-29)
+
+The user asked whether she could be had after a no, "and how flexible is the wording": six ways of twenty-eight were understood. `src/command/guide-words.ts` reads the order by what is in the line (a boat, and what she is to do) and not by its order; `ctx.guideRefused` has "send her after all" mean the offer that was refused. A clause that Jev takes for it is told ahead from the bar by the same words (`guideValues`). Tests: `test/orders/guide-words.test.ts`.
+
 ## The pilot aboard, and a light on the white rock (2026-12-29)
 
 `guideAway` in `channel.ts` (was `pilotAway`) now speaks of the boat only. `lightsLie` says by which lights she is judged (`by`), with what is in doubt (`near`) and what is called (`open`). The rock's lantern: `src/orders/rock-light.ts`, read by `src/command/rock-words.ts`, state `channel.rock`; the order waits for the re-record. The guide says nothing of it: keep it so. `WELL_OUT` is where the first lieutenant asks to heave to. The false "sand ten yards ahead" was `pilotKnows` beyond the bar.

@@ -7827,6 +7827,14 @@
       "section": "deck",
       "status": "active",
       "canonical": "have the jolly boat lead us out",
+      "places": [
+        {
+          "id": "entry",
+          "name": "the entry",
+          "aliases": [],
+          "place": true
+        }
+      ],
       "expect": {
         "kind": "directive",
         "intent": {
@@ -7839,7 +7847,10 @@
         "let the jolly boat lead us",
         "send the jolly boat to guide us out",
         "send the pilot ahead in the jolly boat to lead us",
-        "tell the jolly boat to light us out"
+        "tell the jolly boat to light us out",
+        "send the jolly boat ahead to sound the channel",
+        "send a boat out in front of us",
+        "take soundings ahead with the jolly boat"
       ],
       "jev": [
         "let the jolly boat go in front and we'll follow her light out"

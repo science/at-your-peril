@@ -271,7 +271,7 @@ export function guideWords(want: "lie" | "lead", r: GuideAnswer): string {
     switch (r.why) {
       case "no channel": return "There's no channel here to send her down, sir.";
       case "not in it": return "We're not in the channel, sir: she'd be no use to us out here.";
-      case "way on": return "We've too much way on to lower her, sir.";
+      case "way on": return "We've too much way on to lower her, sir. Bring us down to two knots, and she can go. (make two knots)";
       case "at it": return want === "lie" ? "She's at it now, sir, or on her way there." : "She's leading us now, sir, or getting to her place.";
     }
   }

@@ -226,7 +226,7 @@ export type DeckIntent =
   /** The marks on the land measured by the captain (marks.ts): a bearing, the angle between two, an angle waited for, or how the marks of the line stand. And in the pilot's channel: whether there is water on the bar, how far the pool is, where the jolly boat is. */
   | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line" | "bar" | "bar-place" | "weigh-by" | "lie-out" | "meet-out" | "pool" | "pool-marks" | "jolly-boat"; of?: string; and?: string; deg?: number }
   /** The jolly boat in the pilot's channel with a dark lantern: to lie at the bar as a mark, or to lead the ship; or how the two lights stand (channel-lead.ts). */
-  | { kind: "guide"; want: "lie" | "lead" }
+  | { kind: "guide"; want: "lie" | "lead"; boat?: "cutter" }
   /** To float higher: her fresh water started, or so many guns hove overboard (lighten.ts); with nothing named, what may go is asked. */
   | { kind: "lighten"; what?: "water" | "guns"; count?: number }
   /** The pilot's entry laid off on the chart (channel-entry.ts): marked by the captain at a point or by two bearings, laid off by the master, or how it is done. */
