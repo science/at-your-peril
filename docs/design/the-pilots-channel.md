@@ -702,6 +702,7 @@ The user: "Lying off at the bar with a light makes a lot of sense and would let 
 
 - **The jolly boat at the bar** is the safe way, and costs the men she would have fetched: six a trip. Her light, the ship and the mill are in one line. Thirty metres off it, light and mill are short of opposite by 1.6 degrees in the pool, 2.2 half-way, 3.8 at 1,500 m and 8 close to her: it grows plainer all the way out.
 - **The rock and the mill in one, both boats at the beach,** is the hard way, and brings off the most. Thirty metres off the line they are 2 degrees apart in the pool, half a degree half-way and a third of a degree at the bar: it grows harder all the way out, where the sand is closest.
+- **The channel's width stays as it is** (the user, having gone out by eye on the cove and the mill without touching: "the width of the channel makes this level forgiving enough without being easy"). And of the marks: "small movements of change to the left or right of the rock gives good indication of drifting off course. I never take a bearing to the rock or mill for this, I just watch the relative position of the two objects together". So what is drawn must keep that: the rock's shift against the mill, seen in the glass, all the way to the bar.
 - **Nobody says any of this to the captain.** The master offers the boat once, and a no is taken. Nothing is added to the reckoning of the night: it is counted in soldiers brought off, as before.
 
 ## The pilot aboard, one light, and a light on the rock (2026-12-29; as built)

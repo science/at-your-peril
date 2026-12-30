@@ -43,6 +43,9 @@ export function outOrders(world: World, sweeps: boolean): string[] {
 }
 /** Steering within this (deg) of a course, she steers it. */
 const STEERS_SO = 3;
+/** Going out by his own eye, the captain has her a little to this side of it and a little to that: within this (deg), with way on her (m/s), she is standing out, and he is not asked to have her do it. */
+const HIS_OWN_WAY = 35, GOING = 0.5;
+const standsOut = (world: World): boolean => { const me = ours(world), helm = me.crew.helm.order; return !me.crew.moored && !me.ship.aground && me.ship.u >= GOING && Math.abs(norm180((helm.kind === "course" ? helm.heading : me.ship.heading) - outCourse(world))) < HIS_OWN_WAY; };
 /** "(weigh anchor; steer north by west)", or whatever of it is left to do; nothing, with all of it in hand. */
 export const toDo = (orders: string[]): string => orders.length ? ` (${orders.join("; ")})` : "";
 
@@ -213,7 +216,7 @@ export function channelStep(world: World): LevelStep | null {
     return {
       aim: `Take her out by the channel${sweeps ? " under the sweeps" : ""}, ${out}, before the bar shuts${soon ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
       // All of it in hand, he asks for none of it again (the whole mission played, 2026-12-28: "steer north by west", and she was steering it).
-      ...(orders.length ? { remind: `${f?.outside && atIt ? "The boats are to look for us outside, sir" : "The passengers are ashore, sir, and the tide won't wait"}: there's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
+      ...(orders.length && !(sailsSet(me) && standsOut(world)) ? { remind: `${f?.outside && atIt ? "The boats are to look for us outside, sir" : "The passengers are ashore, sir, and the tide won't wait"}: there's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
     };
   }
   if (sand && !me.crew.moored && !onErrand(world, "land")) {

@@ -348,3 +348,19 @@ describe("the whole mission played, 2026-12-28", () => {
     expect(asks(0, 0, at(16, 25))).toBe(1); expect(asks(60, 104, at(16, 25))).toBe(0); expect(asks(60, 104, at(17, 45))).toBe(1);
   });
 });
+
+describe("standing out by the captain's own eye", () => {
+  // The rock and the mill are kept in one by a little to this side and a little to that (the user, 2026-12-29); he was asked "Shall we get her out?" at every course but north by west.
+  const under = (heading: number, u: number) => {
+    const s = there({ along: -900, men: false, anchored: false, t: at(18, 40) }), w = s.clock.world, me = ours(w);
+    for (const id of ["fore-topsail", "main-topsail"]) me.ship.sails[id]!.stage = "set";
+    Object.assign(me.ship, { heading, u }); me.crew.helm.order = { kind: "course", heading }; return channelStep(w)!;
+  };
+  const out = PILOTS_LINE + 180;
+  it("he does not ask to get her out while she is going, whatever course she makes of it", () => {
+    for (const off of [-22, -11, 0, 6, 11, 22]) expect(under(out + off, 1.5).remind ?? "", String(off)).not.toMatch(/get her out|steer north by west/);
+  });
+  it("he does with her stopped, or headed across the channel", () => {
+    expect(under(out + 11, 0).remind).toMatch(/steer north by west/); expect(under(out + 80, 1.5).remind).toMatch(/steer north by west/);
+  });
+});
