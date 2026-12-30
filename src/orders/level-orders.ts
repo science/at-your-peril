@@ -263,7 +263,7 @@ const ANSWERED_IN = 300;
 export function proposedOrders(world: World): { order: string; then: string[] } | null {
   const p = world.levelOrders?.proposed;
   if (!p || world.t - p.t > ANSWERED_IN) return null;
-  const all = (/\(([^()]*)\)$/.exec(p.words)?.[1] ?? "").split("; ").filter(Boolean);
+  const all = (/\(([^()]*)\)$/.exec(p.words)?.[1] ?? "").split("; ").filter(Boolean).map((x) => x.replace(/^then /, ""));
   if (p.yes) return { order: p.yes, then: [] };
   const [order, ...rest] = all;
   return order && order !== "next" ? { order, then: rest.some((x) => x.startsWith("or ")) ? [] : rest } : null;

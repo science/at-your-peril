@@ -21,14 +21,20 @@ describe("the raid at Erquy, as a newcomer plays it", () => {
     expect(say(s, "yes")).toMatch(/Make for the cove under the cape, aye aye/);
     expect(ours(w).order?.spec.kind).toBe("make-for");
   });
+  it("two orders in one proposal: a yes for each", () => {
+    const s = createSession(SCENARIOS.raid!.create(1), { scenario: "raid", seed: 1, autoPause: "normal" }), w = s.clock.world;
+    say(s, "what now?");
+    expect(say(s, "yes")).toMatch(/And then, sir\? \(make for the cove\)/);
+    say(s, "yes");
+    expect(ours(w).order?.spec.kind).toBe("make-for");
+  });
   it("heaving to already, he is not told to heave to for the cutter", () => {
     const s = begun(), w = s.clock.world;
     say(s, "full and by"); tick(s, 900);
     say(s, "heave to");
-    ours(w).ship.u = 2.4;
     hoistOut(w, "first-cutter");
     let said = "";
-    for (let i = 0; i < 20 && !/swayed out ready/.test(said); i++) said += tick(s, 30).join(" ");
+    for (let i = 0; i < 600 && !/swayed out ready/.test(said); i++) { ours(w).ship.u = 2.4; said += tick(s, 1).join(" "); }
     expect(said).toMatch(/swayed out ready/);
     expect(said).not.toMatch(/heave to; or/);
   });
