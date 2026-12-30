@@ -1,7 +1,8 @@
 """Small mends to paintings that cost nothing: a part of one try laid into another, where the paint did what was asked and touched something else as well.   T286
   ~/.local/opt/blender-4.5.9/4.5/python/bin/python3.11 mend.py <the main checkout's tools/scene/raw/jersey/painted> <which>
 Which: castle-room (.b's face in .c), deck-morning (both men as they were, over .b's guns without the hoops), deck-evening (the flag of .c as it was before 1801),
-breakfast-chart (.b's hand with .c's thumb, moved so that the finger's end is on the pool; writes the hand's mask too, for OVER= of chart-back.py). Each writes a new name and paints over nothing."""
+breakfast-chart (.b's hand with .c's thumb, moved so that the finger's end is on the pool; writes the hand's mask too, for OVER= of chart-back.py),
+council-sails and council-sails-flag (the ensign's union as it was before 1801), renouf-remembering (no earring in his right ear, nor one hanging in the air at his jaw), deck-count (his nephew's hair, at the edge, black and not brown). Each writes a new name and paints over nothing."""
 import importlib.util, os, sys
 import numpy as np
 import OpenImageIO as oiio
@@ -43,3 +44,28 @@ if WHICH == "breakfast-chart":
         for _ in range(45): e = np.pad(m, [(1, 1) if i == axis else (0, 0) for i in (0, 1)]); n = m.shape[axis]; m = np.maximum(m, np.maximum(np.take(e, range(n), axis), np.take(e, range(2, n + 2), axis)))
     t = np.clip((3050 - X) / 430, 0, 1); w = np.clip(fit.box(fit.box(m, 30), 20), 0, 1) * t * t * (3 - 2 * t); x, y = X - dx * w, Y - dy * w; moved = fit.between(hand, x, y)
     write("breakfast-chart.c.hand", fit.between(p, x, y)); write("breakfast-chart.c.mask", np.repeat(moved[..., None], 3, 2)); on = np.where(moved > .5); end = on[1].min(); print("the finger's end: %d, %d" % (end, on[0][on[1] < end + 4].mean()))
+
+
+def corners(c, w, h):
+    y, x = np.mgrid[0:h, 0:w].astype(float); m = np.zeros((h, w), bool)
+    for (x0, y0), (x1, y1) in zip(c, c[1:] + c[:1]):
+        if y0 != y1: m ^= ((y0 > y) != (y1 > y)) & (x < (x1 - x0) * (y - y0) / (y1 - y0) + x0)
+    return m
+
+
+if WHICH == "council-sails":      # the red within each of the four diagonal arms becomes the white that lies beside it
+    p = read("council-sails.c"); x0, y0, w, h = 850, 640, 180, 150; q = p[y0:y0 + h, x0:x0 + w].copy()
+    for arm in ([(5, 11), (16, 15), (61, 53), (54, 55), (34, 45), (5, 22)], [(19, 103), (68, 80), (77, 83.5), (33, 106), (21, 105)], [(101, 70), (111, 63), (149, 57), (157, 62), (133, 66), (113, 71)], [(117, 94), (134, 97), (168, 131), (168, 137), (161, 135)]):
+        near = corners(arm, w, h); red = np.clip((1 - q[..., 1] / np.maximum(q[..., 0], .05) - .20) / .08, 0, 1); white = np.clip(fit.box(near.astype(float), 3) * 9, 0, 1) * (red < .05) * (q.mean(-1) > .42); pale = (q * white[..., None]).sum((0, 1)) / white.sum()
+        q = lay(q, pale * (.9 + .35 * (q.mean(-1) - q.mean(-1)[near].mean()))[..., None], (red * np.clip(fit.box(near.astype(float), 1) * 2.5, 0, 1))[..., None])
+    p[y0:y0 + h, x0:x0 + w] = q; write("council-sails.c.flag", p)
+if WHICH == "renouf-remembering":
+    p = read("breakfast-renouf-remembering.b"); h, w = p.shape[:2]
+    for shape, dx, dy in (([(832.5, 627), (843, 628), (843, 663), (822, 664), (824, 660), (828, 653), (831, 644), (832.5, 635)], 17, 0), ([(466, 577), (475, 577), (475, 595), (466, 595)], 9, -4), ([(465, 594), (485, 594), (485, 616), (465, 616)], 1, 22)):      # each is covered by what lies so far to the side of it
+        m = fit.box(corners(shape, w, h).astype(float), 1)[..., None]; p = lay(p, np.roll(p, (-dy, -dx), (0, 1)), m)
+    write("breakfast-renouf-remembering.b.ring", p)
+if WHICH == "deck-count":
+    p = read("deck-count"); h, w = p.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype(float); l = fit.box(p, 2).mean(-1); hair = np.clip((.56 - l) / .16, 0, 1) * np.clip((185 - x) / 30, 0, 1) * np.clip((345 - y) / 25, 0, 1)
+    write("deck-count.hair", lay(p, (p.mean(-1) ** 1.35)[..., None] * np.array([.50, .47, .47]), hair[..., None]))
+if WHICH == "council-sails-flag":      # .d put a little of the red back: the whole ensign of .c.flag is laid in it
+    write("council-sails.d.flag", lay(read("council-sails.d"), read("council-sails.c.flag"), soft(inside([(852, 646), (1010, 694), (1132, 730), (1150, 848), (1060, 832), (868, 824)]), 3)))

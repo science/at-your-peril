@@ -57,6 +57,8 @@ need to ask.
 **On 2026-12-30 (T286, part A)** what the user asked of those paintings by the paint alone was done, for the user to judge (`.claude/day-2026-12-30/pictures/look.html`): `jersey-paintings.py <job> change <names>` writes the job for a painting in which one thing is changed;
 `mend.py` lays a part of one try into another; `chart-fit.py`, `chart-back.py` and `rose.ts` give a painted chart its real figures and the engraved rose. The sheet to photograph from now on is `raw/jersey/chart/bay-rose.png` of the main checkout.
 
+**The same day (T286, part C, first half)** twenty-two more cards were painted from the photographs there were, for the user to judge (`look-rest.html` beside `look.html`): `jersey-paintings.py <job> rest <names>`; `pilotsheet.ts` draws the pilot's bay with his pencil for `council-chart`, and `chart-lay.py` lays the real chart in `breakfast-after`. `gangway-count` and `gangway-armand` want a new photograph.
+
 **The method is the approved one and no other** (`the-stills.md`, "How a still is made"): the room rendered, the man taken in Unreal by the path tracer with each light apart, laid in and developed, then painted by `paint.ts`. The user
 of it: "this is the way". No free filter, and never a hand in the picture.
 

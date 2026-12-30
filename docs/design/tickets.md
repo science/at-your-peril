@@ -153,7 +153,7 @@ The user looked at `.claude/night-2026-12-29/pictures/look.html`. The words in q
 6. **`breakfast-penhallow-plain`:** here alone he is jolly, looking right at us: "open faced and guileless".
 7. `breakfast-renouf-remembering` is excellent as it is, but for the spectacles.
 
-**C. Then the rest of the mission's cards,** by the same three rules, and all that is approved into the game (`the-jersey-scenes.md`, step 7).
+**C. Then the rest of the mission's cards,** by the same three rules, and all that is approved into the game (`the-jersey-scenes.md`, step 7). *First half done 2026-12-30, $2.78: the twenty-two cards with a good photograph painted, waiting on the user's judgement of `.claude/day-2026-12-30/pictures/look-rest.html`. `gangway-count` and `gangway-armand` want a new photograph (`NOTES-rest.md` there says what).*
 
 **The money:** $13.58 of $30 is spent. A and B with second tries should come to $5 or $6, and the rest of the cards about $4.
 
