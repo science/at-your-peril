@@ -13,6 +13,9 @@ import { ours, type World } from "./world.ts";
 export const MARKS_LUX = 4;
 /** The marks on the land can be made out. */
 export const marksSeen = (world: World): boolean => lightNow(world) >= MARKS_LUX;
+/** The first of these places that is one of the pilot's marks, with no light to see it by: no direction of it is given or taken, nor by account (the user, 2026-12-29). */
+export const markInTheDark = <P extends { x: number; y: number }>(world: World, ...at: P[]): P | undefined =>
+  !world.channel || marksSeen(world) ? undefined : at.find((p) => world.channel!.marks.some((m) => m.x === p.x && m.y === p.y));
 
 /** The white rock as it is drawn (m broad): the measure he has by him of how far the marks are open. */
 const ROCK_BROAD = 36;

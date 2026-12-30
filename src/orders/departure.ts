@@ -14,7 +14,7 @@ import { beginReckoning, doubtOf, FIX_DOUBT, knownPoint, reckonedOf } from "./de
 import { withinWords } from "../core/words.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { chartToTrue, pencilFix } from "./chart.ts";
-import { marksSeen } from "./channel-sight.ts";
+import { markInTheDark } from "./channel-sight.ts";
 import type { World } from "./world.ts";
 
 import type { DepartureBy } from "./directive.ts";
@@ -51,8 +51,6 @@ function placeNamed(world: World, name: string): { name: string; x: number; y: n
 
 /** No bearing is had of a mark on the land after dark (the user, 2026-12-29). */
 export const tooDarkFor = (name: string): string => `It's too dark to take a bearing of ${name}, sir.`;
-/** The first of these places that is one of the pilot's marks, with no light to have its bearing by: it is no bearing, whoever gives it. */
-const inTheDark = (world: World, ...at: { name: string; x: number; y: number }[]) => (marksSeen(world) ? undefined : at.find((p) => world.channel?.marks.some((m) => m.x === p.x && m.y === p.y)));
 
 /** The master's answer to "take a departure", and his reckoning set from it. */
 export function takeDeparture(world: World, by: DepartureBy | null): string {
@@ -66,14 +64,14 @@ export function takeDeparture(world: World, by: DepartureBy | null): string {
   } else if (by.kind === "bearing") {
     const p = placeNamed(world, by.place);
     if (!p) return `I don't have ${by.place} on the chart, sir.`;
-    if (inTheDark(world, p)) return tooDarkFor(p.name);
+    if (markInTheDark(world, p)) return tooDarkFor(p.name);
     at = back(p, by.bearing, by.nm * NAUTICAL_MILE);
     from = `${p.name} ${compassWords(by.bearing)}`;
   } else {
     const p = placeNamed(world, by.a.place), q = placeNamed(world, by.b.place);
     if (!p) return `I don't have ${by.a.place} on the chart, sir.`;
     if (!q) return `I don't have ${by.b.place} on the chart, sir.`;
-    const dark = inTheDark(world, p, q);
+    const dark = markInTheDark(world, p, q);
     if (dark) return tooDarkFor(dark.name);
     at = crossBearings(p, by.a.bearing, q, by.b.bearing);
     if (!at) return `Those bearings cross too fine to fix her by, sir. A mark more nearly abeam of the other would serve.`;

@@ -10,6 +10,7 @@
  */
 import { waypointName } from "./waypoints.ts";
 import { ENTRY_NOWHERE, entryUnlaid } from "./channel-entry.ts";
+import { markInTheDark } from "./channel-sight.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { byEye, distanceWords } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
@@ -141,7 +142,7 @@ const LAND_WORDS = new Set(["land", "shore", "coast"]);
 
 /**
  * "Where is the cove?" (T89): the master answers from his reckoning, a bearing and a distance, "by account". The land
- * is the nearest by the chart from where he reckons her; the light is the bearing it was last seen on.
+ * is the nearest by the chart from where he reckons her; the light is the bearing it was last seen on. None is given of the pilot's marks after dark.
  */
 export function whereAnswer(world: World, of: string): string {
   if (/^(?:the )?entry$/.test(of) && entryUnlaid(world)) return ENTRY_NOWHERE;
@@ -159,6 +160,7 @@ export function whereAnswer(world: World, of: string): string {
   const p = places.find((q) => q.id === of || q.name.toLowerCase().replace(/^the /, "") === of.toLowerCase()) ?? (PLACE_WORDS.has(of) && world.shorePlaces?.length === 1 ? world.shorePlaces[0] : undefined)
     ?? batteriesAsked(world, of, at)?.[0] ?? namedPlace(world, of, at);
   if (!p) return `I have no ${of.split(" ").find((w) => BATTERY_WORDS.has(w)) ?? of} on the chart, sir.`;
+  if (markInTheDark(world, p)) return `It's too dark to say where ${p.name} bears, sir. It's on the chart.`;
   // "Where are the batteries?": each of them.
   const all = /^(?:batteries|guns)$/.test(of) ? batteriesAsked(world, of, at)! : [p];
   const said = `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Math.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
