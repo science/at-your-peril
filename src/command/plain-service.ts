@@ -305,7 +305,6 @@ const CHANNEL: readonly Row[] = [
   [/^(?:which|how) are marks$/, "are we on the line"],
   [/^why are we (?:aground|stuck|on sand)$|^what(?: is|'s) holding (?:her|us)$|^what are we (?:stuck|aground) on$/, "are we aground"],
   [/^how do (?:we|i) (?:get in|go in|(?:take|bring|get) her in)$/, "what would you advise"],
-  [/^where(?: is|'s) bar$/, "how far is the bar"],
   [/^where(?: is|'s) (?:entrance|channel|way in)$|^(?:look for|find) (?:entry|entrance)$/, "where is the entry"],
   [/^(?:when|where) (?:do|should|must) (?:we|i) (?:tack|go about)$|^(?:can|will) we (?:make|reach|fetch) entry(?: on this tack)?$/, "how do we get to the entry"],
   [/^which way is pool$|^are we in pool$|^is this pool$/, "where is the pool"],

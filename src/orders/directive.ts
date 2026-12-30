@@ -224,7 +224,7 @@ export type DeckIntent =
   | { kind: "show-light"; count: number; /** One of our own boats, coming back, shown where the ship lies: no answer to anybody ashore. */ to?: string }
   /** The jolly boat sent along the shore to draw off whoever is on the cliff (the-cliff-path.md; the prototype level alone): to which side, and whether she is to lie there till she is shown a light. */
   /** The marks on the land measured by the captain (marks.ts): a bearing, the angle between two, an angle waited for, or how the marks of the line stand. And in the pilot's channel: whether there is water on the bar, how far the pool is, where the jolly boat is. */
-  | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line" | "bar" | "bar-place" | "pool" | "pool-marks" | "jolly-boat"; of?: string; and?: string; deg?: number }
+  | { kind: "measure"; what: "bearing" | "angle" | "wait" | "line" | "bar" | "bar-place" | "weigh-by" | "lie-out" | "pool" | "pool-marks" | "jolly-boat"; of?: string; and?: string; deg?: number }
   /** The jolly boat in the pilot's channel with a dark lantern: to lie at the bar as a mark, or to lead the ship; or how the two lights stand (channel-lead.ts). */
   | { kind: "guide"; want: "lie" | "lead" }
   /** To float higher: her fresh water started, or so many guns hove overboard (lighten.ts); with nothing named, what may go is asked. */

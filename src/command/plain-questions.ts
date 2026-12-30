@@ -21,6 +21,9 @@ const TAKES = [
   new RegExp(`^how long (?:between|for) (?:the |each |a |one |1 )?(?:${TRIP}|boats?)$|^how long (?:there and back|is it there and back|for (?:the boats?|the cutter) to (?:go|get) (?:in|there) and (?:back|come back))$`),
 ];
 
+/** "How long is a trip from here?": each boat's, and how many there is time for (docs/review/mission-2-night-of-the-28th.md). */
+TAKES.push(new RegExp(`^how long (?:is|does|will|would) (?:a|the|each|every|1|one) (?:boat )?${TRIP}(?: (?:take|be|last))?(?: (?:from here|now|to the beach|there and back))*$`));
+
 const CARRIES = [
   new RegExp(`^how many(?: (?:men|people|soldiers|royalists|of them|passengers|marines|hands))? (?:can|will|does|do|could|would) (?:${THE}${BOAT}|she|they) (?:each )?(?:carry|hold|take|bring|fit|bring off|take in|have room for)(?: (?:off|each|at a time|at once|in a trip|in one trip|on each trip|a trip|each trip|every trip|altogether|between them|together))*$`),
   new RegExp(`^how many(?: (?:men|people|soldiers|of them))? (?:can (?:we|you) (?:take|bring|carry|get|fit|send|put|bring off|get off)(?: in)?|(?:go|fit|get|goes)(?: in| into)?|to)(?: (?:at a time|at once|in a trip|each trip|a trip|${THE}${BOAT}|in to ${THE}${BOAT}))+$`),

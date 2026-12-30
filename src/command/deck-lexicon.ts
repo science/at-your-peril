@@ -741,9 +741,13 @@ function placeIn(words: string, ctx: ParseContext): string | null {
 /** The bar, the pool and the jolly boat are the pilot's channel's, and asked after only where the orders name its entry. */
 const BAR_WATER = /^(?:(?:is there|have we|will there be|when is there|when will there be|how long is there|how much|what) (?:enough )?(?:water|depth)(?: is(?: there)?)?|how (?:deep|much) is(?: water)?|what is depth|what is water|is it deep enough) (?:on|over|at) (?:bar|entry|entrance)(?: (?:now|yet|for her|for us))?$/;
 /** How far it is, and whether there is time for it yet: the pilot tells both together. */
-const BAR_ELSE = /^(?:when (?:does|will) bar (?:shut|close)|(?:how long|when)(?: is it)? (?:till|until|before) bar (?:shuts|closes)|when (?:must|should|do) we (?:be out|go out|get out|leave|weigh)|how (?:deep|much water) is(?: there)?(?: in)? channel|how much water is there in channel|how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet| tonight| (?:by|at) night| in dark| after dark)?$/;
+const BAR_ELSE = /^(?:how (?:deep|much water) is(?: there)?(?: in)? channel|how much water is there in channel|how far(?: off)?(?: is|'s) (?:it to )?bar|how far (?:are we|is it) (?:from|to) bar|(?:can|may|could) we (?:still )?(?:go|get|stand) in(?: (?:now|yet|still|over bar|by channel))?|is it too late to (?:go|get|stand) in|have we (?:still )?time to (?:go|get|stand) in)(?: now| yet| tonight| (?:by|at) night| in dark| after dark)?$/;
 /** Where it lies, and how it is passed: told by where the entry is (T280). */
 const BAR_PLACE = /^(?:where(?: exactly)?(?: is|'s) bar(?: located| lying| from (?:us|here))?|where(?: exactly)? does bar lie|which way (?:is|does) bar(?: lie| from (?:us|here))?|(?:how|where) (?:do|can|should|shall|must) (?:we|i|she) (?:get|go|pass|cross|come|sail)(?: (?:over|across|past))? bar|(?:make|steer|stand in|head) for bar)(?: now)?$/;
+/** When she must be weighed to be out before the bar shuts: it was answered with the water on the bar alone, and "how long can we stay?" not at all. */
+const WEIGH_BY = /^(?:when (?:does|will) bar (?:shut|close)|(?:how long|when)(?: is it)? (?:till|until|before) bar (?:shuts|closes)|(?:when|by when|what time|at what time|by what time|how soon) (?:must|should|do|shall|ought) (?:we|she) (?:to |have to )?(?:be (?:out|gone|away|off|under way)|go(?: out)?|get (?:out|away|under way)|leave|weigh(?: anchor)?|start|sail)|how (?:long|late|much longer) (?:can|may|dare|could|should|shall) we (?:stay|lie|wait|remain|stop|leave it)|how long (?:will|would|does|should) (?:it )?(?:take )?(?:us |her )?(?:to )?(?:take )?(?:us |her )?(?:to )?(?:get|be|go|work|bring)(?: (?:us|her))? out)(?: (?:here|in here|in pool|at anchor|of here|of pool|over bar|by|from here|to sea|of this|again|for))*$/;
+/** "Can we anchor outside the sands?": what would come of it, and nothing done. */
+const LIE_OUT = /^(?:(?:can|could|may|might|should|shall) we|is it (?:possible|safe) to|what if we)(?: (?:not|just))? (?:anchor|lie|stay|stop|wait|come to an anchor|let go)(?: (?:at anchor|instead))? (?:outside|off|clear of|without)(?: (?:of|sands|bar|here|entry|there))*(?: instead)?$/;
 const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
@@ -818,6 +822,8 @@ function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (MARKS_STAND.test(said)) return { kind: "measure", what: "line" };
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
     const bar = said.replace(SAND_BAR, "bar");
+    if (WEIGH_BY.test(bar)) return { kind: "measure", what: "weigh-by" };
+    if (LIE_OUT.test(bar)) return { kind: "measure", what: "lie-out" };
     if (BAR_PLACE.test(bar)) return { kind: "measure", what: "bar-place" };
     if (BAR_WATER.test(bar) || BAR_ELSE.test(bar)) return { kind: "measure", what: "bar" };
     if (TO_POOL.test(said)) return { kind: "measure", what: "pool" };

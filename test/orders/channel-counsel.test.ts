@@ -89,7 +89,7 @@ describe("what he may ask", () => {
   const w = () => put(-2600, -100, at(15, 23), "in");
   it("is there water on the bar?", () => {
     expect(say(session(w()), "is there water on the bar?")).toMatch(/Pilot: Not yet, Captain.*quarter to four/);
-    expect(say(session(put(-2100, 0, at(16, 5), "in")), "is there water on the bar?")).toMatch(/Pilot: There is, Captain.*for/);
+    expect(say(session(put(-2100, 0, at(16, 5), "in")), "is there water on the bar?")).toMatch(/Pilot: There's water on the bar for her now, Captain.*for/);
   });
   it("where the pool is, and how to come to it", () => {
     for (const line of ["how far is the pool?", "make for the pool", "take us into the pool"]) expect(say(session(put(-1200, 0, at(16, 25), "in")), line), line).toMatch(/pool.*cables.*south by east/i);

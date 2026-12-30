@@ -37,7 +37,7 @@ describe("water on the bar", () => {
   }, 60_000);
   it("water on it already: he says so, and nothing is run on", () => {
     const p = atHour(17, 0), t = p.w.t;
-    expect(p.say("wait until there's water on the bar")).toMatch(/Pilot: There is, Captain/); expect(p.w.t).toBe(t);
+    expect(p.say("wait until there's water on the bar")).toMatch(/Pilot: There's water on the bar for her now, Captain/); expect(p.w.t).toBe(t);
     p.say("no"); expect(p.w.t).toBe(t);
   });
   it("shut till morning: he says when it opens, and nothing is run on", () => {

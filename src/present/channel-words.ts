@@ -5,7 +5,7 @@ import { compassWords, norm360, POINT } from "../core/angles.ts";
 import { aboutTimeWords, tillWords } from "../core/clock.ts";
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { marksAsSeen } from "../orders/channel-sight.ts";
-import { barLeft, barWater, channelStage, comesUpToPool, knownInPool, marksUntil, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
+import { barLeft, barWater, channelStage, comesUpToPool, knownInPool, marksUntil, outsideTheBar, pilotAway, marksSeen, sailsSet, sweepsServe } from "../orders/channel.ts";
 import { entryUnlaid, POOL_ANGLE } from "../orders/channel-entry.ts";
 import { wayIn } from "../orders/channel-way.ts";
 import { beatAnswer } from "./beat-words.ts";
@@ -16,7 +16,7 @@ import type { Meets } from "../orders/channel-meet.ts";
 import { darkStep, outOrders, toDo, sailServes } from "../orders/channel-aims.ts";
 import { lineFirst } from "../orders/to-the-line.ts";
 import { boatName } from "../orders/boats.ts";
-import { onBeach, soldiersOf } from "../orders/ferry.ts";
+import { GETTING_OUT, onBeach, soldiersOf } from "../orders/ferry.ts";
 import { rangeWords } from "../core/distance.ts";
 import { errandBoat } from "../orders/landing.ts";
 import { levelStep } from "../orders/level-orders.ts";
@@ -34,7 +34,7 @@ export function barWords(world: World): string {
   const bar = barWater(world), left = barLeft(world), far = barFar(world);
   if (!world.channel) return "There's no bar here that I know of, sir.";
   if (!bar) return asked(world, "Not on this tide, Captain.", "Not on this tide, sir.");
-  if (left) return asked(world, `There is, Captain, and there will be for ${left} yet.${lightToo(world, true)}${far}`, `There is, sir, and there will be for ${left} yet.${lightToo(world, false)}${far}`);
+  if (left) return asked(world, `There's water on the bar for her now, Captain, and there will be for ${left} yet.${lightToo(world, true)}${far}`, `There's water on the bar for her now, sir, and there will be for ${left} yet.${lightToo(world, false)}${far}`);
   const from = aboutTimeWords(bar.from), until = tillWords(bar.until);
   return asked(world, `Not yet, Captain. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`, `Not now, sir. She'll have enough from ${from} until ${until}.${lightThen(world)}${far}`);
 }
@@ -52,6 +52,24 @@ export function barPlaceWords(world: World): string {
     return say(off < CABLE ? `We're upon it now, ${sir}.` : `The bar's ${orderedDistanceWords(off / NAUTICAL_MILE)} from us, ${compassWords(norm360(c.line + 180))}, on the line of the rock and the mill. ${waterThere(world)}`);
   }
   return say(`It lies across the mouth of the channel, ${sir}, ${barWithin(world)} within the entry. The sands dry higher on both sides of it, and there's no other place where she can pass over them. Come to the entry from the westward, for the flood will set her to the east. ${waterThere(world)} (${entryUnlaid(world) ? "how do I find the entry?" : "make for the entry"}; draw the bar)`);
+}
+
+/** "When must we weigh?", "how long can we stay here?": the hour, by what it takes to get her out, and when the bar shuts. Outside the bar there is nothing to be got out of, and the water on it is told. */
+export function weighByWords(world: World): string {
+  const bar = barWater(world), sir = pilotAway(world) ? "sir" : "Captain";
+  if (!world.channel || !bar || outsideTheBar(world)) return barWords(world);
+  const say = (words: string) => asked(world, words, words), until = tillWords(bar.until), by = bar.until - GETTING_OUT;
+  if (world.t < bar.from) return say(`The bar's shut on us, ${sir}, till about ${aboutTimeWords(bar.from).replace(/^about /, "")}. We must be under way to go out with the first of it.`);
+  const takes = `It takes about ${minutesOf(GETTING_OUT)} to weigh her and work her out, ${sir}, and the bar shuts at ${until}.`;
+  return say(world.t < by ? `${takes} We should weigh by ${tillWords(by)}, and sooner is safer.` : `${takes} We should be weighing now.`);
+}
+const minutesOf = (s: number): string => `${numberWords(Math.round(s / 60))} minutes`;
+
+/** "Can we anchor outside the sands?": what is gained and given up by it, and nothing done. */
+export function lieOutQuestion(world: World): string {
+  if (!world.channel) return "I know of no sands here for her to lie outside of, sir.";
+  if (!outsideTheBar(world)) return "We're inside the sands now, sir: she'd have to go out over the bar first.";
+  return "We can, sir, and the ship would be in no danger. But the boats would have a long pull of it: they could land the four, and bring off one load of the soldiers. The rest would be left on the beach. (anchor outside the sands)";
 }
 
 /** When there is water on the bar for her, in a sentence. */
