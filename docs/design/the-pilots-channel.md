@@ -696,6 +696,14 @@ to weigh a quarter of an hour before there is water on the bar, for it takes so 
 - **Nothing is left of the week's alarm.** No night in the career sets `Week.alarmed`. `--alarmed` stays as an option of the levels played by themselves.
 - **Left while she is shut in,** the night is unfinished and is not written.
 
+## Two ways out in the dark, and what each costs (the user, 2026-12-29)
+
+The user: "Lying off at the bar with a light makes a lot of sense and would let the ship move much faster up the channel - you just have to keep the jolly boat's light and the mill ... on reciprocal (180 degree) bearings to get out that way. But I think for an extraordinary performance, the captain has to keep the jolly boat and cutter working to bring soldiers on board the whole time, and try to navigate by the dim rock and mill alone."
+
+- **The jolly boat at the bar** is the safe way, and costs the men she would have fetched: six a trip. Her light, the ship and the mill are in one line. Thirty metres off it, light and mill are short of opposite by 1.6 degrees in the pool, 2.2 half-way, 3.8 at 1,500 m and 8 close to her: it grows plainer all the way out.
+- **The rock and the mill in one, both boats at the beach,** is the hard way, and brings off the most. Thirty metres off the line they are 2 degrees apart in the pool, half a degree half-way and a third of a degree at the bar: it grows harder all the way out, where the sand is closest.
+- **Nobody says any of this to the captain.** The master offers the boat once, and a no is taken. Nothing is added to the reckoning of the night: it is counted in soldiers brought off, as before.
+
 ## The pilot aboard, one light, and a light on the rock (2026-12-29; as built)
 
 - **The pilot stays aboard all night.** A master's mate has the jolly boat. He answers whatever he is asked on the way out, and he is at the council in the week whether or not she was left behind.
