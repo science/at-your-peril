@@ -29,7 +29,7 @@ Journal `2026-12-30T01-55-54-pilots-channel.jsonl`, seed 48143. The user: "I lef
 6. The entry and the pool found by the captain.
 7. The jolly boat sent in to wait at the beach, or loaded, before the soldiers are down. She was refused from 16:54 to 17:28, which is about one trip: six men, and four were left.
 8. **A boat unloaded and sent in again with way on the ship** ("if I could slow to 2.5 knots while staying on course, is it possible to bring the cutter alongside, unload her, and send her back for more?"). By the log, at two knots from 18:53 the cutter would have been back at the flat's edge about 19:13, and at two and a half about 19:18, which is the last minute for her.
-9. The white rock seen faintly, now and then, in the glass by night.
+9. The white rock very faint in the glass by night, its top catching a little light now and then. **No bearing of it or of any landmark after dark** (the user, the same night, of the first form, which gave one): "the player can keep the rock and the mill lined up on the way out as a method for staying in the channel - it's tricky but it works".
 10. A field gun upon the ship that is caught in the pool by daylight.
 11. "I have the sails" understood.
 

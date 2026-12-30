@@ -586,7 +586,7 @@ for hours, but the marks can be made out only till dusk, and he will not take he
 it, afloat, and runs in and loads when they come. The cutter, with the four in her, waits on the sand after they are out and takes in the first of the soldiers. If nobody has shown a light yet, the
 first lieutenant asks once whether she is to go all the same. A boat that waits can be recalled.
 
-**Going out in the dark.** Once the light goes the marks are shapes on the land: they lose their names, and no bearing can be taken of them. The white rock is the palest of them, and through the glass it shows faintly for half a minute when the cloud breaks: hold the glass on it then, and you have its bearing. "Tell me when you see the white rock" has a man look out for it. The master suggests the jolly
+**Going out in the dark.** Once the light goes the marks are shapes on the land: they lose their names, and no bearing can be taken of them. Through the glass the white rock is a very faint shape below the mill, and its top catches a little light when the cloud breaks. Keep the two in one by eye, and you are in the channel. It is not easy. The master suggests the jolly
 boat: one of his mates goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
 the bar. On the line her light bears north by west. When it lies to one side of that, go to that side. The compass leaves
 some yards in doubt, and more of them the farther off she is. "How do the lights
