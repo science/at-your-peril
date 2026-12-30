@@ -44,6 +44,21 @@ describe("the last choice of a week in which nothing has been done (T276)", () =
   });
 });
 
+describe("the council after a party has been landed at Erquy, against all their advice (played on the page, 2026-12-30)", () => {
+  it("nobody says that he knows it is to be left alone, or that it has not been seen, or that the soldiers ask when they are to be landed", () => {
+    for (let s = 1; s <= 12; s++) {
+      const w = Object.assign(createWeek(s, 29, { three: true, royalists: royalistsOf(60) }), { day: 3 });
+      const before = JSON.stringify(councilOf(w, companyOf(career(), w)));
+      w.log = [{ day: 1, choice: { kind: "raid", district: "erquy", battery: "erquy" }, how: "in-hand", outcome: "spiked", words: "" }, { day: 2, choice: OFFING, how: "reported", outcome: "quiet", words: "", between: true }];
+      const after = JSON.stringify(councilOf(w, companyOf(career(), w)));
+      expect(before, `seed ${s}`).toMatch(/leave it alone|asked to say nothing of it/);
+      expect(after, `seed ${s}`).not.toMatch(/we're to leave it alone|asked to say nothing of it|when they are to be landed|sight of Erquy|fire a gun at the passengers|from this to the end of it/);
+      expect(after, `seed ${s}`).toMatch(/then we went there|know us again at Erquy/);
+      expect(after, `seed ${s}`).toMatch(/when they may go again/);
+    }
+  });
+});
+
 describe("the councils of many weeks", () => {
   it("propose what may be ordered, count the days in twos, and never speak of standing for a place as a thing by itself", () => {
     const wrong = /\b(a day gone|a day we shan't|another day of it|quiet day of it|stand for [\w-]+ through the night|for a day at sea|is as good tomorrow|One of the three|undefined)\b/i;

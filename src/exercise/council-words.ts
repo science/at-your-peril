@@ -272,6 +272,9 @@ function surgeonMatter(x: Ctx): Line[] {
   ]), s, "grave"), ...(theirs ? line(x.pick("wounded-theirs", [`"${wounded === theirs ? (theirs === 1 ? "He is" : "They are all") : `${cap(numberWords(theirs))} of them ${theirs === 1 ? "is" : "are"}`} ${THEIR_OFFICER}'s," he says, "and I have no better ${theirs === 1 ? "patient" : "patients"}, for I cannot understand a word of what I am told."`]), s, "plain") : [])];
 }
 
+/** A party has been landed this week, at one district or at any. */
+const landed = (week: Week, at?: DistrictId): boolean => week.log.some((l) => l.choice.kind === "raid" && (!at || l.choice.district === at) && ["destroyed", "spiked", "beaten-off"].includes(l.outcome));
+
 /** The royalist soldiers, in a week that has them: what the first lieutenant makes of their number, by how many are fit, and what their own officer says. */
 function royalistMatter(x: Ctx): Line[] {
   const { week } = x, r = week.royalists, k = nameOf(x, "royalist"), o = oneOf(x, "order", "french", "master").name, l = newsDeed(week); if (!r || !k) return [];
@@ -283,6 +286,7 @@ function royalistMatter(x: Ctx): Line[] {
   else if (n >= FEW) out.push(...line(x.pick("theirs-some", [`"With ${countWords(n)} of ${k}'s people to go on shore, sir, I need land only ${countWords(partyOf(n).ours)} of ours," says ${o}. "That's ${countWords(LANDED - partyOf(n).ours)} who may stay in the ship and be shot at by nobody."`]), o, "counting"));
   else out.push(...line(x.pick("theirs-few", [`"${cap(countWords(n))} ${n === 1 ? "soldier is one" : `soldiers are ${countWords(n)}`} of our own who needn't land, sir," says ${o}. "I can't make more of ${n === 1 ? "him" : "them"} than that."`]), o, "counting"));
   if (n && doneNothing(week)) out.push(...line(x.pick("theirs-ask-again", [`"They have asked me again this morning, Captain," says ${k}, "and I have no more ways of telling them to wait."`]), k));
+  else if (!dead && n && landed(week)) out.push(...line(x.pick("theirs-again", [`${k} has shaved, which nobody else at the table has had time to do. "My people have been ashore in France, Captain," he says, "and this morning they have all asked me when they may go again."`]), k));
   else if (!dead && !week.alarmed && n) out.push(...line(x.pick("theirs-ask", [`${k} has shaved, which nobody else at the table has had time to do. "My people have asked me already when they are to be landed, Captain," he says, "and I have told them that I will ask you."`]), k));
   return out;
 }
@@ -372,6 +376,11 @@ function learned(x: Ctx, p: ChartPlace, self: boolean): string[] {
   return out;
 }
 
+/** What they say of Erquy when a party has been landed there against all their advice (2026-12-30: "I know that we're to leave it alone", said by the man who had been twice). */
+const BEEN_TO_ERQUY = {
+  lieutenant: ["We were to leave it alone, sir, and then we went there. I could find the way up to that battery now with my eyes shut.", "They'll know us again at Erquy, sir. I shouldn't care to go in there until they have had time to forget us."],
+  orders: ["We have waked it ourselves, sir. The kindest thing that we can do for the cove now is to be seen a long way from it.", "I want everybody in Erquy to go back to thinking about herrings, sir, and they'll not do it while we're there."],
+};
 /** What they say of Erquy when the cove is the pilot's bay, three miles along the shore from it (T279). */
 const BY_THE_BAY = {
   lieutenant: ["I know that we're to leave it alone, sir. It's a pity, for it's the one part of this coast where I could find my way in the dark.", "I'll say nothing of Erquy, sir. I've been asked to say nothing of it, by several people."],
@@ -415,15 +424,15 @@ export function onPlace(x: Ctx, seat: Seat, p: ChartPlace): Line[] {
   const speak = (words: string | undefined, mood: string, ways: string[] = [`says ${name}`]) => { if (!words) return; const [head, ...rest] = words.split(/(?<=[.!?]) (?=[A-Z])/); out.push(...line(rest.length ? `"${head!.replace(/\.$/, ",")}" ${x.turn(`${seat}-says`, ways)}. "${rest.join(" ")}"` : `"${head!.replace(/\.$/, ",")}" ${x.turn(`${seat}-says`, ways)}.`, name, mood)); };
   if (seat === "master") { const ground = x.pick(`ground-${p.id}`, GROUND[p.id]), at = hours(x, p, name); return line(!ground ? at : at.endsWith(`"`) ? `${at.slice(0, -1)} ${ground}"` : `${at} "${ground}"`, name, p.reach ? "dividers" : "doubtful"); }
   if (seat === "french") {
-    const known = learned(x, p, true), unseen = x.facts.filter((f) => f.id === "unseen" && f.about === p.id).map((f) => place(f.harbour!).name);
+    const been = p.id === "erquy" && landed(x.week, "erquy"), known = learned(x, p, true), unseen = been ? [] : x.facts.filter((f) => f.id === "unseen" && f.about === p.id).map((f) => place(f.harbour!).name);
     if (known.length) speak(known.join(" "), "telling"); else if (unseen.length) speak(x.pick(`unseen-${p.id}`, [UNSEEN[x.chart.places.indexOf(p) % UNSEEN.length]!(list(unseen))]), "eager");
-    speak(x.pick(`lieutenant-${p.id}`, coveOf(x.week).pilots && p.id === "erquy" ? BY_THE_BAY.lieutenant : LIEUTENANT[p.id]), "eager", [`says ${name}`, `${name} says`]);
+    speak(x.pick(`lieutenant-${been ? "been-" : ""}${p.id}`, been ? BEEN_TO_ERQUY.lieutenant : coveOf(x.week).pilots && p.id === "erquy" ? BY_THE_BAY.lieutenant : LIEUTENANT[p.id]), "eager", [`says ${name}`, `${name} says`]);
   } else if (seat === "order") {
     const broken = about("broken"), beaten = about("beaten");
     if (!nameOf(x, "french")) { const known = learned(x, p, false); if (known.length) speak(known.join(" "), "plain"); }
     if (broken) speak(x.pick(`broken-${p.id}`, [`We broke ${broken.what} on ${sourced(broken)}, sir. They'll not have a gun mounted there again before the spring.`, `There's nothing left for us at ${p.name}, sir, but to let them look for the pieces.`]), "amused");
     else if (beaten) speak(x.pick(`beaten-${p.id}`, [`They beat us off there on ${sourced(beaten)}, sir. If I were they I'd have doubled the guard, and I expect that they're no more stupid than I am.`]), "troubled");
-    else speak(x.pick(`orders-${p.id}`, coveOf(x.week).pilots && p.id === "erquy" ? BY_THE_BAY.orders : ORDERS[p.id](miles)), "counting");
+    else speak(x.pick(`orders-${p.id === "erquy" && landed(x.week, "erquy") ? "been-" : ""}${p.id}`, p.id === "erquy" && landed(x.week, "erquy") ? BEEN_TO_ERQUY.orders : coveOf(x.week).pilots && p.id === "erquy" ? BY_THE_BAY.orders : ORDERS[p.id](miles)), "counting");
   } else if (seat === "pilot") {
     const told = about("told");
     if (told) speak(x.pick(`pilot-said-${p.id}`, [`It was in ${place(told.harbour!).name} that I heard of the ${vesselOf(told.kind)}, Captain. That is three weeks old, and I had it from a man who sells potatoes; he had been paid, so he had no reason to lie.`, `I know no more of ${place(told.harbour!).name} than I told you, Captain.`]), "remembering");
