@@ -11,7 +11,7 @@
 import { byTheLine } from "../coast/pilots-bay.ts";
 import { norm180, norm360 } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
-import { fetches, IN_HAND_BEATING, IN_HAND_FOR_IT, inFor, marksSeen, marksUntil, namedFrom, outsideTheBar, channelStage, sailsSet, standsOut, timeTo, toTheBar, barWater, POOL_TAKES } from "./channel.ts";
+import { fetches, IN_HAND_BEATING, IN_HAND_FOR_IT, inFor, marksSeen, marksUntil, calledFrom, outsideTheBar, channelStage, sailsSet, standsOut, timeTo, toTheBar, barWater, POOL_TAKES } from "./channel.ts";
 import { ENTRY, entryUnlaid } from "./channel-entry.ts";
 import { bringingUpOutside, meansToLieOut } from "./channel-lie-outside.ts";
 import { driftByLog, reckonedOf } from "./dead-reckoning.ts";
@@ -86,7 +86,7 @@ export function setToLeeward(world: World): SetOff | null {
   if (!one) return { ...base, how: "gone", fetchesFor: 0, proposal: goIn };
   for (let s = 60; s <= AHEAD; s += 60) {
     if (fetches(world, entry, { x: at.x + d.east * s, y: at.y + d.north * s })) continue;
-    const bar = barWater(world), soon = !bar || world.t >= namedFrom(bar) - toTheBar(world, entry) - CALLED_SOON;
+    const bar = barWater(world), soon = !bar || world.t >= calledFrom(world, bar, entry) - CALLED_SOON;
     return { ...base, how: "sets", fetchesFor: s, proposal: soon ? goIn : { kind: "full-and-by", tack: standsOut(world) } };
   }
   return null;

@@ -84,10 +84,10 @@ describe("hove to off the entry, the flood setting her past it", () => {
     expect(channelStep(w)!.remind).toBeUndefined();
     me.crew.manoeuvre = null; Object.assign(me.ship, onTheLine(-4300, 130), { heading: 326, u: 4.5 * KNOT }); delete w.reckoned; w.t = at(15, 21);
     expect(gainsRoom(w)).toBe(true); expect(channelChecks(w).map((f) => f.matter)).not.toContain("open");
-    w.t = at(15, 25); Object.assign(me.ship, onTheLine(-4900, -100)); delete w.reckoned;
+    w.t = at(15, 32); Object.assign(me.ship, onTheLine(-4900, -100)); delete w.reckoned;
     expect(gainsRoom(w)).toBe(false); expect(channelChecks(w).map((f) => f.matter)).toContain("open");
     // The wind such that she wins nothing: he does not keep her there while the light goes (seed 1, nineteen minutes of it).
-    Object.assign(me.ship, onTheLine(-5200, 175)); delete w.reckoned; w.t = at(15, 24); expect(gainsRoom(w)).toBe(false); expect(channelChecks(w).map((f) => f.matter)).toContain("open");
+    Object.assign(me.ship, onTheLine(-5200, 175)); delete w.reckoned; w.t = at(15, 31); expect(gainsRoom(w)).toBe(false); expect(channelChecks(w).map((f) => f.matter)).toContain("open");
   });
 
   it("filled by his yes before the pilot's hour, she stands off till the pilot says", () => {
@@ -99,7 +99,7 @@ describe("hove to off the entry, the flood setting her past it", () => {
 describe("the hour of the water", () => {
   it("comes first in the pilot's call, by the clock, and why he speaks now", () => {
     const f = channelChecks(lying(-4176, 480, at(15, 23))).find((x) => x.matter === "open")!;
-    expect(pilotWords("bar-water", f.facts)).toMatch(/^There'll be water on the bar for her at a quarter to four in the afternoon, Captain, .*minutes to work her back to it.*If we go now, .*light .*a quarter to five.*Shall we stand in for the entry\?$/s);
+    expect(pilotWords("bar-water", f.facts)).toMatch(/^There'll be water on the bar for her at a quarter to four in the afternoon, Captain, .*minutes to work her back to it.*If we fill now, .*light .*a quarter to five.*Shall we stand in for the entry\?$/s);
   });
   it("and is given as plainly when it is asked for", () => {
     expect(barWords(lying(-4176, 480, at(15, 23)))).toMatch(/Not yet, Captain\. She'll have enough from a quarter to four in the afternoon/);

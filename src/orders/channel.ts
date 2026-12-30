@@ -378,13 +378,13 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
   if (pilotConsIn(world) || (v.crew.manoeuvre && !v.crew.manoeuvre.done && v.crew.manoeuvre.kind !== "heave-to")) return false;
   if (v.queue?.specs.some((x) => x.kind === "make-for" && x.target === ENTRY)) return false;
   if (channelStage(world) !== "offing" || world.t >= bar.until || !to || entryUnlaid(world) || v.ship.aground || !marksSeen(world)) return false;
-  if (v.crew.moored) return world.t < marksUntil(world) - WEIGHING && !tackleOf(v).some((a) => a.work) && world.t >= namedFrom(bar) - toTheBar(world, to) - WEIGHING;
+  if (v.crew.moored) return world.t < marksUntil(world) - WEIGHING && !tackleOf(v).some((a) => a.work) && world.t >= calledFrom(world, bar, to) - WEIGHING;
   if (v.order?.status === "active" && v.order.spec.kind === "make-for" && v.order.spec.target === ENTRY) return false;
   if (gainsRoom(world)) return false;
   const far = Math.hypot(to.x - at.x, to.y - at.y);
   if (byTheLine(at).along > MOUTH || (far < 2 * CABLE && v.ship.u >= 0.5 && Math.abs(norm180(v.ship.heading - c.line)) < HEADED_IN)) return false;
   // Too late for the light, and more than a mile off, his question goes: it stood open beside the first lieutenant's "she's too far off", and a yes did the one or the other (played on the page, 2026-12-29).
-  return world.t >= namedFrom(bar) - toTheBar(world, to) && (far < NAUTICAL_MILE || world.t + timeTo(world, to) <= marksUntil(world));
+  return world.t >= calledFrom(world, bar, to) && (far < NAUTICAL_MILE || world.t + timeTo(world, to) <= marksUntil(world));
 }
 
 /**
@@ -392,10 +392,12 @@ function standsInNow(world: World, bar: { from: number; until: number }): boolea
  * was called at 15:26 for thirteen minutes' sailing and "a quarter to four" (the user, 2026-12-29: "we'd arrive too soon if I leave now").
  */
 export const namedFrom = (bar: { from: number }): number => Math.max(bar.from, aboutTime(bar.from));
+/** When she is called in for it (s): to be there by that hour; or the water come before it, at once. */
+export const calledFrom = (world: World, bar: { from: number }, entry: { x: number; y: number }): number => Math.min(bar.from, namedFrom(bar) - toTheBar(world, entry));
 /** Within a mile of the entry, and standing straight in she would be at the bar before that hour: nobody asks him to go yet. From further off he is to bring her nearer. */
 export function beforeItsTime(world: World): boolean {
   const bar = barWater(world), to = orderedPlace(world, ENTRY), at = reckonedOf(world);
-  return !!bar && !!to && Math.hypot(to.x - at.x, to.y - at.y) < NAUTICAL_MILE && world.t < namedFrom(bar) - toTheBar(world, to);
+  return !!bar && !!to && Math.hypot(to.x - at.x, to.y - at.y) < NAUTICAL_MILE && world.t < calledFrom(world, bar, to);
 }
 /** She has no way on her to go in with till she is filled: hove to, or lying to. */
 const noWayOn = (v: Vessel): boolean => v.crew.manoeuvre?.kind === "heave-to" || v.ship.u < KNOT;
@@ -447,7 +449,7 @@ export function tooEarly(world: World): { from: number; off: boolean } | null {
   // Ordered so, and the order done as soon as she was full and by, she stands off by it still (played as told, 2026-12-28: he had her stand in again, and the pilot put her about).
   const h = v.crew.helm.order, byOrder = v.order?.status === "active" ? v.order.spec.kind !== "make-for" : h.kind === "wind" && !!h.full;
   const off = (byOrder && Math.abs(norm180(v.ship.heading - world.channel!.line)) > 90) || (!v.crew.moored && standsOffByOrder(world));
-  if (off) return world.t < namedFrom(bar) - toTheBar(world, to) ? { from: bar.from, off } : null;
+  if (off) return world.t < calledFrom(world, bar, to) ? { from: bar.from, off } : null;
   return (far <= OFF_THE_ENTRY && world.t < bar.from - toTheBar(world, to) - NO_MATTER) || standsOnEarly(world, bar) ? { from: bar.from, off } : null;
 }
 
