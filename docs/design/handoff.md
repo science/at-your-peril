@@ -29,6 +29,14 @@ so no draw moved. `test/exercise/narrator.test.ts` holds one trick out ("I don't
 The words of a morning at the council are part of what Jev is asked about the captain's answer, so a change to them wants a recording (`test/command/own-words.test.ts`, with `LIVE_JEV=1`) and a reading of it with `TOLD=1`,
 since a pass prints nothing. Two sentences were put back after such a reading, Mr Rennie's "I make no objection to anybody's plan" and "You have asked for it, and you get it.": with the new ones a wrong thing was done 2.7
 times in a hundred and not 2.1 (the test allows 3).
+## The answers' box in a scene, and why the pool (2026-12-30, the user's play)
+
+- **`#answers`** in `tools/scene/scene.html` holds `#choices` and `#on`. `Stage.keep(offer)` (`tools/scene/src/lightbox/stage.ts`) lays out what will be offered, unseen, measures it, settles the size of the words, and fixes the box's height; `page.ts` calls it at the start of each moment. A page with no `#answers` (the letter) is fitted as it was.
+- **`#lines` keeps the whole scene.** What was told before he last spoke has the class `past`; a test that wants only the newest leaves those out (`test/deck/page-only.ts`). It stays at its foot unless he has gone up to read.
+- **`#choices` is empty till something may be said,** as before: the page's asking after the game goes by that.
+- **`unhurried`** (`tools/scene/src/unhurried.ts`): a button takes no press of the mouse for 350 ms after it is made. A key or a program's click has `detail` 0 and is taken at once. A browser test that presses an answer by the mouse waits 400 ms.
+- **Tests:** `test/deck/e2e-talk-box.test.ts`, two scenes played through by clicks close above the box.
+- **The pilot's reason** for the pool is in `pilotWords` (`short-of-pool`, `pool-near`), the aim in `channel-aims.ts`.
 
 ## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)
 

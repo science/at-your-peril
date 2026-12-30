@@ -52,7 +52,7 @@ describe("coming up to the pool", () => {
   });
   it("her way gone anywhere near it, he has the captain look to the sextant, and let go if it is near enough", () => {
     for (const along of [-400, -150, 0]) {
-      const [said] = pool(put(along, 0.4)); expect(said).toMatchObject({ matter: "stopped", asks: false }); expect(said!.words).toMatch(/lost her way.*between 60 degrees and 68.*let go here.*less.*dries.*\(let go the anchor; or set the topsails\)$/); expect(said!.words).not.toMatch(/in the pool|at the pool|foot of the pool/);
+      const [said] = pool(put(along, 0.4)); expect(said).toMatchObject({ matter: "stopped", asks: false }); expect(said!.words).toMatch(/lost her way.*between 60 degrees and 68.*let go here.*less.*no room to turn.*\(let go the anchor; or set the topsails\)$/); expect(said!.words).not.toMatch(/in the pool|at the pool|foot of the pool/);
     }
   });
   it("and says it again every five minutes that she lies so: told once, she drifted for half an hour on to the bank (played, 2026-12-29)", () => {

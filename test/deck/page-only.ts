@@ -58,7 +58,7 @@ export interface Offered {
   path: string;
   /** What the thing before him is called: a paper's title, the scene's, or nothing. */
   title: string;
-  /** The first words under it, to know one page of a scene from the next. */
+  /** The first words under it, or in a scene what has been told since he last spoke, to know one page of a scene from the next. */
   words: string;
   /** What may be chosen, and the button that goes on. */
   choices: string[];
@@ -72,7 +72,7 @@ const offer = (): Offered => {
   const q = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !(e as HTMLButtonElement).disabled), text = (e: Element | null | undefined) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
   const deck = location.pathname.startsWith("/deck/"), box = deck ? "#paper" : "body", begin = q("#begin")[0];
   return {
-    path: location.pathname + location.search, title: text(deck ? q("#paper h3")[0] : document.querySelector("h1")), words: text(document.querySelector(deck ? "#paper .text" : "#lines")).slice(0, 4000),
+    path: location.pathname + location.search, title: text(deck ? q("#paper h3")[0] : document.querySelector("h1")), words: text(deck ? document.querySelector("#paper .text") : { textContent: [...document.querySelectorAll("#lines > :not(.past)")].map((e) => e.textContent).join(" ") } as Element).slice(0, 4000),
     choices: q(deck ? `${box} .choice` : "#choices button").map(text), on: begin ? text(begin) : deck ? q("#paper .foot button:not(.back):not(.close)").map(text).filter((t) => !/^(Your papers|The chart itself|In paintings|Stop the clock)$/.test(t))[0] ?? "" : text(q("#on")[0]),
   };
 };

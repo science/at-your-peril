@@ -272,6 +272,8 @@ The user: "the marks as to where the shore is are confusing and break the game f
 **Mended:** no charted shore on the deck in this level. The sheet's shore is the high-water line (`ChartSpec.shore`), with the sands stippled before it and named. The pilot speaks on the bar (`on-the-bar`), and asks once before she anchors short of the pool (`asksShortOfPool`, `short-of-pool`). At anchor there, the aim says when she will sit down.
 Tests: `test/orders/channel-short.test.ts`.
 
+**The reason he gives was wrong, and is mended (the user, 2026-12-30):** he said that it dries there. The pool dries too, some twenty minutes later. What it has is room for her to swing, and to have her head turned out.
+
 ## Begun at the chart (T248; the user, 2026-12-27)
 
 The user: "the ship should not be placed in its current starting location. It should be placed further north and east. So the ship comes down full and by heading south west on the opposite tack and has to tack at least once to the south east to hit the entry of the channel." And: "There should be a planning phase with the chart before the

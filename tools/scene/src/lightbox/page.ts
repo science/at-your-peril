@@ -32,7 +32,7 @@ const over = async (): Promise<void> => { if (!(await goOn())) closed(GOES_ON); 
 /** The nth thing said, or his own words: here, or, in the career, by the game, which may have been told something else in the meantime. */
 let sending = false;
 const post = (to: string, body: unknown) => fetch(to, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-const note = (words: string) => { $("choices").querySelector(".note")?.remove(); $("choices").append(stage.el("p", words, "told note")); };
+const note = (words: string) => { $("lines").querySelector(".note")?.remove(); $("lines").append(stage.el("p", words, "told note")); };
 async function choose(it: number | string): Promise<void> {
   if (sending) return;
   if (!career && typeof it === "number") { caught([...said, it]); return; }
@@ -48,18 +48,26 @@ const field = new OwnWords((words) => void choose(words));
 /** Brought up to what has been said in the game: shown from the last thing of it. */
 function caught(now: readonly Said[]): void {
   if (now.length <= said.length) return;
-  said = [...now]; const last = said.at(-1)!, mine = typeof last === "number" ? frameOf(from(said.slice(0, -1))).says[last - 1]! : { words: last.words };
-  play = from(said); void show(mine);
+  said = [...now]; play = from(said); void show(his(said.length - 1));
 }
 /** Where the game has got to: in this scene, or in another that has followed it, which is played on a page of its own. */
 async function stands(now: At): Promise<void> { if (now.book === at0?.book && now.said.length >= said.length) caught(now.said); else await over(); }
 /** Something may be typed at the terminal while the page waits: it is looked at now and then. The last thing said closes the scene there, and it is not known what it was. */
 if (at0) setInterval(() => void (async () => { if (sending || play.end || !$("choices").children.length) return; const now = await asked(); if (sending || play.end) return; if (now) await stands(now); else await over(); })(), 1500);
 
+const cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told");
+/** What he said, and what he is told, of the nth thing said: his words, or what he did. */
+const his = (n: number): { words: string; told?: string } => { const s = said[n]!; return typeof s === "number" ? frameOf(from(said.slice(0, n))).says[s - 1]! : { words: s.words }; };
+const putHis = (mine: { words: string; told?: string }) => stage.line(mine.told ?? mine.words, mine.told ? "mine told" : "mine");
+/** Everything up to the last thing said, put there at once when the page is opened in the middle of a scene: it can be read again by going up. */
+function before(): void {
+  for (let n = 0; n < said.length; n++) { const f = frameOf(from(said.slice(0, n))); if (n) { putHis(his(n - 1)); if (f.answer) stage.line(f.answer.words, cls(f.answer)); } for (const l of f.lines) stage.line(l.words, cls(l)); }
+}
 async function show(mine?: { words: string; told?: string }): Promise<void> {
-  const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at, cls = (l: Drawn) => (l.words.includes("\"") ? "" : "told"); $("choices").replaceChildren(); $("lines").replaceChildren(); stage.onward(null);
-  if (play.waits) $("lines").append(before());
-  if (mine) stage.line(mine.told ?? mine.words, mine.told ? "mine told" : "mine");
+  const f = frameOf(play), at = play.at, asked = play.waits ? at : play.said.at(-1)?.moment ?? at, offered = () => [...f.says.map((s, i) => stage.button(s.words, () => void choose(i + 1), i + 1)), ...(f.own && reads ? [field.fresh()] : [])];
+  $("lines").querySelector(".note")?.remove(); for (const p of $("lines").children) p.classList.add("past");
+  $("choices").replaceChildren(); stage.onward(null); stage.keep(() => (f.end ? { choices: [], on: f.leave } : { choices: offered() }));
+  if (mine) putHis(mine);
   // The answer first, and time to read it and see how he takes it, before he goes on.
   if (f.answer) { if (f.answer.shows) void album.show(next(f.answer.shows, asked)); await stage.wait(0.5); stage.line(f.answer.words, cls(f.answer)); await stage.wait(Stage.read(f.answer.words)); }
   for (const [i, l] of f.lines.entries()) {
@@ -68,22 +76,18 @@ async function show(mine?: { words: string; told?: string }): Promise<void> {
     stage.line(l.words, cls(l)); await stage.wait(Stage.read(l.words) * 0.8);
   }
   if (f.end) { stage.onward(f.leave, () => (career ? void over() : location.reload())); return; }
-  $("choices").replaceChildren(...f.says.map((s, i) => stage.button(s.words, () => void choose(i + 1), i + 1)), ...(f.own && reads ? [field.fresh()] : []));
+  offer = () => $("choices").replaceChildren(...offered()); offer();
 }
-/** While a moment waits on him, what was told in it is put away, to be read again if he likes. */
-function before(): HTMLElement {
-  const lines = frameOf({ ...play, waits: undefined }).lines.map((l) => { const p = stage.el("p", l.words, l.words.includes("\"") ? "" : "told"); p.hidden = true; return p; }), b = document.createElement("button"), all = document.createElement("div");
-  b.className = "again"; b.textContent = "What was said before"; b.setAttribute("aria-expanded", "false"); b.onclick = () => { const open = lines[0]!.hidden; for (const p of lines) p.hidden = !open; b.setAttribute("aria-expanded", String(open)); b.blur(); };
-  all.append(b, ...lines); return all;
-}
+/** What may be said now, put before him (again, for a check). */
+let offer = (): void => {};
 for (const id of ["room", "lines"]) $(id).addEventListener("click", () => stage.hurry());
 
 async function open(): Promise<void> {
   if (career && !at0) { $("cardline").textContent = ""; if (!(await goOn())) closed(NOT_NOW); return; }
   if (career) { const a = document.createElement("a"); a.href = deck(true); a.textContent = "In words"; a.title = "The same, in words on the deck's page"; $("tools").prepend(a); }
   document.title = `At Your Peril: ${book.title}`; await album.show(book.opens, 0.01);
-  stage.title(book.title, book.enter, (career ? [] : book.trials).map((t) => ({ words: t.words, query: { book: book.id, ...t.facts }, here: Object.entries(t.facts).every(([k, v]) => play.facts[k] === v) })), () => { stage.sound.place({ day: true, pumps: false }); void show(); });
+  stage.title(book.title, book.enter, (career ? [] : book.trials).map((t) => ({ words: t.words, query: { book: book.id, ...t.facts }, here: Object.entries(t.facts).every(([k, v]) => play.facts[k] === v) })), () => { stage.sound.place({ day: true, pumps: false }); before(); void show(said.length ? his(said.length - 1) : undefined); });
   album.ready([...new Set([...all, ...Object.values(book.moments).flatMap((m) => m.lines.flatMap((l) => (typeof l.shows === "object" ? l.shows : []))), ...Object.values(book.acts).flatMap((a) => a.answers.flatMap((l) => (typeof l.shows === "object" ? l.shows : [])))])]);
 }
 open().catch((e: unknown) => { $("notice").textContent = `It will not open: ${String(e)}`; console.error(e); });
-Object.assign(window, { scene: { album, book, get play() { return play; }, get frame() { return frameOf(play); } } });
+Object.assign(window, { scene: { album, book, offer: () => offer(), get play() { return play; }, get frame() { return frameOf(play); } } });

@@ -277,12 +277,12 @@ export function channelStep(world: World): LevelStep | null {
       ...(orders.length && !(sailsSet(me) && standsOut(world)) ? { remind: `There's no water left for a boat to come to that beach, sir, and there's no other night for it. There's water on the bar till ${shuts}, and none after it. Shall we get her out?${toDo(orders)}` } : {}),
     };
   }
-  // At anchor in the channel and not in the pool: the landing goes on from there, but the ground dries under her.
+  // At anchor in the channel and not in the pool: the landing goes on from there, but she has little room to turn there, and the tide leaves her some twenty minutes sooner than in the pool (measured, 2026-12-30).
   const sits = me.crew.moored && stage === "line" && !outsideTheBar(world) && !landed ? sitsDownAt(world) : null;
   if (sits !== null) {
     // What the landing asks is asked from here too: with no reminder, "next" ran the night by with the cutter manned alongside (the whole mission played, 2026-12-28).
     const on = landingStep(world);
-    return { ...on, same: on?.aim ?? "short", aim: `She lies in the channel, short of the pool, on ground that dries: she will sit down there at ${aboutTimeWords(sits)}. ${on?.aim ?? ""}`.trim() };
+    return { ...on, same: on?.aim ?? "short", aim: `She lies in the channel, short of the pool, with little room to turn her head out: she will sit down there at ${aboutTimeWords(sits)}. ${on?.aim ?? ""}`.trim() };
   }
   // At anchor in the pool with her lights showing: the landing's own aim would send her in to the cove, and she lies off it.
   const light = world.lanterns?.[0];

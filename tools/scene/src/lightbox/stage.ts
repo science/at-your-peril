@@ -5,6 +5,7 @@
 import { Album } from "../album.ts";
 import { curled } from "../frame.ts";
 import { CabinSound } from "../sound.ts";
+import { unhurried } from "../unhurried.ts";
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 export const query = new URLSearchParams(location.search);
@@ -20,6 +21,7 @@ export class Stage {
   constructor(keys: (e: KeyboardEvent) => boolean = () => false) {
     if (quick) document.body.classList.add("quick");
     const s = this.sound; $("mute").onclick = () => { s.mute(!s.muted); $("mute").textContent = s.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(s.muted)); };
+    if (document.getElementById("answers")) { const l = $("lines"); l.addEventListener("scroll", () => { this.back = l.scrollHeight - l.scrollTop - l.clientHeight > 40; }); addEventListener("resize", () => this.measure()); void document.fonts.ready.then(() => this.measure()); }
     const fit = () => this.fit(); new MutationObserver(fit).observe($("words"), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); addEventListener("resize", fit);
     addEventListener("keydown", (e) => {
       const on = document.activeElement; if (e.ctrlKey || e.metaKey || e.altKey || on instanceof HTMLTextAreaElement || keys(e)) return;
@@ -28,8 +30,30 @@ export class Stage {
       if ((e.key === "Enter" || e.key === " ") && !(on instanceof HTMLButtonElement) && !(on instanceof HTMLAnchorElement) && !(on instanceof HTMLInputElement)) { e.preventDefault(); if (this.skip) this.skip(); else if (!$("on").hidden) $("on").click(); else if (!$("card").classList.contains("gone")) $("begin").click(); }
     });
   }
+  /** What will be offered next, for the box to be measured by (`keep`). */
+  private offer: () => { choices: readonly Node[]; on?: string } = () => ({ choices: [] });
+  /**
+   * Room kept at the foot of the column for what he may answer, as much as it will want, before any of it is offered (the user, 2026-12-30): what is told unrolls upwards above it, and a click to hurry the talk
+   * can never fall on an answer. The size of the words is settled by it too, and stays till the next.
+   */
+  keep(offer: () => { choices: readonly Node[]; on?: string }): void { this.offer = offer; this.measure(); }
+  private measure(): void {
+    const w = $("words"), box = $("answers"), all = $("choices"), on = $("on"), shown = all.childElementCount > 0 || !on.hidden, { choices, on: words } = shown ? { choices: [] } : this.offer();
+    box.style.minHeight = w.style.fontSize = ""; if (!shown) { box.style.visibility = "hidden"; all.replaceChildren(...choices); this.onward(words ?? null); }
+    for (let k = 0.90; k >= 0.64 && box.offsetHeight > innerHeight * 0.6; k -= 0.03) w.style.fontSize = `${k}em`;
+    const high = box.getBoundingClientRect().height; if (!shown) { all.replaceChildren(); this.onward(null); box.style.visibility = ""; }
+    box.style.minHeight = `${high}px`; this.unroll(true);
+  }
+  /** What is told stands at its last line, unless he has gone back to read; `now`: even so. */
+  private unroll(now = false): void {
+    const l = $("lines"), more = l.scrollHeight > l.clientHeight + 1; l.classList.toggle("more", more); if (more) l.tabIndex = 0; else l.removeAttribute("tabindex");
+    if (now || !this.back) l.scrollTop = l.scrollHeight;
+  }
+  /** He has gone back up to read what was said before. */
+  private back = false;
   /** The words made smaller, if they must be, to go into the window. If they will not go in however small, they scroll under what may be chosen, which is never out of sight, and stand at the last thing told. */
   private fit(): void {
+    if (document.getElementById("answers")) { this.unroll(); return; }
     const w = $("words"), l = $("lines"), over = (e: HTMLElement) => e.scrollHeight > e.clientHeight + 1, foot = l.scrollHeight - l.scrollTop - l.clientHeight < 40;
     w.style.fontSize = "";
     for (let k = 0.90; k >= 0.64 && (over(w) || over(l)); k -= 0.03) w.style.fontSize = `${k}em`;
@@ -43,7 +67,7 @@ export class Stage {
   static read(words: string): number { return 0.7 + words.length * 0.030; }
   el(tag: string, words: string, cls = ""): HTMLElement { const p = document.createElement(tag); p.textContent = curled(words); p.className = cls; return p; }
   line(words: string, cls = ""): void { if (words) $("lines").append(this.el("p", words, cls)); }
-  button(words: string, act: () => void, n: number): HTMLButtonElement { const b = document.createElement("button"), k = document.createElement("b"); b.className = "pick"; k.textContent = `${n}`; b.append(k, curled(words)); b.style.animationDelay = `${(n - 1) * 0.12}s`; b.onclick = act; return b; }
+  button(words: string, act: () => void, n: number): HTMLButtonElement { const b = document.createElement("button"), k = document.createElement("b"); b.className = "pick"; k.textContent = `${n}`; b.append(k, curled(words)); b.style.animationDelay = `${(n - 1) * 0.12}s`; b.onclick = unhurried(act); return b; }
   /** The nth of what may be chosen. */
   press(n: number): void { if ($("choices").style.display !== "none") ($("choices").querySelectorAll("button.pick")[n - 1] as HTMLElement | undefined)?.click(); }
   onward(words: string | null, act: () => void = () => {}): void { const b = $<HTMLButtonElement>("on"); b.hidden = words === null; b.textContent = words ?? ""; b.onclick = act; }

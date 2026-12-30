@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: the answers in a scene stand in a box that does not move
+
+The user, having chosen an answer by a click meant to hurry the talk: "the dialog response area should be a fixed region and the text / dialog above it should unroll upwards, into a scrollbox type system ... it just needs to be fixed for that interaction, so it doesn't jump up/down while clicking."
+
+- **The box is measured before a word is told,** with everything that will be offered in it, and keeps that size and place till the captain has answered. It may be another size at the next thing said.
+- **What is told unrolls upwards above it,** and what was said before stays, dimmer, to be read by going up. The button "What was said before" is gone.
+- **Decided here:** an answer takes no press of the mouse in the first third of a second after it comes up, as that press was meant for something else. The keys are taken at once. The inn and the letter have this too, and the inn's answers stand at the foot.
+
+## 2026-12-30: why the pilot will have her in the pool
+
+The user: "Renouf says if we stop short of the pool we'll be grounded, which is wrong ... The pool let's us turn the boat at anchor more easily, and I think that's the key."
+
+- **He gives the true reason: there is room in the pool, and hardly less water in the channel.** Measured from half past four at anchor: she takes the ground at 19:30 on the bar, between 19:20 and 19:40 in the channel, and at 19:55 in the pool. In the channel she swings some forty metres to leeward, and its floor is forty-five metres wide on each hand.
+- **He still asks once,** and lets go at the captain's word.
+
 ## 2026-12-30 (what d'Auvergne can know of the soldiers)
 
 - **He does not say when they would be taken, or that they would be shot** (the user, playing: "he can't know when they will be captured or shot, and shouldn't say it that way"). The Republicans have been hunting them along that shore; if the ship is not there he supposes that many would be caught or give themselves up, and hopes at best that they scatter, which loses the King the company all the same. The clerk who copied the general's order is gone, and no officer says any more that the wood is to be beaten at daybreak.

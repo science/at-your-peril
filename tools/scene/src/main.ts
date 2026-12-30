@@ -11,6 +11,7 @@ import surgeonFont from "../fonts/Invite.json";
 import clerkFont from "../fonts/DecorousScript.json";
 import { Desk } from "./desk.ts";
 import { actWords, curled, isAct, type SceneFrame } from "./frame.ts";
+import { unhurried } from "./unhurried.ts";
 import { shipAt, shipsAt } from "./harbour/ships.ts";
 import { Clock, glass, harbour, OPENING, type HarbourLike } from "./inn.ts";
 import { letter, talk as talkStandin, type Answer } from "./standin.ts";
@@ -344,7 +345,7 @@ function button(words: string, act: () => void, number?: number): HTMLButtonElem
   const b = document.createElement("button");
   if (number) { const n = document.createElement("b"); n.textContent = `${number}.`; b.append(n); }
   b.append(words);
-  b.onclick = act;
+  b.onclick = unhurried(act);
   return b;
 }
 /** When what Enter would do was put before him, and how long it must have been there: a key struck twice does not pass by what he has not seen. */

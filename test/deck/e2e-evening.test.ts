@@ -54,25 +54,25 @@ describe.skipIf(!RUN)("the evening after the first command, on its pages", () =>
     await begun(); await on(/Sit down/); await on(/Take up the pen/);
     const first = await choices();
     await shot("2-first-question");
-    await page.click("#choices button >> nth=0", LONG);
+    await page.waitForTimeout(400); await page.click("#choices button >> nth=0", LONG);
     await page.waitForFunction((q) => { const now = document.querySelector("#question")!.textContent!; return !!now && now !== q; }, first, LONG);
     const second = await choices();
     // Loaded afresh, the same is asked.
     await page.goto(base + LETTER); await begun();
     expect(await choices()).toBe(second);
     await shot("3-second-question");
-    await page.click('#choices input[type="checkbox"] >> nth=0', LONG);
-    await page.click("#choices .officers button", LONG);
+    await page.waitForTimeout(400); await page.click('#choices input[type="checkbox"] >> nth=0', LONG);
+    await page.waitForTimeout(400); await page.click("#choices .officers button", LONG);
     for (let i = 0; i < 8; i++) {
       await page.waitForFunction(() => document.querySelectorAll("#choices button").length > 0 || /Read it over/.test(document.querySelector("#on:not([hidden])")?.textContent ?? ""), undefined, LONG);
       if (beat() !== "letter") break;
       const q = await page.evaluate(() => document.querySelector("#question")!.textContent!);
-      await page.click("#choices button >> nth=0", LONG);
+      await page.waitForTimeout(400); await page.click("#choices button >> nth=0", LONG);
       await page.waitForFunction((x) => document.querySelector("#question")!.textContent !== x, q, LONG);
     }
     await on(/Read it over/); await choices();
     await shot("4-the-whole");
-    await page.click("#choices button >> nth=0", LONG);
+    await page.waitForTimeout(400); await page.click("#choices button >> nth=0", LONG);
     await on(/Put your name to it/); await on(/Fold it/); await on(/Melt the wax/); await on(/Put your seal/); await on(/Turn it over/); await on(/Send it/);
     await on(/Break the seal/);
     await page.waitForFunction(() => /Put it away/.test(document.querySelector("#on:not([hidden])")?.textContent ?? ""), undefined, LONG);

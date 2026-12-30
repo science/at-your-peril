@@ -49,6 +49,8 @@ body.writing #choices { gap: .45rem; }
 body.writing #choices button { font-size: .92em; line-height: 1.32; }
 /* A talk: the words in a column on the plain wall by the window. */
 body.talking #words { left: auto; right: 0; top: 0; bottom: 0; width: min(29rem, 38vw); padding: 3.1rem 2rem 1.2rem 4.2rem; text-align: left; display: flex; flex-direction: column; justify-content: safe center; background: linear-gradient(90deg, transparent, rgba(6, 4, 2, .72) 26%, rgba(6, 4, 2, .84)); font-size: .93em; }
+/* At the inn what he may say stands at the foot, and does not go up and down with what is said above it (the user, 2026-12-30). */
+body.talking:not(.scene):not(.letter):not(.standing) #words { justify-content: safe flex-end; }
 /* By day the window behind them is bright. */
 body.talking.light #words { background: linear-gradient(90deg, transparent, rgba(6, 4, 2, .86) 17%, rgba(6, 4, 2, .92)); }
 body.talking #words > * { margin: 0 0 .7rem; }

@@ -48,6 +48,11 @@ describe("the anchor ordered down short of the pool", () => {
       expect(down(s), answer).toBe(is);
     }
   });
+  it("gives the true reason, which is room and not water: the pool dries too, within the half hour (the user, 2026-12-30)", () => {
+    const channel = say(session(put(-1000)), "drop anchor"), bar = say(session(put(-1530)), "drop anchor");
+    expect(channel).toMatch(/near as much water here.*no room.*turn/); expect(bar).toMatch(/least water.*no room to turn/);
+    for (const said of [channel, bar]) expect(said).not.toMatch(/dries|sit down/);
+  });
   it("ordered again, she lets go: he asks once", () => {
     const s = session(put(-1530)); say(s, "drop anchor"); say(s, "let go the anchor");
     expect(down(s)).toBe(true);
@@ -57,7 +62,7 @@ describe("the anchor ordered down short of the pool", () => {
   });
   it("lying there, the aims say that she is short of it, and when she will sit down", () => {
     const s = session(put(-1530)); say(s, "drop anchor"); say(s, "yes"); say(s, "wait 5");
-    expect(levelStep(s.clock.world)!.aim).toMatch(/short of the pool.*sit down.*(?:seven|eight)/s);
+    expect(levelStep(s.clock.world)!.aim).toMatch(/short of the pool.*little room to turn.*sit down.*(?:seven|eight)/s);
   });
   it("their light answered from there, \"next\" asks whether to send the four in, and does not run the night by (the whole mission played, 2026-12-28: an hour and forty minutes, and then an hour and a half)", () => {
     const w = put(-1000, at(17, 10)), s = session(w); Object.assign(ours(w).ship, { u: 0, v: 0 }); say(s, "bare poles"); say(s, "let go the anchor"); say(s, "darken ship");

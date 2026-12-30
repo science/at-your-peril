@@ -9,12 +9,20 @@ body.scene.talking #lines.more { min-height: 7rem; pointer-events: auto; padding
 #lines p { animation: come .55s ease-out both; }
 #lines .mine { color: #b7a37f; border-left: 2px solid rgba(201, 132, 58, .6); padding-left: .7rem; margin-bottom: .7rem; }
 #choices button { animation: come .5s ease-out both; }
-#lines .again { font-size: .8em; font-style: italic; opacity: .72; padding: .1rem 0; margin-bottom: .8rem; border-bottom: 1px solid rgba(233, 220, 194, .25); }
-#lines .again:hover, #lines .again:focus-visible { opacity: 1; outline: none; }
+/* A scene from a book: a box of its own at the foot for what he may answer, which stays as it is while the talk is told and takes no click till there is something in it; and above it what is told, which
+   unrolls upwards and can all be read again by going up. */
+body.scene.talking #words { justify-content: flex-end; }
+body.scene.talking #lines { flex: 1 1 0; display: flex; flex-direction: column; pointer-events: auto; padding-right: .6rem; margin-bottom: .5rem; }
+body.scene.talking #lines > * { flex: none; }
+body.scene.talking #lines > :first-child { margin-top: auto; }
+body.scene.talking #lines > :last-child { margin-bottom: 0; }
+#lines .past { opacity: .62; animation: none; }
+#answers { pointer-events: auto; cursor: default; border-top: 1px solid rgba(233, 220, 194, .16); padding-top: .8rem; max-height: 72vh; overflow-y: auto; scrollbar-width: thin; }
+body.scene.talking #answers #choices { border: 0; padding: 0; }
 /* His own words, while they are being read. */
 #own.reading { color: #b7a37f; border-color: #c9843a; animation: reading 1.4s ease-in-out infinite alternate; }
 @keyframes reading { to { opacity: .55; } }
-#choices .note { font-size: .84em; opacity: .85; }
+#lines .note { font-size: .84em; opacity: .85; }
 @keyframes come { from { opacity: 0; } }
 body.quick * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #lines p, #choices button { animation: none; } }

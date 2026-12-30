@@ -18,6 +18,10 @@ of its own with every word and every answer as it was: the old and the new were 
 - `src/exercise/own-words.ts`: how the captain's own words are read. `tools/scene/src/lightbox/own.ts`: their field on the page.
 - `tools/scene/storyboard.ts`: draws any book as one sheet to look at.
 
+## How it stands on the page (2026-12-30)
+
+What may be answered has a box of its own at the foot, as large from the first word of a moment as it will need to be, and empty till the talk is told. What is said unrolls upwards above it, and can all be read again by going up. A press on the painting or the words hurries the talk; a press in the box does nothing till there is something in it.
+
 ## What a book holds
 
 - **`moments`**: each has its lines, the paintings that go with it, what the captain may say (`says`), and what follows (`next`, the first whose condition holds). A moment with nothing to say is the end.
