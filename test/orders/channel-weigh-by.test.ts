@@ -22,7 +22,7 @@ describe("in the pool", () => {
   it.each(["when must we weigh?", "when should we leave?", "when do we get out?", "how long will it take us to get out?", "what time must we be out?", "how late can we stay?", "how long can we stay here?", "when must we be out over the bar?", "when does the bar shut?", "how long till the bar shuts?"])("%s", async (line) => {
     for (const said of await both(() => session(inPool()), line)) expect(said).toMatch(/weigh by half past six/), expect(said).toMatch(/quarter past seven/), expect(said).not.toMatch(/There is, Captain/);
   });
-  it.each(["how long is a trip from here?", "how long does each trip take?", "how long is each trip?"])("%s", async (line) => { for (const said of await both(() => session(inPool()), line)) expect(said).toMatch(/about twenty minutes/); });
+  it.each(["how long is a trip from here?", "how long does each trip take?", "how long is each trip?"])("%s", async (line) => { for (const said of await both(() => session(inPool()), line)) expect(said).toMatch(/about ten minutes. pull to the cove.*back by five/s); });
   it("shut in by the bar, he says when it opens", () => { const w = inPool(); w.t = barWater(w)!.until + 600; expect(execute(session(w), "when must we weigh?").join("\n")).toMatch(/shut.*till about|till the morning/s); });
 });
 it("outside, it is the water on the bar that he is told of", async () => { for (const said of await both(() => session(), "when must we be out?")) expect(said).toMatch(/quarter to four.*quarter past seven/s); });
