@@ -3,13 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30: fired into on the beach is a shame, and the ship lost there ends the career
+
+The user: "Yes - afloat in the pool at daybreak should warn the coast - the gun and soldiers represent coastal awareness. Getting shelled by a shore battery is a great shame, and if the ship is lost the career is over. Otherwise it's a loss of reputation everywhere (crew, officers, Jersey, Admirality who knows about it) -- that is if the ship is sailed away rather than sunk."
+
+- **Inside the bar when day breaks, on the sand or afloat, the coast is warned.**
+- **Fired into, and got away,** he is thought the less of by his people, his officers, d'Auvergne and Sir Edmund. It is the exception to the rule that ground touched costs him nobody's opinion.
+- **The ship lost in the pilot's channel ends the career.**
+- **Decided here:** the shame is for the gun having opened on her, hit or not. A ship fired into by night and out before day has warned nobody: that is the ruling of 2026-12-29, which this one speaks of daybreak and leaves standing. The weights are those of the gold lost, and one step with the crew and officers. He is dismissed by a court martial, to which he cannot say what she was doing there. He may go back to the night of the 28th or pass over it, as the ended career of the first command may be gone back to.
+
 ## 2026-12-30: the coast is warned by a ship on the sand at daybreak, and nobody brought off is no failure
 
 The user, both by interview:
 
 - **On the sand of the pilot's channel when the day breaks, and got away: the coast is warned** ("Yes, the coast is warned"), for a sloop seen on the sand at dawn is news along the whole of it. The raids of the week are two fifths less likely to succeed and cost twice the men. It changes the decision of 2026-12-29 for that case alone: the field gun by itself still sets no alarm.
 - **The four landed and no soldiers brought off** does not end the mission. The career goes on to the week, and d'Auvergne is cold to the captain.
-- **Decided here:** day is when the watch says that it breaks. A ship just touching the sand is not given up for lost at seven, as she was, for then no such night could end well: she has till the water leaves the bar, if she lacks no more than half a metre. Afloat at daybreak she warns nobody, until the user says otherwise.
+- **Decided here:** day is when the watch says that it breaks. A ship just touching the sand is not given up for lost at seven, as she was, for then no such night could end well: she has till the water leaves the bar, if she lacks no more than half a metre. (Afloat at daybreak she warned nobody. The user has since decided that she does: the entry above.)
 ## 2026-12-30: a lost night skipped by itself, a look is a showing, and the second raid at Erquy
 
 By interview:

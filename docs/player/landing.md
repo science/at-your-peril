@@ -649,8 +649,10 @@ From two to about half past three in the morning a field-piece comes down on to 
   turned with the sweeps when the master offers it. The boats' lights mark the way out, as they do in the evening. From one of the banks she comes off later, about five.
 - **The people.** `Beat to quarters` when you are asked, or have the hatches kept and the pumps manned as in any action. The carpenter plugs what he can come at.
 
-- **Be off the sand before day,** which breaks at about five minutes to seven. A ship that is on the sand then is seen by the whole of that shore. If you get her out after it, every battery in the bay has
+- **Be out over the bar before day,** which breaks at about five minutes to seven. A ship that is still inside then, on the sand or afloat, is seen by the whole of that shore. If you get her out after it, every battery in the bay has
   a double guard for the week, and [your raids are harder and cost twice the men](the-week.md#with-royalist-soldiers-aboard). A ship that has touched on the ebb, or has swung on to the bank at her anchor, may still be hove off if you
   `heave in` at once.
 
-She may be lost. If she fills, or if the morning tide goes with her still inside, she is taken, and that night is to be played again. So she is if she lies so high on the sand at daylight that nothing will bring her off. If she gets out, her killed and wounded go with her into the week.
+- **It is a disgrace to be fired into there,** whatever the hour, and though she gets away. Your people and your officers think the less of you for it, and so do Captain d'Auvergne and Sir Edmund Carrow, who will both hear of it.
+
+She may be lost. If she fills, or if the morning tide goes with her still inside, she is taken, and your career is over. You may go back to that night and play it again. So she is lost if she lies so high on the sand at daylight that nothing will bring her off. If she gets out, her killed and wounded go with her into the week.

@@ -57,6 +57,16 @@ describe("the night over", () => {
     const again = night(c.dir); execute(again.session, "call off the landing"); execute(again.session, "yes"); expect(again.session.dayEnded).toBe(true); expect(again.career!.quit()).toBe("written"); expect(c.load().missions["a-particular-service"]?.attempts).toBe(1);
     const said = openCareer(careerStore("hale", c.dir)).lines.join(" "); expect(said).toMatch(/hundred and twenty men/); expect(said).toMatch(/failed/); expect(said).toMatch(/Play it again/); expect(said).not.toMatch(/three nights|tomorrow/);
   });
+  it("the ship lost, the career is over, and he is told how; the night may be played again from the 28th, or that night alone passed over (the user, 2026-12-30)", () => {
+    for (const choice of ["1", "2"]) {
+      const c = career(), r = night(c.dir), w = r.session.clock.world; landed(r.session, 54); w.channel!.night = { low: w.t, high: w.t, lost: "daylight" }; r.session.dayEnded = true;
+      expect(r.career!.quit()).toBe("written"); expect(c.load().ended).toMatch(/dismissed/);
+      const f = openCareer(careerStore("hale", c.dir)), said = f.lines.join(" ").replace(/\s+/g, " ");
+      expect(said).toMatch(/court martial.*sword.*Your career has ended: you were dismissed the service.*Play the night again, from the afternoon of the 28th.*Skip that night.*Begin a new career/); expect(said).not.toMatch(/Play the day|par letter/);
+      const on = flowLine(f.flow, choice); expect(c.load().ended).toBeUndefined(); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1);
+      if (choice === "1") expect(on.then).toEqual({ level: "pilots-channel", service: true }); else expect(c.load().service).toMatchObject({ part: "week", week: { royalists: { came: 64 } } });
+    }
+  });
   it("lost once and then played again and the four landed, the career goes on to the week, and after it to the pickup", () => {
     const c = career(), lost = night(c.dir); execute(lost.session, "call off the landing"); execute(lost.session, "yes"); lost.career!.quit(); expect(c.load().missions["a-particular-service"]!.attempts).toBe(1);
     const r = night(c.dir); landed(r.session, 54); execute(r.session, "wait 1"); execute(r.session, "stand out to sea"); r.career!.quit(); expect(c.load().service!.part).toBe("week");

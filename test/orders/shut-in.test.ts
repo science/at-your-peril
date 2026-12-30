@@ -10,7 +10,7 @@ import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts
 import { drawHours, fieldPiece, FIELD_PIECE, gunsBearing } from "../../src/orders/field-gun.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { ours } from "../../src/orders/world.ts";
-import { harmOf } from "../../src/present/shut-in-words.ts";
+import { harmOf, seenThereWords } from "../../src/present/shut-in-words.ts";
 import { sweepsState } from "../../src/orders/sweeps.ts";
 import { timeToWeighWords } from "../../src/present/sand-words.ts";
 import { keptGame } from "../support/kept.ts";
@@ -99,7 +99,7 @@ describe("shut in over low water", () => {
     const harm = harmOf(w)!; expect(harm.hits).toBeGreaterThan(0); expect(harm.hits).toBeLessThan(15);
     expect(s.dayEnded).toBe(true); expect(w.t).toBeLessThan(at(29)); expect(w.channel!.night!.lost).toBeUndefined();
     expect(said).toMatch(/lay on the sand from eight o'clock/); expect(said).toMatch(/She was hulled \w+ times?/); expect(said).not.toMatch(/log .*(gun|sand|hulled)/);
-    expect(channelNight(s)).toMatchObject({ landed: true, ...(harm.killed ? { killed: harm.killed } : {}), ...(harm.wounded ? { wounded: harm.wounded } : {}) });
+    expect(channelNight(s)).toMatchObject({ landed: true, shelled: true, ...(harm.killed ? { killed: harm.killed } : {}), ...(harm.wounded ? { wounded: harm.wounded } : {}) });
   }, 240_000);
 });
 
@@ -137,10 +137,15 @@ describe("on the sand when day breaks (the user, 2026-12-30)", () => {
   it("left there, she is lost as before", () => {
     const { s } = byTheBar(false); expect(s.clock.world.channel!.night!.lost).toBe("daylight"); expect(channelNight(s)).toMatchObject({ lost: true });
   }, 120_000);
-  it("but afloat when it breaks, and fired into or not, she warns nobody: the gun was the price of that", () => {
+  it("and afloat in the pool when it breaks, she has been seen as well, and he says so (the user, 2026-12-30)", () => {
     const s = inThePool(1, at(30, 50)), w = s.clock.world; w.channel!.night = { low: at(23, 37), high: at(29, 46), sat: true };
     const said = playOn(s, at(31), () => false); expect(ours(w).ship.aground).toBeFalsy(); expect(said).toMatch(/Day's breaking/); expect(said).not.toMatch(/on the sand yet/);
-    expect(w.channel!.seen).toBeUndefined();
+    expect(w.channel!.seen).toBe("afloat"); expect(said.match(/Ashby.*inside the sands yet.*horseman.*Saint-Brieuc.*battery/g)).toHaveLength(1);
+    expect(seenThereWords(w).join(" ")).toMatch(/day before she was out over the bar/); expect(channelNight({ ...s, dayEnded: true })).toMatchObject({ seen: true, afloat: true });
+  }, 60_000);
+  it("outside the bar by then, she has not", () => {
+    const s = inThePool(1, at(30, 50), [-3200, 0]), w = s.clock.world;
+    playOn(s, at(31), () => false); expect(ours(w).ship.aground).toBeFalsy(); expect(w.channel!.seen).toBeUndefined();
   }, 60_000);
 });
 

@@ -5,7 +5,7 @@
  * - **The first lieutenant's work,** if he is told to see to it (`readyForSand`): her water started, the bowers carried out over the sand at low water and hove on with the flood, and
  *   the sand dug from about her, whichever of them she wants (channel-sand.ts, `morningTide`).
  * - **The French:** found, looked at by a horseman, and the field-piece brought (field-gun.ts). What is told is what is seen from her deck.
- * - **The day:** on the sand when it breaks, she is seen by the whole of that shore, and the coast is warned of her (`Channel.seen`; the user, 2026-12-30). Afloat then she warns nobody.
+ * - **The day:** on the sand when it breaks, she is seen by the whole of that shore, and the coast is warned of her (`Channel.seen`); and so she is afloat, if she is inside the bar yet (both the user, 2026-12-30).
  * - **Her end:** filled by her leaks; or in the daylight, when the morning's water has gone from the bar, or has fallen so far about her on the sand that nothing will bring her off.
  */
 import { depthAt, tideTurns } from "../coast/coast.ts";
@@ -13,7 +13,7 @@ import { rangeTo } from "../core/relative.ts";
 import { fieldPiece, drawHours, gunPlace, gunsBearing, gunServed, placeGun, FIELD_PIECE, type FieldGun } from "./field-gun.ts";
 import { morningTide, onSand, shutIn, type Means } from "./channel-sand.ts";
 import { heaveTo, tackleOf, type AnchorState } from "./anchors.ts";
-import { barWater } from "./channel.ts";
+import { barWater, outsideTheBar } from "./channel.ts";
 import { soldiersOf } from "./ferry.ts";
 import { startWater } from "./lighten.ts";
 import { stepBroadside } from "./field-broadside.ts";
@@ -98,9 +98,10 @@ export function stepShutIn(world: World): GameEvent[] {
   const c = world.channel!, v = ours(world), t = world.t, out: GameEvent[] = [];
   if (c.over || c.night?.lost) return out;
   // Lifted for a moment, and not yet called afloat, she is on it still. So high on it that she will be lost there, he says nothing of what the batteries will hear.
-  if (dayBreaking(world) && (v.ship.aground || v.clearSince !== undefined)) {
-    c.seen = true;
-    if ((v.ship.aground?.lacking ?? 0) <= HEAVES) out.push({ t, type: "ShutIn", significance: 2, data: { what: "day" } });
+  const sits = !!v.ship.aground || v.clearSince !== undefined;
+  if (dayBreaking(world) && (sits || !outsideTheBar(world))) {
+    c.seen = sits ? true : "afloat";
+    if (sits ? (v.ship.aground?.lacking ?? 0) <= HEAVES : !shutIn(world)) out.push({ t, type: "ShutIn", significance: 2, data: { what: "day", ...(sits ? {} : { afloat: true }) } });
   }
   if (!c.night && (t % 30 !== 0 || !caught(world) || !nightOf(world))) return out;
   const n = c.night!, tell = (what: string, significance: 1 | 2, data: Record<string, unknown> = {}) => out.push({ t, type: "ShutIn", significance, data: { what, ...data } });

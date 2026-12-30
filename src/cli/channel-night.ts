@@ -18,5 +18,5 @@ export function channelNight(s: Session): ChannelNight | null {
   if (w.channel?.night?.lost) return { landed, brought, lost: true };
   if (!s.dayEnded && (!landed || !!shutIn(w) || (!!ours(w).ship.aground && !onSand(w)?.lifts))) return null;
   const harm = harmOf(w);
-  return { landed, brought, ...(w.channel?.seen ? { seen: true as const } : {}), ...(harm?.killed ? { killed: harm.killed } : {}), ...(harm?.wounded ? { wounded: harm.wounded } : {}) };
+  return { landed, brought, ...(w.channel?.seen ? { seen: true as const } : {}), ...(w.channel?.seen === "afloat" ? { afloat: true as const } : {}), ...(harm ? { shelled: true as const } : {}), ...(harm?.killed ? { killed: harm.killed } : {}), ...(harm?.wounded ? { wounded: harm.wounded } : {}) };
 }

@@ -85,6 +85,9 @@ you have lost, only the landing is skipped. It counts as an ordinary good night,
 you still play the week and the pickup, which decide how the mission is judged. When it is the pickup that you have lost, the skip ends
 the mission: the whole of it counts as par, whatever you did in the week.
 
+If you lose the ship herself in the pilot's channel, your career is over: a court martial dismisses you. You may still go back to the
+night of the 28th and play it again, or skip it as above.
+
 ## Scenes between missions
 
 Between missions your career is played as scenes: a page or two of what happens, then a choice,

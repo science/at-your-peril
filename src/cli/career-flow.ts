@@ -264,8 +264,10 @@ function proceed(f: CareerFlow): FlowResult {
   }
   if (c.ended) {
     f.stage = { kind: "ended" };
-    return { lines: ["", ...wrap(`Your career has ended: you were ${c.ended}.`),
-      ...choices("What now?", ["Play the day again, from where it began.", "Skip it: it will count as par (the par letter, and nothing better).", "Begin a new career.", "Go back to the levels."])] };
+    // The ship lost on the channel's night (the user, 2026-12-30): how it came to that, each time that he opens it.
+    const night = c.checkpoint?.path[0] === SERVICE, told = night && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
+    return { lines: [...told, "", ...wrap(`Your career has ended: you were ${c.ended}.`),
+      ...choices("What now?", [night ? "Play the night again, from the afternoon of the 28th." : "Play the day again, from where it began.", skipOffer((c.checkpoint as Career | undefined) ?? c, night ? SERVICE : "first-command"), "Begin a new career.", "Go back to the levels."])] };
   }
   const head = c.path[0];
   if (!head) { f.stage = { kind: "done" }; return { lines: ["", "There is no more of the career yet."], then: MENU }; }

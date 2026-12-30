@@ -99,8 +99,8 @@ export interface Channel {
   sand?: SandVerdict;
   /** Shut in over low water: the night of it (shut-in.ts). */
   night?: ShutNight;
-  /** She was on the sand when the day broke, and the whole of that shore saw her: the coast is warned (shut-in.ts). */
-  seen?: true;
+  /** She was there when the day broke, on the sand or afloat inside the bar, and the whole of that shore saw her: the coast is warned (shut-in.ts). */
+  seen?: true | "afloat";
   /** The jolly boat, once she has been sent (channel-lead.ts). */
   guide?: Guide;
   /** A lantern for the white rock (rock-light.ts): asked for when, the boats that have it with them, and from when it burns; told when it was first seen. */

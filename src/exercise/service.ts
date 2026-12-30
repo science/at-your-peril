@@ -18,6 +18,7 @@ import { treated } from "./treatment.ts";
 import { LENT_MARINES } from "./interlude.ts";
 import { goneOf } from "./lost-men.ts";
 import { happened, moveRegard } from "./career-log.ts";
+import { GOLD_LOST_COST } from "./gold-lost.ts";
 import { marinesCost, promised } from "./promises.ts";
 import { broughtOff, esteems } from "./esteem.ts";
 import { royalistsOf } from "./royalists.ts";
@@ -60,32 +61,51 @@ export function landingEnded(c: Career, ended: ServiceEnd, seed: number, strande
 
 /**
  * How the channel's night ended: the four landed, how many of the soldiers are aboard; and of a ship shut in over
- * low water, whether she was lost there, or else whether the day found her on the sand and what the field-piece cost her people (shut-in.ts).
+ * low water, whether she was lost there, or else whether the day found her there, aground or afloat, whether she was fired into, and what that cost her people (shut-in.ts).
  */
-export interface ChannelNight { landed: boolean; brought: number; seen?: boolean; lost?: boolean; killed?: number; wounded?: number }
+export interface ChannelNight { landed: boolean; brought: number; seen?: boolean; afloat?: boolean; shelled?: boolean; lost?: boolean; killed?: number; wounded?: number }
 
 /**
  * The night in the pilot's channel ended (the-night-joined.md, J2). Landed, the week begins with the men who were brought off, and with the people whom the
- * field-piece killed and wounded, if she was caught there. The coast is no more on its guard for the gun (the user, 2026-12-29: she is found in one part of it and strikes in another), but it is warned if she was on the sand when day broke (2026-12-30). Nobody brought off, the week begins all the same (2026-12-30). Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
+ * field-piece killed and wounded, if she was caught there. The coast is no more on its guard for the gun (the user, 2026-12-29: she is found in one part of it and strikes in another), but it is warned if she was there yet when day broke (2026-12-30), and to have been fired into at all is a shame to him with everybody who knows of it (`firedOn`). The ship lost, his career is over. Nobody brought off, the week begins all the same (2026-12-30). Not landed, the service has failed: there is no other night for it (the user, 2026-12-28), and it is an attempt, to be played again from the same one. The
  * ground touched costs him nobody's opinion: it is only what comes of it that does (the user, 2026-12-28: "Failing the mission is what matters").
  */
 export function channelNightEnded(c: Career, night: ChannelNight, seed: number): Career {
   // A career kept while there were three nights may have these of an earlier one.
   const out = structuredClone(c), { brought: _aboard, warned: _seen, landingNight: _date, ...service } = out.service ?? {}, date = serviceDate({ ...out, service });
   if (night.lost) {
-    const tried = recordAttempt({ ...out, service }, SERVICE);
-    tried.service = { ...tried.service, evening: "The Pelican was lost upon the sands of that bay on the morning of the 29th, and the service with her. (It is to be played again, from the afternoon of the 28th.)" };
-    return tried;
+    // The career as it stood is kept, for the captain who would go back to it, as with the sloop given up in the first command.
+    const { checkpoint: _old, ...before } = { ...out, service }, tried = recordAttempt({ ...out, service }, SERVICE), ship = `the ${c.ship.name}`;
+    return { ...tried, checkpoint: before, ended: `dismissed the service for the loss of ${ship}`, service: { ...tried.service, evening: courtMartialWords(ship) } };
   }
   if (night.landed) {
     out.service = { ...service, part: "week", landed: "landed", landingNight: 28, week: createWeek(seed, date, { three: true, royalists: royalistsOf(night.brought), ...(night.seen ? { alarmed: true } : {}) }) };
+    if (night.seen && night.afloat) out.service.week!.afloat = true;
     out.service.week!.killed += night.killed ?? 0; out.service.week!.wounded += night.wounded ?? 0;
-    return out;
+    return night.shelled ? firedOn(out, night) : out;
   }
   const tried = recordAttempt({ ...out, service }, SERVICE);
   tried.service = { ...tried.service, evening: "The night of the 28th was lost, and with it the hundred and twenty men who were waiting upon that beach: the service has failed. (It is to be played again, from the afternoon of the 28th.)" };
   return tried;
 }
+
+/**
+ * What it costs him to have been fired into by a gun on a beach, and got away (the user, 2026-12-30: "Getting shelled by a shore battery is a great shame ... it's a loss of reputation everywhere (crew, officers, Jersey, Admirality who knows about
+ * it)"). As much as the gold lost in the surf, and his own people's good opinion besides: ESTIMATES.
+ */
+const FIRED_ON = { dauvergne: GOLD_LOST_COST.dauvergne, carrow: GOLD_LOST_COST.carrow, seamanship: GOLD_LOST_COST.seamanship, officers: -1, people: -1 };
+
+function firedOn(c: Career, night: ChannelNight): Career {
+  const id = happened(c, { when: SERVICE, kind: "fired-on", facts: { killed: night.killed ?? 0, wounded: night.wounded ?? 0 } });
+  c.service!.week!.shelled = true;
+  for (const who of ["dauvergne", "carrow"] as const) moveRegard(c, who, FIRED_ON[who], id, "heard");
+  for (const p of c.people) moveRegard(c, p.role, FIRED_ON.officers, id, "saw");
+  c.standing.seamanship += FIRED_ON.seamanship;
+  return treated(c, { kind: "defeat", cause: "the gun on that beach, which was fired into the ship while she lay there", by: FIRED_ON.people });
+}
+
+/** The ship lost: what becomes of him. He cannot say what she was doing there, and the court can find only what is before it. */
+const courtMartialWords = (ship: string): string => `The French keep you at Dinan until February, and send you home in the cartel. The court martial for the loss of ${ship} sits in the Hamoaze, in the great cabin of the guardship, and asks you what she was doing among the sands of a French bay by night, where no order that has been laid before it had sent her. You tell it that you are not able to say. The court is cleared for a quarter of an hour, and when you are brought in again your sword is lying upon the table with its point towards you.`;
 
 /** So many soldiers come off on an ordinary good night in the channel: the middle one of three evenings played as the officers advise (48, 64 and 64; `scripts/channel-as-told.ts`, 2026-12-29). */
 export const ORDINARY_NIGHT = 64;

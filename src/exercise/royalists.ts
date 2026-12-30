@@ -66,7 +66,8 @@ export const deadWords = (d: "brought" | "left" | undefined, n: number): string 
 
 /** What the landing night brought, told as the week opens. Nothing, for a week with none of it in it. */
 export function openingWords(w: Week): string {
-  const r = w.royalists, sand = w.alarmed ? " The ship herself lay on the sand there until it was light." : ""; if (!r) return sand;
+  const r = w.royalists, light = !w.alarmed ? "" : w.afloat ? " The ship herself was still inside the sands there when it was light." : " The ship herself lay on the sand there until it was light.";
+  const sand = `${light}${w.shelled ? " She was fired into there by a single gun on the beach, and the people, who have always something to say about everything, have nothing to say about that." : ""}`; if (!r) return sand;
   const n = (x: number) => countWords(x), left = r.left ? ` ${cap(n(r.left).replace(/^a /, "the "))} more were on the beach when the last boat came away.` : "";
   return r.came ? ` ${THEIR_OFFICER}, who was once an officer in the King's regiment of Brittany, came off the same beach with ${n(r.came)} ${some(r.came, "soldier", "soldiers")} of the royalist army, and they are to go in with your landing parties this week.${left}${sand}`
     : ` ${cap(n(r.left))} soldiers of the royalist army were waiting on the same beach to be brought off, and they are still there.${sand}`;
@@ -85,12 +86,12 @@ export function musterWords(w: Week): string {
   return r.fit ? ` ${THEIR_OFFICER} has ${countWords(r.fit)} fit to land${ill}.${short}` : ` ${THEIR_OFFICER} has nobody left who is fit to land${ill}.${short}`;
 }
 
-/** Of a warned coast (`Week.alarmed`): the horseman who found her on the sand by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
+/** Of a warned coast (`Week.alarmed`): the horseman who found her there by daylight, and what he will have done about it: said on the first morning, by their officer if he is aboard. */
 export function alarmWords(w: Week): string | undefined {
   if (!w.alarmed || w.day !== firstDay(w)) return undefined;
-  const rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";
-  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us at daybreak, while we lay on the sand, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. They will be thrown back oftener than they would have been, and I shall have more of them to bury, and I ask only that you will choose the place with some care.`
-    : `First lieutenant: That horseman who looked at us at daybreak, while we lay on the sand, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
+  const lay = w.afloat ? "in the pool" : "on the sand", rest = "He will have been at Saint-Brieuc within the hour, and by now there is a double guard in every battery from Bréhat to Saint-Cast, and a man awake beside every gun.";
+  return w.royalists?.came ? `${THEIR_OFFICER}: That horseman who looked at us at daybreak, while we lay ${lay}, and went off at a gallop, was from the garrison, Captain. ${rest} My people will go against them if you send them. They will be thrown back oftener than they would have been, and I shall have more of them to bury, and I ask only that you will choose the place with some care.`
+    : `First lieutenant: That horseman who looked at us at daybreak, while we lay ${lay}, and went off at a gallop, was from the garrison, sir. ${rest} It can still be done, but I'd look to be beaten off oftener than we should have been, and to have a much longer list for the surgeon.`;
 }
 
 /** Who fell on the last night, ours and theirs, if anybody did and it is known what was done with them (`dead`): so many, and in words, the officer who led them named among ours. */

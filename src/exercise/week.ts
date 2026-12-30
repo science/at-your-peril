@@ -155,8 +155,12 @@ export interface Week {
   council?: CouncilsHeld;
   /** The royalist soldiers brought off the beach on the landing night (the-royalists.md, R3). Absent in a week that has none, in which nothing is changed by there being such a thing. */
   royalists?: Royalists;
-  /** Every battery has been warned (R3): she was on the sand of the pilot's channel when the day broke (`Channel.seen`, `src/orders/shut-in.ts`; the user, 2026-12-30), or `--alarmed`, in the week or a level played by itself. Shut in and got away in the dark, she was fired into there and then, and the week begins no worse for it. */
+  /** Every battery has been warned (R3): she was among the sands of the pilot's channel when the day broke, on them or afloat (`Channel.seen`, `src/orders/shut-in.ts`; the user, 2026-12-30), or `--alarmed`, in the week or a level played by itself. Shut in and got away in the dark, she was fired into there and then, and the week begins no worse for it. */
   alarmed?: true;
+  /** So warned, she was afloat inside the bar, and not on the sand. */
+  afloat?: true;
+  /** The field-piece was fired into her on the landing night, and she got away (`Fired on`, service.ts). */
+  shelled?: true;
   /** The first lieutenant has said that a raid at Erquy rouses the cove: once in the week, at the chart (week-flow.ts) or at the council. */
   coveTold?: true;
   /** The day of the raid for which they are sitting up along the coast, when he has been told that they are (week-feint.ts). */

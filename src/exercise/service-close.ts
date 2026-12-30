@@ -37,7 +37,7 @@ function weekDone(c: Career) {
   return {
     outcome: c.missions["a-particular-service"]?.outcome ?? "approved",
     destroyed, prizes, killed: week?.killed ?? 0, officers, nights,
-    rock: nights.some((n) => st![n] === "rock"),
+    rock: nights.some((n) => st![n] === "rock"), shelled: !!week?.shelled,
   };
 }
 
@@ -243,13 +243,16 @@ function falseLog(c: Career): string[] {
   ];
 }
 
+/** He has heard of the field-piece, and is ashamed for them both (the user, 2026-12-30). */
+const GUN_HEARD_OF = `"There is one thing more," he says. "The French brought a gun down to that beach in the night, and you were there yet for it to be fired at. I have it already from Saint-Malo, where they are telling it in the wine shops, and I am told that they tell it very well. I had hoped that they would have nothing to tell."`;
+
 /** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
 export function serviceClose(c: Career): SceneScript {
   const ship = c.ship.name, // The first lieutenant, or, if he was lost in the week, the next who is left.
     left = (["first-lieutenant", "second-lieutenant", "master"] as const).find((r) => personIn(c, r)) ?? "master", first = personIn(c, left)?.short ?? "the master's mate";
   const d = regardOf(c, "dauvergne"), renouf: Effect[] = owedRenouf(c) ? [{ paid: "renouf", pounds: 21 }] : [];
   const w = weekDone(c), alone = inPrivate(c);
-  const hard = [w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
+  const hard = [w.shelled ? "the gun on the beach" : "", w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
   return {
     id: "service-close", place: "Gorey, Jersey, December 1796",
     beats: [
@@ -270,7 +273,7 @@ export function serviceClose(c: Career): SceneScript {
         ] },
       { title: "Mont Orgueil", lines: paragraphs(
           `Captain d'Auvergne receives you in the same room at the top of the castle, with the same chart on the table and a good many more pencil marks on it.`,
-          dauvergneHears(c), ...falseLog(c)),
+          dauvergneHears(c), ...(w.shelled ? [GUN_HEARD_OF] : []), ...falseLog(c)),
         question: "What do you tell him of the week?",
         choices: [
           { label: `All of it${hard.length ? `: ${list(hard)} as well as what was done` : ", as it happened"}.`,
@@ -314,7 +317,7 @@ export function carrowLetter(c: Career): Letter {
   const w = weekDone(c), ship = c.ship.name, regard = regardOf(c, "carrow"), his = regardOf(c, "dauvergne"), surname = c.name.split(" ").at(-1), came = broughtOff(c);
   const done = [w.destroyed.length ? `destroyed ${list(w.destroyed)}` : "", w.prizes.length ? `took ${list(w.prizes)}` : ""].filter(Boolean);
   const dead = !!c.service?.nephewKilled, warm = w.outcome === "distinguished" && !dead;
-  const body = came !== undefined ? channelBody(c, came)
+  const body = came !== undefined ? `${channelBody(c, came)}${w.shelled ? ` I have been told one other thing of you besides, by word of mouth, and I did not like to hear it of a ship of mine. You will know what it is.` : ""}`
     : dead
     ? `I have had a letter from Captain d'Auvergne at Jersey. Of the four persons he put into your hands, three are returned to him. The count's nephew was killed upon the beach on the ${c.service?.landingNight ?? 29}th, covering the landing. They had been shown one light the night before, and had waited until near daylight for a boat that was not sent. ${done.length ? `He allows that you ${list(done)}. ` : ""}He says no more about you than that, and I have remarked it.`
     : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. ${done.length ? `He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. ` : ""}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`

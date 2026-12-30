@@ -8,6 +8,7 @@ import { dauvergneAs } from "../../src/exercise/jersey.ts";
 import { companyOf } from "../../src/exercise/council-facts.ts";
 import { openingWords } from "../../src/exercise/royalists.ts";
 import { morningReport } from "../../src/exercise/week-day.ts";
+import { spiritsOf } from "../../src/exercise/treatment.ts";
 
 const SERVICE = "a-particular-service" as const;
 const atNight = (night?: 28 | 29 | 30): Career => {
@@ -25,7 +26,26 @@ describe("the night over", () => {
   it("and the week goes by three choices, as every new week does (T260)", () => {
     expect(channelNightEnded(atNight(), { landed: true, brought: 88 }, 7).service!.week!.three).toEqual({});
   });
-  it("shut in and got out again, the coast is not warned: what she lost is what she has not got in the week (the user, 2026-12-29)", () => {
+  it("afloat in the pool when day broke, the coast is warned as well, and nobody says that she was on the sand (the user, 2026-12-30)", () => {
+    const w = channelNightEnded(atNight(), { landed: true, brought: 120, seen: true, afloat: true }, 7).service!.week!;
+    expect(w).toMatchObject({ alarmed: true, afloat: true }); expect(morningReport(w).join("\n")).toMatch(/M\. de Kergoat: .*at daybreak, while we lay in the pool/); expect(openingWords(w)).toMatch(/inside the sands there when it was light/); expect(openingWords(w) + morningReport(w).join()).not.toMatch(/on the sand/);
+  });
+  it("fired into from the beach, and got away, he is thought the less of by everybody who knows of it (the user, 2026-12-30)", () => {
+    const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, shelled: true, killed: 3, wounded: 8 }, 7), sir = (x: Career) => x.ashore.find((p) => p.id === "carrow")!.regard;
+    expect(regard(c)).toBe(regard(before) - 2); expect(sir(c)).toBe(sir(before) - 1); expect(c.standing.seamanship).toBe(before.standing.seamanship - 1);
+    for (const p of c.people) expect(p.regard).toBe(before.people.find((x) => x.role === p.role)!.regard - 1);
+    expect(spiritsOf(c)).toBe(spiritsOf(before) - 1); expect(c.service!.week).toMatchObject({ shelled: true, killed: 3, wounded: 8 }); expect(c.service!.week!.alarmed).toBeUndefined();
+    expect(openingWords(c.service!.week!)).toMatch(/gun on the beach/);
+    // Not landed, the night is played again, and nothing is carried over from it.
+    const failed = channelNightEnded(before, { landed: false, brought: 0, shelled: true }, 7); expect(regard(failed)).toBe(regard(before)); expect(failed.standing).toEqual(before.standing);
+  });
+  it("and both of them let him know that they have heard of it, Sir Edmund without saying what", () => {
+    const end = (shelled: boolean) => { const c = channelNightEnded(atNight(), { landed: true, brought: 88, ...(shelled ? { shelled } : {}) }, 7); c.service!.week!.targets.brehat = "destroyed"; c.service!.part = "pickup"; return pickupEnded(c, "taken-off"); };
+    const castle = (c: Career) => { const b = SCENES["service-close"](c).beats.find((x) => x.title === "Mont Orgueil")!; return `${b.lines.join(" ")} ${b.choices![0]!.label}`.replace(/\s+/g, " "); }, letter = (c: Career) => carrowLetter(c).lines.join(" ").replace(/\s+/g, " ");
+    expect(castle(end(true))).toMatch(/brought a gun down to that beach.*All of it: the gun/); expect(castle(end(false))).not.toMatch(/a gun down/);
+    expect(letter(end(true))).toMatch(/by word of mouth.*did not like to hear it/); expect(letter(end(true))).not.toMatch(/beach|sand|field|gun on/); expect(letter(end(false))).not.toMatch(/did not like to hear/);
+  });
+  it("shut in and got out again before anybody fired, nobody is warned, and nobody thinks the less of him (the user, 2026-12-29)", () => {
     const before = atNight(), c = channelNightEnded(before, { landed: true, brought: 120, killed: 3, wounded: 8 }, 7);
     expect(c.service!.week!.alarmed).toBeUndefined(); expect(c.service!.week!.attention).toEqual(channelNightEnded(before, { landed: true, brought: 120 }, 7).service!.week!.attention);
     expect(c.service!.week).toMatchObject({ killed: 3, wounded: 8 }); expect(regard(c)).toBe(regard(before)); expect(c.standing).toEqual(before.standing); expect(c.service!.stranded).toBeUndefined();
@@ -41,10 +61,11 @@ describe("the night over", () => {
     expect(servicePart(c)).toBe("week"); expect(c.missions[SERVICE]?.attempts ?? 0).toBe(0); expect(w.royalists).toMatchObject({ came: 0, fit: 0, left: 120 });
     expect(openingWords(w)).toMatch(/hundred and twenty soldiers.*still there/); expect(morningReport(w).join(" ")).toMatch(/cable tier.*it's empty/); expect(companyOf(c, w).sitters.map((x) => x.seat)).not.toContain("royalist");
   });
-  it("lost there, with the four landed or not, it is an attempt, and is played again from the same night", () => {
+  it("the ship lost there, with the four landed or not, his career is over; and the night is kept as it began, to be gone back to (the user, 2026-12-30)", () => {
     for (const landed of [true, false]) {
-      const c = channelNightEnded(atNight(), { landed, brought: 40, lost: true, killed: 5, wounded: 17 }, 7);
-      expect(c.missions[SERVICE]?.attempts).toBe(1); expect(servicePart(c)).toBe("landing"); expect(c.service!.week).toBeUndefined(); expect(c.service!.evening).toMatch(/Pelican/);
+      const before = atNight(), c = channelNightEnded(before, { landed, brought: 40, lost: true, shelled: true, killed: 5, wounded: 17 }, 7);
+      expect(c.missions[SERVICE]?.attempts).toBe(1); expect(c.ended).toMatch(/dismissed the service.*Pelican/); expect(c.service!.week).toBeUndefined(); expect(c.service!.evening).toMatch(/court martial.*sword/s);
+      expect(c.checkpoint!.path).toEqual([SERVICE]); expect(c.checkpoint!.ended).toBeUndefined(); expect(c.checkpoint!.ashore).toEqual(before.ashore); expect(c.checkpoint!.service).toMatchObject({ channel: true });
     }
   });
   it("the four not landed, the service has failed: the men are lost, and it is an attempt, to be played again from the same night", () => {

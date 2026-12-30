@@ -705,8 +705,9 @@ to weigh a quarter of an hour before there is water on the bar, for it takes so 
 **How it ends.**
 
 - **She gets out:** the night ends as it does now, by standing out to sea, and says how often she was hulled and how many were killed and wounded. They are the week's losses from its first morning.
-- **She is lost** when nine feet of water are in her (three quarters of her depth of hold; ESTIMATE), or when the bar shuts on her again in the morning, for by then it is broad day and a battalion is on the beach. From seven she is lost too if she lies on the sand lacking more than half a metre, for nothing will bring her off. The night is an attempt, and is played again, as a ship left fast on the sand was before.
-- **The coast is warned if she is on the sand when the day breaks** (the user, 2026-12-30: "Yes, the coast is warned"), which is at about five minutes to seven, and she gets away all the same. See "On the sand at daybreak", below. The gun by itself, or lying in the pool afloat, sets no alarm. `--alarmed` stays as an option of the levels played by themselves.
+- **She is lost** when nine feet of water are in her (three quarters of her depth of hold; ESTIMATE), or when the bar shuts on her again in the morning, for by then it is broad day and a battalion is on the beach. From seven she is lost too if she lies on the sand lacking more than half a metre, for nothing will bring her off. His career is over (the user, 2026-12-30), and he may go back to that night, as to the first command's day when he has given up the sloop without a fight.
+- **The coast is warned if she is inside the bar when the day breaks,** on the sand or afloat (the user, 2026-12-30: "Yes, the coast is warned", and "afloat in the pool at daybreak should warn the coast - the gun and soldiers represent coastal awareness"), which is at about five minutes to seven, and she gets away all the same. See "On the sand at daybreak", below. The gun by itself, on a night when she is out before day, sets no alarm.
+- **To have been fired into is a shame to him** (the user, 2026-12-30: "Getting shelled by a shore battery is a great shame"). It is counted once the gun has opened, whether it hit her or not, if the four were landed and she got away: `firedOn` in `src/exercise/service.ts`. D'Auvergne's regard falls by two, Sir Edmund's and his standing as a seaman by one, as for the gold lost, and every officer's and the people's spirits by one (ESTIMATES). D'Auvergne speaks of it at Mont Orgueil, and Sir Edmund's letter says only that he has been told of something. `--alarmed` stays as an option of the levels played by themselves.
 - **Left while she is shut in,** the night is unfinished and is not written.
 
 ### Her broadside turned to it (the user, 2026-12-30)
@@ -729,7 +730,7 @@ After a yes the master does not ask to have her head turned out again until it i
 - **It will be rare.** The top of the morning tide is at 5:46, an hour and more before day. A ship still on the sand from the night will be lost. Those who can get away are the ones who touch or swing on to the bank on the ebb, and heave off at once. Played so: on the sand at 6:53, hove off at 7:01, over the bar at 7:18.
 - **How it is told.** The first lieutenant says it as it happens, the last page of the night says what will come of it, and M. de Kergoat, or the first lieutenant if nobody was brought off, says it on the first morning of the week. The ship's log says nothing of it.
 - **In the daylight nobody calls her in again.** Outside the bar at half past seven, with men still on the beach, the pilot asked whether to stand in for the entry, and a yes put her back on the bank. He does not ask after a night on the sand.
-- *A question for the user:* a ship afloat in the pool when day breaks, under the gun, and out before 7:36, warns nobody. The whole of that shore has seen her too.
+- **Afloat inside the bar she is seen as well** (the user, the same day). `Channel.seen` is then `"afloat"`, and what is said of it does not put her on the sand.
 
 ## Two ways out in the dark, and what each costs (the user, 2026-12-29)
 
