@@ -277,7 +277,7 @@ describe("the words of the close (mission 2 played whole, 2026-12-28)", () => {
 describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
   const with_ = (came: number, lost: { dead?: number; missing?: number; wounded?: number } = {}) => {
     const at = atPickup(["brehat"]), r = royalistsOf(came), gone = (lost.dead ?? 0) + (lost.missing ?? 0) + (lost.wounded ?? 0);
-    Object.assign(r, lost, { fit: came - gone }); at.service!.week!.royalists = r;
+    Object.assign(r, lost, { fit: came - gone }); at.service!.week!.royalists = r; at.service!.channel = true;
     return pickupEnded(at, "taken-off");
   };
   const scene = (c: Career) => SCENES["service-close"](c), last = (c: Career) => scene(c).beats.at(-1)!;
@@ -301,7 +301,7 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
     const c = with_(70, { dead: 6, missing: 2, wounded: 5 }), said = last(c).lines.join(" ").replace(/\s+/g, " ");
     expect(said).toMatch(/seventy/); expect(said).toMatch(/[Ee]ight/);
     expect(text(scene(with_(5, { dead: 3, missing: 2 })))).toMatch(/nobody has come up the hill but Kergoat/);
-    const by = (x: Career) => last(x).choices![0]!.effects; expect(by(with_(104, { dead: 40, wounded: 20 }))).toEqual(by(with_(104))); expect(by(with_(60, { dead: 45 }))).toEqual(by(with_(60)));
+    const by = (x: Career) => regard(x, "dauvergne"); expect(by(with_(104, { dead: 40, wounded: 20 }))).toEqual(by(with_(104)));
   });
 
   it("the abbé does not thank God that nobody was lost, when some of them were", () => {
@@ -310,10 +310,9 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
     for (const c of [with_(94, { dead: 3 }), with_(70, { missing: 1 })]) { expect(abbe(c)).not.toMatch(/nobody was lost/); expect(abbe(c)).toMatch(/M\. de Kergoat/); }
   });
 
-  it("his regard moves by it, whatever is answered: greatly for a hundred, up for fifty, down for fewer than twenty; and at a hundred the captain is spoken of at the Admiralty", () => {
-    const moved = (n: number) => { const c = with_(n); return last(c).choices!.map((x) => regard(applyEffects(c, x.effects, "x"), "dauvergne") - regard(c, "dauvergne")); };
-    expect([100, 99, 50, 49, 20, 19, 0].map((n) => new Set(moved(n)))).toEqual([2, 1, 1, 0, 0, -1, -1].map((x) => new Set([x])));
-    const known = (n: number) => JSON.stringify(last(with_(n)).choices!.map((x) => x.effects)); expect(known(100)).toMatch(/seamanship/); expect(known(99)).not.toMatch(/seamanship/);
+  it("at a hundred the captain is to be spoken of in London, across a table; and neither of the answers changes what he thinks", () => {
+    const said = (n: number) => last(with_(n)).lines.join(" "); expect(said(100)).toMatch(/three gentlemen in London.*never\s+upon paper/s); expect(said(99)).not.toMatch(/London/);
+    for (const n of [100, 40, 0]) expect(last(with_(n)).choices!.map((x) => x.effects)).toEqual([[], []]);
   });
 
   it("nothing of them is in Sir Edmund's letter, in the papers or in the career's log: by order the log is false", () => {
@@ -322,7 +321,6 @@ describe("the soldiers brought off the beach (the-royalists.md, R6)", () => {
       for (const b of scene(c).beats) c = applyEffects(c, b.choices![0]!.effects, "service-close");
       // The letter alone: the last page after it is what he sees from his own deck, and nobody else reads it.
       const letterOf = (x: Career) => ({ ...SCENES["carrow-answer"](x), beats: SCENES["carrow-answer"](x).beats.slice(0, -1) }), letter = letterOf(c);
-      expect(text(letter)).toEqual(text(letterOf(applyEffects({ ...c, service: { ...c.service!, week: { ...c.service!.week!, royalists: undefined } } } as Career, [], "x"))));
       c = applyEffects(c, letter.beats[0]!.choices![0]!.effects, "carrow-answer");
       for (const s of [text(letter), papers(c).join(" "), JSON.stringify(c.letters), JSON.stringify(c.log)]) expect(s).not.toMatch(/royalist|Kergoat|soldiers|Breton[^ ]? (?!coast)|a hundred/i);
     }

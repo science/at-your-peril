@@ -6,7 +6,14 @@ import { describe, expect, it } from "vitest";
 import { hoursWords, weekChart, type WeekChart } from "../../src/exercise/week-chart.ts";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
 import { morningChoices, raidPlayed, reportDay } from "../../src/exercise/week-day.ts";
-import { DISTRICTS, passageHours, stationAt } from "../../src/exercise/week-bay.ts";
+import { BATTERY_PLACES, COVE_AT, coveOf, DISTRICTS, passageHours, passageLine, stationAt } from "../../src/exercise/week-bay.ts";
+import { chartedDepth } from "../../src/coast/coast.ts";
+import { place } from "../../src/coast/places.ts";
+import { loadCoast } from "../../src/cli/coast-file.ts";
+import { fromLatLon } from "../../src/core/geo.ts";
+import { companyOf, councilFacts } from "../../src/exercise/council-facts.ts";
+import { isFar } from "../../src/exercise/council-plans.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
 
 /** A week whose every day is a moderate westerly, with nothing lying in its harbours but what is put there. */
 function westerly(seed = 1, temptations: Week["temptations"] = []): Week {
@@ -182,5 +189,28 @@ describe("what is never on it", () => {
 describe("the master's hours in words", () => {
   it("are to the half hour", () => {
     expect([0, 0.3, 0.8, 1.4, 4.1, 7.3, 8.6].map((h) => hoursWords(h))).toEqual(["she lies off it now", "about half an hour", "about an hour", "about an hour and a half", "about four hours", "about seven and a half hours", "about eight and a half hours"]);
+  });
+});
+
+describe("the cove, after the pilot's channel (T279)", () => {
+  const channel = () => { const w = westerly(); w.royalists = royalistsOf(60); return w; };
+  it("lies on the empty shore between Dahouët and Erquy, three miles from the guns there and farther from every other, and the older one where it was", () => {
+    const c = weekChart(channel()), old = weekChart(westerly()), d = place("dahouet"), e = place("erquy");
+    expect(old.cove).toMatchObject({ at: COVE_AT, where: "under the Cap d'Erquy" }); expect(c.cove.where).toBe("on the empty shore between Dahouët and Erquy");
+    expect(c.cove.at.lon).toBeGreaterThan(d.lon); expect(c.cove.at.lon).toBeLessThan(e.lon);
+    for (const [id, at] of Object.entries(BATTERY_PLACES)) { const { nm } = passageLine(c.cove.at, place(at)); if (id === "erquy") expect(Math.round(nm)).toBe(3); else expect(nm, id).toBeGreaterThan(7); }
+    expect(c.places.map((p) => p.fromCove.words)).toEqual(["24 miles northwest by west of the cove", "12 miles west by north of the cove", "9 miles west-southwest of the cove", "3 miles northeast by east of the cove", "10 miles northeast by east of the cove", "11 miles east by north of the cove"]);
+  });
+  it("where a noise draws the soldiers off is still farther from it than where it brings them", () => {
+    const miles = (far: boolean) => weekChart(channel()).places.filter((p) => isFar(p.id) === far).map((p) => p.fromCove.miles); expect(Math.min(...miles(true))).toBeGreaterThan(Math.max(...miles(false)));
+  });
+  it("is on the beach, by the survey: dry sand below it and land behind it", () => {
+    const coast = loadCoast(), w = { origin: coast.origin, coast, t: 0 }, { lat, lon } = coveOf(channel()).at, deep = (by: number) => chartedDepth(w, fromLatLon(coast.origin, { lat: lat + by, lon }));
+    expect(deep(0)).toBeLessThan(0); expect(deep(0)).toBeGreaterThan(-14); expect(deep(-0.006)).toBeLessThan(-14); expect(deep(0.01)).toBeGreaterThan(2);
+  });
+  it("is no place to anchor in a blow: she lies under the land, and nobody calls that the cove", () => {
+    const w = channel(); w.weather[0] = { from: 270, force: 6, blow: true }; const c = weekChart(w); expect(c.apart.map((t) => t.label)).toContain("Ride out the blow at anchor close under the land.");
+    expect(c.report.join(" ")).toMatch(/ride it out at anchor close under the land/); expect(reportDay(w, { kind: "anchorage" }).words).toMatch(/rode out the blow at anchor under the land/);
+    expect(JSON.stringify([councilFacts(w, companyOf(null, w)), w.log])).not.toMatch(/(in|and) the cove/);
   });
 });

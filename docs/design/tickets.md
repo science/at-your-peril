@@ -37,7 +37,12 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - **The pickup a little harder after a raid at Erquy or an alarmed coast,** so that the officers' warning is true. It stays the simple pickup by the cutter.
 - Left out: batteries firing on the boats ("I thought the idea was to land the raiding force some distance from the forts, so the ship wasn't vulnerable to cannon fire?") and signal posts roused by a raid.
 
-### T279. What mission 2 is judged by; the extra boat cut; the bay on the chart (the user, 2026-12-29) *Being built.*
+### T279. What mission 2 is judged by; the extra boat cut; the bay on the chart (the user, 2026-12-29) *Built 2026-12-29.*
+
+**As built:** `the-night-joined.md`, "The two esteems" and "Where the bay lies". All three are for a career with the pilot's channel, except the dockyard's boat, which is gone from every career.
+
+- *For the user:* the bay is between Dahouët and Erquy, three miles from the guns there. Should it be at the head of the bay instead, off Saint-Brieuc?
+- *For the user:* a hundred men and no battery is "approved" by the Admiralty, and fifty and no battery is "empty". Is that right?
 
 - **Two esteems.** The user: "the raids matter more to the admirality and whatever sponsors like Darrow know about the task. But the french soliders delivered to Jersey Captain is what wins his esteem. That said, the deaths of a few in raiding does not diminish his esteem at all. I would say 75% esteem from soliders for Jersey and 75% esteem for successful raids from admirality (since the raids can be more easily shared in the halls, whereas the soliders might not be known to more than a narrow few)." So d'Auvergne: three quarters the soldiers brought off, one quarter the raids. The Admiralty and Sir Edmund: three quarters the raids, one quarter the soldiers. ("Darrow" is taken to be Sir Edmund Carrow.) No figure is shown to the player.
 - **The dockyard's extra boat is cut,** the scene with the master attendant and all: a third cutter or a larger launch. An old save that has one still loads.

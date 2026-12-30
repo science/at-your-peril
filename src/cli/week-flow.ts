@@ -15,7 +15,7 @@ import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { wrap } from "../exercise/intro.ts";
 import { place } from "../coast/places.ts";
-import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
+import { coveOf, districtOf, type DistrictId } from "../exercise/week-bay.ts";
 import { sitUpFor } from "../exercise/week-feint.ts";
 import { hoursWords, choiceLabel, weekChart, type ChartPlace, type Fact, type WeekChart } from "../exercise/week-chart.ts";
 import { plain, readWeek } from "./week-said.ts";
@@ -114,7 +114,7 @@ function councilThings(week: Week): { label: string; choice?: Choice }[] {
 function chartLines(week: Week, c = weekChart(week)): string[] {
   const more = councilThings(week).map((t) => t.label);
   return [
-    ...paras([`The chart of the bay is on the table. She lies ${c.ship.words}; the cove is under the Cap d'Erquy, and she goes back to it on ${c.cove.pickup}. From west to east, the miles from the cove, and the master's hours from where she lies:`]),
+    ...paras([`The chart of the bay is on the table. She lies ${c.ship.words}; the cove is ${c.cove.where}, and she goes back to it on ${c.cove.pickup}. From west to east, the miles from the cove, and the master's hours from where she lies:`]),
     "", ...c.places.flatMap(placeLines), "", ...(c.told.length ? [...c.told.flatMap((f) => wrap(`${f.date}: ${f.words}`)), ""] : []), ...[...c.apart.map((t) => t.label), ...more].flatMap((l, i) => wrap(`${c.places.length + i + 1}. ${l}`, "     ", "  ")), "", ...footer(c, week),
   ];
 }
@@ -184,13 +184,16 @@ const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to t
 /** What the first lieutenant has to say of a raid before it is settled, each thing said once, and not if he has said it at the council: that it rouses the cove; and that they are sitting up for her since the last one, and she has been shown nowhere since (week-feint.ts). */
 function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
   const { week } = flow, out: string[] = [], raid = sitUpFor(week, c.district);
-  if (c.battery === "erquy" && !week.coveTold) { week.coveTold = true; out.push(ROUSES_THE_COVE); }
+  if (c.battery === "erquy" && !week.coveTold) { week.coveTold = true; out.push(rousesTheCove(week)); }
   if (raid && week.sittingTold !== raid.day && !(isStormed(c.battery) && whenDone(week, c)?.day === 0 && blows(flow))) {
     week.sittingTold = raid.day; const P = districtOf(raid.choice.district).name, at = districtOf(c.district).name;
     out.push(`They know at every battery on this coast that we've been at ${P}, sir, and they'll be sitting up for us ${P === at ? "there" : `at ${at}`}. ${choicesLeft(week) > 1 ? "I'd sooner show her off some other place first, and land nobody, and let them march their soldiers to that." : "If they had seen her off some other place since, half of them would have been marched to it by now."}`);
   }
   return out;
 }
+
+/** The same, by where the cove of this week is (`coveOf`): the pilot's bay is three miles from the battery, and has no cliff. */
+const rousesTheCove = (week: Week): string => (coveOf(week).pilots ? ROUSES_THE_COVE.replace("The cove is under that same cape", "The cove is only three miles from there").replace("soldiers on the cliff after it", "soldiers along that shore after it") : ROUSES_THE_COVE);
 
 /** How it is to be done. Of the raid that can be played it is asked plainly, outside the story (the user, 2026-12-25: "I think we can engage in metagaming here"). */
 function raidAsked(flow: WeekFlow, c: Extract<Choice, { kind: "raid" | "take" }>): string[] {

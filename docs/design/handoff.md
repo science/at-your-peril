@@ -25,6 +25,12 @@ it once after the rebase, because where both sides changed the same lines both v
 - **At the council** it is the first lieutenant's plan (`again`, `off` in `council-plans.ts`; the master's if he is hurt); the objection is `sitting-up`. `Week.sittingTold` keeps him from saying it twice, as `coveTold` does of the cove; both are said by `forewarned` in `week-flow.ts`.
 - **No blow in a week of three choices** (`drawWeather`). `shelters` can never be true there, so "Ride out the blow", its council words and the `gale` trial morning are now for older weeks only.
 - **Found:** the attention by itself hardly ever made a second raid harder. It halves every quiet day, and a neighbour hears a third of the noise.
+## The two esteems, the dockyard's boat cut, the pilot's bay on the week's chart (2026-12-29, T279)
+
+The plan's page is `the-night-joined.md`, "The two esteems" and "Where the bay lies".
+- **The two esteems** (`src/exercise/esteem.ts`, `esteems`): d'Auvergne three parts by the soldiers and one by the raids, the Admiralty and Sir Edmund the other way about; a channel career only. `pickupEnded` passes them to `recordOutcome` as `standing`, which takes the place of the table's. `menCount` is gone. The two answers on the stair move nobody now. Sir Edmund's letter for a channel career is `channelBody` (`service-close.ts`).
+- **The dockyard's boat** is gone, scene and words. `withoutBoat` (`career.ts`) takes it out of an old save and its checkpoint on loading. The scene is one beat now, "The dockyard", with the beef in it. "The launch and two cutters" in the cutting-out nights are the sloop's own boats, and stay.
+- **The bay:** `coveOf(week)` (`week-bay.ts`) says where the week's cove is, in words too, and where she rides out a blow. A week has the pilot's bay if it has `royalists` (kept even when none came) or `alarmed`. Any new line that says where the cove is, or that she anchors in it, must ask `coveOf`. `PILOTS_ORIGIN` moved from the fixture bay's place to the same spot.
 
 ## The questions of a captain in the pool (2026-12-29)
 

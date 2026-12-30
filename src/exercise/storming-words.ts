@@ -78,8 +78,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     (on) => t(`"They had thirty men standing to the guns when we looked in on ${on}, sir," says ${one}. "I should think that they've been told to stay there."`, `"I counted thirty of them on ${on}, sir," says ${one}, "and I'd not swear that I had them all."`),
     (on) => t(`"There was a whole company drawn up there to look at us on ${on}, sir," says ${one}, "and I don't suppose that they've been sent home."`, `"They had a company out for us on ${on}, sir," says ${one}, "with a drummer."`),
   ];
-  /** The marines and the launch that he was lent or given for this service (interlude.ts): seen as they go, and heard of when they are back. They are told off among the seventy, and alter nothing in the table; but those of them who fall are Sir Edmund's, and are named (lost-men.ts), and only those who are left go in again. */
-  const { marines = 0, launch, corporal } = company.lent ?? {}, sergeant = corporal ? "corporal" : "sergeant", redcoats = marines < MARINES_LENT ? `marines, ${numberWords(marines)} of them now,` : "marines";
+  /** The marines that he was lent for this service (interlude.ts): seen as they go, and heard of when they are back. They are told off among the seventy, and alter nothing in the table; but those of them who fall are Sir Edmund's, and are named (lost-men.ts), and only those who are left go in again. */
+  const { marines = 0, corporal } = company.lent ?? {}, sergeant = corporal ? "corporal" : "sergeant", redcoats = marines < MARINES_LENT ? `marines, ${numberWords(marines)} of them now,` : "marines";
   // Where they land, and so how far they walk.
   moments.beach = {
     shows: "battery-chart",
@@ -177,8 +177,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       ...HOURS.map((h) => line(t(`At ${leaves(h)} the ${company.ship} lies to a mile off ${where}, with her boats in the water on the side away from the land, and ${theirs ? `${countWords(party.all)} men go down into them one at a time` : "fifty men go down into them one at a time"}. Each has a strip of white canvas tied round his left arm, so that they may know one another on shore.`,
         theirs ? `The boats are away by ${leaves(h)}, with the same white rag on every arm, and ${K} goes down the side when he has counted the last of his people into them.` : `The boats are away by ${leaves(h)}, with the same white rag on every arm, and nobody has had to be told anything twice.`), is("hour", NUMBER.hour[h]))),
       ...(marines === 1 ? [line(t(`The one marine who is left of Sir Edmund's twelve goes down after the rest, and has a thwart to himself.`, `Sir Edmund's one marine had found his place before anybody else had found his hat.`))]
-        : marines ? [line(launch ? t(`Sir Edmund's ${redcoats} have the new launch, and sit up straight in her in two rows, as if they were to be painted.`, `The ${sergeant} from the flagship had his ${redcoats} into the launch before anybody else had found his hat.`) : t(`Sir Edmund's ${redcoats} go down in step, and have to be told that a ladder does not need it.`, `The ${sergeant} from the flagship had his ${redcoats} down the side before anybody else had found his hat.`))]
-        : launch ? [line(t(`Thirty of them are in the new launch, which sits in the water like a church.`, `The gunner sits in the bow of the launch beside her gun, and has been heard talking to it.`))] : []),
+        : marines ? [line(t(`Sir Edmund's ${redcoats} go down in step, and have to be told that a ladder does not need it.`, `The ${sergeant} from the flagship had his ${redcoats} down the side before anybody else had found his hat.`))]
+        : []),
       line(t(`"Two lanterns on the wall, one above the other, when we have it, sir," says ${one}. "And two rockets from you, if you want us back before we've done."`, `"Lanterns from us, sir, and rockets from you, as it was last time," says ${one}, with one leg over the side.`)),
     ],
     says: [{ act: "lanterns", words: t(`I'll look for your lanterns, ${one}.`, `I'll be watching the wall, ${one}.`) }, { act: "be-quick", words: t(`Don't be long about it, ${one}.`, `Come straight back, ${one}.`) }],

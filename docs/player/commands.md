@@ -1479,7 +1479,7 @@ What may be done:
   Cut out a vessel          once found by looking in: they ask next morning if you'll try for her
 After a raid every battery sits up for you, and a second is harder and costs more. Show her off a
 third place first, and land nobody: the soldiers march there, and the second is no harder.
-A raid on the Cap d'Erquy, above your own cove (you're warned once), asks how, outside the story:
+A raid on the Cap d'Erquy, close to your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
 A raid on any other battery, or a vessel cut out, isn't played: the dice decide, by your plan.

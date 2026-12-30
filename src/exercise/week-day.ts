@@ -11,7 +11,7 @@ import { aboutTimeWords } from "../core/clock.ts";
 import { countWords, numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
-import { DAY_HOURS, DISTRICTS, districtOf, passage, passageHours, reachable, type District, type DistrictId, type Station } from "./week-bay.ts";
+import { coveOf, DAY_HOURS, DISTRICTS, districtOf, passage, passageHours, reachable, type District, type DistrictId, type Station } from "./week-bay.ts";
 import { COVE_DISTRICT, NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
 import { dayEpoch, isLeeShore, NO_LANDING_FORCE, weekDays, type Choice, type DayLog, type DayWeather, type Known, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
@@ -312,13 +312,13 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
   const rng = diceOf(week), att = week.attention;
   let outcome: Outcome, said: string, met: DayLog["met"], led: DayLog["led"], done: Done = {};
   if (choice.kind === "anchorage") {
-    const roll = rng.next();
+    const roll = rng.next(), { rides } = coveOf(week);
     outcome = roll < LOSES_ANCHOR ? "lost-anchor" : roll < LOSES_ANCHOR + DRAGS ? "dragged" : "rode-it-out";
     said = outcome === "rode-it-out"
-      ? "We rode out the blow at anchor in the cove, sir, with a long scope veered: she held, and we weighed when it took off."
+      ? `We rode out the blow at anchor ${rides}, sir, with a long scope veered: she held, and we weighed when it took off.`
       : outcome === "dragged"
-        ? "We rode out the blow at anchor in the cove, sir, but she dragged in the worst of it: we let go the second bower and she brought up, and we weighed when it took off."
-        : "We rode out the blow at anchor in the cove, sir, but the best bower's cable parted in the worst of it: the anchor's lost, and she rode to the small bower.";
+        ? `We rode out the blow at anchor ${rides}, sir, but she dragged in the worst of it: we let go the second bower and she brought up, and we weighed when it took off.`
+        : `We rode out the blow at anchor ${rides}, sir, but the best bower's cable parted in the worst of it: the anchor's lost, and she rode to the small bower.`;
     if (week.royalists?.fit) said += ` ${THEIR_OFFICER}'s people were kept below, clear of the cable, and he says that he has no complaint to make of it.`;
     return endDay(week, choice, "reported", outcome, said);
   }
@@ -596,7 +596,7 @@ export function morningReport(week: Week): string[] {
   // On a day on which he does not choose, what must be told and no more.
   if (!isChoice(week)) return [burialWords(week), `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.`, leftWords(week, reporter(week))].filter((x) => x !== undefined);
   const lee = isLeeShore(w.from) ? (!week.three ? " It's blowing onto the land: I'd keep the sea today, sir." : daysOfChoice(week) > 1 ? " It's blowing onto the land, and we can go in nowhere today. We might do it tomorrow, if it has gone round by then, and that I can't tell you." : " It's blowing onto the land, and we can go in nowhere.")
-    : shelters(w) ? " It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." : "";
+    : shelters(w) ? ` It'll blow harder by the afternoon: she'd ride it out at anchor ${coveOf(week).ridesLong}.` : "";
   const buried = burialWords(week), said = [alarmWords(week), leftWords(week, reporter(week))].filter((x) => x !== undefined);
   return [
     ...(buried ? [buried] : []),
@@ -620,10 +620,11 @@ export function dayDone(log: DayLog, week: Week): string {
   const c = log.choice;
   if (c.kind === "offing") return log.outcome === "repaired" ? "lay in the offing while the carpenter stopped the hole the rock had made" : "lay in the offing";
   if (c.kind === "anchorage") {
-    if (log.outcome === "dragged") return "rode out the blow in the cove, dragging once";
-    if (log.outcome === "lost-anchor") return "rode out the blow in the cove, and lost an anchor";
+    const { rides } = coveOf(week);
+    if (log.outcome === "dragged") return `rode out the blow ${rides}, dragging once`;
+    if (log.outcome === "lost-anchor") return `rode out the blow ${rides}, and lost an anchor`;
     if (log.outcome === "put-to-sea") return "anchored in the cove from the blow, and put to sea from it";
-    return "rode out the blow at anchor in the cove";
+    return `rode out the blow at anchor ${rides}`;
   }
   const d = districtOf(c.district);
   if (c.kind === "stand") return `stood for ${d.name} through the day and the night`;
@@ -673,12 +674,12 @@ function threeHeads(week: Week): string[] {
  */
 function fishingWords(week: Week, saw: boolean): string {
   const last = [...week.log].reverse().find((l) => (l.choice.kind === "raid" || l.choice.kind === "take") && ["destroyed", "spiked", "beaten-off", "failed", "taken"].includes(l.outcome)), c = last?.choice;
-  const guard = week.alarmed && week.targets.erquy !== "destroyed", none = "seen nobody on the cliffs above the cove";
+  const guard = week.alarmed && week.targets.erquy !== "destroyed", watched = coveOf(week).pilots ? "on the shore by the cove" : "on the cliffs above the cove", none = `seen nobody ${watched}`;
   if (saw) {
     const raided = c?.kind === "raid" ? BATTERY_NAMES[c.battery] ?? c.battery : undefined, own = c?.kind === "raid" && c.battery === "erquy";
     const nets = c?.kind === "take" ? "but they kept close under the land, and I think they have heard about the vessel that we took" : !raided ? "and one or two of them hail us now, for they have seen us every day"
       : last!.outcome === "destroyed" || last!.outcome === "spiked" ? `though they gave us a wide berth, which they did not before ${own ? "we went in to the battery" : `they had heard of ${raided}`}` : `and some of them stood up and cheered as we went by, which will have been for ${own ? "their battery" : raided}`;
-    return `The fishing boats were going out of Erquy as usual yesterday, sir, ${nets}. We saw nothing on the cliffs above the cove${guard ? ", but there are two sentries at the battery now, where there was one" : ""}.`;
+    return `The fishing boats were going out of Erquy as usual yesterday, sir, ${nets}. We saw nothing ${watched}${guard ? ", but there are two sentries at the battery now, where there was one" : ""}.`;
   }
   const stopped = "We stopped a boat out of Erquy this morning, sir.", at = guard ? " They keep a double guard at the battery still, he says, and the gunners complain of it." : "";
   if (c?.kind === "raid") {

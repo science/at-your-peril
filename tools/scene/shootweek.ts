@@ -1,6 +1,6 @@
 /**
  * The chart of the bay on its page (docs/design/the-council.md, C1), served as the game serves it and played with real presses, a picture kept of each step to be looked at:
- *   npx tsx tools/scene/shootweek.ts <folder> [seed] [WxH]      (after npm run scene:build)
+ *   npx tsx tools/scene/shootweek.ts <folder> [seed] [WxH] [royalists]      (after npm run scene:build; with a number of royalists, the cove is the pilot's bay)
  * It says BAD if anything written on the sheet lies over anything else, if the page fails, or if the game and the page part company.
  */
 import { mkdirSync } from "node:fs";
@@ -11,12 +11,13 @@ import { chromium } from "playwright";
 import { sceneHandler } from "../../src/cli/scene-server.ts";
 import { councilAt } from "../../src/cli/council-flow.ts";
 import { openWeek, weekLine, weekOpen } from "../../src/cli/week-flow.ts";
+import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { loadCoast } from "../../src/cli/coast-file.ts";
 import { chartCoastOf } from "../../src/present/chart-coast.ts";
 import { CHART, SCENE } from "../../src/present/place.ts";
 
-const [out = "week", seed = "1", size = "1280x800"] = process.argv.slice(2), [width, height] = size.split("x").map(Number); mkdirSync(out, { recursive: true });
-const { flow } = openWeek(Number(seed)), bad: string[] = [];
+const [out = "week", seed = "1", size = "1280x800", men] = process.argv.slice(2), [width, height] = size.split("x").map(Number); mkdirSync(out, { recursive: true });
+const { flow } = openWeek(Number(seed), men === undefined ? {} : { royalists: royalistsOf(Number(men)) }), bad: string[] = [];
 const handle = sceneHandler({ dir: join(import.meta.dirname, "dist"), at: () => councilAt(flow), say: async (k) => { weekLine(flow, String(k)); }, week: { at: () => weekOpen(flow), say: async (line) => { weekLine(flow, line); }, coast: () => chartCoastOf(loadCoast()) }, where: () => (councilAt(flow) ? SCENE : CHART) });
 const http = createServer((req, res) => { if (!handle(req, res)) { res.statusCode = 404; res.end(); } }); await new Promise<void>((ok) => http.listen(0, "127.0.0.1", ok)); const server = { url: `http://127.0.0.1:${(http.address() as AddressInfo).port}/`, close: () => { http.closeAllConnections(); http.close(); } };
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: width!, height: height! } });

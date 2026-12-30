@@ -19,7 +19,8 @@ import { LENT_MARINES } from "./interlude.ts";
 import { goneOf } from "./lost-men.ts";
 import { happened, moveRegard } from "./career-log.ts";
 import { marinesCost, promised } from "./promises.ts";
-import { menCount, royalistsOf } from "./royalists.ts";
+import { broughtOff, esteems } from "./esteem.ts";
+import { royalistsOf } from "./royalists.ts";
 import { countWords } from "../core/words.ts";
 
 export const SERVICE = "a-particular-service" as const;
@@ -311,7 +312,7 @@ function pickupNotMade(c: Career, night: 6 | 7 | 8 | 9): Career {
 /**
  * The pickup night ended (J5): the passengers taken off end the mission, its outcome by what the week did
  * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
- * the Gazette, J7), a second or a prize as well is better, none is empty. Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
+ * the Gazette, J7), a second or a prize as well is better, none is empty. By the pilot's channel, the soldiers count too (esteem.ts). Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
 export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | null = null): Career {
   if (ended !== "taken-off") {
@@ -323,6 +324,7 @@ export function pickupEnded(c: Career, ended: ServiceEnd, stranded: Stranded | n
   const week = c.service?.week;
   const destroyed = week ? Object.values(week.targets).filter((s) => s === "destroyed").length : 0;
   const prizes = week?.prizes.length ?? 0;
-  const done = destroyed + menCount(c);
-  return recordOutcome(c, SERVICE, done >= 2 || (done >= 1 && prizes > 0) ? "distinguished" : done >= 1 ? "approved" : "empty", {});
+  const came = broughtOff(c);
+  if (came !== undefined) { const { outcome, seamanship, dauvergne } = esteems(came, destroyed, prizes); return recordOutcome(c, SERVICE, outcome, { standing: { seamanship, regard: { dauvergne } } }); }
+  return recordOutcome(c, SERVICE, destroyed >= 2 || (destroyed >= 1 && prizes > 0) ? "distinguished" : destroyed >= 1 ? "approved" : "empty", {});
 }

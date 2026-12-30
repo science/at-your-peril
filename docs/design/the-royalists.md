@@ -130,7 +130,7 @@ R1 to R4 change nothing in the career. R5 does, and waits for the user's word th
 - **The dead** are brought off and buried at sea, unless the party was driven off or more than fifteen in a hundred of it were killed. Then they are left.
 - **The council.** M. de Kergoat has a seat. Fort-la-Latte is proposed only with fifty or more fit.
 - **A coast that saw her on the sand.** Every battery keeps a double guard all the week: rule 6 above. The coast's general alarm wears off as it does in any week, so that the pickup is not spoiled by it.
-- **d'Auvergne** speaks of them in private, last of all. Nothing is said of them in the admiral's letter, the papers or the career's log. His regard goes by how many were brought off: greatly for a hundred, up for fifty, unchanged from twenty, and down below that. At a hundred he says that he will speak of it to three gentlemen in London, and the captain's standing as a seaman rises by one.
+- **d'Auvergne** speaks of them in private, last of all. Nothing is said of them in the admiral's letter, the papers or the career's log. His regard goes three parts in four by how many were brought off, and one by the raids (T279, "The two esteems" in `the-night-joined.md`). At a hundred he says that he will speak of it to three gentlemen in London.
 
 ## As built: R4 (2026-12-28)
 

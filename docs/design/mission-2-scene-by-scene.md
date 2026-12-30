@@ -139,7 +139,7 @@ npx tsx src/cli/play.ts career say inn1 2
 
 **Choices.**
 
-- *A third cutter, or a larger launch:* **changes nothing at sea.** Neither boat is in the ship. The launch is spoken of at the week's councils. The boatswain or the first lieutenant thinks a little better of him (later only).
+- *A third cutter, or a larger launch:* cut on 2026-12-29 (T279), for it changed nothing at sea.
 - *Have the beef surveyed:* the contractor bears a grudge, and the yard is slow, which Jersey's first paragraph tells. The people are pleased (`--nerve` only).
 - *Let it pass:* the purser and the yard are pleased, and the people are not.
 - *A dozen lashes, or his grog stopped:* the first lieutenant approves.

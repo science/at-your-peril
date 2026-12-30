@@ -12,7 +12,7 @@ import { compassWords } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
 import { beaufortName } from "../weather/beaufort.ts";
-import { BATTERY_PLACES, COVE_AT, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
+import { BATTERY_PLACES, coveOf, DAY_HOURS, DISTRICTS, districtOf, passage, passageLine, stationAt, type District, type DistrictId, type Passage, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, dayDone, dayName, GUARDS, morningChoices, morningReport, quietWords, temptationWords } from "./week-day.ts";
 import { patrolWords } from "./week-patrols.ts";
 import { choiceNumber, daysOfChoice, isChoice, newsFrom, whenDone, type Wait } from "./week-three.ts";
@@ -73,7 +73,7 @@ export interface WeekChart {
   report: string[];
   ship: { at: LatLon; station: Station; words: string };
   offing: LatLon;
-  cove: { at: LatLon; pickup: string };
+  cove: { at: LatLon; /** In words: "under the Cap d'Erquy". */ where: string; pickup: string };
   places: ChartPlace[];
   /**
    * What may be done that is not at a place: the offing, and the blow ridden out in the cove. "Call the officers to
@@ -92,7 +92,7 @@ const listed = (xs: readonly string[], and = "and") => (xs.length < 2 ? (xs[0] ?
 /** A choice as it is offered in the morning. */
 export function choiceLabel(week: Week, c: Choice): string {
   if (c.kind === "offing") return "Lie in the offing, out of sight of the land.";
-  if (c.kind === "anchorage") return "Ride out the blow at anchor in the cove, under the land.";
+  if (c.kind === "anchorage") return `Ride out the blow at anchor ${coveOf(week).ridesLong}.`;
   if (c.kind === "stand") return `Stand for ${districtOf(c.district).name} all day and all night, and be off it at daylight tomorrow.`;
   if (c.kind === "show") return `Show her off ${districtOf(c.district).name}.`;
   if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
@@ -205,14 +205,14 @@ const NEWS_FOR = 2;
 
 /** The sheet as it lies on the table this morning. */
 export function weekChart(week: Week): WeekChart {
-  const today = week.weather[week.day - 1]!, here = stationAt(week.station), offered = morningChoices(week);
+  const today = week.weather[week.day - 1]!, here = stationAt(week.station), cove = coveOf(week), offered = morningChoices(week);
   const thing = (choice: Choice): Thing => { const when = week.three && whenDone(week, choice); return { choice, label: choiceLabel(week, choice), ...(when && when.day ? { note: WAITS[when.why] } : {}) }; };
   const places = DISTRICTS.map((d, i): ChartPlace => {
     const p = passage(week.station, d.id, today), reach = p.hours <= DAY_HOURS, unseen = unseenOf(week, d), { lat, lon } = seatOf(d), why = week.three ? whyThree(week, d, p) : reach ? undefined : whyNot(p);
     const things = offered.filter((c) => "district" in c && c.district === d.id).map(thing), against = p.beating ? ", beating to windward" : "", hours = `${hoursWords(p.hours)}${against}`, from = p.hours ? `${hoursWords(p.hours)} from here${against}` : hours;
     return {
       n: i + 1, id: d.id, name: d.name, at: { lat, lon }, off: stationAt(d.id), marks: marksOf(week, d),
-      fromCove: bearingFrom(COVE_AT, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
+      fromCove: bearingFrom(cove.at, { lat, lon }, "the cove"), fromShip: bearingFrom(here, stationAt(d.id), "the ship"),
       hours: p.hours, hoursWords: hours, howFar: reach ? `${from}.` : things.some((t) => t.note) ? `${from}, and so not until tomorrow.` : "out of reach today.", reach, ...(why ? { why } : {}),
       known: knownOf(week, d), ...(unseen ? { unseen } : {}),
       things,
@@ -224,7 +224,7 @@ export function weekChart(week: Week): WeekChart {
     report: morningReport(week),
     ship: { at: here, station: week.station, words: week.station === "offing" ? "in the offing" : `off ${districtOf(week.station).name}` },
     offing: stationAt("offing"),
-    cove: { at: COVE_AT, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
+    cove: { at: cove.at, where: cove.where, pickup: `the night of ${dayName(weekDays(week) + 1, false, week.first)}` },
     places,
     apart: offered.filter((c) => !("district" in c)).map(thing),
     told: week.known.filter((k) => k.how !== "looked" && !k.about).slice(-1).filter((k) => k.day < newsFrom(week) && k.day >= newsFrom(week) - NEWS_FOR).map((k) => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, day: k.day, date: dayName(k.day, false, week.first), words: k.text })),

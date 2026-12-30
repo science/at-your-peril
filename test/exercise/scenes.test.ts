@@ -27,7 +27,7 @@ describe("a choice's effects", () => {
     const c = applyEffects(c0, [
       { regard: "carrow", by: 1 }, { regard: "purser", by: -1 }, { regard: "people", by: 1 },
       { meet: brock }, { meet: brock }, { regard: "brockwell", by: -2 },
-      { money: { debt: 100, private: 100 } }, { fitting: "a launch" }, { fitting: "a launch" },
+      { money: { debt: 100, private: 100 } }, { fitting: "a spare topmast" }, { fitting: "a spare topmast" },
       { ledger: { who: "brockwell", kind: "grudge", cause: "you had his beef condemned" } },
       { letter: { date: "May 1796", from: "A", to: "B", lines: ["x"] } },
       { social: 1 }, { seamanship: -1 },
@@ -38,7 +38,7 @@ describe("a choice's effects", () => {
     expect(c.ashore.filter((p) => p.id === "brockwell")).toHaveLength(1);
     expect(acquaintance(c, "brockwell")!.regard).toBe(-2);
     expect(c.money).toMatchObject({ debt: 100, private: 100 });
-    expect(c.fittings).toEqual(["a launch"]);
+    expect(c.fittings).toEqual(["a spare topmast"]);
     expect(c.ledger).toEqual([{ who: "brockwell", kind: "grudge", cause: "you had his beef condemned", when: "dockyard" }]);
     expect(c.letters).toHaveLength(1);
     expect(c.standing).toEqual({ social: 1, seamanship: -1 });
@@ -86,13 +86,10 @@ describe("the interlude after the first command", () => {
     expect(SCENES.letters(after("lost")).beats.find((b) => b.choices)!.choices!.some((x) => /your people their share/.test(x.label))).toBe(false);
   });
 
-  it("the dockyard: a second cutter or a launch; the beef condemned makes Mr Brockwell an enemy, with its cause", () => {
-    const c = after("gazetted");
-    const [boat, beef] = SCENES.dockyard(c).beats.filter((b) => b.choices);
-    // She has two cutters and a launch already; and who wants which is told with what he is (the newcomer's play, 2026-12-28).
-    expect(boat!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/Mr Coombe, your boatswain, wants a third cutter, .* wants a larger launch than the one she has,/);
-    expect(beef!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/^Mr Grigg, your purser, comes to the cabin/);
-    expect(boat!.choices!.map((x) => x.effects.find((e) => "fitting" in e))).toEqual([{ fitting: "a second cutter" }, { fitting: "a launch" }]);
+  it("the dockyard offers no boat (T279), and asks nothing before the beef; the beef condemned makes Mr Brockwell an enemy, with its cause", () => {
+    const c = after("gazetted"), { beats } = SCENES.dockyard(c), beef = beats.find((b) => b.choices);
+    expect(JSON.stringify(beats)).not.toMatch(/master attendant|cutter|launch|fitting/i); expect(beats[0]!.lines.join(" ")).toMatch(/four weeks/);
+    expect(beef!.lines.join(" ").replace(/\s+/g, " ")).toMatch(/Mr Grigg, your purser, comes to the cabin/);
     const d = applyEffects(c, beef!.choices![0]!.effects, "dockyard");
     expect(acquaintance(d, "brockwell")!.regard).toBeLessThan(0);
     expect(d.ledger.at(-1)).toMatchObject({ who: "brockwell", kind: "grudge", cause: "you had his beef surveyed and condemned at Plymouth" });

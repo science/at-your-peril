@@ -102,7 +102,7 @@ after the letters, in November:
   terminal, by the same numbers. *In words*, in the corner, gives you the same scene in words on the deck's page. It is written into your career when it is over; leave it half-way, and it begins again.
 - **The letters** (Plymouth, November 1796): the *Gazette*, or its silence, and what your people make of
   it; then the prize agent, asking what to do about your prize money.
-- **The dockyard** (four weeks' refit, to the day you must sail for Jersey): one boat more for the sloop, and the contractor's bad
+- **The dockyard** (four weeks' refit, to the day you must sail for Jersey): the contractor's bad
   beef. It is a trade either way. Have it surveyed and condemned, and your people think the better
   of you and are in better heart; but the contractor holds a grudge, and he has friends in the
   yard at Plymouth, which is slower with your refits and less ready to grant what you ask for as

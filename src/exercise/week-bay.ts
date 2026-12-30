@@ -3,8 +3,9 @@
  * Saint-Brieuc, the places in each (T74's ids in `src/coast/places.ts`),
  * the stations the ship may lie at, and the master's reckoning of a day's passage between them by the day's wind.
  */
+import { PILOTS_ORIGIN } from "../coast/pilots-bay.ts";
 import type { LatLon } from "../core/geo.ts";
-import type { DayWeather } from "./week.ts";
+import type { DayWeather, Week } from "./week.ts";
 
 export type DistrictId = "brehat" | "saint-quay" | "saint-brieuc" | "erquy" | "frehel" | "saint-cast";
 
@@ -36,6 +37,16 @@ export const BATTERY_PLACES: Readonly<Record<string, string>> = {
 
 /** The cove below the Cap d'Erquy, where the passengers were landed and will be taken off: the raid level's cove under the cape. */
 export const COVE_AT: LatLon = { lat: 48.6388, lon: -2.4842 };
+
+/** The pilot's bay (T279; docs/design/the-night-joined.md, "Where the bay lies"): on the empty beach between Dahouët and Erquy, over three miles from the guns at Erquy and seven or more from any others. */
+export const PILOTS_BAY_AT: LatLon = PILOTS_ORIGIN;
+
+/** The cove of this week: where it is, in words too, and where she rides out a westerly blow, for the pilot's bay is all sand and no anchorage. */
+export interface Cove { at: LatLon; where: string; rides: string; ridesLong: string; pilots: boolean }
+const CAPE_COVE: Cove = { at: COVE_AT, where: "under the Cap d'Erquy", rides: "in the cove", ridesLong: "in the cove, under the land", pilots: false };
+const PILOTS_COVE: Cove = { at: PILOTS_BAY_AT, where: "on the empty shore between Dahouët and Erquy", rides: "under the land", ridesLong: "close under the land", pilots: true };
+/** The pilot's bay in a week that follows his channel's night, which is known by the soldiers (the book of them is kept even when none came) or by the ship seen upon the sands; and the cove under the cape in any other. Both are in Erquy's district. */
+export const coveOf = (week: Pick<Week, "royalists" | "alarmed">): Cove => (week.royalists || week.alarmed ? PILOTS_COVE : CAPE_COVE);
 
 /** Where the ship may be at the end of a day: the offing, out of sight of every post, or off a district. */
 export type Station = "offing" | DistrictId;

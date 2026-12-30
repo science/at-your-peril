@@ -68,12 +68,13 @@ export function recordAttempt(c: Career, mission: MissionId): Career {
 
 /**
  * A mission's outcome written into the career: the attempt counted, standing moved by the table, a heavy
- * loss costing his officers' regard, the letter kept, and the path moved on (or the career ended).
+ * loss costing his officers' regard, the letter kept, and the path moved on (or the career ended). `standing`: what is reckoned otherwise
+ * than by the table (the channel's night, esteem.ts), in the place of the table's.
  */
-export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false; people?: readonly Omit<Treatment, "at">[] }): Career {
+export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false; people?: readonly Omit<Treatment, "at">[]; standing?: Pick<OutcomeStanding, "seamanship" | "regard"> }): Career {
   let out = o.attempt === false ? structuredClone(c) : recordAttempt(c, mission);
   out.missions[mission] = { ...out.missions[mission]!, outcome, ...(outcome === "skipped" ? { skipped: true as const } : {}) };
-  const s = STANDING[mission][outcome] ?? {};
+  const s: OutcomeStanding = { ...STANDING[mission][outcome], ...o.standing };
   const ended = happened(out, { when: mission, kind: "mission-ended", facts: { outcome, ...(o.heavyLoss ? { heavyLoss: true } : {}) } });
   if (s.admiral) moveRegard(out, ADMIRAL[mission], s.admiral, ended, "heard");
   for (const [id, by] of Object.entries(s.regard ?? {})) moveRegard(out, id, by, ended, "heard");

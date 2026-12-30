@@ -8,7 +8,7 @@ import { compassWords } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { place } from "../coast/places.ts";
 import { DEFAULT_NAME, PELICAN_PEOPLE, type Career, type Person, type Role } from "./career.ts";
-import { DAY_HOURS, DISTRICTS, passage, passageHours, type DistrictId, type Station } from "./week-bay.ts";
+import { coveOf, DAY_HOURS, DISTRICTS, passage, passageHours, type DistrictId, type Station } from "./week-bay.ts";
 import { marinesLeft, sergeantLost } from "./promises.ts";
 import { onList, THEIR_OFFICER } from "./royalists.ts";
 import { COVE_DISTRICT } from "./week-attention.ts";
@@ -28,8 +28,8 @@ export interface Company {
   captain: string; ship: string; sitters: Sitter[];
   /** Officers who would be here: killed, taken, or on the surgeon's list. */
   away: { name: string; seat: Seat; fate: "killed" | "taken" | "wounded" }[];
-  /** What she has been lent or given for this service that goes in with the boats: how many of the flagship's marines are left, a launch. */
-  lent?: { marines?: number; /** The sergeant is lost, and the corporal has them. */ corporal?: true; launch?: true };
+  /** What she has been lent for this service that goes in with the boats: how many of the flagship's marines are left. */
+  lent?: { marines?: number; /** The sergeant is lost, and the corporal has them. */ corporal?: true };
 }
 
 /** Where a fact came from: the week's own sources, the captain's orders, the master's reckoning, the surgeon's list. */
@@ -62,7 +62,7 @@ export function companyOf(c: Career | null, week: Week): Company {
   };
   sit("order", order); sit("french", french); sit("master", people.find((p) => p.role === "master"));
   if (onList(week) > 0) sit("surgeon", people.find((p) => p.role === "surgeon"));
-  const marines = c ? marinesLeft(c) : 0, launch = !!c?.fittings.includes("a launch"); if (marines || launch) out.lent = { ...(marines ? { marines, ...(sergeantLost(c!) ? { corporal: true as const } : {}) } : {}), ...(launch ? { launch } : {}) };
+  const marines = c ? marinesLeft(c) : 0; if (marines) out.lent = { marines, ...(sergeantLost(c!) ? { corporal: true as const } : {}) };
   if (!c || c.service?.pilot === "smuggler") out.sitters.push({ seat: "pilot", name: "Renouf" });
   if (week.royalists?.came) out.sitters.push({ seat: "royalist", name: THEIR_OFFICER });
   return out;
@@ -127,7 +127,7 @@ export function councilFacts(week: Week, company: Company, chart: WeekChart = we
 
   say({ id: "weather", by: "master", from: "seen", ...dated(week.day), words: `The wind is ${chart.wind.words}.` });
   if (isLeeShore(today.from)) say({ id: "lee-shore", by: "master", from: "seen", ...dated(week.day), words: "It blows onto the land." });
-  if (shelters(today)) say({ id: "blow", by: "master", from: "seen", ...dated(week.day), words: "It will blow harder by the afternoon, and the cove under the land is shelter from it." });
+  if (shelters(today)) say({ id: "blow", by: "master", from: "seen", ...dated(week.day), words: coveOf(week).pilots ? "It will blow harder by the afternoon, and there is shelter from it close under the land." : "It will blow harder by the afternoon, and the cove under the land is shelter from it." });
   if (today.force >= NO_LANDING_FORCE) say({ id: "no-landing", by: "master", from: "reckoning", words: "There is too much sea on the shore today for a boat to land." });
   say({ id: "days", by: orders, from: "orders", n: weekDays(week) - week.day + 1, words: `${weekDays(week) - week.day + 1} days are left, counting this one; she goes back to the cove on ${chart.cove.pickup}.` });
   say({ id: "noise", by: orders, from: "orders", words: "She is to show herself on the coast, as far from the cove as may be." });

@@ -24,7 +24,7 @@ ends. Nothing follows the day. This plan makes the career a chain:
 5. **The career page,** his papers: letters, accounts, the people he knows with a line each on how
    they stand.
 6. **Scenes between missions,** coded and offline, played in the REPL as the intro pages are: the
-   letters after the first command, the dockyard at Plymouth (a second cutter or a launch), and the
+   letters after the first command, the dockyard at Plymouth, and the
    admiral's summons to the flagship in its variants by outcome, ending with the Admiralty's orders
    to proceed to Jersey.
 
@@ -54,7 +54,7 @@ actions gazetted, the stains and the record of deeds. Added:
   `"grudge"` (someone holds a harm against him). The cause is a sentence the papers can tell.
 - **`money`:** `{ owed, paid, private, debt }`: prize and head money as now, his private means (an
   allowance or capital, by background), and what he owes.
-- **`fittings`:** what the ship has been given beyond her establishment ("a launch").
+- **`fittings`:** what the ship has been given beyond her establishment (the marines lent from the flagship). The boat that the dockyard gave was cut on 2026-12-29 (T279); an old save that has one loads without it.
 - **`letters`:** the letters kept for his papers, `{ date, from, to, lines }`: the day's letter and
   the admiral's answer, the prize agent's, the Admiralty's orders.
 - **`missions`:** for each mission begun, `{ attempts, honest, outcome?, skipped? }`.
@@ -212,7 +212,7 @@ events that person knows of. It ends by checking that every regard is the sum of
    - **The letters:** the prize agent asks how the captain will take his money: wait for the court;
      borrow against it (money now, a debt and an obligation to the agent); or advance his people
      their share from his own purse (money gone, his people's regard up).
-   - **The dockyard:** a second cutter, or a launch (the fitting); and the purser shows the beef
+   - **The dockyard:** the purser shows the beef
      the victualling yard has sent: condemn it by survey (his people's regard up, a grudge from the
      contractor, Mr Elias Brockwell) or let it pass (the purser obliged, the people's regard down).
      The user made it a trade-off either way (T76): see "The beef, a trade-off (T76)" below.
@@ -252,11 +252,11 @@ folder of its own:
 2. The first command begins at seed 1. Play 35 minutes of it doing nothing useful, and quit: an
    honest attempt that did not pass. The flow offers to play it again or skip it.
 3. Skip it. The par letter is kept, the action gazetted, and the path moves to the letters.
-4. The letters scene: borrow against the prize money. The dockyard: a launch, and condemn the beef.
+4. The letters scene: borrow against the prize money. The dockyard: condemn the beef.
    The flagship: the warm variant (par), ask for marines lent.
 5. The career waits at mission 2, not yet built, with the Admiralty's orders for Jersey.
 6. The papers: the letters, the accounts with the debt, Lord Hatherleigh and Sir Rowland Thorpe,
-   Mr Brockwell's grudge with its cause, the launch; no number of standing anywhere on it.
+   Mr Brockwell's grudge with its cause; no number of standing anywhere on it.
 7. The inspect command: the numbers the choices moved.
 
 Beside it, the outcomes' tests: each first-command outcome from a world built to it, routed and

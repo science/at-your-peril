@@ -14,11 +14,12 @@
 import { norm180 } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { type Bottom, type Coast, BOTTOMS } from "./coast.ts";
-import { FIXTURE_ORIGIN, fixtureBay } from "./fixture-bay.ts";
+import { fixtureBay } from "./fixture-bay.ts";
 import { fixedDraw, periodChart, type ChartSpec } from "./period-chart.ts";
 import type { StreamZone } from "./streams.ts";
 
-export const PILOTS_ORIGIN: LatLon = FIXTURE_ORIGIN;
+/** Where the bay lies: on the empty beach between Dahouët and Erquy, over three miles from the guns at Erquy (T279), so that the ship's reckoning in the bay agrees with the chart of the coast that the week is chosen upon (`coveOf`, src/exercise/week-bay.ts). */
+export const PILOTS_ORIGIN: LatLon = { lat: 48.599, lon: -2.53 };
 
 type Pt = { x: number; y: number };
 

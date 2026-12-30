@@ -67,7 +67,7 @@ describe("what was lent him from the flagship", () => {
   const lent = (...fittings: string[]) => companyOf({ ...newCareer("Thomas Hale"), fittings }, week());
   it("is seen going in, and is heard of afterwards, on a raid and with the boats; and is not there if he was lent nothing", () => {
     for (const again of [0, 1]) for (let s = 1; s <= 12; s++) {
-      const all = lent(LENT_MARINES, "a launch"), told = JSON.stringify(storming(raid(s), all, DATE, { again }).book); expect(told).toMatch(/marines/); expect(told).toMatch(/launch/);
+      const all = lent(LENT_MARINES), told = JSON.stringify(storming(raid(s), all, DATE, { again }).book); expect(told).toMatch(/marines/); expect(told).not.toMatch(/new launch|beside her gun/);
       expect(ending(storming(raid(s), all, DATE, { again }).book, actsOf(PLAN))).toMatch(/marines|sergeant/);
       const none = JSON.stringify(storming(raid(s), lent(), DATE, { again }).book); expect(none).not.toMatch(/marines|sergeant/);
     }

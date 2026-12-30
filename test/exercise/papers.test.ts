@@ -3,8 +3,8 @@
  * each on how they stand, never a number of standing.
  */
 import { describe, expect, it } from "vitest";
-import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
-import { newCareer, type Career } from "../../src/exercise/career.ts";
+import { migrateCareer, newCareer, type Career } from "../../src/exercise/career.ts";
+import { LENT_MARINES } from "../../src/exercise/interlude.ts";
 import { papers } from "../../src/exercise/papers.ts";
 import { applyEffects } from "../../src/exercise/scenes.ts";
 import { recordOutcome } from "../../src/exercise/standing.ts";
@@ -16,7 +16,7 @@ function played(): Career {
   return applyEffects(c, [
     { meet: { id: "brockwell", name: "Mr Elias Brockwell", short: "Mr Brockwell", who: "a contractor to the Victualling Board", regard: -2 } },
     { ledger: { who: "brockwell", kind: "grudge", cause: "you had his beef surveyed and condemned at Plymouth" } },
-    { money: { debt: 100, private: 100 } }, { fitting: "a launch" }, { regard: "purser", by: 1 },
+    { money: { debt: 100, private: 100 } }, { regard: "purser", by: 1 },
   ], "dockyard");
 }
 
@@ -53,10 +53,15 @@ describe("his papers", () => {
 
   it("the ship and what she has been given", () => {
     expect(text).toMatch(/sixteen 32-pounder carronades/);
-    // The sloop has a launch and two cutters of her own: what the yard gave him is a larger launch, or a third cutter, as the dockyard's scene offers it.
-    expect(ALBATROSS.boats!.map((b) => b.name)).toEqual(["launch", "first cutter", "second cutter", "jolly boat"]);
-    expect(text).toMatch(/Given beyond her establishment: a larger launch\./);
-    expect(papers({ ...played(), fittings: ["a second cutter"] }).join("\n")).toMatch(/Given beyond her establishment: a third cutter\./);
+    expect(text).not.toMatch(/beyond her establishment/);
+    expect(papers({ ...played(), fittings: [LENT_MARINES] }).join(" ").replace(/\s+/g, " ")).toMatch(/Given beyond her establishment: a sergeant's party of marines/);
+  });
+
+  it("a career kept when the dockyard still gave a boat beyond her establishment has nothing of it (T279)", () => {
+    for (const boat of ["a launch", "a second cutter"]) {
+      const old = migrateCareer({ ...played(), fittings: [boat, LENT_MARINES], checkpoint: { ...played(), fittings: [boat] } }); expect(old.fittings).toEqual([LENT_MARINES]); expect(old.checkpoint!.fittings).toEqual([]);
+      expect(papers(old).join("\n")).not.toMatch(/launch|cutter/);
+    }
   });
 
   it("never a number of standing: the only figures are pounds and dates", () => {

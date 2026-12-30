@@ -45,23 +45,44 @@ describe("what the mission is judged by", () => {
     c.service!.part = "pickup"; return pickupEnded(c, "taken-off", stranded);
   };
   const outcome = (c: Career) => c.missions[SERVICE]?.outcome;
-  it("a hundred men and the four fetched again are as much as the best week; fifty are as much as a battery", () => {
-    expect([0, 22, 49].map((n) => outcome(home(n)))).toEqual(["empty", "empty", "empty"]);
-    expect([50, 99].map((n) => outcome(home(n)))).toEqual(["approved", "approved"]);
-    expect([100, 120].map((n) => outcome(home(n)))).toEqual(["distinguished", "distinguished"]);
-    expect(outcome(home(50, ["brehat"]))).toBe("distinguished"); expect(outcome(home(22, ["brehat"]))).toBe("approved");
-    expect(outcome(home(50, [], true))).toBe("distinguished"); expect(outcome(home(0, [], true))).toBe("empty");
+  const dead = (c: Career, n: number): Career => { const x = structuredClone(c), r = x.service!.week!.royalists!; r.fit -= n; r.dead += n; return x; };
+  it("the Admiralty goes by the raids: the best week of them is the best result, whoever was brought off, and a hundred men with no battery are the least that it approves", () => {
+    for (const n of [0, 22, 50, 120]) { expect(outcome(home(n, ["brehat", "roselier"]))).toBe("distinguished"); expect(outcome(home(n, ["brehat"], true))).toBe("distinguished"); expect(outcome(home(n, ["brehat"]))).toBe("approved"); }
+    expect([0, 22, 50, 99].map((n) => outcome(home(n)))).toEqual(["empty", "empty", "empty", "empty"]); expect([100, 120].map((n) => outcome(home(n)))).toEqual(["approved", "approved"]);
+    expect(outcome(home(50, [], true))).toBe("empty");
+  });
+  it("d'Auvergne goes by the soldiers, three parts in four, and by the raids for the fourth", () => {
+    const moved = (c: Career) => regard(c) - 1, best = ["brehat", "roselier"];
+    expect([0, 19, 20, 50, 100, 120].map((n) => moved(home(n)))).toEqual([-2, -2, 0, 1, 2, 2]);
+    expect([0, 20, 50, 100].map((n) => moved(home(n, ["brehat"])))).toEqual([-1, 0, 2, 3]);
+    expect([0, 20, 50, 100].map((n) => moved(home(n, best)))).toEqual([0, 1, 2, 4]);
+  });
+  it("and the service, of him as a seaman, and Sir Edmund, by the raids first", () => {
+    const sea = (c: Career) => c.standing.seamanship - atNight().standing.seamanship, sir = (c: Career) => c.ashore.find((p) => p.id === "carrow")!.regard - atNight().ashore.find((p) => p.id === "carrow")!.regard, best = ["brehat", "roselier"];
+    expect([0, 50, 100].map((n) => sea(home(n)))).toEqual([0, 0, 1]); expect([0, 50, 100].map((n) => sea(home(n, ["brehat"])))).toEqual([1, 2, 2]); expect([0, 50, 100].map((n) => sea(home(n, best)))).toEqual([2, 3, 3]);
+    expect([0, 50, 100].map((n) => sir(home(n)))).toEqual([0, 0, 1]); expect([0, 100].map((n) => sir(home(n, best)))).toEqual([2, 2]);
+  });
+  it("the men who fell in the raids take nothing from d'Auvergne's esteem", () => {
+    const before = channelNightEnded(atNight(), { landed: true, brought: 104 }, 7), end = (n: number) => pickupEnded(dead(before, n), "taken-off"); expect(regard(end(60))).toBe(regard(end(0)));
   });
   it("the older night is judged as it was", () => {
     const c = home(120); const old = structuredClone(c); delete old.service!.channel; old.service!.part = "pickup"; delete old.missions[SERVICE];
     expect(outcome(pickupEnded(old, "taken-off"))).toBe("empty");
   });
-  it("Sir Edmund writes of a service that he may not be told of, and of nothing else that was done on that beach", () => {
-    for (const c of [home(100), home(50), home(120, ["brehat"])]) {
-      const said = carrowLetter(c).lines.join(" ");
-      expect(said).toMatch(/may not put upon paper/); expect(said).not.toMatch(/royalist|Kergoat|soldiers|aground|hundred|fifty|that you ,|that you \.|undefined/i);
+  it("Sir Edmund has heard of the men by word of mouth, and nothing that was done on that beach is in his letter, nor who was carried there", () => {
+    const letter = (c: Career) => carrowLetter(c).lines.join(" ");
+    for (const n of [0, 22, 60, 120]) for (const down of [[], ["brehat"], ["brehat", "roselier"]]) for (const prize of [false, true]) {
+      const said = letter(home(n, down, prize)); expect(said).not.toMatch(/royalist|Kergoat|soldiers|aground|channel|hundred|fifty|his friends|four persons|gold|that you ,|that you \.|undefined|\.\.|  /i);
+      if (n >= 50) expect(said).toMatch(/not to be put upon paper, and I have heard it/); else expect(said).not.toMatch(/upon paper/);
     }
-    expect(carrowLetter(home(22)).lines.join(" ")).not.toMatch(/may not put upon paper/);
+  });
+  it("and where the two do not agree about him, Sir Edmund says so", () => {
+    const letter = (c: Career) => carrowLetter(c).lines.join(" ");
+    expect(letter(home(0, ["brehat", "roselier"]))).toMatch(/writes nothing else about you, good or bad.*I am very well pleased with you/); expect(letter(home(0, ["brehat", "roselier"]))).not.toMatch(/warmest|glad of you again|does not ask for you/);
+    expect(letter(home(120))).toMatch(/his warmest thanks.*You have satisfied him.*I had looked for something from the week as well/); expect(letter(home(120, ["brehat", "roselier"]))).toMatch(/warmest thanks.*the best letter/);
+  });
+  it("what is said on the stair moves nobody: he has made up his mind about it", () => {
+    for (const n of [0, 30, 120]) for (const x of SCENES["service-close"](home(n)).beats.at(-1)!.choices!) expect(x.effects).toEqual([]);
   });
   it("at Mont Orgueil he asks for the log, which says nothing of the soldiers; and he needs no telling of it afterwards (T275)", () => {
     const beats = (c: Career) => SCENES["service-close"](c).beats, close = (c: Career) => beats(c).find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ");
@@ -71,7 +92,7 @@ describe("what the mission is judged by", () => {
   });
   it("a captain who lay in the offing, and brought the men off, is thanked for them and not for a coast that he never roused (T275)", () => {
     const close = (c: Career) => SCENES["service-close"](c).beats.find((b) => b.title === "Mont Orgueil")!.lines.join(" ").replace(/\s+/g, " ");
-    for (const n of [120, 60]) { expect(close(home(n))).not.toMatch(/roused|kept busy/); expect(close(home(n))).toMatch(/not do it in this room/); }
+    for (const n of [120, 60]) { expect(close(home(n))).not.toMatch(/roused|kept busy|had hoped/); expect(close(home(n))).toMatch(/not do it in this room/); }
     expect(close(home(120, ["brehat"]))).toMatch(/done for/);
   });
   it("aground at the pickup, and off by the flood: it is in no letter, and costs him nothing", () => {

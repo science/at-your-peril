@@ -17,7 +17,7 @@ const atDockyard = (): Career => recordOutcome(newCareer("Thomas Hale"), "first-
 
 function beef(choice: 0 | 1): Career {
   const c = atDockyard();
-  const b = SCENES.dockyard(c).beats.find((x) => x.title === "The beef")!;
+  const b = SCENES.dockyard(c).beats.find((x) => x.title === "The dockyard")!;
   return applyEffects(c, b.choices![choice]!.effects, "dockyard");
 }
 

@@ -206,7 +206,7 @@ describe("the week's end", () => {
       const idle = last([]), blown = last(log(raid, "destroyed")), beaten = last(log(raid, "beaten-off")), taken = last(log({ kind: "take", district: "saint-quay", temptation: "lugger" }, "taken")), warned = last([], { alarmed: true });
       expect(new Set([idle, blown, beaten, taken, warned]).size, station).toBe(5);
       for (const said of [idle, blown, beaten, taken, warned]) {
-        expect(said).toMatch(/fish/); expect(said).toMatch(/cliffs above the cove/);
+        expect(said).toMatch(/fish/); expect(said).toMatch(/(cliffs above|shore by) the cove/);
         expect(said).not.toMatch(/roused|uneasy|quiet|alarmed|dangerous|care\b|soldiers.*(march|gone)/i);
       }
       expect(blown).toMatch(/Saint-Quay/); expect(beaten).toMatch(/Saint-Quay/); expect(warned).toMatch(/guard|sentries/);

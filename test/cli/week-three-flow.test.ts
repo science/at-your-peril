@@ -92,9 +92,13 @@ describe("in the career", () => {
     const again = open(); expect(again.told).toMatch(/Play it yourself/); flowLine(again.f, "1"); expect(flowLine(again.f, "1").then).toEqual({ level: "raid", service: true }); expect(store.load()!.service!.pending).toMatchObject({ choice: { kind: "raid", battery: "erquy" } });
   });
   it("the blow ridden out at anchor is told in the evening, and no level is made of it: there is nothing in it for him to decide", () => {
-    const { f, store } = career([{ from: 270, force: 6, blow: true }], (w) => { w.royalists = royalistsOf(88); }), r = flowLine(f, "ride out the blow at anchor in the cove, under the land"), told = text(r.lines);
+    const { f, store } = career([{ from: 270, force: 6, blow: true }], (w) => { w.royalists = royalistsOf(88); }), r = flowLine(f, "ride out the blow at anchor close under the land"), told = text(r.lines);
     expect(r.then).toBeUndefined(); expect(store.load()!.service!.pending).toBeUndefined();
-    expect(told).toMatch(/THE EVENING.*We rode out the blow at anchor in the cove, sir.*M\. de Kergoat's people were kept below, clear of the cable/); expect(told).toMatch(/day 3 of 7; the second of three choices/);
+    expect(told).toMatch(/THE EVENING.*We rode out the blow at anchor under the land, sir.*M\. de Kergoat's people were kept below, clear of the cable/); expect(told).toMatch(/day 3 of 7; the second of three choices/);
+  });
+  it("of a raid at Erquy the first lieutenant says where the cove lies from it: under the cape, or by the pilot's bay three miles along the shore (T279)", () => {
+    const asked = (pilots: boolean) => { const { f } = career([NORTH, WEST], (w) => { if (pilots) w.royalists = royalistsOf(60); }); return text(flowLine(f, "raid erquy").lines); };
+    expect(asked(false)).toMatch(/The cove is under that same cape, sir.*soldiers on the cliff after it/); expect(asked(true)).toMatch(/The cove is only three miles from there, sir.*soldiers along that shore after it/); expect(asked(true)).not.toMatch(/same cape|cliff/);
   });
   it("the last day of it passed on coming back, the week ends there", () => {
     const { store, open } = career([], (w) => { while (w.day < 5) reportDay(w, { kind: "offing" }); }); const { f } = open(); flowLine(f, "raid erquy"); flowLine(f, "1"); flowLine(f, "1");

@@ -21,7 +21,7 @@ describe("the castle", () => {
   const all = ["asksPilot", "asksMen", "asksTrust", "takes"];
   it("tells of the men, the channel, the arms, and that nobody will ask where she touched", () => {
     const t = told("castle", channel.castle!, all);
-    for (const of of [/hundred and twenty/, /channel through those sands that is upon no chart/, /lie outside/, /muskets/, /court martial/, /Nothing about this service will ever be reported or recorded/, /Kergoat/, /must be that night, and it cannot be another/, /daybreak on the twenty-ninth/]) expect(t).toMatch(of);
+    for (const of of [/between Dahouët and Erquy/, /three miles from the guns at Erquy/, /hundred and twenty/, /channel through those sands that is upon no chart/, /lie outside/, /muskets/, /court martial/, /Nothing about this service will ever be reported or recorded/, /Kergoat/, /must be that night, and it cannot be another/, /daybreak on the twenty-ninth/]) expect(t).toMatch(of);
     expect(t).not.toMatch(/three nights: |show them two|the thirtieth|below the cape at Erquy|Keep out of sight of the land until the evening|wait for your boat until an hour before daylight|You may have him for the voyage/);
   });
   it("Renouf goes in her, and he is not to be refused", () => {

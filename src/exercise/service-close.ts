@@ -16,7 +16,8 @@ import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
 import { asksForMarines } from "./promises.ts";
 import { PASSENGERS } from "./jersey.ts";
-import { menCount, FEW, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
+import { AS_HE_ASKED, broughtOff } from "./esteem.ts";
+import { FEW, MANY, THEIR_OFFICER, type Royalists } from "./royalists.ts";
 import type { Beat, Effect, SceneScript } from "./scenes.ts";
 import { COVE_DISTRICT, REST } from "./week-attention.ts";
 import { DISTRICTS, districtOf } from "./week-bay.ts";
@@ -166,12 +167,13 @@ function dauvergneHears(c: Career): string {
   const w = weekDone(c), surname = c.name.split(" ").at(-1);
   const done = w.destroyed.length ? `${list(w.destroyed)} ${w.destroyed.length > 1 ? "are" : "is"} done for` : "";
   // No battery is down: it is for the soldiers that he has to thank him, and he does that on the stair (inPrivate).
-  if (!done && w.outcome !== "empty") return `"My friends are back, ${surname}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. There is something else for which I have to thank you, and I had rather not do it in this room."`;
-  return w.outcome === "distinguished" ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
+  const came = broughtOff(c); if (!done && came !== undefined && came >= MANY) return `"My friends are back, ${surname}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. There is something else for which I have to thank you, and I had rather not do it in this room."`;
+  // Without the soldiers it is not so much as he had hoped for, whatever was blown up (the user, 2026-12-29: they are what wins his esteem).
+  return w.outcome === "distinguished" && (came ?? MANY) >= MANY ? `"My friends are back, ${surname}, and ${done}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
     : w.outcome === "empty" ? (c.service?.week && !c.service.goldLost && drewThemOff(c.service.week)
       ? `"My friends are back, ${surname}, and they tell me that they had the road to themselves, for which I have you to thank. There are as many batteries on that coast as there were a week ago, and I had hoped for fewer; but that was the errand, and it is done."`
       : `"My friends are back, and that was the errand. I had hoped the coast would have more to think of than it has."`)
-    : `"My friends are back, ${surname}, and ${done}. That is what I asked of you."`;
+    : `"My friends are back, ${surname}, and ${done}${w.outcome === "distinguished" && w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. That is what I asked of you."`;
 }
 
 const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
@@ -185,18 +187,13 @@ function soldiersAshore(c: Career): string[] {
   return [`The castle sends its own boats for ${THEIR_OFFICER}'s people${n > FEW ? `, and they are most of an hour taking off ${countWords(n)} of them` : `, ${n === 1 ? "of whom there is one" : `of whom there are ${countWords(n)}`}`}. ${r.wounded ? "Mr Rennie sees his wounded down in a chair, and is particular about it. " : ""}${THEIR_OFFICER} goes last, and shakes hands with every man in the waist of the ship before he will go over the side.`];
 }
 
-/** A hundred brought off, with his four friends home as well: what he asked for. */
-const AS_HE_ASKED = 100;
-/** By how much the number brought off the beach moves Captain d'Auvergne: greatly for a hundred (the user, 2026-12-28), and otherwise many, few, or something between (ESTIMATES). Those who fell in the raids are not held against the captain. */
-const byTheNumber = (came: number) => (came >= AS_HE_ASKED ? 2 : came >= MANY ? 1 : came >= FEW ? 0 : -1);
-
 /**
  * What he thinks of the soldiers, told to the captain and to nobody else (the-royalists.md, R6). By order there is nothing of them in the ship's log, and there is nothing in any letter
- * (the user, 2026-12-28): this is the only place where the number is spoken of when the service is over. Null, for a week that had none in it.
+ * (the user, 2026-12-28): this is the only place where the number is spoken of when the service is over. What it has done to his esteem was reckoned as the mission ended (esteem.ts), and neither answer moves it. Null, for a week that had none in it.
  */
 function inPrivate(c: Career): Beat | null {
   const r = c.service?.week?.royalists; if (!r) return null;
-  const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(r.came), by: Effect[] = [{ regard: "dauvergne", by: byTheNumber(r.came) }, ...(r.came >= AS_HE_ASKED ? [{ seamanship: 1 }] : [])];
+  const n = cameHome(r), lost = r.dead + r.missing, surname = c.name.split(" ").at(-1), many = countWords(r.came);
   const asked = "There were a hundred and twenty of them";
   const words = !r.came ? `"${asked}, ${surname}. You have brought me my four friends, and I am grateful to you for them; but nobody else came up the hill this morning, and I had had bread baked."`
     : !n ? `"${asked}, ${surname}, and nobody has come up the hill but Kergoat. He tells me that you took ${many} off that beach, and that they went afterwards where he had asked for them to be sent."`
@@ -211,9 +208,9 @@ function inPrivate(c: Career): Beat | null {
       `"There will be nothing of ${r.came ? "them" : "that"} in my letter to Sir Edmund," he says, "any more than there is in your log."`),
     question: "What do you say to him?",
     choices: [
-      { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: by },
-      n ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: by }
-        : { label: "Ask him whether anybody can be sent for the others.", reply: paragraphs(`"Not to that beach," he says, "and not this winter." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: by },
+      { label: "Tell him that you saw nobody.", reply: paragraphs(`"Then neither of us has seen anybody," he says, and gives you his hand.`), effects: [] },
+      n ? { label: "Ask him what will become of them now.", reply: paragraphs(`"They'll be fed, and given shoes, and they will drill on the sands here till they are sick of it," he says. "And in the spring, I suppose, somebody will ask me for a hundred men, and I shall have to choose them."`), effects: [] }
+        : { label: "Ask him whether anybody can be sent for the others.", reply: paragraphs(`"Not to that beach," he says, "and not this winter." He looks at the rope under his hand a moment longer, and then wishes you a good passage.`), effects: [] },
     ],
   };
 }
@@ -284,20 +281,37 @@ export function serviceClose(c: Career): SceneScript {
 }
 
 /**
+ * What Sir Edmund makes of the week after the pilot's channel (T279). His esteem goes for the most part by the raids, and Captain d'Auvergne's by the soldiers, so that the two may differ, and he says so. The soldiers, the four, the gold and
+ * the channel stand in no letter: what there was besides the raids he has had by word of mouth, and he says no more of it than that.
+ */
+function channelBody(c: Career, came: number): string {
+  const w = weekDone(c), did = `He writes that you ${list([...(w.destroyed.length ? [`destroyed ${list(w.destroyed)}`] : []), ...(w.prizes.length ? [`took ${list(w.prizes)}`] : [])])}`, from = "I have had a letter from Captain d'Auvergne at Jersey";
+  const many = came >= MANY, few = came < FEW, told = many ? "The officer who brought me his letter had something more to tell me of you, which is not to be put upon paper, and I have heard it. " : "";
+  if (w.outcome === "distinguished") {
+    const kept = "The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.";
+    if (few) return `${from}. ${did}, and he writes nothing else about you, good or bad. He may have his reasons, and I have not asked him for them. I have a chart of that coast on my table with fewer batteries upon it than it had in November, and I am very well pleased with you. ${kept}`;
+    return `${from}, which I may not show you, and will tell you of. He sends you his ${many ? "warmest " : ""}thanks. ${did}, and that the coast between Bréhat and the Cap Fréhel will remember the ${c.ship.name} for it. ${told}${many ? "It is the best letter I have had about one of my commanders this year, and it" : "It is a good letter, and it"} is the more to your credit that it can never be printed. ${kept}`;
+  }
+  if (w.destroyed.length) return `${from}. ${few ? "" : "I am to give you his thanks. "}${did}. ${told}${few ? "He says no more than that. It is what I looked for from you, and it will not be forgotten at Plymouth." : "He is satisfied, and so am I, and it will not be forgotten at Plymouth."}`;
+  // Nothing was destroyed: d'Auvergne has what he wanted, and Sir Edmund has not.
+  if (many) return `${from}, and I am to give you his ${came >= AS_HE_ASKED ? "warmest " : ""}thanks. ${told}You have satisfied him, and I do not forget it. But I had looked for something from the week as well. ${poorWeek(c)}`;
+  return `Captain d'Auvergne informs me that you are come back to Jersey. He had hoped for more of the week, and so had I. ${poorWeek(c)}`;
+}
+
+/**
  * Sir Edmund's letter to the captain (Decided here 18 and 19, changed by T233): the only one he sees. What Captain d'Auvergne wrote of him is between
- * those two, and Sir Edmund tells him what he chooses of it: the praise where it was earned, and little where it was not.
+ * those two, and Sir Edmund tells him what he chooses of it: the praise where it was earned, and little where it was not. By the pilot's channel, `channelBody`.
  */
 export function carrowLetter(c: Career): Letter {
-  const w = weekDone(c), ship = c.ship.name, regard = regardOf(c, "carrow"), his = regardOf(c, "dauvergne"), surname = c.name.split(" ").at(-1);
+  const w = weekDone(c), ship = c.ship.name, regard = regardOf(c, "carrow"), his = regardOf(c, "dauvergne"), surname = c.name.split(" ").at(-1), came = broughtOff(c);
   const done = [w.destroyed.length ? `destroyed ${list(w.destroyed)}` : "", w.prizes.length ? `took ${list(w.prizes)}` : ""].filter(Boolean);
   const dead = !!c.service?.nephewKilled, warm = w.outcome === "distinguished" && !dead;
-  // The men brought off the beach are in no letter (the-night-joined.md): he is told that there was something, and not what.
-  const privately = menCount(c) ? `There was ${done.length ? "another" : "a"} service besides, he says, which he may not put upon paper, and he asks me to take his word for what it was worth. ` : "";
-  const body = dead
+  const body = came !== undefined ? channelBody(c, came)
+    : dead
     ? `I have had a letter from Captain d'Auvergne at Jersey. Of the four persons he put into your hands, three are returned to him. The count's nephew was killed upon the beach on the ${c.service?.landingNight ?? 29}th, covering the landing. They had been shown one light the night before, and had waited until near daylight for a boat that was not sent. ${done.length ? `He allows that you ${list(done)}. ` : ""}He says no more about you than that, and I have remarked it.`
-    : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. ${done.length ? `He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. ` : ""}${privately}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
+    : warm ? `I have had a letter from Captain d'Auvergne at Jersey, which I may not show you, and will tell you of. His friends are safely returned to him, and he sends you his warmest thanks, and those of persons who cannot sign their names to a letter. ${done.length ? `He writes that you ${list(done)}, and that the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it. ` : ""}It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
     : w.outcome === "empty" ? `Captain d'Auvergne informs me that his friends are returned to him. He had hoped for more of the week, and so had I. ${poorWeek(c)}`
-    : `I have had a letter from Captain d'Auvergne at Jersey. His friends are safely returned to him, and I am to give you his thanks. ${done.length ? `He writes that you ${list(done)}. ` : ""}${privately}He is satisfied, and so am I, and it will not be forgotten at Plymouth.`;
+    : `I have had a letter from Captain d'Auvergne at Jersey. His friends are safely returned to him, and I am to give you his thanks. ${done.length ? `He writes that you ${list(done)}. ` : ""}He is satisfied, and so am I, and it will not be forgotten at Plymouth.`;
   const ashore = w.nights.length ? ` The ${ship} was aground at the cove, he tells me, ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and he had rather they did not.` : "";
   // An officer lost in the week is in the week's count already: he is named as one of them, and not added to them.
   const counted = w.officers.filter((p) => c.service?.week?.officers?.some((o) => o.role === p.role && o.fate !== "wounded")), others = w.officers.filter((p) => !counted.includes(p)), onlyThey = counted.length >= w.killed;
@@ -306,7 +320,8 @@ export function carrowLetter(c: Career): Letter {
   const cost = lost.length ? ` You lost ${lost.join(", and ")}, and I am sorry for it.` : "";
   // The gold lost in the surf on the first night (T170): told to Sir Edmund privately, and said once.
   const gold = c.service?.goldLost ? " He tells me privately of the gold lost in the surf on the first night. I say no more of it; nor, I think, will you." : "";
-  const again = his >= 2 && !dead ? " Captain d'Auvergne would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
+  // Where d'Auvergne has written nothing of him but what he did, he has not written that either.
+  const again = came !== undefined && came < FEW && w.destroyed.length ? "" : his >= 2 && !dead ? " Captain d'Auvergne would be glad of you again, if I can spare you." : his < 0 ? " He does not ask for you again this winter." : "";
   const tail = regard >= 3 && !dead ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
   return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${ashore}${cost}${asksForMarines(c)}${gold}${again}${tail} ${warm ? "You are not to speak of it." : "You will understand that nothing of it goes in the Gazette, and that you are not to speak of it."} I am, sir, your obedient humble servant, E. Carrow.`] };
 }

@@ -123,11 +123,11 @@ describe("the interlude, played", () => {
     expect(r.text).toContain("THE DOCKYARD");
     expect(store.now()!.path[0]).toBe("dockyard");
     expect(store.now()!.money.debt).toBe(100);
-    r = type(flow, "2", "1");                  // a launch; the beef condemned; then the defaulter (K5c)
+    r = type(flow, "1");                       // the beef condemned; then the defaulter (K5c)
     expect(r.text).toMatch(/Josiah Pengelly/);
     r = type(flow, "1");                       // a dozen lashes: told in words, then Jersey
     expect(r.text).toMatch(/witness punishment/);
-    expect(store.now()!.fittings).toContain("a launch");
+    expect(store.now()!.fittings.filter((x) => /launch|cutter/.test(x))).toEqual([]);
     expect(acquaintance(store.now()!, "brockwell")!.regard).toBeLessThan(0);
     // Mission 2's opening scenes (T84, T219): Mont Orgueil, and no pilot asked for, nor taken when he is offered; the cable
     // tier; the chevalier refused; the first lieutenant told all; the chart; the boat to go in at one in the morning.

@@ -188,7 +188,7 @@ export interface Career {
   ledger: LedgerEntry[];
   /** What happened, who knows of it, and what each made of it (career-log.ts). */
   log: CareerLog;
-  /** What the ship has been given beyond her establishment, by the key the saves keep ("a launch" is the larger launch, "a second cutter" the third: `GIVEN`, papers.ts). */
+  /** What the ship has been given beyond her establishment. */
   fittings: string[];
   /** Boats and stores lost in the service, gone from her establishment until made good (T83, Q5: "the cutter"). */
   lost?: string[];
@@ -428,6 +428,13 @@ function fromVersion1(c: Record<string, unknown>): Career {
   return career;
 }
 
+/** Until 2026-12-29 the dockyard gave him a boat beyond her establishment, which was never in the ship at sea (T279): a save that has one, or whose checkpoint has, goes on without it. */
+const YARD_BOATS: readonly string[] = ["a launch", "a second cutter"];
+function withoutBoat<C extends Partial<Career>>(c: C): C {
+  const has = c.fittings?.some((x) => YARD_BOATS.includes(x));
+  return { ...c, ...(has ? { fittings: c.fittings!.filter((x) => !YARD_BOATS.includes(x)) } : {}), ...(c.checkpoint ? { checkpoint: withoutBoat(c.checkpoint) } : {}) };
+}
+
 /** A save from before the expense book (2026-12-17), its checkpoint too, given an empty one. */
 function withBook(c: Career): Career {
   const out = c.expended ? c : { ...c, expended: [] };
@@ -443,7 +450,7 @@ function withLog(c: Career): Career {
 /** A saved career, checked and brought up to this version; throws on one it does not understand. */
 export function migrateCareer(raw: unknown): Career {
   if (!raw || typeof raw !== "object") throw new Error("not a career save");
-  const c = raw as Partial<Career>;
+  const c = withoutBoat(raw as Partial<Career>); raw = c;
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
   if (c.version === 1) return withLog(withBook(fromVersion1(raw as Record<string, unknown>)));
   if (c.version === 2) return withLog(withBook(fromVersion2(raw as Record<string, unknown>)));

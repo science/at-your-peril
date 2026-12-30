@@ -50,11 +50,11 @@ describe("the career frame's demo", () => {
     expect(["1", "2", "1", "1"].map((x) => say(x).lines.join("\n")).join("\n")).toMatch(/recommend me to Sir Edmund[\s\S]*THE SUMMONS/);
 
     // 4. The flagship: the talk with Sir Edmund, and marines asked for; and his orders. The letters: borrow against the
-    //    prize money. The dockyard: a launch, the beef condemned, and the drunk topman's grog stopped (K5c).
+    //    prize money. The dockyard: the beef condemned, and the drunk topman's grog stopped (K5c).
     say(""); for (let i = 0; i < 5; i++) say("1");
     // Mr Ashby recommended there, he sails in November, and Mr Lisle is moved up (T216).
     say(""); say(""); say("2"); say("1");
-    say("2"); say("1"); say("2");
+    say("1"); say("2");
     const cabin = said.join(" ").replace(/\s+/g, " ");
     expect(cabin).toContain("have nothing to ask you about it");
     expect(cabin).toContain("Lord Hatherleigh has written to me about you");
@@ -72,7 +72,7 @@ describe("the career frame's demo", () => {
     expect(end.then).toEqual({ level: "landing", service: true });
     for (const l of [...open.lines, ...again.lines, ...said]) expect(l.length, l).toBeLessThanOrEqual(100);
 
-    // 7. The papers: the letters, the debt, his patron and his enemies with their causes, the launch; no number of standing.
+    // 7. The papers: the letters, the debt, his patron and his enemies with their causes; no number of standing.
     const c = store.load()!;
     const text = papers(c).join("\n"), flat = text.replace(/\s+/g, " ");
     expect(flat).toMatch(/22 October 1796, from Admiral Sir Edmund Carrow/);
@@ -81,7 +81,7 @@ describe("the career frame's demo", () => {
     expect(flat).toMatch(/Sir Rowland Thorpe, [^:]*: has no good word for you\. He has not forgotten/);
     expect(flat).toMatch(/Mr Elias Brockwell, [^:]*: has no good word for you\. He has not forgotten that you had his beef surveyed/);
     expect(flat).toMatch(/You are in his debt: he lent you marines/);
-    expect(flat).toMatch(/Given beyond her establishment: a larger launch/);
+    expect(flat).not.toMatch(/a larger launch|a third cutter/);
     expect(text.replace(/\b\d{1,2}(?= (October|November) 1796)/g, "").replace(/£[\d,]+/g, "").replace(/\b1[78]\d\d\b/g, "").replace(/\b\d{1,2}(st|nd|rd|th)\b/g, "").replace(/\d+-pounder/g, "")).not.toMatch(/\d/);
 
     // 8. The inspect command: the numbers the choices moved.
