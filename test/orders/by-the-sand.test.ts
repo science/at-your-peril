@@ -15,7 +15,7 @@ const start = keptWorld(() => pilotsLevel(1));
 /** Outside, under topsails and moving, the four landed, and the jolly boat coming off with six men. */
 function outside() {
   const w = start(), me = ours(w);
-  Object.assign(me.ship, onTheLine(-2400, 0), { heading: PILOTS_LINE + 180, u: 1.5, v: 0, r: 0 }); w.t = (21 - 8) * 3600 + 50 * 60; delete w.reckoned; delete w.channel!.planning; me.lights = "darkened";
+  Object.assign(me.ship, onTheLine(-2520, 0), { heading: PILOTS_LINE + 180, u: 1.5, v: 0, r: 0 }); w.t = (21 - 8) * 3600 + 50 * 60; delete w.reckoned; delete w.channel!.planning; me.lights = "darkened";
   Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); Object.assign(soldiersOf(w)!, { place: "cove" });
   soldiersOf(w)!.ferried!.jolly = { stage: "out", ...onTheLine(-1000), load: 6 };
   const s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
