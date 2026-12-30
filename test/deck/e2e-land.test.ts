@@ -67,6 +67,12 @@ describe.skipIf(!RUN)("the pilot's bay from the quarterdeck", () => {
     expect(errors).toEqual([]);
   }, NEW ? 600_000 : 240_000);
 
+  it("has the spire standing on its hill, from within the channel, and not above it (the user, 2026-12-29)", async () => {
+    await stand(onTheLine(-1950), "spire", true, 16.5); await shot("2c-channel-glass-spire");
+    await stand(onTheLine(-700), "spire", true, 16.6); await shot("2d-channel-glass-spire");
+    expect(errors).toEqual([]);
+  }, 240_000);
+
   it("is drawn from the bar and the pool with no error", async () => {
     await stand(onTheLine(-1400), "mill", false, 16.3); await shot("3-bar");
     await stand(onTheLine(-1400), "rock", true, 16.3); await shot("3b-bar-glass-rock");

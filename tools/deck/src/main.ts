@@ -70,7 +70,7 @@ import { Wreck } from "./fine/wreck.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
 import { compassWords, halfPointName } from "../../../src/core/angles.ts";
-import { foundMarks, landmarkGrid, LandmarksView } from "./landmarks3d.ts";
+import { drawnGround, foundMarks, landmarkGrid, LandmarksView, takenAgo } from "./landmarks3d.ts";
 import { angleSet, sextantWords, turnArm } from "./sextant.ts";
 import { AnchorGear } from "./anchors3d.ts";
 import { reportLines, type BenchReport, type Layer } from "./bench.ts";
@@ -117,6 +117,12 @@ const landView = new LandView(scene);
 const woodsView = new WoodsView((sheet) => (fine ? ground(sheet) : meshGround(sheet)));
 scene.add(woodsView.root);
 const landmarksView = new LandmarksView(scene);
+/** The ground under the marks: the lower of the two that the new view draws, its own near at hand and the blocks beyond. */
+let groundOf: { sheet: LandSheet; h: (x: number, y: number) => number } | null = null;
+function groundDrawn(sheet: LandSheet): (x: number, y: number) => number {
+  if (groundOf?.sheet !== sheet) { const mesh = meshGround(sheet), near = fine ? ground(sheet) : null; groundOf = { sheet, h: near ? (x, y) => Math.min(near(x, y), mesh(x, y)) : mesh }; }
+  return groundOf.h;
+}
 /** The sextant raised in place of the glass, its arm's angle (deg), and the chart held up on deck: in the pilot's channel alone (the-pilots-channel.md, PC5). */
 const sextant = { up: false, deg: 0 };
 let chartUp = false;
@@ -736,7 +742,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   landView.place(f.land);
   woodsView.place(landView.sent, f.land);
   // The light gone, they are drawn still, and that is all: no names, and nothing for the glass (the user, 2026-12-28).
-  landmarksView.place(f.landShapes ?? f.landmarks, fogColour, day);
+  landmarksView.place(f.landShapes ?? f.landmarks, fogColour, day, landView.sent && f.land ? drawnGround(groundDrawn(landView.sent), f.land) : null);
   if (f.landmarks && onDeck) lookForMarks(f, shape);
   landNear = onDeck ? landOutOfPicture(f, seen, day) : null;
   const dry = dryPlaces(eye, shape);
@@ -1227,7 +1233,7 @@ function drawLabels(f: PovFrame): void {
     }
     // The pilot's marks that he has found, each with the bearing last taken of it; and one behind our own sails so named, with the way to see it.
     for (const m of foundMarks(f.landmarks)) {
-      const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${halfPointName(m.taken.bearing)}, ${String(m.taken.bearing).padStart(3, "0")}°, ${minutes(f.t - m.taken.t)} ago` : "";
+      const at = offsetToScene(m.dx, m.dy), words = m.taken ? `${halfPointName(m.taken.bearing)}, ${String(m.taken.bearing).padStart(3, "0")}°, ${takenAgo(f.t - m.taken.t)}` : "";
       // In the sextant's right half is the mirror's picture, which has its own names (drawSextant).
       if (sextant.up && offView(trueBearing(m.dx, m.dy), centre) > 0) continue;
       const hid = hiddenMarks.of(m.id, look.station);

@@ -4,6 +4,8 @@
  * and as high as the game gives them.
  */
 import * as THREE from "three";
+import { curvatureDrop } from "../../../src/core/horizon.ts";
+import type { LandPlace } from "../../../src/present/land.ts";
 import type { LandmarkSeen } from "../../../src/present/landmarks.ts";
 import { offsetToScene } from "./geometry.ts";
 
@@ -92,6 +94,26 @@ export const foundMarks = (list: readonly LandmarkSeen[] | undefined): LandmarkS
 export const landmarkGrid = (m: Pick<LandmarkSeen, "dx" | "dy" | "foot" | "top">): { dx: number; dy: number; up: number }[] =>
   [0, 0.25, 0.5, 0.75, 1].map((k) => ({ dx: m.dx, dy: m.dy, up: m.foot + k * (m.top - m.foot) }));
 
+/** The height of the ground as the page draws it, at a place from her (m east, m north), above the water and with the curve of the sea taken off. */
+export type DrawnGround = (dx: number, dy: number) => number;
+export const drawnGround = (height: (x: number, y: number) => number, at: LandPlace): DrawnGround =>
+  (dx, dy) => height(dx - at.dx, dy - at.dy) - at.tide - curvatureDrop(Math.hypot(dx, dy));
+
+/** So far out from its middle it stands on the ground (m), and so far into it. */
+const FOOTING = 8, SUNK = 0.4;
+/**
+ * Where a mark's foot and top are in the picture (m): its foot in the ground as it is drawn, which the new view smooths and roughens by three metres, and not at the hill's true height, or
+ * the spire hung over the land with the sky under it (the user, 2026-12-29). Its top stays where the game has it, for angles are read by it.
+ */
+export function stoodOn(m: Pick<LandmarkSeen, "dx" | "dy" | "foot" | "top">, ground: DrawnGround | null): { foot: number; top: number } {
+  if (!ground) return { foot: m.foot, top: m.top };
+  const round = [[0, 0], [FOOTING, 0], [-FOOTING, 0], [0, FOOTING], [0, -FOOTING]] as const;
+  return { foot: Math.min(m.foot, ...round.map(([e, n]) => ground(m.dx + e, m.dy + n))) - SUNK, top: m.top - curvatureDrop(Math.hypot(m.dx, m.dy)) };
+}
+
+/** How long ago a bearing was taken (s): the picture may be a moment behind the word of it. */
+export const takenAgo = (s: number): string => s < 1.5 ? "just now" : `${s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`} ago`;
+
 /** The marks in the scene, one model each, built when first seen. */
 export class LandmarksView {
   private models = new Map<string, LandmarkModel>();
@@ -99,11 +121,11 @@ export class LandmarksView {
   constructor(scene: THREE.Scene) { this.scene = scene; }
 
   /** Each stood where this frame says, faded by the air; those not seen now taken away. */
-  place(list: readonly LandmarkSeen[] | undefined, toward: THREE.Color, day = 1): void {
+  place(list: readonly LandmarkSeen[] | undefined, toward: THREE.Color, day = 1, ground: DrawnGround | null = null): void {
     const seen = new Set<string>();
     for (const m of list ?? []) {
       seen.add(m.id);
-      const h = m.top - m.foot;
+      const { foot, top } = stoodOn(m, ground), h = top - foot;
       let v = this.models.get(m.id);
       if (!v || Math.abs(v.height - h) > 1) {
         if (v) { this.scene.remove(v.root); v.dispose(); }
@@ -111,7 +133,7 @@ export class LandmarksView {
         this.scene.add(v.root);
       }
       const [x, y, z] = offsetToScene(m.dx, m.dy);
-      v.root.position.set(x, y + m.foot, z);
+      v.root.position.set(x, y + foot, z);
       v.fade(Math.sqrt(m.air), toward, day);
     }
     for (const [id, v] of this.models) if (!seen.has(id)) { this.scene.remove(v.root); v.dispose(); this.models.delete(id); }
