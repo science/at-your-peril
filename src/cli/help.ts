@@ -1493,11 +1493,11 @@ Hoist out a boat first. She must be alongside to take the party in.
                                     is sent. "get the passengers out of the cutter" undoes it
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
-  bring off the soldiers            (the pilot's channel) more than she holds: she goes to and fro
-                                    till all are aboard, or the tide is short: then one trip at a
-                                    time, at your word. By half past seven the boats have no water
-                                    to come to the beach. "Anchor outside the sands" lies out of the
-                                    channel, with water for one trip: "send both boats"
+  bring off the soldiers            (the pilot's channel) to and fro till all are aboard, or till
+                                    the tide is short: then one trip at a time, at your word. No
+                                    water at the beach by half past seven. Sent in ahead ("to wait
+                                    for the soldiers") she lies off it till they come down. "Anchor
+                                    outside the sands": water for one trip, so "send both boats"
   have the boats meet us outside    (the pilot's channel) they come out to the ship over the bar;
                                     in the dark, two lanterns over the stern tell them so
 Plain words will do: "send the boat in", "go in for them", "send both boats", "call them back",

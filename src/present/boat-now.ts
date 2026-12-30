@@ -63,7 +63,7 @@ export function boatNow(world: World, id: string): string | null {
   const errand = landingErrand(world, id);
   if (!errand) return null;
   const seen = whereSeen(world, v).where !== "unseen", stage = o?.landing?.stage;
-  const doing = !seen ? null : stage === "clearing" || stage === "pulling" ? "pulling in for the beach" : stage === "lying-off" ? "lying off the beach on her oars" : stage === "beached" || stage === "hauling" || stage === "shoving-off" ? "on the sand" : "coming back to us";
+  const doing = !seen ? null : stage === "clearing" || stage === "pulling" ? "pulling in for the beach" : stage === "lying-off" ? (o?.landing?.early ? "lying off the beach till the soldiers come down to it" : "lying off the beach on her oars") : stage === "beached" || stage === "hauling" || stage === "shoving-off" ? "on the sand" : "coming back to us";
   return doing ? `The ${name}'s ${doing}, sir. She went ${errand}.${backWords(world, id)}${next ? ` She's${next.slice(1)}.` : ""}` : `The ${name}'s away ${errand}, sir, and we can't see her from here.${backWords(world, id)}${next ? ` She's${next.slice(1)}.` : ""}`;
 }
 

@@ -528,6 +528,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "morning-tide": return "make her ready for the ground, and get her off on the morning tide";
     case "guide": return spec.want === "lie" ? "send the jolly boat to lie at the bar with a light" : "have the jolly boat lead us out";
     case "tell-tomorrow": return "show them two lights, for tomorrow night";
+    case "send-early": return "send her in to wait for the soldiers";
     case "wait-for-light": return "wait for their light";
     case "embark": return "get the passengers down into the boat";
     case "boats-ready": return "get both boats ready";

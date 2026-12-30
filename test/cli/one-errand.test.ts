@@ -27,8 +27,8 @@ describe("the user's game: the cutter sent, and then the jolly boat", () => {
 
     const ashore = await give(s, way, "send the jolly boat to shore");
     expect(ashore).toMatch(/for the soldiers, aye aye/); expect(ashore).not.toMatch(/nobody aboard|hoist/i);
-    expect(await give(s, way, "status")).toMatch(/jolly boat[^;]*to go in for the soldiers when the cutter's away/);
-    expect(await give(s, way, "where is the jolly boat?")).toMatch(/to go in for the soldiers/);
+    expect(await give(s, way, "status")).toMatch(/jolly boat[^;]*(?:being manned, to go in for the soldiers|pulling in)/);
+    expect(await give(s, way, "where is the jolly boat?")).toMatch(/being manned, sir, to go in for the soldiers/);
 
     const heard = until(s, () => four(w).where !== "ship" && !!soldiers(w).ferried?.jolly && soldiers(w).ferried!.jolly!.stage !== "lowering", 25);
     expect(heard.match(/The cutter's away, sir, with the four in her/g)).toHaveLength(1);

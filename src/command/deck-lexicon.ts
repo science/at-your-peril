@@ -1189,6 +1189,8 @@ const TAKE_OFF = [
 
 const FETCH_THEM = new RegExp(`^(?:send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her|mr \\S+)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|bring back|take off|bring|pick) )?${LANDING_PARTIES}|(?:go (?:and |in and )?)?(?:get|fetch|collect|pick up|bring|bring back|bring off) ${LANDING_PARTIES})(?: (?:up|off|back|aboard|on board|home|from (?:beach|shore|cove)|from there))*(?: now)?$`);
 const FETCH_SOLDIERS = new RegExp(`^send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore)? (?:to |for |and )+(?:(?:get|fetch|collect|pick up|bring off|take off|bring) )?(soldiers|royalists)(?: (?:off|aboard|on board|now|from beach|from (?:the )?cove))*$`);
+/** "Send the jolly boat ashore to wait for the soldiers", "have her wait at the beach": in ahead of them. */
+const WAITS_AT_BEACH = new RegExp(`^(?:send|have|order|tell|get|let) (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: (?:in|ashore|to|and|then|go|stay|be|beach|shore|cove|there))* (?:wait|waits|waiting|lie|lies|lying|stand by)(?: (?:in|ashore|there|off|at|by|on|beach|shore|cove|for|soldiers|royalists|men|them|till|until|they|come|down|ready))*$|^send (?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore)? (?:ahead|early)(?: .*)?$`);
 const SERVICE_BOAT = new RegExp(`^(?:take|row|bring|get) them (?:in|in to (?:beach|cove|shore))(?: now)?$|^send (?:(?:in )?(${Object.keys(BOAT_WORDS).join("|")}|boat|her)(?: in| ashore| to (?:beach|cove|shore))?(?: with ${LANDING_PARTIES})?(?: again)?|them|${LANDING_PARTIES})(?: (?:in|ashore)? ?(?:to|on to) (?:beach|cove|shore))?(?: (?:now|in now|off|away))?$|^(?:tell|order|get) (?:men|people|passengers|them) (?:to )?(?:get |go )?(?:in|into|in to) (?:boat|boats|cutter)$`);
 
 /** "Get the passengers into the cutter", "have them get into the boat": down into her, and not away yet. */
@@ -1914,6 +1916,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   // The people ashore to be taken off (T218): "send the boat to get them", "fetch the passengers", "go and get them", "bring them aboard".
   if (ctx.service === "take-off" && FETCH_THEM.test(said)) return { kind: "take-off", boat: BOAT_WORDS[FETCH_THEM.exec(said)![1] ?? ""] ?? "first-cutter" };
   // The soldiers named before they are to be had (the pilot's channel): the order is read, and why not yet is answered on deck.
+  const waits = ctx.soldiers ? WAITS_AT_BEACH.exec(said) : null;
+  if (waits) return { kind: "take-off", boat: BOAT_WORDS[(waits[1] ?? waits[2])!] ?? "first-cutter", party: "soldiers" };
   const men = ctx.service ? FETCH_SOLDIERS.exec(said) : null;
   if (men) return { kind: "take-off", boat: BOAT_WORDS[men[1] ?? ""] ?? "first-cutter", party: men[2]! };
   // "Answer" with the light in sight, and at the capstan "heave".

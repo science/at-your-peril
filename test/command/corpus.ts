@@ -38,6 +38,8 @@ export interface Group {
   ours?: ParseContext["ours"];
   /** A night's service in hand, for this group's lines alone (T218). */
   service?: ParseContext["service"];
+  /** Men on the beach to be brought off by our boats, or to come down to it. */
+  soldiers?: boolean;
   /** A battery to be taken from the land side, the party not yet sent or away, for this group's lines alone. */
   raid?: ParseContext["raid"];
   /** Moved by her sweeps alone, for this group's lines alone (T271). */
@@ -67,6 +69,7 @@ export function contextOf(corpus: Corpus, g: Group): ParseContext {
     ...(g.vessels ? { vessels: [...(corpus.context.vessels ?? []), ...g.vessels] } : {}),
     ...(g.ours ? { ours: g.ours } : {}),
     ...(g.service ? { service: g.service } : {}),
+    ...(g.soldiers ? { soldiers: true as const } : {}),
     ...(g.raid ? { raid: g.raid } : {}),
     ...(g.rowed ? { rowed: g.rowed } : {}),
   };

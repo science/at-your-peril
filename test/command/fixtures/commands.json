@@ -6408,6 +6408,32 @@
       "service": "land"
     },
     {
+      "id": "send-boat-to-wait",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the jolly boat ashore to wait for the soldiers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-off",
+          "boat": "jolly-boat",
+          "party": "soldiers"
+        }
+      },
+      "lexicon": [
+        "send the jolly boat ashore to wait for the soldiers",
+        "have the jolly boat wait at the beach for the soldiers",
+        "send the jolly boat in to the beach and wait for the soldiers",
+        "have the jolly boat lie off the beach",
+        "order the jolly boat to wait off the beach till the soldiers come down",
+        "send the jolly boat in ahead"
+      ],
+      "jev": [],
+      "model": [],
+      "service": "land",
+      "soldiers": true
+    },
+    {
       "id": "take-off-party",
       "section": "deck",
       "status": "active",

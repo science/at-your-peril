@@ -57,7 +57,7 @@ import { struckState } from "./struck-known.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
-import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
+import { breakOff, MUFFLED, stepLanding, type Landing } from "./landing.ts";
 import { boatByNight, type BoatNight } from "./patrol-boat.ts";
 import { boatOnCliffNight } from "./cliff-boat.ts";
 import { dropAim, keepAim } from "./kept.ts";
@@ -1253,6 +1253,7 @@ function repeatSignal(world: World, boat: Vessel, o: BoatOfficer): void {
  * makes no sail: a line is hove to him and he is hauled in (recalling-the-boat.md, R5).
  */
 export function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist | null): void {
+  if (o.landing) breakOff(world, boat, o);
   if (recall) o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
   for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
   const lay = lyingBySignal(o);

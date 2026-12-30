@@ -37,6 +37,18 @@ The user's UAT, in the pilot's channel: "ready the cutter and jolly boat" had th
 - **The page:** `starlitTop` in `landmarks3d.ts`, one mesh laid over the rock, for both views. It is a `MeshBasicMaterial`, so the new view keeps it to its own eye (`plain`, `fine/view.ts`). A mast in the way of it is not told of by night, and it can be clicked on only in the glass.
 - **Tests:** `test/orders/rock-glimpse.test.ts`, `test/cli/waits.test.ts`, `test/deck/landmarks.test.ts`, and in the browser `test/deck/e2e-rock.test.ts` (`DECK_VIEW=new` for the new view).
 - **Not done:** Jev has not been taught the wait by name. Its `wait_for` is read by our own words, so a line it gives that verb with "white rock" in it is understood.
+## Boats sent in ahead to wait for the soldiers (2026-12-29)
+
+The user, told that the soldiers would not come down yet: "To which I want to know 'who cares?' The order is to go to shore and wait for the soldiers and bring them back when they come to shore and load in." The rule: an order that is only
+early is carried out as far as it can be, and waits there; an officer refuses only what cannot be done at all.
+
+- **The jolly boat** (`Shuttle.early`, `sendJolly(world, true)` in `src/orders/ferry.ts`) goes in at once, the four aboard or not, and lies off the water's edge as she always did. **The cutter** with the four to land has `ferried.stays`:
+  she waits on the sand when they are out of her and takes in the first load (`waitingWithFriends`). With the four gone in another boat she lies afloat outside where she would touch (`Landing.early`, `holdOff` in `src/orders/landing.ts`), farther out as the ebb goes, and runs in when they are down.
+- **Before the light is seen** the first lieutenant asks once, `early-for-men` (`asksBeforeLight` in `src/orders/surf-counsel.ts`; `service.earlyAsked`), and yes sends her.
+- **Read** by the lexicon: "send the jolly boat ashore to wait for the soldiers", "have her wait at the beach", "send both boats in to wait" (`WAITS_AT_BEACH`; `ParseContext.soldiers`). Queued for the re-record as wordings of `take_off_party`.
+- **Found and mended:** a boat called back by hail with the four in her lost her errand, and the four stayed "in a boat" for good: they could be landed by nobody (`breakOff`). They are brought back, sit in her alongside, and go again at once when she is sent.
+- **Measured** (`scripts/channel-as-told.ts`, seeds 1 to 3): as told, 48, 64 and 64 of the 120 brought off, as before; with the four put into the cutter early, the jolly boat sent ahead and the cutter told to wait, 88 at each. The officers do not propose it.
+
 ## One errand for a boat, and the passengers down into her early (2026-12-29)
 
 The user's play of the pilot's channel: "bring up the jolly boat" was read as hoisting in; ordered ashore after it, she was manned, sent and hoisted in "as you ordered"; the cutter was "away already" while the four were still getting into her. The rule: a boat does the last thing ordered of her.
@@ -60,6 +72,7 @@ The plan, with the hours, the figures and their reasons: `the-pilots-channel.md`
 - **Its end:** `shipLost` and `nightOver` in `session.ts`; `channelNight` gives `lost`, `killed` and `wounded`, and `channelNightEnded` (`service.ts`) puts them into the week. `Week.alarmed` is set by `--alarmed` only.
 - **What becomes of her** (seeds 1, 2 and 3; the gun opened at 3:20, 2:27 and 3:06). Weighing for the first water and steering as told, she is out of reach by about ten minutes past four, hulled 4, 8 and 9 times, with 1, 7 and 2 killed and 2, 10 and 10 wounded. Doing nothing, she is hulled 54, 68 and 89 times by 7:36, has 5, 15 and 23 killed and 17, 59 and 66 wounded, and is lost each time by the tide and not by filling: an eight-pounder's holes are few below the water line, and the carpenter keeps up with them.
 - **Not done:** by night the deck page shows no flash from the beach, as it shows none from the batteries of a raid. By day the ball is seen in flight as theirs is.
+- **"Send the jolly boat ashore" with the four gone** is for the soldiers (`forSoldiers`, `goesAhead`), from her painter, the side, the tackles or her davits. She goes in after the cutter and lies off the beach till they come down.
 
 ## The bar told in words, and drawn if asked; both boats at one word (2026-12-29, T280)
 

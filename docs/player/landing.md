@@ -582,6 +582,10 @@ With the cutter in the water already, he asks only for the jolly boat.
 The aim, in `status`, says how long there is water on the bar yet. "Is there water on the bar?", asked before you go in, tells the light as well: the tide serves
 for hours, but the marks can be made out only till dusk, and he will not take her in without them.
 
+**Boats may be sent in ahead to wait.** "Send the jolly boat for the soldiers", or "send her ashore to wait for the soldiers", may be ordered before they are down on the beach. She lies off
+it, afloat, and runs in and loads when they come. The cutter, with the four in her, waits on the sand after they are out and takes in the first of the soldiers. If nobody has shown a light yet, the
+first lieutenant asks once whether she is to go all the same. A boat that waits can be recalled.
+
 **Going out in the dark.** Once the light goes the marks are shapes on the land: they lose their names, and no bearing can be taken of them. The master suggests the jolly
 boat: the pilot goes in her with a pole and a dark lantern, which shows on one side only, and she lies at
 the bar. The friends leave a second light on the white rock, astern of you. When the two lights are opposite

@@ -590,8 +590,8 @@ function asked(world: World): GameEvent {
   return { t: world.t, type: "Inquiry", significance: 2, data: { kind: q.kind, role: q.role, nature: q.nature, facts: q.facts, proposal: q.proposal } };
 }
 
-/** Whether the landing ordered waits yet for the light on the shore, by the captain's word (T247); or for the soldiers to come down to the beach. */
-const waitsForLight = (world: World): boolean => { const l = ours(world).boats.landAfter; return (!!l?.light && !lastSeenLantern(world)) || (!!l?.down && !partyOf(world, l.party)?.place); };
+/** Whether the landing ordered waits yet for the light on the shore, by the captain's word (T247). */
+const waitsForLight = (world: World): boolean => { const l = ours(world).boats.landAfter; return !!l?.light && !lastSeenLantern(world); };
 
 /**
  * A boat hauled up alongside to take a party (T218): as soon as she is in her place, her officer goes with them, as from the
@@ -600,7 +600,10 @@ const waitsForLight = (world: World): boolean => { const l = ours(world).boats.l
 export function landWhenAlongside(world: World): GameEvent[] {
   const me = ours(world), land = me.boats.landAfter;
   if (!land || waitsForLight(world) || me.boats.work || boatInPlace(world) !== land.boat || boatOfficerOf(boatVessel(world, land.boat))) return [];
+  if (world.landingsDue?.some((d) => d.boat === land.boat && d.landing.recalled)) return []; // called back, her officer reports first
+  if (me.boats.seats?.boat === land.boat && !me.boats.seats.going && me.boats.seats.at === world.t) return []; // he is reporting now
   me.boats.landAfter = null;
+  const sitting = seatedIn(world, land.boat)?.left === 0;
   const kept = land.how === "take-off" ? keptForWater(world, land.boat) : null;
   if (kept) return [{ ...kept, t: world.t }];
   // The surf got up while they waited: the question he would have asked had she been ordered in now.
@@ -612,7 +615,7 @@ export function landWhenAlongside(world: World): GameEvent[] {
   return [{
     t: world.t, type: "BoatHoistedOut", significance: 2,
     data: {
-      boat: land.boat, name: boatName(me.cls, land.boat), alongside: true, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", ...(partyOf(world, land.party)?.kind === "passengers" ? { passengers: true } : {}),
+      boat: land.boat, name: boatName(me.cls, land.boat), alongside: true, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", ...(sitting ? { sitting: true } : {}), ...(partyOf(world, land.party)?.kind === "passengers" ? { passengers: true } : {}),
       place: placeOf(world, land.place)?.name ?? "the beach", officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
     },
   }];

@@ -21,6 +21,7 @@ import { friendsHome } from "./patrol-watch.ts";
 import { channelStage } from "./channel.ts";
 import { tideTooLate } from "./boat-tide.ts";
 import { toldTomorrow } from "./night-signal.ts";
+import { JOLLY, soldiersOf } from "./ferry.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** How near the beach its surf is seen by daylight, and heard in the dark (m). ESTIMATES. */
@@ -196,6 +197,16 @@ export function offerToWaitForLight(world: World, order: LandOrder | TakeOffOrde
   if (!sv || sv.lightAsked || !world.lanterns?.length || lastSeenLantern(world) || world.lanterns.some((l) => l.answered !== undefined)) return false;
   if (!o.enabled || o.silenced.includes("no-light") || order.party && partyFor(world, order.kind, order.party)?.id !== sv.party) return false;
   o.inquiry = { ...ofKind("no-light"), facts: {}, proposal: { kind: "wait-for-light", order }, at: world.t, matter: "their light", offered: true };
+  return true;
+}
+
+/** The jolly boat sent for the soldiers with nobody seen on the shore yet: he asks once whether she is to go all the same. */
+export function asksBeforeLight(world: World, order: DeckIntent): boolean {
+  const sv = world.service, o = world.officers, men = soldiersOf(world);
+  if (order.kind !== "take-off" || order.boat !== JOLLY || !sv || sv.earlyAsked || !o.enabled || !men?.ferried || men.place || partyFor(world, "take-off", order.party)?.id !== men.id) return false;
+  if (!world.lanterns?.length || lastSeenLantern(world) || world.lanterns.some((l) => l.answered !== undefined) || !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship")) return false;
+  sv.earlyAsked = true;
+  o.inquiry = { ...ofKind("early-for-men"), facts: {}, proposal: { kind: "send-early", order }, at: world.t, matter: "the soldiers", offered: true };
   return true;
 }
 

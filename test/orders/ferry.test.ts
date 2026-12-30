@@ -110,11 +110,11 @@ describe("a boat sent for them", () => {
     expect(ferryLeft(w)).toBe(104);
   }, 120_000);
 
-  it("before the passengers are ashore the soldiers will not come down, and she is not sent", () => {
+  it("before the passengers are ashore she has them to land first, and waits there for the soldiers after", () => {
     const s = inPool(), w = s.clock.world;
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ship" }); delete soldiersOf(w)!.place;
-    expect(say(s, "bring off the soldiers")).toMatch(/won't come down to the beach till the passengers are ashore/);
-    expect(soldiersOf(w)!.ferried!.boat).toBeUndefined();
+    expect(say(s, "bring off the soldiers")).toMatch(/has the four to land first, sir\. When they're out of her she'll wait on the sand/);
+    expect(soldiersOf(w)!.ferried!.stays).toBe("first-cutter");
   });
 
   it("is kept alongside once she could not be back in time for the bar, and goes again at the captain's word", () => {

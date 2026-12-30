@@ -1740,6 +1740,12 @@ const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Reco
     no: /^(?:no )?(?:(?:go|leave|stand out|sail)(?: (?:now|them|to sea|at once))* (?:without(?: (?:a word|it|signalling|the signal))?)|leave them|no (?:lights?|signal)|(?:don'?t|do not) (?:signal|show)(?: .*)?|go without)$/,
     when: () => true,
   },
+  "early-for-men": {
+    say: ["send her in", "keep her here"],
+    yes: /^(?:yes )?(?:(?:send|let) (?:her|it|the (?:boat|jolly boat))(?: go)?(?: in)?(?: now| all the same| anyway)?|(?:go |let her )?(?:in |go )?(?:all the same|anyway|and wait)|(?:she'?s|she is) to (?:go|wait)(?: .*)?)$/,
+    no: /^(?:no )?(?:keep her(?: here)?|(?:we'?ll |let'?s )?wait(?: .*)?|not yet)$/,
+    when: () => true,
+  },
   "no-light": {
     say: ["wait for it", "send her in"],
     yes: /^(?:yes )?(?:we'?ll |we will |let'?s )?wait(?: then| for (?:it|them|their light|the light|the signal)| till (?:they show it|we see it|it shows))?$/,
@@ -1819,6 +1825,8 @@ function answerLanding(s: Session, asked: Inquiry | null, answer: ReplyKind): st
   }
   // Called when their light shows (call-offer.ts): it is "wait for the light", said for him.
   if (asked?.kind === "call-offered" && answer === "yes") return waitFor(s, { kind: "wait-for", what: "light" });
+  // A boat for the soldiers before anybody has shown (2026-12-29): yes sends her in to wait for them.
+  if (asked?.kind === "early-for-men" && asked.proposal.kind === "send-early") return drain(s, answer === "yes" ? carryOutDeck(world, asked.proposal.order) : [spoken("first-lieutenant", "Aye aye, sir. She'll stay as she is till they show.")]);
   // The light not seen (T187, 2): not to wait carries out the order he gave; to wait keeps it till the light shows (T247).
   if (asked?.kind === "no-light" && asked.proposal.kind === "wait-for-light") {
     if (answer === "no" && world.service) world.service.lightAsked = true;
@@ -2858,7 +2866,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "deep-sea-lead": return "Aye aye, sir.";
     case "leadsman-out": case "sound-in": case "darken": case "answer-light": case "guide": case "morning-tide": return "Aye aye, sir.";
     case "leave-the-day": case "go-for": return "Aye aye, sir.";
-    case "make-for-port": case "risk-boat": case "wait-for-light": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
+    case "make-for-port": case "risk-boat": case "wait-for-light": case "send-early": case "call-for-light": case "boats-ready": case "embark": case "another-night": case "tell-tomorrow": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";

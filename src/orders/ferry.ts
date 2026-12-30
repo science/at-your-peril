@@ -34,6 +34,8 @@ export interface Ferried {
   emptied?: number;
   /** When they come down to the beach, unmet (game time). */
   downAt?: number;
+  /** The boat with the four to land has the captain's order for the soldiers as well: she waits there, and takes in the first of them. */
+  stays?: string;
   /** Whoever has not been fetched by this (game time) has his officer's orders to disperse and hide: the French walk the sands at low water. */
   until?: number;
   /**
@@ -69,6 +71,8 @@ export interface Shuttle {
   flat?: true;
   /** In at the beach, lying off it till the men come down. */
   waits?: true;
+  /** Sent in ahead by the captain, to wait for them there: whether or not the four are on their way. */
+  early?: true;
   /** She lay in the water, and is manned there and not lowered. */
   afloat?: true;
   /** Called off it: alongside and emptied, she is done; or she takes the pilot to the bar, to lie there or to lead. */
@@ -187,11 +191,13 @@ export const onFlat = (world: World, at: Pt): boolean => !!world.channel && byTh
 export const flatServes = (world: World, party: ShoreParty, boatId: string): boolean => !dispersed(world, party.ferried!) && world.t + PILOTS_FLAT.wide / PULL_RECKONED + loads(world, boatId) <= flatDries(world, boatId);
 /**
  * The ship lying outside, there is water for one trip and no second, and it was so agreed ashore: their officer has as many as two boats hold waiting with the friends who meet the four, and
- * they go into the boat as the four come out of her (T277). How many go into this one; none for a ship in the pool, to whom they come down when they are sent for.
+ * they go into the boat as the four come out of her (T277). How many go into this one; none for a ship in the pool, to whom they come down when they are sent for,
+ * unless the captain has told her officer to wait for them (`stays`).
  */
 export function waitingWithFriends(world: World, boatId: string, place: string): number {
   const p = soldiersOf(world), f = p?.ferried;
-  if (!f || !world.channel || p.where !== "ashore" || dispersed(world, f) || f.seen || !outsideTheBar(world)) return 0;
+  if (!f || !world.channel || p.where !== "ashore" || dispersed(world, f) || ((f.seen || !outsideTheBar(world)) && f.stays !== boatId)) return 0;
+  delete f.stays;
   p.place ??= place;
   comeDown(world, p);
   return world.t + loads(world, boatId) <= flatDries(world, boatId) ? loadFor(world, boatId) : 0;
@@ -235,7 +241,7 @@ function byChannel(world: World, from: Pt, to: Pt): Pt {
 }
 
 /** The jolly boat put to it. False if she is away with the pilot, or at it already. */
-export function sendJolly(world: World): "sent" | "at it" | "pilot" {
+export function sendJolly(world: World, early = false): "sent" | "at it" | "pilot" {
   const f = soldiersOf(world)!.ferried!, me = ours(world).ship;
   if ((world.channel?.guide?.stage ?? "alongside") !== "alongside") return "pilot";
   if (f.jolly && !f.jolly.then) return "at it";
@@ -244,6 +250,7 @@ export function sendJolly(world: World): "sent" | "at it" | "pilot" {
     const lay = !!boatVessel(world, JOLLY);
     f.jolly = { stage: "lowering", x: me.x, y: me.y, until: world.t + fromTheWater(world), ...(lay ? { afloat: true as const } : {}) };
   }
+  if (early) f.jolly.early = true;
   return "sent";
 }
 
@@ -294,10 +301,10 @@ export const goesWithFour = (world: World, party: ShoreParty): boolean => !!worl
 
 function stepJolly(world: World, p: ShoreParty): Said[] {
   const f = p.ferried!, b = f.jolly!, me = ours(world).ship, due = b.until !== undefined && world.t >= b.until;
-  if (b.stage === "lowering") { b.x = me.x; b.y = me.y; if (due && (p.place || !fourEmbark(world))) { b.stage = "in"; delete b.until; } return []; }
+  if (b.stage === "lowering") { b.x = me.x; b.y = me.y; if (due && (p.place || b.early || !fourEmbark(world))) { b.stage = "in"; delete b.until; } return []; }
   if (b.stage === "in") {
     if (b.then) { b.stage = "out"; return []; } // called back before she was in
-    if (!p.place && !fourGoIn(world) && f.downAt === undefined) { b.stage = "out"; return []; } // the four not to be landed after all
+    if (!p.place && !b.early && !fourGoIn(world) && f.downAt === undefined) { b.stage = "out"; return []; } // the four not to be landed after all
     if (!b.flat && onFlat(world, b)) { if (flatServes(world, p, JOLLY)) b.flat = true; else { b.stage = "out"; return []; } } // too little water on it: she turns back
     const edge = edgeAt(world, beachOf(world, p)!, b), next = byChannel(world, b, edge);
     if (pullTo(b, next) && next === edge) {

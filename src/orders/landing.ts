@@ -22,7 +22,7 @@ import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { breakerHeight, type ShorePlace } from "../coast/beach.ts";
 import { rocky, depthAt, tideHeight } from "../coast/coast.ts";
-import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
+import { boatInPlace, boatName, boatOfficerName, boatVessel } from "./boats.ts";
 import { roundVessels } from "./clear-way.ts";
 import { boatOfficerOf, obeyRecall, offGround, planFor, pull, pullOff, waterBetween, wayRound, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { DT, ours, rngOf, seedFor, type Vessel, type World } from "./world.ts";
@@ -68,6 +68,10 @@ export interface Landing {
   /** The surf as her officer judged it at the surf line (m), and whether she ran in stern-first or broached. */
   surf?: number;
   sternFirst?: true;
+  /** Sent in for the soldiers before they are down: she lies off the beach for them, afloat. */
+  early?: true;
+  /** Called back before the errand was done, by hail or by signal. */
+  recalled?: true;
   broached?: true;
   /** Capsized in the surf (T170, the 28th): righted and bailed, she brings her people back; the gold is lost. */
   capsized?: true;
@@ -344,6 +348,11 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         l.flat = flatServes(world, party, boat.id) ? "over" : "turned";
         if (l.flat === "turned") { l.stage = "standing-out"; break; }
       }
+      // In ahead of the men she is to fetch, she lies off the beach for them, and does not take the ground (the user's play, 2026-12-29).
+if (l.how === "take-off" && party.ferried && party.place !== l.place) {
+        const holds = holdOff(world, boat, o, party, place, seaward);
+        if (Math.hypot(s.x - holds.x, s.y - holds.y) < 3 * ARRIVED || projection(s, place, seaward) <= projection(holds, place, seaward)) { l.early = true; l.stage = "lying-off"; delete l.via; break; }
+      }
       // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
       let aim: Pt;
       const out = projection(s, place, seaward);
@@ -393,6 +402,14 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       break;
     }
     case "lying-off": {
+      if (l.early) {
+        if (party.where === "ashore" && party.place === l.place) { delete l.early; l.stage = "pulling"; said.push({ type: "BoatRunningIn", significance: 0, data: { boat: boat.id, place: l.place } }); break; }
+        // Nobody to come any more, or the ebb about to leave too little water to have them in her and be off again.
+        if (party.where !== "ashore" || !flatServes(world, party, boat.id)) { delete l.early; l.flat = "turned"; l.stage = "standing-out"; break; }
+        const holds = holdOff(world, boat, o, party, place, seaward);
+        pull(world, boat, o, holds, Math.hypot(s.x - holds.x, s.y - holds.y));
+        break;
+      }
       // Outside the surf, holding her place on her oars, watching it.
       const off = l.round?.holds ?? along(place, seaward, place.lane && !l.done ? place.lane.mouth : distanceOut(world, place, seaward) + OFF_SURF);
       pull(world, boat, o, off, Math.hypot(s.x - off.x, s.y - off.y));
@@ -578,6 +595,15 @@ function distanceOut(world: World, place: ShorePlace, seaward: number): number {
   return 3000;
 }
 
+/** Where she lies afloat for men who are not down yet: a boat's length or two outside where she would touch, and so farther out as the ebb goes (m). ESTIMATE. */
+const OFF_EDGE = 20;
+function holdOff(world: World, boat: Vessel, o: BoatOfficer, party: ShoreParty, place: ShorePlace, seaward: number): Pt {
+  const needs = Math.max(draughtOf(boat, o), stopsIn(world, boat, o, party, place));
+  let m = 0;
+  while (m < 3000 && depthAt(world, along(place, seaward, m)) < needs) m += 5;
+  return along(place, seaward, m + OFF_EDGE);
+}
+
 /** How fast the water's edge moves out along the seaward line (m/s), over the next minute. */
 function edgeSpeed(world: World, place: ShorePlace, seaward: number): number {
   const edge = (t: number) => {
@@ -601,6 +627,20 @@ function comeBack(world: World, boat: Vessel, o: BoatOfficer): void {
   obeyRecall(world, boat, o, null);
 }
 
+/** Called back in the middle of it: whoever is in her comes back with her, and her officer reports when she is alongside. Unreported, the four sat in her for ever, and could be sent nowhere (2026-12-29). */
+export function breakOff(world: World, boat: Vessel, o: BoatOfficer): void {
+  const party = o.landing && partyOf(world, o.landing.party);
+  if (!party || !(party.kind === "passengers" || party.ferried)) return;
+  (world.landingsDue ??= []).push({ boat: boat.id, landing: { ...o.landing!, recalled: true } });
+  delete o.landing;
+}
+
+/** The errand a boat was called back from, and is coming home from with the party in her yet. */
+export function broughtBack(world: World, id: string): Landing | null {
+  const l = world.landingsDue?.find((d) => d.boat === id)?.landing;
+  return l?.recalled && l.how === "land" && partyOf(world, l.party)?.where === "boat" ? l : null;
+}
+
 /**
  * After each step: a boat back from the beach, once she is on the boat rope (or hoisted in), brings her party into the
  * ship, and her officer's report is passed on deck.
@@ -617,8 +657,13 @@ export function watchLandings(world: World): Said[] {
     world.landingsDue = world.landingsDue!.filter((d) => d !== due);
     const party = partyOf(world, due.landing.party);
     // A load of the men she goes to and fro for: counted when they are up the side (ferry.ts).
+    if (party?.ferried && due.landing.recalled && !due.landing.load) continue; // called back with nobody in her
     if (party?.ferried && !due.landing.gaveUp) { ferryBack(world, due.landing); continue; }
-    if (party?.where === "boat" && party.boat === due.boat) { party.where = "ship"; delete party.boat; }
+    if (party?.where === "boat" && party.boat === due.boat) {
+      party.where = "ship"; delete party.boat;
+      // Called back, they sit in her till she is sent again or they are had out of her (seats.ts).
+      if (due.landing.recalled && boat && boatInPlace(world) === due.boat && !me.boats.hoistWhenIn) me.boats.seats = { boat: due.boat, party: party.id, done: party.count * PER_HEAD[party.kind], at: world.t, going: 0 };
+    }
     said.push(landingReport(world, due.boat, due.landing));
     if (due.landing.load) ferryBack(world, due.landing); // soldiers with him, from the trip that landed the four
   }
@@ -634,7 +679,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
     data: {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
-      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(l.round ? roundTold(l.round) : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.recalled && !l.done ? { recalled: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(l.round ? roundTold(l.round) : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
       ...(l.how === "land" && l.load ? { soldiers: l.load } : {}), ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(party?.kind === "passengers" && party.id === world.service?.party ? { passengers: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
@@ -667,6 +712,8 @@ export interface Service {
   risked?: true;
   /** The captain has said to send the boat in with no light seen (T187, 2; T218): the first lieutenant asks no more whether to wait. */
   lightAsked?: true;
+  /** He has asked whether a boat is to go in for the soldiers before anybody has shown there. */
+  earlyAsked?: true;
   /** The night's chance that a broach in the surf capsizes the boat (T170: the 28th, too rough), and whether it did, the gold lost. */
   capsize?: number;
   /** Two lights to be shown as soon as the friends' own is seen (T225); the plan of the night told; and the friends left on the beach all night with no word. */
