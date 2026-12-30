@@ -45,7 +45,7 @@ describe("a mark's bearing taken", () => {
   });
 
   it("is refused when the light is gone; and a place that is no mark is answered from the reckoning", () => {
-    expect(say(session(put(PILOTS_ENTRY, 17.5)), "take a bearing of the spire")).toMatch(/can't make out the ruined spire/);
+    expect(say(session(put(PILOTS_ENTRY, 17.5)), "take a bearing of the spire")).toMatch(/It's too dark to take a bearing of the ruined spire, sir\./);
     expect(say(session(put(PILOTS_ENTRY)), "what does the cove bear?")).toMatch(/by account/);
   });
 });
@@ -70,7 +70,7 @@ describe("the sextant", () => {
   });
 
   it("wants two marks in sight", () => {
-    expect(say(session(put(PILOTS_ENTRY, 17.5)), "what is the angle between the spire and the tree?")).toMatch(/can't make out/);
+    expect(say(session(put(PILOTS_ENTRY, 17.5)), "what is the angle between the spire and the tree?")).toMatch(/It's too dark to measure between the marks, sir\./);
     expect(say(session(put(PILOTS_ENTRY)), "what is the angle between the spire and the spire?")).toMatch(/two/);
   });
 });
