@@ -50,6 +50,8 @@ export function outOrders(world: World, sweeps: boolean): string[] {
 function shutAim(world: World, opens: number, out: string): string {
   const me = ours(world), shut = `The bar is shut till ${aboutTimeWords(opens)}`, goes = world.t >= opens - TO_THE_BAR, gun = gunServed(world) ? fieldPiece(world)! : null, bear = gun ? gunsBearing(world, gun) : 0;
   const fire = gun ? ` That field-piece will fire into her till she is out of its reach, and ${bear ? `${countWords(bear)} of our guns ${bear === 1 ? "bears" : "bear"} on it` : "none of our guns bears on it"} as she lies.` : "";
+  // Hours before it opens, and no anchor holding her yet: there will be none for a long while.
+  if (!me.crew.moored && !goes && !gun) return `${shut}: ${me.anchors?.some((a) => a.where === "down") ? "lie" : "anchor"} in the pool, and go out on the morning tide.`;
   if (!me.crew.moored) return `${shut}, and there will be water by the time that she is down to it: stand ${out}, with the lead going.${fire}`;
   if (goes) return `${shut}, and there will be water by the time that she is down to it: weigh, and stand ${out}.${fire}`;
   return gun ? `${shut}. From about ${aboutTimeWords(opens - TO_THE_BAR)} she may weigh, and find water on it when she is down to it.${fire}` : `${shut}: lie in the pool, and go out on the morning tide.`;

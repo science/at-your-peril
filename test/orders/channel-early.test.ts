@@ -253,7 +253,7 @@ describe("off and on for the water, the pilot aboard and his marks in sight", ()
   it("the master does not have her anchored under his lee, as he does once the marks are gone", () => {
     const kinds = (t: number) => {
       const w = put(-2700, 200, t), me = ours(w);
-      me.leeRoom = Array.from({ length: 21 }, (_, i) => ({ t: w.t - 600 + 30 * i, x: me.ship.x + 2 * (i - 20), y: me.ship.y, room: 900 - 20 * i, working: true })) as never;
+      me.leeRoom = Array.from({ length: 21 }, (_, i) => ({ t: w.t - 600 + 30 * i, x: me.ship.x + 20 * (i - 20), y: me.ship.y, room: 900 - 20 * i, working: true })) as never;
       me.ship.heading = norm360(w.wind.meanDir - me.crew.weatherliness.closeHauledTwa);
       return pilotageChecks(w).map((f) => f.kind);
     };
@@ -266,7 +266,7 @@ describe("off and on for the water, the pilot aboard and his marks in sight", ()
       const w = put(-2700, -300, at(16, 35), 193), me = ours(w);
       if (bound) issueOrder(w, { kind: "make-for", target: ENTRY, name: "the entry" });
       me.ship.u = 0.5 * KNOT;
-      me.leeRoom = Array.from({ length: 21 }, (_, i) => ({ t: w.t - 600 + 30 * i, x: me.ship.x + 2 * (i - 20), y: me.ship.y, room: 900 - 20 * i, working: true })) as never;
+      me.leeRoom = Array.from({ length: 21 }, (_, i) => ({ t: w.t - 600 + 30 * i, x: me.ship.x + 20 * (i - 20), y: me.ship.y, room: 900 - 20 * i, working: true })) as never;
       return pilotageChecks(w).map((f) => f.kind);
     };
     expect(kinds(false)).toContain("lee-shore"); // stopped there with no order for the entry, he asks
