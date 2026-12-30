@@ -1,7 +1,7 @@
 /**
  * The feint (docs/design/the-week-in-three.md, "The feint"; T278; the user, 2026-12-29: "conduct a surprise raid, then show the ship in on another location but don't raid it, then conduct a second raid in a different location. This scatters
  * the defenses and confuses the defenders. Without that middle showing of the ship, the second raid should be harder"). After a raid that was heard every battery on the coast sits up for her, until she has been shown somewhere else and the
- * soldiers have marched there. It is read from the log and kept nowhere. What it costs a raid is in storming.ts, and at Erquy in week-day.ts.
+ * soldiers have marched there. It is read from the log and kept nowhere. What it costs a raid is in storming.ts; at Erquy, left to chance, in week-day.ts, and played, in raid-warned.ts.
  */
 import { leftOf } from "./week-attention.ts";
 import type { DistrictId } from "./week-bay.ts";
@@ -13,8 +13,10 @@ function lastRaid(week: Week): { raid: RaidLog; since: DayLog[] } | undefined {
   const i = week.log.map((l) => l.choice.kind === "raid" && (["destroyed", "spiked", "beaten-off"].includes(l.outcome) || !!l.woke)).lastIndexOf(true);
   return i < 0 ? undefined : { raid: week.log[i] as RaidLog, since: week.log.slice(i + 1) };
 }
-/** Where they have gone to look for her since that raid: the last place, neither the one that was raided nor `d`, off which she was shown. */
-const shownAt = (raid: RaidLog, since: readonly DayLog[], d: DistrictId): DistrictId | undefined => since.flatMap((l) => (l.choice.kind === "show" && l.outcome === "seen" && l.choice.district !== raid.choice.district && l.choice.district !== d ? [l.choice.district] : [])).at(-1);
+/** The place where the people on shore had a sight of her by day, and nobody landed: she was shown off it, or looked into a harbour there, for they see her either way (the user, 2026-12-30). Every look is by day; one by night, if there is ever such a thing, is none. */
+export const seenOff = (l: DayLog): DistrictId | undefined => ((l.choice.kind === "show" && l.outcome === "seen") || (l.choice.kind === "look" && l.outcome === "looked" && !l.dark) ? l.choice.district : undefined);
+/** Where they have gone to look for her since that raid: the last place, neither the one that was raided nor `d`, where she was seen so. */
+const shownAt = (raid: RaidLog, since: readonly DayLog[], d: DistrictId): DistrictId | undefined => since.flatMap((l) => { const at = seenOff(l); return at && at !== raid.choice.district && at !== d ? [at] : []; }).at(-1);
 
 /** The day of the raid that the coast last heard of. */
 export const heardOn = (week: Week): number | undefined => lastRaid(week)?.raid.day;
@@ -29,6 +31,9 @@ export function drawnTo(week: Week, d: DistrictId): DistrictId | undefined {
   const last = week.three && !week.alarmed ? lastRaid(week) : undefined;
   return last && shownAt(last.raid, last.since, d);
 }
+
+/** Whether to be seen off a place now would draw them off from another that might be raided next: they are sitting up there, and this is neither that place nor the one where she was last. */
+export const wouldDraw = (week: Week, d: DistrictId, next: DistrictId): boolean => { const raid = sitUpFor(week, next); return !!raid && d !== next && d !== raid.choice.district; };
 
 /** How much of a place's attention is only the noise of the raid that they are sitting up for: it is not to make the next one harder twice. At the same place it is another thing, for there they know her. */
 export function noiseCounted(week: Week, d: DistrictId): number {

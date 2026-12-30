@@ -14,7 +14,7 @@ import { hoistOut } from "./boats.ts";
 import { placeFor, placeOf } from "./landing.ts";
 import { beginRaid, boatCarries, loadsOf, marchFor, RAID_BOAT, tripCarries } from "./raid-ashore.ts";
 import { flawsIn, MOST_ROYALISTS, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
-import { doubled } from "./raid-warned.ts";
+import { awaited, guardAdded } from "./raid-warned.ts";
 import { ours, type World } from "./world.ts";
 
 export type CouncilItem = "leader" | "men" | "place" | "work" | "when" | "royalists";
@@ -213,7 +213,7 @@ export function planSituation(world: World, plan: RaidPlan): RaidSituation {
   const place = placeOf(world, plan.place)!;
   return {
     climbS: g.climbS[plan.place]!, inArc: underTheGuns(world, place), dark, moon: dark && skyLight(world.origin, ms).moon.altitude > 0,
-    guard: b.gunners - b.down + doubled(world, b), alarmed: !!b.alarm, ...(g.warned ? { watchful: true } : {}), slackened: false, drawing: false, marchS: marchFor(g, plan.place), covered: false, boatsS: 0,
+    guard: b.gunners - b.down + guardAdded(world, b), alarmed: !!b.alarm, ...(awaited(g) ? { watchful: true } : {}), slackened: false, drawing: false, marchS: marchFor(g, plan.place), covered: false, boatsS: 0,
     ...(plan.royalists ? { trips: councilTrips(world, plan) } : {}),
   };
 }

@@ -80,6 +80,11 @@ hour of it. A skipped mission counts as par: the par letter, the action gazetted
 and nothing better. Your career offers the skip whenever you come back to a mission you have tried
 and not passed.
 
+In [A particular service](#a-particular-service-mission-2) the skip says how much it passes over. When it is the landing that
+you have lost, only the landing is skipped. It counts as an ordinary good night, with the passengers put ashore, and
+you still play the week and the pickup, which decide how the mission is judged. When it is the pickup that you have lost, the skip ends
+the mission: the whole of it counts as par, whatever you did in the week.
+
 ## Scenes between missions
 
 Between missions your career is played as scenes: a page or two of what happens, then a choice,
@@ -144,8 +149,8 @@ The mission is played in parts, in order:
    When a night ends, choose `quit` to go on with the career. A night not used is followed by the
    next, nothing counted. The night ends when everyone is aboard again.
    If the third is not used either, the friends come down no more, and the landing has
-   failed: it counts as an attempt and is played again from the 28th (or skipped, as any mission
-   tried honestly). Left unfinished, the career waits at it.
+   failed: it counts as an attempt and is played again from the 28th, or the landing alone is
+   [skipped](#the-skip), and the week begins. Left unfinished, the career waits at it.
 2. **The week**: from the morning after the landing to the morning of the 5th of December (seven days
    from the 28th, six from the 29th, five from the 30th) off the coast before she goes back for the party, three choices of two days' work each,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
@@ -163,6 +168,8 @@ The mission is played in parts, in order:
      If the wind or the sea will not let a boat in, `stand out to sea` gives it up. The first
      lieutenant asks once whether you mean it, and the order again ends the day. If you `quit` in the
      middle, Your career asks whether you go in again or come away with the day spent.
+     After another raid in the week it is harder, unless the ship has been seen somewhere else in between
+     (see [A second raid, and the feint](the-week.md#a-second-raid-and-the-feint)).
      Giving it up in force 6 or more, when no boat could land, does you credit with your first
      lieutenant and the people.
 3. **The pickup**: after the week's report, on the 6th of December, a day before the half moon, at
@@ -173,7 +180,7 @@ The mission is played in parts, in order:
    week did: one battery destroyed is what was hoped for; a second, or a prize as well, is better;
    none at all is a poor return. Left ashore at daybreak, she stands off and comes back the next night;
    left ashore on the 9th, the last, it counts as an attempt and is played again from the 6th (or
-   skipped, as any mission tried honestly).
+   [skipped](#the-skip), and the mission with it).
    If either night ends with her aground, it costs you: on sand she comes off on the next flood, and
    if that is after first light the shore sees her; on rock she is holed as well, and the week's first
    day goes to the carpenter. Either way Captain d'Auvergne thinks the less of it, and his letter

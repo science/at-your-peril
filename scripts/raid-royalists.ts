@@ -2,7 +2,7 @@
  * What royalist soldiers are worth in the raid on Erquy's battery (docs/design/the-royalists.md, R4): the party as the first lieutenant makes it up,
  * by day under French colours and by night, sent from a ship lying so far off the landing place.
  *
- *   npx tsx scripts/raid-royalists.ts [--seeds 400] [--miles 1] [--jobs 4] [--place strand,cove] [--work spike,destroy] [--men 0,16,30,50] [--real 0] [--coast quiet,warned]
+ *   npx tsx scripts/raid-royalists.ts [--seeds 400] [--miles 1] [--jobs 4] [--place strand,cove] [--work spike,destroy] [--men 0,16,30,50] [--real 0] [--coast quiet,sitting,warned]
  *
  * The raid's own rules are played as the game plays them (`stepRaid`), on its own dice; only the boats' passages are timed and not steered, from
  * passages rowed in the game itself first. `--real N` plays N seeds of each case with everything in it, the boats steered, to check the other by.
@@ -22,13 +22,15 @@ import { raidResult, stepRaid, type RaidResult } from "../src/orders/raid-ashore
 import type { RaidWork } from "../src/orders/raid.ts";
 import { DT, ours, stepWorld, type World } from "../src/orders/world.ts";
 
-interface Case { men: number; night: boolean; warned: boolean; place: string; work: RaidWork; miles: number; seeds: number; real: boolean; legs?: Legs }
+type Coast = "quiet" | "sitting" | "warned";
+/** `sitting`: up for her after another raid (raid-warned.ts). */
+interface Case { men: number; night: boolean; coast: Coast; place: string; work: RaidWork; miles: number; seeds: number; real: boolean; legs?: Legs }
 interface Tally { n: number; state: Record<RaidResult["state"], number>; own: Fell; theirs: Fell; whole: number; seen: number; hours: number; /** Hit in an assault won, in one beaten off, and otherwise: by the picket, the troops or the powder. */ hit: { won: number; beaten: number; after: number } }
 interface Fell { killed: number; wounded: number; taken: number }
 
 /** The level, the ship lying `miles` out along the place's seaward line, kept where she is, and the cutter alongside. */
 function lying(c: Case, seed: number): World {
-  const w = raidLevel(seed, { royalists: c.men, ...(c.night ? { night: true } : {}), ...(c.warned ? { warned: true as const } : {}) }), me = ours(w), p = placeOf(w, c.place)!, out = (p.seaward! * Math.PI) / 180;
+  const w = raidLevel(seed, { royalists: c.men, ...(c.night ? { night: true } : {}), ...(c.coast === "warned" ? { warned: true as const } : c.coast === "sitting" ? { sitting: "Bréhat" } : {}) }), me = ours(w), p = placeOf(w, c.place)!, out = (p.seaward! * Math.PI) / 180;
   w.officers.enabled = false;
   if (c.night) me.lights = "darkened"; else showColours(me, "french");
   Object.assign(me.ship, { x: p.x + c.miles * NAUTICAL_MILE * Math.sin(out), y: p.y + c.miles * NAUTICAL_MILE * Math.cos(out), u: 0, v: 0 });
@@ -142,14 +144,14 @@ function play(c: Case): Tally {
 
 const said = (c: Case, t: Tally): string => {
   const pc = (n: number) => `${Math.round((100 * n) / t.n)}`.padStart(3), av = (n: number) => (n / t.n).toFixed(1).padStart(5), f = (x: Fell) => `${av(x.killed)} killed ${av(x.wounded)} wounded ${av(x.taken)} taken`;
-  return `${c.warned ? "warned " : ""}${c.night ? "night" : "day  "} ${c.place.padEnd(6)} ${c.work.padEnd(7)} royalists ${String(c.men).padStart(3)}: destroyed ${pc(t.state.destroyed)}, spiked ${pc(t.state.spiked)}, standing ${pc(t.state.standing)} in 100; in all ${av(t.own.killed + t.theirs.killed)} killed ${av(t.own.wounded + t.theirs.wounded)} wounded ${av(t.own.taken + t.theirs.taken)} taken; ours ${f(t.own)}; theirs ${f(t.theirs)}; hit storming it and carrying it ${av(t.hit.won)}, beaten off ${av(t.hit.beaten)}, otherwise ${av(t.hit.after)}; seen ${pc(t.seen)}, all lost ${pc(t.whole)}; ${(t.hours / t.n).toFixed(1)} h${c.real ? ` (steered, ${t.n})` : ""}`;
+  return `${c.coast === "quiet" ? "" : `${c.coast} `}${c.night ? "night" : "day  "} ${c.place.padEnd(6)} ${c.work.padEnd(7)} royalists ${String(c.men).padStart(3)}: destroyed ${pc(t.state.destroyed)}, spiked ${pc(t.state.spiked)}, standing ${pc(t.state.standing)} in 100; in all ${av(t.own.killed + t.theirs.killed)} killed ${av(t.own.wounded + t.theirs.wounded)} wounded ${av(t.own.taken + t.theirs.taken)} taken; ours ${f(t.own)}; theirs ${f(t.theirs)}; hit storming it and carrying it ${av(t.hit.won)}, beaten off ${av(t.hit.beaten)}, otherwise ${av(t.hit.after)}; seen ${pc(t.seen)}, all lost ${pc(t.whole)}; ${(t.hours / t.n).toFixed(1)} h${c.real ? ` (steered, ${t.n})` : ""}`;
 };
 
 if (isWorker()) serveTasks((c: Case) => (c.real || c.legs ? play(c) : passages(c)));
 else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; }, list = (name: string, or: string) => arg(name, or).split(",");
   const real = Number(arg("--real", "0")), jobs = Number(arg("--jobs", "4"));
-  const cases: Case[] = list("--coast", "quiet").map((x) => x === "warned").flatMap((warned) => [false, true].flatMap((night) => list("--place", "strand,cove").flatMap((place) => list("--work", "spike,destroy").flatMap((work) => list("--men", "0,16,30,50").map((men) => ({ men: Number(men), night, warned, place, work: work as RaidWork, miles: Number(arg("--miles", "1")), seeds: real || Number(arg("--seeds", "400")), real: real > 0 }))))));
+  const cases: Case[] = list("--coast", "quiet").map((x) => x as Coast).flatMap((coast) => [false, true].flatMap((night) => list("--place", "strand,cove").flatMap((place) => list("--work", "spike,destroy").flatMap((work) => list("--men", "0,16,30,50").map((men) => ({ men: Number(men), night, coast, place, work: work as RaidWork, miles: Number(arg("--miles", "1")), seeds: real || Number(arg("--seeds", "400")), real: real > 0 }))))));
   await throughGate({ mb: 300, cores: 0, workers: [1, jobs], mbEach: WORKER_MB, background: true, label: "raid with royalists" });
   const file = fileURLToPath(import.meta.url), most = grantedWorkers(jobs), where = (c: Case) => `${c.place} ${c.night}`;
   if (!real) {

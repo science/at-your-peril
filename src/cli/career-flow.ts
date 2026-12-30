@@ -25,9 +25,10 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { dayInHand, inHandLevel, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, landingSkipped, raidEnded, serviceFailed, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { weekDays } from "../exercise/week.ts";
+import { countWords } from "../core/words.ts";
 import { councilAt, councilHeard, UNREAD } from "./council-flow.ts";
 import { weekLine, weekLines, weekOpen, type WeekAt, type WeekFlow } from "./week-flow.ts";
 
@@ -287,7 +288,7 @@ function proceed(f: CareerFlow): FlowResult {
       const evening = head === SERVICE && c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
       if (evening.length) { const { evening: _shown, ...rest } = c.service!; keep(f, { ...c, service: rest }); }
       return { lines: [...evening, "", ...wrap(`${m.title}: tried ${times(r.attempts)}, and not yet done.${why}`),
-        ...choices("What now?", ["Play it again.", "Skip it: it will count as par (the par letter, and nothing better).", "Go back to the levels."])] };
+        ...choices("What now?", ["Play it again.", skipOffer(c, head), "Go back to the levels."])] };
     }
     if (head === SERVICE) return service(f);
     return toPages(f, m.level);
@@ -308,8 +309,24 @@ function weekEnded(f: CareerFlow, before: string[]): FlowResult {
 
 const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 
+/** What a skip passes over, in plain words: the first command whole; of mission 2 its landing alone, when it was that which was lost, or else what is left of it (the user, 2026-12-30). */
+function skipOffer(c: Career, mission: MissionId): string {
+  if (mission !== SERVICE) return "Skip it: it will count as par (the par letter, and nothing better).";
+  if (servicePart(c) === "pickup") return "Skip the pickup, and end the mission: the whole of it will count as par, whatever you did in the week, and nothing better.";
+  return `Skip ${c.service?.channel ? "that night" : "the landing"}, and no more of the mission: it will count as an ordinary good ${c.service?.channel ? "night" : "one"}, and the week and the pickup are still yours to play.`;
+}
+
+/** The landing passed over, and what it is taken to have come to; and the week begun. */
+function skipLanding(f: CareerFlow, c: Career): FlowResult {
+  keep(f, landingSkipped(c));
+  const came = f.career!.service!.week!.royalists?.came;
+  return after(["", ...wrap(came === undefined ? "The landing is passed over. It is taken that the passengers were put ashore on the night of the 28th, with nobody hurt."
+    : `The night of the 28th is passed over. It is taken that you landed the four, brought ${countWords(came)} soldiers off the beach, and had her out over the bar again before the tide left it, with nobody hurt.`)], proceed(f), true);
+}
+
 /** The mission skipped, the par letter shown, and the next step begun. */
 function skip(f: CareerFlow, c: Career, mission: MissionId): FlowResult {
+  if (mission === SERVICE && servicePart(c) === "landing") return skipLanding(f, c);
   keep(f, skipMission(c, mission));
   const letter = f.career!.letters.at(-1);
   return after(["", `${MISSIONS[mission].title}: skipped, and taken to have gone fairly.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : [])], proceed(f), true);

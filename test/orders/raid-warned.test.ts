@@ -3,8 +3,10 @@
  * seen and spoken of, and it is that which makes the raid the harder, and no factor on the dice.
  */
 import { describe, expect, it } from "vitest";
-import { raidDayOf, raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
-import { createWeek } from "../../src/exercise/week.ts";
+import { raidDayOf, raidLevel, raidOptionsFor, ROUSED_AT } from "../../src/cli/raid-level.ts";
+import { leftOf, REST } from "../../src/exercise/week-attention.ts";
+import { raidPlayed } from "../../src/exercise/week-day.ts";
+import { createWeek, type DayLog } from "../../src/exercise/week.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { batteryOf } from "../../src/orders/battery.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
@@ -159,5 +161,50 @@ describe("Erquy warned (the raid played by hand)", () => {
     expect(raidDayOf(o)).toMatchObject({ warned: true });
     c.service.week = createWeek(3);
     expect(raidOptionsFor(c)).not.toHaveProperty("warned");
+  });
+});
+
+describe("Erquy sitting up for her after another raid (the user, 2026-12-30; the-week-in-three.md, \"The feint\")", () => {
+  const SINCE = { sitting: "Bréhat" };
+  it("the guard is half as many again, and awake; there is no picket, the soldiers of the village are in their billets, and nobody has the alarm", () => {
+    const quiet = raidLevel(1), up = raidLevel(1, SINCE);
+    openCouncil(quiet); openCouncil(up);
+    const q = planSituation(quiet, quiet.council!.plan), s = planSituation(up, up.council!.plan);
+    expect(up.council!.plan.place).toBe(quiet.council!.plan.place);
+    expect(s.guard).toBe(1.5 * q.guard); expect(s.marchS).toBe(q.marchS); expect(s.alarmed).toBe(false);
+    expect(discoveryChance(up.council!.plan, s, false)).toBeCloseTo(2 * discoveryChance(up.council!.plan, q, false));
+    expect(batteryOf(up, "erquy")!.gunners).toBe(batteryOf(quiet, "erquy")!.gunners);
+    expect(up.raidGround).not.toHaveProperty("warned"); expect(raidLevel(1, {}).raidGround).not.toHaveProperty("sitting");
+  });
+  it("the first lieutenant says so before the party goes, and why, and what he means to do", () => {
+    const w = raidLevel(1, SINCE); openCouncil(w);
+    const said = councilLines(w).join("\n");
+    expect(said).toMatch(/sitting up for us .*since we were at Bréhat/); expect(said).toMatch(/thirty-three/); expect(said).toMatch(/I shan't stand and fight it out under that bank/); expect(said).not.toMatch(/picket|warned/);
+    const here = raidLevel(1, { sitting: "Erquy" }); openCouncil(here); expect(councilLines(here).join("\n")).toMatch(/since we were here last/);
+  });
+  it("beaten off, the party falls back at the first fire, as one does that knew what it would meet", () => {
+    const lost = (o: Parameters<typeof raidLevel>[1]): number => {
+      const w = lying(o); ashore(w, "cove"); w.raid!.discovered = true; w.raid!.until = w.t;
+      const was = structuredClone({ raid: w.raid!, parties: w.shoreParties! }); let all = 0, n = 0;
+      for (let s = 1; s <= 200; s++) { w.raid = structuredClone(was.raid); w.shoreParties = structuredClone(was.parties); w.umpires = { raid: new Rng(s) }; stepRaid(w); if (w.raid.taken === false) { all += w.raid.lost; n++; } }
+      expect(n).toBeGreaterThan(50); return all / n;
+    };
+    expect(lost(SINCE)).toBeLessThan(0.6 * lost({}));
+  });
+  const c = (log: DayLog[], day = 5) => { const week = createWeek(4, 28, { three: true }); week.log = log; week.day = day; return { ...newCareer("James Darrow"), service: { part: "week" as const, week } }; };
+  const raided: DayLog = { day: 1, choice: { kind: "raid", district: "brehat", battery: "brehat" }, how: "reported", outcome: "destroyed", words: "" };
+  it("comes from the week: after a raid somewhere else, until she has been shown or has looked in at a third place; and is kept with the day", () => {
+    const o = raidOptionsFor(c([raided])); expect(o.sitting).toBe("Bréhat"); expect(raidDayOf(o)).toMatchObject({ sitting: "Bréhat" }); expect(raidLevel(1, o).raidGround!.sitting).toEqual({ since: "Bréhat" });
+    expect(raidOptionsFor(c([]))).not.toHaveProperty("sitting");
+    for (const [choice, outcome] of [[{ kind: "show", district: "saint-cast" }, "seen"], [{ kind: "look", district: "saint-cast", harbour: "saint-cast" }, "looked"]] as const) expect(raidOptionsFor(c([raided, { day: 3, choice, how: "reported", outcome, words: "" }]))).not.toHaveProperty("sitting");
+  });
+  it("the noise of the first raid is not counted a second time there", () => {
+    const at = c([raided], 2), w = at.service.week, other = leftOf("brehat", "destroyed", "erquy", 1);
+    w.attention.erquy = REST + ROUSED_AT * (1 - REST) + other / 2; expect(raidOptionsFor(at).roused).toBeUndefined();
+    w.log = []; expect(raidOptionsFor(at).roused).toBe(true);
+  });
+  it("is told of in the evening", () => {
+    const w = c([raided]).service.week, r = { ended: "back" as const, state: "standing" as const, killed: 2, wounded: 3, missing: 0 };
+    expect(raidPlayed(w, { kind: "raid", district: "erquy", battery: "erquy" }, r).words).toMatch(/beaten off.*sitting up for us every night since we were at Bréhat/);
   });
 });

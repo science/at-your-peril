@@ -1477,8 +1477,9 @@ What may be done:
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party after dark: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in: they ask next morning if you'll try for her
-After a raid every battery sits up for you, and a second is harder and costs more. Show her off a
-third place first, and land nobody: the soldiers march there, and the second is no harder.
+After a raid every battery sits up for you, and a second is harder and costs more, at Erquy too when
+you play it. Show her off a third place first, or look into a harbour there: they see her either
+way, the soldiers march there, and the second is no harder.
 A raid on the Cap d'Erquy, close to your own cove (you're warned once), asks how, outside the story:
   1. Play it                by day or by night; in a career only
   2. Leave it to chance     the first lieutenant leads it, the dice decide, told that evening
@@ -2113,7 +2114,8 @@ Then the pages and the first command. When its day ends, or you quit after half 
   A day played again goes straight to sea; the commission and your orders are in your papers.
 
 The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
-It counts as par: the par letter, and nothing better.
+It counts as par: the par letter, and nothing better. In A particular service a landing lost is
+skipped by itself, as an ordinary good night, with the week and pickup still to play.
 
 Scenes between missions: choices, typed as numbers; at the inn, and at the great moments at Jersey,
 your own words will do, with a key for Jev. Mr Ashby at the inn, with a favour to ask, and the

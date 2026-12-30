@@ -10,6 +10,13 @@ The user, both by interview:
 - **On the sand of the pilot's channel when the day breaks, and got away: the coast is warned** ("Yes, the coast is warned"), for a sloop seen on the sand at dawn is news along the whole of it. The raids of the week are two fifths less likely to succeed and cost twice the men. It changes the decision of 2026-12-29 for that case alone: the field gun by itself still sets no alarm.
 - **The four landed and no soldiers brought off** does not end the mission. The career goes on to the week, and d'Auvergne is cold to the captain.
 - **Decided here:** day is when the watch says that it breaks. A ship just touching the sand is not given up for lost at seven, as she was, for then no such night could end well: she has till the water leaves the bar, if she lacks no more than half a metre. Afloat at daybreak she warns nobody, until the user says otherwise.
+## 2026-12-30: a lost night skipped by itself, a look is a showing, and the second raid at Erquy
+
+By interview:
+
+- **A captain who has lost the night of the 28th and skips passes over that night alone** (the user). It counts as an ordinary good one, and he still plays the week and the pickup. The offer says so. *Decided here:* an ordinary good night is sixty-four soldiers brought off, the middle one of three evenings played as the officers advise; the older landing, for a career that has it, is skipped in the same way; and to skip a lost pickup still passes the whole mission as par, and now says so.
+- **To look into a harbour by day counts as showing the ship** (the user: "the people ashore see her either way"). Every look in the week is by day; one by night would not count.
+- **The second of two raids is harder at Erquy too, when he plays it himself** (the user). *Decided here:* by causes and no factor, half of what was made ready on a warned coast: half as many men again, and awake. It comes to a quarter less likely by the cove (a tenth with fifty royalists) and a fifth to a quarter more killed and wounded, where a raid left to chance is a fifth less likely and costs half as many again. It was measured and left as it fell out.
 
 ## 2026-12-30: the first paintings judged
 

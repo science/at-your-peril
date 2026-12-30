@@ -83,7 +83,7 @@ const NTH = ["first", "second", "third"];
 /** What the choices mean, said on the first morning (T218: the test players could not tell showing her off from looking in). */
 const firstMorning = (week: Week) => `First lieutenant: We have ${numberWords(weekDays(week))} days before the pickup, sir, and what we do with them tells on it. ${week.three ? `By the time that we have got to a place, and done what we went for, and got clear of it again, that's two days gone; and so there's time for ${numberWords(choiceNumber(week).of)} things, and no more. ` : ""}`
   + "Lying in the offing, nobody sees us. Showing her off a place, we stand in by day to be seen, and the coast there is roused: well away from the cove it draws their eyes off it, and near the cove it brings them. "
-  + "Looking into a harbour, we go close enough to see what lies there. A raid lands a party after dark to blow up a battery, and may cost us men.";
+  + "Looking into a harbour, we go close enough to see what lies there, and they see us as well as if we had only come to be looked at. A raid lands a party after dark to blow up a battery, and may cost us men.";
 
 /** Whether there is anything to be done there, today or tomorrow, but to stand for it. */
 const hasWork = (p: ChartPlace): boolean => p.things.some((t) => t.choice.kind !== "stand");
@@ -181,13 +181,13 @@ const blows = (flow: WeekFlow): boolean => flow.week.weather[flow.week.day - 1]!
  */
 const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to take the passengers off. A raid will rouse the whole place, and I'd look to see soldiers on the cliff after it, over the very ground where those people must wait for our boat. They might keep us waiting for the light, or make us go in for them twice. I'd sooner make our noise farther along the coast.";
 
-/** What the first lieutenant has to say of a raid before it is settled, each thing said once, and not if he has said it at the council: that it rouses the cove; and that they are sitting up for her since the last one, and she has been shown nowhere since (week-feint.ts). */
+/** What the first lieutenant has to say of a raid before it is settled, each thing said once, and not if he has said it at the council: that it rouses the cove; and that they are sitting up for her since the last one, and she has been seen nowhere since (week-feint.ts). */
 function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {
   const { week } = flow, out: string[] = [], raid = sitUpFor(week, c.district);
   if (c.battery === "erquy" && !week.coveTold) { week.coveTold = true; out.push(rousesTheCove(week)); }
   if (raid && week.sittingTold !== raid.day && !(isStormed(c.battery) && whenDone(week, c)?.day === 0 && blows(flow))) {
     week.sittingTold = raid.day; const P = districtOf(raid.choice.district).name, at = districtOf(c.district).name;
-    out.push(`They know at every battery on this coast that we've been at ${P}, sir, and they'll be sitting up for us ${P === at ? "there" : `at ${at}`}. ${choicesLeft(week) > 1 ? "I'd sooner show her off some other place first, and land nobody, and let them march their soldiers to that." : "If they had seen her off some other place since, half of them would have been marched to it by now."}`);
+    out.push(`They know at every battery on this coast that we've been at ${P}, sir, and they'll be sitting up for us ${P === at ? "there" : `at ${at}`}. ${choicesLeft(week) > 1 ? "I'd sooner show her off some other place first, or look into a harbour there, and land nobody. They'd see her either way, and march their soldiers to it." : "If they had seen her off some other place since, half of them would have been marched to it by now."}`);
   }
   return out;
 }

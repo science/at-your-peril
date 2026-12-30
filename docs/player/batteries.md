@@ -101,6 +101,11 @@ they come away at once. If they are seen or heard on the climb, and there are mo
 If the party is seen by the picket, `recall the party` at once: they have only to get back into the boats. By the cove, a raid on a warned coast is about two fifths less likely to succeed and costs about
 twice the killed and wounded. By the strand it hardly ever succeeds by day without royalists.
 
+### When it is the second raid of the week
+
+In your career, after a raid somewhere else on the coast, and with the ship seen nowhere since, the battery is sitting up for you: half as many men again, thirty-three, and the sentries awake. There is no picket on the strand, and the soldiers of the village are no
+nearer. The first lieutenant says so with the plan. How to draw them away first is in [The week](the-week.md#a-second-raid-and-the-feint).
+
 ### With royalist soldiers aboard
 
 `npm start raid -- --royalists 60` (or `raid-night`; 0 to 120) begins with so many royalist soldiers in the ship. They go

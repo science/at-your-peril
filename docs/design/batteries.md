@@ -523,6 +523,16 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     - The strand by night, to spike: none, 78 and 22, 2.3 and 5.0 against 2.3 and 6.1; fifty, 93 and 61, 2.7 and 7.3 against 5.0 and 13.4.
     - **So** at the cove, to spike the guns, a warned coast costs twice the men, with the royalists and without. To destroy them it costs little more than on a quiet coast, for there the party already stays until
       the soldiers come. The strand by day with none of the royalists is still nearly hopeless, but the party is no longer lost there.
+  - **Erquy sitting up for her (2026-12-30, the user's rule for the second raid of the week; `RaidLevelOptions.sitting`, from the week `sitUpFor`; kept with the day in the header):** half of the warned coast by its causes. Half as many soldiers again as gunners (`guardAdded`: 33 for 22),
+    and awake (`awaited`). No picket, and the village's soldiers in their billets. The party knows it, and so does as one that was told of a double guard: it falls back at the first fire, and turns back from odds of two to one. The noise of the first raid is taken out of the week's attention there (`rousedForRaid`), so that it is not counted
+    twice. The half was chosen before it was measured, and not altered after.
+    **Measured** (`npx tsx scripts/raid-royalists.ts --coast quiet,sitting,warned --men 0,50 --seeds 1000`): carried in a hundred, before and after; then killed and wounded, before and after. The rule for a raid left to chance is one fifth less likely, and half as many killed and wounded again.
+    - The cove by day, to spike: none, 79 and 60, 0.8 and 2.1 against 1.0 and 2.4; fifty, 94 and 86, 1.7 and 4.6 against 2.2 and 5.8.
+    - The cove by night, to spike: none, 80 and 60, 0.8 and 1.9 against 0.9 and 2.3; fifty, 96 and 88, 1.1 and 2.9 against 1.4 and 3.7.
+    - The cove by day, to destroy: none, 79 and 60, 2.2 and 5.9 against 2.0 and 5.3; fifty, 94 and 86, 3.4 and 9.1 against 3.6 and 9.5.
+    - The cove by night, to destroy: none, 80 (destroyed 38) and 60 (27), 2.0 and 5.5 against 1.9 and 5.0; fifty, 96 (46) and 88 (39), 3.2 and 8.5 against 3.3 and 8.7.
+    - The strand by day, to spike: none, 76 and 55, 3.3 and 7.4 against 2.9 and 7.7; fifty, 88 and 76, 4.8 and 13.0 against 5.0 and 13.5. By night: none, 78 and 56, 2.3 and 5.0 against 2.3 and 5.9; fifty, 93 and 84, 2.7 and 7.3 against 3.1 and 8.2.
+    - **So** at the cove it is a quarter less likely with none of the royalists and a tenth less with fifty, and to spike the guns costs a fifth to a quarter more men, and not a half. To destroy them costs about the same, for most are hit by the village's soldiers, and a party beaten off is never there to meet them.
   - **A quiet coast is unchanged:** no die is drawn otherwise, and the script gives the same figures, line for line, as `main` did before.
 - **Royalists in the raid (`the-royalists.md`, R4, 2026-12-28):** `RaidLevelOptions.royalists` (`npm start raid -- --royalists 60`,
   kept in the game's header; from the week, `Week.royalists.fit`) puts them on the raid's ground, and `RaidPlan.royalists` is

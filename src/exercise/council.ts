@@ -5,7 +5,7 @@
  * Another mission would supply its own facts, plans and words, and have the same scene.
  */
 import { councilFacts, type Company, type Seat, type Sitter } from "./council-facts.ts";
-import { agreeNext, objections, planStands, proposals, settled, type Objection, type Plan } from "./council-plans.ts";
+import { agreeNext, lookDraws, objections, planStands, proposals, settled, type Objection, type Plan } from "./council-plans.ts";
 import * as W from "./council-words.ts";
 import type { Book, Act, Line, Moment, Play, Saying, When, Own } from "./lightbox.ts";
 import { heardOn } from "./week-feint.ts";
@@ -106,7 +106,7 @@ export function councilOf(week: Week, company: Company): Council {
     const o = objections(week, company, plan.aims[0]!, plan.by, facts).find((y) => !spoken.includes(y.why)); if (o) spoken.push(o.why); ofCove(o, plan.aims[0]!, `said doubt-${i + 1}`);
     const said = W.nothingMore(plan); acts[`doubt-${i + 1}`] = { answers: at(`said doubt-${i + 1}`, () => [o ? W.against(x, o, plan.aims[0]!) : said]), stays: true, again: o ? said : W.askedTwice(plan) };
   });
-  if (mine.some((p) => p.aims[0]!.kind === "show" && p.aims[1]?.kind === "raid")) sitting.push("plans");
+  if (mine.some((p) => (p.aims[0]!.kind === "show" && p.aims[1]?.kind === "raid") || lookDraws(week, p.aims[0]!))) sitting.push("plans");
   const [soonest, ...theirs] = contra, answers = [...theirs.filter((l): l is Line => !!l), ...at("weighed", () => [W.beat(x), W.beat(x)])];
   // What was only spoken of is not offered beside a man's plan that is for the same thing, in the same words.
   const weigh: Say[] = [

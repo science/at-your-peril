@@ -15,6 +15,13 @@ in `CLAUDE.md` change only the line of "State and next" that it changes. This fi
 stops here. That is right for entries added. If you changed an entry that was already there, read
 it once after the rebase, because where both sides changed the same lines both versions are kept.
 
+## The skip of a lost night, a look as a showing, Erquy's second raid (2026-12-30)
+
+- **The skip** (`src/cli/career-flow.ts`): `skipOffer` words it by the part of the mission that was lost, and `skipLanding` writes the landing alone by `landingSkipped` (`src/exercise/service.ts`). It uses the same ends as a night that was played (`channelNightEnded`, `landingEnded`), so the week cannot tell the difference. The week's seed is drawn from the career's seed and the attempts. Tests: `test/cli/channel-from-career.test.ts`.
+- **A look is a showing:** `seenOff` in `src/exercise/week-feint.ts` is the one place that says so. At the council `lookDraws` (`council-plans.ts`) silences "it wakes them" and gives the proposer his reason (`look-draws`, `council-words.ts`). Tests: `test/exercise/week-feint.test.ts`.
+- **Erquy sitting up, played:** `RaidLevelOptions.sitting` and `RaidGround.sitting`, the place of the last raid by its name; `guardAdded` (it was `doubled`) and `awaited` in `src/orders/raid-warned.ts`. `week.alarmed` goes before it, and the two are never together. The evening's report says that they had been sitting up. Tests: `test/orders/raid-warned.test.ts`. Figures: `batteries.md`.
+- **There is no option for it by itself** (as `--alarmed` is for a warned coast): it comes from the career's week alone.
+
 ## Mission 2: the raid on deck, the pickup with militia, and the nights that fail (2026-12-30)
 
 The second part of `docs/review/mission-2-newcomer-2.md`. What to know before changing this ground:

@@ -128,13 +128,17 @@ The wind changes from day to day, but no gale comes in this week, and all three 
 A battery that is raided wakes all the others. After a raid that anybody saw or heard, whether it succeeded or not, the soldiers at every battery on the coast sit up for you, and they do not leave off for a
 quiet day or two. A second raid is then about one fifth less likely to succeed, and costs about half as many killed and wounded again.
 
-You can draw them away. Show the ship off some other place, by day, and land nobody. The soldiers march there, and the next raid is no harder than the first was. It must be a third place: to show her where you were last
-tells them nothing, and to show her where you mean to go next brings them there to meet you.
+You can draw them away. Show the ship off some other place, by day, and land nobody. The soldiers march there, and the next raid is no harder than the first was. To look into a harbour does as well, for the people ashore see her
+either way, and you learn what lies there besides. It must be a third place: to be seen where you were last tells them nothing, and to be seen where you mean to go next brings them there to meet you.
 
-So the week's three choices may be spent on a raid, a showing, and a raid somewhere else, and your first lieutenant may put that to you at the council. If you choose a second raid without a showing, he says once, before anything is
+So the week's three choices may be spent on a raid, a showing or a look, and a raid somewhere else, and your officers may put that to you at the council. If you choose a second raid with neither between, the first lieutenant says once, before anything is
 settled, that they are sitting up for you. The evening's report says whether they were, or had been marched away.
 
-On a coast that was warned already (`--alarmed`) every battery sits up all the week. A second raid is no harder there than the first, and a showing does not help. The raid on the Cap d'Erquy, if you play it yourself, goes by what you do there, and not by this.
+On a coast that was warned already (`--alarmed`) every battery sits up all the week. A second raid is no harder there than the first, and a showing does not help.
+
+**The raid on the Cap d'Erquy, if you play it yourself,** is harder too when it is the second. You find half as many men again in the battery, thirty-three where there were twenty-two, and their sentries awake, so that the party is likelier
+to be seen on the climb and to be beaten off. The first lieutenant tells you so with the plan, and that he won't fight it out under the bank. By the cove it succeeds about a quarter less often, or a tenth less often with fifty royalist soldiers in the party. The place for
+the landing and the time that the village's soldiers take are what they were.
 
 ## Cutting out a vessel: settle how it is done
 

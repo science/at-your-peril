@@ -22,7 +22,9 @@ import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import { pilotOf, type Career } from "../exercise/career.ts";
 import { shipPilot } from "../orders/pilot-aboard.ts";
 import { dayEpoch } from "../exercise/week.ts";
-import { REST } from "../exercise/week-attention.ts";
+import { districtOf } from "../exercise/week-bay.ts";
+import { rousedForRaid } from "../exercise/week-day.ts";
+import { sitUpFor } from "../exercise/week-feint.ts";
 import { forceToKnots } from "../weather/beaufort.ts";
 import { windSea } from "../weather/sea-state.ts";
 import { MARINES_LENT, marinesLeft, sergeantLost } from "../exercise/promises.ts";
@@ -60,6 +62,8 @@ export interface RaidLevelOptions {
   first?: number;
   /** The coast was warned of her on the landing night (Week.alarmed; raid-warned.ts): the guards doubled, a picket on the strand, the soldiers under arms. */
   warned?: true;
+  /** They are sitting up for her since another raid in the week, at this place, and she has been seen nowhere else since (week-feint.ts; raid-warned.ts): the guards half as many again, and awake. */
+  sitting?: string;
   /** The Jersey pilot aboard (T219). */
   pilot?: true;
   /** The royalist soldiers aboard, fit to go with the party (the-royalists.md, R4). Kept beside the marines, and not in the day. */
@@ -104,10 +108,11 @@ export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career
   const week = c.service?.week;
   if (!week) return out;
   const weather = week.weather[week.day - 1] ?? week.weather.at(-1)!, kn = forceToKnots(weather.force);
-  const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
+  // The noise of the raid that they are sitting up for is in that, and is not counted here as well.
+  const roused = rousedForRaid(week, ERQUY_DISTRICT) >= ROUSED_AT, sitting = sitUpFor(week, ERQUY_DISTRICT);
   return {
     ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, ...(week.first !== undefined && week.first !== 30 ? { first: week.first } : {}), orders: "service",
-    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
+    wind: { from: weather.from, kn }, waveHeight: windSea(kn, weather.from, COVE_FETCH), ...(roused ? { roused: true } : {}), ...(week.alarmed ? { warned: true as const } : {}), ...(sitting ? { sitting: districtOf(sitting.choice.district).name } : {}), ...pilotOf(c), ...(week.royalists?.fit ? { royalists: week.royalists.fit } : {}),
   };
 }
 
@@ -171,7 +176,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
     climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60 * nearer, troops: 60,
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS * nearer]] : []))),
     ...(opts.marines ? { marines: opts.marines } : {}), ...(opts.sergeantLost ? { sergeantLost: true as const } : {}),
-    ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.warned ? { warned: { picket: { ...WARNED.picket } } } : {}),
+    ...(opts.royalists ? { royalists: opts.royalists } : {}), ...(opts.warned ? { warned: { picket: { ...WARNED.picket } } } : opts.sitting ? { sitting: { since: opts.sitting } } : {}),
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service", !!opts.warned);

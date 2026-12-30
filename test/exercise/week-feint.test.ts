@@ -49,6 +49,11 @@ describe("whether the coast is sitting up for her", () => {
     expect(sitUpFor(after(show("saint-cast")), "saint-quay")).toBeUndefined(); expect(drawnTo(after(show("saint-cast")), "saint-quay")).toBe("saint-cast");
     for (const w of [after(show("saint-quay")), after(show("brehat")), after(show("saint-cast"), "avoided")]) { expect(sitUpFor(w, "saint-quay")).toBeDefined(); expect(drawnTo(w, "saint-quay")).toBeUndefined(); }
   });
+  it("goes to look for her when she has looked into a harbour at a third place, as when she has been shown there, for they see her either way (the user, 2026-12-30)", () => {
+    const after = (district: "saint-cast" | "saint-quay" | "brehat", out: Outcome = "looked") => week([[BREHAT, "destroyed"], [{ kind: "look", district, harbour: district }, out]]);
+    expect(sitUpFor(after("saint-cast"), "saint-quay")).toBeUndefined(); expect(drawnTo(after("saint-cast"), "saint-quay")).toBe("saint-cast");
+    for (const w of [after("saint-quay"), after("brehat"), after("saint-cast", "avoided"), after("saint-cast", "kept-off")]) expect(sitUpFor(w, "saint-quay")).toBeDefined();
+  });
   it("shown first, and then a raid: it sits up again", () => { expect(sitUpFor(week([[show("saint-cast"), "seen"], [BREHAT, "destroyed"]]), "saint-quay")).toBeDefined(); });
   it("is no more than it was where every battery has been warned already, nor in an older week", () => { expect(sitUpFor(week([[BREHAT, "destroyed"]], { alarmed: true }), "saint-quay")).toBeUndefined(); const w = week([[BREHAT, "destroyed"]]); delete w.three; expect(sitUpFor(w, "saint-quay")).toBeUndefined(); });
 });
@@ -105,6 +110,20 @@ describe("the feint at the council", () => {
   });
 });
 
+describe("a look into a harbour as the showing, at the council", () => {
+  const LOOK: Choice = { kind: "look", district: "saint-cast", harbour: "saint-cast" }, looked = () => week([[BREHAT, "destroyed"], [LOOK, "looked"]]);
+  it("the first lieutenant goes on to the second raid after it, says that they have gone to look for her there, and nobody speaks of sitting up", () => {
+    const w = looked(), c = companyOf(career(), w); expect(at(w)[0]).toMatchObject({ by: "order", aims: [QUAY] }); expect(objections(w, c, QUAY, "french").map((o) => o.why)).not.toContain("sitting-up");
+    expect(JSON.stringify(councilOf(w, c).book.moments.plans)).toMatch(/Saint-Cast/);
+  });
+  it("and while they are sitting up, what is said against a look at a third place is not that it wakes them, for that is what it is worth", () => {
+    const w = week([[BREHAT, "destroyed"]]), c = companyOf(career(), w); expect(objections(w, c, LOOK, "french").map((o) => o.why)).not.toContain("wakes-them");
+    expect(objections(week(), companyOf(career(), week()), LOOK, "french").map((o) => o.why)).toContain("wakes-them");
+    // Where they had been sitting up already, or where she means to go in next, it draws nobody away.
+    expect(objections(w, c, { kind: "look", district: "brehat", harbour: "brehat" }, "french").map((o) => o.why)).toContain("wakes-them");
+  });
+});
+
 describe("at the chart, with no council held", () => {
   const flow = (w: Week): WeekFlow => { const { flow: f } = openWeek(1); f.week = w; return f; }, said = (f: WeekFlow, line: string) => weekLine(f, line).lines.join(" ").replace(/\s+/g, " ");
   it("a raid with no showing between has the first lieutenant's word before it is settled, once, today or tomorrow", () => {
@@ -114,6 +133,10 @@ describe("at the chart, with no council held", () => {
   it("nor is it said when he has heard it at the council", () => {
     const w = week([[BREHAT, "destroyed"]]), it = councilOf(w, companyOf(career(), w)), p = begin(it.book), k = it.book.moments.table!.says!.findIndex((x) => x.act === "advise") + 1, leave = it.book.moments.plans!.says!.findIndex((x) => x.act === "leave") + 1;
     councilClosed(w, it, play(p, [k, leave])); expect(said(flow(w), "raid saint-quay")).not.toMatch(/every battery on/);
+  });
+  it("he says that a look into a harbour would serve as well as a showing, and says nothing when there has been one", () => {
+    expect(said(flow(week([[BREHAT, "destroyed"]])), "raid saint-quay")).toMatch(/look into a harbour there/);
+    expect(said(flow(week([[BREHAT, "destroyed"], [{ kind: "look", district: "saint-cast", harbour: "saint-cast" }, "looked"]])), "raid saint-quay")).not.toMatch(/every battery/);
   });
   it("nor when she has been shown", () => { expect(said(flow(week([[BREHAT, "destroyed"], [show("saint-cast"), "seen"]])), "raid saint-quay")).not.toMatch(/every battery/); });
 });

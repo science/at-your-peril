@@ -15,7 +15,10 @@
  * - **They do not fight it out.** Beaten off, they fall back at the first fire, and lose a third of what a party does that stays to dispute the bank.
  * - **They do not go in against the soldiers of the village** when those are up at the battery first and two to one: they turn back on the climb (`tooMany`).
  *
- * All the figures are ESTIMATES. Those of the guard and the picket were chosen before the raid was measured; the soldiers' time and the third were chosen to come to the user's figure.
+ * **After another raid** (the user, 2026-12-30; week-feint.ts), with the ship seen nowhere else since, the coast has not been warned, but every battery sits up for her. It is the half of the above, as it is by the figures in a raid
+ * left to chance: half as many soldiers again as gunners, and awake. There is no picket, and the village's soldiers are in their billets. A party that knows it does as one that has been told of the double guard.
+ *
+ * All the figures are ESTIMATES. Those of the guard and the picket were chosen before the raid was measured; the soldiers' time and the third were chosen to come to the user's figure. The half was chosen before it was measured, and was not altered.
  */
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { lightsShow } from "../weather/light.ts";
@@ -35,8 +38,14 @@ export interface Warned {
 
 export const WARNED: { picket: Warned["picket"]; march: number } = { picket: { place: "strand", men: 12 }, march: 0.75 };
 
-/** The soldiers put into a battery beside its gunners. */
-export const doubled = (world: World, b: Battery): number => (world.raidGround?.warned ? b.gunners : 0);
+/** They are sitting up for her after another raid: where that was, by its name. */
+export interface SittingUp { since: string }
+const SITTING_GUARD = 0.5;
+
+/** The soldiers put into a battery beside its gunners: as many again on a coast that was warned, and half as many where they are sitting up for her. */
+export const guardAdded = (world: World, b: Battery): number => (world.raidGround?.warned ? b.gunners : world.raidGround?.sitting ? Math.round(b.gunners * SITTING_GUARD) : 0);
+/** Whether the sentries keep awake and look for a party; and our own people know it, and will not fight it out. */
+export const awaited = (g: { warned?: Warned; sitting?: SittingUp } | undefined): boolean => !!g?.warned || !!g?.sitting;
 
 /** They turn back if there are so many against each of them, the soldiers of the village being up at the battery first (ESTIMATE: at two to one or less a leader would still try it). */
 const TOO_MANY = 2;

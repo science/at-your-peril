@@ -3,11 +3,12 @@
  * captain, the flaws each officer sees, and the leader's report on his return, in the form that went to the Gazette.
  * (The plan put them in src/exercise/raid-words.ts; the officers' names are the present layer's, so they are here.)
  */
+import type { Battery } from "../orders/battery.ts";
 import type { CouncilItem } from "../orders/raid-council.ts";
 import { planSituation, councilFlaws, councilItems, councilOptions, councilTrips, inOneTrip, nextDark, placesHeWould, royalistsToGo, underTheGuns } from "../orders/raid-council.ts";
 import { partySize, type FlawId, type RaidLeader, type RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
-import { doubled } from "../orders/raid-warned.ts";
+import { guardAdded } from "../orders/raid-warned.ts";
 import { loadsOf, marchFor, raidResult, tripCarries } from "../orders/raid-ashore.ts";
 import { PER_HEAD, PULL_RECKONED } from "../orders/landing.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
@@ -62,7 +63,7 @@ const FLAW_SPEAKER: Record<string, Speaker> = { "first-lieutenant": "first-lieut
 function flawWords(world: World, flaw: FlawId, plan: RaidPlan): string {
   const b = (world.batteries ?? []).find((x) => x.id === plan.battery);
   switch (flaw) {
-    case "too-few": return `${capital(countWords(partySize(plan)))} men are few against a guard of ${countWords(b ? b.gunners - b.down + doubled(world, b) : 0)}, sir, if they're ready for us.`;
+    case "too-few": return `${capital(countWords(partySize(plan)))} men are few against a guard of ${countWords(b ? b.gunners - b.down + guardAdded(world, b) : 0)}, sir, if they're ready for us.`;
     case "long-climb": return "It's a long climb, sir, and the troops in the village are not far off. Once they're alarmed they'll be down on the beach before us.";
     case "boats-in-arc": return "The boats will be under the guns at that place, sir.";
     case "daylight": return "By daylight they'll see the boats coming, sir. After dark would serve better.";
@@ -78,17 +79,21 @@ function beachWait(world: World, plan: RaidPlan): number {
   return loadsOf(world, plan, plan.boats[0]!).slice(1).reduce((s, l) => s + (2 * Math.hypot(place.x - me.x, place.y - me.y)) / PULL_RECKONED + 2 * l.count * PER_HEAD.armed, 0);
 }
 
-/** On a coast that was warned, what they have made ready, and what it means for the party (raid-warned.ts): said of duty, whatever he thinks of his captain. */
+/** On a coast that was warned, or that is sitting up for her, what they have made ready, and what it means for the party (raid-warned.ts): said of duty, whatever he thinks of his captain. */
 function warnedWords(world: World, plan: RaidPlan): string[] {
   const g = world.raidGround, w = g?.warned, b = (world.batteries ?? []).find((x) => x.id === plan.battery);
+  if (g?.sitting && b) return [spoken("first-lieutenant", `${sittingWords(world, g.sitting.since, b)} ${notFoughtOut(plan)}`)];
   if (!g || !w || !b) return [];
   const at = placeOf(world, w.picket.place)?.name ?? "the beach", other = Object.keys(g.climbS).find((id) => id !== w.picket.place), dark = planSituation(world, plan).dark;
-  const guard = `They've been warned, sir. There's a double guard at ${b.name}, ${countWords(b.gunners - b.down + doubled(world, b))} men, and their sentries are awake. The soldiers of the village lie under arms, and will be up with us ${aboutWords(marchFor(g, plan.place))} after the first shot.`;
-  const leads = plan.leader === "first-lieutenant" ? "I shan't" : "I've told him not to", down = plan.leader === "first-lieutenant" ? "I'll bring them" : "he's to bring them";
+  const guard = `They've been warned, sir. There's a double guard at ${b.name}, ${countWords(b.gunners - b.down + guardAdded(world, b))} men, and their sentries are awake. The soldiers of the village lie under arms, and will be up with us ${aboutWords(marchFor(g, plan.place))} after the first shot.`;
   const picket = plan.place !== w.picket.place ? `There's a picket of ${countWords(w.picket.men)} on ${at}, and nobody that we know of where we're to land.`
     : `There's a picket of ${countWords(w.picket.men)} on ${at} itself. ${dark ? "They may not see the boats in the dark, but I shouldn't count upon it" : "They'll see the boats before we touch the sand"}, and then every man of them will be waiting for us at the top.${other ? ` I'd land them at ${placeOf(world, other)!.name}.` : ""}`;
-  return [spoken("first-lieutenant", `${guard} ${picket} We're likelier to be thrown off than we were, and it will cost us more men. ${leads} stand and fight it out under that bank: if they're too many for us ${down} straight down again.`)];
+  return [spoken("first-lieutenant", `${guard} ${picket} We're likelier to be thrown off than we were, and it will cost us more men. ${notFoughtOut(plan)}`)];
 }
+/** What he, or whoever leads them, means to do where they are waited for. */
+const notFoughtOut = ({ leader }: RaidPlan): string => { const own = leader === "first-lieutenant"; return `${own ? "I shan't" : "I've told him not to"} stand and fight it out under that bank: if they're too many for us ${own ? "I'll bring them" : "he's to bring them"} straight down again.`; };
+/** They are sitting up for her since another raid, and she has been seen nowhere else to draw them off: how many he would look for, and what it means. */
+const sittingWords = (world: World, since: string, b: Battery): string => `They'll be sitting up for us here, sir, as they are at every battery since we were ${since === "Erquy" ? "here last" : `at ${since}`}. They've had soldiers in to help the gunners by now, and I'd reckon on ${countWords(b.gunners - b.down + guardAdded(world, b))} men at ${b.name}, and their sentries awake. We're likelier to be thrown off for it, and it will cost us more men.`;
 
 /** Why he would land them where he would, by what the captain has seen or been told: the climb, the village, and the gun that bears on the boats. On a coast that was warned the picket is his reason (`warnedWords`). */
 function placeAdvice(world: World, plan: RaidPlan): string[] {

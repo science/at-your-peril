@@ -4,7 +4,7 @@
  * career out.
  */
 import { counselJudged } from "./council-regard.ts";
-import { pilotOf, serviceDate, type Career } from "./career.ts";
+import { derivedSeed, pilotOf, serviceDate, type Career } from "./career.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
@@ -85,6 +85,19 @@ export function channelNightEnded(c: Career, night: ChannelNight, seed: number):
   const tried = recordAttempt({ ...out, service }, SERVICE);
   tried.service = { ...tried.service, evening: "The night of the 28th was lost, and with it the hundred and twenty men who were waiting upon that beach: the service has failed. (It is to be played again, from the afternoon of the 28th.)" };
   return tried;
+}
+
+/** So many soldiers come off on an ordinary good night in the channel: the middle one of three evenings played as the officers advise (48, 64 and 64; `scripts/channel-as-told.ts`, 2026-12-29). */
+export const ORDINARY_NIGHT = 64;
+
+/**
+ * The landing lost, and passed over by a captain who would not play it again (the user, 2026-12-30: that night alone, and he still plays the week and the pickup): it is taken for an ordinary good one, the four landed on the
+ * 28th and nobody hurt, and by the pilot's channel `ORDINARY_NIGHT` of the soldiers aboard. The mission has no result by it: that is for what he does in the week.
+ */
+export function landingSkipped(c: Career): Career {
+  if (!c.missions[SERVICE]?.honest || servicePart(c) !== "landing") throw new Error("The landing may be skipped only when it has been tried and lost.");
+  const { evening: _lost, landingNight: _date, unsignalled: _left, ...service } = c.service ?? {}, was: Career = { ...structuredClone(c), service }, seed = derivedSeed(c.seed ?? 1, c.missions[SERVICE].attempts);
+  return service.channel ? channelNightEnded(was, { landed: true, brought: ORDINARY_NIGHT }, seed) : landingEnded(was, "landed", seed);
 }
 
 /**

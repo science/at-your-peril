@@ -28,7 +28,7 @@ import { boatName, boatVessel } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
 import { boatLost } from "./boat-lost.ts";
-import { doubled, picketSees, tooMany, type Warned } from "./raid-warned.ts";
+import { awaited, guardAdded, picketSees, tooMany, type SittingUp, type Warned } from "./raid-warned.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { batteryOf, type Battery } from "./battery.ts";
@@ -58,6 +58,8 @@ export interface RaidGround {
   troops: number;
   /** The coast was warned (raid-warned.ts): what the French have made ready. */
   warned?: Warned;
+  /** They are sitting up for her after another raid (raid-warned.ts). Never with `warned`. */
+  sitting?: SittingUp;
   /** The first lieutenant has said why he would land where he would (raid-council.ts): once in the raid. */
   placeSaid?: true;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
@@ -589,8 +591,8 @@ function situation(world: World, r: Raid, b: Battery): RaidSituation {
   return {
     climbS: g.climbS[r.plan.place]!, inArc: false, dark,
     moon: dark && skyLight(world.origin, momentOf(world)).moon.altitude > 0,
-    guard: b.gunners - b.down + doubled(world, b) + (r.picketMet ? g.warned!.picket.men : 0) + (troopsUp ? g.troops : 0),
-    alarmed: !!b.alarm, ...(g.warned ? { watchful: true } : {}), slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
+    guard: b.gunners - b.down + guardAdded(world, b) + (r.picketMet ? g.warned!.picket.men : 0) + (troopsUp ? g.troops : 0),
+    alarmed: !!b.alarm, ...(awaited(g) ? { watchful: true } : {}), slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
     drawing: Math.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
     marchS: marchFor(g, r.plan.place), covered: coversBeach(world, place), boatsS: 0,
   };
@@ -705,7 +707,7 @@ export function stepRaid(world: World): GameEvent[] {
     say("RaidDiscovered", 2);
   }
   // The soldiers of the village at the battery before them: a party that was told of them goes no farther (raid-warned.ts).
-  if (r.stage === "climbing" && g.warned && troopsUp && tooMany(situation(world, r, b).guard, ashoreNow(r, party))) {
+  if (r.stage === "climbing" && awaited(g) && troopsUp && tooMany(situation(world, r, b).guard, ashoreNow(r, party))) {
     r.turnedBack = true;
     goDown(world, r, (t - (r.until - r.climbS!)) / r.climbS!);
     say("RaidTurnedBack", 2);
@@ -714,7 +716,7 @@ export function stepRaid(world: World): GameEvent[] {
     const sit = situation(world, r, b);
     const ready = !!r.discovered || sit.alarmed;
     r.taken = dice.chance(assaultChance(up(r), sit, ready), "raid.assault");
-    const fell = Math.min(ashoreNow(r, party) - (r.taken ? 1 : 0), poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : g.warned ? RAID.assaultLoss.brokenOff : RAID.assaultLoss.lost)));
+    const fell = Math.min(ashoreNow(r, party) - (r.taken ? 1 : 0), poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : awaited(g) ? RAID.assaultLoss.brokenOff : RAID.assaultLoss.lost)));
     fall(world, r, Math.max(0, fell));
     // Heard, the troops march from the assault: by day or against a ready guard always, and no die is drawn; by
     // night, a guard surprised, by half (batteries.md Decided here 12). Repulsed, they are heard going down.

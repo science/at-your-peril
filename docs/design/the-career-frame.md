@@ -101,6 +101,11 @@ player may play it again or skip it. The skip writes what par would: the par let
 answer to a par day), the action gazetted, standing as par moves it; and nothing better. The letter
 says plainly that it stands for the day.
 
+**In mission 2 a landing lost is skipped by itself** (the user, 2026-12-30; `landingSkipped`, `service.ts`). It is taken for an ordinary
+good night: the four landed on the 28th, nobody hurt, and by the pilot's channel sixty-four soldiers aboard (`ORDINARY_NIGHT`). The
+week and the pickup are still to be played, and they decide the mission's outcome. The pickup lost and skipped passes over the whole mission as before, and
+the offer now says so. A landing is never offered for skipping before it is lost, for a night left unfinished counts as no attempt.
+
 ### Standing moved by outcomes (`src/exercise/standing.ts`)
 
 One table per mission of what each outcome writes. For the first command (ESTIMATE, to tune in

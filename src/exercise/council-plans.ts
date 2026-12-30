@@ -8,7 +8,7 @@ import { COVE_DISTRICT } from "./week-attention.ts";
 import { DISTRICTS, passageHours, reachable, type DistrictId } from "./week-bay.ts";
 import { DUSK, homeward, LATEST, morningChoices, NO_LANDING_FORCE, shelters, type Choice } from "./week-day.ts";
 import { MANY, onList, shortOfHands } from "./royalists.ts";
-import { drawnTo, heardOn, sitUpFor } from "./week-feint.ts";
+import { drawnTo, heardOn, seenOff, sitUpFor, wouldDraw } from "./week-feint.ts";
 import { choicesLeft, lastDeed, whenDone } from "./week-three.ts";
 import { isLeeShore, weekDays, type DayLog, type Outcome, type Week } from "./week.ts";
 
@@ -140,7 +140,7 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   // Their officer would have the castle, with people enough for it.
   if (many && !enough && days > 1 && !rest && (week.three || w.force < NO_LANDING_FORCE)) put("royalist", all.find((r) => r.battery === CASTLE && (week.three ? !!whenDone(week, r) : reachable(week.station, w).includes(r.district))));
   // The master would do what the weather lets him.
-  const show = nearest(week, DISTRICTS.filter((d) => isFar(d.id) && !week.log.some((l) => "district" in l.choice && l.choice.district === d.id && (l.choice.kind === "show" || l.outcome === "destroyed"))).map((d): Extract<Choice, { kind: "show" }> => ({ kind: "show", district: d.id })));
+  const show = nearest(week, DISTRICTS.filter((d) => isFar(d.id) && !week.log.some((l) => "district" in l.choice && l.choice.district === d.id && (l.choice.kind === "show" || seenOff(l) || l.outcome === "destroyed"))).map((d): Extract<Choice, { kind: "show" }> => ({ kind: "show", district: d.id })));
   const master = (): void => { if (shelters(w)) put("master", { kind: "anchorage" }, week.three && last ? undefined : far[0]); else if (foul) put("master", OFFING); else if (nowhere && days > 1) put("master", far[0] ?? show[0]); else put("master", ...(show.length && !again ? [show.find((s) => s.district !== (out[0]?.aims[0] as Raid | undefined)?.district) ?? show[0]] : [OFFING])); };
   if (rest || nowhere) master();
   put("pilot", there);
@@ -152,6 +152,9 @@ export function proposals(week: Week, company: Company, facts: readonly CouncilF
   if (out.length < 2) put("french", ...nearest(week, DISTRICTS.map((d): Choice & { district: DistrictId } => ({ kind: "show", district: d.id }))));
   return out.slice(0, 3);
 }
+
+/** Whether a look into a harbour would do for a showing of her: after a raid, with one still to come at another place. */
+export const lookDraws = (week: Week, aim: Choice): boolean => aim.kind === "look" && choicesLeft(week) > 1 && !shortOfHands(week) && standing(week).some((r) => isFar(r.district) && wouldDraw(week, aim.district, r.district));
 
 export type Against = "sitting-up" | "no-landing" | "lee-shore" | "near-the-cove" | "awake" | "late" | "hurt" | "long-way" | "all-night" | "prize-crew" | "forbidden" | "wakes-them" | "shoal-water" | "nobody-looked" | "only-paint" | "a-day-lost" | "cable" | "men-on-a-beach" | "for-nothing" | "back-in-time" | "seen-already";
 export interface Objection { sitter: Sitter; why: Against }
@@ -182,8 +185,8 @@ export function objections(week: Week, company: Company, aim: Choice, by: Plan["
   say("all-night", !there, "master", "order");
   say("long-way", !!d && there && passageHours(week.station, d, w) > 6, "master", "order");
   say("prize-crew", aim.kind === "take", "order", "master");
-  // Far from the cove it is what the first lieutenant wants, that they should be woken.
-  say("wakes-them", aim.kind === "look", ...(d && isFar(d) ? [] : ["order" as const]), "pilot", "master", "order");
+  // Far from the cove it is what the first lieutenant wants, that they should be woken; and nobody speaks against it while they are sitting up at the place that is to be raided next, for it draws them off.
+  say("wakes-them", aim.kind === "look" && !lookDraws(week, aim), ...(d && isFar(d) ? [] : ["order" as const]), "pilot", "master", "order");
   const been = week.log.some((l) => (l.choice.kind === "look" || l.choice.kind === "raid" || l.choice.kind === "take") && l.choice.district === d && l.outcome !== "avoided");
   say("shoal-water", !been && (aim.kind === "look" || aim.kind === "raid") && d !== "frehel" && d !== "saint-cast", "master", "order");
   say("nobody-looked", aim.kind === "raid" && facts.some((f) => f.id === "unseen" && f.about === d), "pilot", "french");

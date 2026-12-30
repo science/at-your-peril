@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { careerAtService } from "../../src/cli/career.ts";
-import { openCareer } from "../../src/cli/career-flow.ts";
+import { flowLine, openCareer } from "../../src/cli/career-flow.ts";
 import { channelNight } from "../../src/cli/channel-night.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
 import { soldiersOf } from "../../src/orders/ferry.ts";
 import { ours } from "../../src/orders/world.ts";
-import { pickupEnded, weekDone } from "../../src/exercise/service.ts";
+import { landingEnded, ORDINARY_NIGHT, pickupEnded, weekDone } from "../../src/exercise/service.ts";
 import { newCareer, type Career, type Service } from "../../src/exercise/career.ts";
 
 function career(service: Partial<Service> = {}): { dir: string; load: () => Career } {
@@ -67,6 +67,28 @@ describe("the night over", () => {
     let at = pickup; for (let i = 0; i < 4; i++) at = pickupEnded(at, "refused"); store.save(at);
     expect(openCareer(store).lines.join(" ")).toMatch(/not yet done.*Play it again/); store.save(pickupEnded(at, "refused"));
     expect(openCareer(store).then).toEqual({ level: "pickup-bay", service: true });
+  });
+  it("lost and then skipped, that night alone is passed over as an ordinary good one: the week is his to play, and the pickup, and what they come to is what counts (the user, 2026-12-30)", () => {
+    const c = career(), lost = night(c.dir); execute(lost.session, "call off the landing"); execute(lost.session, "yes"); lost.career!.quit();
+    const { flow, lines } = openCareer(careerStore("hale", c.dir)), said = lines.join(" ").replace(/\s+/g, " ");
+    expect(said).toMatch(/2\. Skip that night, and no more of the mission/); expect(said).toMatch(/week .*and the pickup .*yours to play/); expect(said).not.toMatch(/par letter/);
+    const r = flowLine(flow, "2"), now = c.load(), m = now.missions["a-particular-service"]!, told = r.lines.join(" ").replace(/\s+/g, " ");
+    expect(m).toEqual({ attempts: 1, honest: true }); expect(now.path[0]).toBe("a-particular-service"); expect(now.letters).toHaveLength(0);
+    expect(now.service).toMatchObject({ part: "week", landed: "landed", landingNight: 28, week: { day: 1, killed: 0, wounded: 0, royalists: { came: ORDINARY_NIGHT, fit: ORDINARY_NIGHT } } });
+    expect(told).toMatch(/passed over/); expect(told).toMatch(/sixty-four soldiers/); expect(flow.stage.kind).toBe("week");
+    // The rest is judged by what he does in it.
+    expect(pickupEnded(weekDone(now), "taken-off").missions["a-particular-service"]!.outcome).toBe("empty");
+    const done = structuredClone(now); done.service!.week!.targets.brehat = "destroyed"; expect(pickupEnded(weekDone(done), "taken-off").missions["a-particular-service"]!.outcome).toBe("approved");
+  });
+  it("so is the older landing, when its three nights are gone", () => {
+    const c = career({ channel: undefined, landingNight: 30 } as never), store = careerStore("hale", c.dir); store.save(landingEnded(c.load(), "not-landed", 1));
+    const { flow, lines } = openCareer(store); expect(lines.join(" ").replace(/\s+/g, " ")).toMatch(/2\. Skip the landing, and no more of the mission/);
+    flowLine(flow, "2"); expect(c.load().service).toMatchObject({ part: "week", landed: "landed", landingNight: 28 }); expect(c.load().service!.week!.royalists).toBeUndefined(); expect(c.load().missions["a-particular-service"]!.outcome).toBeUndefined();
+  });
+  it("the pickup lost and skipped is the end of the mission, and he is told so", () => {
+    const c = career(), store = careerStore("hale", c.dir); let at = weekDone({ ...c.load(), service: { ...c.load().service, part: "week" } }); for (let i = 0; i < 4; i++) at = pickupEnded(at, "refused"); store.save(at);
+    const { flow, lines } = openCareer(store), said = lines.join(" ").replace(/\s+/g, " "); expect(said).toMatch(/2\. Skip the pickup, and end the mission: the whole of it will count as par, whatever you did in the week/); expect(said).not.toMatch(/par letter/);
+    flowLine(flow, "2"); expect(c.load().missions["a-particular-service"]!.outcome).toBe("skipped");
   });
   it("left with her shut in among the sands, the night is not over, and nothing is written of it yet", () => {
     const s = night(career().dir).session, w = s.clock.world; landed(s, 80); Object.assign(ours(w).ship, onTheLine(0)); w.t = 12 * 3600;

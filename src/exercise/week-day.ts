@@ -223,7 +223,7 @@ function alarmAlong(att: Attention): void {
 const roused = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - REST) / (1 - REST));
 
 /** The same for a raid, without what is counted already in their sitting up for it. */
-const rousedForRaid = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - noiseCounted(week, d) - REST) / (1 - REST));
+export const rousedForRaid = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - noiseCounted(week, d) - REST) / (1 - REST));
 
 /** What they made of it afterwards: beaten off by people who had sat up for them, or carried because the guard had been marched away to where she was shown (week-feint.ts). */
 function feintTold(week: Week, d: DistrictId, outcome: Outcome): string {
@@ -552,10 +552,11 @@ export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>
   if (r.seen !== false) alarmAlong(att);
   if (r.state === "destroyed") week.targets[choice.battery] = "destroyed";
   const cost = (both?.words ?? costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "") + (alone ? alone.words : "")) + (who ? whom(who) : "") + (who?.leader ? ` The ${who.role!.replace("-", " ")} is ${who.leader === "killed" ? "dead" : "among the wounded"}.` : ""), end = (o: Outcome, said: string) => endDay(week, choice, "in-hand", o, said, undefined, undefined, { ...done, ...(night ? { dark: true as const } : {}) });
-  if (r.state === "destroyed") return end("destroyed", `${capital(name)} is done for, sir: the guns spiked and the magazine blown. ${cost}`);
+  const told = (o: Outcome): string => feintTold(week, choice.district, o);
+  if (r.state === "destroyed") return end("destroyed", `${capital(name)} is done for, sir: the guns spiked and the magazine blown. ${cost}${told("destroyed")}`);
   if (r.state === "spiked") return end("spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again within the day. ${cost}`);
   if (r.ended === "left" && !lost && !r.wounded) { if (r.seen !== false) done.woke = true; return end("withdrawn", `We went in for ${name}, sir, and brought the party off again without carrying it. ${cost}`); }
-  return end("beaten-off", `We tried ${name}, sir, and were beaten off. ${cost}`);
+  return end("beaten-off", `We tried ${name}, sir, and were beaten off. ${cost}${told("beaten-off")}`);
 }
 
 /** Who fell on a raid in hand, as the level counts them, their sergeant among the marines if he led. */

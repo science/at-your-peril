@@ -38,7 +38,7 @@ export interface RaidSituation {
   /** The battery's men. */
   guard: number;
   alarmed: boolean;
-  /** A coast that was warned: the guard keeps awake, and looks for a party as an alarmed one does; but it has seen nobody yet. */
+  /** A coast that was warned, or that is sitting up for her: the guard keeps awake, and looks for a party as an alarmed one does; but it has seen nobody yet. */
   watchful?: boolean;
   /** Driven from its guns by the ship's fire. */
   slackened: boolean;
