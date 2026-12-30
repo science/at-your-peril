@@ -1718,7 +1718,7 @@ spire, a tree, a rock, a mill. This is used in the level pilots-channel, and by 
   tell me when the spire and the tree are 84 degrees apart
                                 (or: when the spire bears southeast half south) he sings out at it
   how do the marks stand?       whether the rock and the mill are in one, or which way to go
-  is there water on the bar?    when, how far, and how long the light serves; "where is the bar?"
+  is there water on the bar?    when, and how far; "where is the bar?"; "when must we weigh?"
   lie off                       too early for the water: full and by, off the land. Do not heave to
 
 Finding a place: sail with one mark held on its bearing until the angle to the other comes right.

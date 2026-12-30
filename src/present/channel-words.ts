@@ -148,6 +148,13 @@ export const jollyAway = (world: World): string | null => pilotAway(world) || jo
 /** What it costs to have the jolly boat at the beach when the ship goes out in the dark. */
 export const NO_LIGHT = "But she can't be in two places: with her at the beach there's no light at the bar for us to go out by.";
 
+/** "Can the boats meet us outside?": that it can be done, and nothing ordered. */
+export function meetOutQuestion(world: World): string {
+  if (!world.channel) return "There's no bar here to meet them outside of, sir.";
+  if (outsideTheBar(world)) return "We're outside the bar now, sir, and they'll come to us here.";
+  return "They can, sir: there's water on the bar for the boats long after it has shut on the ship. It's a long pull for them in the dark, with the boats full. (have the boats meet us outside)";
+}
+
 /** "Have the boats meet us outside" (channel-meet.ts): done, and what there is against it. */
 export function meetOutsideWords(world: World, r: Meets): string {
   if (r.ok) return `${r.away ? "Aye aye, sir. They don't know of it, but they'll see that we're gone when they come off, and pull out after us over the bar." : "Aye aye, sir. They'll come out to us over the bar, and not look for us in the pool."} It's a pull of ${rangeWords(r.nm)} in the dark with the boats full, and we'll have no news of them till they're alongside.${r.dark ? ` ${NO_LIGHT.replace("But she", "And the jolly boat")}` : ""}`;

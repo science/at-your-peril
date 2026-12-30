@@ -48,7 +48,7 @@ export function tripsAnswer(world: World): string {
   const room = t.boats.reduce((n, b) => n + b.trips! * b.holds, 0);
   if (!room) return `There's no time for another, sir, if the ship's to be out over the bar on this tide. There are ${still}.`;
   const can = list(t.boats.map((b) => `${trips(b.trips!)} ${b.trips ? "of" : "for"} the ${b.name}`));
-  const end = room >= t.left ? `That's time enough for the ${still}, if we keep them at it` : `That's ${countWords(room)} at the most, and there are ${still}`;
+  const end = room >= t.left ? `That's time enough for the ${still.replace(/^an? /, "")}, if we keep them at it` : `That's ${countWords(room)} at the most, and there are ${still}`;
   return `${each(t.boats)}. To be out over the bar we must weigh by ${tillWords(t.by)}, and till then there's time for ${can}. ${end}.`;
 }
 

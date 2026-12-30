@@ -748,6 +748,8 @@ const BAR_PLACE = /^(?:where(?: exactly)?(?: is|'s) bar(?: located| lying| from 
 const WEIGH_BY = /^(?:when (?:does|will) bar (?:shut|close)|(?:how long|when)(?: is it)? (?:till|until|before) bar (?:shuts|closes)|(?:when|by when|what time|at what time|by what time|how soon) (?:must|should|do|shall|ought) (?:we|she) (?:to |have to )?(?:be (?:out|gone|away|off|under way)|go(?: out)?|get (?:out|away|under way)|leave|weigh(?: anchor)?|start|sail)|how (?:long|late|much longer) (?:can|may|dare|could|should|shall) we (?:stay|lie|wait|remain|stop|leave it)|how long (?:will|would|does|should) (?:it )?(?:take )?(?:us |her )?(?:to )?(?:take )?(?:us |her )?(?:to )?(?:get|be|go|work|bring)(?: (?:us|her))? out)(?: (?:here|in here|in pool|at anchor|of here|of pool|over bar|by|from here|to sea|of this|again|for))*$/;
 /** "Can we anchor outside the sands?": what would come of it, and nothing done. */
 const LIE_OUT = /^(?:(?:can|could|may|might|should|shall) we|is it (?:possible|safe) to|what if we)(?: (?:not|just))? (?:anchor|lie|stay|stop|wait|come to an anchor|let go)(?: (?:at anchor|instead))? (?:outside|off|clear of|without)(?: (?:of|sands|bar|here|entry|there))*(?: instead)?$/;
+/** "Can the boats meet us outside?": a question of the meeting, which is not ordered by it (meet-outside.ts has the order). */
+const MEET_OUT = /^(?:can|could|will|would|might) (?:(?:both |2 )?boats?|cutter|jolly boat|they|she) (?:be able to )?(?:(?:meet|join|rejoin|find|follow|come (?:out )?(?:to|after)) us(?: (?:out(?:side)?|over bar|under way|at sea|of|clear of|sands|beyond|bar))+|catch (?:us )?up(?: with us)?(?: (?:under way|out(?:side)?|over bar|at sea))*)$/;
 const TO_POOL = /^(?:(?:how far(?: off)?|where)(?: is|'s) pool|(?:make|steer|stand in|head) for pool|(?:take|bring|carry|get) (?:us|her) (?:in|into|in to|up to|to) pool|(?:stand|go|sail) (?:in|into|in to|up to) pool|(?:come to an anchor|anchor|let go anchor|drop anchor) in pool)(?: now)?$/;
 const JOLLY_WHERE = /^(?:where(?: is|'s) (?:jolly[ -]?boat|pilot)|is (?:jolly[ -]?boat|pilot) (?:at|on) (?:bar|her station|the bar)(?: yet)?)(?: now)?$/;
 
@@ -823,6 +825,7 @@ function readMeasure(said: string, ctx: ParseContext): DeckIntent | null {
   if (ctx.marks.some((m) => m.place && m.id === "entry")) {
     const bar = said.replace(SAND_BAR, "bar");
     if (WEIGH_BY.test(bar)) return { kind: "measure", what: "weigh-by" };
+    if (MEET_OUT.test(bar)) return { kind: "measure", what: "meet-out" };
     if (LIE_OUT.test(bar)) return { kind: "measure", what: "lie-out" };
     if (BAR_PLACE.test(bar)) return { kind: "measure", what: "bar-place" };
     if (BAR_WATER.test(bar) || BAR_ELSE.test(bar)) return { kind: "measure", what: "bar" };

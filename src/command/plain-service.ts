@@ -322,6 +322,9 @@ const CHANNEL: readonly Row[] = [
   [/^(?:turn|swing|point|get|bring) (?:her|ship|us)(?: head)?(?: (?:round|around|turned round))?(?: to)?(?: (?:face|point))? ?(?:out|to sea|out to sea|to entrance|at entrance|at bar)$|^get her head round$|^turn her head$|^row her (?:round|out)$|^row ship out$/, "turn her head out"],
   [/^(?:use|out|get out|put out|man) oars$|^get oars out$/, "out sweeps"],
   [/^(?:wait|stay)(?: here)? (?:for|until|till) (?:last boat|they are all aboard|(?:they're|they are) all (?:off|aboard))$/, "wait for the boat"],
+  [/^(?:anchor|come to an anchor|bring to|bring up|let go(?: anchor)?|drop anchor) (?:when|once|as soon as) (?:we are|we're|she is|she's|we get|we come) (?:in|into|in to|to) pool$/, "anchor in the pool"],
+  [/^(?:stand|go|sail|run) (?:in|on|in to|into)(?: (?:to|for|towards?))? cove$/, "make for the cove"],
+  [/^(?:1|another|1 last|a last|last)(?: more)? (?:boat|boatload|load|trip)(?: more)?(?: (?:and|then|and then) (?:we|we'll|we will) (?:go|leave|weigh|be off|be gone))?$/, "send the cutter for soldiers"],
   [/^(?:how many|where are) soldiers$/, "how many are left"],
   [/^are boats (?:back|in|aboard|alongside)(?: yet)?$/, "where are the boats"],
 ];

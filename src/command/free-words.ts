@@ -193,6 +193,8 @@ function piecesRead(pieces: string[], ctx: ParseContext, reads: (line: string) =
     const said = normalise(p).text;
     // To lie to again once she is off the sand, for the boats: the first lieutenant asks it when she is clear of it.
     if (ctx.lieOff && ctx.outward && out.length && /^(?:and |then )*(?:stop|heave to|lie to|wait)(?: (?:again|there|out there|for .*))+$/.test(said)) continue;
+    // "One more boatload, and then we go": what he means to do after it, and is asked of when the boat is back.
+    if (/^send .* for soldiers$|\b(?:boatload|load|trip|boat)(?: more)?$/.test(out.at(-1) ?? "") && /^(?:and |then )*(?:we|we'll|we will|we shall|we're|we are) (?:go|leave|weigh|off|be off|gone|be gone|away)$/.test(said)) continue;
     if (!said || ASIDE.test(said) || ASIDE.test(said.replace(LEAD, ""))) continue;
     const got = one(p);
     if (got) { if (out.at(-1) !== got) out.push(got); }

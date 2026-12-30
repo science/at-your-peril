@@ -26,6 +26,10 @@ it once after the rebase, because where both sides changed the same lines both v
 - **No blow in a week of three choices** (`drawWeather`). `shelters` can never be true there, so "Ride out the blow", its council words and the `gale` trial morning are now for older weeks only.
 - **Found:** the attention by itself hardly ever made a second raid harder. It halves every quiet day, and a neighbour hears a third of the noise.
 
+## The questions of a captain in the pool (2026-12-29)
+
+`measure` has three more: `weigh-by` ("when must we weigh?", "how long can we stay?"; the hour by `GETTING_OUT` and the bar), `lie-out` ("can we anchor outside the sands?") and `meet-out` ("can the boats meet us outside?"). The last two are questions, so nothing is ordered: each answer ends with the order that does it. The words are in `channel-words.ts`, the readings in `deck-lexicon.ts`, the test in `test/orders/channel-weigh-by.test.ts`. "One more boatload" sends the cutter; "anchor when we are in the pool" is "anchor in the pool".
+
 ## "Give me ten minutes of peace, and wake me if anything happens" (2026-12-29)
 
 `leftAlone` (`src/command/left-alone.ts`), asked at the head of `runLine` (`session.ts`), so by both paths: with a time it is `wait N`, with none it is `next`, and "I'll be below" before it sends him down as the clock runs. A thing that is named ("when the light shows", "when we are off the cove") is left to the waits, which read it already.

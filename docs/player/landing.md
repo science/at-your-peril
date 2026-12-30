@@ -508,6 +508,8 @@ so ask how the marks stand at once, and go on asking.
 **If the light goes while you are in the channel,** the marks go with it. The pilot then says once how far on the pool was and how the marks stood when he last had them, and gives you the line by the compass.
 He can tell you no more than that: neither where she is now, nor which side of the line. The leadsman can help: the deeper water is the channel.
 
+**What to ask at anchor in the pool.** "When must we weigh?" has the pilot give the hour to be under way, to be out before the bar shuts. "How many trips can we make?" is the first lieutenant's to answer. "Can the boats meet us outside?" and "can we anchor outside the sands?" are questions: you are told what comes of it and the order for it, and nothing is done.
+
 **What to ask on the way.** "Can we lay the entry on this tack?" and "when should we tack for the entry?" have the master give the boards to it. "When does the bar shut?" has the pilot give the hours of water on the bar.
 
 **When you don't know what to do.** "What would you advise?" gives the boards to the entry by daylight, and at the entry the line and the course for it. "Take us in" makes for the entry, and there gives the line. "Next" has the first
