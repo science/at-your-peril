@@ -51,7 +51,7 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - **On the roadmap, not now:** asking for it costs the captain some of his officers' regard, and he is told so before it is drawn.
 - **"Hoist out both boats"** does what a yes to the first lieutenant's own offer does.
 
-### T281. The faces, judged for the first time (the user, 2026-12-29) *Waits for a session on the host, with dev-1 shut down.*
+### T281. The faces, judged for the first time (the user, 2026-12-29) *The recipes are ready; the rest waits for a session on the host, with dev-1 shut down.*
 
 - **D'Auvergne: neither.** "They resemble Ashby too much. I think the nose. Try to make him more of an aristocratic frenchman." So neither the first nor "Bouillon".
 - **The count, the chevalier and Mademoiselle Corlay stand.**
@@ -60,6 +60,15 @@ The user: "We need a reason why the captain can't just take the ship out into de
 - **The master a little stouter and jollier,** his face red from a life at sea; no beard, and "not that fat".
 - **Mr Ashby in the wide pictures: two versions of each,** one with him and one with the officer who has his place. That is two paintings more.
 - "I'll review more photos later": the rest of `look.html` is not yet judged, and nothing is painted till it is.
+- **Made ready on dev-1, 2026-12-29:** the recipes (`tools/scene/unreal/people.py`: `PrinceOne`, `PrinceTwo`, `PrinceThree`; `AbbeOne`, `AbbeTwo`; `Renouf` and `Penhallow` changed) and their looks in `tools/scene/cards.json`. None of them has been seen yet: they are guesses from the sheet of ready-made faces.
+
+**On the host, in this order**
+1. The quick sheet, some minutes and no money: `sheet.py` with `CAST=PrinceOne,PrinceTwo,PrinceThree,AbbeOne,AbbeTwo,Renouf,Penhallow BUILD=1`, with Ashby and Count beside them. Mend the mixes there till nobody is like anybody else, Ashby's nose above all.
+2. The user chooses from that sheet, before anything slow is done. The chosen ones take the names `Dauvergne` and `Abbe`.
+3. The four built for film (`born.py`, `cine.py`), their coats cut again where the body is another (d'Auvergne's lap and standing coats, the abbé, Renouf, the master), and every picture with one of them taken again: the castle, the gangway, the supper, the council, the breakfast. The abbé is the smallest of the four passengers now.
+4. The wide pictures with Mr Ashby (`gangway-lantern`, `supper-table`) once more with his successor. He is Mr Lisle or Mr Sayle, by the captain's choice (`following.ts`). Neither is made, and Mr Sayle has no looks written.
+
+**For the user:** the master's old painting among the memories (`mem-master`) shows a lean man. With the new face it should be painted again, about 5 cents. And when Mr Lisle is moved up, should the second version show him, and a third Mr Sayle?
 
 ### T276. The work moved back from the host to dev-1 (the user, 2026-12-29)
 
