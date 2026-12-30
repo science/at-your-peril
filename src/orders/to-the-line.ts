@@ -68,6 +68,9 @@ export function questionLine(world: World, specs: OrderSpec[]): GameEvent | null
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
+/** The master has the matter of the line in hand: he is pulling her up to it by order, or his question of it is open. Nobody gives another counsel beside his. */
+export const hisLine = (world: World): boolean => !!aimAbout(world, LINE) || world.officers.inquiry?.kind === "line-first";
+
 /** Under her sweeps in there with no sail set, she lies where she is to be pulled up to the line before any is: the master's counsel, and nobody is to give another beside it. */
 export function lineFirst(world: World): boolean {
   const lee = whyNotPulled(world) === null && sweepsOut(ours(world)) ? toLeeward(world) : null;

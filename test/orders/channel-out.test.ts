@@ -9,7 +9,10 @@ import { contextFor } from "../../src/command/context.ts";
 import { interpretOffline } from "../../src/command/interpret.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { byTheLine, onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
+import { channelStep } from "../../src/orders/channel-aims.ts";
 import { sailsSet } from "../../src/orders/channel.ts";
+import { aimAbout } from "../../src/orders/kept.ts";
+import { LINE } from "../../src/orders/to-the-line.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { aimsInHand } from "../../src/present/aims-in-hand.ts";
 import { keptWorld } from "../support/kept.ts";
@@ -158,6 +161,20 @@ describe("sail ordered with no way on her and the lee sand close", () => {
     const said = say(s, "steer south by east") + say(s, "wait 1");
     expect(said).toMatch(/left off pulling her up to the line, sir\. The sail's not set yet/);
     expect(s.clock.world.kept ?? []).toEqual([]);
+  }, 60_000);
+});
+
+describe("one counsel on the way out, and it is the master's (docs/review/mission-2-night-of-the-28th.md, \"Left\", 6)", () => {
+  const ashore = (off: number) => { const s = turned(off), w = s.clock.world; say(s, "weigh anchor"); until(s, () => !ours(w).crew.moored, 15);
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); w.service!.ended = "landed"; return s; };
+  it("being pulled up to the line by the captain's order, the first lieutenant asks neither for that again nor for the topsails there and then", () => {
+    const s = ashore(50), w = s.clock.world; say(s, "pull her up to the line");
+    for (let i = 0; i < 20 && aimAbout(w, LINE); i++) { const step = channelStep(w)!; expect(step.remind).toBeUndefined(); expect(step.aim).toMatch(/master is pulling her up to the line/); expect(say(s, "what would you advise?")).not.toMatch(/I'd set the topsails/); say(s, "wait 0.5"); }
+    expect(aimAbout(w, LINE)).toBeFalsy(); expect(channelStep(w)!.aim).toMatch(/Take her out by the channel/);
+  }, 60_000);
+  it("the master's question open, the first lieutenant does not ask for the topsails over it as she gathers way", () => {
+    const s = ashore(-5), w = s.clock.world, me = ours(w); Object.assign(me.ship, onTheLine(0, -5), { u: 0, v: 0 }); say(s, "set the topsails"); expect(w.officers.inquiry?.kind).toBe("line-first");
+    me.ship.u = 0.8; expect(channelStep(w)!.remind).toMatch(/the master would have her pulled up to the line.*\(pull her up to the line; set the topsails\)/);
   }, 60_000);
 });
 

@@ -20,7 +20,7 @@ export function onSandWords(f: Facts): string {
 
 /** The first lieutenant, the tide being lost. */
 export function tideLostWords(f: Facts): string {
-  if (f.yet) return "The bar's shut, sir, and she'll not get out before the morning tide. There's time to land them yet, and to bring men off.";
+  if (f.yet) return `The bar's shut, sir, and she'll not get out before the morning tide. ${f.dry ? "The water has left that beach too: if the four are to be landed it must be over the mud, and there's no bringing any of the soldiers off." : "If the four are to be landed they must go at once, for the water's leaving that beach, and there'll be no water to bring any of the soldiers off."}`;
   return f.sand ? "We've lost this tide, sir. At low water I can get both bowers carried out over the sand on men's shoulders, and we'll heave her off with the morning tide. Shall I see to it?"
     : "The bar's shut, sir, and she'll sit down here when the water leaves her. Shall I make her ready for it, and we'll take her out on the morning tide?";
 }

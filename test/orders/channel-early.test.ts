@@ -287,11 +287,20 @@ describe("the entry not laid off yet", () => {
 describe("what nobody said, and what was said too often", () => {
   const anchored = (t: number): World => { const w = put(0, 0, t); Object.assign(ours(w).ship, { u: 0 }); for (const s of Object.values(ours(w).ship.sails)) s.stage = "furled"; execute(createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), "let go the anchor"); return w; };
   it("shut in with the four aboard yet: the first lieutenant says so, and the landing goes on", () => {
-    const w = anchored(at(20, 10)), lost = () => sandChecks(w).filter((x) => x.kind === "tide-lost");
+    // The bar shuts at a quarter past seven, and at about half past the water leaves the beach (T277).
+    const w = anchored(at(19, 20)), lost = () => sandChecks(w).filter((x) => x.kind === "tide-lost"), words = () => tideLostWords(lost()[0]!.facts as Record<string, string>);
     expect(lost()).toMatchObject([{ proposal: null, facts: { yet: "yes" } }]);
-    expect(tideLostWords(lost()[0]!.facts as Record<string, string>)).toMatch(/bar's shut.*time to land them/);
+    expect(words()).toMatch(/bar's shut.*four.*go at once/); expect(words()).toMatch(/no water to bring any of the soldiers off/); expect(words()).not.toMatch(/bring men off|stand out/);
+    // Their light answered, it is still theirs to be landed after that, but over the mud.
+    w.lanterns![0]!.answered = at(19, 21); w.t = at(20, 10);
+    expect(lost()).toMatchObject([{ proposal: null, facts: { yet: "yes", dry: "yes" } }]); expect(words()).toMatch(/water has left that beach/); expect(words()).not.toMatch(/time to land them/);
     Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true });
     expect(lost()).toMatchObject([{ proposal: { kind: "morning-tide" } }]);
+  });
+  it("shut in, the four aboard, and their light never answered while there was water: there is no landing now, and nobody asks to stand out to sea over a bar that is shut", () => {
+    const w = anchored(at(20, 10));
+    expect(sandChecks(w).filter((x) => x.kind === "tide-lost")).toMatchObject([{ proposal: { kind: "morning-tide" } }]);
+    const step = channelStep(w)!; expect(step.aim).toMatch(/no water left for a boat.*bar is shut till .*morning tide/); expect(`${step.aim} ${step.remind ?? ""}`).not.toMatch(/stand out to sea/i);
   });
   it("the men at the sweeps are not to be relieved while she lies at anchor", () => {
     const w = anchored(at(18, 0)), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });

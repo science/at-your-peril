@@ -13,7 +13,7 @@ import { entryUnlaid, POOL_ANGLE } from "./channel-entry.ts";
 import { aboutWords, countWords } from "../core/words.ts";
 import { outCourse } from "./channel-lead.ts";
 import { aimAbout } from "./kept.ts";
-import { LINE, lineFirst } from "./to-the-line.ts";
+import { hisLine, LINE, lineFirst } from "./to-the-line.ts";
 import { ferryLeft, soldiersGone, soldiersOf, tripsTillGone } from "./ferry.ts";
 import { backWithFour, tripsFor } from "./trips.ts";
 import { landingStep } from "./landing-aims.ts";
@@ -186,8 +186,10 @@ export function channelStep(world: World): LevelStep | null {
     }
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
     if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
+    // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails, before she was there (T277).
+    if (aimAbout(world, LINE)) return { aim: `The master is pulling her up to the line: the topsails may be set there, and then ${out}, before the bar shuts at ${shuts}.` };
     // One counsel, and it is the master's: he would have her up to the line first, and the first lieutenant asked for the topsails there and then (a newcomer's play, 2026-12-28).
-    if (sailServes(world, sweeps) && lineFirst(world)) return {
+    if (sailServes(world, sweeps) && (hisLine(world) || lineFirst(world))) return {
       aim: `Have the master pull her up to the line under the sweeps, and the topsails set there: then ${out}, before the bar shuts${barLeft(world) ? `, ${barLeft(world)} from now` : ` at ${shuts}`}.`,
       remind: `There's no room for her to pay off in where she lies, sir: the master would have her pulled up to the line with the sweeps, and the topsails set there. There's water on the bar till ${shuts}, and none after it. Shall he? (pull her up to the line; set the topsails)`,
     };
@@ -222,6 +224,8 @@ export function channelStep(world: World): LevelStep | null {
   // The captain means to do it with the boats, or nothing else is left tonight: she lies outside for them.
   const lies = lyingOutside(world);
   if (lies) return lies;
+  // Shut in with the four aboard, and no water left for a boat: there is no landing, nor any standing out to sea till the morning (T277).
+  if (shut && friendsGone(world) && !onErrand(world, "land")) return { aim: `There is no water left for a boat to come to the beach, and the bar is shut till ${aboutTimeWords(shut.opens)}: lie in the pool, and go out on the morning tide.` };
   // At anchor in the channel and not in the pool: the landing goes on from there, but the ground dries under her.
   const sits = me.crew.moored && stage === "line" && !outsideTheBar(world) && !landed ? sitsDownAt(world) : null;
   if (sits !== null) {
