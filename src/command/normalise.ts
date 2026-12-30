@@ -29,7 +29,7 @@ const TRAILING = new RegExp(`\\s*,\\s*${ADDRESS}\\s*[.!?]*$`, "i");
 const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the\\s+)?${ADDRESS}\\s+(?:to\\s+)?`, "i");
 
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
-const OPENERS = /^(very well|now then|right then|well then|right(?! (?:a (?:bit|little|touch)|\d+ (?:points?|degrees?))\b)|(?:ok|okay|alright|oh|actually|on second thoughts?|no wait|i(?:'ve| have) changed my mind)(?= \S))\b/;
+const OPENERS = /^(very well|now then|right then|well then|right(?! (?:a (?:bit|little|touch)|\d+ (?:points?|degrees?))\b)|(?:ok|okay|alright|oh|actually|on second thoughts?|no wait|i(?:'ve| have) changed my mind)(?= (?!about\b)\S))\b/;
 
 /** "No, heave to", "yes, make for the cove": a refusal or a yes said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
 const REFUSED = /^\s*(?:no|nay|yes|aye|not yet)\s*(?:,\s*(?:sir|mr\.? [a-z]+)\s*)?[,;:.!]\s*(?:and\s+)?(?=[a-z])/i;
