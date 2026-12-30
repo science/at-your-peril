@@ -14,10 +14,14 @@
 import { byTheLine, onTheLine } from "../coast/pilots-bay.ts";
 import { depthAt, tideHeight, tideTurns } from "../coast/coast.ts";
 import { norm180, norm360 } from "../core/angles.ts";
-import { BAR_FROM, barWater, channelStage, OUT, WELL_OUT, guideAway } from "./channel.ts";
+import { BAR_FROM, barWater, channelStage, OUT, ridesToAny, sailsSet, WELL_OUT, guideAway } from "./channel.ts";
 import { noticed, type FindingKind } from "./findings.ts";
 import { flatDries, GETTING_OUT, soldiersOf } from "./ferry.ts";
 import { errandBoat, onErrand } from "./landing.ts";
+import { aimAbout } from "./kept.ts";
+import { tableSpeed } from "./objectives.ts";
+import { pilotSet } from "./pilot-aboard.ts";
+import { KNOT } from "../core/units.ts";
 import { friendsGone } from "./lanterns.ts";
 import { gunServed } from "./field-gun.ts";
 import { boatName } from "./boats.ts";
@@ -122,14 +126,46 @@ export function onSand(world: World): OnSand | null {
 
 /** Within so much of the way out (deg), with so much way on her (m/s), she is going out; and so much under her keel is enough to go over with (m), though he would not start with it. ESTIMATES. */
 const GOING_OUT = 60, HAS_WAY = 0.5, SCRAPES_BY = 0.05;
+/** How long (s) she will be in getting down to the bar at the way she has, helped or hindered by the set as the pilot has it; and so much way (m/s) through the water she would want to be there in `left` (s). */
+function downToBar(world: World, left: number): { secs: number; wants: number } {
+  const c = world.channel!, v = ours(world).ship, out = ((c.line + 180) * Math.PI) / 180, far = Math.max(0, byTheLine(v).along - c.bar.along), s = pilotSet(world, v);
+  const set = s.east * Math.sin(out) + s.north * Math.cos(out), way = v.u * Math.cos((v.heading * Math.PI) / 180 - out) + set;
+  return { secs: far / Math.max(0.05, way), wants: far / Math.max(1, left) - set };
+}
+/** Water enough at the bar at an hour to float her over, though not what he would start with. */
+const scrapesBy = (world: World, t: number): boolean => { const c = world.channel!; return tideHeight(world, t, onTheLine(c.bar.along)) >= c.bar.dries + draughtOf(ours(world)) + SCRAPES_BY; };
+
+export interface RunForBar {
+  /** Till she is down to it at the way she has, and till it shuts (s). */
+  secs: number; left: number;
+  /** In time; after his hour, and with water enough yet; or too late, as she goes. */
+  how: "in time" | "just" | "late";
+  /** Her way through the water, what she would want to be there in time, and what the master's table gives her under plain sail on the way out (kn). */
+  kn: number; wants: number; best: number;
+  sails: boolean; pool: boolean;
+}
+/** Under way for the bar with water on it yet: whether she will be over it before it shuts, by her speed, the set as the pilot has it and the tide (T284: he gave the minutes left, and not whether she could be there in them). Null, she is not going down to it. */
+export function runForBar(world: World): RunForBar | null {
+  const c = world.channel, v = ours(world), bar = barWater(world), stage = channelStage(world), out = c ? norm360(c.line + 180) : 0;
+  if (!c || !bar || !(stage === "pool" || stage === "line") || ridesToAny(v) || v.ship.aground || world.t < bar.from || world.t >= bar.until || !landingDone(world)) return null;
+  // Sail being set, or the master pulling her up to the line to set it: her way now is nothing to go by.
+  if (v.sailOrder?.status === "active" || aimAbout(world, "line")) return null;
+  if (byTheLine(v.ship).along <= c.bar.along || Math.abs(norm180(v.ship.heading - out)) > GOING_OUT) return null;
+  const left = bar.until - world.t, { secs, wants } = downToBar(world, left);
+  return {
+    secs, left, how: secs <= left ? "in time" : scrapesBy(world, world.t + secs) ? "just" : "late", kn: v.ship.u / KNOT, wants: wants / KNOT,
+    best: tableSpeed(v.cls, "plain sail", world.wind.meanSpeed / KNOT, Math.abs(norm180(world.wind.meanDir - out))) ?? 0, sails: sailsSet(v), pool: stage === "pool",
+  };
+}
+
 /**
  * The hour he gave for the bar is gone by, and she is coming down to it under way: he kept a foot in hand, and there is water to float her over yet when she gets there. Given
  * up for the night here, she was let sit down on the sand with the sea two cables ahead of her (played as told, 2026-12-28).
  */
 function clearsYet(world: World): boolean {
-  const c = world.channel!, v = ours(world), { along } = byTheLine(v.ship);
+  const c = world.channel!, v = ours(world);
   if (v.crew.moored || v.ship.aground || v.ship.u < HAS_WAY || Math.abs(norm180(v.ship.heading - c.line - 180)) > GOING_OUT) return false;
-  return tideHeight(world, world.t + Math.max(0, along - c.bar.along) / v.ship.u, onTheLine(c.bar.along)) >= c.bar.dries + draughtOf(v) + SCRAPES_BY;
+  return scrapesBy(world, world.t + downToBar(world, 1).secs);
 }
 
 /** The bar has shut with her inside it, tonight's tide being done; null with no channel, before the tide, and outside or to seaward of it, where she may go when she likes, or going out over it yet. */

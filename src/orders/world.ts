@@ -506,7 +506,7 @@ export interface Vessel {
   /** The longest that she has lain on the ground (game time, s): from when, and till when she came clear of it (ground.ts). */
   layAground?: { from: number; to: number };
   /** Her last touch that was told, and how many before it followed close on one another: she is bumping (ground.ts, BUMPING). */
-  bumped?: { t: number; times: number };
+  bumped?: { t: number; times: number; /** When she last came off the ground. */ lifted?: number };
   /** The last cast of the lead, as the master has it (lead.ts). */
   sounded?: Sounded;
   /** A cast of the deep-sea lead asked for (deep-sea.ts). */

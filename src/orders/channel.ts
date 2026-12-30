@@ -167,8 +167,8 @@ export function standsOutOver(world: World): boolean {
 
 /**
  * The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: the distance, and three and a half knots. More than the master's three, from which she
- * brings up well enough: told at three to have the sail off her, she drifted short of the pool till the light went (a newcomer's play, 2026-12-28). A little over three cables since T284: at four, obeyed, she came
- * short of the pool on every one of thirteen evenings, and at this on four.
+ * brings up well enough: told at three to have the sail off her, she drifted short of the pool till the light went (a newcomer's play, 2026-12-28). A little over three cables since T284: at four, obeyed, she lost her way
+ * a few degrees short of the pool on twelve of thirteen evenings and had to set sail again; at this on none, and she lay in the pool on all thirteen.
  */
 const POOL_NEAR = 600, TOO_MUCH_WAY = 1.8;
 /** As near the pool as an eye can judge it (m): from here he says that it is near, and no more till she is through it (the user, 2026-12-29). ESTIMATE. */
@@ -800,19 +800,23 @@ function byWind(world: World, steer: number): { by?: string } {
   return Math.abs(off) < couldLie(v) && !underSweeps(v) ? { by: off > 0 ? "starboard" : "larboard" } : {};
 }
 
+/** She is held by an anchor on the ground: one that she rides to, or one laid out to haul on. */
+export const ridesToAny = (v: Vessel): boolean => !!v.crew.moored || (v.anchors ?? []).some((a) => a.where === "down");
+
 /** What he would say of the line and the bar now. */
 export function channelChecks(world: World): Seen[] {
   if (!world.channel) return [];
   const c = world.channel, me = ours(world), stage = channelStage(world), s = marksAsSeen(world), out: Seen[] = [], 
     // The morning's water after a night shut in is to go out by: he asked to let go the anchor again, ten minutes after she had weighed under fire (T284).
     goingIn = world.t < barTop(world) && !(c?.night && world.t > c.night.low);
-  const under = !me.crew.moored && !me.ship.aground;
+  // Riding to any anchor she can steer no course: the stream anchor or a kedge laid out to haul her off holds her as a bower does (T284).
+  const rides = ridesToAny(me), under = !rides && !me.ship.aground;
   if (s) { c.lost = { open: s.open, on: s.on, run: 0, t: world.t }; delete c.dark; }
   watchMarks(world, s, !!s && isOpen(s));
   if (s) learnTheSet(world, s);
   // Wherever he has the conning of her inside the mouth he speaks, for the master leaves the ground to him there (knownGround).
   const inside = !!s && s.on >= MOUTH && s.on < POOL_FROM && (Math.abs(s.open) <= 2 * WIDE_OPEN || pilotConsIn(world));
-  if (s && (inside || atTheEntry(world)) && !me.crew.moored && isOpen(s)) {
+  if (s && (inside || atTheEntry(world)) && !rides && isOpen(s)) {
     const go = s.open > 0 ? "right" : "left", near = s.on >= MOUTH && Math.abs(s.open) >= SAND_BY, side = Math.sign(s.open);
     const back = backToLine(world, s), helm = me.crew.helm.order, course = steered(world);
     // How they stand is near run on either side of it, and he does not say one thing and then the other in the same minute (a newcomer's play, 2026-12-27).
@@ -848,7 +852,7 @@ export function channelChecks(world: World): Seen[] {
   // Being rounded up, or brought to an anchor: the master has it in hand, and asks for the anchor himself when her way is off (round-up.ts, T273).
   const inHand = !!me.comingTo || !!me.roundedUp || (me.order?.spec.kind === "round-up" && me.order.status === "active");
   if (inHand) { /* nothing of the pool from the pilot */ }
-  else if (s && nearPool(world)) {
+  else if (s && !(rides && !me.crew.moored) && nearPool(world)) {
     // That it is near, once, and how it is found. Then nothing till she is through it with way on her, or her way is gone.
     const how = throughPool(s) && me.ship.u > WAY_OFF ? "past" : me.ship.u <= WAY_OFF ? "stopped" : "near", { now, want } = toThePool(s) as { now: string; want: string };
     if (how === "stopped") c.stillSince ??= world.t; else delete c.stillSince;
@@ -864,11 +868,11 @@ export function channelChecks(world: World): Seen[] {
       out.push(noticed("pool-near", { grace: 0, matter: "there", facts: { there: "yes", log: "yes", ...(fast ? { way: "yes" } : {}), ...(told ? { told: "yes" } : {}) }, proposal: fast || told ? null : { kind: "anchor", deck: { kind: "anchor", what: "let-go" } } }));
     }
   }
-  if (bar && s && inside && world.t >= bar.from && s.on >= BAR_FROM && s.on <= BAR_TO && goingIn && !ours(world).crew.moored && !ours(world).ship.aground && me.ship.u > 0 && Math.abs(norm180(me.ship.heading - world.channel.line)) < 90) {
+  if (bar && s && inside && world.t >= bar.from && s.on >= BAR_FROM && s.on <= BAR_TO && goingIn && under && me.ship.u > 0 && Math.abs(norm180(me.ship.heading - world.channel.line)) < 90) {
     const { m, want } = toThePool(s) as { m: string; want: string };
     out.push(noticed("on-the-bar", { grace: 0, matter: "in", proposal: null, facts: { m, want } }));
   }
-  if (bar && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));
+  if (bar && !rides && standsOnEarly(world, bar)) out.push(noticed("bar-water", { grace: 0, matter: "early", proposal: null, facts: { early: String(Math.round(bar.from)) } }));
   if (bar && stage === "offing" && s && s.on >= APPROACH && s.on < MOUTH && Math.abs(s.open) <= TOO_WIDE && world.t < bar.from && ours(world).ship.u > 0.5
     // Not of one who will come to the bar with the water: he had called her in for that himself, and twelve minutes after had her stand off again (T267).
     && !(entryOrdered(ours(world)) && world.t + (BAR_FROM - s.on) / ours(world).ship.u >= bar.from)) {
@@ -876,7 +880,7 @@ export function channelChecks(world: World): Seen[] {
   }
   if (bar && me.crew.moored && standsInNow(world, bar)) {
     out.push(noticed("bar-water", { grace: 0, matter: "weigh", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), weigh: "yes" }, proposal: { kind: "anchor", deck: { kind: "anchor", what: "weigh" } } }));
-  } else if (bar && standsInNow(world, bar)) {
+  } else if (bar && !rides && standsInNow(world, bar)) {
     out.push(noticed("bar-water", { grace: 0, matter: "open", facts: { open: String(Math.round(bar.from)), light: String(Math.round(marksUntil(world))), ...(world.t >= bar.from ? { now: "yes" } : { back: String(Math.max(1, Math.ceil(toTheBar(world, orderedPlace(world, ENTRY)!) / 60))), wet: String(Math.max(1, Math.ceil((namedFrom(bar) - world.t) / 60))), ...(noWayOn(me) ? { lies: "yes" } : {}) }) }, proposal: { kind: "make-for", target: ENTRY, name: orderedPlace(world, ENTRY)!.name } }));
   }
   if (bar && stage !== "offing" && world.t >= bar.from && bar.until - world.t <= SHUTS_WITHIN) {

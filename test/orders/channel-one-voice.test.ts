@@ -13,7 +13,7 @@ import { marksStand } from "../../src/orders/marks.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { anchorChecks } from "../../src/orders/anchor-watch.ts";
 import { pilotageChecks } from "../../src/orders/pilotage.ts";
-import { onSand, sandChecks } from "../../src/orders/channel-sand.ts";
+import { onSand, runForBar, sandChecks } from "../../src/orders/channel-sand.ts";
 import { JOLLY, soldiersOf, tooLateFor } from "../../src/orders/ferry.ts";
 import { FIELD_PIECE, placeGun } from "../../src/orders/field-gun.ts";
 import { landInSight, nearestLand } from "../../src/orders/land-watch.ts";
@@ -375,4 +375,31 @@ it("lifting and touching on the flood, she is not asked to weigh the anchor that
   const asked = () => anchorChecks(w).some((f) => f.kind === "stream-offered");
   w.channel!.sand = { since: w.t - 600, last: w.t - 30, says: "lifts" }; expect(asked()).toBe(false);
   w.channel!.sand.last = w.t - 400; expect(asked()).toBe(true);
+});
+
+describe("under way for the bar, whether she can be there in time (T284)", () => {
+  const goes = (kn: number, left: number, wind = 6, sail = true) => {
+    const w = laid(), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), out = PILOTS_LINE + 180;
+    Object.assign(w.shoreParties!.find((p) => p.kind === "passengers")!, { where: "ashore", place: "cove", met: true }); soldiersOf(w)!.where = "ship";
+    w.t = at(18, 30); w.t = barWater(w)!.until - left; Object.assign(me.ship, onTheLine(-100, 0), { heading: out, u: kn * KNOT, v: 0, r: 0 }); me.crew.helm.order = { kind: "course", heading: out };
+    w.wind.meanDir = out - 90; w.wind.meanSpeed = wind * KNOT; me.sailOrder = undefined as never; w.officers.inquiry = null;
+    for (const [id, x] of Object.entries(me.ship.sails)) x.stage = sail && /topsail/.test(id) ? "set" as never : "furled" as never;
+    return { w, s, now: () => say(s, "what do I do now?") };
+  };
+  it("in good time he says so, with her speed", () => {
+    const g = goes(5, 2400, 14); expect(runForBar(g.w)).toMatchObject({ how: "in time" }); expect(g.now()).toMatch(/At five knots she'll be down to the bar in about \w+ minutes, and that's in time/);
+  });
+  it("too slow, he says what she wants, and what would help", () => {
+    const g = goes(1, 1200, 14); expect(runForBar(g.w)).toMatchObject({ how: "late" }); expect(g.now()).toMatch(/she'll not be there before it shuts, sir. She wants about \w+ knots to be over it in time: more sail might do it/);
+  });
+  it("where no sail will do it, he would lie for the morning tide, and does not ask to get her out", () => {
+    const g = goes(0.5, 300, 4, false), said = g.now(); expect(said).toMatch(/nothing we can set will give her that. I'd let go the anchor here, and lie for the morning tide. \(let go the anchor\)/); expect(said).not.toMatch(/get her out|take her out/);
+  });
+});
+
+it("held by the stream anchor, the pilot calls her no courses, nor the master by the lights", () => {
+  const g = standsIn(-1000, -60, 180), calls = () => channelChecks(g.w).map((f) => f.kind).filter((k) => k === "off-the-line" || k === "coming-in-one" || k === "pool-near");
+  expect(calls()).toContain("off-the-line");
+  Object.assign(tackleOf(ours(g.w)).find((a) => a.id === "stream")!, { where: "down", lead: "stern", hauls: true, at: onTheLine(-1000, -200), out: 150, bitten: true });
+  expect(ours(g.w).crew.moored).toBeFalsy(); expect(calls()).toEqual([]);
 });

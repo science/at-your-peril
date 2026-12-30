@@ -23,9 +23,12 @@ it once after the rebase, because where both sides changed the same lines both v
 - **`src/orders/pilots-word.ts`** keeps the course that the pilot last called. Whatever asks "what is the pilot's course?" asks it, and nobody works one out beside it.
 - **`channel-sand.ts`:** `verdict` (lifts, near, stays) with a hand's breadth to change his mind; `mayHeaveOff`; `tooLateToWeigh` and `AT_THE_BEST` (the last minutes of the bar's water); `TO_THE_BAR` is shared with `shutAim` in `channel-aims.ts`, so that the question and "what now?" agree in the morning.
 - **`goingIn` in `channel.ts`** is false once a night on the sand has gone by its low water: the morning's tide is to go out by.
-- **`POOL_NEAR` is 600 m** (it was 750): measured over fourteen evenings, doing as the pilot says and nothing else.
+- **`POOL_NEAR` is 600 m** (it was 750): measured over thirteen evenings, doing as the pilot says and nothing else ("full and by" is a call of his too, and a script that obeys only "steer ..." puts her on the sand).
 - **`ParseContext.jollyOut`:** the jolly boat away is no vessel, and is not in `ours.boats`. Orders to "the boats" ask it.
-- Tests: `test/orders/channel-one-voice.test.ts`.
+- **`ground.ts`:** touching again on the same bank is a `Grounded` of significance 1 with `again`, and `Floated` waits for water under her (`worksYet`).
+- **`runForBar` in `channel-sand.ts`:** whether she will be over the bar in time, by her way, the set as the pilot has it and the tide. `clearsYet` goes by the same reckoning.
+- **`ridesToAny` in `channel.ts`:** `crew.moored` is false of a ship held by an anchor laid out to haul on. Ask this before calling her a course.
+- Tests: `test/orders/channel-one-voice.test.ts`, `test/coast/grounding.test.ts`.
 
 ## Two boats readied in one order (2026-12-29)
 

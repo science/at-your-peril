@@ -3,6 +3,8 @@
  * docs/references/period-language.md, the scene by narrator-style-guide.md. Invented.
  */
 import { aboutTimeWords } from "../core/clock.ts";
+import { aboutWords, numberWords } from "../core/words.ts";
+import type { RunForBar } from "../orders/channel-sand.ts";
 
 type Facts = Record<string, string>;
 /** "a quarter past twelve", the part of the day being plain from what is told. */
@@ -31,6 +33,16 @@ export function timeToWeighWords(f: Facts): string {
   if (f.late) return `There's water on the bar till ${until}, sir, and we'd not be down to it by then if we weighed this minute. She'll have to lie here for the morning tide.`;
   const why = f.dry ? ` If it shuts on us she'll be sitting on dry sand by ${hour(Number(f.dry))}, and she can't turn her broadside to anything. They've only to bring one field-piece down to that beach, ${f.beach}, and we could do nothing but sit and be fired into.` : "";
   return `It's time we were away, sir: there's water on the bar till ${until}, and none after it.${why} Shall we weigh?`;
+}
+
+const knots = (kn: number): string => { const n = Math.max(0, Math.round(kn)); return n < 1 ? "less than a knot" : `${numberWords(n)} ${n === 1 ? "knot" : "knots"}`; };
+/** The first lieutenant, asked what to do on the way out: whether she will be over the bar in time as she goes, and what would help. */
+export function runForBarWords(r: RunForBar): string {
+  const makes = `At ${knots(r.kn)}${r.kn < 1 ? ", as she goes now," : ""}`, want = `She wants about ${knots(Math.ceil(r.wants))} to be over it in time`;
+  if (r.how === "in time") return `${makes} she'll be down to the bar in ${aboutWords(r.secs)}, and that's in time.`;
+  if (r.how === "just") return `${makes} she'll be down to the bar a little after that, sir, with barely the water to float her over.${r.sails && r.best > r.kn + 1 ? " More sail would mend it. (set more sail)" : ""}`;
+  if (r.wants > r.best) return `${makes} she'll not be there before it shuts, sir. ${want}, and nothing we can set will give her that. ${r.pool ? "I'd let go the anchor here, and lie for the morning tide. (let go the anchor)" : "I'd have her back in the pool while there's water to take her there, and lie for the morning tide. (anchor in the pool)"}`;
+  return `${makes} she'll not be there before it shuts, sir. ${want}: ${r.sails ? "more sail might do it. (set more sail)" : "she'd have to have sail on her. (set the topsails)"}`;
 }
 
 /** The first lieutenant, the tide being lost. */

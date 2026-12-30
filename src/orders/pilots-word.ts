@@ -3,7 +3,7 @@
  * by it, so that nobody has another course for her than his. Told to do as the pilot had just said, the master gave a course of his own, and she went on the sand by it.
  */
 import { compassWords, norm180 } from "../core/angles.ts";
-import { knownInPool, marksSeen, mustGoRound } from "./channel.ts";
+import { ridesToAny, knownInPool, marksSeen, mustGoRound } from "./channel.ts";
 import { standOff, standingOff } from "./channel-aims.ts";
 import type { Finding } from "./officers.ts";
 import { ours, type World } from "./world.ts";
@@ -70,6 +70,6 @@ export function pilotsWord(world: World): PilotsWord {
   }
   if (!last) return { now: "none" };
   if (!marksSeen(world) && world.t - last.t > LONG_AGO) return { now: "dark" };
-  if (!last.late && last.heading !== undefined && world.t - last.t <= STANDS && marksSeen(world) && !knownInPool(world) && !steersSo(world, last)) return { now: "order", order: orderOf(world, last), heading: last.heading, ...(last.by ? { by: last.by } : {}) };
+  if (!last.late && last.heading !== undefined && world.t - last.t <= STANDS && !ridesToAny(v) && marksSeen(world) && !knownInPool(world) && !steersSo(world, last)) return { now: "order", order: orderOf(world, last), heading: last.heading, ...(last.by ? { by: last.by } : {}) };
   return steersSo(world, last) && !v.crew.moored && !v.ship.aground && marksSeen(world) && !knownInPool(world) ? { now: "steered", order: orderOf(world, last) } : { now: "past", order: orderOf(world, last), at: last.t };
 }

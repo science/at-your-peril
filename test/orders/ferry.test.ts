@@ -133,7 +133,7 @@ describe("a boat sent for them", () => {
   }, 120_000);
 
   it("called in after one boat more, he does not urge the captain to send again, but to get her out", () => {
-    const s = inPool(at(19, 5)), w = s.clock.world, f = soldiersOf(w)!.ferried!;
+    const s = inPool(at(18, 40)), w = s.clock.world, f = soldiersOf(w)!.ferried!;
     say(s, "wait 8"); expect(ours(w).crew.moored).toBeTruthy(); w.officers.inquiry = null; f.held = "told";
     say(s, "bring off the soldiers"); say(s, "hoist in the cutter");
     expect(channelStep(w)!.remind).toMatch(/Shall we get her out\?/);

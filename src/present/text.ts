@@ -609,6 +609,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       // The officer of the watch feels her take the ground (the-coast.md, CS5): where, and on what if he can tell.
       const where = d.at === "forefoot" ? "forward" : d.at === "heel" ? "aft" : "amidships";
       const on = d.bottom === "unknown" ? "" : ` on ${d.bottom}`;
+      if (d.again) return `She's touched again, sir, ${where}.`;
       return rocky(d.bottom as Bottom) ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}${d.side ? `: the bank's to ${d.side}, and the deeper water to ${d.side === "starboard" ? "larboard" : "starboard"}` : ""}.`;
     }
     case "Floated": return "She floats, sir.";

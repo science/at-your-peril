@@ -37,20 +37,21 @@ Not so, or badly told:
 13. The jolly boat was sent down to the bar with no word that it would shut before she was there.
 14. A boat sent in as the anchor came up was to go "to and fro till we have them all".
 15. "A-weigh in about six minutes", and it was seventeen, with the hands at the guns. He counts the hands now, and says that a long cable may be slipped.
-16. Told to bring to at the pool, she was called on too early and fell short of it (thirteen evenings of thirteen when he was obeyed at once; now four).
+16. The pilot had the sail taken off her too soon, and she lost her way a few degrees short of the pool: on twelve evenings of thirteen, played by a script that does as he says and nothing else. Now on none, and she lies in the pool on all thirteen.
 17. "The field-piece never touched her", after it had cut her stays. "The stream anchor is in use", when it had been cut away. "The land, right astern, close", of a bank. The abbé who did not know what M. de Kergoat had told him. The status "close-hauled" when she is aground. "Heave to and wait for her" done twice.
 18. Told no, the master asked to turn her head again every few minutes. It is every half hour.
+
+19. **On the bank to leeward, lifting and touching** every minute or two as the flood makes, she stopped the clock each time. The first touch and the first lift stop it now, and then nothing until she is off with water under her, or fast for good, or harmed. What comes between is told as time runs.
+20. **"What now?" on the way out** says whether she will be over the bar before it shuts at the speed she makes, and what would help: more sail, or the pool and the morning tide.
+21. **Held by the stream anchor or a kedge,** she is called no courses, by the pilot's marks or by the lights.
 
 **Orders not understood:** some forty wordings, the commonest of what I typed without thinking, read now with and without Jev. They are in `rerecord-queue.md`, to be taught to him.
 
 ## Still open (worst first)
 
-1. **Aground on the bank to leeward with the stream anchor out,** she lifts and touches every minute or two as the flood makes, and each time it is told and the clock stops. (He no longer asks, in the same minute, to weigh the anchor that is to haul her off.)
-2. **Riding to the stream anchor,** the pilot goes on calling courses that she cannot steer.
-3. **"What now?" under way** gives the minutes until the bar shuts, and not whether she can be there in them.
-4. **"Off it by half past seven"** (Mr Ashby at the pickup), when the master makes it two hours and a quarter.
-5. **"Set the topsails when she's off"** (the sand) is not understood.
-6. **"Next 15" through seven hours on the sand** is twenty-eight lines of "aground". A bare "next" goes from one event to the next.
+1. **"Off it by half past seven"** (Mr Ashby at the pickup), when the master makes it two hours and a quarter.
+2. **"Set the topsails when she's off"** (the sand) is not understood.
+3. **"Next 15" through seven hours on the sand** is twenty-eight lines of "aground". A bare "next" goes from one event to the next.
 
 ## Not played
 

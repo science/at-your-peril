@@ -1,10 +1,11 @@
+import { interrupts } from "../../src/time/controller.ts";
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { borneOf, GROUND_FRICTION } from "../../src/orders/ground.ts";
-import type { Coast } from "../../src/coast/coast.ts";
+import { tideHeight, type Coast } from "../../src/coast/coast.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { BANK, PINNACLE, ROCK_CELL, TEST_ORIGIN, testCoast } from "../coast/support.ts";
 
@@ -115,6 +116,18 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     said.length = 0;
     told(sail(w, 200));
     expect(said).toEqual(["Floated"]);
+  });
+
+  it("working on a bank as the tide makes, the first touch and the first lift stop the clock, and then nothing till she is off with water under her (T284)", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    const first = sail(w, 180), lying = w.coast!, stops: string[] = [], told: string[] = [];
+    expect(first.filter((e) => e.type === "Grounded" && interrupts(e, 60, "normal"))).toHaveLength(1);
+    const me = w.ships[0]!.ship; for (const x of Object.values(me.sails)) x.stage = "furled"; const wants = me.aground!.lacking + tideHeight(w, w.t, me); w.wind.meanSpeed = 0; // her sails in and no wind to blow her off it, she lies where she lies
+    const keep = (events: ReturnType<typeof sail>) => { Object.assign(me, { u: 0, v: 0, r: 0 }); for (const e of events) if (e.type === "Floated" || e.type === "Grounded") { told.push(e.type); if (interrupts(e, 60, "normal") || interrupts(e, 1, "normal")) stops.push(e.type); } };
+    for (let i = 0; i < 6; i++) { w.coast = tideAt(lying, wants + 0.1); keep(sail(w, 90)); w.coast = lying; keep(sail(w, 40)); }
+    expect(stops).toEqual(["Floated"]); expect(told).toContain("Grounded");
+    stops.length = 0; w.coast = tideAt(lying, APOLLO.hull.draught + 1); keep(sail(w, 200));
+    expect(stops).toEqual(["Floated"]);
   });
 
   it("takes her full weight on the ground lying level, and needs more than the capstan to get her off (Decided here 7 and 11)", () => {

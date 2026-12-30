@@ -49,6 +49,14 @@ const HOLE_PER_MS = 0.06, HOLE_MOST = 0.3;
 /** Clear of the ground this long (s) before she is told afloat (ESTIMATE). */
 const FLOAT_TOLD = 10;
 /**
+ * Off the ground for less than this (s), touching again so gently (m/s) she is working on the same bank: told, and the clock let run (T284: lifting and touching every minute or two on a
+ * lee bank, she stopped it each time). It stops again when she is off, with so much water (m) under her or clear so long, for then he can do something; and for harm, or the tide lost. ESTIMATES.
+ */
+const WORKING = 180, GENTLY = 0.75, OFF_WITH = 0.3;
+/** She has touched and lifted already on this bank, and has not the water under her yet to be called off it. */
+const worksYet = (world: World, v: Vessel): boolean => !!v.bumped?.times && world.t - (v.clearSince ?? world.t) < WORKING
+  && !!keelOnGround(world, v.ship, { lwl: v.cls.hull.lwl, beam: v.cls.hull.beam, draught: draughtOf(v) - dugUnder(v) + OFF_WITH });
+/**
  * Touching again within this long (s) of the last touch told is bumping on the same ground: each time doubles the wait before
  * she is told afloat, up to the most (s). ESTIMATES. (Found in play: on a lee bank with the tide making she lifted and touched
  * every few minutes, and each was told.)
@@ -102,9 +110,9 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     if (ship.aground) {
       const from = ship.aground.since;
       if (!v.layAground || world.t - from > v.layAground.to - v.layAground.from) v.layAground = { from, to: world.t };
-      delete ship.aground; v.clearSince = world.t; byTheStream(ship, stream, -1);
+      delete ship.aground; v.clearSince = world.t; if (v.bumped) v.bumped.lifted = world.t; byTheStream(ship, stream, -1);
     }
-    if (v.clearSince === undefined || world.t - v.clearSince < floatTold(world, v)) return [];
+    if (v.clearSince === undefined || world.t - v.clearSince < floatTold(world, v) || worksYet(world, v)) return [];
     delete v.clearSince;
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
   }
@@ -116,9 +124,10 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     // On again before she was told afloat: the same grounding, nothing new to tell.
     if (v.clearSince !== undefined) delete v.clearSince;
     else {
+      const was = v.bumped;
       v.bumped = { t: world.t, times: v.bumped && world.t - v.bumped.t < BUMPING ? v.bumped.times + 1 : 0 };
-      const side = bankSide(world, v);
-      events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444, ...(side ? { side } : {}) } });
+      const side = bankSide(world, v), again = !!v.bumped.times && was?.lifted !== undefined && world.t - was.lifted < WORKING && speed < GENTLY && !rocky(g.bottom);
+      events.push({ t: world.t, type: "Grounded", significance: again ? 1 : 3, data: { ...(again ? { again } : {}), at: g.at, bottom: g.bottom, speedKn: speed / 0.514444, ...(side ? { side } : {}) } });
     }
     if (rocky(g.bottom) && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
   }

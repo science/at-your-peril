@@ -30,6 +30,8 @@ import { DAYLIGHT_LUX, luxAt } from "../weather/light.ts";
 import { timeWords } from "../exercise/orders.ts";
 import { nightFacts } from "../orders/patrol-counsel.ts";
 import { luggerSees } from "./patrol-words.ts";
+import { runForBar } from "../orders/channel-sand.ts";
+import { runForBarWords } from "./sand-words.ts";
 import { plainStep } from "./plain-step.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -53,6 +55,10 @@ export function taskAnswer(world: World, told = false): string | null {
   // The officers wait for his word: said so, and not as an order to himself ("We're to tell the first lieutenant", a playtest).
   const word = step && /^Tell the first lieutenant (whether to .+)\.$/.exec(step.aim)?.[1];
   if (word) return `We're waiting for your word, sir: ${word.replace(": it is", ", and it's")}.`;
+  // On the way out: whether she will be there in time, and what would help (T284). With his own question of what to do next, that is the help.
+  const run = step && !whole ? runForBar(world) : null, bar = run ? runForBarWords(run) : "";
+  if (/\((?:let go the anchor|anchor in the pool)\)$/.test(bar)) return bar; // there is no getting her out, and he does not ask whether to
+  if (step && bar) return step.remind ? `${bar.replace(/ \([^()]*\)$/, "")} ${step.remind}` : `${asDuty(step.aim)} ${bar}${/\)$/.test(bar) ? "" : " (orders: the whole of them)"}`;
   if (step) return `${whole ? `${whole} ` : ""}${step.remind ?? asDuty(step.aim)} (orders: the whole of them)`;
   return whole ? `${whole} ${trialAdvice(world) ?? "(orders: the whole of them)"}` : null;
 }

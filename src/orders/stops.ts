@@ -21,6 +21,8 @@ type MastAway = { mast?: string; away?: boolean; what?: string };
 export function decidesNow(e: GameEvent): boolean {
   // Nothing untold stops the clock: a touch again while she rubs along the side, an unseen battery's gun.
   if (e.significance === 0) return false;
+  // Working on a bank, touching again: told as she runs on (ground.ts).
+  if (e.type === "Grounded" && e.data?.again) return false;
   if (DECIDE_NOW.has(e.type)) return true;
   const d = e.data ?? {};
   // The patrol lugger (patrol-watch.ts): what of her he must decide on now.

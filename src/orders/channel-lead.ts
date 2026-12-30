@@ -16,7 +16,7 @@
 import { onTheLine, byTheLine } from "../coast/pilots-bay.ts";
 import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { KNOT, YARD } from "../core/units.ts";
-import { barLeft, barWater, boatsLight, channelStage, lightsOut, rockLit, OUT, outsideTheBar, type Guide } from "./channel.ts";
+import { ridesToAny, barLeft, barWater, boatsLight, channelStage, lightsOut, rockLit, OUT, outsideTheBar, type Guide } from "./channel.ts";
 import { LANTERN_RANGE } from "./clarity.ts";
 import { noticed } from "./findings.ts";
 import { fromTheWater, GETTING_OUT, soldiersOf } from "./ferry.ts";
@@ -139,7 +139,8 @@ export function guideChecks(world: World): Seen[] {
   if (v.crew.moored) return !c.guide && !c.rock && !told && (!wanted || morning) && gone && channelStage(world) === "pool" && (barLeft(world) || morning)
     ? [noticed("jolly-offered", { grace: OFFERS_AFTER, facts: {}, ...(morning ? { matter: "morning" } : {}), proposal: { kind: "guide", want: "lie" } })] : [];
   // He is pulling her up to the line himself, and says when she is there: "she's on the line again", said four minutes before it, was one man telling two things (T284).
-  if (aimAbout(world, "line")) return [];
+  // And held by an anchor laid out she can steer for neither light.
+  if (aimAbout(world, "line") || ridesToAny(v)) return [];
   const l = channelStage(world) === "offing" ? null : lightsLie(world), steer = compassWords(outCourse(world)), helm = v.crew.helm.order;
   if (l && Math.abs(l.off) < l.near && helm.kind === "course" && Math.abs(norm180(helm.heading - c.line - 180)) > ACROSS && Math.abs(norm180(helm.heading - c.line - 180)) < 60) return [noticed("lights-open", { grace: 0, matter: "opposite", proposal: null, facts: { how: "opposite", by: l.by, steer } })];
   return l && Math.abs(l.off) >= l.open ? [noticed("lights-open", { grace: 0, matter: l.toward, proposal: null, facts: { by: l.by, hand: l.hand, toward: l.toward, steer, yards: String(yardsOff(l.off)) } })] : [];
