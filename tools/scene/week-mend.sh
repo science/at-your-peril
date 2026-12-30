@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Three small mends to the week's paintings that cost nothing, where the paint would not do what was asked (week-paintings.py, CHANGE). Each writes a new name and paints over nothing.
-#   tools/scene/week-mend.sh <the main checkout's tools/scene/raw/jersey/painted> <lamps|lane|tone>
+# Four small mends to the week's paintings that cost nothing, where the paint would not do what was asked (week-paintings.py, CHANGE). Each writes a new name and paints over nothing.
+#   tools/scene/week-mend.sh <the main checkout's tools/scene/raw/jersey/painted> <lamps|lane|tone|charts>
 # lamps: cutting-muskets without the two street lamps that it put on the quay; the wall and the water beside each are laid over it and its streak.
 # lane:  battery-lantern.b with the six lights on the lane, for the paint made seven of them, and gave each a post.
 # tone:  the night pictures with their darks let down to black and their lights raised, for the paint lays a thin grey veil over a dark picture whatever it is told: <name>.tone
+# charts: battery-chart and cutting-chart with the photograph's own coast and figures laid back (chart-back.py): <name>.fig. The ink is the photograph divided by itself with its thin dark lines closed over, so that the paint's creases stay.
 set -eu
 new() { [ ! -e "$1" ] || { echo "$1 is there already"; exit 1; }; }
 case "$2" in
@@ -34,4 +35,11 @@ battery-dark 4 90 1.1
 battery-beach 5.5 95 1.15
 T
   ;;
+charts)
+  P="$1/../stills/w1"; T="$(mktemp -d)"
+  for n in battery-chart cutting-chart; do
+    [ -e "$1/$n.fig.png" ] && { echo "$n.fig is there already"; continue; }
+    convert "$P/$n.png" -colorspace gray \( +clone -morphology Close Disk:14 -blur 0x3 \) -compose Divide_Src -composite "$T/$n.png"
+    NEAR=18 INK="$T/$n.png" "${PY:-$HOME/.local/opt/blender-4.5.9/4.5/python/bin/python3.11}" "$(dirname "$0")/chart-back.py" "$P/$n.png" "$1/$n.png" "$1/$n.fig.png"; rm "$T/$n.png"
+  done; rmdir "$T" ;;
 esac

@@ -1,6 +1,7 @@
 """Lays the photograph's own ink (coast, soundings, lettering) back over a painted chart, where the paint has made figures of its own: the paint's ink is taken out of its paper, and the photograph's put in.
 The paper, the light, and everything lying on the chart stay the paint's. For a picture seen from above whose painting keeps the photograph's drawing to a pixel or two. It costs nothing, and paints over nothing: the third name is new.
   ~/.local/opt/blender-4.5.9/4.5/python/bin/python3.11 chart-back.py <photograph.png> <painting.png> <out.png> [mask.png]        OVER=<mask.png>: what lies over the chart in the painting alone, white (a hand).   INK=<ink.png>: the sheet as chart-fit.py lays it, used in the place of the photograph's own ink
+NEAR=<pixels>, with INK: how far from the true ink the paint's own is looked for (7), and more where the painting has slipped.
 What lies on the chart is told in LIES by the photograph's own name, for a machine cannot tell pewter from paper."""
 import os, sys
 import numpy as np
@@ -12,8 +13,12 @@ LIES = {"breakfast-chart": ["o 505 416 129 104 -14", "o 420 871 156 146 -20", "o
                             "1442,628 1470,602 1540,600 1568,628 1568,700 1550,727 1480,729 1446,712", "o 1147 491 50 44 0 9", "1008,388 1034,388 1030,556 1010,556 1012,440 960,558 942,556", "0,606 366,540 402,735 330,745 285,790 262,850 228,884 0,962"]}
 LIES["dauvergne-chart"] = ["0,885 165,832 290,788 330,790 340,835 205,892 0,978", "848,778 868,784 870,830 842,924 826,922 846,836 780,924 766,918", "768,924 796,881 840,863 858,821 889,846 872,881 835,924 829,914 846,877 815,887",
                            "170,620 262,650 258,676 222,672 188,712 160,712", "1062,600 1112,580 1118,668 1094,664 1086,634 1062,640"]      # and the two curled corners, where the sheet stands up and the paint's own lines are right
+LIES["battery-chart"] = ["o 416 353 65 45 0", "418,335 416,296 453,117 472,117 469,190 438,324"]      # the inkwell on its corner, and the quill
+LIES["cutting-chart"] = ["o 655 971 80 86 0"]      # the lead weight
 # Where the chart itself is, when it lies in sun and in shadow and cannot be told by its colour.
-SHEET = {"dauvergne-chart": "180,630 215,652 265,660 500,652 800,637 1000,630 1060,612 1096,590 1108,680 1163,870 1220,1070 0,1070 0,900 66,870 158,712"}
+SHEET = {"cutting-chart": "588,-6 1906,-6 1906,1003 1565,1030 1341,1053 1207,1073 570,1073 577,782 580,447",
+         "battery-chart": "349,319 626,284 782,243 1006,187 1185,143 1238,116 1274,156 1419,248 1587,376 1744,477 1844,515 1884,521 1855,562 1788,607 1676,665 1565,715 1341,814 1118,911 1006,959 894,1000 782,1034 693,1048 610,1049 586,1003 637,961 434,617 386,436",
+         "dauvergne-chart": "180,630 215,652 265,660 500,652 800,637 1000,630 1060,612 1096,590 1108,680 1163,870 1220,1070 0,1070 0,900 66,870 158,712"}
 SHEET["council-both"] = "212,938 580,934 815,942 1000,934 1200,930 1290,914 1374,1069 32,1069"
 LIES["council-both"] = ["60,960 120,890 215,890 222,960 205,985 165,1002 60,1002", "590,860 720,870 770,900 782,962 771,1012 755,1012 744,985 734,1010 722,1010 722,994 690,1014 655,1014 610,962", "1040,980 1066,900 1100,860 1190,870 1192,990 1160,1026 1090,1026"]
 SHEET["council-table"] = "364,696 520,704 700,702 900,702 1100,692 1216,686 1294,836 1398,1010 1408,1030 1392,1047 1300,1055 1150,1062 1000,1069 110,1069 78,1060 172,952 300,790"
@@ -93,6 +98,6 @@ if len(sys.argv) > 4: write(sys.argv[4], m)
 ink = np.clip(a.mean(-1) / np.maximum(pa.mean(-1), .05), 0, 1)[..., None]                     # 1 is bare paper
 if os.environ.get("INK"): ink = .15 + .85 * read(os.environ["INK"], w, h).mean(-1)[..., None]; pb = paper(b, 5)      # the paint's bars of shadow are narrow: its paper is looked for close by, and its ink only near the true ink, so that shadow and brushwork stay
 old = soft(most(np.clip((1 - b.mean(-1) / np.maximum(pb.mean(-1), .05) - .08) / .10, 0, 1), 2), 1)[..., None]      # where the paint has ink of its own
-if os.environ.get("INK"): old = old * soft(most((ink[..., 0] < .8).astype(np.float32), 7), 2)[..., None]
+if os.environ.get("INK"): old = old * soft(most((ink[..., 0] < .8).astype(np.float32), int(os.environ.get("NEAR", 7))), 2)[..., None]
 new = (b * (1 - old) + pb * old) * (np.array([.13, .11, .10]) * (1 - ink) + ink)
 write(out, b * (1 - m) + new * m); print("the chart laid back over %d in a hundred of the picture" % round(100 * float(m.mean())))

@@ -62,6 +62,16 @@ ended career's page offers that night again or the skip of it alone (`career-flo
 `boatsGiven` (`src/orders/belay.ts`) says which boats the captain's last order put something in hand for: `belay that` stops all of those, `belay the boats` every boat. A boat belayed is no longer down as the one that fetches the soldiers (`ferried.boat`), which had made the next order for her answered "The cutter's at it". Both boats
 sent early are one question (`send-early` with `also`). Test: `both-boats-belayed.test.ts`.
 
+## The week's pictures: a rough model first, and then the paint (2026-12-30, T286 part C)
+
+- **A simple model is enough where people are small, dark or turned away.** `tools/scene/blender/shots/week.py` builds all nineteen, with one function for each. The ship and the lugger are the game's own (`tools/scene/shapes.ts` writes the classes' shapes for Blender). Each man is a body made in Unreal, cut at the waist, with legs of our own.
+- **The paint keeps the geometry and mends the surface.** It made hair, coats and hats of 1796 from bald heads and helmets, and wet planks from black shapes. What it is told is wrong with the model, it puts right.
+- **Two lights one above the other it takes for a street lamp,** and it will not take one away when asked. `week-mend.sh` lays clean wall and water over them.
+- **It lays a thin grey veil over every dark picture,** whatever it is told. `week-mend.sh <folder> tone` lets the darks down again.
+- **A row of like houses stays a row of toys.** They have to differ in the model.
+- **A chart's figures:** photograph it at the full 3840 pixels, and give `chart-back.py` the photograph's own ink as `INK=` (the photograph divided by itself with its thin dark lines closed over). Then the paint's creases stay.
+- **Her cabin has no stern windows.** Two of the week's cards say that it has.
+
 ## The boats before the light (T287, 2026-12-30)
 
 `the-pilots-channel.md` has the rules. What to know before changing this ground:
