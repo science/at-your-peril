@@ -23,6 +23,7 @@ The second part of `docs/review/mission-2-newcomer-2.md`. What to know before ch
 - **`stepForNext` (`level-orders.ts`)** is held back by an officer's question only if it was asked since the last reminder. An old one left open had silenced it for hours.
 - **`saidOrders`** (the same file): wrap any answer that ends in "(orders)" in it, and a yes gives them.
 - **`friendsGone` with nobody landed** has its own steps in `channel-aims.ts`: shut (`shutAim`), and open (`sailOut`, shared with the way out after a landing).
+- **`passageTo` (`stand-in-offer.ts`) takes 2 to 6 ms,** which is thirty steps of the world. It was called at every step from the aims for an hour of 30 December. Ask `passageNow`, which `keepPassage` works out every two minutes.
 - **`onlyTooFar` (`boat-tide.ts`):** the tide would serve if she were nearer. It is not `tideTooLate`, and the night is not over.
 - **`EITHER_WAY` (`master.ts`):** within four degrees of the opposite course he wears.
 - **`Session.liesStill`:** at anchor and aground are reported once in a long wait.
