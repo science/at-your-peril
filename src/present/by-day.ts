@@ -20,7 +20,7 @@ export function caughtByDayAnswer(world: World): string {
   const at = `Day breaks about ${aboutTimeWords(day)}, sir`;
   if (!sv) return world.coast ? `${at}. After that we may be seen from the shore for as far as she shows above the water.` : `${at}. I know of nothing here that daylight would change.`;
   const waiting = !sv.ended, men = oneNight(world) && world.shoreParties?.some((p) => p.ferried && p.where === "ashore");
-  const lost = men ? " And the wood is to be beaten at daybreak: there would be nobody left there to bring off." : waiting ? ` And there's no ${sv.how === "take-off" ? "fetching them off" : "landing them"} by day.` : "";
+  const lost = men ? " And those men can't lie in that wood for another day, with the French hunting for them. I doubt there would be anybody left there to bring off." : waiting ? ` And there's no ${sv.how === "take-off" ? "fetching them off" : "landing them"} by day.` : "";
   const seen = `${at}, and she'd lie in plain sight of the shore. They'd have the news of us in every battery along it before noon.${lost}`;
   const bar = barWater(world), inside = world.channel && channelStage(world) !== "offing" && !outsideTheBar(world);
   // Shut in, she may be out in the dark yet on the morning tide.

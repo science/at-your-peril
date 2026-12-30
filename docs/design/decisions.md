@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-30 (what d'Auvergne can know of the soldiers)
+
+- **He does not say when they would be taken, or that they would be shot** (the user, playing: "he can't know when they will be captured or shot, and shouldn't say it that way"). The Republicans have been hunting them along that shore; if the ship is not there he supposes that many would be caught or give themselves up, and hopes at best that they scatter, which loses the King the company all the same. The clerk who copied the general's order is gone, and no officer says any more that the wood is to be beaten at daybreak.
+- **What happens is as it was:** missed, the wood is beaten on the morning of the 29th, and he hears of it afterwards.
+- **Why there is one night:** it was settled with them three weeks ago, and he has no means of settling it again.
+
 ## 2026-12-30: fired into on the beach is a shame, and the ship lost there ends the career
 
 The user: "Yes - afloat in the pool at daybreak should warn the coast - the gun and soldiers represent coastal awareness. Getting shelled by a shore battery is a great shame, and if the ship is lost the career is over. Otherwise it's a loss of reputation everywhere (crew, officers, Jersey, Admirality who knows about it) -- that is if the ship is sailed away rather than sunk."

@@ -228,7 +228,7 @@ export function ferryWords(d: Record<string, unknown>): string {
   if (d.how === "home") return `The ${boat}'s back, sir, with nobody in her but her crew.`;
   if (d.how === "all") return `That's the last of them, sir: ${countWords(Number(d.aboard))} aboard, and nobody left on the beach.`;
   const count = load ? `${upper(countWords(load))} of them up the side, sir, and ${countWords(left)} ${d.coming ? "to come in the boats" : "on the beach"} yet.` : `She has brought nobody, sir, and there are ${countWords(left)} to come yet.`;
-  const his = d.officer ? " Their officer, M. de Kergoat, is with them: whoever isn't fetched by midnight is to disperse and hide, for the French walk the sands at low water, and that wood's to be beaten at daybreak." : "";
+  const his = d.officer ? " Their officer, M. de Kergoat, is with them: whoever isn't fetched by midnight is to disperse and hide, for the French walk the sands at low water." : "";
   if (d.how === "mud") return load ? `${count} ${by} says that he can't fetch them: ${mud}. We'll have to leave them, sir. That's ${countWords(Number(d.aboard))} aboard${d.officer ? ", and their officer with them, M. de Kergoat" : ""}.`
     : `The ${boat}'s back with nobody, sir, and there ${left === 1 ? "is one" : `are ${countWords(left)}`} on the beach yet. ${by} couldn't come to them: ${mud}. He put a man over the side to try it, and was a long while getting him back. We'll have to leave them, sir.`;
   if (d.how === "four") return `${count} The four are going in with the ${boat} this time.${his}`;

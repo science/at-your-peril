@@ -86,7 +86,7 @@ export function wayOffAnswer(world: World): string {
   if (p.where !== "ashore") return `They're off, sir: all ${countWords(p.count)} of them are aboard, and there's nobody left on the beach.`;
   if (soldiersGone(world) || (!p.place && !onErrand(world, "land") && flatDries(world) < world.t)) {
     const boats = ferryLeft(world);
-    return `Not now, sir. There's too little water for a boat to come to them, and nothing but mud where it was, to a man's waist.${boats ? ` The last ${numberWords(boats)} that we could get are in our boats.` : ""}${have} The rest must shift for themselves, and the wood's to be beaten at daybreak.`;
+    return `Not now, sir. There's too little water for a boat to come to them, and nothing but mud where it was, to a man's waist.${boats ? ` The last ${numberWords(boats)} that we could get are in our boats.` : ""}${have} The rest must shift for themselves, and I hope they may be let alone.`;
   }
   if (!p.place) return notDownYet(world, f.downAt !== undefined);
   const left = ferryLeft(world), beach = onBeach(world), wood = inTheWood(world);

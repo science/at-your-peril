@@ -7,7 +7,7 @@ import { nightLostWords, nightOutWords } from "../../src/present/night-out-words
 
 it("the soldiers left ashore have only until daybreak, and nobody says that they will be there again", () => {
   const w = pilotsLevel(1); w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; soldiersOf(w)!.ferried!.aboard = 22;
-  const told = nightOutWords(w).join(" "); expect(told).toMatch(/ninety-eight who are still ashore/); expect(told).toMatch(/the wood is to be beaten at daybreak/); expect(told).not.toMatch(/coming back for them/);
+  const told = nightOutWords(w).join(" "); expect(told).toMatch(/ninety-eight who are still ashore/); expect(told).toMatch(/Republicans are hunting/); expect(told).not.toMatch(/to be beaten/); expect(told).not.toMatch(/coming back for them/);
 });
 
 // The night of two groundings (a newcomer's play, 2026-12-29): its last page did not say that she had been on the sand, nor that they waited while she lay there. The log

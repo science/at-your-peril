@@ -1804,7 +1804,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "no-light":
       return end(world.lanterns?.some((l) => l.expecting) ? "We've not had their light since eight, sir." : "We've not had their light, sir.");
     case "leave-the-night":
-      return end(f.last === "only" ? "There's no other night, sir. That wood's to be beaten at daybreak, and there are a hundred and twenty men there who are looking for us." : "This is the last of the three nights, sir: they'll not come down again.");
+      return end(f.last === "only" ? "There's no other night, sir. The French are hunting that shore, and there are a hundred and twenty men in the wood there who are looking for us." : "This is the last of the three nights, sir: they'll not come down again.");
     case "friends-gone":
       return end(f.last === "only" ? `The water's gone from before that beach, sir, and ${f.aboard ? "we've the passengers aboard yet" : f.seen ? "we never answered their light" : "we've not had their light"}. No boat can come to them now, and there's no other night for it.` : `It's nine o'clock, sir, and ${f.seen ? "we never answered their light" : "we've not had their light"}: they'll have gone home${f.last ? ", and this was the last of the three nights" : " for the night"}.`);
     case "leave-the-day":

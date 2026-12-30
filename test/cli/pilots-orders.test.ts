@@ -16,6 +16,6 @@ describe("the order for the pilot's channel", () => {
   it("explains nothing that somebody will tell him", () => { expect(order).not.toMatch(/patrol|disperse|battalion|shot|driven|water for one trip|two hours|so that/i); });
   it("the hour that the water leaves the beach is the master's to give", () => { expect(notes).toMatch(/half past seven.*too little water for a boat to come to (?:the|that) beach/s); });
   it("M. de Kergoat says what becomes of those who are left", () => {
-    expect(ferryWords({ load: 16, left: 104, aboard: 16, name: "cutter", how: "again", officer: true })).toMatch(/Kergoat.*disperse and hide.*beaten at daybreak/s);
+    expect(ferryWords({ load: 16, left: 104, aboard: 16, name: "cutter", how: "again", officer: true })).toMatch(/Kergoat.*disperse and hide.*walk the sands at low water.$/s);
   });
 });
