@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { pilotsLevel } from "../../src/cli/pilots-level.ts";
-import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
+import { createSession, execute, submit, tick, type Session } from "../../src/cli/session.ts";
 import { onTheLine, PILOTS_LINE } from "../../src/coast/pilots-bay.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { KNOT } from "../../src/core/units.ts";
@@ -236,3 +236,37 @@ it("the morning's tide failing her is told, though he had said the evening befor
   const pilot = said.filter((l) => /Pilot\)?: /.test(l)).join("\n");
   expect(pilot).toMatch(/not come off this tide[^]*she'll lift at about[^]*(?:I was out in it|She hasn't lifted)/);
 }, 120_000);
+
+describe("at anchor just past the pool, her stern swung on to the bank", () => {
+  const swung = () => {
+    const w = laid(), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" }), said: string[] = [];
+    w.t = at(16, 39); Object.assign(me.ship, onTheLine(100, 40), { heading: 170, u: 0.5, v: 0, r: 0 });
+    for (const x of Object.values(me.ship.sails)) x.stage = "furled";
+    w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore";
+    const run = (minutes: number, until?: () => boolean) => { for (let k = 0; k < minutes && !until?.(); k++) { runTo(s.clock, w.t + 60); said.push(...tick(s, 0)); if (w.officers.inquiry) say(s, "no"); } };
+    say(s, "let go the anchor"); run(4); say(s, "darken ship"); say(s, "turn her head to north by west"); run(100, () => w.t > at(17, 27) && !!me.ship.aground);
+    return { w, me, s, said, run };
+  };
+  it("the pilot has her hove in on the cable at once, and she comes off; nobody says that the bar's shut, with an hour and a half of water on it", () => {
+    const g = swung(); expect(g.me.ship.aground).toBeTruthy(); g.said.length = 0; g.run(2);
+    const got = g.said.join("\n"); expect(got).toMatch(/Pilot\)?: She's swung her stern on to the bank.*\(heave in to a short stay\)/); expect(got).not.toMatch(/whatever you do|bar's shut/);
+    say(g.s, "heave in to a short stay"); g.run(8); expect(g.me.ship.aground).toBeFalsy(); expect(g.said.join("\n")).not.toMatch(/bar's shut/);
+  }, 120_000);
+});
+
+describe("shut in, with her anchor up", () => {
+  it("the morning's water is not told as if it were tonight's, and a boat that can't be at the bar before it shuts is said to be too late", () => {
+    const w = laid(), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "off" });
+    w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore"; Object.assign(me.ship, onTheLine(0, 0), { heading: PILOTS_LINE + 180, u: 0, v: 0, r: 0 }); w.t = at(19);
+    expect(say(s, "send the jolly boat down to the bar with a light")).toMatch(/the bar shuts at .*, sir, and she'll not be there before it\./);
+    w.t = at(19, 35); const now = say(s, "what now?"); expect(now).toMatch(/no water on the bar now, sir, till .* in the morning.*\(let go the anchor\)/); expect(now).not.toMatch(/none after it/);
+    expect(say(s, "do as the pilot says")).not.toMatch(/half past four/);
+  });
+});
+
+it("a captain who types nothing but next is reminded as he runs on: letting the time go by is no order", async () => {
+  const w = laid(), me = ours(w), s = createSession(w, { scenario: "pilots-channel", seed: 1, autoPause: "normal" }), said: string[] = [];
+  w.t = at(16, 54); Object.assign(me.ship, onTheLine(-370, 70), { heading: 72, u: 0, v: 0, r: 0 }); for (const x of Object.values(me.ship.sails)) x.stage = "furled"; me.lights = "darkened";
+  while (w.t < at(18, 10)) said.push(...await submit(s, "next 15"));
+  expect(said.join("\n")).toMatch(/A light on the shore/); expect(said.join("\n")).toMatch(/Their light's showing, sir, and the boats can go in from where she lies/);
+});

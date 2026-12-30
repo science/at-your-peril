@@ -13,6 +13,7 @@ export function onSandWords(f: Facts): string {
   const top = f.at ? hour(Number(f.at)) : "";
   // As much water wanted as the tide has yet to give: he says that he can't tell, and not one thing and then the other.
   if (f.near) return `It'll be a near thing, Captain. She wants about as much water as the tide has yet to give her: she may lift at the top of it, at about ${top}, and if she doesn't then, she's here ${f.morning ? "for good" : "till the morning"}.${f.moored ? "" : f.lee ? ` An anchor out to the ${f.toward}ward would help her, with the hands heaving on it at the top of the tide.` : " Have your helm ready."}`;
+  if (!f.at && f.heave) return "She's swung her stern on to the bank, Captain, and the tide's past making. She's only just on: heave in on the cable this minute, and she may come off to her anchor. In ten minutes it won't serve. (heave in to a short stay)";
   if (!f.at && f.was && !f.morning) return `${f.was === "near" ? "She hasn't lifted, Captain, and she'll not do it now" : "I was out in it, Captain. She's gone too high up the sand, and this tide won't lift her"}: she's here till the morning. She'll take no harm in it: it's soft.`;
   if (!f.at && f.was) return `${f.was === "near" ? "She hasn't lifted, Captain, and she'll not do it now" : "I was out in it, Captain. She's gone too high up the sand, and this tide won't lift her either"}. And there's no other tide for her, with the whole of that shore awake.`;
   if (!f.at && f.morning) return "She'll not come off this tide either, Captain, whatever you do: there's not the rise left to lift her. And there's no other tide for her, with the whole of that shore awake.";
@@ -35,6 +36,7 @@ export function timeToWeighWords(f: Facts): string {
 export function tideLostWords(f: Facts): string {
   if (f.yet) return `The bar's shut, sir, and she'll not get out before the morning tide. ${f.dry ? "The water has left that beach too: if the four are to be landed it must be over the mud, and there's no bringing any of the soldiers off." : "If the four are to be landed they must go at once, for the water's leaving that beach, and there'll be no water to bring any of the soldiers off."}`;
   return f.sand ? "We've lost this tide, sir. At low water I can get both bowers carried out over the sand on men's shoulders, and we'll heave her off with the morning tide. Shall I see to it?"
+    : f.sits ? "She's on the sand, sir, and there's not the rise left in this tide to lift her. Shall I make her ready to sit down here, and we'll take her out on the morning tide?"
     : "The bar's shut, sir, and she'll sit down here when the water leaves her. Shall I make her ready for it, and we'll take her out on the morning tide?";
 }
 

@@ -169,7 +169,7 @@ export function standsOutOver(world: World): boolean {
  * The pool so near (m), and so much way on her (m/s): she would run through it. ESTIMATES: four cables, three and a half knots. More than the master's three, from which she
  * brings up well enough: told at three to have the sail off her, she drifted short of the pool till the light went (a newcomer's play, 2026-12-28).
  */
-const POOL_NEAR = 750, TOO_MUCH_WAY = 1.8;
+const POOL_NEAR = 600, TOO_MUCH_WAY = 1.8;
 /** As near the pool as an eye can judge it (m): from here he says that it is near, and no more till she is through it (the user, 2026-12-29). ESTIMATE. */
 const NEARLY_IN = 3 * CABLE;
 /** The less way she has, the nearer (s of her way): told at four cables with three knots and a half on, she died at the foot of the pool. ESTIMATE, by five evenings (2026-12-28). */

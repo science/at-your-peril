@@ -195,6 +195,7 @@ const ANYWHERE: readonly Row[] = [
   [/^lay out anchor (?:behind us|behind|astern)$/, "lay out an anchor astern"],
   [/^use kedge(?: anchor)?$|^get kedge(?: anchor)?(?: out)?$/, "kedge her off"],
   [/^(?:haul|heave|pull)(?: (?:hard|harder|in))? on (?:it|cable|anchor|anchor cable|rope|kedge)$|^(?:haul|pull) harder$/, "heave in"],
+  [/^(?:heave|haul|bring|take) in (?:on )?(?:anchor )?cable$/, "heave in to a short stay"],
   [/^haul (?:her|us|ship) off$|^pull ship off$/, "heave her off"],
   [/^(?:haul|pull|tow) (?:her|us|ship) off with (?:boats?|anchor|cutter|launch)$|^tow (?:her|us|ship) off$|^(?:have|get) boats (?:to |out to )?(?:tow|pull) (?:her|us|ship) off$/, "get her off"],
   [/^(?:get|make) ready to (?:weigh|leave|go|sail)$|^prepare to (?:weigh|leave|go|sail)$/, "heave short"],

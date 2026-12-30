@@ -723,9 +723,13 @@ export function submit(s: Session, line: string): Promise<string[]> {
   return done;
 }
 
+/** Lines that let the time go by, or only look at how things stand. */
+const LETS_TIME_BY = /^\s*(?:n|next|wait|resume|go on|carry on|pause|faster|slower|speed|time|status|orders|help|x\d+|\d+x)\b/i;
+
 /** The body of submit: offline first, then the paid tiers. */
 async function understand(s: Session, line: string): Promise<string[]> {
-  noteCaptain(s.clock.world); // the captain's order: the first lieutenant's reminder waits again (T93)
+  // The captain's order: the first lieutenant's reminder waits again (T93). Letting the time go by is none: with nothing typed but "next 15" he held his tongue all night of the light on the beach (T284).
+  if (!LETS_TIME_BY.test(line)) noteCaptain(s.clock.world);
   const apart = saidApart(s, line);
   if (apart) { const said: string[] = []; for (const l of apart) said.push(...await understand(s, l)); return eachOnce(said); }
   const first = run(s, line, undefined, true);
@@ -928,6 +932,7 @@ function asPilotSays(s: Session, line: string): { word: PilotsWord; rest: string
 function pilotSaidWords(world: World, w: Exclude<PilotsWord, { now: "order" }>): string {
   if (w.now === "steered") return `She's steered so already, sir, as he called for: ${w.order.replace(/^steer /, "")}.`;
   if (w.now === "none") return "He has called for no course yet, sir.";
+  if (w.now === "dark") return "He can't see his marks now, sir, to call for anything by them.";
   return `The last he called for was ${w.order.replace(/^steer /, "")}, sir, at ${aboutTimeWords(w.at)}, and she's not where she was then. I'd not put her on it now without his word.${marksSeen(world) ? " (how do the marks stand?)" : ""}`;
 }
 /** Advice given this long ago (s) is what "do that" means yet. */

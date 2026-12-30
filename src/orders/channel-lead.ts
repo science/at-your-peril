@@ -41,7 +41,7 @@ const BEFORE_OUT = 1800;
 /** The friends' lantern on the white rock (m along the line), and the lights' heights above the water (m). */
 const ASTERN_AT = 610, ASTERN_HIGH = 14, BOAT_HIGH = 2;
 
-export type GuideAnswer = { ok: true; minutes: number; after?: true } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
+export type GuideAnswer = { ok: true; minutes: number; after?: true; /** Not at the bar before it shuts, at this hour. */ late?: number } | { ok: false; why: "no channel" | "not in it" | "way on" | "at it" };
 
 /** The jolly boat sent: to lie at the bar, or to lead. Away already, she does the other instead. */
 export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
@@ -62,7 +62,9 @@ export function sendGuide(world: World, want: Guide["want"]): GuideAnswer {
   if (me.u > HOOKS_AT) return { ok: false, why: "way on" };
   const lowered = fromTheWater(world);
   c.guide = { stage: "lowering", want, x: me.x, y: me.y, ready: world.t + lowered };
-  return { ok: true, minutes: Math.round(lowered / 60) + pull(along) };
+  // Sent with the bar about to shut, she was promised for a quarter of an hour after it, and nobody said so (a newcomer's play, 2026-12-30).
+  const minutes = Math.round(lowered / 60) + pull(along), bar = barWater(world);
+  return { ok: true, minutes, ...(want === "lie" && bar && bar.from <= world.t && bar.until > world.t && world.t + minutes * 60 > bar.until ? { late: bar.until } : {}) };
 }
 
 /** Called back to the ship. False if she is not away. */

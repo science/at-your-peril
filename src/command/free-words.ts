@@ -129,6 +129,7 @@ const BOATS: readonly Row[] = [
 /** The boat to be sent in from a ship lying off, and what is asked of her: the pickup, and the landing at a cove. */
 const LYING_TO: readonly Row[] = [
   [/^(?:when|what time|how soon)\b.* (?:boat|cutter|they|she) .*\b(?:over|across|past|on) bar\b.*$/, "when does the bar shut"],
+  [/^(?:when|what time|how soon)(?: will| is| does)? bar (?:be |to be )?(?:shut|closed|close|dry|shuts)$/, "when does the bar shut"],
   [/^(?:where|whereabouts|which way)(?: is|'s)? (?:this |that |our )?(cove|beach)(?: (?:of theirs|then|from here|now|lie|lies))*$/, "where is the cove"],
   [/^(?:is|will) (?:it|that|sea|boat|cutter|she|they)(?: be)? (?:really )?(?:safe|all right|too rough|too dangerous)(?: enough)?(?: (?:for|in|on|to|with))*(?: (?:boat|cutter|men|them|go|in|send|there|now|tonight|that|surf|beach|honestly))*$/, "how is the surf"],
   [/^(?:take|bring|get|sail|steer|turn|go|come|stand|head|run|put)(?: (?:us|her|ship))?(?: (?:back|in|round|closer))+ (?:to|towards?|for|near) (?:cove|beach)(?: again)?$/, "make for the cove"],

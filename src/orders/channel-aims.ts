@@ -193,6 +193,11 @@ export function channelStep(world: World): LevelStep | null {
       };
     }
     if (byTheLine(me.ship).along < BAR_FROM) return { aim: `She is over the bar. Hold on ${out} till she is clear of the sands.` };
+    // Weighed with the bar shut: he was told that there was water on it "till half past seven in the morning", which was the morning's (a newcomer's play, 2026-12-30). Weighed for the morning's, she is on her way.
+    if (shut && !me.crew.moored && !sand && shut.opens - world.t > 3600) return {
+      aim: `The bar is shut till ${aboutTimeWords(shut.opens)}: let go the anchor in the pool, and go out on the morning tide.`,
+      remind: `There's no water on the bar now, sir, till ${aboutTimeWords(shut.opens)}, and the water's leaving us here. Shall we let go the anchor, and lie for the morning tide? (let go the anchor)`,
+    };
     if (aimAbout(world, LINE)?.then?.length) return { aim: `The master is pulling her up to the line, and will make sail there: then ${out}, before the bar shuts at ${shuts}.` };
     // Pulling her up by the captain's order, no sail waiting: he was asked for that again, and then for the topsails there and then. They are for the line, as the master has it; and they must be
     // spoken of now, for in the dark nobody can say where she lies once she has left the pool, and under the sweeps alone the ebb has her on the sand (measured, T277).

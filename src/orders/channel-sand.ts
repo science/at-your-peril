@@ -87,6 +87,19 @@ function keepVerdict(world: World, sand: OnSand | null): void {
   c.sand = { since: was?.since ?? world.t, last: world.t, says, ...(changed && says === "stays" ? { was: changed } : {}) };
 }
 
+/** Only just on it (m), as her heel comes round on to the bank at anchor; and the water her anchor must lie in, over what she draws (m), for heaving in to bring her off to it. ESTIMATES. */
+const JUST_ON = 0.15, CLEAR_AT_ANCHOR = 0.8;
+/**
+ * Riding to her anchor she has swung on to the bank with the tide past making, and only just: hove in at once, she may come off to her anchor (anchored a hundred yards past the
+ * middle of the pool, 2026-12-30: "she'll not come off this tide whatever you do", and she came off by the capstan). Ten minutes later it seldom serves (measured).
+ */
+export function mayHeaveOff(world: World): boolean {
+  const v = ours(world), a = v.ship.aground, down = (v.anchors ?? []).find((x) => x.where === "down" && x.at);
+  if (!world.channel || !a || !v.crew.moored || !down?.at || a.lacking > JUST_ON) return false;
+  const depth = depthAt(world, down.at);
+  return depth >= draughtOf(v) + CLEAR_AT_ANCHOR && (down.out ?? 0) > 3 * depth && down.work?.kind !== "heave";
+}
+
 /** How she lies on the sand of the channel; null when she is afloat, or there is no channel. */
 export function onSand(world: World): OnSand | null {
   const c = world.channel, v = ours(world), a = v.ship.aground;
@@ -196,14 +209,16 @@ export function sandChecks(world: World): Seen[] {
     out.push(noticed("on-the-sand", {
       // Each time she takes the ground is a new matter: on it a second time, he said nothing of it (a newcomer's play, 2026-12-28); but not each time that the flood lifts her and lets her down again upon the same bank.
       grace: PILOT_LOOKS, proposal: null, matter: sandMatter(world, world.channel!.sand!.says, world.channel!.sand!),
-      facts: { ...(sand.near ? { near: "yes" } : {}), ...(!sand.lifts && world.channel!.sand!.was ? { was: world.channel!.sand!.was } : {}), ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(world.channel?.night && world.t > world.channel.night.low ? { morning: "yes" } : {}), ...(ours(world).crew.moored ? { moored: "yes" } : sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
+      facts: { ...(sand.near ? { near: "yes" } : {}), ...(!sand.lifts && world.channel!.sand!.was ? { was: world.channel!.sand!.was } : {}), ...(sand.at !== undefined ? { at: String(Math.round(sand.at)), in: String(Math.round(sand.at - world.t)) } : {}), ...(world.channel?.night && world.t > world.channel.night.low ? { morning: "yes" } : {}), ...(!sand.lifts && mayHeaveOff(world) ? { heave: "yes" } : {}), ...(ours(world).crew.moored ? { moored: "yes" } : sand.lee ? { lee: "yes" } : {}), toward: sand.side === "east" ? "west" : "east" },
     }));
   }
   const shut = shutIn(world);
   // Shut in with the four aboard yet (a captain playing from the page, 2026-12-28: nobody told him): it is told, and the landing goes on.
   if (shut && !sand && !landingDone(world)) out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "yet", facts: { yet: "yes", ...(world.t >= flatDries(world) ? { dry: "yes" } : {}) }, proposal: null }));
-  if (((sand && !sand.lifts) || shut) && landingDone(world) && !world.channel!.night?.readied && !world.channel!.night?.sat) {
-    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
+  // While she may be hove off, or the hands are at it, it is not given up.
+  const heaving = !!sand && (mayHeaveOff(world) || (!shut && (ours(world).anchors ?? []).some((a) => a.where === "down" && a.work?.kind === "heave")));
+  if (((sand && !sand.lifts) || shut) && !heaving && landingDone(world) && !world.channel!.night?.readied && !world.channel!.night?.sat) {
+    out.push(noticed("tide-lost", { grace: GIVES_UP, matter: "night", facts: { ...(sand && !ours(world).crew.moored ? { sand: "yes" } : sand && !shut ? { sits: "yes" } : {}) }, proposal: { kind: "morning-tide" } }));
   }
   return out;
 }

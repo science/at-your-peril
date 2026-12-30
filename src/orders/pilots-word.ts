@@ -19,6 +19,8 @@ export type PilotsWord =
   | { now: "steered"; order: string }
   /** He called one, and it is past: she has run on since, and it is no guide to where she lies. */
   | { now: "past"; order: string; at: number }
+  /** The marks gone with the light, and nothing called for this long while. */
+  | { now: "dark" }
   | { now: "none" };
 
 /** What he calls for by the marks: his course for her, or to put her about. */
@@ -35,10 +37,15 @@ function calledBy(t: number, { kind, facts }: Pick<Finding, "kind" | "facts">): 
 
 const orderOf = (world: World, c: Called): string => c.late ? standOff(world) : c.by ? `full and by on the ${c.by} tack` : `steer ${compassWords(c.heading!)}`;
 
+/** So long after it (s) his call stands, though he sees no need to call again: she had begun to close the line on her way to his course, and was told that it was past (a newcomer's play, 2026-12-30). Come to the line, he calls another. */
+const STANDS = 180;
+/** So long after it (s), in the dark, he is not spoken of as having called for it: "south by west, at half past four in the afternoon" was told at half past seven. */
+const LONG_AGO = 1800;
 /** Within this of it (deg), she steers his course. */
 const STEERS_SO = 3;
 /** Her helm is ordered so; or, by the wind, as near to his course as she will lie. */
 function steersSo(world: World, c: Called): boolean {
+  if (ours(world).ship.aground) return false; // fast on the sand she is not steered at all, whatever her helm was last ordered
   const h = ours(world).crew.helm.order, wind = world.wind.meanDir + world.wind.veer;
   if (c.late) return standingOff(world, orderOf(world, c));
   if (h.kind === "course") return !c.by && Math.abs(norm180(h.heading - c.heading!)) < STEERS_SO;
@@ -62,5 +69,7 @@ export function pilotsWord(world: World): PilotsWord {
     return steersSo(world, dark) ? { now: "steered", order: orderOf(world, dark) } : { now: "order", order: orderOf(world, dark), heading: world.channel.dark };
   }
   if (!last) return { now: "none" };
+  if (!marksSeen(world) && world.t - last.t > LONG_AGO) return { now: "dark" };
+  if (!last.late && last.heading !== undefined && world.t - last.t <= STANDS && marksSeen(world) && !knownInPool(world) && !steersSo(world, last)) return { now: "order", order: orderOf(world, last), heading: last.heading, ...(last.by ? { by: last.by } : {}) };
   return steersSo(world, last) && !v.crew.moored && !v.ship.aground && marksSeen(world) && !knownInPool(world) ? { now: "steered", order: orderOf(world, last) } : { now: "past", order: orderOf(world, last), at: last.t };
 }

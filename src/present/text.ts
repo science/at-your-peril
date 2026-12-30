@@ -1416,7 +1416,10 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "tow": { const ask = "Shall we take her in tow?"; return [ask, ask]; }
     case "anchor": {
       const d = p.deck;
+      // Asked of an anchor let go short of the pool, with none down: "Shall I let go another anchor?" was asked (T284).
+      if (f.now !== undefined && f.want !== undefined && d.what === "let-go") return ["Will you let go the anchor all the same?", "Will you let go the anchor all the same?"];
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
+        : d.what === "weigh" ? `Shall I weigh ${f.anchor ?? "it"}?`
         : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
         : d.what === "come-to" && f.fathoms && f.ground !== "land" && f.ground !== "shoal" ? "Shall I let go the anchor?" : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "buoy" ? "Shall I buoy the cable, so we can slip it if she drags?" : d.what === "slip" ? (f.buoyed ? "The cable's buoyed: shall I slip it?" : "Shall I slip the cable and buoy it?") : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.toward !== undefined ? `${f.way}, across the channel?` : `${d.ahead ? "ahead" : "astern"}, the way she came on?`}` : "Shall I see to the anchors?";
