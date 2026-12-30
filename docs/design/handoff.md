@@ -76,6 +76,12 @@ From `docs/review/mission-2-rehearsal.md`, "Left" 6 and "In the week".
 - **The council:** a plan of his own is settled by name ("I have heard you, and we'll go in against ..."); a man asked what is wrong with his plan no longer says that the captain has heard it (`nothingMore`).
 - **Gorey:** the abbé asks for those left on the beach (`Royalists.left`), and does not thank God that nobody was lost when they were.
 
+## Erquy warned, and the pickup a little harder (T278, 2026-12-29)
+
+- **A warned coast costs twice the men at Erquy, and not four times** (`raid-warned.ts`, `raid-ashore.ts`): the march is shorter by a quarter and not a half; beaten off by a doubled guard they fall back at once (`ASSAULT_LOSS.brokenOff`); seen on the climb with more than twice their number waiting they turn back (`tooMany`, `RaidTurnedBack`). `batteries.md`, "A coast that was warned, played", has the figures, and says that they were fitted to the user's.
+- **The first lieutenant proposes the cove** (`placesFor`, `raid-council.ts`), on a quiet coast too, and says why once (`Council.advises`, `placeAdvice`). A script that takes the raid's places by number: the cove is 1 and the strand 2.
+- **Rounds at the cove** (`the-rounds-at-the-cove.md`; `src/orders/cove-rounds.ts`, `World.coveRounds`; which weeks, `src/exercise/cove-kept.ts`): their light late, the boat lying off, or fired on and sent twice (`Service.drivenOff`). `Lantern.hushed` must end just before one of the light's own times, or the watch counts part of a signal. `npx tsx scripts/cove-rounds.ts` plays it by a captain who does as told, a night after a night. Tests: `test/orders/cove-rounds.test.ts`, `test/exercise/cove-rounds.test.ts`.
+
 ## Mission 2 played from the week to the last letter (2026-12-29)
 
 `docs/review/mission-2-the-week-played.md` says how seven plays ended, what was mended and what is left. Tests: `test/exercise/week-played.test.ts`, and the last three blocks of `test/exercise/service-close.test.ts`.

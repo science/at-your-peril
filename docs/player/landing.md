@@ -312,6 +312,17 @@ down enough for the boat, the first lieutenant tells you so.
 
 If their light has not been seen by its hour, he may ask to stand in closer: `take us closer to the land`.
 
+**If the coast has been stirred up.** After a raid at Erquy in the week, or if your ship was seen on the sand by daylight on the landing night, or with soldiers about Erquy as the week
+ends, a round of the militia walks the beach by night. The report on the last morning says so, and the first lieutenant says so again as the night begins. The work is the same, with three things more to look for:
+
+- **Their light may be late.** They show nothing while there are men on the beach. The first lieutenant will tell you that this may be all it is.
+- **The boat may be kept waiting.** Her officer generally makes the men out before they can see him. He lies off on his oars till they have gone, and then goes in.
+- **The boat may be fired on.** If those ashore are getting into her already, they are pulled in over the side. If not, she comes back without them, and they hide. You may wait for their light
+  again, which will be an hour or more, or `come back tomorrow`.
+
+Nobody is hit and nobody is taken. What helps is to be quick: lie close in with the cutter already in the water, and send her as soon as their light shows, for they show it when a round has
+just gone by. By itself: `npm start pickup -- --alarmed`, or `--attention 0.6` for soldiers quartered there and more of the rounds.
+
 **In the pilot's bay.** The level `pickup-bay` (`npm start pickup-bay`) is the pickup in the bay of the pilot's channel
 ([below](#steering-by-marks-on-the-land)), with its sands, its spire and its mill. It is started by name, and is not yet in the career.
 It begins after dark, with the ship hove to three miles off.

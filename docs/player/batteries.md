@@ -93,10 +93,13 @@ If your ship was seen lying on the sand by daylight on the landing night, every 
 - **The guard is doubled,** forty-four men where there were twenty-two, and the sentries are awake, so the party is likelier to be seen on the climb.
 - **A picket of a dozen men is on the strand.** The masthead reports them when you come within about two miles by day, or their fire within four by
   night. By day they see the boats, and in the dark they may. They fire, the alarm is given, and they fall back upon the battery.
-- **The soldiers of the village lie under arms** at the near end of it, and are up in about half the time.
+- **The soldiers of the village lie under arms** in it, and are up sooner by a quarter.
 
-The first lieutenant tells you all this with the plan, and proposes the cove, where there is nobody on the beach. If the party is seen by the picket, `recall the
-party` at once: they have only to get back into the boats. Sent on up from the strand, they would find the guard, the picket and the soldiers all waiting for them.
+The first lieutenant tells you all this with the plan, and proposes the cove, where there is nobody on the beach. He tells you too that he doesn't mean to fight it out under the bank. If your people are beaten off
+they come away at once. If they are seen or heard on the climb, and there are more than twice their own number waiting in the battery, they turn back without trying it, and the officer of the watch tells you so.
+
+If the party is seen by the picket, `recall the party` at once: they have only to get back into the boats. By the cove, a raid on a warned coast is about two fifths less likely to succeed and costs about
+twice the killed and wounded. By the strand it hardly ever succeeds by day without royalists.
 
 ### With royalist soldiers aboard
 
@@ -165,7 +168,7 @@ made it:
   will say you can knock about.
 - **The troops:** a company in the village of Erquy.
 
-There are two places to land the party:
+There are two places to land the party. The first lieutenant proposes the cove, and says why; the strand is yours to order, and he will go there:
 
 - **The cove under the cape:** sand on the cape's south-west face, with water close in. A twelve-minute climb, but
   the boat goes in under the town battery's gun.

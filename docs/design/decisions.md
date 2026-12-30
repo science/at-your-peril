@@ -3,6 +3,12 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-29 (T278 as built: Erquy warned, and the rounds at the cove)
+
+- **The losses on a warned coast are twice by what the party does, and not by a factor** (decided here, to the user's figure): it falls back at once from a guard it knew to be doubled, and turns back if it is seen on the climb with too many waiting. The soldiers lie under arms in the village, and no longer at the near end of it. The strand by day is still a bad choice, but the party is not lost there. This takes the place of "chosen once and not tuned".
+- **The pickup's harder nights are made of one thing, a round of militia on the beach** (decided here, for "a little harder"): it may keep the light back, keep the boat off, or fire on her. Nobody is hit and nobody is taken. A shot on one night does not make the next worse.
+- **He has always been told of the rounds before he meets them:** the last morning's report has them whenever they are kept, and never otherwise.
+
 ## 2026-12-29 (the interview on mission 2; T277 to T281 have the user's words)
 
 - **The mission wins two esteems, by different things.** Captain d'Auvergne's comes three quarters from the soldiers brought off and one quarter from the raids; the Admiralty's and Sir Edmund's, three quarters from the raids and one quarter from the soldiers. Men lost in the raids cost nothing with d'Auvergne. It takes the place of "a hundred men count as much as two batteries".

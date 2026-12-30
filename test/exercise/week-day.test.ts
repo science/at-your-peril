@@ -211,7 +211,7 @@ describe("the week's end", () => {
       }
       expect(blown).toMatch(/Saint-Quay/); expect(beaten).toMatch(/Saint-Quay/); expect(warned).toMatch(/guard|sentries/);
       // Erquy's own battery blown up, there is nobody to be on guard at it.
-      expect(last([], { alarmed: true, targets: { ...westerly().targets, erquy: "destroyed" } })).toBe(idle);
+      expect(last([], { alarmed: true, targets: { ...westerly().targets, erquy: "destroyed" } })).not.toMatch(/guard|sentries/);
     }
   });
 

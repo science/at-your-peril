@@ -17,6 +17,7 @@ import { countWords } from "../core/words.ts";
 import { Rng } from "../core/rng.ts";
 import type { CoveNight } from "../exercise/career.ts";
 import { boatWater } from "../orders/boat-tide.ts";
+import { keepRounds } from "../orders/cove-rounds.ts";
 import { knownPoint, reckonedOf } from "../orders/dead-reckoning.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import { createOfficers } from "../orders/officers.ts";
@@ -83,6 +84,7 @@ export function pickupBayLevel(seed = 1, night: PickupNight = 6, day: CoveDay = 
   world.service = { party: "passengers", place: PICKUP_BEACH.id, how: "take-off", water: { ...water, ship: underHer(world) }, ...(royalists ? { royalists } : {}) };
   world.aims = ["Take the passengers off at the cove, in the cutter, while the tide serves", "Keep the ship outside the sands, and unseen"];
   world.levelOrders = pickupBayOrders(world, { nephewKilled: !!cove.nephewKilled, royalists });
+  keepRounds(world, day.rounds);
   return world;
 }
 

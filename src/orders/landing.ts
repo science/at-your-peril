@@ -15,6 +15,7 @@
 import { reckonedOf } from "./dead-reckoning.ts";
 import { ferryBack, loadFor, type Ferried } from "./ferry.ts";
 import { patrolOf, patrolVessel } from "./patrol.ts";
+import { roundTold, type MetRound } from "./cove-rounds.ts";
 import { cliffEnds } from "./cliff-watch.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
@@ -100,6 +101,8 @@ export interface Landing {
   afloat?: true;
   /** Men brought off by loads (ferry.ts): how many are in her. */
   load?: number;
+  /** What the rounds at the cove came to for her (cove-rounds.ts). */
+  round?: MetRound;
 }
 
 /** Muffled oars pull a tenth slower (ESTIMATE). */
@@ -379,7 +382,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     }
     case "lying-off": {
       // Outside the surf, holding her place on her oars, watching it.
-      const off = along(place, seaward, place.lane && !l.done ? place.lane.mouth : distanceOut(world, place, seaward) + OFF_SURF);
+      const off = l.round?.holds ?? along(place, seaward, place.lane && !l.done ? place.lane.mouth : distanceOut(world, place, seaward) + OFF_SURF);
       pull(world, boat, o, off, Math.hypot(s.x - off.x, s.y - off.y));
       // Waiting for the party landed: when it has been up from the place and come down to it again, she runs in.
       if (l.wait && l.done) {
@@ -614,7 +617,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
     data: {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
-      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}), ...(l.capsized ? { capsized: true } : {}), ...(l.alarmed ? { alarmed: true } : {}), ...(l.cut ? { cut: l.cut.why, out: l.cut.out } : {}), ...(l.round ? roundTold(l.round) : {}), ...(world.cliff?.hurt ? { hurt: world.cliff.hurt } : {}), ...(world.cliff?.pickup?.lay?.times ? { lay: world.cliff.pickup.lay.times } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(party?.kind === "passengers" && party.id === world.service?.party ? { passengers: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
@@ -664,6 +667,8 @@ export interface Service {
   shotsHeard?: true;
   /** The boat has been in for them and found too much surf to land (T218, the pickup): the captain may leave it for tomorrow, and he is not asked every few minutes to send her again. */
   tooRough?: true;
+  /** The boat came off without them, for the soldiers (cove-rounds.ts), and when: he may wait for their light again, or leave it for tomorrow. */
+  drivenOff?: { t: number };
   /** The hours there is water for the boat on her way in (boat-tide.ts), and how far the shoalest of it lies from the beach (m). Unset where the tide is no matter. */
   water?: { from: number; until: number; off: number; /** What the ship would have under her on it at the top of the tide (m): why she lies outside. */ ship?: number };
   /** So many royalist soldiers aboard, who have no part in the night (the-royalists.md). */

@@ -176,10 +176,10 @@ const outOf = (flow: WeekFlow): string => (isChoice(flow.week) ? "back for the c
 const blows = (flow: WeekFlow): boolean => flow.week.weather[flow.week.day - 1]!.force >= NO_LANDING_FORCE;
 
 /**
- * What the first lieutenant looks for from a raid at Erquy (the user, 2026-12-28), before it is settled. He says no more than may come of it: soldiers seen on that cliff, or told of, when the week ends, if it was lately; and the
- * passengers tell of them afterwards (`weekReport`, `errandTold`). The pickup itself is no harder for it (the-pickup-watched.md), so he does not say that it will be.
+ * What the first lieutenant looks for from a raid at Erquy (the user, 2026-12-28), before it is settled. He says no more than may come of it: soldiers seen on that cliff, or told of, when the week ends, if it was lately; the
+ * passengers' story of them afterwards (`weekReport`, `errandTold`); and the rounds at the cove (cove-rounds.ts; the user, 2026-12-29), which make the pickup a little harder.
  */
-const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to take the passengers off. A raid will rouse the whole place, and I'd look to see soldiers on the cliff after it, over the very ground where those people must wait for our boat. I'd sooner make our noise farther along the coast.";
+const ROUSES_THE_COVE = "The cove is under that same cape, sir, where we're to take the passengers off. A raid will rouse the whole place, and I'd look to see soldiers on the cliff after it, over the very ground where those people must wait for our boat. They might keep us waiting for the light, or make us go in for them twice. I'd sooner make our noise farther along the coast.";
 
 /** What the first lieutenant has to say of a raid before it is settled, each thing said once, and not if he has said it at the council: that it rouses the cove; and that they are sitting up for her since the last one, and she has been shown nowhere since (week-feint.ts). */
 function forewarned(flow: WeekFlow, c: Extract<Choice, { kind: "raid" }>): string[] {

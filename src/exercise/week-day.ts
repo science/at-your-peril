@@ -4,6 +4,7 @@
  * lieutenant's words that evening. The day taken in hand (an episode) comes with WK7; the temptations with WK8.
  */
 import { ROUSED, UNEASY } from "../orders/cove-watch.ts";
+import { roundsWords } from "./cove-kept.ts";
 import { Rng } from "../core/rng.ts";
 import { compassWords } from "../core/angles.ts";
 import { aboutTimeWords } from "../core/clock.ts";
@@ -713,6 +714,6 @@ export function weekReport(week: Week): string[] {
     ...days,
     cost,
     ...(prizes.length ? [`Prizes: ${prizes.join(" and ")}.`] : []),
-    `${reporter(week)}: ${word}${home}`,
+    `${reporter(week)}: ${word}${roundsWords(week, saw)}${home}`,
   ];
 }

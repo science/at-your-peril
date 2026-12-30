@@ -168,7 +168,8 @@ The mission is played in parts, in order:
 3. **The pickup**: after the week's report, on the 6th of December, a day before the half moon, at
    the same cove, and the three nights after if they are not taken off. The passengers show their
    light from about eight each night; answer it, hoist out the cutter and `take off
-   the shore party`. With them aboard and the boat back, the mission ends. Its outcome is by what the
+   the shore party`. After a raid at Erquy, or on an alarmed coast, there are militia about the beach, and it
+   may take longer or need a second try. With them aboard and the boat back, the mission ends. Its outcome is by what the
    week did: one battery destroyed is what was hoped for; a second, or a prize as well, is better;
    none at all is a poor return. Left ashore at daybreak, she stands off and comes back the next night;
    left ashore on the 9th, the last, it counts as an attempt and is played again from the 6th (or

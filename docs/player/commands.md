@@ -1522,7 +1522,8 @@ A trial of the rules, by name only: there is nothing of it in your career yet.
   With fifty or more, your officers may propose Fort-la-Latte.
   On a coast that has been warned a raid is two fifths less likely to succeed, and costs twice
   the killed and wounded. At Erquy, played (npm start raid -- --alarmed), the guard is doubled, a
-  picket is on the strand, and the soldiers lie under arms: the first lieutenant says so.
+  picket is on the strand, and the soldiers lie under arms: the first lieutenant says so. Seen on
+  the climb, with too many waiting for them, your people turn back.
 
 npm start raid -- --royalists 60                  Erquy's raid, played (or raid-night), 0 to 120
 
@@ -1835,6 +1836,11 @@ The night's work, in the order it is done:
 The pickup is the same work with the boat going in empty: there the friends may wait four nights,
 from the 6th to the 9th of December. If the surf is too high for her, come back tomorrow: two lights
 are shown them first, and she stands out when they have been seen.
+After a raid at Erquy, or on a coast that has been alarmed, a round of the militia walks the beach
+by night. Their light may be late, the boat may lie off till the men are gone, or she may be fired
+on and come back without them: then wait for their light again, or come back tomorrow. Nobody is
+hit. Have the boat in the water beforehand, and send her as soon as their light shows.
+(npm start pickup -- --alarmed)
 npm start pickup-bay is the same night in the bay of the pilot's channel. The ship stays outside the
 sands, and the cutter goes in by the channel, while there is water for her. Ask "when does the bar
 shut?" for the hours, and "can the ship go in?" for why she may not.
@@ -1888,7 +1894,8 @@ the beach within 600 m cut their fire on the party by three quarters.
 The raid level (npm start raid, or raid-night): the Albatross four miles north of the Cap d'Erquy,
 1796. Two batteries on the heights, one with a furnace; a gun on the point with no works; troops
 in the village. Land at the cove under the cape (short climb, under the town battery's gun) or the
-strand below the town (out of the guns, but beside the village). Damage is real: the batteries'
+strand below the town (out of the guns, but beside the village): the first lieutenant proposes the
+cove. Damage is real: the batteries'
 shot kills and wounds. It ends with the party back aboard or lost ashore, the ship lost, or the
 raid given up ("stand out to sea", twice, with nobody sent), and your letter to the admiral.
 More: docs/player/batteries.md

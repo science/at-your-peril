@@ -932,6 +932,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MoonSet": return "The moon's set, sir.";
     // A boat back from the beach (night-and-boats.md, model 7): her officer's report, passed on deck.
     case "ShotsOnBeach": return "Musketry on the beach, sir. I counted a dozen shots, and now there's nothing.";
+    // The rounds at the cove (cove-rounds.ts).
+    case "RoundsExpected": return roundsExpected(d);
+    case "ShotsAtCove": return "Musket shots on the beach, sir! Five or six, and close together.";
     case "LandingReported": return d.party === RAIDERS_NAME ? null : landingWords(d); // the raid's leader reports for it
     // A boat of ours lost, or missed (NB15).
     case "BoatWrecked": return d.seen
@@ -2445,6 +2448,8 @@ function landingWords(d: Record<string, unknown>): string {
   if (d.capsized) return `${boat} She capsized in the surf: ${who} got everyone out and righted her, and has brought ${party} back, wet through, but the gold went to the bottom.`;
   if (d.alarmed) return `${boat} ${who} saw the rockets, and brought ${party} off again: there were lanterns coming along the cliff.`;
   if (d.gaveUp) return `${boat} ${who} reports too much surf to land: ${surfWords(Number(d.surf))} on the beach. ${d.how === "land" ? `He has brought ${party} back.` : `He could not take ${party} off; they are still ashore.`}`;
+  const without = roundReport(d, boat, who, party);
+  if (without) return without;
   const how = d.broughtOff ? `${party} landed, and brought off again${all}` : d.how === "land" ? `${party} landed${all}` : `${party} taken off${all}`;
   const notes: string[] = [];
   if (d.broached) notes.push("she broached in the surf and was bailed out");
@@ -2461,7 +2466,37 @@ function landingWords(d: Record<string, unknown>): string {
     : d.met === true ? ` The young woman went up the sand alone, and ${who} kept the others in the boat till she showed him her hand.` : "";
   const alone = d.met === false ? " No one was on the beach to meet them: they went up alone." : "";
   const lay = d.lay ? ` They lay still on the sand ${times(Number(d.lay))} while a lantern went by, sir, and that is what kept him.` : "";
-  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${lay}${people}${alone}${quiet}`;
+  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${lay}${roundNote(d, who)}${people}${alone}${quiet}`;
+}
+
+const ROUNDS_WHY: Record<string, string> = {
+  raid: "Since we went in at that battery there's been a round of the militia along this beach by night, sir, or so the fishermen say",
+  seen: "Since they saw us on the sand there's been a round of the militia along this beach by night, sir, or so the fishermen say",
+  soldiers: "There are soldiers along this coast now, sir, and by what the fishermen say they send a round along the beach by night",
+};
+/** What the first lieutenant looks for from the rounds, and what he would do about them, as the night begins. */
+function roundsExpected(d: Record<string, unknown>): string {
+  return `${ROUNDS_WHY[String(d.why)] ?? ROUNDS_WHY.soldiers}${d.many ? ", and pretty often" : ""}. Those people will show no light while there's anybody near them, so it may be late, and I shouldn't think the worse of our place for it. When it does show, they'll have the beach to themselves for a while. I'd have the cutter in the water by then, and the ship as near in as the master likes, and lose no time about it.`;
+}
+
+/** The boat back without them for the rounds on the beach, as her officer had it. Null where she has them. */
+function roundReport(d: Record<string, unknown>, boat: string, who: string, party: string): string | null {
+  const why = (d.round as { without?: string } | undefined)?.without;
+  if (!why) return null;
+  const back = `${boat.replace(/, sir\.$/, "")}, sir, without them.`, lie = "Nobody was hit. They'll have gone back among the rocks, and I don't look to see their light again for an hour, or more.";
+  if (why === "tide") return `${back} There were men on the beach, and ${who} lay off on his oars for them to go, until he must come out or be left without water on the bar. He doesn't think that they saw him.`;
+  if (why === "before") return `${back} ${who} was within two cables of the sand when they fired on him from the beach, five or six of them. He never saw ${party}. ${lie}`;
+  return `${back} He was on the sand, and ${party} coming down to him, when there was a challenge from along the beach, and then they fired. They ran for the rocks, and he got her off. ${lie}`;
+}
+
+/** What the rounds came to for a boat that has them: men waited for, or gone by, or their shots. */
+function roundNote(d: Record<string, unknown>, who: string): string {
+  const r = d.round as { waited?: true; passed?: true; fired?: true; pulledIn?: true } | undefined;
+  if (!r) return "";
+  const waited = r.waited ? ` There were men on the beach when he came in, and he lay off on his oars till they were gone.` : "";
+  const passed = r.passed ? ` A round came along the sand while they were getting in, and they all lay flat till it had gone by. ${who} says that he could have touched the last man with an oar.` : "";
+  const fired = r.fired ? ` They were fired on as they came away, by five or six men along the beach.${r.pulledIn ? ` The last of ${String(d.party)} came in over the side by the collar.` : ""} There's nobody hit.` : "";
+  return `${waited}${passed}${fired}`;
 }
 
 /** Surf in a seaman's words, in feet: "a foot or two", "three feet", "five feet". */

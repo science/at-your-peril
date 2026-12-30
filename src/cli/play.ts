@@ -31,7 +31,7 @@ import type { CoveNight, Officer } from "../exercise/career.ts";
 import type { Ask } from "../core/questions.ts";
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
-import type { CoveDay } from "./landing-level.ts";
+import { roundsFor, type CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -224,9 +224,9 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
     if (damage !== null && damage !== "umpires" && damage !== "real") return [USAGE];
     if (escorts !== null && escorts !== "as-now" && escorts !== "coordinated") return [USAGE];
-    const { seed, drawn } = gameSeed(fixed, draw);
+    const { seed, drawn } = gameSeed(fixed, draw), rounds = roundsFor(level, { alarmed, ...(attention === undefined ? {} : { attention }) });
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}), ...(royalists ? { royalists } : {}), ...(alarmed && level.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(night ? { night } : {}) });
+    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}), ...(company ? { company } : {}), ...(attention !== undefined ? { pickup: { attention } } : {}), ...(royalists ? { royalists } : {}), ...(alarmed && level.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(night ? { night } : {}) });
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }

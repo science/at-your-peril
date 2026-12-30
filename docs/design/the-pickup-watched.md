@@ -6,6 +6,9 @@ the people of [the cliff path](the-cliff-path.md). It is a level of its own. The
 **The verdict, before the detail: it should not go into mission 2.** It was measured twice. As first built, a sentry who could never notice the boat made it dull: a roused coast made the pickup later, and hardly more dangerous. With the sentry put right, a night with soldiers at the cove
 is nearly always lost, whichever of the six plans is followed: that is unfair. Neither time did the captain's judgement decide much. One part is worth having, and is in "What I would do".
 
+**What came of it (T278, the user, 2026-12-29):** the pickup is to be "a little harder" after a raid at Erquy or on an alarmed coast, and not much harder. That is built, and it is not this prototype: rounds on the
+beach and nothing else, with no lanterns on the path and nobody taken ([the rounds at the cove](the-rounds-at-the-cove.md)). This level is unchanged.
+
 ## How to start it
 
     npm start pickup-watched

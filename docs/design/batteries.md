@@ -506,19 +506,23 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     watched as an alarmed battery watches it (`RaidSituation.watchful`). A party not seen still surprises them.
   - **A picket of twelve on the strand** (`meetPicket`): it sees those landing 95 times in a hundred by day, 50 in the dark, 80 with the moon up, and half as often in
     the dark where royalists can answer its sentry. It fires on them, the alarm is given, and it is one with the guard from then on. `watchPicket` has the lookout report it.
-  - **The soldiers under arms** at the near end of the village: their march is halved.
+  - **The soldiers under arms in the village:** they save the time of turning out, a quarter of their march. (As first built they stood at the near end of it, and the march was halved.)
+  - **Two things that a party told of all this does otherwise** (T278). Beaten off by a guard that it knew to be doubled, it falls back at the first fire, and loses a tenth and not three tenths. And
+    seen or heard on the climb, with more than twice its own number in the battery (`tooMany`), it does not go on at all: it comes down again, and the officer of the watch says so (`RaidTurnedBack`). The first lieutenant says at the council that he means to.
   - **What is said:** the orders do not call the guard quiet; the first lieutenant says at the council what they have made ready and what it means (`warnedWords`), and proposes
     the cove, which has no picket. When the picket sees the party, the officer of the watch says that a recall would still bring them off.
-  - **Measured** (`npx tsx scripts/raid-royalists.ts --coast quiet,warned --men 0,50`, 400 raids a case, the ship a mile off, nobody recalled): the battery carried in a hundred, quiet and
-    then warned; then killed and wounded in a raid, quiet and then warned. The user's figures are two fifths less and twice the loss. All figures are ESTIMATES, chosen before measuring and not tuned.
-    - The cove by day, to spike: none, 78 and 46, 0.9 and 2.2 against 3.8 and 9.4; fifty, 94 and 77, 1.8 and 4.7 against 4.7 and 12.6.
-    - The cove by night, to spike: none, 79 and 47, 0.8 and 2.0 against 3.4 and 8.4; fifty, 96 and 81, 1.1 and 3.0 against 3.2 and 8.4.
-    - The cove by night, to destroy: none, 79 (destroyed 38) and 47 (destroyed none), 2.1 and 5.7 against 3.8 and 9.7; fifty, 96 (destroyed 47) and 81 (none), 3.2 and 8.6 against 4.3 and 11.6.
-    - The strand by day: none, 74 and 3, and the whole party lost 95 times in a hundred if it is sent on; fifty, 87 and 22, 5.0 and 13.2 against 15.1 and 37.8.
-    - The strand by night, to spike: none, 77 and 23, all lost 60 in a hundred; fifty, 93 and 61, 2.8 and 7.3 against 7.4 and 19.8.
-    - **So** at the cove with none of the royalists the battery is carried two fifths less often, as the user has it, and the losses are four times as great and not
-      twice, for a quiet raid at the cove costs very little to begin with. With fifty it is a sixth to a fifth less often, and two and a half to three times the losses. The guns are never destroyed on a warned coast: the
-      soldiers are up first.
+  - **The user's figures** are two fifths less likely, and twice the killed and wounded (T278). As first built the losses were four times as many. The three causes above were chosen, and their figures set, to
+    come to twice at the cove: they are ESTIMATES fitted to a wanted figure, and not found in a source.
+  - **Measured** (`npx tsx scripts/raid-royalists.ts --coast quiet,warned --men 0,50 --seeds 1000`, 1,000 raids a case, the ship a mile off, nobody recalled): the battery carried in a hundred, quiet and
+    then warned; then killed and wounded in a raid, quiet and then warned.
+    - The cove by day, to spike: none, 79 and 48, 0.8 and 2.1 against 1.7 and 4.5; fifty, 94 and 78, 1.7 and 4.6 against 3.2 and 8.7.
+    - The cove by night, to spike: none, 80 and 49, 0.8 and 1.9 against 1.5 and 3.9; fifty, 96 and 82, 1.1 and 2.9 against 2.2 and 5.7.
+    - The cove by day, to destroy: none, 79 and 48, 2.2 and 5.9 against 2.2 and 5.8; fifty, 94 and 78, 3.4 and 9.1 against 3.9 and 10.4. The guns are never destroyed by day, on either coast.
+    - The cove by night, to destroy: none, 80 (destroyed 38) and 49 (none), 2.0 and 5.5 against 2.2 and 5.7; fifty, 96 (destroyed 46) and 82 (none), 3.2 and 8.5 against 3.7 and 9.7.
+    - The strand by day, to spike: none, 76 and 2, 3.3 and 7.4 against 2.0 and 5.5, for the picket sees them and they turn back; fifty, 88 and 24, 4.8 and 13.0 against 8.7 and 23.4.
+    - The strand by night, to spike: none, 78 and 22, 2.3 and 5.0 against 2.3 and 6.1; fifty, 93 and 61, 2.7 and 7.3 against 5.0 and 13.4.
+    - **So** at the cove, to spike the guns, a warned coast costs twice the men, with the royalists and without. To destroy them it costs little more than on a quiet coast, for there the party already stays until
+      the soldiers come. The strand by day with none of the royalists is still nearly hopeless, but the party is no longer lost there.
   - **A quiet coast is unchanged:** no die is drawn otherwise, and the script gives the same figures, line for line, as `main` did before.
 - **Royalists in the raid (`the-royalists.md`, R4, 2026-12-28):** `RaidLevelOptions.royalists` (`npm start raid -- --royalists 60`,
   kept in the game's header; from the week, `Week.royalists.fit`) puts them on the raid's ground, and `RaidPlan.royalists` is
@@ -540,7 +544,7 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   - **Measured** (`npx tsx scripts/raid-royalists.ts`, 300 raids a case, the ship a mile off and undisturbed, nobody covering the beach with grape).
     The battery carried in a hundred; then killed and wounded in a raid, on the average, in all, and how many of them were ours. The user expects some 5
     and 15 with or without royalists. Nothing was tuned to that.
-    - The strand by day, which the first lieutenant proposes: none, carried 75, 3.3 and 7.5, all ours (and 1.5 taken); sixteen, 80, 3.6 and 8.2, ours
+    - The strand by day, which the first lieutenant proposed until 2026-12-29: none, carried 75, 3.3 and 7.5, all ours (and 1.5 taken); sixteen, 80, 3.6 and 8.2, ours
       6.1; thirty, 84, 4.2 and 10.2, ours 3.0; fifty, 88, 4.8 and 12.9, ours 2.2.
     - The strand by night, to spike: none, 77, 2.3 and 5.1; fifty, 93, 2.6 and 6.8, ours 1.1. To destroy: none, 77, 3.2 and 7.6; fifty, 93, 4.3 and 11.4,
       ours 1.6. The guns were never destroyed from the strand, nor by day: the troops are up first.
@@ -550,7 +554,8 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   - The measure times the boats' passages from passages rowed in the game; a boat that takes the ground on the ebb at the strand is not in it.
     `--real N` plays the raids with the boats steered.
   - **With the coast's guns able to fire** (`npx tsx scripts/raid-guns.ts`, 2026-12-28; 40 raids a case, played whole, the boats steered, the ship at her anchor; to spike;
-    by day under French colours, by night darkened). The first lieutenant proposes the strand because the cove lies in the arc of the gun above the town. **By these figures the cove is the better place all the same.**
+    by day under French colours, by night darkened). The first lieutenant then proposed the strand, because the cove lies in the arc of the gun above the town. **By these figures the cove is the better place all the same,** and since T278 he proposes it
+    (`placesFor`, the least climb with no picket) and says why, once: what he can see is the shorter climb, and that the strand lies under the village.
     The battery carried in a hundred; then killed and wounded in the party; then hurt aboard the ship.
     - By day, none of the royalists. The cove, the ship a mile off and that gun manned from the start: 65, 1.1 and 2.9, 1.2 aboard (some 43 shot fired, one of them into her). The cove, a mile and a half off, out of its reach: 55, 1.6 and 3.9, none.
       The strand, half a mile off in no gun's arc: 63, 3.6 and 6.6 (and 3.3 taken), none. The strand, a mile off, which is in the arc: 63, 3.8 and 6.5 (3.9 taken), 1.8.

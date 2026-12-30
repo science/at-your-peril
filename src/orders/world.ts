@@ -67,6 +67,7 @@ import type { Channel } from "./channel.ts";
 import { stepSights } from "./marks.ts";
 import type { CliffNight } from "./cliff.ts";
 import { stepCliffNight } from "./cliff-watch.ts";
+import { stepCoveRounds, type CoveRounds } from "./cove-rounds.ts";
 import { stepGuide } from "./channel-lead.ts";
 import { arrivedEarly } from "./channel-way.ts";
 import { staysOut } from "./channel-lie-outside.ts";
@@ -288,6 +289,8 @@ export interface World {
   waypoints?: Waypoint[];
   /** The pilot's channel (channel.ts): its line, its marks and its bar. Its level alone. */
   channel?: Channel;
+  /** The rounds of the coast militia at the cove on the pickup's night, on a coast that has been stirred up (cove-rounds.ts). */
+  coveRounds?: CoveRounds;
   /** The night of the lanterns on the cliff path (cliff.ts): who walks it, and what our boats and our watch do. Its level alone. */
   cliff?: CliffNight;
   /** The French fleet standing out by night, its signals and what our people make of them (night-fleet.ts). The false lights' level alone. */
@@ -858,6 +861,7 @@ export function stepWorld(world: World): GameEvent[] {
   }
   // The light going and coming, and the moon in the dark (night-and-boats.md, model 3).
   if (!world.forecast) events.push(...watchTheSky(world));
+  if (!world.forecast && world.coveRounds) events.push(...stepCoveRounds(world)); // the men on the beach, before their light is looked for
   // The lantern signal from the shore: the flashes counted and the light reported (night-and-boats.md, model 5).
   if (!world.forecast && world.lanterns) { events.push(...watchLanterns(world)); events.push(...watchLightsReach(world, events)); }
   // The angle between two marks that the captain waits for (the-pilots-channel.md, PC3).

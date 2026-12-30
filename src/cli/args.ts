@@ -42,13 +42,13 @@ export interface Args {
   company?: { quality: number; belief: number };
   /** Our officers' skills by role for UAT (--skills surgeon=1,second-lieutenant=-1; K6a); absent unless given. */
   skills?: Record<string, number>;
-  /** Erquy's alarm as the week ends, 0 to 1 (--attention 0.2; the-pickup-watched.md): the level `pickup-watched` alone reads it. */
+  /** Erquy's alarm as the week ends, 0 to 1 (--attention 0.2; the-pickup-watched.md): the level `pickup-watched` reads it, and the pickup for its rounds (cove-rounds.ts). */
   attention?: number;
   /** So many royalist soldiers came off the beach on the landing night (--royalists 100; the-royalists.md): the week by itself reads it (R3), and the raid on Erquy (R4). Absent unless given. */
   royalists?: number;
   /** The night of the pilot's channel (--night 28), which has no other: taken, and changing nothing. */
   night?: number;
-  /** The week by itself, or the raid: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
+  /** The week by itself, the raid or the pickup: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
   alarmed?: true;
 }
 

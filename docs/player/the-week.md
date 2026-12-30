@@ -223,4 +223,5 @@ French corvette comes out of Saint-Malo to look for you, and your officers keep 
 
 On the seventh morning the first lieutenant sums up the week: each of the three choices and what came of it, what it cost, the prizes, and
 the word on the coast about Erquy, where the pickup will be. The quieter Erquy is, the easier the
-pickup will be. Type `quit` at any morning to leave the week.
+pickup will be: after a raid there, or on an alarmed coast, a round of the militia walks the beach by night, and the report says so
+([The pickup](landing.md#the-pickup)). Type `quit` at any morning to leave the week.

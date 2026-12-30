@@ -27,6 +27,8 @@ import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
 import { FALL_TAU, windSea, type FetchSector } from "../weather/sea-state.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
+import { keepRounds, type RoundsKept } from "../orders/cove-rounds.ts";
+import { ROUSED, UNEASY } from "../orders/cove-watch.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import { beginReckoning, knownPoint, reckonedOf } from "../orders/dead-reckoning.ts";
 
@@ -170,7 +172,14 @@ export function pickupEpoch(night: PickupNight): number {
 }
 
 /** The cove's day from the career (J6; career-day.ts): the wind (from, deg; kn). Unset, the level's light westerly. */
-export interface CoveDay { wind?: { from: number; kn: number }; /** Erquy's alarm as the week ends, 0 to 1 (week-attention.ts): read by the prototype `pickup-watched` alone. */ attention?: number }
+export interface CoveDay { wind?: { from: number; kn: number }; /** Erquy's alarm as the week ends, 0 to 1 (week-attention.ts): read by the prototype `pickup-watched` alone. */ attention?: number; /** The coast has been stirred up, and rounds are kept at the cove (cove-rounds.ts). */ rounds?: RoundsKept }
+
+/** The pickup by itself on a coast stirred up, from the command line: `--alarmed` for one that saw her on the sand, `--attention 0.4` for one with soldiers about (0.5 and more, quartered there). */
+export function roundsFor(level: string, a: { alarmed?: boolean; attention?: number }): RoundsKept | undefined {
+  if (level !== "pickup" && level !== "pickup-bay") return undefined;
+  const about = a.attention ?? 0, why = a.alarmed ? "seen" : about >= UNEASY ? "soldiers" : null;
+  return why ? { why, ...(about >= ROUSED ? { many: true } : {}) } : undefined;
+}
 
 /**
  * The open water off the cove by where the wind blows from (nautical miles; read off the chart of the bay of Saint-Brieuc
@@ -197,6 +206,7 @@ export function pickupLevel(seed = 1, night: PickupNight = 6, day: CoveDay = {},
   if (world.pilot) world.pilot.charted = true; // he told him of it on the night of the landing
   world.aims = ["Take the passengers off at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = pickupOrders(world);
+  keepRounds(world, day.rounds);
   return world;
 }
 

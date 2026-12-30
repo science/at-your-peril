@@ -9,7 +9,8 @@ import { bearingWords } from "./bearing-words.ts";
 import { boatName, boatOfficerName, boatVessel, noBoatLeft, shoreBoat } from "./boats.ts";
 import { answerReminder, lastSeenLantern, toldTomorrow } from "./lanterns.ts";
 import { boatAwayStep, closeItWords, dayStep, lateLight, lyingOff } from "./landing-aims.ts";
-import { eveningHour } from "../core/clock.ts";
+import { aboutTimeWords, eveningHour } from "../core/clock.ts";
+import { KEPT_WAITING } from "./cove-rounds.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { tideTooLate } from "./boat-tide.ts";
 import { ours, type World } from "./world.ts";
@@ -21,6 +22,20 @@ function toShowTwo(world: World, cove: { id: string; x: number; y: number; name:
   const late = lastSeenLantern(world) ? null : lateLight(world, l.from);
   return late ? { aim, remind: `No light yet from the shore, sir. The cove bears ${bearingWords(world, reckonedOf(world), cove)}: ${late}`, late: true } : { aim };
 }
+
+/** Their light is due and has not been seen, and men on the beach would account for it (cove-rounds.ts). */
+const keptWaiting = (world: World, from: number): boolean => !!world.coveRounds && !world.service?.drivenOff && world.t >= from && world.t < from + KEPT_WAITING;
+
+/** The boat fired on, or kept off till the tide would wait no longer, and come back without them: they lie close, and will show their light again when they dare. Null when it is seen. */
+function drivenStep(world: World, again: boolean): LevelStep | null {
+  const off = world.service?.drivenOff;
+  if (!off || lastSeenLantern(world) || tideTooLate(world)) return null;
+  const aim = `Lie off, darkened, and watch for their light again${again ? "; or come back tomorrow" : ""}.`;
+  if (world.t < off.t + SOLDIERS_LOOK) return { aim };
+  return { aim, remind: `They've not shown it again, sir. ${again ? "Shall we go on waiting for it, or come back tomorrow? (come back tomorrow)" : "It's the last night that we were given, and I'd wait for it till daylight."}` };
+}
+/** He looks for nothing from them for so long after the shots (s), and says so when the boat is back. ESTIMATE. */
+const SOLDIERS_LOOK = 2 * 3600;
 
 export function pickupStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
@@ -53,6 +68,8 @@ export function pickupStep(world: World): LevelStep | null {
   if (toldTomorrow(world) && again) return { aim: "They have had two lights, for tomorrow night. Stand out, and come back tomorrow.", remind: "They've had our two lights, sir, and will look for us tomorrow night. Shall we stand out? (come back tomorrow)" };
   // The two lights agreed to, and not shown yet or not made out: there is nothing else to be done tonight (2026-12-29).
   if (world.service?.tellTomorrow && again) return toShowTwo(world, cove);
+  const off = drivenStep(world, again);
+  if (off) return off;
   if (tideTooLate(world)) return { aim: `It is too late in the tide to send the boat in. ${over}`, remind: `It's too late in the tide to send a boat in, sir: she'd not be out over the bar again before it shut. ${gone}` };
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {
@@ -73,6 +90,10 @@ export function pickupStep(world: World): LevelStep | null {
   }
   if (lastSeenLantern(world)) return { aim: "Answer their light, then send in for them.", remind: answerReminder(world), task: true };
   const where = bearingWords(world, reckonedOf(world), cove);
+  if (lantern && keptWaiting(world, lantern.from) && lyingOff(world, cove)) return {
+    aim: "Lie off the cove, darkened, and watch for their light: it may be late, with men about the beach.",
+    remind: `No light yet from the shore, sir; but there may be men on the beach, and they'll not show it till those are gone. I'd give them until ${aboutTimeWords(lantern.from + KEPT_WAITING)} before I thought that we had mistaken the place.`,
+  };
   if (lantern && world.t >= lantern.from) {
     const late = lateLight(world, lantern.from);
     return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: ${late ?? `we should lie within a mile or two of it, darkened, and keep a sharp lookout.${closeItWords(world, cove)}`}`, ...(late ? { late: true as const } : {}) };
