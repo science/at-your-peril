@@ -10,7 +10,7 @@
 import { correctionShare, fallScatter, judgedMiss, judgedRange, judgingSpread } from "../crew/laying.ts";
 import type { Estimate } from "./guns.ts";
 import { ballsInRound } from "../ballistics/flight.ts";
-import { worksBody, type WorksBody } from "../ballistics/strike.ts";
+import { standsUp, worksBody, type WorksBody } from "../ballistics/strike.ts";
 import { elevationTo } from "../ballistics/table.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
@@ -76,6 +76,11 @@ export interface BatterySpec {
   gunners: number;
   /** The coast's district (T88). */
   district?: string;
+  /**
+   * A field-piece on its wheels, and no battery's gun: its muzzle above the ground (m), its reach (m), its rounds (s between them) by day and in the dark, and how many times as wide it
+   * shoots at what it can hardly see (field-gun.ts).
+   */
+  field?: { muzzle: number; reach: number; reload: { day: number; night: number }; dark: number };
 }
 
 export interface Battery extends Omit<BatterySpec, "guns"> {
@@ -98,6 +103,8 @@ export interface Battery extends Omit<BatterySpec, "guns"> {
   /** Its furnace for heating shot, if it has one (furnace.ts). */
   furnace?: Furnace;
   opened?: number;
+  /** Its balls that have gone into a hull. */
+  hits?: number;
 }
 
 /** Put a battery in the world. */
@@ -118,7 +125,7 @@ export function muzzleOf(world: World, b: Battery, g: BatteryGun): { x: number; 
   return {
     x: b.x + g.along * Math.sin(right) + MUZZLE_FORWARD * Math.sin(out),
     y: b.y + g.along * Math.cos(right) + MUZZLE_FORWARD * Math.cos(out),
-    z: b.platform + MUZZLE_ABOVE_PLATFORM - tideHeight(world, world.t, b),
+    z: b.platform + (b.field?.muzzle ?? MUZZLE_ABOVE_PLATFORM) - tideHeight(world, world.t, b),
   };
 }
 
@@ -136,10 +143,10 @@ export function gunOf(world: World, by: string, gun: string): GunKind | undefine
 
 /**
  * Fire one of a battery's guns at a vessel: laid by `elevationTo` on her side within the carriage's limits, and, with
- * the battery's dice given, with the spread of the garrison's pointing and of the charge. Null if the gun cannot be
+ * the battery's dice given, with the spread of the garrison's pointing (`wild` times as wide in the dark) and of the charge. Null if the gun cannot be
  * served, the vessel is not in the world, or she is beyond the traverse.
  */
-export function fireBatteryGun(world: World, b: Battery, gunId: string, target: string, shot: ShotKind = "round", rng?: Rng, heated = false): InFlight | null {
+export function fireBatteryGun(world: World, b: Battery, gunId: string, target: string, shot: ShotKind = "round", rng?: Rng, heated = false, wild = 1): InFlight | null {
   const g = b.guns.find((x) => x.id === gunId), v = world.ships.find((x) => x.id === target);
   if (!g || g.state !== "served" || !v || !batteryBears(b, v.ship)) return null;
   const kind = GUN_KINDS[g.kind]!, m = muzzleOf(world, b, g), range = rangeTo(m, v.ship);
@@ -147,15 +154,15 @@ export function fireBatteryGun(world: World, b: Battery, gunId: string, target: 
   // to; with no dice, for the true range (the tests' exact laying).
   const est = rng ? estimateFor(world, g, target, range, rng) : null;
   const judged = est ? Math.max(10, range * (1 + est.error)) : range;
-  const wanted = elevationTo(kind, shot, judged, AIM_ABOVE_WATER - m.z);
+  const aim = AIM_ABOVE_WATER + standsUp(v.ship), wanted = elevationTo(kind, shot, judged, aim - m.z);
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, wanted));
   const spread = shotSpread(GARRISON_SKILL);
-  const elevation = carriage + (rng ? spread.elevation * rng.normal() : 0);
-  const azimuth = bearingTo(m, v.ship) + (est?.line ?? 0) + (rng ? spread.line * rng.normal() : 0);
+  const elevation = carriage + (rng ? wild * spread.elevation * rng.normal() : 0);
+  const azimuth = bearingTo(m, v.ship) + (est?.line ?? 0) + (rng ? wild * spread.line * rng.normal() : 0);
   const velocity = 1 + (rng ? VELOCITY_ERROR * rng.normal() : 0);
   return loose(world, b.id, {
     // A battery's gun has no side or deck of a ship: "starboard" and "battery" fill the laying's fields.
-    gun: g.id, side: "starboard", deck: "battery", target, rigging: false, aimHeight: AIM_ABOVE_WATER,
+    gun: g.id, side: "starboard", deck: "battery", target, rigging: false, aimHeight: aim,
     laid: wanted > kind.elevation.up ? "short" : wanted < -kind.elevation.down ? "over" : null, origin: { x: m.x, y: m.y },
     kind: g.kind, shot, notional: false, at: m, azimuth, elevation, carrier: { east: 0, north: 0 }, velocity,
     ...(heated ? { heated: true } : {}),
@@ -176,12 +183,13 @@ function estimateFor(world: World, g: BatteryGun, target: string, range: number,
  * The battery's own falls taken in (batteries.md, model 2, as built in BA9): each gun captain corrects his estimate
  * from where his shot fell, as a ship's does (firing.ts, `correct`), by the garrison's skill.
  */
-export function watchBatteryFalls(world: World, b: Battery, rng: Rng): void {
+export function watchBatteryFalls(world: World, b: Battery, rng: Rng, seen = true): void {
   const g = world.gunnery;
   if (!g?.falls.length) return;
   const mine = g.falls.filter((f) => f.by === b.id);
   if (!mine.length) return;
   g.falls = g.falls.filter((f) => f.by !== b.id);
+  if (!seen) return; // in the dark nobody sees where it fell
   for (const f of mine) {
     const gun = b.guns.find((x) => x.id === f.gun), est = gun?.estimate;
     if (!gun || !est || est.target !== f.target || f.laid !== null) continue;

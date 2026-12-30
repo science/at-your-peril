@@ -54,10 +54,12 @@ function enemyOfWar(v: Vessel): boolean {
   return nationOf(v) !== "french" && !v.cls.boat && (v.cls.armament?.length ?? 0) > 0;
 }
 
+/** How well his lookout sees her now (0 to 1). */
+const clearTo = (world: World, b: Battery, v: Vessel): number => seeingFrom(world, { x: b.x, y: b.y, eye: b.platform + LOOKOUT }, vesselTarget(v)).clarity;
 /** Whether his lookout sees her now. */
-export function batterySees(world: World, b: Battery, v: Vessel): boolean {
-  return seeingFrom(world, { x: b.x, y: b.y, eye: b.platform + LOOKOUT }, vesselTarget(v)).clarity > 0;
-}
+export const batterySees = (world: World, b: Battery, v: Vessel): boolean => clearTo(world, b, v) > 0;
+/** Seen as well as this, a field-piece is laid as by day. ESTIMATE. */
+const PLAIN = 0.6;
 
 /** Raise the alarm: the event for our deck to learn of (as smoke or drums, later), and the hour his guns are manned. */
 export function raiseAlarm(world: World, b: Battery, why: Alarm["why"], by?: string): GameEvent {
@@ -71,7 +73,8 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   if (world.forecast) return [];
   const t = world.t, out: GameEvent[] = [];
   // His gun captains correct their laying from where their last shot fell.
-  watchBatteryFalls(world, b, diceOf(world, b));
+  watchBatteryFalls(world, b, diceOf(world, b), !b.field || lightNow(world) >= DAYLIGHT_LUX);
+  b.hits = (b.hits ?? 0) + struck.filter((e) => e.type === "ShotStruck" && e.data?.by === b.id && e.data.part === "hull").length;
   if (!b.alarm) {
     // Struck, or shot laid on him falling anywhere (the cliff below, the sea before him).
     const hit = struck.find((e) => (e.type === "BatteryStruck" && e.data?.target === b.id) || (e.type === "ShotFell" && e.data?.target === b.id));
@@ -89,7 +92,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   if (b.alarm) tendFurnace(world, b, diceOf(world, b));
   if (!b.alarm || t < b.mannedAt! || !canServe(b) || b.slackUntil! > t) return out;
   // The nearest enemy of war he sees in his traverse and reach.
-  let target: Vessel | null = null, best = REACH;
+  let target: Vessel | null = null, best = b.field?.reach ?? REACH;
   for (const v of world.ships) {
     if (!enemyOfWar(v)) continue;
     const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
@@ -100,14 +103,17 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   const served = b.guns.filter((g) => g.state === "served");
   const crews = served.reduce((n, g) => n + GUN_KINDS[g.kind]!.crew, 0);
   const slow = Math.max(1, crews / Math.max(1, b.gunners));
+  // A field-piece in the dark: the worse she is seen, the longer he is about each round and the wider it goes.
+  const f = b.field, dark = f ? 1 - Math.min(1, clearTo(world, b, target) / PLAIN) : 0;
+  const reload = f ? f.reload.day + (f.reload.night - f.reload.day) * dark : RELOAD_S, wild = f ? 1 + (f.dark - 1) * dark : 1;
   for (const g of served) {
     if ((g.readyAt ?? 0) > t) continue;
     const heated = heatedFor(world, b, best);
-    if (!fireBatteryGun(world, b, g.id, target.id, "round", dice, heated)) continue;
-    g.readyAt = t + RELOAD_S * slow * (0.85 + 0.3 * dice.next());
+    if (!fireBatteryGun(world, b, g.id, target.id, "round", dice, heated, wild)) continue;
+    g.readyAt = t + reload * slow * (0.85 + 0.3 * dice.next());
     if (b.opened === undefined) {
       b.opened = t;
-      out.push({ t, type: "BatteryOpened", significance: 2, data: { battery: b.id, name: b.name, on: target.id } });
+      out.push({ t, type: "BatteryOpened", significance: 2, data: { battery: b.id, name: b.name, on: target.id, ...(b.field ? { field: true } : {}) } });
     }
     out.push({ t, type: "BatteryFired", significance: 0, data: { battery: b.id, gun: g.id, on: target.id, heated } });
   }

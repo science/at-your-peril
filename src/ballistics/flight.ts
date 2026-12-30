@@ -108,7 +108,7 @@ function cd(mach: number): number {
 export function launch(kind: GunKind, shot: ShotKind, at: P3, azimuth: number, elevation: number, carrier: { east: number; north: number } = { east: 0, north: 0 }, velocity = 1): Flight {
   const make = SHOT_MAKE[shot];
   const mass = make.each(kind.shotLb) * LB, d = Math.cbrt((6 * mass) / (Math.PI * IRON));
-  const v = (kind.carronade ? MUZZLE_VELOCITY.carronade : MUZZLE_VELOCITY.long) * make.velocity * velocity;
+  const v = (kind.muzzle ?? (kind.carronade ? MUZZLE_VELOCITY.carronade : MUZZLE_VELOCITY.long)) * make.velocity * velocity;
   const h = v * Math.cos(elevation * RAD);
   return {
     x: at.x, y: at.y, z: at.z,

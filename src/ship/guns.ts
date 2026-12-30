@@ -36,6 +36,8 @@ export interface GunKind {
    * 8-pounder throws a ball of 8 livres, 8 lb 10 oz English (first-command-ships.md, 6.4).
    */
   nominalLb?: number;
+  /** Its ball's velocity at the muzzle (m/s), where it is not a ship's gun's (flight.ts): a field gun's, with its short barrel. */
+  muzzle?: number;
 }
 
 /** The figure a gun is named by: "a long 8-pounder". */
@@ -83,6 +85,8 @@ export const GUN_KINDS: Record<string, GunKind> = {
   // the gun about 54 cwt; the carriage raises it 15 degrees and lowers it 8 over the parapet (ESTIMATES). It trains with
   // the battery's own traverse, not a port's.
   "french-long-24": { id: "french-long-24", name: "French long 24-pounder", shotLb: 24 * 1.0792, nominalLb: 24, carronade: false, crew: 11, elevation: { up: 15, down: 8 }, train: 60, drill: 1.15, weightCwt: 54 },
+  // Gribeauval's 8-pounder field gun (the-pilots-channel.md, "The field gun"): the barrel about 580 kg, eight gunners to serve it; its carriage and its velocity are ESTIMATES.
+  "french-field-8": { id: "french-field-8", name: "French 8-pounder field gun", shotLb: 8 + 10 / 16, nominalLb: 8, carronade: false, crew: 8, elevation: { up: 12, down: 5 }, train: 60, drill: 0.8, weightCwt: 11.4, muzzle: 430 },
   "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.6, weightCwt: 17 },
   "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.56, weightCwt: 13 },
 };
@@ -197,6 +201,8 @@ const RANGE_TABLES: Record<string, { points: readonly [number, number][]; scale:
   "french-long-6": { points: LONG_6_GRAZE, scale: 1 },
   // The French 24 as the British long 18, its heavier ball carrying a little further (ESTIMATE).
   "french-long-24": { points: LONG_GRAZE, scale: 1.05 },
+  // The field 8 falls short of the ship's by its lower velocity (ESTIMATE).
+  "french-field-8": { points: LONG_GRAZE, scale: 0.7 },
   "carronade-32": { points: [[0, 330], [1, 560], [2, 830], [3, 900], [4, 970], [5, 1087], [10, 1672]], scale: 1 },
   "carronade-24": { points: [[0, 300], [1, 500], [2, 780], [3, 870], [4, 920], [5, 1050], [10, 1700]], scale: 1 },
 };
