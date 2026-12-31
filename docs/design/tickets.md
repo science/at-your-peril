@@ -32,6 +32,17 @@ The user, of the card "At the Fountain": "Why are we explaining "Jev" at all? We
 - "I prefer click to advance, and autoplay could be the other option": a tick at the top right, off to begin with, and kept.
 - "At the end of the dialog with pilot and master it says "go on deck" but I go straight to the charts": before the pilot's channel the button is "Lay off your course on the chart", and the last thing told is that he sits down to it.
 
+### T308. The three boats in the pool, from the user's play (2026-12-31) *Being built, in one landing with T305's second part.*
+
+The user towed all three boats in through the channel, which is the plan that the mission is meant to reward, and no test had played it. Their words:
+
+- "I'm fighting the automation with the french party again. I think we need to back this off entirely and not auto-load the french. We should get a boat ready and the first LT asks "should we load the french comrades" or whatever once it's ready to go. Answer "no" and then that boat can be sent off without them."
+- "I asked to get the cutter ready and the first LT says it is already working, which is wrong b/c it's towing behind the ship now."
+- "At anchor it should be possible to pull up boats on both sides of the ship and load them, and likely load two boats on each side at a time without much difficulty."
+- "The cutter was towed, then sent to shore, then apparently it came back and was put on a painter to tow again, and I had to order to go back to shore." "Now the jolly boat is in tow! Something is just generally messed up and not tested."
+
+**What was found in the journal:** one place alongside for three boats. The cutter, back with thirteen hurt, was veered astern for the jolly boat; her order to go to and fro was lost; ordered again, she lay in tow behind an idle boat. **The cure:** berths on both sides, two on a side, at anchor; and a test that plays the whole night with all three from tow, with what must hold at every step (no boat veered with people in her, no order needed twice, no man counted twice).
+
 ### T306. The glass on the shore (the user, playing, 2026-12-31) *Done.*
 
 - "It's a really nice feature to have to hunt on shore for landmarks with the glass and have them pop up when found." Lost on 2026-12-30, when Alt+M took over the measuring and the naming with it. A mark is found again by two seconds' hold, and only one that is found is offered to be measured (decisions.md, 2026-12-31).
