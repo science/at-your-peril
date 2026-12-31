@@ -9,8 +9,8 @@ settled questions.
 - **They are in one of three places at the guns, by order:** below, lying down on deck, or at the rail. It takes a minute to bring sixty up. They begin below.
 - **Her captain counts them only if he can see them,** and lying down he can't till the ships are within a hundred metres. He knows of his own.
 - **Ours never break; hers do.** The plan said so of the royalists. It is doubted, and everything was measured with ordinary men as well.
-- **The figures were written down before the first measure and not moved.** Two faults were mended before it, and only where there are soldiers: her marines had never fired on us between ships, and a hundred men were tired out by three.
-- **Boarding at once is not the smart way with sixty soldiers.** It wins 31 fights in 40 and the guns 37. It is ten minutes quicker, and costs 72 men to their 40. By the standing rule the mission is to change for that, and not the model.
+- **The figures were written down before the first measure and not moved.** Two faults were mended: her marines had never fired on us between ships, and a hundred men were tired out by three. First only where there were soldiers, and since the coordinator's answer in every fight on deck.
+- **Boarding at once is the smart way, with sixty soldiers or with none.** With sixty it wins 40 fights of 40 in 19 minutes for 29 men down; the guns alone win 37 in 47 minutes for 40. With none it wins 39. The first entry here said the opposite. It was drawn from a measure in which nobody had told our guns to fire.
 
 ## 2026-12-31: how a captain judges boarding (B7; the worker's choices, open to the user)
 

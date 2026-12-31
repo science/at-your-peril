@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { breakShare, PAR_TEMPER } from "../../src/crew/company.ts";
 import { wearCurve } from "../../src/orders/nerve.ts";
-import { across, aloft, callDown, contested, createFight, grape, join, menIn, nerveOf, ownLoss, partyBy, recall, send, sideIn, standIn, stepFight, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
+import { across, aloft, callDown, contested, createFight, grape, join, menIn, nerveOf, ownLoss, partyBy, recall, send, sideIn, standIn, stepFight, TIRES, type DeckFight, type FightEvent, type Party } from "../../src/orders/deck-fight.ts";
 
 const Q = { deck: "hers", place: "quarterdeck" } as const, W = { deck: "hers", place: "waist" } as const, F = { deck: "hers", place: "forecastle" } as const;
 const man = (id: string, side: "ours" | "hers", men: number, place: "forecastle" | "waist" | "quarterdeck", more: Partial<Party> = {}) => ({ id, side, name: id, men, arms: "cutlass" as const, temper: { ...PAR_TEMPER }, at: { deck: side, place }, ...more });
@@ -37,6 +37,11 @@ describe("the fight on deck", () => {
   it("only so many fight abreast: a hundred do not cut down ten times as fast as ten", () => {
     const lost = (theirs: number) => { let n = 0; for (let s = 1; s <= 40; s++) { const f = fight([man("a", "ours", 40, "waist", { at: Q }), man("b", "hers", theirs, "quarterdeck")]); run(f, 30, s); n += 40 - partyBy(f, "a")!.men; } return n; };
     expect(lost(100)).toBeLessThan(1.6 * lost(10));
+  });
+
+  it("a hundred are not tired by three: a body wearies by the share of it that fights at once", () => {
+    const after = (n: number) => { const f = fight([man("a", "ours", n, "waist", { at: Q, muskets: 0 }), man("b", "hers", 100, "quarterdeck", { muskets: 0 })], { coded: [] }); f.parties[0]!.stands = true; stepFight(f, 1, new Rng(1)); return [partyBy(f, "a")!.tired, partyBy(f, "b")!.tired].map((x) => (60 * x) / TIRES); };
+    const [three, hundred] = after(3); expect(three).toBeCloseTo(1); expect(hundred).toBeGreaterThan(0); expect(hundred).toBeLessThan(0.1);
   });
 
   it("she is carried when no party of hers holds a place on her deck: fifty against two, nearly always", () => {

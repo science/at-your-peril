@@ -5,15 +5,17 @@
  * ship is fought by the coded captain's rules; on deck the first lieutenant does what he would advise. The whole world is stepped: some seconds a fight.
  *
  *   npx tsx scripts/hand-to-hand.ts [--seeds 20] [--from 1] [--only words] [--without]
- *       [--soldiers 60] [--her-soldiers 30] [--ordinary] [--shown] [--fire-back]
+ *       [--soldiers 60] [--her-soldiers 30] [--ordinary] [--shown]
  *
  * Soldiers (B8): ours are kept below till the ships are a cable apart and lie down till she is fast, or, at the guns, stand to the rail within half a musket shot; `--shown`
- * has them at the rail from the start; `--ordinary`, their nerve breaks as anybody's does. `--fire-back`: her marines fire on us, as they do whenever there are soldiers.
+ * has them at the rail from the start; `--ordinary`, their nerve breaks as anybody's does.
  */
 import { handToHandLevel, type SoldiersAboard } from "../src/cli/hand-to-hand-level.ts";
 import { fighting, wholeCost } from "../src/orders/boarding.ts";
 import { createMind } from "../src/orders/boarding-mind.ts";
 import { captainOf, createCaptain } from "../src/orders/captain.ts";
+import { fireAsTheyBear } from "../src/orders/firing.ts";
+import { runOut } from "../src/orders/guns.ts";
 import { lieutenantFights } from "../src/orders/laying-on.ts";
 import { issueOrder } from "../src/orders/orders.ts";
 import { menOut } from "../src/orders/rulings.ts";
@@ -24,12 +26,14 @@ import { ours, stepWorld, type World } from "../src/orders/world.ts";
 const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; };
 const seeds = Number(arg("--seeds", "20")), from = Number(arg("--from", "1")), only = arg("--only", ""), without = process.argv.includes("--without"), JUDGE = "each by his own judgement";
 const flag = (name: string) => process.argv.includes(name), soldiers = Number(arg("--soldiers", "0")), herSoldiers = Number(arg("--her-soldiers", "0"));
-const aboard: SoldiersAboard = { soldiers, herSoldiers, ...(flag("--ordinary") ? { ordinary: true } : {}), ...(flag("--fire-back") ? { fireBack: true } : {}) };
+const aboard: SoldiersAboard = { soldiers, herSoldiers, ...(flag("--ordinary") ? { ordinary: true } : {}) };
 /** Where our soldiers are till she is fast, when we mean to board. */
 function place(w: World): void {
   const me = ours(w), v = w.ships[1]!, to = flag("--shown") ? "rail" as const : Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) <= CABLE ? "lying" as const : "below" as const;
   if (me.soldiers && (me.soldiers.going?.to ?? me.soldiers.at) !== to && !(to === "below" && me.soldiers.at === "lying")) placeSoldiers(w, me, to);
 }
+/** "Run out the guns, and fire as they bear", unless it has been said. Till 2026-12-31 nobody said it when he boarded at once, and our guns were silent till the ships touched. */
+function giveTheWord(w: World): void { if (!ours(w).guns?.fire) { runOut(w); fireAsTheyBear(w); } }
 /** Whether he would lay her aboard now, at the guns. */
 const PLANS: Record<string, (w: World) => boolean> = {
   "with the guns alone": () => false,
@@ -56,7 +60,7 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
       if (now && !was) { last = !!b.repels; if (last) sheBoarded++; else weBoarded++; if (mind) mind.gave = w.t; if (b.open!.times === 2) twice++; }
       if (now) { if (!w.wounded) lieutenantFights(w, b, () => {}); ordered = false; }
       else if (!w.wounded) {
-        if (boards(w)) { me.officer = null; place(w); if (!ordered) { ordered = true; issueOrder(w, { kind: "lay-aboard", target: v.id, name: v.ship.name }); } } // the guns are fired as they bear by the order given before
+        if (boards(w)) { me.officer = null; giveTheWord(w); place(w); if (!ordered) { ordered = true; issueOrder(w, { kind: "lay-aboard", target: v.id, name: v.ship.name }); } }
         else if (!captainOf(me)) { me.officer = createCaptain(v.id); if (mind) { delete mind.comes; mind.gave ??= -1e9; captainOf(me)!.mind = mind; } }
       }
       if (!now && !w.wounded && flag("--shown")) place(w);

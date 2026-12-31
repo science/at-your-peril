@@ -250,8 +250,6 @@ export interface World {
   casualtyDice?: Record<string, Rng>;
   /** With `boarding`: the marines' muskets between ships, and who has opened on whom (musketry.ts). */
   musketry?: Musketry;
-  /** Another ship's marines fire on ours as ours do on her (musketry.ts, B8): set where there are soldiers aboard. */
-  marinesFireBack?: true;
   /**
    * Our people the level names (T49): the career's officers ("Mr Robert Ashby", "Mr Ashby"), each by his post. Absent
    * where the level names none (working up's Apollo): there the officers speak by their posts alone.

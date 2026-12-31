@@ -62,8 +62,8 @@ export function stepMusketry(world: World, dt: number): GameEvent[] {
     // Soldiers at her rail fire with the marines, as well as landsmen can (soldiers.ts).
     const n = muskets(v) + (v.soldiers?.at === "rail" ? fitSoldiers(v) * seaLegs(world.sea.waveHeight) : 0);
     if (n < 1) continue;
-    // Another ship's marines do not find ours among their enemies (`enemiesInSight` leaves her out), and have never fired on her: put right only where it is asked for (B8, "Found").
-    const back = v !== me && world.marinesFireBack && seenAt(world, v, me) !== null ? [me] : [];
+    // `enemiesInSight` is our officers' list and leaves our own ship out whoever looks: another ship's marines are given her here, when they see her (B8, "Found").
+    const back = v !== me && seenAt(world, v, me) !== null ? [me] : [];
     const near = [...enemiesInSight(world, v, { madeOut: true }), ...back].filter((o) => armedEnemy(world, v, o)).map((o) => ({ o, gap: gapBetween(v, o) })).filter((x) => x.gap <= MUSKET_REACH).sort((a, b) => a.gap - b.gap)[0];
     if (!near) continue;
     const st = (world.musketry ??= { dice: new Rng(seedFor(world.rng, "musketry")), opened: {} }), key = `${v.id}:${near.o.id}`;

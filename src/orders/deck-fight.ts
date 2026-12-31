@@ -679,8 +679,8 @@ function melee(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
     const fight = { ours: Math.min(stand.ours, front, UPON_ONE * n.hers), hers: Math.min(stand.hers, front, UPON_ONE * n.ours) };
     const arms = (side: Side) => here.filter((p) => p.side === side).reduce((x, p) => x + ((p.broken ? 0 : ARMS[p.arms] * (p.legs ?? 1)) * menIn(p, s)) / n[side], 0);
     const a = { ours: arms("ours"), hers: arms("hers") };
-    // Where there are soldiers who do not break, a few of them may be hours at it with a hundred: men take turns at the front, and a body tires by the share of it that fights at once (B8, "Found").
-    const turn = (side: Side): number => (f.parties.some((p) => p.embarked) && stand[side] > 0 ? Math.min(1, fight[side] / stand[side]) : 1), turns = { ours: turn("ours"), hers: turn("hers") };
+    // Men take turns at the front: a body tires by the share of it that fights at once, and three who will not give way do not wear out a hundred (B8, "Found").
+    const turn = (side: Side): number => (stand[side] > 0 ? Math.min(1, fight[side] / stand[side]) : 1), turns = { ours: turn("ours"), hers: turn("hers") };
     strikeSide(f, "hers", s, about((CUT_DOWN * a.ours * fight.ours * dt) / 60, rng), rng, ev);
     strikeSide(f, "ours", s, about((CUT_DOWN * a.hers * fight.hers * dt) / 60, rng), rng, ev);
     for (const p of here) {

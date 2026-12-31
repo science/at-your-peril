@@ -1,11 +1,12 @@
 /** The marines' muskets between ships that are not yet fast (docs/design/boarding-while-fighting.md, B5): with --boarding only, within half a musket shot, once the great guns have spoken. */
 import { describe, expect, it } from "vitest";
 import { fireAsTheyBear, setGunTarget } from "../../src/orders/firing.ts";
-import { runOut } from "../../src/orders/guns.ts";
+import { ensureGuns, runOut } from "../../src/orders/guns.ts";
 import { Rng } from "../../src/core/rng.ts";
-import { hitAtRopes, hitShare, MUSKET_REACH } from "../../src/orders/musketry.ts";
+import { hitAtRopes, hitShare, MUSKET_REACH, stepMusketry } from "../../src/orders/musketry.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { beatToQuarters, clearingTime } from "../../src/orders/quarters.ts";
+import { menOut } from "../../src/orders/rulings.ts";
 import { addVessel, createWorld, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -51,6 +52,16 @@ describe("musketry between ships", () => {
     expect(opened).toHaveLength(1);
     expect(describeEvent(opened[0]!, runs[0]!.w)).toMatch(/marines have opened on her/i);
     const v = runs[0]!.w.ships[1]!; expect((v.rulings!.killed ?? 0) + (v.rulings!.wounded ?? 0)).toBe(runs[0]!.hers);
+  });
+
+  it("is answered: another ship's marines fire on ours as ours do on her, a man in two minutes at pistol shot, once her guns have spoken", () => {
+    const ours0 = (fired: boolean) => [1, 2, 3, 4, 5, 6].map((seed) => {
+      const { w } = lying(45, 60, { seed }), me = ours(w), v = w.ships[1]!;
+      beatToQuarters(w, v); v.quarters!.readyAt = w.t;
+      if (fired) for (let t = 0; t < 2000; t++) { w.t += 0.5; ensureGuns(v).lastFired = w.t; stepMusketry(w, 0.5); }
+      return menOut(me);
+    }).reduce((n, x) => n + x, 0) / 6;
+    expect(ours0(false)).toBe(0); const minutes = (1000 / 60) / ours0(true); expect(minutes).toBeGreaterThan(1.3); expect(minutes).toBeLessThan(3);
   });
 
   it("is silent till the captain has given the word to fire, beyond half a musket shot, and without --boarding", () => {

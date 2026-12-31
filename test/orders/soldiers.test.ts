@@ -91,7 +91,7 @@ describe("soldiers at the guns, in the world", () => {
   it("at the rail they fire with the marines on an enemy within half a musket shot, and are hit among the others", () => {
     const fell = (at: "below" | "rail", n = 60) => { const w = beside(40, n), v = w.ships[1]!; v.officer = null; for (let i = 0; i < 240; i++) stepWorld(w); Object.assign(v.ship, { x: ours(w).ship.x + 40, y: ours(w).ship.y }); if (n) ours(w).soldiers!.at = at; for (let i = 0; i < 1800; i++) { w.t += 0.5; for (const x of w.ships) x.guns!.lastFired = w.t; stepMusketry(w, 0.5); } return { hers: menOut(v), soldiers: fitSoldiers(ours(w)), seamen: menOut(ours(w)) }; };
     const shown = fell("rail"), hidden = fell("below"), none = fell("below", 0);
-    expect(none.seamen).toBe(0); /* her marines do not fire on a ship without soldiers: the fault in musketry.ts */ expect(shown.hers).toBeGreaterThan(2 * hidden.hers);
+    expect(none.seamen).toBeGreaterThan(0); /* her marines fire on ours whether there are soldiers or not */ expect(shown.hers).toBeGreaterThan(2 * hidden.hers);
     expect(hidden.soldiers).toBe(60); expect(shown.soldiers).toBeLessThan(60); expect(shown.seamen).toBeLessThan(hidden.seamen);
   });
   it("her captain counts them and their muskets when he can see them, and reckons with his own whether he shows them or not", () => {

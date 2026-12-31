@@ -26,7 +26,7 @@ const START = 1.5 * 3600;
 const HERS = { x: 640, y: 420 };
 
 /** `soldiers`: so many royalist soldiers in our ship, and `herSoldiers` so many troops in hers (B8). `ordinary`: ours are men whose nerve breaks as anybody's does (the measure). */
-export interface SoldiersAboard { soldiers?: number; herSoldiers?: number; ordinary?: true; /** Her marines fire on us between the ships, as they do whenever there are soldiers (musketry.ts). */ fireBack?: true }
+export interface SoldiersAboard { soldiers?: number; herSoldiers?: number; ordinary?: true }
 
 export function handToHandLevel(seed = 1, o: SoldiersAboard = {}): World {
   const dice = new Rng(seedFor(new Rng(seed), "hand-to-hand")), wind = { from: 300, kn: 12 }, lie = estimateWeatherliness(ALBATROSS, ALBATROSS.sailLadder[0]!, wind.kn);
@@ -48,7 +48,6 @@ export function handToHandLevel(seed = 1, o: SoldiersAboard = {}): World {
   const careful = dice.next() < 0.6;
   v.officer = createCaptain(me.id, { temperament: careful ? "careful" : "eager" });
   embark(me, o.soldiers ?? 0, o.ordinary ? {} : { stands: true }); embark(v, o.herSoldiers ?? 0);
-  if (me.soldiers || v.soldiers || o.fireBack) world.marinesFireBack = true;
   beginOpen(world, v.id, { careful });
   world.aims = ["Take the Hermine"];
   world.officers = createOfficers(world);

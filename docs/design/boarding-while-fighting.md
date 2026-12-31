@@ -825,11 +825,11 @@ Forty fights each, in the hundred; two plans must differ by about twenty before 
 `npx tsx scripts/hand-to-hand.ts` fights it by four plans. At the guns our ship is fought by the coded captain's rules, and on deck by the first lieutenant's advice. Forty fights a plan, twenty with the first form of the code and twenty with the last:
 
 - **With the guns alone:** she struck in 28, we were lost in 5, carried her in 1; the rest parted or were still going on. She laid us aboard in 7. About 55 of ours down.
-- **Aboard at once:** carried 12, struck 14, lost 12, parted 2. About 57 of ours down, and it is over in little more than half the time.
+- **Aboard at once:** **(Superseded: our guns were silent. "Measured again, with our guns firing", under B7.)** carried 12, struck 14, lost 12, parted 2. About 57 of ours down, and it is over in little more than half the time.
 - **Aboard when a quarter of hers are down:** struck 30, lost 2, carried 1, the rest parted or going on. About 48 of ours down. Often she strikes before a quarter are down, so this plan boards in about a third of its fights.
 - **Aboard when a sixth are down** (twenty fights, the first form only): struck 14, parted 5, carried 1. About 40 of ours down.
 
-*How little this proves:* the first twenty and the second twenty differ by as much as the plans do ("at once" carried 3 and then 9). What does stand out is that boarding a fresh crew loses the ship in about three fights of ten, and waiting loses her in about one of twenty. That is the way the record points, and nothing was moved to make it so.
+*How little this proves:* the first twenty and the second twenty differ by as much as the plans do ("at once" carried 3 and then 9). What does stand out is that boarding a fresh crew loses the ship in about three fights of ten, and waiting loses her in about one of twenty. That is the way the record points, and nothing was moved to make it so. **(Superseded with the figures for "at once": it is not so when our guns are firing.)**
 
 ### Six plays from the page alone
 
@@ -892,11 +892,11 @@ Twenty-four trials, she beginning 300 metres off all round us, and we doing noth
 `npx tsx scripts/hand-to-hand.ts --seeds 40`, and the same with `--without`, where nobody thinks of boarding but the player's plan. "Lost" is our ship.
 
 - **The guns alone.** With: she struck in 36, we were lost in 4. Without: 34 and 6. She meant to board in 34 cases, gave it up in 24, and got alongside in 2; both rushes were beaten. About 42 of ours down, 41 without.
-- **Aboard at once.** With: struck 22, carried 10, lost 7, parted 1; about 51 of ours down. Without: struck 12, carried 7, lost 21; about 63 down. Before B7, with her old captain: struck 15, carried 6, lost 19; about 62 down.
+- **Aboard at once.** **(Superseded: our guns were silent. "Measured again, with our guns firing", under B7.)** With: struck 22, carried 10, lost 7, parted 1; about 51 of ours down. Without: struck 12, carried 7, lost 21; about 63 down. Before B7, with her old captain: struck 15, carried 6, lost 19; about 62 down.
 - **Aboard when a quarter of hers are down.** With: struck 34, lost 4, carried 1, parted 1. Without: struck 33, lost 4, carried 2, parted 1. About 41 and 38 down.
 - **Each captain by his own judgement.** With: struck 30, carried 6, lost 4; about 33 of ours down, 42 minutes in the middle. We boarded in 16 and she in 2. Without (it is then the guns alone): struck 34, lost 6; about 41 down, 53 minutes.
 
-**What made boarding at once so much less dangerous** is that he cuts. The same forty fights with everything but his answer once fast: struck 17, carried 7, lost 16. A captain who wants to be rid of us rids us of him as well, before his people can follow ours back. It may be thought that he throws away a winning fight.
+**What made boarding at once so much less dangerous** (superseded too, with the figures it explains) is that he cuts. The same forty fights with everything but his answer once fast: struck 17, carried 7, lost 16. A captain who wants to be rid of us rids us of him as well, before his people can follow ours back. It may be thought that he throws away a winning fight.
 
 ### Beside the record
 
@@ -926,14 +926,50 @@ The question was whether he dithers. He did, and it is mended. The figures are f
 
 `npx tsx scripts/hand-to-hand.ts` prints at the end of each line how long he held each intention and what ended it.
 
-**The same plans with the mend,** forty fights each:
+**The same plans with the mend,** forty fights each (all superseded by "Measured again, with our guns firing", below; the ones in bold were wrong and not only old):
 
 - *The guns alone:* struck 36, lost 4 (as before it). About 45 of ours down. She boarded us in 6, and was beaten in all of them.
-- *Aboard at once:* struck 23, lost 10, carried 7. About 57 down.
+- *Aboard at once:* **(Superseded: our guns were silent. "Measured again, with our guns firing", under B7.)** struck 23, lost 10, carried 7. About 57 down.
 - *Aboard when a quarter of hers are down:* struck 31, lost 5, carried 3, parted 1. About 42 down.
 - *Each by his own judgement:* struck 34, lost 3, carried 3. About 40 down. We boarded in 10 and she in 2.
 
 None of these differs from the figures above by more than chance would. They do take something from what was said beside the record. Boarding at once now carries 7 of 45 times alongside (16 in 100, where it was 21), and of the 38 times that we did not carry her at most 10 were lost afterwards (26 in 100, where it was 19, and the record has 13). That is still well under the 46 in 100 before B7.
+
+### Measured again, with our guns firing (2026-12-31, after B8)
+
+Three things were put right first. Two are in the game and one was in the measure.
+
+- **Her marines fire on us** between the ships, as ours do on her. Until now no other ship's ever had ("Found", under B8).
+- **A body of men tires by the share of it that fights,** and not by the clock.
+- **Our guns were silent in every fight measured as "aboard at once".** The script took our captain's place before he had told the guns anything, and nobody ran them out. The ship ran in under her fire without a shot, and began to fire only when the ships were fast. It has been so since B6. Whoever plays the level gives that order himself, so this was never in the game. Now the script says "run out the guns, fire as they bear" as she bears down. No other plan was touched by it: in those the coded captain has given the word before anybody boards.
+
+Forty fights a plan, on the same seeds as before. The old figure is in brackets, from "The same plans with the mend".
+
+- *The guns alone:* struck 36, lost 4; 43 of ours down; 60 minutes. (36 and 4; 45; 56 minutes.)
+- *Aboard at once:* **struck 33, carried 6, lost 1; 26 down; 20 minutes.** (23, 7 and 10; 57; 37 minutes.)
+- *Aboard when a quarter of hers are down:* struck 36, carried 1, lost 3; 43 down; 62 minutes. (31, 3 and 5, parted 1; 42; 60 minutes.)
+- *Each by his own judgement:* struck 35, carried 3, lost 2; 41 down; 43 minutes. (34, 3 and 3; 40.)
+
+And with `--without`, where her captain neither comes at us nor fears us. The old figures are those of "Forty fights a plan", above:
+
+- *The guns alone:* struck 34, lost 6; 41 down. (The same.)
+- *Aboard at once:* **struck 30, carried 10, lost none; 26 down; 28 minutes.** (12, 7 and 21; about 63.)
+- *Aboard when a quarter are down:* struck 34, lost 4, parted 2; 41 down. (33, 4, carried 2, parted 1; about 38.)
+
+**So the two mends in the game changed little, and the silent guns changed everything.** With both mends and the guns still silent, "at once" is struck 19, carried 4, lost 17, with 67 of ours down.
+
+**What it says now. To run straight in at her with the guns firing is the best plan of the four:** a third of the time, and about seventeen fewer men. But it is not boarding that does it. In 40 fights we got alongside in 23, after 15 minutes, with 19 of ours and 23 of hers down by then. In the rest the fight was over before we touched, and in all but one of those at most she had struck. She is mostly beaten by guns fired from very near, while her captain is turning away from us. I have not measured a captain who comes as close and never boards. That is what would show what the boarding itself is worth.
+
+**Beside the record** what was said above falls with the figures. She is carried now in 6 of 24 times alongside (25 in 100; the record's first rushes 38 in 100, and 17 of its 27 were on crews already broken).
+
+**The two `boarders` levels,** where the ships are fast from the start, hardly move. Forty fights each, in the hundred, the figure before the two mends in brackets.
+
+- *You board.* At once: carried 8, struck 85 (8, 85). The second party after: carried 10, struck 78, lost 10 (10, 78, 8). After grape: carried 23, struck 78 (20, 80). By both ends: carried 48, struck 50, lost 3 (45, 53, 3). Marines aloft: carried 25, struck 75 (23, 78). At her officers: the same. Muskets alone: struck 95 (95). At once, rallied and again: carried 10, struck 85, lost 3 (10, 88, 3). After grape, rallied and again: carried 28, struck 73 (25, 75). Beaten, then cut clear: carried 8, struck 85 (8, 88).
+- *She boards.* Nothing: lost 35, struck 65 (38, 63). Pikes on the quarterdeck: lost 53, struck 45 (55, 43). Grape held as well: lost 15, struck 85 (the same). And lying down: lost 10, struck 90 (13, 88). And help sent: lost 10, struck 90 (the same). All three: lost 8, struck 93 (10, 90). By where they gather: lost 3, struck 95 (the same). Following them back: carried 48, struck 48, lost 3 (50, 48, none).
+
+**Against the accounts** (`scripts/boarding.ts`, 200 fights each) weariness changes nothing: beaten where beaten in truth 65 in 100 and carried where carried 45, where it was 65 and 43; in the larger ships 89 and 33, as before.
+
+**Golden:** `boarders` and `boarders-repel` changed. `hand-to-hand` did not, and nor did any other of the 43. No script in `test/support/boarders-scripts.ts` needed another seed.
 
 **One fight, as the player has it** (seed 5; he keeps her a cable off, fires as they bear, and turns when the master does):
 
@@ -996,56 +1032,78 @@ Before this the player was told at 09:48 that she would be into us "in a minute 
 
 ## B8 as built, and what it came to (2026-12-31)
 
-`npm start hand-to-hand -- --soldiers 60 --her-soldiers 30`, and the same options on `boarders` and `boarders -- --repel`. They are kept in the game's header, so a game with soldiers replays. Without them nothing changes: all 43 golden scenarios are the same to the last bit.
+`npm start hand-to-hand -- --soldiers 60 --her-soldiers 30`, and the same options on `boarders` and `boarders -- --repel`. They are kept in the game's header, so a game with soldiers replays. Without them nothing changed when it was built: all 43 golden scenarios were the same to the last bit.
 
-**Is boarding at once the smart way, with sixty soldiers? By these figures, no.** It is ten minutes quicker. It wins less often, and it costs about eighty more in the hundred, seamen and soldiers together. What the soldiers do change is what happens once the ships touch: without them she is carried in one boarding out of seven, and with them in nearly two out of three.
+**Is boarding at once the smart way, with sixty soldiers? Yes.** She was taken in 40 fights of 40, in 19 minutes, with 23 seamen and 6 soldiers down. The guns alone took her in 37 of 40, in 47 minutes, with 37 and 3 down. **But the soldiers are not the reason.** With none aboard, boarding at once took her in 39 of 40, in 20 minutes, with 26 down. What wins is to run straight in with the guns firing.
 
-### The measure
+**The first answer given here was no, and it was wrong.** Our guns were silent in every "at once" fight that was measured ("Measured again, with our guns firing", under B7). The right figures come first here. The old ones stand after them, marked, for they do say what happens to a ship that runs in without firing.
+
+### Aboard at once, measured again
+
+Forty fights each, on the same forty seeds as everything else here. *Alongside* is in how many fights the ships touched. The last men are those down before that.
+
+- *No soldiers:* struck 33, carried 6, lost 1. Seamen 26. 20 minutes. Alongside in 23, with 19 seamen down.
+- *Thirty of ours:* struck 28, carried 12. Seamen 23, soldiers 4. 22 minutes. Alongside in 21, with 14 and 1.
+- *Sixty of ours:* struck 30, carried 10. Seamen 23, soldiers 6. 19 minutes. Alongside in 20, with 21 and 1.
+- *Sixty of ours, thirty of hers:* struck 34, carried 6. Seamen 28, soldiers 8, hers 9. 17 minutes. Alongside in 25, with 21 and 2.
+- *Ordinary men in their place:* thirty, struck 30, carried 10; sixty, struck 30, carried 10; sixty against thirty, struck 36, carried 4. The losses are the same to a man or two.
+- *Sixty shown at the rail from the start:* struck 36, carried 4. Seamen 17, soldiers 7. 20 minutes. Alongside in 11.
+
+None lost with soldiers aboard, in 280 fights. What stands out:
+
+- **Soldiers help once the ships touch, and that is not often.** She is carried in 10 of 20 times alongside with sixty, and in 6 of 24 without. But in half the fights she has struck before.
+- **It makes no difference here whether they never break.** They are seldom at it long enough.
+- **Shown at the rail they keep her captain off,** as I had expected: alongside in 11 and not 20. He hauls away, and is beaten by the guns as he goes. It is no worse for us.
+- **It takes less than half the time of the guns alone, and costs a quarter fewer men** with sixty aboard (29 against 40), and two fifths fewer with none (26 against 43).
+
+### The first measure
+
+**Every line that says "at once" here is superseded:** our guns were silent till the ships touched. The other lines stand.
 
 Forty fights each, on the same forty seeds. *Struck* is her surrender at the guns or after them, *carried* is her deck taken, and *lost* is ours. The men are the average of a fight, killed and wounded together. The minutes are the middle fight's.
 
 **No soldiers.**
 
 - *The guns alone:* struck 36, lost 4. Seamen 43. 60 minutes.
-- *Aboard at once:* struck 18, carried 5, lost 17. Seamen 66. 37 minutes.
+- *Aboard at once* (superseded): struck 18, carried 5, lost 17. Seamen 66. 37 minutes.
 - *Aboard when a quarter of hers are down:* struck 36, carried 1, lost 3. Seamen 43. 62 minutes.
 
 **Thirty of ours.**
 
 - *The guns alone:* struck 34, carried 3, lost 3. Seamen 39, soldiers 3. 53 minutes.
-- *At once:* struck 4, carried 26, lost 10. Seamen 48, soldiers 13. 37 minutes.
+- *At once* (superseded): struck 4, carried 26, lost 10. Seamen 48, soldiers 13. 37 minutes.
 - *A quarter down:* struck 35, carried 1, lost 4. Seamen 42, soldiers 3. 61 minutes.
 
 **Sixty of ours.**
 
 - *The guns alone:* struck 37, lost 3. Seamen 37, soldiers 3. 47 minutes.
-- *At once:* struck 4, carried 27, lost 9. Seamen 52, soldiers 20. 37 minutes.
+- *At once* (superseded): struck 4, carried 27, lost 9. Seamen 52, soldiers 20. 37 minutes.
 - *A quarter down:* struck 35, carried 1, lost 4. Seamen 41, soldiers 7. 64 minutes.
 
 **Sixty of ours, and thirty of hers.**
 
 - *The guns alone:* struck 30, carried 5, lost 5. Seamen 43, soldiers 9, hers 4. 54 minutes.
-- *At once:* struck 8, carried 19, lost 13. Seamen 54, soldiers 22, hers 11. 33 minutes.
+- *At once* (superseded): struck 8, carried 19, lost 13. Seamen 54, soldiers 22, hers 11. 33 minutes.
 - *A quarter down:* struck 34, carried 2, lost 4. Seamen 44, soldiers 10, hers 6. 50 minutes.
 
 Nobody parted for good in any of these. Where she is *carried* with the guns alone, it was she who boarded, and our people followed hers home.
 
 **The same with ordinary men in their place,** whose nerve breaks as anybody's does. Only "at once" differs by more than chance would, for only there do they fight hand to hand often.
 
-- *Thirty, at once:* struck 9, carried 20, lost 11. Seamen 52, soldiers 9.
-- *Sixty, at once:* struck 9, carried 18, lost 13. Seamen 53, soldiers 17.
-- *Sixty against thirty, at once:* struck 13, carried 13, lost 14. Seamen 57, soldiers 21.
+- *Thirty, at once* (superseded): struck 9, carried 20, lost 11. Seamen 52, soldiers 9.
+- *Sixty, at once* (superseded): struck 9, carried 18, lost 13. Seamen 53, soldiers 17.
+- *Sixty against thirty, at once* (superseded): struck 13, carried 13, lost 14. Seamen 57, soldiers 21.
 
-**Sixty shown at the rail from the start, at once:** struck 12, carried 19, lost 9. Seamen 52, soldiers 27.
+**Sixty shown at the rail from the start, at once** (superseded): struck 12, carried 19, lost 9. Seamen 52, soldiers 27.
 
-*How little it proves.* With forty fights, a difference of six or so in a count may be chance. Two things are certainly not: soldiers carry her where seamen do not (27 against 5), and boarding at once costs more men than the guns. That it loses more often (9 against 3) is likely and not certain.
+*How little it proves.* With forty fights, a difference of six or so in a count may be chance. What was said here of boarding at once is withdrawn, but for one thing: once the ships are fast, soldiers carry her where seamen do not.
 
 ### Why it is so
 
-- **Half of the cost is paid before the ships touch.** In the forty fights with sixty, aboard at once, we got alongside in 35, after 25 minutes on the average. By then 27 seamen were down, for the master has to chase her with our broadside not bearing and hers firing. In the five where we never got alongside we lost.
-- **On deck it is the way over that counts, and not the number waiting.** Ten to twenty-five men a minute can cross. The thirty and the sixty carry her equally often; the sixty lose more men at it.
-- **When she is carried it costs 41 seamen and 23 soldiers.** When it goes wrong it costs 92 seamen: the ship.
-- **With a quarter of hers down she mostly strikes before we are alongside.** The guns are doing the work by then.
+- **Near is where the guns do their work.** Running in, both ships fire from shorter and shorter range, and in this level neither was hurt when it began. The coded captain fighting with the guns alone keeps his distance and takes three times as long over it.
+- **She turns away.** Her captain sheers off from us in 26 to 40 fights of 40, once we are upon him, and his guns bear on us the less for it.
+- **On deck it is the way over that counts, and not the number waiting.** Ten to twenty-five men a minute can cross. The thirty and the sixty carry her equally often.
+- **A ship that runs in without firing pays for it.** With our guns silent (the first measure) half of the loss was before the ships touched, 27 seamen of 52, and in nine fights of forty we were lost.
 
 ### Beside the record
 
@@ -1055,18 +1113,19 @@ Nobody parted for good in any of these. Where she is *carried* with the guns alo
 
 ### What I expected, held against me
 
-- *That they would carry her in perhaps half the fights in which we got alongside at once.* It was 27 of 42 times alongside: more. Ordinary men, 18 of 43.
-- *That soldiers shown from the start would keep her off, and there would be fewer boardings.* Wrong. There were as many. Her captain hauls off in 39 fights of 40, but he does so in 38 when they are hidden as well: he sees them lying there once we are within a hundred metres. With no soldiers he does it in 24. Either way he mostly can't get away. Showing them costs seven more of them, and she is carried less often (19 fights and not 27). I have not looked for the reason.
-- *That boarding at once would not cost fewer men than the guns.* It does not.
+- *That they would carry her in perhaps half the fights in which we got alongside at once.* It is 10 of 20 with our guns firing. (With them silent, 27 of 42.)
+- *That soldiers shown from the start would keep her off, and there would be fewer boardings.* It is so: 11 fights and not 20.
+- *That boarding at once would not cost fewer men than the guns.* **Wrong.** It costs a quarter fewer.
 
 ### What this means for mission 3
 
-The hope was that with fifty or sixty fresh soldiers boarding would be the way to win quickly and with few losses. It is the quicker way and not the cheaper. The model is not to be moved for that. The mission might be, and the figures say where: the men are lost in the 25 minutes of coming up with her. A mission in which that time is short is another matter: at night, out of fog, under false colours, or against a ship that is at anchor or has lost a mast. Or it may be one in which minutes are worth more than men, because another ship is coming. None of this has been measured.
+The hope was that to close and board as quickly as possible, with fifty or sixty fresh soldiers, would be the way to win quickly and with few losses. The figures bear it out, as a plan. They do not bear out the reason given for it: it wins as well with no soldiers, because it brings the guns close. So in this fight a captain who runs straight in will find it the smart way whether or not he thinks of the soldiers. If the mission is to make the soldiers matter, it must be somewhere the guns can't settle it first.
 
 ### Found
 
-- **A body was tired by the clock and not by its work. Mended, where there are soldiers aboard.** Three soldiers on her quarterdeck, with the rest waiting behind them to cross, wore out a hundred Frenchmen in a quarter of an hour, who then ran below with five men hurt. It had never shown, because nobody else goes on at such odds. Now a body tires by the share of it that fights at once. This was changed before the forty fights were measured, and it told against the soldiers. The rule without soldiers is as it was, for nothing may change there. Whether to mend it everywhere is a question for the user.
-- **Another ship's marines never fire on ours. Mended, where there are soldiers aboard.** The list of enemies in sight leaves out our own ship when it is another ship that looks. So in B5, B6 and B7 her marines did not fire between the ships at all. With that put right and no soldiers, boarding at once loses 17 fights and not 10. B7's figures are therefore too kind to it. The measure above has it right in every line, those without soldiers as well (`--fire-back`).
+- **A body was tired by the clock and not by its work. Mended, in every fight on deck** (first only where there were soldiers; everywhere since the coordinator's answer to question 9). Three soldiers on her quarterdeck, with the rest waiting behind them to cross, wore out a hundred Frenchmen in a quarter of an hour, who then ran below with five men hurt. It had never shown, because nobody else goes on at such odds. Now a body tires by the share of it that fights at once. This was changed before the forty fights were measured, and it told against the soldiers.
+- **Another ship's marines never fired on ours. Mended, in every fight that has `--boarding`** (the same). The list of enemies in sight leaves out our own ship when it is another ship that looks. So in B5, B6 and B7 her marines did not fire between the ships at all. It matters little when our guns are firing.
+- **The measure of "at once" had our guns silent,** from B6 on. It was found only when a new measure was being written and the script was read for who gives the guns the word. The script printed our losses before the ships touched and not hers, which were none; it is to print both.
 - **Sixty is not better than thirty,** except that more are left at the end.
 
 ### Where it is
@@ -1075,7 +1134,7 @@ The hope was that with fifty or sixty fresh soldiers boarding would be the way t
 - The fight on deck knows them by `Party.embarked` and `Party.stands`; a deck's `troops` and `troopsDown` keep their losses apart. `boarding.ts` puts them into the fight (`comeUp`) and sends them (`sendSoldiers`).
 - `soldiersAtTheGuns` in `laying-on.ts` places hers, and ours when the captain is below. The first lieutenant sends them after the boarders (`lieutenantFights`).
 - The orders are `readTroops` in `src/command/boarding-orders.ts`, and the answers `soldiersTold` in `src/cli/boarding-deck.ts`.
-- `npx tsx scripts/hand-to-hand.ts --seeds 40 --soldiers 60 [--her-soldiers 30] [--ordinary] [--shown] [--fire-back]` measures it. The god view says where they are.
+- `npx tsx scripts/hand-to-hand.ts --seeds 40 --soldiers 60 [--her-soldiers 30] [--ordinary] [--shown]` measures it. The god view says where they are.
 
 ### On the deck page
 
@@ -1108,10 +1167,10 @@ None stops B1 to B5.
 3. **How plainly is the killing shown?** *Recommended: as in the raids.* Men fall and lie still; nothing closer. The words are plain and short. (Needed for B9.)
 4. **Should the first lieutenant tell you when it is too soon to board?** *Recommended: once, as his opinion, before the boarders are called,* and never afterwards. He goes by what can be seen, and may be wrong. (Needed for B6.)
 5. **When it is good, does it go into the first command?** *Recommended: yes, after you have played B6 and B7,* taking the place of the rule by which a Frenchman within a cable for a minute has you. Old saves and par would then be measured again. (Needed only after B7.)
-6. **If soldiers turn out not to make boarding quicker than the guns in mission 3, is mission 3 to change?** *Recommended: yes, the mission, and not the model.* **B8 has the answer:** quicker by ten minutes, but dearer and less sure. So the question is now how mission 3 lets her be come up with in less time, or makes the time worth the men ("What this means for mission 3").
+6. **If soldiers turn out not to make boarding quicker than the guns in mission 3, is mission 3 to change?** *Recommended: yes, the mission, and not the model.* **B8 has the answer:** boarding at once is quicker, cheaper and surer than the guns alone. (The first answer was the opposite, from a measure that was wrong.) But it is so without the soldiers too, so what is open is whether the mission should make them matter ("What this means for mission 3").
 7. **Would a shaken crew walk aboard a ship with hardly anybody left on her deck?** By the game's rule for nerve they do not. In one fight a hundred French lay fast alongside ten men and never came. *Recommended: yes, they would, after some minutes with nobody firing at them.* Built on that recommendation 2026-12-31, from the case of the *Carnation* ("B6, first", c). To take it out, delete the call of `walkOver` in `deck-fight.ts`.
-8. **Do royalist soldiers never break?** Built so, as this plan said. I doubt it, from Quiberon. With ordinary men boarding at once carries her in 18 fights of 40 and not 27. *Recommended: ordinary men who are slower to break, and not men who never do.* That is another figure to be written down and measured.
-9. **Are her marines to fire on us, and is weariness to go by the work, in every fight on deck?** Both are mended only where soldiers are aboard. *Recommended: yes, both,* and B7's figures measured again. The first makes boarding at once worse than B7 says.
+8. **Do royalist soldiers never break?** Built so, as this plan said. I doubt it, from Quiberon. In `hand-to-hand` it makes no difference that can be measured. *Recommended: ordinary men who are slower to break, and not men who never do.* That is another figure to be written down and measured.
+9. **Are her marines to fire on us, and is weariness to go by the work, in every fight on deck?** Answered 2026-12-31 by the coordinator: yes, both. Done, and B7's figures measured again.
 
 ## B3 as built: ships that are solid (2026-12-30)
 
