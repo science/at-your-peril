@@ -6,7 +6,8 @@
 import { inquiryWords } from "../present/text.ts";
 import { trialAdvice } from "../present/trial-advice.ts";
 import { nextWaypoint } from "../orders/objectives.ts";
-import { atQuarters } from "../orders/quarters.ts";
+import { atQuarters, clearedForAction } from "../orders/quarters.ts";
+import { counsel } from "./fight.ts";
 import { gunsOf } from "../orders/guns.ts";
 import { far, hoveTo, inHand, me, spilled, waitFor } from "./look.ts";
 import type { Aim, BookFrame, Eye, Lesson, Page } from "./types.ts";
@@ -37,7 +38,7 @@ function missed(e: Eye): string | undefined {
 
 /** What the book says in a lesson just now. */
 export function lessonPage(lesson: Lesson, e: Eye): Page {
-  if (lesson.aims.every((a) => e.met.has(a.id))) return { say: "That is all of it. Sail on for as long as you like, or go on to the next." };
+  if (lesson.aims.every((a) => e.met.has(a.id))) return !e.over ? { say: "There." } : { say: "That is all of it. Sail on for as long as you like, or go on to the next." };
   const page = first(e, lesson) ?? lesson.book(e), amiss = missed(e) ?? page.amiss;
   return { ...page, ...(amiss ? { amiss } : {}) };
 }
@@ -59,12 +60,18 @@ const WHY: Record<string, string> = {
 };
 
 /** What the book says in a sea trial: the master's own next step, with the words for it; or that they are about it. */
+const FIGHT = "The book tells you what a careful captain would do with the ship at this moment. The other captain is not careful to oblige him, and either may win.";
 export function trialPage(e: Eye): Page {
   const ex = e.w.exercise!, amiss = missed(e);
   const page = ((): Page => {
     if (ex.result || ex.progress.finished) return { say: "The trial is over. You may sail on as long as you please, or go back and choose another." };
     const asks = first(e);
     if (asks) return asks;
+    if (ex.kind === "engage" && ex.progress.started && clearedForAction(e.w)) {
+      const c = counsel(e.w, e.mind);
+      if (c) return { say: c.why, line: c.line, more: FIGHT, topic: "gunnery" };
+      return waitFor(e, gunsOf(me(e.w)).fire ? "She is where you want her, and the guns are at work. Let them." : "You are going where you should. Let her come on.", FIGHT);
+    }
     const more = WHY[ex.kind], told = trialAdvice(e.w), m = told && /^(.*?)\s*\(([^()]+)\)$/.exec(told);
     // Stopped by his own order, with her sails spilled: nothing else that he orders will move her till they draw.
     if (spilled(e.w) && !hoveTo(e.w) && !["station", "lead", "mark"].includes(ex.kind)) return { say: "Her sails are spilled, and she has no way on her. Let them draw again.", line: "fill the sails", ...(more ? { more } : {}), topic: "sails" };

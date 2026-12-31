@@ -8,13 +8,14 @@ import { knots, toKnots } from "../core/units.ts";
 import { createObject } from "../objects/objects.ts";
 import { underWay } from "../objects/motion.ts";
 import { setGunTarget, wantedOut } from "../orders/firing.ts";
+import { stationOf } from "../orders/cabin.ts";
 import { gunsOf } from "../orders/guns.ts";
 import { judgeSail } from "../orders/judgement.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { perceive } from "../present/view.ts";
 import { presetArea, setSailArea } from "../ship/ship.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
-import { away, bearing, CABLE, far, goingAbout, hoveTo, inHand, making, mark, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
+import { away, bearing, CABLE, far, goingAbout, hoveTo, inHand, making, mark, MILE, me, offBow, offWind, ordered, pointedAt, ranOn, sailWork, speedKn, spilled, tack, waitFor } from "./look.ts";
 import { at, seaOf } from "./sea.ts";
 import type { Eye, Lesson, Page } from "./types.ts";
 
@@ -88,7 +89,7 @@ const BUOY: Lesson = {
     const lost = ordered(e) && !inHand(e.w) && speedKn(e.w) > 2;
     return {
       ...(lost ? { amiss: "She is not standing for the buoy. Nothing is lost by it but time." } : {}),
-      say: "The buoy is off to the right, where its name stands at the edge of the picture. (Click on the name, and you will look that way.) You need not work out the course: tell the master where you want to be, and he will find the way.", line: "make for the red buoy",
+      say: "The buoy is off to the right, where its name stands at the edge of the picture. You need not work out the course: tell the master where you want to be, and he will find the way.", line: "make for the red buoy", look: { id: "buoy", name: "the buoy" },
       more: "You may give a course for yourself as well: “steer south south east”, or “two points to starboard” (to the right). A point is an eighth of a right angle, and there are thirty-two of them round the compass.", topic: "steering",
       officer: { who: "master", words: "There's the dockyard's buoy to look at, sir. Say the word and I'll make for it." },
     };
@@ -155,7 +156,7 @@ const SAIL: Lesson = {
     }
     const hoy = mark(e.w, "hoy");
     if (Math.abs(norm180(me(e.w).ship.heading - 90)) > 25 && !e.met.has("ahead")) return { amiss: "You have turned out of the hoy's road, and nobody can win a race like that.", say: "Come back to her course, which is east.", line: "steer east", topic: "steering" };
-    return waitFor(e, `The hoy is ${far(e.w, hoy)} off. You are the faster now. Let her find it out.`);
+    return { ...waitFor(e, `The hoy is ${far(e.w, hoy)} off. You are the faster now. Let her find it out.`), look: { id: "hoy", name: "the hoy" } };
   },
   ending: [
     "She has shaken herself, and goes along upright again with the sea hissing past. Somewhere astern the hoy's master is reefing too, and thinking his own thoughts about the Navy.",
@@ -253,6 +254,62 @@ const STOP: Lesson = {
   ],
 };
 
+// ---- 6. A place with nothing at it ----
+
+/** The place: so many metres south of the mark boat, a mile. */
+const PLACE_OFF = MILE, NEAR_PLACE = 2 * CABLE;
+const placeOf = (e: Eye): { x: number; y: number } => { const b = mark(e.w, "boat"); return { x: b.x, y: b.y - PLACE_OFF }; };
+const apart = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y);
+const waymarks = (e: Eye) => e.w.waypoints ?? [];
+/** The waypoint that will serve, if he has marked one. */
+const right = (e: Eye) => waymarks(e).find((p) => apart(p, placeOf(e)) <= NEAR_PLACE);
+const below = (e: Eye): boolean => stationOf(e.w).at === "below" && !stationOf(e.w).moving;
+const called = (name: string): string => (name.length === 1 ? `waypoint ${name}` : name);
+
+const CHART: Lesson = {
+  id: "chart", title: "A place with nothing at it", about: "Where the sea looks the same all round, there is the chart.",
+  opening: [
+    "The boatswain has a new black buoy lashed on deck, and it is in everybody's way. The dockyard wants it laid one mile due south of the mark boat, over a rock that nobody has hit yet.",
+    "One mile south of the mark boat there is nothing whatever to see. You cannot tell the master to make for that. You can put a pencil mark on the chart, and tell him to make for the mark.",
+  ],
+  create: (seed) => seaOf({ seed, heading: 90, wind: 0, kn: 13, preset: "plain sail", speedKn: 6, objects: [createObject("mark-boat", { id: "boat", name: "the mark boat", ...at(80, 7), heading: 0, aliases: ["boat"] })] }),
+  then: { there: (w) => { const v = me(w), b = mark(w, "boat"); w.objects.push(createObject("can", { id: "black", name: "the black buoy", x: b.x, y: Math.min(b.y - PLACE_OFF, v.ship.y - 40), heading: 0 })); } },
+  aims: [
+    { id: "below", words: "Go below to the chart", met: below },
+    { id: "mark", words: "Mark the place: a mile south of the mark boat", met: (e) => !!right(e) },
+    { id: "there", words: "Take her there", met: (e) => apart(me(e.w).ship, placeOf(e)) <= NEAR_PLACE },
+  ],
+  book: (e) => {
+    const p = right(e), wrong = !p && waymarks(e).length ? waymarks(e).at(-1)! : null, at = stationOf(e.w);
+    if (hoveTo(e.w) || spilled(e.w)) return UNDER_WAY;
+    if (!e.met.has("below")) {
+      if (at.moving) return waitFor(e, "You are on the ladder.");
+      if (e.paused) return { say: "The chart is on the table in your cabin, under your feet. It takes you a few seconds of the ship's time to go down to it, and her clock is stopped. Let it run.", line: "resume", topic: "time" };
+      return {
+        say: "The chart is on the table in your cabin, under your feet. Go down to it. The officer of the watch will look after the ship.", line: "go below",
+        more: "F6 takes you down, and up again. You see nothing of the sea from there, but they will shout down if they want you. You may give your orders from below as well: they carry through the skylight.", topic: "chart",
+        officer: { who: "master", words: "The chart's below, sir, on your table. (go below)" },
+      };
+    }
+    if (!p) return {
+      ...(wrong ? { amiss: `The mark that you have made is ${apart(wrong, placeOf(e)) > 0.75 * MILE ? "a long way" : "some hundreds of yards"} from the place. South is toward the foot of the sheet.` } : {}),
+      say: "Put a mark in the sea, one mile south of the mark boat.", line: "mark a waypoint a mile south of the mark boat",
+      more: "Or do it by hand, on the chart. The Rule measures: press on the mark boat, pull straight down the sheet, and it tells you the bearing and the miles as you go. Then take Waypoint and click at the end of your line. A mark that you do not want goes under the eraser.", topic: "waypoints",
+      officer: { who: "master", words: "A mile due south of the boat, sir. Shall we have a pencil mark there? (mark a waypoint a mile south of the mark boat)" },
+    };
+    if (making(e.w, p.id) || pointedAt(e.w, p)) return waitFor(e, `She is on her way to ${called(p.name)}, ${far(e.w, p)} off.${at.at === "below" ? " Go on deck, if you like, and look at the sea where there is nothing. (F6)" : ""}`);
+    return {
+      say: "Now it is a place like any other. Send her to it.", line: `make for ${called(p.name)}`,
+      more: "You could steer it yourself by what the rule told you: its bearing from the ship is the course to it, if the wind allows. The master does the same, and minds the wind and the drift for you.", topic: "waypoints",
+      officer: { who: "master", words: `I have your mark, sir. Shall we make for it? (make for ${called(p.name)})` },
+    };
+  },
+  ending: [
+    "Over it goes, with its sinker after it and a splash that wets the boatswain. It bobs up a few yards off and leans in the stream, where there was only water, and the master goes below to ink it in.",
+    "What you mark on the chart is yours to use in any order. A captain who is chased by night, near rocks, does most of his work down there with a pencil.",
+  ],
+};
+
 // ---- 9. The guns ----
 
 /** Goes by the cask as near as this (m), or as wide. */
@@ -296,7 +353,7 @@ const GUNS: Lesson = {
       more: "You may keep them for one great broadside instead: “fire by broadsides”. It is slower, and very much louder.", topic: "gunnery",
       officer: { who: "first-lieutenant", words: "Loaded and run out, sir. May we fire as they bear?" },
     };
-    if (shot(e)) return waitFor(e, "That was well done.");
+    if (shot(e)) return waitFor(e, "There.");
     if (!passes && d > 4 * CABLE) return making(e.w, "cask") ? waitFor(e, `She is standing for the cask, which is ${far(e.w, cask)} off.`) : {
       ...(ahead ? {} : { amiss: "The cask has gone by, and is behind her. It will wait." }), say: "Go back toward it. When it is a few hundred yards off, you can turn aside to pass it.", line: "make for the cask", topic: "steering",
     };
@@ -309,7 +366,7 @@ const GUNS: Lesson = {
     }
     if (!passes) return waitFor(e, "It is too near, and behind the guns. Stand on a little, and then come about for it.");
     if (e.rate > 5 && d < 3 * CABLE) return { say: "It is close now. Slow the clock, so as not to miss it.", line: "x5", topic: "time" };
-    return waitFor(e, `The cask is ${far(e.w, cask)} off, and the gun captains are looking along their guns.`);
+    return { ...waitFor(e, `The cask is ${far(e.w, cask)} off, and the gun captains are looking along their guns.`), look: { id: "cask", name: "the cask" } };
   },
   rest: 12,
   ending: [
@@ -319,6 +376,6 @@ const GUNS: Lesson = {
 };
 
 /** In the order in which each thing is wanted. */
-export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, GUNS];
+export const LESSONS: readonly Lesson[] = [TALK, BUOY, SAIL, UP, STOP, CHART, GUNS];
 export const lessonOf = (level: string | null): Lesson | null => LESSONS.find((l) => lessonLevel(l.id) === level) ?? null;
 export type { Eye };

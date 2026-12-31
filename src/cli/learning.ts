@@ -4,6 +4,7 @@
  */
 import { lessonFrame, lessonPage, trialFrame, trialPage } from "../learn/book.ts";
 import { LESSONS, lessonLevel, type Lesson } from "../learn/lessons.ts";
+import type { Mind } from "../learn/fight.ts";
 import type { BookFrame, Eye, Heard, Page } from "../learn/types.ts";
 import type { Clock } from "../time/controller.ts";
 import type { JournalRow } from "./journal.ts";
@@ -13,6 +14,10 @@ export interface Learning {
   lesson: Lesson | null;
   heard: Heard[];
   met: Set<string>;
+  /** What the book last wanted him to order, without its figures; null while it wants nothing. */
+  asked?: string | null;
+  /** In a fight, what the book makes of it (src/learn/fight.ts). */
+  mind: Mind;
   /** When the last of its aims was met (game s), where there is something to be seen before he is told. */
   doneAt?: number;
   /** All its aims are met, and he has been told so. */
@@ -21,9 +26,9 @@ export interface Learning {
   passed?: (id: string) => void;
 }
 
-export const learning = (lesson: Lesson | null, passed?: (id: string) => void): Learning => ({ lesson, heard: [], met: new Set(), over: false, ...(passed ? { passed } : {}) });
+export const learning = (lesson: Lesson | null, passed?: (id: string) => void): Learning => ({ lesson, heard: [], met: new Set(), mind: { captain: null, at: -1, said: null }, over: false, ...(passed ? { passed } : {}) });
 
-export const eyeOf = (l: Learning, clock: Clock): Eye => ({ w: clock.world, heard: l.heard, paused: clock.paused, rate: clock.rate, met: l.met });
+export const eyeOf = (l: Learning, clock: Clock): Eye => ({ w: clock.world, heard: l.heard, paused: clock.paused, rate: clock.rate, met: l.met, mind: l.mind, over: l.over });
 
 const NOTHING: ReadonlySet<string> = new Set(["not-understood", "clarify", "error"]);
 /** A line he has typed, and what was made of it. */
@@ -46,6 +51,16 @@ export function look(l: Learning, clock: Clock): boolean {
   l.over = true;
   l.passed?.(l.lesson.id);
   return true;
+}
+
+/** Running at this rate or faster, he cannot read what is new and do it before it has gone by. */
+const TOO_QUICK = 5;
+/** Hurried on, and something is wanted of him that was not wanted before: true, once, and the clock is to be stopped for him. An officer's own question stops it already. */
+export function wanted(l: Learning, clock: Clock): boolean {
+  if (!l.lesson || l.over || clock.paused || clock.world.officers.inquiry) return false;
+  const line = pageOf(l, clock).line, now = line && !/^(?:x\d+|resume|next)$/.test(line) ? line.replace(/\d+/g, "") : null, fresh = !!now && now !== l.asked;
+  l.asked = now;
+  return fresh && clock.rate >= TOO_QUICK;
 }
 
 export const pageOf = (l: Learning, clock: Clock): Page => (l.lesson ? lessonPage(l.lesson, eyeOf(l, clock)) : trialPage(eyeOf(l, clock)));

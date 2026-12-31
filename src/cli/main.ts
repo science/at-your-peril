@@ -308,7 +308,8 @@ async function main(argv: string[]): Promise<void> {
       session.readings = session.readings.map(({ unasked: _was, ...r }) => r);
       viz?.log(again, false, { typed: "terminal" });
       print([...execute(session, "status"), "", TAKEN_UP, ...(left!.build === (process.env.AYP_BUILD ?? null) ? [] : [MENDED_SINCE])], false, true);
-    } else print([...execute(session, "status"), "", session.learn?.lesson ? `Type help for the orders, quit to go back to the ${args.players ? "beginning" : "levels"}. Nothing moves until you give an order.` : `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
+    } else if (session.learn?.lesson) print(["", "Nothing moves until you give an order."], false, true); // and no line of the ship's figures: he cannot read it yet
+    else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
     if (args.dev) print(execute(session, "dev on"), false, true);
     if (left?.journal) rmSync(left.journal, { force: true }); // all that was in it is in the new one
     level = { session, timer: setInterval(() => { print(tick(session, TICK_MS / 1000)); day?.keep(session); }, TICK_MS), career: started.career ?? null, day };

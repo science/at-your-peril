@@ -27,7 +27,7 @@ export const hoveTo = (w: World): boolean => ours(w).crew.manoeuvre?.kind === "h
 /** Turning through the wind, or before it. */
 export const goingAbout = (w: World): boolean => ["tack", "wear"].includes(ours(w).crew.manoeuvre?.kind ?? "");
 /** Her sails shivered, spilled or clewed up to take the way off her, and none told to fill them. */
-export const spilled = (w: World): boolean => !!ours(w).stopping || !!ours(w).spilled?.length || (!hoveTo(w) && TRIM_GROUPS.every((g) => ours(w).ship.trim[g].mode === "luff"));
+export const spilled = (w: World): boolean => !!ours(w).stopping || (!hoveTo(w) && TRIM_GROUPS.every((g) => ours(w).ship.trim[g].mode === "luff"));
 /** People are aloft, setting or taking in sail. */
 export const sailWork = (w: World): boolean => !sailPlanDone(ours(w).crew.sails);
 /** Something is in hand that comes to an end of itself. */
@@ -43,7 +43,7 @@ export const ranOn = (e: Eye): boolean => e.rate > 1 || e.heard.some((h) => /^\s
 /** Wait for what they are about: the clock made to run, or let run. */
 export function waitFor(e: Eye, say: string, more?: string): Page {
   if (!e.paused && e.rate >= 5) return { say: `${say} Nothing more is wanted of you till it is done.`, ...(more ? { more } : {}) };
-  return { say, line: "x20", more: more ?? "Time runs at the pace of a watch on deck unless you say otherwise. x20 is twenty seconds to the second; next runs straight on until something is done, or somebody wants you.", topic: "time" };
+  return { say, line: "x20", more: more ?? "Time runs at the pace of a watch on deck unless you say otherwise. x20 is twenty seconds to the second, and the clock stops of itself when you are wanted; next runs straight on until something is done, or somebody wants you.", topic: "time" };
 }
 
 /** She is being taken to the thing `id`, or will be when what is in hand is done. */

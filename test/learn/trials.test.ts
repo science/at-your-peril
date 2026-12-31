@@ -6,10 +6,10 @@ const OFFERED = ["out-and-back", "windward-leeward", "triangle", "narrows", "bri
 
 describe("a trial by the book", () => {
   for (const name of OFFERED) it(name, () => {
-    const s = level(name), r = byTheBook(s, { turns: 400, pace: 20, done: () => !!s.clock.world.exercise!.result });
+    const s = level(name), r = byTheBook(s, { turns: 700, pace: 20, done: () => !!s.clock.world.exercise!.result });
     expect(r.unread).toEqual([]);
     expect(r.over, [...new Set(r.lines)].join(" | ")).toBe(true);
-    // The fight is another captain's as well: the book brings him through it, and does not promise it him.
-    if (name !== "sham-fight") expect(s.clock.world.exercise!.result!.accomplished, s.clock.world.exercise!.result!.reason ?? "").toBe(true);
+    // The fight too: ten seeds of ten were won by it (2026-12-30).
+    expect(s.clock.world.exercise!.result!.accomplished, s.clock.world.exercise!.result!.reason ?? "").toBe(true);
   });
 });

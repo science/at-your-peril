@@ -169,7 +169,7 @@ import { tagsRead } from "../command/tags.ts";
 import { wayAnswered } from "../command/kinds.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import { inSeaWords } from "./sea-words.ts";
-import { after, hear, learning, lessonLine, look as lookAt, pageOf, type Learning } from "./learning.ts";
+import { after, hear, learning, lessonLine, look as lookAt, pageOf, wanted, type Learning } from "./learning.ts";
 import { lessonLevel, type Lesson } from "../learn/lessons.ts";
 import { landsmanAsk, landsmanPlace, landsmanRow, seaLine } from "../command/landsman.ts";
 import type { Reply } from "../command/reply.ts";
@@ -730,7 +730,8 @@ export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyK
  */
 export function learn(s: Session, lesson: Lesson | null, passed?: (id: string) => void): void {
   s.learn = learning(lesson, passed);
-  s.observers.push(() => { if (lookAt(s.learn!, s.clock)) { s.pending.push(...lessonDone(s)); pause(s.clock); } });
+  s.observers.push(() => { if (lookAt(s.learn!, s.clock)) { s.pending.push(...lessonDone(s)); pause(s.clock); }
+    else if (wanted(s.learn!, s.clock)) { pause(s.clock); s.pending.push("(The clock is stopped: there is something for you to do. The book has it.)"); } });
 }
 /** The line just taken is part of what he has shown that he can do; and it may be the last of it. */
 function learnt(s: Session, line: string, t: number): string[] {
@@ -2040,6 +2041,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const world = s.clock.world;
   if (asked && YES_NO.includes(cmd)) return cmd.startsWith("y") ? runOn(s) : [spoken("master", "Very good, sir.")];
   if (cmd === "help" || cmd === "?") return helpRead(s, arg);
+  const civil = civility(s, [cmd, ...rest].join(" "));
+  if (civil) { note(s, { kind: "question" }); return civil; }
   const to = stationWord(cmd, rest);
   // Where a night begins at the chart (`planning`), he is on the ship's books on deck already, and in his cabin on the page till the clock runs: going up is what the page's button does.
   if (to === "deck" && world.channel?.planning && s.clock.paused) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
@@ -2208,6 +2211,15 @@ const AUTO_PAUSE_WORDS: Record<AutoPause, string> = {
   off: "Auto-pause off.",
 };
 
+/** What is said to a man before anything is asked of him: a newcomer's first line as often as not (learning-the-ropes.md). */
+function civility(s: Session, said: string): string[] | null {
+  const words = said.replace(/[^a-z' ]/gi, "").trim().toLowerCase(), h = Number(clockTime(s.clock.world.t).slice(0, 2));
+  if (/^(?:hello|hi|hey|ahoy|good (?:morning|day|afternoon|evening)|hello there|ahoy there)(?: (?:sir|master|gentlemen|everyone|all|mr \w+|there))?$/.test(words))
+    return [spoken("master", `Good ${h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}, sir. She's yours when you want her. ("what do I do now?")`)];
+  if (/^(?:who are you|who's there|who is there|who is on deck|who's on deck|who are my officers|who am i talking to|what are your names|what is your name|what's your name)$/.test(words))
+    return [spoken("master", "The sailing master, sir. I see to the sailing of her, and where she is."), spoken("first-lieutenant", "And I to the people and the guns, sir. Say what you want done, and it will find the man whose work it is.")];
+  return null;
+}
 /** "go below", "below", "go on deck", "on deck": where the captain is to go (the-chart-table.md, model 1). */
 function stationWord(cmd: string, rest: string[]): Where | null {
   const words = [cmd, ...rest].join(" ");

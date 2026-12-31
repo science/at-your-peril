@@ -435,7 +435,10 @@ let aboardHint = "", heardBefore: boolean | null = null;
 /** Whatever is to be read and is not said aboard, on paper over the deck (paper.ts; all-on-the-page.md, P2). */
 const sheet = new Sheet($("paper"), { send, closed: () => $<HTMLInputElement>("cmd-input").focus() });
 /** The book beside a lesson or a trial (book.ts). */
-const book = new Book($("book"), { send: (line) => { send(line); $<HTMLInputElement>("cmd-input").focus(); }, fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); } });
+const book = new Book($("book"), { send: (line) => { send(line); $<HTMLInputElement>("cmd-input").focus(); }, fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); }, look: (id) => {
+  const f = feed.latest(), t = f?.things.find((x) => x.id === id);
+  if (t && f) { look.yaw = relativeBearing(t.dx, t.dy, f.own.heading); if (!look.glass) look.pitch = -2; }
+} });
 /** Under the slate; at the chart, at its foot. */
 function placeBook(f: PovFrame): void {
   const el = $("book"), below = f.captain?.at === "below", top = below ? "" : `${Math.max($("slate").getBoundingClientRect().bottom, $("signals").hidden ? 0 : $("signals").getBoundingClientRect().bottom) + 6}px`;

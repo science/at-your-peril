@@ -33,7 +33,8 @@ export const entryUnlaid = (world: World): boolean => !!world.channel && !ordere
 export function entryAt(world: World, by: DepartureBy): Pt | null {
   if (by.kind === "position") return fromLatLon(world.origin, chartToTrue(world, { lat: by.lat, lon: by.lon }));
   if (by.kind === "bearing") {
-    const p = orderedPlace(world, by.place), r = (by.bearing * Math.PI) / 180, m = by.nm * NAUTICAL_MILE;
+    // A buoy or a mark boat is printed where it is moored.
+    const p = orderedPlace(world, by.place) ?? world.objects.find((o) => o.id === by.place && !o.motion), r = (by.bearing * Math.PI) / 180, m = by.nm * NAUTICAL_MILE;
     return p ? { x: p.x - m * Math.sin(r), y: p.y - m * Math.cos(r) } : null;
   }
   const a = orderedPlace(world, by.a.place), b = orderedPlace(world, by.b.place);

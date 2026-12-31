@@ -832,7 +832,8 @@ function readWaypoint(text: string, ctx: ParseContext): DeckIntent | null {
   const m = MARK_WAYPOINT.exec(on ? line.replace(WAYPOINT_TACK, "") : line);
   if (!m) return null;
   // "A mile north of the entry": the entry bears south from it, a mile (a newcomer's play, 2026-12-27).
-  const off = m[2] ? findOffPlace(m[2], { ...ctx, marks: ctx.marks.filter((x) => x.place) }) : null;
+  // Or of a buoy or a mark boat, which is printed on the chart where it is moored (learning-the-ropes.md); of a vessel, the master says that he cannot.
+  const off = m[2] ? findOffPlace(m[2], { ...ctx, marks: ctx.marks.filter((x) => x.place) }) ?? findOffPlace(m[2], ctx) : null;
   const by: DeckIntent | null = off ? { kind: "departure", by: { kind: "bearing", place: off.target, bearing: norm360(off.off.bearing + 180), nm: off.off.nm } } : m[2] ? readDeparture(wordsOf(m[2]).join(" "), ctx) : null;
   if (m[2] && !(by?.kind === "departure" && by.by)) return null;
   return { kind: "waypoint", what: "mark", ...(by?.kind === "departure" && by.by ? { at: by.by } : {}), ...(name ? { name } : {}), ...(on ? { tack: on === "starboard" ? "starboard" : "larboard" } : {}) };

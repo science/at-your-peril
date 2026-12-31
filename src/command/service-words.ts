@@ -21,7 +21,7 @@ const LIGHT = "(?:light|lights|lantern|signal|signals|flash|flashes)";
 
 /** What is asked of us now. "What should I do?" is the master's advice, read elsewhere. */
 const TASK = [
-  /^what(?: do| must| have| should| am| are)? (?:we|i)(?: have| got| supposed| meant| ordered| need| to)* (?:to )?(?:do|be doing)(?: (?:here|next|first|tonight|then|now))?$/,
+  /^what(?: do| must| have| should| am| are| can| could)? (?:we|i)(?: have| got| supposed| meant| ordered| need| to)* (?:to )?(?:do|be doing)(?: (?:here|next|first|tonight|then|now))?$/,
   /^what(?:'s| is| are|'re)? (?:my|our|the|your|his) (?:orders?|mission|task|job|objectives?|goals?|aims?|business|purpose|instructions|assignment)(?: (?:here|now|tonight|again))?$/,
   /^what(?:'s| is) (?:my|our|the) situation(?: (?:here|now))?$|^(?:how|where) do we stand(?: now)?$/,
   /^what(?:'s| is)? (?:next|now|to do(?: (?:now|next))?|to be done(?: (?:now|next))?|left(?: to do)?|the plan|the next (?:thing|step))$/,
@@ -29,7 +29,7 @@ const TASK = [
   /^is there (?:anything|something) (?:else|more|left)(?: (?:to do|to be done|for us(?: to do)?|we (?:need|have) to do))?$|^(?:anything|what) else(?: to do)?$/,
   /^(?:mission|job|task|service|work) (?:is )?(?:complete|completed|done|accomplished|over|finished)$|^(?:are|have) we (?:done|finished)(?: here)?$|^(?:is|was) (?:that|it) (?:it|all|over)$/,
   /^(?:why|what) are we (?:here|here for|doing here|doing)$|^remind me (?:of )?(?:what )?(?:my |our |the )?(?:orders|we are here for|what to do|we have to do)$/,
-  /^i (?:do not|don't) know what to do$/,
+  /^i (?:do not|don't) know what to do$|^(?:please )?help me(?: please)?$|^i(?:'m| am) (?:lost|stuck|confused)$/,
   /^what (?:should|must|shall|do) (?:we|i) (?:do|be doing)(?: (?:now|next|here|tonight|until then|till then))*$/,
 ];
 

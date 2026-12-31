@@ -347,7 +347,8 @@ const FRAMES: Frame[] = [
     // The same in a landsman's words (learning-the-ropes.md), of a mark that he can see and of nothing else: "go to quarters" is another matter.
     verb: "make-for",
     phrases: ["go to", "go towards", "go toward", "go over to", "sail to", "sail for", "sail towards", "sail toward", "head to", "head over to", "steer to", "take us to", "take her to", "take the ship to",
-      "bring us to", "get us to", "get to", "run down to", "run for", "approach"],
+      "bring us to", "get us to", "get to", "run down to", "run for", "approach", "turn to", "turn towards", "turn toward", "steer towards", "steer toward", "aim for", "point at", "point her at", "point us at", "set sail for", "set sail to",
+      "set off for", "set out for", "move to", "move towards", "go near"],
     read: (rest, ctx) => { const t = rest && parseMark(rest, ctx); return t ? { kind: "make-for", target: t } : null; },
   },
   {
@@ -662,7 +663,7 @@ const FRAMES: Frame[] = [
     // Her position by the master's reckoning (T5, the user 2026-12-11): latitude and longitude by account, and from her last known point.
     verb: "ask",
     phrases: ["what's our position", "what is our position", "what's the ship's position", "what is the ship's position", "where are we",
-      "take a fix", "take a fix of our position", "prick off our position", "prick off our position on the chart", "prick our position on the chart", "prick off our place", "prick off our place on the chart", "plot our position", "plot our position on the chart", "fix our position", "get a fix", "where are we now", "where are we by account", "where are we by dead reckoning", "where do you make us", "where do you reckon we are",
+      "take a fix", "take a fix of our position", "prick off our position", "prick off our position on the chart", "prick our position on the chart", "prick off our place", "prick off our place on the chart", "plot our position", "plot our position on the chart", "fix our position", "get a fix", "where are we now", "where am i", "where am i now", "where is the ship", "where are we on the chart", "where are we by account", "where are we by dead reckoning", "where do you make us", "where do you reckon we are",
       "where do you make our position", "our position", "our position master", "position", "what's our latitude", "what is our latitude",
       "our latitude and longitude", "what's our latitude and longitude", "give me our position", "report our position", "the ship's position",
       "where does the reckoning put us", "what's our reckoning", "what is our reckoning", "how far have we run", "how far have we come",

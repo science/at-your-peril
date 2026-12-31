@@ -98,7 +98,7 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
   },
   {
     id: "sails-up",
-    said: /^(?:put up|raise|pull up|unfurl|open|let out|put out) (?:the |more |all (?:the )?|every )?sails?$/,
+    said: /^(?:put up|raise|hoist|hoist up|pull up|unfurl|open|let out|put out) (?:the |more |all (?:the )?|every )?sails?$/,
     sea: "make more sail",
     word: "make sail",
     note: "We make sail, sir: the sails are set and the yards hoisted.",
@@ -126,6 +126,42 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
     sea: "haul up the courses and take in the topgallants",
     word: "haul up the courses",
     note: "For action we haul up the courses and take in the topgallants, sir: she fights under her topsails, jib and spanker.",
+  },
+  {
+    // Learning the ropes (docs/design/learning-the-ropes.md): the first words a newcomer has for these.
+    id: "sail-a-course",
+    said: /^(?:sail|go|travel|move|face|point (?:her|us|the ship)) (?:due |to the |towards? the )?(?=(?:north|south|east|west)\w*(?: |$))/,
+    sea: "steer ",
+    word: "steer",
+    note: "We steer a course, sir. By the compass, or by its points.",
+  },
+  {
+    id: "moving",
+    said: /^(?:resume|continue(?: on)?|go back to|return to) (?:the |our |my )?course$|^(?:keep|get) (?:going|moving|sailing)(?: again)?$|^(?:start|begin) (?:moving|sailing)(?: again)?$|^go on again$|^(?:let's|let us) (?:go|move|sail)$|^start$/,
+    sea: "get her under way",
+    word: "under way",
+    note: "We get her under way, sir.",
+  },
+  {
+    id: "cannon",
+    said: /\bcannons?\b/g,
+    sea: "guns",
+    word: "guns",
+    note: "They are guns aboard ship, sir.",
+  },
+  {
+    id: "shoot-at",
+    said: /^(?:shoot|blast|hit|fire (?:the |our |all (?:the |our )?)?guns) (?:at |on |upon )?(?=the |her$|that |our )/,
+    sea: "fire at ",
+    word: "fire",
+    note: "We fire at her, sir, each gun as it bears.",
+  },
+  {
+    id: "shoot",
+    said: /^(?:shoot|fire|open fire|start (?:shooting|firing)|(?:fire|shoot) (?:the |our |all (?:the |our )?)?guns)$/,
+    sea: "fire as they bear",
+    word: "as they bear",
+    note: "As they bear, sir: each gun goes off as it comes to point at her.",
   },
   {
     id: "launch",
@@ -177,6 +213,8 @@ export const LANDSMAN_PLACES: readonly { id: string; said: RegExp; to: "below" |
   { id: "downstairs", said: /^(?:go )?(?:down ?stairs|down the stairs)$/, to: "below", word: "below", note: "We say below aboard ship, sir." },
   { id: "bedroom", said: /^(?:go )?to (?:my |the )?(?:bedroom|bed room|room|office|study)$|^go to bed$/, to: "below", word: "the cabin", note: "Your cabin, sir: we say below, to the cabin." },
   { id: "cabin", said: /^(?:go )?(?:to |into )?(?:my |the )?cabin$/, to: "below", word: "below" },
+  { id: "chart", said: /^(?:open|open up|show|show me|look at|see|go to|get out|bring out|unroll|consult|check) (?:the |my |our |a )?charts?(?: table)?$/, to: "below", word: "below" },
+  { id: "map", said: /^(?:(?:open|open up|show|show me|look at|see|go to|get out|bring out|unroll|consult|check) (?:the |my |our |a )?)?map$/, to: "below", word: "the chart", note: "The chart, sir. It is below, on the table in your cabin." },
   { id: "above", said: /^(?:(?:go|come) )?above$|^(?:go|come) up$|^(?:(?:go|come|return|get|i am going|i will come|i'll come) )?(?:back |up |back up )?(?:on|to) deck$/, to: "deck", word: "on deck" },
   { id: "upstairs", said: /^(?:go )?(?:up ?stairs|up the stairs)$/, to: "deck", word: "on deck", note: "We say on deck, sir." },
 ];
