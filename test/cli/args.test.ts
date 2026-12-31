@@ -6,6 +6,11 @@ describe("command-line arguments", () => {
     expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: 5174 }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false, boarding: false });
   });
 
+  it("--keep-day keeps a day at sea, to be taken up again (the site's); absent unless given", () => {
+    expect(parseArgs(["--keep-day"])).toMatchObject({ keepDay: true, scenario: null });
+    expect(parseArgs([])).not.toHaveProperty("keepDay");
+  });
+
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
       .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: { port: 5174 }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false, boarding: false });

@@ -54,6 +54,8 @@ export interface Args {
   night?: number;
   /** The week by itself, the raid or the pickup: the ship lay on the sand until daylight, and the coast was warned (--alarmed). Absent unless given. */
   alarmed?: true;
+  /** A day at sea is kept as it is played, and taken up again at the next start (--keep-day; kept-day.ts): the site's. Absent unless given. */
+  keepDay?: true;
 }
 
 /** "28": the one night of the pilot's channel (--night). */
@@ -127,6 +129,7 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--attention") args.attention = parseAttention(argv[++i]);
     else if (a === "--royalists") args.royalists = parseRoyalists(argv[++i]);
     else if (a === "--alarmed") args.alarmed = true;
+    else if (a === "--keep-day") args.keepDay = true;
     else if (a === "--night") args.night = parseNight(argv[++i]);
     else if (a === "--skills") args.skills = parseSkills(argv[++i] ?? "");
     else if (a === "--company") { const [q, b] = (argv[++i] ?? "").split(",").map(Number); if (Number.isFinite(q)) args.company = { quality: q!, belief: Number.isFinite(b) ? b! : 0 }; }

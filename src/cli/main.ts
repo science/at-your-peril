@@ -12,7 +12,7 @@
  * Every line typed goes in the parse journal, journal/<time>-<scenario>.jsonl (journal.ts), unless
  * --no-journal; `npx tsx src/cli/journal.ts` reports on them.
  */
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { gameSeed, npmKept, parseArgs, seedLine, weekOptions } from "./args.ts";
@@ -34,6 +34,7 @@ import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { playersChoice, playersMenu } from "./players.ts";
 import { roundsFor } from "./landing-level.ts";
 import { startLevel } from "./game.ts";
+import { dayKeeper, dropDay, keptDay, putBack, savesNow, takeUp, type KeptDay } from "./kept-day.ts";
 import { betweenPaper } from "./between.ts";
 import { CHART, DECK, INN, LETTER, SCENE } from "../present/place.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
@@ -60,6 +61,10 @@ const SCENE_DIR = join(import.meta.dirname, "..", "..", "tools", "scene", "dist"
 const MENU_PROMPT = "level> ";
 /** Told in the pages when a level or the game ends, wherever it was quit from (the user's UAT, 2026-12-17). Not in a career: what comes next there is not the menu. */
 const LEVEL_ENDED = "Level ended: back at the level menu.", GAME_ENDED = "The game is ended. Start it again at the terminal.";
+/** A day left at sea and come back to (kept-day.ts). */
+const TAKEN_UP = "(You are where you left her. The clock is stopped: it starts with your next order, or resume.)";
+const MENDED_SINCE = "(The game has been mended since you were last here. Your orders were given again in it, and some things may have fallen out otherwise than they did.)";
+const DAY_LOST = "(The day that you left at sea could not be taken up again, and you must begin it afresh. Your career is as it was.)";
 
 async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
@@ -88,7 +93,7 @@ async function main(argv: string[]): Promise<void> {
   let noPages = pagesLines(null);
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
   // The level being played, and the timer that runs its clock; null at the menu.
-  let level: { session: Session; timer: ReturnType<typeof setInterval>; career: CareerKeeper | null } | null = null;
+  let level: { session: Session; timer: ReturnType<typeof setInterval>; career: CareerKeeper | null; day: ReturnType<typeof dayKeeper> | null } | null = null;
   // The career between levels (career-flow.ts): a new career's birth and name, the intro's pages, the scenes, the skip.
   let flow: CareerFlow | null = null;
   // The week between the landing and the pickup (week-flow.ts): its mornings' choices and evenings' reports.
@@ -266,14 +271,16 @@ async function main(argv: string[]): Promise<void> {
     });
   };
 
-  /** Start the level `name`; false (with the reason printed) if it cannot be. */
-  const begin = async (name: string, service = false, fromCareer = false, read?: Reading): Promise<boolean> => {
+  /** Start the level `name`; false (with the reason printed) if it cannot be. `left`: the day he left, begun again as it was and taken up where he left it (kept-day.ts). */
+  const begin = async (name: string, service = false, fromCareer = false, read?: Reading, left?: KeptDay): Promise<boolean> => {
     const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
     firstLevel = false;
     const journal = args.journal ? journalFile(name) : null;
     // A new seed for every new game (V1), unless --seed or a replay fixed it for the run.
     // A level the career hands over takes its seed from the career's (J6's UAT), unless a replay fixes it.
-    const { seed, drawn } = fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
+    const { seed, drawn } = left ? { seed: left.seed, drawn: false } : fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
+    if (left) putBack(args.save!, left.saves);
+    const day = args.keepDay && args.save && !replay ? dayKeeper(args.save, { level: name, seed, service, fromCareer, journal }, process.env.AYP_BUILD ?? null) : null;
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
     const rounds = roundsFor(name, args);
     const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, officerMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(args.nerve ? { nerve: true as const } : {}), ...(args.boarding ? { boarding: true as const } : {}), ...(args.company ? { company: args.company } : {}), ...(args.skills ? { skills: args.skills } : {}), ...(args.attention !== undefined ? { pickup: { attention: args.attention } } : {}), ...(args.royalists ? { royalists: args.royalists } : {}), ...(args.alarmed && name.startsWith("raid") ? { raid: { warned: true as const } } : {}), ...(rounds ? { pickup: { rounds } } : {}), ...(args.night && name === "pilots-channel" ? { night: args.night } : {}), ...(service ? { service: true as const } : {}), ...(args.players ? { players: true } : {}) });
@@ -282,6 +289,7 @@ async function main(argv: string[]): Promise<void> {
       return false;
     }
     const { session } = started;
+    const again = left ? await takeUp(session, left, takingUp) : null;
     viz?.place(DECK, read);
     viz?.use(session);
 
@@ -295,9 +303,15 @@ async function main(argv: string[]): Promise<void> {
       print(replayCommands(session, replay), false, true);
       execute(session, "pause");
       print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."], false, true);
+    } else if (again) {
+      // What was said before is among the words again, and no paper of it is laid before him afresh.
+      session.readings = session.readings.map(({ unasked: _was, ...r }) => r);
+      viz?.log(again, false, { typed: "terminal" });
+      print([...execute(session, "status"), "", TAKEN_UP, ...(left!.build === (process.env.AYP_BUILD ?? null) ? [] : [MENDED_SINCE])], false, true);
     } else print([...execute(session, "status"), "", `Type help for the orders${session.inCareer ? "" : `, quit to go back to the ${args.players ? "beginning" : "levels"}`}. The clock starts with your first order (or resume).`], false, true);
     if (args.dev) print(execute(session, "dev on"), false, true);
-    level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS), career: started.career ?? null };
+    if (left?.journal) rmSync(left.journal, { force: true }); // all that was in it is in the new one
+    level = { session, timer: setInterval(() => { print(tick(session, TICK_MS / 1000)); day?.keep(session); }, TICK_MS), career: started.career ?? null, day };
     return true;
   };
 
@@ -344,7 +358,7 @@ async function main(argv: string[]): Promise<void> {
     const out = await submit(session, line);
     if (session.quit) {
       clearInterval(timer);
-      const keeper = level.career;
+      const keeper = level.career, { day } = level;
       level = null;
       const ended = session.readings.find((x) => x.unasked); // told as he quit, and not before
       for (const l of out) console.log(l);
@@ -352,6 +366,7 @@ async function main(argv: string[]): Promise<void> {
       viz?.use(null); // ashore: the ship just left is not shown behind the menu
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
+      day?.done(); // what there is to keep of it is in the saves now
       if (after === "written" || after === "counted") { if (!(await toCareer([""], ended))) showMenu(); }
       // A day of the week left unfinished: the career asks what he will do, and does not end there (T229).
       else if (after === "not-counted" && keeper?.service && (session.meta.scenario ?? "").startsWith("raid")) { if (!(await toCareer([""]))) showMenu(); }
@@ -381,7 +396,18 @@ async function main(argv: string[]): Promise<void> {
   if (captainLine) console.log(captainLine);
   if (officerLine) console.log(officerLine);
   queue = queue.then(servePages);
-  if (args.scenario) {
+  const left = args.keepDay && args.save && !log ? keptDay(args.save) : null;
+  if (left) {
+    queue = queue.then(async () => {
+      firstLevel = false;
+      // One that will not be played again is let go, and the saves are left as they stood when he was last at sea.
+      const now = savesNow(args.save!);
+      try { if (await begin(left.level, left.service, left.fromCareer, undefined, left)) return; } catch (err) { console.error(err); }
+      putBack(args.save!, now);
+      dropDay(args.save!);
+      showMenu(["", DAY_LOST, ""]);
+    });
+  } else if (args.scenario) {
     const name = args.scenario;
     queue = queue.then(async () => {
       if (await go(name)) return;
@@ -393,6 +419,9 @@ async function main(argv: string[]): Promise<void> {
     showMenu([""]);
   });
 }
+
+/** How much of a day left at sea has been gone through again: told to whoever began the program, if it listens (the site's page: docs/design/the-public-site.md). */
+function takingUp(part: number): void { process.send?.({ takenUp: part }); }
 
 /** A new journal file for this game, under journal/ in the project (gitignored). */
 function journalFile(scenario: string): string {

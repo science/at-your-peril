@@ -111,14 +111,19 @@ export function readCommandLog(text: string): CommandLog {
   return { header, entries, end };
 }
 
+/** One entry of a log given again, its moment having come: what was printed. */
+export function giveAgain(s: Session, e: CommandEntry): string[] {
+  if (e.decision) { answerDecision(s.clock.world, e.decision.vessel, e.decision.id, e.decision.answer); s.history.push(e); return []; }
+  if (e.judged) { answerJudgement(s.clock.world, e.judged.id, e.judged.answer); s.history.push(e); return []; }
+  return [`> ${e.line}`, ...execute(s, e.line, e.reply, e.answer)];
+}
+
 /** Re-run a log in a fresh session of the same scenario and seed. Returns what was printed. */
 export function replayCommands(s: Session, log: CommandLog): string[] {
   const out: string[] = [];
   for (const e of log.entries) {
     runTo(s.clock, e.t);
-    if (e.decision) { answerDecision(s.clock.world, e.decision.vessel, e.decision.id, e.decision.answer); s.history.push(e); continue; }
-    if (e.judged) { answerJudgement(s.clock.world, e.judged.id, e.judged.answer); s.history.push(e); continue; }
-    out.push(`> ${e.line}`, ...execute(s, e.line, e.reply, e.answer));
+    out.push(...giveAgain(s, e));
   }
   if (log.end !== null) runTo(s.clock, log.end);
   out.push(...tick(s, 0));
