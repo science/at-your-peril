@@ -207,7 +207,7 @@ async function main(argv: string[]): Promise<void> {
   /** The career saved under --save, opened at the step it stands at (the-career-frame.md, "The career flow"). */
   const toCareer = async (before: string[] = [], ended?: Reading): Promise<boolean> => {
     let r: ReturnType<typeof openCareer>;
-    try { r = openCareer(args.save ? careerStore(args.save) : null, { own: !!ask, players: args.players }); } catch (err) {
+    try { r = openCareer(args.save ? careerStore(args.save) : null, { own: !!ask, players: !!args.players }); } catch (err) {
       print([args.players ? "(Your career could not be read.)" : `(Could not read the career: ${(err as Error).message})`]);
       return false;
     }

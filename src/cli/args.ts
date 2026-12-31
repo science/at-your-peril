@@ -39,7 +39,7 @@ export interface Args {
   /** The ship's company in action (--nerve; T111, the-ships-company-plan.md): off by default. */
   nerve: boolean;
   /** The edition for players (--players; docs/design/learning-the-ropes.md): its own opening menu, and nothing of the terminal, of files or of what is there for testing. */
-  players: boolean;
+  players?: true;
   /** Our company's quality and belief for UAT (--company q,b; T111); absent unless given. */
   company?: { quality: number; belief: number };
   /** Our officers' skills by role for UAT (--skills surgeon=1,second-lieutenant=-1; K6a); absent unless given. */
@@ -90,7 +90,7 @@ export function parseSkills(s: string): Record<string, number> {
 }
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false, players: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, officersByJev: false, model: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {

@@ -95,6 +95,6 @@ describe("the career in it", () => {
 
 it("is asked for by --players, and is off without it", () => {
   expect(parseArgs(["--players"]).players).toBe(true);
-  expect(parseArgs([]).players).toBe(false);
+  expect(parseArgs([]).players).toBeUndefined();
 
 });

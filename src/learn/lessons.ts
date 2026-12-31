@@ -10,7 +10,7 @@ export interface Lesson {
 }
 
 /** In the order in which each thing is wanted. */
-export const LESSONS: readonly Lesson[] = [];
+export const LESSONS: readonly Lesson[] = Object.freeze([]);
 
 /** The level that a lesson is, by name. */
 export const lessonLevel = (id: string): string => `learn-${id}`;
