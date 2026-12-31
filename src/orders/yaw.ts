@@ -103,6 +103,12 @@ export function yaw(world: World, id: string): string {
   return begin(world, us, id, first, "");
 }
 
+/** Whether a yaw would bring a broadside to bear on her now: loaded guns, a head that she will lie, and she within reach. */
+export function yawServes(world: World, id: string): boolean {
+  const us = ours(world), her = atQuarters(world) ? yawedAt(world, id, us) : null;
+  return !!her && (["starboard", "larboard"] as const).some((side) => typeof yawFor(world, us, her, relOf(us, her), side) !== "string");
+}
+
 /** So near ahead (deg), either side will do. */
 const NEARLY_AHEAD = 20;
 /** The guns of a side loaded and run out. */

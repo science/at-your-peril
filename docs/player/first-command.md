@@ -29,6 +29,7 @@ as commodore, gave the lugger her orders before the day began:
   lieutenant says when she hauls her wind. If you want her, deal with her before the brig: while he
   fights she stays near him to help, within reach of your carronades. Round shot does it; she need not be dismasted to be
   caught. An escaped lugger is a success still, but below the best.
+  As a ship strikes, the first lieutenant says that she is not yours till your people are in her, and gives the words that send a boat ("send the cutter to take possession of the Vigilante"); under false colours, that your own must go up first.
   When the master says you shan't come up with her, and the brig lies struck and not boarded, the first lieutenant asks
   whether to give up the chase and go back for him.
 - **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on
@@ -104,14 +105,14 @@ A French convoy lies scattered over the sea before you:
 **If you don't know how to begin,** ask `what do I do now?`, or `I'd welcome your advice on our situation`. The first
 lieutenant gives you a plain step: "We could close with the warships, sir, and sink or capture them." Once one of
 them is made out he says where she bears, and the order that closes her. Later in the day he speaks of what lies before you
-then: the ship you are engaging, a prize that has struck and has none of your people in her, or, when they are all lost to sight,
+then: the ship you are engaging, and, when none of your guns points at her, how to turn the ship until they do; a prize that has struck and has none of your people in her, or, when they are all lost to sight,
 where they were last seen and the course for it. It is a sound way, and not the only one.
 
 You know their names from your orders, but not which sail is which. Each is a stranger when
 first seen, and your officers make her out as she closes, stage by stage
 ([Sight](sight.md#making-out-a-strange-sail)). Each also has a letter, A, B, C, in the order
 sighted, on her mark, the chart and the god view, until she is named or supposed: "make for B",
-"fire at C as they bear". Your officers answer in their own words, never by the letter.
+"fire at C as they bear". The officer who reports the second of them tells you so, once. Your officers answer in their own words, never by the letter.
 
 - **The escorts** are each the only one of their kind. Once a brig is judged a man-of-war, the
   officer puts the name to her: "The brig looks like a gun-brig, sir, by her pendant: the

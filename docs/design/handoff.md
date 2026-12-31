@@ -38,6 +38,8 @@ it once after the rebase, because where both sides changed the same lines both v
 - **The play and what came of it:** `docs/review/mission-1-newcomer.md`, with its questions for the user.
 - **What do I do now?** in the first command (`plainStep`, `src/present/plain-step.ts`) speaks of what lies before her: the ship within reach, a struck vessel with none of our people in her, where the lost were last seen. The master's word that the lugger
   is the weatherly one is not given in a fight or before the sails are made out (`escortInHand`, `escortsUnmade`).
+- **After a second stranger** (`docs/review/lessons-stranger.md`, items 5 to 9): `noneBears` (`gun-answers.ts`) says why the guns are silent and what mends it, asking `yawServes` (`yaw.ts`); `notYetOurs` (`src/present/taking.ts`) follows "has struck"; a finding marked `routine` stands last in the alerts, and the spare topsails are not asked about with `foeAtHand` (`officers.ts`);
+  the letters are told of once (`tellLetter`, `known.ts`); `Exercise.unnumbered` is the players' edition's. Held by `test/cli/mission-1-words-2.test.ts`.
 - **The search for a lost convoy** is asked once (`underItYet` in `officers.ts`), and says where they were last seen and whether we are steering for it.
 - **Plain words** are rows in `src/command/habits.ts`, held by `test/cli/mission-1-words.test.ts`. "The nearest ..." and "the enemy" are picks (`picksOf` in `context.ts`; `NAMED` in `habits.ts` puts the player's words into them). A line that only wants its vessel is now asked "Which
   vessel, sir?" and not refused (`inFreeWords` in `interpret.ts`, its second try).

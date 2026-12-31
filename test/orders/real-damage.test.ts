@@ -94,7 +94,7 @@ describe("real damage: what is known, and when", () => {
     rulingsOf(brig).told = [{ t: 0, items: [{ what: "men", by: "first-lieutenant", after: 0, men: brig.cls.complement }] }];
     const told = stepRulings(w, []);
     const e = told.ours.find((x) => x.type === "RuledBeaten")!;
-    expect(describeEvent(e, w)).toBe("First lieutenant: Vigilante has struck her colours, sir! Cease firing!");
+    expect(describeEvent(e, w)).toMatch(/^First lieutenant: Vigilante has struck her colours, sir! Cease firing! /);
     rulingsOf(ours(w)).out = { "gun-crews": ours(w).cls.complement };
     stepRulings(w, []);
     expect(ours(w).rulings!.beaten).toBeUndefined();

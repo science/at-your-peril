@@ -231,7 +231,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(replay ? (replay.header.judged ? { judged: true as const } : {}) : o.officerMind ? { officerMind: o.officerMind } : {}),
   });
   if (serviceStore || officers) session.inCareer = true;
-  if (o.players) session.players = true;
+  if (o.players) { session.players = true; if (world.exercise) world.exercise.unnumbered = true; }
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
   const lesson = lessonOf(name);

@@ -266,6 +266,8 @@ interface ExerciseBase {
   parSail: string;
   /** The time allowed (s, penalties included), or null for none. */
   limit: number | null;
+  /** The edition for players has the trials in another order on its menu: the written orders give this one no number among them. */
+  unnumbered?: true;
   /** The time allowed has run out (reported once). */
   expired: boolean;
   /** How it went, once she has finished (or given it up). */

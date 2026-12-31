@@ -677,19 +677,21 @@ function saidByName(world: World, text: string): ReplyKind | null {
 }
 const askerOf = (world: World, q: Inquiry): string | undefined => world.people?.find((p) => p.role === q.role)?.short;
 
-/** The alerts open now, the question or the call for orders first, then the dangers. Reads the session; draws nothing. */
+/** The alerts open now, the question or the call for orders first, then the dangers; a question of routine last. Reads the session; draws nothing. */
 export function alertsOf(s: Session): Alert[] {
-  const world = s.clock.world, o = world.officers, q = o.inquiry, out: Alert[] = [];
+  const world = s.clock.world, o = world.officers, q = o.inquiry, out: Alert[] = [], question: Alert[] = [];
   const stopped = s.clock.paused && !!s.clock.interrupt && !s.dayEnded;
   const sits = s.dayEnded ? null : councilOpen(world);
   if (sits) out.push({ kind: "question", t: world.t, who: ROLE_NAMES["first-lieutenant"], ...sits, urgent: true });
   else if (q) {
     // The first lieutenant's proposal has the plain yes: under this question they name whose they are (2026-12-30: the master's "yes" hove up the anchor).
     const whose = stepHasTheYes(s) && q.role !== "first-lieutenant" ? askerOf(world, q) : undefined;
-    out.push({
+    question.push({
       kind: "question", t: q.at, who: ROLE_NAMES[q.role], text: inquiryWords(q, world),
       answers: (choiceWords(q) ?? (whose ? `yes, ${whose}; no, ${whose}` : "yes; no")).split("; "), urgent: q.nature === "danger" || q.nature === "strain" || stopped,
     });
+    // A thing of routine stands after every danger, and not before (lessons-stranger.md).
+    if (!specOf(q.kind).routine) out.push(...question.splice(0));
   } else if (stopped) {
     out.push({
       kind: "orders", t: s.clock.interrupt!.t, who: SPEAKER_NAMES["officer-of-the-watch"], text: "Your orders, sir?",
@@ -726,7 +728,7 @@ export function alertsOf(s: Session): Alert[] {
     for (let i = out.length - 1; i >= 0; i--) if (same(out[i]!)) out.splice(i, 1);
     out.push({ kind: "danger", t: m.at, who: ROLE_NAMES[f.role], text, answers, urgent: true });
   }
-  return out.map((a) => ({ ...a, who: standInAlert(world, a.who) }));
+  return [...out, ...question].map((a) => ({ ...a, who: standInAlert(world, a.who) }));
 }
 
 /**

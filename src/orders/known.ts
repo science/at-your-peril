@@ -100,6 +100,9 @@ export interface KnownBook {
   noticing: Record<string, Partial<Record<Post, number>>>;
   /** How many letters our book has given strange sails (T150): the next is `tagLetter(tags)`. */
   tags?: number;
+  /** The strange sails that an officer has reported so far; and once the second of them is, that their letters have been told of (`tellLetter`). */
+  reported?: string[];
+  lettersTold?: true;
 }
 
 /**
@@ -131,6 +134,23 @@ function giveTag(book: KnownBook, k: Known): void {
   if (k.kind !== "vessel" || k.named || k.tag) return;
   k.tag = tagLetter(book.tags ?? 0);
   book.tags = (book.tags ?? 0) + 1;
+}
+
+/**
+ * The first time an officer on deck reports a second strange sail, he says that they are marked by letters, and the words for one stand after his report: a player
+ * who saw A and B beside two sails was never told that "make for B" is an order (lessons-stranger.md). He does not say the letter himself (T150).
+ */
+function tellLetter(book: KnownBook, events: GameEvent[]): void {
+  if (book.lettersTold) return;
+  for (const e of events) {
+    const id = e.data?.id as string | undefined, k = id ? book.list[id] : undefined;
+    if ((e.type !== "Sighted" && e.type !== "MadeOut") || !k || !tagShown(k)) continue;
+    if (!book.reported?.includes(k.id)) (book.reported ??= []).push(k.id);
+    if (book.reported!.length < 2 || e.data!.by === "masthead") continue;
+    book.lettersTold = true;
+    e.data!.letter = tagShown(k);
+    return;
+  }
 }
 
 export { NAME_READ } from "./stern.ts";
@@ -278,6 +298,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
   }
   if (ours) holdPeriods(world, v);
   book.t = world.t;
+  if (ours) tellLetter(book, events);
   return events;
 }
 

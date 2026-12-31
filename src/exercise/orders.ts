@@ -88,7 +88,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
       : `Whereas ${ship}, lately commissioned, is to be tried under sail off this port before she joins the Channel Fleet, that her qualities may be known and her people exercised; and whereas the Master Attendant has laid buoys for the purpose:`,
   ];
 
-  const trial = `the ${ORDINALS[number] ?? `${number + 1}th`} of her trials (${spec?.title ?? ex.title})`;
+  const trial = `${ex.unnumbered ? "one" : `the ${ORDINALS[number] ?? `${number + 1}th`}`} of her trials (${spec?.title ?? ex.title})`;
   const steps: string[] = [];
   if (ex.kind === "course") {
     const c = ex.course;

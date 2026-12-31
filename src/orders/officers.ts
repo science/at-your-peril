@@ -48,7 +48,7 @@ import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
 import { ABACK_TWA } from "./deck.ts";
-import { CABLE, KNOT, toKnots } from "../core/units.ts";
+import { NAUTICAL_MILE, CABLE, KNOT, toKnots } from "../core/units.ts";
 import { BECALMED, beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { stormPlaces } from "../ship/storm.ts";
 import { makeSail } from "../crew/master.ts";
@@ -1462,6 +1462,10 @@ function reachReports(world: World): GameEvent[] {
   return out;
 }
 
+/** An enemy seen from the deck within a mile: she is the matter in hand, and nothing of routine is. */
+const AT_HAND = NAUTICAL_MILE;
+const foeAtHand = (world: World): boolean => { const v = ours(world); return world.ships.some((o) => foeOf(world, v, o) && !!knownOf(v, o.id)?.deck && Maths.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) <= AT_HAND); };
+
 /** At quarters with an enemy seen, the spare topsails still in the sail room and none being got up (C5). */
 function sparesWanted(world: World, v: Vessel): boolean {
   if (!v.quarters || v.crew.bending?.rousing?.length || !sparesBelow(v.cls, v.ship, v.crew.bending).length) return false;
@@ -1486,7 +1490,8 @@ function sparesSentUp(world: World): GameEvent[] {
  */
 function sparesUpChecks(world: World): Seen[] {
   const v = ours(world);
-  if (!sparesWanted(world, v)) return [];
+  // With her close at hand it is too late for them, and the question would stand before the captain in place of the fight (lessons-stranger.md).
+  if (!sparesWanted(world, v) || foeAtHand(world)) return [];
   // His foresight (K6c): a poor first lieutenant does not think of them; a good one has sent them up himself (sparesSentUp).
   if ((world.skills?.["first-lieutenant"] ?? 0) !== 0) return [];
   return [noticed("spares-below", { grace: SPARES_UP_GRACE, matter: `quarters:${v.quarters!.since}`, facts: {}, proposal: { kind: "bend", up: true } })];

@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-31: what a stranger was not told (the coordinator's decisions; the user gave the lessons to the sessions to design)
+
+- **Three additions to the lessons:** the ship turned until the guns bear, the chart's rule, and a ninth lesson, *Alongside*. *Board the hoy* stays a trial.
+- **An officer's offer of routine is not made in a fight.** The spare topsails are asked about only while the enemy is more than a mile off. The order for them stands at any time.
+- **That sails have letters is told once, by an officer, and he does not say the letter.** The user's rule (T150) is that the officers never do. It stands in the bracket after his words, where the
+  words that the captain may give always stand.
+- **"What do I do now?" may say how to bring the guns to bear.** It tells no tactic (T262): the order was given already, and the guns cannot carry it out.
+
 ## 2026-12-31: the game does its own sines and powers (T296)
 
 What the standard leaves to each browser in `Math` (`sin`, `exp`, `pow`, `hypot` and the like) is done by `src/core/maths.ts`, and nothing in `src` may call `Math`'s own.

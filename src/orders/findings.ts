@@ -61,6 +61,8 @@ export interface FindingSpec {
    * (heard.ts). Put again after.
    */
   waits?: Nature;
+  /** Of the ship's routine: among the open alerts it stands after every danger, and is not asked with an enemy close at hand (`foeAtHand`, officers.ts). */
+  routine?: true;
 }
 
 /** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
@@ -295,9 +297,9 @@ export const FINDINGS = {
   // again; standing away and not getting clear of her, he says so.
   "refit-in-reach": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   "refit-followed": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
-  "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, waits: "harm" },
+  "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, waits: "harm", routine: true },
   // The first lieutenant, the retreat beaten with spare topsails still in the tops: strike them below (T33). Once each retreat.
-  "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, waits: "harm" },
+  "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE, waits: "harm", routine: true },
   // The first lieutenant's (T106): the enemy's shot or aim changed, as it arrives (grape, chain, bar; at our rigging or
   // decks; or back to round shot at our hull). Told once for each change (enemy-fire.ts).
   "enemy-shot": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE },

@@ -121,7 +121,6 @@ first mission's advice.
   time. The user asked for that refusal (T231) and it says what to do, so it is left.
 - Looking to leeward with more sail set there is nothing to be seen but canvas.
 - In the first mission large figures stand between the captain and what he wants to look at.
-- *Out and back* is the first trial on the menu, and its orders call it the second.
 - In the first lesson the opening is on the page twice, in the book and in the officers' words.
 - For a moment as a lesson begins, the name of a ship of the lesson before is still on the picture.
 
@@ -142,3 +141,14 @@ first mission's advice.
    astern, laid aboard on the side he chooses, grappled and boarded: 21 to 28 minutes of hers over eight seeds, and a minute and a half of his at twenty times. Got wrong on purpose, it
    found two things: the people sent from their quarters with the hoy already fast could not board, and were not told why; and the hoy let go before anybody had crossed lay stopped, and was
    never come up with again. The book now says both.
+
+### In the first mission
+
+5. **"What do I do now?" with no gun bearing** says so, and gives the words that turn the ship: "bring the guns to bear on the Vigilante", or a course where a
+   yaw will not serve, or the other side's guns to be run out where she lies on that side.
+6. **A ship that strikes** is said in the same breath to want a boat, with the words for it. Under colours not our own, ours go up first.
+7. **The spare topsails** are not asked about with an enemy within a mile, and a question of them left open is dropped as she comes so near. Beside a danger in the
+   panel it stands last.
+8. **The letters** are told of once, by the officer who reports the second strange sail: "We've given each of them a letter, sir, till we have her name, and you may order by
+   it. (make for B)". The user ruled (T150) that the officers never say a letter, so it stands only in the words that he may give.
+9. **The written orders of a trial,** in the edition for players, call it "one of her trials", since the menu there has another order.

@@ -68,6 +68,7 @@ import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/o
 import { isSet, presetSet, resolvePreset, sailName as nameOfSail, spankerName } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { colours, nationOf } from "../orders/colours.ts";
+import { notYetOurs, takeOrder } from "./taking.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
@@ -773,9 +774,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SeenOfHer": return seenWords(d);
     case "HerLooks": return looksWords(d);
     case "OpenedFire": return `${capital(String(d.name))} has opened fire on us, sir!`;
-    case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
+    case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!${notYetOurs(world, String(d.on), String(d.name))}` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
-      : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;
+      : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!${notYetOurs(world, String(d.on), String(d.name))}`;
     case "GunsBear": return d.ready === "out" ? `${cap(String(d.side))} guns bear${d.named ? ` on ${theOf(d.name)}` : ""}, sir.`
       : d.ready === "other" ? `${cap(theOf(d.name))} bears to ${d.side}, sir, and our guns are run out to ${d.other}. (run out the ${d.side} guns)`
       : `${cap(theOf(d.name))} bears to ${d.side}, sir. Our guns are not run out. (fire at ${theOf(d.name)} as they bear)`;
@@ -831,7 +832,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const who = String(d.officer ?? "Mr Lisle"), her = capital(String(d.name));
       // With none free, the first lieutenant offers to hail her for her own boat (T62, lieutenant.ts), or she is laid aboard.
       return d.officer && !d.boatName ? `${her} has struck, sir! Every boat that could take a prize crew is away.`
-        : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
+        : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her. (${takeOrder(String(d.name), String(d.boatName ?? "cutter"))})`;
     }
     case "YawDone": return yawDoneWords(d as Parameters<typeof yawDoneWords>[0]);
     case "YawToFire": return String(d.words);
@@ -954,7 +955,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatNotHoisted": return d.why === "blowing too hard" ? `It's come on to blow too hard to ${d.kind === "clear-away" ? "clear away" : "hoist out"} the ${d.name}, sir: she stays where she is.`
       : d.why === "rope taken" ? `The boat rope's taken, sir: the ${d.name} waits until it is free.` : `The ${d.name} can't be hoisted out now, sir.`;
     // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
-    case "Sighted": if (d.light) return d.by === "masthead" ? `Deck there! A light, ${describeRelative(Number(d.rel))}.` : `A light, sir, ${describeRelative(Number(d.rel))}.`;
+    case "Sighted": if (d.letter) return `A sail, sir, ${describeRelative(Number(d.rel))}.${letterWords(String(d.letter))}`;
+      if (d.light) return d.by === "masthead" ? `Deck there! A light, ${describeRelative(Number(d.rel))}.` : `A light, sir, ${describeRelative(Number(d.rel))}.`;
       return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
     case "LostToSight": return `We have lost ${d.name} in the ${d.dark ? "dark" : "fog"}, sir.`;
     // The sky (night-and-boats.md, model 3): the officer of the watch on the light and the moon.
@@ -1071,7 +1073,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       // Her colours hauled down when she has struck: her striking is told once, by the officer who tells it (T27).
       const struck = world.convoy?.vessels.find((x) => x.id === d.id)?.state, beaten = world.ships.find((v) => v.id === d.id)?.rulings?.beaten;
       if (d.detail === "colours" && d.nation === null && (struck === "struck" || struck === "taken" || beaten)) return null;
-      return madeOutWords(d);
+      return `${madeOutWords(d)}${d.letter ? letterWords(String(d.letter)) : ""}`;
     }
     // Shown her stern in range of the glass (T156): her name as it is painted there, without "the".
     case "NameRead": return d.how === "stern" ? `She's showing us her stern, sir: ${String(d.name).replace(/^the /, "")}.`
@@ -2479,6 +2481,8 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
 }
 
 /** A stage of a strange sail made out (the-captains-view.md, model 4): her rig, her colours, her force. */
+/** That the strange sails have letters (known.ts, `tellLetter`): and the words that use one. The letter itself he does not say (T150). */
+const letterWords = (letter: string): string => ` We've given each of them a letter, sir, till we have her name, and you may order by it. (make for ${letter})`;
 function madeOutWords(d: Record<string, unknown>): string {
   const who = cap(String(d.name)), hail = d.by === "masthead" ? "Deck there! " : "";
   // Her character, a supposition (T133): "The brig looks like a man-of-war, sir, by ...", or looked at again.

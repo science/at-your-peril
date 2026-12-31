@@ -9,6 +9,7 @@
 import { POINT, compassName, describeRelative, norm180, norm360 } from "../core/angles.ts";
 import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { bears, targetName, targetOf, withinWill } from "../orders/firing.ts";
+import { yawServes } from "../orders/yaw.ts";
 import { reachWords } from "../orders/gun-range.ts";
 import { gunReadyTimes, gunsOf } from "../orders/guns.ts";
 import { spokenName } from "../orders/known.ts";
@@ -55,17 +56,39 @@ export function gunsBearAnswer(world: World, of?: string): string {
     const side = bearing[0]!;
     return `Yes, sir: the ${side} guns bear on ${name}, ${standing(world, v, side)}.`;
   }
-  // Neither bears: the head that puts her abeam on each side, if she will lie it; the smaller alteration first.
-  const rel = relativeBearing(v.ship, t), heading = v.ship.heading;
+  const where = `${she} ${describeRelative(relativeBearing(v.ship, t))}`, h = headToBear(world, t);
+  if (!h) return `No, sir: ${where}, too near the wind for either broadside. We must bear away to bring a broadside to bear.`;
+  return `No, sir: ${where}. Bring her head to ${h.head} and the ${h.side} guns bear.`;
+}
+
+/** The head that puts a thing abeam, if she will lie it, on the side that wants the smaller alteration; null where neither will serve. */
+export function headToBear(world: World, t: { x: number; y: number }): { side: GunSide; head: string } | null {
+  const v = ours(world), rel = relativeBearing(v.ship, t), heading = v.ship.heading;
   const windFrom = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
   const heads = SIDES.map((side) => {
     const head = norm360(heading + rel + (side === "larboard" ? 90 : -90));
     return { side, head, turn: Math.abs(norm180(head - heading)), lies: Math.abs(norm180(windFrom - head)) >= close };
   }).filter((h) => h.lies && broadside(v, h.side).length).sort((a, b) => a.turn - b.turn);
-  const where = `${she} ${describeRelative(rel)}`;
-  if (!heads.length) return `No, sir: ${where}, too near the wind for either broadside. We must bear away to bring a broadside to bear.`;
-  const h = heads[0]!;
-  return `No, sir: ${where}. Bring her head to ${compassName(Math.round(h.head / POINT) * POINT)} and the ${h.side} guns bear.`;
+  return heads[0] ? { side: heads[0].side, head: compassName(Math.round(heads[0].head / POINT) * POINT) } : null;
+}
+
+/**
+ * The guns have leave to fire on her, and not one that is run out points at her: what is wrong, and the words that mend it (docs/review/lessons-stranger.md: ten
+ * minutes of "We're engaging her now, sir", and not a shot). Null while any bears, or she is being turned for it.
+ */
+export function noneBears(world: World, id: string, name: string): string | null {
+  const v = ours(world), t = targetOf(world, id), st = gunsOf(v);
+  if (!t || v.yaw) return null;
+  const out = (side: GunSide) => broadside(v, side).some((g) => st.state[g.id]?.want === "run-out"), on = SIDES.filter((side) => broadside(v, side).some((g) => bears(v, g, t)));
+  if (on.some(out)) return null;
+  if (on.length) {
+    const other = SIDES.find((side) => side !== on[0] && out(side));
+    return `The ${name} bears to ${on[0]}, sir, and our guns are ${other ? `run out to ${other}` : "not run out"}. (run out the ${on[0]} guns)`;
+  }
+  const none = `None of our guns will bear on the ${name} as we lie, sir, and she must be turned until they do.`;
+  if (yawServes(world, id)) return `${none} (bring the guns to bear on the ${name})`;
+  const h = headToBear(world, t);
+  return h ? `${none} Her head to ${h.head} would bring the ${h.side} guns to bear. (steer ${h.head})` : `${none} She's too near the wind for either broadside: we must bear away first. (bear away)`;
 }
 
 /** Seconds as the first lieutenant says them: "under a minute", "a minute", "three minutes". */

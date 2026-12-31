@@ -262,7 +262,7 @@ silent when it matters:
   each time; and at quarters only the once, till the retreat is beaten.
 - **A danger does not take the place of another danger.** Answer the one, and you will hear the other.
 - **Everything else waits** until you have answered. A question that can wait longer than most gives way
-  to more: whether to darken ship, a struck prize's boat, the spare topsails.
+  to more: whether to darken ship, a struck prize's boat, the spare topsails. The spare topsails are not asked about at all with an enemy within a mile.
 
 ## Answering
 

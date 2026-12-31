@@ -355,7 +355,7 @@ Before an action a careful captain had the spare topsails got up from the sail r
 ready to bend. `get the spare topsails up` ("rouse up the spare topsails") does it: hands off the
 sail trimmers at quarters (six for each topsail), or the watch, about seven minutes for an average
 crew. A topsail shot through afterwards is shifted without waiting for its spare to come up. When you
-beat to quarters with an enemy in sight, the first lieutenant offers it once; if they are up already,
+beat to quarters with an enemy in sight and more than a mile off, the first lieutenant offers it once; if they are up already,
 got up before the drum beat, he does not.
 
 When the action is over they go back below, out of the weather. After you beat the retreat with

@@ -18,6 +18,8 @@ import { nameOf, knownOf, type Known } from "../orders/known.ts";
 import { atQuarters, clearingLeft } from "../orders/quarters.ts";
 import { countWords } from "../core/words.ts";
 import { boatBoundFor } from "../orders/boats.ts";
+import { noneBears } from "./gun-answers.ts";
+import { takeOrder } from "./taking.ts";
 import { inquiryWords } from "./text.ts";
 import { perceive } from "./view.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -58,7 +60,7 @@ function toFight(world: World, left: string, them: "her" | "them", known: Known[
   if (her && her.last.range <= reach(world)) {
     const clears = clearingLeft(world);
     if (me.quarters?.then && clears > 0) return `The people are clearing for action, sir: ${clears > 90 ? `${countWords(Math.ceil(clears / 60))} minutes more` : "a minute more"}, and we'll engage ${the(nameOf(world, her))}.`;
-    if (guns.fire && guns.target === her.id) return `We're engaging ${the(nameOf(world, her))} now, sir, to sink or capture her.`;
+    if (guns.fire && guns.target === her.id) return noneBears(world, her.id, nameOf(world, her).replace(/^the /i, "")) ?? `We're engaging ${the(nameOf(world, her))} now, sir, to sink or capture her.`;
     const within = `${The(nameOf(world, her))} is within reach of our guns, sir`;
     if (!atQuarters(world)) return `${within}, and we're not at quarters. (beat to quarters)`;
     return `${within}. We should engage her. (engage ${the(nameOf(world, her))})`;
@@ -104,7 +106,7 @@ function escorts(world: World): string | null {
     const her = nameOf(world, waits);
     return waits.last.range > BOAT_PULL
       ? `${The(her)} has struck, sir, and has none of our people in her yet. She bears ${bearingWords(world, reckonedOf(world), waits.last)}. (close ${the(her)})`
-      : `${The(her)} has struck, sir, and is not ours until we've people in her. (send the cutter to take possession of ${the(her)})`;
+      : `${The(her)} has struck, sir, and is not ours until we've people in her. (${takeOrder(her)})`;
   }
   const seen = left.flatMap((x) => bookOf(world, x.id) ?? []).sort((a, b) => b.last.t - a.last.t)[0];
   // Lost to sight: where she was last seen, and the course for it.
