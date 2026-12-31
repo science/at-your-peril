@@ -8,7 +8,7 @@
 import type { ParseContext } from "./context.ts";
 
 /** One sail of a kind in sight: her id, the name the parser reads her by ("sail b", "marie jeanne"), and the officer's words. */
-export interface OfKind { id: string; call: string; say: string; way: string }
+export interface OfKind { id: string; call: string; say: string; way: string; /** Her letter, while the page shows it. */ letter?: string }
 
 export type KindRead = { text: string } | { ask: string; complete: string; ways: Record<string, string> };
 
@@ -23,8 +23,10 @@ export function kindRead(text: string, ctx: ParseContext): KindRead {
     if (!re.test(text) || !ofKind.length) continue;
     if (longer.some((n) => n.length > word.length && n.includes(word) && text.includes(n))) continue;
     if (ofKind.length === 1) return { text: text.replace(re, ofKind[0]!.call) };
+    // The officers never say the letters (T150); the control's note does, or four chasse-marées to the north-west are not to be told apart (mission-1-newcomer.md).
+    const letters = ofKind.flatMap((k) => k.letter ?? []).sort();
     const says = ofKind.map((k) => k.say);
-    const ask = `Would that be ${says.slice(0, -1).join(", ")}, or ${says[says.length - 1]}, sir?`;
+    const ask = `Would that be ${says.slice(0, -1).join(", ")}, or ${says[says.length - 1]}, sir?${letters.length ? ` (or by her letter: ${letters.join(", ")})` : ""}`;
     return { ask, complete: text.replace(re, "her"), ways: Object.fromEntries(ofKind.map((k) => [k.way, k.call])) };
   }
   return { text };

@@ -65,6 +65,7 @@ import { handsWords, underWayAim } from "./con.ts";
 import type { FindingKind, Inquiry, OfficerRole, PointOfSail } from "../orders/officers.ts";
 import { isSet, presetSet, resolvePreset, sailName as nameOfSail, spankerName } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
+import { colours, nationOf } from "../orders/colours.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
@@ -589,7 +590,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
-    case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! ${d.object === world.patrol?.id ? "She'll be into us" : "Her course will touch it"}.`;
+    case "CloseQuarters": return `${cap(objectName(world, d.object))} close aboard, ${bearingWords(world, d.object)}, sir! ${d.object === world.patrol?.id ? "She'll be into us" : world.ships.some((v) => v.id === d.object) ? "We'll be into her on this course" : "Her course will touch it"}.`;
     case "MarkReached": return null; // reported through the order
     case "ContactStarted": {
       const vessel = world.ships.find((v) => v.id === d.object);
@@ -791,7 +792,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "EscortAlerted": {
-      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? (d.unseen ? "I can't make out what has alarmed her." : "She has seen the convoy's alarm.")
+      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? (d.unseen ? colours(ours(world)) === nationOf(ours(world)) ? "She'll have made out our colours, or had an alarm from the convoy." : "I can't make out what has alarmed her." : "She has seen the convoy's alarm.")
         : d.why === "a strike" ? `She has seen ${theOf(d.struck ?? "merchant")} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
       return `${capital(String(d.name))} ${d.flew ? "" : "has hoisted her colours and "}is clearing for action, sir. ${why}`;
     }
@@ -2193,6 +2194,7 @@ export function damageStatus(world: World): string | null {
 /** In the fight, every ten minutes, how she looks from our deck (T81, 11 a; orders/seen.ts, howSheLooks). */
 function looksWords(d: Record<string, unknown>): string {
   const parts = lookParts(d);
+  if (d.far) return `The ${String(d.name)}'s too far off now, sir, for me to see what harm she has.`;
   return parts.length ? `The ${String(d.name)} as she looks, sir: ${parts.join("; ")}.` : `The ${String(d.name)} shows no harm that I can see, sir.`;
 }
 

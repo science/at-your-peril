@@ -140,6 +140,18 @@ describe("the first lieutenant: she will bear", () => {
     expect(of(wait(w, 3), "WillBear")).toEqual([]);
   });
 
+  // Mission 1 by a stranger (docs/review/mission-1-newcomer.md): "in two minutes", "in a minute", "in two minutes" and "in a minute" within the one minute.
+  it("sooner, and then later again: the second change is not told while the last word of it is a minute old", () => {
+    const w = engaged({ east: 1200, south: 655 }), her = target(w).ship;
+    coming(w);
+    her.u = 9;
+    expect(of(wait(w, 5), "WillBear")).toHaveLength(1);
+    her.u = 3;
+    expect(of(wait(w, 5), "WillBear")).toEqual([]);
+    her.u = 9;
+    expect(of(wait(w, 5), "WillBear")).toEqual([]);
+  });
+
   it("again when the time she will bear changes by more than half", () => {
     const w = engaged({ east: 1200, south: 655 });
     const her = target(w).ship;

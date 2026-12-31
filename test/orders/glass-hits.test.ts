@@ -32,7 +32,7 @@ function looks(w: World, s: number): string[] {
   const out: string[] = [];
   for (let i = 0; i < s * 2; i++) {
     w.t += 0.5;
-    for (const e of stepRulings(w, []).ours) { const said = describeEvent(e, w); if (said && /as she looks|no harm/.test(said)) out.push(said); }
+    for (const e of stepRulings(w, []).ours) { const said = describeEvent(e, w); if (said && /as she looks|no harm|too far off/.test(said)) out.push(said); }
   }
   return out;
 }
@@ -70,6 +70,14 @@ describe("what the glass shows at two or three cables", () => {
     const w = at(HOLES_SEEN_RANGE / CABLE + 0.5);
     struck(w);
     expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante shows no harm that I can see, sir."]);
+  });
+
+  it("seen hurt at two cables and then too far off to tell, she is not said to show no harm (docs/review/mission-1-newcomer.md)", () => {
+    const w = at(2);
+    struck(w);
+    expect(looks(w, 610)[0]).toContain("her canvas full of holes");
+    brig(w).ship.x += 3 * CABLE;
+    expect(looks(w, 600)).toEqual(["First lieutenant: The Vigilante's too far off now, sir, for me to see what harm she has."]);
   });
 
   it("the glass study says the same within the range, and not beyond it", () => {

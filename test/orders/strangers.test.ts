@@ -8,6 +8,9 @@ import { startLevel } from "../../src/cli/game.ts";
 import { knownOf, nameOf, spokenName } from "../../src/orders/known.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { quartersWords } from "../../src/present/view.ts";
+import { ensureGuns } from "../../src/orders/guns.ts";
+import { stepConvoy } from "../../src/orders/convoy.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { sail } from "./support.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -88,6 +91,28 @@ describe("the first command's ships are strangers when first seen (T144)", () =>
     const k = knownOf(ours(w), "deux-freres")!;
     expect(k.named).toBe(false);
     expect(nameOf(w, k)).not.toMatch(/Deux/);
+  });
+});
+
+describe("a stranger's name is not told before it is read (docs/review/mission-1-newcomer.md)", () => {
+  it("in the line that says what the guns are about, nor in the first lieutenant's warning as she is left struck", () => {
+    const s = session(), w = s.clock.world;
+    clearSea(w, ["marie-jeanne"]);
+    place(w, "marie-jeanne", 0.3, 90);
+    sail(w, 5);
+    execute(s, "hoist our colours"); execute(s, "beat to quarters");
+    ours(w).quarters!.readyAt = w.t;
+    Object.assign(ensureGuns(ours(w)), { target: "marie-jeanne", fire: "as-they-bear" });
+    const line = quartersWords(w)!;
+    expect(line).toContain("firing as they bear at the ");
+    expect(line).not.toContain("Marie");
+    const mj = w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
+    Object.assign(mj, { state: "struck", struckAt: w.t });
+    place(w, "marie-jeanne", 0.65, 90);
+    const said = stepConvoy(w, []).filter((e) => e.type === "StruckLeftBehind").map((e) => describeEvent(e, w));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/is not yet ours, sir/);
+    expect(said[0]).not.toContain("Marie");
   });
 });
 

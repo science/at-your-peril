@@ -19,7 +19,7 @@ import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { clarity, judgedRange, objectTarget, targetOf, vesselTarget, type Target } from "../orders/clarity.ts";
-import { knownByName, knownOf, nameOf } from "../orders/known.ts";
+import { knownByName, knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { BECALMED, beaufortForce, beaufortName } from "../weather/beaufort.ts";
@@ -327,7 +327,8 @@ function gunsWords(world: World): string {
   const s = sideWords("starboard"), l = sideWords("larboard");
   let out = "";
   if (s && l && !(s.startsWith("secured") && l.startsWith("secured"))) out =s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
-  const target = gunTarget(world);
+  // Her name as our people have it: a stranger's was read off the orders line before it was read on her stern (mission-1-newcomer.md).
+  const laid = gunTarget(world), target = laid && { ...laid, name: spokenName(world, laid.id) ?? laid.name };
   if (guns.fire === "chasers" && target) out += `; firing the ${guns.chasePort ?? "chase"} ${guns.chasePort ? "chasers" : "guns"} at ${targetName(target.name)}`;
   else if (guns.fire === "held" && target) out += `; laid on ${targetName(target.name)}, held for your word`;
   else if (guns.fire === "by-broadside" && target) out += `; firing by broadsides at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}${guns.yawFire ? ", yawing for each" : ""}`;

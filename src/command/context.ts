@@ -5,7 +5,7 @@
 import { atWork } from "../orders/boat-errand.ts";
 import { waypointName } from "../orders/waypoints.ts";
 import { quarterOf, relativeBearing } from "../core/angles.ts";
-import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, type Known } from "../orders/known.ts";
+import { alikeOf, baseNameOf, knownByName, knownOf, likeliestFor, madeWords, nameOf, tagShown, type Known } from "../orders/known.ts";
 import type { Vessel, World } from "../orders/world.ts";
 import { underSweeps } from "../orders/sweeps.ts";
 import { kindWord, rigWord } from "../orders/stages.ts";
@@ -17,6 +17,7 @@ import { trackedVessel, vesselNames } from "../orders/tracked.ts";
 import { gunTarget } from "../orders/firing.ts";
 import { isOurBoat } from "../orders/boats.ts";
 import { rangeWords } from "../core/distance.ts";
+import { countWords } from "../core/words.ts";
 import type { OfKind } from "./kinds.ts";
 import { ferryLeft, soldiersOf } from "../orders/ferry.ts";
 import { standsOffFor, standsOffSand } from "../orders/channel-way.ts";
@@ -271,7 +272,8 @@ function kindsInSight(world: World, me: Vessel): Record<string, OfKind[]> {
     const way = EIGHT[Math.round((((k.last.bearing % 360) + 360) % 360) / 45) % 8]!;
     const say = `${/^the /.test(name) ? name : `the ${name}`}, ${rangeWords(k.last.range / 1852)} to the ${way}`;
     const call = k.tag ? `sail ${k.tag.toLowerCase()}` : plainWord(name).replace(/^the /, "");
-    for (const w of words) (out[plainWord(w)] ??= []).push({ id: k.id, call, say, way: plainWord(way) });
+    const letter = tagShown(k);
+    for (const w of words) (out[plainWord(w)] ??= []).push({ id: k.id, call, say, way: plainWord(way), ...(letter ? { letter } : {}) });
   }
   return out;
 }
@@ -343,6 +345,14 @@ export function whichVessel(ctx: ParseContext, sir = true): string {
   const names = (ctx.vessels ?? []).map((id) => ctx.marks.find((m) => m.id === id)?.name ?? id);
   const s = sir ? ", sir" : "";
   if (names.length === 0) return `I see no vessel hereabouts${s}.`;
+  // Several strangers alike are not read over one by one ("a strange sail, a strange sail, a strange sail or a strange sail?", mission-1-newcomer.md): how many, and the letters they go by.
+  const times = new Map<string, number>();
+  for (const n of names) times.set(n, (times.get(n) ?? 0) + 1);
+  if ([...times.values()].some((n) => n > 1)) {
+    const kinds = [...times].map(([n, k]) => k > 1 ? `one of the ${countWords(k)} ${n.replace(/^(?:an?|the) /, "").replace(/( (?:on|to|a|ahead|astern)\b.*)?$/, "s$1")}` : n);
+    const letters = Object.entries(ctx.tags ?? {}).filter(([, id]) => ctx.vessels!.includes(id)).map(([t]) => t.toUpperCase()).sort();
+    return `Which vessel${s}: ${kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} or ${kinds[kinds.length - 1]}` : kinds[0]!}?${letters.length > 1 ? ` (the nearest sail; or by her letter: ${letters.join(", ")})` : " (the nearest sail)"}`;
+  }
   if (names.length === 1) return `Which vessel${s}? I see only ${names[0]}.`;
   return `Which vessel${s}, ${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}?`;
 }

@@ -453,7 +453,7 @@ function stepLeftStruck(w: World, out: GameEvent[]): void {
     const heldOtherwise = !!cv.herBoat || boatBoundFor(w, v.id) || w.ships.some((x) => x !== v && x !== us && (!!x.prize || isOurBoat(w, x.id)) && rangeTo(x.ship, v.ship) <= LEFT_RANGE);
     if (!cv.leftWarned && w.officers.enabled && range >= LEFT_WARN && range < LEFT_RANGE && !heldOtherwise) {
       cv.leftWarned = true;
-      out.push(ev(w, "StruckLeftBehind", 2, { vessel: v.id, name: v.ship.name }));
+      out.push(ev(w, "StruckLeftBehind", 2, { vessel: v.id, name: spokenName(w, v.id) ?? v.ship.name }));
     }
     // Held, the time left alone starts again; his next weighing stands (no sooner than ten minutes after his last).
     if (cv.herBoat || englishNear(w, v, LEFT_RANGE)) { delete cv.leftSince; continue; }

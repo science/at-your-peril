@@ -89,7 +89,7 @@ describe("a vessel we overtake slowly", () => {
     const cry = es.find((e) => e.type === "CloseQuarters" && e.data?.object === "deux-freres");
     expect(cry).toBeDefined();
     expect(hit!.t - cry!.t).toBeGreaterThanOrEqual(20);
-    expect(describeEvent(cry!, w)).toBe("Officer of the watch: Deux Frères close aboard, ahead, sir! Her course will touch it.");
+    expect(describeEvent(cry!, w)).toBe("Officer of the watch: Deux Frères close aboard, ahead, sir! We'll be into her on this course.");
   });
 });
 

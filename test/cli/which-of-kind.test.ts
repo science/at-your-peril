@@ -32,6 +32,21 @@ describe("a kind word that fits several sails (T150 item 5)", () => {
     expect(asked).toMatch(/Would that be the Marie-Jeanne, [a-z ¼½¾-]+ (?:cables?|miles?) to the [a-z-]+, or the chasse-marée,? [a-z ¼½¾-]+ (?:cables?|miles?) to the [a-z-]+, sir\?/);
   });
 
+  // The officers never say the letters; the labels show them, and four alike to the north-west are not to be told apart without (docs/review/mission-1-newcomer.md).
+  it("gives the letters they may be named by", () => {
+    const { s, w } = twoChasseMarees(), tag = ours(w).known!.list["deux-freres"]!.tag!;
+    expect(execute(s, "make for the chasse-marée").join("\n")).toContain(`, sir? (or by her letter: ${tag})`);
+    expect(execute(s, tag).join("\n")).toMatch(/aye/i);
+  });
+
+  it("five strange sails alike are counted, not read over one by one; the nearest, or a letter, answers", () => {
+    const start = () => createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false });
+    const s = start();
+    expect(execute(s, "chase the frigate").join("\n")).toMatch(/Which vessel, sir: one of the five strange sails\? \(the nearest sail/);
+    execute(s, "wait 1");
+    expect(execute(s, "chase her").join("\n")).not.toMatch(/a strange sail, a strange sail/);
+  });
+
   it("answered by name, the order is given on her", () => {
     const { s, w } = twoChasseMarees();
     execute(s, "make for the chasse-marée");

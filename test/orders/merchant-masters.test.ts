@@ -376,6 +376,9 @@ describe("the alarm heard and seen (MM5)", () => {
     expect(told.data?.why).toBe("the alarm");
     expect(mj.alarmTold).toBeFalsy();
     expect(describeEvent(told, w)).toBe("Officer of the watch: Vigilante has hoisted her colours and is clearing for action, sir. I can't make out what has alarmed her.");
+    // Our own colours have been flying: he can guess (docs/review/mission-1-newcomer.md).
+    showColours(ours(w), "own");
+    expect(describeEvent(told, w)).toContain("She'll have made out our colours, or had an alarm from the convoy.");
   });
 
   it("a merchant's colours seen to come down as she strikes tell an escort within two miles, though she flew no alarm (the summons plan, section 6)", () => {
