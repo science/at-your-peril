@@ -186,7 +186,7 @@ Looked into again 2026-12-30 (T289), because the game had two figures for a cutt
 - **The Navy's boats of 1905** (Kipling Society, readers' guide to "The Navy's boats", rg_navyboats): a column of "life-saving capacity". A cutter of 34 ft saved 66 men, a dinghy of
   16 ft 14, one of 13½ ft 10, a pinnace of 36 ft 80, a launch of 42 ft 140, and a whaler of 27 ft, much narrower, 27. The 66 is May's figure, so the two are one rule.
 - **Does it count the crew?** May's word is "a total", and a boat's life-saving capacity is everybody in her. So it is taken that it does. ESTIMATE: May's page has not been read.
-- **The four boats of the *Pelican*,** ESTIMATES. Between the lengths in the lists a boat holds by the square of her length: the first cutter of 21 ft 23 men, the second cutter of 18 ft 17,
+- **The three boats of the *Pelican*,** ESTIMATES. Between the lengths in the lists a boat holds by the square of her length: the cutter of 21 ft 23 men,
   the jolly boat of 16 ft 14. Steel's launch of 24 ft is 7 ft 10 in broad, where a cutter of 24 ft would be about 6 ft 9 in, a sixth less: so a launch of 22 ft holds 30.
 - **A check on the launch:** the *Bounty*'s, of 23 ft but only 6 ft 9 in broad, held nineteen men with their stores and was then dangerously deep, for the open sea.
 
@@ -197,7 +197,7 @@ Looked into again 2026-12-30 (T289), because the game had two figures for a cutt
 - **A launch.** A schedule of 1815 gives launches in fifteen lengths, from 34 ft for a ship of 100 guns "down to 16 ft for a 200 ton sloop" (**Secondhand**, Wikipedia, "Launch (boat)"). The
   *Pelican* is of 367 tons, and a launch of 22 ft is on the large side for her. The *Epervier*, a brig-sloop of 18 guns, had a launch in 1814.
 - **Davits.** A model of an 18-gun brig of about 1810 has a pair of boats at her quarter davits (Royal Museums Greenwich, SLR0348). The sloop *Atalante* had a jolly boat at her stern in 1807.
-- **For the game,** ESTIMATE: three or four boats in 1796. Two would be too few. The four stand.
+- **For the game** (the user, 2026-12-30): three, a launch, a cutter and a jolly boat. The second cutter that she had till then is gone.
 
 ### Dimensions
 

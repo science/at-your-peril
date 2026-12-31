@@ -4,12 +4,12 @@ The user, 2026-12-30, having brought off all hundred and twenty soldiers with th
 off 20 royalists in one (presumably with 8 sailors on the oars) and 6 in the other"; and: "If I had four boats available for the pool then why wouldn't I have used all four boats for
 the pool? ... Or historically would four have been right ... If there's a smaller launch, we should use it in the pool and it makes the mission easier."
 
-## How it stands
-
-- The *Pelican* carries four boats: a launch of 22 feet, a first cutter of 21, a second cutter of 18 and a jolly boat of 16. The second cutter is in no use.
-- In the pool the first lieutenant speaks of two of them. One boat, the cutter, lies on the boat rope and is sent by the landing's errand (`landing.ts`). The jolly boat is a
-  `Shuttle` (`ferry.ts`) and lies on the other side. A second boat that wants the boat rope waits for it, and loses her order.
-- A raid counts its seats by another rule (`boatCarries`: two men for each foot over eleven, and forty for the cutter and the launch together).
+Then, the same day: "I think we should limit this ship to 3 boats. Launch, cutter, jolly boat. I think the way to win the channel/landing mission would be to hove to and tow all three
+boats behind the ship well before entering the channel. Then it's fast to pull boats forward, load them, and send them ashore. That should be possible in the game engine, so please
+check that it's possible to tow multiple boats. Also, if we aren't going to show all 3 boats being towed, we should give indication that it's occurring via label when looking to the
+rear (it would be nice to tow them all visibly if that's feasible). And definitely the 1st LT should notice that we could use the launch once we get into the pool and send the cutter
+in to drop off the french spies and gold. Basically as soon as the cutter casts off with to land, he can suggest that he could put the launch in the water to move soliders faster. It
+takes a while to put in the water especially if it wasn't readied in advance, so more competence about the ship yields an easier mission."
 
 ## What a boat holds
 
@@ -20,26 +20,49 @@ One rule, `boatHolds` in `src/ship/boat-holds.ts`, for the pool and for a raid.
 - The Navy's list of 1905 gives the number whom each boat could save: 66 in a cutter of 34 feet, 14 in a dinghy of 16 and 10 in one of 13½. It is the same rule carried on to smaller boats.
 - Between these lengths a boat holds by the square of her length, because she grows broader as she grows longer. A launch is broader than a cutter of her length, by a sixth in Steel's table,
   and holds so much more. ESTIMATES.
-- So: the launch 30, the first cutter 23, the second cutter 17, the jolly boat 14, their own people among them.
+- So: the launch 30, the cutter 23, the jolly boat 14, their own people among them: 67.
 
-**In the pool** her crew pull her in and off: she brings what is left of that when they have their places.
+**In the pool** her crew pull her in and off: she brings what is left of that when they have their places. The launch 19, the cutter 13, the jolly boat 9: 41 a round.
 
 **In a raid** the people of ours who land are at the oars going in, so no crew is counted besides. Some stay with each boat to keep her afloat and bring her in again: a third of her crew. ESTIMATE.
 
-## The pool
+## 1. Three boats, and all of them towed
+
+1. The *Pelican* has a launch, a cutter and a jolly boat. The frigates keep theirs. The cutter keeps her id (`first-cutter`) for old games. A log that names a second cutter plays on: he says that
+   we carry none.
+2. Every boat may be towed astern at once, each on her own painter and in a place of her own, each with her drag on the ship. They are drawn, and each is named when the captain looks aft.
+3. "Tow the boats", "tow all three boats", "hoist out all the boats and tow them". The hands take them in turn, and the answer says so.
+4. From in tow a boat is hauled up, manned and loaded without waiting on another boat's place.
+5. Coming to anchor, turning with the sweeps and going astern, no boat is lost, and none is drawn through the hull.
+
+## 2. The pool
 
 1. A boat sent for the soldiers besides the one on the boat rope is a `Shuttle`, whichever she is. `Ferried.jolly` becomes one entry for each boat, and `boat-at-work.ts` takes the
    boat's name. Each has a place of her own at the ship's side and at the beach.
 2. A boat still aboard is got out by the hands in her turn, by the evolution there is already (`crew/boats.ts`), and goes from the tackles to her place at the side.
-3. The second cutter has a vessel, a crew of eight and a midshipman.
-4. The first lieutenant's offers, his counts and the orders for "all the boats" take in every sound one.
+3. **The first lieutenant offers the launch at one moment:** when the cutter casts off with the four in her to land them, with soldiers to come off and the launch aboard, or in the water and
+   idle. One question, which "yes" answers, once in a night, and not if the captain has ordered her or refused her. He says how long it will take: her full time from the booms, less if she was
+   cleared away, and least from in tow. Before that he goes on as he does now, with the two.
+4. His counts and the orders for "all the boats" take in every sound one.
 5. The launch is wanted first for an anchor: she is not sent while one is to be laid out, and he says so.
+
+**What nobody tells the captain:** that towing all three in from outside is the good way. Not an officer, nor help, nor the guide. Help says that more than one boat can be towed, how it is
+ordered, and that boats in tow cost her way.
 
 The rule of the boats before the light (T287) does not change: a boat with none of the four in her may be sent in before it, and nobody proposes it.
 
-## The raid
+## 3. The raid (waiting on the user)
 
-`tripCarries` counts the seats of every sound boat by the rule, less her keepers. The council names the boats, and the first lieutenant says why one trip.
+Three boats land 57 men in one trip: 67 seats, less four keepers in the launch, four in the cutter and two in the jolly boat. That is twenty of ours and thirty-seven royalists, where the user's figure is
+seventy. Till the user answers, the seventy stands (`BOAT_SHE_HAD` in `raid-ashore.ts`, a stand-in).
+
+Measured 2026-12-30, four hundred raids on Erquy of each kind and fifteen hundred weeks:
+
+- With no royalists the guns are left standing in 21 to 26 raids in a hundred; with 37 in one trip, in 7 to 14; with fifty in one trip, in 5 to 13.
+- Fifty in two trips of three boats: left standing in 5 to 18, and five to ten men taken on the beach in a raid. It wins nothing over 37 in one trip.
+- A week on an ordinary coast, with 120 aboard: 1.40 batteries destroyed with fifty landed at a time, 1.27 with thirty-seven. On a warned coast, 0.90 and 0.81.
+
+Then the council names the boats, and the first lieutenant says why one trip.
 
 ## Not to be built
 

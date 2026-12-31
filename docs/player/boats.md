@@ -20,8 +20,8 @@ and she is kept for the heavy work of laying out the anchors ([Anchoring](anchor
 only where you name her ("hoist out the launch"); the first lieutenant never sends her to a prize of
 his own choosing, and says she is "aboard, kept for the anchors" when you ask where the boats are.
 
-The brig-sloop *Pelican* has a launch, two cutters and a jolly boat, with the same three in use.
-Her launch is on the booms, but her cutters hang at the quarter davits and her jolly boat at a
+The brig-sloop *Pelican* has three boats, and all of them are in use: a launch, a cutter and a jolly boat.
+Her launch is on the booms, but her cutter hangs at the quarter davits and her jolly boat at a
 stern davit (a davit is a small crane over the side or the stern, with a tackle at its end that
 the boat hangs from), so they are lowered rather than hoisted out: see [From davits](#from-davits).
 

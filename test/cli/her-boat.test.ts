@@ -1,6 +1,6 @@
 /**
  * T62 played through the REPL (the user's UAT, 2026-12-14, the first command at 127:00): the cutter and the jolly boat
- * away in tow of prizes, the launch aboard kept for the anchors, the second cutter aboard and not fitted for a prize crew, and a vessel struck.
+ * away in tow of prizes, the launch aboard kept for the anchors, and a vessel struck.
  * The captain asks where the boats are, orders one in the water, orders her taken, boarded or laid aboard; each time
  * the first lieutenant offers to hail her to send her own boat across. Hailed, she is ours.
  */
@@ -11,7 +11,7 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { boatsAway, quietScene, run, struckAt } from "../orders/prize-scene.ts";
 
 const OFFER = "We've no boat to send, sir, but her people can do the pulling. Shall we hail the Sainte-Anne to send her boat across, with her master and his papers?";
-const WHERE = "The cutter is in tow of the Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Deux Frères with the master's mate. The launch is aboard, kept for the anchors. The second cutter is aboard, but not fitted for a prize crew.";
+const WHERE = "The cutter is in tow of the Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Deux Frères with the master's mate. The launch is aboard, kept for the anchors.";
 
 /** Every sailing boat away, the Sainte-Anne struck half a cable off (or as far as asked), the officers listening. */
 function boatsGone(off = 0.6 * CABLE): Session {
@@ -78,5 +78,10 @@ describe("hail a struck vessel to send her boat, with every boat of ours away (T
     expect(out).toContain("She's beyond hail, sir: we must close her first.");
     expect(out).toContain("Shall I close her?");
     expect(say(s, "yes")).toContain("Close Sainte-Anne");
+  });
+
+  it("a second cutter, which the sloop has not (T289), is said to be none of hers in every order that names one: an older command log plays on", () => {
+    const s = boatsGone();
+    for (const line of ["hoist out the second cutter", "clear away the second cutter", "tow the second cutter", "recall the second cutter", "hoist in the second cutter"]) expect(say(s, line), line).toMatch(/We carry no second cutter, sir\./);
   });
 });

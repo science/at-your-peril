@@ -870,7 +870,7 @@ function boatFacts(world: World, b: BoatChoice): Record<string, string> {
   out.away = rangeWords(byEye(b.off / NAUTICAL_MILE));
   const by = boatOfficerOf(boatVessel(world, b.boat))?.prize, name = by && (spokenName(world, by) ?? world.ships.find((v) => v.id === by)?.ship.name);
   if (name) out.by = name;
-  const few = (me.cls.boats ?? []).find((x) => x.vessel && !x.heavy && x.prizeCrews !== 0 && !boatVessel(world, x.id) && prizeMenOf(me.cls, x.id) < b.need);
+  const few = (me.cls.boats ?? []).find((x) => x.vessel && !x.heavy && !boatVessel(world, x.id) && prizeMenOf(me.cls, x.id) < b.need);
   if (few) { out.aboard = boatName(me.cls, few.id); out.few = String(prizeMenOf(me.cls, few.id)); }
   return out;
 }

@@ -56,9 +56,9 @@ export function cuttingOut(n: Night, company: Company, date: string, { guarded, 
     says: [{ act: "who-1", words: `You'll take them, ${names[0]}.` }, { act: "who-2", words: n.leaders[1] === "master's-mate" ? "The master's mate shall have them." : `${two} shall have them.` }, { act: "not-tonight", words: "Not tonight, gentlemen. We'll leave her where she is." }],
     next: [{ to: "stayed", when: is("stay", 1) }, { to: "hour" }],
   };
-  act("who-1", [line(`"Thank you, sir," says ${one}. "The launch and two cutters, then, and ${PARTY} men, and I'll tell them off by name, so that each of them knows which rope is his."`)], by("who", 1), ...odds(byWho(n, 1)));
-  act("who-2", [line(n.leaders[1] === "master's-mate" ? `The master's mate is sent for, and told, and goes away again to look for his pistols. "The launch and two cutters, sir," says ${one}, "and ${PARTY} men. I'll pick them for him."`
-    : `${two} thanks you, and thanks ${one} too. "You'll have the launch and two cutters," says ${one} to him, "and ${PARTY} men, and I should like them back."`)], by("who", 2), ...odds(byWho(n, 2)));
+  act("who-1", [line(`"Thank you, sir," says ${one}. "The launch, the cutter and the jolly boat, then, and ${PARTY} men, and I'll tell them off by name, so that each of them knows which rope is his."`)], by("who", 1), ...odds(byWho(n, 1)));
+  act("who-2", [line(n.leaders[1] === "master's-mate" ? `The master's mate is sent for, and told, and goes away again to look for his pistols. "The launch, the cutter and the jolly boat, sir," says ${one}, "and ${PARTY} men. I'll pick them for him."`
+    : `${two} thanks you, and thanks ${one} too. "You'll have the launch, the cutter and the jolly boat," says ${one} to him, "and ${PARTY} men, and I should like them back."`)], by("who", 2), ...odds(byWho(n, 2)));
   act("not-tonight", [line(`"Aye aye, sir," says ${one}, and goes up to have the boats secured.`)], by("stay", 1));
   moments.stayed = { shows: "cutting-cabin", lines: [line(`"She'll keep, sir," says ${master}, "or she won't."`)] };
 

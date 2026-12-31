@@ -72,13 +72,13 @@ describe("the council, with royalists aboard (R4)", () => {
   });
 
   it("a boat stove, he sends what goes in one trip, and says how long a second would keep the first of them on the beach", () => {
-    const { s, say } = atCouncil(60, { stove: ["second-cutter"] }), said = say("storm the battery");
-    expect(plan(s)).toMatchObject({ men: 20, royalists: 35 });
-    expect(said).toMatch(/First lieutenant: I'd leave the other twenty-five aboard, sir\. To go back for fifteen more would keep the first of the party about .* upon that beach\./);
+    const { s, say } = atCouncil(60, { stove: ["jolly-boat"] }), said = say("storm the battery");
+    expect(plan(s)).toMatchObject({ men: 20, royalists: 39 });
+    expect(said).toMatch(/First lieutenant: I'd leave the other twenty-one aboard, sir\. To go back for eleven more would keep the first of the party about .* upon that beach\./);
     const all = say("all the royalists");
     expect(plan(s).royalists).toBe(50);
     expect(all).toMatch(/6\. The royalists: fifty of them, under M\. de Kergoat, in two trips of the boats/);
-    expect(all).toMatch(/Master: The boats carry fifty-five, sir, so it's two trips/);
+    expect(all).toMatch(/Master: The boats carry fifty-nine, sir, so it's two trips/);
     expect(all).not.toMatch(/I'd leave the other/);
   });
 
@@ -106,9 +106,9 @@ describe("the council, with royalists aboard (R4)", () => {
     expect(asked).toMatch(/3\. none of them/);
     say("2");
     expect(plan(s).royalists).toBe(25);
-    const short = atCouncil(40, { stove: ["second-cutter"] });
+    const short = atCouncil(40, { stove: ["jolly-boat"] });
     short.say("storm the battery");
-    expect(short.say("6")).toMatch(/1\. all forty, under M\. de Kergoat, in two trips of the boats[\s\S]*2\. thirty-five of them, under M\. de Kergoat, in one trip/);
+    expect(short.say("6")).toMatch(/1\. all forty, under M\. de Kergoat, in two trips of the boats[\s\S]*2\. thirty-nine of them, under M\. de Kergoat, in one trip/);
   });
 
   it("said in plain words, at the council", () => {
@@ -164,12 +164,12 @@ describe("the council, with royalists aboard (R4)", () => {
   });
 
   it("carried on, M. de Kergoat has the first boat, and the captain hears of each trip", () => {
-    const { s, say } = atCouncil(60, { stove: ["second-cutter"] });
+    const { s, say } = atCouncil(60, { stove: ["jolly-boat"] });
     say("storm the battery with all the royalists");
     expect(say("carry on")).toMatch(/going down into the boats\. M\. de Kergoat/);
     const said = say("wait 100");
     expect(said).toMatch(/The first of the party are ashore at the/);
-    expect(said + say("wait 60")).toMatch(/The boats are back, sir\. Fifty-five are ashore, and the last fifteen are going down into them\./);
+    expect(said + say("wait 60")).toMatch(/The boats are back, sir\. Fifty-nine are ashore, and the last eleven are going down into them\./);
     expect(s.clock.world.raid!.loads).toHaveLength(2);
   });
 });

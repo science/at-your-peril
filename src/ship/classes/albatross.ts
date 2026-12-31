@@ -22,7 +22,7 @@
  */
 import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
-import { JOLLY_DRAG, LAUNCH_DRAG, SECOND_CUTTER_DRAG } from "./cutter.ts";
+import { JOLLY_DRAG, LAUNCH_DRAG } from "./cutter.ts";
 import type { PresetEntry, SailSpec, ShipClass } from "../types.ts";
 import { APOLLO } from "./apollo.ts";
 import { steelTackle } from "../ground-tackle.ts";
@@ -138,17 +138,16 @@ export const ALBATROSS: ShipClass = {
   ]),
   // Her long 6s are her bow chasers, shifted from the foremost ports for a chase (first-command-ships.md, 6.1).
   chasers: [{ gun: "upper-larboard-1", port: "bow" }, { gun: "upper-starboard-1", port: "bow" }],
-  // ESTIMATE (first-command-ships.md, 1.6): a launch on the booms, two cutters at the quarter davits,
-  // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built. The jolly
+  // ESTIMATE (first-command-ships.md, 1.6): a launch on the booms, a cutter at the quarter davits, a jolly
+  // boat: three, as a sloop had after 1777 (the user, 2026-12-30; all-her-boats.md). The cutter keeps the id of a
+  // frigate's first cutter, and sails as the 25 ft cutter class until a smaller boat is built. The jolly
   // boat hangs at a stern davit (T35): the sloop *Atalante*'s jolly boat did in 1807 (ships-boats.md, 1).
   // Her ground tackle (anchoring.md, M2): Steel between his 300- and 400-ton columns: three of 24 cwt, a stream of 7½, a kedge of 3½ (anchors.md, 1).
   groundTackle: steelTackle(367),
   boats: [
     // The launch (anchoring.md, Decided here 23): ten oars and the boatswain, kept for laying out anchors. ESTIMATE.
     { id: "launch", name: "launch", lengthFt: 22, vessel: "cutter", crew: 11, prizeCrews: 2, prizeCrew: 5, officer: "the boatswain", drag: LAUNCH_DRAG, drawn: 22 / 25, heavy: true },
-    { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits" },
-    // The second cutter (all-her-boats.md): six oars (May's schedule), a coxswain and a midshipman; no prize crew is told off for her, and other work than the soldiers finds her only when she is named. Her drag by her length. ESTIMATES.
-    { id: "second-cutter", name: "second cutter", lengthFt: 18, vessel: "cutter", crew: 8, prizeCrews: 0, officer: "a midshipman", drag: SECOND_CUTTER_DRAG, drawn: 18 / 25, stowage: "quarter-davits" },
+    { id: "first-cutter", name: "cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits" },
     // The jolly boat (the-convoy-orders.md, 5): a coxswain and four oars, one prize crew of three. She sails as
     // the cutter with a drag that slows her on every point and is drawn at her length, 16 ft of the cutter's 25.
     { id: "jolly-boat", name: "jolly boat", lengthFt: 16, vessel: "cutter", crew: 5, prizeCrews: 1, prizeCrew: 3, officer: "the master's mate", drag: JOLLY_DRAG, drawn: 16 / 25, stowage: "stern-davit" },

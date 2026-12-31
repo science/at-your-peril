@@ -678,7 +678,7 @@ function boatsWhere(world: World): string {
     if (b.id === JOLLY && jollyAt(world)) continue;
     const v = boatVessel(world, b.id), o = boatOfficerOf(v);
     // The launch aboard is kept for laying out the anchors (anchoring.md, Decided here 23): not a boat to send to a prize.
-    if (!v) { (b.heavy ? kept : b.vessel && b.prizeCrews !== 0 ? fitted : unfitted).push(name); continue; }
+    if (!v) { (b.heavy ? kept : b.vessel ? fitted : unfitted).push(name); continue; }
     const by = o?.duty === "in-tow" ? world.ships.find((x) => x.id === o.towedBy) : undefined;
     const prize = (id?: string) => (id ? `the ${spokenName(world, id) ?? world.ships.find((x) => x.id === id)?.ship.name ?? "prize"}` : "her prize");
     const where = by === me ? "in tow astern of us"
@@ -794,6 +794,7 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
   if (what === "recall" && id === "jolly-boat" && recallGuide(world)) return ["A light to the jolly boat, aye aye, sir: she's to come back to us."];
   if (what === "recall" && ours(world).boats.work?.boat === id && ours(world).boats.work!.kind === "hoist-out") return manAnswer(world, id)!;
   const name = boatName(ours(world).cls, id);
+  if (!ours(world).boats.boats[id]) return [`We carry no ${name}, sir.`];
   const makingSail = officerOf(world, id)?.duty === "making-sail";
   // In a level with prizes to take she goes only to a vessel named (the user's UAT, 2026-12-10).
   if (what === "possess" || (what === "away" && world.convoy)) return possessAnswer(world, id, vessel, named);

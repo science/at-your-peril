@@ -49,7 +49,7 @@ function asBeforeT114(w: World): void {
 
 describe("a boat sent to a prize astern while her ship gets under way (T39)", () => {
   // The cutter as the user sent her; the jolly boat, hoisted out and sent at the same moments, goes to a prize by
-  // the same steering. (The sloop's second cutter has no crew of her own to send.)
+  // the same steering.
   it.each([
     ["first-cutter", null],
     ["jolly-boat", "the jolly boat"],

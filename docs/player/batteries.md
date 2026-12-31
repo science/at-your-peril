@@ -188,7 +188,7 @@ that force raises in the open bay.
 The beaches on the cape's north side have drying rock before them, and a boat cannot be got off them near low water.
 
 The party goes in the boat on the boat rope, whichever she is, and only as many as she carries: the first cutter
-stands for the cutter and the launch together and takes forty; the second cutter fourteen; the jolly boat ten. With
+stands for the cutter and the launch together and takes forty; the jolly boat ten. With
 no boat alongside when you say `carry on`, the first lieutenant has them go down into one as soon as one is, and
 the officer of the watch tells you when they go. `recall the party` while they are still in the boat brings the boat
 back and nothing is landed. `what work is in hand?` says where the party is. While the first lieutenant is away with

@@ -543,7 +543,7 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     language, so only ours count towards the party's being known (`discoveryChance`). By day all of them are seen. No new figure was made for these.
   - **Whom a hit finds** (`hit`; the user, 2026-12-28): one of theirs nine times in ten while twenty or more of them are on their feet, evenly under
     that, ours when none are left. A die for each man, drawn only with royalists in the party. The party's total loss is what the rules make it.
-  - **The boats** (`tripCarries`): the cutter with the launch, the second cutter and the jolly boat, a tenth more in each than the raid has
+  - **The boats** (`tripCarries`): the cutter with the launch, and the jolly boat (and till T289 a second cutter, whose places stand till the user answers: all-her-boats.md), a tenth more in each than the raid has
     otherwise, sitting close: seventy, the figure the user goes by, so that they go in one trip. With a boat stove there are two: the party goes by
     loads (`Raid.loads`, each a shore party of its own), ours in the first. Each later trip may be seen, at half the chance of the climb
     (`BOATS_SEEN`, ESTIMATE). Coming off, the boats are filled each time (`fillBoats`), the hurt and the dead first, the officer in the last. Some
@@ -618,7 +618,7 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
 10. **What a boat carries** (the T90 UAT, fault 4: the cutter stove, the jolly boat alongside). The raid's own boat,
     the first cutter, stands for the cutter and the launch (the design's "Which boats") and carries forty; any other
     boat two men for each foot over eleven (ESTIMATE, the design's twenty for a 21-ft cutter alone): the
-    second cutter fourteen, the jolly boat ten. Trips for more are not built. The council offers twenty, thirty and
+    jolly boat ten (the sloop had a second cutter till T289). Trips for more are not built. The council offers twenty, thirty and
     forty up to what she carries, or all she carries if under twenty.
 11. **The smart way is French colours** (the ruse of the period; no gun is fired under them). A battery takes no alarm
     at a ship under French colours until she is within three cables, so she can heave to a mile off the cove and send

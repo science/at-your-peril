@@ -321,8 +321,9 @@ weather helm close-hauled in force 5.
   (Secondary: Wikipedia, citing James 1837, vol. 6, pp. 291–4), so a launch was carried.
 - The lake brig *Niagara* carried two cutters and a yawl (Secondary: Wikipedia, citing Magoc
   2001, p. 45).
-- **Estimate:** a launch of 20 to 23 ft on the booms amidships; two cutters of about 18 ft at the
-  quarter davits; a jolly boat or gig of about 16 ft. Steel's 1805 table of boat sizes
+- **Estimate:** three boats, as May has it for a sloop after 1777 (ships-boats.md, "A sloop's boats"; the user,
+  2026-12-30): a launch of 20 to 23 ft on the booms amidships; a cutter of 21 ft at the
+  quarter davits; a jolly boat of about 16 ft. Until then the game gave her a second cutter of 18 ft. Steel's 1805 table of boat sizes
   (ships-boats.md, section 1) has cutters of 16 and 21 ft and long-boats of 19 to 32 ft.
 
 ### 1.7 Sailing qualities

@@ -454,7 +454,7 @@ course he offers the nearest she can lie, and says so.
   you order her taken, boarded or laid aboard, or a boat put in the water, and when you ask "where
   are our boats?" ("what boat is on board"), which he answers boat by boat: "The cutter is in tow of
   the Deux Frères with Mr Lisle, and the jolly boat in tow of the Furet. The launch is aboard, kept for
-  the anchors. The second cutter is aboard, but not fitted for a prize crew."
+  the anchors."
 - **"Board the Vigilante"**, said of a vessel that has struck, is taking possession of her: the boat
   free to go is sent, or, with none, the offer of her own.
 - **Laid aboard**, a struck vessel is hailed to keep way on so that the master can range up on her, and

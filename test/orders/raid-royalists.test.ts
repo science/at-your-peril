@@ -49,11 +49,11 @@ describe("the odds, with royalists in the party", () => {
 });
 
 describe("what the boats carry decides how they go in", () => {
-  it("every boat she has goes with them, seventy at a trip, sitting close; with the second cutter stove, fifty-five", () => {
+  it("every boat she has goes with them, seventy at a trip, sitting close; with the jolly boat stove, fifty-nine", () => {
     const w = offErquyPoint();
     expect(tripCarries(w, "first-cutter")).toBe(70);
-    ours(w).boats.boats["second-cutter"] = { stage: "stove" } as never;
-    expect(tripCarries(w, "first-cutter")).toBe(55);
+    ours(w).boats.boats["jolly-boat"] = { stage: "stove" } as never;
+    expect(tripCarries(w, "first-cutter")).toBe(59);
   });
 
   it("sixteen go in with ours in one trip", () => {
@@ -70,8 +70,8 @@ describe("what the boats carry decides how they go in", () => {
   });
 
   it("a boat stove, they want a second trip: the first wait on the beach for them, and all go up together", () => {
-    const w = sent(50, 1, {}, ["second-cutter"]);
-    expect(w.raid!.loads!.map((l) => l.count)).toEqual([55, 15]);
+    const w = sent(50, 1, {}, ["jolly-boat"]);
+    expect(w.raid!.loads!.map((l) => l.count)).toEqual([59, 11]);
     run(w, 3, () => w.shoreParties!.some((p) => p.where === "ashore"));
     const first = w.t;
     expect(w.raid!.stage).toBe("boats");
@@ -79,12 +79,12 @@ describe("what the boats carry decides how they go in", () => {
     // The pull back to the ship and in again, with the second load into the boats and out of them.
     expect(w.t - first).toBeGreaterThan(20 * 60);
     expect(w.raid!.loads!.every((l) => l.landed)).toBe(true);
-    expect(events.find((e) => e.type === "RaidTrip")!.data).toMatchObject({ way: "in", ashore: 55, left: 15 });
+    expect(events.find((e) => e.type === "RaidTrip")!.data).toMatchObject({ way: "in", ashore: 59, left: 11 });
   });
 
   it("the alarm given while the boats are still going to and fro, no more are sent for: those ashore go up at once", () => {
-    const w = sent(50, 1, { men: 40 }, ["second-cutter", "jolly-boat"]);
-    expect(w.raid!.loads!.map((l) => l.count)).toEqual([44, 44, 2]);
+    const w = sent(50, 1, { men: 40 }, ["jolly-boat"]);
+    expect(w.raid!.loads!.map((l) => l.count)).toEqual([59, 31]);
     run(w, 3, () => w.shoreParties!.some((p) => p.where === "ashore"));
     w.raid!.alarmAt = w.t;
     run(w, 1, () => w.raid!.stage !== "boats");
@@ -92,24 +92,24 @@ describe("what the boats carry decides how they go in", () => {
     expect(w.raid!.loads!.filter((l) => l.landed)).toHaveLength(1);
     run(w, 6, over(w));
     // Those who never left the ship are aboard, and nobody counts them lost.
-    expect(w.shoreParties!.filter((p) => p.where === "ship").length).toBeGreaterThanOrEqual(2);
+    expect(w.shoreParties!.filter((p) => p.where === "ship").length).toBeGreaterThanOrEqual(1);
     const r = raidResult(w)!;
-    expect(r.killed + r.wounded + r.missing).toBeLessThanOrEqual(44);
+    expect(r.killed + r.wounded + r.missing).toBeLessThanOrEqual(59);
   });
 
   it("coming off, the boats are filled first, and the odd few wait: not the few who came in last", () => {
-    const w = sent(50, 1, {}, ["second-cutter"]);
+    const w = sent(50, 1, {}, ["jolly-boat"]);
     run(w, 6, () => w.raid!.stage === "beach" || w.raid!.stage === "over");
     expect(w.raid!.stage).toBe("beach");
-    expect(w.raid!.loads!.map((l) => l.count)).toEqual([15, 55]);
-    expect(w.shoreParties!.map((p) => p.count)).toEqual([15, 55]);
+    expect(w.raid!.loads!.map((l) => l.count)).toEqual([11, 59]);
+    expect(w.shoreParties!.map((p) => p.count)).toEqual([11, 59]);
     w.raidGround!.marchS = Infinity; // no troops, or the odd few may not live to be fetched
     const events = run(w, 3, () => w.raid!.stage === "over" || w.raid!.loads![0]!.off !== undefined);
-    expect(events.find((e) => e.type === "RaidTrip")!.data).toMatchObject({ way: "off", off: 55, left: 15 });
+    expect(events.find((e) => e.type === "RaidTrip")!.data).toMatchObject({ way: "off", off: 59, left: 11 });
   });
 
   it("recalled with half of them ashore, the boats bring those off", () => {
-    const w = sent(50, 1, {}, ["second-cutter"]);
+    const w = sent(50, 1, {}, ["jolly-boat"]);
     run(w, 3, () => w.shoreParties!.some((p) => p.where === "ashore"));
     run(w, 1, () => ours(w).boatRope?.vessel === "first-cutter");
     expect(recallRaid(w)).toBe(true);
@@ -181,7 +181,7 @@ describe("who was lost, with royalists in the party", () => {
   });
 
   it("the boat lost on the second trip off: those already aboard are safe, and the rest taken", () => {
-    const w = sent(50, 1, {}, ["second-cutter"]);
+    const w = sent(50, 1, {}, ["jolly-boat"]);
     w.raidGround!.marchS = Infinity;
     run(w, 8, () => w.raid!.stage === "beach" && w.raid!.loads!.some((l) => l.off) || w.raid!.stage === "over");
     expect(w.raid!.stage).toBe("beach");
@@ -192,6 +192,6 @@ describe("who was lost, with royalists in the party", () => {
     const r = raidResult(w)!;
     expect(w.raid!.lostAll).toBeUndefined();
     expect(r.missing).toBeGreaterThan(0);
-    expect(r.missing).toBeLessThanOrEqual(15);
+    expect(r.missing).toBeLessThanOrEqual(11);
   });
 });

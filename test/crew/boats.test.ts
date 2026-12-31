@@ -45,6 +45,10 @@ describe("the boats a frigate carries", () => {
     expect(boats.work).toBeNull();
   });
 
+  it("the sloop has three: a launch, a cutter, who is no first cutter where there is no second, and a jolly boat (T289)", () => {
+    expect(ALBATROSS.boats!.map((b) => b.name)).toEqual(["launch", "cutter", "jolly boat"]);
+  });
+
   it("her first cutter is the 25 ft cutter; she, the launch and the jolly boat (sailing as the cutter) are the boats that can be sent away", () => {
     const first = APOLLO.boats!.find((b) => b.id === "first-cutter")!;
     expect(first.lengthFt).toBe(25);
@@ -329,7 +333,7 @@ describe("boats at davits (T35)", () => {
     expect(Object.values(createBoats(APOLLO).boats).every((b) => b.stowage === "booms")).toBe(true);
     const a = createBoats(ALBATROSS).boats;
     expect(Object.fromEntries(Object.entries(a).map(([id, b]) => [id, b.stowage]))).toEqual({
-      launch: "booms", "first-cutter": "quarter-davits", "second-cutter": "quarter-davits", "jolly-boat": "stern-davit",
+      launch: "booms", "first-cutter": "quarter-davits", "jolly-boat": "stern-davit",
     });
   });
 

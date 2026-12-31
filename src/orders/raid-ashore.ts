@@ -364,7 +364,7 @@ export const RAID_BOAT = "first-cutter";
  * (batteries.md, "Which boats"). The launch is a real boat now (T75 A8b), but the party still goes in one: the cutter
  * or the launch, whichever is sent, carries for both (Decided here 14) until the landing in two boats is built. Any
  * other boat by her length (ESTIMATE: two for each foot over eleven, the design's twenty for a 21-ft cutter alone):
- * the brig-sloop's 18-ft second cutter 14, her 16-ft jolly boat 10.
+ * the brig-sloop's 16-ft jolly boat 10.
  */
 export function boatCarries(world: World, boatId: string): number {
   const spec = ours(world).cls.boats?.find((x) => x.id === boatId);
@@ -376,12 +376,18 @@ export function boatCarries(world: World, boatId: string): number {
 const CLOSE = 1.1;
 
 /**
- * With royalists to land, every boat she has goes in with the raid's own: the second cutter and the jolly boat too, if they are sound (as the cutter
- * stands for the launch beside her, they are not vessels of their own here). What they carry among them in one trip.
+ * The places of the second cutter that the sloop no longer has (the user, 2026-12-30: three boats). The user's seventy stands till the user has seen what three boats hold,
+ * which is fifty-seven (all-her-boats.md, "The raid"): a stand-in, to go with that answer.
+ */
+const BOAT_SHE_HAD = 15;
+
+/**
+ * With royalists to land, every boat she has goes in with the raid's own: the jolly boat too, if she is sound (as the cutter
+ * stands for the launch beside her, she is no vessel of her own here). What they carry among them in one trip.
  */
 export function tripCarries(world: World, boatId: string): number {
   const me = ours(world), small = (me.cls.boats ?? []).filter((b) => b.id !== boatId && b.id !== RAID_BOAT && !b.heavy && me.boats.boats[b.id]?.stage !== "stove" && !boatLost(world, b.id));
-  return [boatId, ...small.map((b) => b.id)].reduce((n, id) => n + Math.round(boatCarries(world, id) * CLOSE), 0);
+  return [boatId, ...small.map((b) => b.id)].reduce((n, id) => n + Math.round(boatCarries(world, id) * CLOSE), BOAT_SHE_HAD);
 }
 
 /** The loads that a party with royalists goes in by: ours in the first, and as many royalists as there is room for; then royalists alone. */

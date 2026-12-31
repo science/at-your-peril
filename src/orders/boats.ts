@@ -77,9 +77,9 @@ const HAUL_SLEW = 8;
 
 export type HoistAnswer = BoatAnswer | { ok: false; why: "not alongside" | "making sail" | "rope taken" };
 
-/** What the boat is called on deck: the first cutter is "the cutter". */
+/** What the boat is called on deck: the first cutter is "the cutter"; and one she has not got, by the words he used. */
 export function boatName(cls: ShipClass, id: string): string {
-  return (cls.boats?.find((b) => b.id === id)?.name ?? id).replace(/^first /, "");
+  return (cls.boats?.find((b) => b.id === id)?.name ?? id.replace(/-/g, " ")).replace(/^first /, "");
 }
 
 /** The boat as a vessel in the world, or null while she is aboard (or lost). */

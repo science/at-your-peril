@@ -1,7 +1,7 @@
 /**
  * The cutter stove at the pickup (pickup seed 6 under the master, measured 2026-12-18): hoisted out with way on, she was
  * dashed against the side. The first lieutenant went on asking to "hoist out the cutter" every twenty minutes, and the
- * order to take them off sent the stove cutter, though the jolly boat and the second cutter were aboard and sound.
+ * order to take them off sent the stove cutter, though the jolly boat was aboard and sound.
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel, pickupLevel } from "../../src/cli/landing-level.ts";
@@ -19,7 +19,7 @@ describe("the cutter stove, another boat goes", () => {
       const s = step(w)!;
       expect(s.remind).not.toMatch(/the cutter/);
       // Not the launch, kept for laying out the anchors, while a lighter boat is aboard.
-      expect(s.remind).toMatch(/shall we hoist out the (jolly boat|second cutter) .*\(hoist out the (jolly boat|second cutter)\)/);
+      expect(s.remind).toMatch(/shall we hoist out the jolly boat .*\(hoist out the jolly boat\)/);
       expect(s.aim).not.toMatch(/the cutter/);
     });
   }
