@@ -41,6 +41,11 @@ export function hold(f: Fighter, wall: number): Hold {
     case "axe": { const up = smooth(0, 0.45, f.beat) * (1 - smooth(0.55, 0.7, f.beat)); return { hip: 0.8, lean: 0.38 - 0.4 * up, on: 0, legs: [0.36, -0.36], arms: [mix([0.8, -0.4, 0.28], [0.1, 1, 0.25], up), mix([0.85, -0.35, -0.1], [0, 1, -0.05], up)], weapon: mix([0.9, -0.15, 0], [-0.5, 0.85, 0], up) }; }
     case "over": return { hip: 0.62, lean: 0.3, on: 0, legs: [0.75, -0.75], arms: [[0.6, -0.4, -0.55], [0.65, 0.35, 0.4]], weapon: long ? [0.7, 0.7, 0] : [0.4, 0.9, 0.2] };
     case "climb": { const k = Math.sin(f.gone * 6 + s * 9); return { hip: 0.72, lean: 0.12, on: 0, legs: [0.55 + 0.25 * k, 0.5 - 0.25 * k], arms: [[0.5, 0.85 + 0.12 * k, -0.15], [0.5, 0.85 - 0.12 * k, 0.15]], weapon: [-0.1, 1, 0] }; }
+    // Two men with a hurt one between them, their arms down to him and short steps; one who has another by the waist; and the hurt man, carried on his back or limping along with an arm over his mate's shoulders.
+    case "bear": { const w = Math.min(1, f.speed / 1) * 0.28 * Math.sin((f.gone / 0.9) * Math.PI * 2 + s * 6); return { hip: 0.84, lean: 0.3, on: 0, legs: [0.12 + w, 0.12 - w], arms: [[0.38, -0.92, 0.06], [0.38, -0.92, -0.06]], weapon: carry }; }
+    case "lend": { const w = Math.min(1, f.speed / 1) * 0.32 * Math.sin((f.gone / 1.1) * Math.PI * 2 + s * 6); return { hip: HIP * Math.cos(w) - 0.01, lean: 0.1, on: 0, legs: [w, -w], arms: [[-0.05, -0.25, -0.95], [0.2 - w, -0.95, 0.12]], weapon: carry }; }
+    case "helped": { const w = Math.min(1, f.speed / 1) * 0.24 * Math.sin((f.gone / 1.1) * Math.PI * 2 + s * 6); return { hip: 0.82, lean: 0.3, on: 0, legs: [0.1 + w, -0.12 - 0.3 * w], arms: [[0.5, -0.62, 0.45], [0.05, 0.22, 0.95]], weapon: carry }; }
+    case "carried": return { hip: HIP, lean: 0, on: 0, legs: [0.05, 0.12], arms: [[0.35, -0.8, 0.3], [0.3, -0.85, -0.25]], weapon: carry };
     case "lie": case "fallen": return { hip: HIP, lean: 0, on: 0, legs: [0.03, 0.03], arms: s < 0.4 ? [[0.02, 0.8, -0.5], [0.02, -0.75, 0.55]] : [[0.02, -0.85, -0.4], [0.02, 0.5, 0.8]], weapon: carry };
     default: return { hip: HIP, lean: 0.02, on: 0, legs: [0.07, -0.07], arms: f.arms === "none" ? (s < 0.3 ? [[0.45, -0.6, 0.35], [0.45, -0.6, -0.35]] : hang) : [hang[0], long ? [0.35, -0.75, 0.15] : [0.2, -0.95, 0.15]], weapon: carry };
   }
@@ -48,11 +53,11 @@ export function hold(f: Fighter, wall: number): Hold {
 
 /** Down, he goes over about his feet: on his face the way his head lies, or on his back. Where he is and how he is turned, in the ship's axes. */
 export function wholeOf(f: Fighter): { at: Vector3; turn: Quaternion } {
-  const prone = f.act === "lie" || f.seed < 0.5, flat = f.down * (Math.PI / 2), yaw = f.act === "fallen" || f.act === "lie" ? (prone ? f.facing : f.facing + Math.PI) : f.facing;
+  const prone = f.act === "lie" || (f.act === "fallen" && f.seed < 0.5), flat = f.down * (Math.PI / 2), yaw = f.act === "fallen" || f.act === "lie" || f.act === "carried" ? (prone ? f.facing : f.facing + Math.PI) : f.facing;
   return { at: new Vector3(f.x, f.z + 0.17 * f.down, f.y), turn: new Quaternion().setFromAxisAngle(Y, -yaw).multiply(new Quaternion().setFromAxisAngle(Z, prone ? -flat : flat)) };
 }
 /** Has he his weapon in his hands? Not when he is down, or has given up. */
-export const armed = (f: Fighter): boolean => f.arms !== "none" && !["fallen", "lie", "sit", "yield"].includes(f.act);
+export const armed = (f: Fighter): boolean => f.arms !== "none" && !["fallen", "lie", "sit", "yield", "bear", "lend", "carried", "helped"].includes(f.act);
 /** Which way what he holds points, so that none of it goes through the deck, with his hand at `grip` m above it. */
 export function pointed(f: Fighter, weapon: V, grip: number): Vector3 {
   const along = v(weapon).normalize(); if (f.arms === "none") return along;

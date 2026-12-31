@@ -7,14 +7,14 @@ import { deckSeen, type DeckSeen, type SeenBody } from "../../src/present/deck-s
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { CAPTAIN_ROOM } from "../../tools/deck/src/crew.ts";
-import { crossingAt, outOfThings, railAt, type Lie } from "../../tools/deck/src/ground.ts";
+import { crossingAt, outOfThings, railAt, waistBlock, type Lie } from "../../tools/deck/src/ground.ts";
 import { KEPT, Melee, type Fighter } from "../../tools/deck/src/melee.ts";
 
 const brig = shapeOf(ALBATROSS), SHIPS = { ours: brig, hers: brig }, LIE: Lie = { ahead: 10, right: 9.3, turned: 0 };
 const body = (id: string, side: "ours" | "hers", men: number, o: Partial<SeenBody> = {}): SeenBody => ({ id, side, look: "seamen", arms: "cutlass", at: { deck: side, place: "waist" }, men, doing: "standing", ...o });
 const frame = (bodies: SeenBody[], o: Partial<DeckSeen> = {}): DeckSeen => ({ enemy: "x", touching: true, bodies, down: [], ways: [{ id: "gangway", ours: "waist", hers: "quarterdeck" }], tops: [], ropes: [], guns: [], unseen: [], coloursDown: [], ...o });
 const run = (m: Melee, s: DeckSeen, from: number, secs: number): number => { for (let i = 1; i <= secs * 10; i++) m.step(s, LIE, from + i / 10); return from + secs; };
-const up = (l: readonly Fighter[]) => l.filter((f) => f.act !== "fallen");
+const up = (l: readonly Fighter[]) => l.filter((f) => !["fallen", "carried", "helped"].includes(f.act));
 const count = (m: Melee, side: string, deck: "ours" | "hers") => up(m.on(deck)).filter((f) => f.side === side).length;
 const HER_QD = { deck: "hers", place: "quarterdeck" } as const;
 
@@ -110,6 +110,91 @@ describe("the men of a fight on deck", () => {
   });
 });
 
+describe("the hurt", () => {
+  const OUR_WAIST = { deck: "ours", place: "waist" } as const;
+  const lying = (m: Melee, deck: "ours" | "hers" = "ours") => m.on(deck).filter((f) => f.act === "fallen"), borne = (m: Melee, deck: "ours" | "hers" = "ours") => m.on(deck).filter((f) => f.act === "carried" || f.act === "helped");
+  const some = (n: number, down: number, o: Partial<DeckSeen> = {}) => frame([body("guns", "ours", n)], { down: [{ side: "ours", deck: "ours", men: down }], ...o });
+  /** Struck down one after another, and looked at every tenth of a second. */
+  const struck = (m: Melee, n: number, each: () => void = () => {}, secs = 60): number => {
+    let t = run(m, some(40, 0), 0, 2);
+    for (let i = 1; i <= n; i++) for (let k = 0; k < 10; k++) { m.step(some(40 - i, i), LIE, (t += 0.1)); each(); }
+    for (let k = 0; k < secs * 10; k++) { m.step(some(40 - n, n), LIE, (t += 0.1)); each(); }
+    return t;
+  };
+
+  it("lie where they fell while there is room for them", () => {
+    const m = new Melee(SHIPS, { most: 200, fallen: 6 }); let moved = 0; struck(m, 6, () => { moved += borne(m).length; });
+    expect(lying(m)).toHaveLength(6); expect(moved).toBe(0);
+  });
+
+  it("are carried or helped below when there are more than that, the first to fall first, and none is there one moment and gone the next", () => {
+    const m = new Melee(SHIPS, { most: 200, fallen: 6 }), hatch = { x: 0, y: 0 }, was = new Map<string, { x: number; y: number; act: string }>(), acts = new Set<string>(); let vanished = 0, first: string[] = [], bearers = 0;
+    struck(m, 10, () => {
+      const now = new Map(m.on("ours").map((f) => [f.id, { x: f.x, y: f.y, act: f.act }] as const));
+      if (!first.length && lying(m).length) first = lying(m).map((f) => f.id);
+      for (const [id, f] of was) if (!now.has(id)) { if (f.act === "fallen") vanished++; else if (f.act === "carried" || f.act === "helped") { hatch.x = f.x; hatch.y = f.y; } }
+      for (const f of borne(m)) acts.add(f.act); bearers = Math.max(bearers, m.on("ours").filter((f) => f.act === "bear" || f.act === "lend").length);
+      was.clear(); for (const [id, f] of now) was.set(id, f);
+    });
+    expect(vanished).toBe(0); expect(lying(m)).toHaveLength(6); expect(borne(m)).toHaveLength(0);
+    expect(acts.size).toBeGreaterThan(0); expect(bearers).toBeGreaterThan(0);
+    expect(m.on("ours").some((f) => f.id === first[0])).toBe(false);
+    // Down the main hatch.
+    const at = outOfThings(brig, waistBlock(brig)!.x0 - 0.1, 1); expect(Math.hypot(hatch.x - at.x, hatch.y - at.y)).toBeLessThan(1.3);
+    // Those who carried them are at their places again, and as many as he sees.
+    expect(count(m, "ours", "ours")).toBe(30); expect(m.on("ours").some((f) => f.act === "bear" || f.act === "lend")).toBe(false);
+  });
+
+  it("are carried by two men, one at his head and one at his feet, or helped by one who has him by the arm", () => {
+    const m = new Melee(SHIPS, { most: 200, fallen: 2 }); let two = 0, one = 0;
+    struck(m, 14, () => {
+      for (const h of borne(m)) { const near = m.on("ours").filter((f) => (f.act === "bear" || f.act === "lend") && Math.hypot(f.x - h.x, f.y - h.y) < 2.6); if (h.act === "carried") { two++; expect(near.length).toBeGreaterThanOrEqual(2); expect(h.z).toBeGreaterThan(brig.hull.deck + 0.3); } else { one++; expect(near.some((f) => Math.hypot(f.x - h.x, f.y - h.y) < 0.8)).toBe(true); } }
+    }, 90);
+    expect(two).toBeGreaterThan(0); expect(one).toBeGreaterThan(0);
+  });
+
+  it("wait where they lie while everybody is fighting, and are set down again if the enemy is upon those who carry them", () => {
+    const m = new Melee(SHIPS, { most: 200, fallen: 3 }), hot = (n: number, down: number) => frame([body("guns", "ours", n, { doing: "fighting" }), body("their boarders", "hers", 25, { at: OUR_WAIST, doing: "fighting" })], { down: [{ side: "ours", deck: "ours", men: down }] });
+    let t = run(m, hot(25, 0), 0, 6); for (let i = 1; i <= 6; i++) t = run(m, hot(25 - i, i), t, 1);
+    expect(borne(m)).toHaveLength(0); expect(lying(m)).toHaveLength(6);
+    // The enemy gone, they are seen to; and come back upon them, he is laid down where he is.
+    const quiet = some(19, 6); let k = 0; while (!borne(m).length && k++ < 400) m.step(quiet, LIE, (t += 0.1));
+    expect(borne(m).length).toBeGreaterThan(0);
+    t = run(m, hot(19, 6), t, 1.5); expect(borne(m)).toHaveLength(0);
+    for (const f of lying(m)) { const o = outOfThings(brig, f.x, f.y); expect(Math.hypot(o.x - f.x, o.y - f.y)).toBeLessThan(0.05); expect(f.z).toBeCloseTo(brig.hull.deck, 1); }
+  });
+
+  it("are all carried below when it is over", () => {
+    const m = new Melee(SHIPS); let t = struck(m, 5, undefined, 5); expect(lying(m)).toHaveLength(5);
+    t = run(m, some(35, 5, { over: "hers" }), t, 120); expect(lying(m)).toHaveLength(0); expect(count(m, "ours", "ours")).toBe(35);
+  });
+
+  it("come back over the rail with a party that comes home in good order, each with a man to help him", () => {
+    const m = new Melee(SHIPS), there = (n: number, down: number) => frame([body("first", "ours", n, { at: HER_QD, doing: "ready" })], { down: [{ side: "ours", deck: "hers", men: down }] });
+    let t = run(m, there(16, 0), 0, 5); t = run(m, there(12, 4), t, 3); expect(lying(m, "hers")).toHaveLength(4);
+    const home = (over: number): DeckSeen => frame([body("first", "ours", 12, { at: HER_QD, doing: "back", crossing: { way: "gangway", to: OUR_WAIST, over } })], { down: [{ side: "ours", deck: "hers", men: 4 }] });
+    const across = new Set<string>(); let vanished = 0, was = new Set(m.on("hers").filter((f) => f.act === "fallen").map((f) => f.id)); const hurt = new Set(was);
+    const look = () => { const here = new Set([...m.on("hers"), ...m.on("ours")].map((f) => f.id)); for (const id of was) if (!here.has(id) && m.on("ours").length < 3) vanished++; for (const f of borne(m, "ours")) if (hurt.has(f.id)) across.add(f.id); was = new Set([...hurt].filter((id) => here.has(id))); };
+    for (let n = 1; n <= 12; n++) for (let k = 0; k < 18; k++) { m.step(home(n), LIE, (t += 0.1)); look(); }
+    const back = frame([body("first", "ours", 12, { at: OUR_WAIST })], { down: [{ side: "ours", deck: "ours", men: 4 }] });
+    for (let k = 0; k < 900; k++) { m.step(back, LIE, (t += 0.1)); look(); }
+    expect(across.size).toBe(4); expect(vanished).toBe(0);
+    expect(m.on("hers")).toHaveLength(0); expect(lying(m)).toHaveLength(0); expect(count(m, "ours", "ours")).toBe(12);
+  });
+
+  it("are below already, when the clock has been run on", () => {
+    const m = new Melee(SHIPS, { most: 200, fallen: 6 }); const t = struck(m, 10, undefined, 1); m.step(some(30, 10), LIE, t + 60);
+    expect(lying(m)).toHaveLength(6); expect(borne(m)).toHaveLength(0); expect(count(m, "ours", "ours")).toBe(30);
+  });
+});
+
+describe("the men at a rope", () => {
+  it("are where the rope is, and not where the ships are nearest", () => {
+    const m = new Melee(SHIPS), x = 9, s = frame([body("guns", "ours", 40)], { ropes: [{ side: "ours", at: { deck: "ours", place: "forecastle" }, what: "axes", x, y: 4 }] }); run(m, s, 0, 20);
+    const axes = m.on("ours").filter((f) => f.act === "axe"); expect(axes.length).toBeGreaterThan(0); for (const f of axes) expect(Math.hypot(f.x - x, f.y - 4)).toBeLessThan(2.5);
+  });
+});
+
 /** A whole fight as the game has it, looked at six times a second. */
 function whole(w: World, orders: (w: World, s: number) => void, each: (m: Melee, seen: DeckSeen, t: number) => void, most = 330): void {
   const m = new Melee(SHIPS), me = ours(w), v = w.ships.find((x) => x.id === w.handToHand!.enemy)!;
@@ -130,7 +215,7 @@ describe("a whole fight", () => {
     whole(level(), orders, (m, seen) => {
       looks++;
       for (const deck of ["ours", "hers"] as const) {
-        const men = m.on(deck), standing = men.filter((f) => f.act !== "fallen" && f.act !== "aloft" && f.act !== "climb" && f.act !== "over");
+        const men = m.on(deck), standing = men.filter((f) => f.act !== "fallen" && f.act !== "aloft" && f.act !== "climb" && f.act !== "over" && f.act !== "carried" && f.act !== "helped");
         for (const f of standing) {
           if (Math.abs(f.z - brig.hull.deck) > 0.05) faults.add(`${f.id} ${f.act} not on the deck`);
           if (Math.abs(f.y) > railAt(brig, f.x) + 0.02) faults.add(`${f.id} ${f.act} through the bulwark`);
@@ -139,7 +224,7 @@ describe("a whole fight", () => {
         for (let i = 0; i < standing.length; i++) for (let j = i + 1; j < standing.length; j++) { pairs++; if (Math.hypot(standing[i]!.x - standing[j]!.x, standing[i]!.y - standing[j]!.y) < 0.3) close++; }
         for (const side of ["ours", "hers"] as const) {
           const want = seen.bodies.filter((b) => b.side === side).reduce((n, b) => n + (b.crossing ? (b.at.deck === deck ? b.men - b.crossing.over : 0) + (b.crossing.to.deck === deck ? b.crossing.over : 0) : b.at.deck === deck ? b.men : 0), 0);
-          const have = men.filter((f) => f.side === side && !["fallen", "aloft", "climb"].includes(f.act)).length;
+          const have = men.filter((f) => f.side === side && !["fallen", "aloft", "climb", "carried", "helped"].includes(f.act)).length;
           if (Math.abs(have - want) > Math.max(5, 0.2 * want)) off++;
         }
         fell = Math.max(fell, men.filter((f) => f.act === "fallen").length);

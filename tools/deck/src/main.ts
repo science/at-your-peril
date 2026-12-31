@@ -59,6 +59,8 @@ import { Folk, Wardrobe } from "./fine/folk.ts";
 import { Band } from "./band.ts";
 import { FineBand } from "./fine/band.ts";
 import { LIMITS, Melee, type Noise } from "./melee.ts";
+import { Tackle } from "./tackle.ts";
+import { TackleMesh } from "./tackle3d.ts";
 import { sinksBy } from "./fine/boatmen.ts";
 import { asideOf, dwellStep, roomAt } from "./crew.ts";
 import { mastAt } from "./rigging.ts";
@@ -241,6 +243,8 @@ let run = { east: 0, north: 0, t: -1 };
 let crew: Crew | null = null;
 /** The people of a fight on deck, ours and hers (`PovFrame.fight`, B9): the men (melee.ts), and what draws them on each deck. Null: there is none. */
 let fray: { enemy: string; men: Melee; ours: Band | FineBand; hers: Band | FineBand } | null = null;
+/** The ropes between us and a ship close aboard (`PovFrame.ropes`, B9): how each runs (tackle.ts), and what draws them. Null: there have been none. */
+let tackle: { ship: ShipShape; ropes: Tackle; mesh: TackleMesh; were: boolean } | null = null;
 let dwell = { gaze: 0, held: 0 };
 /** The captain's eye last drawn, in her body axes (x forward, y starboard). */
 let eyeAt = { x: 0, y: 0 };
@@ -774,6 +778,7 @@ function drawFrame(f: PovFrame, wall: number): void {
 
   drawThings(f, wall);
   drawFray(f, shape, onDeck && look.station < 4 ? { x: station.x, y: station.z } : null);
+  drawTackle(f, shape);
   nightShow.update(f, onDeck ? f.night : undefined, flashShow.at(wall), camera, window.innerHeight, (x, z) => sea.heightAt(x, z));
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, (x, z) => sea.heightAt(x, z), (id) => shapeDrawn(id)?.hull.lwl ?? 7);
   landView.place(f.land);
@@ -803,6 +808,19 @@ function drawFrame(f: PovFrame, wall: number): void {
 /** Left out, to measure what they cost (the page's handle). */
 const frayOff = (): boolean => !!(window as unknown as { __deck?: { frayOff: boolean } }).__deck?.frayOff;
 function endFray(): void { if (!fray) return; for (const b of [fray.ours, fray.hers]) { b.root.removeFromParent(); b.dispose(); } fray = null; }
+
+/** The ropes that hold two ships together (B9), and what is left of them for a while when they have gone. */
+function drawTackle(f: PovFrame, shape: ShipShape): void {
+  if (!own || (!f.ropes && !tackle?.were)) return;
+  if (tackle && (tackle.ship !== shape || tackle.mesh.root.parent !== own.root)) { tackle.mesh.dispose(); tackle = null; }
+  if (!tackle) { tackle = { ship: shape, ropes: new Tackle(shape), mesh: new TackleMesh(), were: false }; own.root.add(tackle.mesh.root); }
+  own.root.updateMatrixWorld(true); const up = own.root, fresh = new Set<string>();
+  const strands = tackle.ropes.step(f.ropes, {
+    shape: (id) => vessels.get(id)?.model.shape,
+    inOurs: (p, id) => { const m = vessels.get(id)!.model.root; if (!fresh.has(id)) { m.updateMatrixWorld(true); fresh.add(id); } const q = up.worldToLocal(m.localToWorld(new THREE.Vector3(p[0], p[2], p[1]))); return [q.x, q.z, q.y]; },
+  }, f.t);
+  tackle.were = !!f.ropes || strands.length > 0; tackle.mesh.draw(strands);
+}
 
 /** The fight on deck (B9): the men of both sides where the frame has them, their smoke and the noise of it. */
 function drawFray(f: PovFrame, shape: ShipShape, eye: { x: number; y: number } | null): void {
@@ -2347,6 +2365,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   crew: () => crew?.where() ?? {},
   /** The men of a fight on deck as drawn, by the deck they are on (B9); null when there is none. */
   frayOff: false,
+  /** How many pieces of rope are drawn between us and a ship close aboard (B9). */
+  tackle: () => tackle?.mesh.drawn ?? 0,
   fray: () => (fray ? { ours: fray.men.on("ours"), hers: fray.men.on("hers") } : null),
   /** How many hulls the sea keeps its water out of now (T29): ours, and others near the eye. */
   get dryHulls() { return dryNow; },

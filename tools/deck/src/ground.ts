@@ -67,6 +67,12 @@ function clearOnce(shape: ShipShape, x: number, y: number): At {
 /** The boats and the hatches in her waist, which a man goes round; null where there are none. */
 export function waistBlock(shape: ShipShape): Block | null { return on(shape).block.find((b) => b.y0 > -50 && b.y1 < 50) ?? null; }
 
+/** How far out from the middle the guns on a side come in, of those between two places along her (m); null when there is none between. */
+export function gunsBetween(shape: ShipShape, side: number, from: number, to: number): number | null {
+  const a = Math.min(from, to) + 0.02, b = Math.max(from, to) - 0.02, l = on(shape).block.filter((k) => (side > 0 ? k.y1 > 50 : k.y0 < -50) && k.x0 < b && k.x1 > a).map((k) => (side > 0 ? k.y0 : -k.y1));
+  return l.length ? Math.min(...l) : null;
+}
+
 /** How far apart the places are (m): shoulder to shoulder in a crowd. */
 const STEP = 0.62, STIR = 0.09;
 const chance = (i: number, k: number): number => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };

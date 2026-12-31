@@ -52,7 +52,8 @@ export interface DeckSeen {
   /** The ways across as she lies. */
   ways: { id: string; ours: Place; hers: Place }[];
   tops: { side: Side; men: number; climbing: number }[];
-  ropes: { side: Side; at: Spot; what: "axes" | "passing" | "grapnels" }[];
+  /** Men at a rope (what holds them is in `ropes-seen.ts`): and where it is on their own deck (m forward of midships, m to starboard). */
+  ropes: { side: Side; at: Spot; what: "axes" | "passing" | "grapnels"; x?: number; y?: number }[];
   /** Rounds of grape fired in the last seconds: from which part of whose deck, into what, and how long ago (s). */
   guns: { id: string; side: Side; at: Place; bears: Spot; ago: number }[];
   /** Parts of either deck that he cannot make out now. */
@@ -82,7 +83,11 @@ function fired(f: DeckFight): DeckSeen["guns"] {
   });
 }
 
-function sightOf(world: World, b: HandToHand, me: Vessel, v: Vessel, guns: DeckSeen["guns"]): (s: Spot) => Sight {
+/** The rounds of grape whose smoke hangs about the two decks now. */
+export const roundsSeen = (world: World): DeckSeen["guns"] => { const b = world.handToHand; return !b || b.guns !== undefined || b.closes ? [] : fired(b.fight); };
+
+/** How well he makes out each part of the two decks: his own, and hers alongside. */
+export function sightOf(world: World, me: Vessel, v: Vessel, guns: DeckSeen["guns"]): (s: Spot) => Sight {
   const dark = lightNow(world) < DAYLIGHT_LUX, clear = clarity(world, me, "deck", vesselTarget(v)), eye = bodyToWorld(me.ship, -0.36 * me.cls.hull.lwl, 0);
   return (s) => {
     const smoky = guns.some((g) => same(g.bears, s) || (g.side === s.deck && g.at === s.place));
@@ -130,7 +135,7 @@ function firesAt(f: DeckFight, p: Party): Spot | undefined {
 export function deckSeen(world: World): DeckSeen | null {
   const b = world.handToHand, me = ours(world), v = b && world.ships.find((x) => x.id === b.enemy);
   if (!b || !v || b.guns !== undefined) return null;
-  const f = b.fight, guns = b.closes ? [] : fired(f), sight = sightOf(world, b, me, v, guns), bodies: SeenBody[] = [];
+  const f = b.fight, guns = roundsSeen(world), sight = sightOf(world, me, v, guns), bodies: SeenBody[] = [];
   const count = (side: Side, n: number, how: Sight): number => { const x = side === "hers" ? Math.max(n > 0 ? 1 : 0, Math.round(n * b.guess)) : n; return how === "rough" ? roughly(x) : x; };
   for (const p of f.parties) {
     const taken = p.gone === "taken";
@@ -174,8 +179,9 @@ function downOf(b: HandToHand, sight: (s: Spot) => Sight): DeckSeen["down"] {
 
 /** Men with ropes and axes: at the real ropes (holds.ts), or by the fight's own reckoning of its lashings. */
 function ropesOf(world: World, b: HandToHand, me: Vessel, sight: (s: Spot) => Sight): DeckSeen["ropes"] {
-  const f = b.fight, out: DeckSeen["ropes"] = [], put = (side: Side, place: Place, what: DeckSeen["ropes"][number]["what"]) => { const at: Spot = { deck: side, place }; if (sight(at) !== "none" && !out.some((x) => same(x.at, at))) out.push({ side, at, what }); };
-  for (const w of world.holds?.work ?? []) if (w.by === me.id || w.by === b.enemy) for (const p of w.at) put(w.by === me.id ? "ours" : "hers", p.place, w.what === "cut" ? "axes" : w.what === "lash" ? "passing" : "grapnels");
+  const f = b.fight, out: DeckSeen["ropes"] = [], put = (side: Side, place: Place, what: DeckSeen["ropes"][number]["what"], on?: { x: number; y: number }) => { const at: Spot = { deck: side, place }; if (sight(at) !== "none" && !out.some((x) => same(x.at, at))) out.push({ side, at, what, ...(on ? { x: on.x, y: on.y } : {}) }); };
+  for (const w of world.holds?.work ?? []) if (w.by === me.id || w.by === b.enemy) for (const p of w.at) put(w.by === me.id ? "ours" : "hers", p.place, w.what === "cut" ? "axes" : w.what === "lash" ? "passing" : "grapnels", p);
+  if (b.ropes) return out;
   const near = f.ways[0]?.ours ?? "waist";
   if (f.lashing) put(f.lashing.side, f.lashing.side === "ours" ? near : f.ways[0]!.hers, "passing");
   if (f.axes !== undefined) put("ours", near, "axes");

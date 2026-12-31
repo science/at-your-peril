@@ -4,7 +4,7 @@ import { halfBreadthAt } from "../../src/core/shapes.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { crossingAt, groundOf, inHers, inOurs, outOfThings, placeOf } from "../../tools/deck/src/ground.ts";
+import { crossingAt, groundOf, gunsBetween, inHers, inOurs, outOfThings, placeOf } from "../../tools/deck/src/ground.ts";
 
 const brig = shapeOf(ALBATROSS);
 const beside = { ahead: 10, right: 9.3, turned: 0 };
@@ -35,6 +35,11 @@ describe("where men may stand", () => {
 });
 
 describe("where the ships may be crossed", () => {
+  it("says how far in the guns stand between two places along a side, and that there are none where there are none", () => {
+    const g = brig.guns.filter((q) => q.y > 0.8).sort((a, b) => a.x - b.x), a = g[1]!, b = g[2]!, y = gunsBetween(brig, 1, a.x - 1, b.x + 1)!;
+    expect(y).toBeGreaterThan(1); expect(y).toBeLessThan(a.y);
+    expect(gunsBetween(brig, 1, a.x + 0.6, b.x - 0.6)).toBeNull(); expect(gunsBetween(brig, -1, b.x + 1, a.x - 1)).toBeCloseTo(y, 1);
+  });
   it("takes a place in her to the same place in ours and back", () => {
     const lie = { ahead: 10, right: 9, turned: 20 }, p = { x: -4, y: 3 }, q = inHers(lie, inOurs(lie, p));
     expect(q.x).toBeCloseTo(p.x); expect(q.y).toBeCloseTo(p.y);

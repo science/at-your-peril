@@ -12,7 +12,7 @@ import type { Fighter } from "./melee.ts";
 const SKIN = [0xd9a77e, 0xc98f68, 0xe2b48f, 0xa8704a, 0xd29a74], SHIRTS = [0x5b6f8c, 0xdedad0, 0x9a3b2e, 0x4d5a48, 0xc9c2ae, 0x7a8ca6, 0x31405e, 0x6e5a44], TROUSERS = [0xd8d2c0, 0x5a6270, 0xcfc8b4, 0x3f4656, 0x8a7a5e];
 const WHITE = 0xffffff, BLACK = 0x17171a, STEEL = 0xc6ccd2, WOOD = 0x3d2817, ASH = 0x8d744c, BRASS = 0xb08a3c;
 /** The most men a mesh is made for. */
-const ROOM = 280;
+const ROOM = 320;
 
 function piece(g: THREE.BufferGeometry, colour: number, x = 0, y = 0, z = 0): THREE.BufferGeometry {
   const n = g.index ? g.toNonIndexed() : g; if (n !== g) g.dispose();

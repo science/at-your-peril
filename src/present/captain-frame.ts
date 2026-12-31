@@ -28,6 +28,7 @@ import { soundingLines } from "./soundings.ts";
 import { holesSeenWithin } from "../orders/seen.ts";
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { deckSeen, type DeckSeen } from "./deck-seen.ts";
+import { ropesSeen, type RopesSeen } from "./ropes-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
 import { landmarksSeen, landShapes, type LandmarkSeen } from "./landmarks.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
@@ -176,6 +177,8 @@ export interface PovFrame {
   anchors?: AnchorsSeen;
   /** With an enemy fast alongside or coming at us to board: the people on both decks, as he sees them (deck-seen.ts, B9). In those levels alone. */
   fight?: DeckSeen;
+  /** With `--boarding`: the ropes between us and a ship close aboard, as he sees them (ropes-seen.ts, B9). Absent when there are none. */
+  ropes?: RopesSeen;
 }
 
 export interface OwnShip {
@@ -347,10 +350,13 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     anchors: anchorsSeen(world, me),
     ...((world.nightFleet || world.patrol || world.cliff) && me === ours(world) ? { night: nightSeen(world)! } : {}),
     ...fightOf(world, me),
+    ...ropesOf(world, me),
   });
 }
 
 const fightOf = (world: World, me: Vessel): Pick<PovFrame, "fight"> => { const fight = me === ours(world) ? deckSeen(world) : null; return fight ? { fight } : {}; };
+
+const ropesOf = (world: World, me: Vessel): Pick<PovFrame, "ropes"> => { const ropes = me === ours(world) ? ropesSeen(world) : null; return ropes ? { ropes } : {}; };
 
 /** A study through the glass as the frame carries it: course to the point, speed to the half knot, harm in words. */
 function studySeen(s: Study): NonNullable<SeenThing["study"]> {

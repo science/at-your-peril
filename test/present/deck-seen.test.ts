@@ -136,7 +136,7 @@ describe("the fight on deck in the captain's frame", () => {
       { by: "hermine", other: me, what: "cut", next: 0, at: [{ x: -9, y: -4, place: "quarterdeck", side: "larboard" }] },
       { by: me, other: "hermine", what: "lash", next: 0, at: [{ x: 2, y: 4, place: "waist", side: "starboard" }] },
     ] };
-    expect(seen(w).ropes).toEqual([{ side: "hers", at: at("hers", "quarterdeck"), what: "axes" }, { side: "ours", at: at("ours", "waist"), what: "passing" }]);
+    expect(seen(w).ropes).toEqual([{ side: "hers", at: at("hers", "quarterdeck"), what: "axes", x: -9, y: -4 }, { side: "ours", at: at("ours", "waist"), what: "passing", x: 2, y: 4 }]);
   });
 
   it("shows a beaten crew laying down their arms, and her colours down", () => {

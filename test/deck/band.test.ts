@@ -12,8 +12,8 @@ const ends = (f: Fighter, wall = 0) => {
 
 describe("a fighting man in the plain view", () => {
   it("has a foot on the deck and nothing under it, whatever he is about", () => {
-    for (const act of ["stand", "gun", "guard", "fight", "aim", "load", "run", "kneel", "yield", "sit", "haul", "axe"] as Act[]) for (const arms of ["cutlass", "pike", "musket", "handspike", "axe", "none"] as Arms[]) for (let k = 0; k < 10; k++) {
-      const e = ends(man(act, arms, { beat: k / 10, gone: k * 0.3, speed: act === "run" ? 2 : 0 }), k * 0.37), low = Math.min(...e.feet.map((f) => f.y));
+    for (const act of ["stand", "gun", "guard", "fight", "aim", "load", "run", "kneel", "yield", "sit", "haul", "axe", "bear", "lend", "helped"] as Act[]) for (const arms of ["cutlass", "pike", "musket", "handspike", "axe", "none"] as Arms[]) for (let k = 0; k < 10; k++) {
+      const e = ends(man(act, arms, { beat: k / 10, gone: k * 0.3, speed: act === "run" ? 2 : act === "bear" || act === "lend" || act === "helped" ? 1 : 0 }), k * 0.37), low = Math.min(...e.feet.map((f) => f.y));
       expect(low, `${act} ${arms} feet`).toBeGreaterThan(0.95); expect(low, `${act} ${arms} feet`).toBeLessThan(1.16);
       for (const p of [e.head, ...e.hands, ...(e.tip ? [e.tip, e.butt!] : [])]) expect(p.y, `${act} ${arms} ${k}`).toBeGreaterThan(0.98);
     }
@@ -24,6 +24,14 @@ describe("a fighting man in the plain view", () => {
   });
   it("lies on the deck when he is down, his head the way he faces", () => {
     for (const act of ["fallen", "lie"] as Act[]) for (const seed of [0.2, 0.8]) { const e = ends(man(act, "none", { seed, facing: 0 })); expect(e.head.y).toBeLessThan(1.45); expect(e.head.y).toBeGreaterThan(1.05); expect(e.head.x).toBeGreaterThan(4.2); for (const h of [...e.hands, ...e.feet]) { expect(h.y).toBeGreaterThan(0.98); expect(h.y).toBeLessThan(1.6); } }
+  });
+  it("is carried on his back clear of the deck, his head the way he is put, by men whose hands reach him", () => {
+    const e = ends(man("carried", "none", { facing: 0, down: 1, z: 1.5 })); expect(e.head.x).toBeGreaterThan(4.3); expect(e.head.y).toBeGreaterThan(1.5); expect(e.head.y).toBeLessThan(1.95); for (const f of e.feet) expect(f.y).toBeGreaterThan(1.4);
+    const b = ends(man("bear", "none", { facing: 0 })); for (const h of b.hands) { expect(h.y).toBeGreaterThan(1.55); expect(h.y).toBeLessThan(2); expect(h.x).toBeGreaterThan(3.1); }
+  });
+  it("lends a hurt man his shoulder, on the side the hurt man's arm is", () => {
+    const he = ends(man("helped", "none", { facing: 0 })), mate = ends(man("lend", "none", { facing: 0, y: 2.42 }));
+    expect(he.hands[1]!.z).toBeGreaterThan(2.4); expect(he.hands[1]!.y).toBeGreaterThan(mate.hip.y + 0.4); expect(mate.hands[0]!.z).toBeLessThan(2.1);
   });
   it("brings his cutlass down in a stroke, and thrusts with a pike", () => {
     const reach = (arms: Arms, beat: number) => ends(man("fight", arms, { beat, facing: 0 })).tip!;

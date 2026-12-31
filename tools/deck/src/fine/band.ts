@@ -12,7 +12,7 @@ import { muster, type Man } from "./dress.ts";
 import { folkStuff, MIDDLE, NEAR, painted, WIDE, type Wardrobe } from "./folk.ts";
 import { BONES, pose, type Stance } from "./pose.ts";
 
-const ROOM = 280;
+const ROOM = 320;
 const V = THREE.Vector3;
 /** What he is about as a stance of the tailor's man: with where his palms are (his own axes), and which way what he holds points. */
 export function heldBy(f: Fighter, wall: number): NonNullable<Stance["held"]> & { hands: [THREE.Vector3, THREE.Vector3]; along: THREE.Vector3 } {
