@@ -77,6 +77,8 @@ export class Melee {
   /** The men on a deck. */
   on(deck: Side): readonly Fighter[] { return this.men.filter((m) => m.deck === deck); }
   /** What was heard since it was last asked. */
+  /** The enemy has our quarterdeck, or had it last: those at our wheel are driven from it, and are among the rest of our people. */
+  wheelLost = false;
   noises(): Noise[] { const n = this.noise; this.noise = []; return n; }
 
   /**
@@ -92,6 +94,8 @@ export class Melee {
     this.count(seen, jump, first);
     const key = seen.bodies.map((b) => `${b.id}:${b.doing}:${b.at.deck}${b.at.place}${b.to?.place ?? ""}`).join() + `${seen.over}${eye ? `${eye.x.toFixed(0)},${eye.y.toFixed(0)}` : ""}`;
     if (key !== this.key) { this.key = key; this.stale = true; }
+    const aft = seen.bodies.filter((b) => b.at.deck === "ours" && b.at.place === "quarterdeck" && b.men - (b.crossing?.over ?? 0) > 0);
+    if (aft.some((b) => b.side === "ours")) this.wheelLost = false; else if (aft.some((b) => b.side === "hers")) this.wheelLost = true;
     if (this.stale || t - this.allotted > 0.8) this.allot(seen, eye, kept);
     for (const m of this.men) { if (jump || m.fresh) this.put(m); delete m.fresh; }
     this.move(jump ? 0 : dt, eye);
@@ -123,7 +127,7 @@ export class Melee {
     }
     for (const b of seen.bodies) {
       this.gone.delete(b.id);
-      const mine = this.men.filter((m) => m.body === b.id), base = b.id === "aft" && b.side === "ours" ? Math.max(0, b.men - KEPT) : b.men;
+      const mine = this.men.filter((m) => m.body === b.id), base = b.id === "aft" && b.side === "ours" && !this.wheelLost ? Math.max(0, b.men - KEPT) : b.men;
       const over = b.crossing ? fewer(b.crossing.over) : 0, here = Math.max(0, fewer(base - (b.crossing?.over ?? 0))), to = b.crossing?.to.deck ?? other(b.at.deck);
       const bound = (m: Man): Side => m.way[m.way.length - 1]?.deck ?? m.deck, there = mine.filter((m) => bound(m) === to), at = mine.filter((m) => bound(m) === b.at.deck);
       // Fewer in all: they have fallen, or gone to another body, or below.

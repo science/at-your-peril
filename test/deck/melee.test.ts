@@ -8,7 +8,7 @@ import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { CAPTAIN_ROOM } from "../../tools/deck/src/crew.ts";
 import { crossingAt, outOfThings, railAt, type Lie } from "../../tools/deck/src/ground.ts";
-import { Melee, type Fighter } from "../../tools/deck/src/melee.ts";
+import { KEPT, Melee, type Fighter } from "../../tools/deck/src/melee.ts";
 
 const brig = shapeOf(ALBATROSS), SHIPS = { ours: brig, hers: brig }, LIE: Lie = { ahead: 10, right: 9.3, turned: 0 };
 const body = (id: string, side: "ours" | "hers", men: number, o: Partial<SeenBody> = {}): SeenBody => ({ id, side, look: "seamen", arms: "cutlass", at: { deck: side, place: "waist" }, men, doing: "standing", ...o });
@@ -84,6 +84,15 @@ describe("the men of a fight on deck", () => {
     const m = new Melee(SHIPS), ours_ = body("guns", "ours", 10, { doing: "guns" }), t = run(m, frame([ours_], { unseen: [HER_QD] }), 0, 3);
     m.step(frame([ours_, body("aft", "hers", 20, { at: HER_QD })]), LIE, t + 0.1);
     const y = m.on("hers").map((f) => f.x); expect(y).toHaveLength(20); expect(Math.max(...y) - Math.min(...y)).toBeGreaterThan(3);
+  });
+
+  it("has the people at the wheel driven from it when the enemy has the quarterdeck, and back at it when we have it again", () => {
+    const m = new Melee(SHIPS), OUR_QD = { deck: "ours", place: "quarterdeck" } as const, aft = (place: "quarterdeck" | "waist") => body("aft", "ours", 14, { look: "afterguard", at: { deck: "ours", place } }), theirs = body("their boarders", "hers", 20, { at: OUR_QD });
+    const t = run(m, frame([aft("quarterdeck")]), 0, 1); expect(m.wheelLost).toBe(false); expect(count(m, "ours", "ours")).toBe(14 - KEPT);
+    run(m, frame([aft("quarterdeck"), theirs]), t, 1); expect(m.wheelLost).toBe(false);
+    run(m, frame([aft("waist"), theirs]), t + 1, 1); expect(m.wheelLost).toBe(true); expect(count(m, "ours", "ours")).toBe(14);
+    run(m, frame([aft("waist"), { ...theirs, at: { deck: "ours", place: "waist" } }]), t + 2, 1); expect(m.wheelLost).toBe(true);
+    run(m, frame([aft("quarterdeck")]), t + 3, 1); expect(m.wheelLost).toBe(false);
   });
 
   it("is no more than a weak machine can draw, each body the fewer by its share", () => {
