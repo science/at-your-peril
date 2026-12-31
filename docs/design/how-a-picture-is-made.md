@@ -40,6 +40,7 @@ Then, from a worktree that will stay until morning (the runner reads its `shots.
 
     python3 tools/scene/night/night.py plan  n1 --list <list> --money 4 --until 07:00 --at 21:00     # the night on paper, with its times, and what will not fit
     python3 tools/scene/night/night.py start n1 --list <list> --money 4 --until 07:00                 # begins; later, `start n1` alone goes on where it was
+    python3 tools/scene/night/night.py start n1 --list <list> --processor                             # by day, beside the user's game: only what Blender makes without the card; nothing is painted
     python3 tools/scene/night/night.py wait  n1        # run in the background: it ends when a sheet wants your eye, or the night is over
     python3 tools/scene/night/night.py go    n1 tries --rest --again supper-count "his cup hides his mouth"
     python3 tools/scene/night/night.py status n1

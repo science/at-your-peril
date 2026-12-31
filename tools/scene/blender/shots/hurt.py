@@ -228,7 +228,7 @@ def _wounded_gunwale():
 
 def _wounded_side():
     """One comes up her side in a chair on a tackle; two seamen bend to it and a third is on his knees."""
-    week.ship(True); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 1.05, 3.55, DECK), 2.6); week.low_coast(900, 22); x, y, z = GANG + 0.05, 4.62, DECK + 0.62
+    week.ship(True); week.night(); starlit(); week.sea(0.12, 0.05); week.wet(); light((GANG - 0.66, 3.42, DECK), 3.2); week.low_coast(900, 22); x, y, z = GANG + 0.05, 4.62, DECK + 0.62
     wood_, hemp = timber((0.10, 0.060, 0.030), (0.30, 0.19, 0.10), "Z", 50.0, 0.6, wear=0.8, dirt=0.6), cloth((0.24, 0.18, 0.10), 260.0, 0.95, 0.25, 0.5); g = [box("seat", (0.44, 0.42, 0.030), (0, 0, 0), mat=wood_, bev=0.006)]
     g += [box("leg", (0.038, 0.038, 0.46), (sx * 0.19, -0.18, -0.23), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("post", (0.038, 0.038, 0.98), (sx * 0.19, 0.19, 0.04), mat=wood_, bev=0.004) for sx in (-1, 1)] + [box("rail", (0.36, 0.022, 0.075), (0, 0.19, h), mat=wood_, bev=0.004) for h in (0.26, 0.46)]
     top = (0.0, 0.02, 1.62); g += [curve("sling", [(sx * 0.225, sy * 0.21, -0.03), (sx * 0.21, sy * 0.17, 0.45), top], 0.013, hemp, res=4) for sx in (-1, 1) for sy in (-1, 1)] + [lathe("block", [(0, -0.10), (0.05, -0.07), (0.062, 0), (0.05, 0.07), (0, 0.10)], at=(0, 0.02, 1.76), mat=wood_, seg=24)] + [curve("fall", [(dx, 0.02, 1.84), (dx * 2.2, 0.02, 7.5)], 0.013, hemp, res=3) for dx in (-0.025, 0.0, 0.025)]

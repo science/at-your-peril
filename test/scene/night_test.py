@@ -111,6 +111,9 @@ class ANight(Case):
                     for x in names: (v := eye(stop, x)) and self.say(stop, x, v)
             time.sleep(.02)
         return False
+    def test_on_the_processor_alone_goes_on_beside_the_users_game_and_begins_nothing_on_the_card_and_no_painting(self):
+        self.list("one", plain={"how": "scene", "set": "week", "seen": "A beach."}); r = self.runner(plays=lambda: "the user's game is open", why=lambda s, *_: ["the user's game is open"], processor=True)
+        self.assertTrue(self.play(r), self.lines); self.assertTrue(os.path.exists(f"{self.p.stills}/n1/plain.png")); begun = [l.split("begins ")[1].split(" (")[0] for l in self.lines if "begins" in l]; self.assertEqual(begun, ["coat Old lap", "try plain", "scene plain"])
     def test_goes_from_the_list_to_the_paintings_and_ends(self):
         r = self.runner(); self.assertTrue(self.play(r), self.lines); self.assertTrue(os.path.exists(f"{self.p.painted}/two.png")); self.assertEqual({s.split("-")[1] for s in self.n.sheets()}, set(plan.STOPS)); self.assertAlmostEqual(self.n.spent(), .2)
     def test_paints_nothing_over_and_stops_at_the_nights_money(self):

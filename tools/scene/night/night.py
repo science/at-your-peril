@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pictures made by themselves through a night, as far as a machine can make them (docs/design/how-a-picture-is-made.md, which says how the list is written and what the eye looks for).
   night.py plan  <run> --list <list.json> [--money 5] [--until 07:00] [--at 21:00] [--eye 10]     the whole night on paper, with its times: nothing is run (start --dry is the same)
-  night.py start <run> --list <list.json> [--money 5] [--until 07:00]      begins it, or goes on where it was (then without --list); --here keeps it in this window
+  night.py start <run> --list <list.json> [--money 5] [--until 07:00]      begins it, or goes on where it was (then without --list); --here keeps it in this window; --processor: only what Blender makes without the card, and it does not wait for the user's game
   night.py wait  <run>      ends when there is a sheet to be looked at, or the night is over or stopped, and says which: run it in the background to be called
   night.py go    <run> <faces|tries|stills|paintings> [--good NAME...] [--again NAME WHY]... [--only NAME PERSON,PERSON]... [--drop NAME WHY]... [--rest] [--paste FILE]
                             what the eye says of a sheet; --rest: every other that was shown is good; --only: of this one only these persons are photographed again
@@ -133,7 +133,8 @@ def write_words(night, w, _, name, photo, job):
 
 
 class Runner:
-    def __init__(self, night, until, money, say=print, why=guards.reasons, plays=guards.user_plays, now=time.time, nap=time.sleep):
+    def __init__(self, night, until, money, say=print, why=guards.reasons, plays=guards.user_plays, now=time.time, nap=time.sleep, processor=False):
+        self.processor = processor      # nothing on the card and no paint; then the user's game is no reason to wait
         self.n, self.until, self.money, self.why, self.plays, self.now, self.nap = night, until, money, why, plays, now, nap; self.busy, self.told, self.say_ = {}, {}, say
     def say(self, text): self.say_(f"{time.strftime('%T')} {text}", flush=True)
     def tell(self, key, text):      # once, and again only when it is otherwise
@@ -169,7 +170,7 @@ class Runner:
     def turn(self):
         """One look round: what has ended, what must be closed, what can be begun, what is to be shown. False when the night is over."""
         for lane in [x for x, b in self.busy.items() if b[1].poll() is not None]: self.end(lane)
-        stop = self.switch(); game = self.plays() if any(x in self.busy for x in ("card", "cpu")) else None
+        stop = self.switch(); game = self.plays() if not self.processor and any(x in self.busy for x in ("card", "cpu")) else None
         if stop and "now" in open(stop).read(): self.close("stopped by hand")
         if game: self.close(game, ("card", "cpu"))
         w, todo, held, look = self.n.look(); keys = {b[0].key for b in self.busy.values()}
@@ -179,7 +180,9 @@ class Runner:
         for s in [] if stop else list(can):
             if s.kind == "words": self.say(f"words written for {write_words(self.n, w, *s.run[0])}"); return True
             why = self.why(s, self.n.p.raw, "card" in self.busy, self.now()) if s.lane not in self.busy else []
-            if self.now() + s.minutes * 60 > self.until: why, _ = [f"would end after {clock(self.until)}"], can.remove(s)
+            if self.processor: why = [x for x in why if "user's game" not in x]
+            if self.processor and s.lane != "cpu": why, _ = ["only the processor is used in this run"], can.remove(s)
+            elif self.now() + s.minutes * 60 > self.until: why, _ = [f"would end after {clock(self.until)}"], can.remove(s)
             elif s.lane == "paint" and self.n.spent() + s.cost > self.money: why, _ = [f"the night's money is at its end (${self.n.spent():.2f} of ${self.money:.2f})"], can.remove(s)
             if s.lane not in self.busy and not why: self.begin(s); can.remove(s)
             elif why: kept.append(s); self.tell(s.key, "waits: " + "; ".join(why))
@@ -217,7 +220,7 @@ def main(argv):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("do", choices=("plan", "start", "wait", "go", "status", "stop", "retry", "_run")); a.add_argument("run", nargs="?"); a.add_argument("more", nargs="*")
     for k in ("--list", "--until", "--at", "--paste"): a.add_argument(k)
     a.add_argument("--money", type=float); a.add_argument("--eye", type=float, default=10); a.add_argument("--good", nargs="*", default=[])
-    for k in ("--dry", "--here", "--rest", "--now"): a.add_argument(k, action="store_true")
+    for k in ("--dry", "--here", "--rest", "--now", "--processor"): a.add_argument(k, action="store_true")
     for k in ("--again", "--only", "--drop"): a.add_argument(k, nargs=2, action="append", default=[])
     o = a.parse_args(argv); nights = MAIN + "/tools/scene/raw/jersey/nights"
     if o.do == "stop":
@@ -243,7 +246,7 @@ def main(argv):
         if pid := runner_of(n): return print(f"a night is running already (process {pid}): stop it first") or 1
         for f in (n.path("STOP"), nights + "/STOP"):
             if os.path.exists(f): os.rename(f, f"{f}.of-{int(os.path.getmtime(f))}")
-        json.dump({"money": money, "until": until}, open(n.path("start.json"), "w")); args = [sys.executable, os.path.abspath(__file__), "_run", o.run]
+        json.dump({"money": money, "until": until, "processor": o.processor}, open(n.path("start.json"), "w")); args = [sys.executable, os.path.abspath(__file__), "_run", o.run]
         if o.here: os.execv(sys.executable, args)
         subprocess.Popen(args, stdout=open(n.path("run.txt"), "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
         print(f"The night {o.run} runs until {until}, with ${money:.2f} for the paint.\n  what it says: {n.path('run.txt')}\n  be called when it wants an eye: python3 {sys.argv[0]} wait {o.run}\n  stop it: python3 {sys.argv[0]} stop {o.run}"); return 0
@@ -252,7 +255,7 @@ def main(argv):
         import fcntl; lock = open(nights + "/runner.lock", "w")
         try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError: return print("a night is running already") or 1
-        os.set_inheritable(lock.fileno(), False); open(nights + "/runner.pid", "w").write(str(os.getpid())); s = json.load(open(n.path("start.json"))); r = Runner(n, hour(s["until"], now), s["money"]); signal.signal(signal.SIGTERM, lambda *_: sys.exit(1)); r.go(); return 0
+        os.set_inheritable(lock.fileno(), False); open(nights + "/runner.pid", "w").write(str(os.getpid())); s = json.load(open(n.path("start.json"))); r = Runner(n, hour(s["until"], now), s["money"], processor=s.get("processor", False)); signal.signal(signal.SIGTERM, lambda *_: sys.exit(1)); r.go(); return 0
     w, todo, held, look = n.look(); waits = n.waiting(look)
     if o.do == "wait":
         while True:
