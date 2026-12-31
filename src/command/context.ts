@@ -23,6 +23,7 @@ import { standsOffFor, standsOffSand } from "../orders/channel-way.ts";
 import { guideAway } from "../orders/channel.ts";
 import { mayLeaveRaid } from "../orders/raid-ashore.ts";
 import { errandBoat } from "../orders/landing.ts";
+import { fighting, ourDeckIsTheirs } from "../orders/boarding.ts";
 import { inSight, pickBy, SUPERLATIVES, theChase } from "../orders/superlatives.ts";
 
 export interface MarkRef {
@@ -187,7 +188,7 @@ export function contextFor(world: World): ParseContext {
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   // The passengers ashore, the boat's work is the men to be brought off (ferry.ts).
   if (world.service) ctx.service = ferryLeft(world) > 0 && soldiersOf(world)!.place && !world.shoreParties?.some((p) => p.kind === "passengers" && p.where === "ship") ? "take-off" : world.service.how ?? "land";
-  if (world.handToHand && !world.handToHand.ended) { ctx.fast = true; if (world.handToHand.repels) ctx.repels = true; }
+  if (fighting(world)) { ctx.fast = true; if (world.handToHand!.repels || ourDeckIsTheirs(world)) ctx.repels = true; }
   if (soldiersOf(world) && ferryLeft(world) > 0) ctx.soldiers = true;
   const guide = world.channel?.guide;
   if (world.channel && (!guide || guide.stage === "alongside") && Object.values(world.officers.memory).some((r) => r.kind === "jolly-offered")) ctx.guideRefused = true;

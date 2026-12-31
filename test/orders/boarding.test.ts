@@ -1,7 +1,7 @@
 /** The fight on deck as the captain has it (src/orders/boarding.ts): the first lieutenant's counsel by what he can see, the parties made up from the guns, and the ship held while she is fast. */
 import { describe, expect, it } from "vitest";
 import { boardersLevel } from "../../src/cli/boarders-level.ts";
-import { bandState, callBand, CLOSES_S, counsel, cutClear, grapeAt, post, pressedAt, sendBand, stepBoarding, strikeToHer } from "../../src/orders/boarding.ts";
+import { bandState, boardingCost, callBand, CLOSES_S, counsel, cutClear, fighting, grapeAt, hurtThere, post, pressedAt, rally, sendBand, stepBoarding, strikeToHer } from "../../src/orders/boarding.ts";
 import { partyBy, sideIn } from "../../src/orders/deck-fight.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import type { World } from "../../src/orders/world.ts";
@@ -122,5 +122,66 @@ describe("a rush of ours beaten", () => {
     }
     expect(n.eager).toBeGreaterThan(0);
     expect(n.careful).toBe(0);
+  });
+});
+
+describe("after a beaten rush", () => {
+  const home = (seed: number): World => { const w = quiet(boardersLevel(seed)); callBand(w, "first"); run(w, 62); return w; };
+
+  it("makes the boarders up again from the hands that are left, with somebody to lead them, in a minute", () => {
+    const w = home(1), b = w.handToHand!, p = partyBy(b.fight, "first")!, trims = b.trimmers;
+    p.men = 14; p.leader!.up = false; b.told["home:first"] = w.t;
+    expect(rally(w)).toMatchObject({ how: "rallies", leader: "Mr Coombe" });
+    const said = run(w, 62).map((e) => e.data?.what);
+    expect(said).toContain("rallied");
+    expect(p.men).toBeGreaterThan(28);
+    expect(p.leader).toMatchObject({ name: "Mr Coombe", up: true });
+    expect(b.trimmers).toBeLessThan(trims);
+    expect(bandState(b, "first")).toBe("ready");
+  });
+
+  it("puts the two parties together when both are home, and finds nobody when nobody is left", () => {
+    const w = home(1), b = w.handToHand!; callBand(w, "second"); run(w, 62);
+    const p = partyBy(b.fight, "first")!, q = partyBy(b.fight, "second")!; p.men = 10; q.men = 12; b.trimmers = 0; partyBy(b.fight, "guns")!.men = 0;
+    expect(rally(w).how).toBe("rallies"); run(w, 62);
+    expect(q.gone).toBe("home"); expect(p.men).toBeGreaterThan(12); expect(p.men).toBeLessThanOrEqual(22); // less those hit meanwhile
+    p.men = 4;
+    expect(rally(w).how).toBe("nobody");
+  });
+
+  it("keeps count of the hurt who lie in her, and those called back in order bring theirs with them", () => {
+    const w = home(1), b = w.handToHand!, p = partyBy(b.fight, "first")!;
+    p.fallen = 9;
+    expect(hurtThere(b)).toBe(6);
+    expect(cutClear(w)).toMatchObject({ how: "asks", hurt: 6 });
+    expect(cutClear(w).how).toBe("cutting");
+  });
+
+  it("says a lull once, and is silent while it is of the same mind", () => {
+    const w = quiet(boardersLevel(1)); for (const g of w.handToHand!.fight.guns) g.ready = Infinity;
+    const lulls = run(w, 900).filter((e) => e.data?.what === "lull");
+    expect(lulls.length).toBeLessThan(3);
+  });
+
+  it("goes back to the great guns when she is thirty metres off, with the people each has left, and is not over yet", () => {
+    const w = quiet(boardersLevel(1)), b = w.handToHand!, down = b.fight.decks.hers.down;
+    cutClear(w);
+    const said = run(w, 200).map((e) => e.data?.what);
+    expect(said).toContain("guns");
+    expect([b.ended, w.sailedOnly, fighting(w)]).toEqual([undefined, undefined, false]);
+    const v = w.ships.find((x) => x.id === "hermine")!;
+    expect(v.officer?.kind).toBe("captain");
+    expect(Object.values(v.rulings!.out).reduce((n, x) => n + x, 0)).toBeGreaterThanOrEqual(down);
+    expect(boardingCost(b).taken).toBe(0);
+  });
+
+  it("is over when she strikes to the guns, or has got away", () => {
+    for (const how of ["struck", "parted"] as const) {
+      const w = quiet(boardersLevel(1)), b = w.handToHand!; cutClear(w); run(w, 200);
+      const v = w.ships.find((x) => x.id === "hermine")!;
+      if (how === "struck") v.rulings!.beaten = { t: w.t, why: "men" }; else v.ship.x += 4000;
+      run(w, 1);
+      expect(b.ended?.how).toBe(how);
+    }
   });
 });

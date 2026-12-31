@@ -1324,10 +1324,11 @@ Your gangway is against her quarterdeck, your bowsprit over her forecastle. Mr L
   recall the boarders       they must get back to the rail and over it, and may be cut down doing it
   how does Mr Lisle do?     what can be seen of it from here
   keep her fast             another lashing. If the last goes, whoever is in her is lost to you
-  cut her clear             he asks once if your people are in her
+  cut her clear             he asks once if your people are in her. Then it is the great guns
 
-While she is fast you can neither steer nor sail. The guess at her numbers is by eye.
-A party that is beaten comes back by itself. Given some minutes it can go again.
+A beaten party comes back by itself. "Rally the boarders" makes it up again from the braces and
+the guns, with somebody to lead it, in a minute. Those called back in order bring their hurt home;
+those who break leave them there.
 
 npm start boarders -- --repel     the same, and it is she who boards you: two or three minutes off
   repel boarders            the first party to the quarterdeck, or "first party to the waist",

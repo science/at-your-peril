@@ -1,6 +1,6 @@
 /** The orders of a captain with an enemy fast alongside, carried out and answered (docs/design/boarding-while-fighting.md, B1; orders/boarding.ts). */
 import type { DeckFightIntent, DeckIntent } from "../orders/directive.ts";
-import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, keepFast, LEADS, lieDown, musketsAt, post, pressedAt, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
+import { bandState, bestGrape, callBand, cutClear, grapeAt, holdOn, hurtThere, keepFast, LEADS, lieDown, musketsAt, post, pressedAt, rally, recallAll, sendBand, sendMarines, strikeToHer, toSend, type Band } from "../orders/boarding.ts";
 import type { World } from "../orders/world.ts";
 import { grapeWords, howWords, sendWords } from "../present/boarding-words.ts";
 import { countWords } from "../core/words.ts";
@@ -24,6 +24,7 @@ function meantHere(o: DeckIntent): DeckFightIntent | null {
 /** Null when it is not an order of this kind, or there is no ship alongside. */
 export function deckFightAnswer(world: World, order: DeckIntent): string[] | null {
   const b = world.handToHand;
+  if (b?.guns !== undefined && !b.ended) return order.kind === "deck-fight" ? say("She's clear of us, sir. It's the guns now.") : null;
   if (!b) return order.kind === "deck-fight" ? say("There's no enemy fast alongside, sir.") : null;
   if (order.kind === "repel-boarders") order = { kind: "deck-fight", what: "post" };
   if (order.kind === "load" || order.kind === "guns") return say("They're loaded with grape, sir, and they'll load with nothing else while she lies there.");
@@ -52,9 +53,23 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
       const free = (x: Band) => ["ready", "back"].includes(bandState(b, x)), who: Band = o.who ?? (free("first") ? "first" : free("second") && bandState(b, "first") !== "stations" ? "second" : "first");
       return say(sendWords(sendBand(world, who, o.at), who));
     }
+    case "rally": {
+      const r = rally(world);
+      switch (r.how) {
+        case "rallies": return say(`Boarders, to me! ${r.leader === "a master's mate" ? "One of the master's mates" : r.leader} will take them, sir. I'll make them up from the braces and the guns, and he'll have ${countWords(r.men)} or so in a minute.`);
+        case "calls": return say("They've not been called yet, sir. Mr Lisle will have them in the waist in a minute.");
+        case "coming": return say("They're getting together now, sir.");
+        case "whole": return say("They're as many as they were, sir, and only want the word. (boarders away)");
+        case "over": return say("They're over there now, sir. (recall the boarders)");
+        case "broken": return say("They're in a crowd, sir. They must get their breath.");
+        case "nobody": return say("There's nobody left to make them up from, sir.");
+      }
+    }
+    // falls through never
     case "hold": return say(holdOn(world) ? "Hold what you have! They've heard that, sir." : "There's nobody over there to hold anything, sir.");
     case "recall": {
       const r = recallAll(world);
+      if (!r.over && !r.stayed && hurtThere(b)) return say(b.fight.apart ? "They're beyond our reach, sir." : `There's nobody over there but the hurt, sir, ${countWords(hurtThere(b))} or so. We'll not get to them without we take that deck. (rally the boarders)`);
       if (!r.over) return say(r.stayed ? "They'll stay where they are, sir." : "There's nobody over there to call back, sir.");
       return say(b.fight.apart ? "They can hear us, sir, but there's no way back for them." : `Boarders, come back! Come back aboard! There's ${countWords(r.over)} of them to get over the rail, sir, and they'll have to fight their way to it.`);
     }
@@ -73,7 +88,7 @@ export function deckFightAnswer(world: World, order: DeckIntent): string[] | nul
     // falls through never
     case "cut-clear": {
       const r = cutClear(world);
-      return say(r.how === "apart" ? "She's clear of us already, sir." : r.how === "asks" ? `${r.over ? `There's ${countWords(r.over)} of our people in her, sir.` : "Our people are going over this minute, sir."} If I cut now they stay there. (recall the boarders; or cut her clear)` : `Axes there! Cut her clear!${r.over ? "" : " She'll be off us in a minute, sir."}`);
+      return say(r.how === "apart" ? "She's clear of us already, sir." : r.how === "asks" && r.hurt && !r.over ? `There's ${r.hurt === 1 ? "one" : `${countWords(r.hurt)} or so`} of ours lying hurt in her, sir. If I cut now, she'll take them with her. (cut her clear; or rally the boarders)` : r.how === "asks" ? `${r.over ? `There's ${countWords(r.over)} of our people in her, sir.` : "Our people are going over this minute, sir."} If I cut now they stay there. (recall the boarders; or cut her clear)` : `Axes there! Cut her clear!${r.over ? "" : " She'll be off us in a minute, sir."}`);
     }
   }
 }

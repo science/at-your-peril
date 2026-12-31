@@ -1,0 +1,45 @@
+/**
+ * The ships cut apart, and the great guns again (docs/design/boarding-while-fighting.md, "After a beaten rush"): when there is water enough between them the fight
+ * goes back to the ordinary gunnery of the game, with the people each has left and a captain in her. It is over when one of them strikes, or when she has got away.
+ */
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { billFor } from "../crew/quarter-bill.ts";
+import type { HandToHand } from "./boarding.ts";
+import { captainOf, createCaptain } from "./captain.ts";
+import { rulingsOf } from "./rulings.ts";
+import { ours, type Vessel, type World } from "./world.ts";
+
+/** Side from side so far (m) that the guns are the guns again: they no longer touch her, and her people cannot be fought from ours. ESTIMATE. */
+export const GUNS_AT = 30;
+/** She is away when she is so far off (m), or it has gone on so long (s). ESTIMATES. */
+export const AWAY = 1.5 * NAUTICAL_MILE, LONG_S = 3600;
+
+/** So many of her people out of action, spread over her quarter bill as they stood. */
+function lose(v: Vessel, n: number): void {
+  const bill = billFor(v.cls).groups, all = bill.reduce((s, g) => s + g.men, 0), r = rulingsOf(v);
+  let left = Math.min(n, all);
+  for (const [i, g] of bill.entries()) {
+    const share = i === bill.length - 1 ? left : Math.min(left, Math.round((n * g.men) / all));
+    r.out[g.id] = Math.min(g.men, Math.max(r.out[g.id] ?? 0, share));
+    left -= share;
+  }
+}
+
+/** The deck fight is done with, and the ships are ships again. */
+export function toTheGuns(world: World, b: HandToHand): void {
+  const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world), f = b.fight;
+  const gone = (side: "ours" | "hers") => f.decks[side].down + f.parties.reduce((n, p) => n + (p.side === side ? p.taken ?? 0 : 0), 0);
+  lose(me, gone("ours")); lose(v, gone("hers"));
+  rulingsOf(v).real = true;
+  v.officer = createCaptain(me.id, { temperament: b.careful ? "careful" : "eager" });
+  delete world.sailedOnly;
+  b.guns = world.t;
+}
+
+/** How it ends at the guns; null while it goes on. */
+export function gunsEnd(world: World, b: HandToHand): NonNullable<HandToHand["ended"]>["how"] | null {
+  const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world);
+  if (v.rulings?.beaten) return "struck";
+  if (me.rulings?.beaten) return "lost";
+  return Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > AWAY || world.t - b.guns! > LONG_S || !captainOf(v) ? "parted" : null;
+}

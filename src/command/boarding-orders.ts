@@ -30,6 +30,8 @@ export function readDeckFight(text: string, ctx: ParseContext): DeckFightIntent 
   // What is none of these, though it has their words in it.
   if (/\b(?:cheer|under way|how fast|surgeon|cutter|launch)\b/.test(s) || (/^load\b/.test(s) && !/\bgrape\b/.test(s))) return null;
   if (/\b(?:i|i'll|i shall|i'm|me|myself|captain)\b.*\b(?:lead|go|going|board|cross|join|over)\b|\bfollow me\b/.test(s) && !/\b(?:let|tell) me\b/.test(s)) return k("lead");
+  // Together again after a rush has failed.
+  if (/\brally\b|\b(?:make|fill) up (?:the |his |their |our )?(?:boarders|boarding part(?:y|ies)|part(?:y|ies)|numbers|losses|men)\b|\b(?:get|bring|put|form) (?:them|the boarders|the men|our (?:people|men)|both parties|the (?:two )?parties) (?:together|up) ?(?:again|once more)?$|\b(?:another|a new|somebody to|someone to|who (?:can|will)) (?:officer|leader|lead)\b|\b(?:give|find) them (?:a|another|somebody|someone|an)\b/.test(s)) return k("rally");
   // Asked how it goes.
   if (/^(?:how|what|where|who|is|are|has|have (?:they|we|you|our)|can you see)\b/.test(s)) {
     return /\b(?:lisle|boarders|they|it|he|our (?:people|men)|marines|coombe|boatswain|party|fight|fighting|over there|going|happening)\b/.test(s) && /\b(?:do(?:ing)?|does|goes?|going|fare|faring|getting on|stand|happening|news|holding|see|see of|are|is|winning|like)\b/.test(s)

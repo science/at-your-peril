@@ -150,6 +150,18 @@ describe("the fight on deck", () => {
     expect(lost(0.7)).toBeLessThan(0.75 * lost(0));
   });
 
+  it("those who fall on her deck lie there: a party that comes home in order brings them, and one that breaks does not", () => {
+    const f = fight([man("lisle", "ours", 30, "waist", { at: Q }), man("after", "hers", 30, "quarterdeck"), man("fore", "hers", 5, "forecastle")], { coded: [] }), p = partyBy(f, "lisle")!;
+    run(f, 60);
+    expect(p.fallen).toBe(30 - p.men);
+    const g = structuredClone(f), q = partyBy(g, "lisle")!;
+    partyBy(f, "after")!.men = 0; recall(p); run(f, 200);
+    expect([p.at.deck, p.fallen]).toEqual(["ours", 0]);
+    q.broken = true; partyBy(g, "after")!.men = 0; recall(q); run(g, 200);
+    expect(q.at.deck).toBe("ours");
+    expect(q.fallen).toBeGreaterThan(0);
+  });
+
   it("a party half cut to pieces gives way: it does not fight to the last man", () => {
     // The Aimable-Nelly (31) lost ten men in all, and the Tactique (37) went off with most of hers.
     const left: number[] = [];

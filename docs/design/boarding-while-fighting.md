@@ -513,6 +513,18 @@ What captains did next, by the accounts, and whether our captain could do it bef
 
 *No figure in the fight is changed.* What is looked for is that a beaten rush leaves the captain a choice. Whether it wins is as it comes.
 
+### As built, and what it came to
+
+Items 1, 2, 4 and 5 and the clock are built (`rally` and `hurtThere` in `boarding.ts`; `boarding-guns.ts`). Hauling her in again waits for B4's holds, below. Measured with 40 seeds each, after a first rush that went at once and so was mostly beaten:
+
+- *Nothing more is done:* settled within 40 minutes in 20 of 100. This was the dull half-hour.
+- *Rallied, more grape, and over again:* settled in 55 (she is carried in 15 and strikes in 40), after 23 minutes on average, with 29 of ours down.
+- *Cut clear, and fought with the guns:* she strikes in 73, after 40 minutes, with 48 of ours down.
+
+So there are two roads, and they differ: one is quicker and cheaper, and leaves nearly half undecided; the other is slower and surer, and costs many more men. Both ships were fought by the coded captains after they parted, and a player may do better or worse.
+
+Different from what was written: the first lieutenant puts forward cutting clear in the first lull after a beaten rush, and not when he thinks it best. He does not judge between the roads.
+
 ## Steps
 
 Each can be played or measured, and none touches the career.

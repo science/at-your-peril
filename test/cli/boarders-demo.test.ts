@@ -4,7 +4,7 @@ import { boardersLevel } from "../../src/cli/boarders-level.ts";
 import { alertsOf, createSession, execute, type Session } from "../../src/cli/session.ts";
 import { parseArgs } from "../../src/cli/args.ts";
 import { levelAim } from "../../src/orders/level-orders.ts";
-import { overThere } from "../../src/orders/boarding.ts";
+import { ourDeckIsTheirs, overThere } from "../../src/orders/boarding.ts";
 
 const fresh = (seed: number) => createSession(boardersLevel(seed), { scenario: "boarders", seed, autoPause: "normal" });
 const repelling = (seed: number) => createSession(boardersLevel(seed, { repel: true }), { scenario: "boarders-repel", seed, autoPause: "normal" });
@@ -90,3 +90,30 @@ describe("a brig that boards us, played", () => {
     expect(() => parseArgs(["raid", "--repel"])).toThrow(/boarders/);
   });
 });
+
+describe("after a beaten rush, played", () => {
+  it("means our own waist when her people come after ours, and says a rally in a minute's time", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = createSession(boardersLevel(seed), { scenario: "boarders", seed, autoPause: "normal" });
+      execute(s, "boarders away");
+      for (let i = 0; i < 14 && !s.dayEnded && !ourDeckIsTheirs(s.clock.world); i++) execute(s, "next");
+      if (s.dayEnded || !ourDeckIsTheirs(s.clock.world)) continue;
+      const said = execute(s, "second party to the waist").join(" ");
+      expect(said).toMatch(/in the waist|to the waist, aye/);
+      expect(said).not.toMatch(/gangway|chains|bowsprit/);
+      return;
+    }
+    throw new Error("nobody came after our people in thirty fights");
+  });
+
+  it("gives him the great guns again when she is cut clear, and the level goes on", () => {
+    const s = createSession(boardersLevel(3), { scenario: "boarders", seed: 3, autoPause: "normal" });
+    execute(s, "cut her clear");
+    let out = ""; for (let i = 0; i < 6 && !/guns bear/.test(out); i++) out += execute(s, "next").join("\n");
+    expect(out).toMatch(/fire at the Hermine as they bear/);
+    expect(execute(s, "fire at the Hermine as they bear").join(" ")).not.toMatch(/grape|which vessel/i);
+    expect(execute(s, "boarders away").join(" ")).not.toMatch(/over the gangway/);
+    expect(s.dayEnded).toBe(false);
+  });
+});
+

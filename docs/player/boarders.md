@@ -33,7 +33,17 @@ You stay on your own quarterdeck. Mr Lisle leads the boarders, and what you know
 - `How does Mr Lisle do?` tells you what can be seen. `What would you advise?` gives you the first lieutenant's mind, and he goes by his eye like you.
 - `Keep her fast`, `cut her clear`. If your people are in her he asks once, and does it if you say it again.
 
+- `Rally the boarders` when they have been thrown back.
+
 While she is fast she can be neither steered nor sailed.
+
+## When your rush has failed
+
+- **Meet them.** A bold captain sends his people after yours. `First party to the waist`, or whoever you are told can be sent.
+- **Rally, and go again.** `Rally the boarders` puts what is left of both parties together, makes them up from the braces and the guns, and finds somebody to lead them if Mr Lisle is down. It takes a minute, and the guns are slower for it. The men who have been across are still tired.
+- **Give her more grape first.** They have crowded to the rail to beat you, and that is what grape is for.
+- **Be rid of her.** `Cut her clear`, and when there are some thirty yards between you the great guns can be used again. She has a captain, and he will use his. You cannot lay her aboard a second time.
+- **Your hurt.** People who are called back in time bring their wounded with them. Those who break and run do not. The wounded who lie in her go with her if she gets away.
 
 ## When she boards you
 
@@ -50,4 +60,4 @@ She will lie along your larboard side, a third of a length astern. Her gangway m
 
 In the first level it can happen to you too. If your own rush is beaten, a bold captain may send his people back over the gangway after yours.
 
-It ends when one side has the other's deck, when she strikes, or when the ships are apart. Then you are told what it cost.
+It ends when one side has the other's deck, when one of you strikes, or, after you have parted, when she has got a mile and a half away or an hour has gone. Then you are told what it cost.

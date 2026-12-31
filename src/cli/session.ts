@@ -141,6 +141,7 @@ import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStat
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
 import { blownOverWords, strangerEndWords } from "./anchorage-level.ts";
+import { fighting } from "../orders/boarding.ts";
 import { boardingReport } from "../present/boarding-words.ts";
 import { meetingReport } from "../present/sortie-words.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
@@ -1398,7 +1399,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
       if (compiled.ask === "advice") {
         const his = hisAdvice(s), task = his === null ? taskAnswer(world) : null;
         if (task !== null) toldStep(world, task);
-        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken(world.handToHand ? "first-lieutenant" : "master", his ?? AS_SHE_IS)];
+        return [...deckSaid, task !== null ? spoken("first-lieutenant", task) : spoken(fighting(world) ? "first-lieutenant" : "master", his ?? AS_SHE_IS)];
       }
       if (compiled.ask === "first") return [...deckSaid, spoken("master", firstAnswer(world))];
       if (compiled.ask === "signal") return [...deckSaid, lastSignalWords(lastSignal(world))];
@@ -1455,7 +1456,7 @@ function runLine(s: Session, said: string, given: Reply | undefined, escalate: b
         const told = s.aimsTold !== undefined && world.t - s.aimsTold < AIMS_KEPT, task = taskAnswer(world, told);
         if (!told) s.aimsTold = world.t;
         if (task !== null) toldStep(world, task);
-        return [...deckSaid, task !== null || s.clock.world.handToHand ? spoken("first-lieutenant", task ?? advice(s)) : spoken("master", advice(s))];
+        return [...deckSaid, task !== null || fighting(s.clock.world) ? spoken("first-lieutenant", task ?? advice(s)) : spoken("master", advice(s))];
       }
       if (compiled.ask === "light") return [...deckSaid, spoken("first-lieutenant", lightAnswer(world))];
       if (compiled.ask === "party" && compiled.of === "way-off") return [...deckSaid, spoken("first-lieutenant", wayOffAnswer(world))];

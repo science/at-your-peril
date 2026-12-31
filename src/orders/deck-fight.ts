@@ -102,6 +102,8 @@ export interface Party {
   guns?: boolean;
   jolts: number;
   tired: number;
+  /** Those of it who fell on the other's deck, and lie there. */
+  fallen?: number;
   /** Has fallen back once. */
   fell?: true;
   /** Broken and making for home. */
@@ -145,6 +147,8 @@ export interface DeckFight {
   /** Coming apart: seconds left; and apart. */
   parting?: number;
   apart?: true;
+  /** It is not over because the ships are apart: whoever set it up says when it is. */
+  onward?: true;
   /** What each side's guns and muskets are told to fire at; absent, nothing for guns and the nearest for muskets. */
   aim: Partial<Record<Side, { grape?: Place; muskets?: Place }>>;
   /** Sides that fight by the coded rules of this module (`think`). */
@@ -253,6 +257,7 @@ function strike(f: DeckFight, p: Party, s: Spot, n: number, rng: Rng, ev: FightE
   const leads = p.leader?.up && (!p.crossing || same(p.crossing.to, s) || p.crossing.left === p.men);
   if (p.crossing && same(p.crossing.from, s)) p.crossing.left -= k;
   p.men -= k;
+  if (s.deck !== p.side) p.fallen = (p.fallen ?? 0) + k;
   f.decks[p.side].down += k;
   if (leads && rng.next() < 1 - Math.pow(1 - Math.min(1, (LEADER_FALLS * front) / Math.max(here, ABOUT_HIM)), k)) {
     p.leader!.up = false;
@@ -447,7 +452,7 @@ function cross(f: DeckFight, dt: number, rng: Rng, ev: FightEvent[]): void {
 /** A party back on its own deck. */
 function done(f: DeckFight, p: Party, ev: FightEvent[]): void {
   p.task = { kind: "hold" };
-  if (p.broken) { p.jolts += JOLT.placeLost; delete p.broken; }
+  if (p.broken) { p.jolts += JOLT.placeLost; delete p.broken; } else p.fallen = 0; // in order, they bring their hurt with them
   ev.push({ type: "home", party: p.id, men: p.men, lost: p.began - p.men });
 }
 
@@ -613,7 +618,7 @@ function finish(f: DeckFight, ev: FightEvent[]): void {
     const below = f.parties.reduce((n, p) => n + (p.side === side && p.gone === "below" ? p.men : 0), 0);
     if (f.coded.includes(side) && d.down + below >= STRIKES * d.company) return end(f, ev, theirs ? "carried" : "struck", side);
   }
-  if (f.apart && !f.parties.some((p) => across(p) > 0)) end(f, ev, "parted");
+  if (f.apart && !f.onward && !f.parties.some((p) => across(p) > 0)) end(f, ev, "parted");
 }
 
 function end(f: DeckFight, ev: FightEvent[], how: "carried" | "struck" | "parted", side?: Side): void {

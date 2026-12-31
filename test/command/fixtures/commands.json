@@ -15368,6 +15368,53 @@
       "fast": true
     },
     {
+      "id": "fast-rally",
+      "section": "deck",
+      "status": "active",
+      "canonical": "rally the boarders",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "rally"
+        }
+      },
+      "lexicon": [
+        "rally the boarders",
+        "rally them",
+        "make up the boarders again",
+        "get the men together again",
+        "find them another officer",
+        "give them somebody to lead them",
+        "who can lead them now?"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true
+    },
+    {
+      "id": "repel-meet-them",
+      "section": "deck",
+      "status": "active",
+      "canonical": "second party to the waist, to meet them",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "deck-fight",
+          "what": "post",
+          "who": "second",
+          "at": "waist"
+        }
+      },
+      "lexicon": [
+        "second party to the waist, to meet them"
+      ],
+      "jev": [],
+      "model": [],
+      "fast": true,
+      "repels": true
+    },
+    {
       "id": "fast-lead",
       "section": "deck",
       "status": "active",

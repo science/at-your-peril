@@ -141,7 +141,7 @@ export type Intent =
  */
 export interface DeckFightIntent {
   kind: "deck-fight";
-  what: "stand-by" | "lie-down" | "stand-up" | "away" | "hold" | "recall" | "grape" | "cease" | "muskets" | "how" | "keep-fast" | "cut-clear" | "lead" | "post" | "strike";
+  what: "stand-by" | "lie-down" | "stand-up" | "away" | "hold" | "recall" | "grape" | "cease" | "muskets" | "how" | "keep-fast" | "cut-clear" | "lead" | "post" | "strike" | "rally";
   who?: "first" | "second" | "marines";
   at?: "forecastle" | "waist" | "quarterdeck";
 }

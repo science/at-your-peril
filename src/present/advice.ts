@@ -6,6 +6,7 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
+import { fighting } from "../orders/boarding.ts";
 import { cliffStep } from "../orders/cliff-aims.ts";
 import { boatInAdvice } from "./cliff-words.ts";
 import { berthCosts, choosingBerth, nightFacts } from "../orders/patrol-counsel.ts";
@@ -124,7 +125,7 @@ function aimAdvice(world: World): string | null {
   if (choosingBerth(world)) return berthsWords(berthCosts(world), nightFacts(world));
   // Vessels come out to look at us: what might be done with them now.
   if (world.sortie) return sortieAdvice(world);
-  if (world.handToHand) return boardingAdvice(world);
+  if (fighting(world)) return boardingAdvice(world);
   // The boat in, on a night with people on the cliff: whether to leave her or call her off, by what the deck can see.
   if (world.cliff && !world.service?.ended && errandBoat(world)) return boatInAdvice(world);
   // The night of the cliff path: what the first lieutenant would do next is the advice, once the light is due.
