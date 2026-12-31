@@ -111,18 +111,20 @@ describe.skipIf(!RUN)("a brig boarded, played from the page alone", () => {
     await p.say("stand by to board");
     await p.say("boarders lie down");
     await p.say("fire at her officers");
-    await p.until(/marines are in the tops/, 10, keepFast);
+    // The first grape may have cleared the place before the marines are up, and that is not said twice.
+    const thinned = /hardly a man standing there|dozen down|their captain/, said = await p.until(/marines are in the tops/, 10, keepFast);
     await p.lookAt(/Hermine/);
     await p.shot("tops");
-    await p.until(/hardly a man standing there|dozen down|their captain/, 20, keepFast);
+    if (!thinned.test(said)) await p.until(thinned, 20, keepFast);
     await p.say("boarders away");
     await p.until(/over her rail/, 10, keepFast);
     await end("tops");
   }, 400_000);
 
   // After a beaten rush: the two roads ("After a beaten rush" in the plan).
+  // Not every beaten rush leaves a second to be made: with nobody aboard her she may strike to the guns while they are being made up again (as at seed 1).
   it("thrown back, rallied, and over again", async () => {
-    await begin(1);
+    await begin(8);
     await p.press("stand by to board");
     await p.until(/in the waist, sir/, 10, keepFast);
     await p.press("boarders away");
@@ -202,8 +204,9 @@ describe.skipIf(!RUN)("a brig that boards us, played from the page alone", () =>
     await end("repel-followed", () => press("second party to the", "marines to the", "first party to the", "boarders away", "keep her fast"));
   }, 400_000);
 
+  // A captain whose people have suffered enough at the guns may lie alongside, never come, and cut himself clear (as at seed 6).
   it("nothing done until they are aboard", async () => {
-    await begin(6);
+    await begin(4);
     await p.until(/They're coming/, 10);
     await p.shot("repel-late");
     await end("repel-late", help);
