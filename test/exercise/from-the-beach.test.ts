@@ -47,6 +47,14 @@ describe("the passage from the beach to Jersey", () => {
   it("whichever way it is come to there is nothing in it that is not filled in", () => { for (const n of Object.values(NIGHTS)) for (const o of [{}, { seen: true }, { launch: 9 }] as Partial<ChannelNight>[]) expect(scene(over(...n, o)).told).not.toMatch(/\{|undefined|score/); });
 });
 
+describe("the picture that each of the two scenes begins with", () => {
+  it("is named by the first thing told, for the page keeps the one of the title until a line names another", () => {
+    const first = (book: string, c: Career) => frameOf(beginIn(BOOKS[book]!, c)).lines[0]!.shows?.[0];
+    for (const n of Object.values(NIGHTS)) for (const o of [{}, { seen: true }] as Partial<ChannelNight>[]) for (const b of ["hurt", "gorey"]) expect(first(b, over(...n, o)), `${b} ${n}`).toBeTruthy();
+    expect(first("hurt", over(143, 120))).toBe("wounded-deck"); expect(first("gorey", over(143, 120))).toBe("gorey-landing"); expect(first("gorey", over(143, 120, { seen: true }))).toBe("deck-evening");
+  });
+});
+
 describe("the one who died", () => {
   it("is not landed at Gorey, nor counted there or upon the stair at the end; what is thought of the captain goes by all whom he brought off", () => {
     const c = over(143, 120), gorey = scene(c, "gorey").told; expect(broughtOff(c)).toBe(143); expect(gorey).toMatch(/a hundred and forty-two/); expect(gorey).not.toMatch(/a hundred and forty-three|a hundred and twenty\b(?! men)/);

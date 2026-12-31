@@ -35,7 +35,7 @@ export const hurt: Book = {
     deck: {
       shows: "wounded-deck",
       lines: [
-        { words: "By ten o'clock that night the land has been out of sight for an hour, and the {ship} is standing for Jersey under her topsails, because Mr Rennie has asked that she be kept as quiet as she can be.", when: both(EARLY, CROWDED) },
+        { words: "By ten o'clock that night the land has been out of sight for an hour, and the {ship} is standing for Jersey under her topsails, because Mr Rennie has asked that she be kept as quiet as she can be.", when: both(EARLY, CROWDED), shows: ["wounded-deck"] },
         { words: "By ten o'clock that night the land has been out of sight for an hour, and the {ship} is standing for Jersey under her topsails, because Mr Rennie has asked that she be kept as quiet as she can be.", when: both(EARLY, ROOM), shows: ["wounded-boat"] },
         { words: "By ten o'clock that night the land has been out of sight for an hour, and the {ship} is standing for Jersey, with nobody in her but her own people.", when: both(EARLY, NOBODY), shows: ["cutting-dark"] },
         { words: "By ten in the forenoon of the 29th the sands are out of sight astern, and the {ship} is standing for Jersey under her topsails, because Mr Rennie has asked that she be kept as quiet as she can be.", when: both(LATE, SOMEBODY), shows: ["council-sails"] },
