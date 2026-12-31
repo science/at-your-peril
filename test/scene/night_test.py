@@ -142,6 +142,13 @@ class ANight(Case):
         r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["c"])                       # the card is free, and is kept for them until the coat is cut
         r.close("the coat is cut"); todo.pop(0); r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["A,B"]); todo.append(S("coat", "d", "cpu", 3000)); r.turn(); self.assertEqual(list(r.busy), ["card"])
         r.close("stopped"); no[0] = "it would lie over the backup"; r.turn(); self.assertEqual({b[0].what for b in r.busy.values()}, {"r", "d"})      # what keeps them back is not of our making, so the others go on
+    def test_goes_on_when_the_cards_could_not_be_read_for_a_moment(self):
+        r = self.runner(); turns = []
+        def turn():
+            turns.append(1)
+            if len(turns) == 1: raise json.JSONDecodeError("in the middle of a rebase", "<<<<", 0)
+            return False
+        r.turn = turn; r.nap = lambda s: None; r.go(); self.assertEqual(len(turns), 2); self.assertTrue(any("cannot be read" in l for l in self.lines), self.lines)
     def test_closes_what_runs_when_the_user_comes_back_and_begins_it_again_when_the_game_is_shut(self):
         self.list("one"); game = [None]; r = self.runner(plays=lambda: game[0], why=lambda s, *_: [game[0]] if game[0] and s.lane != "paint" else []); real = plan.stages
         plan.stages = lambda *a: (lambda t, h, l: ([setattr(s, "run", [(["sleep", "30"], {}, self.d)]) or s for s in t], h, l))(*real(*a)); r.turn(); self.assertTrue(r.busy); job = r.busy["cpu"][1]; game[0] = "the game is open"; r.turn(); self.assertFalse(r.busy); self.assertIsNotNone(job.returncode)

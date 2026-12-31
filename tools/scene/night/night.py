@@ -207,7 +207,11 @@ class Runner:
     def go(self):
         self.n.note("started", until=clock(self.until), money=self.money)
         try:
-            while self.turn(): self.nap(3)
+            while True:
+                try:
+                    if not self.turn(): break
+                except ValueError as e: self.tell("the list, the shots or the cards", f"cannot be read just now ({e}): asked again")      # somebody is in the middle of writing them, or of a rebase
+                self.nap(3)
         finally: self.close("the runner ended"); self.n.note("ended")
 
 
