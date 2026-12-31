@@ -38,8 +38,9 @@ export interface OpenFight {
   /** How far off her captain is in counting our people, and our first lieutenant in judging how many of hers are hurt: one draw each, 1 being right. */
   eye: number;
   judge: number;
-  /** When her captain began to come at us, and how often he has. */
+  /** When her captain began to come at us, when he last gave it up, and how often he has tried. */
   comes?: number;
+  gave?: number;
   tries?: number;
   /** What the first lieutenant has said, once: that it was too soon, or that there was a chance. */
   said?: { soon?: true; ripe?: true };
@@ -133,8 +134,8 @@ export const openEnemy = (world: World, id: string): Vessel | undefined => {
  */
 export const SHAKEN = 1 / 6;
 const HAS = { eager: 1, careful: 1.5 } as const, LOSING_BY = 0.1;
-/** He comes from no further than this (m), and gives it up after so long (s); and he tries it so many times. ESTIMATES. */
-const COMES_FROM = 2 * CABLE, GIVES_UP_S = 900, MOST_TRIES = 2;
+/** He comes from no further than this (m), and gives it up after so long (s), unless he is as near as `NEARLY`; tries again no sooner than `AGAIN_S`; and so many times. ESTIMATES. */
+const COMES_FROM = 2 * CABLE, GIVES_UP_S = 900, MOST_TRIES = 2, NEARLY = 100, AGAIN_S = 600;
 const fitIn = (v: Vessel): number => v.cls.complement - menOut(v);
 const lostOf = (v: Vessel): number => menOut(v) / v.cls.complement;
 /** A lower mast gone, or her bowsprit: she can't be handled, and everybody can see it. */
@@ -154,6 +155,17 @@ export const letsUsCome = (world: World, v: Vessel): boolean => {
 /** The first lieutenant's eye for it: he goes by how many of hers he thinks are down, and by her masts. */
 function shaken(world: World, v: Vessel, o: OpenFight): number { return dismasted(v) ? 1 : lostOf(v) * o.judge; }
 
+/** What he would do about boarding her now: too soon, or she may be had. */
+export function chance(world: World): boolean {
+  const b = world.handToHand!, v = world.ships.find((x) => x.id === b.enemy)!;
+  return shaken(world, v, b.open!) >= RIPE && fitIn(ours(world)) >= 0.8 * fitIn(v);
+}
+/** Whether, by his eye, we are getting much the worst of it. */
+export function worsted(world: World): boolean {
+  const b = world.handToHand!, v = world.ships.find((x) => x.id === b.enemy)!, mine = lostOf(ours(world));
+  return mine >= RIPE && mine >= 2 * shaken(world, v, b.open!);
+}
+
 type Tell = (data: Record<string, unknown>, significance?: 1 | 2 | 3, stop?: boolean) => void;
 /** What each of them makes of it while the ships are at their guns: her captain, who may come at us; and our first lieutenant, who says his mind once. */
 export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
@@ -167,10 +179,11 @@ export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
   if (!said.ripe && !meansTo(me, v) && range <= COMES_FROM && shaken(world, v, o) >= RIPE && fitIn(me) >= 0.8 * fitIn(v)) { said.ripe = true; tell({ what: "ripe", mast: dismasted(v) }, 2, true); }
   if (!c?.fighting) return;
   if (c.boarding) {
-    if (world.t - o.comes! < GIVES_UP_S && range < 3 * COMES_FROM) return;
-    delete c.boarding; delete o.comes;
+    // With a rope's length between them he does not think better of it because the watch says so.
+    if ((world.t - o.comes! < GIVES_UP_S && range < 3 * COMES_FROM) || range < NEARLY) return;
+    delete c.boarding; delete o.comes; o.gave = world.t;
     tell({ what: "sheers-off" }, 2);
-  } else if ((o.tries ?? 0) < MOST_TRIES && range <= COMES_FROM && likesIt(world, v, o)) {
+  } else if ((o.tries ?? 0) < MOST_TRIES && world.t - (o.gave ?? -1e9) >= AGAIN_S && range <= COMES_FROM && likesIt(world, v, o)) {
     c.boarding = true; o.comes = world.t; o.tries = (o.tries ?? 0) + 1;
     tell({ what: "means-to-board", told: !!b.band.first }, 3, true);
   }
@@ -181,7 +194,7 @@ const LOOKS_EVERY = 10, RIPE = 0.25;
 /** Whether a ship is being laid aboard the other by whoever commands her. */
 function meansTo(v: Vessel, other: Vessel): boolean {
   const t = v.crew.task;
-  return t?.kind === "alongside" && t.vessel === other.id;
+  return (t?.kind === "alongside" && t.vessel === other.id) || (!!captainOf(v)?.boarding && captainOf(v)!.enemy === other.id);
 }
 
 /** The ships at their guns: grapnels thrown by whoever means to board, and the fight on deck begun when they are held side to side. True when it is. */
@@ -222,6 +235,8 @@ function begins(world: World, was: HandToHand, repels: boolean): void {
   if (world.nerve && !world.wounded) b.fight.decks.ours.captain.up = true;
   // Fast, there is no sailing her by the coded captain's rules: the first lieutenant has the fight on deck.
   if (captainOf(me)) me.officer = null;
+  // The master keeps with her at her speed, as he is doing: to back a topsail while she has way on tears the grapnels out (tried, 2026-12-31).
+  delete world.wounded?.held;
   world.handToHand = b;
   b.open.lash = repels ? v.id : me.id;
   adopt(world, b);

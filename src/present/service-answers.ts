@@ -2,6 +2,7 @@
  * The officers' answers about a night's service (T218), from what the ship knows: what is asked of us now, the friends'
  * light, the passengers, whether we are seen from the shore, how near the master will take her, and how long she will be.
  */
+import { boardingAdvice } from "./boarding-words.ts";
 import * as Maths from "../core/maths.ts";
 import { trialAdvice } from "./trial-advice.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
@@ -49,6 +50,8 @@ const about = (s: number) => timeWords(Math.max(300, Math.round(s / 300) * 300))
 /** "What are my orders?", "what now?": the aim of the moment and the order that serves it. Null in a level with none written. `told`: he has had the whole of them lately, and wants the step. */
 export function taskAnswer(world: World, told = false): string | null {
   // The first command and thick weather: a plain step, and that the orders may be read (T262).
+  // An open-sea fight, boarding and all: what he would order now, for the aim is before the captain on his orders (laying-on.ts).
+  if (world.handToHand?.open && !world.handToHand.ended) return boardingAdvice(world, true);
   const plain = plainStep(world);
   if (plain) return plain;
   // In the channel, the pilot's course before anything: it will not wait (a captain on the page, 2026-12-28).

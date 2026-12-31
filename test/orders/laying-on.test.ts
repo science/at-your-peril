@@ -198,9 +198,28 @@ describe("the captain wounded in it", () => {
     const w = fast(); woundCaptain(w, "hermine"); run(w, 20, () => !fighting(w));
     expect(captainOf(ours(w))).toBeNull();
   }, 60_000);
+  it("struck down with the order to lay her aboard given, it is carried out: she is laid aboard, and the first lieutenant has the fight on deck", () => {
+    const w = meek();
+    issueOrder(w, { kind: "lay-aboard", target: "hermine", name: "the Hermine" });
+    run(w, 60); woundCaptain(w, "hermine"); captainOf(w.ships[1]!)!.fighting = true; run(w, 5);
+    expect(captainOf(ours(w))).toBeNull(); // he does not go back to the guns of his own accord
+    captainOf(w.ships[1]!)!.fighting = false;
+    run(w, 1800, () => fighting(w));
+    expect(fighting(w)).toBe(true);
+    expect(told(run(w, 30, () => !fighting(w)))).toContain("takes-over");
+  }, 60_000);
   it("an order sent up is his to obey, and he leaves off deciding", () => {
     const w = fast(); woundCaptain(w, "hermine"); holdLieutenant(w);
     const said = run(w, 60, () => !fighting(w));
     expect(said.some((e) => e.data?.what === "takes-over")).toBe(false);
   }, 60_000);
+});
+
+describe("a ship with hardly anybody left", () => {
+  it("cannot be fought for ever: with three in four of her people down she is lost", () => {
+    const w = near("careful", 60, 0); captainOf(w.ships[1]!)!.fighting = false;
+    run(w, 2); expect(w.handToHand!.ended).toBeUndefined();
+    rulingsOf(ours(w)).out["marines"] = 40;
+    run(w, 2); expect(w.handToHand!.ended?.how).toBe("lost");
+  });
 });

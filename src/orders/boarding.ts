@@ -748,7 +748,9 @@ export function boardingCost(b: HandToHand): Cost {
 /** The same with what the guns have done since the ships parted, for the end of it. */
 export function wholeCost(world: World, b: HandToHand): Cost {
   const c = boardingCost(b), r = ours(world).rulings, h = world.ships.find((v) => v.id === b.enemy)?.rulings;
-  if (b.open && r) return { killed: r.killed ?? 0, wounded: r.wounded ?? 0, taken: (b.open.taken ?? 0) + c.taken, hersDown: b.guns === undefined ? c.hersDown : h ? menOut(world.ships.find((v) => v.id === b.enemy)!) : 0, hersLeft: c.hersLeft, before: 0 };
+  // No more than were in her: with crews made up from other hands, those hands are struck at twice over (rulings.ts, putOut).
+  const most = ours(world).cls.complement, dead = Math.min(most, r?.killed ?? 0);
+  if (b.open && r) return { killed: dead, wounded: Math.min(most - dead, r.wounded ?? 0), taken: (b.open.taken ?? 0) + c.taken, hersDown: b.guns === undefined ? c.hersDown : h ? menOut(world.ships.find((v) => v.id === b.enemy)!) : 0, hersLeft: c.hersLeft, before: 0 };
   if (b.guns === undefined || !r) return c;
   const killedBefore = Math.round(c.before / 3), out = (x: Record<string, number>) => Object.values(x).reduce((n, m) => n + m, 0);
   return { ...c, killed: Math.max(c.killed, (r.killed ?? 0) - killedBefore), wounded: Math.max(c.wounded, (r.wounded ?? 0) - (c.before - killedBefore)), hersDown: Math.max(c.hersDown, h ? out(h.out) : 0) };

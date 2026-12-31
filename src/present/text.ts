@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { gunsWait } from "../orders/boarding.ts";
 import * as Maths from "../core/maths.ts";
 import { beachTold } from "./wounded-words.ts";
 import { mayMeanUp } from "../orders/round-up.ts";
@@ -196,6 +197,7 @@ function orderDone(e: GameEvent, world: World): string | null {
     const inHand = ours(world).crew.task;
     const task = inHand?.kind === "alongside" ? inHand : null;
     const ourSide = task ? (task.side === "larboard" ? "starboard" : "larboard") : null;
+    if (gunsWait(world)) return "I'm keeping with her, sir, at her own speed, to ease the lashings."; // she was fast before he had her steady (laying-on.ts)
     return `Alongside, sir${ourSide ? `, ${ourSide} side to` : ""}. She's at our speed: ready for the grapnels.`;
   }
   if (kind === "handle-sail") {

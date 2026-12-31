@@ -19,9 +19,12 @@ export const AWAY = 1.5 * NAUTICAL_MILE, LONG_S = 3600;
 /** The same in a fight that began at the guns, where there is a whole day for it: out of sight of each other's intentions, or four hours. ESTIMATES. */
 const OPEN_AWAY = 4 * NAUTICAL_MILE, OPEN_LONG_S = 4 * 3600;
 
+/** With so many of our people down there are not hands to brace her yards and serve one gun as well, and somebody hauls the colours down whatever the captain says. ESTIMATE. */
+const NOBODY_LEFT = 0.75;
+
 /** So many of her people out of action in all: those the guns had not put out already are spread over her quarter bill as it stood. */
 function lose(v: Vessel, n: number): void {
-  const r = rulingsOf(v), bill = billFor(v.cls).groups, up = bill.map((g) => g.men - (r.out[g.id] ?? 0)), all = up.reduce((s, m) => s + m, 0), more = Math.min(all, Math.max(0, n - menOut(v)));
+  const r = rulingsOf(v), bill = billFor(v.cls).groups, up = bill.map((g) => Math.max(0, g.men - (r.out[g.id] ?? 0))), all = up.reduce((s, m) => s + m, 0), more = Math.min(all, Math.max(0, n - menOut(v)));
   let left = more;
   for (const [i, g] of bill.entries()) {
     const share = Math.min(up[i]!, i === bill.length - 1 ? left : Math.min(left, Math.round((more * up[i]!) / Math.max(1, all))));
@@ -54,6 +57,6 @@ export function toTheGuns(world: World, b: HandToHand): void {
 export function gunsEnd(world: World, b: HandToHand): NonNullable<HandToHand["ended"]>["how"] | null {
   const v = world.ships.find((x) => x.id === b.enemy)!, me = ours(world);
   if (v.rulings?.beaten) return "struck";
-  if (me.rulings?.beaten) return "lost";
+  if (me.rulings?.beaten || (b.open && menOut(me) >= NOBODY_LEFT * me.cls.complement)) return "lost";
   return Maths.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > (b.open ? OPEN_AWAY : AWAY) || world.t - (b.open?.from ?? b.guns!) > (b.open ? OPEN_LONG_S : LONG_S) || !captainOf(v) ? "parted" : null;
 }

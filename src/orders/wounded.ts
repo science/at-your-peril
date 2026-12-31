@@ -168,6 +168,8 @@ export function stepWounded(world: World): GameEvent[] {
   if (!world.wounded || world.forecast || world.wounded.held) return [];
   const me = ours(world), c = captainOf(me);
   if (c?.boarding || onDeckNow(world)) return []; // fast to a ship that still fights, he has the fight on deck (laying-on.ts)
+  // His last order was to lay her aboard while she fights: it stands, and the master is about it.
+  if (!c && me.order?.status === "active" && me.order.spec.kind === "lay-aboard" && world.handToHand?.open && world.handToHand.enemy === me.order.spec.target) return [];
   if (c) {
     const enemy = world.ships.find((v) => v.id === c.enemy);
     if (enemy && fightingUs(world, enemy)) return [];

@@ -1,0 +1,47 @@
+/**
+ * The open-sea fight `hand-to-hand` by a few plans, over many seeds (docs/design/boarding-while-fighting.md, B6): who comes to be aboard whom, how each ends and what it costs. At the guns our
+ * ship is fought by the coded captain's rules; on deck the first lieutenant does what he would advise. The whole world is stepped: some seconds a fight.
+ *
+ *   npx tsx scripts/hand-to-hand.ts [--seeds 20] [--from 1] [--only words]
+ */
+import { handToHandLevel } from "../src/cli/hand-to-hand-level.ts";
+import { fighting, wholeCost } from "../src/orders/boarding.ts";
+import { captainOf, createCaptain } from "../src/orders/captain.ts";
+import { lieutenantFights } from "../src/orders/laying-on.ts";
+import { issueOrder } from "../src/orders/orders.ts";
+import { menOut } from "../src/orders/rulings.ts";
+import { ours, stepWorld, type World } from "../src/orders/world.ts";
+
+const arg = (name: string, or: string) => { const i = process.argv.indexOf(name); return i < 0 ? or : process.argv[i + 1]!; };
+const seeds = Number(arg("--seeds", "20")), from = Number(arg("--from", "1")), only = arg("--only", "");
+/** Whether he would lay her aboard now, at the guns. */
+const PLANS: Record<string, (w: World) => boolean> = {
+  "with the guns alone": () => false,
+  "aboard at once": () => true,
+  "aboard when a sixth of hers are down": (w) => menOut(w.ships[1]!) >= w.ships[1]!.cls.complement / 6,
+  "aboard when a quarter of hers are down": (w) => menOut(w.ships[1]!) >= w.ships[1]!.cls.complement / 4,
+};
+for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
+  const ends: Record<string, number> = {}, mins: number[] = [];
+  let down = 0, weBoarded = 0, sheBoarded = 0, struckDown = 0, twice = 0;
+  for (let seed = from; seed < from + seeds; seed++) {
+    const w = handToHandLevel(seed), me = ours(w), v = w.ships[1]!, t0 = w.t;
+    w.officers.enabled = false;
+    let was = false, ordered = false;
+    while (!w.handToHand!.ended && w.t - t0 < 5 * 3600) {
+      const b = w.handToHand!, now = fighting(w);
+      if (now && !was) { if (b.repels) sheBoarded++; else weBoarded++; if (b.open!.times === 2) twice++; }
+      if (now) { if (!w.wounded) lieutenantFights(w, b, () => {}); ordered = false; }
+      else if (!w.wounded) {
+        if (boards(w)) { me.officer = null; if (!ordered) { ordered = true; issueOrder(w, { kind: "lay-aboard", target: v.id, name: v.ship.name }); } } // the guns are fired as they bear by the order given before
+        else if (!captainOf(me)) me.officer = createCaptain(v.id);
+      }
+      was = now;
+      stepWorld(w);
+    }
+    const how = w.handToHand!.ended?.how ?? "going on", c = wholeCost(w, w.handToHand!);
+    ends[how] = (ends[how] ?? 0) + 1; mins.push(Math.round((w.t - t0) / 60)); down += c.killed + c.wounded; if (w.wounded) struckDown++;
+  }
+  mins.sort((a, b) => a - b);
+  console.log(`${name} (${seeds}): ${Object.entries(ends).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}; we laid her aboard ${weBoarded}, she us ${sheBoarded}, twice in ${twice}; ours down ${Math.round(down / seeds)}; captain struck ${struckDown}; ${mins[Math.floor(mins.length / 2)]} min in the middle, ${mins.at(-1)} at the longest`);
+}
