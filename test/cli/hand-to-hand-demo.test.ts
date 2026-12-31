@@ -7,7 +7,7 @@ import { rulingsOf } from "../../src/orders/rulings.ts";
 import { woundCaptain } from "../../src/orders/wounded.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { stepWorld } from "../../src/orders/world.ts";
-import { boardingReport } from "../../src/present/boarding-words.ts";
+import { boardingReport, boardingWords } from "../../src/present/boarding-words.ts";
 
 const fresh = (seed: number) => createSession(handToHandLevel(seed), { scenario: "hand-to-hand", seed, autoPause: "normal" });
 const say = (s: Session, l: string) => execute(s, l).join("\n");
@@ -37,6 +37,18 @@ describe("an open-sea fight, played", () => {
     expect(say(s, ASK)).toMatch(/hauling off|keeps away/);
     m.stands = true;
     expect(say(s, ASK)).toMatch(/at her rail[^()]*\(load with grape/);
+  });
+  it("while she tries and can't get hold of us, he says so once; and when she gives it up, why he thinks it is", () => {
+    const w = handToHandLevel(5), v = w.ships[1]!, c = captainOf(v)!, m = c.mind!, what: Record<string, unknown>[] = [];
+    const run = (secs: number) => { for (let i = 0; i < 2 * secs; i++) for (const e of stepWorld(w)) if (e.type === "DeckFight") what.push(e.data!); };
+    const beside = () => Object.assign(v.ship, { x: w.ships[0]!.ship.x + 130, y: w.ships[0]!.ship.y });
+    c.boarding = true; m.comes = w.t; m.began = { odds: 0, below: 1 };
+    for (let i = 0; i < 25; i++) { beside(); run(10); }
+    expect(what.filter((x) => x.what === "cannot-reach")).toHaveLength(1);
+    m.comes = w.t - 2000; run(15); // the time he gives it is up
+    const end = what.find((x) => x.what === "sheers-off")!;
+    expect(end.why).toBe("time"); expect(boardingWords(end, w)).toMatch(/couldn't get alongside/);
+    expect(boardingWords({ what: "sheers-off", why: "weaker" }, w)).toMatch(/thought better of it/);
   });
   it("the god view has what her captain makes of boarding: the odds as he counts them, and his reasons", () => {
     const w = handToHandLevel(1);

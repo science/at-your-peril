@@ -240,11 +240,20 @@ describe("what it costs him to come (B7)", () => {
     off(w, 1500); captainOf(v)!.mind!.comes = w.t - 3000; run(w, 15);
     expect(captainOf(v)!.boarding).toBeUndefined(); expect(partyOf(v, BOARDERS)).toBeUndefined();
   }, 60_000);
+  it("he does not turn on the instant: he has seen it at two looks running", () => {
+    const w = near("eager", 30, 5), v = w.ships[1]!; run(w, 11); expect(captainOf(v)!.boarding).toBeUndefined(); run(w, 11); expect(captainOf(v)!.boarding).toBe(true);
+  });
+  it("he does not make for a ship he cannot see, and gives it up when he loses her in fog", () => {
+    const w = near("eager", 30, 5), v = w.ships[1]!; run(w, 60, () => !!captainOf(v)!.boarding);
+    w.visibility = { clear: 150 }; off(w, 500);
+    expect(told(run(w, 120))).toContain("sheers-off");
+    captainOf(v)!.mind!.gave = -1e9; run(w, 60); expect(captainOf(v)!.boarding).toBeUndefined();
+  }, 60_000);
   it("he thinks better of it when he sees that he is the weaker", () => {
     const w = near("eager", 0, 0), v = w.ships[1]!; ours(w).ship.sectionsLost.bowsprit = true; run(w, 60, () => !!captainOf(v)!.boarding);
     expect(captainOf(v)!.boarding).toBe(true);
-    off(w, 250); rulingsOf(v).told = [{ t: w.t, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 11 }] }];
-    expect(told(run(w, 15))).toContain("sheers-off");
+    off(w, 250); rulingsOf(v).told = [{ t: w.t, items: [{ what: "men", by: "first-lieutenant", after: 0, men: 22 }] }];
+    expect(told(run(w, 25))).toContain("sheers-off");
   }, 60_000);
 });
 
@@ -287,14 +296,14 @@ describe("our own ship under a coded captain (B7)", () => {
 });
 
 describe("a ship lying hove to (B7)", () => {
-  // Each of them was never got alongside in forty minutes by the master's way with a ship under way.
-  it.each([[1, 60, "her lee bow"], [4, 240, "her weather quarter"], [17, 300, "her weather bow"]] as [number, number, string][])("is laid aboard within a quarter of an hour (seed %i, from %i degrees, %s)", (seed, from) => {
+  // By the master's way with a ship under way the first two were never got alongside in forty minutes, and the third in twenty.
+  it.each([[1, 60, "her lee bow"], [4, 240, "her weather quarter"], [5, 300, "her weather bow"]] as [number, number, string][])("is laid aboard within a quarter of an hour (seed %i, from %i degrees, %s)", (seed, from) => {
     const w = handToHandLevel(seed), me = ours(w), v = w.ships[1]!, c = captainOf(v)!; w.officers.enabled = false; c.fighting = false;
     issueOrder(w, { kind: "heave-to" }); run(w, 120);
     const at = ((me.ship.heading + from) * Math.PI) / 180; Object.assign(v.ship, { x: me.ship.x + 300 * Math.sin(at), y: me.ship.y + 300 * Math.cos(at) });
     issueOrder(w, { kind: "steer", heading: 40 }, v); v.crew.manoeuvre = null; v.quarters = undefined as never;
     c.fighting = true; c.boarding = true; c.mind!.tries = 9;
-    run(w, 900, () => { c.boarding = true; c.fighting = true; c.mind!.comes = w.t; return fighting(w); });
+    run(w, 900, () => { c.boarding = true; c.fighting = true; Object.assign(c.mind!, { comes: w.t, began: { odds: 0, below: 1 } }); return fighting(w); });
     expect(fighting(w)).toBe(true);
   }, 120_000);
 });

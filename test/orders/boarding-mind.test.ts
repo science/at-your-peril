@@ -1,7 +1,7 @@
 /** How a coded captain judges boarding: whether to lay the other aboard, and what he does about being laid aboard (docs/design/boarding-while-fighting.md, B7; src/orders/boarding-mind.ts). */
 import { describe, expect, it } from "vitest";
 import { handToHandLevel } from "../../src/cli/hand-to-hand-level.ts";
-import { createMind, factsFor, lookOver, weigh, welcomes, type BoardFacts } from "../../src/orders/boarding-mind.ts";
+import { createMind, factsFor, lookOver, oddsOn, settle, turnsBack, weigh, welcomes, type BoardFacts } from "../../src/orders/boarding-mind.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -45,6 +45,30 @@ describe("whether he would sooner have her come than get away from her", () => {
   it("an eager man if he is as strong as she is; a careful one only at half as strong again", () => {
     expect(welcomes(even)).toBe(true); expect(welcomes(with_({ mine: { people: 100 } }))).toBe(false);
     expect(welcomes(with_({ careful: true }))).toBe(false); expect(welcomes(with_({ careful: true, mine: { people: 200 } }))).toBe(true);
+  });
+});
+
+describe("having made up his mind, he keeps to it while nothing much changes", () => {
+  const losing = with_({ mine: { people: 97, lost: 0.2 }, hers: { lost: 0.09 } }), began = { odds: oddsOn(losing), below: 0 };
+  it("a man or two seen to fall is no reason to turn back, though he would not begin on it now", () => {
+    const now = with_({ mine: { people: 97, lost: 0.2 }, hers: { people: 119, lost: 0.11 } });
+    expect(weigh(losing).goes).toBe(true); expect(weigh(now).goes).toBe(false);
+    expect(turnsBack(began, now)).toBeNull();
+  });
+  it("he turns back when he is the weaker, and by a tenth more than when he began", () => {
+    expect(turnsBack(began, with_({ mine: { people: 84, lost: 0.31 }, hers: { lost: 0.09 } }))).toBe("weaker");
+    expect(turnsBack({ odds: 1.6, below: 0 }, with_({ mine: { people: 145 } }))).toBeNull(); // fewer than he had, and still the stronger
+  });
+  it("or when a third of his people have run below, and a tenth of them since he began", () => {
+    expect(turnsBack({ odds: 1, below: 0.32 }, with_({ mine: { below: 0.35 } }))).toBeNull();
+    expect(turnsBack({ odds: 1, below: 0.1 }, with_({ mine: { below: 0.35 } }))).toBe("unwilling");
+  });
+  it("whether he lets her come is held in the same way", () => {
+    const m = createMind(1);
+    settle(m, with_({ mine: { people: 122 } })); expect(m.lets).toBe(true);
+    settle(m, with_({ mine: { people: 119 } })); expect(m.lets).toBe(true);
+    settle(m, with_({ mine: { people: 100 } })); expect(m.lets).toBeUndefined();
+    settle(m, with_({ mine: { people: 121 } })); expect(m.lets).toBe(true);
   });
 });
 

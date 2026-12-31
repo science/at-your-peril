@@ -906,10 +906,65 @@ Twenty-four trials, she beginning 300 metres off all round us, and we doing noth
 - **Too rare here:** the ship boarded by a weaker enemy who is losing. He tries it, and seldom gets there in the open sea.
 - *How little it proves:* by B6's reckoning twenty fights differ from the next twenty by as much as most of these plans do. Only "at once" stands out.
 
+### His mind, held (2026-12-31, after the figures above)
+
+The question was whether he dithers. He did, and it is mended. The figures are for the forty fights with the guns alone, each ship by the coded rules.
+
+**Before the mend.** He set out to board 34 times. He gave it up 24 times, in 20 of the 40 fights, twice in four of them. What ended those 24:
+
+- *His time was up* (a quarter of an hour): 13.
+- *He thought himself the weaker:* 10. Seven of these came within three minutes of setting out, and two after 20 seconds. In one the odds he reckoned had gone from 0.83 to 0.84, so nothing was worse. What had changed was that a man or two of ours was seen to fall, and "I am losing" was no longer true by a hair. This was the fault.
+- *The ships were too far apart:* 1.
+
+**The mend.** He acts on what he sees only when he has seen it at two looks running, ten seconds apart, which is an alarm's time to think. Once he comes, a reason that is gone does not turn him back. He turns back if he is the weaker and the odds are a tenth worse than when he set out, or if a third of his people have run below and a tenth of them since then. Whether he lets us come, and whether he keeps out of our reach, change in the same way, by a tenth.
+
+**After it.** He set out 30 times and gave it up 17 times, in 14 fights, twice in three of them. The shortest he held it before giving up was three and a half minutes, and half of them were a quarter of an hour or more. Six times he got fast to us, where it was two. The other seven times the fight ended while he was still coming. What ended the 17:
+
+- *His time was up:* 13. He made 4.8 knots on the average of these and we made 4.4. He was within a hundred metres in ten of them, and within twenty in four, but could not lie there while we turned. This is being outsailed, or near enough, and not dithering.
+- *The weaker:* 4, the soonest after three and a half minutes. In each the odds had gone down by more than a tenth.
+- *His own people run below, the sea, or losing sight of us:* none. *The ships drawing apart:* none by itself.
+
+`npx tsx scripts/hand-to-hand.ts` prints at the end of each line how long he held each intention and what ended it.
+
+**The same plans with the mend,** forty fights each:
+
+- *The guns alone:* struck 36, lost 4 (as before it). About 45 of ours down. She boarded us in 6, and was beaten in all of them.
+- *Aboard at once:* struck 23, lost 10, carried 7. About 57 down.
+- *Aboard when a quarter of hers are down:* struck 31, lost 5, carried 3, parted 1. About 42 down.
+- *Each by his own judgement:* struck 34, lost 3, carried 3. About 40 down. We boarded in 10 and she in 2.
+
+None of these differs from the figures above by more than chance would. They do take something from what was said beside the record. Boarding at once now carries 7 of 45 times alongside (16 in 100, where it was 21), and of the 38 times that we did not carry her at most 10 were lost afterwards (26 in 100, where it was 19, and the record has 13). That is still well under the 46 in 100 before B7.
+
+**One fight, as the player has it** (seed 5; he keeps her a cable off, fires as they bear, and turns when the master does):
+
+- *09:42.* The *Hermine* opens fire, having raked us across the bow. *09:46 to 09:48:* "A good many men down, sir!", twice. We are in stays, with hardly any way on.
+- *09:48.* "She's bearing down on us, sir, and she's not coming to bring her guns to bear. I think she means to board." She is 140 metres off. He orders grape, and men told off to repel boarders. Within the minute: "They're coming away from her guns, sir, and there's a crowd in her waist with cutlasses."
+- *09:50.* We have gathered way and are turning from her. Her grape sweeps our deck.
+- *09:51.* "She can't get hold of us yet, sir. Her boarders are still in her waist, and her guns are the more short-handed for it."
+- *09:52 to 10:02.* She follows us round and rakes us across the stern once. Our guns lose their crews one after another. Men are falling on her deck too.
+- *10:03.* "She has given it up, sir. She couldn't get alongside us. They're going back to their guns."
+- *10:13.* She comes again, from 230 metres: more of ours are down, and our fire has slackened. *10:15:* her boarders are up. *10:18:* she can't get hold of us yet. *10:21:* she rakes us across the stern again.
+- *10:33.* "There's nobody left to fight her with, sir." She has beaten us with her guns, still trying to come alongside.
+
+Before this the player was told at 09:48 that she would be into us "in a minute or so", and then nothing more of her boarders till 10:03, when she had given it up for no reason that he was told. That would have looked like dithering, or like a fault. The line at 09:51, and the reason at 10:03, are new.
+
+### Beside the plan of the opposing captain
+
+`the-opposing-captain.md` was read through only after B7 was built. What did not agree with it:
+
+- **What he may know. Mended.** He took her place from the truth. Now he has it from what his own ship knows of her (`sightOf`), like the rest of his rules. He does not set out for a ship he can't see, and he gives it up when he loses her in fog.
+- **Time to think. Mended:** the ten seconds above.
+- **A plan is held while nothing changes. Mended,** as above.
+- **His decisions are kept on record** (`Captain.decided`), with what else he might have done. This one is not. The god view shows how he weighs it now, and `BoardMind.why` has why he last gave it up. Owed, if his fights are ever to be labelled.
+- **He draws among his choices by their weights.** For boarding he does not: the same sight gives the same answer. The chance is in his eye for numbers, which is drawn once a fight. Left so.
+- **The live captain (Jev and Claude) is not offered boarding.** The coded rule decides it over his head, and puts by any question he has been asked. In the sham fight, which `--live-captain` is meant for, nobody boards and it does not matter. But nothing stops anybody starting `hand-to-hand` with it. Before it is used there in earnest, "board" must be one of his plans (`planOptions` in `captain.ts`, `PLAN_WORDS` and `PLAN_NOTES` in `brief.ts`), with the facts of `factsFor` in his brief, and labels got for it. That needs the user's rulings, and paid calls.
+- **Two rules for much the same thing.** A chase that does not gain is given up after ten minutes and ten more; this one after fifteen. Whether he is losing is reckoned here from men and guns by what he can see, and there from the umpires' rulings. Left apart on purpose: his other rules must not change, and these are measured.
+- **The least distance he keeps from her** (half a cable) does not hold when he would sooner fight her on deck, or can't get away. That is meant.
+
 ### Found, and for the user
 
-- **Should he keep us when our rush is broken?** He made up his mind to cut before we touched, and does not change it when he sees our people beaten. The record has defenders who lashed the other ship to them. *Recommended: leave it,* as the share carried after a beaten rush is near the record's.
-- **She gives up two attempts in three.** She means to in 34 fights, gives it up in 24 and touches in 2. The record would lead one to expect that she seldom gets there, but it can look like dithering. *Recommended: judge it by playing.*
+- **Should he keep us when our rush is broken?** Settled 2026-12-31 by the coordinator: left as it is.
+- **She gives up two attempts in three.** Answered by the measure above. It was partly dithering, which is mended. The rest is that she can't get alongside a ship that keeps turning.
 
 ## Steps
 

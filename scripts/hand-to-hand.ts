@@ -1,7 +1,7 @@
 /**
- * The open-sea fight `hand-to-hand` by a few plans, over many seeds (docs/design/boarding-while-fighting.md, B6): who comes to be aboard whom, how each ends and what it costs. At the guns our
+ * The open-sea fight `hand-to-hand` by a few plans, over many seeds (docs/design/boarding-while-fighting.md, B6): who comes to be aboard whom, how each ends and what it costs.
  * "Each by his own judgement": a coded captain in either ship, who weighs boarding for himself (B7, boarding-mind.ts). `--without`: nobody thinks of it, and her captain
- * neither comes at us nor fears us. At the guns our
+ * neither comes at us nor fears us. Last on each line, how long (s) her captain held each intention to board us, and what ended it. At the guns our
  * ship is fought by the coded captain's rules; on deck the first lieutenant does what he would advise. The whole world is stepped: some seconds a fight.
  *
  *   npx tsx scripts/hand-to-hand.ts [--seeds 20] [--from 1] [--only words] [--without]
@@ -27,7 +27,7 @@ const PLANS: Record<string, (w: World) => boolean> = {
 };
 for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
   const ends: Record<string, number> = {}, mins: number[] = [];
-  const told: Record<string, number> = {};
+  const told: Record<string, number> = {}, held: string[] = [];
   let theyCarried = 0, weCarried = 0, down = 0, weBoarded = 0, sheBoarded = 0, struckDown = 0, twice = 0;
   for (let seed = from; seed < from + seeds; seed++) {
     const w = handToHandLevel(seed), me = ours(w), v = w.ships[1]!, t0 = w.t;
@@ -35,7 +35,7 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
     if (without) delete captainOf(v)!.mind;
     const mind = name === JUDGE && !without ? createMind(0.8 + ((seed * 7919) % 41) / 100) : undefined;
     let last = false; // she boarded us this time
-    let was = false, ordered = false;
+    let was = false, ordered = false, meant: number | undefined;
     while (!w.handToHand!.ended && w.t - t0 < 5 * 3600) {
       const b = w.handToHand!, now = fighting(w);
       if (now && !was) { last = !!b.repels; if (last) sheBoarded++; else weBoarded++; if (mind) mind.gave = w.t; if (b.open!.times === 2) twice++; }
@@ -45,7 +45,12 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
         else if (!captainOf(me)) { me.officer = createCaptain(v.id); if (mind) { delete mind.comes; mind.gave ??= -1e9; captainOf(me)!.mind = mind; } }
       }
       was = now;
-      for (const e of stepWorld(w)) if (e.type === "DeckFight" && ["means-to-board", "sheers-off", "shies", "waits", "he-cuts"].includes(String(e.data!.what))) told[String(e.data!.what)] = (told[String(e.data!.what)] ?? 0) + 1;
+      for (const e of stepWorld(w)) if (e.type === "DeckFight" && ["means-to-board", "sheers-off", "shies", "waits", "he-cuts"].includes(String(e.data!.what))) {
+        const what = String(e.data!.what);
+        told[what] = (told[what] ?? 0) + 1;
+        if (what === "means-to-board") meant = w.t; else if (what === "sheers-off" && meant !== undefined) { held.push(`${Math.round(w.t - meant)} ${e.data!.why}`); meant = undefined; }
+      }
+      if (meant !== undefined && (fighting(w) || w.handToHand!.ended)) { held.push(`${Math.round(w.t - meant)} ${fighting(w) ? "fast" : "the fight over"}`); meant = undefined; }
       const end = (w.handToHand as { ended?: { how: string } }).ended?.how;
       if (was && end === "carried") weCarried++;
       if (was && end === "lost" && last) theyCarried++;
@@ -54,5 +59,5 @@ for (const [name, boards] of Object.entries(PLANS)) if (name.includes(only)) {
     ends[how] = (ends[how] ?? 0) + 1; mins.push(Math.round((w.t - t0) / 60)); down += c.killed + c.wounded; if (w.wounded) struckDown++;
   }
   mins.sort((a, b) => a - b);
-  console.log(`${name} (${seeds}): ${Object.entries(ends).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}; we laid her aboard ${weBoarded}, she us ${sheBoarded}, twice in ${twice}; carried by us ${weCarried} of ${weBoarded}, by them ${theyCarried} of ${sheBoarded}; her captain: ${Object.entries(told).map(([k, n]) => `${k} ${n}`).join(", ") || "nothing"}; ours down ${Math.round(down / seeds)}; captain struck ${struckDown}; ${mins[Math.floor(mins.length / 2)]} min in the middle, ${mins.at(-1)} at the longest`);
+  console.log(`${name} (${seeds}): ${Object.entries(ends).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}; we laid her aboard ${weBoarded}, she us ${sheBoarded}, twice in ${twice}; carried by us ${weCarried} of ${weBoarded}, by them ${theyCarried} of ${sheBoarded}; her captain: ${Object.entries(told).map(([k, n]) => `${k} ${n}`).join(", ") || "nothing"} (${held.join(", ")}); ours down ${Math.round(down / seeds)}; captain struck ${struckDown}; ${mins[Math.floor(mins.length / 2)]} min in the middle, ${mins.at(-1)} at the longest`);
 }

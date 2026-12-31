@@ -18,7 +18,7 @@ import { bodyToWorld, hullPolygon, worldToBody } from "../ship/outline.ts";
 import { shapeOf } from "../ship/shape.ts";
 import { bandState, beginBoarding, bestGrape, callBand, counsel, grapeAt, HELD_S, keepFast, lieDown, partyLost, post, pressedAt, sendBand, toSend, UNHELD_S, type Band, type HandToHand } from "./boarding.ts";
 import { adopt, JUMP } from "./boarding-ropes.ts";
-import { callBoarders, createMind, crippled, factsFor, lookOver, sendBack, SHAKEN, shyOf, weigh, type BoardMind } from "./boarding-mind.ts";
+import { callBoarders, createMind, crippled, factsFor, lookOver, seenAt, sendBack, settle, SHAKEN, THINKS_S, turnsBack, weigh, type BoardMind, type GaveUp } from "./boarding-mind.ts";
 import { captainOf, type Captain } from "./captain.ts";
 import type { Way } from "./deck-fight.ts";
 import { ensureGuns } from "./guns.ts";
@@ -128,8 +128,8 @@ export const openEnemy = (world: World, id: string): Vessel | undefined => {
   return b?.open && !b.ended && (id === b.enemy || id === ours(world).id) ? world.ships.find((v) => v.id === id) : undefined;
 };
 
-/** He comes from no further than this (m), and gives it up after so long (s), unless he is as near as `NEARLY`; tries again no sooner than `AGAIN_S`; and so many times. His boarders are called so near her (m). ESTIMATES. */
-const COMES_FROM = 2 * CABLE, GIVES_UP_S = 900, MOST_TRIES = 2, NEARLY = 100, AGAIN_S = 600, CALLS_AT = 150;
+/** He comes from no further than this (m), and gives it up after so long (s), unless he is as near as `NEARLY`; tries again no sooner than `AGAIN_S`; and so many times. His boarders are called so near her (m), and so long after it (s) our first lieutenant says that he can't get hold of us. ESTIMATES. */
+const COMES_FROM = 2 * CABLE, GIVES_UP_S = 900, MOST_TRIES = 2, NEARLY = 100, AGAIN_S = 600, CALLS_AT = 150, BAFFLED_S = 180;
 /** So many people for one of hers, and she is boarded with a good chance though she is whole: our first lieutenant's rule. ESTIMATE. */
 const ENOUGH_MORE = 1.5;
 const fitIn = (v: Vessel): number => v.cls.complement - menOut(v);
@@ -160,30 +160,38 @@ export function mindsOf(world: World, b: HandToHand, tell: Tell): void {
   }
   if (Math.floor(world.t / LOOKS_EVERY) === Math.floor((world.t - DT) / LOOKS_EVERY)) return;
   if (!said.ripe && !meansTo(me, v) && range <= COMES_FROM && shaken(world, v, o) >= RIPE && fitIn(me) >= 0.8 * fitIn(v)) { said.ripe = true; tell({ what: "ripe", mast: crippled(v) }, 2, true); }
-  if (c?.mind) minds(world, v, me, c, c.mind, range, tell, b);
+  if (c?.mind) minds(world, v, me, c, c.mind, tell, b);
   // A coded captain of ours who has been given a mind for it (the measures): nothing is told of him.
   const mine = captainOf(me);
-  if (mine?.mind) minds(world, me, v, mine, mine.mind, range, () => {}, b);
+  if (mine?.mind) minds(world, me, v, mine, mine.mind, () => {}, b);
 }
 
 /** One captain's look at the other, for boarding her and being boarded (boarding-mind.ts). */
-function minds(world: World, v: Vessel, her: Vessel, c: Captain, m: BoardMind, range: number, tell: Tell, b: HandToHand): void {
+function minds(world: World, v: Vessel, her: Vessel, c: Captain, m: BoardMind, tell: Tell, b: HandToHand): void {
   lookOver(world, v, her, m);
   if (!c.fighting) return;
+  // Where he sees her, and not where she is: nowhere, when he has lost her.
+  const seen = seenAt(world, v, her), range = seen ?? Infinity;
   const f = factsFor(world, v, her, m, c.temperament === "careful"), w = (m.weighed = weigh(f));
-  if (shyOf(f)) m.shy = true; else delete m.shy;
+  settle(m, f);
+  // What he sees he thinks over before he acts on it (boarding-mind.ts): he has seen it at two looks running.
+  const sure = (it: boolean): boolean => { if (!it) { delete m.thinks; return false; } return world.t - (m.thinks ??= world.t) >= THINKS_S - DT; };
   if (c.boarding) {
+    m.began ??= { odds: w.odds, below: f.mine.below };
+    const back = seen === null ? "lost to sight" : turnsBack(m.began, f), why: GaveUp | null = sure(!!back) ? back : world.t - m.comes! >= GIVES_UP_S ? "time" : seen !== null && range >= 3 * COMES_FROM ? "too far" : null;
     // With a rope's length between them he does not think better of it, whatever the watch says or he sees.
-    if ((world.t - m.comes! < GIVES_UP_S && range < 3 * COMES_FROM && !w.against.length) || range < NEARLY) {
+    if (!why || range < NEARLY) {
+      if (m.called !== undefined && !m.baffled && world.t - m.called >= BAFFLED_S) { m.baffled = true; tell({ what: "cannot-reach" }, 2); }
       if (range > CALLS_AT) return;
+      m.called ??= world.t;
       if (v === ours(world)) callBand(world, "first"); else if (callBoarders(world, v)) tell({ what: "they-muster", told: !!b.band.first || !!b.open?.repel }, 2, true);
       return;
     }
-    delete c.boarding; delete m.comes; m.gave = world.t;
+    delete c.boarding; delete m.comes; delete m.began; delete m.thinks; delete m.called; delete m.baffled; m.gave = world.t; m.why = why;
     sendBack(v);
-    tell({ what: "sheers-off" }, 2);
-  } else if (m.tries < MOST_TRIES && world.t - (m.gave ?? -1e9) >= AGAIN_S && range <= COMES_FROM && w.goes) {
-    c.boarding = true; m.comes = world.t; m.tries++;
+    tell({ what: "sheers-off", why }, 2);
+  } else if (m.tries < MOST_TRIES && world.t - (m.gave ?? -1e9) >= AGAIN_S && sure(range <= COMES_FROM && w.goes)) {
+    c.boarding = true; m.comes = world.t; m.tries++; m.began = { odds: w.odds, below: f.mine.below }; delete m.thinks;
     tell({ what: "means-to-board", told: !!b.band.first || !!b.open?.repel }, 3, true);
   } else if (m.fears && c.plan?.kind === "haul-off" && !m.said.shies) { m.said.shies = true; tell({ what: "shies" }, 2); }
   else if (m.stands && !m.said.waits) { m.said.waits = true; tell({ what: "waits" }, 2); }
@@ -283,7 +291,7 @@ export function gunsAgain(world: World, v: Vessel, b: HandToHand): void {
   if (c) {
     delete c.boarding;
     // Thrown back, or rid of us, he does not come again for a while.
-    if (c.mind) { delete c.mind.comes; c.mind.gave = world.t; }
+    if (c.mind) { delete c.mind.comes; delete c.mind.began; delete c.mind.called; delete c.mind.baffled; c.mind.gave = world.t; }
     if (!b.fight.decks.hers.captain.up) c.down ??= { t: world.t, by: ours(world).id };
     c.plan = null; c.pending = null; c.nextLook = 0;
     v.officer = c;

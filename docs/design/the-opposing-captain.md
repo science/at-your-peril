@@ -607,4 +607,4 @@ Answered by the user, 2026-12-07:
 - Striking, fleeing or shadowing by the odds (milestone 2).
 - More than one opponent, a squadron, and signals between enemy ships.
 - His character over a commission, and named officers of hers (milestone 3, `ships-company.md`).
-- Boarding.
+- Boarding. It is built since, for one level by name (`boarding-while-fighting.md`, B7), by a coded rule beside these; the live captain is not offered it. What agrees with this plan and what does not is there, under "Beside the plan of the opposing captain".

@@ -10,7 +10,9 @@ settled questions.
 - **His boarders are taken from his guns** as he comes near. Until now they cost him nothing.
 - **He makes up his mind before the ships touch whether he keeps her or cuts,** and goes from keeping to cutting if his people fail, but not back.
 - **A bowsprit foul over the other's deck is a way across,** though the sides do not touch.
-- **The figures were written into the plan before the first measure and were not moved after it.**
+- **He holds his mind while nothing much changes.** He acts on what he has seen at two looks running, and turns back only when the odds are a tenth worse than when he set out, or a tenth more of his people have run below. Measured first: he had turned back after twenty seconds for a man or two.
+- **The live captain is not offered boarding.** It is written down as owed, and is not built.
+- **The figures were written into the plan before the first measure and were not moved after it.** The tenth above was added afterwards, for the dithering and for nothing else.
 
 ## 2026-12-31: "then" means when that is done
 

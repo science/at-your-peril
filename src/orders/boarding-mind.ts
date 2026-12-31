@@ -16,6 +16,7 @@ import { onDeck } from "./musketry.ts";
 import { atHome, drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
 import { menOut, rulingsOf } from "./rulings.ts";
 import { HOLES_SEEN_RANGE, MEN_SEEN_RANGE } from "./seen.ts";
+import { sightOf } from "./sight.ts";
 import { menBelow, toldOf } from "./strike.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
@@ -35,13 +36,24 @@ export interface BoardMind {
   captain?: true;
   guns?: true;
   crippled?: true;
+  /** When he called his boarders, this time; and that he has been said to have tried for a while and not got there. */
+  called?: number;
+  baffled?: true;
   /** When he began to come at her, when he last gave it up, and how often he has tried. */
   comes?: number;
   gave?: number;
   tries: number;
-  /** He would sooner fight her on deck than get away from her; he would keep her people at a distance. As he last weighed it. */
+  /** When he first saw it as he sees it now, if that is not what he is doing: he acts on it when he has seen it so for his time to think. */
+  thinks?: number;
+  /** How things stood when he made up his mind to come: he turns back only if they are much changed. */
+  began?: { odds: number; below: number };
+  /** Why he last gave it up. */
+  why?: GaveUp;
+  /** He would sooner fight her on deck than get away from her; he would keep her people at a distance. Each with the odds when he last changed his mind about it. */
   lets?: true;
+  letsAt?: number;
   shy?: true;
+  shyAt?: number;
   /** She comes at him and he will not have it: since when, and when he last saw it. He can't get away from her: he waits for her. */
   fears?: { since: number; last: number };
   stands?: true;
@@ -56,9 +68,15 @@ export const createMind = (eye: number, down = 0): BoardMind => ({ eye, fell: 0,
 /** A lower mast gone, or her bowsprit: she can't be handled, and everybody can see it. */
 export const crippled = (v: Vessel): boolean => ["fore", "main", "mizzen"].some((m) => v.ship.sectionsLost[`${m}-lower`]) || !!v.ship.sectionsLost.bowsprit;
 
+/** How far off he sees her (m), by what his ship knows of her and not by the truth; null when she is lost to sight. */
+export function seenAt(world: World, v: Vessel, her: Vessel): number | null {
+  const s = sightOf(world, v, her);
+  return s && s.lost === undefined ? Maths.hypot(s.x - v.ship.x, s.y - v.ship.y) : null;
+}
+
 /** He looks her over: what he can see from where he is. */
 export function lookOver(world: World, v: Vessel, her: Vessel, m: BoardMind): void {
-  const range = Maths.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y), clear = clarity(world, v, "deck", vesselTarget(her)) > 0, down = menOut(her), more = Math.max(0, down - m.down);
+  const range = seenAt(world, v, her) ?? Infinity, clear = clarity(world, v, "deck", vesselTarget(her)) > 0, down = menOut(her), more = Math.max(0, down - m.down);
   m.down = down;
   if (!clear) return;
   if (crippled(her)) m.crippled = true;
@@ -133,6 +151,30 @@ export function weigh(f: BoardFacts): Weighed {
   return { goes: !against.length && reasons.length >= (f.careful ? (winning ? 3 : 2) : 1), odds, for: reasons, against };
 }
 
+/**
+ * His time to think (s), an alarm's (`THINK_ALARM`, captain.ts), before he acts on what he sees. And having made up his mind he keeps to it while nothing much changes, as
+ * he does with a plan (captain-by-the-labels.md, V3): the odds a tenth worse than when he began, which is about what a heavy ruling against him is (`HEAVY`), or a tenth more
+ * of his people run below. A reason to begin that is gone is no reason to turn back. ESTIMATES.
+ */
+export const THINKS_S = 10;
+const CHANGED = 0.1;
+export type GaveUp = Against | "time" | "too far" | "lost to sight";
+
+/** He is coming at her: what he now sees that turns him back, if anything. */
+export function turnsBack(began: { odds: number; below: number }, f: BoardFacts): Against | null {
+  const odds = oddsOn(f);
+  if (odds < 1 && odds <= began.odds * (1 - CHANGED)) return "weaker";
+  if (f.mine.below >= UNWILLING && f.mine.below >= began.below + CHANGED) return "unwilling";
+  return f.sea > SEA * (1 + CHANGED) ? "sea" : null;
+}
+
+/** Whether he would let her come, and whether he keeps out of her people's reach: changed only by a tenth in the odds since he last changed it. */
+export function settle(m: BoardMind, f: BoardFacts): void {
+  const odds = oddsOn(f), moved = (at?: number): boolean => at === undefined || Math.abs(odds / at - 1) >= CHANGED;
+  if (welcomes(f) !== !!m.lets && moved(m.letsAt)) { m.letsAt = odds; if (m.lets) delete m.lets; else m.lets = true; }
+  if (shyOf(f) !== !!m.shy && moved(m.shyAt)) { m.shyAt = odds; if (m.shy) delete m.shy; else m.shy = true; }
+}
+
 /** She comes at him: whether he would sooner fight her on deck than get away. */
 export const welcomes = (f: BoardFacts): boolean => oddsOn(f) >= (f.careful ? NUMBERS : 1) && f.mine.below < UNWILLING;
 
@@ -152,7 +194,7 @@ const WAY = 2 * KNOT, STILL_NEAR = 60, TRIED_S = 90, FORGETS_S = 60;
 export function answersHer(l: Look): "lets" | "hauls" | "stands" | null {
   const m = l.c.mind!, { f, world: { t } } = l;
   // By what he sees of her now, for she is near.
-  if (welcomes(factsFor(l.world, l.v, l.enemy, m, l.c.temperament === "careful"))) m.lets = true; else delete m.lets;
+  settle(m, factsFor(l.world, l.v, l.enemy, m, l.c.temperament === "careful"));
   if (m.lets) { delete m.fears; delete m.stands; return "lets"; }
   if (f.range <= UPON_HIM || (f.range <= FROM && f.cpa.inSeconds > 0 && f.cpa.inSeconds < IN_S && f.cpa.distance < WOULD_PASS)) m.fears = { since: m.fears?.since ?? t, last: t };
   if (!m.fears) return null;

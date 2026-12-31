@@ -40,12 +40,13 @@ export function boardingWords(d: Record<string, unknown>, world: World): string 
     case "too-soon": return `If you'll have my opinion, sir, it's too soon. ${d.whole ? "She has hardly been hurt" : "She's been hurt, but not enough"}, and they'll have everybody at the rail to meet us. I'd give her some broadsides first, and grape at the last. (fire as they bear; or load with grape; or hold on)`;
     case "ripe": return `${d.mast ? "She's lost a mast, sir, and they're all about the wreck of it" : "She's had a bad time of it, sir: there's not half of them moving about as there was"}. I think we could board her now. (board her on the quarter; or stand by to board)`;
     case "means-to-board": return `She's bearing down on us, sir, and she's not coming to bring her guns to bear. I think she means to board. ${d.told ? "Our people are told off for it. (load with grape; or repel boarders; or haul off)" : "(repel boarders; or load with grape; or haul off)"}`;
-    case "they-muster": return `They're coming away from her guns, sir, and there's a crowd in her waist with cutlasses. She'll be into us in a minute or so.${d.told ? "" : " (repel boarders; or load with grape)"}`;
+    case "they-muster": return `They're coming away from her guns, sir, and there's a crowd in her waist with cutlasses. She'll be into us as soon as she can get alongside.${d.told ? "" : " (repel boarders; or load with grape)"}`;
     case "shies": return "She'll not have it, sir. She's hauling off from us as fast as she can. We'll not get alongside her while she has room to do that and the sails to do it with.";
     case "waits": return "She can't get away from us, sir, and I think her captain knows it. They've pikes at her rail, and she's keeping her broadside to us.";
     case "he-cuts": return `They're at the ropes with axes, sir! He wants to be rid of us.${d.over ? " Our people will be left in her." : ""} (marines, fire at her waist; or keep her fast)`;
     case "takes-over": return "I have the deck, sir, and I'll fight her as I think you would. Send up if you want it otherwise.";
-    case "sheers-off": return "She has given it up, sir. They're going back to their guns.";
+    case "cannot-reach": return "She can't get hold of us yet, sir. Her boarders are still in her waist, and her guns are the more short-handed for it. (haul off; or fire as they bear)";
+    case "sheers-off": return `${d.why === "time" || d.why === "too far" ? "She has given it up, sir. She couldn't get alongside us." : d.why === "lost to sight" ? "She has given it up, sir. I doubt they can see us." : "She has thought better of it, sir. I think they don't like the look of us."} They're going back to their guns.`;
     case "gather": return gatherWords(d.plan as string | undefined);
     case "touches": return "She's into us, sir! They've grapnels in our mizen chains, and in the fore rigging.";
     case "still": return `We've lain here some while, sir, and neither of us has gone over. He'll come over to us, or he'll cut. I'd sooner it was our choice than his. ${boardingAdvice(world) ?? ""}`.trim();
