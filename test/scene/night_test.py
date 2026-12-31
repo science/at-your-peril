@@ -113,8 +113,8 @@ class ANight(Case):
             return todo, held, look
         plan.stages = played; self.addCleanup(lambda: setattr(plan, "stages", real)); sheet = pages.sheet
         def shown(folder, stop, k, items, *_): put(f"{folder}/look-{stop}-{k}.json", json.dumps([[x[0], x[1]] for x in items]).encode()); return f"{folder}/look-{stop}-{k}"
-        pages.sheet = shown; self.addCleanup(lambda: setattr(pages, "sheet", sheet)); self.lines = []
-        return night.Runner(self.n, **{"until": time.time() + 36000, "money": 1, "say": lambda s, flush=0: self.lines.append(s), "why": lambda *_: [], "plays": lambda: None, **more})
+        pages.sheet = shown; self.addCleanup(lambda: setattr(pages, "sheet", sheet)); self.lines = []; self.shut = []
+        return night.Runner(self.n, **{"until": time.time() + 36000, "money": 1, "say": lambda s, flush=0: self.lines.append(s), "why": lambda *_: [], "plays": lambda: None, "shut": lambda: self.shut.append(1), **more})      # never the real one: on 2026-12-30 this test closed the Unreal of the night that was running
     def play(self, r, turns=400, eye=lambda stop, name: "good"):
         end = time.time() + 120          # turns in which something is still at work are not counted, for the machine may be full of other tests
         while turns > 0 and time.time() < end:
@@ -141,7 +141,7 @@ class ANight(Case):
         r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["c"]); todo += [S("room", "r", "card", 7000), S("film", "A,B", "card", plan.FILM)]
         r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["c"])                       # the card is free, and is kept for them until the coat is cut
         r.close("the coat is cut"); todo.pop(0); r.turn(); self.assertEqual([b[0].what for b in r.busy.values()], ["A,B"]); todo.append(S("coat", "d", "cpu", 3000)); r.turn(); self.assertEqual(list(r.busy), ["card"])
-        r.close("stopped"); no[0] = "it would lie over the backup"; r.turn(); self.assertEqual({b[0].what for b in r.busy.values()}, {"r", "d"})      # what keeps them back is not of our making, so the others go on
+        self.assertEqual(self.shut, []); r.close("stopped"); self.assertEqual(self.shut, [1]); no[0] = "it would lie over the backup"; r.turn(); self.assertEqual({b[0].what for b in r.busy.values()}, {"r", "d"})      # what keeps them back is not of our making, so the others go on
     def test_goes_on_when_the_cards_could_not_be_read_for_a_moment(self):
         r = self.runner(); turns = []
         def turn():

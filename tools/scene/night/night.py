@@ -133,8 +133,9 @@ def write_words(night, w, _, name, photo, job):
 
 
 class Runner:
-    def __init__(self, night, until, money, say=print, why=guards.reasons, plays=guards.user_plays, now=time.time, nap=time.sleep, processor=False):
+    def __init__(self, night, until, money, say=print, why=guards.reasons, plays=guards.user_plays, now=time.time, nap=time.sleep, processor=False, shut=guards.close_unreal):
         self.processor = processor      # nothing on the card and no paint; then the user's game is no reason to wait
+        self.shut = shut                # how Unreal is closed: handed in, so that no test can close the one that is at work
         self.n, self.until, self.money, self.why, self.plays, self.now, self.nap = night, until, money, why, plays, now, nap; self.busy, self.told, self.say_ = {}, {}, say
     def say(self, text): self.say_(f"{time.strftime('%T')} {text}", flush=True)
     def tell(self, key, text):      # once, and again only when it is otherwise
@@ -160,7 +161,7 @@ class Runner:
         """Everything of ours that is running is closed, Unreal first and in its own way, and is still to be done."""
         for lane in [x for x in lanes if x in self.busy]:
             s, job, log, _ = self.busy.pop(lane); self.say(f"closes {s.key}: {why}")
-            if lane == "card" and s.kind in ("man", "sheet", "made", "film", "head"): guards.close_unreal()
+            if lane == "card" and s.kind in ("man", "sheet", "made", "film", "head"): self.shut()
             try: os.killpg(job.pid, signal.SIGTERM)      # its queue at the gate goes with it, or that would still open Unreal later
             except ProcessLookupError: pass
             job.wait(); self.n.note("stopped", key=s.key, why=why)
