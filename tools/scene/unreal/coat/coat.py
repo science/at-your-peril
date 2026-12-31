@@ -289,9 +289,9 @@ for v in vs:
         hung = not arms or (STANDS and not is_hand)                 # with his arms behind him his trunk is made as if they hung, and his sleeves apart
         if hung: v = core + (v - core) * (1 - 0.20 * w)
         v = arms[s].at(v, w) if not hung else a + Matrix.Rotation(s * DOWN * w, 3, "Y") @ (v - a)
-    v.z -= (1.5 + CUT.get("fallen", 0)) * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
+    v.z -= 1.5 * ease(9, 19, abs(v.x)) * ease(138, 150, v.z)          # and sloped from the neck
     low.append(v); hands.append(is_hand)
-    if BEFORE: hangs = hangs[:len(low) - 1] + [hangs[-1] - Vector((0, 0, (1.5 + CUT.get("fallen", 0)) * ease(9, 19, abs(hangs[-1].x)) * ease(138, 150, hangs[-1].z))) if w else v.copy()]
+    if BEFORE: hangs = hangs[:len(low) - 1] + [hangs[-1] - Vector((0, 0, 1.5 * ease(9, 19, abs(hangs[-1].x)) * ease(138, 150, hangs[-1].z))) if w else v.copy()]
 fv, ff = read("Face")
 # The body ends in a ragged edge on the breast, where the head's own model takes over: the two are sewn, cut off under the jaw, and stopped.
 body = mesh("body", (hangs if BEFORE else low) + [Vector(v) for v in fv], fs + [[i + len(low) for i in f] for f in ff])
@@ -299,6 +299,7 @@ b = bmesh.new(); b.from_mesh(body.data)
 bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > 163], context="VERTS")
 bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.12)
 bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
+for v in b.verts: v.co.z -= CUT.get("fallen", 0) * ease(8, 18, abs(v.co.x)) * ease(134, 150, v.co.z)      # when it is sewn, or it would come open at the seam
 b.to_mesh(body.data); print("AYP dummy", len(b.verts), "points,", sum(e.is_boundary for e in b.edges), "open edges"); b.free()
 face = mesh("face", fv, ff, cloth("skin", (0.5, 0.3, 0.22), 0.5))
 skin = BVHTree.FromPolygons([Vector(v) for v in fv] + low, ff + [[i + len(fv) for i in f] for f in fs])
