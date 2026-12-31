@@ -66,12 +66,12 @@ import { boatShapeId } from "../orders/boats.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 
 /** A line he has ruled at the chart: its number, and its ends. At most so many are kept. */
-interface Leg { id: string; a: LatLon; b: LatLon }
+export interface RuledLeg { id: string; a: LatLon; b: LatLon }
 const LEGS_MOST = 400;
 /** What a page has sent as his lines, or null when it is no such thing. */
-function legsIn(x: unknown): Leg[] | null {
+function legsIn(x: unknown): RuledLeg[] | null {
   const at = (p: unknown): p is LatLon => !!p && Number.isFinite((p as LatLon).lat) && Number.isFinite((p as LatLon).lon);
-  const leg = (l: Partial<Leg> | null): l is Leg => !!l && typeof l.id === "string" && /^\d+$/.test(l.id) && at(l.a) && at(l.b);
+  const leg = (l: Partial<RuledLeg> | null): l is RuledLeg => !!l && typeof l.id === "string" && /^\d+$/.test(l.id) && at(l.a) && at(l.b);
   return Array.isArray(x) && x.length <= LEGS_MOST && x.every(leg) ? x.map(({ id, a, b }) => ({ id, a: { lat: a.lat, lon: a.lon }, b: { lat: b.lat, lon: b.lon } })) : null;
 }
 
@@ -93,6 +93,10 @@ export interface VizServer {
   use(session: Session | null): void;
   /** The page that he should be at, and what is to be read there before he goes on: told to the deck pages as it changes, and to each that comes. */
   place(to: string, read?: Reading): void;
+  /** His own lines on the chart of the world being shown, the same list until he changes one: for a day at sea to be kept with (kept-day.ts). */
+  ruled(): readonly RuledLeg[];
+  /** Those kept with a day that is taken up again, given to the pages; what is no list of lines is passed over. */
+  rule(lines: unknown): void;
   close(): Promise<void>;
 }
 
@@ -161,7 +165,7 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
   let dirty = true;
   let ghostSeconds = 0, ghostT = -1, ghostAt = 0;
   /** His own lines on the chart of the world being shown. */
-  let legs: Leg[] = [];
+  let legs: RuledLeg[] = [];
   // The world being shown. "Tomorrow" in working up puts a new world in the session: the page is
   // greeted again, and the kept history starts afresh with the new day.
   let shown = first?.clock.world as Session["clock"]["world"], greet = false;
@@ -410,6 +414,8 @@ export async function startVizServer(first: Session | null, opts: VizOptions = {
       placed = { to, ...(read ? { read } : {}) };
       if (!same) toAll(pov, goMessage());
     },
+    ruled: () => legs,
+    rule: (lines) => { const was = legsIn(lines); if (was) { legs = was; toAll(pov, { type: "legs", legs }); } },
     use: (next) => {
       if (next === session && !ashore) return;
       if (session) session.observers = session.observers.filter((w) => w !== watch);

@@ -45,6 +45,17 @@ it("no more than ten seconds of the game are lost with nothing ordered, and an o
   expect(keptDay("hale", dir)).toBeNull();
 });
 
+it("the lines he has ruled on the chart are kept with it, as soon as one is ruled, and gone when they are rubbed out", () => {
+  const dir = folder(), day = dayKeeper("hale", begun("demo"), null, dir), { session: s } = start("demo", dir);
+  day.keep(s);
+  expect(keptDay("hale", dir)!.legs).toBeUndefined();
+  const legs = [{ id: "3", a: { lat: 48.6, lon: -2.4 }, b: { lat: 48.7, lon: -2.5 } }];
+  day.keep(s, legs); // the clock is stopped, and nothing has been ordered
+  expect(keptDay("hale", dir)!.legs).toEqual(legs);
+  day.keep(s, []);
+  expect(keptDay("hale", dir)!.legs).toBeUndefined();
+});
+
 it("what the day had written in the saves before he left is written once, and not twice", async () => {
   const dir = folder(), store = careerStore("hale", dir);
   store.save(newCareer("Thomas Hale"));

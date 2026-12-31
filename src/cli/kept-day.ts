@@ -10,6 +10,7 @@ import { runTo } from "../time/controller.ts";
 import { giveAgain, type CommandEntry } from "./record.ts";
 import { SAVES_DIR } from "./saves.ts";
 import { execute, tick, type Session } from "./session.ts";
+import type { RuledLeg } from "./viz-server.ts";
 
 /** How the level was begun: what `begin` in main.ts was asked for, and the seed it drew. */
 export interface DayBegun { level: string; seed: number; service: boolean; fromCareer: boolean; journal: string | null }
@@ -22,6 +23,8 @@ export interface KeptDay extends DayBegun {
   /** Every order, at its moment; and how far the clock has run. */
   entries: CommandEntry[];
   t: number;
+  /** His own lines on the chart, which are no part of the game (viz-server.ts): none, if he has ruled none. */
+  legs?: RuledLeg[];
 }
 
 const SAVED = [".json", ".levels.json", ".career.json"] as const;
@@ -39,18 +42,19 @@ export function dropDay(save: string, dir = SAVES_DIR): void { rmSync(dayFile(sa
 
 /** This many seconds of the game may be lost with no order given in them. */
 const EVERY_S = 10;
+const NO_LINES: readonly RuledLeg[] = [];
 
 /** Begun before the level is, so that it has the saves as they were: then told of the game many times a minute, and at its end. */
-export function dayKeeper(save: string, begun: DayBegun, build: string | null, dir = SAVES_DIR): { keep(s: Session): void; done(): void } {
+export function dayKeeper(save: string, begun: DayBegun, build: string | null, dir = SAVES_DIR): { keep(s: Session, legs?: readonly RuledLeg[]): void; done(): void } {
   const saves = savesNow(save, dir);
-  let orders = -1, t = -Infinity;
+  let orders = -1, t = -Infinity, lines = NO_LINES;
   return {
-    keep(s) {
+    keep(s, legs = NO_LINES) {
       const now = s.clock.world.t;
-      if (s.history.length === orders && Math.abs(now - t) < EVERY_S) return;
-      orders = s.history.length; t = now;
+      if (s.history.length === orders && Math.abs(now - t) < EVERY_S && legs === lines) return;
+      orders = s.history.length; t = now; lines = legs;
       mkdirSync(dir, { recursive: true });
-      writeFileSync(dayFile(save, dir), JSON.stringify({ v: 1, build, ...begun, saves, entries: s.history, t } satisfies KeptDay) + "\n");
+      writeFileSync(dayFile(save, dir), JSON.stringify({ v: 1, build, ...begun, saves, entries: s.history, t, ...(legs.length ? { legs: [...legs] } : {}) } satisfies KeptDay) + "\n");
     },
     done: () => dropDay(save, dir),
   };

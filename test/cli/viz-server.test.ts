@@ -362,6 +362,15 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     expect((await again.waitFor((m) => m.type === "legs")).legs).toEqual([]);
     const late = await connect(pov);
     expect((await late.waitFor((m) => m.type === "legs")).legs).toEqual([]);
+    // A day taken up again has the lines that were kept with it, as they were ruled; from a file, so what is none is passed over.
+    late.msgs.length = 0;
+    server.rule(legs);
+    expect((await late.waitFor((m) => m.type === "legs")).legs).toEqual(legs);
+    expect(server.ruled()).toEqual(legs);
+    server.rule([{ id: "x" }]);
+    expect(server.ruled()).toEqual(legs);
+    server.use(game());
+    expect(server.ruled()).toEqual([]);
     for (const p of [b, again, late]) p.ws.close();
   });
 
