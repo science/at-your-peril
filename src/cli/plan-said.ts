@@ -4,6 +4,7 @@
  */
 import type { WeekChart } from "../exercise/week-chart.ts";
 import { districtOf, type DistrictId } from "../exercise/week-bay.ts";
+import { maySpeak } from "../exercise/week-jetty.ts";
 import { batteryAt, reckon, type Plan } from "../exercise/week-legs.ts";
 import type { Leg, Until } from "../exercise/week-hours.ts";
 import { offersAnywhere, offersAt, weekday } from "../exercise/week-plan-words.ts";
@@ -91,6 +92,11 @@ export function readPlan(week: Week, chart: WeekChart, said: string, plan: Plan 
     const long = hoursIn(words), until = long !== undefined && !/\b(until|till|to)\b/.test(W) ? { at: from + long } : untilIn(week, words, from); return until === undefined ? { do: "told", words: "(Wait until when? till dark, till the light goes, till daylight, till the moon is down, till the tide serves, or till an hour: wait till 9 pm.)" } : { do: "lay", legs: [{ kind: "wait", until }], ...before };
   }
   const p = placeIn(chart, W);
+  // A man put ashore to speak with the fisherman of the jetty, once it has been spoken of.
+  if (week.jetty && /\b(fisherm[ae]n|jetty|portrieux)\b/.test(W) && /^(speak|talk|send|put|pay|offer|bribe|give)\b/.test(W)) {
+    if (!maySpeak(week)) return { do: "told", words: week.jetty.paid ? "(The man who keeps the jetty has been spoken to already.)" : "(There is nothing to speak to him about now.)" };
+    const louis = /\b(25|twenty five)\b/.test(W) ? 25 : /\b(5|five)\b/.test(W) ? 5 : undefined; return louis === undefined ? { do: "told", words: "(With how much money, five louis or twenty-five?)" } : { do: "lay", legs: [{ kind: "speak", district: "saint-quay", louis }], ...before };
+  }
   if (/^(home|(go|sail|stand|come|get|return|back|make) .*\b(home|cove)|back to cove|return)$/.test(W)) return { do: "lay", legs: [{ kind: "home" }] };
   if (/\blandings?\b|\bbeach(es)?\b|\bshore\b/.test(W) && /^(look|see|view|examine|inspect|reconnoitre|scout|spy|study)\b/.test(W)) {
     const d = p?.id ?? (station === "offing" ? undefined : station); if (!d) return { do: "told", words: "(The landing at which place?)" };

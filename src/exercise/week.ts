@@ -11,6 +11,7 @@ import type { PatrolKind } from "./week-patrols.ts";
 import type { LostMen } from "./lost-men.ts";
 import type { NightPlan, Went } from "./cutting-out.ts";
 import type { RaidPlan, RaidWent } from "./storming.ts";
+import type { Jetty, Louis } from "./week-jetty.ts";
 import type { Royalists } from "./royalists.ts";
 import type { Counsel, CouncilsHeld, Plan, Put } from "./council-plans.ts";
 import type { Hours } from "./week-hours.ts";
@@ -52,6 +53,8 @@ export type Choice =
   | { kind: "look"; district: DistrictId; harbour: string }
   /** The landing looked at, from well out or from close in: in a week that goes by hours alone (T290). */
   | { kind: "beach"; district: DistrictId; from: "far" | "near" }
+  /** A man put ashore by night with so much money, to speak with the fisherman who keeps the jetty at Saint-Quay (week-jetty.ts): in a week that goes by hours alone. */
+  | { kind: "speak"; district: DistrictId; louis: Louis }
   | { kind: "raid"; district: DistrictId; battery: string }
   | { kind: "take"; district: DistrictId; temptation: string };
 
@@ -84,6 +87,8 @@ export interface Known {
 
 /** How a day went, in a word: for the log and the week's report. */
 export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed"
+  /** A man has been ashore, and has spoken with the fisherman (week-jetty.ts). */
+  | "spoken"
   | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea" | "stood"
   /** The day spent with the carpenter after she was holed on a rock at the landing (J7 1). */
   | "repaired"
@@ -161,6 +166,8 @@ export interface Week {
   plan?: Plan;
   counsel?: Counsel[];
   council?: CouncilsHeld;
+  /** In a week by hours: the fishermen's jetty at Saint-Quay, once somebody has spoken of it (week-jetty.ts; T290, WP7). */
+  jetty?: Jetty;
   /** In a week by hours: what the officers put to him last, to be looked at on the chart (T290). */
   put?: Put;
   /** The royalist soldiers brought off the beach on the landing night (the-royalists.md, R3). Absent in a week that has none, in which nothing is changed by there being such a thing. */

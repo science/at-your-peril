@@ -13,6 +13,7 @@ import { heardOn } from "./week-feint.ts";
 import { weekChart } from "./week-chart.ts";
 import { morningChoices, type Choice } from "./week-day.ts";
 import { lastDeed } from "./week-three.ts";
+import type { Jetty } from "./week-jetty.ts";
 import type { Week } from "./week.ts";
 
 export interface Council {
@@ -25,6 +26,8 @@ export interface Council {
   cove: string[];
   /** The same of where he hears that the coast is sitting up for her since the last raid (`Week.sittingTold`). */
   sitting: string[];
+  /** Who has spoken of the jetty at Saint-Quay this morning, if anybody has: it is on the chart after that (week-jetty.ts). */
+  jetty?: Jetty["by"];
 }
 
 /** The most choices of his own that the captain is offered at once. */
@@ -163,7 +166,7 @@ export function councilOf(week: Week, company: Company): Council {
     first: "table", moments, acts, goals: [{ id: "plan", words: "A plan for the week.", when: { count: "end", least: 1 } }],
     ends: ends.map((id, i) => ({ id, when: { count: "end", least: i, most: i }, lines: [] })), after: [],
   };
-  return { book, plans, uses, cove, sitting };
+  return { book, plans, uses, cove, sitting, ...(uses.table?.includes("jetty#0") ? { jetty: company.sitters.some((s) => s.seat === "royalist") ? "royalist" as const : "pilot" as const } : {}) };
 }
 
 /** The council over: what was settled written in the week, with whoever the captain heard against it; and what was said, so that it is not said again. Nothing, if it was broken off. */
@@ -174,6 +177,7 @@ export function councilClosed(week: Week, council: Council, p: Play): void {
   for (const where of new Set(been)) for (const id of council.uses[where] ?? []) held.said[id] = (held.said[id] ?? 0) + 1;
   if (council.cove.some((where) => been.includes(where))) week.coveTold = true;
   if (council.sitting.some((where) => been.includes(where))) week.sittingTold = heardOn(week)!;
+  if (council.jetty && been.includes("table")) week.jetty ??= { by: council.jetty, day: week.day };
   for (const c of week.counsel ?? []) if (c.came) c.told = true;
   if (p.end === "kept") agreeNext(week);
   const it = council.plans[p.end], heard = (c: Council["plans"][string]) => (c.against && c.heard && been.includes(c.heard) ? c.against : undefined);

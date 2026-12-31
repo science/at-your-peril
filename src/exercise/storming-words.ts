@@ -14,20 +14,22 @@ import { goneOf, marinesWords } from "./lost-men.ts";
 import { MARINES_LENT } from "./promises.ts";
 import { costApart, deadOf, marinesLanded, partyOf, THEIR_OFFICER } from "./royalists.ts";
 import { is, only, pruned, toldOf, type Numbers } from "./night-book.ts";
-import { ashore, byDaylight, comesOf, didOf, hoursOf, landedIn, lostAshoreBy, moonUp, partyBy, plansOf, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
+import { ashore, byDaylight, comesOf, didOf, hoursOf, landedIn, landsAt, landsBy, lostAshoreBy, moonUp, partyBy, plansOf, seenAtJetty, signOf, strays, waterOff, type LandingHour, type RaidCame, type RaidNight, type RaidPlan, type RaidSign } from "./storming.ts";
 import { BATTERY_PLACES } from "./week-bay.ts";
 import { hoursWords } from "./week-chart.ts";
 
 /** The carronade left in the ship is a plan with no word of it (`RaidPlan.gun`). */
 const AS_IT_IS: { readonly bow: 2 } & { readonly undefined: 1 } = { undefined: 1, bow: 2 };
-const NUMBER = { beach: { near: 1, far: 2 }, hour: { early: 1, midnight: 2, late: 3 }, stay: { few: 1, many: 2 }, work: { spike: 1, burst: 2 }, then: { wait: 1, signal: 2, more: 3, light: 4 }, gun: AS_IT_IS } as const satisfies Numbers<RaidPlan>;
-const HOURS = ["early", "midnight", "late"] as const, BEACHES = ["near", "far"] as const;
+/** Nobody sent in first to look at the jetty is a plan with no word of that (`RaidPlan.look`). */
+const UNSEEN: { readonly on: 2; readonly strand: 3; readonly off: 4 } & { readonly undefined: 1 } = { undefined: 1, on: 2, strand: 3, off: 4 };
+const NUMBER = { beach: { near: 1, far: 2, jetty: 3 }, hour: { early: 1, midnight: 2, late: 3 }, stay: { few: 1, many: 2 }, work: { spike: 1, burst: 2 }, then: { wait: 1, signal: 2, more: 3, light: 4 }, gun: AS_IT_IS, look: UNSEEN } as const satisfies Numbers<RaidPlan>;
+const HOURS = ["early", "midnight", "late"] as const, BEACHES = ["near", "far", "jetty"] as const, LOOKS = [undefined, "on", "strand", "off"] as const;
 /** The acts by which a plan is made in the scene. */
-export const actsOf = (p: RaidPlan): string[] => [`land-${p.beach}`, `at-${p.hour}`, p.gun ? "gun-bow" : "gun-ship", `stay-${p.stay}`, `guns-${p.work}`, "lanterns", { wait: "let-alone", signal: "rockets", more: "twenty", light: "show-light" }[p.then]];
+export const actsOf = (p: RaidPlan): string[] => [`land-${p.beach}`, `at-${p.hour}`, ...(p.beach === "jetty" ? [p.look ? "look-first" : "straight-in"] : []), p.gun ? "gun-bow" : "gun-ship", `stay-${p.stay}`, `guns-${p.work}`, "lanterns", ...(p.look ? [{ on: "go-on", strand: "strand-instead", off: "bring-back" }[p.look]] : []), ...(p.look === "off" ? [] : [{ wait: "let-alone", signal: "rockets", more: "twenty", light: "show-light" }[p.then]])];
 /** What he settled and did, read from the scene when it is over; null, if nobody was landed. */
 export function planOf(p: Play): RaidPlan | null {
   const c = p.counts; if (!c.then) return null;
-  return { beach: BEACHES[c.beach! - 1]!, hour: HOURS[c.hour! - 1]!, stay: c.stay === 1 ? "few" : "many", work: c.work === 1 ? "spike" : "burst", then: (["wait", "signal", "more", "light"] as const)[c.then - 1]!, ...(c.gun === 2 ? { gun: "bow" as const } : {}) };
+  return { beach: BEACHES[c.beach! - 1]!, hour: HOURS[c.hour! - 1]!, stay: c.stay === 1 ? "few" : "many", work: c.work === 1 ? "spike" : "burst", then: (["wait", "signal", "more", "light"] as const)[c.then - 1]!, ...(c.gun === 2 ? { gun: "bow" as const } : {}), ...(c.look! > 1 ? { look: LOOKS[c.look! - 1]! } : {}) };
 }
 
 /** The ground at each battery: the two landing places as the master has them, who is to be met there and by whom it is told, and what the captain says to choose the one or the other. */
@@ -72,7 +74,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   const sets = <K extends keyof RaidPlan>(k: K, v: RaidPlan[K] & string): Change => ({ count: k, by: (NUMBER[k] as Record<string, number>)[v]! });
   /** The royalist soldiers who go with them, if there are any (royalists.ts): what is said of the party's number, and of who went first and who fell, is then said otherwise. */
   const party = partyOf(n.royalists ?? 0), theirs = party.theirs, K = THEIR_OFFICER, fewer = partyBy(n, { gun: "bow" }).all, armed = is("gun", 2), bare = is("gun", 1);
-  const plans = plansOf(n), many = (k: number) => (k === 1 ? "one man" : `${numberWords(k)} men`);
+  /** Every plan of the night; those by which anybody lands; and where they may be landed (the jetty only when it has been arranged for, and has water). */
+  const plans = plansOf(n), landing = plans.filter((p) => p.look !== "off"), looked1st = plans.filter((p) => p.look), places = BEACHES.filter((b) => plans.some((p) => p.beach === b)), byJetty = is("beach", NUMBER.beach.jetty), many = (k: number) => (k === 1 ? "one man" : `${numberWords(k)} men`);
 
   /** What was seen of the place by daylight, when she looked in there earlier in the week. */
   const SEEN_BY_DAY: readonly ((on: string) => string)[] = [
@@ -84,6 +87,10 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   const { marines: lent = 0, corporal } = company.lent ?? {}, marines = marinesLanded(lent, party), sergeant = corporal ? "corporal" : "sergeant", redcoats = lent < MARINES_LENT ? `marines, ${numberWords(lent)} of them now,` : "marines";
   /** In a week by hours (T290) the hour is settled when they sit down to it, and the ship lies off the place in the dark. */
   const set = n.at !== undefined, laid = set ? "under the lamp, with the skylight covered, for the ship is close in with the land" : "by three in the afternoon, while there is still daylight to read it by";
+  /** The jetty that has been arranged for (week-jetty.ts): whether it will serve at this hour, by the tide. */
+  const highest = landsAt(n, "early") > n.high + 6.21 ? n.high + 12.42 : n.high, jettyWater = !n.jetty ? "" : n.jetty.water
+    ? t(`"And there's the jetty at Le Portrieux, sir, if that man keeps his word," says ${M}. "There'll be water at it until about ${clock(highest + n.site.jetty!.afloat)}, and it's ten minutes from there to the guns, by a good road."`, `"There's water at that jetty in Le Portrieux until about ${clock(highest + n.site.jetty!.afloat)}, sir," says ${M}, "and a road from it to the guns."`)
+    : t(`"We can't use the jetty at Le Portrieux tonight at this hour, sir," says ${M}. "There's water at it for three hours on each side of the top of the tide, and that's at about ${clock(highest)}."`, `"The jetty at Le Portrieux is dry at this hour, sir," says ${M}. "It would have to be within three hours of ${clock(highest)}."`);
   // Where they land, and so how far they walk.
   moments.beach = {
     shows: "battery-chart",
@@ -94,16 +101,17 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
         `${One} brings his list of seventy names again, written out afresh, and ${M} unrolls the chart of ${where} and stands the inkwell on the corner that will not lie flat.`)),
       line(theirs ? t(`"${cap(numberWords(party.ours))} of ours to land, sir, and ${countWords(theirs)} of ${K}'s," he says, "and another twenty of our own for the cutter, with their muskets, when she has landed hers and come back, in case you should want them sent."`, `"The same rule, sir: ${numberWords(party.ours)} of ours to go, with ${countWords(theirs)} of ${K}'s, and twenty to be ready," says ${one}.`)
         : t(`"Fifty to land, sir," he says, "and the other twenty for the cutter, with their muskets, when she has landed hers and come back, in case you should want them sent."`, `"The same rule, sir: fifty to go, and twenty to be ready," says ${one}.`)),
-      line(been ? `"You know the two landing places, sir," says ${M}, "and so do they, by now."` : ground.places), line(ground.enemy), ...(looked ? [line(SEEN_BY_DAY[Math.min(2, looked.saw)]!(looked.date))] : []), ...(pilot && ground.pilot ? [line(ground.pilot)] : []),
+      line(been ? `"You know the two landing places, sir," says ${M}, "and so do they, by now."` : ground.places), line(ground.enemy), ...(n.jetty ? [line(jettyWater)] : []), ...(looked ? [line(SEEN_BY_DAY[Math.min(2, looked.saw)]!(looked.date))] : []), ...(pilot && ground.pilot ? [line(ground.pilot)] : []),
       ...(theirs && lent && !marines ? [line(t(`"The marines stay aboard, sir," says ${one}. "It's hands for the powder that I want, and ${K} has soldiers enough."`, `"And I'll leave the marines in the ship again, sir," says ${one}.`))] : []),
       ...(theirs ? [line(t(`"Half of my people have gone home by those lanes from a wedding, Captain," says ${K}, "and in no state to read a signpost. They will not lose the way."`, `"I have a man whose aunt lives within sight of it, Captain," says ${K}. "He will take us there, and he asks only that she should not see him."`))] : []),
       ...(n.force >= 5 ? [line(t(`"There's a sea running on every beach in the bay today, sir," says ${M}. "They'd be wet through before they landed. I'd not blame anybody who put it off."`, `"It's blowing fresh for boats again, sir," says ${M}. "I'd think twice about it."`))] : []),
     ],
-    says: [{ act: "land-near", words: ground.near }, { act: "land-far", words: ground.far }, { act: "not-tonight", words: t("No. They may keep their battery for tonight.", "Not tonight. I've thought better of it.") }],
+    says: [{ act: "land-near", words: ground.near }, { act: "land-far", words: ground.far }, ...(n.jetty?.water ? [{ act: "land-jetty", words: t("The jetty at Le Portrieux.", "By the jetty.") }] : []), { act: "not-tonight", words: t("No. They may keep their battery for tonight.", "Not tonight. I've thought better of it.") }],
     next: [{ to: "stayed", when: is("stop", 1) }, { to: "hour" }],
   };
-  act("land-near", [line(t(`"It's the short way, sir," says ${one}. "If we're heard, it'll be on the rocks, and then we must run at them."`, `"Straight at it, then," says ${one}, and writes it at the top of the list.`))], sets("beach", "near"));
-  act("land-far", [line(t(`"The long way round, sir," says ${one}. "All their guns are pointed at the sea, and so is the sentry, I hope."`, `"Then I'll want whoever has the best eyes in the ship to walk in front of me," says ${one}.`))], sets("beach", "far"));
+  act("land-near", [line(t(`"It's the short way, sir," says ${one}. "If we're heard, it'll be on the rocks, and then we must run at them."`, `"Straight at it, then," says ${one}, and writes it at the top of the list.`))], sets("beach", "near"), { count: "look", by: 1 });
+  act("land-far", [line(t(`"The long way round, sir," says ${one}. "All their guns are pointed at the sea, and so is the sentry, I hope."`, `"Then I'll want whoever has the best eyes in the ship to walk in front of me," says ${one}.`))], sets("beach", "far"), { count: "look", by: 1 });
+  act("land-jetty", [line(t(`"I'd like that, sir," says ${one}. "We'd all be on the road together, with dry powder."`, `"The jetty, then, sir," says ${one}, and writes down the fisherman's name, as he supposes that it is spelt.`))], sets("beach", "jetty"));
   act("not-tonight", [line(n.force >= 5 ? t(`"I'm glad of it, sir," says ${one}, "and so will the people be, though they'll not say it to you."`, `"Thank you, sir," says ${one}. "I looked at that beach through the glass, and I didn't care for it."`) : t(`"Very good, sir," says ${one}, and folds the list up small.`, `"It'll be there tomorrow, sir," says ${one}.`))], { count: "stop", by: 1 });
   moments.stayed = { shows: "battery-chart", lines: [line(t(`${M} lets go of the chart, and it rolls itself up.`, `The inkwell is taken off the chart, which has a ring on it now to the north of Saint-Quay.`))] };
 
@@ -121,12 +129,24 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     lines: [
       line(TIDE[n.battery]!),
       line(n.moon === null ? t(`"There's no moon to walk by, sir, nor for anybody to see them by."`, `"And no moon, sir, to speak of," he says.`) : t(`"They'll have a piece of a moon to walk by, until about ${clock(n.moon)}, and so will anybody who is looking for them."`, `"The moon's up until about ${clock(n.moon)}, so they'll see their way, and be seen."`)),
-      ...BEACHES.map((b) => line(t(`"We'll be ${long(b)} on shore, sir, from the boats to the boats, if nothing goes wrong," says ${one}.${set ? "" : ` "At seven they'll hardly have finished their supper. By midnight I'd hope for nobody awake but the sentry, and at four he'll be half asleep."`}`, `"Reckon upon ${long(b)}, sir," says ${one}.${set ? "" : ` "As to the hour, the later we are the sleepier they'll be, and the sooner it's day."`}`), is("beach", NUMBER.beach[b]))),
+      ...places.map((b) => line(t(`"We'll be ${long(b)} on shore, sir, from the boats to the boats, if nothing goes wrong," says ${one}.${set ? "" : ` "At seven they'll hardly have finished their supper. By midnight I'd hope for nobody awake but the sentry, and at four he'll be half asleep."`}`, `"Reckon upon ${long(b)}, sir," says ${one}.${set ? "" : ` "As to the hour, the later we are the sleepier they'll be, and the sooner it's day."`}`), is("beach", NUMBER.beach[b]))),
     ],
-    says: set ? [{ act: `at-${hoursOf(n)[0]!}`, words: `${cap(clock(n.at!))}, then, as we settled it.` }] : [{ act: "at-early", words: "At seven o'clock." }, { act: "at-midnight", words: "At midnight." }, { act: "at-late", words: "At four o'clock." }], next: [{ to: "gun" }],
+    says: set ? [{ act: `at-${hoursOf(n)[0]!}`, words: `${cap(clock(n.at!))}, then, as we settled it.` }] : [{ act: "at-early", words: "At seven o'clock." }, { act: "at-midnight", words: "At midnight." }, { act: "at-late", words: "At four o'clock." }], next: [...(looked1st.length ? [{ to: "ahead", when: byJetty }] : []), { to: "gun" }],
   };
+  // At the jetty: whether a boat is to look at it before the rest come in. What is to be said for it and against it, and not which he would do.
+  if (looked1st.length) {
+    moments.ahead = {
+      shows: "battery-chart",
+      lines: [line(t(`"We've only that man's word that there'll be nobody else there, sir," says ${one}. "${Two} could go in first with the jolly boat, lie off the end of it for five minutes, and come and tell you what he sees. It's half an hour more, and one boat more for somebody to hear."`,
+        `"${Two} might look at the jetty before we come in to it, sir, from the jolly boat," says ${one}. "It would cost us half an hour, and they'd have two chances of hearing us, and not one."`))],
+      says: [{ act: "look-first", words: t(`${Two} is to look at it first.`, "Have it looked at first.") }, { act: "straight-in", words: t("No. Go straight in.", "Straight in, all three boats.") }], next: [{ to: "gun" }],
+    };
+    act("look-first", [line(t(`"I'll keep the launch and the cutter off until he has been back to you, sir," says ${one}.`, `"Then the rest of us will lie on our oars until he has done, sir," says ${one}.`))], { count: "ahead", by: 1 });
+    act("straight-in", [line(t(`"Straight in, sir, and all together," says ${one}.`, `"Very good, sir," says ${one}. "We'll be the sooner out of the boats."`))], { count: "look", by: 1 });
+  }
   const water = (h: LandingHour, beach: RaidPlan["beach"]): string => {
     const w = waterOff(n, { hour: h, beach });
+    if (beach === "jetty" && w !== "aground") return t(`"There'll still be water at the jetty when they come back to it, sir," says ${M}. "They may step into the boats."`, `"They'll come back to a jetty with water at it, sir," says ${M}, "if they're no longer than they say."`);
     if (n.site.tide === "ledge") return t(`"It's all one to the ledge, sir, and to the bay too," says ${M}, "and I'll have her there."`, `"As you please, sir," says ${M}. "There's water there at all hours."`);
     if (!dries) return w === "slack" ? t(`"That brings them off as it turns, sir," says ${M}. "I'd have chosen it myself."`, `"They'll be off at slack water, sir, if they come away when they should," says ${M}.`) : t(`"It'll be running hard when they come off, sir," says ${M}. "They'll have a long pull of it."`, `"They'll come off into the thick of the stream, sir," says ${M}, "and it'll set them a long way down before they reach us."`);
     return w === "aground" ? t(`"Then they'll come back to the boats, sir, and find them a quarter of a mile from the sea," says ${M}, and writes the hour on the edge of the chart.`, `"That's the bottom of the tide, sir," says ${M}. "I'd want some strong backs left with the boats."`)
@@ -136,7 +156,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   for (const h of HOURS) act(`at-${h}`, toldOf(NUMBER, plans.filter((p) => p.hour === h), (p) => [water(h, p.beach)]), sets("hour", h));
   // What else there is to be said of the hour that he has named: that they will walk home by daylight, and that she will be late at the cove.
   const ofTheHour: Line[] = [
-    ...toldOf(NUMBER, plans, (p) => [byDaylight(n, p) ? t(`"It'll be getting light before we're off, sir," says ${one}, "and we'll look very plain on that hillside."`, `"That's a daylight walk home, sir, I ought to say," says ${one}.`) : null]),
+    ...toldOf(NUMBER, plans, (p) => [byDaylight(n, { hour: p.hour, beach: p.beach }) ? t(`"It'll be getting light before we're off, sir," says ${one}, "and we'll look very plain on that hillside."`, `"That's a daylight walk home, sir, I ought to say," says ${one}.`) : null]),
     ...(home ? HOURS.filter((h) => home.late.includes(h) && hoursOf(n).includes(h)).map((h) => line(`"And from ${where} it's ${hoursWords(home.hours)} back to the cove, sir," says ${M}. "If they go in at that hour we'll not be there for the light tomorrow."`, is("hour", NUMBER.hour[h]))) : []),
   ];
 
@@ -145,10 +165,10 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     shows: "battery-table",
     lines: [
       ...ofTheHour,
-      line(t(`"There's the twelve-pounder carronade that ships in the launch's bow, sir," says ${one}. "She could fire grape with it upon anybody who came down to the beach after us. But it takes up the room of eight men, and so ${numberWords(fewer)} would land and not ${numberWords(party.all)}."`,
+      line(t(`"There's the twelve-pounder carronade that ships in the launch's bow, sir," says ${one}. "She could fire grape with it upon anybody who came down to the boats after us. But it takes up the room of eight men, and so ${numberWords(fewer)} would land and not ${numberWords(party.all)}."`,
         `"And the carronade for the launch, sir?" says ${one}. "It's ${numberWords(fewer)} to land with it, and not ${numberWords(party.all)}, as it was before."`)),
       ...(n.force >= 4 && n.site.tide === "ledge" ? [line(t(`"That's half a ton of iron in her bow, sir," says ${M}, "and she'll have to lie at that ledge with it, in what swell there is."`, `"She'll be heavy forward with it, sir," says ${M}, "and there's a swell at that ledge."`))]
-        : dries ? [line(t(`"And half a ton more of her to shove down the beach, sir, if the water leaves her," says ${M}.`, `"She's a heavy boat to shove off with that in her, sir," says ${M}.`))] : []),
+        : dries ? [line(t(`"And half a ton more of her to shove down the sand, sir, if the water leaves her," says ${M}.`, `"She's a heavy boat to shove off with that in her, sir," says ${M}.`))] : []),
     ],
     says: [{ act: "gun-bow", words: t("Ship it in the launch.", "Yes. Have it put in her.") }, { act: "gun-ship", words: t("Leave it in the ship.", "No. We'll keep the room for men.") }],
     next: [{ to: "stay" }],
@@ -160,11 +180,11 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   moments.stay = {
     shows: "battery-table",
     lines: [
-      line(t(theirs ? `"That leaves the boats, sir," says ${one}. "I could do with every one of them at the wall."` : `"That leaves the boats, sir," says ${one}. "I could do with every man of the party at the wall."`, `"And the boats, sir?" says ${one}. "It's ten men at the wall or ten men on the beach, as it was before."`)),
-      line(t(`"And when you come down with half the country behind you," says ${M}, "you could do with a boat."`, `"As it was before," says ${M}, "I say the beach."`)),
-      line(mate ? t(`The master's mate has been sent for, and stands inside the door in the hope of being given something better to do than to sit in a boat.`, `The master's mate has come without being sent for, and has his pistols on.`) : t(`${Two} has begun to study the beams over his head, for he can see already who is to be left on the beach.`, `"I've minded a boat before now, sir," says ${two}, with a great effort.`)),
+      line(t(theirs ? `"That leaves the boats, sir," says ${one}. "I could do with every one of them at the wall."` : `"That leaves the boats, sir," says ${one}. "I could do with every man of the party at the wall."`, `"And the boats, sir?" says ${one}. "It's ten men at the wall or ten men with the boats, as it was before."`)),
+      line(t(`"And when you come down with half the country behind you," says ${M}, "you could do with a boat."`, `"As it was before," says ${M}, "I say the boats."`)),
+      line(mate ? t(`The master's mate has been sent for, and stands inside the door in the hope of being given something better to do than to sit in a boat.`, `The master's mate has come without being sent for, and has his pistols on.`) : t(`${Two} has begun to study the beams over his head, for he can see already who is to be left with the boats.`, `"I've minded a boat before now, sir," says ${two}, with a great effort.`)),
     ],
-    says: [{ act: "stay-many", words: t(`${Two} shall have the boats, and ten men with him.`, `Ten men on the beach, and ${two} with them.`) }, { act: "stay-few", words: t("Two boat-keepers. Every other man goes up.", "Take them all up. The boat-keepers must do what they can."), when: bare }, { act: "stay-few", words: t("Only the four who serve the gun. Every other man goes up.", "Take them all up, but the four for the gun."), when: armed }],
+    says: [{ act: "stay-many", words: t(`${Two} shall have the boats, and ten men with him.`, `Ten men with the boats, and ${two} over them.`) }, { act: "stay-few", words: t("Two boat-keepers. Every other man goes up.", "Take them all up. The boat-keepers must do what they can."), when: bare }, { act: "stay-few", words: t("Only the four who serve the gun. Every other man goes up.", "Take them all up, but the four for the gun."), when: armed }],
     next: [{ to: "work" }],
   };
   const atWall = (all: number, when: When) => line(theirs ? t(`"That's ${countWords(all - 10)} for the battery, then," says ${one}, and rules a line across the list.`, `"${cap(countWords(all - 10))} at the wall, sir," says ${one}. "I've gone in with fewer."`) : t(`"That's ${countWords(all - 10)} for the battery, then," says ${one}, and rules another line above the first.`, `"${cap(countWords(all - 10))} of us, sir," says ${one}. "I've gone in with fewer."`), when);
@@ -191,6 +211,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   };
 
   // They go; and from the ship there is a wall to look at.
+  /** Which of the signs each of these plans comes to, asked where any of them may be his. */
+  const signs = (at: readonly RaidPlan[]) => (["lights", "quiet", "muskets", "nothing"] as const).flatMap((s) => { const of = at.filter((p) => signOf(n, p) === s), when = only(NUMBER, of, at); return of.length ? [{ to: s as string, ...(when ? { when } : {}) }] : []; });
   const leaves = (h: LandingHour) => set ? clock(n.at! - 0.5) : `half past ${{ early: "six", midnight: "eleven", late: "three" }[h]}`;
   moments.away = {
     shows: "battery-away",
@@ -204,8 +226,29 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       line(t(`"Two lanterns on the wall, side by side, when we have it, sir," says ${one}. "And two rockets from you, if you want us back before we've done."`, `"Lanterns from us, sir, and rockets from you, as it was last time," says ${one}, with one leg over the side.`)),
     ],
     says: [{ act: "lanterns", words: t(`I'll look for your lanterns, ${one}.`, `I'll be watching the wall, ${one}.`) }, { act: "be-quick", words: t(`Don't be long about it, ${one}.`, `Come straight back, ${one}.`) }],
-    next: (["lights", "quiet", "muskets", "nothing"] as const).flatMap((s) => { const of = plans.filter((p) => signOf(n, p) === s); const when = only(NUMBER, of, plans); return of.length ? [{ to: s as string, ...(when ? { when } : {}) }] : []; }),
+    next: [...(looked1st.length ? [{ to: "jetty-seen", when: is("ahead", 1) }] : []), ...signs(plans.filter((p) => !p.look))],
   };
+  // The jolly boat comes back with word of the jetty, and he may still have them land elsewhere, or not at all.
+  if (looked1st.length) {
+    moments["jetty-seen"] = {
+      shows: "battery-dark",
+      lines: [
+        line(t(`The launch and the cutter lie upon their oars a little way off, and in something over half an hour the jolly boat comes back to the ship and under your quarter, with ${two} standing up in her.`, `You hear the jolly boat before you see her, for half an hour has gone and everybody on deck has been listening for her oars, and then she is under the quarter, and ${two} is looking up at you.`)),
+        line(seenAtJetty(n) === "wrong" ? t(`"The man's there with his lantern, sir," says ${two}, "and there are others with him. One of them coughed, behind the nets, and was told to hold his tongue, and I saw the light upon a bayonet."`, `"There are men lying along the back of that jetty, sir," says ${two}. "I could smell their pipes, and one of them let his musket fall upon the stones. The fisherman was holding up a lantern to us all the time."`)
+          : t(`"The man's there, sir, at the end of it, with his lantern," says ${two}. "I saw nobody with him, and heard nobody. I couldn't see into the houses."`, `"There's one man on it, sir, sitting upon a heap of net," says ${two}. "We lay there for five minutes and heard nobody else, and that's all that I can tell you."`)),
+        ...(seenAtJetty(n) === "wrong" ? [line(t(`"If they're sitting up for us at the jetty, sir, they'll be sitting up in the battery too," says ${M}.`, `"Somebody has told them, then, sir," says ${M}, "and I suppose that he has told the battery."`))] : []),
+      ],
+      says: [{ act: "go-on", words: t("Go in by the jetty, then.", "Then land them there.") }, { act: "strand-instead", words: t("Not there. Land on the strand, and go up past the houses.", "No. They're to land on the strand.") }, { act: "bring-back", words: t("Call the boats back. Nobody is to land tonight.", "Bring them back to the ship, all of them.") }],
+      next: [{ to: "turned", when: is("look", NUMBER.look.off) }, ...signs(looked1st.filter((p) => p.look !== "off"))],
+    };
+    act("go-on", [line(t(`"Aye aye, sir," says ${two}, and the jolly boat goes back into the dark to tell the others.`, `"Aye aye, sir. I'll tell ${one}," says ${two}, and shoves off.`))], sets("look", "on"));
+    act("strand-instead", [line(t(`"The strand, sir," says ${two}. "It's no great way from the one to the other."`, `"Then they must get their feet wet, sir," says ${two}, and tells his men to give way.`))], sets("look", "strand"));
+    act("bring-back", [line(t(`"I'll go and fetch them, sir," says ${two}, and you cannot tell from his voice what he thinks of it.`, `"Back to the ship, sir," says ${two}. "I'll tell them."`))], sets("look", "off"), sets("then", "wait"));
+    moments.turned = { shows: "battery-dark", lines: [
+      line(t(`The boats are alongside within the half-hour, and the people come up the side with the strips of canvas still tied round their arms. The lantern at Le Portrieux burns for a long while after that, and then somebody puts it out.`, `They come back as quietly as they went, and ${one} counts them up the side, and has the same number at the end that he began with.`)),
+      line(t(`"Nobody's hurt, sir," says ${M}, "and we've had a look at it."`, `"I'd sooner lose a night than the boats, sir," says ${M}.`)),
+    ] };
+  }
   act("lanterns", [line(t(`"I'll have them up as soon as the place is ours, sir," says ${one}.`, `"So shall we, sir," says ${one}, "from the other side."`))]);
   act("be-quick", [line(t(`"I've told the cook to keep the coppers hot, sir," says ${one}, and goes down after his men.`, `"As quick as I can, sir," says ${one}, and is gone.`))]);
 
@@ -225,9 +268,9 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
   };
   /** Where each plan goes when he has said what he will do. */
   const deckOf = (p: RaidPlan, c: RaidCame): string => (c.went === "called" ? "called" : c.state === "destroyed" ? "blown" : c.state === "spiked" ? "spiked" : c.went) + (c.chased ? "-chased" : "");
-  const came = new Map(plans.map((p) => [p, comesOf(n, p)])), decks = [...new Set(plans.map((p) => deckOf(p, came.get(p)!)))];
+  const came = new Map(landing.map((p) => [p, comesOf(n, p)])), decks = [...new Set(landing.map((p) => deckOf(p, came.get(p)!)))];
   for (const s of ["lights", "quiet", "muskets", "nothing"] as const) {
-    const of = plans.filter((p) => signOf(n, p) === s); if (!of.length) continue;
+    const of = landing.filter((p) => signOf(n, p) === s); if (!of.length) continue;
     moments[s] = {
       shows: SIGNS[s].shows,
       lines: [...SIGNS[s].lines.map((w) => line(w)), line(s === "nothing"
@@ -247,7 +290,7 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     blown: ["battery-fire", t(`You see the wall quite plainly, with every stone in it, and then there is no wall. The noise comes after, and then for some time things fall into the water, and the boats come out with the light still going down behind them.`, `There is a thump that you feel in the deck before you hear it, and ${where} stands up red out of the dark, and lies down again. Some minutes later there are oars.`)],
     "blown-chased": ["battery-fire", t(`The magazine goes up, and by the light of it you see your own people running down to the boats, and a line of others at the top of the slope, who stop to fire and then run after them.`, `The flash shows you everything at once: the boats, and the party strung out on its way down to them, and a great many men behind it who are not yours.`)],
     spiked: ["battery-dark", t(`After the best part of an hour there are oars, and nothing behind them but the dark. From here you would not know that anything had been done at all.`, `They are alongside again before you had looked for them, and ${where} is as black as if nobody had ever been there.`)],
-    "spiked-chased": ["battery-beach", t(`The next that you see of them is muskets, which begin at the top of the slope and come down it by stages to the water's edge. The boats put off with men still climbing into them.`, `There is firing on the beach. It goes on until the boats are well out, and then there is one more musket, by itself, from somebody who had not been ready.`)],
+    "spiked-chased": ["battery-beach", t(`The next that you see of them is muskets, which begin at the top of the slope and come down it by stages to the water's edge. The boats put off with men still climbing into them.`, `There is firing along the water. It goes on until the boats are well out, and then there is one more musket, by itself, from somebody who had not been ready.`)],
     beaten: ["battery-dark", t(`They come back sooner than they should, with the oars out of time, and nothing has been shown upon the wall.`, `There is some more firing, which does not last, and after it the boats. You count them before you count anything else.`)],
     lost: ["battery-dark", t(`It is a long while before there are oars, and they come from a part of the shore where nobody had been looking for them.`, `The boats come back as quietly as they went, and a good deal later, and nobody on shore has stirred.`)],
     "lost-chased": ["battery-beach", t(`It is light enough to see them when they come down, and they are not alone, for there are people on the path above them, and some of those have muskets.`, `The day has begun to come before they do, and somebody on the cliff has seen them, and is firing at them as fast as he can load.`)],
@@ -255,8 +298,8 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     "called-chased": ["battery-beach", t(`They come down, and others come down behind them, firing, and the last boat is shoved off by men standing up to their necks in the sea.`, `The firing begins at the wall and follows them to the water, and it is not until they are half-way to the ship that it leaves them.`)],
   };
   for (const d of decks) {
-    const ask = d.startsWith("blown") ? t(`That was well done, ${one}.`, `I saw it, ${one}. I think that they saw it in Jersey.`) : d.startsWith("lost") ? t(`Where have you been, ${one}?`, `What became of you, ${one}?`) : t(`What happened, ${one}?`, `Tell me, ${one}.`), of = plans.filter((p) => deckOf(p, came.get(p)!) === d);
-    moments[d] = { shows: DECK[d]![0], lines: [line(DECK[d]![1])], says: [{ act: `ask-${d}`, words: ask }], next: [{ to: `told-${d}` }] };
+    const ask = d.startsWith("blown") ? t(`That was well done, ${one}.`, `I saw it, ${one}. I think that they saw it in Jersey.`) : d.startsWith("lost") ? t(`Where have you been, ${one}?`, `What became of you, ${one}?`) : t(`What happened, ${one}?`, `Tell me, ${one}.`), of = landing.filter((p) => deckOf(p, came.get(p)!) === d);
+    moments[d] = { shows: DECK[d]![0], lines: d === "called-chased" && places.includes("jetty") ? toldOf(NUMBER, of, (p) => [landsBy(p) === "jetty" ? t(`They come down, and others come down behind them, firing, and you see the last of your people run the whole length of the jetty and jump.`, `The firing begins at the wall and follows them down the road, and it is not until they are half-way to the ship that it leaves them.`) : DECK[d]![1]]) : [line(DECK[d]![1])], says: [{ act: `ask-${d}`, words: ask }], next: [{ to: `told-${d}` }] };
     // The first thing that is said answers him, whoever says it.
     const split = (first: boolean) => (p: RaidPlan) => { const all = story(p), i = all.findIndex((x) => !!x); return all.map((x, k) => (first === (k === i) ? x : null)); };
     act(`ask-${d}`, toldOf(NUMBER, of, split(true), "battery-back"));
@@ -269,8 +312,11 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
     const arrives = dead ? t(`They hand ${one} up in a boat's sail, and the gunner makes the report, because nobody is left who saw more of it.`, `${One} is brought up the side under his own coat, and the gunner makes the report.`) + (c.fought || c.chased ? t(` "He was in front of us, sir," he says. "He always was."`, ` "It was very quick, sir," he says.`) : t(` "There was one shot fired in the whole place, sir," he says, "and he had it."`, ` "It was the only shot that they fired, sir," he says.`))
       : c.leader ? t(`${One} is hoisted in, sitting in a bowline with one boot off, and has begun his report before his head is level with the rail.`, `${One} comes in over the side like a cask, with his leg lashed to a boat-stretcher, and salutes you with the wrong hand.`) : null;
     const lit = astray && p.then === "light" ? t(`"We were walking away from it, sir, as fast as we could go," says ${him}, "until we saw your light."`, `"We'd been twice round the same field, sir," says ${him}, "and then there you were, lit up behind us."`) : null;
-    const castle = n.battery === "la-latte", far = p.beach === "far";
+    const castle = n.battery === "la-latte", far = p.beach === "far", J = landsBy(p) === "jetty", sold = !!n.jetty?.sold;
     const entry = c.went === "lost" ? t(`"We never saw it, sir," says ${him}. "There was a lane, and a wall, and another lane, and at the end of that we were looking at our own boats."`, `"We couldn't find it, sir," says ${him}. "We were four hours in those lanes, and never came to a wall that I knew."`)
+      : J && sold ? (c.went === "beaten" ? t(`"They were waiting for us, sir," says ${him}. "They let the first boat land its people upon the stones, and then there were thirty muskets behind the nets, all at once. That man had sold us."`, `"He had sold us, sir," says ${him}. "He took our rope, and made it fast, and walked away, and then they fired. They'd been waiting for us behind the fish-house."`)
+        : helped ? t(`"They were waiting for us on the jetty, sir, for that man had sold us," says ${him}. "They had us pinned upon the stones, until your twenty landed behind them."`, `"We'd been sold, sir," says ${him}. "They were waiting for us at the jetty, and I don't think that we should have got off it but for your twenty."`)
+        : t(`"They were waiting for us, sir, for that man had sold us," says ${him}. "But they fired all together, and before they could load again we were among them, and they ran up the road with us behind them."`, `"We'd been sold, sir," says ${him}. "They were waiting for us behind the nets, and they had the one volley, and after that it was who could get to the battery first."`))
       : c.went === "beaten" ? (did === "woke" ? t(`"They had all turned out to look at your light, sir," says ${him}, "and so there were twenty muskets on the wall when we came to it. We tried it twice."`, `"We were in the ditch when your light went up, sir," says ${him}. "They came out on the wall to see what it was, and saw us."`) : c.seen ? t(`"They had seen the boats come in, sir," says ${him}. "There were twenty muskets on the wall before we were half-way to it. We tried it twice, and ${theirs ? `${K} would have tried it a third time, and I would not have it` : "I'd not enough men on their legs to try it again"}."`, `"They had a gun run round to the landward side, sir, and a lantern hung out for them to see us by," says ${him}. "It was no use, and I took them back to the boats."`)
         : castle && !far ? t(`"The ladders were four feet too short, sir," says ${him}, "and I found it out on the top of one."`, `"The first ladder broke, sir," says ${him}, "and they heard it."`)
         : castle && p.hour === "late" ? t(`"The bridge came down for the bread, sir," says ${him}, "and we were half-way over it when it went up again."`, `"The woman saw us before she came to the bridge, sir," says ${him}, "and dropped the bread, and screamed."`)
@@ -287,6 +333,9 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       : c.state === "destroyed" ? t(`"The guns are burst, sir, and you'll have seen the rest of it for yourself."`, `"They're burst, sir, and the place is open to the sky. I don't hear very well just now, sir, if you were speaking."`)
       : c.went === "beaten" && p.then === "signal" ? t(`"I was glad of the rockets, sir. They saved me from having to decide it."`, `"We were half-way down when you called us, sir."`)
       : c.went === "beaten" && p.then === "more" ? t(`"Your twenty met us on the way down, sir, and were of some use in carrying."`, `"The twenty came up just in time to help us down again, sir."`) : null;
+    /** The jetty: how they were met there by a man who kept his word; and, if he did not and they landed elsewhere, where some of those had come from who fought them. */
+    const met = J && !sold ? t(`"He was there, sir, and took our rope himself, and nobody got a wet foot."`, `"We walked up that jetty like passengers, sir. The man shook hands with every one of us."`)
+      : sold && !J && c.went !== "lost" && (c.fought || c.chased) ? t(`"There were soldiers down at the jetty, sir, and they came along to us when they heard it."`, `"Some of those who fired on us had come up from the jetty, sir. They'd been put there to wait for us, I think."`) : null;
     /** What came of the thing that he did himself, where nothing has been said of it yet. */
     const aid = did === "mistook" ? t(`"Your twenty came up behind us in the dark, sir, and for a minute we took each other for Frenchmen."`, `"I'm sorry to say that the twenty fired on us, sir. Somebody had lost his white rag."`)
       : did === "held" ? t(`"There was a company upon our heels, sir, until your twenty stood up on each side of the path and fired into it. After that we walked."`, `"Whoever was coming down behind us, sir, met your twenty first, and went back."`)
@@ -302,10 +351,11 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       : c.fought ? t(`"Sir Edmund's marines went over that ditch as if it had been a parade, sir."`, `"The ${sergeant}'s marines were the first of us inside, sir, and I'd like Sir Edmund to hear of it."`)
       : t(`"The ${sergeant} had the garrison drawn up in two ranks, sir, and found fault with their buttons."`, `"I left the ${sergeant}'s marines at the gate, sir, and nobody came near it."`);
     /** The launch's carronade, upon those who followed them down. */
-    const gunned = c.fired === "carronade" ? t(`"They were close behind us, sir, until the launch fired, and after that they kept to the top of the beach."`, `"I was glad of the gun in the launch, sir. They lay down behind the bank when it fired, and that let the last of us get in."`) : null;
+    const gunned = c.fired === "carronade" ? t(`"They were close behind us, sir, until the launch fired, and after that they kept to the top of the ${J ? "road" : "beach"}."`, `"I was glad of the gun in the launch, sir. They lay down behind ${J ? "a wall" : "the bank"} when it fired, and that let the last of us get in."`) : null;
     const off = c.boat && p.gun ? t(`"One of the boats was hard on the sand when we came down to them, sir. She's there still."`, `"They were on our heels, sir, and we had to leave one of the boats where the tide had left her."`)
       : c.boat ? t(`"The boats were dry when we came to them, sir, with half a company behind us, and two men can't shift a launch. We got two of them down to the water, and left the third."`, `"They were on our heels, sir, and one of the boats was hard on the sand. She's there still."`)
-      : c.chased && c.went !== "lost" ? (p.stay === "many" ? t(`"They followed us down, sir, but ${two} had the boats afloat, and his ten men lying in the weed with their muskets, and nobody cared to come any nearer than that."`, `"${Two} kept them off the beach for us, sir, until the last man was in. I'd like that to be written down."`) : did === "covered" || gunned ? null : t(`"They were on the beach as soon as we were, sir, and we went into the boats head first."`, p.then === "more" ? `"They came down after us, sir, and ${theirs ? "every one" : "all seventy"} of us wanted to be in the same boat."` : `"There was nobody to cover us at the boats, sir, and we had to turn round and do it for ourselves."`))
+      : c.chased && c.went !== "lost" ? (p.stay === "many" && J ? t(`"They followed us down, sir, but ${two} had the oars out, and his ten men lying behind the wall of the jetty with their muskets, and nobody cared to come out along the stones."`, `"${Two} held the end of the jetty for us, sir, until the last man was in. I'd like that to be written down."`)
+        : p.stay === "many" ? t(`"They followed us down, sir, but ${two} had the boats afloat, and his ten men lying in the weed with their muskets, and nobody cared to come any nearer than that."`, `"${Two} kept them off the beach for us, sir, until the last man was in. I'd like that to be written down."`) : did === "covered" || gunned ? null : t(`"They were on the ${J ? "jetty" : "beach"} as soon as we were, sir, and we went into the boats head first."`, p.then === "more" ? `"They came down after us, sir, and ${theirs ? "every one" : "all seventy"} of us wanted to be in the same boat."` : `"There was nobody to cover us at the boats, sir, and we had to turn round and do it for ourselves."`))
       : dries && c.went !== "lost" && p.stay === "few" && waterOff(n, p) === "aground" ? t(`"We had to carry the boats to the sea, sir, the whole quarter of a mile."`, `"We walked the boats down to the water, sir. It's farther than it looks."`) : null;
     const missing = c.missing ? t(`"${cap(many(c.missing))} had not come down when we put off, sir, and I couldn't wait for them."`, `"There are ${numberWords(c.missing)} left ashore, sir. We went back up the beach and called."`) : null;
     const hurt = c.leader === "wounded" ? c.wounded - 1 : c.wounded, killed = dead ? c.killed - 1 : c.killed, besides = c.leader ? " besides" : "";
@@ -318,13 +368,13 @@ export function storming(n: RaidNight, company: Company, date: string, { guarded
       : c.went === "beaten" ? t(`"It's still there, sir," says ${M}, with the glass to his eye, though he can have nothing to see.`, `"Well, they've been woken, sir, and that's something," says ${M}.`)
       : c.chased || c.fought ? t(`"They've seen us now, sir," says ${M}, "for whatever that was worth."`, `"They'll be talking of it at Saint-Brieuc by breakfast, sir," says ${M}.`)
       : c.went === "lost" ? t(`"I'll have a sketch made of those lanes, sir," says ${M}, "as far as anybody can remember them."`, p.then === "signal" ? `"They'll be asking one another at breakfast what the rockets were for, sir," says ${M}.` : `"Nobody on shore will ever know that we were there, sir," says ${M}. "I can't tell whether that's good or bad."`) : t(`"They'll be counting their guns over, sir, and wondering," says ${M}.`, `"There are other nights, sir," says ${M}.`);
-    return [arrives, lit, entry, work, aid, beside, off, gunned, missing, cost, whose && `"${whose}, sir."`, bodies, last];
+    return [arrives, lit, entry, met, work, aid, beside, off, gunned, missing, cost, whose && `"${whose}, sir."`, bodies, last];
   }
 
   const book: Book = {
     id: "battery", title: `The battery at ${where}`, place: `The ${company.ship}'s cabin, ${date}`, enter: "Go below", leave: "Go below",
     opens: "battery-chart", with: "first-lieutenant", names: { captain: company.captain, ship: company.ship }, gallery: {}, facts: {}, trials: [{ words: `The night of ${date}`, facts: {} }],
-    counts: { stop: { from: 0 }, beach: { from: 0 }, hour: { from: 0 }, gun: { from: 0 }, stay: { from: 0 }, work: { from: 0 }, then: { from: 0 } },
+    counts: { stop: { from: 0 }, beach: { from: 0 }, hour: { from: 0 }, ahead: { from: 0 }, look: { from: 0 }, gun: { from: 0 }, stay: { from: 0 }, work: { from: 0 }, then: { from: 0 } },
     first: "beach", moments, acts, goals: [],
     ends: [{ id: "cancelled", when: is("stop", 1), lines: [] }, { id: "settled", when: { count: "then", least: 1 }, lines: [] }, { id: "guarded", lines: [] }], after: [],
   };

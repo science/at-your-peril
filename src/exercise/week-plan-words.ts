@@ -7,11 +7,12 @@ import { numberWords } from "../core/words.ts";
 import { place } from "../coast/places.ts";
 import { districtOf, type DistrictId, type Station } from "./week-bay.ts";
 import { BATTERY_NAMES, reporter, WEEKDAYS } from "./week-day.ts";
-import { moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
+import { dayOf, moonAt, sunAt, timeWords, type Leg, type Until } from "./week-hours.ts";
 import { advised, batteryAt, isWrong, reckon, tideGoes, landingTakes, type Home, type Plan, type Reckoned, type Why } from "./week-legs.ts";
 import { hoursWords } from "./week-chart.ts";
 import { THEIR_OFFICER } from "./royalists.ts";
 import { SITES } from "./storming.ts";
+import { maySpeak, PURSES, wetWords } from "./week-jetty.ts";
 import type { Week } from "./week.ts";
 
 /** Where a passage goes, or where she lies. */
@@ -38,6 +39,7 @@ export function legWords(week: Week, leg: Leg): string {
     case "wait": return `Stand off and wait ${typeof leg.until === "object" ? `until ${hourWords(week, leg.until.at, 1e6)}` : UNTIL[leg.until]}`;
     case "land": return `Land the party against ${BATTERY_NAMES[leg.battery] ?? leg.battery}`;
     case "boats": return `Send in the boats for ${vessel(week, leg.temptation)}`;
+    case "speak": return `Put a man ashore at Le Portrieux with ${numberWords(leg.louis)} louis, to speak with the fishermen`;
     case "home": return "Back to the cove, and keep out of sight until she is wanted";
   }
 }
@@ -61,9 +63,9 @@ const speaker = (week: Week) => (week.royalists?.fit ? THEIR_OFFICER : reporter(
 export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boolean }[] {
   const one = reporter(week), at = placeNamed(r.leg), sir = speaker(week) === THEIR_OFFICER ? "Captain" : "sir", blind = r.why.includes("unseen"), takes = r.leg.kind === "land" ? landingTakes(r.leg.battery, "far", blind) : 0;
   const say: Record<Why, () => string> = {
-    daylight: () => r.leg.kind === "boats" ? `${one}: In broad day, sir? They'd watch the boats the whole way in, and be waiting for them.` : `${speaker(week)}: At that hour it is broad day, ${sir}. They will see us before we are out of the boats, and shoot us down upon the beach.`,
-    dusk: () => `${one}: There'd be light enough still for them to see the boats come in, sir.`,
-    "light-back": () => `${one}: It would be light before we were off again, sir, and we'd have them behind us to the water's edge.`,
+    daylight: () => r.leg.kind === "speak" ? `${one}: A stranger who walks up that road by daylight will be asked his business, sir. It must be dark.` : r.leg.kind === "boats" ? `${one}: In broad day, sir? They'd watch the boats the whole way in, and be waiting for them.` : `${speaker(week)}: At that hour it is broad day, ${sir}. They will see us before we are out of the boats, and shoot us down upon the beach.`,
+    dusk: () => r.leg.kind === "speak" ? `${one}: Somebody might see the boat still at that hour, sir.` : `${one}: There'd be light enough still for them to see the boats come in, sir.`,
+    "light-back": () => r.leg.kind === "speak" ? `${one}: It would be light before he was off again, sir.` : `${one}: It would be light before we were off again, sir, and we'd have them behind us to the water's edge.`,
     "too-dark": () => r.leg.kind === "show" ? `${one}: They'd not see us at that hour, sir.` : `${one}: There'd be nothing to be seen at that hour, sir. We'd want daylight for it.`,
     sea: () => `Master: No boat can land on this coast in today's wind, sir.`,
     hands: () => `${one}: We've not the hands to land a party, sir, and work the ship as well.`,
@@ -77,6 +79,9 @@ export function whyWords(week: Week, r: Reckoned): { words: string; wrong: boole
     unseen: () => week.royalists?.fit ? `Master: None of our own people has seen that beach by daylight, sir. The boats may be some time in finding it.` : `${one}: Nobody aboard has seen that beach by daylight, sir, nor the way up from it.`,
     "late-home": () => `Master: If we stay for that, sir, we'll not be back at the cove when we're wanted.`,
     "late-there": () => `Master: We can't be there by that time, sir, with this wind.`,
+    jetty: () => `Master: There'd be water at the jetty at that hour, sir, if you mean to use it.`,
+    "jetty-dry": () => `Master: There'd be no water at the jetty at that hour, sir. That night there is some ${wetWords(week, dayOf(r.from))}.`,
+    "jetty-soon": () => `${one}: The man at the jetty asked for a day to speak to the others, sir. It couldn't be by the jetty at that hour.`,
     past: () => `Master: That hour will be gone by then, sir.`,
   };
   const out = [...r.why].sort((a, b) => Number(isWrong(b)) - Number(isWrong(a))).map((w) => ({ words: say[w](), wrong: isWrong(w) }));
@@ -114,6 +119,7 @@ export function offersAt(week: Week, d: DistrictId, plan: Plan = reckon(week)): 
   return [
     ...(here ? [] : [of({ kind: "sail", to: d })]),
     ...(battery ? [of({ kind: "look", district: d, from: "far" }), of({ kind: "look", district: d, from: "near" }), of({ kind: "land", district: d, battery })] : []),
+    ...(d === "saint-quay" && maySpeak(week) && !week.hours!.legs.some((l) => l.kind === "speak") ? PURSES.map((louis) => of({ kind: "speak", district: d, louis })) : []),
     ...D.harbours.map((harbour) => of({ kind: "harbour", district: d, harbour })), of({ kind: "show", district: d }),
     ...week.temptations.filter((t) => t.district === d && t.known !== undefined && t.state === "there" && t.kind !== "convoy").map((t) => of({ kind: "boats", district: d, temptation: t.id })),
   ];

@@ -5,6 +5,7 @@
  */
 import { counselJudged } from "./council-regard.ts";
 import { derivedSeed, pilotOf, serviceDate, type Career } from "./career.ts";
+import { spent } from "./scenes.ts";
 import type { ServiceEnd } from "../orders/landing.ts";
 import { recordAttempt, recordOutcome, SERVICE_ESTEEM } from "./standing.ts";
 import { createWeek, weekDays, type Choice, type Week } from "./week.ts";
@@ -366,9 +367,11 @@ export function weekKept(c: Career, week: Week): Career {
   }
   const rest = gone.filter((r) => !told.includes(r));
   if (rest.length) happened(out, { when: SERVICE, kind: "men-lost-ashore", who: rest, facts: { marines: 0, seamen: 0 } });
+  // What he gave for the fisherman of the jetty (week-jetty.ts), paid once: a louis is as near as may be a pound.
+  const louis = week.jetty?.paid?.louis, gave = louis !== undefined && c.service?.jettyPaid === undefined; if (gave) out.money = spent(out.money, louis);
   // A raid left to chance and given up for the sea on the beach is as much to his credit as one that he had in hand (T233).
   const l = lastDeed(week), force = l ? week.weather[l.day - 1]!.force : 0, kept = l?.choice.kind === "raid" && l.how === "reported" && l.outcome === "withdrawn" && !l.raid && force >= NO_LANDING_FORCE ? credited(out, force) : out;
-  return { ...kept, service: { ...c.service, week: structuredClone(week) } };
+  return { ...kept, service: { ...c.service, ...(gave ? { jettyPaid: louis } : {}), week: structuredClone(week) } };
 }
 
 /** The six days done: the pickup night is next (J5). */

@@ -50,5 +50,5 @@ export const fitted = (week: Week, plan: Aimed): Choice[] => fits(week, plan).ai
 export const whole = (week: Week, plan: Aimed): Laid => reckon(week, laid(week, plan));
 /** The same, of as much as fits. */
 export const reckoned = (week: Week, plan: Aimed): Laid => reckon(week, legsOf(week, plan));
-/** What he has laid off himself that is to be done, and not only looked at or sailed to. */
-export const aimsLaid = (week: Week): Choice[] => (week.hours?.legs ?? []).map(deedOf).filter((c): c is Choice => !!c && c.kind !== "beach");
+/** What he has laid off himself that is to be done, and not only looked at or sailed to, or spoken for. */
+export const aimsLaid = (week: Week): Choice[] => (week.hours?.legs ?? []).map(deedOf).filter((c): c is Choice => !!c && c.kind !== "beach" && c.kind !== "speak");

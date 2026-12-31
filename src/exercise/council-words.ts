@@ -17,6 +17,7 @@ import { BATTERY_NAMES, dayName, DUSK, EARLIEST, homeward, LATEST, NO_LANDING_FO
 import { deedOf, reckon } from "./week-legs.ts";
 import { hourWords, lengthWords, whyWords } from "./week-plan-words.ts";
 import { patrolWords } from "./week-patrols.ts";
+import { worthTelling } from "./week-jetty.ts";
 import { FEW, FULL, LANDED, onList, partyOf, THEIR_OFFICER } from "./royalists.ts";
 import { choicesLeft, daysOfChoice, newsDeed, newsFrom } from "./week-three.ts";
 import { drawnTo, heardOn, sitUpFor } from "./week-feint.ts";
@@ -61,6 +62,7 @@ export function doing(week: Week, c: Choice): string {
   if (c.kind === "look") return `look into ${place(c.harbour).name}`;
   if (c.kind === "raid") return `go in against ${battery(c.battery)}`;
   if (c.kind === "beach") return `look at the landing at ${districtOf(c.district).name}`;
+  if (c.kind === "speak") return "put a man ashore to speak with the fishermen at Le Portrieux";
   const t = week.temptations.find((y) => y.id === c.temptation)!;
   return t.kind === "convoy" ? `go after the convoy in ${place(t.harbour).name}` : `cut out the ${vesselOf(t.kind)} in ${place(t.harbour).name}`;
 }
@@ -284,8 +286,10 @@ function frenchMatter(x: Ctx, idle: boolean): Line[] {
 
 function pilotMatter(x: Ctx, idle: boolean): Line[] {
   const r = nameOf(x, "pilot"), told = x.facts.find((f) => f.id === "told"); if (!r) return [];
-  if (told) return line(x.pick("pilot-told", [`${r} has been reading the coast upside down from his side of the table. "Three weeks ago there was a ${told.kind === "gun-boat" ? "gun-boat" : "privateer lugger"} in ${place(told.harbour!).name}, Captain," he says. "I had it in Gorey, from the man who sold them their potatoes."`, `"You have not been to see about ${place(told.harbour!).name}, Captain," says ${r}.`]), r, "remembering");
-  return !idle ? [] : line(x.pick("pilot-idle", [`${r} has nothing to tell you this morning, and says so. If you want to know of any place on that shore, he says, you have only to ask him.`, `${r} has nothing to add to what he has told you, and eats his breakfast.`]), r, "plain");
+  const jetty = !nameOf(x, "royalist") && worthTelling(x.week) ? line(x.pick("jetty", [`"There is a jetty of stone at Le Portrieux, Captain, ten minutes by the road from the battery of Saint-Quay," says ${r}. "It has water for three hours on each side of the tide, and a fisherman to keep it. I have paid him for eight years to be deaf when I come in, and I suppose that he could be paid to be deafer."`]), r, "remembering") : [];
+  if (jetty.length) idle = false;
+  if (told) return [...jetty, ...line(x.pick("pilot-told", [`${r} has been reading the coast upside down from his side of the table. "Three weeks ago there was a ${told.kind === "gun-boat" ? "gun-boat" : "privateer lugger"} in ${place(told.harbour!).name}, Captain," he says. "I had it in Gorey, from the man who sold them their potatoes."`, `"You have not been to see about ${place(told.harbour!).name}, Captain," says ${r}.`]), r, "remembering")];
+  return !idle ? jetty : line(x.pick("pilot-idle", [`${r} has nothing to tell you this morning, and says so. If you want to know of any place on that shore, he says, you have only to ask him.`, `${r} has nothing to add to what he has told you, and eats his breakfast.`]), r, "plain");
 }
 
 function surgeonMatter(x: Ctx): Line[] {
@@ -313,6 +317,8 @@ function royalistMatter(x: Ctx): Line[] {
   if (n && doneNothing(week)) out.push(...line(x.pick("theirs-ask-again", [`"They have asked me again this morning, Captain," says ${k}, "and I have no more ways of telling them to wait."`]), k));
   else if (!dead && n && landed(week)) out.push(...line(x.pick("theirs-again", [`"My people have been ashore in France, Captain," says ${k}, "and this morning they have all asked me when they may go again."`]), k));
   else if (!dead && !week.alarmed && n) out.push(...line(x.pick("theirs-ask", [`${k} has shaved, which nobody else at the table has had time to do. "My people have asked me already when they are to be landed, Captain," he says, "and I have told them that I will ask you."`]), k));
+  // Something that he knows, and is not advising: said once in the week (week-jetty.ts; T290, WP7).
+  if (worthTelling(week)) out.push(...line(x.pick("jetty", [`"There is one thing that I know of Saint-Quay, Captain," says ${k}. "At Le Portrieux, ten minutes by the road from the battery, there is a jetty of stone, where the fishermen land. The harbour dries, but there is water at it for three hours on each side of the tide. The man who keeps it has let people ashore there before now, by night, for money. One of my people is his cousin."`]), k));
   return out;
 }
 

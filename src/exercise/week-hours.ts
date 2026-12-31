@@ -8,6 +8,7 @@ import type { LatLon } from "../core/geo.ts";
 import { altitude, moonPhase } from "../core/sky.ts";
 import { highWater } from "./cutting-out.ts";
 import { COVE_AT, type DistrictId, type Station } from "./week-bay.ts";
+import type { Louis } from "./week-jetty.ts";
 import { dayEpoch, weekDays, type Week } from "./week.ts";
 
 /** What a wait may be for: daylight, the light going, the dark, the moon down, the tide serving at the place where she lies, or an hour. */
@@ -21,6 +22,8 @@ export type Leg =
   | { kind: "wait"; until: Until }
   | { kind: "land"; district: DistrictId; battery: string; allow?: number }
   | { kind: "boats"; district: DistrictId; temptation: string; allow?: number }
+  /** A man put ashore with money, to speak with the fisherman of the jetty (week-jetty.ts). */
+  | { kind: "speak"; district: DistrictId; louis: Louis }
   | { kind: "home" };
 
 export interface Hours {

@@ -7,6 +7,9 @@
  * nobody has seen, the warships at sea and the weather to come are never in it, nor anything worked out from them
  * (test/exercise/week-chart.test.ts holds it to that).
  */
+import { JETTY_DISTRICT, wetWords, type Jetty } from "./week-jetty.ts";
+import { dayOf } from "./week-hours.ts";
+import { THEIR_OFFICER } from "./royalists.ts";
 import type { LatLon } from "../core/geo.ts";
 import { compassWords } from "../core/angles.ts";
 import { numberWords } from "../core/words.ts";
@@ -98,6 +101,7 @@ export function choiceLabel(week: Week, c: Choice): string {
   if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
   if (c.kind === "raid") return `Raid ${BATTERY_NAMES[c.battery] ?? c.battery}.`;
   if (c.kind === "beach") return `Look at the landing at ${districtOf(c.district).name} from ${c.from === "far" ? "well out" : "close in"}.`;
+  if (c.kind === "speak") return `Put a man ashore at Le Portrieux with ${numberWords(c.louis)} louis, to speak with the fishermen.`;
   const t = week.temptations.find((x) => x.id === c.temptation)!, harbour = place(t.harbour).name;
   if (t.kind === "convoy") return `Go after the convoy in ${harbour} (a corvette guards it, and the orders forbid her).`;
   return `Cut out the ${t.kind === "privateer" ? "privateer lugger" : "gun-boat"} in ${harbour}.`;
@@ -187,11 +191,19 @@ function doneThere(week: Week, l: DayLog): string {
   return `We ${dayDone(l, week)}${saw}.${craft}${l.saw ? ` ${capital(GUARDS[l.saw])} turned out on the shore.` : ""}`;
 }
 
+/** The jetty, once it has been spoken of: what it is, whether the man who keeps it has been paid, and when there is water at it. */
+function jettyFact(week: Week, j: Jetty): string {
+  const tonight = week.day, on = j.paid && dayOf(j.paid.at) >= tonight ? tonight + 1 : tonight, water = wetWords(week, on), hours = water ? ` There is water at it ${on > tonight ? "tomorrow night" : "tonight"} ${water}.` : "";
+  if (j.done) return "The jetty at Le Portrieux can't be used again: they know of it.";
+  if (j.paid) return `The man who keeps the jetty at Le Portrieux has been paid.${hours}`;
+  return `${j.by === "pilot" ? "Renouf" : THEIR_OFFICER} knows of a stone jetty at Le Portrieux, ten minutes by the road from the guns, where a party might be landed if the fisherman who keeps it were spoken to and paid. A louis is most of a month's money to him. The harbour dries.${hours}`;
+}
+
 function knownOf(week: Week, d: District): Fact[] {
   const dated = (day: number) => ({ day, date: dayName(day, false, week.first) });
   const done = week.log.filter((l) => "district" in l.choice && l.choice.kind !== "stand" && l.choice.district === d.id).map((l): Fact => ({ from: "seen", ...dated(l.day), words: doneThere(week, l) }));
   const told = week.known.filter((k) => k.how !== "looked" && k.about === d.id).map((k): Fact => ({ from: k.how as Exclude<Fact["from"], "chart" | "seen">, ...dated(k.day), words: k.text }));
-  return [{ from: "chart", words: printed(d) }, ...[...done, ...told].sort((a, b) => a.day! - b.day!)];
+  return [{ from: "chart", words: printed(d) }, ...[...done, ...told, ...(d.id === JETTY_DISTRICT && week.jetty ? [{ from: "seen" as const, ...dated(week.jetty.day), words: jettyFact(week, week.jetty) }] : [])].sort((a, b) => a.day! - b.day!)];
 }
 
 function unseenOf(week: Week, d: District): string | undefined {

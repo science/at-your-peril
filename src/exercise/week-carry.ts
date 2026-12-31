@@ -11,7 +11,8 @@ import { passDay } from "./week-between.ts";
 import { reporter, turnDay } from "./week-day.ts";
 import { dayOf, daylight, eightOn, endOf, timeWords, type Leg } from "./week-hours.ts";
 import { deedOf, faults, reckon, waitEnds, whereNow } from "./week-legs.ts";
-import { hourWords, stationName } from "./week-plan-words.ts";
+import { maySpeak } from "./week-jetty.ts";
+import { hourWords, stationName, whyWords } from "./week-plan-words.ts";
 import { weekDays, type Choice, type Week } from "./week.ts";
 
 /** Why it has stopped. `ask`: the party or the boats are to go in now. `dark`: there is nothing to be seen at this hour of what he would look at. */
@@ -90,6 +91,12 @@ export function carryOn(week: Week, does: (c: Choice) => unknown): Stopped {
       }
       case "home": return goesHome(week);
       case "land": case "boats": return { why: "ask", leg };
+      // A man put ashore to speak with the fisherman: in the dark, and when a boat can land.
+      case "speak": {
+        if (!maySpeak(week)) { h.legs.shift(); tell(week, `${reporter(week)}: There's nobody to be spoken to there now, sir. That has been settled.`); known = faults(reckon(week)); break; }
+        const first = reckon(week).legs[0]!, not = first.why.filter((w) => w === "daylight" || w === "sea"); if (not.length) { tell(week, ...whyWords(week, { ...first, why: not }).map((w) => w.words)); return { why: "dark" }; }
+        does(deedOf(leg)!); tell(week, week.log.at(-1)!.words); settleUp(week); return { why: "told" };
+      }
       default: {
         if (daylight(week, h.at) < 0.5) { tell(week, `${reporter(week)}: There's nothing to be seen of it at this hour, sir. We must have daylight for that.`); return { why: "dark" }; }
         does(deedOf(leg)!); tell(week, week.log.at(-1)!.words); settleUp(week); return { why: "told" };

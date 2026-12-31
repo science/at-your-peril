@@ -21,11 +21,11 @@ export interface Strip {
   home?: { from: number; to: number; late?: true };
 }
 
-const WORK: Readonly<Record<Leg["kind"], Work>> = { sail: "sail", home: "home", wait: "wait", look: "seen", harbour: "seen", show: "seen", land: "boats", boats: "boats" };
+const WORK: Readonly<Record<Leg["kind"], Work>> = { sail: "sail", home: "home", wait: "wait", look: "seen", harbour: "seen", show: "seen", land: "boats", boats: "boats", speak: "boats" };
 /** A word or two upon the block, for what will not go into it is under the pointer. */
 function short(leg: Leg): string {
   switch (leg.kind) {
-    case "sail": return stationName(leg.to); case "home": return "home"; case "wait": return "wait"; case "look": return "look"; case "harbour": return place(leg.harbour).name; case "show": return "shown"; case "land": return "land"; case "boats": return "boats";
+    case "sail": return stationName(leg.to); case "home": return "home"; case "wait": return "wait"; case "look": return "look"; case "harbour": return place(leg.harbour).name; case "show": return "shown"; case "land": return "land"; case "boats": return "boats"; case "speak": return "a man ashore";
   }
 }
 

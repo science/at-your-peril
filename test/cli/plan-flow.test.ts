@@ -6,6 +6,7 @@ import { readPlan } from "../../src/cli/plan-said.ts";
 import { weekChart } from "../../src/exercise/week-chart.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
 import { lay } from "../../src/exercise/week-legs.ts";
+import { frameOf } from "../../src/exercise/lightbox.ts";
 import { endOf, type Leg } from "../../src/exercise/week-hours.ts";
 
 const WSW = { from: 247, force: 4 };
@@ -108,4 +109,19 @@ describe("the plan for the chart's page", () => {
     const { flow } = open(), key = weekOpen(flow)!.key; weekLine(flow, "sail to saint-quay"); expect(weekOpen(flow)!.key).not.toBe(key); expect(JSON.stringify(weekOpen(flow)!.hours)).not.toMatch(/attention|corvette/);
   });
   it("is absent in a week of three choices, which plays as it did", () => { const { flow } = openWeek(3); expect(weekOpen(flow)!.hours).toBeUndefined(); expect(flow.week.hours).toBeUndefined(); });
+});
+
+describe("the fishermen's jetty at Saint-Quay (T290, WP7)", () => {
+  it("is spoken of at the council, arranged for on one night, and landed at on a later one", () => {
+    const { flow } = open(), { week } = flow; week.weather = week.weather.map(() => ({ from: 180, force: 3 }));
+    expect(say(flow, "speak with the fishermen")).not.toContain("louis"); say(flow, "council"); expect(week.jetty).toBeUndefined(); for (let i = 0; i < 3 && flow.sitting; i++) say(flow, "that will do, gentlemen. i am obliged to you."); expect(flow.sitting).toBeUndefined(); expect(week.jetty).toMatchObject({ by: "royalist" });
+    expect(say(flow, "saint-quay")).toContain("Put a man ashore at Le Portrieux with five louis, to speak with the fishermen."); say(flow, "back"); say(flow, "sail to saint-quay"); say(flow, "wait till dark"); expect(say(flow, "speak with the fishermen")).toContain("five louis or twenty-five?");
+    const laid = say(flow, "put a man ashore with 25 louis for the fishermen"); expect(laid).toContain("may take theirs as well"); say(flow, "rub out"); expect(say(flow, "Put a man ashore at Le Portrieux with twenty-five louis, to speak with the fishermen.")).not.toContain("may take theirs as well");
+    for (let i = 0; i < 4 && !week.jetty!.paid; i++) say(flow, "go"); expect(week.jetty!.paid).toMatchObject({ louis: 25 }); expect(week.log.at(-1)!.words).toContain("He asks for a day"); expect(weekOpen(flow)!.hours!.told.join(" ")).toContain("Le Portrieux");
+    week.jetty!.paid = { at: week.jetty!.paid!.at, louis: 25, sold: true, tells: true };
+    say(flow, "wait till daylight"); say(flow, "wait till dark"); expect(say(flow, "land")).toMatch(/water at the jetty/); for (let i = 0; i < 4 && !flow.asking; i++) say(flow, "go"); expect(flow.asking).toBeDefined(); expect(say(flow, "settle")).toContain("The jetty at Le Portrieux.");
+    const pick = (re: RegExp) => { const f = frameOf(flow.boats!.play), k = f.says.findIndex((w) => re.test(typeof w === "string" ? w : (w as { words: string }).words)); expect(k, `${re} in ${JSON.stringify(f.says)}`).toBeGreaterThanOrEqual(0); return say(flow, String(k + 1)); };
+    pick(/jetty/i); pick(/as we settled/); pick(/look at it first/); pick(/Leave it/); pick(/ten men/); pick(/Burst/); expect(pick(/lanterns/)).toMatch(/bayonet/); expect(pick(/Call the boats back/)).toContain("nobody was landed");
+    expect(week.log.at(-1)).toMatchObject({ outcome: "withdrawn", raid: { went: "turned", settled: true } }); expect(week.killed + week.wounded).toBe(0); expect(week.jetty!.done).toBe(true); expect(say(flow, "saint-quay")).toContain("can't be used again");
+  });
 });

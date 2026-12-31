@@ -9,8 +9,8 @@ import type { DayLog, Week } from "./week.ts";
 export const RESTED = 12;
 /** With no more than so many hours of it they are as weary as they can be; and at the least, short of the twelve, they are half so (ESTIMATES). */
 const NO_REST = 6, AT_LEAST = 0.5;
-/** When a party or the boats that have really been away were last back, by the log; long ago, if they never were. */
-export const lastBack = (week: Week): number => Math.max(-Infinity, ...week.log.filter((l) => l.until !== undefined && (l.choice.kind === "raid" || l.choice.kind === "take") && l.outcome !== "avoided" && (l.raid || l.night || l.led || l.how === "in-hand")).map((l) => l.until!));
+/** When a party or the boats that have really been away were last back, by the log; long ago, if they never were. Those who were called back before they landed have sat in a boat for an hour, and are fit to go again. */
+export const lastBack = (week: Week): number => Math.max(-Infinity, ...week.log.filter((l) => l.until !== undefined && (l.choice.kind === "raid" || l.choice.kind === "take") && l.outcome !== "avoided" && l.raid?.went !== "turned" && (l.raid || l.night || l.led || l.how === "in-hand")).map((l) => l.until!));
 
 /** How weary those are who would leave the ship at an hour: nothing, when they have had their twelve hours; one, when they have had next to none. */
 export function wearyAt(week: Week, at = week.hours?.at ?? 0): number {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { passage } from "../../src/exercise/week-bay.ts";
 import { carryOn, sendIn } from "../../src/exercise/week-carry.ts";
 import { reportDay } from "../../src/exercise/week-day.ts";
-import { clockOf, daylight, eightOn, endOf, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
+import { clockOf, daylight, eightOn, endOf, highOn, nightOn, type Leg } from "../../src/exercise/week-hours.ts";
 import { faults, landingTakes, lay, layAims, reckon, rub } from "../../src/exercise/week-legs.ts";
 import { hintWords } from "../../src/exercise/week-plan-words.ts";
 import { royalistsOf } from "../../src/exercise/royalists.ts";
@@ -37,6 +37,9 @@ describe("the plan reckoned", () => {
     w.targets["saint-quay"] = "destroyed"; expect(reckon(w).legs[0]!.why).toContain("down"); w.targets["saint-quay"] = "standing";
     const dry = [18, 20, 22, 24, 26, 28].filter((t) => { w.hours!.at = t; return reckon(w).legs[0]!.why.includes("no-water"); }); expect(dry.length).toBeGreaterThan(0); expect(dry.length).toBeLessThan(5);
     w.hours!.at = endOf(w) - 5; expect(reckon(w).legs[0]!.why).toContain("late-home"); expect(reckon(w).home.spare).toBeLessThan(0);
+  });
+  it("has the tide of the night itself, on the last nights as on the first (it was fifty minutes out for each day gone)", () => {
+    for (let d = 1; d <= 6; d++) { const w = week([], { station: "saint-quay", day: d }), high = highOn(w, d), at = (t: number) => { w.hours!.at = t; return reckon(w).legs[0]!.why; }; lay(w, QUAY); expect(at(high - 1), `day ${d}`).not.toContain("no-water"); expect(at(high + 5.4), `day ${d}`).toContain("no-water"); expect(at(high - 6.6), `day ${d}`).toContain("no-water"); }
   });
   it("lays off the passage first, and rubs out with it what was to be done at the end of it", () => {
     const w = week(); lay(w, QUAY); lay(w, { kind: "show", district: "frehel" }); lay(w, { kind: "home" });

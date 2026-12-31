@@ -24,7 +24,8 @@ import { alongsideAt, comes, didBoats, hisPlan, HOURS, lostInBoats, nightOf, typ
 import { drawnTo, noiseCounted, sitUpFor } from "./week-feint.ts";
 import { clockOf, dayOf, daylight, endOf, nightOn, timeWords } from "./week-hours.ts";
 import { deedTook, isUnseen, landingSeen, PULL, pullIn } from "./week-legs.ts";
-import { comesOf, didOf, hisRaid, isStormed, landedIn, lostAshoreBy, SITTING_COSTS, type RaidCame, type RaidDid, type RaidNight, raidNightOf, type RaidPlan, tollOf } from "./storming.ts";
+import { bargain, JETTY_BATTERY, jettyTonight, maySpeak, PURSES } from "./week-jetty.ts";
+import { comesOf, didOf, hisRaid, isStormed, landedIn, landsBy, lostAshoreBy, seenAtJetty, SITTING_COSTS, type RaidCame, type RaidDid, type RaidNight, raidNightOf, type RaidPlan, tollOf } from "./storming.ts";
 
 export { NO_LANDING_FORCE, type Choice } from "./week.ts";
 
@@ -73,6 +74,7 @@ function thingsAt(week: Week, d: District): Choice[] {
   return [
     { kind: "show", ...at }, ...d.harbours.map((harbour): Choice => ({ kind: "look", ...at, harbour })),
     ...(shortOfHands(week) ? [] : d.batteries.filter((b) => week.targets[b] === "standing").map((battery): Choice => ({ kind: "raid", ...at, battery }))),
+    ...(d.id === "saint-quay" && maySpeak(week) ? PURSES.map((louis): Choice => ({ kind: "speak", ...at, louis })) : []),
     ...week.temptations.filter((t) => t.district === d.id && t.known !== undefined && t.state === "there").map((t): Choice => ({ kind: "take", ...at, temptation: t.id })),
   ];
 }
@@ -183,6 +185,7 @@ export function raidNightFor(week: Week, c: Extract<Choice, { kind: "raid" }>, l
   return raidNightOf({
     battery: c.battery, day: week.day, first: week.first, weather: week.weather[week.day - 1]!, leaders,
     roused: rousedForRaid(week, c.district), armed: (week.patrols[c.district] ?? []).filter((p) => p !== "chasse-maree").length, strength: Math.max(0, 1 - week.killed / COMPANY), royalists: week.royalists?.fit, warned: week.alarmed, sitting: !!sitUpFor(week, c.district), ...asKnown(week, c.district), weary: wearyAt(week), again: !!beatenAt(week, c.battery),
+    ...(week.jetty && c.battery === JETTY_BATTERY ? { jetty: jettyTonight(week, week.hours!.at + pullIn(isUnseen(week, c.district, week.hours!.at))) } : {}),
   }, diceOf(week));
 }
 
@@ -207,14 +210,15 @@ const BOATS_DID: Readonly<Record<BoatsDid, readonly [guns: string, none: string]
   covered: [" The ship's guns covered them as they came away.", " The ship's guns covered them as they came away."],
   useless: [" The ship had drawn the battery's fire, and it was not enough.", " The ship's broadside did not keep the people on shore quiet for long enough."],
 };
-function raidWords(c: RaidCame, p: RaidPlan, name: string, he: string, did: RaidDid | null, n: Pick<RaidNight, "at" | "day">): string {
-  const at = n.at !== undefined ? timeWords(n.at) : { early: "seven in the evening", midnight: "midnight", late: "four in the morning" }[p.hour], went = `${he} took the party in to ${name} ${byLight(n.day)}, sir, at ${at}, and`;
+function raidWords(c: RaidCame, p: RaidPlan, name: string, he: string, did: RaidDid | null, n: Pick<RaidNight, "at" | "day" | "jetty">): string {
+  const at = n.at !== undefined ? timeWords(n.at) : { early: "seven in the evening", midnight: "midnight", late: "four in the morning" }[p.hour], sold = !!n.jetty?.sold, J = landsBy(p) === "jetty", way = J ? " by the jetty" : p.look === "strand" ? " by the strand" : "", went = `${he} took the party in to ${name}${way} ${byLight(n.day)}, sir, at ${at}, and`;
+  if (c.went === "turned") return `${he} took the boats in towards the jetty at Le Portrieux ${byLight(n.day)}, sir, at ${at}, and the jolly boat went ahead to look at it. ${n.jetty && seenAtJetty(n) === "wrong" ? "There were soldiers lying behind it, with the fisherman holding up his lantern to us. " : "Nobody was seen there but the fisherman. "}The boats came back to the ship, and nobody was landed.`;
   const how = c.went === "lost" ? "never came to it: the way was lost among the lanes, and they came back to the boats."
-    : c.went === "beaten" ? ((n.day ?? 0) > 0.5 ? SEEN_ALL_THE_WAY : c.seen ? "was beaten off: they were awake and ready for us." : "was beaten off, though nobody had seen them until they were at the wall.")
+    : c.went === "beaten" ? ((n.day ?? 0) > 0.5 ? SEEN_ALL_THE_WAY : J && sold ? "was beaten off: there were soldiers waiting for us behind the nets, for the man at the jetty had sold us." : c.seen ? "was beaten off: they were awake and ready for us." : "was beaten off, though nobody had seen them until they were at the wall.")
     : c.went === "called" ? (c.state === "spiked" ? "came off at your signal, with the guns spiked and nothing more done." : "came off at your signal, with nothing done to the guns.")
     : c.went === "cut" ? "carried it; but the soldiers came before the powder was laid, and the guns are only spiked."
     : c.state === "spiked" ? "carried it, and spiked the guns: they'll have them drilled out within the day." : "carried it: the guns burst and the magazine blown.";
-  return `${went} ${how}${c.chased ? ` They were followed to the boats${c.boat ? ", and one of the boats was left there" : ""}.${c.fired === "carronade" ? " The launch fired grape from her bow while they got in." : ""}` : ""}${did ? RAID_DID[did] : ""}`;
+  return `${went} ${how}${c.chased ? ` They were followed to the boats${c.boat ? ", and one of the boats was left there" : ""}.${c.fired === "carronade" ? " The launch fired grape from her bow while they got in." : ""}` : ""}${did ? RAID_DID[did] : ""}${!sold || c.went === "lost" || !(c.fought || c.chased) ? "" : !J ? " Some of those who fought us had been put at the jetty to wait for us, and came along the shore." : c.went === "beaten" ? "" : " There were soldiers waiting for us at the jetty, for the man had sold us, and we went through them."}`;
 }
 
 /** How dark it was; and what is said of a party that went in by daylight, and was beaten off. */
@@ -404,6 +408,10 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       const guns = d.batteries.find((b) => week.targets[b] === "standing"), first = looks.length ? "" : guns ? ` We counted ${GUNS(guns)} guns in ${BATTERY_NAMES[guns]}, and the master has soundings of his own now for the way in.` : " The master has soundings of his own now for the way in.";
       const shore = saw === 0 ? " We saw no soldiers." : ` ${capital(GUARDS[saw])} turned out on the shore to look at us.`;
       said = `We looked into ${place(choice.harbour).name} ${there.at}, sir: ${lies}.${patrols.length ? ` ${capital(patrolWords(patrols))} lay outside it, and came to look at us, and ${ranIn}.` : ""}${first}${shore} They saw us, and the smoke went up on ${post}.${heard?.harbour === choice.harbour && lying?.kind !== heard.kind ? ` Renouf's ${heard.kind === "privateer" ? "privateer lugger" : "gun-boat"} was not there.` : ""}${fisherman ? ` ${fisherman.text}` : ""}`;
+    } else if (choice.kind === "speak") {
+      week.jetty!.paid = bargain(week.hours!.at, choice.louis, roused(week, d.id), rng);
+      const renouf = week.jetty!.by === "pilot", gold = numberWords(choice.louis); outcome = "spoken";
+      said = `We put ${renouf ? "Renouf" : `one of ${THEIR_OFFICER}'s people`} ashore under Le Portrieux, sir, at ${timeWords(week.hours!.at + PULL)}, with ${gold} louis in his ${renouf ? "hat" : "stocking"}, and had him off again some two hours afterwards. ${choice.louis === 5 ? `He got the man who keeps the jetty out of his bed, and the man has taken the money, and asked him twice whether there was to be any more.` : `He got the man who keeps the jetty out of his bed, and the man counted the money over twice, and called in his wife to see it, and gave ${renouf ? "Renouf" : "him"} some cider.`} He asks for a day, to speak to the others. After that he'll be at the end of it with a lantern on any night this week, for as long as there's water there, and he'll take our ropes.`;
     } else if (choice.kind === "take") {
       const t = week.temptations.find((x) => x.id === choice.temptation)!, harbour = place(t.harbour).name;
       if (t.kind === "convoy") {
@@ -440,6 +448,8 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       if (isStormed(choice.battery)) {
         const own = settled && "raid" in settled ? settled : undefined, night = own?.raid ?? raidNightFor(week, choice), plan = own?.plan ?? hisRaid(night, inTime(week, choice.district).raid), came = comesOf(night, plan), quiet = came.state === "standing" && !came.seen && !came.fought && !came.fired;
         led = night.leaders[0];
+        // The jetty is of no more use when they have landed at it, or when soldiers were seen there, or had come from there.
+        if (night.jetty && week.jetty && ((plan.beach === "jetty" && (plan.look !== "off" || seenAtJetty(night) === "wrong")) || (night.jetty.sold && (came.fought || came.chased)))) week.jetty.done = true;
         const lost = lostAshoreBy(night, plan, came, marines), ours = oursOf(lost), both = lostTogether(week, lost, came.went === "beaten", landedIn(night, plan)), alone = ownDead(week, lost, came.went === "beaten", landedIn(night, plan));
         done = { raid: { went: came.went, plan, ...(own?.plan ? { settled: true as const } : {}) }, ...fell(lost), ...(both ?? alone).dead, ...(!quiet && came.state === "standing" && came.went !== "beaten" ? { woke: true as const } : {}) };
         week.wounded += ours.wounded;
@@ -481,7 +491,7 @@ export function reportDay(week: Week, choice: Choice, settled?: Settled, heard?:
       if (patrols.length) { met = { patrols: [...patrols] }; said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`; }
       said += recklessTold(week, choice, outcome) || feintTold(week, d.id, outcome);
     }
-    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take" && !(choice.kind === "beach" && choice.from === "far" && !done.noticed)) {
+    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take" && choice.kind !== "speak" && !(choice.kind === "beach" && choice.from === "far" && !done.noticed)) {
       met = { patrols: [...patrols] };
       if (choice.kind !== "look") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ${ranIn}.`;
     }
@@ -519,7 +529,7 @@ function deedDone(week: Week, choice: Choice, how: DayLog["how"], outcome: Outco
 }
 /** A day of a week by hours turned at eight in the morning: what every day did at its end, by all that was done on it. */
 export function turnDay(week: Week): void {
-  const seen = week.log.filter((l) => l.day === week.day && !l.between).flatMap((l) => ("district" in l.choice && !(l.choice.kind === "beach" && l.choice.from === "far" && !l.noticed) ? [l.choice.district] : []));
+  const seen = week.log.filter((l) => l.day === week.day && !l.between).flatMap((l) => ("district" in l.choice && l.choice.kind !== "speak" && !(l.choice.kind === "beach" && l.choice.from === "far" && !l.noticed) ? [l.choice.district] : []));
   quietDay(week.attention, seen); stepWarship(week, seen.at(-1)); week.day++; setPatrols(week);
 }
 
@@ -692,11 +702,13 @@ export function dayDone(log: DayLog, week: Week): string {
   if (c.kind === "show") return `showed her off ${d.name}`;
   if (c.kind === "look") return `looked into ${place(c.harbour).name}`;
   if (c.kind === "beach") return `looked at the landing at ${d.name} from ${c.from === "far" ? "well out" : "close in"}`;
+  if (c.kind === "speak") return `put a man ashore at Le Portrieux with ${numberWords(c.louis)} louis for the fisherman who keeps the jetty`;
   if (c.kind === "raid") {
     const name = BATTERY_NAMES[c.battery] ?? c.battery, who = log.led ? `, the ${log.led.replace(/-/g, " ")} leading` : "";
     if (log.outcome === "destroyed") return `destroyed ${name}${who}`;
     if (log.outcome === "spiked") return `spiked the guns of ${name}`;
     if (log.raid?.went === "lost") return `landed for ${name}, and never found it in the dark`;
+    if (log.raid?.went === "turned") return `sent the boats in towards the jetty for ${name}, and called them back before anybody had landed`;
     if (log.raid?.went === "called") return `landed for ${name}, and called the party off`;
     if (log.outcome === "withdrawn") return `went in for ${name}, and came away`;
     return `tried ${name}, and were beaten off${who}`;

@@ -135,7 +135,7 @@ function theirs(week: Week): { line: string; words: string; on?: true }[] {
   return [...put.plans.map(({ plan }) => of(PLAN_OF(plan.name), legsOf(week, plan), plan.aims)), ...(put.own ? [of(MINE, put.own)] : [])];
 }
 /** What a plan comes to, in a line: its deeds in order, or what he who put it means by it, and what is left over at the end. */
-function gist(week: Week, legs: readonly Leg[], aims: readonly Choice[] = legs.map(deedOf).filter((c): c is Choice => !!c && c.kind !== "beach")): string {
+function gist(week: Week, legs: readonly Leg[], aims: readonly Choice[] = legs.map(deedOf).filter((c): c is Choice => !!c && c.kind !== "beach" && c.kind !== "speak")): string {
   const plan = reckon(week, legs), deeds = aims.map((c) => doing(week, c)), over = plan.home.spare;
   return `${deeds.length ? deeds.join(", then ") : "keep out of sight"}. ${over < 0 ? "She would be late at the cove." : `${lengthWords(over).replace(/^./, (c) => c.toUpperCase())} over at the end.`}`;
 }
@@ -155,11 +155,15 @@ const sent = (flow: WeekFlow, c: Going, settled?: Settled, before: string[] = []
 
 /** The plan has been altered: it is read out again as it is now. `more`: what somebody has to say of it besides. */
 const altered = (flow: WeekFlow, more: string[] = []): FlowResult => { delete flow.at; return { lines: ["", ...more.flatMap((m) => [...wrap(m), ""]), ...planLines(flow.week).slice(1), "", ...wrap(`(Another leg, or a place; rub out for the last${flow.week.hours!.legs.length ? "; go to carry it out" : ""}; chart for the bay.)`)] }; };
+/** Said by an officer when a man is first to be sent ashore with money (week-jetty.ts). */
+const MAY_TAKE_THEIRS = "A man who takes our money may take theirs as well, sir, and we'd not know of it until we were there.";
 function layOff(flow: WeekFlow, legs: Leg[], before?: number): FlowResult {
   const { week } = flow, h = week.hours!;
   if (before !== undefined) { if (!h.legs[before - 1]) return aside(flow, `(There is no leg ${before}.)`); h.legs.splice(before - 1, 0, ...legs); } else for (const l of legs) lay(week, l);
   // What he has against a raid is said when it is laid off, and once.
   const raid = legs.map(deedOf).find((c): c is Extract<Choice, { kind: "raid" }> => c?.kind === "raid"), said = raid ? forewarned(flow, raid).map((w) => `${reporter(week)}: ${w}`) : [];
+  // And of the fisherman, once: what cannot be known of him.
+  if (week.jetty && !week.jetty.warned && legs.some((l) => l.kind === "speak")) { week.jetty.warned = true; said.push(`${reporter(week)}: ${MAY_TAKE_THEIRS}`); }
   if (said.length) (h.told ??= []).push(...said);
   return altered(flow, said);
 }
