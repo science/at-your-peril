@@ -11,7 +11,7 @@ import { hullShape } from "../../src/contact/bowsprit.ts";
 import { overlap } from "../../src/contact/hulls.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { bodyToWorld } from "../../src/ship/outline.ts";
+import { bodyToWorld, worldToBody } from "../../src/ship/outline.ts";
 import type { ShipClass } from "../../src/ship/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { F5_WEATHERLINESS } from "./support.ts";
@@ -155,6 +155,26 @@ describe("where a bowsprit lies, and who touches whom", () => {
     sail(w, 1);
     expect(touching(w)).toEqual([]);
     expect(across(w)).toEqual([]);
+  });
+
+  it("a prize lashed alongside goes on touching, held where she is and not pushed off, and is not told of twice", () => {
+    const w = meeting({ kn: 0.6, at: [-9, -4.2], heading: 60, off: 0.3 });
+    for (let i = 0; i < 40 && !touching(w).length; i++) stepWorld(w);
+    const at = worldToBody(ours(w).ship, her(w).ship);
+    w.boardPrize = { target: "brig", phase: "fast", next: Infinity, out: 0, lashed: { x: at.x, y: at.y, dh: her(w).ship.heading - ours(w).ship.heading } } as World["boardPrize"];
+    const events = sail(w, 20);
+    expect(events.filter((e) => e.type === "ContactStarted" || e.type === "ContactEnded" || e.type === "BlowHarm")).toEqual([]);
+    expect(touching(w)).toHaveLength(1);
+    expect(worldToBody(ours(w).ship, her(w).ship).x).toBeCloseTo(at.x, 3);
+  });
+
+  it("goes on alike, dice and all, in a copy of the world", () => {
+    const w = meeting({ kn: 4, at: [-6, -4.6], heading: 90 });
+    sail(w, 4);
+    const again = cloneWorld(w);
+    sail(w, 20); sail(again, 20);
+    expect(again.solids).toEqual(w.solids);
+    expect(her(again).ship).toEqual(her(w).ship);
   });
 
   it("our own boats are left to the rules they have", () => {

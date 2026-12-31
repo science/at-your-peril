@@ -76,8 +76,10 @@ const VARIES = 0.25;
 const A_RUB = 1000;
 /** A spar bent by more than this share of what it bears is sprung. */
 const SPRUNG = 0.5;
-/** Sides within this (m) of each other are touching: they give, and their fenders and channels are between. A bowsprit so near a mast's rigging is up against it. */
-const TOUCHING = 0.05, AGAINST = 0.3;
+/** Sides within this (m) of each other are touching: they give, and their fenders and channels are between. Once they touch
+ * they are touching till so much clear water (PARTED) is between them, for two ships alongside work against each other in the sea.
+ * A bowsprit within AGAINST of a mast's rigging is up against it. */
+const TOUCHING = 0.05, PARTED = 0.3, AGAINST = 0.3;
 /** Told of two others foul of each other, our people say no more of it till they have been clear so long (s). */
 const FOUL_AGAIN = 120;
 
@@ -102,6 +104,8 @@ export interface Hurt {
 export interface Solids {
   touching: Record<string, Touch>;
   hurt: Record<string, Hurt>;
+  /** The energy (J) lost in all the blows between two ships so far, by "<a>|<b>": for measuring. */
+  lost: Record<string, number>;
   /** When our people were last told, or would have been, that two others were foul of each other. */
   foul: Record<string, number>;
   /** A bowsprit in a mast's rigging, by "<whose>:<in whose>": said once while it lies there. */
@@ -183,7 +187,7 @@ const CLOSES = 6;
 /** Whether she is a body in this: not a boat, nor a vessel moved by the watch's knowledge in a reckoning. */
 export const solid = (world: World, v: Vessel): boolean => !v.cls.boat && !world.watched?.[v.id];
 
-/** A prize made fast to us is held where she lies (`holdPrize`), and is not pushed off. */
+/** A prize made fast to us is held where she lies (`holdPrize`): she touches, and is not pushed off. */
 const lashed = (world: World, a: Vessel, b: Vessel): boolean => a === world.ships[0] && !!world.boardPrize?.lashed && world.boardPrize.target === b.id;
 
 function moving(world: World, v: Vessel): Moving {
@@ -213,7 +217,7 @@ export interface Met {
 
 /** After every ship has sailed the step, and before anything is made of where they lie: `was` is where each began it. */
 export function stepSolids(world: World, ships: readonly { v: Vessel; was: Pose }[]): Met {
-  const st = (world.solids ??= { touching: {}, hurt: {}, foul: {}, against: {} }), t = world.t + DT;
+  const st = (world.solids ??= { touching: {}, hurt: {}, lost: {}, foul: {}, against: {} }), t = world.t + DT;
   const met: Met = { begun: [], ended: [], events: [] };
   const seen = new Set<string>(), leaning = new Set<string>();
   for (let i = 0; i < ships.length; i++) {
@@ -221,18 +225,20 @@ export function stepSolids(world: World, ships: readonly { v: Vessel; was: Pose 
     if (!solid(world, a.v)) continue;
     for (let j = i + 1; j < ships.length; j++) {
       const b = ships[j]!;
-      if (!near(a.v, b.v, CLOSES) || !solid(world, b.v) || lashed(world, a.v, b.v)) continue;
+      if (!near(a.v, b.v, CLOSES) || !solid(world, b.v)) continue;
       const key = `${a.v.id}|${b.v.id}`;
       const list = meetings(lying(a.v), lying(b.v)), A = moving(world, a.v), B = moving(world, b.v);
-      const blows = collide(a.was, A, b.was, B, DT, list.map((m) => ({ ...m.pair, ...bears(world, st, a.v, b.v, m) })));
-      const apart = part(A, B, list.filter((m) => m.what === "hulls").map((m) => m.pair));
+      const held = lashed(world, a.v, b.v);
+      const blows = held ? [] : collide(a.was, A, b.was, B, DT, list.map((m) => ({ ...m.pair, ...bears(world, st, a.v, b.v, m) })));
+      const apart = !held && part(A, B, list.filter((m) => m.what === "hulls").map((m) => m.pair));
       if (blows.length || apart) { settle(world, a.v, A); settle(world, b.v, B); }
+      for (const x of blows) st.lost[key] = (st.lost[key] ?? 0) + x.lost;
       const items = blows.flatMap((x) => harm(world, st, a.v, b.v, list[x.pair]!, x));
       if (items.length) {
         met.events.push({ to: [a.v.id, b.v.id], event: { t, type: "BlowHarm", significance: items.some((x) => x.ship === world.ships[0]!.id && x.what !== "bulwark") ? 3 : 2, data: { a: a.v.id, b: b.v.id, items } } });
       }
       // How they lie at the end of it.
-      const on = touch(a.v.ship, hullShape(a.v.cls), b.v.ship, hullShape(b.v.cls), TOUCHING);
+      const on = touch(a.v.ship, hullShape(a.v.cls), b.v.ship, hullShape(b.v.cls), held || st.touching[key] ? PARTED : TOUCHING);
       if (on) {
         seen.add(key);
         const old = st.touching[key], now: Touch = { a: a.v.id, b: b.v.id, since: old?.since ?? t, onA: whereOn(a.v, on.at), onB: whereOn(b.v, on.at) };
@@ -330,7 +336,6 @@ function bears(world: World, st: Solids, a: Vessel, b: Vessel, m: Meeting): { be
   if (!m.of || !hurts(world)) return {};
   const v = m.of === "a" ? a : b, o = outermost(v);
   if (!o) return {};
-  // Drawn only as it is struck would be better still, but the draw is the spar's own and is made once.
   return { bears: sparBears(v.cls, o.spar) * strengthOf(world, st, v, o.section) * (v.ship.wounded?.[o.section] ?? 1) };
 }
 

@@ -80,6 +80,9 @@ describe("two hulls meeting", () => {
       const moment = (o: { x: number; y: number }) => blow.impulse.east * (blow.at.y - o.y) - blow.impulse.north * (blow.at.x - o.x);
       expect(a1.iz * a1.r).toBeCloseTo(-moment(blow.poseA), 0);
       expect(b1.iz * b1.r).toBeCloseTo(moment(blow.poseB), 0);
+      // And what it says was lost is what they no longer have.
+      const had = kineticEnergy(at(a2, hA)) + kineticEnergy(at(b2, hB)), have = kineticEnergy(at(a1, hA)) + kineticEnergy(at(b1, hB));
+      expect(blow.lost).toBeCloseTo(had - have, 1);
       return;
     }
     throw new Error("they never met");

@@ -20,7 +20,8 @@ import { computePar } from "../src/exercise/par.ts";
 import { createTrial } from "../src/exercise/trials.ts";
 import { falseLightsLevel } from "../src/cli/false-lights-level.ts";
 import { issueOrder } from "../src/orders/orders.ts";
-import { ours, stepWorld, type World } from "../src/orders/world.ts";
+import { addVessel, createWorld, ours, stepWorld, type World } from "../src/orders/world.ts";
+import { ALBATROSS } from "../src/ship/classes/albatross.ts";
 
 /** A case: a world to step, and for how long (s of game time). */
 export interface Bench { describe: string; seconds: number; world: () => World }
@@ -39,7 +40,19 @@ export const BENCHES: Record<string, Bench> = {
   course: { describe: "windward and leeward, the master alone", seconds: 3600, world: () => onTheCourse("windward-leeward", false) },
   narrows: { describe: "the narrows, the master alone (the most buoys)", seconds: 1800, world: () => onTheCourse("narrows", false) },
   "false-lights": { describe: "the false lights: our own ship and twelve French, each with her captain's mind (the most ships)", seconds: 1800, world: () => falseLightsLevel(1) },
+  "false-lights-solid": { describe: "the same with --boarding: every pair of ships near each other tried by their outlines", seconds: 1800, world: () => { const w = falseLightsLevel(1); w.boarding = true; return w; } },
+  "two-brigs": { describe: "two brigs lying side to side in a breeze, kept apart by the old rule", seconds: 1800, world: () => twoBrigs(false) },
+  "two-brigs-solid": { describe: "the same with --boarding: touching at every step", seconds: 1800, world: () => twoBrigs(true) },
 };
+
+/** Two brigs under bare poles, the weather one driving down on the other. */
+function twoBrigs(boarding: boolean): World {
+  const weatherliness = { closeHauledTwa: 65, madeGoodTwa: 75 };
+  const w = createWorld({ cls: ALBATROSS, name: "Pelican", preset: "bare poles", heading: 0, speedKn: 0, wind: { from: 270, kn: 16 }, seed: 1, weatherliness });
+  if (boarding) w.boarding = true;
+  addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "bare poles", heading: 2, speedKn: 0, x: 9.5, y: 0, weatherliness });
+  return w;
+}
 
 export interface BenchResult { name: string; steps: number; ms: number; usPerStep: number; hash: string }
 
