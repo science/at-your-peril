@@ -1,7 +1,7 @@
 /**
  * An open-sea fight in which either ship may be laid aboard while she still fights (docs/design/boarding-while-fighting.md, B6): what comes before the fight on
  * deck, and after it. The two ships fight with their guns by the ordinary rules of the game. When one means to board, and comes within a grapnel's throw, the
- * grapnels are thrown; when the ships are held and their sides touch, the fight on deck begins, laid out by how they lie. When there is water between them again
+ * grapnels are thrown; when the ships are held and their sides touch, or a bowsprit lies foul over the other's deck, the fight on deck begins, laid out by how they lie. When there is water between them again
  * they go back to their guns, and either may try it again.
  *
  * `World.handToHand` stands the whole time: with `guns` set it is the great guns, and with it unset the fight on deck. Its level alone (`hand-to-hand`).
@@ -23,7 +23,7 @@ import { captainOf, type Captain } from "./captain.ts";
 import type { Way } from "./deck-fight.ts";
 import { ensureGuns } from "./guns.ts";
 import { GRAPPLE } from "./grapnels.ts";
-import { halfBreadth, holdsOf, lash, madeFast, nearestSide, throwGrapnels } from "./holds.ts";
+import { halfBreadth, holding, holdsOf, lash, madeFast, nearestSide, throwGrapnels } from "./holds.ts";
 import { menOut } from "./rulings.ts";
 import { gapBetween, near } from "./solids.ts";
 // world.ts imports boarding.ts, and it this; each uses the other only inside functions, so the cycle is safe.
@@ -202,13 +202,15 @@ export function stepLayingOn(world: World, b: HandToHand): boolean {
   const me = ours(world), v = world.ships.find((x) => x.id === b.enemy)!;
   if (!near(me, v, GRAPPLE.reach + 1)) return false;
   const gap = gapBetween(me, v), fast = madeFast(world, me.id, v.id), by = [me, v].filter((x) => meansTo(x, x === me ? v : me));
+  // Or one ship's bowsprit is foul of the other and lies over her deck: a bridge, though there is water between the sides (B7; the record has many).
+  const over = fast && holdsOf(world, me.id, v.id).some((h) => h.kind === "bowsprit" && holding(h)) && waysAsSheLies(me, v).some((w) => w.id === "bowsprit");
   for (const x of by) {
     const other = x === me ? v : me, working = world.holds?.work.some((w) => w.by === x.id);
     if (working || holdsOf(world, me.id, v.id).some((h) => h.kind === "grapnel" || h.kind === "lashing")) continue;
     // Held by her gear alone, with the sides together: a lashing at once. Else grapnels, as soon as they will reach.
-    if (fast && gap <= JUMP) lash(world, x, other, { what: "side" }); else if (gap <= GRAPPLE.reach) throwGrapnels(world, x, other);
+    if (fast && gap <= JUMP) lash(world, x, other, { what: "side" }); else if (over) lash(world, x, other, { what: "bowsprit" }); else if (gap <= GRAPPLE.reach) throwGrapnels(world, x, other);
   }
-  if (!fast || gap > JUMP) return false;
+  if (!fast || (gap > JUMP && !over)) return false;
   begins(world, b, by.length === 1 && by[0] === v);
   return true;
 }

@@ -27,6 +27,7 @@ import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { closestToWind, setHelmOrder } from "./helmsman.ts";
 import type { CrewState } from "./master.ts";
+import { startBoxOff } from "./manoeuvres.ts";
 import { navigateTo } from "./pilot.ts";
 import { createKeeper, keepSpeed, nearlyUp, READY, release, sailForChase, type KeepLimits, type SpeedKeeper, type SpillStep } from "./speed-keeper.ts";
 
@@ -48,6 +49,10 @@ export interface AlongsideTask {
   reported: boolean;
   /** She is an enemy, to be boarded: he runs our side in against hers and keeps it there, our middle so far abaft hers (m; less than 0, before it). */
   board?: { abaft: number };
+  /** That enemy lies stopped: he runs in on her instead (`runAboard`). */
+  stopped?: true;
+  /** He has come round to her quarter, and is running in from there. */
+  runsIn?: true;
   /** Half the frigate's own beam (m). */
   ownHalfBeam: number;
   /** The side he means to lie on is her weather side (set each step). */
@@ -193,12 +198,57 @@ function tellStage(task: AlongsideTask, ship: ShipState): CrewEvent[] {
   return [{ type: "AlongsidePhase", phase, side: task.side, crossed: task.crossed }];
 }
 
+/** An enemy with less way on than this lies stopped, till she has this much (m/s). */
+const STOPPED = 1.5 * KNOT, UNDER_WAY = 2.5 * KNOT;
+/** Running in on her, a knot for each so many metres still to go, no less than steerage way and no more than so much (kn). ESTIMATES. */
+const RUN_IN = 30, STEERAGE_KN = 1.5, RUN_IN_KN = 5;
+/** He comes from her quarter, so far out from her side and so far astern of her middle (m); to leeward of her he cannot edge up to her, so he comes up close under her lee and she drives down on him; he runs in from there or thereabouts, and goes round again if he is come so far ahead of his place. ESTIMATES. */
+const FROM_OUT = 45, FROM_LEE = 10, FROM_ASTERN = 90, OVERRUN = 30;
+/** Close, he steers no more than so far off her course (deg); and with his head behind her stern he goes out so far to clear it first, in so much of his run (m). ESTIMATES. */
+const ANGLES_IN = 45, TOO_WIDE = 65, CLEARS_BY = 12, CLEARS_IN = 35;
+
+/**
+ * She lies stopped, and Steel's way is no use: there is no speed of hers to match, and matching it he has no steerage way himself. He comes round to her quarter on the
+ * side he is on already, and runs in from there on her own course or near it, with little way on at the end, so that the ships do not pass each other as they touch (B7).
+ */
+function runAboard(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number, cls?: ShipClass): CrewEvent[] {
+  // Thrown into the wind's eye in touching her, he boxes her head off and begins again.
+  if (ship.u < -0.5 * KNOT && Math.abs(norm180(env.wind.dir - ship.heading)) < crew.weatherliness.closeHauledTwa - 10) {
+    release(ship, task.keeper); delete task.runsIn;
+    crew.manoeuvre = startBoxOff(ship, env, crew.weatherliness.closeHauledTwa);
+    return [];
+  }
+  const beams = task.ownHalfBeam + task.target.halfBeam;
+  let g = lie(task, ship);
+  // The side he is on; near her he keeps to the one he chose.
+  if (Math.abs(g.fy) > 2 * beams && g.wrongSide) { task.side = task.side === "starboard" ? "larboard" : "starboard"; g = lie(task, ship); }
+  const { h, f, r, s, fx, fy } = g, abaft = task.board!.abaft, place = (out: number, back: number) => ({ x: h.x + r.x * s * out - f.x * back, y: h.y + r.y * s * out - f.y * back });
+  const lee = (norm180(env.wind.dir - h.heading) > 0 ? 1 : -1) !== s, quarter = place(beams + (lee ? FROM_LEE : FROM_OUT), FROM_ASTERN), far = Maths.hypot(quarter.x - ship.x, quarter.y - ship.y), angle = Math.abs(norm180(ship.heading - h.heading));
+  // Where he must point to reach his place, off her course: with more than so much of it, and not alongside yet, he can only pass her.
+  const lies = Math.abs(norm180(bearingOf(ship, place(beams, abaft)) - h.heading)), out = fy * s - beams;
+  if (task.runsIn) { if (-fx < abaft - OVERRUN || (lies > TOO_WIDE && out > (lee ? FROM_OUT : CLEARS_BY))) delete task.runsIn; } else if ((far < FROM_OUT && angle < 60) || (lies < ANGLES_IN && angle < 60 && -fx < 2 * FROM_ASTERN)) task.runsIn = true;
+  const limits = cls && task.limits ? task.limits : null, speed = (kn: number, plan: number) => keepSpeed(task.keeper, crew, ship, limits ? cls! : null, env, kn * KNOT, dt, limits, plan * KNOT);
+  if (!task.runsIn) {
+    navigateTo(crew, ship, env, quarter, FAR / 2, cls);
+    return speed(Math.max(3, Math.min(RUN_IN_KN, far / RUN_IN)), RUN_IN_KN);
+  }
+  // Behind her stern he would run his bowsprit over it: out to the side first.
+  const behind = fy * s < beams + 2 && -fx > abaft + 8, to = behind ? place(beams + CLEARS_BY, -fx - CLEARS_IN) : place(beams - PRESS, abaft), along = -fx - abaft;
+  const toward = norm180(bearingOf(ship, to) - h.heading);
+  steerCourse(crew, norm360(h.heading + Math.max(-ANGLES_IN, Math.min(ANGLES_IN, along < ABREAST ? -s * 15 : toward))), env);
+  const kn = h.speed / KNOT + Math.max(-1, Math.min(RUN_IN_KN, along / RUN_IN));
+  return speed(along < ABREAST ? Math.max(0, kn) : Math.max(STEERAGE_KN, kn), Math.max(STEERAGE_KN, h.speed / KNOT));
+}
+const bearingOf = (from: { x: number; y: number }, to: { x: number; y: number }): number => norm360((Maths.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI);
+
 /** One step of laying her aboard. */
 export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipState, env: Env, dt: number, cls?: ShipClass): CrewEvent[] {
   task.t += dt;
   const weather = norm180(env.wind.dir - task.target.heading) > 0 ? "starboard" : "larboard"; // her weather side
   task.windward = task.side === weather;
   const { h, f, r, s, fx, fy, wrongSide, place, along, inWake, lat, dist } = lie(task, ship);
+  if (task.board) { if (task.target.speed < STOPPED) task.stopped = true; else if (task.target.speed > UNDER_WAY) delete task.stopped; }
+  if (task.stopped) return runAboard(crew, task, ship, env, dt, cls);
   const said = tellStage(task, ship);
   const gv = groundVelocity(ship, NO_CURRENT);
   const vAlong = gv.east * f.x + gv.north * f.y; // the frigate's speed along her course (m/s)

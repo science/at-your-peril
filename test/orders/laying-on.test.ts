@@ -285,3 +285,16 @@ describe("our own ship under a coded captain (B7)", () => {
     expect(comes(false)).toBe(false); expect(comes(true)).toBe(true);
   }, 60_000);
 });
+
+describe("a ship lying hove to (B7)", () => {
+  // Each of them was never got alongside in forty minutes by the master's way with a ship under way.
+  it.each([[1, 60, "her lee bow"], [4, 240, "her weather quarter"], [17, 300, "her weather bow"]] as [number, number, string][])("is laid aboard within a quarter of an hour (seed %i, from %i degrees, %s)", (seed, from) => {
+    const w = handToHandLevel(seed), me = ours(w), v = w.ships[1]!, c = captainOf(v)!; w.officers.enabled = false; c.fighting = false;
+    issueOrder(w, { kind: "heave-to" }); run(w, 120);
+    const at = ((me.ship.heading + from) * Math.PI) / 180; Object.assign(v.ship, { x: me.ship.x + 300 * Math.sin(at), y: me.ship.y + 300 * Math.cos(at) });
+    issueOrder(w, { kind: "steer", heading: 40 }, v); v.crew.manoeuvre = null; v.quarters = undefined as never;
+    c.fighting = true; c.boarding = true; c.mind!.tries = 9;
+    run(w, 900, () => { c.boarding = true; c.fighting = true; c.mind!.comes = w.t; return fighting(w); });
+    expect(fighting(w)).toBe(true);
+  }, 120_000);
+});
