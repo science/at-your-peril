@@ -267,7 +267,7 @@ describe.skipIf(!RUN)("the captain's view in the browser: into the fog, and belo
     expect(after).toEqual({ ...dragged, collapsed: true });
     // Back as it was for anything after.
     await page.keyboard.press("Alt+O");
-    await page.evaluate(() => localStorage.removeItem("deck.words"));
+    await page.evaluate(() => localStorage.removeItem("at-your-peril:deck.words"));
     expect(errors).toEqual([]);
   });
 });

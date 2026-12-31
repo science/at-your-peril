@@ -4,6 +4,7 @@
  * a time; the one it was opened from is a "Back" away. A button on it sends the line that would have been typed, and nothing else. Closed with Escape or
  * its own button. It stops no clock: while the clock runs it says so, with a button that stops it.
  */
+import { onSite } from "../../../src/present/place.ts";
 import { blocksOf, folds, type Block, type MenuLevel, type MenuSection, type Reading } from "../../../src/present/reading.ts";
 
 export interface Paper extends Omit<Reading, "unasked"> {
@@ -190,7 +191,7 @@ export class Sheet {
 
   /** The painting above the words. It takes no room until it has come, so that one not made yet leaves no hole. */
   private picture(p: Paper): HTMLElement[] {
-    const at = pictureOf(p); if (!at) return [];
+    const still = pictureOf(p), at = still && onSite(still, location.pathname); if (!at) return [];
     const img = el("img", undefined, "picture");
     img.alt = ""; img.hidden = true;
     img.addEventListener("load", () => { img.hidden = false; });

@@ -14,4 +14,9 @@ export function deckAddress(query: string, words = false): string {
   const s = q.toString().replace(/=(?=&|$)/g, "");
   return s ? `${DECK}?${s}` : DECK;
 }
+/**
+ * An address of the game's (`/deck/`, `/scene/...`), as it is to be asked for from the page whose own path is `page`: the game may stand at the root of its host, as at
+ * home, or in a folder of one that has other things (docs/design/the-public-site.md).
+ */
+export const onSite = (to: string, page: string): string => `${/^(.*)\/(?:deck|scene)\/[^/]*$/.exec(page)?.[1] ?? ""}${to}`;
 export const inWords = (query: string): boolean => new URLSearchParams(query).has("words");

@@ -10,7 +10,8 @@ import type { ShipShape } from "../../../src/ship/shape.ts";
 import type { ChartTool } from "./chart.ts";
 import { briefPaper, ordersPage, ordersPaper } from "./orders-panel.ts";
 import { deck, goTo, keepDeck } from "./follow.ts";
-import { CHART, DECK, inWords } from "../../../src/present/place.ts";
+import { CHART, DECK, inWords, onSite } from "../../../src/present/place.ts";
+import { keep, kept } from "./kept.ts";
 import { asks, asRead, between, Sheet, waits, withoutPapers, type Paper, type SaidPaper } from "./paper.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, type P3, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
@@ -263,7 +264,7 @@ const puffs = new Puffs(scene, camera);
 const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true, steadied: storedPitchSetting() };
 /** The pitch setting (T4), kept in the browser between visits; F8 goes round full, eased and steady. */
 function storedPitchSetting(): PitchSetting {
-  const v = (() => { try { return localStorage.getItem("deck.pitch"); } catch { return null; } })();
+  const v = kept("deck.pitch");
   return v === "eased" || v === "steady" ? v : "full";
 }
 const PITCH_WORDS: Record<PitchSetting, string> = {
@@ -332,7 +333,7 @@ function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
 
 // --- The game's messages -----------------------------------------------------------------------
 function connect(): void {
-  const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/pov`;
+  const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${onSite("/pov", location.pathname)}`;
   ws = new WebSocket(url);
   ws.onopen = () => { connected = true; status(); };
   ws.onclose = () => { connected = false; if (between(sheet.shown)) sheet.clear(); status(); setTimeout(connect, 1500); };
@@ -557,7 +558,7 @@ function buildWordsTabs(): void {
 
 /** The words panel's size and fold (panel.ts), kept in the browser as F8's setting is. */
 const PANEL_KEY = "deck.words";
-let panel: PanelState = readPanel((() => { try { return localStorage.getItem(PANEL_KEY); } catch { return null; } })());
+let panel: PanelState = readPanel(kept(PANEL_KEY));
 function applyPanel(save = false): void {
   panel = clampPanel(panel, { w: window.innerWidth, h: window.innerHeight });
   const log = $("log");
@@ -567,7 +568,7 @@ function applyPanel(save = false): void {
   log.classList.toggle("collapsed", panel.collapsed);
   $("log-fold").textContent = panel.collapsed ? "▸" : "▾";
   showWords();
-  if (save) try { localStorage.setItem(PANEL_KEY, JSON.stringify(panel)); } catch { /* a private window keeps nothing */ }
+  if (save) keep(PANEL_KEY, JSON.stringify(panel));
 }
 function foldWords(): void {
   panel = { ...panel, collapsed: !panel.collapsed };
@@ -1836,7 +1837,7 @@ function wireInput(): void {
     if (e.key === "F8") {
       e.preventDefault();
       look.steadied = nextPitchSetting(look.steadied);
-      try { localStorage.setItem("deck.pitch", look.steadied); } catch { /* a private window keeps nothing */ }
+      keep("deck.pitch", look.steadied);
       addWords([PITCH_WORDS[look.steadied]]);
       return;
     }

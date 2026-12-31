@@ -7,6 +7,7 @@ import type { WeekAt } from "../../../../src/cli/week-flow.ts";
 import type { ChartPlace } from "../../../../src/exercise/week-chart.ts";
 import type { ChartCoast } from "../../../../src/present/chart-coast.ts";
 import { deck as deckAt, goOn } from "../../../deck/src/follow.ts";
+import { keepInTab, keptInTab } from "../../../deck/src/kept.ts";
 import { keyed, legList, lettered, offer, orderLine, placeWords as planPlace, theirPlans } from "./plan.ts";
 import { Sheet } from "./sheet.ts";
 import { HourStrip } from "./strip.ts";
@@ -25,8 +26,8 @@ const strip = new HourStrip($("strip") as HTMLCanvasElement, (n) => { leg = leg 
 function typed(line: string): void { const p = at?.chart.places.find((x) => line === String(x.n) || line.toLowerCase() === x.name.toLowerCase()); if (p) { if (p.id !== chosen) choose(p.id); } else void send(line); }
 
 /** The place that lies open, kept for the browser's tab, the day and what is settled, so that the page loaded afresh comes back to it. */
-function keep(): void { try { if (at) sessionStorage.setItem("ayp-place", JSON.stringify({ stamp: stampOf(at), id: chosen ?? "" })); } catch { /* kept nowhere, then */ } }
-function kept(): { stamp: string; id: string } | null { try { return JSON.parse(sessionStorage.getItem("ayp-place") ?? "null") as { stamp: string; id: string } | null; } catch { return null; } }
+function keep(): void { if (at) keepInTab("place", JSON.stringify({ stamp: stampOf(at), id: chosen ?? "" })); }
+function kept(): { stamp: string; id: string } | null { try { return JSON.parse(keptInTab("place") ?? "null") as { stamp: string; id: string } | null; } catch { return null; } }
 
 /** A place pressed: opened, or put by if it was open, and all that may be done there brought into view. */
 function choose(id: string): void { chosen = id === chosen ? null : id; keep(); draw(); $("here").scrollIntoView({ block: "nearest" }); }
